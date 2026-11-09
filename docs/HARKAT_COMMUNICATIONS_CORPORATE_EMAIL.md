@@ -146,3 +146,63 @@ mediante el backend autorizado.
 El PR sigue sin crear un envío masivo real. Para campañas comerciales
 futuras será necesario además registrar aceptación del proveedor, bajas,
 rebotes, cuotas y revalidar cada destinatario en el momento del envío.
+
+## Motor de envío individualizado (fase siguiente, apagada)
+
+Se añadieron:
+- `harkat_communication_delivery_jobs`, una fila única por destinatario, con
+  historial de `queued`, `claimed`, `accepted`, `retry`, `suppressed`
+  y `uncertain`.
+- `harkat_communication_dispatch_quotas`, reservas diarias atómicas
+  conforme a `America/Mexico_City`. Máximo configurado por aplicación
+  predeterminado: **5 mensajes por día**; tope absoluto en SQL: 100/día.
+- `harkat_queue_communication` crea la cola solamente para una campaña ya
+  preparada, después de una acción explícita del propietario.
+- `harkat_delivery_eligible` revalida archivo, consentimiento,
+  opt-out, contactos, etapa CRM, organización y contrato justo antes del
+  despacho. Si falta una dependencia crítica, la verificación devuelve
+  **false**, nunca asume que el destinatario es elegible.
+- `harkat_claim_communication_batch` reclama hasta 3 correos por ejecución
+  (máximo 5 por llamada SQL), con bloqueo transaccional
+  `FOR UPDATE SKIP LOCKED` y reservas diarias.
+- `harkat_finish_communication_job` requiere el token del reclamo, registra
+  el ID de Resend y distingue aceptación de entrega real.
+- `harkat_set_communication_paused` permite al propietario pausar/reanudar
+  una campaña sin borrar la cola. La pausa no cancela mensajes ya aceptados
+  ni peticiones en vuelo.
+- `POST /api/internal/harkat-delivery` es la única ruta de ejecución del
+  motor, protegida con un Bearer secret exclusivo de servidor.
+
+La cola **no** se procesa en segundo plano a menos que se configure un
+cron/ejecutor deliberadamente: este PR **no registra un cron de Vercel**,
+ni cambia la configuración de producción. El modo salida real exige:
+`HARKAT_BULK_SEND_ENABLED=1`,
+`HARKAT_EMAIL_SEND_MODE=resend`,
+`HARKAT_EMAIL_SENDING_APPROVED=1`,
+`HARKAT_DELIVERY_CRON_SECRET` (al menos 32 caracteres),
+`RESEND_API_KEY`,
+`HARKAT_UNSUBSCRIBE_SECRET`,
+`NEXT_PUBLIC_APP_URL`.
+La interfaz de programación también exige por separado
+`HARKAT_BULK_QUEUE_ENABLED=1`.
+No se configuró ninguna de estas variables para esta entrega.
+
+**No activar estos switches antes de probar lo siguiente en una QA con
+CRM completo:** crear consentimiento probado, preparar campaña, encolar,
+verificar salida de prueba e inbox, comprobar supresión/archivado,
+desuscripción, pausa de emergencia y límite diario.
+
+### QA y dependencias
+
+Se instalaron además las migraciones del outbox y de pausa en
+`garciloga-qa`. En la verificación inicial QA no tenía aún la tabla
+`crm_outbound_account_archives` (presente en producción); por tanto la
+elegibilidad devuelve `false` y no se permite intentar envíos en ese
+ambiente hasta integrar la migración canónica de archivos CRM. No se
+crearon trabajos de entrega ni se transmitieron correos.
+
+El proveedor Resend retiene las claves de idempotencia durante 24 horas;
+por seguridad no se reciclan automáticamente trabajos con resultado
+incierto, pues una respuesta 5xx o un timeout no demuestra que no se haya
+enviado el mensaje. Los `429` explícitos pueden reprocesarse de forma
+limitada, sin sobrepasar la cuota diaria.
