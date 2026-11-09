@@ -56,7 +56,7 @@ export async function POST(req:Request){
  if(reserved.error)return redirect(req,id,'storage_error');
  try{
   const sent=await sendApprovedHarkatMessage({
-   authorization:'verified',jobId,to:HARKAT_REPLY_TO,
+   authorization:'verified',jobId,testId:jobId,to:HARKAT_REPLY_TO,
    subject:('[PRUEBA] '+campaign.data.subject).slice(0,180),
    body:campaign.data.body,category:'service_notice',attachments:prepared
   });
