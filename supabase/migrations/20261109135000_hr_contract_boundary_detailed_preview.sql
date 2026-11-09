@@ -135,39 +135,39 @@ begin
    ) days;
 
    select coalesce(jsonb_agg(jsonb_build_object(
-      'date',d.day,'sessions',(
+      'date',d.work_day,'sessions',(
          select count(*) from public.tt_work_sessions s
           where s.organization_id=p_org and s.employee_id=v_employee
-          and s.work_date_local=d.day),
+          and s.work_date_local=d.work_day),
       'timecards',(
          select count(*) from public.tt_calculated_timecards t
           where t.organization_id=p_org and t.employee_id=v_employee
-          and t.work_date_local=d.day),
+          and t.work_date_local=d.work_day),
       'workedMinutes',(
          select coalesce(sum(t.worked_minutes),0) from public.tt_calculated_timecards t
           where t.organization_id=p_org and t.employee_id=v_employee
-          and t.work_date_local=d.day),
+          and t.work_date_local=d.work_day),
       'approvedCards',(
          select count(*) from public.tt_calculated_timecards t
           where t.organization_id=p_org and t.employee_id=v_employee
-          and t.work_date_local=d.day and t.status='APPROVED'),
+          and t.work_date_local=d.work_day and t.status='APPROVED'),
       'lockedCards',(
          select count(*) from public.tt_calculated_timecards t
           join public.tt_payroll_periods pp
            on pp.organization_id=t.organization_id and pp.id=t.period_id
           where t.organization_id=p_org and t.employee_id=v_employee
-          and t.work_date_local=d.day and pp.status in ('LOCKED','EXPORTED'))
-      ) order by d.day),'[]'::jsonb)
+          and t.work_date_local=d.work_day and pp.status in ('LOCKED','EXPORTED'))
+      ) order by d.work_day),'[]'::jsonb)
    into v_days from (
-     select day from (
-       select s.work_date_local day from public.tt_work_sessions s
+     select work_day from (
+       select s.work_date_local work_day from public.tt_work_sessions s
        where s.organization_id=p_org and s.employee_id=v_employee
          and s.work_date_local between v_start and v_end
        union
        select t.work_date_local from public.tt_calculated_timecards t
        where t.organization_id=p_org and t.employee_id=v_employee
          and t.work_date_local between v_start and v_end
-     ) all_days order by day limit 90
+     ) all_days order by work_day limit 90
    ) d;
  end if;
 
