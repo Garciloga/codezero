@@ -62,7 +62,7 @@ test('Mi día keeps live Clock In and absence request while routing development 
  const modules=file('app/mobile/pocket-modules.tsx');
  const moduleCSS=file('app/mobile/mobile-journey.module.css');
  assert.match(hub,/InicioTimeClock/);
- assert.match(hub,/Solicitar ausencia/);
+ assert.match(hub,/Solicitar días/);
  assert.match(hub,/PocketModules/);
  assert.match(hub,/href="\/mobile\/decisiones"/);
  assert.match(hub,/href="\/mobile\/progreso"/);
