@@ -12,8 +12,8 @@ test('Pocket renders real workday first, then the existing supplemental device t
  assert.match(hub,/<InicioTimeClock organizationId=\{organizationId\} userId=\{userId\} showUnavailable strictOrganization\/>/);
  for(const title of ['Clock In','Time Tracking','Time Off','Documentos'])
   assert.ok(modules.includes(title),title);
- assert.match(hub,/Solicitar ausencia/);
- assert.match(hub,/\/asistencia\/ausencias\?empresa=/);
+ assert.match(hub,/Solicitar días/);
+ assert.match(hub,/\/time-off\?empresa=/);
  assert.match(modules,/Pendiente de habilitación/);
 });
 
@@ -29,7 +29,7 @@ test('Pocket preserves the real tenant-scoped clock and guards leave access',()=
  assert.match(hub,/organizationId&&paidTimeTracking/);
  assert.match(hub,/organizationId&&canRequestTimeOff/);
  assert.match(hub,/\/asistencia\?empresa=/);
- assert.match(hub,/\/asistencia\/ausencias\?empresa=/);
+ assert.match(hub,/\/time-off\?empresa=/);
  assert.match(hub,/aria-disabled="true"/);
  const page=read('app/mobile/page.tsx');
  assert.match(page,/if\(!user\) redirect\("\/login"\)/);
@@ -188,7 +188,7 @@ test('Pocket links Time Off without changing the global commercial release catal
  const modules=read('app/mobile/pocket-modules.tsx');
  assert.match(catalog,/feature\('workforce\.timeoff\.manage'[^\n]*null,'organization','unassigned',null,\[\],'planned'/);
  assert.match(catalog,/feature\('workforce\.documents\.manage'[^\n]*null,'organization','unassigned',null,\[\],'planned'/);
- assert.match(modules,/\/asistencia\/ausencias\?empresa=/);
+ assert.match(modules,/\/time-off\?empresa=/);
  assert.match(catalog,/A route in source code is not proof of a live operation/);
 });
 
