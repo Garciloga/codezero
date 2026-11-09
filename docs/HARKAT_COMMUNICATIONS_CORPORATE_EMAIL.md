@@ -102,3 +102,47 @@ Para probar un borrador comercial con seguridad se envía solo al propietario
 como mensaje de prueba, sin interpretarlo como autorización para terceros.
 La comunicación comercial real seguirá requiriendo un enlace de baja
 funcional y un registro individual de consentimiento.
+
+## Bloque adicional: audiencia congelada y bajas firmadas
+
+- `lib/harkat/communications-audience-server.ts` recorre toda la cartera en
+  páginas de 250; rechaza listas incompletas o de más de 10,000 registros.
+- `POST /api/admin/crm/comunicaciones/preparar` solo admite propietario:
+  crea hasta 1,000 destinatarios mediante la RPC `harkat_prepare_communication`
+  en una única transacción. No se envía nada.
+- La RPC revalida cuenta, estado CRM, organización y contrato, exclusión de
+  archivados y consentimiento documentado. Si difiere un solo destinatario,
+  revierte toda la preparación sin listas parciales.
+- Una campaña preparada queda bloqueada para ediciones y cambios de adjuntos.
+  Puede volverse a borrador mediante la RPC `harkat_reset_communication`.
+- `lib/harkat/communications-unsubscribe.mjs` genera un HMAC-SHA256 por
+  destinatario; el enlace no expone email ni identificador CRM.
+- `GET /comunicaciones/baja` **no muta** datos (resiste prefetchers).
+  `POST /api/comunicaciones/baja` exige token válido, y marca
+  `marketing_opt_out_at`. Los comunicados operativos quedan separados.
+- Se necesita la variable de servidor `HARKAT_UNSUBSCRIBE_SECRET`, generada
+  con al menos 32 caracteres aleatorios y estable a largo plazo. Sin esa
+  variable los enlaces no son válidos; nunca exponerla al cliente.
+- El sistema mantiene `status='prepared'` como estado de **no envío**.
+  La cola, scheduler, rebotes y métricas se desarrollarán en otro bloque.
+
+### Validación SQL QA, 9 de noviembre de 2026
+
+Se aplicaron cuatro migraciones (1920, 1930, 1940, 1950) al proyecto de QA
+`garciloga-qa`; no se aplicaron al proyecto de producción `codezero`.
+Se verificó:
+- Las cinco tablas están activas y tienen RLS habilitada.
+- `authenticated` no puede consultar los borradores y `anon` no
+  puede acceder a destinatarios.
+- `authenticated` no puede llamar la RPC de preparación;
+  `service_role` sí puede.
+- El bucket de adjuntos es privado.
+- Cero destinatarios preparados al terminar la verificación.
+Los avisos informativos del Supabase advisor tipo `RLS Enabled No Policy`
+sobre estas tablas son intencionales: se revocaron los permisos de
+`anon` y `authenticated`; las acciones se realizan únicamente
+mediante el backend autorizado.
+
+El PR sigue sin crear un envío masivo real. Para campañas comerciales
+futuras será necesario además registrar aceptación del proveedor, bajas,
+rebotes, cuotas y revalidar cada destinatario en el momento del envío.
