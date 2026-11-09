@@ -15,7 +15,7 @@ const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es
 export default async function AsistenciaPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const { empresa } = await searchParams;
   const ctx = await asistenciaContext(empresa);
-  if (!ctx) notFound();
+  if (!ctx || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId, employeeId } = ctx;
   if (!employeeId) return (
     <main className={s.page}>
@@ -57,7 +57,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
         <p className={s.lead}>Registra tu entrada, descansos y salida. Si te quedas sin conexión, tus marcas se guardan en este dispositivo y se envían en cuanto vuelvas a estar en línea.</p>
         <div className={s.row} style={{ marginTop: 12 }}>{ctx.isManager && <Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>Asistencia del equipo</Link>}<Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link> <Link href={"/asistencia/historial?empresa=" + organizationId} className={s.btnGhost}>Historial mensual</Link> <Link href={"/asistencia/cumplimiento?empresa=" + organizationId} className={s.btnGhost}>Cumplimiento laboral México</Link></div>
       </section>
-      {canClockIn?<Checada organizationId={organizationId} />:
+      {canClockIn&&ctx.canEditTimeTracking?<Checada organizationId={organizationId} />:
         <section className={s.panel}><h2>Fuera de la vigencia del contrato</h2>
           <p>No es posible iniciar una jornada antes del ingreso o después de la finalización laboral. Consulta tu historial o solicita la revisión del contrato.</p>
         </section>}
