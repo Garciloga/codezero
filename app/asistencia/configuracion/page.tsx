@@ -19,7 +19,7 @@ function Check({ name, label, on }: { name: string; label: string; on?: boolean 
 export default async function ConfiguracionPage({ searchParams }: { searchParams: Promise<{ empresa?: string; politica?: string }> }) {
   const { empresa, politica } = await searchParams;
   const ctx = await asistenciaContext(empresa);
-  if (!ctx || !ctx.isManager) notFound();
+  if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
   const { supabase, organizationId: org, isAdmin } = ctx;
   const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }] = await Promise.all([
     supabase.from("tt_organization_settings").select("*").eq("organization_id", org).maybeSingle(),
