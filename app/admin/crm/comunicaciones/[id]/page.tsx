@@ -48,6 +48,10 @@ export default async function HarkatDraft({params,searchParams}:Params){
  }));
  const saveResult=sp.result;
  const recipientCount=frozen?await admin.from('harkat_communication_recipients').select('id',{count:'exact',head:true}).eq('campaign_id',id):null;
+ const selfTests=await admin.from('harkat_communication_test_sends')
+  .select('id,state,delivery_state,provider_message_id,created_at,accepted_at,delivered_at,bounced_at')
+  .eq('campaign_id',id).eq('actor_user_id',staff.user.id)
+  .order('created_at',{ascending:false}).limit(12);
  const queueEnabled=process.env.HARKAT_BULK_QUEUE_ENABLED==='1';
  const jobs=frozen&&d.status!=='prepared'?await admin.from('harkat_communication_delivery_jobs')
    .select('id,state,delivery_state,delivered_at,bounced_at,complained_at,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(1001):null;
@@ -125,6 +129,24 @@ export default async function HarkatDraft({params,searchParams}:Params){
      </form>}
     </td></tr>)}
    </tbody></table></div>}
+  </section>
+  <section className="crm-card">
+   <h2>Comprobantes de pruebas a mi correo</h2>
+   <p className="crm-muted">Las pruebas se dirigen únicamente a {HARKAT_REPLY_TO}. «Aceptado» confirma el registro en Resend; «entregado» requiere un webhook firmado. Un rebote no significa que se haya abierto el mensaje.</p>
+   {selfTests.error?<p role="alert">No está disponible el historial de pruebas. Revisa la migración de comprobantes de prueba.</p>:
+    !selfTests.data?.length?<p className="crm-muted">Todavía no hay pruebas enviadas desde este borrador.</p>:
+    <div style={{overflowX:'auto'}}><table>
+     <thead><tr><th>Fecha</th><th>Envío</th><th>Entrega</th><th>Comprobante</th></tr></thead>
+     <tbody>{selfTests.data.map(t=><tr key={t.id}>
+      <td>{new Date(t.created_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'})}</td>
+      <td>{t.state==='accepted'?'Aceptado por proveedor':t.state==='uncertain'?'Requiere conciliación':'En proceso'}</td>
+      <td>{t.delivery_state==='delivered'?'Entregado':t.delivery_state==='bounced'?'Rebotó':
+       t.delivery_state==='complained'?'Queja':t.delivery_state==='failed'?'Falló':
+       t.delivery_state==='suppressed'?'Suprimido':t.delivery_state==='delayed'?'Retrasado':
+       t.delivery_state==='sent'?'Enviado por proveedor':'Sin evento de entrega todavía'}</td>
+      <td><small>{t.provider_message_id??'Pendiente'}</small></td>
+     </tr>)}</tbody>
+    </table></div>}
   </section>
   <section className="crm-card">
    <h2>Preparar destinatarios</h2>
