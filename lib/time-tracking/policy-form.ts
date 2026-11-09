@@ -64,9 +64,32 @@ export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: stri
   const rr = { interval: (f.roundingInterval || p.rounding.clockIn.interval) as AttendancePolicy["rounding"]["clockIn"]["interval"], direction: (f.roundingDirection || p.rounding.clockIn.direction) as AttendancePolicy["rounding"]["clockIn"]["direction"] };
   p.rounding = { clockIn: rr, clockOut: previous ? p.rounding.clockOut : rr,
     breaks: previous ? p.rounding.breaks : { interval: "NONE", direction: "NEAREST_SYMMETRIC" } };
-  const types = [];
-  if (b(f.mealEnabled)) { const mn = n(f.mealMin, 30); types.push({ code: "COMIDA", kind: "UNPAID_MEAL" as const, minMinutes: mn, maxMinutes: n(f.mealMax, 60), windowStartAfterMins: 120, windowEndAfterMins: 360, required: true, requiredAfterWorkedMins: n(f.mealRequiredAfter, 360), lockoutEarlyReturn: b(f.mealLockout), autoDeductIfMissing: b(f.mealAutoDeduct) }); }
-  if (b(f.restEnabled)) types.push({ code: "DESCANSO", kind: "PAID_REST" as const, minMinutes: n(f.restMin, 10), maxMinutes: n(f.restMax, 15), windowStartAfterMins: 0, windowEndAfterMins: 1440, required: false, requiredAfterWorkedMins: 0, lockoutEarlyReturn: false, autoDeductIfMissing: false });
+  const currentMeal = p.breakMeal.types.find(t=>t.kind==="UNPAID_MEAL");
+  const currentRest = p.breakMeal.types.find(t=>t.kind==="PAID_REST");
+  const types: AttendancePolicy["breakMeal"]["types"] = [];
+  if (b(f.mealEnabled)) {
+    const mn = n(f.mealMin, 30);
+    types.push({ ...currentMeal, code: currentMeal?.code ?? "COMIDA", kind: "UNPAID_MEAL",
+      minMinutes: mn, maxMinutes: n(f.mealMax, 60),
+      windowStartAfterMins: currentMeal?.windowStartAfterMins ?? 120,
+      windowEndAfterMins: currentMeal?.windowEndAfterMins ?? 360,
+      required: currentMeal?.required ?? true,
+      requiredAfterWorkedMins: n(f.mealRequiredAfter, 360),
+      lockoutEarlyReturn: b(f.mealLockout), autoDeductIfMissing: b(f.mealAutoDeduct) });
+  }
+  if (b(f.restEnabled)) types.push({
+    ...currentRest, code: currentRest?.code ?? "DESCANSO", kind: "PAID_REST",
+    minMinutes: n(f.restMin, 10), maxMinutes: n(f.restMax, 15),
+    windowStartAfterMins: currentRest?.windowStartAfterMins ?? 0,
+    windowEndAfterMins: currentRest?.windowEndAfterMins ?? 1440,
+    required: currentRest?.required ?? false,
+    requiredAfterWorkedMins: currentRest?.requiredAfterWorkedMins ?? 0,
+    lockoutEarlyReturn: currentRest?.lockoutEarlyReturn ?? false,
+    autoDeductIfMissing: currentRest?.autoDeductIfMissing ?? false
+  });
+  if(previous) for(const other of p.breakMeal.types) {
+    if(other!==currentMeal && other!==currentRest) types.push(other);
+  }
   p.breakMeal = { types };
   p.overtime = { ...p.overtime, regime: (f.overtimeRegime || p.overtime.regime) as AttendancePolicy["overtime"]["regime"],
     dailyThresholdMinutes: nullableMinutes(f.dailyOvertimeAfter, p.overtime.dailyThresholdMinutes),
