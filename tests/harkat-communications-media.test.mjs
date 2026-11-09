@@ -77,7 +77,7 @@ test('Uploads and editing are strictly owner-scoped; content is stored privately
 
 test('Plain-text alternative reads like a normal email without editor-only markup',()=>{
  const rendered=renderHarkatEmail({
-  body:'**Hola**, _equipo_\\n[Conoce Garciloga](https://garciloga.com)\\n[[imagen:img-abc123]]',
+  body:'**Hola**, _equipo_\n[Conoce Garciloga](https://garciloga.com)\n[[imagen:img-abc123]]',
   category:'service_notice',
   attachments:[{filename:'foto.png',mime_type:'image/png',is_inline:true,content_id:'img-abc123'}]
  });
@@ -86,5 +86,5 @@ test('Plain-text alternative reads like a normal email without editor-only marku
  assert.ok(rendered.text.includes('[Imagen adjunta: foto.png]'));
  assert.ok(!rendered.text.includes('[[imagen:'));
  assert.ok(!rendered.text.includes('**Hola**'));
- assert.ok(rendered.text.includes('\\n'));
+ assert.ok(rendered.text.includes('\n'));
 });
