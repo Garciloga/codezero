@@ -7,7 +7,7 @@ declare
  v_contract uuid;v_case uuid;v_evidence uuid;v_final uuid;
  v_action jsonb;v_snapshot jsonb;v_result jsonb;
  v_original date;v_old_sessions bigint;v_new_sessions bigint;
- v_locked boolean:=false;v_forged boolean:=false;v_bypass boolean:=false;
+ v_locked boolean:=false;v_forged boolean:=false;v_bypass boolean:=false;v_spoof_resolved boolean:=false;
 begin
  select o.organization_id,o.user_id owner_id,m.user_id admin_id,
   e.user_id person_id,e.id employee_id,
@@ -44,6 +44,16 @@ begin
   'Corregir fecha inicial pese a jornadas anteriores registradas',false);
  v_case:=(v_result->>'caseId')::uuid;
  if v_case is null then raise exception 'QA_CASE_MISSING: %',v_result;end if;
+ begin
+   update public.hr_contract_reconciliation_cases
+     set status='RESOLVED',resolved_by=v.owner_id,resolved_at=now(),
+       resolution_note='Intento fraudulento de declarar una fecha corregida'
+     where organization_id=v.organization_id and id=v_case;
+ exception when check_violation then
+   v_spoof_resolved=sqlerrm like '%HR_RECON_RESOLVED_DATE_NOT_APPLIED%';
+ end;
+ if not v_spoof_resolved then raise exception 'QA_SPOOFED_RESOLVED_CASE_ACCEPTED';end if;
+
  v_result:=public.hr_capture_contract_reconciliation_evidence(
   v.organization_id,v_case,v.admin_id,
   'Existen jornadas anteriores a la fecha propuesta: evidencia conservada');
