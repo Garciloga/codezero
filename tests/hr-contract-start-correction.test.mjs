@@ -27,7 +27,9 @@ test("una corrección válida actualiza contrato, políticas y se audita",()=>{
  assert.match(sql,/insert into public.hr_employee_contract_activity/);
 });
 test("expediente incluye previsualización y conciliación",()=>{
- assert.match(ui,/Revisar impacto/);
- assert.match(ui,/Solicitar \/ aplicar corrección segura/);
+ const client=readFileSync("app/teams/[organizationId]/person/[userId]/contracts/contract-impact-preview.tsx","utf8");
+ assert.match(ui,/ContractImpactPreview/);
+ assert.match(client,/Revisar impacto/);
+ assert.match(client,/Solicitar \/ aplicar corrección segura/);
  assert.match(ui,/review_required:/);
 });
