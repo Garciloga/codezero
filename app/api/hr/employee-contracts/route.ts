@@ -1,0 +1,142 @@
+import {randomUUID,createHash} from "node:crypto";
+import {NextResponse} from "next/server";
+import {createAdminSupabase} from "../../../../lib/admin";
+import {companyContext} from "../../../../lib/company-server";
+import {isTrustedBrowserRequest} from "../../../../lib/security";
+import {isUuid} from "../../../../lib/workspace-sandbox";
+import {parseContractInput,isoDate} from "../../../../lib/hr/employee-contracts";
+
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+const BUCKET="hr-employee-contracts";
+const PDF="application/pdf";
+const DOCX="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const LIMIT=10*1024*1024;
+const dateUpper=(d:string|null)=>d??"9999-12-31";
+function back(req:Request,org:string,userId:string,result:string){
+  const target=new URL("/teams/"+encodeURIComponent(org)+"/person/"+encodeURIComponent(userId)+"/contracts",req.url);
+  target.searchParams.set("result",result);
+  return NextResponse.redirect(target,303);
+}
+function termsRow(contractId:string,org:string,versionNo:number,by:string,
+  p:ReturnType<typeof parseContractInput>){
+  return {organization_id:org,contract_id:contractId,version_no:versionNo,effective_date:p.effectiveDate,
+    change_type:p.changeType,job_title:p.jobTitle,job_level:p.jobLevel,department:p.department,
+    legal_entity:p.legalEntity,work_location:p.workLocation,working_hours_per_week:p.hoursPerWeek,
+    working_days:p.workingDays,probation_ends_on:p.probationEndsOn,
+    compensation_amount:p.compensationAmount,compensation_currency:p.compensationCurrency,
+    compensation_frequency:p.compensationFrequency,notes:p.notes,created_by:by};
+}
+export async function POST(req:Request){
+  if(!isTrustedBrowserRequest(req))return Response.json({error:"INVALID_ORIGIN"},{status:403});
+  const url=new URL(req.url), org=url.searchParams.get("organizationId")||"";
+  if(!isUuid(org))return Response.json({error:"NOT_FOUND"},{status:404});
+  const session=await companyContext(org);
+  if(!session||!session.manager)return Response.json({error:"FORBIDDEN"},{status:403});
+  const data=await req.formData().catch(()=>null);
+  if(!data)return Response.json({error:"INVALID_FORM"},{status:400});
+  const userId=String(data.get("employee_user_id")||"");
+  if(!isUuid(userId))return Response.json({error:"INVALID_EMPLOYEE"},{status:400});
+  const admin=createAdminSupabase();
+  const {data:member,error:memberError}=await admin.from("organization_memberships")
+    .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
+  if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
+  const action=String(data.get("action")||"");
+  if(!["create","conditions","upload"].includes(action))return back(req,org,userId,"invalid");
+
+  try{
+    if(action==="create"){
+      const input=parseContractInput(data,"create");
+      const {data:prior,error:priorError}=await admin.from("hr_employee_contracts")
+        .select("started_on,ended_on").eq("organization_id",org).eq("user_id",userId);
+      if(priorError)throw Error("CONTRACTS_UNAVAILABLE");
+      // Dos contratos consecutivos sí, dos contratos simultáneos nunca.
+      if((prior??[]).some(c=>c.started_on<=dateUpper(input.endDate) && input.startDate<=dateUpper(c.ended_on)))
+        return back(req,org,userId,"overlap");
+      const {data:attendance}=await admin.from("tt_employees").select("id")
+        .eq("organization_id",org).eq("user_id",userId).maybeSingle();
+      const {data:created,error}=await admin.from("hr_employee_contracts")
+        .insert({organization_id:org,user_id:userId,tt_employee_id:attendance?.id??null,
+          started_on:input.startDate,ended_on:input.endDate,contract_type:input.contractType,
+          country_code:input.countryCode,contract_status:"ACTIVE",created_by:session.user.id})
+        .select("id").single();
+      if(error||!created)throw Error("CONTRACT_CREATE_FAILED");
+      const {error:versionError}=await admin.from("hr_employee_contract_versions")
+        .insert(termsRow(created.id,org,1,session.user.id,input));
+      if(versionError){
+        await admin.from("hr_employee_contracts").delete().eq("organization_id",org).eq("id",created.id);
+        throw Error("VERSION_CREATE_FAILED");
+      }
+      const {error:auditError}=await admin.from("hr_employee_contract_activity")
+        .insert({organization_id:org,contract_id:created.id,actor_id:session.user.id,action:"CREATED",
+          detail:{started_on:input.startDate,ended_on:input.endDate,job_title:input.jobTitle}});
+      if(auditError)throw Error("AUDIT_FAILED");
+      return back(req,org,userId,"created");
+    }
+
+    const contractId=String(data.get("contract_id")||"");
+    if(!isUuid(contractId))return back(req,org,userId,"invalid");
+    const {data:contract,error:contractError}=await admin.from("hr_employee_contracts")
+      .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
+      .eq("user_id",userId).eq("id",contractId).maybeSingle();
+    if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="conditions"){
+      // Se preservan todas las versiones previas; no se reescriben periodos efectivos.
+      const input=parseContractInput(data,"conditions");
+      if(input.startDate!==contract.started_on||input.endDate!==contract.ended_on ||
+         input.contractType!==contract.contract_type||input.countryCode!==contract.country_code)
+        return back(req,org,userId,"invalid");
+      const {data:previous,error:prevError}=await admin.from("hr_employee_contract_versions")
+        .select("version_no,effective_date").eq("organization_id",org).eq("contract_id",contractId)
+        .order("version_no",{ascending:false}).limit(1).maybeSingle();
+      if(prevError||!previous||input.effectiveDate<=previous.effective_date)
+        return back(req,org,userId,"chronology");
+      const {error:versionError}=await admin.from("hr_employee_contract_versions")
+        .insert(termsRow(contractId,org,previous.version_no+1,session.user.id,input));
+      if(versionError)throw Error("VERSION_CREATE_FAILED");
+      const {error:auditError}=await admin.from("hr_employee_contract_activity")
+        .insert({organization_id:org,contract_id:contractId,actor_id:session.user.id,
+          action:input.changeType==="PROMOTION"?"PROMOTED":"CONDITIONS_UPDATED",
+          detail:{effective_date:input.effectiveDate,job_title:input.jobTitle,version_no:previous.version_no+1}});
+      if(auditError)throw Error("AUDIT_FAILED");
+      return back(req,org,userId,"updated");
+    }
+
+    const file=data.get("contract_file");
+    if(!(file instanceof File)||file.size===0||file.size>LIMIT)return back(req,org,userId,"file");
+    if(![PDF,DOCX].includes(file.type))return back(req,org,userId,"file");
+    const bytes=Buffer.from(await file.arrayBuffer());
+    if(bytes.length!==file.size||bytes.length>LIMIT)return back(req,org,userId,"file");
+    const isPdf=bytes.subarray(0,5).toString("ascii")==="%PDF-";
+    const isDocx=bytes.subarray(0,4).toString("hex")==="504b0304";
+    if(!(file.type===PDF&&isPdf||file.type===DOCX&&isDocx))return back(req,org,userId,"file");
+    const versionId=String(data.get("version_id")||"");
+    if(versionId){
+      if(!isUuid(versionId))return back(req,org,userId,"invalid");
+      const {data:version}=await admin.from("hr_employee_contract_versions").select("id")
+        .eq("organization_id",org).eq("contract_id",contractId).eq("id",versionId).maybeSingle();
+      if(!version)return back(req,org,userId,"invalid");
+    }
+    const filename=file.name.replace(/[^a-z0-9._ -]/gi,"_").slice(0,240)||"contrato.pdf";
+    const objectPath=org+"/"+userId+"/"+contractId+"/"+randomUUID()+(file.type===PDF?".pdf":".docx");
+    const {error:uploadError}=await admin.storage.from(BUCKET).upload(objectPath,bytes,
+      {contentType:file.type,upsert:false,cacheControl:"private, no-store"});
+    if(uploadError)throw Error("UPLOAD_FAILED");
+    const {error:recordError}=await admin.from("hr_employee_contract_documents")
+      .insert({organization_id:org,contract_id:contractId,version_id:versionId||null,
+        object_path:objectPath,filename,mime_type:file.type,byte_size:file.size,
+        sha256:createHash("sha256").update(bytes).digest("hex"),uploaded_by:session.user.id});
+    if(recordError){
+      await admin.storage.from(BUCKET).remove([objectPath]);
+      throw Error("DOCUMENT_INDEX_FAILED");
+    }
+    const {error:auditError}=await admin.from("hr_employee_contract_activity")
+      .insert({organization_id:org,contract_id:contractId,actor_id:session.user.id,
+        action:"DOCUMENT_UPLOADED",detail:{filename,byte_size:file.size}});
+    if(auditError)throw Error("AUDIT_FAILED");
+    return back(req,org,userId,"uploaded");
+  }catch{
+    return back(req,org,userId,"error");
+  }
+}
