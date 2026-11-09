@@ -12,9 +12,9 @@ export default function CompanyMobileModeSetting({
  return <section className={styles.panel} id={'experiencia-movil-'+organizationId}
    aria-labelledby={'mobile-preference-title-'+organizationId}>
    <div className={styles.heading}>
-    <div><p className={styles.eyebrow}>EXPERIENCIA MÓVIL · EMPLEADOS</p>
+    <div><p className={styles.eyebrow}>MODALIDAD DE ACCESO · EMPLEADOS</p>
      <h2 id={'mobile-preference-title-'+organizationId}>Asignar experiencia a empleados</h2>
-     <p>La modalidad elegida es obligatoria para los empleados de <strong translate="no">{companyName}</strong> desde sus teléfonos. La elección es independiente para cada empresa.</p>
+     <p>La modalidad elegida es obligatoria para los empleados de <strong translate="no">{companyName}</strong> en cualquier dispositivo. La elección es independiente para cada empresa.</p>
     </div>
     <span className={styles.selection}>Actual: {current==='classic'?'Clásico':'Pocket'}</span>
    </div>
