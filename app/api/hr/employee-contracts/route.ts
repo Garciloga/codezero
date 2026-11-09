@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,23 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="correct_start"||action==="preview_start"){
+      const date=String(data.get("new_start_date")??"");
+      const reason=String(data.get("correction_reason")??"").trim();
+      if(!isoDate(date)||reason.length<10||reason.length>500)
+        return back(req,org,userId,"invalid");
+      const {data:result,error:correctionError}=await admin.rpc("hr_correct_first_contract_start",{
+        p_org:org,p_contract:contractId,p_actor:session.user.id,
+        p_new_start:date,p_reason:reason,p_dry_run:action==="preview_start"
+      });
+      if(correctionError||!result)throw Error("CONTRACT_CORRECTION_FAILED");
+      const status=(result as {status?:string}).status;
+      if(status==="REVIEW_REQUIRED")return back(req,org,userId,"review_required");
+      if(status==="APPLIED")return back(req,org,userId,"corrected");
+      if(status==="SAFE")return back(req,org,userId,"correction_safe");
+      return back(req,org,userId,"unchanged");
+    }
 
     if(action==="conditions"){
       // Se preservan todas las versiones previas; no se reescriben periodos efectivos.
