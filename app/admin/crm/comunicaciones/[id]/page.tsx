@@ -20,6 +20,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
 type Params={params:Promise<{id:string}>;searchParams:Promise<{result?:string}>};
 type Attachment={id:string;filename:string;mime_type:string;file_size:number;storage_path:string;is_inline:boolean;content_id:string|null};
+type DeliveryRow={id:string;state:string;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null}|{email:string;contact_name:string|null}[]|null};
 export default async function HarkatDraft({params,searchParams}:Params){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
@@ -49,7 +50,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  const recipientCount=frozen?await admin.from('harkat_communication_recipients').select('id',{count:'exact',head:true}).eq('campaign_id',id):null;
  const queueEnabled=process.env.HARKAT_BULK_QUEUE_ENABLED==='1';
  const jobs=frozen&&d.status!=='prepared'?await admin.from('harkat_communication_delivery_jobs')
-   .select('state').eq('campaign_id',id).limit(1001):null;
+   .select('id,state,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(1001):null;
  const jobCounts=(jobs?.data??[]).reduce<Record<string,number>>((a,j)=>({...a,[j.state]:(a[j.state]??0)+1}),{});
  const testEnabled=Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
  return <main className="wrap crm-x crm-owner-ui">
@@ -171,6 +172,26 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </form>}
    </>:<p className="crm-muted">Primero prepara una lista de destinatarios verificados.</p>}
   </section>
+  {jobs&&<section className="crm-card">
+   <h2>Historial individual de destinatarios</h2>
+   <p className="crm-muted">Cada contacto recibe su propio correo. «Aceptado» solo confirma que Resend recibió la solicitud; no certifica entrega ni lectura.</p>
+   {jobs.error?<p role="alert">No se pudo consultar el historial de salida.</p>:
+    !(jobs.data??[]).length?<p>Sin trabajos de entrega todavía.</p>:
+    <div style={{overflowX:'auto'}}><table>
+     <thead><tr><th>Destinatario</th><th>Estado</th><th>Fecha de aceptación</th><th>Comprobante</th></tr></thead>
+     <tbody>{((jobs.data??[]) as unknown as DeliveryRow[]).slice(0,40).map(j=>{
+      const recipient=Array.isArray(j.harkat_communication_recipients)?j.harkat_communication_recipients[0]:j.harkat_communication_recipients;
+      return <tr key={j.id}>
+       <td>{recipient?.email??'Contacto no disponible'}<small className="crm-muted" style={{display:'block'}}>{recipient?.contact_name??''}</small></td>
+       <td>{j.state==='accepted'?'Aceptado por Resend':j.state==='queued'||j.state==='retry'?'Pendiente':j.state==='suppressed'?'Excluido':j.state==='claimed'?'Intento en curso':j.state==='uncertain'?'Conciliación requerida':j.state}</td>
+       <td>{j.accepted_at?new Date(j.accepted_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'—'}</td>
+       <td><small>{j.provider_message_id??j.last_error_code??'—'}</small></td>
+      </tr>;
+     })}</tbody>
+    </table></div>}
+   {(jobs.data?.length??0)>40&&<p className="crm-muted">Mostrando los primeros 40 registros. En futuros bloques se añadirá paginación completa y exportación auditada.</p>}
+   {(jobs.data?.length??0)>1000&&<p role="alert">El resumen de estados podría ser parcial: la consulta alcanzó su límite de seguridad.</p>}
+  </section>}
   <section className="crm-card">
    <h2>Prueba de entrega corporativa</h2>
    <p className="crm-muted">La prueba se enviará únicamente a <strong>{HARKAT_REPLY_TO}</strong>, desde el mismo remitente. Nunca utilizará destinatarios de Harkat. La aceptación de Resend no equivale a entrega confirmada.</p>
