@@ -22,8 +22,8 @@ export default async function PocketModulos(){
  return <main className="wrap mobile-lab-page">
   <div className={s.workday}>
    <header className={s.heading}>
-    <Link prefetch={false} className={s.backLink} href="/mobile">← Inicio Pocket</Link>
-    <p className={s.overline}>GARCILOGA POCKET · ORGANIZA TU ESPACIO</p>
+    <Link prefetch={false} className={s.backLink} href="/mobile"><span aria-hidden="true">←</span> Inicio Pocket</Link>
+    <p className={s.overline}>Garciloga Pocket · Organiza tu espacio</p>
     <h1>Módulos</h1>
     <p>Encuentra las herramientas que necesitas. Los accesos empresariales respetan el plan, tu organización y tus permisos.</p>
    </header>
