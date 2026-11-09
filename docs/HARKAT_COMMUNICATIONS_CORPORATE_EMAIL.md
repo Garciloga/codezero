@@ -1,0 +1,86 @@
+# Harkat · Comunicaciones con correo corporativo (PR #666)
+
+## Propósito
+
+Permitir al propietario redactar mensajes que parezcan correos personales normales,
+con asunto, negritas, cursivas, enlaces HTTPS, imágenes incrustadas y adjuntos.
+Sin banners forzados ni píxeles de tracking. La segmentación comercial del CRM
+(clientes, prospectos, perdidos y churn) sigue siendo independiente del formato.
+
+## Remitente oficial
+
+- `From: Isaac García <isaac.garciloga@garciloga.com>`
+- `Reply-To: isaac.garciloga@garciloga.com`
+- Resend `garciloga.com` aparece **verified** y **sending enabled** al 9-nov-2026.
+- La recepción en Resend está desactivada: esto **no es un error** si Zoho u
+  otro proveedor maneja el MX del dominio y la dirección puede recibir.
+- No reemplazar ni añadir MX de Resend solo para habilitar la salida.
+- Verificar una prueba real de respuesta desde Gmail/Outlook a la bandeja de Zoho.
+- El dominio verificado permite remitentes con ese dominio, pero no certifica
+  por sí solo la disponibilidad del buzón para recepción.
+
+## Módulos y datos nuevos
+
+- `app/admin/crm/comunicaciones`: editor y preview de audiencia.
+- `app/admin/crm/comunicaciones/[id]`: edición y adjuntos de borradores.
+- `lib/harkat/communications-email.mjs`: renderer de HTML escapado y `cid:`.
+- `lib/harkat/communications-resend-adapter.mjs`: contrato de entrega futura
+  con `from`, `reply_to`, adjuntos base64 e idempotencia.
+- `harkat_communication_attachments`: metadatos asociados a borradores.
+- Bucket **privado** `harkat-communication-attachments` en Supabase Storage.
+- No se permite acceder por URL pública a los adjuntos. La vista privada genera
+  enlaces temporales para imágenes solo tras autorizar al propietario.
+
+## Límites provisionales de los adjuntos
+
+- 3 MiB por archivo, 10 archivos, hasta 18 MiB por borrador.
+- PDF, PNG, JPEG, GIF, WebP, TXT, CSV, DOCX, XLSX y PPTX.
+- Se validan MIME, extensión y cabecera binaria.
+- No se aceptan HTML, SVG, ejecutables ni formatos Office con macros.
+- Los adjuntos permanecen privados, no incluidos en ninguna campaña ni envío.
+- El cuerpo puede contener marcas `[[imagen:img-...]]`; el renderer solo
+  genera `src=cid:...` para imágenes realmente asociadas al borrador.
+- No hay escaneo antivirus conectado: debe instalarse antes de admitir archivos
+  de fuentes no confiables o ampliar tamaños o formatos.
+
+## Configuración requerida (sin publicar secretos)
+
+El API REST de Resend emplea la variable de servidor `RESEND_API_KEY`.
+No usar `NEXT_PUBLIC_` ni pegar llaves en chats, issues, commits o páginas.
+Si se necesita una llave dedicada, crear una con permiso exclusivo de envío
+y restringida al dominio desde el panel de Resend; guardarla en variables de
+entorno de Vercel solo para el servidor.
+
+El adaptador se niega a contactar al proveedor si falta cualquiera de:
+- `HARKAT_EMAIL_SEND_MODE=resend`
+- `HARKAT_EMAIL_SENDING_APPROVED=1`
+- `RESEND_API_KEY`
+- Identificador de trabajo y autorización registrada por el sistema.
+
+**NO activar estos flags todavía.** El adaptador no tiene en este PR
+un worker que se llame a sí mismo: son preparativos para el envío futuro,
+no una función de envío disponible al usuario.
+
+## Antes de habilitar la entrega real
+
+1. Aplicar y verificar las migraciones de borradores y adjuntos en un entorno
+   autorizado; revisar el bucket como privado y sin policies abiertas.
+2. Crear outbox idempotente, estados, logs y métricas; registrar bounces.
+3. Proveer botón de prueba dirigido **solo** al propietario y validar
+   SPF/DKIM, respuesta en Zoho y render en Gmail/Outlook/móvil.
+4. Los emails comerciales deben llevar consentimiento documentado, razón social
+   y mecanismo de baja verificable. No omitir la baja para parecer personales.
+5. Bloquear envíos a archivados, suprimidos, correos sin permiso, duplicados
+   y contactos fuera del segmento, verificando **antes de cada despacho**.
+6. Considerar límites reales del plan Resend (plan Free anunciado como
+   100 correos/día y 3,000/mes; verificar la cuota disponible del usuario).
+   Sin recurrir a una suscripción de pago sin aprobación.
+7. Revalidar enlaces, documentos, antivirus/escaneo y preferencias si se
+   expone a empleados; mantener acceso owner-only en esta fase.
+
+## Pruebas y despliegue
+
+- `node --test tests/harkat-communications-*.test.mjs`
+- `npm run typecheck`
+- `npm run build` y preview funcional (requerirá las migraciones instaladas).
+- No enviar correos ni modificar producción por solo abrir el PR.
