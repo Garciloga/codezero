@@ -58,6 +58,9 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <p className="crm-sub">Redacta correos naturales con imágenes y adjuntos. Cada etapa indica si el contenido es borrador, está preparado o tiene un trabajo de entrega programado.</p></div>
    <nav className="crm-links"><Link href="/admin/crm/comunicaciones">Volver al centro</Link></nav>
   </header>
+  {saveResult==='pause'&&<p className="crm-card" role="status">Campaña pausada: no se seleccionarán nuevos destinatarios mientras permanezca así.</p>}
+  {saveResult==='resume'&&<p className="crm-card" role="status">Campaña reanudada. El motor solo operará si está activado y el destinatario sigue siendo elegible.</p>}
+  {saveResult==='pause_failed'&&<p className="crm-card" role="alert">No se pudo modificar la pausa. Revisa los permisos y el estado de la campaña.</p>}
   {saveResult==='queued'&&<p className="crm-card" role="status">Campaña programada en la cola, sin confirmación de envíos. Los envíos reales requieren otra activación independiente.</p>}
   {saveResult==='queue_failed'&&<p className="crm-card" role="alert">No se pudo programar la campaña. Revisa los destinatarios y su estado actual.</p>}
   {saveResult==='invalid_schedule'&&<p className="crm-card" role="alert">La fecha programada no es válida. Utiliza la hora de Ciudad de México.</p>}
@@ -159,6 +162,13 @@ export default async function HarkatDraft({params,searchParams}:Params){
      <strong> Excluidos:</strong> {jobCounts.suppressed??0} ·
      <strong> Por conciliar:</strong> {(jobCounts.uncertain??0)+(jobCounts.claimed??0)}</p>
     <p className="crm-muted">Aceptado por Resend no significa entregado. Si hay trabajos por conciliar, no se reenvían automáticamente.</p>
+    {['queued','paused'].includes(d.status)&&<form method="post" action="/api/admin/crm/comunicaciones/pausar">
+     <input type="hidden" name="campaign_id" value={id}/>
+     <button className="btn secondary" name="action" value={d.status==='queued'?'pause':'resume'} type="submit">
+      {d.status==='queued'?'Pausar esta campaña':'Reanudar esta campaña'}
+     </button>
+     <p className="crm-muted">Pausar detiene nuevas selecciones del motor de entrega. No revierte correos ya aceptados ni garantiza cancelar una solicitud que esté en tránsito.</p>
+    </form>}
    </>:<p className="crm-muted">Primero prepara una lista de destinatarios verificados.</p>}
   </section>
   <section className="crm-card">
