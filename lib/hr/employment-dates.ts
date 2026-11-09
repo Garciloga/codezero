@@ -29,3 +29,25 @@ export function rangeCovered(start:string,end:string,windows:EmploymentWindow[])
   }
   return false;
 }
+
+/** Último día realmente cubierto por contrato entre el inicio del mes y el corte.
+ * Permite consultar un mes de baja o de recontratación sin simular días posteriores. */
+export function lastCoveredDayInMonth(
+ month:string,through:string,windows:EmploymentWindow[]
+):string|null{
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!isoDate(through)||
+    through.slice(0,7)<month)return null;
+ const beginning=month+"-01";
+ const endOfMonth=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0))
+   .toISOString().slice(0,10);
+ const ceiling=through<endOfMonth?through:endOfMonth;
+ if(ceiling<beginning)return null;
+ let last:string|null=null;
+ for(const w of windows){
+   if(!isoDate(w.start)||(w.end!==null&&(!isoDate(w.end)||w.end<w.start)))continue;
+   const first=w.start>beginning?w.start:beginning;
+   const end=w.end&&w.end<ceiling?w.end:ceiling;
+   if(first<=end&&(!last||end>last))last=end;
+ }
+ return last;
+}
