@@ -47,6 +47,7 @@ export async function POST(req:Request){
  if(!file||typeof file==='string'||typeof file.arrayBuffer!=='function')
   return location(id,'invalid_file',req);
  const placement=String(form.get('placement')??'attachment');
+ if(placement!=='attachment'&&placement!=='inline')return location(id,'invalid_file',req);
  const name=file.name.split(/[\\/]/).pop()?.replace(/[\u0000-\u001f\u007f]/g,'').trim()||'';
  if(!validHarkatFileMetadata({...file,name,size:file.size,type:file.type},placement))
   return location(id,'invalid_file',req);
