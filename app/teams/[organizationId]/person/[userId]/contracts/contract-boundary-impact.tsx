@@ -18,6 +18,13 @@ type BoundaryImpact={
   dayCount:number;truncated:boolean;
   days:Array<{date:string;sessions:number;timecards:number;workedMinutes:number;
     approvedCards:number;lockedCards:number}>};
+ closure?:{
+   status:string;
+   actions?:Array<{actionCode:string;status:string;proposalCount?:number;postedCount?:number}>;
+   issues?:Array<{code:string;actionCode?:string;proposalCount?:number;postedCount?:number;days?:number;count?:number}>;
+   signedDocumentCount?:number;workDaysBeforeNewStart?:number;
+   autoFinalizationAllowed?:boolean;legalCertificationProvided?:boolean;
+ };
  automaticPostingAllowed?:boolean;
  requiresPolicyAndLegalReview?:boolean;
 };
@@ -106,6 +113,49 @@ export function ContractBoundaryImpact({
        {value.attendance?.truncated&&<p className={ui.impactError}>
          Se muestran los primeros 90 días con evidencia; el recuento total es completo.
        </p>}
+     </details>}
+     {value.closure&&<details className={ui.details} open>
+       <summary>Estado de conciliación y requisitos de cierre</summary>
+       <p className={ui.muted}>Evaluación:
+         <strong> {value.closure.status==="READY_FOR_SAFE_RETRY"
+           ?"Se puede reintentar la ruta segura"
+           :"Hay pendientes de revisión o de aplicación"}</strong>.
+         Esta evaluación no certifica el cumplimiento legal y no modifica la fecha de ingreso.</p>
+       {(value.closure.actions?.length??0)>0&&
+         <ul className={ui.audit}>{value.closure.actions?.map(a=>
+           <li key={a.actionCode}>
+             <strong>{a.actionCode.replaceAll("_"," ")}</strong>
+             {" · "+({
+               PENDING_REVIEW:"Pendiente de revisión",
+               PENDING_APPLICATION:"Pendiente de contabilización",
+               REVIEWED_AND_POSTED:"Revisado y aplicado",
+               REVIEWED:"Revisado"
+             } as Record<string,string>)[a.status]}
+             {a.proposalCount!==undefined&&<p className={ui.muted}>
+               Propuestas: {fmt(a.proposalCount)} · Aplicadas: {fmt(a.postedCount)}
+             </p>}
+           </li>)}</ul>}
+       {(value.closure.issues?.length??0)>0&&
+         <ul className={ui.audit}>{value.closure.issues?.map((issue,i)=>
+           <li key={issue.code+i}>
+             <strong>{({
+               REVIEW_PENDING:"Falta revisar el hallazgo",
+               UNPOSTED_PROPOSALS:"Existen propuestas pendientes de aplicación",
+               CONTRACT_DOCUMENTS_REQUIRE_LEGAL_REVIEW:"Requiere revisar documentos laborales originales",
+               RECORDED_WORK_BEFORE_NEW_HIRE_DATE:"Existen jornadas anteriores a la fecha de ingreso propuesta",
+               SAFE_DATE_CHANGE_BLOCKED:"La corrección automática sigue bloqueada por evidencia histórica",
+               CAPTURE_DIAGNOSIS:"Falta capturar el diagnóstico"
+             } as Record<string,string>)[issue.code]??issue.code}</strong>
+             {issue.actionCode&&<p className={ui.muted}>
+               {issue.actionCode.replaceAll("_"," ")}
+             </p>}
+             {issue.days!==undefined&&<p className={ui.muted}>
+               Días con trabajo registrado: {fmt(issue.days)}
+             </p>}
+           </li>)}</ul>}
+       <p className={ui.muted}>Los fichajes, saldos históricos, firmas y documentos
+         permanecen intactos. El cierre exige la revisión legal y las comprobaciones
+         pendientes; no se realizará automáticamente.</p>
      </details>}
      <p className={ui.muted}><strong>Solo diagnóstico.</strong> No se han concedido,
        descontado ni trasladado días u horas. Cualquier compensación requiere contrastar
