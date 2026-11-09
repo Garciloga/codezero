@@ -467,3 +467,27 @@ Vercel Preview para este proyecto, activación exclusiva de prueba
 de propietario, test autenticado en la interfaz real y comprobación
 de correo/respaldos en Zoho. Nunca activar envío masivo como parte
 de esta prueba.
+
+
+### Finalización de una campaña completamente procesada
+
+Se añadió `20261110211000_harkat_communications_completion.sql`:
+`harkat_finalize_ready_communications` cierra en
+`completed` solamente campañas `queued` que tienen al menos
+un destinatario y cuyos trabajos están todos en estado
+`accepted` o `suppressed`. Una campaña con `queued`,
+`retry`, `claimed` o `uncertain` sigue abierta
+y no se marca como finalizada.
+
+El motor invoca esa función después de cada lote, también
+si no hay nuevos destinatarios reclamados, para reparar
+interrupciones previas del proceso. El panel muestra
+«Distribución procesada», no «Todos entregados»:
+un acuse de Resend es diferente de un evento de entrega
+al servidor destinatario.
+
+La migración se aplicó únicamente a QA. Se probó con datos
+sintéticos en una transacción que terminó con `ROLLBACK`:
+una campaña con trabajo `accepted` pasó a `completed`;
+otra con trabajo `uncertain` permaneció `queued`.
+No se invocó ningún servicio de envío externo.
