@@ -34,6 +34,7 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   exception_pending:"No se puede cerrar: faltan revisiones o hay compensaciones sin aplicación confirmada.",
   exception_independence_required:"Se requiere un propietario diferente de quien solicitó la corrección.",
   exception_not_eligible:"Este caso no cumple las condiciones para una excepción. Revisa las acciones o utiliza la ruta de corrección segura.",
+  compensation_disposition_required:"Existen compensaciones autorizadas; esta solicitud no puede rechazarse ni reintentarse sin completar su disposición auditada.",
   evidence_captured:"Se guardó un diagnóstico inmutable de conciliación, con su huella digital y acciones de revisión.",
   evidence_existing:"La evidencia no cambió desde la captura anterior; se conservó el mismo diagnóstico.",
   review_recorded:"Se registró tu revisión. Los documentos y movimientos originales permanecen intactos.",
