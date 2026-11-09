@@ -34,10 +34,10 @@ test('Marketing does not interpret a CRM email as consent, respects opt-out and 
  assert.equal(x.missingConsent,1);
  assert.equal(x.eligible.length,0);
  x=previewHarkatAudience({...base,audience:'prospects',category:'marketing',
-  preferences:[{email:'ventas@example.com',marketing_opt_in_at:'2026-11-01',marketing_opt_out_at:null,blocked_at:null}]});
+  preferences:[{email:'ventas@example.com',marketing_opt_in_at:'2026-11-01',marketing_consent_source:'confirmed_signup',marketing_opt_out_at:null,blocked_at:null}]});
  assert.deepEqual(x.eligible.map(y=>y.email),['ventas@example.com']);
  x=previewHarkatAudience({...base,audience:'prospects',category:'marketing',
-  preferences:[{email:'ventas@example.com',marketing_opt_in_at:'2026-11-01',marketing_opt_out_at:'2026-11-03',blocked_at:null}]});
+  preferences:[{email:'ventas@example.com',marketing_opt_in_at:'2026-11-01',marketing_consent_source:'confirmed_signup',marketing_opt_out_at:'2026-11-03',blocked_at:null}]});
  assert.equal(x.eligible.length,0);
 });
 test('Archived records and blocked recipients are excluded; urgent category is client-only',()=>{
