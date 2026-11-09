@@ -56,7 +56,7 @@ const MX_TIERS: Tier[] = [
   { min_years: 26, max_years: 30, annual_entitlement: 30 },
 ];
 const CUSTOM_TIERS: Tier[] = [{ min_years: 0, max_years: 100, annual_entitlement: 15 }];
-const counted = new Set(["VACATION_STATUTORY", "PERSONAL_PTO", "SICK_LEAVE_COMPANY", "COMP_TIME_USED"]);
+const counted = new Set(["VACATION_STATUTORY", "PERSONAL_PTO", "SICK_LEAVE_COMPANY"]);
 const num = (v: string) => Number(v);
 const validInteger = (v: number, lo: number, hi: number) => Number.isInteger(v) && v >= lo && v <= hi;
 const on = (v: unknown, fallback: boolean) => typeof v === "boolean" ? v : fallback;
@@ -261,7 +261,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       </label>
       <div className={s.formHelp}>
         <button type="button" className={s.primary} disabled={!sourceId || saving} onClick={useTemplate}>Copiar para personalizar</button>
-        <p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista.</p>
+        <p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista. Las transferencias de saldo requieren conciliación.</p>
       </div>
     </div>}
     <form className={s.form} onSubmit={e => void submit(e)}>
@@ -347,10 +347,10 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <div className={s.checkGrid}>
           <label><input type="checkbox" checked={carryover} onChange={e => setCarryover(e.target.checked)} /> Permitir transferencia al siguiente período</label>
           <label><input type="checkbox" checked={neverExpire} onChange={e => { setNeverExpire(e.target.checked); if (e.target.checked) setExpiryMonths("0"); }} /> No caducar derechos</label>
-          <label><input type="checkbox" checked={negative} onChange={e => setNegative(e.target.checked)} /> Permitir saldo negativo (requiere habilitación del libro mayor; guardar no lo concede)</label>
+          <label><input type="checkbox" checked={negative} disabled onChange={e => setNegative(e.target.checked)} /> Permitir saldo negativo (no disponible hasta certificación contable)</label>
         </div>
         <div className={s.two}>
-          {carryover && <label>Máximo transferible ({unit === "DAYS" ? "días" : "horas"})<input type="number" min="0" max="3650" value={maxCarryover} onChange={e => setMaxCarryover(e.target.value)} /></label>}
+          {carryover && <label>Límite de transferencia para RR. HH. ({unit === "DAYS" ? "días" : "horas"})<input type="number" min="0" max="3650" value={maxCarryover} onChange={e => setMaxCarryover(e.target.value)} /></label>}
           {!neverExpire && <label>Vencimiento después de (meses; 0 = sin caducidad)<input type="number" min="0" max="240" value={expiryMonths} onChange={e => setExpiryMonths(e.target.value)} /></label>}
           {negative && <label>Saldo negativo máximo<input type="number" min="0" max="365" value={maxNegative} onChange={e => setMaxNegative(e.target.value)} /></label>}
         </div>
