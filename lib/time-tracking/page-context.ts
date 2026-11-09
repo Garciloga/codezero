@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "../supabase-server";
+import {readWorkforcePermission} from "../workforce-permissions-server";
 
 /** Empresa activa con el módulo time_tracking para las páginas /asistencia. La autorización real sigue en RLS y en la API. */
 export async function asistenciaContext(requestedOrg?: string) {
@@ -16,6 +17,11 @@ export async function asistenciaContext(requestedOrg?: string) {
   const org = licensed.find(m => m.organization_id === requestedOrg) ?? licensed.find(m => m.organization_id === cookieOrg) ?? licensed[0];
   const { data: ctx } = await supabase.rpc("tt_my_context", { p_org: org.organization_id });
   const role = (ctx as { role?: string } | null)?.role ?? null;
+  if (!role) return null;
+  const [timeOffAccess,timeTrackingAccess]=await Promise.all([
+    readWorkforcePermission(org.organization_id,user.id,role,"time_off"),
+    readWorkforcePermission(org.organization_id,user.id,role,"time_tracking")
+  ]);
   const [{ data: orgRow }, { data: settings }] = await Promise.all([
     supabase.from("organizations").select("name").eq("id", org.organization_id).maybeSingle(),
     supabase.from("tt_organization_settings").select("default_timezone").eq("organization_id", org.organization_id).maybeSingle(),
@@ -24,6 +30,8 @@ export async function asistenciaContext(requestedOrg?: string) {
     supabase, userId: user.id, organizationId: org.organization_id as string, organizationName: (orgRow?.name as string) ?? "Empresa", timeZone: (settings?.default_timezone as string | undefined) ?? TT_DEFAULT_TIMEZONE,
     role, employeeId: (ctx as { employee_id?: string | null } | null)?.employee_id ?? null,
     isManager: ["owner", "admin", "manager", "supervisor"].includes(role ?? ""), isAdmin: role === "owner" || role === "admin",
+    canViewTimeOff:timeOffAccess.canView,canEditTimeOff:timeOffAccess.canEdit,
+    canViewTimeTracking:timeTrackingAccess.canView,canEditTimeTracking:timeTrackingAccess.canEdit,
     otherOrgs: licensed.filter(m => m.organization_id !== org.organization_id).map(m => m.organization_id as string),
   };
 }
