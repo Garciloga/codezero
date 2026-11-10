@@ -8,7 +8,7 @@ import {boundedForm} from '../../../../../../lib/bounded-form';
 import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {isHarkatAudience,isHarkatCategory} from '../../../../../../lib/harkat/communications-audience';
 import {getCompleteHarkatPreview} from '../../../../../../lib/harkat/communications-audience-server';
-import {isHarkatMailLanguage,isHarkatCountryCode,chooseHarkatGeoRecipients} from '../../../../../../lib/harkat/communications-geography';
+import {isHarkatMailLanguage,isHarkatCountryCode} from '../../../../../../lib/harkat/communications-geography';
 
 const back=(req:Request,id:string,result:string)=>
  NextResponse.redirect(new URL('/admin/crm/comunicaciones/'+id+'?result='+result,req.url),303);
