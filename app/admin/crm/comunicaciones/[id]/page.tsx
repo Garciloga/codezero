@@ -17,7 +17,7 @@ import {
 } from '../../../../../lib/harkat/communications-geography';
 import HarkatEmailEditor from '../email-editor';
 import {harkatSelfTestQaEnvironment} from '../../../../../lib/harkat/communications-test-qa';
-import {getCompleteHarkatPreview} from '../../../../../lib/harkat/communications-audience-server';
+import {getRemainingHarkatBatchPreview} from '../../../../../lib/harkat/communications-audience-server';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
@@ -40,7 +40,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  if(!isUuid(id))notFound();
  const admin=createAdminSupabase();
  const [draftResult,filesResult]=await Promise.all([
-  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,target_locale,target_country_code,created_by,status,recipient_count,run_after')
+  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,target_locale,target_country_code,batch_series_id,batch_number,created_by,status,recipient_count,run_after')
    .eq('id',id).eq('created_by',staff.user.id).maybeSingle(),
   admin.from('harkat_communication_attachments').select('id,filename,mime_type,file_size,storage_path,is_inline,content_id')
    .eq('campaign_id',id).order('created_at',{ascending:true}).limit(11)
@@ -51,10 +51,10 @@ export default async function HarkatDraft({params,searchParams}:Params){
  const frozen=d.status!=='draft';
  let audiencePreview:Awaited<ReturnType<typeof getCompleteHarkatPreview>>|null=null;
  if(!frozen&&isHarkatMailLanguage(d.target_locale))try{
-  audiencePreview=await getCompleteHarkatPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory,{
+  audiencePreview=await getRemainingHarkatBatchPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory,{
    language:d.target_locale,
    country:isHarkatCountryCode(d.target_country_code)?d.target_country_code:null
-  });
+  },d.batch_series_id,id);
  }catch{}
  const files=(filesResult.data??[]) as Attachment[];
  const inline=files.filter(x=>x.is_inline&&x.content_id);
@@ -208,7 +208,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </table></div>}
   </section>
   <section className="crm-card">
-   <h2>Preparar destinatarios</h2>
+   <h2>Preparar destinatarios · lote {d.batch_number}</h2>
    <p className="crm-muted">Preparar crea una lista congelada, sin enviar ningún mensaje ni consumir créditos de Resend. Revalida datos CRM, archivados, duplicados y permisos comerciales dentro de la base de datos.</p>
    {frozen?
     <>
@@ -220,7 +220,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </>:
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
-     <p>Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, se elegirán los primeros por correo electrónico en orden alfabético.</p>
+     <p>Disponibles sin repetir destinatarios de los lotes anteriores ({audiencePreview?.priorBatchRecipients??'sin verificar'} ya reservados en esta serie). Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, los siguientes lotes omitirán los contactos previamente reservados en esta misma serie.</p>
      <label>Máximo de destinatarios para esta campaña <input type="number" name="recipient_limit" min={1} max={100} step={1} defaultValue={100} required/></label>
      <p className="crm-muted">Los 100 son un máximo, no un mínimo. Solo se incluyen correos elegibles, no archivados, sin duplicados y con permiso comercial documentado cuando corresponde.</p>
      <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</button>
@@ -246,7 +246,13 @@ export default async function HarkatDraft({params,searchParams}:Params){
      <strong> Excluidos:</strong> {jobCounts.suppressed??0} ·
      <strong> Por conciliar:</strong> {(jobCounts.uncertain??0)+(jobCounts.claimed??0)}</p>
     <p className="crm-muted">Aceptado por Resend no significa entregado. Si hay trabajos por conciliar, no se reenvían automáticamente.</p>
-    {['queued','paused'].includes(d.status)&&<form method="post" action="/api/admin/crm/comunicaciones/pausar">
+    {['queued','completed'].includes(d.status)&&d.batch_number<100000&&
+    <form method="post" action="/api/admin/crm/comunicaciones/siguiente-lote">
+     <input type="hidden" name="source_campaign_id" value={id}/>
+     <button type="submit" className="btn secondary">Crear lote {d.batch_number+1} · siguientes hasta 100</button>
+     <p className="crm-muted">Crea un borrador con el mismo mensaje, idioma, país e imágenes/adjuntos privados. Excluye los correos ya reservados en lotes anteriores. No programa ni envía mensajes automáticamente.</p>
+    </form>}
+   {['queued','paused'].includes(d.status)&&<form method="post" action="/api/admin/crm/comunicaciones/pausar">
      <input type="hidden" name="campaign_id" value={id}/>
      <button className="btn secondary" name="action" value={d.status==='queued'?'pause':'resume'} type="submit">
       {d.status==='queued'?'Pausar esta campaña':'Reanudar esta campaña'}
