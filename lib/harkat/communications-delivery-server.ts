@@ -25,7 +25,8 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
  if(process.env.HARKAT_BULK_SEND_ENABLED!=='1'
   ||process.env.HARKAT_EMAIL_SEND_MODE!=='resend'
   ||process.env.HARKAT_EMAIL_SENDING_APPROVED!=='1'
-  ||!process.env.RESEND_API_KEY
+  ||!(process.env.HARKAT_RESEND_API_KEY||process.env.RESEND_API_KEY)
+  ||(process.env.VERCEL_ENV==='production'&&!process.env.HARKAT_RESEND_API_KEY)
   ||!process.env.HARKAT_UNSUBSCRIBE_SECRET
   ||!process.env.NEXT_PUBLIC_APP_URL)
   throw Error('HARKAT_BULK_SENDING_DISABLED');
