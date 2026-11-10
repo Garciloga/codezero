@@ -70,7 +70,7 @@ export async function POST(req:Request){
  const markers=[...source.body.matchAll(/\[\[imagen:([a-z0-9-]{1,64})\]\]/g)];
  if(markers.some(m=>!ids.has(m[1])))return url(req,'/admin/crm/comunicaciones/'+sourceId+'?result=unavailable');
  const nextBody=source.body.replace(/\[\[imagen:([a-z0-9-]{1,64})\]\]/g,
-  (_,cid:string)=>'[[imagen:'+ids.get(cid)+']]');
+  (_:string,cid:string)=>'[[imagen:'+ids.get(cid)+']]');
  const suffix=' · lote '+number;
  const title=source.title.replace(/ · lote \d+$/,'').slice(0,160-suffix.length)+suffix;
  const inserted=await admin.from('harkat_communication_campaigns').insert({
