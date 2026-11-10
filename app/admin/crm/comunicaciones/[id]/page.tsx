@@ -117,7 +117,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
   {saveResult==='none_eligible'&&<p className="crm-card" role="alert">No hay contactos con autorización verificable en este público. No se creó ninguna lista de envío.</p>}
   {saveResult==='eligibility_changed'&&<p className="crm-card" role="alert">Cambió la elegibilidad de algún contacto durante la preparación. No se guardó ninguna lista parcial.</p>}
   {saveResult==='audience_unavailable'&&<p className="crm-card" role="alert">No se pudo obtener toda la cartera. No se permite preparar una lista incompleta.</p>}
-  {saveResult==='audience_too_large'&&<p className="crm-card" role="alert">La audiencia supera 1,000 destinatarios. Se requiere paginación de lotes antes de prepararla.</p>}
+  {saveResult==='audience_too_large'&&<p className="crm-card" role="alert">La audiencia supera el máximo técnico de 10,000 registros por operación. Divide la selección en segmentos adicionales para poder prepararla.</p>}
   {saveResult==='updated'&&<p className="crm-card" role="status">Borrador actualizado. No se envió ningún correo.</p>}
   {saveResult==='created'&&<p className="crm-card" role="status">Borrador creado. Puedes añadir archivos e imágenes antes de enviar una prueba.</p>}
   {saveResult==='test_accepted'&&<p className="crm-card" role="status">Resend aceptó el correo de prueba dirigido exclusivamente a tu buzón corporativo. Comprueba la recepción y la apariencia en tu bandeja.</p>}
