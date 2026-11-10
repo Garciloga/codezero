@@ -241,7 +241,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
       {pageNumber>1&&<Link prefetch={false} className="btn secondary" href={pageHref(pageNumber-1)}>Anterior</Link>}
       <span>Página {pageNumber} de {totalPages}</span>
       {pageNumber<totalPages&&<Link prefetch={false} className="btn secondary" href={pageHref(pageNumber+1)}>Siguiente</Link>}
-     </nav>
+     </nav>}
    </section>
    {selected&&<section className="crm-card crm-detail" id="detalle" aria-label={'Detalle de '+selected.name}>
     <header className="crm-detail-head"><div><h2 translate="no">{selected.name}</h2><p>{stagePill(selected.stage)} · {CRM_SOURCE_LABELS[selected.source as keyof typeof CRM_SOURCE_LABELS]??selected.source}{selected.organization_id&&<> · Cliente: <span translate="no">{companyName(selected.organization_id)}</span></>}</p></div>
