@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { ACCENTS, PALETTE_FIELDS, contrastRatio, readableForeground, appearanceStorageKey, parseAppearance, resolveDarkMode } from "../../lib/user-appearance";
 import { VIVO_CSS_VARIABLES } from "../../lib/vivo-design";
+import {timeUntilAppearanceBoundary} from "../../lib/appearance-boundary.mjs";
 export const APPEARANCE_EVENT = "codezero-appearance-changed";
 export default function AppearanceProvider({ userId, serverPreference }: { userId: string | null; serverPreference?: unknown }) {
   useEffect(() => {
@@ -11,6 +12,7 @@ export default function AppearanceProvider({ userId, serverPreference }: { userI
       try { localStorage.setItem(key, JSON.stringify(parseAppearance(serverPreference))); } catch {}
     }
     let currentPreference: unknown = null;
+    let boundaryTimer: number | undefined;
     function apply() {
       let input: unknown;
       try { input = JSON.parse(localStorage.getItem(key) ?? "null"); } catch { input = null; }
@@ -40,28 +42,33 @@ export default function AppearanceProvider({ userId, serverPreference }: { userI
       const chromeColor = getComputedStyle(root).getPropertyValue("--vivo-bg").trim() || (dark ? "#0B1512" : "#F6F5F0");
       document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content",chromeColor));
     }
-    apply();
+    // Only the 08:00/19:00 transitions need a clock-triggered theme update.
+    // Repeated 30s palette writes caused unnecessary style recalculation.
+    function armBoundary() {
+      if(boundaryTimer!==undefined)window.clearTimeout(boundaryTimer);
+      boundaryTimer=window.setTimeout(()=>{apply();armBoundary();},timeUntilAppearanceBoundary(new Date()));
+    }
+    function refresh(){apply();armBoundary();}
+    refresh();
     const onPreference = (event: Event) => {
       if (!(event instanceof CustomEvent) || event.detail?.userId !== userId) return;
       currentPreference = event.detail.preference;
-      apply();
+      refresh();
     };
-    const onStorage = (event: StorageEvent) => { if (event.key === key || event.key === null) {currentPreference=null;apply();} };
+    const onStorage = (event: StorageEvent) => { if (event.key === key || event.key === null) {currentPreference=null;refresh();} };
     window.addEventListener(APPEARANCE_EVENT, onPreference);
     window.addEventListener("storage", onStorage);
-    media.addEventListener("change", apply);
-    // Re-evaluate even if the user leaves the app open across 08:00 or 19:00.
-    const interval = window.setInterval(apply, 30_000);
-    const resume = () => { if (!document.hidden) apply(); };
+    media.addEventListener("change", refresh);
+    const resume = () => { if (!document.hidden) refresh(); };
     document.addEventListener("visibilitychange", resume);
-    window.addEventListener("focus", apply);
+    window.addEventListener("focus", refresh);
     return () => {
       window.removeEventListener(APPEARANCE_EVENT, onPreference);
       window.removeEventListener("storage", onStorage);
-      media.removeEventListener("change", apply);
-      window.clearInterval(interval);
+      media.removeEventListener("change", refresh);
+      if(boundaryTimer!==undefined)window.clearTimeout(boundaryTimer);
       document.removeEventListener("visibilitychange", resume);
-      window.removeEventListener("focus", apply);
+      window.removeEventListener("focus", refresh);
     };
   }, [userId, serverPreference]);
   return null;

@@ -22,7 +22,7 @@ test("desktop toolbar has only real actions and removes the duplicate workspace 
   assert.doesNotMatch(shell,/ESPACIO DE TRABAJO/);
   assert.doesNotMatch(shell,/ox22-desktop-toolbar-label/);
   assert.match(shell, /aria-label="Herramientas de escritorio"/);
-  assert.match(shell, /<NotificationBell\/><LanguageSelector \/><Link className="ox22-desktop-account"/);
+  assert.match(shell, /<NotificationBell userId=\{userId\}\/><LanguageSelector \/><Link className="ox22-desktop-account"/);
 });
 test("watermark honors light, dark, focus, mobile and high-contrast without blocking content",()=>{
   assert.match(globalCss,/data-appearance="dark"/);
