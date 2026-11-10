@@ -88,12 +88,13 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
     </div>
     <p className="crm-muted">Los conteos incluyen todas las empresas, tengan o no correo o consentimiento. Identificar un país no autoriza un envío masivo.</p>
     <h3>Tabla por país e idioma</h3>
-    <div style={{overflowX:'auto'}}><table><thead><tr><th>País</th><th>Idioma a utilizar</th><th>Empresas</th><th>Ver cartera</th></tr></thead>
+    <div style={{overflowX:'auto'}}><table><thead><tr><th>País</th><th>Idioma a utilizar</th><th>Empresas</th><th>Ver cartera</th><th>Crear campaña por idioma</th></tr></thead>
     <tbody>{groups.map(g=><tr key={g.key}>
       <td>{g.country}{g.code!=='unknown'&&<small className="crm-muted"> ({g.code})</small>}</td>
       <td>{g.locale?HARKAT_MAIL_LANGUAGE_NAMES[g.locale as HarkatMailLanguage]:'Por definir'}</td>
       <td>{g.count}</td>
       <td><Link href={'/admin/crm/comunicaciones/idiomas?country='+g.code+(g.locale?'&language='+g.locale:'')}>Ver empresas</Link></td>
+      <td>{g.locale?<Link href={'/admin/crm/comunicaciones?audience=prospects&category=marketing&language='+g.locale+'&country='+g.code}>Preparar campaña</Link>:'Clasifica el país primero'}</td>
     </tr>)}</tbody></table></div>
    </section>
    <section className="crm-card">
