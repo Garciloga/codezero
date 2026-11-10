@@ -90,8 +90,13 @@ export default async function HarkatDraft({params,searchParams}:Params){
   .order('created_at',{ascending:false}).limit(12);
  const queueEnabled=process.env.HARKAT_BULK_QUEUE_ENABLED==='1';
  const jobs=frozen&&d.status!=='prepared'?await admin.from('harkat_communication_delivery_jobs')
-   .select('id,state,delivery_state,delivered_at,bounced_at,complained_at,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name,country_code,locale)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(1001):null;
- const jobCounts=(jobs?.data??[]).reduce<Record<string,number>>((a,j)=>({...a,[j.state]:(a[j.state]??0)+1}),{});
+   .select('id,state,delivery_state,delivered_at,bounced_at,complained_at,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name,country_code,locale)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(41):null;
+ // Counts must reflect the entire outbox, not only the first page of results.
+ const states=['accepted','queued','retry','suppressed','uncertain','claimed'] as const;
+ const stateResults=jobs?await Promise.all(states.map(state=>admin.from('harkat_communication_delivery_jobs')
+  .select('id',{count:'exact',head:true}).eq('campaign_id',id).eq('state',state))):[];
+ const jobCounts=Object.fromEntries(states.map((state,i)=>[state,stateResults[i]?.count??0])) as Record<string,number>;
+ const incompleteJobCounts=stateResults.some(row=>Boolean(row.error));
  const testEnabled=harkatSelfTestQaEnvironment()&&Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
  return <main className="wrap crm-x crm-owner-ui">
   <header className="crm-head">
@@ -250,6 +255,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </form>:<p className="crm-muted" role="status">La programación está desactivada hasta que se habilite expresamente HARKAT_BULK_QUEUE_ENABLED. Preparar listas no envía correos.</p>}
    </>:d.status==='queued'||d.status==='paused'||d.status==='completed'?<>
     <p>Programación: <strong>{d.run_after?new Date(d.run_after).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'No disponible'}</strong></p>
+    {incompleteJobCounts&&<p role="alert">No pudimos consultar los totales de salida. Revisa el historial antes de interpretar la campaña.</p>}
     <p><strong>Aceptados por proveedor:</strong> {jobCounts.accepted??0} ·
      <strong> En cola:</strong> {(jobCounts.queued??0)+(jobCounts.retry??0)} ·
      <strong> Excluidos:</strong> {jobCounts.suppressed??0} ·
@@ -288,8 +294,8 @@ export default async function HarkatDraft({params,searchParams}:Params){
       </tr>;
      })}</tbody>
     </table></div>}
-   {(jobs.data?.length??0)>40&&<p className="crm-muted">Mostrando los primeros 40 registros. En futuros bloques se añadirá paginación completa y exportación auditada.</p>}
-   {(jobs.data?.length??0)>1000&&<p role="alert">El resumen de estados podría ser parcial: la consulta alcanzó su límite de seguridad.</p>}
+   {(recipientCount?.count??0)>40&&<p className="crm-muted">Mostrando los primeros 40 registros de {recipientCount?.count??'—'} destinatarios de la campaña. Los totales superiores se calculan sobre toda la cola.</p>}
+
   </section>}
   <section className="crm-card">
    <h2>Prueba de entrega corporativa</h2>
