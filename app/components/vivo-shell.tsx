@@ -216,7 +216,7 @@ export default function VivoShell({
     return (
       <div id="main-content" tabIndex={-1}>
         {path.startsWith("/talent/")&&<div className="public-site"><PublicHeader authenticated={authenticated}/></div>}
-        {!path.startsWith("/talent/")&&!rendersPublicHeader(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
+        {!path.startsWith("/talent/")&&!rendersPublicHeader(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell userId={userId}/>}<LanguageSelector /></div>}
         {focusAvailable && <div className="ox3-focus-mobile-control" role="group" aria-label="Concentración en aprendizaje"><FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/></div>}
         <PageMotion>{children}</PageMotion>
       </div>
@@ -225,7 +225,7 @@ export default function VivoShell({
   // Employees receive Pocket exclusively; the reusable Classic chrome stays
   // unchanged and company/platform administrators keep its management views.
   if(pocketEmployeeOnly)return <PocketEmployeeShell
-    path={path} organizationId={selected} roleTrainingActive={roleTrainingActive}
+    path={path} organizationId={selected} roleTrainingActive={roleTrainingActive} userId={userId??null}
     announcements={announcements}>{children}</PocketEmployeeShell>;
   const org =
     organizations.find((o) => o.organization_id === (requested ?? selected)) ??
@@ -269,7 +269,7 @@ export default function VivoShell({
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand compact/></span></Link>
           <div className="vivo-search-slot"><NavigationSearch groups={searchGroups}/></div>
-          <div className="vivo-mobile-header-actions"><NotificationBell/></div>
+          <div className="vivo-mobile-header-actions"><NotificationBell userId={userId}/></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
             title={desktopCompact ? "Expandir menú" : "Compactar menú"}
@@ -400,7 +400,7 @@ export default function VivoShell({
         </aside>
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
-        <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
+        <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         <div className="vivo-announcement-region">{announcements}</div>
         <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
       </div>

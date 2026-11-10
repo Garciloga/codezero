@@ -9,7 +9,8 @@ import BrandMark from "./brand-mark";
  * after hydration so the welcome animation cannot finish before the app
  * paints on a slow PC or Android WebView.
  *
- * Parent keys this component by pathname to replay when changing routes.
+ * Authenticated navigation keeps the same component mounted between routes,
+ * avoiding repeated timer setup and unnecessary paint work.
  * CSS handles pointer, keyboard focus and reduced-motion preferences.
  */
 export default function AnimatedBrand({compact=false}:{compact?:boolean}) {

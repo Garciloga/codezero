@@ -40,11 +40,11 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
     return destinations.filter(item=>!search||normalize(item.label+" "+item.category).includes(search)).slice(0,10);
   },[destinations,deferredQuery]);
   const active=Math.min(selected,Math.max(0,results.length-1));
-  const close=()=>{
+  const close=(restoreFocus=true)=>{
     setOpen(false);
     setQuery("");
     setSelected(0);
-    requestAnimationFrame(()=>trigger.current?.focus());
+    if(restoreFocus)requestAnimationFrame(()=>trigger.current?.focus());
   };
   useEffect(()=>{
     const onShortcut=(event:globalThis.KeyboardEvent)=>{
@@ -82,7 +82,7 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
   const onInputKey=(event:KeyboardEvent<HTMLInputElement>)=>{
     if(event.key==="ArrowDown"){event.preventDefault();setSelected(index=>Math.min(index+1,results.length-1));}
     if(event.key==="ArrowUp"){event.preventDefault();setSelected(index=>Math.max(0,index-1));}
-    if(event.key==="Enter"&&results[active]){event.preventDefault();router.push(results[active].href);close();}
+    if(event.key==="Enter"&&results[active]){event.preventDefault();router.push(results[active].href);close(false);}
   };
   return <>
     <button ref={trigger} className="gx-search-trigger" type="button" onClick={()=>setOpen(true)}
@@ -93,7 +93,7 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
     {open&&createPortal(<div className="gx-search-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}>
       <section ref={modal} className="gx-search-modal" role="dialog" aria-modal="true" aria-labelledby="gx-search-heading" onKeyDown={onDialogKey}>
         <header><div><h2 id="gx-search-heading">{words.title}</h2><p>{words.shortcuts}</p></div>
-          <button type="button" className="gx-search-close" onClick={close} aria-label={words.close}><LineIcon kind="close"/></button>
+          <button type="button" className="gx-search-close" onClick={()=>close()} aria-label={words.close}><LineIcon kind="close"/></button>
         </header>
         <input ref={input} type="search" autoComplete="off" spellCheck={false} value={query}
           onChange={event=>{setQuery(event.target.value);setSelected(0);}}
@@ -102,7 +102,7 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
           {results.length?results.map((item,index)=><Link prefetch={false} href={item.href}
             className={index===active?"gx-search-result gx-search-active":"gx-search-result"}
             key={item.category+"|"+item.href+"|"+item.label}
-            onMouseEnter={()=>setSelected(index)} onClick={close}>
+            onMouseEnter={()=>setSelected(index)} onClick={()=>close(false)}>
             <span><strong>{item.label}</strong><small>{item.category}</small></span><span aria-hidden="true"><LineIcon kind="external" size={16}/></span>
           </Link>):<p className="gx-search-empty" role="status">{words.empty}</p>}
         </nav>
