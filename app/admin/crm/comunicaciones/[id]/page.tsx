@@ -222,16 +222,23 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </>:
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
-     <p>Disponibles sin repetir destinatarios de los lotes anteriores ({audiencePreview?.priorBatchRecipients??'sin verificar'} ya reservados en esta serie). Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, los siguientes lotes omitirán los contactos previamente reservados en esta misma serie.</p>
-     <label>Máximo de destinatarios para esta campaña <input type="number" name="recipient_limit" min={1} max={100} step={1} defaultValue={100} required/></label>
-     <p className="crm-muted">Los 100 son un máximo, no un mínimo. Solo se incluyen correos elegibles, no archivados, sin duplicados y con permiso comercial documentado cuando corresponde.</p>
+     <p>Disponibles sin repetir destinatarios de los lotes anteriores ({audiencePreview?.priorBatchRecipients??'sin verificar'} ya reservados en esta serie). Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes seleccionar <strong>toda la audiencia elegible</strong> en una campaña (hasta 10,000 contactos por operación). Si existen más registros, la selección segura se continúa en otra operación.</p>
+     <label>Destinatarios para esta campaña
+      <select name="recipient_limit" defaultValue="all">
+       <option value="all">Todos los elegibles ({audiencePreview?.eligible.length??'por verificar'})</option>
+       <option value="100">Hasta 100</option><option value="250">Hasta 250</option>
+       <option value="500">Hasta 500</option><option value="1000">Hasta 1,000</option>
+       <option value="5000">Hasta 5,000</option><option value="10000">Hasta 10,000</option>
+      </select>
+     </label>
+     <p className="crm-muted">La selección no obliga a enviar mensajes. Se incluyen únicamente contactos válidos, no archivados, sin duplicados y con autorización comercial documentada. El envío real seguirá las cuotas del proveedor.</p>
      <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</button>
     </form>}
   </section>
   <section className="crm-card">
    <h2>Programación y seguimiento individual</h2>
    {prepared?<>
-    <p className="crm-muted">Una sola programación puede incluir hasta 100 destinatarios. El motor enviará mensajes personales en tandas automáticas, sujetos al cupo diario disponible de Resend; cada contacto conserva su comprobante individual. Preparar no envía nada.</p>
+    <p className="crm-muted">Puedes programar la audiencia seleccionada sin dividirla manualmente en lotes de 100. Cada correo es individual y se entrega gradualmente, respetando el cupo diario disponible de Resend. Preparar no envía nada.</p>
     {queueEnabled?<form method="post" action="/api/admin/crm/comunicaciones/cola" className="grid">
      <input name="campaign_id" type="hidden" value={id}/>
      <div className="grid grid2">
@@ -239,7 +246,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
       <label><input type="radio" name="mode" value="later"/> Programar fecha</label>
      </div>
      <label>Fecha y hora en Ciudad de México<input type="datetime-local" name="scheduled_at"/></label>
-     <button className="btn" type="submit" name="action" value="queue">Confirmar campaña y programar hasta 100 correos</button>
+     <button className="btn" type="submit" name="action" value="queue">Confirmar campaña y programar destinatarios seleccionados</button>
     </form>:<p className="crm-muted" role="status">La programación está desactivada hasta que se habilite expresamente HARKAT_BULK_QUEUE_ENABLED. Preparar listas no envía correos.</p>}
    </>:d.status==='queued'||d.status==='paused'||d.status==='completed'?<>
     <p>Programación: <strong>{d.run_after?new Date(d.run_after).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'No disponible'}</strong></p>
@@ -251,8 +258,8 @@ export default async function HarkatDraft({params,searchParams}:Params){
     {['queued','completed'].includes(d.status)&&d.batch_number<100000&&
     <form method="post" action="/api/admin/crm/comunicaciones/siguiente-lote">
      <input type="hidden" name="source_campaign_id" value={id}/>
-     <button type="submit" className="btn secondary">Crear lote {d.batch_number+1} · siguientes hasta 100</button>
-     <p className="crm-muted">Crea un borrador con el mismo mensaje, idioma, país e imágenes/adjuntos privados. Excluye los correos ya reservados en lotes anteriores. No programa ni envía mensajes automáticamente.</p>
+     <button type="submit" className="btn secondary">Crear siguiente segmento de destinatarios</button>
+     <p className="crm-muted">Crea un borrador con el mismo mensaje, idioma, país e imágenes/adjuntos privados. Excluye los correos ya reservados en campañas anteriores de la misma serie. No programa ni envía mensajes automáticamente.</p>
     </form>}
    {['queued','paused'].includes(d.status)&&<form method="post" action="/api/admin/crm/comunicaciones/pausar">
      <input type="hidden" name="campaign_id" value={id}/>
