@@ -49,7 +49,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  if(draftResult.error||!d||!['draft','prepared','queued','paused','completed'].includes(d.status))notFound();
  const prepared=d.status==='prepared';
  const frozen=d.status!=='draft';
- let audiencePreview:Awaited<ReturnType<typeof getCompleteHarkatPreview>>|null=null;
+ let audiencePreview:Awaited<ReturnType<typeof getRemainingHarkatBatchPreview>>|null=null;
  if(!frozen&&isHarkatMailLanguage(d.target_locale))try{
   audiencePreview=await getRemainingHarkatBatchPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory,{
    language:d.target_locale,
