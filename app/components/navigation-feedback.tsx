@@ -15,7 +15,7 @@ export default function NavigationFeedback() {
 
   useEffect(() => {
     const root = document.documentElement;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: number | undefined;
     const clear = () => {
       if (timer !== undefined) window.clearTimeout(timer);
       timer = undefined;
