@@ -40,7 +40,9 @@ export async function POST(req:Request){
   (draft.target_country_code!==null&&!isHarkatCountryCode(draft.target_country_code)))
   return back(req,id,'invalid');
  let audience;
- try{audience=await getCompleteHarkatPreview(admin,draft.audience,draft.category);}
+ try{audience=await getCompleteHarkatPreview(admin,draft.audience,draft.category,{
+  language:draft.target_locale,country:draft.target_country_code
+ });}
  catch{return back(req,id,'audience_unavailable');}
  if(audience.eligible.length===0)return back(req,id,'none_eligible');
  // Select one bounded, deterministic subset per owner action. Do not let
