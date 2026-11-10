@@ -91,7 +91,7 @@ export default function ManagementWorkbench({organizations,initial,teamMapEnable
   <nav className={styles.areas} aria-label="Áreas del laboratorio">
    {([['company','Empresas ficticias','Contexto y retos del caso'],['scenario','Escenarios','Diseño y revisión humana'],['team','Simulaciones de equipo','Asignaciones y decisiones propias'],['evaluation','Entregables y revisión','Evidencias y devolución humana']] as const).map(([value,title,description])=><button type="button" key={value} disabled={blocked} aria-pressed={kind===value} onClick={()=>changeKind(value)}><strong>{title}</strong><small>{description}</small></button>)}
   </nav>
-  <p role="status" aria-live="polite">{message}</p>
+  <p role="status" aria-live="polite" className={styles.status}>{message}</p>
   {pending&&!busy&&<div className={styles.card}><p>Hay una solicitud sin confirmación.</p><button type="button" onClick={()=>void run(pending)}>Reintentar la misma operación</button></div>}
   <form onSubmit={submit}><fieldset disabled={blocked} className={styles.card}>
    <legend>Recurso y acción</legend><div className={styles.grid}>
@@ -129,7 +129,7 @@ export default function ManagementWorkbench({organizations,initial,teamMapEnable
     </>}
    </>}
    </div>
-   <button type="submit" disabled={kind==='team'&&action==='decide'&&!selectedChoice||kind==='evaluation'&&!view}>Registrar acción</button>
+   <button type="submit" className="btn" disabled={kind==='team'&&action==='decide'&&!selectedChoice||kind==='evaluation'&&!view}>Registrar acción</button>
   </fieldset></form>
   {view&&kind==='evaluation'&&object(submitted.review)&&<section className={styles.card}><h2>Devolución humana</h2><p>{text(review.outcome)} · {text(review.reviewedAt)}</p><p translate="no" className={styles.written}>{text(review.notes)}</p>{rows(review.rubricFindings).map(f=><p key={text(f.rubricId)}>{text(f.finding)} · <span translate="no">{text(f.observation)}</span></p>)}{Array.isArray(review.learningNotes)&&review.learningNotes.map((note,i)=><p translate="no" key={i}>{text(note)}</p>)}{rows(review.developmentActions).map(a=><p translate="no" key={text(a.activityKey)}>{text(a.activityKey)} · {text(a.rationale)}</p>)}</section>}
   {receipt&&<section className={styles.card}><h2>Confirmación</h2><p>Estado: {String(receipt.state??receipt.status??'registrado')} · revisión {String(receipt.revision??receipt.aggregateRevision)}</p></section>}
