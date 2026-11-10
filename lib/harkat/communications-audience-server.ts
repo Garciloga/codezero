@@ -5,6 +5,10 @@ import {
  type HarkatOrganization,type HarkatPreference,type HarkatAudience,type HarkatCategory
 } from './communications-audience';
 
+import {
+ chooseHarkatGeoRecipients,type HarkatGeography,type HarkatMailLanguage
+} from './communications-geography';
+
 type Admin=ReturnType<typeof createAdminSupabase>;
 const PAGE=250,MAX=10000;
 
@@ -37,11 +41,28 @@ export async function loadCompleteHarkatAudience(admin:Admin){
  ]);
  return {accounts,organizations,contracts,archives:archives.map(a=>a.account_id),preferences};
 }
-export async function getCompleteHarkatPreview(admin:Admin,audience:HarkatAudience,category:HarkatCategory){
- const all=await loadCompleteHarkatAudience(admin);
+export async function loadHarkatGeographies(admin:Admin):Promise<HarkatGeography[]>{
+ return allRows<HarkatGeography>(()=>admin.from('harkat_communication_account_locales')
+  .select('account_id,country_code,locale,source,updated_at').order('account_id'),'GEOGRAPHIES');
+}
+export async function loadHarkatGeoAccounts(admin:Admin):Promise<Array<HarkatAccount>>{
+ return allRows<HarkatAccount>(()=>admin.from('crm_accounts')
+  .select('id,name,stage,organization_id,crm_contacts(full_name,email)').order('id'),'GEO_ACCOUNTS');
+}
+export async function getCompleteHarkatPreview(
+ admin:Admin,audience:HarkatAudience,category:HarkatCategory,
+ filter?:{language:HarkatMailLanguage;country:string|null}
+){
+ const [all,geographies]=await Promise.all([loadCompleteHarkatAudience(admin),loadHarkatGeographies(admin)]);
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date());
- return previewHarkatAudience({
+ const base=previewHarkatAudience({
   accounts:all.accounts,organizations:all.organizations,contracts:all.contracts,
   archivedAccountIds:all.archives,preferences:all.preferences,audience,category,today
  });
+ const known=new Set(geographies.map(g=>g.account_id));
+ const unidentified=base.eligible.filter(x=>!known.has(x.account_id)).length;
+ const eligible=filter?chooseHarkatGeoRecipients(
+  base.eligible,geographies,filter.language,filter.country,10000
+ ):base.eligible;
+ return {...base,eligible,unidentifiedCountry:unidentified,geographies};
 }
