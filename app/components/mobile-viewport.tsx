@@ -38,10 +38,15 @@ export default function MobileViewport(){
   const onFocus=()=>{focusScrollPending=true;schedule();};
   window.addEventListener('resize',schedule);window.addEventListener('orientationchange',schedule);
   document.addEventListener('focusin',onFocus);document.addEventListener('focusout',schedule);
-  viewport?.addEventListener('resize',schedule);viewport?.addEventListener('scroll',schedule);
+  // Reading visual viewport geometry on every ordinary scroll causes WebView jank.
+  const onViewportScroll=()=>{
+   if(!isKeyboardEditor(document.activeElement)&&Math.abs((viewport?.scale??1)-1)<.05)return;
+   schedule();
+  };
+  viewport?.addEventListener('resize',schedule);viewport?.addEventListener('scroll',onViewportScroll);
   const resume=()=>{if(!document.hidden)schedule();};document.addEventListener('visibilitychange',resume);
   schedule();
-  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);document.removeEventListener('focusin',onFocus);document.removeEventListener('focusout',schedule);viewport?.removeEventListener('resize',schedule);viewport?.removeEventListener('scroll',schedule);document.removeEventListener('visibilitychange',resume);delete root.dataset.mobileKeyboard;root.style.removeProperty('--gx-visible-height');root.style.removeProperty('--gx-visible-top');};
+  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);document.removeEventListener('focusin',onFocus);document.removeEventListener('focusout',schedule);viewport?.removeEventListener('resize',schedule);viewport?.removeEventListener('scroll',onViewportScroll);document.removeEventListener('visibilitychange',resume);delete root.dataset.mobileKeyboard;root.style.removeProperty('--gx-visible-height');root.style.removeProperty('--gx-visible-top');};
  },[]);
  return null;
 }

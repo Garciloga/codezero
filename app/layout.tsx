@@ -36,6 +36,7 @@ import "./orbit-x-mobile-finish-20261028.css";
 import GlassEffects from './components/glass-effects';
 import "./glass-enterprise.css";
 import MobileViewport from './components/mobile-viewport';
+import NavigationFeedback from './components/navigation-feedback';
 import "./mobile-viewport.css";
 import "./desktop-readability-fix-20261024.css";
 import "./garciloga-unified-experience-20261024.css";
@@ -110,15 +111,15 @@ const inter = localFont({
 const orbitHeading=localFont({src:[
   {path:"../node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2",weight:"500",style:"normal"},
   {path:"../node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2",weight:"700",style:"normal"},
-],variable:"--font-orbit-heading",display:"swap",adjustFontFallback:"Arial"});
-const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",adjustFontFallback:"Times New Roman"});
+],variable:"--font-orbit-heading",display:"swap",preload:false,adjustFontFallback:"Arial"});
+const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",preload:false,adjustFontFallback:"Times New Roman"});
 import VivoShell from "./components/vivo-shell";
 import {talentGloballyEnabled,globallyDisabled} from "../lib/talent/core/flags";
 import {accountNavigation} from "../lib/organization-server";
 import {VIVO_CSS_VARIABLES, VIVO_THEME_CSS} from "../lib/vivo-design";
 import type {CSSProperties} from "react";
 import type { Metadata, Viewport } from "next";
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 import AppearanceProvider from "./components/appearance-provider";
 import LanguageProvider from "./components/localization/section-loader";
 import {headers} from "next/headers";
@@ -204,6 +205,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <SiteVisit/>
+        <Suspense fallback={null}><NavigationFeedback/></Suspense>
         <AnalyticsConsentControls/>
         <ServiceWorkerRegister enabled={process.env.NODE_ENV==='production'&&process.env.GARCILOGA_PWA!=='0'}/>
         <PlatformUsage userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.role!=='owner'}/>

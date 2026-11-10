@@ -173,6 +173,14 @@ export default function VivoShell({
     return ()=>{window.removeEventListener("scroll",onScroll);cancelAnimationFrame(frame);};
   },[]);
   const menu = useRef<HTMLDetailsElement>(null);
+  const menuNavigationFromPath = useRef<string | null>(null);
+  // Wait for route commit before moving focus out of mobile navigation.
+  useEffect(() => {
+    if (menuNavigationFromPath.current !== null && menuNavigationFromPath.current !== path) {
+      menuNavigationFromPath.current = null;
+      document.getElementById("main-content")?.focus({preventScroll:true});
+    }
+  }, [path]);
   useEffect(() => {
     const media = matchMedia(MOBILE_SHELL_QUERY);
     const apply = () => {
@@ -259,7 +267,7 @@ export default function VivoShell({
     <div className="vivo-shell" data-mobile-compact={compactHeader?"true":undefined} data-menu-density={desktopCompact ? "compact" : "expanded"} data-focus-mode={focusActive ? "on" : undefined}>
       <LocalizedContent>
         <aside className="vivo-sidebar">
-          <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand key={path}/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand key={path} compact/></span></Link>
+          <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand compact/></span></Link>
           <div className="vivo-search-slot"><NavigationSearch groups={searchGroups}/></div>
           <div className="vivo-mobile-header-actions"><NotificationBell/></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
@@ -316,9 +324,8 @@ export default function VivoShell({
               if (matchMedia(MOBILE_SHELL_QUERY).matches &&
                   target instanceof Element && target.closest("a") && menu.current) {
                 menu.current.open = false;
-                // Route transitions keep the shell mounted; move focus to its
-                // stable main landmark instead of leaving it in hidden navigation.
-                document.getElementById("main-content")?.focus({preventScroll:true});
+                // Do not interrupt the first tap before Next handles link activation.
+                menuNavigationFromPath.current = path;
               }
             }}>
               <WorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
