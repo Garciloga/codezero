@@ -110,6 +110,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
      <nav className="crm-links" aria-label="Accesos relacionados">
       <p className="crm-access-group">Comercial</p>
       {isOwner&&<Link prefetch={false} href="/admin/crm/comunicaciones">Centro de comunicaciones</Link>}
+      {isOwner&&<Link prefetch={false} href="/admin/crm/comunicaciones/idiomas">Audiencias · Países e idiomas</Link>}
       {isOwner&&<Link prefetch={false} href="/admin/nara-sales">Nara Sales · Prospectos</Link>}<Link prefetch={false} href="/admin/crm/solicitudes">Solicitudes de prospectos</Link>{isOwner&&<Link prefetch={false} href="/admin/crm/circuito">Circuito comercial</Link>}
       {(isOwner||talentOn)&&<p className="crm-access-group">Talent y headhunting</p>}
       {isOwner&&<Link prefetch={false} href="/admin/crm/headhunting">Centro de Headhunting</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/evaluaciones">Evaluaciones</Link>}
