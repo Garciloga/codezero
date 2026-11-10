@@ -197,14 +197,16 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </>:
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
-     <p>Admisibles con datos y consentimiento verificados: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>.</p>
-     <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length||audiencePreview.eligible.length>1000}>Preparar lista sin enviar</button>
+     <p>Admisibles con datos y consentimiento verificados: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, se elegirán los primeros por correo electrónico en orden alfabético.</p>
+     <label>Máximo de destinatarios para esta campaña <input type="number" name="recipient_limit" min={1} max={100} step={1} defaultValue={100} required/></label>
+     <p className="crm-muted">Los 100 son un máximo, no un mínimo. Solo se incluyen correos elegibles, no archivados, sin duplicados y con permiso comercial documentado cuando corresponde.</p>
+     <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</button>
     </form>}
   </section>
   <section className="crm-card">
    <h2>Programación y seguimiento individual</h2>
    {prepared?<>
-    <p className="crm-muted">No hay envío automático al preparar una lista. Programar requiere un control adicional del propietario; la entrega efectiva mantiene una segunda autorización de servidor.</p>
+    <p className="crm-muted">Una sola programación puede incluir hasta 100 destinatarios. El motor enviará mensajes personales en tandas automáticas, sujetos al cupo diario disponible de Resend; cada contacto conserva su comprobante individual. Preparar no envía nada.</p>
     {queueEnabled?<form method="post" action="/api/admin/crm/comunicaciones/cola" className="grid">
      <input name="campaign_id" type="hidden" value={id}/>
      <div className="grid grid2">
@@ -212,7 +214,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
       <label><input type="radio" name="mode" value="later"/> Programar fecha</label>
      </div>
      <label>Fecha y hora en Ciudad de México<input type="datetime-local" name="scheduled_at"/></label>
-     <button className="btn" type="submit" name="action" value="queue">Confirmar programación</button>
+     <button className="btn" type="submit" name="action" value="queue">Confirmar campaña y programar hasta 100 correos</button>
     </form>:<p className="crm-muted" role="status">La programación está desactivada hasta que se habilite expresamente HARKAT_BULK_QUEUE_ENABLED. Preparar listas no envía correos.</p>}
    </>:d.status==='queued'||d.status==='paused'||d.status==='completed'?<>
     <p>Programación: <strong>{d.run_after?new Date(d.run_after).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'No disponible'}</strong></p>
