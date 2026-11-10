@@ -38,6 +38,19 @@ test('a failed notification request releases the slot so users can retry',async(
   await requestNotificationFeed('retry-user|es',load);
   assert.equal(calls,2);
 });
+test('a hung notification request is aborted and can be retried',async()=>{
+  let signal;
+  const hanging=(_url,options)=>{
+    signal=options.signal;
+    return new Promise(()=>{});
+  };
+  await assert.rejects(
+    requestNotificationFeed('hung-user|es',hanging,15),/NOTIFICATIONS_TIMEOUT/
+  );
+  assert.equal(signal.aborted,true);
+  await requestNotificationFeed('hung-user|es',async()=>({ok:true,json:async()=>({notices:[]})}));
+});
+
 test('theme refreshes at local 08:00 and 19:00, never every 30 seconds',()=>{
   const at=(h,m)=>new Date(2026,10,10,h,m,0,0);
   assert.equal(timeUntilAppearanceBoundary(at(7,59)),60_050);

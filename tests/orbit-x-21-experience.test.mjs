@@ -36,7 +36,9 @@ test('7-8: shorter transition, cancellable notices and bounded permission-filter
  assert.match(search,/groups\.flatMap/);
  assert.match(search,/\.slice\(0,10\)/);
  const bell=read('app/components/notification-bell.tsx');
- assert.match(bell,/controller\.abort\(\)/);
+ const coalescer=read('lib/notification-request-coalescer.mjs');
+ assert.match(bell,/requestNotificationFeed/);
+ assert.match(coalescer,/controller\.abort\(\)/);
 });
 test('9: help stays above mobile dock and avoids covering active editing',()=>{
  const c=read('app/components/support-launcher.tsx');
