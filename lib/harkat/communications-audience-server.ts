@@ -49,6 +49,38 @@ export async function loadHarkatGeoAccounts(admin:Admin):Promise<Array<HarkatAcc
  return allRows<HarkatAccount>(()=>admin.from('crm_accounts')
   .select('id,name,stage,organization_id,crm_contacts(full_name,email)').order('id'),'GEO_ACCOUNTS');
 }
+/** All recipients frozen in earlier campaigns of this same outreach series.
+ * A new batch excludes these emails even when the previous batch is still queued.
+ * Incomplete reads fail closed rather than silently reusing previously selected contacts.
+ */
+export async function loadPriorHarkatBatchEmails(admin:Admin,seriesId:string,currentCampaignId:string):Promise<Set<string>>{
+ const campaigns=await allRows<{id:string}>(()=>admin.from('harkat_communication_campaigns')
+  .select('id').eq('batch_series_id',seriesId)
+  .in('status',['prepared','queued','paused','completed']).order('id'),'BATCH_SERIES');
+ const ids=campaigns.map(c=>c.id).filter(id=>id!==currentCampaignId);
+ const seen=new Set<string>();
+ for(let i=0;i<ids.length;i+=50){
+  const chunk=ids.slice(i,i+50);
+  const rows=await allRows<{email:string}>(()=>admin.from('harkat_communication_recipients')
+   .select('email').in('campaign_id',chunk).order('email'),'BATCH_RECIPIENTS');
+  for(const row of rows)seen.add(row.email.trim().toLowerCase());
+ }
+ return seen;
+}
+
+export async function getRemainingHarkatBatchPreview(
+ admin:Admin,audience:HarkatAudience,category:HarkatCategory,
+ filter:{language:HarkatMailLanguage;country:string|null},
+ seriesId:string,currentCampaignId:string
+){
+ const [base,prior]=await Promise.all([
+  getCompleteHarkatPreview(admin,audience,category,filter),
+  loadPriorHarkatBatchEmails(admin,seriesId,currentCampaignId)
+ ]);
+ return {...base,eligible:base.eligible.filter(x=>!prior.has(x.email.trim().toLowerCase())),
+  priorBatchRecipients:prior.size};
+}
+
 export async function getCompleteHarkatPreview(
  admin:Admin,audience:HarkatAudience,category:HarkatCategory,
  filter?:{language:HarkatMailLanguage;country:string|null}
