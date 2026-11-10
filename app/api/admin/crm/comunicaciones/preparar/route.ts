@@ -24,8 +24,13 @@ export async function POST(req:Request){
  if(!rate.allowed)return new Response(null,{status:429});
  let form:FormData;try{form=await boundedForm(req,1600);}catch{return new Response(null,{status:413});}
  const id=String(form.get('campaign_id')??''),action=String(form.get('action')??'');
- const requestedLimit=Number(form.get('recipient_limit')??100);
- if(!Number.isSafeInteger(requestedLimit)||requestedLimit<1||requestedLimit>100)return new Response(null,{status:400});
+ const rawLimit=String(form.get('recipient_limit')??'all').trim();
+ // The owner may select the entire consent-verified audience; this is a
+ // preparation safety bound, not an email provider's daily sending allowance.
+ const fullAudience=rawLimit==='all';
+ const requestedLimit=fullAudience?10000:Number(rawLimit);
+ if(!fullAudience&&(!/^\\d{1,5}$/.test(rawLimit)||!Number.isSafeInteger(requestedLimit)||
+  requestedLimit<1||requestedLimit>10000))return new Response(null,{status:400});
  if(!isUuid(id)||!['prepare','reset'].includes(action))return new Response(null,{status:400});
  const admin=createAdminSupabase();
  const {data:draft,error}=await admin.from('harkat_communication_campaigns')
@@ -45,8 +50,9 @@ export async function POST(req:Request){
  },draft.batch_series_id,id);}
  catch{return back(req,id,'audience_unavailable');}
  if(audience.eligible.length===0)return back(req,id,'none_eligible');
- // Select one bounded, deterministic subset per owner action. Do not let
- // a large CRM segment expand into an unreviewed send to everybody.
+ // The owner explicitly chooses the whole eligible audience or a finite subset.
+ // Preparation revalidates every recipient in a single database transaction;
+ // dispatch is separately approved and subject to the provider's actual quotas.
  const selected=audience.eligible.slice().sort((a,b)=>a.email.localeCompare(b.email)||a.account_id.localeCompare(b.account_id)).slice(0,requestedLimit);
  const recipients=selected.map(c=>({
   account_id:c.account_id,email:c.email,contact_name:c.contact_name??null,
