@@ -11,8 +11,9 @@ const header = read('app/components/public-header.tsx');
 function includesAll(text, parts) {
   for (const part of parts) assert.ok(text.includes(part), 'Missing contract: ' + part);
 }
-test('real brand G remounts on route navigation instead of stale CSS-only animation', () => {
-  includesAll(shell,['className="vivo-logo g-brand-interactive"','<AnimatedBrand key={path}/>','<AnimatedBrand key={path} compact/>']);
+test('real brand G preserves identity across workspace navigation without blocking its animation', () => {
+  includesAll(shell,['className="vivo-logo g-brand-interactive"','<AnimatedBrand/>','<AnimatedBrand compact/>']);
+  assert.ok(!shell.includes('<AnimatedBrand key={path}/>'), 'Navigation must not remount brand on every route');
   includesAll(header,['className="public-brand g-brand-interactive"','<AnimatedBrand key={pathname}/>']);
   includesAll(css,['@keyframes g-live-logo-enter','@keyframes g-live-mint-reveal','.g-brand-interactive > .brand-logo','animation:g-live-logo-enter','animation:g-live-mint-reveal','rotateY(-9deg)','hover:hover','pointer:fine',':focus-visible']);
   assert.ok(!css.includes('animation:g-live-logo-enter 1050ms var(--g-live-ease) both;'), 'Entrance must release transforms to hover');

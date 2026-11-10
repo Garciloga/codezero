@@ -8,7 +8,8 @@ const globalCss = read("app/garciloga-global-aurora-20261029.css");
 const originalCss = read("app/garciloga-proposal-f-brand.css");
 test("authenticated shell keeps Garciloga brand on every subroute, not only Inicio",()=>{
   assert.match(shell, /<Link prefetch=\{false\} className="vivo-logo g-brand-interactive"/);
-  assert.match(shell, /<AnimatedBrand key=\{path\}\/>/);
+  assert.match(shell, /<AnimatedBrand\/>/);
+  assert.doesNotMatch(shell, /<AnimatedBrand key=\{path\}\/>/, 'Avoid brand remounts during workspace navigation');
   assert.match(shell, /data-brand-aurora=\{path === "\/inicio" \? "inicio" : "global"\}/);
   assert.match(globalCss, /data-brand-aurora="global"\]::before/);
   assert.match(globalCss, /url\("\/brand-g\.svg"\)/);

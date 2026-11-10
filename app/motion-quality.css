@@ -26,3 +26,11 @@ html[data-nav-pending] body::before{content:"";position:fixed;inset:0 0 auto;hei
 @keyframes loading-pulse{from{opacity:.55}to{opacity:1}}
 @media(max-width:700px){.public-loading-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html[data-nav-pending] body::before{animation:none;transform:scaleX(.6)}.public-loading-block{animation:none;opacity:.8}}
+
+/* Mobile first-tap response; does not disable scrolling or pinch zoom. */
+@media (pointer:coarse) {
+  :where(a[href], button, summary, [role="button"], input[type="submit"], input[type="button"]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
