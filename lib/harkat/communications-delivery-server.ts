@@ -16,7 +16,7 @@ export type HarkatDispatchResult={
  claimed:number;accepted:number;suppressed:number;rateLimited:number;
  uncertain:number;stale:number;completed:number;reason?:string
 };
-const maxLimit=(s:string|undefined)=>s&&/^\d{1,3}$/.test(s)?Math.min(100,Math.max(1,Number(s))):5;
+const maxLimit=(s:string|undefined)=>s&&/^\d{1,3}$/.test(s)?Math.min(100,Math.max(1,Number(s))):100;
 
 /** No external mail is sent unless ALL separate deployment switches are set.
  * This function is only reachable from the authenticated server worker.
@@ -33,7 +33,9 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
  const admin=createAdminSupabase();
  const cap=maxLimit(process.env.HARKAT_BULK_DAILY_LIMIT);
  const {data:claimed,error}=await admin.rpc('harkat_claim_communication_batch',{
-  p_limit:Math.min(3,cap),p_daily_cap:cap
+  // Drain an approved campaign in small bounded batches; a single owner
+  // confirmation creates up to 100 jobs, not one oversized network request.
+  p_limit:Math.min(10,cap),p_daily_cap:cap
  });
  if(error||!Array.isArray(claimed))throw Error('HARKAT_CLAIM_UNAVAILABLE');
  const result:HarkatDispatchResult={claimed:claimed.length,accepted:0,suppressed:0,rateLimited:0,uncertain:0,stale:0,completed:0};
