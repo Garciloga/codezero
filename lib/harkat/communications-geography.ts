@@ -48,7 +48,7 @@ export function countryFromApolloValue(input:unknown):string|null{
  const aliases:Record<string,string>={
   'usa':'US','united states of america':'US','estados unidos':'US',
   'uk':'GB','great britain':'GB','reino unido':'GB',
-  'brasil':'BR','méxico':'MX','mexico':'MX',
+  'brasil':'BR','méxico':'MX','mexico':'MX','deutschland':'DE',
   'corea del sur':'KR','south korea':'KR',
   'republica dominicana':'DO','dominican republic':'DO',
   'emiratos arabes unidos':'AE','united arab emirates':'AE'
