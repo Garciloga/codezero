@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LineIcon from "../components/line-icon";
 import { explain } from "./api";
+import {punchQueueKey,readPunchQueue,appendPunch,acknowledgePunches,hasLegacyPunchQueue,updatePunchQueue} from "../../lib/time-tracking/offline-queue";
 import s from "./asistencia.module.css";
 
 type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string };
@@ -14,18 +15,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const hms = (sec: number) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
 // Identificador del arranque de esta pestaña + reloj monotónico (performance.now) para detectar relojes alterados.
 const BOOT = typeof crypto !== "undefined" && "randomUUID" in crypto ? `web-${crypto.randomUUID()}` : `web-${Date.now()}`;
-const read = (k: string): Punch[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
-const write = (k: string, v: Punch[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* almacenamiento no disponible */ } };
 
 async function position(): Promise<{ lat: number; lng: number; accuracyMeters: number } | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) return null;
   return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
 }
 
-export function Checada({ organizationId, compact = false, showTeam = false }: {
-  organizationId: string; compact?: boolean; showTeam?: boolean
+export function Checada({ organizationId, userId, compact = false, showTeam = false }: {
+  organizationId: string; userId:string; compact?: boolean; showTeam?: boolean
 }) {
-  const queueKey = `tt-queue:${organizationId}`;
+  const queueKey = punchQueueKey(organizationId,userId);
   const [status, setStatus] = useState<Status | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -33,38 +32,57 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   const [queued, setQueued] = useState(0);
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
+  const [legacy,setLegacy]=useState(false);
+  const [identityBlocked,setIdentityBlocked]=useState(false);
+  const [hasUnsaved,setHasUnsaved]=useState(false);
+  const unsaved=useRef<Punch|null>(null);
   const flushing = useRef(false);
   const punching = useRef(false);
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch(`/api/v1/employees/me/shift-status?organizationId=${organizationId}`, { credentials: "same-origin", cache: "no-store" });
-      if (!r.ok) return setMsg({ ok: false, text: explain((await r.json().catch(() => ({}))).error) });
-      const d = await r.json() as Status; setStatus(d); setSeconds(d.timerSeconds);
+      const r = await fetch(`/api/v1/employees/me/shift-status?organizationId=${organizationId}`, { credentials: "same-origin", cache: "no-store",headers:{"X-Garciloga-Actor":userId} });
+      if (!r.ok){
+        const d=await r.json().catch(()=>({}));
+        if(r.status===401||r.status===403||d.error==='ATTENDANCE_ACTOR_MISMATCH'){setStatus(null);setSeconds(0);setIdentityBlocked(true);}
+        return setMsg({ok:false,text:explain(d.error)});
+      }
+      const d = await r.json() as Status; setStatus(d); setSeconds(d.timerSeconds);setIdentityBlocked(false);
     } catch { setMsg({ ok: false, text: "Sin conexión: mostramos tu último estado conocido." }); }
-  }, [organizationId]);
+  }, [organizationId,userId]);
 
   const send = useCallback(async (punches: Punch[], offline: boolean) => {
-    const r = await fetch("/api/v1/punches", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, isOfflineSync: offline, deviceBootId: BOOT, deviceUptimeAtSendMs: Math.round(performance.now()), punches }) });
+    const r = await fetch("/api/v1/punches", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, expectedUserId:userId, offlineQueueVersion:2, isOfflineSync: offline, deviceBootId: BOOT, deviceUptimeAtSendMs: Math.round(performance.now()), punches }) });
     const d = await r.json().catch(() => ({}));
     return { ok: r.ok, d };
-  }, [organizationId]);
+  }, [organizationId,userId]);
 
   const flush = useCallback(async () => {
-    if (flushing.current) return; const q = read(queueKey); setQueued(q.length); if (!q.length || !navigator.onLine) return;
-    flushing.current = true;
-    try {
-      const { ok, d } = await send(q, true);
-      if (ok) {
-        const sentIds=new Set(q.map(p=>p.clientPunchId));
-        const remaining=read(queueKey).filter(p=>!sentIds.has(p.clientPunchId));
-        write(queueKey, remaining); setQueued(remaining.length);
-        const rejected = (d.results ?? []).filter((x: { status: string }) => x.status === "REJECTED");
-        setMsg(rejected.length ? { ok: false, text: `Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas (${rejected.map((x: { code: string }) => x.code).join(", ")}).` } : { ok: true, text: "Marcas sin conexión sincronizadas." });
-        await load();
-      } else { setMsg({ ok: false, text: explain(d.error) + " Tus marcas siguen guardadas en este dispositivo." }); }
-    } catch { /* sigue sin red: se reintenta al volver */ } finally { flushing.current = false; }
-  }, [queueKey, send, load]);
+    if(flushing.current)return;
+    flushing.current=true;
+    let rejected=0;
+    try{
+      setLegacy(hasLegacyPunchQueue(localStorage,organizationId));
+      const initial=readPunchQueue(localStorage,queueKey);setQueued(initial.length);
+      if(!initial.length||!navigator.onLine)return;
+      while(navigator.onLine){
+        const batch=readPunchQueue(localStorage,queueKey).slice(0,50);
+        if(!batch.length)break;
+        const {ok,d}=await send(batch as Punch[],true);
+        if(!ok){
+          if(d.error==='ATTENDANCE_ACTOR_MISMATCH'){setStatus(null);setSeconds(0);setIdentityBlocked(true);}
+          setMsg({ok:false,text:explain(d.error)+" Tus marcas siguen guardadas en este dispositivo."});return;
+        }
+        const ack=await updatePunchQueue(queueKey,()=>acknowledgePunches(localStorage,queueKey,batch,d.results));
+        rejected+=ack.rejected;setQueued(ack.remaining);
+        if(!ack.complete){setMsg({ok:false,text:"Falta confirmar parte del envío. Conservamos las marcas sin confirmación; puedes reintentar."});return;}
+        if(!ack.remaining)break;
+      }
+      setMsg(rejected?{ok:false,text:`Se sincronizaron tus marcas; ${rejected} fueron rechazadas. Revisa tu asistencia.`}:{ok:true,text:"Marcas sin conexión sincronizadas."});
+      await load();
+    }catch(e){setMsg({ok:false,text:e instanceof Error&&e.message==='OFFLINE_QUEUE_UNREADABLE'?explain(e.message):"No pudimos completar la sincronización. Las marcas pendientes se conservan para reintentar."});}
+    finally{flushing.current=false;}
+  }, [organizationId,queueKey,send,load]);
 
   useEffect(() => { load(); flush(); const on = () => flush(); window.addEventListener("online", on); return () => window.removeEventListener("online", on); }, [load, flush]);
   useEffect(() => { if (status?.state !== "WORKING" && status?.state !== "ON_BREAK" && status?.state !== "ON_MEAL") return; const t = setInterval(() => setSeconds(x => x + 1), 1000); return () => clearInterval(t); }, [status?.state]);
@@ -72,24 +90,43 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
 
   async function punch(type: string, extra: Record<string, unknown> = {}) {
     if(punching.current)return;
-    punching.current=true;
-    setBusy(true); setMsg({ok:true,text:"Registrando marca…"});
-    const geo = await position();
-    const p: Punch = { clientPunchId: crypto.randomUUID(), type, recordedAtUtc: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), ianaTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone, geo, monotonicUptimeMs: Math.round(performance.now()), deviceBootId: BOOT, ...extra };
-    try {
-      if (!navigator.onLine) throw new Error("offline");
-      const { ok, d } = await send([p], false);
-      const res = d.results?.[0];
-      if (!ok) setMsg({ ok: false, text: explain(d.error) });
-      else if (res?.status === "REJECTED") setMsg({ ok: false, text: REJECT[res.code] ?? `Marca rechazada (${res.code}).` });
-      else setMsg({ ok: true, text: res?.flags?.length ? "Marca registrada; quedó marcada para revisión." : "Marca registrada." });
+    punching.current=true;setBusy(true);setMsg({ok:true,text:"Registrando marca…"});
+    let p:Punch|null=unsaved.current;
+    try{
+      if(!p){
+        const geo=await position();
+        p={clientPunchId:crypto.randomUUID(),type,recordedAtUtc:new Date().toISOString(),timezoneOffsetMinutes:-new Date().getTimezoneOffset(),ianaTimezone:Intl.DateTimeFormat().resolvedOptions().timeZone,geo,monotonicUptimeMs:Math.round(performance.now()),deviceBootId:BOOT,...extra};
+      }
+      if(!navigator.onLine)throw Error('offline');
+      const {ok,d}=await send([p],false);
+      if(!ok){
+        if(d.error==='ATTENDANCE_ACTOR_MISMATCH'){setStatus(null);setSeconds(0);setIdentityBlocked(true);}
+        setMsg({ok:false,text:explain(d.error)});return;
+      }
+      const res=d.results?.find((r:{clientPunchId:string})=>r.clientPunchId===p!.clientPunchId);
+      if(!res||!['ACCEPTED','DUPLICATE','REJECTED'].includes(res.status))throw Error('UNCONFIRMED_PUNCH');
+      unsaved.current=null;setHasUnsaved(false);
+      if(res.status==='REJECTED')setMsg({ok:false,text:REJECT[res.code]??`Marca rechazada (${res.code}).`});
+      else setMsg({ok:true,text:res.flags?.length?"Marca registrada; quedó marcada para revisión.":"Marca registrada."});
       await load();
-    } catch {
-      const q = [...read(queueKey), p]; write(queueKey, q); setQueued(q.length);
-      setMsg({ ok: true, text: "Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al reconectar." });
-      setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state } : st);
-    } finally { punching.current=false; setBusy(false); setAttest(false); }
+    }catch{
+      if(p){
+        try{
+          const count=await updatePunchQueue(queueKey,()=>appendPunch(localStorage,queueKey,p!));setQueued(count);unsaved.current=null;setHasUnsaved(false);
+          setMsg({ok:true,text:navigator.onLine?"La marca no pudo confirmarse. Se guardó en este dispositivo para reintentar.":"Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al reconectar."});
+          setStatus(st=>st?{...st,state:NEXT[p!.type]?.(p!)??st.state}:st);
+        }catch{
+          unsaved.current=p;setHasUnsaved(true);
+          setMsg({ok:false,text:"No pudimos guardar la marca en este dispositivo. Mantén esta pantalla abierta y reintenta; todavía no está confirmada."});
+        }
+      }else setMsg({ok:false,text:"No pudimos preparar la marca. Intenta de nuevo."});
+    }finally{punching.current=false;setBusy(false);setAttest(false);}
   }
+  const recovery=<>
+    {legacy&&<p role="status" className={s.muted}>Hay marcas antiguas sin autor verificable en este dispositivo. Se conservan sin enviarse. Solicita su revisión a tu administrador mediante una corrección de asistencia.</p>}
+    {hasUnsaved&&<button type="button" className={s.btnGhost} disabled={busy} onClick={()=>void punch(unsaved.current?.type??"CLOCK_IN")}>Reintentar marca pendiente</button>}
+    {queued>0&&<button type="button" className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked} onClick={()=>void flush()}>Reintentar sincronización</button>}
+  </>;
 
   const st = status?.state ?? "OUT_OF_SHIFT";
   const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
@@ -109,21 +146,21 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
           {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
         </div>
         <div className={s.homeClockActions}>
-          {!open && <button type="button" className={s.btn} disabled={busy || !status}
+          {!open && <button type="button" className={s.btn} disabled={busy || hasUnsaved || identityBlocked || !status}
             onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
           {st === "WORKING" && <>
-            {meal && <button type="button" className={s.btnGhost} disabled={busy}
+            {meal && <button type="button" className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked}
               onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Pausa / descanso</button>}
-            {rest && <button type="button" className={s.btnGhost} disabled={busy}
+            {rest && <button type="button" className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked}
               onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso</button>}
-            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}>Registrar salida</button>
+            <button type="button" className={s.btn} disabled={busy||hasUnsaved||identityBlocked} onClick={() => setAttest(true)}>Registrar salida</button>
             {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
           </>}
           {(st === "ON_BREAK" || st === "ON_MEAL") && <button type="button" className={s.btn}
-            disabled={busy} onClick={() => punch("BREAK_END")}>Finalizar pausa · Reanudar</button>}
+            disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_END")}>Finalizar pausa · Reanudar</button>}
         </div>
       </div>
-      {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
+      {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy||hasUnsaved||identityBlocked}>
         <legend>Confirmar Clock Out</legend>
         <label><input type="checkbox" checked={ans.tookAllBreaks}
           onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })}/> Tomé mis descansos</label>
@@ -143,6 +180,7 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li
         key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
+      {recovery}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>
         <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mi asistencia</span></Link>
@@ -158,25 +196,26 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
-      {!open && <button className={s.btnBig} disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
+      {!open && <button className={s.btnBig} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
       {st === "WORKING" && !attest && (
         <div className={s.row} style={{ justifyContent: "center" }}>
-          {meal && <button className={s.btn} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</button>}
-          {rest && <button className={s.btnGhost} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</button>}
-          <button className={s.btnGhost} disabled={busy} onClick={() => setAttest(true)}>Registrar salida</button>
+          {meal && <button className={s.btn} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</button>}
+          {rest && <button className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</button>}
+          <button className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked} onClick={() => setAttest(true)}>Registrar salida</button>
         </div>)}
-      {(st === "ON_BREAK" || st === "ON_MEAL") && <button className={s.btnBig} disabled={busy} onClick={() => punch("BREAK_END")}>Regresar a trabajar</button>}
+      {(st === "ON_BREAK" || st === "ON_MEAL") && <button className={s.btnBig} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_END")}>Regresar a trabajar</button>}
       {attest && (
-        <fieldset className={s.form} style={{ textAlign: "left", border: "1px solid var(--line)", borderRadius: 14, padding: 14 }}>
+        <fieldset className={s.form} disabled={busy||hasUnsaved||identityBlocked} style={{ textAlign: "left", border: "1px solid var(--line)", borderRadius: 14, padding: 14 }}>
           <legend className={s.name}>Antes de salir</legend>
           <label><input type="checkbox" checked={ans.tookAllBreaks} onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })} /> Pude tomar todos mis descansos</label>
           <label><input type="checkbox" checked={ans.injuryOrIncident} onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })} /> Tuve un accidente o incidente</label>
           <label><input type="checkbox" checked={ans.workedOffClock} onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })} /> Trabajé tiempo sin registrar</label>
           <textarea className={s.input} maxLength={2000} placeholder="Comentario (opcional)" value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })} />
-          <div className={s.row}><button className={s.btn} disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button><button className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button></div>
+          <div className={s.row}><button className={s.btn} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button><button className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button></div>
           {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá un aviso prioritario para revisar tu jornada.</p>}
         </fieldset>)}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}
+      {recovery}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     </section>
   );

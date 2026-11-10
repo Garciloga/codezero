@@ -1,6 +1,10 @@
 "use client";
 /** Llamadas a /api/v1 de Time Tracking desde el navegador (mismo origen: la sesión viaja en cookies). */
 const MESSAGES: Record<string, string> = {
+  INVALID_OFFLINE_QUEUE_VERSION: "La versión de captura no es compatible. Actualiza la aplicación; las marcas pendientes se conservan.",
+  ATTENDANCE_ACTOR_MISMATCH: "La sesión cambió. Recarga la página para registrar con tu cuenta actual. Las marcas pendientes se conservan.",
+  PUNCH_ACTOR_REQUIRED: "No pudimos verificar la cuenta de origen. Actualiza la aplicación y reintenta; las marcas pendientes se conservan.",
+  OFFLINE_QUEUE_UNREADABLE: "No podemos leer las marcas pendientes. No se han reemplazado; consulta con tu administrador.",
   RATE_LIMITED: "Demasiados intentos. Espera unos minutos.", MODULE_NOT_AVAILABLE: "Tu empresa no tiene activo el control de asistencia.",
   NOT_AN_EMPLOYEE: "No tienes ficha de empleado.", FORBIDDEN: "No tienes permiso para esta acción.", COMMENT_REQUIRED: "Agrega un comentario de al menos 5 caracteres.",
   MONTHLY_CORRECTION_LIMIT: "Llegaste al límite mensual de correcciones.", SESSION_REQUIRED: "Elige la jornada que quieres corregir.",
