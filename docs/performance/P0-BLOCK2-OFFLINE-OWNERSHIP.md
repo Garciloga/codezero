@@ -1,6 +1,6 @@
 # Garciloga P0 — bloque 2: propiedad y recuperación de captura offline
 
-Base: `main` e2474aa contrastado el 10 noviembre, más el bloque 1 del PR #677 (4e9257b). Rama de trabajo `fix/clock-offline-ownership-p0-20261110`; PR incremental con base en la rama de #677. Sin merge, despliegue, migraciones remotas ni cambios comerciales.
+Base: `main` e2474aa contrastado el 10 noviembre, más el bloque 1 del PR #677 (4e9257b). Rama de trabajo `fix/clock-offline-ownership-p0-20261110`; PR incremental con base en la rama de #677. PR borrador #679: https://github.com/Garciloga/codezero/pull/679. Sin merge, despliegue, migraciones remotas ni cambios comerciales.
 
 ## Diagnóstico
 
@@ -17,7 +17,7 @@ Base: `main` e2474aa contrastado el 10 noviembre, más el bloque 1 del PR #677 (
 - `app/api/v1/punches/route.ts`: autentica/autoriza con `ttActor` primero. El protocolo `offlineQueueVersion:2` exige `expectedUserId`; versión inválida o actor distinto se rechazan antes de leer el contexto del empleado o escribir. Se conservan autorización de kiosco, licencias, Ver/Editar, contratos, periodos, ausencias e idempotencia existentes.
 - `app/api/v1/employees/[id]/shift-status/route.ts`: el encabezado opcional `X-Garciloga-Actor` evita cargar el estado de otra sesión en una página antigua.
 - `app/inicio/time-clock-widget.tsx` y `app/asistencia/page.tsx`: pasan el usuario verificado en servidor y usan una key de empresa/usuario para remontar el componente al cambiar contexto. Inicio/Pocket siguen usando el componente y las autorizaciones existentes.
-- `app/asistencia/checada.tsx`: envía la identidad y versión, drena lotes de hasta 50 conservando IDs originales, retiene respuestas parciales/errores y muestra reintento. Las colas antiguas se conservan intactas y se avisa para revisión mediante corrección autorizada. Un fallo de almacenamiento conserva la intención en memoria y ofrece reintento con el mismo ID; no afirma persistencia. Se mantiene la captura offline en la vista completa; un cambio de sesión detectado bloquea acciones de ese contexto.
+- `app/asistencia/checada.tsx`: envía la identidad y versión, drena lotes de hasta 50 conservando IDs originales, retiene respuestas parciales/errores y muestra reintento y progreso inmediato de sincronización; bloquea la captura mientras procesa el lote. Las colas antiguas se conservan intactas y se avisa para revisión mediante corrección autorizada. Un fallo de almacenamiento conserva la intención en memoria y ofrece reintento con el mismo ID; no afirma persistencia. Se mantiene la captura offline en la vista completa; un cambio de sesión detectado bloquea acciones de ese contexto.
 - `app/asistencia/api.ts`: mensajes recuperables de versión, sesión y cola corrupta.
 - Pruebas: `tests/time-tracking-offline-queue.test.mjs`, `tests/time-tracking-actor-binding-runtime.test.mjs`, regresiones existentes de Inicio y navegación adaptadas; ampliación de `scripts/p0-workforce-browser-check.mjs`.
 

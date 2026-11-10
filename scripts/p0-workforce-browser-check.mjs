@@ -72,6 +72,8 @@ try{
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify([{clientPunchId:'old',type:'CLOCK_IN'}])),queueA);
   holdFlush=true;
   await page.goto(base+'/?mode=clock');await started;
+  await page.getByText('Sincronizando marcas pendientes…',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Registrar entrada',exact:true}).isDisabled(),true);
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify([...JSON.parse(localStorage.getItem(key)),{clientPunchId:'new',type:'BREAK_START'}])),queueA);
   holdFlush=false;releaseFlush();
   await page.getByText(/Tus marcas siguen guardadas en este dispositivo/).waitFor();

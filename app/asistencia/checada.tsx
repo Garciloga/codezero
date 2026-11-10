@@ -30,6 +30,7 @@ export function Checada({ organizationId, userId, compact = false, showTeam = fa
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [queued, setQueued] = useState(0);
+  const [syncing,setSyncing]=useState(false);
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
   const [legacy,setLegacy]=useState(false);
@@ -65,6 +66,7 @@ export function Checada({ organizationId, userId, compact = false, showTeam = fa
       setLegacy(hasLegacyPunchQueue(localStorage,organizationId));
       const initial=readPunchQueue(localStorage,queueKey);setQueued(initial.length);
       if(!initial.length||!navigator.onLine)return;
+      setSyncing(true);setMsg({ok:true,text:"Sincronizando marcas pendientes…"});
       while(navigator.onLine){
         const batch=readPunchQueue(localStorage,queueKey).slice(0,50);
         if(!batch.length)break;
@@ -81,7 +83,7 @@ export function Checada({ organizationId, userId, compact = false, showTeam = fa
       setMsg(rejected?{ok:false,text:`Se sincronizaron tus marcas; ${rejected} fueron rechazadas. Revisa tu asistencia.`}:{ok:true,text:"Marcas sin conexión sincronizadas."});
       await load();
     }catch(e){setMsg({ok:false,text:e instanceof Error&&e.message==='OFFLINE_QUEUE_UNREADABLE'?explain(e.message):"No pudimos completar la sincronización. Las marcas pendientes se conservan para reintentar."});}
-    finally{flushing.current=false;}
+    finally{flushing.current=false;setSyncing(false);}
   }, [organizationId,queueKey,send,load]);
 
   useEffect(() => { load(); flush(); const on = () => flush(); window.addEventListener("online", on); return () => window.removeEventListener("online", on); }, [load, flush]);
@@ -89,7 +91,7 @@ export function Checada({ organizationId, userId, compact = false, showTeam = fa
   useEffect(() => { const t = setInterval(load, 60_000); return () => clearInterval(t); }, [load]);
 
   async function punch(type: string, extra: Record<string, unknown> = {}) {
-    if(punching.current)return;
+    if(punching.current||flushing.current)return;
     punching.current=true;setBusy(true);setMsg({ok:true,text:"Registrando marca…"});
     let p:Punch|null=unsaved.current;
     try{
@@ -124,15 +126,15 @@ export function Checada({ organizationId, userId, compact = false, showTeam = fa
   }
   const recovery=<>
     {legacy&&<p role="status" className={s.muted}>Hay marcas antiguas sin autor verificable en este dispositivo. Se conservan sin enviarse. Solicita su revisión a tu administrador mediante una corrección de asistencia.</p>}
-    {hasUnsaved&&<button type="button" className={s.btnGhost} disabled={busy} onClick={()=>void punch(unsaved.current?.type??"CLOCK_IN")}>Reintentar marca pendiente</button>}
-    {queued>0&&<button type="button" className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked} onClick={()=>void flush()}>Reintentar sincronización</button>}
+    {hasUnsaved&&<button type="button" className={s.btnGhost} disabled={busy||syncing} onClick={()=>void punch(unsaved.current?.type??"CLOCK_IN")}>Reintentar marca pendiente</button>}
+    {queued>0&&<button type="button" className={s.btnGhost} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={()=>void flush()}>Reintentar sincronización</button>}
   </>;
 
   const st = status?.state ?? "OUT_OF_SHIFT";
   const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
   if (compact) return (
-    <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
+    <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy||syncing}>
       <header className={s.homeClockHead}>
         <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>OPERACIÓN · MI JORNADA</p>
           <h2>Control de jornada</h2>
@@ -146,21 +148,21 @@ export function Checada({ organizationId, userId, compact = false, showTeam = fa
           {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
         </div>
         <div className={s.homeClockActions}>
-          {!open && <button type="button" className={s.btn} disabled={busy || hasUnsaved || identityBlocked || !status}
+          {!open && <button type="button" className={s.btn} disabled={busy || syncing || hasUnsaved || identityBlocked || !status}
             onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
           {st === "WORKING" && <>
-            {meal && <button type="button" className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked}
+            {meal && <button type="button" className={s.btnGhost} disabled={busy||syncing||hasUnsaved||identityBlocked}
               onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Pausa / descanso</button>}
-            {rest && <button type="button" className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked}
+            {rest && <button type="button" className={s.btnGhost} disabled={busy||syncing||hasUnsaved||identityBlocked}
               onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso</button>}
-            <button type="button" className={s.btn} disabled={busy||hasUnsaved||identityBlocked} onClick={() => setAttest(true)}>Registrar salida</button>
+            <button type="button" className={s.btn} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => setAttest(true)}>Registrar salida</button>
             {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
           </>}
           {(st === "ON_BREAK" || st === "ON_MEAL") && <button type="button" className={s.btn}
-            disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_END")}>Finalizar pausa · Reanudar</button>}
+            disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_END")}>Finalizar pausa · Reanudar</button>}
         </div>
       </div>
-      {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy||hasUnsaved||identityBlocked}>
+      {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy||syncing||hasUnsaved||identityBlocked}>
         <legend>Confirmar Clock Out</legend>
         <label><input type="checkbox" checked={ans.tookAllBreaks}
           onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })}/> Tomé mis descansos</label>
@@ -189,29 +191,29 @@ export function Checada({ organizationId, userId, compact = false, showTeam = fa
     </section>
   );
   return (
-    <section className={`${s.panel} ${s.clock}`} aria-labelledby="checada" aria-busy={busy}>
+    <section className={`${s.panel} ${s.clock}`} aria-labelledby="checada" aria-busy={busy||syncing}>
       <h2 id="checada" style={{ margin: 0 }}>Checada</h2>
       <p><span className={s.state}>{STATE_LABEL[st] ?? st}</span></p>
       <p className={s.timer} aria-live="off" data-idle={open?undefined:"true"}>{open ? hms(seconds) : "00:00:00"}</p>
       {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
-      {!open && <button className={s.btnBig} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
+      {!open && <button className={s.btnBig} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
       {st === "WORKING" && !attest && (
         <div className={s.row} style={{ justifyContent: "center" }}>
-          {meal && <button className={s.btn} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</button>}
-          {rest && <button className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</button>}
-          <button className={s.btnGhost} disabled={busy||hasUnsaved||identityBlocked} onClick={() => setAttest(true)}>Registrar salida</button>
+          {meal && <button className={s.btn} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</button>}
+          {rest && <button className={s.btnGhost} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</button>}
+          <button className={s.btnGhost} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => setAttest(true)}>Registrar salida</button>
         </div>)}
-      {(st === "ON_BREAK" || st === "ON_MEAL") && <button className={s.btnBig} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_END")}>Regresar a trabajar</button>}
+      {(st === "ON_BREAK" || st === "ON_MEAL") && <button className={s.btnBig} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => punch("BREAK_END")}>Regresar a trabajar</button>}
       {attest && (
-        <fieldset className={s.form} disabled={busy||hasUnsaved||identityBlocked} style={{ textAlign: "left", border: "1px solid var(--line)", borderRadius: 14, padding: 14 }}>
+        <fieldset className={s.form} disabled={busy||syncing||hasUnsaved||identityBlocked} style={{ textAlign: "left", border: "1px solid var(--line)", borderRadius: 14, padding: 14 }}>
           <legend className={s.name}>Antes de salir</legend>
           <label><input type="checkbox" checked={ans.tookAllBreaks} onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })} /> Pude tomar todos mis descansos</label>
           <label><input type="checkbox" checked={ans.injuryOrIncident} onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })} /> Tuve un accidente o incidente</label>
           <label><input type="checkbox" checked={ans.workedOffClock} onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })} /> Trabajé tiempo sin registrar</label>
           <textarea className={s.input} maxLength={2000} placeholder="Comentario (opcional)" value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })} />
-          <div className={s.row}><button className={s.btn} disabled={busy||hasUnsaved||identityBlocked} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button><button className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button></div>
+          <div className={s.row}><button className={s.btn} disabled={busy||syncing||hasUnsaved||identityBlocked} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button><button className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button></div>
           {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá un aviso prioritario para revisar tu jornada.</p>}
         </fieldset>)}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}
