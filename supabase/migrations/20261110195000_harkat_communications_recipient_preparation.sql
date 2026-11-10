@@ -78,8 +78,7 @@ begin
     or (v_campaign.audience='prospects' and a.stage not in ('won','lost'))
     or (v_campaign.audience='churn' and a.stage='won' and o.active=false)
     or (v_campaign.audience='clients' and a.stage='won' and o.active=true and
-      (not exists(select 1 from public.organization_contracts cc where cc.organization_id=a.organization_id)
-       or exists(select 1 from public.organization_contracts cc where cc.organization_id=a.organization_id
+      (exists(select 1 from public.organization_contracts cc where cc.organization_id=a.organization_id
          and cc.active and (cc.valid_until at time zone 'America/Mexico_City')::date
              >=(now() at time zone 'America/Mexico_City')::date)))
    )
