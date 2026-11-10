@@ -26,7 +26,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
 type Params={params:Promise<{id:string}>;searchParams:Promise<{result?:string}>};
 type Attachment={id:string;filename:string;mime_type:string;file_size:number;storage_path:string;is_inline:boolean;content_id:string|null};
-type DeliveryRow={id:string;state:string;delivery_state:string;delivered_at:string|null;bounced_at:string|null;complained_at:string|null;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null}|{email:string;contact_name:string|null}[]|null};
+type DeliveryRow={id:string;state:string;delivery_state:string;delivered_at:string|null;bounced_at:string|null;complained_at:string|null;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null;country_code:string|null;locale:string|null}|{email:string;contact_name:string|null;country_code:string|null;locale:string|null}[]|null};
 export default async function HarkatDraft({params,searchParams}:Params){
  const staff=await operationsStaff();
  if(!staff){
@@ -90,7 +90,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
   .order('created_at',{ascending:false}).limit(12);
  const queueEnabled=process.env.HARKAT_BULK_QUEUE_ENABLED==='1';
  const jobs=frozen&&d.status!=='prepared'?await admin.from('harkat_communication_delivery_jobs')
-   .select('id,state,delivery_state,delivered_at,bounced_at,complained_at,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(1001):null;
+   .select('id,state,delivery_state,delivered_at,bounced_at,complained_at,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name,country_code,locale)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(1001):null;
  const jobCounts=(jobs?.data??[]).reduce<Record<string,number>>((a,j)=>({...a,[j.state]:(a[j.state]??0)+1}),{});
  const testEnabled=harkatSelfTestQaEnvironment()&&Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
  return <main className="wrap crm-x crm-owner-ui">
@@ -261,11 +261,11 @@ export default async function HarkatDraft({params,searchParams}:Params){
    {jobs.error?<p role="alert">No se pudo consultar el historial de salida.</p>:
     !(jobs.data??[]).length?<p>Sin trabajos de entrega todavía.</p>:
     <div style={{overflowX:'auto'}}><table>
-     <thead><tr><th>Destinatario</th><th>Envío</th><th>Resultado de entrega</th><th>Comprobante</th></tr></thead>
+     <thead><tr><th>Destinatario</th><th>País</th><th>Idioma</th><th>Envío</th><th>Resultado de entrega</th><th>Comprobante</th></tr></thead>
      <tbody>{((jobs.data??[]) as unknown as DeliveryRow[]).slice(0,40).map(j=>{
       const recipient=Array.isArray(j.harkat_communication_recipients)?j.harkat_communication_recipients[0]:j.harkat_communication_recipients;
       return <tr key={j.id}>
-       <td>{recipient?.email??'Contacto no disponible'}<small className="crm-muted" style={{display:'block'}}>{recipient?.contact_name??''}</small></td>
+       <td>{recipient?.email??'Contacto no disponible'}<small className="crm-muted" style={{display:'block'}}>{recipient?.contact_name??''}</small></td><td>{recipient?.country_code?harkatCountryName(recipient.country_code):'No registrado'}</td><td>{isHarkatMailLanguage(recipient?.locale)?HARKAT_MAIL_LANGUAGE_NAMES[recipient.locale]:'No asignado'}</td>
        <td>{j.state==='accepted'?'Aceptado por Resend':j.state==='queued'||j.state==='retry'?'Pendiente':j.state==='suppressed'?'Excluido':j.state==='claimed'?'Intento en curso':j.state==='uncertain'?'Conciliación requerida':j.state}</td>
        <td><strong>{j.delivery_state==='delivered'?'Entregado':j.delivery_state==='bounced'?'Rebotado':j.delivery_state==='complained'?'Queja de spam':j.delivery_state==='suppressed'?'Suprimido':j.delivery_state==='delayed'?'Retrasado':j.delivery_state==='failed'?'Falló':j.delivery_state==='sent'?'Enviado por proveedor':'Aún sin resultado'}</strong>
        <small className="crm-muted" style={{display:'block'}}>{j.delivered_at?new Date(j.delivered_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):j.bounced_at?new Date(j.bounced_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):j.complained_at?new Date(j.complained_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):j.accepted_at?'Aceptado: '+new Date(j.accepted_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'—'}</small></td>
