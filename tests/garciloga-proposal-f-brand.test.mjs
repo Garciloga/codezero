@@ -21,7 +21,10 @@ test("G is embedded as initial, not duplicated before Garciloga",()=>{
  assert.match(logo,/import \{BrandGlyph\}/);
  assert.match(logo,/<BrandGlyph\/>/);
  assert.doesNotMatch(logo,/M78\.64 19\.86A40\.5/);
- assert.match(read("app/components/vivo-shell.tsx"),/<AnimatedBrand key=\{path\}\/>/);
+ const shell=read("app/components/vivo-shell.tsx");
+ // Authenticated navigation persists: it must not replay logo animation on each route.
+ assert.match(shell,/<AnimatedBrand\/>/);
+ assert.doesNotMatch(shell,/<AnimatedBrand key=\{path\}\/>/);
  assert.match(read("app/components/public-header.tsx"),/<AnimatedBrand key=\{pathname\}\/>/);
 });
 test("Inicio watermark respects light and dark contrast and remains decorative",()=>{
