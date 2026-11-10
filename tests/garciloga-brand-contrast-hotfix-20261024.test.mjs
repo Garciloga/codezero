@@ -24,11 +24,12 @@ test("brand animates after hydration, not invisibly before paint",()=>{
   assert.match(brand,/setTimeout\(\(\)=>setStarted\(true\),360\)/);
   assert.match(brand,/data-g-motion=\{started\?"play":"idle"\}/);
   assert.match(brand,/compact\?<BrandMark\/>:<BrandLogo\/>/);
-  for(const p of ["app/components/vivo-shell.tsx","app/components/public-header.tsx"]) {
-    const source=read(p);
-    assert.match(source,/import AnimatedBrand from "\.\/animated-brand"/);
-    assert.match(source,/<AnimatedBrand key=\{/);
-  }
+  const shell=read("app/components/vivo-shell.tsx");
+  const header=read("app/components/public-header.tsx");
+  for(const source of [shell,header])assert.match(source,/import AnimatedBrand from "\.\/animated-brand"/);
+  assert.match(shell,/<AnimatedBrand\/>/);
+  assert.doesNotMatch(shell,/<AnimatedBrand key=\{/);
+  assert.match(header,/<AnimatedBrand key=\{/);
   assert.match(css,/\[data-g-motion="play"\]/);
   assert.match(css,/@keyframes g-visibility-enter/);
   assert.match(css,/@keyframes g-visibility-ribbon/);
