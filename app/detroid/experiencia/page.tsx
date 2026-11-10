@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import LineIcon from '../../components/line-icon';
 import {prismaAcademyEnabled} from '../../../lib/detroid/learning-server';
+import '../../design-system/app-components.css';
 import styles from './page.module.css';
 import {notFound,redirect} from 'next/navigation';
 import {prismaExperienceEnabled,personalDetroidSession} from '../../../lib/detroid/server';
@@ -34,8 +35,8 @@ export default async function PrismaExperience({searchParams}:{searchParams:Prom
   catch(error){if(error instanceof Error&&['NOT_FOUND','FORBIDDEN'].includes(error.message))notFound();unavailable=true;}
  }
  if(!await session.revalidate())notFound();
- return <main className={`wrap ${styles.page}`} lang={locale}>
-  <header className={styles.pageHeader}><p>GARCILOGA · PRISMA</p><h1>{t.title}</h1></header>
+ return <main className={`wrap gx-page gds-app ${styles.page}`} lang={locale}>
+  <header className="gx-heading"><p className="gx-eyebrow">GARCILOGA · PRISMA</p><h1>{t.title}</h1></header>
   <nav aria-label={t.title} className={styles.quickLinks}>
    {[
     {href:params.attempt?'/detroid?attempt='+encodeURIComponent(params.attempt as string):'/detroid',label:t.back,icon:'progress'},
@@ -48,15 +49,18 @@ export default async function PrismaExperience({searchParams}:{searchParams:Prom
     <LineIcon kind={item.icon}/><span>{item.label}</span><LineIcon kind="navigate"/>
    </Link>)}
   </nav>
+  <section className={'card '+styles.compare} aria-labelledby="experience-compare">
+  <h2 id="experience-compare">{({es:'Comparar intentos',en:'Compare attempts',pt:'Comparar tentativas',fr:'Comparer des essais'})[locale]}</h2>
   <p>{t.choose}</p>
   <form action="/detroid/experiencia" className={styles.form}>
    <label>{t.left}<select name="attempt" required defaultValue={params.attempt as string??''}><option value="" disabled>{t.left}</option>{records.attempts.filter(r=>r.available).map(r=><option key={r.id} value={r.id}>{r.company} · {r.createdAt.slice(0,10)} · {r.id.slice(-6)}</option>)}</select></label>
    <label>{t.right}<select name="compare" defaultValue={params.compare as string??''}><option value="">{t.none}</option>{records.attempts.filter(r=>r.available&&r.id!==params.attempt).map(r=><option key={r.id} value={r.id}>{r.company} · {r.createdAt.slice(0,10)} · {r.id.slice(-6)}</option>)}</select></label>
-   <button type="submit">{t.open}</button>
+   <button type="submit" className="btn">{t.open}</button>
   </form>
-  {records.nextCursor&&<p><Link href={'/detroid/experiencia?'+new URLSearchParams({before:records.nextCursor,...(params.attempt?{attempt:params.attempt as string}:{}),...(params.compare?{compare:params.compare as string}:{})})}>→ {({es:'Más intentos',en:'More attempts',pt:'Mais tentativas',fr:'Autres essais'})[locale]}</Link></p>}
-  {!records.attempts.length&&<p role="status">{t.empty}</p>}
-  {unavailable&&<p role="alert">{t.error}</p>}
+  {records.nextCursor&&<Link className={styles.more} href={'/detroid/experiencia?'+new URLSearchParams({before:records.nextCursor,...(params.attempt?{attempt:params.attempt as string}:{}),...(params.compare?{compare:params.compare as string}:{})})}>{({es:'Más intentos',en:'More attempts',pt:'Mais tentativas',fr:'Autres essais'})[locale]}<LineIcon kind="navigate"/></Link>}
+  {!records.attempts.length&&<p role="status" className={styles.empty}>{t.empty}</p>}
+  </section>
+  {unavailable&&<p role="alert" className={styles.error}>{t.error}</p>}
   {data&&<DetroidExperienceSurface {...data} locale={locale}/>}
  </main>;
 }

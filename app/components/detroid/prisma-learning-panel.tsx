@@ -13,7 +13,7 @@ const copy={
 export default function PrismaLearningPanel({view,locale}:{view:PersonalLearningView;locale:Locale}){
  const t=copy[locale],month=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'});
  return <div className={styles.root} lang={locale}>
-  <header><p>GARCILOGA · PRISMA</p><h1>{t.title}</h1><p>{t.notice}</p><Link href="/detroid/experiencia">{t.back}</Link></header>
+  <header><p>GARCILOGA · PRISMA</p><h1>{t.title}</h1><p>{t.notice}</p><Link className="btn secondary" href="/detroid/experiencia">{t.back}</Link></header>
   <section className={styles.card} aria-labelledby="prisma-academy-next"><h2 id="prisma-academy-next">{t.next}</h2>
    {view.academy.status==='assigned_position_required'?<><p>{t.position}</p><Link href="/positions">{t.positions}</Link></>:
     view.academy.next.length?<ul>{view.academy.next.map(step=><li key={step.activityId}><h3>{step.title}</h3><Link className="btn" href={step.href}>{t.start}</Link></li>)}</ul>:<p role="status">{t.empty}</p>}

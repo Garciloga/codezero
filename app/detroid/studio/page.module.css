@@ -1,7 +1,4 @@
-.page{--ev-accent:#3ddc97;--ev-deep:#0d3b2e;--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14);display:grid;gap:18px;padding-bottom:calc(32px + env(safe-area-inset-bottom));max-width:1400px;overflow-x:clip;color:var(--ev-ink)}
-@media (prefers-color-scheme:dark){.page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}}
-:global(html[data-theme="dark"]) .page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}
-:global(html[data-theme="light"]) .page{--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14)}
+.page{/* Fase 9: palette follows the Garciloga theme, not the OS. */--ev-accent:var(--gds-primary);--ev-deep:var(--gds-deep);--ev-ink:var(--gds-ink);--ev-muted:var(--gds-muted);--ev-card:var(--gds-surface);--ev-line:var(--gds-line);display:grid;gap:18px;padding-bottom:calc(32px + env(safe-area-inset-bottom));max-width:1400px;overflow-x:clip;color:var(--ev-ink)}
 .hero h1,.card h2{font-family:Outfit,Inter,system-ui,sans-serif}
 .hero h1{margin:4px 0}.hero p,.muted{color:var(--ev-muted)}
 .card h2{font-size:1.05rem;margin:0}.card h3{font-size:.95rem;margin:6px 0 0}
