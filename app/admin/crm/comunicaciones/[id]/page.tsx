@@ -11,6 +11,10 @@ import {
 import {
  HARKAT_FROM,HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET,renderHarkatEmail
 } from '../../../../../lib/harkat/communications-email.mjs';
+import {
+ HARKAT_MAIL_LANGUAGES,HARKAT_MAIL_LANGUAGE_NAMES,
+ harkatCountryName,harkatCountryOptions,isHarkatMailLanguage,isHarkatCountryCode
+} from '../../../../../lib/harkat/communications-geography';
 import HarkatEmailEditor from '../email-editor';
 import {harkatSelfTestQaEnvironment} from '../../../../../lib/harkat/communications-test-qa';
 import {getCompleteHarkatPreview} from '../../../../../lib/harkat/communications-audience-server';
@@ -36,7 +40,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  if(!isUuid(id))notFound();
  const admin=createAdminSupabase();
  const [draftResult,filesResult]=await Promise.all([
-  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,created_by,status,recipient_count,run_after')
+  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,target_locale,target_country_code,created_by,status,recipient_count,run_after')
    .eq('id',id).eq('created_by',staff.user.id).maybeSingle(),
   admin.from('harkat_communication_attachments').select('id,filename,mime_type,file_size,storage_path,is_inline,content_id')
    .eq('campaign_id',id).order('created_at',{ascending:true}).limit(11)
@@ -46,7 +50,12 @@ export default async function HarkatDraft({params,searchParams}:Params){
  const prepared=d.status==='prepared';
  const frozen=d.status!=='draft';
  let audiencePreview:Awaited<ReturnType<typeof getCompleteHarkatPreview>>|null=null;
- if(!frozen)try{audiencePreview=await getCompleteHarkatPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory);}catch{}
+ if(!frozen&&isHarkatMailLanguage(d.target_locale))try{
+  audiencePreview=await getCompleteHarkatPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory,{
+   language:d.target_locale,
+   country:isHarkatCountryCode(d.target_country_code)?d.target_country_code:null
+  });
+ }catch{}
  const files=(filesResult.data??[]) as Attachment[];
  const inline=files.filter(x=>x.is_inline&&x.content_id);
  const signed=await Promise.all(inline.map(async image=>{
@@ -118,6 +127,8 @@ export default async function HarkatDraft({params,searchParams}:Params){
    <dl style={{display:'grid',gap:5}}>
     <div><dt className="crm-muted">De</dt><dd>{HARKAT_FROM}</dd></div>
     <div><dt className="crm-muted">Responder a</dt><dd>{HARKAT_REPLY_TO}</dd></div>
+    <div><dt className="crm-muted">País</dt><dd>{d.target_country_code?harkatCountryName(d.target_country_code):'Todos los países identificados'}</dd></div>
+    <div><dt className="crm-muted">Idioma de este correo</dt><dd>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Por definir (no preparar)'}</dd></div>
     <div><dt className="crm-muted">Destinatarios</dt><dd>{HARKAT_AUDIENCE_LABELS[d.audience as HarkatAudience]??d.audience} · {HARKAT_CATEGORY_LABELS[d.category as HarkatCategory]??d.category}</dd></div>
    </dl>
    <p className="crm-muted">Estilo de correo personal, sin banners automáticos, píxeles de seguimiento ni pie promocional. Para campañas comerciales se exigirá un enlace de cancelación de suscripción antes de habilitar envíos.</p>
@@ -128,6 +139,18 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <input type="hidden" name="action" value="update"/>
     <input type="hidden" name="campaign_id" value={id}/>
     <label>Nombre interno<input name="title" defaultValue={d.title} required minLength={3} maxLength={160}/></label>
+    <label>País para esta campaña
+     <select name="target_country_code" defaultValue={d.target_country_code??''}>
+      <option value="">Todos los países identificados</option>
+      {harkatCountryOptions().map(c=><option key={c.code} value={c.code}>{c.name}</option>)}
+     </select>
+    </label>
+    <label>Idioma del asunto y mensaje
+     <select name="target_locale" defaultValue={isHarkatMailLanguage(d.target_locale)?d.target_locale:'es'}>
+      {HARKAT_MAIL_LANGUAGES.map(c=><option key={c} value={c}>{HARKAT_MAIL_LANGUAGE_NAMES[c]}</option>)}
+     </select>
+    </label>
+    <p className="crm-muted">Redacta manualmente el mensaje en el idioma indicado. Cambiar este filtro no traduce el contenido existente. El motor solo enviará a contactos del mismo idioma y país verificados.</p>
     <label>Asunto<input name="subject" defaultValue={d.subject} required minLength={3} maxLength={180}/></label>
     <HarkatEmailEditor initial={d.body} inlineImages={signed}/>
     <div><button type="submit" className="btn">Guardar cambios (sin enviar)</button></div>
@@ -197,7 +220,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </>:
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
-     <p>Admisibles con datos y consentimiento verificados: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, se elegirán los primeros por correo electrónico en orden alfabético.</p>
+     <p>Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, se elegirán los primeros por correo electrónico en orden alfabético.</p>
      <label>Máximo de destinatarios para esta campaña <input type="number" name="recipient_limit" min={1} max={100} step={1} defaultValue={100} required/></label>
      <p className="crm-muted">Los 100 son un máximo, no un mínimo. Solo se incluyen correos elegibles, no archivados, sin duplicados y con permiso comercial documentado cuando corresponde.</p>
      <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</button>
