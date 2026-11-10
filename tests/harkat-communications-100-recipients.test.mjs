@@ -3,30 +3,32 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
-test('One deliberate owner confirmation prepares up to 100 recipients, not 100 emails by default',()=>{
+test('One deliberate owner confirmation prepares the selected eligible audience, without default sending',()=>{
  const ui=read('app/admin/crm/comunicaciones/[id]/page.tsx');
  const route=read('app/api/admin/crm/comunicaciones/preparar/route.ts');
- assert.match(ui,/name="recipient_limit" min=\{1\} max=\{100\}/);
- assert.match(ui,/100 destinatarios por campaña/);
- assert.match(route,/Number\(form\.get\('recipient_limit'\)\?\?100\)/);
+ assert.match(ui,/name="recipient_limit"/);
+ assert.match(ui,/option value="all"/);
+ assert.match(ui,/Todos los elegibles/);
+ assert.match(route,/rawLimit==='all'/);
+ assert.match(route,/requestedLimit>10000/);
  assert.match(route,/Number\.isSafeInteger\(requestedLimit\)/);
- assert.match(route,/requestedLimit>100/);
  assert.match(route,/\.sort\(\(a,b\)=>a\.email\.localeCompare\(b\.email\)/);
  assert.match(route,/\.slice\(0,requestedLimit\)/);
  assert.match(route,/harkat_prepare_communication/);
  assert.doesNotMatch(route,/sendApprovedHarkatMessage/);
 });
-test('The database enforces the same 100-recipient cap on snapshot and queue',()=>{
- const migration=read('supabase/migrations/20261110212000_harkat_communications_100_per_campaign.sql');
- assert.match(migration,/recipient_count between 0 and 100/);
- assert.match(migration,/v_input_count>100/);
- assert.match(migration,/n>100/);
- assert.match(migration,/p_limit>10/);
- assert.match(migration,/p_daily_cap integer default 100/);
- assert.match(migration,/p_daily_cap>100/);
- assert.match(migration,/revoke all on function public\.harkat_claim_communication_batch\(integer,integer\) from public,anon,authenticated/);
+test('Database allows 10000 recipients per campaign but keeps the provider-free daily cap',()=>{
+ const scale=read('supabase/migrations/20261110215000_harkat_communications_full_audience.sql');
+ const legacy=read('supabase/migrations/20261110212000_harkat_communications_100_per_campaign.sql');
+ assert.match(scale,/recipient_count between 0 and 10000/);
+ assert.match(scale,/v_input_count>10000/);
+ assert.match(scale,/n>10000/);
+ assert.match(legacy,/p_limit>10/);
+ assert.match(legacy,/p_daily_cap integer default 100/);
+ assert.match(legacy,/p_daily_cap>100/);
+ assert.match(legacy,/revoke all on function public\.harkat_claim_communication_batch\(integer,integer\) from public,anon,authenticated/);
 });
-test('100 recipients are submitted in one campaign, drained in bounded minute batches',()=>{
+test('Large campaigns are dispatched as individually-validated messages in bounded batches',()=>{
  const worker=read('lib/harkat/communications-delivery-server.ts');
  const cron=JSON.parse(read('vercel.json')).crons.find(x=>x.path==='/api/cron/harkat-communications');
  assert.equal(cron.schedule,'* * * * *');
