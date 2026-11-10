@@ -19,12 +19,40 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
 type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string|null;lost_reason:string|null;crm_contacts:{full_name:string|null;email:string|null;phone:string|null}[]};
 type Activity={id:string;account_id:string;kind:string;body:string|null;created_at:string};
-type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string;archivo?:string};
+type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string;archivo?:string;pagina?:string};
 const date=(iso:string|null|undefined)=>iso?new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Mexico_City'}).format(new Date(iso)):'—';
 const KIND:Record<string,string>={created:'Alta',note:'Seguimiento',stage_change:'Cambio de etapa',alert:'Alerta'};
 const SUB:Record<string,string>={trialing:'En prueba',active:'Activa',past_due:'Pago vencido',canceled:'Cancelada',paused:'En pausa'};
 const BUCKET={vencida:'Vencida',hoy:'Hoy',semana:'Próximos 7 días',despues:'Más adelante'} as const;
 const safe=async<T,>(p:PromiseLike<{data:T[]|null;error:unknown}>)=>{const r=await p;return r.error?null:(r.data??[]);};
+/** Stable, complete Supabase reads. Never silently truncate the Harkat portfolio. */
+const CRM_BATCH_SIZE=250,CRM_READ_LIMIT=20000,CRM_PAGE_SIZE=50;
+const loadCrmAccounts=async(admin:ReturnType<typeof createAdminSupabase>):Promise<Account[]>=>{
+ const rows:Account[]=[];
+ for(let offset=0;offset<CRM_READ_LIMIT;offset+=CRM_BATCH_SIZE){
+  const result=await admin.from('crm_accounts')
+   .select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,updated_at,closed_at,crm_contacts(full_name,email,phone)')
+   .order('updated_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+CRM_BATCH_SIZE-1);
+  if(result.error)throw Error('CRM_ACCOUNTS_UNAVAILABLE');
+  const batch=(result.data??[]) as Account[];
+  rows.push(...batch);
+  if(batch.length<CRM_BATCH_SIZE)return rows;
+ }
+ throw Error('CRM_ACCOUNTS_READ_LIMIT');
+};
+type ArchiveRow={account_id:string;archived_at:string};
+const loadCrmArchives=async(admin:ReturnType<typeof createAdminSupabase>):Promise<ArchiveRow[]>=>{
+ const rows:ArchiveRow[]=[];
+ for(let offset=0;offset<CRM_READ_LIMIT;offset+=CRM_BATCH_SIZE){
+  const result=await admin.from('crm_outbound_account_archives')
+   .select('account_id,archived_at').order('account_id').range(offset,offset+CRM_BATCH_SIZE-1);
+  if(result.error)throw Error('CRM_ARCHIVES_UNAVAILABLE');
+  const batch=(result.data??[]) as ArchiveRow[];
+  rows.push(...batch);
+  if(batch.length<CRM_BATCH_SIZE)return rows;
+ }
+ throw Error('CRM_ARCHIVES_READ_LIMIT');
+};
 
 /** CRM-01 · CRM-02 · RET-05: private owner/admin CRM workspace (platform staff only, service-role reads, RLS denies clients). */
 export default async function CrmPage({searchParams}:{searchParams:Promise<Params>}){
@@ -36,8 +64,8 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date()),month=today.slice(0,7);
  const [y,m]=month.split('-').map(Number),monthEnd=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
  const [accounts,archives,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
-  admin.from('crm_accounts').select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,updated_at,closed_at,crm_contacts(full_name,email,phone)').order('updated_at',{ascending:false}).limit(500),
-  admin.from('crm_outbound_account_archives').select('account_id,archived_at').limit(10000),
+  loadCrmAccounts(admin),
+  loadCrmArchives(admin),
   admin.from('retention_alerts').select('id,kind,severity,organization_id,user_id,crm_account_id,detail,created_at').is('resolved_at',null).order('created_at',{ascending:false}).limit(100),
   admin.from('organizations').select('id,name,active,created_at').order('name'),
   safe<Activity>(admin.from('crm_activities').select('id,account_id,kind,body,created_at').order('created_at',{ascending:false}).limit(40)),
@@ -46,8 +74,8 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
   financeOn?safe<LedgerRow>(admin.from('finance_entries').select('kind,amount_net,iva_amount,withheld_isr,withheld_iva,status').gte('operation_date',month+'-01').lt('operation_date',monthEnd).limit(1001)):Promise.resolve(null),
   isOwner?safe<{id:string;status:string;organization_id:string}>(admin.from('talent_employer_requests').select('id,status,organization_id').limit(501)):Promise.resolve(null),
  ]);
- if(accounts.error||archives.error||alerts.error||companies.error)throw Error('CRM_DATA_UNAVAILABLE');
- const rows=(accounts.data??[]) as Account[],archivedIds=new Set((archives.data??[]).map(x=>x.account_id as string));
+ if(alerts.error||companies.error)throw Error('CRM_DATA_UNAVAILABLE');
+ const rows=accounts,archivedIds=new Set(archives.map(x=>x.account_id));
  const archiveView=sp.archivo==='archivadas'?'archivadas':'activas';
  const activeRows=rows.filter(x=>!archivedIds.has(x.id)),archivedRows=rows.filter(x=>archivedIds.has(x.id));
  const pipeline=crmPipeline(activeRows),orgs=companies.data??[];
@@ -59,10 +87,15 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const tasks=crmTasks(activeRows),overdueTasks=tasks.filter(t=>t.bucket==='vencida');
  const segCount=Object.fromEntries(CRM_SEGMENTS.map(s=>[s,activeRows.filter(r=>crmSegment(r.stage)===s).length])) as Record<string,number>;
  const filtered=filterCrmRows(archiveView==='archivadas'?archivedRows:activeRows,{q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment});
+ const totalPages=Math.max(1,Math.ceil(filtered.length/CRM_PAGE_SIZE));
+ const requestedPage=Number(sp.pagina??'1');
+ const pageNumber=Number.isSafeInteger(requestedPage)&&requestedPage>0?Math.min(requestedPage,totalPages):1;
+ const displayed=filtered.slice((pageNumber-1)*CRM_PAGE_SIZE,pageNumber*CRM_PAGE_SIZE);
  const selected=rows.find(r=>r.id===sp.account)??null;
  const activeOpen=CRM_STAGES.filter(s=>s!=='won'&&s!=='lost'),maxStage=Math.max(1,...activeOpen.map(s=>pipeline.byStage[s].count));
  const href=(p:Partial<Params>)=>{const u=new URLSearchParams();for(const [k,v] of Object.entries({view,archivo:sp.archivo,...p}))if(v)u.set(k,v);return '/admin/crm?'+u.toString();};
- const detailHref=(id:string)=>href({view:'cuentas',account:id,q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment})+'#detalle';
+ const detailHref=(id:string)=>href({view:'cuentas',account:id,pagina:sp.pagina,q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment})+'#detalle';
+ const pageHref=(page:number)=>href({view:'cuentas',archivo:archiveView,pagina:String(page),q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment,account:undefined});
  const contractOf=(org:string)=>(contracts??[]).find(c=>c.organization_id===org);
  const subOf=(org:string)=>(subs??[]).find(s=>s.organization_id===org);
  const stagePill=(s:string)=><span className={'crm-pill crm-stage-'+s}>{CRM_STAGE_LABELS[s as keyof typeof CRM_STAGE_LABELS]??s}</span>;
@@ -166,7 +199,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
    <p className="crm-muted">Valores mensuales estimados por etapa. Abre una oportunidad para moverla o registrar seguimiento.</p>
    <div className="crm-board">{CRM_STAGES.map(s=><div key={s} className="crm-col">
     <header><h3>{CRM_STAGE_LABELS[s]}</h3><span>{pipeline.byStage[s].count}</span></header><small className="crm-muted">{formatMxn(pipeline.byStage[s].cents)} estimados</small>
-    {rows.filter(a=>a.stage===s).slice(0,12).map(a=><Link prefetch={false} key={a.id} className="crm-deal" href={detailHref(a.id)}>
+    {activeRows.filter(a=>a.stage===s).slice(0,12).map(a=><Link prefetch={false} key={a.id} className="crm-deal" href={detailHref(a.id)}>
      <b translate="no">{a.name}</b><span>{formatMxn(a.expected_mxn_cents)} · {a.expected_seats??'—'} asientos</span>
      {a.next_step_at&&s!=='won'&&s!=='lost'&&<small className={Date.parse(a.next_step_at)<Date.now()?'late':''}>Próximo: {date(a.next_step_at)}</small>}</Link>)}
     {pipeline.byStage[s].count>12&&<Link prefetch={false} href={href({view:'cuentas',stage:s})}>Ver {pipeline.byStage[s].count-12} más</Link>}
@@ -187,9 +220,9 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
      <label>Origen<select name="source" defaultValue={sp.source??''}><option value="">Todos</option>{CRM_SOURCES.map(s=><option key={s} value={s}>{CRM_SOURCE_LABELS[s]}</option>)}</select></label>
      <div className="crm-actions"><button className="btn">Filtrar</button><Link prefetch={false} className="btn secondary" href="/admin/crm?view=cuentas">Limpiar</Link></div>
     </form>
-    <p className="crm-muted" role="status">{filtered.length} de {archiveView==='archivadas'?archivedRows.length:activeRows.length} registros {archiveView==='archivadas'?'archivados':'activos'}</p>
+    <p className="crm-muted" role="status">{filtered.length} de {archiveView==='archivadas'?archivedRows.length:activeRows.length} registros {archiveView==='archivadas'?'archivados':'activos'} · Mostrando {filtered.length?(pageNumber-1)*CRM_PAGE_SIZE+1:0}–{Math.min(pageNumber*CRM_PAGE_SIZE,filtered.length)} de {filtered.length} resultados</p>
     <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Cuenta</th><th>Segmento</th><th>Etapa</th><th>Origen</th><th className="num">Valor mensual</th><th className="num">Asientos</th><th>Próximo paso</th>{isOwner&&<th>Archivo</th>}</tr></thead>
-     <tbody>{filtered.map(r=><tr key={r.id} id={'account-'+r.id} aria-selected={selected?.id===r.id||undefined}>
+     <tbody>{displayed.map(r=><tr key={r.id} id={'account-'+r.id} aria-selected={selected?.id===r.id||undefined}>
       <td data-label="Cuenta"><Link prefetch={false} href={detailHref(r.id)} translate="no"><b>{r.name}</b></Link>{r.crm_contacts[0]?.email&&<small translate="no">{r.crm_contacts[0].email}</small>}</td>
       <td data-label="Segmento">{CRM_SEGMENT_LABELS[crmSegment(r.stage)]}</td><td data-label="Etapa">{stagePill(r.stage)}</td>
       <td data-label="Origen">{CRM_SOURCE_LABELS[r.source as keyof typeof CRM_SOURCE_LABELS]??r.source}</td>
@@ -203,6 +236,11 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
        </form>}
       </td>}</tr>)}
      {!filtered.length&&<tr><td colSpan={isOwner?8:7} className="crm-muted">Sin resultados con estos filtros.</td></tr>}</tbody></table></div>
+     {totalPages>1&&<nav className="crm-links" aria-label="Páginas de prospectos y clientes">
+      {pageNumber>1&&<Link prefetch={false} className="btn secondary" href={pageHref(pageNumber-1)}>Anterior</Link>}
+      <span>Página {pageNumber} de {totalPages}</span>
+      {pageNumber<totalPages&&<Link prefetch={false} className="btn secondary" href={pageHref(pageNumber+1)}>Siguiente</Link>}
+     </nav>
    </section>
    {selected&&<section className="crm-card crm-detail" id="detalle" aria-label={'Detalle de '+selected.name}>
     <header className="crm-detail-head"><div><h2 translate="no">{selected.name}</h2><p>{stagePill(selected.stage)} · {CRM_SOURCE_LABELS[selected.source as keyof typeof CRM_SOURCE_LABELS]??selected.source}{selected.organization_id&&<> · Cliente: <span translate="no">{companyName(selected.organization_id)}</span></>}</p></div>
