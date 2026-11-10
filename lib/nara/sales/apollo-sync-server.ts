@@ -2,7 +2,20 @@ import 'server-only';
 import {createAdminSupabase} from '../../admin';
 import {candidateFromApolloAccount,candidateFromApolloContact} from './connector-records';
 import {ingestSalesCandidate,IngestConflict} from './ingest-server';
+import {countryFromApolloValue,defaultHarkatMailLanguage} from '../../harkat/communications-geography';
 
+const record=(v:unknown):Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
+function providerAccountCountry(resource:Resource,raw:unknown){
+ const data=record(raw),org=record(data.organization);
+ const candidates=resource==='accounts'?
+  [data.country_code,data.country,org.country_code,org.country]:
+  [org.country_code,org.country,data.organization_country_code,data.organization_country];
+ for(const value of candidates){
+  const country=countryFromApolloValue(value);
+  if(country)return country;
+ }
+ return null;
+}
 type Resource='accounts'|'contacts';
 type Page={records:unknown[];totalPages:number};
 const PAGE_SIZE=25;
@@ -68,6 +81,16 @@ export async function syncApolloSavedRecords(actor:string,apiKey:string):Promise
      if(receipt.archived)stats.archived++;
      else if(receipt.created)stats.created++;
      else stats.reused++;
+     // Only explicit country metadata from saved Apollo account/organization
+     // records is accepted. Never use email TLD, phone prefix or a person's IP.
+     const country=!receipt.archived?providerAccountCountry(resource,raw):null;
+     if(country){
+      const saved=await db.rpc('harkat_set_account_communication_geo',{
+       p_actor:actor,p_account:receipt.account_id,p_country:country,
+       p_locale:defaultHarkatMailLanguage(country),p_source:'apollo'
+      });
+      if(saved.error)throw new Error('APOLLO_HARKAT_GEOGRAPHY_UNAVAILABLE');
+     }
     }catch(error){
      if(error instanceof IngestConflict && error.code==='IDENTITY_REVIEW_REQUIRED'){
       stats.review++;continue;

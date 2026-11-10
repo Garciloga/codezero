@@ -11,9 +11,13 @@ import {
 import {
  HARKAT_FROM,HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET,renderHarkatEmail
 } from '../../../../../lib/harkat/communications-email.mjs';
+import {
+ HARKAT_MAIL_LANGUAGES,HARKAT_MAIL_LANGUAGE_NAMES,
+ harkatCountryName,harkatCountryOptions,isHarkatMailLanguage,isHarkatCountryCode
+} from '../../../../../lib/harkat/communications-geography';
 import HarkatEmailEditor from '../email-editor';
 import {harkatSelfTestQaEnvironment} from '../../../../../lib/harkat/communications-test-qa';
-import {getCompleteHarkatPreview} from '../../../../../lib/harkat/communications-audience-server';
+import {getRemainingHarkatBatchPreview} from '../../../../../lib/harkat/communications-audience-server';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
@@ -22,7 +26,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
 type Params={params:Promise<{id:string}>;searchParams:Promise<{result?:string}>};
 type Attachment={id:string;filename:string;mime_type:string;file_size:number;storage_path:string;is_inline:boolean;content_id:string|null};
-type DeliveryRow={id:string;state:string;delivery_state:string;delivered_at:string|null;bounced_at:string|null;complained_at:string|null;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null}|{email:string;contact_name:string|null}[]|null};
+type DeliveryRow={id:string;state:string;delivery_state:string;delivered_at:string|null;bounced_at:string|null;complained_at:string|null;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null;country_code:string|null;locale:string|null}|{email:string;contact_name:string|null;country_code:string|null;locale:string|null}[]|null};
 export default async function HarkatDraft({params,searchParams}:Params){
  const staff=await operationsStaff();
  if(!staff){
@@ -36,7 +40,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  if(!isUuid(id))notFound();
  const admin=createAdminSupabase();
  const [draftResult,filesResult]=await Promise.all([
-  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,created_by,status,recipient_count,run_after')
+  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,target_locale,target_country_code,batch_series_id,batch_number,created_by,status,recipient_count,run_after')
    .eq('id',id).eq('created_by',staff.user.id).maybeSingle(),
   admin.from('harkat_communication_attachments').select('id,filename,mime_type,file_size,storage_path,is_inline,content_id')
    .eq('campaign_id',id).order('created_at',{ascending:true}).limit(11)
@@ -45,8 +49,13 @@ export default async function HarkatDraft({params,searchParams}:Params){
  if(draftResult.error||!d||!['draft','prepared','queued','paused','completed'].includes(d.status))notFound();
  const prepared=d.status==='prepared';
  const frozen=d.status!=='draft';
- let audiencePreview:Awaited<ReturnType<typeof getCompleteHarkatPreview>>|null=null;
- if(!frozen)try{audiencePreview=await getCompleteHarkatPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory);}catch{}
+ let audiencePreview:Awaited<ReturnType<typeof getRemainingHarkatBatchPreview>>|null=null;
+ if(!frozen&&isHarkatMailLanguage(d.target_locale))try{
+  audiencePreview=await getRemainingHarkatBatchPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory,{
+   language:d.target_locale,
+   country:isHarkatCountryCode(d.target_country_code)?d.target_country_code:null
+  },d.batch_series_id,id);
+ }catch{}
  const files=(filesResult.data??[]) as Attachment[];
  const inline=files.filter(x=>x.is_inline&&x.content_id);
  const signed=await Promise.all(inline.map(async image=>{
@@ -81,7 +90,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
   .order('created_at',{ascending:false}).limit(12);
  const queueEnabled=process.env.HARKAT_BULK_QUEUE_ENABLED==='1';
  const jobs=frozen&&d.status!=='prepared'?await admin.from('harkat_communication_delivery_jobs')
-   .select('id,state,delivery_state,delivered_at,bounced_at,complained_at,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(1001):null;
+   .select('id,state,delivery_state,delivered_at,bounced_at,complained_at,accepted_at,provider_message_id,last_error_code,harkat_communication_recipients(email,contact_name,country_code,locale)').eq('campaign_id',id).order('created_at',{ascending:true}).limit(1001):null;
  const jobCounts=(jobs?.data??[]).reduce<Record<string,number>>((a,j)=>({...a,[j.state]:(a[j.state]??0)+1}),{});
  const testEnabled=harkatSelfTestQaEnvironment()&&Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
  return <main className="wrap crm-x crm-owner-ui">
@@ -98,6 +107,8 @@ export default async function HarkatDraft({params,searchParams}:Params){
   {saveResult==='invalid_schedule'&&<p className="crm-card" role="alert">La fecha programada no es válida. Utiliza la hora de Ciudad de México.</p>}
   {saveResult==='prepared'&&<p className="crm-card" role="status">Audiencia preparada y congelada. No se ha enviado ningún correo.</p>}
   {saveResult==='reset'&&<p className="crm-card" role="status">Preparación cancelada. El borrador vuelve a estar editable; no se envió ningún correo.</p>}
+  {saveResult==='next_batch'&&<p className="crm-card" role="status">Nuevo lote creado como borrador. Conservamos el contenido y los archivos privados; no se ha enviado ningún correo.</p>}
+  {saveResult==='no_next_batch'&&<p className="crm-card" role="status">No quedan prospectos elegibles nuevos en esta serie de correos. No se creó otro lote.</p>}
   {saveResult==='none_eligible'&&<p className="crm-card" role="alert">No hay contactos con autorización verificable en este público. No se creó ninguna lista de envío.</p>}
   {saveResult==='eligibility_changed'&&<p className="crm-card" role="alert">Cambió la elegibilidad de algún contacto durante la preparación. No se guardó ninguna lista parcial.</p>}
   {saveResult==='audience_unavailable'&&<p className="crm-card" role="alert">No se pudo obtener toda la cartera. No se permite preparar una lista incompleta.</p>}
@@ -118,6 +129,8 @@ export default async function HarkatDraft({params,searchParams}:Params){
    <dl style={{display:'grid',gap:5}}>
     <div><dt className="crm-muted">De</dt><dd>{HARKAT_FROM}</dd></div>
     <div><dt className="crm-muted">Responder a</dt><dd>{HARKAT_REPLY_TO}</dd></div>
+    <div><dt className="crm-muted">País</dt><dd>{d.target_country_code?harkatCountryName(d.target_country_code):'Todos los países identificados'}</dd></div>
+    <div><dt className="crm-muted">Idioma de este correo</dt><dd>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Por definir (no preparar)'}</dd></div>
     <div><dt className="crm-muted">Destinatarios</dt><dd>{HARKAT_AUDIENCE_LABELS[d.audience as HarkatAudience]??d.audience} · {HARKAT_CATEGORY_LABELS[d.category as HarkatCategory]??d.category}</dd></div>
    </dl>
    <p className="crm-muted">Estilo de correo personal, sin banners automáticos, píxeles de seguimiento ni pie promocional. Para campañas comerciales se exigirá un enlace de cancelación de suscripción antes de habilitar envíos.</p>
@@ -128,6 +141,18 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <input type="hidden" name="action" value="update"/>
     <input type="hidden" name="campaign_id" value={id}/>
     <label>Nombre interno<input name="title" defaultValue={d.title} required minLength={3} maxLength={160}/></label>
+    <label>País para esta campaña
+     <select name="target_country_code" defaultValue={d.target_country_code??''}>
+      <option value="">Todos los países identificados</option>
+      {harkatCountryOptions().map(c=><option key={c.code} value={c.code}>{c.name}</option>)}
+     </select>
+    </label>
+    <label>Idioma del asunto y mensaje
+     <select name="target_locale" defaultValue={isHarkatMailLanguage(d.target_locale)?d.target_locale:'es'}>
+      {HARKAT_MAIL_LANGUAGES.map(c=><option key={c} value={c}>{HARKAT_MAIL_LANGUAGE_NAMES[c]}</option>)}
+     </select>
+    </label>
+    <p className="crm-muted">Redacta manualmente el mensaje en el idioma indicado. Cambiar este filtro no traduce el contenido existente. El motor solo enviará a contactos del mismo idioma y país verificados.</p>
     <label>Asunto<input name="subject" defaultValue={d.subject} required minLength={3} maxLength={180}/></label>
     <HarkatEmailEditor initial={d.body} inlineImages={signed}/>
     <div><button type="submit" className="btn">Guardar cambios (sin enviar)</button></div>
@@ -185,7 +210,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </table></div>}
   </section>
   <section className="crm-card">
-   <h2>Preparar destinatarios</h2>
+   <h2>Preparar destinatarios · lote {d.batch_number}</h2>
    <p className="crm-muted">Preparar crea una lista congelada, sin enviar ningún mensaje ni consumir créditos de Resend. Revalida datos CRM, archivados, duplicados y permisos comerciales dentro de la base de datos.</p>
    {frozen?
     <>
@@ -197,7 +222,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </>:
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
-     <p>Admisibles con datos y consentimiento verificados: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, se elegirán los primeros por correo electrónico en orden alfabético.</p>
+     <p>Disponibles sin repetir destinatarios de los lotes anteriores ({audiencePreview?.priorBatchRecipients??'sin verificar'} ya reservados en esta serie). Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes preparar hasta <strong>100 destinatarios por campaña</strong> con una sola confirmación; si hay más, los siguientes lotes omitirán los contactos previamente reservados en esta misma serie.</p>
      <label>Máximo de destinatarios para esta campaña <input type="number" name="recipient_limit" min={1} max={100} step={1} defaultValue={100} required/></label>
      <p className="crm-muted">Los 100 son un máximo, no un mínimo. Solo se incluyen correos elegibles, no archivados, sin duplicados y con permiso comercial documentado cuando corresponde.</p>
      <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</button>
@@ -223,7 +248,13 @@ export default async function HarkatDraft({params,searchParams}:Params){
      <strong> Excluidos:</strong> {jobCounts.suppressed??0} ·
      <strong> Por conciliar:</strong> {(jobCounts.uncertain??0)+(jobCounts.claimed??0)}</p>
     <p className="crm-muted">Aceptado por Resend no significa entregado. Si hay trabajos por conciliar, no se reenvían automáticamente.</p>
-    {['queued','paused'].includes(d.status)&&<form method="post" action="/api/admin/crm/comunicaciones/pausar">
+    {['queued','completed'].includes(d.status)&&d.batch_number<100000&&
+    <form method="post" action="/api/admin/crm/comunicaciones/siguiente-lote">
+     <input type="hidden" name="source_campaign_id" value={id}/>
+     <button type="submit" className="btn secondary">Crear lote {d.batch_number+1} · siguientes hasta 100</button>
+     <p className="crm-muted">Crea un borrador con el mismo mensaje, idioma, país e imágenes/adjuntos privados. Excluye los correos ya reservados en lotes anteriores. No programa ni envía mensajes automáticamente.</p>
+    </form>}
+   {['queued','paused'].includes(d.status)&&<form method="post" action="/api/admin/crm/comunicaciones/pausar">
      <input type="hidden" name="campaign_id" value={id}/>
      <button className="btn secondary" name="action" value={d.status==='queued'?'pause':'resume'} type="submit">
       {d.status==='queued'?'Pausar esta campaña':'Reanudar esta campaña'}
@@ -238,11 +269,11 @@ export default async function HarkatDraft({params,searchParams}:Params){
    {jobs.error?<p role="alert">No se pudo consultar el historial de salida.</p>:
     !(jobs.data??[]).length?<p>Sin trabajos de entrega todavía.</p>:
     <div style={{overflowX:'auto'}}><table>
-     <thead><tr><th>Destinatario</th><th>Envío</th><th>Resultado de entrega</th><th>Comprobante</th></tr></thead>
+     <thead><tr><th>Destinatario</th><th>País</th><th>Idioma</th><th>Envío</th><th>Resultado de entrega</th><th>Comprobante</th></tr></thead>
      <tbody>{((jobs.data??[]) as unknown as DeliveryRow[]).slice(0,40).map(j=>{
       const recipient=Array.isArray(j.harkat_communication_recipients)?j.harkat_communication_recipients[0]:j.harkat_communication_recipients;
       return <tr key={j.id}>
-       <td>{recipient?.email??'Contacto no disponible'}<small className="crm-muted" style={{display:'block'}}>{recipient?.contact_name??''}</small></td>
+       <td>{recipient?.email??'Contacto no disponible'}<small className="crm-muted" style={{display:'block'}}>{recipient?.contact_name??''}</small></td><td>{recipient?.country_code?harkatCountryName(recipient.country_code):'No registrado'}</td><td>{isHarkatMailLanguage(recipient?.locale)?HARKAT_MAIL_LANGUAGE_NAMES[recipient.locale]:'No asignado'}</td>
        <td>{j.state==='accepted'?'Aceptado por Resend':j.state==='queued'||j.state==='retry'?'Pendiente':j.state==='suppressed'?'Excluido':j.state==='claimed'?'Intento en curso':j.state==='uncertain'?'Conciliación requerida':j.state}</td>
        <td><strong>{j.delivery_state==='delivered'?'Entregado':j.delivery_state==='bounced'?'Rebotado':j.delivery_state==='complained'?'Queja de spam':j.delivery_state==='suppressed'?'Suprimido':j.delivery_state==='delayed'?'Retrasado':j.delivery_state==='failed'?'Falló':j.delivery_state==='sent'?'Enviado por proveedor':'Aún sin resultado'}</strong>
        <small className="crm-muted" style={{display:'block'}}>{j.delivered_at?new Date(j.delivered_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):j.bounced_at?new Date(j.bounced_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):j.complained_at?new Date(j.complained_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):j.accepted_at?'Aceptado: '+new Date(j.accepted_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'—'}</small></td>

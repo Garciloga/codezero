@@ -45,7 +45,8 @@ test('Recipient preparation is transactional, deduped, consent-aware, and never 
  }
  assert.match(sql,/status='prepared'/);
  assert.match(sql,/row_count/);
- assert.match(route,/getCompleteHarkatPreview/);
+ assert.match(route,/getRemainingHarkatBatchPreview/);
+ assert.match(read('lib/harkat/communications-audience-server.ts'),/getCompleteHarkatPreview/);
  assert.match(route,/harkat_prepare_communication/);
  assert.match(route,/harkat_reset_communication/);
  assert.match(ui,/Preparar lista sin enviar/);

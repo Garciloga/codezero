@@ -7,7 +7,8 @@ import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {boundedForm} from '../../../../../../lib/bounded-form';
 import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {isHarkatAudience,isHarkatCategory} from '../../../../../../lib/harkat/communications-audience';
-import {getCompleteHarkatPreview} from '../../../../../../lib/harkat/communications-audience-server';
+import {getRemainingHarkatBatchPreview} from '../../../../../../lib/harkat/communications-audience-server';
+import {isHarkatMailLanguage,isHarkatCountryCode} from '../../../../../../lib/harkat/communications-geography';
 
 const back=(req:Request,id:string,result:string)=>
  NextResponse.redirect(new URL('/admin/crm/comunicaciones/'+id+'?result='+result,req.url),303);
@@ -28,24 +29,28 @@ export async function POST(req:Request){
  if(!isUuid(id)||!['prepare','reset'].includes(action))return new Response(null,{status:400});
  const admin=createAdminSupabase();
  const {data:draft,error}=await admin.from('harkat_communication_campaigns')
-  .select('id,status,audience,category,created_by').eq('id',id).eq('created_by',staff.user.id).maybeSingle();
+  .select('id,status,audience,category,target_locale,target_country_code,batch_series_id,created_by').eq('id',id).eq('created_by',staff.user.id).maybeSingle();
  if(error||!draft)return new Response(null,{status:404});
  if(action==='reset'){
   if(draft.status!=='prepared')return back(req,id,'invalid');
   const result=await admin.rpc('harkat_reset_communication',{p_campaign:id,p_actor:staff.user.id});
   return back(req,id,result.error||result.data!==true?'unavailable':'reset');
  }
- if(draft.status!=='draft'||!isHarkatAudience(draft.audience)||!isHarkatCategory(draft.category))
+ if(draft.status!=='draft'||!isHarkatAudience(draft.audience)||!isHarkatCategory(draft.category)||!isHarkatMailLanguage(draft.target_locale)||
+  (draft.target_country_code!==null&&!isHarkatCountryCode(draft.target_country_code)))
   return back(req,id,'invalid');
  let audience;
- try{audience=await getCompleteHarkatPreview(admin,draft.audience,draft.category);}
+ try{audience=await getRemainingHarkatBatchPreview(admin,draft.audience,draft.category,{
+  language:draft.target_locale,country:draft.target_country_code
+ },draft.batch_series_id,id);}
  catch{return back(req,id,'audience_unavailable');}
  if(audience.eligible.length===0)return back(req,id,'none_eligible');
  // Select one bounded, deterministic subset per owner action. Do not let
  // a large CRM segment expand into an unreviewed send to everybody.
  const selected=audience.eligible.slice().sort((a,b)=>a.email.localeCompare(b.email)||a.account_id.localeCompare(b.account_id)).slice(0,requestedLimit);
  const recipients=selected.map(c=>({
-  account_id:c.account_id,email:c.email,contact_name:c.contact_name??null
+  account_id:c.account_id,email:c.email,contact_name:c.contact_name??null,
+  country_code:c.country_code,locale:c.locale
  }));
  const prepared=await admin.rpc('harkat_prepare_communication',{
   p_campaign:id,p_actor:staff.user.id,p_recipients:recipients
