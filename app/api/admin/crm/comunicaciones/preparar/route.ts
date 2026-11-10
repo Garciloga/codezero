@@ -23,6 +23,8 @@ export async function POST(req:Request){
  if(!rate.allowed)return new Response(null,{status:429});
  let form:FormData;try{form=await boundedForm(req,1600);}catch{return new Response(null,{status:413});}
  const id=String(form.get('campaign_id')??''),action=String(form.get('action')??'');
+ const requestedLimit=Number(form.get('recipient_limit')??100);
+ if(!Number.isSafeInteger(requestedLimit)||requestedLimit<1||requestedLimit>100)return new Response(null,{status:400});
  if(!isUuid(id)||!['prepare','reset'].includes(action))return new Response(null,{status:400});
  const admin=createAdminSupabase();
  const {data:draft,error}=await admin.from('harkat_communication_campaigns')
@@ -39,8 +41,10 @@ export async function POST(req:Request){
  try{audience=await getCompleteHarkatPreview(admin,draft.audience,draft.category);}
  catch{return back(req,id,'audience_unavailable');}
  if(audience.eligible.length===0)return back(req,id,'none_eligible');
- if(audience.eligible.length>1000)return back(req,id,'audience_too_large');
- const recipients=audience.eligible.map(c=>({
+ // Select one bounded, deterministic subset per owner action. Do not let
+ // a large CRM segment expand into an unreviewed send to everybody.
+ const selected=audience.eligible.slice().sort((a,b)=>a.email.localeCompare(b.email)||a.account_id.localeCompare(b.account_id)).slice(0,requestedLimit);
+ const recipients=selected.map(c=>({
   account_id:c.account_id,email:c.email,contact_name:c.contact_name??null
  }));
  const prepared=await admin.rpc('harkat_prepare_communication',{
