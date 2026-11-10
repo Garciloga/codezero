@@ -107,6 +107,8 @@ export default async function HarkatDraft({params,searchParams}:Params){
   {saveResult==='invalid_schedule'&&<p className="crm-card" role="alert">La fecha programada no es válida. Utiliza la hora de Ciudad de México.</p>}
   {saveResult==='prepared'&&<p className="crm-card" role="status">Audiencia preparada y congelada. No se ha enviado ningún correo.</p>}
   {saveResult==='reset'&&<p className="crm-card" role="status">Preparación cancelada. El borrador vuelve a estar editable; no se envió ningún correo.</p>}
+  {saveResult==='next_batch'&&<p className="crm-card" role="status">Nuevo lote creado como borrador. Conservamos el contenido y los archivos privados; no se ha enviado ningún correo.</p>}
+  {saveResult==='no_next_batch'&&<p className="crm-card" role="status">No quedan prospectos elegibles nuevos en esta serie de correos. No se creó otro lote.</p>}
   {saveResult==='none_eligible'&&<p className="crm-card" role="alert">No hay contactos con autorización verificable en este público. No se creó ninguna lista de envío.</p>}
   {saveResult==='eligibility_changed'&&<p className="crm-card" role="alert">Cambió la elegibilidad de algún contacto durante la preparación. No se guardó ninguna lista parcial.</p>}
   {saveResult==='audience_unavailable'&&<p className="crm-card" role="alert">No se pudo obtener toda la cartera. No se permite preparar una lista incompleta.</p>}
