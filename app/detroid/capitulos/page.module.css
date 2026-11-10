@@ -28,3 +28,5 @@
 
 @media(min-width:900px){.stages{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(forced-colors:active){.stageNumber,.chapterStatus{border:1px solid CanvasText}}
+/* Global ".card + .card" spacing would offset grid columns; the grid gap owns spacing here. */
+:global(html[data-design="vivo"] .vivo-content main.gds-app) .stages>.stage{margin:0}
