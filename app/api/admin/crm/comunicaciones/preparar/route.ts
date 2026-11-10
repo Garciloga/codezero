@@ -29,7 +29,7 @@ export async function POST(req:Request){
  // preparation safety bound, not an email provider's daily sending allowance.
  const fullAudience=rawLimit==='all';
  const requestedLimit=fullAudience?10000:Number(rawLimit);
- if(!fullAudience&&(!/^\\d{1,5}$/.test(rawLimit)||!Number.isSafeInteger(requestedLimit)||
+ if(!fullAudience&&(!/^[0-9]{1,5}$/.test(rawLimit)||!Number.isSafeInteger(requestedLimit)||
   requestedLimit<1||requestedLimit>10000))return new Response(null,{status:400});
  if(!isUuid(id)||!['prepare','reset'].includes(action))return new Response(null,{status:400});
  const admin=createAdminSupabase();
