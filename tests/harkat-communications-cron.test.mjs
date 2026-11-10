@@ -7,7 +7,7 @@ test('Vercel cron is registered but contains no path to an ungated provider',()=
  const config=JSON.parse(read('vercel.json'));
  const schedules=config.crons.filter(x=>x.path==='/api/cron/harkat-communications');
  assert.equal(schedules.length,1);
- assert.equal(schedules[0].schedule,'0 * * * *');
+ assert.equal(schedules[0].schedule,'* * * * *');
  const route=read('app/api/cron/harkat-communications/route.ts');
  assert.match(route,/export async function GET/);
  assert.match(route,/timingSafeEqual/);

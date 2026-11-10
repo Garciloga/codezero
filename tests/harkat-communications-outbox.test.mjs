@@ -24,7 +24,7 @@ test('Queueing only owner prepared campaigns and scheduling separately from disp
  assert.match(queueRoute,/harkat_queue_communication/);
  assert.match(migration,/c\.status<>'prepared'/);
  assert.match(migration,/OUTBOX_INSERT_INCOMPLETE/);
- assert.match(ownerUI,/Confirmar programación/);
+ assert.match(ownerUI,/Confirmar campaña y programar hasta 100 correos/);
  assert.match(ownerUI,/HARKAT_BULK_QUEUE_ENABLED/);
  assert.doesNotMatch(queueRoute,/sendApprovedHarkatMessage|fetch\('https:\/\/api\.resend/);
 });
