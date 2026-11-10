@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import s from "../asistencia.module.css";
 
 type Mode = "accept" | "publish" | "export" | "retrieve";
-type ExportResponse = { csv?: string; filename?: string; pdfBase64?: string; pdfFilename?: string; sha256?: string; rowCount?: number };
+type ExportResponse = { csv?: string; filename?: string; pdfBase64?: string; pdfFilename?: string; sha256?: string; rowCount?: number; integrity?: { sessionCount: number; flaggedSessionCount: number; issueCounts: Record<string, number>; uncoveredShiftCount: number } };
 type Result = ExportResponse & { error?: string; notice?: {id:string}; acknowledgement?: {id:string} };
 
 function downloadBlob(bytes: BlobPart, filename: string, type: string) {
@@ -40,7 +40,13 @@ export function ComplianceControls({ organizationId, mode, noticeId, accepted, e
       const data = await response.json() as Result;
       if (!response.ok) { setStatus("No se completó: " + (data.error ?? "ERROR_DESCONOCIDO")); return; }
       if (mode === "export" || mode === "retrieve") {
-        setFile(data); setStatus("Expediente disponible: " + String(data.rowCount ?? "") + " filas. SHA-256: " + (data.sha256 ?? ""));
+        setFile(data);
+        const review = data.integrity
+          ? " Sesiones con alertas de integridad: " + data.integrity.flaggedSessionCount + "/" + data.integrity.sessionCount +
+            "; turnos sin sesión identificable: " + data.integrity.uncoveredShiftCount +
+            ". Verifica los hallazgos del CSV; cero alertas no equivale a certificación."
+          : " Examina el CSV y PDF conservados; no equivalen a certificación.";
+        setStatus("Expediente disponible: " + String(data.rowCount ?? "") + " filas. SHA-256: " + (data.sha256 ?? "") + review);
       } else {
         setStatus(mode === "publish" ? "Aviso publicado. Los empleados deben aceptarlo individualmente." : "Tu aceptación quedó registrada.");
         router.refresh();
