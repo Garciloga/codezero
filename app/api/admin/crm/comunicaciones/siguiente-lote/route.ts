@@ -50,7 +50,7 @@ export async function POST(req:Request){
   const remaining=await getRemainingHarkatBatchPreview(admin,source.audience as HarkatAudience,
    source.category as HarkatCategory,{
     language:source.target_locale,country:source.target_country_code
-   },source.batch_series_id,sourceId);
+   },source.batch_series_id,'');
   if(remaining.eligible.length===0)return url(req,'/admin/crm/comunicaciones/'+sourceId+'?result=no_next_batch');
  }catch{return url(req,'/admin/crm/comunicaciones/'+sourceId+'?result=audience_unavailable');}
 
