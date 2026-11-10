@@ -37,7 +37,18 @@
    exigen que el país e idioma actuales coincidan con la campaña y
    el snapshot del destinatario. Si cambian, el sistema excluye
    el correo y exige revisión antes de enviarlo.
-6. Programar es un acto separado del propietario. La cola enviará
+6. Después de programar un lote de hasta 100, el propietario puede elegir
+   **Crear lote 2 · siguientes hasta 100** desde el editor de campaña.
+   El siguiente lote se guarda como **borrador**, nunca se programa automáticamente.
+   Mantiene el mismo asunto, cuerpo, país, idioma y archivos privados con nuevas
+   referencias CID para imágenes. Un índice único evita crear dos veces el mismo lote.
+   La previsualización excluye las direcciones ya reservadas en lotes anteriores
+   de la misma serie; la función SQL repite la comprobación dentro de una
+   transacción bloqueada para evitar carreras.
+7. Si ya no quedan destinatarios autorizados y no contactados en esa serie,
+   no se crea otro lote. Para una comunicación nueva y diferente se crea
+   otra campaña, con un identificador de serie distinto.
+8. Programar es un acto separado del propietario. La cola enviará
    en tandas sujetas al cupo real de Resend, con comprobantes
    individuales, bloqueos y enlace de baja.
 
