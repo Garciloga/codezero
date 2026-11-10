@@ -28,7 +28,7 @@ test('preview and prepare must both skip prior recipients and fail closed',()=>{
  assert.match(audience,/prior\.has\(x\.email\.trim\(\)\.toLowerCase\(\)\)/);
  assert.match(prepare,/getRemainingHarkatBatchPreview/);
  assert.match(prepare,/slice\(0,requestedLimit\)/);
- assert.match(editor,/Crear lote \{d\.batch_number\+1\}/);
+ assert.match(editor,/Crear siguiente segmento de destinatarios/);
  assert.match(editor,/sin repetir destinatarios/);
 });
 
