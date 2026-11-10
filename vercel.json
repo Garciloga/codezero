@@ -40,7 +40,7 @@
     },
     {
       "path": "/api/cron/harkat-communications",
-      "schedule": "0 * * * *"
+      "schedule": "* * * * *"
     }
   ],
   "headers": [
