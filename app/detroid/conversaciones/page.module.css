@@ -1,10 +1,7 @@
-.page{--ev-accent:#3ddc97;--ev-deep:#0d3b2e;--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14);display:grid;gap:20px;padding-bottom:calc(32px + env(safe-area-inset-bottom));max-width:1180px;overflow-x:clip;color:var(--ev-ink)}
-@media (prefers-color-scheme:dark){.page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}}
-:global(html[data-theme="dark"]) .page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}
-:global(html[data-theme="light"]) .page{--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14)}
+.page{/* Fase 9: palette follows the Garciloga theme (data-appearance + user accent), not the OS. */--ev-accent:var(--gds-primary);--ev-deep:var(--gds-deep);--ev-ink:var(--gds-ink);--ev-muted:var(--gds-muted);--ev-card:var(--gds-surface);--ev-line:var(--gds-line);display:grid;gap:20px;padding-bottom:calc(32px + env(safe-area-inset-bottom));max-width:1180px;overflow-x:clip;color:var(--ev-ink)}
 .hero h1,.chat h2,.side h3{font-family:Outfit,Inter,system-ui,sans-serif}
 .hero h1{margin:4px 0}.hero p,.muted{color:var(--ev-muted)}
-.eyebrow{letter-spacing:.12em;font-size:.75rem;font-weight:700;color:var(--ev-accent)!important}
+.eyebrow{letter-spacing:.12em;font-size:.75rem;font-weight:700;color:var(--gds-primary)!important}
 .setup{display:grid;gap:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .card,.option{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:16px;padding:16px;display:grid;gap:6px;cursor:pointer}
@@ -19,7 +16,7 @@
 .exchange{display:grid;gap:6px}
 .them,.me{margin:0;padding:12px 14px;border-radius:16px;display:grid;gap:4px;max-width:85%;overflow-wrap:anywhere}
 .them{background:var(--ev-card);border:1px solid var(--ev-line);justify-self:start;border-bottom-left-radius:4px}
-.me{background:rgba(61,220,151,.14);justify-self:end;border-bottom-right-radius:4px}
+.me{background:var(--gds-primary-soft);justify-self:end;border-bottom-right-radius:4px}
 .them b,.me b{font-size:.75rem;color:var(--ev-muted)}
 .me small{color:var(--ev-muted);font-style:italic}
 .effect,.delayed{margin:0;font-size:.8rem;color:var(--ev-muted);justify-self:center;text-align:center}
