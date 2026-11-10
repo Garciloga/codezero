@@ -2,7 +2,7 @@ import 'server-only';
 import {createAdminSupabase} from '../admin';
 import {
  previewHarkatAudience,type HarkatAccount,type HarkatContract,
- type HarkatOrganization,type HarkatPreference,type HarkatAudience,type HarkatCategory
+ type HarkatOrganization,type HarkatPreference,type HarkatAudience,type HarkatCategory,type AudienceRecord
 } from './communications-audience';
 
 import {
@@ -61,7 +61,7 @@ export async function getCompleteHarkatPreview(
  });
  const known=new Set(geographies.map(g=>g.account_id));
  const unidentified=base.eligible.filter(x=>!known.has(x.account_id)).length;
- const eligible=filter?chooseHarkatGeoRecipients(
+ const eligible:Array<AudienceRecord&{country_code?:string;locale?:HarkatMailLanguage}>=filter?chooseHarkatGeoRecipients(
   base.eligible,geographies,filter.language,filter.country,10000
  ):base.eligible;
  return {...base,eligible,unidentifiedCountry:unidentified,geographies};
