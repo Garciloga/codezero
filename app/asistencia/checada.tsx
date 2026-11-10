@@ -34,6 +34,7 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
   const flushing = useRef(false);
+  const punching = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -55,11 +56,13 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
     try {
       const { ok, d } = await send(q, true);
       if (ok) {
-        write(queueKey, []); setQueued(0);
+        const sentIds=new Set(q.map(p=>p.clientPunchId));
+        const remaining=read(queueKey).filter(p=>!sentIds.has(p.clientPunchId));
+        write(queueKey, remaining); setQueued(remaining.length);
         const rejected = (d.results ?? []).filter((x: { status: string }) => x.status === "REJECTED");
         setMsg(rejected.length ? { ok: false, text: `Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas (${rejected.map((x: { code: string }) => x.code).join(", ")}).` } : { ok: true, text: "Marcas sin conexión sincronizadas." });
         await load();
-      } else if (d.error !== "RATE_LIMITED") { write(queueKey, []); setQueued(0); setMsg({ ok: false, text: explain(d.error) }); }
+      } else { setMsg({ ok: false, text: explain(d.error) + " Tus marcas siguen guardadas en este dispositivo." }); }
     } catch { /* sigue sin red: se reintenta al volver */ } finally { flushing.current = false; }
   }, [queueKey, send, load]);
 
@@ -68,7 +71,9 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   useEffect(() => { const t = setInterval(load, 60_000); return () => clearInterval(t); }, [load]);
 
   async function punch(type: string, extra: Record<string, unknown> = {}) {
-    setBusy(true); setMsg(null);
+    if(punching.current)return;
+    punching.current=true;
+    setBusy(true); setMsg({ok:true,text:"Registrando marca…"});
     const geo = await position();
     const p: Punch = { clientPunchId: crypto.randomUUID(), type, recordedAtUtc: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), ianaTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone, geo, monotonicUptimeMs: Math.round(performance.now()), deviceBootId: BOOT, ...extra };
     try {
@@ -83,7 +88,7 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       const q = [...read(queueKey), p]; write(queueKey, q); setQueued(q.length);
       setMsg({ ok: true, text: "Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al reconectar." });
       setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state } : st);
-    } finally { setBusy(false); setAttest(false); }
+    } finally { punching.current=false; setBusy(false); setAttest(false); }
   }
 
   const st = status?.state ?? "OUT_OF_SHIFT";

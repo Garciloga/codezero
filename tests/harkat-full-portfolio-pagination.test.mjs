@@ -16,8 +16,8 @@ test('Harkat CRM reads all accounts and archived records in stable pages, never 
 
 test('Harkat pagination uses entire filtered portfolio but displays just one page',()=>{
  assert.match(page,/const filtered=filterCrmRows/);
- assert.match(page,/Math\.ceil\(filtered\.length\/CRM_PAGE_SIZE\)/);
- assert.match(page,/filtered\.slice\(\(pageNumber-1\)\*CRM_PAGE_SIZE,pageNumber\*CRM_PAGE_SIZE\)/);
+ assert.match(page,/Math\.ceil\(filteredCount\/CRM_PAGE_SIZE\)/);
+ assert.match(page,/accountPage\?\.rows\?\?filtered\.slice\(\(pageNumber-1\)\*CRM_PAGE_SIZE,pageNumber\*CRM_PAGE_SIZE\)/);
  assert.match(page,/<tbody>\{displayed\.map\(r=>/);
  assert.match(page,/aria-label="Páginas de prospectos y clientes"/);
  assert.match(page,/pageHref\(pageNumber\+1\)/);
