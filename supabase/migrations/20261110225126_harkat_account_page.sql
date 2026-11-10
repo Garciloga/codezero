@@ -20,7 +20,7 @@ as $$
   select count(*) filter(where x.account_id is null) as active_count,
    count(*) filter(where x.account_id is not null) as archived_count
   from public.crm_accounts a left join public.crm_outbound_account_archives x on x.account_id=a.id
- ), filtered as materialized (
+ ), filtered as not materialized (
   select a.id,a.updated_at from public.crm_accounts a
   where exists(select 1 from public.crm_outbound_account_archives x where x.account_id=a.id)=coalesce(p_archived,false)
   and (coalesce(p_stage,'') not in ('lead','contacting','contacted','qualified','demo','proposal','negotiation','nurture','on_hold','won','lost') or a.stage=p_stage)

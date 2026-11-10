@@ -4,12 +4,12 @@
     "accountRequests": 10,
     "rows": 2362,
     "jsonBytes": 867990,
-    "medianQueryMs": 805.626311
+    "medianQueryMs": 216.14828399999897
   },
   "final": {
     "accountRequests": 1,
     "rows": 50,
     "jsonBytes": 18579,
-    "medianQueryMs": 12.110670000001846
+    "medianQueryMs": 8.5734709999997
   }
 }
