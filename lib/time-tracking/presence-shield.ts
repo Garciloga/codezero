@@ -36,7 +36,7 @@ export async function checkPresence(admin:Admin,args:{
  if(args.isOfflineSync)return {...base,reason:"OFFLINE_EVIDENCE_TOO_RECENT"};
  if(!args.geo||!Number.isFinite(args.geo.lat)||!Number.isFinite(args.geo.lng))
   return {...base,reason:"PRESENCE_GPS_REQUIRED"};
- if(!Number.isFinite(args.geo.accuracyMeters)||Number(args.geo.accuracyMeters)>Math.max(50,cfg.radius_meters))
+ if(!Number.isFinite(args.geo.accuracyMeters)||Number(args.geo.accuracyMeters)>Math.min(cfg.gps_accuracy_limit_meters,cfg.radius_meters))
   return {...base,reason:"PRESENCE_GPS_INACCURATE"};
  const {data:fence,error:fenceError}=await admin.from("tt_geofences")
   .select("center_lat,center_lng").eq("organization_id",args.organizationId)
