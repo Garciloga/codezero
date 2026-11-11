@@ -5,7 +5,7 @@ export const runtime="nodejs";
 type ActionableApprovalStage = {
   requestId: string;
   stage: number;
-  role: "DIRECT_MANAGER" | "HR_ADMIN";
+  role: "DIRECT_MANAGER" | "HR_ADMIN" | "NAMED_APPROVER";
 };
 /** The approval inbox RPC returns JSONB: validate its runtime shape fail-closed. */
 function isActionableApprovalStage(value: unknown): value is ActionableApprovalStage {
@@ -14,7 +14,7 @@ function isActionableApprovalStage(value: unknown): value is ActionableApprovalS
   return isUuid(stage.requestId) &&
     typeof stage.stage === "number" && Number.isInteger(stage.stage) &&
     stage.stage >= 1 && stage.stage <= 8 &&
-    (stage.role === "DIRECT_MANAGER" || stage.role === "HR_ADMIN");
+    (stage.role === "DIRECT_MANAGER" || stage.role === "HR_ADMIN" || stage.role === "NAMED_APPROVER");
 }
 
 export async function GET(req:Request){
