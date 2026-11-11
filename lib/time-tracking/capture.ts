@@ -17,7 +17,7 @@ import { PUNCH_TYPES } from "./types.ts";
 export type IncomingPunch = {
   clientPunchId: string; type: PunchType; recordedAtUtc: string; timezoneOffsetMinutes: number; ianaTimezone: string;
   breakKind?: BreakKind; breakCode?: string; projectId?: string | null; taskId?: string | null; costCenterId?: string | null; isBillable?: boolean;
-  geo?: { lat: number; lng: number; accuracyMeters?: number } | null; wifiBssid?: string | null;
+  geo?: { lat: number; lng: number; accuracyMeters?: number } | null; wifiBssid?: string | null; presenceToken?:string|null;
   monotonicUptimeMs?: number | null; deviceBootId?: string | null; isMockLocation?: boolean; isJailbroken?: boolean;
   livenessScore?: number | null; biometricMatch?: boolean | null; biometricRef?: string | null;
   attestation?: { tookAllBreaks?: boolean; injuryOrIncident?: boolean; workedOffClock?: boolean; comment?: string } | null;
