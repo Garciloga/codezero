@@ -78,6 +78,15 @@ export async function recordPresence(admin:Admin,args:{
  });
  if(error){
   if(error.code!=="23505")throw new Error("PRESENCE_EVIDENCE_UNAVAILABLE");
+  // A conflict on a different client punch id means a QR reuse race.
+  if(p.challengeToken){
+   const {data:replayed}=await admin.from("tt_presence_shield_evidence")
+    .select("client_punch_id").eq("organization_id",args.organizationId)
+    .eq("employee_id",args.employeeId).eq("challenge_token",p.challengeToken)
+    .eq("result","VERIFIED").limit(1);
+   if(replayed?.some(x=>x.client_punch_id!==args.clientPunchId))
+     throw new Error("PRESENCE_QR_REPLAYED");
+  }
   const {data:existing,error:readError}=await admin.from("tt_presence_shield_evidence")
    .select("result,reason").eq("organization_id",args.organizationId)
    .eq("employee_id",args.employeeId).eq("client_punch_id",args.clientPunchId).maybeSingle();
