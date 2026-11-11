@@ -22,12 +22,27 @@ export function scopedCompetencyEvidence(evidence: CompetencyEvidence[], scope: 
   return [...byId.values()].filter(e => Number.isFinite(Date.parse(e.observed_at)) && Date.parse(e.observed_at) <= now.getTime());
 }
 
-export function canonicalCompetencyView(
+/** Compute one authorized snapshot for callers needing both legacy and canonical contracts. */
+export function canonicalCompetencySnapshot(
   evidence: CompetencyEvidence[], scope: EvidenceScope,
   profile: JobProfile | null, now = new Date(),
 ) {
   const eligible = scopedCompetencyEvidence(evidence, scope, now);
-  const legacy = competencyProfile(eligible, profile, now);
+  const summary = competencyProfile(eligible, profile, now);
+  return {evidence: eligible, summary, competencyView: projectCanonicalView(eligible, scope, profile, now, summary)};
+}
+
+export function canonicalCompetencyView(
+  evidence: CompetencyEvidence[], scope: EvidenceScope,
+  profile: JobProfile | null, now = new Date(),
+) {
+  return canonicalCompetencySnapshot(evidence, scope, profile, now).competencyView;
+}
+
+function projectCanonicalView(
+  eligible: CompetencyEvidence[], scope: EvidenceScope, profile: JobProfile | null,
+  now: Date, legacy: ReturnType<typeof competencyProfile>,
+) {
   return {
     contractVersion: COMPETENCY_CONTRACT_VERSION,
     context: scope.organizationId === null

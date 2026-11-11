@@ -26,17 +26,19 @@ export async function loadEnterprisePerformanceDossier(
  const current=[...cycleRows].sort((a,b)=>b.ends_on.localeCompare(a.ends_on))
    .find(c=>c.state==='open'&&c.organization_id===org)
    ??cycleRows.find(c=>c.organization_id===org)??null;
- const reviews=current?await db.from('perf_reviews')
-  .select('id,organization_id,cycle_id,subject_id,kind,state')
-  .eq('organization_id',org).eq('subject_id',subjectId).eq('cycle_id',current.id)
-  .eq('state','submitted').in('kind',['self','manager']).limit(4):null;
  const planRows=plans.status==='fulfilled'&&!plans.value.error?(plans.value.data??[]) as PerfPlan[]:null;
  const ids=planRows?.filter(p=>p.organization_id===org&&p.subject_id===subjectId).map(p=>p.id)??[];
- const results=planRows===null?null:ids.length?await db.from('perf_plan_key_results')
-  .select('id,organization_id,plan_id,description,start_value,current_value,target_value,unit')
-  .eq('organization_id',org).in('plan_id',ids).limit(50):null;
- // This RPC aggregates peer/upward reviews with minimum cohort size. It does not return reviewer identities.
- const gap=current?await db.rpc('perf_skills_gap',{p_cycle:current.id,p_subject:subjectId}):null;
+ const [reviews,results,gap]=await Promise.all([
+  current?db.from('perf_reviews')
+   .select('id,organization_id,cycle_id,subject_id,kind,state')
+   .eq('organization_id',org).eq('subject_id',subjectId).eq('cycle_id',current.id)
+   .eq('state','submitted').in('kind',['self','manager']).limit(4):Promise.resolve(null),
+  planRows===null?Promise.resolve(null):ids.length?db.from('perf_plan_key_results')
+   .select('id,organization_id,plan_id,description,start_value,current_value,target_value,unit')
+   .eq('organization_id',org).in('plan_id',ids).limit(50):Promise.resolve(null),
+  // Aggregate-only RPC; no reviewer identities are queried or returned here.
+  current?db.rpc('perf_skills_gap',{p_cycle:current.id,p_subject:subjectId}):Promise.resolve(null),
+ ]);
  return projectPerformanceDossier({
   org,subjectId,cycles:cycleRows,
   reviews:!current?[]:reviews&&!reviews.error?(reviews.data??[]) as PerfReview[]:null,
