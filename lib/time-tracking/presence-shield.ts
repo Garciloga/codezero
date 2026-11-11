@@ -20,7 +20,7 @@ export async function checkPresence(admin:Admin,args:{
 }):Promise<PresenceResult>{
  if(!args.branchId)return notRequired;
  const {data:cfg,error}=await admin.from("tt_presence_settings")
-  .select("enabled,radius_meters,alerts_enabled,mode,offline_policy")
+  .select("enabled,radius_meters,gps_accuracy_limit_meters,alerts_enabled,mode,offline_policy")
   .eq("organization_id",args.organizationId).eq("branch_id",args.branchId).maybeSingle();
  if(error)throw new Error("PRESENCE_POLICY_UNAVAILABLE");
  if(!cfg?.enabled)return notRequired;
