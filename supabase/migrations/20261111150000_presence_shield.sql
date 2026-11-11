@@ -6,6 +6,7 @@ create table if not exists public.tt_presence_settings (
  branch_id uuid not null,
  enabled boolean not null default false,
  radius_meters integer not null default 50 check(radius_meters between 25 and 300 and radius_meters % 25=0),
+ gps_accuracy_limit_meters integer not null default 35 check(gps_accuracy_limit_meters between 10 and 100),
  mode text not null default 'GPS_QR' check(mode='GPS_QR'),
  offline_policy text not null default 'PROVISIONAL_REVIEW' check(offline_policy='PROVISIONAL_REVIEW'),
  alerts_enabled boolean not null default true,
