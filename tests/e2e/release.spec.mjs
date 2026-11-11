@@ -190,3 +190,19 @@ test('38 desktop homepage title and preview remain readable beneath a compact pu
   expect(result.titleColor).toBe(result.paragraphColor);
   expect(result.pageWidth).toBeLessThanOrEqual(result.viewportWidth + 1);
 });
+
+
+test('39 first tap in public mobile menu navigates without a second click', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('details.public-mobile-menu');
+  const toggle = menu.locator(':scope > summary');
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(menu).toHaveAttribute('open', '');
+  const plans = menu.locator('a[href="/planes"]');
+  await expect(plans).toBeVisible();
+  await plans.click(); // One real click through the deployed navigation component.
+  await expect(page).toHaveURL(/\/planes(?:\?|$)/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-nav-pending', 'true');
+});
