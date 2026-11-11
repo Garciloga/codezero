@@ -22,8 +22,8 @@ Medianas locales **9,8 → 12,1 ms**: no se demuestra mejora de latencia SQL en 
 - PASS: cinco pruebas de render de la página real con SQL real y autenticación simulada, incluido el caso de cuatro eventos propios ocultos por el feed global y reintentos con destinos distintos. Benchmark ejecutado y guardado durante esa prueba. Browser opcional omitido en esta ejecución y ejecutado aparte.
 - PASS: Chromium, escritorio/Pixel 7 emulado × claro/oscuro, 4/4 combinaciones. Reproduce fallo controlado en detalle; un clic en reintento cambia destino, vuelve a solicitar y muestra cuatro eventos propios, sin ajenos. Primer intento de navegador FAIL por enlace sin navegación descrito arriba; corrección y repetición PASS.
 - PASS: 24 regresiones CRM directas y veinte pruebas estáticas Talent; sintaxis del bootstrap Talent validada sin ejecutarlo ni crear fixtures remotas.
-- PASS: typecheck independiente sobre fuente final. Build final compilado, comprobación completa pendiente al preparar el PR. Primer build interrumpido antes del arreglo de reintento; no se cuenta como aprobado. No hay cambios de aplicación durante el build final.
-- Pendiente: resultado final del build y CI remoto.
+- PASS: typecheck independiente y build Next completo sobre fuente final, exit 0: compilación, tipos y generación de páginas. Primer build interrumpido antes del arreglo de reintento; no se cuenta como aprobado. No hubo cambios de aplicación durante el build final; después solo se completó este informe. Build con placeholders CI y `--ignore-scripts`, sin prebuild integral ni `npm test` global.
+- CI en código 7788075: workflow Talent [42958902450](https://github.com/Garciloga/codezero/actions/runs/42958902450) FAIL. Job «Static contract and TypeScript» FAIL, sin pasos disponibles; E2E autenticado SKIPPED. Logs del job 130320486078 devuelven 404 BlobNotFound; causa sin determinar. Commit statuses vacío no acredita aprobación remota. Los checks estáticos correspondientes pasan localmente; no se relanzan workflows ni se espera indefinidamente a Actions.
 
 Comandos reproducibles:
 
