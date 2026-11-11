@@ -1,4 +1,4 @@
-import {ttActor,readJson,isUuid,json} from "../../../../../lib/time-tracking/server";
+import {ttActor,readJson,isUuid,json,calculateAndPersist} from "../../../../../lib/time-tracking/server";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 export async function GET(req:Request){
  const a=await ttActor(req,new URL(req.url).searchParams.get("organizationId"),{
@@ -42,5 +42,29 @@ export async function POST(req:Request){
  const {data,error}=await a.admin.rpc("tt_presence_review_decide",{
   p_org:a.org,p_check:b.checkId,p_actor:a.userId,p_action:b.action,p_comment:b.comment.trim()
  });
- return error?json({error:"PRESENCE_REVIEW_FAILED",detail:error.message.slice(0,100)},409):json(data);
+ if(error)return json({error:"PRESENCE_REVIEW_FAILED",detail:error.message.slice(0,100)},409);
+ let recalculationPending=false;
+ if(data?.status==="EXCEPTION_APPROVED"){
+  // The review decision is committed first. Recalculate only open attendance
+  // periods, and never retroactively alter a locked payroll period.
+  const {data:check,error:checkError}=await a.admin.from("tt_presence_checks")
+    .select("work_session_id").eq("organization_id",a.org).eq("id",b.checkId).maybeSingle();
+  if(checkError||!check?.work_session_id)recalculationPending=true;
+  else{
+   const {data:session,error:sessionError}=await a.admin.from("tt_work_sessions")
+    .select("state,period_id").eq("organization_id",a.org).eq("id",check.work_session_id).maybeSingle();
+   if(sessionError||!session)recalculationPending=true;
+   else if(session.state==="COMPLETED"||session.state==="AUTO_CLOSED_ANOMALY"){
+    const {data:period,error:periodError}=session.period_id?
+      await a.admin.from("tt_payroll_periods").select("status")
+       .eq("organization_id",a.org).eq("id",session.period_id).maybeSingle():
+      {data:null,error:null};
+    if(periodError||period&& !["OPEN","IN_REVIEW"].includes(period.status))
+      recalculationPending=true;
+    else try{await calculateAndPersist(a.admin,a.org,check.work_session_id,a.userId);}
+      catch{recalculationPending=true;}
+   }
+  }
+ }
+ return json({...data,recalculationPending});
 }
