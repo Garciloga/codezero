@@ -289,7 +289,14 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
     return { status: "RETROACTIVE", result, timecardId: existing?.id ?? null, retroactiveAdjustments: adjustments.length };
   }
 
-  const needsReview = result.exceptions.some(e => e.blocksAutoApproval);
+  // Never auto-approve a calculated timecard while its offline presence proof
+  // is pending or rejected. Worked minutes stay recorded for payroll evidence.
+  const {data:unresolvedPresence,error:presenceError}=await admin.from("tt_presence_checks")
+    .select("id").eq("organization_id",org).eq("work_session_id",sessionId)
+    .in("status",["PENDING_REVIEW","REJECTED"]).limit(1);
+  if(presenceError)throw new Error("PRESENCE_REVIEW_GUARD_UNAVAILABLE");
+  const needsReview = result.exceptions.some(e => e.blocksAutoApproval) ||
+    (unresolvedPresence?.length??0)>0;
   const card = {
     organization_id: org, employee_id: session.employee_id, work_session_id: sessionId, period_id: session.period_id, work_date_local: result.workDateLocal, day_type: result.dayType,
     effective_start_utc: result.effectiveStartUtc, effective_end_utc: result.effectiveEndUtc, worked_minutes: result.workedMinutes, regular_minutes: result.regularMinutes,
