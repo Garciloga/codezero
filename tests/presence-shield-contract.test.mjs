@@ -34,6 +34,14 @@ test("QR is issued only to an owner/admin and never stored in plaintext",()=>{
  assert.match(t,/createHash\("sha256"\)/);
  assert.doesNotMatch(t,/\.insert\(\{[^}]*token[,}]/);
 });
+test("Calculated timecards cannot skip pending or rejected presence evidence",()=>{
+ const server=source("lib/time-tracking/server.ts");
+ assert.match(server,/PRESENCE_REVIEW_GUARD_UNAVAILABLE/);
+ assert.match(server,/\.in\("status",\["PENDING_REVIEW","REJECTED"\]\)/);
+ const review=source("app/api/v1/presence/review/route.ts");
+ assert.match(review,/calculateAndPersist/);
+ assert.match(review,/recalculationPending/);
+});
 test("Employee offline Queue does not preserve expired QR secrets",()=>{
  const t=source("app/asistencia/checada.tsx");
  assert.match(t,/delete p\.presenceCode/);
