@@ -6,9 +6,9 @@ import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent} from "react";
 import {useLanguage} from "./localization/provider";
+import {indexNavigation, searchNavigation} from "../../lib/navigation-search.mjs";
 
 type Group = {title:string;items:string[][]};
-type Destination = {label:string;href:string;category:string};
 
 const WORDS = {
   es:{open:"Buscar",title:"Buscar en Garciloga",hint:"Cursos, competencias, Prisma, equipos...",empty:"No hay opciones disponibles con ese nombre.",shortcuts:"Módulos y accesos permitidos · Ctrl o ⌘ + K",close:"Cerrar",results:"Resultados autorizados"},
@@ -16,10 +16,6 @@ const WORDS = {
   pt:{open:"Buscar",title:"Encontre seu espaço",hint:"Busque seções do menu",empty:"Nenhum destino encontrado.",shortcuts:"Você também pode usar Ctrl ou ⌘ + K",close:"Fechar",results:"Resultados de navegação"},
   fr:{open:"Rechercher",title:"Trouvez votre espace",hint:"Rechercher dans le menu",empty:"Aucun résultat.",shortcuts:"Vous pouvez aussi utiliser Ctrl ou ⌘ + K",close:"Fermer",results:"Résultats de navigation"},
 } as const;
-
-function normalize(value:string){
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase();
-}
 
 export default function NavigationSearch({groups}:{groups:Group[]}){
   const {locale}=useLanguage();
@@ -32,13 +28,8 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
   const input=useRef<HTMLInputElement>(null);
   const modal=useRef<HTMLElement>(null);
   const router=useRouter();
-  const destinations=useMemo(()=>groups.flatMap(g=>g.items
-    .filter(item=>item.length>=2)
-    .map(([label,href]):Destination=>({label,href,category:g.title}))),[groups]);
-  const results=useMemo(()=>{
-    const search=normalize(deferredQuery.trim());
-    return destinations.filter(item=>!search||normalize(item.label+" "+item.category).includes(search)).slice(0,10);
-  },[destinations,deferredQuery]);
+  const destinations=useMemo(()=>open?indexNavigation(groups):[],[groups,open]);
+  const results=useMemo(()=>searchNavigation(destinations,deferredQuery),[destinations,deferredQuery]);
   const active=Math.min(selected,Math.max(0,results.length-1));
   const close=(restoreFocus=true)=>{
     setOpen(false);
