@@ -289,7 +289,26 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
     return { status: "RETROACTIVE", result, timecardId: existing?.id ?? null, retroactiveAdjustments: adjustments.length };
   }
 
-  const needsReview = result.exceptions.some(e => e.blocksAutoApproval);
+  // Presence Shield: recalculations must not erase unresolved offline evidence.
+  // A review marked CONFIRMED is not proof of GPS presence; it only resolves
+  // whether the employer accepts the time entry as an exception.
+  const {data:presencePunched,error:presencePunchedError}=await admin.from("tt_time_punches_raw")
+    .select("client_punch_id")
+    .eq("organization_id",org).eq("employee_id",session.employee_id)
+    .eq("work_session_id",sessionId).eq("punch_type","CLOCK_IN").eq("verdict","ACCEPTED")
+    .limit(100);
+  if(presencePunchedError)throw new Error("PRESENCE_PUNCH_LOOKUP_UNAVAILABLE");
+  const presencePunchIds=[...new Set((presencePunched??[]).map(x=>x.client_punch_id))];
+  const {data:presenceRows,error:presenceRowsError}=presencePunchIds.length?
+    await admin.from("tt_presence_shield_evidence")
+      .select("result,review_status").eq("organization_id",org)
+      .eq("employee_id",session.employee_id).in("client_punch_id",presencePunchIds)
+      .limit(100):
+    {data:[] as {result:string;review_status:string}[],error:null};
+  if(presenceRowsError)throw new Error("PRESENCE_EVIDENCE_LOOKUP_UNAVAILABLE");
+  const unresolvedPresence=(presenceRows??[]).some(p=>
+    p.result==="PROVISIONAL"&&p.review_status!=="CONFIRMED");
+  const needsReview = result.exceptions.some(e => e.blocksAutoApproval)||unresolvedPresence;
   const card = {
     organization_id: org, employee_id: session.employee_id, work_session_id: sessionId, period_id: session.period_id, work_date_local: result.workDateLocal, day_type: result.dayType,
     effective_start_utc: result.effectiveStartUtc, effective_end_utc: result.effectiveEndUtc, worked_minutes: result.workedMinutes, regular_minutes: result.regularMinutes,
