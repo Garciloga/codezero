@@ -22,10 +22,11 @@ Métricas y EXPLAIN reproducibles en [block4-company-metrics.json](block4-compan
 
 - PASS: dos pruebas funcionales de SQL/helper, incluida cartera superior a 20.000 cuentas; benchmark ejecutado por separado. Valida también respuestas malformadas, organizaciones ajenas y ausencia de caché entre llamadas.
 - PASS: tres pruebas de render de página real/SQL con autenticación simulada. Incluye Empresas, vínculos archivados, contrato, owner/admin, soporte/no autorizado, cartera vacía y RPC fallida.
-- PASS: seis archivos de regresión CRM ejecutados directamente con Node, sin sustituir sus pruebas por el resultado de un wrapper de procesos.
-- PASS: typecheck independiente sobre el código final. Compilación Next completada; el build integral está comprobando tipos al preparar este informe.
-- Pendiente al preparar el PR: resultado final del build y repetición ampliada de navegador que abre Empresas y verifica contrato y vínculo en cuatro combinaciones.
-- Pendiente: CI remoto, QA real e INP/LCP. No se ejecuta una suite global `npm test` ni se trata `--ignore-scripts` como ejecución del prebuild integral.
+- PASS: 24 pruebas en seis archivos de regresión CRM ejecutados directamente con Node, sin sustituir sus pruebas por el resultado de un wrapper de procesos.
+- PASS: typecheck independiente sobre el código final y build Next completo (exit 0: compilación, tipos y generación de páginas), con heap de 6 GB y variables Supabase ficticias de CI. Se ejecutó con `npm run build --ignore-scripts`; no ejecuta el prebuild integral. La aplicación permaneció sin modificaciones durante el build; después solo se corrigió el selector de prueba y se completó este informe.
+- PASS: navegador ampliado, escritorio/Pixel 7 emulado × claro/oscuro, abre Empresas y comprueba visibilidad/texto del contrato y destino de la oportunidad archivada. Primer intento ampliado FAIL en móvil: selector de nombre accesible exacto omitía el rótulo responsive «Contrato» añadido por CSS. Se corrigió el selector de prueba a la celda con `data-label`, conservando las comprobaciones de texto y visibilidad; repetición 4/4 PASS. Sin cambios de CSS de producto.
+- CI remoto en código 72dc793: workflow Talent [42954610538](https://github.com/Garciloga/codezero/actions/runs/42954610538) FAIL. Job «Static contract and TypeScript» FAIL, pasos no disponibles; viaje real SKIPPED. Logs del job 130306638041 devuelven 404 BlobNotFound; causa no determinada. Consulta de commit statuses vacía no acredita aprobación. No se relanzaron workflows ni se esperó indefinidamente a Actions.
+- Pendiente: QA real e INP/LCP. No se ejecuta una suite global `npm test` ni se trata `--ignore-scripts` como ejecución del prebuild integral.
 
 Medianas observadas: 1.276,1 → 8,1 ms en el ejecutor compartido con build/pruebas concurrentes, sin aislamiento de recursos. Se explicita esta carga en el JSON; las cifras más estables para comparar son cantidad de consultas y volumen de datos. El EXPLAIN representativo de un solo vínculo utiliza `crm_accounts_company_latest_idx`, 0,249 ms local; no mide la RPC completa ni garantiza el plan de producción.
 
@@ -43,7 +44,7 @@ El navegador sirve el HTML de la página real con Next Link/autenticación simul
 
 ## Pendientes y rollback
 
-La consulta de organizaciones y las consultas auxiliares mantienen sus límites previos. Este bloque no añade paginación de compañías ni acredita que organizaciones/contratos estén completos más allá del máximo del Data API. Elimina el límite del lector de cuentas para buscar vínculos, no todos los límites del producto. El índice adicional consume espacio y trabajo en escrituras; revisar el plan y tamaño reales antes de liberarlo. No se retiró el índice previo por organización para evitar cambios ajenos a este flujo.
+La consulta de organizaciones y las consultas auxiliares mantienen sus límites previos. Este bloque no añade paginación de compañías ni acredita que organizaciones/contratos estén completos más allá del máximo del Data API. Elimina el límite del lector de cuentas para buscar vínculos, no todos los límites del producto. El índice adicional consume espacio y trabajo en escrituras; CREATE INDEX estándar puede bloquear escrituras mientras se construye: validar volumen/ventana de aplicación antes de la liberación autorizada. No se retiró el índice previo por organización para evitar cambios ajenos a este flujo.
 
 Falta QA autenticada, aplicar/verificar las migraciones de la pila en el entorno autorizado, E2E de Next completo y mediciones INP ≤ 200 ms/LCP ≤ 2,5 s. RPC ausente provoca el error recuperable del padre, sin fabricar vínculos vacíos. No se declara operativo en producción.
 

@@ -109,7 +109,8 @@ test('desktop/mobile HTML navigation preserves counts and page access; synthetic
    await page.getByRole('link',{name:'Empresas',exact:true}).click();
    await page.getByRole('heading',{name:'Empresas',exact:true}).waitFor();
    assert.equal(await page.getByRole('link',{name:'Empresa 7',exact:true}).count(),1);
-   assert.ok(await page.getByRole('cell',{name:'Plan QA',exact:true}).isVisible());
+   const contractCell=page.locator('td[data-label="Contrato"]');
+   assert.equal(await contractCell.textContent(),'Plan QA');assert.ok(await contractCell.isVisible());
    assert.ok((await page.getByRole('link',{name:'Empresa 7',exact:true}).getAttribute('href')).includes('account='+id(7)));
    await ctx.close();console.log(`PASS SSR navigation ${mobile?'Pixel 7 emulated':'desktop'} / ${colorScheme}`);
   }
