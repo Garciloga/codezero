@@ -34,7 +34,7 @@ export function OvertimeApprovalSettings({organizationId,members,initial}:{
 }){
  const [limit,setLimit]=useState(String((initial?.weekly_overtime_limit_minutes??540)/60));
  const [warning,setWarning]=useState(String(initial?.warning_percent??80));
- const [ot,setOt]=useState<string[]>([...(initial?.overtime_stages??["HR_ADMIN"]),EMPTY,EMPTY].slice(0,3));
+ const [ot,setOt]=useState<string[]>(Array.from({length:3},(_,i)=>(initial?.overtime_stages??["HR_ADMIN"])[i]??EMPTY));
  const [leave,setLeave]=useState<string[]>([...(initial?.leave_stages??[LEGACY]),EMPTY,EMPTY].slice(0,3));
  const [pending,setPending]=useState(false),[message,setMessage]=useState("");
  function normalize(values:string[],legacy=false):string[]|null|false{
