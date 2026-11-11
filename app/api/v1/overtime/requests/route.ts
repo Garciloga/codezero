@@ -25,7 +25,7 @@ export async function GET(req:Request){
 
 export async function POST(req:Request){
  const b=await readJson(req,4096);
- if(!b||!validDate(b.workDate)||!Number.isInteger(b.minutes)||Number(b.minutes)<1||Number(b.minutes)>720
+ if(!b||!validDate(b.workDate)||typeof b.minutes!=="number"||!Number.isInteger(b.minutes)||Number(b.minutes)<1||Number(b.minutes)>720
   ||typeof b.reason!=="string"||b.reason.trim().length<5||b.reason.trim().length>1500)
   return json({error:"OVERTIME_REQUEST_INVALID"},400);
  const a=await ttActor(req,b.organizationId,{mutating:true,need:"member",rate:["overtime-submit",25]});
