@@ -1,5 +1,7 @@
 # Rendimiento: entrega incremental del 11 de noviembre de 2026
 
+Informe inicial. La continuación y el avance vigente se documentan en [PERFORMANCE-20261111-CONTINUATION.md](PERFORMANCE-20261111-CONTINUATION.md).
+
 Base revisada: `main` `08ea763b4e044098caf14c4b2fce5e99dc32f96b`.
 Rama de trabajo: `perf/navigation-search-index`. Esta entrega no certifica producción.
 
