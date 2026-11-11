@@ -62,3 +62,15 @@ No hay métricas autenticadas nuevas de INP, LCP, TTFB, hidratación ni bundles 
 Criterios propios del bloque: (1) claves por usuario/empresa, (2) rechazo de sesión v2 obsoleta, (3) retención de legado, (4) lotes acotados completos, (5) eliminación solo por acuse, (6) fallo de almacenamiento/reintento fiel, (7) compatibilidad del contrato anterior y (8) aceptación autenticada con dispositivos/roles reales. Los siete primeros tienen evidencia local: **7/8 = 87,5% del bloque**, con el octavo pendiente. Esto no equivale a disponibilidad en producción.
 
 Los porcentajes integrales conservan el criterio de cierre del bloque 1: no se cierra un requisito amplio de las fases por una mejora parcial. Fase 1: 0/8 requisitos integrales cerrados; global: 0/30. Siguen en curso rendimiento global, seguridad autenticada y transición del legado; fases 3–5 sin cambios funcionales en este bloque.
+
+## Cierre de validación — 11 noviembre 2026 UTC
+
+Código final: `e7c78f3`. Typecheck **PASS (exit 0)** sobre la versión con feedback de sincronización. Compilación final de Next **PASS (exit 0)**, con placeholders de CI y `--ignore-scripts`: compilación, comprobación de tipos y generación de páginas completadas. No se reejecutó todo el prebuild ni una suite global `npm test` en este bloque; se ejecutaron las regresiones focalizadas indicadas. La compilación anterior también pasó, pero se repitió tras el último ajuste de feedback para comprobar el código final.
+
+Resultados finales: helper **4/4**, rutas reales con auth simulada **5/5**, matriz de navegador **4/4**, incluidas visibilidad de progreso, bloqueo de captura durante envío y protocolo v2 en todas las peticiones; ocho archivos de regresiones **PASS**. `git diff --check`: PASS. No hay fallos locales pendientes en esos checks; siguen pendientes las validaciones reales de QA, Android físico y transición del legado. No se agregaron dependencias; no se presenta la auditoría de dependencias del bloque anterior como una nueva auditoría.
+
+GitHub, SHA e7c78f3: consulta de workflows asociados a PR devolvió `workflow_runs: []` y consulta de commit statuses `statuses: []`. Es una consulta limitada del conector, no prueba de CI aprobada. No se esperó a Actions. PR #679 mantiene base en #677 y permanece borrador.
+
+Lectura de QA `lfbviwinvgcydgcpfezp` durante este bloque: **0 cuentas CRM**, RPC `crm_account_page` ausente y sin versión de migración correspondiente. Se mantiene la dependencia de Harkat del bloque anterior; no se aplicó DDL ni se modificaron datos remotos.
+
+El porcentaje de requisitos integrales cerrados corresponde a esta auditoría/encargo, no a la madurez del producto ni a afirmar que sus módulos existentes no están implementados. El bloque entrega código y pruebas verificables; la aceptación funcional global continúa pendiente.
