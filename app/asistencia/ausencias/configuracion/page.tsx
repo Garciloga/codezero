@@ -1,4 +1,5 @@
 import {notFound} from "next/navigation";
+import Link from "next/link";
 import {asistenciaContext} from "../../../../lib/time-tracking/page-context";
 import {LeaveModuleNav} from "../module-nav";
 import {LeavePolicyConfigurator} from "../policy-configurator";
