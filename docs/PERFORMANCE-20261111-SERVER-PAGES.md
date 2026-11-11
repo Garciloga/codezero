@@ -1,5 +1,7 @@
 # Rendimiento: Asistencia y expediente del empleado
 
+Continuación y avance vigente: [PERFORMANCE-20261111-LEAVE-ACTIONS.md](PERFORMANCE-20261111-LEAVE-ACTIONS.md).
+
 Continuación del PR [#686](https://github.com/Garciloga/codezero/pull/686). Base inicial: `main` `08ea763`; durante la validación se integró #687 en `main` (`b926d3c`). Se sincronizó mediante merge `9968b0a` y se repitieron las comprobaciones contra esa base. Implementación inicial: `09ff2e6`. Este PR no introduce migraciones ni dependencias nuevas, ni modifica diseño, permisos, RLS o condiciones comerciales. Las migraciones incorporadas por #687 se conservan sin cambios.
 
 ## Bloque 9 — Consultas de Configuración según su vista
