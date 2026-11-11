@@ -37,7 +37,7 @@ export function OfficePresenceDisplay({organizationId,offices,initialBranch}:{or
  const remaining=token?Math.max(0,Math.ceil((Date.parse(token.expiresAt)-now)/1_000)):0;
  return <section className={s.panel} style={{textAlign:"center"}}>
   <h2>QR dinámico de recepción</h2>
-  <p className={s.muted}>Esta pantalla es exclusiva del personal administrativo autorizado. No compartas capturas del código.</p>
+  <p className={s.muted}>Proyecta este QR desde un equipo administrado. No dejes una sesión de administrador abierta en una pantalla pública ni compartas capturas del código.</p>
   <label>Sucursal <select className={s.input} value={branchId}
    onChange={e=>{setBranchId(e.target.value);setToken(null);}}>
    {offices.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}
