@@ -520,3 +520,13 @@
 
 /* No open shift: show a neutral zero clock instead of dashes, in muted ink. */
 .timer[data-idle="true"]{color:var(--vivo-muted);opacity:.7}
+
+/* Teléfono: celdas más compactas y palabras enteras; la tabla se desplaza
+   dentro de su marco si no cabe, en vez de partir cada palabra. */
+@media (max-width: 600px) {
+  .page .table {font-size: .84rem}
+  .page .table :is(th,td) {padding: 11px 10px; overflow-wrap: normal; word-break: normal; hyphens: manual}
+  .page .table th {font-size: .76rem; letter-spacing: 0}
+  .page .table :is(th,td):first-child {padding-left: 14px; white-space: nowrap}
+  .page .table :is(th,td):last-child {padding-right: 14px}
+}
