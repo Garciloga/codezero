@@ -48,7 +48,7 @@ export async function ttActor(req: Request, org: unknown, opts: { mutating: bool
   const pathname = new URL(req.url).pathname;
   const workforceModule: WorkforcePermissionModule | null =
     /^\/api\/v1\/leave(?:\/|$)/.test(pathname) ? "time_off" :
-    /^\/api\/v1\/(?:punches|timecards|exceptions|assignments|payroll-periods|attendance-compliance|employees)(?:\/|$)/.test(pathname)
+    /^\/api\/v1\/(?:punches|timecards|exceptions|assignments|payroll-periods|attendance-compliance|employees|overtime)(?:\/|$)/.test(pathname)
       ? "time_tracking" : null;
   if (workforceModule && !isAdmin) {
     try {
@@ -219,6 +219,20 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
     if (x.resolution === "APPROVED_PAID") preApproved += m;
     else if (x.resolution === "APPROVED_UNPAID" || x.resolution === "REJECTED") policy.overtime.unapprovedBehavior = "CAP_AT_SCHEDULED";
   }
+  // Approved overtime requests are authorization budgets, never attendance evidence.
+  // Do not double count minutes already consumed by a separate card on the same day.
+  const [{ data: approvedOvertime, error: approvedError }, { data: existingDayCards, error: spentError }] = await Promise.all([
+    admin.from("tt_overtime_requests").select("requested_minutes")
+      .eq("organization_id",org).eq("employee_id",session.employee_id)
+      .eq("work_date_local",workDate).eq("status","APPROVED"),
+    admin.from("tt_calculated_timecards").select("overtime_minutes")
+      .eq("organization_id",org).eq("employee_id",session.employee_id)
+      .eq("work_date_local",workDate).neq("work_session_id",sessionId),
+  ]);
+  if (approvedError || spentError) throw new Error("OVERTIME_PREAPPROVAL_UNAVAILABLE");
+  const authorizedMinutes = (approvedOvertime ?? []).reduce((sum,row)=>sum+Math.max(0,Number(row.requested_minutes)),0);
+  const consumedMinutes = (existingDayCards ?? []).reduce((sum,row)=>sum+Math.max(0,Number(row.overtime_minutes)),0);
+  preApproved += Math.max(0,authorizedMinutes-consumedMinutes);
   const [{ data: holidays }, week, { data: prev }, { data: bank }] = await Promise.all([
     ctx.holidayCalendarId ? admin.from("tt_holidays").select("holiday_date").eq("calendar_id", ctx.holidayCalendarId).gte("holiday_date", addDays(workDate, -1)).lte("holiday_date", addDays(workDate, 2)) : Promise.resolve({ data: [] as { holiday_date: string }[] }),
     loadWeekToDate(admin, session.employee_id, workDate, ctx.weekStartsOn, sessionId),
