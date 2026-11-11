@@ -31,6 +31,8 @@ export async function POST(req:Request){
  const a=await ttActor(req,b.organizationId,{mutating:true,need:"member",rate:["overtime-submit",25]});
  if("error" in a)return a.error;
  if(!a.employeeId)return json({error:"OVERTIME_EMPLOYEE_UNAVAILABLE"},403);
+ const employment=await loadEmployeeContext(a.admin,a.org,a.employeeId,b.workDate);
+ if(!employment)return json({error:"OVERTIME_OUTSIDE_EMPLOYMENT"},403);
  const {data,error}=await a.admin.rpc("tt_submit_overtime",{
   p_org:a.org,p_actor:a.userId,p_employee:a.employeeId,p_day:b.workDate,
   p_minutes:b.minutes,p_reason:b.reason.trim(),
