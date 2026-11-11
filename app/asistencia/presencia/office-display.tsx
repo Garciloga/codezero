@@ -14,7 +14,7 @@ function Qr({url}:{url:string}){
 export function OfficePresenceDisplay({organizationId,offices,initialBranch}:{organizationId:string;offices:Office[];initialBranch:string}){
  const [branchId,setBranchId]=useState(initialBranch||offices[0]?.id||"");
  const [token,setToken]=useState<Token|null>(null),[error,setError]=useState("");
- const [now,setNow]=useState(Date.now()),[running,setRunning]=useState(true);
+ const [now,setNow]=useState(Date.now());
  const refresh=useCallback(async()=>{
   if(!branchId||document.visibilityState==="hidden")return;
   try{
