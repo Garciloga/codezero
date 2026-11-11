@@ -1,5 +1,7 @@
 # Continuación de rendimiento — 11 de noviembre de 2026
 
+Continuación posterior y avance vigente: [PERFORMANCE-20261111-SERVER-PAGES.md](PERFORMANCE-20261111-SERVER-PAGES.md).
+
 Rama: `perf/navigation-search-index`; PR de entrega: [#686](https://github.com/Garciloga/codezero/pull/686). Base vigente comprobada: `main` `08ea763`. La rama sigue siendo independiente de las migraciones de #677. Esta continuación no cambia estilos, planes, pagos, RLS ni permisos; tampoco agrega dependencias o servicios.
 
 ## Bloque 5 — Saldos de Time Off
