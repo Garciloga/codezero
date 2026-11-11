@@ -13,9 +13,9 @@ import LocalizedContent from "./localization/client";
  * Navigation never grants a business entitlement or bypasses backend permissions.
  */
 export default function PocketEmployeeShell({
- path,organizationId,roleTrainingActive,announcements,children,
+ path,organizationId,roleTrainingActive,userId,announcements,children,
 }:{
- path:string;organizationId:string|null;roleTrainingActive:boolean;
+ path:string;organizationId:string|null;roleTrainingActive:boolean;userId:string|null;
  announcements?:ReactNode;children:ReactNode;
 }){
  return (
@@ -31,7 +31,7 @@ export default function PocketEmployeeShell({
       <Link prefetch={false} href="/mobile/modulos" aria-current={path==="/mobile/modulos"?"page":undefined}>Módulos</Link>
       <Link prefetch={false} href="/profile" aria-current={path==="/profile"?"page":undefined}>Perfil</Link>
      </nav>
-     <div className="pocket-employee-actions"><NotificationBell/><SignOutButton placement="desktop"/></div>
+     <div className="pocket-employee-actions"><NotificationBell userId={userId}/><SignOutButton placement="desktop"/></div>
     </header>
     <div className="pocket-employee-content" id="main-content" tabIndex={-1}>
      {announcements}

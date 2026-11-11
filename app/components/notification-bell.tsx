@@ -6,18 +6,18 @@ import {useLanguage} from './localization/provider';
 import LocalizedContent from './localization/client';
 import LineIcon from './line-icon';
 import type {Notice} from '../../lib/notification-types';
-export default function NotificationBell(){
+import {requestNotificationFeed} from '../../lib/notification-request-coalescer.mjs';
+export default function NotificationBell({userId}:{userId?:string|null}={}){
  const {locale}=useLanguage(),path=usePathname();
  const [feed,setFeed]=useState<{notices:Notice[];status:'loading'|'ready'|'unavailable'}>({notices:[],status:'loading'});
- useEffect(()=>{let active=true;const controller=new AbortController();setFeed({notices:[],status:'loading'});
-  // A bounded read-only request may finish during navigation without an unload cancellation.
-  void fetch('/api/notifications',{cache:'no-store',signal:controller.signal}).then(async r=>{
-   if(!r.ok)throw Error('NOTIFICATIONS_UNAVAILABLE');
-   return r.json();
-  }).then(d=>{if(active)setFeed({notices:d.notices??[],status:d.incomplete?'unavailable':'ready'});})
-  .catch(()=>{if(active)setFeed({notices:[],status:'unavailable'});});
-  return ()=>{active=false;controller.abort();};
- },[path,locale]);
+ useEffect(()=>{let active=true;setFeed({notices:[],status:'loading'});
+  // The desktop sidebar and toolbar mount two bells at once. Share only the
+  // currently pending authenticated request, never cache private notices.
+  void requestNotificationFeed((userId??'visitor')+'|'+locale)
+    .then(d=>{if(active)setFeed({notices:Array.isArray(d.notices)?d.notices:[],status:d.incomplete?'unavailable':'ready'});})
+    .catch(()=>{if(active)setFeed({notices:[],status:'unavailable'});});
+  return ()=>{active=false;};
+ },[path,locale,userId]);
  const count=feed.notices.filter(n=>!n.read).length;
  return <LocalizedContent><><Link prefetch={false} className="notification-mobile-link" href="/notifications" aria-label={count ? `Avisos: ${count} sin leer` : "Avisos"}><LineIcon kind="bell"/>{count>0&&<span className="pill">{count>99?"99+":count}</span>}</Link><details className="notification-bell"><summary>Avisos {count>0&&<span className="pill">{count}</span>}</summary><div className="card notification-popover">
  {feed.status==='unavailable'&&<p role="status">Avisos no disponibles</p>}
