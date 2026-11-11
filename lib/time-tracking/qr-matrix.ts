@@ -40,7 +40,8 @@ export function qrModules(value:string):boolean[][]{
  while(bits.length%8)bits.push(0);
  const data:number[]=[];
  for(let i=0;i<bits.length;i+=8)data.push(bits.slice(i,i+8).reduce((s,b)=>(s<<1)|b,0));
- for(let i=data.length;i<DATA_CODEWORDS;i++)data.push(i%2===data.length%2?0xec:0x11);
+ const payloadLength=data.length;
+ for(let i=payloadLength;i<DATA_CODEWORDS;i++)data.push((i-payloadLength)%2===0?0xec:0x11);
  const all=data.concat(reedSolomon(data));
  const dark=Array.from({length:SIZE},()=>Array<boolean>(SIZE).fill(false));
  const fixed=Array.from({length:SIZE},()=>Array<boolean>(SIZE).fill(false));
