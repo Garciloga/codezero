@@ -1,5 +1,7 @@
 # Rendimiento: cargas de Pocket y ensamblado de Prisma
 
+Continuación y avance vigente: [PERFORMANCE-20261111-TRAINING-JS.md](PERFORMANCE-20261111-TRAINING-JS.md).
+
 Continuación del [PR #686](https://github.com/Garciloga/codezero/pull/686), después de LEAVE-ACTIONS. Base inicial: main `50d1e7f` (#688); después se sincronizó main `689c74a` (#690) mediante merge `003dc43`, sin conflictos. Commit funcional: `ae76e82`. No hay cambios de diseño, permisos, RLS, planes, pagos, dependencias o migraciones. No se contratan servicios ni se añade caché compartida. Se revisó la lista de archivos de #677: estos dos loaders no duplican su implementación de Inicio/Login, Harkat, captura u offline.
 
 ## Bloque 14 — Cargas independientes de Pocket
