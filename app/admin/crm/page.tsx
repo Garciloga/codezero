@@ -13,6 +13,7 @@ import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp
 import ProspectStageForm from './prospect-stage-form';
 import {loadCrmAccountPage} from '../../../lib/crm-account-page';
 import {loadCrmOverview,loadCrmReferenceNames} from '../../../lib/crm-overview';
+import {loadCrmCompanyPage,loadCrmCompanyServices} from '../../../lib/crm-company-page';
 import {loadCrmCompanyDeals} from '../../../lib/crm-company-deals';
 import './crm-premium.css';
 import './crm-owner-premium.css';
@@ -21,7 +22,7 @@ import './crm-pro.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
 type Activity={id:string;account_id:string;kind:string;body:string|null;created_at:string};
-type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string;archivo?:string;pagina?:string;tareas?:string};
+type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string;archivo?:string;pagina?:string;tareas?:string;empresas_pagina?:string};
 const date=(iso:string|null|undefined)=>iso?new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Mexico_City'}).format(new Date(iso)):'—';
 const KIND:Record<string,string>={created:'Alta',note:'Seguimiento',stage_change:'Cambio de etapa',alert:'Alerta'};
 const SUB:Record<string,string>={trialing:'En prueba',active:'Activa',past_due:'Pago vencido',canceled:'Cancelada',paused:'En pausa'};
@@ -43,12 +44,13 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const overviewPromise=overviewView?loadCrmOverview(admin,view,sp.tareas,now):Promise.resolve(null);
  const accountPagePromise=view==='cuentas'?loadCrmAccountPage(admin,sp):Promise.resolve(null);
  const needsAlerts=view==='resumen'||view==='actividad';
- const needsServices=['resumen','empresas','servicios'].includes(view);
- const [overview,accountPage,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
+ const needsServices=['resumen','servicios'].includes(view);
+ const [overview,accountPage,companyPage,alerts,companies,activities,baseContracts,baseSubs,ledger,talentCases]=await Promise.all([
   overviewPromise,
   accountPagePromise,
+  view==='empresas'?loadCrmCompanyPage(admin,sp.empresas_pagina):Promise.resolve(null),
   needsAlerts?admin.from('retention_alerts').select('id,kind,severity,organization_id,user_id,crm_account_id,detail,created_at').is('resolved_at',null).order('created_at',{ascending:false}).limit(100):Promise.resolve({data:[],error:null}),
-  view==='pipeline'?Promise.resolve({data:[],error:null}):admin.from('organizations').select('id,name,active,created_at').order('name'),
+  (view==='pipeline'||view==='empresas')?Promise.resolve({data:[],error:null}):admin.from('organizations').select('id,name,active,created_at').order('name'),
   (view==='actividad'||(view==='cuentas'&&Boolean(sp.account)))?safe<Activity>(admin.from('crm_activities').select('id,account_id,kind,body,created_at').order('created_at',{ascending:false}).limit(40)):Promise.resolve(null),
   needsServices?safe<Contract>(admin.from('organization_contracts').select('organization_id,plan_name,seat_limit,valid_until,active')):Promise.resolve(null),
   needsServices&&talentOn?safe<TalentSub>(admin.from('talent_subscriptions').select('organization_id,plan,status,current_period_end')):Promise.resolve(null),
@@ -59,10 +61,14 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const rows=accountPage?.rows??[],archivedIds=new Set(accountPage?.archived_ids??[]);
  const archiveView=sp.archivo==='archivadas'?'archivadas':'activas';
  const activeRows=rows.filter(x=>!archivedIds.has(x.id)),archivedRows=rows.filter(x=>archivedIds.has(x.id));
- const pipeline=overview?.pipeline??crmPipeline(activeRows,now),orgs=companies.data??[];
+ const pipeline=overview?.pipeline??crmPipeline(activeRows,now),orgs=companyPage?.rows??companies.data??[];
  const pipelineCards=overview?.cards??activeRows;
  const referenceNames=await loadCrmReferenceNames(admin,needsAlerts?[...(alerts.data??[]).filter(a=>!a.organization_id).map(a=>a.crm_account_id),...(activities??[]).map(a=>a.account_id)]:[]);
- const companyDeals=await loadCrmCompanyDeals(admin,view==='empresas'?orgs.map(o=>o.id):[]);
+ const [companyDeals,companyServices]=await Promise.all([
+  loadCrmCompanyDeals(admin,view==='empresas'?orgs.map(o=>o.id):[]),
+  view==='empresas'?loadCrmCompanyServices(admin,orgs.map(o=>o.id),talentOn):Promise.resolve(null)
+ ]);
+ const contracts=companyServices?companyServices.contracts:baseContracts,subs=companyServices?companyServices.subs:baseSubs;
  const companyName=(id:string|null)=>orgs.find(c=>c.id===id)?.name??null;
  const accountName=(id:string)=>referenceNames.get(id)??rows.find(r=>r.id===id)?.name??'Oportunidad';
  const target=(a:{organization_id:string|null;user_id:string|null;crm_account_id:string|null})=>a.organization_id?companyName(a.organization_id)??'Compañía':a.crm_account_id?accountName(a.crm_account_id):'Alumno de pago';
@@ -267,6 +273,14 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
      {subs&&<td data-label="Talent">{t?`${t.plan} · ${SUB[t.status]??t.status}`:'—'}</td>}
      <td data-label="Oportunidad">{deal?<Link prefetch={false} href={detailHref(deal.id)} translate="no">{deal.name}</Link>:'—'}</td></tr>;})}
     {!orgs.length&&<tr><td colSpan={7} className="crm-muted">Sin empresas registradas.</td></tr>}</tbody></table></div>
+   {companyPage&&<>
+    <p className="crm-muted" role="status">Mostrando {companyPage.total?(companyPage.page-1)*50+1:0}–{Math.min(companyPage.page*50,companyPage.total)} de {companyPage.total} empresas.</p>
+    {companyPage.total>50&&<nav className="crm-links" aria-label="Páginas de empresas">
+     {companyPage.page>1&&<Link prefetch={false} className="btn secondary" href={href({view:'empresas',empresas_pagina:String(companyPage.page-1)})}>Anterior</Link>}
+     <span>Página {companyPage.page} de {Math.max(1,Math.ceil(companyPage.total/50))}</span>
+     {companyPage.page*50<companyPage.total&&<Link prefetch={false} className="btn secondary" href={href({view:'empresas',empresas_pagina:String(companyPage.page+1)})}>Siguiente</Link>}
+    </nav>}
+   </>}
    <p><Link prefetch={false} href="/admin/companies">Administrar empresas</Link></p></section>}
 
   {view==='servicios'&&<>
