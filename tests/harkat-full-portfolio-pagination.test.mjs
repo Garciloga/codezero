@@ -4,14 +4,12 @@ import {readFileSync} from 'node:fs';
 
 const page=readFileSync(new URL('../app/admin/crm/page.tsx',import.meta.url),'utf8');
 
-test('Harkat CRM reads all accounts and archived records in stable pages, never only 500',()=>{
- assert.doesNotMatch(page,/from\('crm_accounts'\)[^\n]*\.limit\(500\)/);
- assert.match(page,/loadCrmAccounts\(admin\)/);
- assert.match(page,/loadCrmArchives\(admin\)/);
- assert.match(page,/CRM_BATCH_SIZE=250,CRM_READ_LIMIT=20000,CRM_PAGE_SIZE=50/);
- assert.match(page,/\.order\('updated_at',\{ascending:false\}\)\.order\('id',\{ascending:false\}\)\.range\(offset,offset\+CRM_BATCH_SIZE-1\)/);
- assert.match(page,/if\(batch\.length<CRM_BATCH_SIZE\)return rows/);
- assert.match(page,/throw Error\('CRM_ACCOUNTS_READ_LIMIT'\)/);
+test('Harkat uses bounded projections instead of sequential full portfolio reads',()=>{
+ assert.doesNotMatch(page,/loadCrmAccounts|loadCrmArchives|CRM_READ_LIMIT|CRM_BATCH_SIZE/);
+ assert.match(page,/loadCrmAccountPage\(admin,sp\)/);
+ assert.match(page,/loadCrmOverview\(admin,view,sp.tareas,now\)/);
+ assert.match(page,/loadCrmCompanyDeals\(admin,view==='empresas'\?orgs.map\(o=>o.id\):\[\]\)/);
+ assert.match(page,/deal=companyDeals.get\(o.id\)/);
 });
 
 test('Harkat pagination uses entire filtered portfolio but displays just one page',()=>{
