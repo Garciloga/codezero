@@ -405,6 +405,9 @@ begin
    if member_role not in ('owner','admin','manager','supervisor') or
      not codezero_private.leave_can_act_for_manager_step(p_tenant,s.id,p_actor)
    then raise exception 'LEAVE_APPROVER_NOT_ASSIGNED' using errcode='42501';end if;
+ elsif s.approver_role='NAMED_APPROVER' then
+   if s.approver_actor_id is distinct from p_actor then
+    raise exception 'LEAVE_APPROVER_NOT_ASSIGNED' using errcode='42501';end if;
  elsif s.approver_role='HR_ADMIN' then
    if member_role not in ('owner','admin') then
      raise exception 'LEAVE_HR_APPROVAL_REQUIRED' using errcode='42501';end if;
