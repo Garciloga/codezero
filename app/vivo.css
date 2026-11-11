@@ -413,8 +413,13 @@ html[data-design="vivo"] .vivo-kpis .positive {
   width: 22px;
   min-height: 22px;
 }
-.vivo-content :where(p, h1, h2, h3, li, td, th) {
+.vivo-content :where(p, h1, h2, h3, li) {
   overflow-wrap: anywhere;
+}
+/* Cells break only between words: "anywhere" lets a narrow column shrink to
+   one letter per line. Wide tables scroll inside their own container. */
+.vivo-content :where(td, th) {
+  overflow-wrap: break-word;
 }
 html[data-design="vivo"]
   :where(.public-site, .wrap)

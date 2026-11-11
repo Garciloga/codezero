@@ -133,6 +133,7 @@ import {mobileToolboxPaused} from '../lib/mobile-release';
 import {readCompanyMobileExperience} from '../lib/company-mobile-experience';
 import {employeePocketRequired} from '../lib/pocket/employee-experience';
 import './pocket-employee-shell.css';
+import './mobile-readable-spacing-20261111.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
