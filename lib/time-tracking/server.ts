@@ -232,7 +232,7 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
   if (approvedError || spentError) throw new Error("OVERTIME_PREAPPROVAL_UNAVAILABLE");
   const authorizedMinutes = (approvedOvertime ?? []).reduce((sum,row)=>sum+Math.max(0,Number(row.requested_minutes)),0);
   const consumedMinutes = (existingDayCards ?? []).reduce((sum,row)=>sum+Math.max(0,Number(row.overtime_minutes)),0);
-  preApproved += Math.max(0,authorizedMinutes-consumedMinutes);
+  preApproved = Math.max(preApproved, Math.max(0,authorizedMinutes-consumedMinutes));
   const [{ data: holidays }, week, { data: prev }, { data: bank }] = await Promise.all([
     ctx.holidayCalendarId ? admin.from("tt_holidays").select("holiday_date").eq("calendar_id", ctx.holidayCalendarId).gte("holiday_date", addDays(workDate, -1)).lte("holiday_date", addDays(workDate, 2)) : Promise.resolve({ data: [] as { holiday_date: string }[] }),
     loadWeekToDate(admin, session.employee_id, workDate, ctx.weekStartsOn, sessionId),
