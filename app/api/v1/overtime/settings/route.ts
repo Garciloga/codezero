@@ -23,7 +23,7 @@ export async function POST(req:Request){
  const b=await readJson(req,4096);
  if(!b||!safeStages(b.overtimeStages)||!safeStages(b.leaveStages,true)||
   typeof b.weeklyLimitMinutes!=="number"||!Number.isInteger(b.weeklyLimitMinutes)||Number(b.weeklyLimitMinutes)<0||Number(b.weeklyLimitMinutes)>MAX||
-  !Number.isInteger(b.warningPercent)||Number(b.warningPercent)<50||Number(b.warningPercent)>99)
+  typeof b.warningPercent!=="number"||!Number.isInteger(b.warningPercent)||Number(b.warningPercent)<50||Number(b.warningPercent)>99)
   return json({error:"OVERTIME_SETTINGS_INVALID"},400);
  const a=await ttActor(req,b.organizationId,{mutating:true,need:"admin",rate:["overtime-settings-save",20]});
  if("error" in a)return a.error;
