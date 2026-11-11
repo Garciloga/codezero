@@ -127,6 +127,9 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
           {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
         </div>
         <div className={s.homeClockActions}>
+          {!open && presenceEnabled && <p className={s.muted}>
+            Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":"Escanea el QR de la oficina y activa la ubicación."}
+          </p>}
           {!open && <button type="button" className={s.btn} disabled={busy || !status}
             onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
           {st === "WORKING" && <>
