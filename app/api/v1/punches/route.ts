@@ -68,7 +68,8 @@ export async function POST(req: Request) {
       if(recorded.result==="BLOCKED")
         return json({error:recorded.reason,clientPunchId:p.clientPunchId},409);
     }
-  }catch{return json({error:"PRESENCE_VERIFICATION_UNAVAILABLE"},503);}
+  }catch(e){return e instanceof Error&&e.message==="PRESENCE_QR_REPLAYED"
+    ?json({error:"PRESENCE_QR_REPLAYED"},409):json({error:"PRESENCE_VERIFICATION_UNAVAILABLE"},503);}
 
 
   // Batch offline: validate EACH original local date against the actual contract
