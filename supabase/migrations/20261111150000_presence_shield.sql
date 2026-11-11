@@ -1,7 +1,7 @@
 -- Garciloga Presence Shield: branch-scoped, opt-in GPS + rotating QR clock-in.
 -- The initial radius is 50 m, configurable from 25 to 300 m per office.
 -- No employee is force-enrolled by this migration; administrators explicitly enable a branch.
-create table public.tt_presence_settings (
+create table if not exists public.tt_presence_settings (
  organization_id uuid not null,
  branch_id uuid not null,
  enabled boolean not null default false,
@@ -14,7 +14,7 @@ create table public.tt_presence_settings (
  primary key(organization_id,branch_id),
  foreign key(organization_id,branch_id) references public.tt_branches(organization_id,id) on delete cascade
 );
-create table public.tt_presence_challenges (
+create table public.tt_presence_shield_challenges (
  token uuid primary key default gen_random_uuid(),
  organization_id uuid not null,
  branch_id uuid not null,
@@ -25,8 +25,8 @@ create table public.tt_presence_challenges (
  foreign key(organization_id,branch_id) references public.tt_branches(organization_id,id) on delete cascade,
  check(expires_at>issued_at and expires_at<=issued_at+interval '2 minutes')
 );
-create index tt_presence_challenges_expires_idx on public.tt_presence_challenges(expires_at);
-create table public.tt_presence_evidence (
+create index tt_presence_shield_challenges_expires_idx on public.tt_presence_shield_challenges(expires_at);
+create table public.tt_presence_shield_evidence (
  id uuid primary key default gen_random_uuid(),
  organization_id uuid not null,
  branch_id uuid not null,
@@ -47,17 +47,17 @@ create table public.tt_presence_evidence (
  unique(employee_id,client_punch_id),
  foreign key(organization_id,branch_id) references public.tt_branches(organization_id,id),
  foreign key(organization_id,employee_id) references public.tt_employees(organization_id,id),
- foreign key(organization_id,branch_id,challenge_token) references public.tt_presence_challenges(organization_id,branch_id,token),
+ foreign key(organization_id,branch_id,challenge_token) references public.tt_presence_shield_challenges(organization_id,branch_id,token),
  check((result='PROVISIONAL' and review_status in ('PENDING','CONFIRMED','DISPUTED'))
   or (result<>'PROVISIONAL' and review_status='NONE')),
  check((review_status in ('CONFIRMED','DISPUTED'))=(reviewed_at is not null)),
  check((reviewed_at is null)=(reviewed_by is null))
 );
-create index tt_presence_evidence_inbox_idx on public.tt_presence_evidence(organization_id,review_status,created_at desc) where review_status='PENDING';
-create index tt_presence_evidence_employee_idx on public.tt_presence_evidence(organization_id,employee_id,created_at desc);
+create index tt_presence_shield_evidence_inbox_idx on public.tt_presence_shield_evidence(organization_id,review_status,created_at desc) where review_status='PENDING';
+create index tt_presence_shield_evidence_employee_idx on public.tt_presence_shield_evidence(organization_id,employee_id,created_at desc);
 alter table public.tt_presence_settings enable row level security;
-alter table public.tt_presence_challenges enable row level security;
-alter table public.tt_presence_evidence enable row level security;
-revoke all on public.tt_presence_settings,public.tt_presence_challenges,public.tt_presence_evidence from public,anon,authenticated;
-grant select,insert,update,delete on public.tt_presence_settings,public.tt_presence_challenges,public.tt_presence_evidence to service_role;
-comment on table public.tt_presence_evidence is 'Attendance evidence. Provisional punches preserve working-time claims but must never be presented as GPS+QR verified. Review decision is not proof of physical presence.';
+alter table public.tt_presence_shield_challenges enable row level security;
+alter table public.tt_presence_shield_evidence enable row level security;
+revoke all on public.tt_presence_settings,public.tt_presence_shield_challenges,public.tt_presence_shield_evidence from public,anon,authenticated;
+grant select,insert,update,delete on public.tt_presence_settings,public.tt_presence_shield_challenges,public.tt_presence_shield_evidence to service_role;
+comment on table public.tt_presence_shield_evidence is 'Attendance evidence. Provisional punches preserve working-time claims but must never be presented as GPS+QR verified. Review decision is not proof of physical presence.';
