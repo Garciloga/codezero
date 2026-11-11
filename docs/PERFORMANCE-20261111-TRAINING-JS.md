@@ -1,5 +1,7 @@
 # Rendimiento: Formación y JavaScript opcional de Pocket
 
+Continuación y avance vigente: [PERFORMANCE-20261111-REVIEW-HISTORY.md](PERFORMANCE-20261111-REVIEW-HISTORY.md).
+
 Continuación del [PR #686](https://github.com/Garciloga/codezero/pull/686), después de POCKET-PRISMA. Base de main revisada: `689c74a` (#690); cabeza anterior de la rama: `775f54d`. No hay migraciones, dependencias nuevas, cambios de permisos, RLS, contratos, planes o pagos. Se conservan estilos, temas, cámaras y cifrado; no se añade caché de datos privados.
 
 ## Bloque 16 — Carga de Formación después de autorizar
