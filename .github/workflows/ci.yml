@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_advisory_browsers:
+        description: 'Run optional browser evidence (excluded from automatic delivery checks)'
+        type: boolean
+        default: false
 
 concurrency:
   group: codezero-ci-${{ github.ref }}
@@ -122,9 +128,10 @@ jobs:
 
 
 
-  # Owner decision 2026-10-21: end-to-end browser checks are advisory, not a merge gate.
-  # They keep running for signal; failures are triaged after customer tickets (QA_E2E_POLICY.md).
+  # Owner performance delivery policy 2026-11-11: no automatic E2E.
+  # Security and the build/unit/database job remain automatic and unchanged.
   browsers:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_advisory_browsers == true
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
