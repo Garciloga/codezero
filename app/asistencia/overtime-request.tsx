@@ -5,7 +5,10 @@ import s from "./asistencia.module.css";
 
 type RequestItem={id:string;work_date_local:string;requested_minutes:number;reason:string;status:string};
 export function OvertimeRequest({organizationId}:{organizationId:string}){
- const [day,setDay]=useState(new Date().toLocaleDateString("en-CA"));
+ const [day,setDay]=useState(()=>{
+  const now=new Date();
+  return new Date(now.getTime()-now.getTimezoneOffset()*60_000).toISOString().slice(0,10);
+ });
  const [hours,setHours]=useState("1");
  const [reason,setReason]=useState("");
  const [requests,setRequests]=useState<RequestItem[]>([]);
