@@ -1,0 +1,832 @@
+{
+  "source_revision": "a629a4e19d476f9d4602b83c295278b9d3967c14",
+  "scope": "local Login only; no authentication",
+  "conditions": {
+    "cpuSlowdown": 4,
+    "requestedLatencyMs": 150,
+    "downloadBitsPerSecond": 1600000,
+    "uploadBitsPerSecond": 750000,
+    "cacheDisabled": true,
+    "samplesPerDeviceTheme": 4,
+    "waitAfterLoadMs": 2000
+  },
+  "note": "Raw layout-shift entries, not CLS session-window aggregation. Full comparison uses p0-navigation-metrics.mjs. Node removal can erase tag/class before the observer callback.",
+  "samples": [
+    {
+      "mobile": false,
+      "colorScheme": "light",
+      "sample": 1,
+      "shifts": [
+        {
+          "at": 2577.10000000149,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 386.140625,
+                "width": 440,
+                "height": 55,
+                "top": 386.140625,
+                "right": 940,
+                "bottom": 441.140625,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 389.140625,
+                "width": 440,
+                "height": 55,
+                "top": 389.140625,
+                "right": 940,
+                "bottom": 444.140625,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": false,
+      "colorScheme": "light",
+      "sample": 2,
+      "shifts": [
+        {
+          "at": 2129.099999997765,
+          "value": 0.39116753472222215,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 275.046875,
+                "width": 1440,
+                "height": 624.953125,
+                "top": 275.046875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2403.39999999851,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 386.5992126464844,
+                "width": 440,
+                "height": 55,
+                "top": 386.5992126464844,
+                "right": 940,
+                "bottom": 441.5992126464844,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 389.5992126464844,
+                "width": 440,
+                "height": 55,
+                "top": 389.5992126464844,
+                "right": 940,
+                "bottom": 444.5992126464844,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": false,
+      "colorScheme": "light",
+      "sample": 3,
+      "shifts": [
+        {
+          "at": 2122.300000000745,
+          "value": 0.39116753472222215,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 275.046875,
+                "width": 1440,
+                "height": 624.953125,
+                "top": 275.046875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2386,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 386.305908203125,
+                "width": 440,
+                "height": 55,
+                "top": 386.305908203125,
+                "right": 940,
+                "bottom": 441.305908203125,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 389.305908203125,
+                "width": 440,
+                "height": 55,
+                "top": 389.305908203125,
+                "right": 940,
+                "bottom": 444.305908203125,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": false,
+      "colorScheme": "light",
+      "sample": 4,
+      "shifts": [
+        {
+          "at": 1841.199999999255,
+          "value": 0.11243278597608024,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 508.1875,
+                "width": 1440,
+                "height": 391.8125,
+                "top": 508.1875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 275.046875,
+                "width": 1440,
+                "height": 624.953125,
+                "top": 275.046875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2189.199999999255,
+          "value": 0.39116753472222215,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 275.046875,
+                "width": 1440,
+                "height": 624.953125,
+                "top": 275.046875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2366.199999999255,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 388.40740966796875,
+                "width": 440,
+                "height": 55,
+                "top": 388.40740966796875,
+                "right": 940,
+                "bottom": 443.40740966796875,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 391.40740966796875,
+                "width": 440,
+                "height": 55,
+                "top": 391.40740966796875,
+                "right": 940,
+                "bottom": 446.40740966796875,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": false,
+      "colorScheme": "dark",
+      "sample": 1,
+      "shifts": [
+        {
+          "at": 2173.5,
+          "value": 0.17482243441358025,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 508.1875,
+                "width": 1440,
+                "height": 391.8125,
+                "top": 508.1875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2421,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 386.8440246582031,
+                "width": 440,
+                "height": 55,
+                "top": 386.8440246582031,
+                "right": 940,
+                "bottom": 441.8440246582031,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 389.8440246582031,
+                "width": 440,
+                "height": 55,
+                "top": 389.8440246582031,
+                "right": 940,
+                "bottom": 444.8440246582031,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": false,
+      "colorScheme": "dark",
+      "sample": 2,
+      "shifts": [
+        {
+          "at": 2125.900000002235,
+          "value": 0.39116753472222215,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 275.046875,
+                "width": 1440,
+                "height": 624.953125,
+                "top": 275.046875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2368.199999999255,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 386.84375,
+                "width": 440,
+                "height": 55,
+                "top": 386.84375,
+                "right": 940,
+                "bottom": 441.84375,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 389.84375,
+                "width": 440,
+                "height": 55,
+                "top": 389.84375,
+                "right": 940,
+                "bottom": 444.84375,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": false,
+      "colorScheme": "dark",
+      "sample": 3,
+      "shifts": [
+        {
+          "at": 2111.800000000745,
+          "value": 0.39116753472222215,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 275.046875,
+                "width": 1440,
+                "height": 624.953125,
+                "top": 275.046875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2381.5,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 386.59893798828125,
+                "width": 440,
+                "height": 55,
+                "top": 386.59893798828125,
+                "right": 940,
+                "bottom": 441.59893798828125,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 389.59893798828125,
+                "width": 440,
+                "height": 55,
+                "top": 389.59893798828125,
+                "right": 940,
+                "bottom": 444.59893798828125,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": false,
+      "colorScheme": "dark",
+      "sample": 4,
+      "shifts": [
+        {
+          "at": 2116,
+          "value": 0.39116753472222215,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 275.046875,
+                "width": 1440,
+                "height": 624.953125,
+                "top": 275.046875,
+                "right": 1440,
+                "bottom": 900,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "at": 2357.5,
+          "value": 4.102366255144033e-05,
+          "sources": [
+            {
+              "previous": {
+                "x": 500,
+                "y": 386.8435974121094,
+                "width": 440,
+                "height": 55,
+                "top": 386.8435974121094,
+                "right": 940,
+                "bottom": 441.8435974121094,
+                "left": 500
+              },
+              "current": {
+                "x": 500,
+                "y": 389.8435974121094,
+                "width": 440,
+                "height": 55,
+                "top": 389.8435974121094,
+                "right": 940,
+                "bottom": 444.8435974121094,
+                "left": 500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "colorScheme": "light",
+      "sample": 1,
+      "shifts": [
+        {
+          "at": 1902.300000000745,
+          "value": 0.005206772137782508,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 818.1875,
+                "width": 412,
+                "height": 20.8125,
+                "top": 818.1875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "colorScheme": "light",
+      "sample": 2,
+      "shifts": [
+        {
+          "at": 1841.2000000029802,
+          "value": 0.4510487948931769,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 818.1875,
+                "width": 412,
+                "height": 20.8125,
+                "top": 818.1875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 265.046875,
+                "width": 412,
+                "height": 573.953125,
+                "top": 265.046875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              }
+            },
+            {
+              "node": "svg",
+              "id": "",
+              "classes": "brand-logo",
+              "previous": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "current": {
+                "x": 18,
+                "y": 302.796875,
+                "width": 119.40625,
+                "height": 40.046875,
+                "top": 302.796875,
+                "right": 137.40625,
+                "bottom": 342.84375,
+                "left": 18
+              }
+            }
+          ]
+        },
+        {
+          "at": 2194.60000000149,
+          "value": 0.5933672333258988,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 265.046875,
+                "width": 412,
+                "height": 573.953125,
+                "top": 265.046875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "colorScheme": "light",
+      "sample": 3,
+      "shifts": []
+    },
+    {
+      "mobile": true,
+      "colorScheme": "light",
+      "sample": 4,
+      "shifts": []
+    },
+    {
+      "mobile": true,
+      "colorScheme": "dark",
+      "sample": 1,
+      "shifts": []
+    },
+    {
+      "mobile": true,
+      "colorScheme": "dark",
+      "sample": 2,
+      "shifts": [
+        {
+          "at": 1846.199999999255,
+          "value": 0.4510487948931769,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 818.1875,
+                "width": 412,
+                "height": 20.8125,
+                "top": 818.1875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 265.046875,
+                "width": 412,
+                "height": 573.953125,
+                "top": 265.046875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              }
+            },
+            {
+              "node": "svg",
+              "id": "",
+              "classes": "brand-logo",
+              "previous": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "current": {
+                "x": 18,
+                "y": 302.796875,
+                "width": 119.40625,
+                "height": 40.046875,
+                "top": 302.796875,
+                "right": 137.40625,
+                "bottom": 342.84375,
+                "left": 18
+              }
+            }
+          ]
+        },
+        {
+          "at": 2206,
+          "value": 0.5933672333258988,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 265.046875,
+                "width": 412,
+                "height": 573.953125,
+                "top": 265.046875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "colorScheme": "dark",
+      "sample": 3,
+      "shifts": []
+    },
+    {
+      "mobile": true,
+      "colorScheme": "dark",
+      "sample": 4,
+      "shifts": [
+        {
+          "at": 1943.6000000014901,
+          "value": 0.005206772137782508,
+          "sources": [
+            {
+              "node": "FOOTER",
+              "id": "",
+              "classes": "public-footer",
+              "previous": {
+                "x": 0,
+                "y": 818.1875,
+                "width": 412,
+                "height": 20.8125,
+                "top": 818.1875,
+                "right": 412,
+                "bottom": 839,
+                "left": 0
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

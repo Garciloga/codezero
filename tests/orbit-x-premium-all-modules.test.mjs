@@ -93,7 +93,7 @@ test('specific Prisma launcher stays white on brand green in light, dark and And
   assert.match(css,/-webkit-text-fill-color:#fff/);
 });
 test('login and registration use the same Orbit X access surface with genuine signup validation',()=>{
-  const page=read('app/(public)/login/page.tsx');
+  const page=read('app/(public)/login/login-form.tsx');
   const layout=read('app/(public)/login/layout.tsx');
   const css=read('app/(public)/login/login-orbit-x.css');
   assert.match(layout,/import "\.\/login-orbit-x\.css"/);

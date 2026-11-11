@@ -83,7 +83,6 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
  const recommendation=smartWelcomeDecision({...signals,goal:goal===null?null:goal});
  const suggestion=smartWelcomeCopy(locale,recommendation.reason);
  const choices=GOALS.filter(item=>item.id!=='team'||signals.canViewTeam);
- if(!ready)return null;
  const orientationLabels={
   es:{hide:'Ocultar guía',hidden:'Guía oculta. Puedes consultarla cuando quieras desde Ayuda o en «Tu orientación» de tu menú.',undo:'Deshacer',closeNotice:'Cerrar aviso',title:'Tus primeros pasos',subtitle:'Una guía personalizada para orientar tu progreso y acercarte a tus objetivos profesionales.',action:'Continuar mi avance',step:'Paso',of:'de'},
   en:{hide:'Hide guide',hidden:'Guide hidden. You can open it anytime from Help or “Your orientation” in your menu.',undo:'Undo',closeNotice:'Dismiss notice',title:'Your first steps',subtitle:'A personal guide to explore your progress and move toward your career goals.',action:'Continue my progress',step:'Step',of:'of'},
@@ -120,7 +119,7 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
     <button className={styles.welcomeStart} type="button" onClick={()=>setOpen(true)}>{copy.action} <span aria-hidden="true">→</span></button>
    </div>
   </section>}
-  {open&&createPortal(<dialog ref={modal} className={styles.dialog}
+  {ready&&open&&createPortal(<dialog ref={modal} className={styles.dialog}
   aria-label={t.tag}
   onCancel={event=>{event.preventDefault();dismiss();}}
   onClick={event=>{if(event.target===event.currentTarget)dismiss();}}>

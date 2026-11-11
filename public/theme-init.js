@@ -2,6 +2,19 @@
 (function () {
   try {
     var root = document.documentElement;
+    function syncWelcomeVisibility() {
+      var user = root.dataset.welcomeUser;
+      if (!user) return;
+      var hidden = false, completed = false;
+      try { hidden = localStorage.getItem("garciloga:welcome:card-hidden:v1:" + user) === "1"; } catch (error) {}
+      try { var progress = JSON.parse(localStorage.getItem("garciloga:welcome:v3:" + user) || "null"); completed = Boolean(progress && progress.completed); } catch (error) {}
+      root.dataset.welcomeCardVisible = hidden || completed ? "false" : "true";
+    }
+    syncWelcomeVisibility();
+    if (typeof window !== "undefined") {
+      window.addEventListener("garciloga:welcome:updated", syncWelcomeVisibility);
+      window.addEventListener("storage", syncWelcomeVisibility);
+    }
     if (!root.dataset.appearance) {
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem(root.dataset.appearanceKey) || "null"); } catch (error) {}

@@ -35,7 +35,7 @@ test('only the platform owner can issue quotes, present consented profiles and v
 });
 test('Talent has three service choices and standalone onboarding preserves destination',()=>{
  const landing=read('app/talent/on-demand/page.tsx');
- const login=read('app/(public)/login/page.tsx');
+ const login=read('app/(public)/login/login-form.tsx');
  const publicTalent=read('app/(public)/garciloga-talent/page.tsx');
  for(const name of ['HeadHunting On Demand','Talent On Demand','Talent Empresarial'])assert.ok(landing.includes(name));
  assert.match(publicTalent,/href="\/talent\/on-demand"/);
@@ -53,7 +53,7 @@ test('long briefing includes responsibilities, competencies, salary and confiden
 test('pay-per-use cannot unlock access merely by quote acceptance',()=>{const sql=read('supabase/migrations/20261104082827_talent_ondemand_payment_gate_20261104.sql');assert.match(sql,/r\.service='headhunting_success'/);assert.match(sql,/status='payment_pending'/);assert.match(sql,/target_at=null/);});
 
 test('Talent-only registration never enrolls a recruiter into the learning position',()=>{
- const login=read('app/(public)/login/page.tsx');
+ const login=read('app/(public)/login/login-form.tsx');
  const api=read('app/api/talent/on-demand/route.ts');
  const portal=read('app/talent/on-demand/portal/portal.tsx');
  assert.match(login,/talentOnly = searchParams\.get\("next"\)==="\/talent\/on-demand\/portal"/);

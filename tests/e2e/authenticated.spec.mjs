@@ -174,3 +174,59 @@ test('A13 desktop duplicate bells issue only one in-flight notifications read', 
   await page.waitForTimeout(250);
   expect(requests.length, 'Both bells must share a pending request on the same route').toBe(1);
 });
+
+test('A14 welcome visibility is stable on reload and remains scoped to the signed-in account', async ({page})=>{
+ expect(await signIn(page,'learner')).toBe(200);await expect(page).toHaveURL(/\/inicio(?:\?|$)/);
+ const current=RELEASE_PERSONAS.learner.id,other=RELEASE_PERSONAS.owner.id;
+ const hidden='garciloga:welcome:card-hidden:v1:',progress='garciloga:welcome:v3:';
+ await page.evaluate(({hidden,other})=>localStorage.setItem(hidden+other,'1'),{hidden,other});
+ const card=page.locator('[data-welcome-card="pending"]');await expect(card).toBeVisible();
+ await card.locator('[data-welcome-card-hide]').click();await expect(card).toHaveCount(0);
+ await page.addInitScript(()=>{
+  window.__welcomeFlash=false;
+  new MutationObserver(()=>{
+   const card=document.querySelector('[data-welcome-card="pending"]');
+   if(document.documentElement.dataset.welcomeCardVisible==='false'&&card&&getComputedStyle(card).display!=='none')window.__welcomeFlash=true;
+  }).observe(document,{subtree:true,childList:true});
+ });
+ await page.reload({waitUntil:'load'});await expect(card).toHaveCount(0);
+ expect(await page.evaluate(()=>window.__welcomeFlash)).toBe(false);
+ await page.evaluate(({hidden,progress,current})=>{localStorage.removeItem(hidden+current);localStorage.setItem(progress+current,JSON.stringify({completed:true,goal:'role'}));},{hidden,progress,current});
+ await page.reload({waitUntil:'load'});await expect(card).toHaveCount(0);
+ expect(await page.evaluate(()=>window.__welcomeFlash)).toBe(false);
+ await page.goto('/inicio?guia=bienvenida');await expect(page.locator('dialog[open]')).toBeVisible();
+ await page.getByRole('button',{name:'Omitir por ahora',exact:true}).click();await expect(page.locator('dialog[open]')).toHaveCount(0);
+ expect(await page.evaluate(({hidden,other})=>localStorage.getItem(hidden+other),{hidden,other})).toBe('1');
+});
+
+test('A15 login and invitation forms are visible before client bundles hydrate',async({browser},testInfo)=>{
+ const {viewport,userAgent,isMobile,hasTouch,deviceScaleFactor}=testInfo.project.use;
+ const context=await browser.newContext({viewport,userAgent,isMobile,hasTouch,deviceScaleFactor});
+ // React streaming needs its inline segment scripts; block external bundles to prevent hydration.
+ await context.route('**/*',route=>route.request().resourceType()==='script'?route.abort():route.continue());
+ try{
+  const page=await context.newPage();
+  for(const [query,registration,talent] of [ ['',false,false],['?modo=registro',true,false],['?modo=registro&next=%2Ftalent%2Fon-demand%2Fportal',true,true],['?modo=registro&modo=login',true,false] ]){
+   const response=await page.goto('http://127.0.0.1:3295/login'+query);
+   expect(response.status()).toBe(200);
+   await expect(page.locator('input[name="email"]')).toBeVisible();
+   await expect(page.locator('input[name="password"]')).toBeVisible();
+   await expect(page.locator('input[name="full_name"]')).toHaveCount(registration?1:0);
+   await expect(page.locator('select[name="learning_position_key"]')).toHaveCount(registration&&!talent?1:0);
+   await expect(page.getByText('Preparando acceso…',{exact:true})).toHaveCount(0);
+  }
+ }finally{await context.close();}
+});
+
+test('A16 login mode switches remain interactive and reject external return destinations',async({page})=>{
+ await page.goto('/login?next=https%3A%2F%2Fexample.invalid');
+ await page.getByRole('tab',{name:'Crear cuenta',exact:true}).click();
+ await expect(page.locator('input[name="full_name"]')).toBeVisible();
+ await page.getByRole('tab',{name:'Entrar',exact:true}).click();
+ await expect(page.locator('input[name="full_name"]')).toHaveCount(0);
+ await page.locator('input[name="email"]').fill(RELEASE_PERSONAS.learner.email);
+ await page.locator('input[name="password"]').fill(RELEASE_FIXTURE_LOGIN);
+ const login=page.waitForResponse(r=>r.url().endsWith('/api/auth/login'));
+ await page.locator('form button[type="submit"]').click();expect((await login).status()).toBe(200);
+ await expect(page).toHaveURL(/http:\/\/127\.0\.0\.1:3295\/inicio(?:\?|$)/);
+});

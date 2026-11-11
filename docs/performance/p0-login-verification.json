@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-11",
+  "application_commit": "c12f2d319e7a49cca16efe4e50cd92bc7fa19971",
+  "main_checked": "08ea763b4e044098caf14c4b2fce5e99dc32f96b",
+  "build_exit_code": 0,
+  "typecheck_exit_code": 0,
+  "prebuild": {
+    "reported_executions": 2085,
+    "failures": 0,
+    "includes_repeats": true
+  },
+  "e2e": {
+    "first_run": {
+      "existing_passed": 39,
+      "new_failed": 2,
+      "skipped": 1,
+      "not_run_after_serial_failure": 2,
+      "failure": "No-JavaScript assumption invalid for streamed React segments."
+    },
+    "corrected_focused_run": {
+      "passed": 4,
+      "failed": 0,
+      "scope": "A15/A16 desktop + Android emulation; external bundles blocked for pre-hydration visibility, then interactive login/redirect."
+    },
+    "single_full_43_pass_run": false,
+    "real_accounts": false
+  },
+  "metrics": "p0-navigation-login-server.json",
+  "production_catalog": "p0-pr667-production-catalog.json",
+  "functional_production_acceptance": false,
+  "acceptance_gates": {
+    "verified": 8,
+    "total": 12,
+    "percent": 66.7,
+    "scope": "P0 validation block, not global product progress"
+  },
+  "qa_deployment": {
+    "id": "dpl_BsAsrmssAaLtfPdwGvieeZGovLqL",
+    "sha": "c12f2d319e7a49cca16efe4e50cd92bc7fa19971",
+    "state": "READY",
+    "target": "staging",
+    "alias": "qa.garciloga.com",
+    "form_probe": {
+      "status": 200,
+      "deployment": "dpl_BsAsrmssAaLtfPdwGvieeZGovLqL",
+      "passwordField": 1,
+      "passwordFieldVisible": true,
+      "preparingPlaceholder": false,
+      "authenticated": false
+    },
+    "rollback_deployment": "dpl_CHLXmQtgi1jN5MTDa9mB4UPnHT1q"
+  },
+  "remote_authenticated_qa": {
+    "origin": "https://qa.garciloga.com",
+    "expectedDeployment": "dpl_BsAsrmssAaLtfPdwGvieeZGovLqL",
+    "checks": [],
+    "businessWrites": false,
+    "status": "BLOCKED",
+    "reason": "BLOCKED_QA_ACCOUNTS_NOT_CONFIGURED"
+  },
+  "production_alias_unchanged": "dpl_C4GqYWgVGjkJriUVL8jnERcbfnQx"
+}

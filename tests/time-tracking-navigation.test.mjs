@@ -35,5 +35,5 @@ test("las páginas de asistencia dependen del derecho y no confían en la URL", 
   assert.match(read("app/layout.tsx"), /p_entitlement: "time_tracking"/);
   // La checada guarda marcas sin conexión con try/catch y las reenvía como lote offline.
   const checada = read("app/asistencia/checada.tsx");
-  assert.match(checada, /isOfflineSync: offline/); assert.match(checada, /addEventListener\("online"/); assert.match(checada, /try \{ localStorage\.setItem/);
+  assert.match(checada, /isOfflineSync: offline/); assert.match(checada, /addEventListener\("online"/); assert.match(checada, /appendPunch\(localStorage,queueKey/);
 });

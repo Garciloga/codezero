@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-11",
+  "primary_pr": 677,
+  "validated_application_commit": "e31da2ea2de462a86b12cba3597795d7b1bcab30",
+  "integrated_main": "08ea763b4e044098caf14c4b2fce5e99dc32f96b",
+  "build": "PASS",
+  "typecheck": "PASS",
+  "prebuild": {
+    "reported_test_executions": 2085,
+    "reported_failures": 0,
+    "unique_case_count": null
+  },
+  "synthetic_authenticated_e2e": {
+    "passed": 39,
+    "failed": 0,
+    "skipped": 1,
+    "physical_android": false,
+    "real_accounts": false
+  },
+  "remote_qa": {
+    "origin": "https://qa.garciloga.com",
+    "expectedDeployment": "dpl_CHLXmQtgi1jN5MTDa9mB4UPnHT1q",
+    "checks": [],
+    "businessWrites": false,
+    "status": "BLOCKED",
+    "reason": "BLOCKED_QA_ACCOUNTS_NOT_CONFIGURED"
+  },
+  "progress": {
+    "scope": "P0 validation block only; not full phase/program",
+    "passed_gates": 8,
+    "total_gates": 12,
+    "percent": 66.7,
+    "phase_1_percent": null,
+    "global_program_percent": null
+  },
+  "metrics_artifacts": [
+    "p0-navigation-baseline.json",
+    "p0-navigation-current.json",
+    "p0-navigation-final.json"
+  ],
+  "acceptance": {
+    "all_requested_views_measured": false,
+    "inp_target_accepted": false,
+    "real_qa_accepted": false,
+    "production_deployment": false
+  },
+  "rollback_application_commit": "e31da2ea2de462a86b12cba3597795d7b1bcab30",
+  "qa_deployment": {
+    "id": "dpl_CHLXmQtgi1jN5MTDa9mB4UPnHT1q",
+    "sha": "e31da2ea2de462a86b12cba3597795d7b1bcab30",
+    "target": "staging",
+    "state": "READY",
+    "alias": "qa.garciloga.com",
+    "form_probe": {
+      "status": 200,
+      "deployment": "dpl_CHLXmQtgi1jN5MTDa9mB4UPnHT1q",
+      "passwordField": 1,
+      "authenticated": false
+    },
+    "real_authenticated_acceptance": false,
+    "rollback_deployment": "dpl_5NJs7GBeXgrmb4mjh2qLSDEeZs7Z"
+  },
+  "production_alias_unchanged": "dpl_C4GqYWgVGjkJriUVL8jnERcbfnQx"
+}

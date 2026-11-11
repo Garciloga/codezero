@@ -1,0 +1,25 @@
+{
+  "environment": "PGlite local; 2362 synthetic accounts, no contacts; 1 warmup + 5 samples; fixed clock; no network/CPU throttling",
+  "baseline": {
+    "accounts": 2362,
+    "portfolioRequests": 12,
+    "jsonBytes": 906962,
+    "medianMs": 298.37386100000003
+  },
+  "summary": {
+    "portfolioRequests": 1,
+    "tasks": 6,
+    "jsonBytes": 1901,
+    "medianMs": 27.37879299999986
+  },
+  "pipeline": {
+    "portfolioRequests": 1,
+    "maxCards": 132,
+    "medianMs": 37.95358499999929
+  },
+  "activity": {
+    "portfolioRequests": 1,
+    "pageSize": 50,
+    "medianMs": 29.564862999999605
+  }
+}

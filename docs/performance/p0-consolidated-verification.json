@@ -1,0 +1,625 @@
+{
+  "date": "2026-11-11",
+  "primary_pr": 677,
+  "base_main": "fe45a310ff3a2346f066215922ec04a2aeb06f0f",
+  "included_pr_heads": {
+    "677": "4e9257b201bb262c8e48255e773186e68955957b",
+    "679": "c360d3c4b263d40a01f6c115d8644cbf51a64a48",
+    "681": "b59e5f41be11b9d99db012cb44de341821d4f49f",
+    "682": "e56ff4b90b88100f2911a1c2be29ec67c1d16e1b",
+    "683": "3ff18927c6ad6ed954ffc6045c6a05d172afe652",
+    "684": "0b5191b3b712724f157ef10d7ef96f8574902e20"
+  },
+  "all_heads_are_ancestors": true,
+  "prebuild": {
+    "exit_code": 0,
+    "reported_test_executions": 2082,
+    "reported_failures": 0,
+    "unique_case_count": null,
+    "note": "Counts include repeated tests across groups."
+  },
+  "build": {
+    "exit_code": 0,
+    "compiler_types_and_generation": "PASS",
+    "target": "localhost synthetic Auth/PostgREST",
+    "production_credentials": false
+  },
+  "focused_tests": [
+    {
+      "file": "action-attempt.test.mjs",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "company-mobile-experience.test.mjs",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "crm-request-archive-export.test.mjs",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "crm-workspace.test.mjs",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "harkat-account-activities.test.mjs",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "harkat-account-page.test.mjs",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "harkat-company-deals.test.mjs",
+      "tests": 3,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "harkat-company-page.test.mjs",
+      "tests": 3,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "harkat-full-portfolio-pagination.test.mjs",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "harkat-overview-page.test.mjs",
+      "tests": 6,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "harkat-workspace-overview.test.mjs",
+      "tests": 3,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "inicio-time-clock-widget.test.mjs",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "interaction-performance.test.mjs",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "jornada-pulse-visual.test.mjs",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "mobile-experience.test.mjs",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "mobile-nav-breathing.test.mjs",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "mobile-pocket-priorities.test.mjs",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "mobile-prisma-progress.test.mjs",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "mobile-workforce-core.test.mjs",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "pocket-required-employee.test.mjs",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "time-tracking-actor-binding-runtime.test.mjs",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "time-tracking-navigation.test.mjs",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "time-tracking-offline-queue.test.mjs",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "workforce-permissions-db-matrix.test.mjs",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "component_browser": {
+    "workforce": {
+      "passed_combinations": 4,
+      "log": "Desktop/Pixel 7 emulated x light/dark; synthetic HTTP"
+    },
+    "harkat": {
+      "passed_combinations": 4,
+      "log": "SSR HTML/SQL; synthetic auth/Next links"
+    }
+  },
+  "next_authenticated_synthetic_e2e": {
+    "stats": {
+      "startTime": "2026-11-11T10:18:36.744Z",
+      "duration": 77860.65,
+      "expected": 37,
+      "skipped": 1,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "A01 learner signs in through the form and reaches Inicio",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A02 wrong password is rejected without creating a session",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A03 suspended account cannot keep a session",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A04 session survives reload and private pages are not cached",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A05 learner opens the profile with their own synthetic identity",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A06 learner is denied the administration area",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A07 owner reaches the administration area",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A08 signed-in API rejects a foreign origin",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A09 sign-out ends the session and Back does not reveal private pages",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 320px without horizontal scroll",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 360px without horizontal scroll",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 390px without horizontal scroll",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 412px without horizontal scroll",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 320px and keeps controls reachable",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 360px and keeps controls reachable",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 390px and keeps controls reachable",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 412px and keeps controls reachable",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A12 first tap opens profile through the actual authenticated navigation",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A13 desktop duplicate bells issue only one in-flight notifications read",
+        "project": "desktop",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A01 learner signs in through the form and reaches Inicio",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A02 wrong password is rejected without creating a session",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A03 suspended account cannot keep a session",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A04 session survives reload and private pages are not cached",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A05 learner opens the profile with their own synthetic identity",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A06 learner is denied the administration area",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A07 owner reaches the administration area",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A08 signed-in API rejects a foreign origin",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A09 sign-out ends the session and Back does not reveal private pages",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 320px without horizontal scroll",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 360px without horizontal scroll",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 390px without horizontal scroll",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A10 private pages fit 412px without horizontal scroll",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 320px and keeps controls reachable",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 360px and keeps controls reachable",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 390px and keeps controls reachable",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A11 public login fits 412px and keeps controls reachable",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A12 first tap opens profile through the actual authenticated navigation",
+        "project": "android",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "A13 desktop duplicate bells issue only one in-flight notifications read",
+        "project": "android",
+        "status": "skipped",
+        "results": [
+          "skipped"
+        ]
+      }
+    ],
+    "real_next_build": true,
+    "real_supabase": false,
+    "command": "CODEZERO_UI_REUSE_BUILD=1 npx playwright test --config=playwright.review.config.mjs"
+  },
+  "qa_database": {
+    "project": "garciloga-qa",
+    "project_ref": "lfbviwinvgcydgcpfezp",
+    "applied_migrations": [
+      {
+        "previous_version": "20261110225126",
+        "qa_version": "20261111101237",
+        "path": "supabase/migrations/20261111101237_harkat_account_page.sql",
+        "sha256": "76a14e58dc82d4774c2e5abdae4238b719e6582873b2461ce97b1a7c78edd57a"
+      },
+      {
+        "previous_version": "20261111025405",
+        "qa_version": "20261111101245",
+        "path": "supabase/migrations/20261111101245_harkat_workspace_overview.sql",
+        "sha256": "ab694258b734bda4171d4bb1d5006a2a3e6fa8f74b5a8f6b19354ab5584b8c07"
+      },
+      {
+        "previous_version": "20261111033436",
+        "qa_version": "20261111101252",
+        "path": "supabase/migrations/20261111101252_harkat_company_deals.sql",
+        "sha256": "330ed9e7608dd1fd0e6664eed6a6fc7f331662320094e4a5d5d95610c3c8cdc1"
+      },
+      {
+        "previous_version": "20261111034928",
+        "qa_version": "20261111101301",
+        "path": "supabase/migrations/20261111101301_harkat_company_page.sql",
+        "sha256": "7a88827b3165980840cf1c71e373583568d523d861ac23f7e1e14033eaec077c"
+      }
+    ],
+    "migration_history_rewritten": false,
+    "verification": {
+      "account_total": 0,
+      "account_rows": 0,
+      "company_total": 6,
+      "company_rows": 6,
+      "summary_tasks": 0,
+      "pipeline_cards": 0,
+      "linked_deals": 0
+    },
+    "four_rpc_permissions": {
+      "security_definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_role_execute": true
+    },
+    "security_advisors_before_and_after": {
+      "rls_enabled_no_policy": 274,
+      "function_search_path_mutable": 1,
+      "authenticated_security_definer_function_executable": 35,
+      "auth_leaked_password_protection": 1
+    }
+  },
+  "ci": {
+    "historical_run": 42958902450,
+    "job": 130320486078,
+    "annotations": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/Garciloga/codezero/blob/77880757733bdf947d56ed5240d261c5359dd86e/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+        "raw_details": ""
+      },
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/Garciloga/codezero/blob/77880757733bdf947d56ed5240d261c5359dd86e/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "notice",
+        "title": "",
+        "message": "\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\"",
+        "raw_details": ""
+      }
+    ],
+    "billing_or_limits_changed": false,
+    "workflows_rerun": false
+  },
+  "automatic_review": {
+    "rejected_action": "Rewrite remote Supabase migration history versions",
+    "performed": false,
+    "safe_alternative": "Local filenames aligned with actual QA-assigned migration versions; identical SQL hashes"
+  },
+  "pending": [
+    "Remote QA application with authenticated multi-role/multi-company/Pocket sessions",
+    "Real baseline/final TTFB/LCP/INP/CLS",
+    "Production merge/deployment requires express approval"
+  ],
+  "production": {
+    "written": false,
+    "merged": false,
+    "deployed": false
+  }
+}

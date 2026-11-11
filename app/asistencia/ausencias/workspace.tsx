@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {createActionAttempt} from "../../../lib/action-attempt";
 import s from "./leave.module.css";
 import {LeaveManagerDelegations} from "./manager-delegations";
 
@@ -71,11 +72,17 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
  const [folio,setFolio]=useState("");
  const [preview,setPreview]=useState<Preview|null>(null);
  const [busy,setBusy]=useState(false);
+ const attempt=useRef<ReturnType<typeof createActionAttempt>|null>(null);
+ if(!attempt.current)attempt.current=createActionAttempt();
+ const gate=attempt.current;
  const [notice,setNotice]=useState("");
+ const [loading,setLoading]=useState(true);
+ const [loadError,setLoadError]=useState(false);
  const selected=policies.find(x=>x.id===policyId);
  const unit=selected?.policy_config?.unit_settings?.tracking_unit??"DAYS";
  const allowedHours=selected?.policy_config?.unit_settings?.allow_hourly_requests===true;
  const refresh=useCallback(async()=>{
+  setLoading(true);setLoadError(false);
   try{
    if(view==="approvals"){
     if(!isManager)return;
@@ -92,7 +99,8 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    ]);
    setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setFuture(projections.reservations);
    setPolicyId(current=>current||p.policies[0]?.id||"");
-  } catch(e){setNotice((e as Error).message);}
+  } catch(e){setLoadError(true);setNotice((e as Error).message);}
+  finally{setLoading(false);}
  },[organizationId,isManager,view]);
  useEffect(()=>{void refresh();},[refresh]);
  const body=()=>{
@@ -105,82 +113,95 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   return p;
  };
  async function doPreview(){
+  if(!gate.begin())return;
   setBusy(true);setNotice("");setPreview(null);
   try{
    if(!policyId||!start||!end)throw new Error("Selecciona tipo de ausencia y fechas.");
    const p=await post("/api/v1/leave/preview",body());
    setPreview(p as unknown as Preview);
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{gate.end();setBusy(false);}
  }
  async function submit(){
+  if(!gate.begin())return;
   setBusy(true);setNotice("");
   try{
-   const result=await post("/api/v1/leave/requests",{
-    ...body(),reason,socialSecurityCertificateFolio:folio||undefined,idempotencyKey:crypto.randomUUID()
-   });
+   const payload={...body(),reason,socialSecurityCertificateFolio:folio||undefined};
+   const result=await post("/api/v1/leave/requests",{...payload,idempotencyKey:gate.key({url:"requests",...payload})});
+   gate.confirmed();
    setNotice("Solicitud enviada con folio "+String(result.requestId).slice(0,8)+".");
    setPreview(null);setReason("");await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{gate.end();setBusy(false);}
  }
  async function queueFuture(){
+  if(!gate.begin())return;
   setBusy(true);setNotice("");
   try{
-   const result=await post("/api/v1/leave/future",{
-    ...body(),reason,idempotencyKey:crypto.randomUUID()
-   });
+   const payload={...body(),reason};
+   const result=await post("/api/v1/leave/future",{...payload,idempotencyKey:gate.key({url:"future",...payload})});
+   gate.confirmed();
    setNotice("Intención futura "+String(result.reservationId).slice(0,8)+
     " registrada. No es una ausencia aprobada ni saldo disponible.");
    setPreview(null);await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{gate.end();setBusy(false);}
  }
  async function cancelFuture(id:string){
   const explanation=window.prompt("Motivo para cancelar este compromiso futuro:");
   if(!explanation?.trim())return;
+  if(!gate.begin())return;
   setBusy(true);setNotice("");
   try{
    await post("/api/v1/leave/future/"+id+"/cancel",{organizationId,reason:explanation.trim()});
    setNotice("Compromiso futuro cancelado; su proyección vuelve a estar disponible.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{gate.end();setBusy(false);}
  }
  async function convertFuture(id:string){
+  if(!gate.begin())return;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/future/"+id+"/convert",{organizationId});
    setNotice("Convertido en solicitud "+String(result.requestId).slice(0,8)+
     ". Todavía requiere el flujo normal de aprobaciones.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{gate.end();setBusy(false);}
  }
  async function decide(id:string,decision:"APPROVED"|"REJECTED"){
   const reason=decision==="REJECTED"?window.prompt("Motivo del rechazo:"):null;
   if(decision==="REJECTED"&&!reason?.trim())return;
+  if(!gate.begin())return;
   setBusy(true);setNotice("");
   try{
+   const payload={organizationId,decision,reason};
    const result=await post("/api/v1/leave/requests/"+id+"/decision",
-    {organizationId,decision,reason,idempotencyKey:crypto.randomUUID()});
+    {...payload,idempotencyKey:gate.key({id,...payload})});
+   gate.confirmed();
    setNotice(decision==="REJECTED"?"Solicitud rechazada y reserva liberada.":
      result.nextStageRequired?"Primera aprobación registrada. Pendiente de Recursos Humanos.":"Solicitud aprobada.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{gate.end();setBusy(false);}
  }
  async function cancel(id:string){
   const reason=window.prompt("Motivo de cancelación (queda registrado en auditoría):");
   if(!reason?.trim())return;
+  if(!gate.begin())return;
   setBusy(true);setNotice("");
   try{
+   const payload={organizationId,reason:reason.trim()};
    await post("/api/v1/leave/requests/"+id+"/cancel",
-     {organizationId,reason:reason.trim(),idempotencyKey:crypto.randomUUID()});
+     {...payload,idempotencyKey:gate.key({url:"cancel",id,...payload})});
+   gate.confirmed();
    setNotice("Solicitud cancelada; los saldos y turnos elegibles se reconciliaron.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{gate.end();setBusy(false);}
  }
- return <div className={s.workspace}>
+ return <div className={s.workspace} aria-busy={busy||loading}>
+  {(busy||loading)&&<p role="status" className={s.notice}>{busy?"Procesando…":"Consultando tus ausencias…"}</p>}
+  {loadError&&<button type="button" disabled={loading||busy} onClick={()=>void refresh()}>Reintentar consulta</button>}
   {view==="self"&&<>
   <div className={s.layout}>
    <section className={s.panel} aria-labelledby="leave-balance-title">
     <p className={s.eyebrow}>01 · TU DISPONIBILIDAD</p><h2 id="leave-balance-title">Mis saldos</h2>
-    {!policies.length?<p className={s.muted}>Tu empresa todavía no tiene políticas de ausencia disponibles.</p>:(
+    {loading?<p className={s.muted}>Cargando políticas y saldos…</p>:!policies.length?<p className={s.muted}>Tu empresa todavía no tiene políticas de ausencia disponibles.</p>:(
      <div className={s.balanceGrid}>{policies.map(p=>{
       const b=balances[p.id],count=b?.availableUnits??0,unit=p.policy_config?.unit_settings?.tracking_unit??"DAYS";
       return <div key={p.id} className={s.balance}>
@@ -216,7 +237,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
      </label>}
      <label>Motivo (privado)<textarea value={reason} onChange={e=>setReason(e.target.value)} rows={3} maxLength={4000} /></label>
      {selected?.category==="SICK_LEAVE_SOCIAL_SECURITY"&&<label>Folio de incapacidad<input value={folio} maxLength={64} onChange={e=>setFolio(e.target.value)} placeholder="Folio IMSS / Seguridad social" /></label>}
-     <button type="button" className={s.primary} disabled={busy||!start||!end||!policyId} onClick={doPreview}>Simular días y saldo</button>
+     <button type="button" className={s.primary} disabled={busy||loading||!start||!end||!policyId} onClick={doPreview}>Simular días y saldo</button>
     </div>
     {preview&&<div className={s.preview}>
      <p className={s.eyebrow}>Proyección</p>

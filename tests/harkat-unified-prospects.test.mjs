@@ -5,7 +5,8 @@ const read=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('CRM archive is available inside Harkat prospect accounts view',()=>{
  const page=read('app/admin/crm/page.tsx');
- assert.match(page,/Archivados \(\{archivedRows\.length\}\)/);
+ assert.match(page,/Archivados \(\{archivedCount\}\)/);
+ assert.match(page,/archivedCount=accountPage\?\.archived_count\?\?archivedRows\.length/);
  assert.match(page,/archive_account/);
  assert.match(page,/restore_account/);
  assert.match(page,/account_id/);

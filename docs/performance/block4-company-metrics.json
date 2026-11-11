@@ -1,0 +1,95 @@
+{
+  "environment": "PGlite local; 2362 synthetic accounts, 100 linked companies, no contacts; fixed data, 1 warmup + 5 samples; no network/CPU throttle; shared executor with concurrent build/tests, timings not isolated",
+  "baseline": {
+    "portfolioRequests": 12,
+    "jsonBytes": 987270,
+    "medianMs": 1276.0676129999993
+  },
+  "projection": {
+    "portfolioRequests": 1,
+    "rows": 100,
+    "jsonBytes": 12501,
+    "medianMs": 8.1122880000039
+  },
+  "representativeSingleCompanyPlan": [
+    {
+      "QUERY PLAN": [
+        {
+          "Plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.28,
+            "Total Cost": 4.12,
+            "Plan Rows": 1,
+            "Plan Width": 52,
+            "Actual Startup Time": 0.069,
+            "Actual Total Time": 0.078,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 3,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "crm_accounts_company_latest_idx",
+                "Relation Name": "crm_accounts",
+                "Alias": "crm_accounts",
+                "Startup Cost": 0.28,
+                "Total Cost": 88.66,
+                "Plan Rows": 23,
+                "Plan Width": 52,
+                "Actual Startup Time": 0.049,
+                "Actual Total Time": 0.051,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "(organization_id = '00000000-0000-4000-8000-000000090000'::uuid)",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 3,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 0,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 0.717,
+          "Triggers": [],
+          "Execution Time": 0.249
+        }
+      ]
+    }
+  ]
+}

@@ -28,7 +28,7 @@ test('Paid widget reuses existing authorized status, anti-fraud punch and offlin
  assert.match(paid,/if \(compact\) return/);
  for(const action of ['CLOCK_IN','BREAK_START','BREAK_END','CLOCK_OUT'])assert.ok(paid.includes('punch("'+action+'"'));
  assert.match(paid,/attestation: \{ \.\.\.ans/);
- assert.match(paid,/queueKey = `tt-queue:/);
+ assert.match(paid,/queueKey = punchQueueKey\(organizationId,userId\)/);
 });
 test('Free widget only loads active memberships and never bypasses the Free service-only RPC',()=>{
  assert.match(entry,/free_organization_memberships/);
