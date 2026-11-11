@@ -48,13 +48,13 @@ export async function checkPresence(admin:Admin,args:{
  if(distance>cfg.radius_meters)return {...base,distanceMeters:distance,reason:"PRESENCE_OUTSIDE_RADIUS"};
  if(typeof args.token!=="string"||!UUID.test(args.token))
   return {...base,distanceMeters:distance,reason:"PRESENCE_QR_REQUIRED"};
- const {data:challenge,error:challengeError}=await admin.from("tt_presence_challenges")
+ const {data:challenge,error:challengeError}=await admin.from("tt_presence_shield_challenges")
   .select("token,expires_at").eq("organization_id",args.organizationId)
   .eq("branch_id",args.branchId).eq("token",args.token).maybeSingle();
  if(challengeError)throw new Error("PRESENCE_CHALLENGE_UNAVAILABLE");
  if(!challenge||Date.parse(challenge.expires_at)<=Date.parse(args.serverNowUtc))
   return {...base,distanceMeters:distance,reason:"PRESENCE_QR_EXPIRED"};
- const {data:previous,error:previousError}=await admin.from("tt_presence_evidence")
+ const {data:previous,error:previousError}=await admin.from("tt_presence_shield_evidence")
   .select("id").eq("organization_id",args.organizationId)
   .eq("employee_id",args.employeeId).eq("challenge_token",challenge.token)
   .eq("result","VERIFIED").limit(1);
@@ -70,7 +70,7 @@ export async function recordPresence(admin:Admin,args:{
 }):Promise<PresenceResult>{
  const p=args.proof;
  if(!p.enabled||!p.branchId)return p;
- const {error}=await admin.from("tt_presence_evidence").insert({
+ const {error}=await admin.from("tt_presence_shield_evidence").insert({
   organization_id:args.organizationId,branch_id:p.branchId,employee_id:args.employeeId,
   client_punch_id:args.clientPunchId,challenge_token:p.challengeToken,
   result:p.result,reason:p.reason,radius_meters:p.radiusMeters,
@@ -80,7 +80,7 @@ export async function recordPresence(admin:Admin,args:{
  });
  if(error){
   if(error.code!=="23505")throw new Error("PRESENCE_EVIDENCE_UNAVAILABLE");
-  const {data:existing,error:readError}=await admin.from("tt_presence_evidence")
+  const {data:existing,error:readError}=await admin.from("tt_presence_shield_evidence")
    .select("result,reason").eq("organization_id",args.organizationId)
    .eq("employee_id",args.employeeId).eq("client_punch_id",args.clientPunchId).maybeSingle();
   if(readError||!existing||existing.result!==p.result||existing.reason!==p.reason)
