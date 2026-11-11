@@ -133,3 +133,6 @@
 .welcomeHiddenNotice button:focus-visible{outline:3px solid #ffba75;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.welcomeClose{transition:none}.welcomeClose:hover{transform:none}}
 @media(forced-colors:active){.welcomeClose,.welcomeHiddenNotice{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+/* The existing per-account device preference is resolved before first paint.
+   Rendering the real card on the server avoids inserting it above the dashboard. */
+:global(html[data-welcome-card-visible="false"]) .welcomeCard{display:none}

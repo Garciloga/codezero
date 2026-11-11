@@ -1,3 +1,5 @@
+> Actualización de validación y métricas: [P0-VALIDATION-20261111.md](P0-VALIDATION-20261111.md). Los resultados siguientes conservan la evidencia histórica de la consolidación.
+
 # P0 · Entrega consolidada para revisión · PR #677
 
 2026-11-11. Este informe sustituye como estado actual a los seis informes históricos de bloques. No se añadió un módulo ni se abrió otro PR.

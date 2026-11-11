@@ -174,3 +174,27 @@ test('A13 desktop duplicate bells issue only one in-flight notifications read', 
   await page.waitForTimeout(250);
   expect(requests.length, 'Both bells must share a pending request on the same route').toBe(1);
 });
+
+test('A14 welcome visibility is stable on reload and remains scoped to the signed-in account', async ({page})=>{
+ expect(await signIn(page,'learner')).toBe(200);await expect(page).toHaveURL(/\/inicio(?:\?|$)/);
+ const current=RELEASE_PERSONAS.learner.id,other=RELEASE_PERSONAS.owner.id;
+ const hidden='garciloga:welcome:card-hidden:v1:',progress='garciloga:welcome:v3:';
+ await page.evaluate(({hidden,other})=>localStorage.setItem(hidden+other,'1'),{hidden,other});
+ const card=page.locator('[data-welcome-card="pending"]');await expect(card).toBeVisible();
+ await card.locator('[data-welcome-card-hide]').click();await expect(card).toHaveCount(0);
+ await page.addInitScript(()=>{
+  window.__welcomeFlash=false;
+  new MutationObserver(()=>{
+   const card=document.querySelector('[data-welcome-card="pending"]');
+   if(document.documentElement.dataset.welcomeCardVisible==='false'&&card&&getComputedStyle(card).display!=='none')window.__welcomeFlash=true;
+  }).observe(document,{subtree:true,childList:true});
+ });
+ await page.reload({waitUntil:'load'});await expect(card).toHaveCount(0);
+ expect(await page.evaluate(()=>window.__welcomeFlash)).toBe(false);
+ await page.evaluate(({hidden,progress,current})=>{localStorage.removeItem(hidden+current);localStorage.setItem(progress+current,JSON.stringify({completed:true,goal:'role'}));},{hidden,progress,current});
+ await page.reload({waitUntil:'load'});await expect(card).toHaveCount(0);
+ expect(await page.evaluate(()=>window.__welcomeFlash)).toBe(false);
+ await page.goto('/inicio?guia=bienvenida');await expect(page.locator('dialog[open]')).toBeVisible();
+ await page.getByRole('button',{name:'Omitir por ahora',exact:true}).click();await expect(page.locator('dialog[open]')).toHaveCount(0);
+ expect(await page.evaluate(({hidden,other})=>localStorage.getItem(hidden+other),{hidden,other})).toBe('1');
+});
