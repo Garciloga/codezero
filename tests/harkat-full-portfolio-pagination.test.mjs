@@ -24,8 +24,8 @@ test('Harkat pagination uses entire filtered portfolio but displays just one pag
  assert.match(page,/pageHref\(pageNumber-1\)/);
  assert.match(page,/\<\/nav\>\}/);
  assert.match(page,/pagina:sp\.pagina/);
- assert.match(page,/crmPipeline\(activeRows\)/);
- assert.match(page,/activeRows\.filter\(a=>a\.stage===s\)/);
+ assert.match(page,/overview\?\.pipeline\?\?crmPipeline\(activeRows,now\)/);
+ assert.match(page,/pipelineCards\.filter\(a=>a\.stage===s\)/);
  assert.match(page,/await operationsStaff\(\)/);
  assert.match(page,/await supportSession\(\)/);
 });

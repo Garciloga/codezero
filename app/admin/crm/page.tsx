@@ -12,6 +12,7 @@ import {operationsEnabled as talentOperationsEnabled} from '../../../lib/talent/
 import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp, BriefcaseBusiness, CircleX, ClipboardList, Funnel, Tag, ShieldCheck, ReceiptText, ArrowUpRight, CalendarDays} from 'lucide-react';
 import ProspectStageForm from './prospect-stage-form';
 import {loadCrmAccountPage} from '../../../lib/crm-account-page';
+import {loadCrmOverview,loadCrmReferenceNames} from '../../../lib/crm-overview';
 import './crm-premium.css';
 import './crm-owner-premium.css';
 import './crm-pro.css';
@@ -20,7 +21,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
 type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string|null;lost_reason:string|null;crm_contacts:{full_name:string|null;email:string|null;phone:string|null}[]};
 type Activity={id:string;account_id:string;kind:string;body:string|null;created_at:string};
-type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string;archivo?:string;pagina?:string};
+type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string;archivo?:string;pagina?:string;tareas?:string};
 const date=(iso:string|null|undefined)=>iso?new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Mexico_City'}).format(new Date(iso)):'—';
 const KIND:Record<string,string>={created:'Alta',note:'Seguimiento',stage_change:'Cambio de etapa',alert:'Alerta'};
 const SUB:Record<string,string>={trialing:'En prueba',active:'Activa',past_due:'Pago vencido',canceled:'Cancelada',paused:'En pausa'};
@@ -64,15 +65,19 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const talentOn=talentOperationsEnabled(),financeOn=isOwner&&financeEnabled();
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date()),month=today.slice(0,7);
  const [y,m]=month.split('-').map(Number),monthEnd=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
+ const now=new Date();
+ const overviewView=['resumen','pipeline','actividad'].includes(view);
+ const overviewPromise=overviewView?loadCrmOverview(admin,view,sp.tareas,now):Promise.resolve(null);
  const accountPagePromise=view==='cuentas'?loadCrmAccountPage(admin,sp):Promise.resolve(null);
  const needsAlerts=view==='resumen'||view==='actividad';
  const needsServices=['resumen','empresas','servicios'].includes(view);
- const [accountPage,accounts,archives,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
+ const [overview,accountPage,accounts,archives,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
+  overviewPromise,
   accountPagePromise,
-  (view==='cuentas'||view==='servicios')?Promise.resolve([] as Account[]):loadCrmAccounts(admin),
-  (view==='cuentas'||view==='servicios')?Promise.resolve([] as ArchiveRow[]):loadCrmArchives(admin),
+  view==='empresas'?loadCrmAccounts(admin):Promise.resolve([] as Account[]),
+  view==='empresas'?loadCrmArchives(admin):Promise.resolve([] as ArchiveRow[]),
   needsAlerts?admin.from('retention_alerts').select('id,kind,severity,organization_id,user_id,crm_account_id,detail,created_at').is('resolved_at',null).order('created_at',{ascending:false}).limit(100):Promise.resolve({data:[],error:null}),
-  admin.from('organizations').select('id,name,active,created_at').order('name'),
+  view==='pipeline'?Promise.resolve({data:[],error:null}):admin.from('organizations').select('id,name,active,created_at').order('name'),
   (view==='actividad'||(view==='cuentas'&&Boolean(sp.account)))?safe<Activity>(admin.from('crm_activities').select('id,account_id,kind,body,created_at').order('created_at',{ascending:false}).limit(40)):Promise.resolve(null),
   needsServices?safe<Contract>(admin.from('organization_contracts').select('organization_id,plan_name,seat_limit,valid_until,active')):Promise.resolve(null),
   needsServices&&talentOn?safe<TalentSub>(admin.from('talent_subscriptions').select('organization_id,plan,status,current_period_end')):Promise.resolve(null),
@@ -83,14 +88,19 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const rows=accountPage?.rows??accounts,archivedIds=new Set(accountPage?.archived_ids??archives.map(x=>x.account_id));
  const archiveView=sp.archivo==='archivadas'?'archivadas':'activas';
  const activeRows=rows.filter(x=>!archivedIds.has(x.id)),archivedRows=rows.filter(x=>archivedIds.has(x.id));
- const pipeline=crmPipeline(activeRows),orgs=companies.data??[];
+ const pipeline=overview?.pipeline??crmPipeline(activeRows,now),orgs=companies.data??[];
+ const pipelineCards=overview?.cards??activeRows;
+ const referenceNames=await loadCrmReferenceNames(admin,needsAlerts?[...(alerts.data??[]).filter(a=>!a.organization_id).map(a=>a.crm_account_id),...(activities??[]).map(a=>a.account_id)]:[]);
  const companyName=(id:string|null)=>orgs.find(c=>c.id===id)?.name??null;
- const accountName=(id:string)=>rows.find(r=>r.id===id)?.name??'Oportunidad';
+ const accountName=(id:string)=>referenceNames.get(id)??rows.find(r=>r.id===id)?.name??'Oportunidad';
  const target=(a:{organization_id:string|null;user_id:string|null;crm_account_id:string|null})=>a.organization_id?companyName(a.organization_id)??'Compañía':a.crm_account_id?accountName(a.crm_account_id):'Alumno de pago';
  const health=serviceHealth(contracts??[],subs??[]);
  const ledgerPartial=(ledger?.length??0)>1000,taxes=ledger?ledgerTaxes(ledger.slice(0,1000)):null;
- const tasks=crmTasks(activeRows),overdueTasks=tasks.filter(t=>t.bucket==='vencida');
- const segCount=Object.fromEntries(CRM_SEGMENTS.map(s=>[s,activeRows.filter(r=>crmSegment(r.stage)===s).length])) as Record<string,number>;
+ const tasks=overview?.tasks??crmTasks(activeRows,now);
+ const overdueTaskCount=overview?.overdue_task_count??tasks.filter(t=>t.bucket==='vencida').length;
+ const taskCount=overview?.task_count??tasks.length,taskPage=overview?.task_page??1;
+ const taskPages=Math.max(1,Math.ceil(taskCount/50));
+ const segCount=overview?.segments??Object.fromEntries(CRM_SEGMENTS.map(s=>[s,activeRows.filter(r=>crmSegment(r.stage)===s).length])) as Record<string,number>;
  const filtered=filterCrmRows(archiveView==='archivadas'?archivedRows:activeRows,{q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment});
  const filteredCount=accountPage?.total??filtered.length;
  const activeCount=accountPage?.active_count??activeRows.length,archivedCount=accountPage?.archived_count??archivedRows.length;
@@ -208,7 +218,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
    <p className="crm-muted">Valores mensuales estimados por etapa. Abre una oportunidad para moverla o registrar seguimiento.</p>
    <div className="crm-board">{CRM_STAGES.map(s=><div key={s} className="crm-col">
     <header><h3>{CRM_STAGE_LABELS[s]}</h3><span>{pipeline.byStage[s].count}</span></header><small className="crm-muted">{formatMxn(pipeline.byStage[s].cents)} estimados</small>
-    {activeRows.filter(a=>a.stage===s).slice(0,12).map(a=><Link prefetch={false} key={a.id} className="crm-deal" href={detailHref(a.id)}>
+    {pipelineCards.filter(a=>a.stage===s).slice(0,12).map(a=><Link prefetch={false} key={a.id} className="crm-deal" href={detailHref(a.id)}>
      <b translate="no">{a.name}</b><span>{formatMxn(a.expected_mxn_cents)} · {a.expected_seats??'—'} asientos</span>
      {a.next_step_at&&s!=='won'&&s!=='lost'&&<small className={Date.parse(a.next_step_at)<Date.now()?'late':''}>Próximo: {date(a.next_step_at)}</small>}</Link>)}
     {pipeline.byStage[s].count>12&&<Link prefetch={false} href={href({view:'cuentas',stage:s})}>Ver {pipeline.byStage[s].count-12} más</Link>}
@@ -306,7 +316,13 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
 
   {view==='actividad'&&<div className="crm-cols">
    <section className="crm-card"><h2>Tareas de seguimiento</h2>{tasks.length?<ul className="crm-list">{tasks.map(t=><li key={t.id}><span className={'crm-pill b-'+t.bucket}>{BUCKET[t.bucket]}</span> <Link prefetch={false} href={detailHref(t.id)} translate="no">{t.name}</Link> · {date(t.next_step_at)} · {t.next_step||'Definir siguiente paso'}</li>)}</ul>:<p className="crm-muted">Sin tareas programadas.</p>}
-    {overdueTasks.length>0&&<p className="crm-muted">{overdueTasks.length} vencidas.</p>}</section>
+    {overdueTaskCount>0&&<p className="crm-muted">{overdueTaskCount} vencidas en toda la cartera.</p>}
+    <p className="crm-muted" role="status">Mostrando {taskCount?(taskPage-1)*50+1:0}–{Math.min(taskPage*50,taskCount)} de {taskCount} tareas.</p>
+    {taskPages>1&&<nav className="crm-links" aria-label="Páginas de tareas de seguimiento">
+     {taskPage>1&&<Link prefetch={false} className="btn secondary" href={href({view:'actividad',tareas:String(taskPage-1)})}>Anterior</Link>}
+     <span>Página {taskPage} de {taskPages}</span>
+     {taskPage<taskPages&&<Link prefetch={false} className="btn secondary" href={href({view:'actividad',tareas:String(taskPage+1)})}>Siguiente</Link>}
+    </nav>}</section>
    <section className="crm-card"><h2>Alertas de retención abiertas</h2>{alerts.data?.length?<ul className="crm-list">{alerts.data.map(a=><li key={a.id}><span className={'crm-dot '+a.severity}/><strong>{ALERT_LABELS[a.kind as AlertKind]}</strong> · <span translate="no">{target(a)}</span> · <span className="pill">{a.severity==='critical'?'Crítica':a.severity==='warning'?'Atención':'Informativa'}</span> <form action="/api/admin/crm" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="resolve_alert"/><input type="hidden" name="alert_id" value={a.id}/><button className="btn secondary">Marcar atendida</button></form></li>)}</ul>:<p className="crm-muted">Sin alertas abiertas. El cálculo corre una vez al día.</p>}</section>
    <section className="crm-card"><h2>Actividad reciente</h2>{activities==null?<p className="crm-muted">Actividad no disponible.</p>:activities.length?<ol className="crm-timeline">{activities.map(a=><li key={a.id}><time>{date(a.created_at)}</time><b>{KIND[a.kind]??a.kind}</b> · <Link prefetch={false} href={detailHref(a.account_id)} translate="no">{accountName(a.account_id)}</Link>{a.body&&<span>{a.body}</span>}</li>)}</ol>:<p className="crm-muted">Sin actividad registrada.</p>}</section>
   </div>}
