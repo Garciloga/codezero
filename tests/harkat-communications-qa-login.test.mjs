@@ -18,7 +18,7 @@ test('Harkat entry redirects only anonymous users to the QA sign-in flow',()=>{
  }
 });
 test('Login allows only the exact Harkat destination and does not weaken redirects',()=>{
- const s=read('app/(public)/login/page.tsx');
+ const s=read('app/(public)/login/login-form.tsx');
  assert.match(s,/searchParams\.get\("next"\)==="\/admin\/crm\/comunicaciones"/);
  assert.match(s,/router\.push\("\/admin\/crm\/comunicaciones"\)/);
  assert.match(s,/else router\.push\("\/inicio"\)/);

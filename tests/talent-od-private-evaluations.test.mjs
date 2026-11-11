@@ -54,7 +54,7 @@ test('portal and Harkat show human-scored work, not simulated candidates',()=>{
  has(owner,'Seguimiento de evaluaciones privadas');
  has(owner,'Estado financiero de este expediente');
  for(const s of ['assessmentResponses','assessmentReviews','payments:payments.data'])has(api,s);
- has(read('app/(public)/login/page.tsx'),'privateTalentInvitation');
+ has(read('app/(public)/login/login-form.tsx'),'privateTalentInvitation');
  assert.ok(!panel.includes('Math.random()')&&!panel.includes('fakeScore'));
 });
 

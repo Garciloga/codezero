@@ -2,6 +2,29 @@
 
 Estado actual: código consolidado, corrección comprobada de CLS en Inicio y QA real pendiente. No se ha fusionado este PR ni desplegado su código en producción. Este informe actualiza la aceptación anterior; no declara terminadas las cinco fases.
 
+## Continuación: Login y comprobación de #667
+
+Se separó `app/(public)/login/page.tsx` (servidor) de `login-form.tsx` (cliente). El servidor resuelve parámetros y conserva sus valores repetidos en orden. El formulario mantiene exactamente su lógica anterior salvo la fuente de esos parámetros: validación, consentimiento, registro, contraseña, selección de puesto y lista de destinos internos. Se elimina el fallback pequeño que provocaba un desplazamiento intermedio del pie público; no se cambian estilos, logotipo ni colores.
+
+| Login | CLS máximo anterior | CLS máximo nuevo | LCP p75 anterior/nuevo (ms) |
+| --- | ---: | ---: | ---: |
+| Escritorio claro | 0,39121 | 0,17547 | 2076 / 2336 |
+| Escritorio oscuro | 0,39121 | 0,17486 | 2260 / 2264 |
+| Pixel 7 claro | 1,04442 | 0 | 2240 / 2348 |
+| Pixel 7 oscuro | 0,00521 | 0,00521 | 2220 / 2348 |
+
+Se repitió el protocolo de 36 muestras del laboratorio anterior. Sigue habiendo CLS de escritorio; no se declara resuelto íntegramente. LCP no mejoró y en varias combinaciones empeoró; no se oculta esa variación. El peor límite superior de Event Timing de esta pasada es 88 ms, pero la pasada previa de 208 ms se conserva y las siete vistas solicitadas siguen sin acreditarse. JavaScript observado en Login: 258563 → 258509 bytes (−54); no es una reducción material del bundle de la plataforma.
+
+Datos: [métricas nuevas](p0-navigation-login-server.json), [fuentes de CLS anteriores](p0-login-cls-sources-before.json). Son pruebas locales sintéticas, con las limitaciones de muestreo y red explicadas más abajo.
+
+Verificación del nuevo código: build, typecheck y prebuild PASS (2085 ejecuciones reportadas, cero fallos, con repeticiones). Las 39 regresiones E2E existentes pasaron; una se omitió. Las cuatro nuevas verificaciones de escritorio/Android pasaron en una ejecución focalizada: formulario visible antes de los bundles de cliente, variantes de registro/invitación, parámetros repetidos, cambio interactivo de pestañas y rechazo de un destino externo. No se afirma una ejecución única de 43 casos: se conservan resultados de ambas pasadas.
+
+La primera versión de la nueva prueba desactivaba todo JavaScript y falló en ambos dispositivos porque el streaming de React necesita scripts inline para mostrar segmentos; la prueba correcta bloquea bundles externos y permite esos scripts, verificando presencia antes de hidratar. En esa primera pasada dos casos posteriores no corrieron por el modo serial; ambos se ejecutaron y aprobaron después. Una prueba estática antigua buscaba el enlace de Inicio en `vivo-shell.tsx`, aunque hoy se define en `navigation-workspaces.ts`; se actualizó su referencia y pasaron las 27 pruebas de ese archivo. No se cambió la navegación para satisfacer la prueba.
+
+**#667 en producción, solo lectura:** el historial confirma `20261109230214_company_employee_module_permissions` y `20261109230226_tt_member_permissions_restrictive_rls`. Catálogos confirman RLS activo y cuatro políticas restrictivas del módulo en cada una de 33 tablas Time Tracking, sin faltantes; las dos tablas de permisos/auditoría tienen RLS y carecen de SELECT/INSERT para usuarios autenticados. La RPC de modificación es invoker, solo service_role; los helpers privados usan search_path vacío, con EXECUTE autenticado y sin acceso anónimo. [Evidencia de catálogo](p0-pr667-production-catalog.json). No se leyeron filas personales, se invocaron operaciones de negocio ni se escribió en producción. Esto acredita instalación/configuración, no aceptación funcional productiva multiempresa.
+
+Las puertas siguen en **8/12 (66,7 %)**: esta mejora parcial y la evidencia de esquema no sustituyen las sesiones reales ni el comportamiento productivo pendientes. Las cuentas QA continúan sin configurar en el entorno seguro. No hay un porcentaje global acreditado para las cinco fases.
+
 ## Diagnóstico y cambio
 
 Se incorporó main `08ea763b4` (PR #685, cambios móviles ajenos a esta entrega) sin perder los seis bloques consolidados. En Inicio, la guía de bienvenida se insertaba tras hidratar y desplazaba el contenido. Ahora su tarjeta se renderiza en servidor; el script de apariencia existente aplica antes de pintar la preferencia de ocultación/finalización del usuario actual. El diálogo conserva su montaje posterior y su acceso manual. Se mantienen colores, tema, textos y preferencias por cuenta.
