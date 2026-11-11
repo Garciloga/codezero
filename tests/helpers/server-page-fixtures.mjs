@@ -27,6 +27,7 @@ export function settingsFixture(t, {baseline = false, isAdmin = false, canEdit =
   const render = page('app/asistencia/configuracion/page.tsx', {
     'next/link': link, 'next/navigation': {notFound: throwNotFound},
     '../../../lib/admin': {createAdminSupabase: () => x.client},
+    './presence-settings': {PresenceShieldSettings: ({organizationId}) => React.createElement('span', {'data-presence-settings': organizationId})},
     './overtime-approval-settings': {OvertimeApprovalSettings: ({organizationId,initial}) => React.createElement('span', {'data-approval-settings': organizationId})},
     '../../../lib/time-tracking/page-context': {asistenciaContext: async () => ({supabase: x.client,
       organizationId: org, organizationName: 'Empresa', isManager: true, isAdmin, canEditTimeTracking: canEdit})},

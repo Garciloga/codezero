@@ -48,7 +48,7 @@ export async function ttActor(req: Request, org: unknown, opts: { mutating: bool
   const pathname = new URL(req.url).pathname;
   const workforceModule: WorkforcePermissionModule | null =
     /^\/api\/v1\/leave(?:\/|$)/.test(pathname) ? "time_off" :
-    /^\/api\/v1\/(?:punches|timecards|exceptions|assignments|payroll-periods|attendance-compliance|employees|overtime)(?:\/|$)/.test(pathname)
+    /^\/api\/v1\/(?:punches|timecards|exceptions|assignments|payroll-periods|attendance-compliance|employees|overtime|presence)(?:\/|$)/.test(pathname)
       ? "time_tracking" : null;
   if (workforceModule && !isAdmin) {
     try {

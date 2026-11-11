@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {createAdminSupabase} from "../../../lib/admin";
 import {OvertimeApprovalSettings} from "./overtime-approval-settings";
+import {PresenceShieldSettings} from "./presence-settings";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
 import { resolvePolicy } from "../../../lib/time-tracking/policy";
@@ -23,13 +24,13 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
   const { supabase, organizationId: org, isAdmin } = ctx;
-  const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }, {data:approvalSettings}] = await Promise.all([
+  const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }, {data:approvalSettings}, {data:presencePolicies}] = await Promise.all([
     supabase.from("tt_organization_settings").select("default_timezone,currency,week_starts_on,payroll_frequency,critical_no_show_minutes").eq("organization_id", org).maybeSingle(),
     supabase.from("tt_branches").select("id,code,name,timezone,currency,active").eq("organization_id", org).order("name"),
     isAdmin ? supabase.from("tt_projects").select("id,code,name,is_billable_default,active").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
     supabase.from("tt_employees").select("id,employee_number,display_name,user_id,branch_id,pay_type,hourly_rate_cents,active").eq("organization_id", org).order("display_name"),
     isAdmin ? supabase.from("organization_memberships").select("user_id,display_name,role").eq("organization_id", org).eq("active", true).order("display_name") : Promise.resolve({ data: [] as { user_id: string; display_name: string; role: string }[] }),
-    isAdmin ? supabase.from("tt_geofences").select("id,name,branch_id,center_lat,center_lng,radius_meters,wifi_bssids,active").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
+    isAdmin ? supabase.from("tt_geofences").select("id,name,branch_id,kind,center_lat,center_lng,radius_meters,wifi_bssids,active").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
     isAdmin ? supabase.from("tt_holiday_calendars").select("id,name,region_code,tt_holidays(holiday_date,name)").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
     isAdmin ? supabase.from("tt_attendance_policies").select("*").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
     isAdmin ? supabase.from("tt_policy_assignments").select("id,policy_id,level,branch_id,employee_id,effective_from,priority").eq("organization_id", org).order("level") : Promise.resolve({data:null}),
@@ -37,6 +38,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
     isAdmin?createAdminSupabase().from("tt_approval_settings")
       .select("overtime_stages,leave_stages,weekly_overtime_limit_minutes,warning_percent")
       .eq("organization_id",org).maybeSingle():Promise.resolve({data:null}),
+    isAdmin?createAdminSupabase().from("tt_presence_settings")
+      .select("branch_id,enabled,radius_meters,alerts_enabled").eq("organization_id",org)
+      :Promise.resolve({data:[] as {branch_id:string;enabled:boolean;radius_meters:number;alerts_enabled:boolean}[]}),
   ]);
   const tz = settings?.default_timezone ?? "America/Mexico_City";
   const branchName = new Map((branches ?? []).map(b => [b.id, b.name]));
@@ -46,7 +50,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const patchOf = (p: Record<string, unknown>): PolicyPatch => Object.fromEntries(Object.entries(POLICY_COLUMNS).map(([g, c]) => [g, p[c]]).filter(([, v]) => v && Object.keys(v as object).length));
   const d = formDefaults(resolvePolicy(editing ? [{ level: "ORGANIZATION", base: editing.base_preset ?? "MX_LFT", patch: patchOf(editing) }] : [], (editing?.base_preset as "MX_LFT") ?? "MX_LFT").policy);
   const fmt = (iso: string) => new Date(iso).toLocaleString("es-MX", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const nav = isAdmin ? [["ajustes", "Empresa"], ["sucursales", "Sucursales"], ["proyectos", "Proyectos"], ["empleados", "Empleados"], ["geocercas", "Geocercas"], ["festivos", "Festivos"], ["politicas", "Políticas"], ["aprobaciones", "Aprobaciones y alertas"], ["turnos", "Turnos"]] : [["turnos", "Turnos"]];
+  const nav = isAdmin ? [["ajustes", "Empresa"], ["sucursales", "Sucursales"], ["proyectos", "Proyectos"], ["empleados", "Empleados"], ["geocercas", "Geocercas"], ["presence-shield", "Presence Shield"], ["festivos", "Festivos"], ["politicas", "Políticas"], ["aprobaciones", "Aprobaciones y alertas"], ["turnos", "Turnos"]] : [["turnos", "Turnos"]];
 
   return (
     <main className={s.page}>
@@ -62,6 +66,11 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
       </section>
       <nav aria-label="Secciones de configuración" className={s.sectionTabs}>{nav.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
 
+      {isAdmin && <PresenceShieldSettings organizationId={org}
+        branches={(branches??[]).filter(b=>b.active).map(b=>({
+          id:b.id,name:b.name,
+          hasFence:(fences??[]).some(f=>f.branch_id===b.id&&f.active&&f.kind==="CIRCLE")
+        }))} initial={presencePolicies??[]}/>}
       {isAdmin && <>
         <section id="ajustes" className={s.panel}><h2>Empresa</h2>
           <ActionForm action={saveSettings} organizationId={org} submit="Guardar ajustes" className={`${s.form} ${s.grid2}`}>

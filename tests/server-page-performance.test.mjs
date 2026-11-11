@@ -14,9 +14,9 @@ test('supervisor configuration reads only the four collections used by its sched
   for (const call of x.calls) assert.ok(call.filters.some(f => f.column === 'organization_id' && f.value === org));
 });
 
-test('administrator configuration keeps eleven collections; rejected edit permission starts no reads', async t => {
+test('administrator configuration keeps twelve collections; rejected edit permission starts no reads', async t => {
   const admin = settingsFixture(t, {isAdmin: true}); await admin.render();
-  assert.equal(admin.calls.length, 11);
+  assert.equal(admin.calls.length, 12);
   const denied = settingsFixture(t, {canEdit: false});
   await assert.rejects(denied.render(), /NOT_FOUND/); assert.equal(denied.calls.length, 0);
 });
@@ -25,9 +25,11 @@ test('new approval settings remain present and load alongside other authorized a
   let release; const gate = new Promise(resolve => {release = resolve;}); t.after(() => release());
   const x = settingsFixture(t, {isAdmin: true, wait: query => query.table === 'tt_approval_settings' ? gate : Promise.resolve()});
   const pending = x.render(); await tick(); await tick();
-  assert.equal(x.calls.length, 11);
+  assert.equal(x.calls.length, 12);
   const htmlAfter = (release(), await pending);
   assert.ok(htmlAfter.includes('data-approval-settings'));
+  assert.ok(htmlAfter.includes('data-presence-settings'));
+  assert.ok(x.calls.find(c => c.table === 'tt_geofences').columns.includes('kind'));
 });
 
 test('attendance selects only visible-period signatures and skips an empty-period request', async t => {
