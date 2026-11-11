@@ -1,4 +1,4 @@
-import {ttActor,readJson,isUuid,json} from "../../../../../lib/time-tracking/server";
+import {ttActor,readJson,isUuid,json,calculateAndPersist} from "../../../../../lib/time-tracking/server";
 import {canAccessEmployeeAttendance} from "../../../../../lib/time-tracking/employee-attendance-access";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 const DECISIONS=["CONFIRMED","DISPUTED"] as const;
@@ -46,5 +46,38 @@ export async function POST(req:Request){
   .select("id,review_status").maybeSingle();
  if(error)return json({error:"PRESENCE_REVIEW_FAILED"},409);
  if(!data)return json({error:"PRESENCE_ALREADY_REVIEWED"},409);
- return json({ok:true,status:data.review_status});
+ // A confirmed exception can unlock recalculation of an OPEN attendance
+ // period; a closed payroll period is never silently mutated by this action.
+ let recalculationPending=false;
+ if(data.review_status==="CONFIRMED"){
+  const {data:proof,error:proofError}=await a.admin.from("tt_presence_shield_evidence")
+   .select("employee_id,client_punch_id").eq("organization_id",a.org).eq("id",data.id).maybeSingle();
+  if(proofError||!proof)recalculationPending=true;
+  else{
+   const {data:punch,error:punchError}=await a.admin.from("tt_time_punches_raw")
+    .select("work_session_id").eq("organization_id",a.org)
+    .eq("employee_id",proof.employee_id).eq("client_punch_id",proof.client_punch_id)
+    .eq("verdict","ACCEPTED").maybeSingle();
+   if(punchError||!punch?.work_session_id)recalculationPending=true;
+   else{
+    const {data:session,error:sessionError}=await a.admin.from("tt_work_sessions")
+     .select("id,state,period_id").eq("organization_id",a.org)
+     .eq("id",punch.work_session_id).maybeSingle();
+    if(sessionError||!session)recalculationPending=true;
+    else if(session.state==="COMPLETED"||session.state==="AUTO_CLOSED_ANOMALY"){
+     const {data:period,error:periodError}=session.period_id?
+       await a.admin.from("tt_payroll_periods").select("status")
+        .eq("organization_id",a.org).eq("id",session.period_id).maybeSingle():
+       {data:null,error:null};
+     if(periodError||period&& !["OPEN","IN_REVIEW"].includes(period.status)){
+      recalculationPending=true;
+     }else{
+      try{await calculateAndPersist(a.admin,a.org,session.id,a.userId);}
+      catch{recalculationPending=true;}
+     }
+    }
+   }
+  }
+ }
+ return json({ok:true,status:data.review_status,recalculationPending});
 }
