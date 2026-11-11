@@ -58,3 +58,11 @@ test('training retains fatal data/review errors and the optional reinforcement f
   const optional = trainingFixture({errorTable: 'learning_assignments'}); await optional.render();
   assert.equal(optional.props.reinforcement, undefined); assert.equal(optional.props.reviews.runs.length, 1);
 });
+
+
+test('training history downloads only IDs while retaining its own-user scope and 1000-row display cap', async () => {
+  const x = trainingFixture({submissionRows: 1200, projectSubmissions: true});
+  const html = await x.render(); assert.ok(html.includes('1000 entregas registradas en tu historial.'));
+  assert.equal(x.transferredSubmissions.length, 1000);
+  assert.ok(x.transferredSubmissions.every(row => Object.keys(row).join(',') === 'id' && row.id !== 'foreign-submission'));
+});

@@ -62,7 +62,7 @@ export default async function RoleTraining({searchParams}:{searchParams:Promise<
  const [diploma,reinforcement,{data:submissions,error:submissionsError},runs,votes]=await Promise.all([
  params.result==='diploma'?session.supabase.from('certificates').select('id,title,issued_at').eq('user_id',session.user.id).eq('certificate_type',professional?'professional-'+route+'-v1':'customer-success-v2').maybeSingle():Promise.resolve(null),
  org?session.supabase.from('learning_assignments').select('activity_key,title,due_at,reinforcement_before,reinforcement_after').eq('organization_id',org).eq('user_id',session.user.id).eq('activity_type','route_unit'):Promise.resolve(null),
- session.supabase.from('learning_practice_submissions').select('id,activity_id,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(1000),
+ session.supabase.from('learning_practice_submissions').select('id').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(1000),
  readWorkspacePages<ReviewRun>((a,b)=>{let q=session.supabase.from('learning_project_review_runs').select('*').eq('learner_id',session.user.id);if(org)q=q.eq('organization_id',org);return q.order('created_at').order('submission_id').range(a,b);}),
  readWorkspacePages<ReviewVote>((a,b)=>{let q=session.supabase.from('learning_project_review_votes').select('id,submission_id,stage_index,user_id,decision,feedback,observed_at').eq('learner_id',session.user.id);if(org)q=q.eq('organization_id',org);return q.order('observed_at').order('id').range(a,b);})]);
  if(diploma?.error||submissionsError)throw Error('TRAINING_DATA_UNAVAILABLE');

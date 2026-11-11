@@ -9,17 +9,23 @@ const activity = {key: 'common-a', route: 'common', title: 'Práctica común', l
   competencies: [], decisions: [], rubric: [], optionalPractice: [], sourceUrls: [], lesson: 'Lección', task: 'Tarea', example: 'Ejemplo'};
 export function trainingFixture({baseline = false, enabled = true, authenticated = true, member = true,
   person = true, lock = false, assigned = false, personal = false, diploma = true, reviewRows = 1,
-  errorTable = null, params = {}, wait = async () => {}} = {}) {
-  const props = {}, events = [];
+  errorTable = null, params = {}, wait = async () => {}, submissionRows = 1, projectSubmissions = false} = {}) {
+  const props = {}, events = [], transferredSubmissions = [];
   const rows = {
     organization_memberships: member ? [{organization_id: org, user_id: user, active: true, role: 'learner', learning_position_key: 'customer_success'}] : [],
     certificates: [{id: 'diploma-a', title: 'Diploma registrado', issued_at: '2026-11-11', user_id: user, certificate_type: 'customer-success-v2'}],
     learning_assignments: [{organization_id: org, user_id: user, activity_type: 'route_unit', activity_key: 'common-a'}],
-    learning_practice_submissions: [{id: 'submission-a', activity_id: 'common-a', user_id: user, created_at: '2026-11-11'}],
+    learning_practice_submissions: [...Array.from({length: submissionRows}, (_, i) => ({id: `44444444-4444-4444-8444-${String(i).padStart(12, '0')}`, activity_id: 17, user_id: user, created_at: '2026-11-11T12:00:00.000Z'})),
+      {id: 'foreign-submission', activity_id: 18, user_id: '33333333-3333-4333-8333-333333333333', created_at: '2026-11-12T12:00:00.000Z'}],
     learning_project_review_runs: Array.from({length: reviewRows}, (_, i) => ({submission_id: `s-${String(i).padStart(4,'0')}`, learner_id: user, organization_id: org, created_at: '2026-11-11'})),
     learning_project_review_votes: Array.from({length: reviewRows}, (_, i) => ({id: `v-${String(i).padStart(4,'0')}`, submission_id: `s-${i}`, learner_id: user, organization_id: org, observed_at: '2026-11-11'})),
   };
-  const x = loaderQueryFixture(rows, {errorTable, wait});
+  const x = loaderQueryFixture(rows, {errorTable, wait, observe(row, table) {
+    if (!projectSubmissions || table !== 'learning_practice_submissions') return row;
+    const columns = x.calls.findLast(q => q.table === table).columns.split(',');
+    const projected = Object.fromEntries(columns.map(column => [column, row[column]]));
+    transferredSubmissions.push(projected); return projected;
+  }});
   const capture = name => p => {props[name] = p; return React.createElement('span', {'data-module': name});};
   const Page = loadTs(join(baseline ? process.env.GARCILOGA_TRAINING_BASELINE_ROOT : '.', 'app/role-training/page.tsx'), {
     'next/navigation': {notFound: () => {throw Error('NOT_FOUND');}, redirect: url => {throw Error(`REDIRECT:${url}`);}},
@@ -47,7 +53,7 @@ export function trainingFixture({baseline = false, enabled = true, authenticated
     '../components/enterprise/competency-panel': capture('competencies'), '../components/draft-autosave': capture('autosave'),
     '../components/enterprise/reinforcement-panel': capture('reinforcement'),
   }).default;
-  return {...x, props, events, render: async () => renderToStaticMarkup(await Page({searchParams: Promise.resolve({
+  return {...x, props, events, transferredSubmissions, render: async () => renderToStaticMarkup(await Page({searchParams: Promise.resolve({
     ...(personal ? {} : {organization_id: org}), ...(diploma ? {result: 'diploma'} : {}), ...params,
   })}))};
 }
