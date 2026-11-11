@@ -56,23 +56,40 @@ async function readScope(s: Session, org: string, level: Scope['level']): Promis
 async function readMembers(s: Session, org: string, scope: Scope): Promise<MemberInput[]> {
   const ids = scope.members.map(m => m.userId);
   if (!ids.length) return [];
-  const evidence: CompetencyEvidence[] = [];
-  for (let i = 0; i < ids.length; i += 200) {
-    const chunk = ids.slice(i, i + 200);
-    const r = await readWorkspacePages<CompetencyEvidence>((a, b) => s.supabase.from('learning_evidence_history').select(EVIDENCE_COLUMNS)
-      .eq('organization_id', org).in('user_id', chunk).order('observed_at').order('id').range(a, b));
-    if (r.error) throw Error('ANALYTICS_UNAVAILABLE');
-    evidence.push(...(r.data ?? []));
-  }
-  const profiles = await readWorkspacePages<JobProfile>((a, b) => s.supabase.from('learning_job_profiles').select('position_key,version,weights,expected').order('version', {ascending: false}).order('position_key').range(a, b));
+  const [evidence, profiles, plans] = await Promise.all([
+    (async () => {
+      const rows: CompetencyEvidence[] = [];
+      for (let i = 0; i < ids.length; i += 200) {
+        const chunk = ids.slice(i, i + 200);
+        const r = await readWorkspacePages<CompetencyEvidence>((a, b) => s.supabase.from('learning_evidence_history').select(EVIDENCE_COLUMNS)
+          .eq('organization_id', org).in('user_id', chunk).order('observed_at').order('id').range(a, b));
+        if (r.error) throw Error('ANALYTICS_UNAVAILABLE');
+        rows.push(...(r.data ?? []));
+      }
+      return rows;
+    })(),
+    readWorkspacePages<JobProfile>((a, b) => s.supabase.from('learning_job_profiles').select('position_key,version,weights,expected').order('version', {ascending: false}).order('position_key').range(a, b)),
+    readPlans(s, org, ids),
+  ]);
   if (profiles.error) throw Error('ANALYTICS_UNAVAILABLE');
   const latest = latestJobProfiles(profiles.data ?? []);
-  const plans = await readPlans(s, org, ids);
   const allowed = new Set(ids);
+  const evidenceByUser = new Map<string, CompetencyEvidence[]>();
+  for (const row of evidence) {
+    const userId = row.user_id;
+    if (!allowed.has(userId) || row.organization_id !== org) continue;
+    const bucket = evidenceByUser.get(userId);
+    if (bucket) bucket.push(row); else evidenceByUser.set(userId, [row]);
+  }
+  const plansByUser = new Map<string, PlanRow[]>();
+  for (const row of plans) {
+    const bucket = plansByUser.get(row.userId);
+    if (bucket) bucket.push(row); else plansByUser.set(row.userId, [row]);
+  }
   return scope.members.map(m => ({userId: m.userId, displayName: m.displayName, teamIds: m.teamIds,
-    evidence: evidence.filter(e => e.user_id === m.userId && allowed.has(e.user_id) && e.organization_id === org),
+    evidence: evidenceByUser.get(m.userId) ?? [],
     profile: m.positionKey ? latest.get(m.positionKey) ?? null : null,
-    plans: plans.filter(p => p.userId === m.userId)}));
+    plans: plansByUser.get(m.userId) ?? []}));
 }
 async function readSimulation(): Promise<{narrative: NarrativeProgress | null; attempts: SimulationAttempt[]}> {
   if (!detroidEnabled()) return {narrative: null, attempts: []};
