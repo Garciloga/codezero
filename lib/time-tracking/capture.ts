@@ -42,6 +42,7 @@ export function validatePunchShape(p: unknown): string | null {
   if (!Number.isInteger(x.timezoneOffsetMinutes) || Math.abs(x.timezoneOffsetMinutes as number) > 840) return "INVALID_TZ_OFFSET";
   if (typeof x.ianaTimezone !== "string" || x.ianaTimezone.length > 64) return "INVALID_TIMEZONE";
   if (x.type === "BREAK_START" && x.breakKind !== "PAID_REST" && x.breakKind !== "UNPAID_MEAL") return "BREAK_KIND_REQUIRED";
+  if(x.presenceToken!=null&&(typeof x.presenceToken!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.presenceToken)))return "INVALID_PRESENCE_TOKEN";
   if (x.geo != null) { const g = x.geo as Record<string, unknown>; if (typeof g.lat !== "number" || typeof g.lng !== "number" || Math.abs(g.lat) > 90 || Math.abs(g.lng) > 180 || (g.accuracyMeters != null && (typeof g.accuracyMeters !== "number" || g.accuracyMeters < 0))) return "INVALID_GEO"; }
   if (x.monotonicUptimeMs != null && (!Number.isSafeInteger(x.monotonicUptimeMs) || (x.monotonicUptimeMs as number) < 0)) return "INVALID_MONOTONIC";
   if (x.livenessScore != null && (typeof x.livenessScore !== "number" || x.livenessScore < 0 || x.livenessScore > 1)) return "INVALID_LIVENESS";
