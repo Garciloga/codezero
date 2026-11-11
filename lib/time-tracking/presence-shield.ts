@@ -29,11 +29,9 @@ export async function checkPresence(admin:Admin,args:{
   accuracyMeters:args.geo?.accuracyMeters??null,challengeToken:null,alertsEnabled:cfg.alerts_enabled};
  if(cfg.mode!=="GPS_QR"||cfg.offline_policy!=="PROVISIONAL_REVIEW")throw new Error("PRESENCE_POLICY_INVALID");
  // Browser-provided offline flags are not proof. A provisional mark ALWAYS requires manager review.
- // A just-created "offline" clock-in cannot bypass the live check.
- const age=Date.parse(args.serverNowUtc)-Date.parse(args.recordedAtUtc);
- if(args.isOfflineSync&&age>=30_000)
+ // An offline flag never grants VERIFIED status, even when the device reconnects immediately.
+ if(args.isOfflineSync)
   return {...base,result:"PROVISIONAL",reason:"OFFLINE_PROVISIONAL_REVIEW"};
- if(args.isOfflineSync)return {...base,reason:"OFFLINE_EVIDENCE_TOO_RECENT"};
  if(!args.geo||!Number.isFinite(args.geo.lat)||!Number.isFinite(args.geo.lng))
   return {...base,reason:"PRESENCE_GPS_REQUIRED"};
  if(!Number.isFinite(args.geo.accuracyMeters)||Number(args.geo.accuracyMeters)>Math.min(cfg.gps_accuracy_limit_meters,cfg.radius_meters))
