@@ -29,7 +29,10 @@ export function PresenceReviewInbox({organizationId,canEdit}:{organizationId:str
   });
   setBusy(null);
   if(!res.ok){setMessage(res.data?.detail as string||explain(res.code));return;}
-  setMessage(action==="APPROVE_EXCEPTION"?"Excepción aprobada, sin certificar ubicación.":"Excepción rechazada; el fichaje queda preservado para revisión laboral.");
+  setMessage(action==="APPROVE_EXCEPTION"?
+    (res.data as {recalculationPending?:boolean})?.recalculationPending?
+      "Excepción aprobada; el recálculo de la tarjeta requiere revisión posterior.":
+      "Excepción aprobada. La presencia no se certificó por GPS.":"Excepción rechazada; el fichaje se conserva para revisión laboral.");
   void refresh();
  }
  return <section className={s.panel} aria-label="Inbox Presence Shield">
