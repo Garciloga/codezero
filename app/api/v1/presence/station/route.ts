@@ -9,7 +9,7 @@ export async function POST(req:Request){
   .select("enabled").eq("organization_id",a.org).eq("branch_id",b.branchId).maybeSingle();
  if(error)return json({error:"PRESENCE_CONFIG_UNAVAILABLE"},503);
  if(!cfg?.enabled)return json({error:"PRESENCE_NOT_ENABLED"},409);
- const {data:challenge,error:writeError}=await a.admin.from("tt_presence_challenges")
+ const {data:challenge,error:writeError}=await a.admin.from("tt_presence_shield_challenges")
   .insert({organization_id:a.org,branch_id:b.branchId,issued_by:a.userId})
   .select("token,expires_at").single();
  if(writeError||!challenge)return json({error:"PRESENCE_CHALLENGE_UNAVAILABLE"},503);
