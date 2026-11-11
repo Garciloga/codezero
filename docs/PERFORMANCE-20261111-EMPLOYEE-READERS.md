@@ -1,5 +1,7 @@
 # Rendimiento: lectores de Formación y expediente de desempeño
 
+Continuación y avance vigente: [PERFORMANCE-20261111-HOME-INDEX.md](PERFORMANCE-20261111-HOME-INDEX.md).
+
 Continuación del [PR #686](https://github.com/Garciloga/codezero/pull/686), después de REVIEW-HISTORY. Main revisado: `689c74a`; cabeza anterior de la rama: `a1ce655`. Sin migraciones, dependencias, cambios visuales, planes o pagos. No se habilitan funciones ni se modifica configuración productiva.
 
 ## Bloque 20 — Un cálculo para los dos contratos de competencias
