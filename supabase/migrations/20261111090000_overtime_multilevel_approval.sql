@@ -101,6 +101,9 @@ returns void language plpgsql set search_path='' as $$
 begin
  if dst is null or not exists(select 1 from public.organization_memberships m
   where m.organization_id=t and m.user_id=dst and m.active) then return; end if;
+ if kind='time_tracking.overtime.todo' and exists(
+    select 1 from public.tt_overtime_requests r where r.organization_id=t and r.id=req
+      and r.requester_actor_id=dst) then return; end if;
  insert into public.business_ops_notifications(organization_id,recipient_id,kind,resource_type,resource_id,title)
  values(t,dst,kind,'overtime_request',req,title) on conflict do nothing;
 end $$;
