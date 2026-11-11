@@ -1,5 +1,7 @@
 # Rendimiento: datos y render del historial de Formación
 
+Continuación y avance vigente: [PERFORMANCE-20261111-EMPLOYEE-READERS.md](PERFORMANCE-20261111-EMPLOYEE-READERS.md).
+
 Continuación del [PR #686](https://github.com/Garciloga/codezero/pull/686), posterior a TRAINING-JS. Main comprobado: `689c74a`; cabeza anterior de la rama: `141384a`. Sin migraciones, dependencias, servicios nuevos, cambios visuales ni modificaciones de permisos, RLS o condiciones comerciales.
 
 ## Bloque 18 — Proyección mínima de entregas propias
