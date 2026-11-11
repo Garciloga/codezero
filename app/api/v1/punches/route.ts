@@ -1,4 +1,5 @@
 import { canonicalPunchPayload, validatePunchBatch, validatePunchShape, type IncomingPunch } from "../../../../lib/time-tracking/capture";
+import {checkPresence,recordPresence,type PresenceResult} from "../../../../lib/time-tracking/presence-shield";
 import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../lib/time-tracking/server";
 import { localParts } from "../../../../lib/time-tracking/time";
 import { isClockInBlocked } from "../../../../lib/leave/server";
@@ -42,6 +43,35 @@ export async function POST(req: Request) {
   if (ctx === "POLICY_INVALID") return json({ error: "POLICY_INVALID" }, 409);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
 
+  // Presence Shield runs BEFORE opening a working session; QR and GPS must agree.
+  // Offline marks remain time records but are explicitly NOT verified attendance.
+  const presenceProofs=new Map<string,PresenceResult>();
+  try{
+    const {data:existingRaw,error:existingError}=await admin.from("tt_time_punches_raw")
+      .select("client_punch_id").eq("organization_id",a.org).eq("employee_id",employeeId)
+      .in("client_punch_id",punches.map(p=>p.clientPunchId));
+    if(existingError)throw new Error("PRESENCE_IDEMPOTENCY_UNAVAILABLE");
+    const existingIds=new Set((existingRaw??[]).map(r=>r.client_punch_id));
+    for(const p of punches){
+      if(p.type!=="CLOCK_IN"||existingIds.has(p.clientPunchId))continue;
+      const proof=await checkPresence(admin,{
+        organizationId:a.org,employeeId,branchId:ctx.employee.branch_id,
+        token:p.presenceToken,geo:p.geo??null,isOfflineSync:isOffline,
+        recordedAtUtc:p.recordedAtUtc,serverNowUtc:now
+      });
+      if(!proof.enabled)continue;
+      const recorded=await recordPresence(admin,{
+        organizationId:a.org,employeeId,clientPunchId:p.clientPunchId,
+        recordedAtUtc:p.recordedAtUtc,proof
+      });
+      presenceProofs.set(p.clientPunchId,recorded);
+      if(recorded.result==="BLOCKED")
+        return json({error:recorded.reason,clientPunchId:p.clientPunchId},409);
+    }
+  }catch(e){return e instanceof Error&&e.message==="PRESENCE_QR_REPLAYED"
+    ?json({error:"PRESENCE_QR_REPLAYED"},409):json({error:"PRESENCE_VERIFICATION_UNAVAILABLE"},503);}
+
+
   // Batch offline: validate EACH original local date against the actual contract
   // and against any locked / supervisor-approved attendance period.
   // Do this before the first append-only punch is inserted.
@@ -78,11 +108,18 @@ export async function POST(req: Request) {
   const { data: known } = await admin.from("tt_time_punches_raw").select("client_punch_id").eq("organization_id", a.org).eq("employee_id", employeeId).in("client_punch_id", punches.map(p => p.clientPunchId));
   const firstAt = punches.map(p => p.recordedAtUtc).sort()[0];
   const shift = await findShift(admin, employeeId, firstAt, ctx.policy.punchWindow.earlyClockInLimitMins);
+  // A delayed offline mark is provisional, never a verified presence. Keep
+  // working time intact even where the normal geofence mode is strict.
+  const provisional=[...presenceProofs.values()].some(p=>p.result==="PROVISIONAL");
+  const capturePolicy=provisional
+    ? {...ctx.policy,verification:{...ctx.policy.verification,
+        gps:"SOFT_WARN_AND_FLAG" as const,wifi:"SOFT_WARN_AND_FLAG" as const,ip:"SOFT_WARN_AND_FLAG" as const}}
+    : ctx.policy;
   const { verdicts, finalState } = validatePunchBatch(punches, {
     serverNowUtc: now, ipAddress: ip, isOfflineSync: isOffline, deviceUptimeAtSendMs: uptime, deviceBootIdAtSend: bootId,
     state: (open?.state ?? "OUT_OF_SHIFT") as SessionState, lastClockOutUtc: lastClosed?.[0]?.clock_out_utc ?? null,
     openBreakStartUtc: open && open.state !== "WORKING" ? open.current_segment_start_utc : null, openBreakCode: open?.current_break_code ?? null,
-    shift, policy: ctx.policy, geofences: ctx.geofences, knownClientPunchIds: new Set((known ?? []).map(k => k.client_punch_id)),
+    shift, policy: capturePolicy, geofences: ctx.geofences, knownClientPunchIds: new Set((known ?? []).map(k => k.client_punch_id)),
   });
 
   const byId = new Map(punches.map(p => [p.clientPunchId, p]));
@@ -134,6 +171,18 @@ export async function POST(req: Request) {
     const anyFlag = (rows ?? []).some(r => (r.flags as string[]).length > 0 || r.signature_matches === false);
     await admin.from("tt_work_sessions").update({ ...proj, requires_review: anyFlag || undefined }).eq("organization_id", a.org).eq("employee_id", employeeId).eq("id", sid);
   }
+  // An offline punch cannot silently become verified. Even when counted as
+  // worked time, it remains flagged until an authorized manager reviews it.
+  if(provisional){
+    const ids=[...presenceProofs.entries()].filter(([,p])=>p.result==="PROVISIONAL").map(([id])=>id);
+    const {data:raw,error:rawError}=await admin.from("tt_time_punches_raw")
+      .select("work_session_id").eq("organization_id",a.org).eq("employee_id",employeeId)
+      .in("client_punch_id",ids).eq("verdict","ACCEPTED");
+    if(rawError)return json({error:"PRESENCE_REVIEW_FLAG_UNAVAILABLE"},503);
+    for(const id of new Set((raw??[]).map(r=>r.work_session_id).filter(Boolean)))
+      await admin.from("tt_work_sessions").update({requires_review:true})
+        .eq("organization_id",a.org).eq("employee_id",employeeId).eq("id",id);
+  }
   if (kiosk) await audit(admin, { organization_id: a.org, entity: "PUNCH", entity_id: employeeId, action: "KIOSK_PUNCH", actor_id: a.userId, new_value_json: { count: punches.length } });
 
   const calculations = [];
@@ -141,5 +190,8 @@ export async function POST(req: Request) {
     try { const c = await calculateAndPersist(admin, a.org, sid, null); calculations.push({ sessionId: sid, status: c.status, workedMinutes: c.result.workedMinutes, exceptions: c.result.exceptions.map(e => e.type) }); }
     catch (e) { calculations.push({ sessionId: sid, status: "CALCULATION_PENDING", error: (e as Error).message.split(":")[0] }); }
   }
-  return json({ state: finalState, sessionId, results: verdicts.map(v => ({ clientPunchId: v.clientPunchId, status: v.status, code: v.code, flags: v.flags })), calculations });
+  return json({ state: finalState, sessionId,
+    results: verdicts.map(v => ({ clientPunchId:v.clientPunchId,status:v.status,code:v.code,
+      flags:v.flags,presence:presenceProofs.get(v.clientPunchId)?.result??null })),
+    calculations });
 }
