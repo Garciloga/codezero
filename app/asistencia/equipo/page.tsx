@@ -2,6 +2,7 @@ import Link from "next/link";
 import {createAdminSupabase} from "../../../lib/admin";
 import {loadOvertimeMetrics} from "../../../lib/time-tracking/overtime-metrics";
 import {OvertimeInbox,type OvertimeInboxItem} from "./overtime-inbox";
+import {PresenceReviewInbox} from "./presence-review-inbox";
 import { notFound } from "next/navigation";
 import { asistenciaContext, CORRECTION_REASON_LABEL, EXCEPTION_LABEL, OPEN_SHIFT_REASON_LABEL, PUNCH_LABEL, SESSION_STATE_LABEL, ttDateTime, ttTime } from "../../../lib/time-tracking/page-context";
 import { SignPeriod } from "../sign-period";
@@ -49,6 +50,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>}</p>
       </section>
 
+      <PresenceReviewInbox organizationId={org} canEdit={!!ctx.canEditTimeTracking}/>
       {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
         <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}
       <section className={s.panel} aria-labelledby="ot-alertas">
