@@ -1,4 +1,7 @@
 import Link from "next/link";
+import {createAdminSupabase} from "../../../lib/admin";
+import {loadOvertimeMetrics} from "../../../lib/time-tracking/overtime-metrics";
+import {OvertimeInbox,type OvertimeInboxItem} from "./overtime-inbox";
 import { notFound } from "next/navigation";
 import { asistenciaContext, CORRECTION_REASON_LABEL, EXCEPTION_LABEL, OPEN_SHIFT_REASON_LABEL, PUNCH_LABEL, SESSION_STATE_LABEL, ttDateTime, ttTime } from "../../../lib/time-tracking/page-context";
 import { SignPeriod } from "../sign-period";
@@ -13,6 +16,11 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org } = ctx;
+  const admin=createAdminSupabase();
+  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics]=await Promise.all([
+    admin.rpc("tt_overtime_inbox",{t:org,a:ctx.userId,max_rows:150}),
+    loadOvertimeMetrics(admin,org,ctx.timeZone).catch(()=>null),
+  ]);
   const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
     supabase.from("tt_employees").select("id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
     supabase.from("tt_work_sessions").select("id,employee_id,state,clock_in_utc").eq("organization_id", org).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]),
@@ -39,6 +47,28 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <h1>Asistencia del equipo</h1>
         <p className={s.lead}>Quién está en turno, anomalías por resolver, correcciones pendientes y cierre de nómina.</p>
         <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>}</p>
+      </section>
+
+      {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
+        <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}
+      <section className={s.panel} aria-labelledby="ot-alertas">
+        <h2 id="ot-alertas">Inbox · Alertas de horas extra ({overtimeMetrics?.alerts.length ?? "—"})</h2>
+        {!overtimeMetrics?<p role="alert">No fue posible consultar las alertas.</p>:
+          overtimeMetrics.alerts.length===0?<p className={s.empty}>Ningún empleado cerca del tope configurado esta semana.</p>:
+          <ul className={s.list}>{overtimeMetrics.alerts.map(i=><li key={i.employeeId}>
+            <span><strong>{i.name}</strong><span className={s.muted}> · {(i.projectedMinutes/60).toFixed(2)} h proyectadas / {(i.limitMinutes/60).toFixed(2)} h de tope</span></span>
+            <span className={`${s.badge} ${i.level==="EXCEEDED"?s.sevCRITICAL:s.sevHIGH}`}>{i.level==="EXCEEDED"?"Tope alcanzado":"Cerca del tope"} · {i.percent}%</span>
+          </li>)}</ul>}
+      </section>
+      <section className={s.panel} aria-labelledby="ot-metricas">
+        <h2 id="ot-metricas">Dashboard · Horas extra por empleado</h2>
+        {overtimeMetrics?<><p className={s.muted}>Semana del {overtimeMetrics.weekStart}. Alerta a partir del {overtimeMetrics.warningPercent}% del tope. Lo proyectado no representa tiempo realmente trabajado ni pagado.</p>
+          <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Trabajadas</th><th>Aprobadas futuras</th><th>Proyección</th><th>Tope</th><th>Estado</th></tr></thead>
+            <tbody>{overtimeMetrics.items.map(i=><tr key={i.employeeId}><td>{i.name}</td><td>{(i.confirmedMinutes/60).toFixed(2)} h</td>
+              <td>{(i.plannedMinutes/60).toFixed(2)} h</td><td>{(i.projectedMinutes/60).toFixed(2)} h</td><td>{i.limitMinutes>0?(i.limitMinutes/60).toFixed(2)+" h":"Sin alerta"}</td>
+              <td><span className={s.badge}>{i.level==="EXCEEDED"?"Tope":i.level==="NEAR"?"Precaución":"Normal"}</span></td></tr>)}
+             {!overtimeMetrics.items.length&&<tr><td colSpan={6}>No hay empleados activos.</td></tr>}</tbody></table></div>
+          </>:<p role="alert">Métricas no disponibles; vuelve a intentarlo cuando el servicio de asistencia responda.</p>}
       </section>
 
       <div className={s.grid2}>
