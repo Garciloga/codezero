@@ -1,5 +1,7 @@
 # Rendimiento: primera activación de Time Off
 
+Continuación y avance vigente: [PERFORMANCE-20261111-POCKET-PRISMA.md](PERFORMANCE-20261111-POCKET-PRISMA.md).
+
 Continuación del [PR #686](https://github.com/Garciloga/codezero/pull/686), posterior al informe SERVER-PAGES. Base revisada: main `50d1e7f` (#688). La sincronización `ecf8737` conserva Presence Shield; no incorpora migraciones propias, dependencias, servicios ni cambios comerciales o visuales.
 
 ## Bloque 12 — Acciones de solicitudes y aprobaciones
