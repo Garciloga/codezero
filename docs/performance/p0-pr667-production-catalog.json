@@ -69,6 +69,57 @@
     "rls_disabled_tables": [],
     "missing_guard_tables": []
   },
+  "function_body_catalog": [
+    {
+      "function_name": "codezero_private.tt_member_module_allowed",
+      "source_body_md5": "17f3e5b42893ee4310ab1c175b383e79",
+      "security_definer": true,
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "auth_execute": true,
+      "service_execute": false,
+      "source_body_matches_repository": true
+    },
+    {
+      "function_name": "codezero_private.tt_my_employee_id",
+      "source_body_md5": "f00b574514da66cb1236894fc3bf12e8",
+      "security_definer": true,
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "auth_execute": true,
+      "service_execute": false,
+      "source_body_matches_repository": true
+    },
+    {
+      "function_name": "public.set_company_module_permission",
+      "source_body_md5": "c9a49478766e740f87625bcf468754eb",
+      "security_definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "auth_execute": false,
+      "service_execute": true,
+      "source_body_matches_repository": true
+    },
+    {
+      "function_name": "public.tt_my_context",
+      "source_body_md5": "6f7d2710ebd9dcdf39d081a6ddb64241",
+      "security_definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "auth_execute": true,
+      "service_execute": true,
+      "source_body_matches_repository": true
+    }
+  ],
   "functional_production_acceptance": false,
-  "production_writes": false
+  "production_writes": false,
+  "hash_note": "MD5 is used only for exact source-body equality, not for password or cryptographic security."
 }
