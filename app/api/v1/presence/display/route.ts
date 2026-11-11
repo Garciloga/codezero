@@ -23,8 +23,8 @@ export async function POST(req:Request){
  });
  if(error)return json({error:"PRESENCE_QR_GENERATION_FAILED"},503);
  // Opportunistic capped cleanup of obsolete display secrets; never deletes proofs.
- void a.admin.from("tt_presence_challenges").delete()
+ await a.admin.from("tt_presence_challenges").delete()
   .eq("organization_id",a.org).eq("branch_id",b.branchId)
-  .lt("expires_at",new Date(now-24*60*60*1000).toISOString()).then(()=>{});
+  .lt("expires_at",new Date(now-24*60*60*1000).toISOString());
  return json({token,qrUrl:"https://garciloga.com/p/"+token,expiresAt});
 }
