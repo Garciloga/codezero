@@ -56,17 +56,16 @@ export default async function RoleTraining({searchParams}:{searchParams:Promise<
  const route=params.route??'customer_success',professional=PROFESSIONAL_ROUTES.find(r=>r.key===route);if(route!=='customer_success'&&!professional)notFound();
  const routeTitle=professional?.title??'Customer Success';
  const collection=professional?[...TRAINING_UNITS.filter(a=>a.route==='common'),...PROFESSIONAL_ACTIVITIES.filter(a=>a.route===route)]:[...TRAINING_UNITS,...TRAINING_EXTRAS];
- const diploma=params.result==='diploma'?await session.supabase.from('certificates').select('id,title,issued_at').eq('user_id',session.user.id).eq('certificate_type',professional?'professional-'+route+'-v1':'customer-success-v2').maybeSingle():null;
- if(diploma?.error)throw Error('TRAINING_DATA_UNAVAILABLE');
  const visible=[...collection,...publishedWeeklyCases()].filter(a=>availableCS||a.route==='common');
  const activities=params.activity?visible.filter(a=>a.key===params.activity):visible.slice(0,1);
  if(params.activity&&!activities.length)notFound();
- const reinforcement=org?await session.supabase.from('learning_assignments').select('activity_key,title,due_at,reinforcement_before,reinforcement_after').eq('organization_id',org).eq('user_id',session.user.id).eq('activity_type','route_unit'):null;
- const {data:submissions,error:submissionsError}=await session.supabase.from('learning_practice_submissions').select('id,activity_id,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(1000);
- if(submissionsError)throw Error('TRAINING_DATA_UNAVAILABLE');
- const [runs,votes]=await Promise.all([
+ const [diploma,reinforcement,{data:submissions,error:submissionsError},runs,votes]=await Promise.all([
+ params.result==='diploma'?session.supabase.from('certificates').select('id,title,issued_at').eq('user_id',session.user.id).eq('certificate_type',professional?'professional-'+route+'-v1':'customer-success-v2').maybeSingle():Promise.resolve(null),
+ org?session.supabase.from('learning_assignments').select('activity_key,title,due_at,reinforcement_before,reinforcement_after').eq('organization_id',org).eq('user_id',session.user.id).eq('activity_type','route_unit'):Promise.resolve(null),
+ session.supabase.from('learning_practice_submissions').select('id,activity_id,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(1000),
  readWorkspacePages<ReviewRun>((a,b)=>{let q=session.supabase.from('learning_project_review_runs').select('*').eq('learner_id',session.user.id);if(org)q=q.eq('organization_id',org);return q.order('created_at').order('submission_id').range(a,b);}),
  readWorkspacePages<ReviewVote>((a,b)=>{let q=session.supabase.from('learning_project_review_votes').select('id,submission_id,stage_index,user_id,decision,feedback,observed_at').eq('learner_id',session.user.id);if(org)q=q.eq('organization_id',org);return q.order('observed_at').order('id').range(a,b);})]);
+ if(diploma?.error||submissionsError)throw Error('TRAINING_DATA_UNAVAILABLE');
  if(runs.error||votes.error)throw Error('PROJECT_APPROVAL_UNAVAILABLE');
  return <LocalizedContent><main className="wrap workplace-route" lang={LANGUAGE_TAGS[locale]}><header className="gx-heading"><h1>Formación por puesto · {routeTitle}</h1></header><p>{TRAINING_NOTICE}</p><details className="oxp-intro"><summary>Duración estimada y alcance de las rutas</summary><p>Tronco común: 9 unidades, 45 h estimadas. Customer Success: 20 unidades y actividades integradoras, 120 h adicionales. Las horas incluyen trabajo independiente; no son horas de video ni una acreditación profesional.</p></details>
  {(params.result==='saved'||params.result==='diploma')&&<OrbitMilestoneFeedback kind={params.result==='diploma'&&diploma?.data?'approved':'submitted'}/>}
