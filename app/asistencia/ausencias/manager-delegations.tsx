@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import s from "./leave.module.css";
 
 type Member={user_id:string;display_name:string;role:string};
@@ -24,6 +24,7 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
  const [endsAt,setEndsAt]=useState("");
  const [reason,setReason]=useState("");
  const [busy,setBusy]=useState(false);
+ const actionPending=useRef(false);
  const [notice,setNotice]=useState("");
  const load=useCallback(async()=>{
   const u="/api/v1/leave/delegations?organizationId="+encodeURIComponent(organizationId);
@@ -35,6 +36,8 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
  },[organizationId]);
  useEffect(()=>{void load().catch(e=>setNotice((e as Error).message));},[load]);
  const create=async()=>{
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    await call("/api/v1/leave/delegations",{
@@ -44,11 +47,13 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
    });
    setNotice("Delegación temporal registrada. Solo concede aprobación de responsable directo, nunca de RR. HH.");
    setReason("");await load();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  };
  const revoke=async(d:Delegate)=>{
+  if(actionPending.current)return;
   const reason=window.prompt("Motivo de revocación (mínimo 10 caracteres):");
   if(!reason||reason.trim().length<10)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    await call("/api/v1/leave/delegations/revoke",{
@@ -56,14 +61,14 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
    });
    setNotice("Delegación revocada. El historial se conserva y el acceso queda invalidado.");
    await load();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  };
  const targetId=isAdmin?delegator:actor;
  const valid=!!delegate&&delegate!==targetId&&!!startsAt&&!!endsAt&&
   Number.isFinite(Date.parse(startsAt))&&Number.isFinite(Date.parse(endsAt))&&
   Date.parse(endsAt)>Date.parse(startsAt)&&
   Date.parse(endsAt)-Date.parse(startsAt)<=45*86400000&&reason.trim().length>=10;
- return <section className={s.panel} aria-label="Delegados de aprobación temporales">
+ return <section className={s.panel} aria-label="Delegados de aprobación temporales" aria-busy={busy}>
   <p className={s.eyebrow}>EQUIPO · APROBACIONES TEMPORALES</p>
   <h2>Delegar aprobaciones durante una ausencia</h2>
   <p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>

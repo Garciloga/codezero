@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import s from "./leave.module.css";
 import {LeaveManagerDelegations} from "./manager-delegations";
 
@@ -71,6 +71,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
  const [folio,setFolio]=useState("");
  const [preview,setPreview]=useState<Preview|null>(null);
  const [busy,setBusy]=useState(false);
+ const actionPending=useRef(false);
  const [notice,setNotice]=useState("");
  const selected=policies.find(x=>x.id===policyId);
  const unit=selected?.policy_config?.unit_settings?.tracking_unit??"DAYS";
@@ -105,14 +106,18 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   return p;
  };
  async function doPreview(){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");setPreview(null);
   try{
    if(!policyId||!start||!end)throw new Error("Selecciona tipo de ausencia y fechas.");
    const p=await post("/api/v1/leave/preview",body());
    setPreview(p as unknown as Preview);
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function submit(){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/requests",{
@@ -120,9 +125,11 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    });
    setNotice("Solicitud enviada con folio "+String(result.requestId).slice(0,8)+".");
    setPreview(null);setReason("");await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function queueFuture(){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/future",{
@@ -131,30 +138,36 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    setNotice("Intención futura "+String(result.reservationId).slice(0,8)+
     " registrada. No es una ausencia aprobada ni saldo disponible.");
    setPreview(null);await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function cancelFuture(id:string){
+  if(actionPending.current)return;
   const explanation=window.prompt("Motivo para cancelar este compromiso futuro:");
   if(!explanation?.trim())return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    await post("/api/v1/leave/future/"+id+"/cancel",{organizationId,reason:explanation.trim()});
    setNotice("Compromiso futuro cancelado; su proyección vuelve a estar disponible.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function convertFuture(id:string){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/future/"+id+"/convert",{organizationId});
    setNotice("Convertido en solicitud "+String(result.requestId).slice(0,8)+
     ". Todavía requiere el flujo normal de aprobaciones.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function decide(id:string,decision:"APPROVED"|"REJECTED"){
+  if(actionPending.current)return;
   const reason=decision==="REJECTED"?window.prompt("Motivo del rechazo:"):null;
   if(decision==="REJECTED"&&!reason?.trim())return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/requests/"+id+"/decision",
@@ -162,20 +175,22 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    setNotice(decision==="REJECTED"?"Solicitud rechazada y reserva liberada.":
      result.nextStageRequired?"Primera aprobación registrada. Pendiente de Recursos Humanos.":"Solicitud aprobada.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function cancel(id:string){
+  if(actionPending.current)return;
   const reason=window.prompt("Motivo de cancelación (queda registrado en auditoría):");
   if(!reason?.trim())return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    await post("/api/v1/leave/requests/"+id+"/cancel",
      {organizationId,reason:reason.trim(),idempotencyKey:crypto.randomUUID()});
    setNotice("Solicitud cancelada; los saldos y turnos elegibles se reconciliaron.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
- return <div className={s.workspace}>
+ return <div className={s.workspace} aria-busy={busy}>
   {view==="self"&&<>
   <div className={s.layout}>
    <section className={s.panel} aria-labelledby="leave-balance-title">
