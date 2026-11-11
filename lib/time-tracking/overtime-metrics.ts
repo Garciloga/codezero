@@ -48,7 +48,7 @@ export async function loadOvertimeMetrics(admin:Admin,org:string,timezone:string
   if(logged.has(p.employee_id+":"+p.work_date_local))continue;
   future.set(p.employee_id,(future.get(p.employee_id)??0)+Number(p.requested_minutes??0));
  }
- const items:OvertimeMetric[]=(employees??[]).map(e=>{
+ const items:OvertimeMetric[]=(employees??[]).map((e):OvertimeMetric=>{
   const confirmedMinutes=sums.get(e.id)??0,plannedMinutes=future.get(e.id)??0;
   const projectedMinutes=confirmedMinutes+plannedMinutes;
   const percent=limitMinutes>0?Math.round(100*projectedMinutes/limitMinutes):0;
