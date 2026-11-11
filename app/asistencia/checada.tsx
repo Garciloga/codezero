@@ -19,7 +19,7 @@ const write = (k: string, v: Punch[]) => { try { localStorage.setItem(k, JSON.st
 
 async function position(): Promise<{ lat: number; lng: number; accuracyMeters: number } | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) return null;
-  return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
+  return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }));
 }
 
 export function Checada({ organizationId, compact = false, showTeam = false }: {
@@ -32,9 +32,26 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [queued, setQueued] = useState(0);
   const [attest, setAttest] = useState(false);
+  const [presence,setPresence]=useState<{enabled:boolean;radiusMeters?:number}|null>(null);
+  const [presenceCode,setPresenceCode]=useState("");
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
   const flushing = useRef(false);
 
+  useEffect(()=>{
+    let active=true;
+    void fetch("/api/v1/presence/me?organizationId="+encodeURIComponent(organizationId),{
+      credentials:"same-origin",cache:"no-store"
+    }).then(async r=>r.ok?r.json():{enabled:false})
+      .then(d=>{if(active)setPresence(d);}).catch(()=>{});
+    return()=>{active=false;};
+  },[organizationId]);
+  useEffect(()=>{
+    const code=new URLSearchParams(window.location.hash.slice(1)).get("presence");
+    if(code&&/^p1_[A-Za-z0-9_-]{16}$/.test(code)){
+      setPresenceCode(code);
+      window.history.replaceState(null,"",window.location.pathname+window.location.search);
+    }
+  },[organizationId]);
   const load = useCallback(async () => {
     try {
       const r = await fetch(`/api/v1/employees/me/shift-status?organizationId=${organizationId}`, { credentials: "same-origin", cache: "no-store" });
@@ -57,7 +74,8 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       if (ok) {
         write(queueKey, []); setQueued(0);
         const rejected = (d.results ?? []).filter((x: { status: string }) => x.status === "REJECTED");
-        setMsg(rejected.length ? { ok: false, text: `Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas (${rejected.map((x: { code: string }) => x.code).join(", ")}).` } : { ok: true, text: "Marcas sin conexión sincronizadas." });
+        setMsg(rejected.length ? { ok: false, text: `Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas (${rejected.map((x: { code: string }) => x.code).join(", ")}).` } : { ok: true, text: d.presenceReviewPending?
+            "Marca offline provisional sincronizada. Tu responsable revisará la presencia.":"Marcas sin conexión sincronizadas." });
         await load();
       } else if (d.error !== "RATE_LIMITED") { write(queueKey, []); setQueued(0); setMsg({ ok: false, text: explain(d.error) }); }
     } catch { /* sigue sin red: se reintenta al volver */ } finally { flushing.current = false; }
@@ -68,18 +86,31 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   useEffect(() => { const t = setInterval(load, 60_000); return () => clearInterval(t); }, [load]);
 
   async function punch(type: string, extra: Record<string, unknown> = {}) {
+    if(type==="CLOCK_IN"&&presence?.enabled&&navigator.onLine&&!/^p1_[A-Za-z0-9_-]{16}$/.test(presenceCode.trim())){
+      setMsg({ok:false,text:"Escanea el QR de recepción o introduce el código temporal antes de marcar."});
+      return;
+    }
     setBusy(true); setMsg(null);
     const geo = await position();
-    const p: Punch = { clientPunchId: crypto.randomUUID(), type, recordedAtUtc: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), ianaTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone, geo, monotonicUptimeMs: Math.round(performance.now()), deviceBootId: BOOT, ...extra };
+    const p: Punch = { clientPunchId: crypto.randomUUID(), type, recordedAtUtc: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), ianaTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone, geo, monotonicUptimeMs: Math.round(performance.now()), deviceBootId: BOOT,
+      presenceCode:type==="CLOCK_IN"&&navigator.onLine?presenceCode.trim()||null:null,...extra };
     try {
       if (!navigator.onLine) throw new Error("offline");
       const { ok, d } = await send([p], false);
       const res = d.results?.[0];
       if (!ok) setMsg({ ok: false, text: explain(d.error) });
       else if (res?.status === "REJECTED") setMsg({ ok: false, text: REJECT[res.code] ?? `Marca rechazada (${res.code}).` });
-      else setMsg({ ok: true, text: res?.flags?.length ? "Marca registrada; quedó marcada para revisión." : "Marca registrada." });
+      else{
+        setMsg({ok:true,text:d.presenceReviewPending?
+          "Entrada provisional registrada; tu responsable revisará la presencia.":
+          res?.flags?.length?"Marca registrada; quedó marcada para revisión.":
+          presence?.enabled&&type==="CLOCK_IN"?"Clock In con GPS y QR validados.":"Marca registrada."});
+        if(type==="CLOCK_IN")setPresenceCode("");
+      }
       await load();
     } catch {
+      // Never persist a short-lived QR secret in the device offline queue.
+      delete p.presenceCode;
       const q = [...read(queueKey), p]; write(queueKey, q); setQueued(q.length);
       setMsg({ ok: true, text: "Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al reconectar." });
       setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state } : st);
@@ -104,6 +135,12 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
           {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
         </div>
         <div className={s.homeClockActions}>
+          {!open && presence?.enabled && <label className={s.muted} style={{display:"grid",gap:5,width:"100%"}}>
+            Presence Shield · Código QR de recepción
+            <input className={s.input} autoComplete="off" maxLength={19}
+             placeholder="p1_..." value={presenceCode} onChange={e=>setPresenceCode(e.target.value.trim())}/>
+            <span>GPS + QR · {presence.radiusMeters??50} m. Sin conexión: revisión provisional.</span>
+          </label>}
           {!open && <button type="button" className={s.btn} disabled={busy || !status}
             onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
           {st === "WORKING" && <>
@@ -153,6 +190,12 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
+      {!open && presence?.enabled&&<label className={s.muted} style={{display:"grid",gap:5}}>
+        Presence Shield · Escanea el QR en recepción o introduce el código temporal
+        <input className={s.input} autoComplete="off" maxLength={19}
+         placeholder="p1_..." value={presenceCode} onChange={e=>setPresenceCode(e.target.value.trim())}/>
+        <span>GPS y QR dentro de {presence.radiusMeters??50} m. Sin conexión, la entrada se revisará.</span>
+      </label>}
       {!open && <button className={s.btnBig} disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
       {st === "WORKING" && !attest && (
         <div className={s.row} style={{ justifyContent: "center" }}>
@@ -182,5 +225,11 @@ const REJECT: Record<string, string> = {
   CLOCK_IN_TOO_EARLY: "Aún es muy temprano para registrar tu entrada.", REST_PERIOD_NOT_MET: "No ha pasado el descanso mínimo desde tu última salida.",
   BREAK_LOCKOUT_ACTIVE: "Todavía no se cumple el tiempo mínimo de tu descanso.", OUTSIDE_GEOFENCE: "Estás fuera de la zona autorizada.", GPS_REQUIRED: "Activa tu ubicación para registrar.",
   GPS_ACCURACY_TOO_LOW: "La precisión del GPS es muy baja; intenta al aire libre.", MOCK_LOCATION_BLOCKED: "Se detectó una ubicación simulada.", BIOMETRIC_MISMATCH: "La verificación biométrica no coincide.",
+  PRESENCE_QR_REQUIRED:"Escanea el QR temporal de recepción.",PRESENCE_QR_EXPIRED:"El QR caducó; escanea el nuevo código.",
+  PRESENCE_QR_ALREADY_USED:"Ya utilizaste ese QR. Escanea el nuevo código.",PRESENCE_GPS_REQUIRED:"Activa la ubicación precisa para marcar en oficina.",
+  PRESENCE_GPS_INACCURATE:"La señal GPS es poco precisa; intenta otra vez desde la oficina.",
+  PRESENCE_OUTSIDE_OFFICE:"No se pudo comprobar que estés dentro de la zona autorizada.",
+  PRESENCE_OFFICE_NOT_CONFIGURED:"Esta sucursal necesita una geocerca activa.",
+  PRESENCE_PROOF_REQUIRED:"Es necesario validar QR y GPS para esta entrada.",
   INVALID_TRANSITION: "Esa acción no corresponde a tu estado actual.", DEVICE_CLOCK_AHEAD: "La hora de tu dispositivo está adelantada.", WIFI_NOT_AUTHORIZED: "Conéctate a la red Wi-Fi autorizada.", IP_NOT_AUTHORIZED: "Tu red no está autorizada para registrar.",
 };
