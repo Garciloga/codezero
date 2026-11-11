@@ -17,7 +17,7 @@ import { PUNCH_TYPES } from "./types.ts";
 export type IncomingPunch = {
   clientPunchId: string; type: PunchType; recordedAtUtc: string; timezoneOffsetMinutes: number; ianaTimezone: string;
   breakKind?: BreakKind; breakCode?: string; projectId?: string | null; taskId?: string | null; costCenterId?: string | null; isBillable?: boolean;
-  geo?: { lat: number; lng: number; accuracyMeters?: number } | null; wifiBssid?: string | null;
+  geo?: { lat: number; lng: number; accuracyMeters?: number } | null; wifiBssid?: string | null; presenceCode?: string | null;
   monotonicUptimeMs?: number | null; deviceBootId?: string | null; isMockLocation?: boolean; isJailbroken?: boolean;
   livenessScore?: number | null; biometricMatch?: boolean | null; biometricRef?: string | null;
   attestation?: { tookAllBreaks?: boolean; injuryOrIncident?: boolean; workedOffClock?: boolean; comment?: string } | null;
@@ -42,6 +42,8 @@ export function validatePunchShape(p: unknown): string | null {
   if (!Number.isInteger(x.timezoneOffsetMinutes) || Math.abs(x.timezoneOffsetMinutes as number) > 840) return "INVALID_TZ_OFFSET";
   if (typeof x.ianaTimezone !== "string" || x.ianaTimezone.length > 64) return "INVALID_TIMEZONE";
   if (x.type === "BREAK_START" && x.breakKind !== "PAID_REST" && x.breakKind !== "UNPAID_MEAL") return "BREAK_KIND_REQUIRED";
+  if(x.presenceCode != null && (typeof x.presenceCode!=="string" || !/^p1_[A-Za-z0-9_-]{16}$/.test(x.presenceCode)))
+    return "INVALID_PRESENCE_CODE";
   if (x.geo != null) { const g = x.geo as Record<string, unknown>; if (typeof g.lat !== "number" || typeof g.lng !== "number" || Math.abs(g.lat) > 90 || Math.abs(g.lng) > 180 || (g.accuracyMeters != null && (typeof g.accuracyMeters !== "number" || g.accuracyMeters < 0))) return "INVALID_GEO"; }
   if (x.monotonicUptimeMs != null && (!Number.isSafeInteger(x.monotonicUptimeMs) || (x.monotonicUptimeMs as number) < 0)) return "INVALID_MONOTONIC";
   if (x.livenessScore != null && (typeof x.livenessScore !== "number" || x.livenessScore < 0 || x.livenessScore > 1)) return "INVALID_LIVENESS";
