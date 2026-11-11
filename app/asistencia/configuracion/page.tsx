@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {createAdminSupabase} from "../../../lib/admin";
 import {OvertimeApprovalSettings} from "./overtime-approval-settings";
+import {PresenceSettings} from "./presence-settings";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
 import { resolvePolicy } from "../../../lib/time-tracking/policy";
@@ -23,6 +24,10 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
   const { supabase, organizationId: org, isAdmin } = ctx;
+  const {data:presenceRows}=isAdmin
+    ?await createAdminSupabase().from("tt_presence_settings")
+      .select("branch_id,enabled,radius_meters,alerts_enabled").eq("organization_id",org)
+    :{data:[]};
   const {data:approvalSettings}=isAdmin
     ?await createAdminSupabase().from("tt_approval_settings")
       .select("overtime_stages,leave_stages,weekly_overtime_limit_minutes,warning_percent")
@@ -48,7 +53,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const patchOf = (p: Record<string, unknown>): PolicyPatch => Object.fromEntries(Object.entries(POLICY_COLUMNS).map(([g, c]) => [g, p[c]]).filter(([, v]) => v && Object.keys(v as object).length));
   const d = formDefaults(resolvePolicy(editing ? [{ level: "ORGANIZATION", base: editing.base_preset ?? "MX_LFT", patch: patchOf(editing) }] : [], (editing?.base_preset as "MX_LFT") ?? "MX_LFT").policy);
   const fmt = (iso: string) => new Date(iso).toLocaleString("es-MX", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const nav = isAdmin ? [["ajustes", "Empresa"], ["sucursales", "Sucursales"], ["proyectos", "Proyectos"], ["empleados", "Empleados"], ["geocercas", "Geocercas"], ["festivos", "Festivos"], ["politicas", "Políticas"], ["aprobaciones", "Aprobaciones y alertas"], ["turnos", "Turnos"]] : [["turnos", "Turnos"]];
+  const nav = isAdmin ? [["ajustes", "Empresa"], ["sucursales", "Sucursales"], ["proyectos", "Proyectos"], ["empleados", "Empleados"], ["geocercas", "Geocercas"], ["presence", "Presence Shield"], ["festivos", "Festivos"], ["politicas", "Políticas"], ["aprobaciones", "Aprobaciones y alertas"], ["turnos", "Turnos"]] : [["turnos", "Turnos"]];
 
   return (
     <main className={s.page}>
@@ -144,6 +149,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
           </section>
         </div>
 
+        <PresenceSettings organizationId={org}
+          branches={(branches??[]).map(b=>({id:b.id,name:b.name,active:b.active}))}
+          initial={presenceRows??[]}/>
         <section id="politicas" className={s.panel}><h2>Políticas de asistencia</h2>
           <ul className={s.list}>{(policies ?? []).map(p => <li key={p.id}><span><span className={s.name}>{p.name}</span> <span className={s.muted}>{PRESET[p.base_preset] ?? "Personalizada"} · v{p.version}{p.active ? "" : " · inactiva"}</span></span>
             <span className={s.row}><Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}&politica=${p.id}#editor`}>Editar</Link><ToggleActive table="tt_attendance_policies" organizationId={org} id={p.id} active={p.active} /></span></li>)}
