@@ -23,6 +23,8 @@ La mejora de CLS no acredita una mejora general de latencia. En la revisión fin
 
 El JavaScript observado en Inicio pasó de 682740 a 682954 bytes frente al consolidado (+214); frente al main inicial, de 678809 a 682954 (+4145). No se declara reducida la carga total de JavaScript. El cambio final incluye también #685: no se atribuyen todas las diferencias a esta corrección.
 
+Resumen estructurado de la validación: [p0-validation-20261111.json](p0-validation-20261111.json).
+
 Datos íntegros, incluidos valores desfavorables: [main inicial](p0-navigation-baseline.json), [consolidado previo](p0-navigation-current.json), [candidato final](p0-navigation-final.json). Base inicial `fe45a310f`, consolidado previo `1314bb5ea`; final incluye merge local de main `c7cefcd15` y los cuatro archivos de la corrección.
 
 ## Pruebas
@@ -35,6 +37,17 @@ Datos íntegros, incluidos valores desfavorables: [main inicial](p0-navigation-b
 - BLOQUEADO: Actions por pagos/límite de gasto de GitHub, documentado en el informe consolidado. No se cambió facturación ni se desactivaron checks.
 
 El runner real está preparado para cinco roles × dos dispositivos × dos temas, sin escrituras de negocio ni exportación de sesiones/datos personales. Verifica el ID del despliegue antes de introducir credenciales. Todavía no se ha ejecutado con cuentas reales; sus resultados no son PASS.
+
+Para reproducir las verificaciones locales, con el build sintético ya configurado:
+
+```sh
+npm run typecheck
+npm run prebuild
+node --test tests/welcome-first-paint.test.mjs tests/leave-sensitive-route-boundaries.test.mjs
+CODEZERO_UI_REUSE_BUILD=1 npx playwright test --config playwright.review.config.mjs
+```
+
+Para las métricas, iniciar por separado `CODEZERO_UI_REUSE_BUILD=1 node scripts/release-fixture-server.mjs` y ejecutar `node scripts/p0-navigation-metrics.mjs --origin http://127.0.0.1:3295 --out /tmp/p0-lab.json --label validation`. El servidor debe estar detenido antes de usar el runner E2E, que gestiona el suyo.
 
 ## Porcentaje verificable
 
@@ -59,9 +72,9 @@ No se asigna un porcentaje global a las cinco fases: faltan inventario y aceptac
 
 ## QA, riesgos y rollback
 
-La rama del #677 tiene Preview con Supabase QA y envíos comerciales desactivados; se conserva protección de Vercel. El candidato remoto anterior, `1314bb5ea`, se creó como `dpl_5NJs7GBeXgrmb4mjh2qLSDEeZs7Z` y se asignó solo a `qa.garciloga.com`. READY prueba construcción, no operación autenticada. La revisión final de esta corrección debe identificarse por su SHA/ID antes de probarse; no se supone instalada por figurar aquí.
+La rama del #677 tiene Preview con Supabase QA y envíos comerciales desactivados; se conserva protección de Vercel. El candidato remoto anterior, `1314bb5ea`, se creó como `dpl_5NJs7GBeXgrmb4mjh2qLSDEeZs7Z` y se asignó solo a `qa.garciloga.com`. READY prueba construcción, no operación autenticada. La corrección se construyó como `dpl_CHLXmQtgi1jN5MTDa9mB4UPnHT1q`, target staging/Preview, SHA `e31da2ea2de462a86b12cba3597795d7b1bcab30`, y se asignó solo a `qa.garciloga.com`. Se verificaron respuesta 200, formulario y el ID de ese despliegue en la respuesta HTML con navegador, sin autenticar usuarios. La hidratación puede eliminar el atributo DOM: el runner comprueba la respuesta original antes de rellenar credenciales, sin depender de esa mutación. Producción conserva `dpl_C4GqYWgVGjkJriUVL8jnERcbfnQx`. El despliegue QA anterior queda como rollback.
 
-La revisión automática rechazó generar un enlace compartible temporal de Vercel por su posible exposición de una preview privada. No se obtuvo el enlace ni se desactivó protección. Sigue pendiente autorización expresa del enlace o acceso OIDC existente configurado de forma segura, además de las cuentas.
+La revisión automática rechazó generar un enlace compartible temporal de Vercel por su posible exposición de una preview privada. Tras la autorización expresa del propietario se creó el enlace privado temporal (vencimiento 12 de noviembre, 10:17:49 UTC), sin desactivar protección. Solo se guarda en un archivo temporal 0600 y no se incorpora a reportes ni al repositorio. El acceso al formulario ya está comprobado; siguen pendientes las cuentas mediante configuración segura.
 
 Pendientes: CLS de Login, muestra de interacción de 208 ms, mediciones de las otras vistas, latencia real de consultas con cartera representativa, pruebas completas de escritura/recuperación con QA y revisión productiva de #667. Las migraciones Harkat solo están aplicadas en QA, según el informe consolidado.
 

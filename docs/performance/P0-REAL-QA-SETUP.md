@@ -22,7 +22,7 @@ Owner/admin son cuentas de plataforma autorizadas para Harkat. El empleado compl
 
 Usar un token de desarrollo OIDC existente, cargado de forma segura como `GARCILOGA_QA_OIDC_TOKEN`, o un acceso temporal explícitamente autorizado. El token OIDC se envía solo al origen QA, nunca a Supabase. Se mantiene SSO/Deployment Protection.
 
-La solicitud inicial de enlace temporal fue rechazada por revisión automática porque un enlace compartible permite acceso a quien lo obtenga. Se solicitó autorización expresa; no se elude el bloqueo ni se desactiva protección. Si se autoriza, el enlace se guarda únicamente en un archivo temporal privado de modo 0600, indicado mediante `GARCILOGA_QA_ACCESS_FILE`; no se publica ni se exporta como evidencia.
+La solicitud inicial de enlace temporal fue rechazada por revisión automática porque un enlace compartible permite acceso a quien lo obtenga. El propietario autorizó expresamente el enlace temporal privado; se creó con vencimiento el 12 de noviembre de 2026 a las 10:17:49 UTC y se guardó únicamente en un archivo temporal privado de modo 0600, indicado mediante `GARCILOGA_QA_ACCESS_FILE`. No se publica ni se exporta como evidencia; tampoco se desactiva protección. Tras su vencimiento se necesitará acceso autorizado vigente para repetir pruebas.
 
 `GARCILOGA_QA_EXPECTED_DEPLOYMENT` debe contener el ID de la preview verificada por Vercel. El runner rechaza formularios de protección o despliegues distintos **antes** de introducir credenciales.
 

@@ -24,7 +24,8 @@ async function run(){
    try{
     if(access)await page.goto(access,{waitUntil:'domcontentloaded'});
     const response=await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);assert.equal(new URL(page.url()).origin,origin);
-    assert.equal(await page.locator('html').getAttribute('data-dpl-id'),report.expectedDeployment,'QA deployment must match verified preview');
+    const deploymentIds=[...new Set((await response.text()).match(/dpl_[a-zA-Z0-9]+/g)??[])];
+    assert.deepEqual(deploymentIds,[report.expectedDeployment],'QA response must identify only the verified preview');
     await page.locator('input[name="password"]').waitFor();record.step='login';
     await page.locator('input[name="email"]').fill(accounts[role].email);await page.locator('input[name="password"]').fill(accounts[role].password);
     const login=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/login');await page.locator('form button[type="submit"]').click();assert.equal((await login).status(),200);
