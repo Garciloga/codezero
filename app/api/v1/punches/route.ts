@@ -134,8 +134,8 @@ export async function POST(req: Request) {
     state: (open?.state ?? "OUT_OF_SHIFT") as SessionState, lastClockOutUtc: lastClosed?.[0]?.clock_out_utc ?? null,
     openBreakStartUtc: open && open.state !== "WORKING" ? open.current_segment_start_utc : null, openBreakCode: open?.current_break_code ?? null,
     shift, policy:presenceEnabled&&isOffline?{
-      ...ctx.policy,verification:{...ctx.policy.verification,gps:"SOFT_WARN_AND_FLAG",
-        wifi:"SOFT_WARN_AND_FLAG",ip:"SOFT_WARN_AND_FLAG"}
+      ...ctx.policy,verification:{...ctx.policy.verification,gps:"SOFT_WARN_AND_FLAG" as const,
+        wifi:"SOFT_WARN_AND_FLAG" as const,ip:"SOFT_WARN_AND_FLAG" as const}
     }:ctx.policy,
     geofences: ctx.geofences, knownClientPunchIds: new Set((known ?? []).map(k => k.client_punch_id)),
   });
