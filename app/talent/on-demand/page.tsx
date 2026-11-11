@@ -19,7 +19,7 @@ export default function TalentOnDemand(){
    <p>Solicita una búsqueda de talento gestionada por Garciloga{paidAvailable?', contrata evaluaciones por uso':''} o elige Talent empresarial. La cuenta On Demand es independiente y no requiere una suscripción a la suite.</p>
    <div className="public-actions">
     <Link className="btn accent" href="/talent/on-demand/portal">Abrir mi cuenta Talent</Link>
-    <Link className="btn secondary" href="/login?modo=registro&next=%2Ftalent%2Fon-demand%2Fportal">Crear cuenta gratuita</Link>
+    <Link className="btn secondary" href="/login?modo=registro&amp;next=%2Ftalent%2Fon-demand%2Fportal">Crear cuenta gratuita</Link>
    </div>
   </section>
   <section className="public-section">

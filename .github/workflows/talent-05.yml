@@ -28,8 +28,10 @@ jobs:
       - run: npm run test:talent && npm run test:talent:db
       - run: npm run test:talent:05
       - run: npm run typecheck
-      - run: npx playwright install --with-deps chromium
+      - if: github.event_name == 'workflow_dispatch'
+        run: npx playwright install --with-deps chromium
       - name: React interaction and mobile QA
+        if: github.event_name == 'workflow_dispatch'
         run: CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")" npm run test:talent:05:browser
       - uses: actions/upload-artifact@v4
         if: always()

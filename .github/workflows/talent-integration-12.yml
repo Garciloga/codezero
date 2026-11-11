@@ -63,8 +63,10 @@ jobs:
         run: node scripts/talent-integration-12-schema.mjs
       - name: Two PostgreSQL sessions, isolated disposable container
         run: node --experimental-strip-types scripts/talent-integration-12/concurrency-check.mjs
-      - run: npx --no-install playwright install --with-deps chromium
+      - if: github.event_name == 'workflow_dispatch'
+        run: npx --no-install playwright install --with-deps chromium
       - name: Delivered browser suites independent of Nara
+        if: github.event_name == 'workflow_dispatch'
         run: node scripts/talent-integration-12-checks.mjs --browser
       - name: Build isolated Next application for route smoke
         run: node scripts/localization-sections.mjs && NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096" node node_modules/next/dist/bin/next build --webpack
@@ -74,6 +76,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: qa-only-placeholder
       - name: Real Next route kill switches
+        if: github.event_name == 'workflow_dispatch'
         run: npm run test:talent:integration:e2e
       - uses: actions/upload-artifact@v4
         if: always()

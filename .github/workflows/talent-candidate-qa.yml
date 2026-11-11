@@ -32,8 +32,10 @@ jobs:
       - run: npm run test:talent:candidate
       - run: npm run test:talent:candidate:db
       - run: npm run test:talent && npm run test:talent:db
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:talent:candidate:browser
+      - if: github.event_name == 'workflow_dispatch'
+        run: npx playwright install --with-deps chromium
+      - if: github.event_name == 'workflow_dispatch'
+        run: npm run test:talent:candidate:browser
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

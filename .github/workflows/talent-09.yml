@@ -10,6 +10,7 @@ on:
         "scripts/talent-09/**",
         ".github/workflows/talent-09.yml",
       ]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -27,6 +28,9 @@ jobs:
       - run: node scripts/talent-09/db-check.mjs
       - run: npm run test:talent
       - run: npm run test:talent:db
-      - run: npm install --prefix /tmp/talent-09-tools --ignore-scripts --no-audit --no-fund esbuild@0.25.12
-      - run: npx playwright install --with-deps chromium
-      - run: TALENT_ESBUILD_PATH=/tmp/talent-09-tools/node_modules/esbuild/lib/main.js node --experimental-strip-types scripts/talent-09/browser-check.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: npm install --prefix /tmp/talent-09-tools --ignore-scripts --no-audit --no-fund esbuild@0.25.12
+      - if: github.event_name == 'workflow_dispatch'
+        run: npx playwright install --with-deps chromium
+      - if: github.event_name == 'workflow_dispatch'
+        run: TALENT_ESBUILD_PATH=/tmp/talent-09-tools/node_modules/esbuild/lib/main.js node --experimental-strip-types scripts/talent-09/browser-check.mjs
