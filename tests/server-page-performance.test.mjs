@@ -14,15 +14,25 @@ test('supervisor configuration reads only the four collections used by its sched
   for (const call of x.calls) assert.ok(call.filters.some(f => f.column === 'organization_id' && f.value === org));
 });
 
-test('administrator configuration keeps ten collections; rejected edit permission starts no reads', async t => {
+test('administrator configuration keeps eleven collections; rejected edit permission starts no reads', async t => {
   const admin = settingsFixture(t, {isAdmin: true}); await admin.render();
-  assert.equal(admin.calls.length, 10);
+  assert.equal(admin.calls.length, 11);
   const denied = settingsFixture(t, {canEdit: false});
   await assert.rejects(denied.render(), /NOT_FOUND/); assert.equal(denied.calls.length, 0);
 });
 
+test('new approval settings remain present and load alongside other authorized administration data', async t => {
+  let release; const gate = new Promise(resolve => {release = resolve;}); t.after(() => release());
+  const x = settingsFixture(t, {isAdmin: true, wait: query => query.table === 'tt_approval_settings' ? gate : Promise.resolve()});
+  const pending = x.render(); await tick(); await tick();
+  assert.equal(x.calls.length, 11);
+  const htmlAfter = (release(), await pending);
+  assert.ok(htmlAfter.includes('data-approval-settings'));
+});
+
 test('attendance selects only visible-period signatures and skips an empty-period request', async t => {
   const x = attendanceFixture(t); await x.render();
+  assert.equal(x.overtime[0].organizationId, org);
   assert.deepEqual(x.signed.map(p => p.status), ['EMPLOYEE_SIGNED', 'SUPERVISOR_APPROVED']);
   const query = x.calls.find(c => c.table === 'tt_employee_period_signoffs');
   assert.ok(query.filters.some(f => f.column === 'employee_id' && f.value === member));
@@ -31,6 +41,7 @@ test('attendance selects only visible-period signatures and skips an empty-perio
   assert.equal(empty.calls.some(c => c.table === 'tt_employee_period_signoffs'), false);
   const outsideContract = attendanceFixture(t, {windowEnd: '2025-12-31'}); await outsideContract.render();
   assert.equal(outsideContract.signed.length, 0);
+  assert.equal(outsideContract.overtime.length, 0);
   assert.equal(outsideContract.calls.some(c => c.table === 'tt_employee_period_signoffs'), false);
 });
 

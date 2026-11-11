@@ -14,18 +14,20 @@ function page(path, mocks, baseline) {
   if (!root) throw Error('Set GARCILOGA_PAGE_BASELINE_ROOT to an isolated baseline checkout');
   return loadTs(join(root,path), mocks).default;
 }
-export function settingsFixture(t, {baseline = false, isAdmin = false, canEdit = true} = {}) {
+export function settingsFixture(t, {baseline = false, isAdmin = false, canEdit = true, wait = async () => {}} = {}) {
   const x = pageQueryFixture({
     tt_organization_settings: [{organization_id: org, default_timezone: 'America/Mexico_City', currency: 'MXN'}],
     tt_branches: [{id: 'branch', organization_id: org, name: 'Sucursal', active: true}],
     tt_employees: [{id: member, organization_id: org, display_name: 'Persona', active: true}],
-  });
+  }, {wait});
   const actionNames = ['addHoliday', 'assignPolicy', 'saveBranch', 'saveCalendar', 'saveEmployee', 'saveGeofence', 'savePolicy', 'saveProject', 'saveSettings', 'saveShift'];
   const actions = Object.fromEntries(actionNames.map(name => [name, () => {}]));
   const forms = {ActionForm: ({children}) => React.createElement('div', null, children),
     CancelShift: () => null, LevelTarget: () => null, RemoveAssignment: () => null, ToggleActive: () => null};
   const render = page('app/asistencia/configuracion/page.tsx', {
     'next/link': link, 'next/navigation': {notFound: throwNotFound},
+    '../../../lib/admin': {createAdminSupabase: () => x.client},
+    './overtime-approval-settings': {OvertimeApprovalSettings: ({organizationId,initial}) => React.createElement('span', {'data-approval-settings': organizationId})},
     '../../../lib/time-tracking/page-context': {asistenciaContext: async () => ({supabase: x.client,
       organizationId: org, organizationName: 'Empresa', isManager: true, isAdmin, canEditTimeTracking: canEdit})},
     '../../../lib/time-tracking/policy': loadTs('lib/time-tracking/policy.ts'),
@@ -44,7 +46,7 @@ export function attendanceFixture(t, {baseline = false, periods = true, cap = In
     tt_payroll_periods: periods ? ['open-a', 'open-b'].map(id => ({id, organization_id: org, starts_on: '2026-11-01', ends_on: '2026-11-15', status: 'OPEN'})) : [],
     tt_employee_period_signoffs: signoffs,
   }, {cap,wait});
-  const signed = [];
+  const signed = [], overtime = [];
   const ctx = {supabase: x.client, organizationId: org, organizationName: 'Empresa', userId: actor,
     employeeId: member, isManager: false, canViewTimeTracking: true, canEditTimeTracking: true, timeZone: 'America/Mexico_City'};
   const labels = {BUCKET_LABEL: {}, EXCEPTION_LABEL: {}, PUNCH_LABEL: {}, SESSION_STATE_LABEL: {},
@@ -56,9 +58,10 @@ export function attendanceFixture(t, {baseline = false, periods = true, cap = In
     '../../lib/leave/engine': {dateInZone: () => '2026-11-11'}, '../../lib/time-tracking/page-context': labels,
     './checada': {Checada: () => null}, './correction-form': {CorrectionForm: () => null},
     './sign-period': {SignPeriod: props => {signed.push(props); return React.createElement('span', {'data-status': props.status});}},
+    './overtime-request': {OvertimeRequest: props => {overtime.push(props); return React.createElement('span', {'data-overtime': props.organizationId});}},
     './asistencia.module.css': styles,
   }, baseline, t);
-  return {...x, signed, render: async () => renderToStaticMarkup(await render({searchParams: Promise.resolve({empresa: org})}))};
+  return {...x, signed, overtime, render: async () => renderToStaticMarkup(await render({searchParams: Promise.resolve({empresa: org})}))};
 }
 
 

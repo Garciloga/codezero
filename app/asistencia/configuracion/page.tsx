@@ -23,12 +23,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
   const { supabase, organizationId: org, isAdmin } = ctx;
-  const {data:approvalSettings}=isAdmin
-    ?await createAdminSupabase().from("tt_approval_settings")
-      .select("overtime_stages,leave_stages,weekly_overtime_limit_minutes,warning_percent")
-      .eq("organization_id",org).maybeSingle()
-    :{data:null};
-  const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }] = await Promise.all([
+  const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }, {data:approvalSettings}] = await Promise.all([
     supabase.from("tt_organization_settings").select("default_timezone,currency,week_starts_on,payroll_frequency,critical_no_show_minutes").eq("organization_id", org).maybeSingle(),
     supabase.from("tt_branches").select("id,code,name,timezone,currency,active").eq("organization_id", org).order("name"),
     isAdmin ? supabase.from("tt_projects").select("id,code,name,is_billable_default,active").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
@@ -39,6 +34,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
     isAdmin ? supabase.from("tt_attendance_policies").select("*").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
     isAdmin ? supabase.from("tt_policy_assignments").select("id,policy_id,level,branch_id,employee_id,effective_from,priority").eq("organization_id", org).order("level") : Promise.resolve({data:null}),
     supabase.from("tt_shifts_scheduled").select("id,employee_id,start_utc,end_utc,role,is_critical,status").eq("organization_id", org).gte("end_utc", new Date().toISOString()).neq("status", "CANCELLED").order("start_utc").limit(60),
+    isAdmin?createAdminSupabase().from("tt_approval_settings")
+      .select("overtime_stages,leave_stages,weekly_overtime_limit_minutes,warning_percent")
+      .eq("organization_id",org).maybeSingle():Promise.resolve({data:null}),
   ]);
   const tz = settings?.default_timezone ?? "America/Mexico_City";
   const branchName = new Map((branches ?? []).map(b => [b.id, b.name]));

@@ -1,14 +1,14 @@
 # Rendimiento: Asistencia y expediente del empleado
 
-Continuación del PR [#686](https://github.com/Garciloga/codezero/pull/686). Base revisada: `main` `08ea763`, sin cambios al iniciar; cabeza anterior de la rama `5efa36d`. Implementación de los tres bloques: `09ff2e6`. No hay migraciones, dependencias nuevas, cambios de diseño, permisos, RLS o condiciones comerciales.
+Continuación del PR [#686](https://github.com/Garciloga/codezero/pull/686). Base inicial: `main` `08ea763`; durante la validación se integró #687 en `main` (`b926d3c`). Se sincronizó mediante merge `9968b0a` y se repitieron las comprobaciones contra esa base. Implementación inicial: `09ff2e6`. Este PR no introduce migraciones ni dependencias nuevas, ni modifica diseño, permisos, RLS o condiciones comerciales. Las migraciones incorporadas por #687 se conservan sin cambios.
 
 ## Bloque 9 — Consultas de Configuración según su vista
 
 Archivo: `app/asistencia/configuracion/page.tsx`.
 
-La vista de supervisor/gerente solo utiliza ajustes generales, sucursales, empleados y turnos. Deja de consultar proyectos, geocercas, calendarios, políticas y asignaciones que únicamente se renderizan para administradores. Estos conservan sus diez lecturas y todas las secciones/formularios. Se proyectan las cinco columnas de ajustes realmente usadas, sin descargar organization_id/updated_at innecesariamente. El guard de manager y edición se ejecuta antes de cualquier consulta; no se concede ni revoca ningún permiso.
+La vista de supervisor/gerente solo utiliza ajustes generales, sucursales, empleados y turnos. Deja de consultar proyectos, geocercas, calendarios, políticas y asignaciones que únicamente se renderizan para administradores. Estos conservan sus once lecturas y todas las secciones/formularios. Se proyectan las cinco columnas de ajustes realmente usadas, sin descargar organization_id/updated_at innecesariamente. El guard de manager y edición se ejecuta antes de cualquier consulta; no se concede ni revoca ningún permiso.
 
-Medición local: **9→4 consultas** para el supervisor; administrador **10→10**. HTML idéntico al código anterior en ambas vistas con los mismos datos/componentes simulados. No se atribuye una mejora de latencia real o tamaño de bundle.
+Medición local: **9→4 consultas** para el supervisor; administrador **11→11**. HTML idéntico al código anterior en ambas vistas con los mismos datos/componentes simulados. No se atribuye una mejora de latencia real o tamaño de bundle.
 
 Pruebas: rol supervisor, administrador, denegación de edición sin lecturas, proyección y filtro por empresa. PASS; build y Semgrep finales PASS. Estado de entrega: rama/PR, sin main/producción. Riesgo pendiente: no se ha verificado una sesión real de supervisor en producción. Rollback: revertir el commit, sin SQL ni restauración de datos.
 
@@ -36,7 +36,7 @@ Pruebas: se inician las seis lecturas independientes antes de liberar la primera
 
 ## Evidencia y reproducción
 
-- `tests/server-page-performance.test.mjs`: nueve casos de páginas reales con consultas/componentes simulados; sin Git, credenciales ni navegador requeridos para las pruebas permanentes.
+- `tests/server-page-performance.test.mjs`: diez casos de páginas reales con consultas/componentes simulados; sin Git, credenciales ni navegador requeridos para las pruebas permanentes.
 - `tests/helpers/page-query-fixture.mjs` y `tests/helpers/server-page-fixtures.mjs`: thenables de consulta y datos sintéticos; no ejecutan SQL ni contactan proveedores. No equivalen a comprobar RLS real.
 - `scripts/compare-server-pages.mjs`: cuatro comparaciones opcionales de HTML, props, filas y dependencias contra un árbol anterior suministrado por el operador; no forma parte del CI automático.
 
@@ -52,25 +52,31 @@ node --experimental-strip-types --test --test-concurrency=2 \
   tests/garciloga-visual-2-1-responsive.test.mjs
 ```
 
-Resultado final: nueve archivos PASS. El caso contractual y la independencia de firmas se comprobaron en la ejecución focalizada final. Dos expectativas estáticas antiguas buscaban literalmente `await createAdminSupabase()` y `const pendingPractices=...`; se adaptaron a Promise.all, conservando el predicado de autorización y reforzando que todas las lecturas administrativas ocurran después del guard. No se eliminó ningún control.
+Resultado final: nueve archivos PASS. También pasan cuatro archivos del motor de asistencia: time-tracking-engine, time-tracking-navigation, time-tracking-config y mx-attendance-compliance. El caso contractual y la independencia de firmas se comprobaron en la ejecución focalizada final. Dos expectativas estáticas antiguas buscaban literalmente `await createAdminSupabase()` y `const pendingPractices=...`; se adaptaron a Promise.all, conservando el predicado de autorización y reforzando que todas las lecturas administrativas ocurran después del guard. No se eliminó ningún control.
 
 Reproducción de la comparación local:
 
 ```sh
 task_baseline=$(mktemp -d /tmp/garciloga-pages-before.XXXXXX)
-git archive 5efa36d | tar -x -C "$task_baseline"
+git archive b926d3c | tar -x -C "$task_baseline"
 GARCILOGA_PAGE_BASELINE_ROOT="$task_baseline" node scripts/compare-server-pages.mjs
 ```
 
-Se usó una copia aislada de `08ea763`; se comprobó con Git que los tres archivos eran idénticos a `5efa36d`. Las cuatro comparaciones finales pasan. El primer prototipo intentó invocar Git desde Node y encontró EPERM en el sandbox; se separó la preparación externa del árbol de la prueba, sin requerir Git histórico en el CI ni ampliar permisos del test.
+La primera comparación usó una copia aislada de `08ea763`, equivalente a `5efa36d` en los tres archivos. La comparación final usa `b926d3c` e incluye los componentes nuevos de #687; las cuatro comparaciones pasan. El primer prototipo intentó invocar Git desde Node y encontró EPERM en el sandbox; se separó la preparación externa del árbol de la prueba, sin requerir Git histórico en el CI ni ampliar permisos del test.
 
-- Build final PASS: compilación, TypeScript y **315/315 páginas estáticas**, salida 0. `npm exec --ignore-scripts -- next build`, heap local 6 GB, dos workers y los placeholders existentes del CI. Fuente funcional sin cambios durante el build final. Hubo un build anterior aprobado, seguido por la mejora de independencia de firmas y un segundo build completo aprobado.
-- Semgrep estricto final PASS: seis reglas sobre **2.281 archivos**, cero hallazgos/errores.
-- Scanner focalizado sobre los **42 archivos** del PR: PASS, cero alertas pendientes con exclusiones/allowlist originales, sin modificarlas. El scanner global previo sigue FAIL: 4.277 alertas en main y tres adicionales en catálogos públicos generados de la rama; no se declara saneado ese conjunto ni se repite una auditoría global sin cambios relevantes.
+- Build final PASS: compilación, TypeScript y **315/315 páginas estáticas**, salida 0. `npm exec --ignore-scripts -- next build`, heap local 6 GB, dos workers y los placeholders existentes del CI. Fuente funcional sin cambios durante el build final. Se completaron dos builds antes de la sincronización; el resultado aquí indicado corresponde al build completo posterior a #687.
+- Semgrep estricto final PASS: seis reglas sobre **2.289 archivos**, cero hallazgos/errores.
+- Scanner focalizado sobre los **42 archivos** del PR: PASS, cero alertas pendientes con exclusiones/allowlist originales, sin modificarlas. El scanner global histórico contra `08ea763` dio FAIL: 4.277 alertas en esa base y tres adicionales en catálogos públicos generados de la rama; no es un recuento de la nueva base `b926d3c`; no se declara saneado ese conjunto ni se repite una auditoría global sin cambios relevantes.
 - `git diff --check`: PASS.
 - Workflow de seguridad y comprobaciones automáticas permitidas intactos. La revisión YAML del conjunto de rutas modificadas no encontró pasos de navegador que se ejecuten automáticamente para este PR. No se ejecutó Playwright ni E2E y no se despacharon workflows manuales.
 
 Se revisó también la carga existente: Next ya optimiza lucide-react por defecto; el recorrido del simulador ya usa dynamic import y los motores de código ya se montan al ejecutar. Los PNG públicos más grandes son iconos PWA de unos 14 KB. No se duplican esas optimizaciones ni se cambia el formato de iconos/logotipos sin una mejora justificada. **No se afirma reducción nueva de JavaScript, INP, LCP o CLS.**
+
+## Compatibilidad con #687
+
+Se conservan el formulario de solicitud de horas extra y el editor de aprobadores. La lectura administrativa nueva de tt_approval_settings se ejecuta dentro de Promise.all, después del guard y con el mismo filtro de organización; una prueba retiene esa consulta y comprueba que las otras diez ya comenzaron. Administradores mantienen 11 consultas, ahora sin esa espera secuencial inicial.
+
+Consulta de catálogos de producción, sin leer registros empresariales ni ejecutar DDL: existen la tabla y las tres funciones principales de horas extra; los cuerpos de las funciones coinciden con la última migración del repositorio. Las tres versiones esperadas no figuran con esos identificadores en el historial. Esto requiere reconciliación de historial/esquema antes de reaplicar SQL; no certifica todas las columnas, triggers ni el comportamiento productivo. No se aplicaron migraciones. Vercel mostró un deployment de producción READY de `b926d3c`, procedente de #687, no de este trabajo.
 
 ## Estado y avance
 
