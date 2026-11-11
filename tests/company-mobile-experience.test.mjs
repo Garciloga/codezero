@@ -67,7 +67,8 @@ test('profile and enterprise settings show the same control only to a company ow
  const settings=read('app/teams/[organizationId]/settings/page.tsx');
  const component=read('app/components/enterprise/company-mobile-mode-setting.tsx');
  assert.match(profile,/\["owner","admin"\].includes\(org.role\)/);
- assert.match(profile,/readCompanyMobileExperience\(supabase,org.organization_id\)/);
+ assert.match(profile,/readCompanyMobileExperiences\(supabase,companyAdminChoices\.map\(org=>org\.organization_id\)\)/);
+ assert.match(profile,/mobileModes\.get\(org\.organization_id\)\?\?'classic'/);
  assert.match(profile,/returnTo="profile"/);
  assert.match(settings,/session.manager&&<div id="experiencia-movil"/);
  assert.match(settings,/readCompanyMobileExperience\(session.supabase,org\)/);
