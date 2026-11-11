@@ -34,7 +34,9 @@ EXPLAIN representativo de la primera página usa `organizations_crm_page_idx`, 0
 - PASS: 24 regresiones CRM en seis archivos ejecutados directamente con Node.
 - PASS: navegador Chromium escritorio/Pixel 7 emulado × claro/oscuro, 4/4 combinaciones; navegación Resumen/Pipeline/Actividad/Empresas y segunda página de Empresas, con contrato, Talent y oportunidad correctos.
 - PASS: typecheck independiente final. Typecheck inicial FAIL por dos parámetros implícitos `any` del validador: corregidos con guardia de `unknown` y tipo explícito. El primer build se interrumpió al detectar ese fallo para repetirlo sobre la fuente corregida; no se cuenta como aprobado.
-- Pendiente al preparar el PR: resultado final del build completo y CI remoto. El código de aplicación no se modifica durante el build final.
+- PASS: build Next completo final, exit 0: compilación, tipos y generación de páginas. El código de aplicación permaneció fijo durante ese build; después solo se completó este informe. Se usaron placeholders CI y `--ignore-scripts`, sin prebuild integral ni `npm test` global.
+- CI del código 7b34046: workflow Talent [42956047955](https://github.com/Garciloga/codezero/actions/runs/42956047955) FAIL, job «Static contract and TypeScript» sin pasos disponibles; recorrido autenticado SKIPPED. Logs del job 130311285210 devuelven 404 BlobNotFound; causa sin determinar. Commit statuses vacío no acredita CI aprobada. No se relanzan workflows ni se espera indefinidamente a Actions.
+- PASS local de los comandos estáticos pertinentes de ese workflow: `node --check scripts/qa/talent-employer-e2e-bootstrap.mjs` y veinte pruebas de `talent-employer-first`, `talent-employer-evidence-billing`, `talent-employer-360`, ejecutadas directamente. Con el typecheck aprobado no se reproduce localmente el fallo remoto; no se infiere su causa ni se declara reparada Actions. No se ejecutó el bootstrap ni se provisionaron fixtures remotas.
 
 Comandos reproducibles:
 
@@ -54,7 +56,7 @@ Solo Empresas usa esta paginación. Las consultas de organizaciones y servicios 
 
 El índice añade espacio y trabajo en escrituras; CREATE INDEX estándar puede bloquear escrituras durante su construcción. Validar tamaño/ventana antes de cualquier liberación aprobada. Debe aplicarse/verificarse la migración antes de activar este código; RPC ausente falla visiblemente. Ninguna migración de este bloque se aplicó a QA o producción.
 
-Pendientes: CI remoto, QA autenticada multirol/multiempresa, E2E Next, Android real y objetivos INP ≤ 200 ms/LCP ≤ 2,5 s con condiciones y evidencia reales. No se declara función desplegada, terminada ni certificada.
+Pendientes: diagnóstico/resolución del fallo CI remoto, QA autenticada multirol/multiempresa, E2E Next, Android real y objetivos INP ≤ 200 ms/LCP ≤ 2,5 s con condiciones y evidencia reales. No se declara función desplegada, terminada ni certificada.
 
 Rollback: revertir primero el código de este bloque al padre #682 (restaura la consulta global anterior con su limitación). Después, sin consumidores, retirar `crm_company_page(bigint)` y `organizations_crm_page_idx`. No hay datos ni políticas que restaurar; retirar solo la función con el código nuevo activo rompe Empresas.
 
