@@ -7,6 +7,7 @@ import { asistenciaContext, BUCKET_LABEL, EXCEPTION_LABEL, fmtMinutes, PUNCH_LAB
 import { Checada } from "./checada";
 import { CorrectionForm } from "./correction-form";
 import { SignPeriod } from "./sign-period";
+import { OvertimeRequest } from "./overtime-request";
 import s from "./asistencia.module.css";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +71,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
         <section className={s.panel}><h2>Fuera de la vigencia del contrato</h2>
           <p>No es posible iniciar una jornada antes del ingreso o después de la finalización laboral. Consulta tu historial o solicita la revisión del contrato.</p>
         </section>}
+      {ctx.canEditTimeTracking && canClockIn && <OvertimeRequest organizationId={organizationId} />}
       <div className={s.grid2}>
         <section className={s.panel} aria-labelledby="dias">
           <h2 id="dias">Últimos 14 días</h2>

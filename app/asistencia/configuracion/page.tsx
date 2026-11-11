@@ -1,4 +1,6 @@
 import Link from "next/link";
+import {createAdminSupabase} from "../../../lib/admin";
+import {OvertimeApprovalSettings} from "./overtime-approval-settings";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
 import { resolvePolicy } from "../../../lib/time-tracking/policy";
@@ -21,6 +23,11 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
   const { supabase, organizationId: org, isAdmin } = ctx;
+  const {data:approvalSettings}=isAdmin
+    ?await createAdminSupabase().from("tt_approval_settings")
+      .select("overtime_stages,leave_stages,weekly_overtime_limit_minutes,warning_percent")
+      .eq("organization_id",org).maybeSingle()
+    :{data:null};
   const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }] = await Promise.all([
     supabase.from("tt_organization_settings").select("default_timezone,currency,week_starts_on,payroll_frequency,critical_no_show_minutes").eq("organization_id", org).maybeSingle(),
     supabase.from("tt_branches").select("id,code,name,timezone,currency,active").eq("organization_id", org).order("name"),
@@ -41,7 +48,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const patchOf = (p: Record<string, unknown>): PolicyPatch => Object.fromEntries(Object.entries(POLICY_COLUMNS).map(([g, c]) => [g, p[c]]).filter(([, v]) => v && Object.keys(v as object).length));
   const d = formDefaults(resolvePolicy(editing ? [{ level: "ORGANIZATION", base: editing.base_preset ?? "MX_LFT", patch: patchOf(editing) }] : [], (editing?.base_preset as "MX_LFT") ?? "MX_LFT").policy);
   const fmt = (iso: string) => new Date(iso).toLocaleString("es-MX", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const nav = isAdmin ? [["ajustes", "Empresa"], ["sucursales", "Sucursales"], ["proyectos", "Proyectos"], ["empleados", "Empleados"], ["geocercas", "Geocercas"], ["festivos", "Festivos"], ["politicas", "Políticas"], ["turnos", "Turnos"]] : [["turnos", "Turnos"]];
+  const nav = isAdmin ? [["ajustes", "Empresa"], ["sucursales", "Sucursales"], ["proyectos", "Proyectos"], ["empleados", "Empleados"], ["geocercas", "Geocercas"], ["festivos", "Festivos"], ["politicas", "Políticas"], ["aprobaciones", "Aprobaciones y alertas"], ["turnos", "Turnos"]] : [["turnos", "Turnos"]];
 
   return (
     <main className={s.page}>
@@ -228,6 +235,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
         </section>
       </>}
 
+      {isAdmin && <OvertimeApprovalSettings organizationId={org}
+        members={(members??[]).map(m=>({user_id:m.user_id,display_name:m.display_name,role:m.role}))}
+        initial={approvalSettings}/>}
       <section id="turnos" className={s.panel}><h2>Turnos programados</h2>
         <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Inicio</th><th>Fin</th><th>Puesto</th><th></th></tr></thead><tbody>
           {(shifts ?? []).map(t => <tr key={t.id}><td>{empName.get(t.employee_id)}{t.is_critical ? <span className={`${s.badge} ${s.sevHIGH}`}> crítico</span> : null}</td><td>{fmt(t.start_utc)}</td><td>{fmt(t.end_utc)}</td><td>{t.role ?? "—"}</td><td>{t.status === "SCHEDULED" ? <CancelShift organizationId={org} id={t.id} /> : <span className={s.badge}>{t.status === "OPEN_FOR_COVERAGE" ? "En cobertura" : t.status}</span>}</td></tr>)}
