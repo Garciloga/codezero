@@ -3,6 +3,8 @@
 Base revisada: `main` `08ea763b4e044098caf14c4b2fce5e99dc32f96b`.
 Rama de trabajo: `perf/navigation-search-index`. Esta entrega no certifica producción.
 
+Estado de entrega: [PR #686](https://github.com/Garciloga/codezero/pull/686), borrador; no está en main ni en producción. Commits funcionales `aa1aaea` (búsqueda), `ab44636` (contexto) y `6116793` (automatización). Build y pruebas locales corresponden a esos archivos funcionales.
+
 ## Inventario y dependencias
 
 - Revisados #677, #678, #680 y los bloques #681–#684 consolidados en #677.
@@ -40,11 +42,21 @@ Cinco casos con mocks ejecutan la función real: concurrencia controlada mediant
 
 ## Bloque 3: entrega sin E2E automáticas
 
-Archivos: `.github/workflows/ci.yml`, `.github/workflows/release-certification.yml`.
+Archivos: `.github/workflows/ci.yml`, `.github/workflows/release-certification.yml` y workflows Talent 05, 09, candidate, commercial 11 e integration 12.
 
 El job de navegadores del CI queda condicionado a ejecución manual con opción explícita desactivada por defecto. El colector mixto de certificación queda manual, pues incluye navegador. El job automático de build/unitarias/base local y el workflow de seguridad permanecen intactos. No se modifica la lógica de certificación para convertir evidencia omitida en aprobada. No se ejecuta ni configura Playwright, no se instalan navegadores, no se crean cuentas ni claves.
 
 Validación: lectura YAML con PyYAML 6.0.3; comprobación de eventos y condiciones; pruebas existentes de certificación. No se han despachado workflows manuales. Las comprobaciones específicas de otros módulos conservan su configuración; esta rama no cambia sus rutas de activación.
+
+Las correcciones de parseo TSX descritas abajo también activan cinco workflows Talent. Se condicionaron exclusivamente sus trece pasos de herramientas/navegador a ejecución manual, conservando automáticamente sus pruebas unitarias, SQL, RLS, tipos y build. Talent 09 obtiene el evento manual que antes no tenía. No se ejecutó ninguno de esos pasos de navegador.
+
+## Bloque 4: completar el escaneo estático sin cambiar la aplicación
+
+Archivos: `app/components/client-demo-suite-showcase.tsx`, `app/talent/inteligencia/page.tsx`, `app/talent/on-demand/page.tsx`.
+
+Cuatro ampersands literales provocaban `PartialParsing` en Semgrep. Se codifican como entidades JSX equivalentes. Se comprobó igualdad exacta de la salida JavaScript de `typescript.transpileModule` antes/después en cada archivo: mismos textos, href y comportamiento. No hay mejora de velocidad atribuida a este ajuste; permite completar el control estático sin excluir archivos ni relajar reglas. Pasaron cinco archivos de regresión de Talent/demo ejecutados directamente, sin navegador.
+
+Revisión React aplicada: hooks incondicionales y dependencias completas en búsqueda, sin efectos nuevos, índice por props sin estado global compartido, identidad/orden de resultados y accesibilidad conservados. Las otras tres ediciones TSX tienen JavaScript emitido idéntico; no agregan componentes, renders o efectos.
 
 ## Validación transversal
 
@@ -52,10 +64,16 @@ Validación: lectura YAML con PyYAML 6.0.3; comprobación de eventos y condicion
 - PASS: TypeScript con `NODE_OPTIONS=--max-old-space-size=6144 npm run typecheck`. El primer intento agotó el heap predeterminado de unos 2 GB; no fue un error de tipos.
 - PASS: `git diff --check`.
 - PASS con observaciones: `npm ls --depth=0`; dependencias declaradas presentes, dos paquetes auxiliares opcionales reportados como extraneous por npm (`@emnapi/runtime`, `@img/sharp-wasm32`). No se alteraron manifiesto ni lockfile.
+- PASS: `npm audit --json`, cero vulnerabilidades en todas las severidades reportadas.
 - Scanner de secretos inicial no disponible: `scripts/security-secrets.py` requiere `detect-secrets`, ausente en ese intento. No se declara aprobado ese intento.
 - Primera compilación falló por ausencia de catálogos generados de traducción; se ejecutó `node --experimental-strip-types scripts/localization-sections.mjs`. El cambio derivado en el informe de tamaños se descartó; los catálogos son artefactos ignorados.
-- PASS: build completo posterior, compilación Turbopack, comprobación de tipos y 315/315 páginas estáticas generadas, salida 0. Ejecutado directamente con `npm exec --ignore-scripts -- next build`, heap local de 6 GB, dos workers y los valores ficticios ya usados por CI. No ejecuta el prebuild agregado; las pruebas focalizadas se invocan por separado. No se solicitan secretos. Los archivos funcionales permanecieron sin cambios durante este build; posteriormente solo se editaron workflows/documentación.
+- PASS: build completo posterior, compilación Turbopack, comprobación de tipos y 315/315 páginas estáticas generadas, salida 0. Ejecutado directamente con `npm exec --ignore-scripts -- next build`, heap local de 6 GB, dos workers y los valores ficticios ya usados por CI. No ejecuta el prebuild agregado; las pruebas focalizadas se invocan por separado. No se solicitan secretos. Los archivos funcionales permanecieron sin cambios durante este build; después se editaron workflows/documentación y las cuatro entidades JSX con igualdad exacta de JavaScript emitido, comprobada por archivo. No se atribuye un segundo build completo a esos ajustes posteriores.
 - E2E/Playwright: NO EJECUTADOS, fuera del alcance de aceptación de esta entrega.
+- PASS: Semgrep 1.179.0 estricto sobre los tres archivos funcionales modificados, cero hallazgos y cero errores, salida 0. El primer arranque falló porque intentó escribir ajustes en el home de solo lectura; se repitió dirigiendo sus ajustes/log a `/tmp`, sin cambiar HOME ni las reglas.
+- PASS FINAL: Semgrep estricto global sobre app/lib, seis reglas y 2.281 archivos, cero hallazgos y cero errores, salida 0. La pasada anterior devolvió salida 3 por los ampersands de los tres archivos descritos arriba; se conservó `--strict` y se corrigió el parseo sin cambios de JS emitido.
+- FAIL: scanner global de secretos terminado con 4.280 alertas potenciales no aceptadas por la lista existente; los valores no se imprimieron ni se contactaron proveedores. No son 4.280 credenciales confirmadas: hay documentación, hashes y fixtures, pero el conjunto no se ha clasificado. No se amplió la allowlist, no se modificó el scanner y no se declara aprobado.
+- PASS focalizado: escaneo de los 19 archivos de la rama, usando exactamente la exclusión de placeholders y la allowlist existentes del repositorio, cero alertas no revisadas. El resultado focalizado no convierte el FAIL global en PASS.
+- CI remoto sobre `2f29a26`: [build run 43017214039](https://github.com/Garciloga/codezero/actions/runs/43017214039) y [security run 43017215104](https://github.com/Garciloga/codezero/actions/runs/43017215104) FAIL con pasos ausentes. Job de navegadores SKIPPED. La descarga del log de seguridad devolvió `404 BlobNotFound`; causa actual no determinada. No se relanzaron workflows ni se modificó facturación. Los reportes anteriores de #677 mencionan límites de gasto, pero no se presume que expliquen estos fallos actuales.
 
 ## Plan concreto y avance
 
@@ -87,5 +105,7 @@ El avance se calcula sobre estas veinte unidades de desarrollo, sin E2E; no equi
 ## Riesgos y reversión
 
 No se certifica interacción real en Android físico, sesiones productivas, latencia de Supabase ni los objetivos Web Vitals. No se realizaron cambios comerciales, de seguridad o de diseño. Las pruebas locales con mocks no sustituyen aceptación productiva.
+
+El merge y el despliegue de esta rama permanecen pendientes por comprobaciones críticas remotas fallidas sin diagnóstico completo y por las alertas globales del scanner de secretos, no por omisión de E2E. No se deshabilitan controles ni se presenta un fallo como resultado satisfactorio. No se encontró un despliegue Vercel para la rama al revisar después del push; producción conserva el deployment anterior registrado arriba.
 
 Reversión de los bloques nuevos: revertir sus commits de aplicación/automatización. No requieren restaurar datos, ejecutar SQL ni cambiar servicios. No retirar RPC de #677 ni aplicar sus migraciones como parte de esta rama.
