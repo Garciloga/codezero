@@ -172,7 +172,7 @@ begin
     where m.organization_id=p_org and m.user_id=manager_id and m.active
       and m.role in ('owner','admin','manager','supervisor') and m.user_id<>p_actor;
    if reviewer is null then
-     kind:='HR_ADMIN';
+     raise exception 'OVERTIME_DIRECT_MANAGER_NOT_CONFIGURED' using errcode='23514';
    end if;
   elsif kind='NAMED_APPROVER' then reviewer:=substring(item from 6)::uuid; end if;
   insert into public.tt_overtime_approval_steps(organization_id,request_id,stage_number,
@@ -279,7 +279,7 @@ begin
    where r.organization_id=t and r.status='PENDING' and e.user_id is distinct from a
     and (
       (s.approver_role='HR_ADMIN' and role_name in ('owner','admin'))
-      or (s.approver_role='NAMED_APPROVER' and s.approver_actor_id=a)
+      or (s.approver_role='NAMED_APPROVER' and s.approver_actor_id=a and role_name in ('owner','admin','manager','supervisor'))
       or (s.approver_role='DIRECT_MANAGER' and s.approver_actor_id=a and worker.active and worker.reports_to=a)
     ) order by r.created_at limit greatest(1,least(max_rows,200))
  ) q;
@@ -322,7 +322,8 @@ begin
     where m.organization_id=new.tenant_id and m.user_id=manager_user
       and m.active and m.role in ('owner','admin','manager','supervisor')
       and m.user_id<>emp_user;
-    if stage_actor is null then stage_role:='HR_ADMIN';end if;
+    if stage_actor is null then
+      raise exception 'LEAVE_DIRECT_MANAGER_NOT_CONFIGURED' using errcode='23514';end if;
    elsif stage_role='NAMED_APPROVER' then stage_actor:=substring(stage_item from 6)::uuid;end if;
    insert into public.leave_approval_steps(tenant_id,request_id,stage_number,approver_role,approver_actor_id,status)
     values(new.tenant_id,new.id,stage_count,stage_role,stage_actor,
@@ -406,7 +407,8 @@ begin
      not codezero_private.leave_can_act_for_manager_step(p_tenant,s.id,p_actor)
    then raise exception 'LEAVE_APPROVER_NOT_ASSIGNED' using errcode='42501';end if;
  elsif s.approver_role='NAMED_APPROVER' then
-   if s.approver_actor_id is distinct from p_actor then
+   if s.approver_actor_id is distinct from p_actor or
+     member_role not in ('owner','admin','manager','supervisor') then
     raise exception 'LEAVE_APPROVER_NOT_ASSIGNED' using errcode='42501';end if;
  elsif s.approver_role='HR_ADMIN' then
    if member_role not in ('owner','admin') then
