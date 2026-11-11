@@ -1,5 +1,7 @@
 # P0 · Bloque 4 · Oportunidades vinculadas en Empresas
 
+> Informe histórico. Estado consolidado y nombres vigentes de migraciones: [aceptación del #677](P0-CONSOLIDATED-ACCEPTANCE.md).
+
 2026-11-11. Rama incremental sobre #681 (b59e5f4), dependiente de #677; independiente del bloque offline #679. Sin merge, despliegue, DDL remoto, servicios nuevos ni acciones comerciales.
 
 ## Diagnóstico

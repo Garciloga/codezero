@@ -1,5 +1,7 @@
 # P0 · Bloque 6 · Actividad correcta por cuenta y reintento efectivo
 
+> Informe histórico. Estado consolidado y nombres vigentes de migraciones: [aceptación del #677](P0-CONSOLIDATED-ACCEPTANCE.md).
+
 2026-11-11. Base #683, 3ff1892; main fe45a31 y PR abiertos revisados, sin cambios nuevos de main. Dependiente de la pila #683/#682/#681/#677. Sin merge, despliegue, DDL remoto, servicios nuevos ni acciones comerciales.
 
 ## Diagnóstico y cambios

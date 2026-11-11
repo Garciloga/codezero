@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {build} from 'esbuild';
-const migration=readFileSync('supabase/migrations/20261111034928_harkat_company_page.sql','utf8');
+const migration=readFileSync('supabase/migrations/20261111101301_harkat_company_page.sql','utf8');
 const page=async(db,n)=>(await db.query('select crm_company_page($1) as data',[n])).rows[0].data;
 async function fixture(size=1203){
  const db=new PGlite();

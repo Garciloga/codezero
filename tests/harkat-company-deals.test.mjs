@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {build} from 'esbuild';
 import {createFixture,id,legacyRows,legacySql} from './helpers/harkat-overview-fixture.mjs';
-const migration=readFileSync('supabase/migrations/20261111033436_harkat_company_deals.sql','utf8');
+const migration=readFileSync('supabase/migrations/20261111101252_harkat_company_deals.sql','utf8');
 const load=async(db,ids)=>(await db.query('select crm_company_deals($1::uuid[]) as data',[ids])).rows[0].data;
 test('server loader rejects malformed or unrelated rows, deduplicates requests and retains no response cache',async()=>{
  const result=await build({entryPoints:['lib/crm-company-deals.ts'],bundle:true,write:false,platform:'node',format:'cjs',external:['server-only']});

@@ -1,5 +1,7 @@
 # P0 · Bloque 3 · Harkat resumen, pipeline y actividad
 
+> Informe histórico. Estado consolidado y nombres vigentes de migraciones: [aceptación del #677](P0-CONSOLIDATED-ACCEPTANCE.md).
+
 Fecha: 2026-11-11. Sin despliegue, merge, DDL remoto, envío comercial ni servicios nuevos.
 
 ## Diagnóstico y alcance

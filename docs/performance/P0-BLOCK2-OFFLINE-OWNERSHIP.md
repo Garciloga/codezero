@@ -1,5 +1,7 @@
 # Garciloga P0 — bloque 2: propiedad y recuperación de captura offline
 
+> Informe histórico. Estado consolidado y nombres vigentes de migraciones: [aceptación del #677](P0-CONSOLIDATED-ACCEPTANCE.md).
+
 Base: `main` e2474aa contrastado el 10 noviembre, más el bloque 1 del PR #677 (4e9257b). Rama de trabajo `fix/clock-offline-ownership-p0-20261110`; PR incremental con base en la rama de #677. PR borrador #679: https://github.com/Garciloga/codezero/pull/679. Sin merge, despliegue, migraciones remotas ni cambios comerciales.
 
 ## Diagnóstico

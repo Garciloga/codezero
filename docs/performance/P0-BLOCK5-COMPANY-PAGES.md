@@ -1,5 +1,7 @@
 # P0 · Bloque 5 · Empresas paginadas y servicios acotados
 
+> Informe histórico. Estado consolidado y nombres vigentes de migraciones: [aceptación del #677](P0-CONSOLIDATED-ACCEPTANCE.md).
+
 2026-11-11. Rama sobre #682, e56ff4b; depende de #681 y #677. main fe45a31 y los PR recientes/abiertos se revisaron antes de implementar. No hay cambios nuevos de main respecto al análisis anterior. Sin merge, despliegue, DDL remoto, servicios nuevos ni acciones comerciales.
 
 ## Diagnóstico e implementación

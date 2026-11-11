@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {filterCrmRows} from '../lib/crm-workspace.ts';
-const migration=readFileSync(new URL('../supabase/migrations/20261110225126_harkat_account_page.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../supabase/migrations/20261111101237_harkat_account_page.sql',import.meta.url),'utf8');
 const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const stages=['lead','contacting','contacted','qualified','demo','proposal','negotiation','nurture','on_hold','won','lost'];
 const rows=Array.from({length:2362},(_,i)=>({id:uuid(i+1),name:`Empresa ${i+1}`,stage:stages[i%11],source:i%2?'web':'outbound',organization_id:null,expected_seats:5,expected_mxn_cents:10000,next_step:null,next_step_at:null,lost_reason:null,updated_at:'2026-11-10T00:00:00+00:00',closed_at:null,crm_contacts:[{full_name:i===2100?'Ángela Muñoz':'Persona',email:`p${i}@example.test`,phone:i===2101?'%_\\12345678':null}]})).reverse();

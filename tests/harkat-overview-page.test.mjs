@@ -49,7 +49,7 @@ function context(db,{role='owner',support=false,rpcError=false,organizations=[],
 }
 async function seedAccountActivity(db){
  await db.exec('create table crm_contacts(account_id uuid,full_name text,email text,phone text)');
- await db.exec(readFileSync('supabase/migrations/20261110225126_harkat_account_page.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/20261111101237_harkat_account_page.sql','utf8'));
  await db.exec(`create table crm_activities(id uuid primary key,account_id uuid,kind text,body text,created_at timestamptz);
  create index crm_activities_account_idx on crm_activities(account_id,created_at desc);
  insert into crm_activities select ('00000000-0000-4000-8000-'||lpad((30000+i)::text,12,'0'))::uuid,
@@ -61,7 +61,7 @@ async function seedCompanies(db,rows){
  await db.exec('create table if not exists organizations(id uuid primary key,name text not null,active boolean not null,created_at timestamptz not null);truncate organizations');
  await db.query('insert into organizations select x.* from jsonb_populate_recordset(null::organizations,$1)x',[JSON.stringify(rows)]);
  const exists=(await db.query("select to_regprocedure('crm_company_page(bigint)') as fn")).rows[0].fn;
- if(!exists)await db.exec(readFileSync('supabase/migrations/20261111034928_harkat_company_page.sql','utf8'));
+ if(!exists)await db.exec(readFileSync('supabase/migrations/20261111101301_harkat_company_page.sql','utf8'));
 }
 async function render(db,params={},options={}){const ctx=context(db,options);return {ctx,html:renderToStaticMarkup(await CrmPage({searchParams:Promise.resolve(params)}))};}
 test('actual page consumes bounded SQL projections and preserves archived reference names',async()=>{
@@ -94,7 +94,7 @@ test('page authorization precedes privileged clients; unavailable aggregate neve
 test('desktop/mobile HTML navigation preserves counts and page access; synthetic auth, not Next hydration E2E',{skip:process.env.HARKAT_OVERVIEW_BROWSER!=='1'},async()=>{
  const {chromium,devices}=await import('playwright');const {createServer}=await import('node:http');
  const db=await createFixture(310);let browser;
- await db.exec(readFileSync('supabase/migrations/20261111033436_harkat_company_deals.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/20261111101252_harkat_company_deals.sql','utf8'));
  await db.query('update crm_accounts set organization_id=$1 where id=$2',[id(900),id(7)]);
  const companyOptions={organizations:[{id:id(900),name:'Cliente QA',active:true,created_at:'2026-11-01T00:00:00Z'}],contracts:[{organization_id:id(900),plan_name:'Plan QA',seat_limit:25,active:true,valid_until:null}]};
  await db.exec("update crm_accounts set next_step_at='2026-11-10T00:00:00Z' where stage in ('lead','contacting')");
@@ -162,7 +162,7 @@ test('desktop/mobile HTML navigation preserves counts and page access; synthetic
 test('Empresas renders only the latest linked deal, including archives, without full CRM reads',async()=>{
  const db=await createFixture(310);
  try{
-  await db.exec(readFileSync('supabase/migrations/20261111033436_harkat_company_deals.sql','utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261111101252_harkat_company_deals.sql','utf8'));
   await db.query('update crm_accounts set organization_id=$1 where id=any($2::uuid[])',[id(900),[id(6),id(7)]]);
   await db.query('update crm_accounts set updated_at=$1 where id=any($2::uuid[])',['2026-11-11T12:00:00Z',[id(6),id(7)]]);
   const options={organizations:[{id:id(900),name:'Cliente QA',active:true,created_at:'2026-11-01T00:00:00Z'},{id:id(901),name:'Sin oportunidad',active:false,created_at:'2026-11-01T00:00:00Z'}],contracts:[{organization_id:id(900),plan_name:'Plan QA',seat_limit:25,valid_until:null,active:true}]};
@@ -187,7 +187,7 @@ test('Empresas renders only the latest linked deal, including archives, without 
 test('Empresas reaches company 1203 with only page-scoped services and links, preserving Talent off/on',async()=>{
  const db=await createFixture(10);
  try{
-  await db.exec(readFileSync('supabase/migrations/20261111033436_harkat_company_deals.sql','utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261111101252_harkat_company_deals.sql','utf8'));
   const organizations=Array.from({length:1203},(_,i)=>({id:id(20000+i),name:'Compañía '+String(i).padStart(5,'0'),active:i%2===0,created_at:'2026-11-01T00:00:00Z'}));
   await seedCompanies(db,organizations);
   const last=organizations.at(-1);await db.query('update crm_accounts set organization_id=$1 where id=$2',[last.id,id(7)]);
