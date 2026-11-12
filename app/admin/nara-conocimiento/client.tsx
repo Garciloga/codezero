@@ -9,7 +9,7 @@ type Status={
 };
 type Batch={
   discovered:number;visited:number;indexed:number;failures:number;
-  failedUrls:string[];added:number;updated:number;unchanged:number;
+  failedUrls:string[];skipped:number;skippedUrls:string[];added:number;updated:number;unchanged:number;
   nextOffset:number|null;batchFinished:boolean;fullCoverageVerified:boolean;
 };
 type Audit={
@@ -107,8 +107,8 @@ export default function NativeSiteKnowledgeAdmin(){
       {batch&&<div className={styles.receipt} role="status">
         <h3>Último lote</h3>
         <p>Páginas descubiertas en el sitemap: <strong>{batch.discovered}</strong>. Revisadas: <strong>{batch.visited}</strong>. Indexadas: <strong>{batch.indexed}</strong>.</p>
-        <p>Nuevas: {batch.added}. Actualizadas: {batch.updated}. Sin cambios: {batch.unchanged}. Errores: {batch.failures}.</p>
-        {batch.failures>0&&<p>Algunas páginas no pudieron leerse; no se consideran aprendidas.</p>}
+        <p>Nuevas: {batch.added}. Actualizadas: {batch.updated}. Sin cambios: {batch.unchanged}. Errores: {batch.failures}. Páginas no indexables: {batch.skipped}.</p>
+        {(batch.failures>0||batch.skipped>0)&&<p>Algunas páginas no pudieron leerse o no tenían contenido público indexable; no se consideran aprendidas.</p>}
         {batch.nextOffset===null&&<p>Último lote alcanzado. Verifica los errores antes de considerar completa la cobertura.</p>}
       </div>}
     </section>
