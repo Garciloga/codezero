@@ -51,7 +51,9 @@ export async function POST(req:Request){
     !Number.isSafeInteger(batch)||batch<1||batch>8)
     return respond({error:'INVALID_BATCH'},400);
 
-  const discovered=await discoverSitePages();
+  let discovered:string[];
+  try{discovered=await discoverSitePages({strict:true});}
+  catch{return respond({error:'SITEMAP_UNAVAILABLE',complete:false},503);}
   const selected=discovered.slice(offset,offset+batch);
   if(!selected.length)return respond({source:'https://garciloga.com',
     discovered:discovered.length,indexed:0,failures:0,nextOffset:null,complete:true});
