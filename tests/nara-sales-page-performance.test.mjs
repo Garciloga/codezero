@@ -14,7 +14,7 @@ test('archives run alongside accounts and their dependent evidence batches witho
   assert.deepEqual(accounts.map(q => q.range), [[0,199],[200,399]]);
   assert.ok(accounts.every(q => q.columns === 'id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)' && q.filters.some(f => f.column === 'source' && f.value === 'outbound')));
   assert.deepEqual(evidence.map(q => q.filters[0].value.length), [100,100,1]);
-  assert.ok(evidence.every(q => q.columns === 'account_id,metadata' && q.max === 5000));
+  assert.ok(evidence.every(q => q.columns === 'id,account_id,metadata' && q.count === 'exact' && q.range[1] === 4999));
   assert.equal(new Set(evidence.flatMap(q => q.filters[0].value)).size, 201);
   assert.doesNotMatch(html, /Inbound excluded/); assert.match(html, /Activas \(191\)/); assert.match(html, /Archivadas \(10\)/);
 });

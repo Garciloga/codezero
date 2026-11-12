@@ -1,6 +1,7 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
 import {leadEmail,type IntakeRow} from './crm-leads';
+import {readBoundedOffsetRows} from './bounded-offset-rows';
 type Admin=ReturnType<typeof createAdminSupabase>;
 const COLUMNS='id,account_id,channel,origin,company,contact_name,contact_email,contact_phone,product,created_at,repeat_count,account_created';
 export type InboxFilter='all'|'pending'|'read'|'archived'|'everything';
@@ -21,43 +22,20 @@ export async function notifyNewLead(admin:Admin,intakeId:string){
  * Up to 10k records are supported; exports fail closed if this bound is exceeded. */
 export async function loadLeadInbox(admin:Admin,userId:string,filter:InboxFilter,maxVisible=200){
  let stopped=false;
- const stopOnError=(error:unknown):never=>{stopped=true;throw error;};
+ let readFailure:unknown;
+ const stopOnError=(error:unknown):never=>{stopped=true;readFailure=error;throw error;};
+ const checkActive=()=>{if(stopped)throw readFailure;};
  // Pages within each history retain their order; the two read-only histories
  // are independent and use no shared or cross-user cache.
- async function readPages<T>(
-  fetchPage:(from:number,first:boolean)=>PromiseLike<{data:T[]|null;error:unknown;count:number|null}>,
-  key:(row:T)=>unknown,errorCode:string,
- ){
-  const rows:T[]=[],seen=new Set<string>();
-  let expected:number|null=null,truncated=false;
-  while(!stopped){
-   const res=await fetchPage(rows.length,expected===null);
-   if(res.error||!Array.isArray(res.data))throw Error(errorCode);
-   if(expected===null){
-    if(typeof res.count!=='number'||!Number.isSafeInteger(res.count)||res.count<0)throw Error(errorCode);
-    expected=Math.min(res.count,MAX);truncated=res.count>=MAX;
-   }
-   const batch=res.data;
-   if(batch.length>PAGE||rows.length+batch.length>expected||(!batch.length&&rows.length<expected))throw Error(errorCode);
-   for(const row of batch){
-    const id=key(row);
-    if(typeof id!=='string'||!id||seen.has(id))throw Error(errorCode);
-    seen.add(id);
-   }
-   rows.push(...batch);
-   if(rows.length===expected)break;
-  }
-  return {rows,truncated};
- }
- const loadIntakes=()=>readPages<IntakeRow>(
-  (from,first)=>admin.from('crm_lead_intakes').select(COLUMNS,first?{count:'exact'}:undefined)
-   .order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,Math.min(from+PAGE,MAX)-1),
-  row=>row.id,'LEADS_UNAVAILABLE',
+ const loadIntakes=()=>readBoundedOffsetRows<IntakeRow>(
+  (from,to,first)=>admin.from('crm_lead_intakes').select(COLUMNS,first?{count:'exact'}:undefined)
+   .order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to),
+  {maximum:MAX,pageSize:PAGE,key:row=>row.id,errorCode:'LEADS_UNAVAILABLE',checkActive},
  );
- const loadStates=()=>readPages<{intake_id:string;archived_at:string|null}>(
-  (from,first)=>admin.from('crm_lead_intake_reads').select('intake_id,archived_at',first?{count:'exact'}:undefined)
-   .eq('user_id',userId).order('intake_id').range(from,Math.min(from+PAGE,MAX)-1),
-  row=>row.intake_id,'LEAD_STATES_UNAVAILABLE',
+ const loadStates=()=>readBoundedOffsetRows<{intake_id:string;archived_at:string|null}>(
+  (from,to,first)=>admin.from('crm_lead_intake_reads').select('intake_id,archived_at',first?{count:'exact'}:undefined)
+   .eq('user_id',userId).order('intake_id').range(from,to),
+  {maximum:MAX,pageSize:PAGE,key:row=>row.intake_id,errorCode:'LEAD_STATES_UNAVAILABLE',checkActive},
  );
  // A failure still rejects the whole result. Let in-flight reads settle, but
  // stop the peer chain from starting more pages after observing the failure.

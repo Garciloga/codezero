@@ -64,3 +64,5 @@ Se mantienen los errores al alcanzar exactamente 10.000 empresas o entradas de a
 Inventario previo 37/49. Se añade y cierra localmente la tarea concreta 50: eliminar la espera serial entre archivo y la cadena de empresas/evidencias de Nara Sales, con detención de lecturas futuras tras errores. Avance local **38/50 = 76%**; no equivale a porcentaje de despliegue o certificación productiva. No se cuentan pruebas, diagnóstico o E2E como unidades adicionales.
 
 Rollback: revertir el commit funcional. No hay datos o esquema que restaurar.
+
+Continuación: [paginación de evidencias de Nara Sales](PERFORMANCE-20261112-NARA-EVIDENCE-PAGES.md).

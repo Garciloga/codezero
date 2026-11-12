@@ -11,9 +11,9 @@ export function naraSalesPageFixture({file = 'app/admin/nara-sales/page.tsx', ac
     crm_contacts: [{id: id(i + 100001), full_name: [2,3].includes(i % 5) ? null : 'Synthetic person ' + i,
       email: ['direccion','operaciones','rh','info','persona'][i % 5] + '@fixture' + i + '.example', phone: null}]}));
   const notes = people.flatMap((a, i) => [
-    {account_id: a.id, created_at: '2026-11-11T00:00:00Z', metadata: {contact_email: a.crm_contacts[0].email,
+    {id: id(i * 2 + 200001), account_id: a.id, created_at: '2026-11-11T00:00:00Z', metadata: {contact_email: a.crm_contacts[0].email,
       department: ['Dirección general','Operaciones','Recursos humanos',null,'Formación'][i % 5], source_url: 'https://example.com/research'}},
-    {account_id: a.id, created_at: '2025-01-01T00:00:00Z', metadata: {contact_email: a.crm_contacts[0].email, department: 'Logística'}},
+    {id: id(i * 2 + 200002), account_id: a.id, created_at: '2025-01-01T00:00:00Z', metadata: {contact_email: a.crm_contacts[0].email, department: 'Logística'}},
   ]);
   const archived = Array.from({length: archives}, (_, i) => ({account_id: id(i < 10 ? i * 2 + 1 : 10000 + i)}));
   const pending = [], stats = {rounds: 0, admins: 0}, events = [];

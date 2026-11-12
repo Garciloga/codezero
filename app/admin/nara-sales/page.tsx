@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {createAdminSupabase} from '../../../lib/admin';
 import {operationsStaff} from '../../../lib/operations-server';
 import {supportSession} from '../../../lib/support-session';
+import {readBoundedOffsetRows} from '../../../lib/bounded-offset-rows';
 import {suggestContactRole,priorityForReview,CONTACT_ROLE_LABELS} from '../../../lib/nara/sales/contact-role-suggestions';
 import {suggestResearchContact,focusForReview,salesAngleForReview} from '../../../lib/nara/sales/review-queue';
 import './nara-sales.css';
@@ -12,7 +13,7 @@ export const metadata={title:'Nara Sales · Prospectos',robots:{index:false,foll
 
 type Contact= {id:string;full_name:string|null;email:string|null;phone:string|null};
 type Account= {id:string;name:string;stage:string;source:string;next_step:string|null;crm_contacts:Contact[]};
-type Activity= {account_id:string;metadata:Record<string,unknown>};
+type Activity= {id:string;account_id:string;metadata:Record<string,unknown>};
 type Params= {filtro?:string;vista?:string;pagina?:string;import?:string;apollo?:string};
 type Filter='todos'|'prioritarios'|'con_nombre'|'pendientes'|'direccion'|'rh'|'operaciones'|'sin_candidato';
 const FILTERS:ReadonlyArray<{value:Filter;label:string}>=[
@@ -33,7 +34,8 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
  const admin=createAdminSupabase();
  const PAGE=200,MAX=10000;
  let stopped=false;
- const stopOnError=(error:unknown):never=>{stopped=true;throw error;};
+ let readFailure:unknown;
+ const stopOnError=(error:unknown):never=>{stopped=true;readFailure=error;throw error;};
  const loadAccountEvidence=async()=>{
   const accounts:Account[]=[];
   for(let offset=0;!stopped&&offset<MAX;offset+=PAGE){
@@ -49,10 +51,14 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
   const ids=accounts.map(a=>a.id),notes:Activity[]=[];
   for(let i=0;!stopped&&i<ids.length;i+=100){
    const group=ids.slice(i,i+100);
-   const result=await admin.from('crm_activities')
-    .select('account_id,metadata').in('account_id',group).order('created_at',{ascending:false}).limit(5000);
-   if(result.error)throw Error('NARA_SALES_EVIDENCE_UNAVAILABLE');
-   notes.push(...(result.data??[]) as Activity[]);
+   const result=await readBoundedOffsetRows<Activity>(
+    (from,to,first)=>admin.from('crm_activities')
+     .select('id,account_id,metadata',first?{count:'exact'}:undefined).in('account_id',group)
+     .order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to),
+    {maximum:5000,pageSize:5000,key:row=>row.id,errorCode:'NARA_SALES_EVIDENCE_UNAVAILABLE',
+     checkActive:()=>{if(stopped)throw readFailure;}},
+   );
+   notes.push(...result.rows);
   }
   return {accounts,notes};
  };
