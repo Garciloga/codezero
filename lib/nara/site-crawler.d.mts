@@ -7,6 +7,7 @@ export type SiteReadOptions = {fetcher?:typeof fetch;timeoutMs?:number;maxBytes?
 export type SiteScan={
   source:string;scanned:number;indexed:number;exhausted:boolean;truncated:boolean;
   failures:{url:string;reason:string}[];
+  skipped:{url:string;reason:string}[];
   pages:(SiteDocument&{hash:string})[];
 };
 export declare function readSiteResource(url:string,options?:SiteReadOptions):Promise<{
@@ -20,5 +21,6 @@ export declare function reconcileSnapshot(previous:{
   schema:number;source:string;generatedAt:string;complete:boolean;
   coverage:{scanned:number;indexed:number;failed:number;truncated:boolean};
   failures:{url:string;reason:string}[];
+  skipped:{url:string;reason:string}[];
   pages:Array<SiteDocument&{hash:string;firstSeen:string;changedAt:string;checkedAt:string}>;
 };
