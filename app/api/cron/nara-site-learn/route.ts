@@ -39,8 +39,8 @@ export async function GET(request:Request){
       return respond({error:'SOURCE_COVERAGE_UNAVAILABLE'},503);
     const db=createAdminSupabase();
     const result=await db.from('nara_site_pages')
-      .select('url,last_checked_at').limit(1000);
-    if(result.error||!Array.isArray(result.data))
+      .select('url,last_checked_at').order('url').limit(1001);
+    if(result.error||!Array.isArray(result.data)||result.data.length>1000)
       return respond({error:'STORAGE_NOT_READY'},503);
     const selected=planDailySiteSync(sitemap,result.data,4,new Date());
     if(selected.length===0)return respond({
