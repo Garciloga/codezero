@@ -1,5 +1,7 @@
 # Clock In/Out: extracción compatible de las protecciones de #677
 
+Continuación para historial de ciclos de Time Off: [LEAVE-CYCLE-PAGINATION](PERFORMANCE-20261112-LEAVE-CYCLE-PAGINATION.md).
+
 Continúa [DIRECTORY-PAGINATION](PERFORMANCE-20261112-DIRECTORY-PAGINATION.md). Base funcional `f20385a`; main previo `689c74a`; fuente reutilizada #677 `3b95b334`. Se extrae solo la protección de captura/offline. No se incorpora el PR completo, Harkat, sus cuatro migraciones, Login o cambios de bienvenida; #677 no se modifica ni se fusiona.
 
 ## Archivos y compatibilidad

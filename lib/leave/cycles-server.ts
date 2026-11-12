@@ -4,7 +4,19 @@ import {readEmploymentGuard} from "../hr/employment-window-server";
 import {lastCoveredDayInMonth} from "../hr/employment-dates";
 import {cycleForDate,proratedFixedUnits,validateCycleSetting,type CycleSetting,type LeaveCycle} from "./cycles";
 import {isoDate} from "../hr/employee-contracts";
+import {readTimeTrackingRows,TIME_TRACKING_PAGE_SIZE} from "../time-tracking/paged-rows";
 type Admin=ReturnType<typeof createAdminSupabase>;
+function readCycleRows<T>(
+ fetchPage:(after:string|null,first:boolean)=>PromiseLike<{data:T[]|null;error:unknown;count:number|null}>,
+ maximum:number,cursor:(row:T)=>unknown,
+){
+ return readTimeTrackingRows(async(after,first)=>{
+  const result=await fetchPage(after,first);
+  if(!result.error&&first&&typeof result.count==="number"&&result.count>maximum)
+   return {...result,data:null,error:new Error("CYCLE_HISTORY_TOO_LARGE")};
+  return result;
+ },{maximum:maximum+1,cursor,errorCode:"CYCLE_LEDGER_UNAVAILABLE"});
+}
 const MONTH=/^\d{4}-(0[1-9]|1[0-2])$/;
 const monthEnd=(month:string)=>new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10);
 export type LeaveCycleSummary={
@@ -80,15 +92,28 @@ export async function loadLeaveCycleSummary(args:{
   initial.projection={units:proratedFixedUnits(fixed.fixedUnits,cycle,fixed.prorationMethod==="MONTHS"?"MONTHS":"DAYS"),unit};
  }
  const [{data:buckets,error:bucketError},{data:entries,error:ledgerError}]=await Promise.all([
-  admin.from("employee_accrual_buckets")
-   .select("id,effective_from,expires_at,cycle_label").eq("tenant_id",org)
-   .eq("employee_id",employeeId).eq("policy_id",policy.id)
-   .lte("effective_from",cycle.visibleTo).limit(1001),
-  admin.from("leave_ledger_entries")
-   .select("bucket_id,effective_date,transaction_type,units_delta").eq("tenant_id",org)
-   .eq("employee_id",employeeId).eq("policy_id",policy.id)
-   .lte("effective_date",cycle.visibleTo).order("effective_date",{ascending:true}).limit(2501)
+  readCycleRows((after,first)=>{
+   let q=admin.from("employee_accrual_buckets")
+    .select("id,effective_from,expires_at,cycle_label",first?{count:"exact"}:{})
+    .eq("tenant_id",org).eq("employee_id",employeeId).eq("policy_id",policy.id)
+    .lte("effective_from",cycle.visibleTo).order("id").limit(TIME_TRACKING_PAGE_SIZE);
+   if(after!==null)q=q.gt("id",after);return q;
+  },1000,row=>row.id),
+  readCycleRows((after,first)=>{
+   let q=admin.from("leave_ledger_entries")
+    .select("id,bucket_id,effective_date,transaction_type,units_delta",first?{count:"exact"}:{})
+    .eq("tenant_id",org).eq("employee_id",employeeId).eq("policy_id",policy.id)
+    .lte("effective_date",cycle.visibleTo).order("effective_date",{ascending:true}).order("id")
+    .limit(TIME_TRACKING_PAGE_SIZE);
+   if(after!==null){
+    const [date,id]=after.split(":");
+    q=q.or(`effective_date.gt.${date},and(effective_date.eq.${date},id.gt.${id})`);
+   }
+   return q;
+  },2500,row=>`${row.effective_date}:${row.id}`)
  ]);
+ if([bucketError,ledgerError].some(error=>error instanceof Error&&error.message==="CYCLE_HISTORY_TOO_LARGE"))
+  throw Error("CYCLE_HISTORY_TOO_LARGE");
  if(bucketError||ledgerError||!buckets||!entries)throw Error("CYCLE_LEDGER_UNAVAILABLE");
  if(buckets.length>1000||entries.length>2500)throw Error("CYCLE_HISTORY_TOO_LARGE");
  const allowedBucket=new Set(buckets.filter(b=>b.cycle_label!=="__SYSTEM_CLEARING__" &&
