@@ -20,26 +20,47 @@ export async function notifyNewLead(admin:Admin,intakeId:string){
 /** User-specific reversible archive. The intake and its CRM account remain untouched.
  * Up to 10k records are supported; exports fail closed if this bound is exceeded. */
 export async function loadLeadInbox(admin:Admin,userId:string,filter:InboxFilter,maxVisible=200){
- const rows:IntakeRow[]=[];
- const states:{intake_id:string;archived_at:string|null}[]=[];
- let truncated=false;
- for(let from=0;from<MAX;from+=PAGE){
-  const res=await admin.from('crm_lead_intakes').select(COLUMNS).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+PAGE-1);
-  if(res.error)throw Error('LEADS_UNAVAILABLE');
-  const batch=(res.data??[]) as IntakeRow[];rows.push(...batch);
-  if(batch.length<PAGE)break;
-  if(from+PAGE===MAX)truncated=true;
- }
- for(let from=0;from<MAX;from+=PAGE){
-  const res=await admin.from('crm_lead_intake_reads').select('intake_id,archived_at').eq('user_id',userId).order('intake_id').range(from,from+PAGE-1);
-  if(res.error)throw Error('LEAD_STATES_UNAVAILABLE');
-  const batch=(res.data??[]) as typeof states;states.push(...batch);
-  if(batch.length<PAGE)break;
-  if(from+PAGE===MAX)truncated=true;
- }
+ let stopped=false;
+ const stopOnError=(error:unknown):never=>{stopped=true;throw error;};
+ // Pages within each history retain their order; the two read-only histories
+ // are independent and use no shared or cross-user cache.
+ const loadIntakes=async()=>{
+  const rows:IntakeRow[]=[];
+  let truncated=false;
+  for(let from=0;!stopped&&from<MAX;from+=PAGE){
+   const res=await admin.from('crm_lead_intakes').select(COLUMNS).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+PAGE-1);
+   if(res.error)throw Error('LEADS_UNAVAILABLE');
+   const batch=(res.data??[]) as IntakeRow[];rows.push(...batch);
+   if(batch.length<PAGE)break;
+   if(from+PAGE===MAX)truncated=true;
+  }
+  return {rows,truncated};
+ };
+ const loadStates=async()=>{
+  const rows:{intake_id:string;archived_at:string|null}[]=[];
+  let truncated=false;
+  for(let from=0;!stopped&&from<MAX;from+=PAGE){
+   const res=await admin.from('crm_lead_intake_reads').select('intake_id,archived_at').eq('user_id',userId).order('intake_id').range(from,from+PAGE-1);
+   if(res.error)throw Error('LEAD_STATES_UNAVAILABLE');
+   const batch=(res.data??[]) as typeof rows;rows.push(...batch);
+   if(batch.length<PAGE)break;
+   if(from+PAGE===MAX)truncated=true;
+  }
+  return {rows,truncated};
+ };
+ // A failure still rejects the whole result. Let in-flight reads settle, but
+ // stop the peer chain from starting more pages after observing the failure.
+ const [intakes,readStates]=await Promise.all([loadIntakes().catch(stopOnError),loadStates().catch(stopOnError)]);
+ const rows=intakes.rows,states=readStates.rows,truncated=intakes.truncated||readStates.truncated;
  const readMap=new Map(states.map(s=>[s.intake_id,s.archived_at]));
- const all:InboxItem[]=rows.map(r=>({ ...r,read:readMap.has(r.id),archived:!!readMap.get(r.id),archived_at:readMap.get(r.id)??null }));
- const active=all.filter(r=>!r.archived);
- const visible=all.filter(r=>filter==='everything'||(filter==='archived'?r.archived:!r.archived&&(filter==='all'||(filter==='pending'?!r.read:r.read))));
- return {items:visible.slice(0,maxVisible),filteredTotal:visible.length,pending:active.filter(r=>!r.read).length,total:active.length,archived:all.length-active.length,truncated};
+ const visible:IntakeRow[]=[];
+ let pending=0,total=0;
+ for(const r of rows){
+  const read=readMap.has(r.id),archived=!!readMap.get(r.id);
+  if(!archived){total++;if(!read)pending++;}
+  if(filter==='everything'||(filter==='archived'?archived:!archived&&(filter==='all'||(filter==='pending'?!read:read))))visible.push(r);
+ }
+ // Keep complete counters/export semantics, but decorate only the visible slice.
+ const items:InboxItem[]=visible.slice(0,maxVisible).map(r=>({...r,read:readMap.has(r.id),archived:!!readMap.get(r.id),archived_at:readMap.get(r.id)??null}));
+ return {items,filteredTotal:visible.length,pending,total,archived:rows.length-total,truncated};
 }

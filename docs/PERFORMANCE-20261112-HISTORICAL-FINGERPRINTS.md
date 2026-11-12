@@ -41,3 +41,5 @@ Esta mejora reduce falsos positivos comprobados; no reduce el alcance del detect
 Avance de optimizaciones locales sin cambios: **33/45 = 73,33%**. Este bloque de integración no se cuenta como otra optimización ni incluye E2E en el denominador.
 
 Rollback: retirar las 401 entradas nuevas y el soporte opcional de pruebas históricas. El escáner original permanece intacto.
+
+Continuación: [bandeja de prospectos de Harkat](PERFORMANCE-20261112-CRM-INBOX.md).
