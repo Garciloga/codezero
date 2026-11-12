@@ -1,0 +1,52 @@
+import 'server-only';
+import {createAdminSupabase} from '../admin';
+import {crawlSite} from './site-crawler.mjs';
+import {normalizeText,siteUrl} from './site-brain.mjs';
+
+/**
+ * Only owner or authenticated cron routes may call this service.
+ * It never reads authenticated content, sends cookies, or touches tenant tables.
+ * Crawl failures are recorded in the result, not silently marked as successful.
+ */
+export async function syncPublicGarcilogaUrls(urls:readonly string[]){
+  if(!Array.isArray(urls)||urls.length<1||urls.length>8||
+    urls.some(url=>typeof url!=='string'||siteUrl(url)!==url))
+    throw new Error('INVALID_SOURCE_URLS');
+  const scan=await crawlSite({
+    seedUrls:[...new Set(urls)],followLinks:false,maxPages:urls.length,timeoutMs:8000
+  });
+  const db=createAdminSupabase();
+  const ids=scan.pages.map(p=>p.url);
+  let existingRows:{url:string;content_sha256:string;first_seen_at:string;last_changed_at:string}[]=[];
+  if(ids.length){
+    const existing=await db.from('nara_site_pages')
+      .select('url,content_sha256,first_seen_at,last_changed_at').in('url',ids);
+    if(existing.error||!Array.isArray(existing.data))throw new Error('STORAGE_READ_FAILED');
+    existingRows=existing.data;
+  }
+  const previous=new Map(existingRows.map(p=>[p.url,p]));
+  const now=new Date().toISOString();
+  const upserts=scan.pages.map(p=>{
+    const old=previous.get(p.url);
+    return {
+      url:p.url,title:p.title,page_text:p.text,
+      search_text:normalizeText(p.title+' '+p.text),content_sha256:p.hash,
+      first_seen_at:old?.first_seen_at??now,
+      last_changed_at:old?.content_sha256===p.hash?(old.last_changed_at??now):now,
+      last_checked_at:now
+    };
+  });
+  if(upserts.length){
+    const write=await db.from('nara_site_pages').upsert(upserts,{onConflict:'url'});
+    if(write.error)throw new Error('STORAGE_WRITE_FAILED');
+  }
+  return {visited:scan.scanned,indexed:scan.indexed,
+    failures:scan.failures.map(({url,reason})=>({url,reason})),
+    unchanged:upserts.filter(row=>previous.get(row.url)?.content_sha256===row.content_sha256).length,
+    added:upserts.filter(row=>!previous.has(row.url)).length,
+    updated:upserts.filter(row=>{
+      const old=previous.get(row.url);
+      return old&&old.content_sha256!==row.content_sha256;
+    }).length,
+    source:'https://garciloga.com',externalModelUsed:false,privatePagesIndexed:false};
+}
