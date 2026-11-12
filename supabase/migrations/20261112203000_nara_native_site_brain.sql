@@ -28,7 +28,7 @@ SET search_path = public
 AS $$
   SELECT p.url, p.title, p.page_text, p.last_checked_at
   FROM public.nara_site_pages p
-  WHERE p_terms IS NOT NULL AND cardinality(p_terms) BETWEEN 1 AND 20
+  WHERE p.last_checked_at >= now() - interval '30 days'\n    AND p_terms IS NOT NULL AND cardinality(p_terms) BETWEEN 1 AND 20
     AND EXISTS (
       SELECT 1 FROM unnest(p_terms) AS t(term)
       WHERE length(t.term) BETWEEN 3 AND 40
