@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {siteUrl,parseSitemap,extractPage,extractInternalLinks,rankPages,siteAnswer}
+  from '../lib/nara/site-brain.mjs';
+import {crawlSite,reconcileSnapshot,readSiteResource}
+  from '../lib/nara/site-crawler.mjs';
+
+const fixture=(content)=>`<!doctype html><html><head><title>Prisma | Garciloga</title>
+ <script>INTERNAL_SECRET=never_index_this</script></head><body>
+ <nav>Mensajes de empleados</nav><main><h1>Garciloga Prisma</h1>
+ <p>Garciloga Prisma permite crear escenarios de decisiones para aprendizaje profesional.</p>
+ <p>La plataforma relaciona habilidades, resultados y evidencias de práctica para equipos.</p>
+ <p>${content}</p><a href="/planes">Planes</a>
+ <a href="https://evil.example/secret">Otro sitio</a>
+ </main><footer>Privado</footer></body></html>`;
+
+test('allowlist accepts only Garciloga public pages and strips tracking',()=>{
+  assert.equal(siteUrl('https://www.garciloga.com/planes?utm_source=x#x'),'https://garciloga.com/planes');
+  assert.equal(siteUrl('/api/support'),null);
+  assert.equal(siteUrl('/admin/finanzas'),null);
+  assert.equal(siteUrl('/business/123/people'),null);
+  assert.equal(siteUrl('https://evil.example.com/pricing'),null);
+  assert.equal(siteUrl('http://garciloga.com/pricing'),null);
+  assert.equal(siteUrl('javascript:alert(1)'),null);
+});
+
+test('sitemap and links never traverse to third parties or private routes',()=>{
+  const sitemap='<urlset><url><loc>https://garciloga.com/faq</loc></url>'+
+    '<url><loc>https://external.example/a</loc></url>'+
+    '<url><loc>https://garciloga.com/admin</loc></url></urlset>';
+  assert.deepEqual(parseSitemap(sitemap),['https://garciloga.com/faq']);
+  assert.deepEqual(extractInternalLinks(fixture('Detalles'), 'https://garciloga.com'),
+    ['https://garciloga.com/planes']);
+});
+
+test('HTML extraction never learns JavaScript, navigation, forms or footers',()=>{
+  const item=extractPage(fixture('Prisma ayuda a tomar decisiones en empresas.'),
+    'https://garciloga.com/prisma');
+  assert.ok(item);
+  assert.ok(item.text.includes('escenarios de decisiones'));
+  assert.equal(item.text.includes('INTERNAL_SECRET'),false);
+  assert.equal(item.text.includes('Mensajes de empleados'),false);
+  assert.equal(item.text.includes('Privado'),false);
+  assert.equal(item.url,'https://garciloga.com/prisma');
+});
+
+test('answer returns a cited excerpt only when source evidence is strong',()=>{
+  const page=extractPage(fixture('Prisma ofrece actividades de práctica y habilidades.'),
+    'https://garciloga.com/prisma');
+  const relevant=siteAnswer([page],'¿Cómo funciona Garciloga Prisma?');
+  assert.equal(relevant.status,'grounded_excerpt');
+  assert.equal(relevant.sources[0].url,'https://garciloga.com/prisma');
+  assert.equal(relevant.generative,false);
+  assert.equal(relevant.answer.includes('Garciloga Prisma'),true);
+  const unknown=siteAnswer([page],'¿Cuál es el salario de Jacob?');
+  assert.equal(unknown.status,'insufficient_evidence');
+  assert.deepEqual(unknown.sources,[]);
+  assert.deepEqual(rankPages([page],'',3),[]);
+});
+
+test('crawler stays on site, records failures, and preserves changed timestamps',async()=>{
+  const fakeFetch=async url=>{
+    if(url==='https://garciloga.com/sitemap.xml')
+      return new Response('<urlset><loc>https://garciloga.com/prisma</loc></urlset>',{
+        headers:{'content-type':'text/xml'}});
+    if(url==='https://garciloga.com/prisma')
+      return new Response(fixture('Aprender de decisiones en Prisma es parte de Garciloga.'),{
+        headers:{'content-type':'text/html'}});
+    if(url==='https://garciloga.com')
+      return new Response(fixture('Garciloga tiene aprendizaje y desarrollo profesional.'),{
+        headers:{'content-type':'text/html'}});
+    return new Response('Not Found',{status:404,headers:{'content-type':'text/html'}});
+  };
+  const scan=await crawlSite({fetcher:fakeFetch,maxPages:3,followLinks:false});
+  assert.equal(scan.indexed,2);
+  assert.equal(scan.failures.length,0);
+  const first=reconcileSnapshot(null,scan,'2026-11-12T10:00:00.000Z');
+  const second=reconcileSnapshot(first,scan,'2026-11-13T10:00:00.000Z');
+  assert.equal(first.pages[0].changedAt,second.pages[0].changedAt);
+  assert.equal(second.pages[0].checkedAt,'2026-11-13T10:00:00.000Z');
+});
+
+test('redirect to a non-Garciloga domain is rejected',async()=>{
+  const fetcher=async()=>new Response(null,{status:302,headers:{
+    location:'https://external.example/private','content-type':'text/html'}});
+  await assert.rejects(()=>readSiteResource('https://garciloga.com/faq',{fetcher}),
+    /SOURCE_OUTSIDE_GARCILOGA/);
+});
