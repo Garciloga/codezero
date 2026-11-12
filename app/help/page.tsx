@@ -78,6 +78,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
         </div>
         <div className="public-actions">
           {user ? <PublicLink className="btn secondary" href="/help/tickets">Mis tickets</PublicLink> : null}
+          {process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1' && <PublicLink className="btn secondary" href="/nara/conocimiento">Nara · Conocimiento Garciloga</PublicLink>}
           <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
         </div>
       </header>
