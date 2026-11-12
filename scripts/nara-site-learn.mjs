@@ -19,6 +19,7 @@ try{previous=JSON.parse(await readFile(output,'utf8'));}catch{}
 // A homepage fallback is not a verified crawl of the entire public website.
 const discovered=await discoverSitePages({strict:true});
 if(discovered.length>1000)throw Error('SITEMAP_EXCEEDS_SAFE_LIMIT');
+if(discovered.length>maxPages)throw Error('INCREASE_MAX_PAGES_TO_COVER_ALL_PUBLIC_URLS');
 const scan=await crawlSite({seedUrls:discovered,maxPages,followLinks:false});
 const snapshot=reconcileSnapshot(previous,scan);
 const audit=auditSiteCoverage(discovered,snapshot.pages.map(page=>({
