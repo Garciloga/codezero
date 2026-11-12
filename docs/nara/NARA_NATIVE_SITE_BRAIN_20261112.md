@@ -1,5 +1,6 @@
 # Nara Native Site Brain · bloque inicial (12 de noviembre de 2026)
 
+> **Estado más reciente, 12 noviembre 2026:** La migración SQL se reconstruyó al detectar un archivo corrupto y se aplicó con éxito **solo a garciloga-qa**. Confirmado mediante consultas: `nara_site_pages` existe, RLS está activo, `anon`/`authenticated` no pueden consultar la tabla ni ejecutar `nara_site_search`, mientras `service_role` sí. La búsqueda devuelve **cero documentos** porque no se ha realizado ingesta real. La base de **producción no se modificó**, no hay despliegue del PR ni cron programado. El contenido de bloques anteriores describe el estado antes de esta verificación.\n\n
 ## Objetivo no negociable
 Nara debe responder exclusivamente con información pública publicada por Garciloga. No se usan ChatGPT, Claude, Gemini, embeddings de terceros, modelos preentrenados ni fuentes web externas. Ninguna llamada a APIs de modelos existe en esta implementación.
 
