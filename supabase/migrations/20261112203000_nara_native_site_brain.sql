@@ -34,13 +34,13 @@ AS $$
     AND EXISTS (
       SELECT 1 FROM unnest(p_terms) AS t(term)
       WHERE length(t.term) BETWEEN 3 AND 40
-        AND to_tsvector('simple', p.title || ' ' || p.page_text)
+        AND to_tsvector('simple', p.search_text)
           @@ plainto_tsquery('simple', t.term)
     )
   ORDER BY (
     SELECT count(*) FROM unnest(p_terms) AS t(term)
     WHERE length(t.term) BETWEEN 3 AND 40
-      AND to_tsvector('simple', p.title || ' ' || p.page_text)
+      AND to_tsvector('simple', p.search_text)
         @@ plainto_tsquery('simple', t.term)
   ) DESC, p.last_checked_at DESC, p.url
   LIMIT least(greatest(coalesce(p_limit,40),1),40);
