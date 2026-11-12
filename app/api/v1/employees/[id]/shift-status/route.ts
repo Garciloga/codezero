@@ -1,3 +1,4 @@
+import {attendanceActorError} from "../../../../../../lib/time-tracking/actor-binding";
 import { computeShiftStatus } from "../../../../../../lib/time-tracking/proactive";
 import { canAccessEmployeeAttendance } from "../../../../../../lib/time-tracking/employee-attendance-access";
 import { findShift, isUuid, json, loadEmployeeContext, loadWeekToDate, rowToPunch, ttActor } from "../../../../../../lib/time-tracking/server";
@@ -19,6 +20,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const org = new URL(req.url).searchParams.get("organizationId");
   const a = await ttActor(req, org, { mutating: false, need: "member", rate: ["tt-status", 600] });
   if ("error" in a) return a.error;
+  const actorError=attendanceActorError(req.headers.get("X-Garciloga-Actor"),a.userId);
+  if(actorError)return json({error:actorError},409);
   const employeeId = id === "me" ? a.employeeId : id;
   if (!isUuid(employeeId)) return json({ error: "NOT_FOUND" }, 404);
   if (!(await canAccessEmployeeAttendance(a, employeeId))) return json({ error: "NOT_FOUND" }, 404);

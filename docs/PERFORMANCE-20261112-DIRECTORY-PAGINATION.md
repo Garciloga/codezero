@@ -1,5 +1,7 @@
 # Time Tracking: directorio y sesiones abiertas completos
 
+Continuación para captura y cola offline: [CLOCK-OFFLINE-COMPAT](PERFORMANCE-20261112-CLOCK-OFFLINE-COMPAT.md).
+
 Continúa [PERIOD-PAGINATION](PERFORMANCE-20261112-PERIOD-PAGINATION.md). Base funcional `89724f8`; main previo `689c74a`. No se incorporan migraciones ni cambios de #677.
 
 ## Archivos y cambios

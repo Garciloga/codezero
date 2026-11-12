@@ -1,3 +1,4 @@
+import {attendanceActorError} from "../../../../lib/time-tracking/actor-binding";
 import { canonicalPunchPayload, validatePunchBatch, validatePunchShape, type IncomingPunch } from "../../../../lib/time-tracking/capture";
 import {checkPresence,recordPresence,type PresenceResult} from "../../../../lib/time-tracking/presence-shield";
 import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../lib/time-tracking/server";
@@ -14,7 +15,7 @@ const MAX_BATCH = 50;
 
 /**
  * POST /api/v1/punches — registra una o varias marcas (lote offline-first).
- * Body: { organizationId, employeeId?, isOfflineSync, deviceId?, deviceBootId?, deviceUptimeAtSendMs?, punches: IncomingPunch[] }
+ * Body: { organizationId, expectedUserId (required for offlineQueueVersion:2), employeeId?, isOfflineSync, deviceId?, deviceBootId?, deviceUptimeAtSendMs?, punches: IncomingPunch[] }
  * - employeeId solo lo puede indicar un supervisor (modo kiosco); por defecto se usa el empleado del usuario.
  * - Idempotente por clientPunchId: reenviar el mismo lote devuelve DUPLICATE para lo ya registrado.
  * - Las marcas rechazadas también se guardan (append-only) con su código para auditoría antifraude.
@@ -25,6 +26,9 @@ export async function POST(req: Request) {
   if (!body) return json({ error: "INVALID_JSON_OR_TOO_LARGE" }, 413);
   const a = await ttActor(req, body.organizationId, { mutating: true, need: "member", rate: ["tt-punch", 120] });
   if ("error" in a) return a.error;
+  if(body.offlineQueueVersion!==undefined&&body.offlineQueueVersion!==2)return json({error:"INVALID_OFFLINE_QUEUE_VERSION"},400);
+  const actorError=attendanceActorError(body.expectedUserId,a.userId,body.offlineQueueVersion===2);
+  if(actorError)return json({error:actorError},409);
   const kiosk = body.employeeId !== undefined && body.employeeId !== a.employeeId;
   if (kiosk && (!isUuid(body.employeeId) || !(await canAccessEmployeeAttendance(a, body.employeeId)))) return json({ error: "FORBIDDEN" }, 403);
   const employeeId = (kiosk ? body.employeeId : a.employeeId) as string | null;

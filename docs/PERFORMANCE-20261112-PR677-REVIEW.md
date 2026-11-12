@@ -1,5 +1,7 @@
 # Revisión local de compatibilidad de #677
 
+Continuación posterior: [extracción Clock/offline compatible](PERFORMANCE-20261112-CLOCK-OFFLINE-COMPAT.md) en el candidato #686. No cambia el estado de integración del PR #677 completo.
+
 Continúa PERFORMANCE-20261111-HOME-INDEX.md. Base examinada: main `689c74a`; PR #677 `3b95b334ed9af8894e76e8bfe024271ba9f048a8`; rama de rendimiento `86fcf6c`. Esta entrega es una revisión documentada, sin cambios de producto ni migraciones.
 
 ## Archivos y resultados
