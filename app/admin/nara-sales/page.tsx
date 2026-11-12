@@ -31,36 +31,48 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const admin=createAdminSupabase();
- const accounts:Account[]=[];
- const archived=new Set<string>();
  const PAGE=200,MAX=10000;
- for(let offset=0;offset<MAX;offset+=PAGE){
-  const r=await admin.from('crm_accounts')
-   .select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)')
-   .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+PAGE-1);
-  if(r.error)throw Error('NARA_SALES_READ_UNAVAILABLE');
-  const batch=(r.data??[]) as Account[];
-  accounts.push(...batch);
-  if(batch.length<PAGE)break;
-  if(offset+PAGE===MAX)throw Error('NARA_SALES_ACCOUNT_LIMIT');
- }
- for(let offset=0;offset<MAX;offset+=PAGE){
-  const a=await admin.from('crm_outbound_account_archives').select('account_id').order('account_id').range(offset,offset+PAGE-1);
-  if(a.error)throw Error('NARA_SALES_ARCHIVE_UNAVAILABLE');
-  const batch=a.data??[];
-  for(const row of batch)archived.add(row.account_id as string);
-  if(batch.length<PAGE)break;
-  if(offset+PAGE===MAX)throw Error('NARA_SALES_ARCHIVE_LIMIT');
- }
- const ids=accounts.map(a=>a.id);
- const notes:Activity[]=[];
- for(let i=0;i<ids.length;i+=100){
-  const group=ids.slice(i,i+100);
-  const result=await admin.from('crm_activities')
-   .select('account_id,metadata').in('account_id',group).order('created_at',{ascending:false}).limit(5000);
-  if(result.error)throw Error('NARA_SALES_EVIDENCE_UNAVAILABLE');
-  notes.push(...(result.data??[]) as Activity[]);
- }
+ let stopped=false;
+ const stopOnError=(error:unknown):never=>{stopped=true;throw error;};
+ const loadAccountEvidence=async()=>{
+  const accounts:Account[]=[];
+  for(let offset=0;!stopped&&offset<MAX;offset+=PAGE){
+   const r=await admin.from('crm_accounts')
+    .select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)')
+    .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+PAGE-1);
+   if(r.error)throw Error('NARA_SALES_READ_UNAVAILABLE');
+   const batch=(r.data??[]) as Account[];
+   accounts.push(...batch);
+   if(batch.length<PAGE)break;
+   if(offset+PAGE===MAX)throw Error('NARA_SALES_ACCOUNT_LIMIT');
+  }
+  const ids=accounts.map(a=>a.id),notes:Activity[]=[];
+  for(let i=0;!stopped&&i<ids.length;i+=100){
+   const group=ids.slice(i,i+100);
+   const result=await admin.from('crm_activities')
+    .select('account_id,metadata').in('account_id',group).order('created_at',{ascending:false}).limit(5000);
+   if(result.error)throw Error('NARA_SALES_EVIDENCE_UNAVAILABLE');
+   notes.push(...(result.data??[]) as Activity[]);
+  }
+  return {accounts,notes};
+ };
+ const loadArchives=async()=>{
+  const archived=new Set<string>();
+  for(let offset=0;!stopped&&offset<MAX;offset+=PAGE){
+   const a=await admin.from('crm_outbound_account_archives').select('account_id').order('account_id').range(offset,offset+PAGE-1);
+   if(a.error)throw Error('NARA_SALES_ARCHIVE_UNAVAILABLE');
+   const batch=a.data??[];
+   for(const row of batch)archived.add(row.account_id as string);
+   if(batch.length<PAGE)break;
+   if(offset+PAGE===MAX)throw Error('NARA_SALES_ARCHIVE_LIMIT');
+  }
+  return archived;
+ };
+ // Evidence depends on the account IDs; archives do not. Keep both chains
+ // sequential internally and stop future peer reads after a failure.
+ const [{accounts,notes},archived]=await Promise.all([
+  loadAccountEvidence().catch(stopOnError),loadArchives().catch(stopOnError),
+ ]);
  const byEmail=new Map<string,{department:string|null;sourceUrl:string|null}>();
  for(const note of notes){
   const m=note.metadata??{};

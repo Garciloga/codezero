@@ -59,3 +59,5 @@ Los ajustes de autonomía no se modifican ni se prueban mediante escrituras real
 Inventario previo 36/48. Se añade y cierra localmente la tarea concreta 49: evitar POST y refrescos solapados del editor de borradores, manteniendo validaciones, condiciones de revisión y feedback. Avance local **37/49 = 75,51%**; no equivale a porcentaje de despliegue o certificación productiva. No se añaden unidades por pruebas, diagnóstico o E2E.
 
 Rollback: revertir el commit del bloque. No hay datos, esquema o configuración de servicios que restaurar.
+
+Continuación: [carga de Nara Sales](PERFORMANCE-20261112-NARA-SALES-LOAD.md).
