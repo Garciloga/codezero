@@ -33,3 +33,6 @@ reports/qa-academy-remote/
 
 # Local PowerShell E2E master: logs, screenshots and synthetic test evidence.
 reports/local-e2e/
+
+# Locally extracted public-site knowledge, regenerated on demand
+.cache/nara-site-snapshot.json
