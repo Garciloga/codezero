@@ -2,35 +2,17 @@ import "server-only";
 import {createAdminSupabase} from "../admin";
 import {dateInZone} from "../leave/engine";
 import {weekStartOf} from "./server";
+import {readTimeTrackingRows,TIME_TRACKING_PAGE_SIZE} from "./paged-rows";
 
 type Admin=ReturnType<typeof createAdminSupabase>;
-const METRICS_PAGE_SIZE=500;
+const METRICS_PAGE_SIZE=TIME_TRACKING_PAGE_SIZE;
 /** Bound memory/work and reject incomplete reads. Counts are requested only on
  * the first page; UUID cursors avoid growing offsets and repeated rows. */
-async function readMetricRows<T extends {id:string}>(
+function readMetricRows<T extends {id:string}>(
  fetchPage:(after:string|null,first:boolean)=>PromiseLike<{data:T[]|null;error:unknown;count:number|null}>,
  maximum:number,
 ){
- const rows:T[]=[];let after:string|null=null,total:number|null=null;
- while(true){
-  const result=await fetchPage(after,total===null);
-  if(result.error||!result.data)return {data:null,error:result.error??new Error("OVERTIME_METRICS_UNAVAILABLE")};
-  if(total===null){
-   const count=result.count;
-   if(typeof count!=="number"||!Number.isInteger(count)||count<0||count>=maximum)
-    return {data:null,error:new Error("OVERTIME_METRICS_UNAVAILABLE")};
-   total=count;
-  }
-  const page=result.data;
-  if(rows.length+page.length>total||page.length>METRICS_PAGE_SIZE||
-    page.some((row,index)=>typeof row.id!=="string"||!row.id||
-      (index>0?row.id<=page[index-1].id:after!==null&&row.id<=after)))
-   return {data:null,error:new Error("OVERTIME_METRICS_UNAVAILABLE")};
-  rows.push(...page);
-  if(rows.length===total)return {data:rows,error:null};
-  if(!page.length)return {data:null,error:new Error("OVERTIME_METRICS_UNAVAILABLE")};
-  after=page[page.length-1].id;
- }
+ return readTimeTrackingRows(fetchPage,{maximum,cursor:row=>row.id,errorCode:"OVERTIME_METRICS_UNAVAILABLE"});
 }
 export type OvertimeMetric={
  employeeId:string; name:string; confirmedMinutes:number; plannedMinutes:number;

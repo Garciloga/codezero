@@ -3,7 +3,9 @@ import {loadTs} from './load-typescript.mjs';
 
 export const org = 'fixture-org', actor = 'fixture-manager';
 export function attendanceTeamFixture({pageFile = 'app/asistencia/equipo/page.tsx', authorized = true,
-  isAdmin = true, canEdit = true, errorTable, noPeriods = false, wait = async () => {}} = {}) {
+  isAdmin = true, canEdit = true, errorTable, noPeriods = false, wait = async () => {},
+  periodCardCount = 1, periodSignoffCount = 1, lastCardEmployee = false, apiCap = 1000,
+  periodPageError, missingPeriodCount = false, emptyPeriodPage = false, distinctCardEmployees = false} = {}) {
   const calls = [], events = [];
   let round = 0, queued = [], scheduled = false;
   function execute(query) {
@@ -21,7 +23,8 @@ export function attendanceTeamFixture({pageFile = 'app/asistencia/equipo/page.ts
     });
   }
   function result(q) {
-    const employee = {id: 'employee-a', display_name: 'Persona', employee_number: '001'};
+    const employeeId = n => 'employee-' + String(n).padStart(5, '0');
+    const employee = {id: employeeId(0), display_name: 'Persona', employee_number: '001'};
     const data = {
       tt_organization_settings: {week_starts_on: 1},
       tt_approval_settings: {weekly_overtime_limit_minutes: 540, warning_percent: 80},
@@ -29,20 +32,33 @@ export function attendanceTeamFixture({pageFile = 'app/asistencia/equipo/page.ts
       tt_work_sessions: [{id: 'session-a', employee_id: employee.id, state: 'WORKING', clock_in_utc: '2026-11-12T12:00:00Z'}],
       tt_attendance_exceptions: [], tt_correction_requests: [], tt_open_shifts: [], tt_hr_tickets: [],
       tt_payroll_periods: noPeriods ? [] : [{id: 'period-a', starts_on: '2026-11-01', ends_on: '2026-11-15', status: 'OPEN', export_sha256: null}],
-      tt_employee_period_signoffs: [{employee_id: employee.id, status: 'PENDING'}],
+      tt_employee_period_signoffs: Array.from({length: periodSignoffCount}, (_, n) => ({employee_id: employeeId(n), status: n > 0 && n === periodSignoffCount - 1 ? 'SUPERVISOR_APPROVED' : 'PENDING'})),
       tt_calculated_timecards: [{id: 'card-a', employee_id: employee.id, work_date_local: '2026-11-12', worked_minutes: 480, overtime_minutes: 30}],
     };
-    return q.table === errorTable ? {data: null, error: {message: 'fixture error'}} : {
-      data: data[q.table], error: null,
-      count: q.filters?.some(f => f[0] === 'select' && f[2]?.count === 'exact') ? data[q.table].length : null,
-    };
+    const periodRead = q.scope === 'session' && ['tt_calculated_timecards', 'tt_employee_period_signoffs'].includes(q.table);
+    if (periodRead && q.table === 'tt_calculated_timecards') data[q.table] = Array.from({length: periodCardCount}, (_, n) => ({
+      id: 'card-' + String(n).padStart(6, '0'), employee_id: distinctCardEmployees ? employeeId(n) : lastCardEmployee && n === periodCardCount - 1 ? employeeId(periodSignoffCount - 1) : employee.id,
+      worked_minutes: 480, overtime_minutes: 30,
+    }));
+    const cursor = q.filters?.find(f => f[0] === 'gt');
+    if (q.table === errorTable || periodRead && cursor && q.table === periodPageError) return {data: null, error: {message: 'fixture error'}, count: null};
+    let selected = data[q.table];
+    if (Array.isArray(selected)) {
+      if (cursor) selected = selected.filter(row => row[cursor[1]] > cursor[2]);
+      const order = q.filters?.find(f => f[0] === 'order');
+      if (order && selected.every(row => typeof row[order[1]] === 'string')) selected = [...selected].sort((a, b) => a[order[1]].localeCompare(b[order[1]]));
+    }
+    const count = q.filters?.some(f => f[0] === 'select' && f[2]?.count === 'exact') && !(periodRead && missingPeriodCount) ? selected.length : null;
+    if (Array.isArray(selected)) selected = selected.slice(0, Math.min(apiCap, q.filters?.find(f => f[0] === 'limit')?.[1] ?? Infinity));
+    if (periodRead && cursor && emptyPeriodPage) selected = [];
+    return {data: selected, error: null, count};
   }
   function client(scope) {
     return {
       from(table) {
         const q = {scope, table, filters: []};
         const builder = {then(resolve, reject) {return execute(q).then(resolve, reject);}};
-        for (const method of ['select', 'eq', 'neq', 'in', 'gte', 'lt', 'order', 'limit', 'maybeSingle']) {
+        for (const method of ['select', 'eq', 'gt', 'neq', 'in', 'gte', 'lt', 'order', 'limit', 'maybeSingle']) {
           builder[method] = (...args) => {q.filters.push([method, ...args]); return builder;};
         }
         return builder;

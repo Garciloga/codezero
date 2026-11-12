@@ -1,5 +1,7 @@
 # Time Tracking: métricas semanales sin truncación por respuesta
 
+Continuación posterior para tarjetas y firmas del periodo: [PERIOD-PAGINATION](PERFORMANCE-20261112-PERIOD-PAGINATION.md).
+
 Continúa [ATTENDANCE-TEAM](PERFORMANCE-20261112-ATTENDANCE-TEAM.md). Base `356d5ed`; main previo `689c74a`. #677 no modifica este lector. Sin migraciones, servicios nuevos, cambios visuales, reglas de cálculo o permisos.
 
 ## Archivos y corrección

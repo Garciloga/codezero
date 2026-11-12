@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {createAdminSupabase} from "../../../lib/admin";
 import {loadOvertimeMetrics} from "../../../lib/time-tracking/overtime-metrics";
+import {readTimeTrackingRows,TIME_TRACKING_PAGE_SIZE} from "../../../lib/time-tracking/paged-rows";
 import {OvertimeInbox,type OvertimeInboxItem} from "./overtime-inbox";
 import {PresenceReviewInbox} from "./presence-review-inbox";
 import { notFound } from "next/navigation";
@@ -34,12 +35,22 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const name = new Map((employees ?? []).map(e => [e.id, `${e.display_name} (${e.employee_number})`]));
   const who = (id: string) => name.get(id) ?? "Empleado";
   const period = (periods ?? []).find(p => p.id === periodo) ?? (periods ?? []).find(p => p.status === "OPEN" || p.status === "IN_REVIEW") ?? (periods ?? [])[0];
-  const [{ data: signoffs }, { data: periodCards }] = period ? await Promise.all([
-    supabase.from("tt_employee_period_signoffs").select("employee_id,status").eq("period_id", period.id),
-    supabase.from("tt_calculated_timecards").select("employee_id,worked_minutes,overtime_minutes").eq("period_id", period.id),
-  ]) : [{ data: [] }, { data: [] }];
+  const [{ data: signoffs,error:signoffsError }, { data: periodCards,error:periodCardsError }] = period ? await Promise.all([
+    readTimeTrackingRows((after,first)=>{
+      let q=supabase.from("tt_employee_period_signoffs").select("employee_id,status",first?{count:"exact"}:{})
+        .eq("organization_id",org).eq("period_id",period.id).order("employee_id").limit(TIME_TRACKING_PAGE_SIZE);
+      if(after!==null)q=q.gt("employee_id",after);return q;
+    },{maximum:2000,cursor:row=>row.employee_id,errorCode:"ATTENDANCE_PERIOD_UNAVAILABLE"}),
+    readTimeTrackingRows((after,first)=>{
+      let q=supabase.from("tt_calculated_timecards").select("id,employee_id,worked_minutes,overtime_minutes",first?{count:"exact"}:{})
+        .eq("organization_id",org).eq("period_id",period.id).order("id").limit(TIME_TRACKING_PAGE_SIZE);
+      if(after!==null)q=q.gt("id",after);return q;
+    },{maximum:50000,cursor:row=>row.id,errorCode:"ATTENDANCE_PERIOD_UNAVAILABLE"}),
+  ]) : [{ data: [],error:null }, { data: [],error:null }];
+  let periodDetailsError=!!(signoffsError||periodCardsError);
   const totals = new Map<string, { worked: number; ot: number }>();
-  for (const c of periodCards ?? []) { const t = totals.get(c.employee_id) ?? { worked: 0, ot: 0 }; t.worked += c.worked_minutes; t.ot += c.overtime_minutes; totals.set(c.employee_id, t); }
+  if(!periodDetailsError)for (const c of periodCards ?? []) { const t = totals.get(c.employee_id) ?? { worked: 0, ot: 0 }; t.worked += c.worked_minutes; t.ot += c.overtime_minutes; totals.set(c.employee_id, t); }
+  if(totals.size>=2000){periodDetailsError=true;totals.clear();}
   const sign = new Map((signoffs ?? []).map(x => [x.employee_id, x.status]));
   return (
     <main className={s.page}>
@@ -106,7 +117,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
 
       <section className={s.panel} aria-labelledby="nomina">
         <h2 id="nomina">Periodo de nómina</h2>
-        {!period ? <p className={s.empty}>Aún no hay periodos.</p> : <>
+        {!period ? <p className={s.empty}>Aún no hay periodos.</p> : periodDetailsError ? <p role="alert">No fue posible consultar el periodo completo. Intenta de nuevo antes de revisar firmas o cerrar el periodo.</p> : <>
           <p className={s.row}><span className={s.name}>{fmtDate(period.starts_on)} – {fmtDate(period.ends_on)}</span><span className={s.badge}>{({ OPEN: "Abierto", IN_REVIEW: "En revisión", LOCKED: "Cerrado", EXPORTED: "Exportado" } as Record<string, string>)[period.status]}</span>
             {(periods ?? []).length > 1 && (periods ?? []).filter(p => p.id !== period.id).map(p => <Link key={p.id} className={s.muted} href={`/asistencia/equipo?empresa=${org}&periodo=${p.id}`}>{fmtDate(p.starts_on)}</Link>)}</p>
           <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Horas</th><th>Extra</th><th>Firma</th></tr></thead><tbody>
