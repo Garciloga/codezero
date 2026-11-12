@@ -10,7 +10,13 @@ type Status={
 type Batch={
   discovered:number;visited:number;indexed:number;failures:number;
   failedUrls:string[];added:number;updated:number;unchanged:number;
-  nextOffset:number|null;complete:boolean;
+  nextOffset:number|null;batchFinished:boolean;fullCoverageVerified:boolean;
+};
+type Audit={
+  sitemapVerified:boolean;publicPagesDiscovered:number;freshPages:number;
+  stalePages:number;missingPages:number;outOfManifestPages:number;
+  coveragePercent:number|null;complete:boolean;sampleMissing:string[];
+  sampleStale:string[];checkedAt:string;
 };
 const dateText=(value:string|null)=>{
   if(!value)return 'Aún no hay lecturas verificadas';
@@ -21,6 +27,7 @@ const dateText=(value:string|null)=>{
 export default function NativeSiteKnowledgeAdmin(){
   const [status,setStatus]=useState<Status|null>(null);
   const [batch,setBatch]=useState<Batch|null>(null);
+  const [audit,setAudit]=useState<Audit|null>(null);
   const [offset,setOffset]=useState(0);
   const [busy,setBusy]=useState(false);
   const [problem,setProblem]=useState('');
@@ -39,7 +46,7 @@ export default function NativeSiteKnowledgeAdmin(){
   },[load]);
   async function sync(){
     if(busy)return;
-    setBusy(true);setProblem('');
+    setBusy(true);setProblem('');setAudit(null);
     try{
       const response=await fetch('/api/admin/nara-site-brain',{
         method:'POST',credentials:'same-origin',
@@ -50,6 +57,20 @@ export default function NativeSiteKnowledgeAdmin(){
       const result=await response.json() as Batch;
       setBatch(result);setOffset(result.nextOffset??0);
       await load();
+    }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
+    finally{setBusy(false);}
+  }
+  async function runAudit(){
+    if(busy)return;
+    setBusy(true);setProblem('');
+    try{
+      const response=await fetch('/api/admin/nara-site-brain',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mode:'audit'})
+      });
+      if(!response.ok)throw new Error('No pude verificar la cobertura. Revisa el sitemap y el estado de la base de datos.');
+      setAudit(await response.json() as Audit);
     }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
     finally{setBusy(false);}
   }
@@ -64,9 +85,24 @@ export default function NativeSiteKnowledgeAdmin(){
       <p>Origen exclusivo: <a href="https://garciloga.com" target="_blank" rel="noopener noreferrer">garciloga.com</a>. Solo se incluyen páginas públicas visibles. Nunca se leen pantallas de empleados, clientes, organizaciones ni datos privados.</p>
       <p className={styles.details}>Última página revisada: {dateText(status?.lastCheckedAt??null)}</p>
       <p className={styles.details}>Actualización automática: <strong>{status?.autoSyncEnabled?'Configurada':'Desactivada'}</strong>. La cobertura del sitio completo debe verificarse después de sincronizar el sitemap.</p>
-      <button className="btn" type="button" disabled={busy} onClick={sync}>
-        {busy?'Revisando Garciloga…':offset>0?'Continuar con las siguientes 5 páginas':'Revisar 5 páginas de Garciloga'}
-      </button>
+      <div className={styles.controls}>
+        <button className="btn" type="button" disabled={busy} onClick={sync}>
+          {busy?'Revisando Garciloga…':offset>0?'Continuar con las siguientes 5 páginas':'Revisar 5 páginas de Garciloga'}
+        </button>
+        <button className="btn secondary" type="button" disabled={busy} onClick={runAudit}>
+          {busy?'Procesando…':'Auditar cobertura real'}
+        </button>
+      </div>
+      {audit&&<div className={styles.receipt} aria-live="polite">
+        <h3>Cobertura pública verificada</h3>
+        <p><strong>{audit.coveragePercent===null?'No disponible':audit.coveragePercent+'%'}</strong> del sitemap público con páginas revisadas en los últimos 30 días. No representa el conocimiento de pantallas privadas.</p>
+        <p>URLs publicadas: {audit.publicPagesDiscovered}. Vigentes: {audit.freshPages}.
+          Pendientes: {audit.missingPages}. Caducadas: {audit.stalePages}.
+          Fuera del sitemap: {audit.outOfManifestPages}.</p>
+        {audit.sampleMissing.length>0&&<p>Ejemplos pendientes: {audit.sampleMissing.slice(0,5).join(', ')}</p>}
+        {audit.sampleStale.length>0&&<p>Ejemplos por actualizar: {audit.sampleStale.slice(0,5).join(', ')}</p>}
+        <p>{audit.complete?'El índice cubre los URLs públicos enumerados y vigentes en este sitemap; falta verificar exactitud de respuestas.':'Todavía no se puede afirmar cobertura completa.'}</p>
+      </div>}
       {problem&&<p className={styles.error} role="alert">{problem}</p>}
       {batch&&<div className={styles.receipt} role="status">
         <h3>Último lote</h3>
