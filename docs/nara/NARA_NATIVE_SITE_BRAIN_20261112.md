@@ -59,7 +59,7 @@ Decir "entrenada con todo Garciloga" requiere un informe real de cobertura por U
 2. Confirmar que `https://garciloga.com/sitemap.xml` publica URLs con ese dominio. Si el sitemap usa el dominio anterior u otro, la ingesta estricta se detendrá sin declarar cobertura.
 3. Sincronizar manualmente todos los lotes, revisar URL fallidas y comparar páginas indexadas frente a páginas realmente visibles.
 4. Comprobar citas por cada módulo con preguntas en español e inglés, privacidad, errores y contenido desactualizado. E2E no es requisito de integración según la política del proyecto.
-5. Habilitar el modo de consulta en Preview y después el cron sólo tras verificar consumos dentro de los límites disponibles de Vercel/Supabase. **No se garantizan costos de hosting nulos.**
+5. Habilitar el modo de consulta en Preview. El cron está **sin programación**; cualquier programación futura requiere revisar consumo dentro de cuotas ya contratadas de Vercel/Supabase. **No se garantizan costos de hosting nulos.**
 6. No publicar porcentajes de cobertura ni afirmar «entrenada con todo Garciloga» hasta tener evidencias reales; textos privados tras autenticación siguen fuera del índice por diseño.
 
 ### Estado de producción
@@ -82,3 +82,16 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 **Riesgos pendientes:** páginas públicas renderizadas únicamente con JS y rutas privadas tras login seguirán fuera del índice; la cobertura del sitemap no equivale a conocimiento de toda la aplicación ni a calidad de respuestas. Si se quiere cubrirlas, publicar documentación canónica verificada y libre de datos de inquilinos para que forme parte de Garciloga. Reentrenamiento de una red neuronal desde cero sigue siendo una etapa de investigación posterior, no una función completada.
 
 **Estado:** PR draft #691. Sin merge, migración SQL aplicada, sincronización de producción ni despliegue.
+
+
+## Bloque 5: cron interoperable, presupuesto cero y mapa de lagunas por módulo (12 nov 2026)
+
+- Vercel Cron envía literalmente `Authorization: Bearer <CRON_SECRET>`. La función antigua usaba HMAC, incompatibilidad que impedía ejecuciones válidas. `site-cron-auth.mjs` comprueba ahora el valor original, rechazando credenciales ausentes, demasiado cortas o erróneas. Suite `nara-native-cron-auth.test.mjs` añadida.
+- Para **no generar nuevas invocaciones automáticas sin control de gastos**, se quitó la entrada de Nara de `vercel.json`. La ruta del cron permanece implementada pero **no se llama por horario**. No existen nuevos costes de proveedores de IA. Una activación posterior debe revisar cuotas.
+- QA Supabase (proyecto `garciloga-qa`) se consultó con SELECT/metadata: `nara_site_pages` y `nara_site_search` todavía no existen; la migración sigue pendiente, no se aplicó ninguna mutación.
+- Un SELECT read-only en QA verificó que PostgreSQL permite `to_tsquery('simple','configur:*')` para encontrar `configuran`, y que la validación de URL acepta el dominio propio y rechaza otro dominio.
+- `site-topic-audit.mjs` + script `npm run nara:site:topics` identifican menciones reales o documentación ausente de 14 áreas (Prisma, Talent, Harkat, Control Horario, Time Off, Presence Shield, etc.). Una **mención no certifica** que el módulo esté implementado ni que la respuesta sea precisa.
+- Test offline de temas y de autenticación añadidos al comando `npm run test:nara:native`. Su ejecución completa en Node real sigue pendiente: las validaciones por inspección no sustituyen una corrida de pruebas.
+- El sitemap y las páginas en producción no fueron accesibles desde este ambiente de consulta. Sin cobertura real, no se anuncia porcentaje de conocimiento aprendido.
+
+**Sin merge, despliegue, ingesta ni migración aplicada.**
