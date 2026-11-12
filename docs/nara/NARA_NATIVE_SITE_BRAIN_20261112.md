@@ -64,3 +64,21 @@ Decir "entrenada con todo Garciloga" requiere un informe real de cobertura por U
 
 ### Estado de producción
 Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplicada, función habilitada ni despliegue confirmado. Aún no existe una copia verificada de todo el contenido real del sitio.
+
+
+## Bloque 4 — integridad de las fuentes y evaluación de calidad
+
+- `app/sitemap.ts` emite URLs canónicas del dominio verificado `https://garciloga.com` en vez del hostname heredado `codezero-nine.vercel.app`. Solo surte efecto al desplegar el cambio.
+- `lib/nara/site-crawler.mjs` únicamente extrae texto dentro de `<main>`; omite las páginas que indican `noindex` o un `Cache-Control: private`, valida tipos HTML/XML, registra `skipped` y limita los cuerpos recibidos. Una página omitida no cuenta como aprendida.
+- `lib/nara/site-brain.mjs` bloquea rutas privadas `/help/tickets`, `/dashboard`, `/api`, etc. y variantes codificadas, sin rastrear sesiones autenticadas.
+- `lib/nara/site-coverage.mjs` calcula cobertura del sitemap **solo** cuando el manifiesto se ha verificado, usando URL canónica, fecha de lectura en los últimos 30 días y hash. Excluye URLs ajenas y páginas obsoletas.
+- API de propietario con `{"mode":"audit"}` y panel `/admin/nara-conocimiento` para ver páginas presentes, faltantes, caducadas y fuera del sitemap. Terminar el último lote nunca implica por sí solo 100%.
+- `lib/nara/site-evaluation.mjs` compara respuestas con un conjunto de preguntas y citas revisadas por humanos. Rechaza testcases privados/no revisados. La exactitud se muestra solo con al menos **30 casos públicos revisados**.
+- `docs/nara/native-ai-golden-cases.json` contiene 16 preguntas **aún sin revisar**, cubriendo módulos funcionales y consultas fuera de dominio. No cuentan para métricas hasta revisar evidencia.
+- Comandos offline: `npm run nara:site:learn -- --max-pages=250` (requiere sitemap, aborta si hay más páginas que el límite, sin enviar nada a la DB) y `npm run nara:site:evaluate` (requiere snapshot real y casos revisados). `npm run test:nara:native` incluye ahora las pruebas de cobertura y evaluación.
+- Comprobación de sintaxis en entorno JS aislado: 9/9 módulos y pruebas relevantes parsean después de retirar importaciones para la comprobación. **No sustituye** pruebas Node reales, chequeo TypeScript ni la validación de Vercel/Preview.
+- Web/sitemap real no accesible desde la herramienta web de esta sesión: no hay mediciones de páginas aprendidas en producción.
+
+**Riesgos pendientes:** páginas públicas renderizadas únicamente con JS y rutas privadas tras login seguirán fuera del índice; la cobertura del sitemap no equivale a conocimiento de toda la aplicación ni a calidad de respuestas. Si se quiere cubrirlas, publicar documentación canónica verificada y libre de datos de inquilinos para que forme parte de Garciloga. Reentrenamiento de una red neuronal desde cero sigue siendo una etapa de investigación posterior, no una función completada.
+
+**Estado:** PR draft #691. Sin merge, migración SQL aplicada, sincronización de producción ni despliegue.
