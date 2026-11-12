@@ -4,11 +4,13 @@ CREATE TABLE IF NOT EXISTS public.nara_site_pages (
   url text PRIMARY KEY,
   title text NOT NULL,
   page_text text NOT NULL,
+  search_text text NOT NULL,
   content_sha256 text NOT NULL,
   first_seen_at timestamptz NOT NULL DEFAULT now(),
   last_changed_at timestamptz NOT NULL DEFAULT now(),
   last_checked_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT nara_site_pages_origin CHECK (url ~ '^https://garciloga\\.com(?:/[^?#]*)?$'),
+  CONSTRAINT nara_site_pages_search_size CHECK (char_length(search_text) BETWEEN 40 AND 40000),
   CONSTRAINT nara_site_pages_body_size CHECK (char_length(page_text) BETWEEN 80 AND 24000),
   CONSTRAINT nara_site_pages_title_size CHECK (char_length(title) BETWEEN 1 AND 180),
   CONSTRAINT nara_site_pages_hash CHECK (content_sha256 ~ '^[0-9a-f]{64}$')
@@ -17,7 +19,7 @@ ALTER TABLE public.nara_site_pages ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.nara_site_pages FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.nara_site_pages TO service_role;
 CREATE INDEX IF NOT EXISTS nara_site_pages_search_idx ON public.nara_site_pages
-  USING gin (to_tsvector('simple', title || ' ' || page_text));
+  USING gin (to_tsvector('simple', search_text));
 
 -- Small server-side candidate set; the app performs final conservative ranking and quotes.
 -- Service-role only. The caller supplies normalized tokens, never raw SQL or URLs.
