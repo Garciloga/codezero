@@ -101,3 +101,18 @@ test('strict discovery refuses wrong-domain or fake sitemaps',async()=>{
   });
   await assert.rejects(()=>discoverSitePages({fetcher,strict:true}),/SITEMAP_UNAVAILABLE/);
 });
+
+test('crawler reports unindexable public pages instead of claiming they were learned',async()=>{
+  const fetcher=async url=>{
+    if(url==='https://garciloga.com/planes')
+      return new Response('<html><body><div>No hay texto principal</div></body></html>',{
+        headers:{'content-type':'text/html'}
+      });
+    return new Response('Not found',{status:404,headers:{'content-type':'text/html'}});
+  };
+  const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com/planes'],followLinks:false,maxPages:1});
+  assert.equal(scan.indexed,0);
+  assert.equal(scan.skipped.length,1);
+  assert.equal(scan.skipped[0].url,'https://garciloga.com/planes');
+  assert.equal(reconcileSnapshot(null,scan).complete,false);
+});
