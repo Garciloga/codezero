@@ -38,7 +38,9 @@ export async function GET(){
     freshPages:fresh.count??0,stalePages:Math.max(0,(all.count??0)-(fresh.count??0)),
     lastCheckedAt:newest.data?.last_checked_at??null,
     privatePagesIndexed:false,externalModelUsed:false,
-    autoSyncEnabled:process.env.GARCILOGA_NARA_SITE_AUTOLEARN_ENABLED==='1',
+    autoSyncEnabled:false,
+    automationConfigured:false,
+    noteSchedule:'La ruta de aprendizaje está creada, pero no se ha añadido un cron a vercel.json para evitar nuevos consumos.',
     fullCoverageVerified:false,
     note:'El porcentaje de la web aprendida no se puede verificar hasta comparar el índice con el sitemap real.'
   });
