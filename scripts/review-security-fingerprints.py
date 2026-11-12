@@ -1,10 +1,12 @@
-"""Review exact manifest findings only when their value hashes current source.
+"""Review exact manifest findings only when their value hashes proven source.
 
 Does not change detectors or scan scope. Only Hex High Entropy String findings
-in two known source inventories are eligible. No credential values are printed.
+in two known source inventories are eligible. Historical evidence is optional
+and must prove commits/trees pinned in those inventories. No credentials print.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -52,9 +54,16 @@ def verified_values(root):
     return values
 
 
-def review(root, results, apply=False):
+def review(root, results, apply=False, history_proof=None):
     root = Path(root)
     verified = verified_values(root)
+    if history_proof is not None:
+        spec = importlib.util.spec_from_file_location("historical_fingerprint_audit", Path(__file__).with_name("audit-historical-fingerprints.py"))
+        historical = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(historical)
+        evidence = historical.audit(root, history_proof)
+        for manifest, proofs in evidence["verified"].items():
+            verified[manifest].update(proofs)
     allowlist = json.loads((root / ALLOWLIST).read_text())
     added = {}
     for manifest, proofs in verified.items():
@@ -80,6 +89,8 @@ if __name__ == "__main__":
     parser.add_argument("--scan", type=Path, required=True, help="Existing no-verify detector report, outside the scan root")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--history-proof", type=Path, help="Optional hash-verified Git evidence for revisions pinned in the inventories")
     args = parser.parse_args()
     findings = json.loads(args.scan.read_text())["results"]
-    print(json.dumps(review(args.root, findings, args.apply), indent=2))
+    history = json.loads(args.history_proof.read_text()) if args.history_proof else None
+    print(json.dumps(review(args.root, findings, args.apply, history), indent=2))

@@ -1,5 +1,6 @@
 """Exercise the unchanged secret scanner with narrow reviewed exceptions."""
 import ast
+import base64
 import hashlib
 import importlib.util
 import json
@@ -81,6 +82,33 @@ class ExactFingerprintExceptions(unittest.TestCase):
         report = self.scan()
         proposed = reviewer.review(self.root, report)
         self.assertEqual(sum(proposed["new_exact_exceptions"].values()), 0)
+        self.assertEqual(self.original_check().returncode, 1)
+
+    def test_proven_historical_blob_is_exact_and_unpinned_proof_is_rejected(self):
+        # The historical bytes need not exist in the current worktree. The pinned
+        # commit and complete tree prove this digest is a source object ID.
+        digest = hashlib.sha1(b"blob 17\0historical source").hexdigest()
+        raw_tree = b"100644 safe.ts\0" + bytes.fromhex(digest)
+        tree_sha = hashlib.sha1(b"tree " + str(len(raw_tree)).encode() + b"\0" + raw_tree).hexdigest()
+        raw_commit = ("tree " + tree_sha + "\n\nsynthetic pinned history\n").encode()
+        commit_sha = hashlib.sha1(b"commit " + str(len(raw_commit)).encode() + b"\0" + raw_commit).hexdigest()
+        proof = {commit_sha: {"commit": base64.b64encode(raw_commit).decode(), "tree": {
+            "sha": tree_sha, "truncated": False,
+            "tree": [{"path": "safe.ts", "mode": "100644", "type": "blob", "sha": digest}]}}}
+        source_path = self.root / reviewer.SOURCE_MANIFEST
+        source = json.loads(source_path.read_text())
+        source.update({key: commit_sha for key in ("codeAndHarnessSha", "optimizedApplicationSha", "coreIntegrationSha")})
+        source_path.write_text(json.dumps(source))
+        orbit_path = self.root / reviewer.BLOB_MANIFEST
+        orbit = json.loads(orbit_path.read_text())
+        orbit.update({"base": commit_sha, "pr262": {"mergeCommit": commit_sha}})
+        orbit["routes"][0]["sha"] = digest
+        orbit_path.write_text(json.dumps(orbit))
+        proposed = reviewer.review(self.root, self.scan(), history_proof=proof)
+        self.assertEqual(proposed["new_exact_exceptions"][reviewer.BLOB_MANIFEST], 1)
+        with self.assertRaisesRegex(ValueError, "not pinned"):
+            reviewer.review(self.root, self.scan(), history_proof={"0" * 40: proof[commit_sha]})
+        # Read-only proposals do not change the original checker outcome.
         self.assertEqual(self.original_check().returncode, 1)
 
 

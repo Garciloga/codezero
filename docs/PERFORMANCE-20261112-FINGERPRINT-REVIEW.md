@@ -41,3 +41,5 @@ Preparado en `perf/navigation-search-index`, PR #686 borrador. Sin merge ni publ
 Avance de optimizaciones locales **33/45 = 73,33%**, sin cambios. Esta revisión no se cuenta como nueva optimización ni cierra la validación global. E2E no forma parte del denominador o de los requisitos.
 
 Rollback: retirar las entradas nuevas del allowlist y el paso/helper/probes del bloque. El escáner original no necesita restauración porque permanece idéntico.
+
+Continuación: [verificación de huellas históricas](PERFORMANCE-20261112-HISTORICAL-FINGERPRINTS.md).
