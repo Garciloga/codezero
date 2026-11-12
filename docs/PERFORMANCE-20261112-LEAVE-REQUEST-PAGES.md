@@ -1,5 +1,7 @@
 # Time Off: navegación acotada por solicitudes anteriores
 
+Continuación de controles de integración: [FINGERPRINT-REVIEW](PERFORMANCE-20261112-FINGERPRINT-REVIEW.md).
+
 Continúa [LEAVE-CYCLE-PAGINATION](PERFORMANCE-20261112-LEAVE-CYCLE-PAGINATION.md). Base funcional `afecb08`; main revisado `689c74a`. Sin migraciones, paquetes, servicios nuevos o cambios de reglas laborales.
 
 ## Archivos y comportamiento

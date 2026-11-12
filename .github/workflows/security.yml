@@ -47,6 +47,8 @@ jobs:
           SEMGREP_SEND_METRICS: "off"
           SEMGREP_ENABLE_VERSION_CHECK: "0"
         run: semgrep scan --test --config .security/semgrep.yml --metrics off --disable-version-check .security/semgrep.tsx
+      - name: Verify exact fingerprint exceptions with the original scanner
+        run: python -B -m unittest discover -s tests -p security_fingerprint_review_test.py -v
       - name: Scan current files for secrets
         run: python scripts/security-secrets.py
       - name: Install dependencies without lifecycle scripts
