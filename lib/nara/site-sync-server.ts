@@ -42,6 +42,7 @@ export async function syncPublicGarcilogaUrls(urls:readonly string[]){
   }
   return {visited:scan.scanned,indexed:scan.indexed,
     failures:scan.failures.map(({url,reason})=>({url,reason})),
+    skipped:scan.skipped.map(({url,reason})=>({url,reason})),
     unchanged:upserts.filter(row=>previous.get(row.url)?.content_sha256===row.content_sha256).length,
     added:upserts.filter(row=>!previous.has(row.url)).length,
     updated:upserts.filter(row=>{
