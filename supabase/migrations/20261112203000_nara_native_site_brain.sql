@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS public.nara_site_pages (
   first_seen_at timestamptz NOT NULL DEFAULT now(),
   last_changed_at timestamptz NOT NULL DEFAULT now(),
   last_checked_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT nara_site_pages_origin CHECK (url ~ '^https://garciloga[.]com(?:/[^?#]*)?$'),
+  CONSTRAINT nara_site_pages_origin CHECK (url ~ '^https://garciloga[.]com(/[^?#]*)?$'),
   CONSTRAINT nara_site_pages_search_size CHECK (char_length(search_text) BETWEEN 40 AND 40000),
   CONSTRAINT nara_site_pages_body_size CHECK (char_length(page_text) BETWEEN 80 AND 24000),
   CONSTRAINT nara_site_pages_title_size CHECK (char_length(title) BETWEEN 1 AND 180),
