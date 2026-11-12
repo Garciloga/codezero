@@ -45,23 +45,27 @@ export async function POST(req:Request){
   let body:unknown;
   try{body=await boundedJson(req,800);}catch{return respond({error:'INVALID_BODY'},400);}
   const request=body as {offset?:unknown;batch?:unknown};
-  const offset=request?.offset??0;
-  const batch=request?.batch??5;
-  if(!Number.isSafeInteger(offset)||Number(offset)<0||Number(offset)>5000||
-    !Number.isSafeInteger(batch)||Number(batch)<1||Number(batch)>8)
+  const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
+  const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
+  if(!Number.isSafeInteger(offset)||offset<0||offset>5000||
+    !Number.isSafeInteger(batch)||batch<1||batch>8)
     return respond({error:'INVALID_BATCH'},400);
 
   const discovered=await discoverSitePages();
-  const selected=discovered.slice(Number(offset),Number(offset)+Number(batch));
+  const selected=discovered.slice(offset,offset+batch);
   if(!selected.length)return respond({source:'https://garciloga.com',
     discovered:discovered.length,indexed:0,failures:0,nextOffset:null,complete:true});
   const scan=await crawlSite({seedUrls:selected,maxPages:selected.length,followLinks:false,timeoutMs:8000});
   const db=createAdminSupabase();
   const ids=scan.pages.map(p=>p.url);
-  const existing=ids.length?await db.from('nara_site_pages')
-    .select('url,content_sha256,first_seen_at,last_changed_at').in('url',ids):{data:[],error:null};
-  if(existing.error||!Array.isArray(existing.data))return respond({error:'STORAGE_NOT_READY'},503);
-  const previous=new Map(existing.data.map(p=>[p.url,p]));
+  let existingRows:{url:string;content_sha256:string;first_seen_at:string;last_changed_at:string}[]=[];
+  if(ids.length){
+    const existing=await db.from('nara_site_pages')
+      .select('url,content_sha256,first_seen_at,last_changed_at').in('url',ids);
+    if(existing.error||!Array.isArray(existing.data))return respond({error:'STORAGE_NOT_READY'},503);
+    existingRows=existing.data;
+  }
+  const previous=new Map(existingRows.map(p=>[p.url,p]));
   const now=new Date().toISOString();
   const upserts=scan.pages.map(p=>{
     const old=previous.get(p.url);
@@ -76,7 +80,7 @@ export async function POST(req:Request){
     const write=await db.from('nara_site_pages').upsert(upserts,{onConflict:'url'});
     if(write.error)return respond({error:'STORAGE_WRITE_FAILED'},503);
   }
-  const nextOffset=Number(offset)+selected.length;
+  const nextOffset=offset+selected.length;
   return respond({
     discovered:discovered.length,visited:scan.scanned,indexed:scan.indexed,
     failures:scan.failures.length,failedUrls:scan.failures.map(f=>f.url),
