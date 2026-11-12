@@ -42,3 +42,25 @@ La consulta se rehúsa a inventar datos cuando falta evidencia. Para precios, le
 
 ## Regla de salida
 Decir "entrenada con todo Garciloga" requiere un informe real de cobertura por URL y permisos, un índice actualizado, pruebas de precisión y datos de entrenamiento suficientes para la capacidad que se anuncie. Una rama o PR no demuestra eso.
+
+
+## Bloque 2: mejoras de precisión y aprendizaje programable (mismo PR #691)
+
+- Nuevo motor extractivo `site-retrieval-v2.mjs`: segmenta páginas en párrafos literales, aprende frecuencias del corpus vigente (estadística estilo BM25), normaliza algunas conjugaciones y plurales y calcula coincidencia por pasaje. No genera texto nuevo, no utiliza modelos preentrenados ni internet fuera del dominio autorizado.
+- API `/api/nara/conocimiento` utiliza el motor v2 y devuelve fuentes. El modelo estadístico se reconstruye de los candidatos vigentes en cada consulta: no implica entrenamiento neuronal ni memoria independiente de fuentes.
+- Sincronizador compartido `site-sync-server.ts` actualiza hashes, fechas, y cuenta páginas nuevas, cambiadas o intactas.
+- Aprendizaje periódico `/api/cron/nara-site-learn`, configurado para tres ejecuciones diarias, cuatro páginas públicas como máximo por ejecución. **Está desactivado salvo que se habiliten ambas variables** `GARCILOGA_NARA_SITE_BRAIN_ENABLED=1` y `GARCILOGA_NARA_SITE_AUTOLEARN_ENABLED=1`, además de un `CRON_SECRET` de al menos 32 caracteres. La programación no autoriza facturación nueva ni compra de servicios.
+- Panel propietario `/admin/nara-conocimiento` enlazado desde `/admin` sólo cuando está habilitada la función: contadores de páginas, vigencia de 30 días, lectura manual por lotes de cinco y recibos con fallos.
+- La lectura de respuestas requiere sesión, usa rate limiting y RLS. No consulta tablas de empresas, trabajadores o prospectos.
+- Se incorporaron 6 pruebas unitarias locales del motor v2 y del planificador, ejecutadas en entorno aislado con los mismos algoritmos: **6 PASS**. El repositorio completo, `npm run typecheck` y el despliegue real siguen **NOT RUN** aquí.
+
+### Verificación real imprescindible
+1. Ejecutar migración bajo control de cambios en Preview; confirmar que los grants y la función sólo funcionen desde `service_role`.
+2. Confirmar que `https://garciloga.com/sitemap.xml` publica URLs con ese dominio. Si el sitemap usa el dominio anterior u otro, la ingesta estricta se detendrá sin declarar cobertura.
+3. Sincronizar manualmente todos los lotes, revisar URL fallidas y comparar páginas indexadas frente a páginas realmente visibles.
+4. Comprobar citas por cada módulo con preguntas en español e inglés, privacidad, errores y contenido desactualizado. E2E no es requisito de integración según la política del proyecto.
+5. Habilitar el modo de consulta en Preview y después el cron sólo tras verificar consumos dentro de los límites disponibles de Vercel/Supabase. **No se garantizan costos de hosting nulos.**
+6. No publicar porcentajes de cobertura ni afirmar «entrenada con todo Garciloga» hasta tener evidencias reales; textos privados tras autenticación siguen fuera del índice por diseño.
+
+### Estado de producción
+Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplicada, función habilitada ni despliegue confirmado. Aún no existe una copia verificada de todo el contenido real del sitio.
