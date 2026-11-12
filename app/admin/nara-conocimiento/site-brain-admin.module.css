@@ -21,3 +21,7 @@
 .error{font-weight:600}
 .panel li{line-height:1.7;margin-block:6px}
 @media(max-width:640px){.stats{grid-template-columns:1fr}.header{align-items:start}.panel button{width:100%}}
+
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.controls button{margin-top:0}
+@media(max-width:640px){.controls{flex-direction:column;align-items:stretch}.controls button{width:100%}}
