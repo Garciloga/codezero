@@ -4,7 +4,7 @@ import {boundedJson} from '../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {assessNaraInput} from '../../../../lib/nara-input-safety.mjs';
-import {siteAnswer,terms} from '../../../../lib/nara/site-brain.mjs';
+import {lexicalTokens,siteAnswerTrained} from '../../../../lib/nara/site-retrieval-v2.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -31,14 +31,14 @@ export async function POST(req:Request){
   const assessment=assessNaraInput(question);
   if(!assessment.allowed)return respond({error:'INVALID_OR_SENSITIVE_QUESTION',
     warning:assessment.warning||'Escribe una pregunta sobre Garciloga.'},400);
-  const tokens=[...new Set(terms(question))];
+  const tokens=[...new Set(lexicalTokens(question))].slice(0,20);
   if(!tokens.length)return respond({error:'QUESTION_TOO_GENERIC'},400);
   try{
     const db=createAdminSupabase();
     const {data,error:queryError}=await db.rpc('nara_site_search',{p_terms:tokens,p_limit:40});
     if(queryError||!Array.isArray(data))return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);
     const pages=data.map(p=>({url:p.source_url,title:p.source_title,text:p.source_text}));
-    return respond({...siteAnswer(pages,question as string),
+    return respond({...siteAnswerTrained(pages,question as string),
       indexedCandidates:data.length,provenance:'public_garciloga_website_only',
       learningType:'website_document_index_not_pretrained_model'});
   }catch{return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);}
