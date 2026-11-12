@@ -12,7 +12,7 @@ Continúa PERFORMANCE-20261111-HOME-INDEX.md. Base examinada: main `689c74a`; PR
 
 `git merge-tree --write-tree origin/main refs/review/pr677` detecta conflicto en `app/asistencia/checada.tsx`. En ambas variantes de captura, main aporta mensajes de Presence Shield y #677 añade condiciones de deshabilitado para sincronización, marca no guardada e identidad bloqueada. La resolución debe conservar ambos comportamientos. El auto-merge de otras secciones o de punches no demuestra compatibilidad semántica; falta validación conjunta después de resolver el conflicto.
 
-El formulario de Login usa `busy` y deshabilita controles, pero no tiene una exclusión síncrona anterior al siguiente renderizado para submit/restablecimiento. Las pruebas ejecutadas no acreditan exclusión de envíos concurrentes en ese intervalo. Sigue pendiente corregirlo y probarlo con mocks, conservando los destinos internos permitidos y los flujos de registro.
+El formulario de Login usa `busy` y deshabilita controles, pero no tiene una exclusión síncrona anterior al siguiente renderizado para submit/restablecimiento. Las pruebas ejecutadas en esta revisión no acreditan exclusión de envíos concurrentes en ese intervalo. Corrección posterior en #686 y evidencia local: [LOGIN-GATE](PERFORMANCE-20261112-LOGIN-GATE.md); su traslado al formulario extraído de #677 sigue pendiente de integración.
 
 No se trasladaron fragmentos de captura ni se cambió la rama de #677. No se aplicó SQL ni se modificaron controles, apariencia o reglas empresariales.
 
