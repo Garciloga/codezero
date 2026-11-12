@@ -18,11 +18,11 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   if (!ctx || !ctx.isManager || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org } = ctx;
   const admin=createAdminSupabase();
-  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics]=await Promise.all([
+  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,
+    { data: employees }, { data: open }, { data: exceptions }, { data: corrections },
+    { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
     admin.rpc("tt_overtime_inbox",{t:org,a:ctx.userId,max_rows:150}),
     loadOvertimeMetrics(admin,org,ctx.timeZone).catch(()=>null),
-  ]);
-  const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
     supabase.from("tt_employees").select("id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
     supabase.from("tt_work_sessions").select("id,employee_id,state,clock_in_utc").eq("organization_id", org).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]),
     supabase.from("tt_attendance_exceptions").select("id,employee_id,exception_type,severity,occurred_at_utc,detail,blocks_auto_approval").eq("organization_id", org).eq("resolution", "PENDING").order("occurred_at_utc", { ascending: false }).limit(150),
