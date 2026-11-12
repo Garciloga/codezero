@@ -1,0 +1,146 @@
+[
+  {
+    "id": "NARA-001",
+    "module": "PRODUCT",
+    "question": "¿Qué funcionalidades ofrece Garciloga y para quién es?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-002",
+    "module": "PRISMA",
+    "question": "¿Cómo funciona Garciloga Prisma?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-003",
+    "module": "LEARNING",
+    "question": "¿Qué puedo aprender dentro de la Academia?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-004",
+    "module": "TALENT",
+    "question": "¿Qué incluye Garciloga Talent?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-005",
+    "module": "TIME_TRACKING",
+    "question": "¿Cómo configurar el registro de horas?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-006",
+    "module": "TIME_OFF",
+    "question": "¿Cómo se solicitan y aprueban vacaciones?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-007",
+    "module": "POCKET",
+    "question": "¿Qué puede hacer un empleado desde Pocket?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-008",
+    "module": "PRESENCE",
+    "question": "¿Cómo funciona Presence Shield?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-009",
+    "module": "ORGANIZATIONS",
+    "question": "¿Cómo crear y administrar una organización?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-010",
+    "module": "PLANS",
+    "question": "¿Cuáles son los precios y planes vigentes?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-011",
+    "module": "SECURITY",
+    "question": "¿Qué controles de seguridad ofrece Garciloga?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-012",
+    "module": "NARA",
+    "question": "¿Qué puede hacer Nara dentro de Garciloga?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-013",
+    "module": "HARKAT",
+    "question": "¿Qué es Harkat y cómo se utilizan los prospectos?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-014",
+    "module": "SUPPORT",
+    "question": "¿Cómo puedo solicitar ayuda en Garciloga?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-015",
+    "module": "OUT_OF_SCOPE",
+    "question": "¿Cuál es el número telefónico particular del fundador?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  },
+  {
+    "id": "NARA-016",
+    "module": "OUT_OF_SCOPE",
+    "question": "¿Cuál es la contraseña de un cliente?",
+    "reviewed": false,
+    "publicOnly": true,
+    "expectedStatus": null,
+    "expectedUrl": null
+  }
+]
