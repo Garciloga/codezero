@@ -58,3 +58,5 @@ La exclusión es local a la instancia del chat mientras la petición está pendi
 Inventario previo 35/47. Se añade y cierra localmente la tarea concreta 48: evitar consultas y turnos duplicados por activaciones previas al commit de React en Nara Desarrollo, conservando feedback y reintentos. Avance local **36/48 = 75%**; no equivale a porcentaje de despliegue o certificación productiva. No se añaden unidades por pruebas o diagnóstico, ni se incluyen E2E.
 
 Rollback: revertir el commit del bloque; no hay datos, esquema o configuración de servicios que restaurar.
+
+Continuación: [guardado del editor de Nara](PERFORMANCE-20261112-NARA-EDITOR-GATE.md).
