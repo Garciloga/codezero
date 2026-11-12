@@ -1,4 +1,4 @@
-import {createHmac,timingSafeEqual} from 'node:crypto';
+import {authenticatedSiteLearnCron} from '../../../../lib/nara/site-cron-auth.mjs';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
 import {planDailySiteSync} from '../../../../lib/nara/site-sync-plan.mjs';
@@ -12,15 +12,8 @@ const respond=(body:unknown,status=200)=>Response.json(body,{status,headers:{
 }});
 
 function authorized(request:Request){
-  const secret=process.env.CRON_SECRET;
-  if(!secret||secret.length<32)return false;
-  const header=request.headers.get('authorization')??'';
-  if(!header.startsWith('Bearer '))return false;
-  const token=header.slice(7);
-  if(token.length!==secret.length)return false;
-  return timingSafeEqual(
-    createHmac('sha256',secret).update('nara-public-site-learning').digest(),
-    createHmac('sha256',token).update('nara-public-site-learning').digest()
+  return authenticatedSiteLearnCron(
+    request.headers.get('authorization'),process.env.CRON_SECRET
   );
 }
 
