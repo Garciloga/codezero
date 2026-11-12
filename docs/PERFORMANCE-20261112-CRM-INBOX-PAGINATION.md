@@ -65,3 +65,5 @@ El número de lecturas aumenta con un máximo del API pequeño, aunque ambas cad
 Inventario previo 34/46. Se añade y cierra localmente la tarea concreta 47: completar los historiales de prospectos y estados con páginas menores a las solicitadas, sin exportación parcial silenciosa y sin páginas vacías innecesarias. Avance local **35/47 = 74,47%**; no equivale a porcentaje de despliegue o certificación productiva. No se cuentan E2E, pruebas o diagnóstico como tareas adicionales.
 
 Rollback: revertir el commit funcional y los cambios de fixtures. No hay datos o esquema que restaurar; la versión anterior conserva la limitación de páginas cortas aquí descrita.
+
+Continuación: [envíos de Nara Desarrollo](PERFORMANCE-20261112-NARA-CAREER-GATE.md).
