@@ -96,3 +96,6 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 - El sitemap y las páginas en producción no fueron accesibles desde este ambiente de consulta. Sin cobertura real, no se anuncia porcentaje de conocimiento aprendido.
 
 **Sin merge, despliegue, ingesta ni migración aplicada.**
+
+
+**Validación funcional adicional en QA:** se insertó un documento sintético temporal dentro de un bloque SQL atómico, se comprobó que `configur` localiza un texto con `configuran` y que una consulta con caracteres no permitidos no produce resultados. El documento fue eliminado en la misma operación; lectura posterior confirmó **0 filas restantes**. No se incorporaron documentos al conocimiento de Nara. Este test SQL no es una validación de frontend ni reemplaza los tests Node/TypeScript.
