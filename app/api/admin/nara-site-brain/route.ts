@@ -5,6 +5,7 @@ import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
 import {syncPublicGarcilogaUrls} from '../../../../lib/nara/site-sync-server';
+import {auditSiteCoverage} from '../../../../lib/nara/site-coverage.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -56,7 +57,8 @@ export async function POST(req:Request){
   if(!limit.allowed)return respond({error:'RATE_LIMITED'},429);
   let body:unknown;
   try{body=await boundedJson(req,800);}catch{return respond({error:'INVALID_BODY'},400);}
-  const request=body as {offset?:unknown;batch?:unknown};
+  const request=body as {offset?:unknown;batch?:unknown;mode?:unknown};
+  if(request?.mode!==undefined&&request.mode!=='audit')return respond({error:'INVALID_MODE'},400);
   const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
   const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
   if(!Number.isSafeInteger(offset)||offset<0||offset>5000||
@@ -66,9 +68,20 @@ export async function POST(req:Request){
   let discovered:string[];
   try{discovered=await discoverSitePages({strict:true});}
   catch{return respond({error:'SITEMAP_UNAVAILABLE',complete:false},503);}
+  if(discovered.length>1000)return respond({error:'SITEMAP_TOO_LARGE',fullCoverageVerified:false},503);
+  if(request?.mode==='audit'){
+    const db=createAdminSupabase();
+    // Bounded public metadata only. No tenant rows or page contents returned.
+    const rows=await db.from('nara_site_pages')
+      .select('url,last_checked_at,content_sha256').order('url').limit(1001);
+    if(rows.error||!Array.isArray(rows.data)||rows.data.length>1000)
+      return respond({error:'AUDIT_UNAVAILABLE',fullCoverageVerified:false},503);
+    return respond({...auditSiteCoverage(discovered,rows.data,{sitemapVerified:true}),
+      sourceType:'public_sitemap',privatePagesIndexed:false,externalModelUsed:false});
+  }
   const selected=discovered.slice(offset,offset+batch);
   if(!selected.length)return respond({source:'https://garciloga.com',
-    discovered:discovered.length,indexed:0,failures:0,nextOffset:null,complete:true});
+    discovered:discovered.length,indexed:0,failures:0,nextOffset:null,batchFinished:true,fullCoverageVerified:false});
   let scan;
   try{scan=await syncPublicGarcilogaUrls(selected);}
   catch{return respond({error:'STORAGE_OR_SYNC_UNAVAILABLE',complete:false},503);}
@@ -78,7 +91,7 @@ export async function POST(req:Request){
     failures:scan.failures.length,failedUrls:scan.failures.map(f=>f.url),
     added:scan.added,updated:scan.updated,unchanged:scan.unchanged,
     nextOffset:nextOffset<discovered.length?nextOffset:null,
-    complete:nextOffset>=discovered.length&&scan.failures.length===0,
+    batchFinished:nextOffset>=discovered.length,fullCoverageVerified:false,
     source:'https://garciloga.com',privatePagesIndexed:false,externalModelUsed:false,
     sideEffects:'public_knowledge_index_only'
   },scan.failures.length?207:200);
