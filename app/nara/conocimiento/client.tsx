@@ -1,0 +1,59 @@
+'use client';
+import {useState,type FormEvent} from 'react';
+import styles from './site-brain.module.css';
+
+type Source={url:string;title:string;score:number};
+type Answer={status:'grounded_excerpt'|'insufficient_evidence';answer:string;sources:Source[];
+  engine:string;generative:false;indexedCandidates?:number};
+export default function NativeSiteBrainChat(){
+  const [question,setQuestion]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [answer,setAnswer]=useState<Answer|null>(null);
+  const [error,setError]=useState('');
+  async function ask(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(loading||!question.trim())return;
+    setLoading(true);setError('');setAnswer(null);
+    try{
+      const result=await fetch('/api/nara/conocimiento',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question.trim()})
+      });
+      const data=await result.json();
+      if(!result.ok||!data?.status){
+        setError(data?.warning??(result.status===401?'Inicia sesión para consultar la biblioteca.':
+          'No fue posible consultar el conocimiento de Garciloga en este momento.'));
+        return;
+      }
+      setAnswer(data as Answer);
+    }catch{setError('No se pudo conectar. Comprueba tu conexión e inténtalo nuevamente.');}
+    finally{setLoading(false);}
+  }
+  return <section className={styles.panel} aria-label="Consulta el conocimiento de Garciloga">
+    <form onSubmit={ask} className={styles.form}>
+      <label htmlFor="nara-native-question">¿Qué necesitas saber sobre Garciloga?</label>
+      <textarea id="nara-native-question" rows={3} maxLength={280}
+        placeholder="Ej. ¿Cómo funciona Garciloga Prisma?"
+        value={question} onChange={event=>setQuestion(event.target.value)}
+        disabled={loading} required />
+      <div className={styles.actions}>
+        <span>Solo se consulta contenido público de Garciloga. No incluyas datos confidenciales.</span>
+        <button className="btn" type="submit" disabled={loading||!question.trim()}>
+          {loading?'Consultando…':'Preguntar a Nara'}
+        </button>
+      </div>
+    </form>
+    {error&&<p className={styles.error} role="alert">{error}</p>}
+    {answer&&<article className={styles.answer} aria-live="polite">
+      <h2>{answer.status==='grounded_excerpt'?'Información encontrada':'No encontré evidencia suficiente'}</h2>
+      <p>{answer.answer}</p>
+      {answer.sources.length>0&&<div className={styles.sources}>
+        <h3>Fuentes verificables</h3>
+        <ul>{answer.sources.map(source=><li key={source.url}>
+          <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+        </li>)}</ul>
+      </div>}
+      <p className={styles.note}>Extracto de páginas publicadas, no una respuesta generada por un modelo. Comprueba la fuente si necesitas datos actuales de precios, planes o requisitos legales.</p>
+    </article>}
+  </section>;
+}
