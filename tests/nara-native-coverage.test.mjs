@@ -39,7 +39,7 @@ test('coverage rejects forged checksums and URLs from other sites',()=>{
 });
 test('indexer rejects absent main and noindex metadata',()=>{
  const body='<html><head><title>Prisma</title></head><body><main>'+
-   '<p>Garciloga ofrece escenarios de decisiones y aprendizaje profesional para empresas y usuarios.</p>'+
+   '<p>Garciloga ofrece escenarios de decisiones y aprendizaje profesional para empresas y usuarios. Los equipos pueden practicar competencias, analizar resultados, documentar evidencias y configurar actividades colaborativas.</p>'+
    '</main></body></html>';
  assert.ok(extractPage(body,urls[0]));
  assert.equal(extractPage(body.replace('<head>',"<head><meta name='robots' content='noindex'>"),urls[0]),null);
