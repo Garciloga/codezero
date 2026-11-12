@@ -1,5 +1,7 @@
 # Time Tracking: tarjetas y firmas completas por periodo
 
+Continuación posterior para directorio y sesiones abiertas: [DIRECTORY-PAGINATION](PERFORMANCE-20261112-DIRECTORY-PAGINATION.md).
+
 Continúa [OVERTIME-PAGINATION](PERFORMANCE-20261112-OVERTIME-PAGINATION.md). Base funcional `6ec00b9`; main revisado `689c74a`. No se incorporan cambios de #677 ni migraciones.
 
 ## Archivos y corrección
