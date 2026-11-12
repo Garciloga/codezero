@@ -52,6 +52,7 @@ export async function GET(request:Request){
       discovered:sitemap.length,selected:selected.length,indexed:scan.indexed,
       added:scan.added,updated:scan.updated,unchanged:scan.unchanged,
       failures:scan.failures.length,failedUrls:scan.failures.map(f=>f.url),
+      skipped:scan.skipped.length,skippedUrls:scan.skipped.map(f=>f.url),
       source:'https://garciloga.com',fullCoverageVerified:false,
       externalModelUsed:false,privatePagesIndexed:false,providerSpendAllowed:false
     },scan.failures.length?207:200);
