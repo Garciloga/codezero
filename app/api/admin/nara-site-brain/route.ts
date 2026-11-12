@@ -4,6 +4,7 @@ import {boundedJson} from '../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {crawlSite,discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
+import {normalizeText} from '../../../../lib/nara/site-brain.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -72,7 +73,8 @@ export async function POST(req:Request){
   const upserts=scan.pages.map(p=>{
     const old=previous.get(p.url);
     return {
-      url:p.url,title:p.title,page_text:p.text,content_sha256:p.hash,
+      url:p.url,title:p.title,page_text:p.text,
+      search_text:normalizeText(p.title+' '+p.text),content_sha256:p.hash,
       first_seen_at:old?.first_seen_at??now,
       last_changed_at:old?.content_sha256===p.hash?(old.last_changed_at??now):now,
       last_checked_at:now
