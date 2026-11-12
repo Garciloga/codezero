@@ -1,0 +1,44 @@
+# Nara Native Site Brain · bloque inicial (12 de noviembre de 2026)
+
+## Objetivo no negociable
+Nara debe responder exclusivamente con información pública publicada por Garciloga. No se usan ChatGPT, Claude, Gemini, embeddings de terceros, modelos preentrenados ni fuentes web externas. Ninguna llamada a APIs de modelos existe en esta implementación.
+
+**Precisión:** la versión inicial es un índice léxico de conocimiento y un buscador de extractos citados. No es todavía una red neuronal entrenada desde cero ni un asistente generativo avanzado. Indexar contenido nuevo significa actualizar el conocimiento consultable, no ajustar pesos de un modelo.
+
+## Implementado en la rama
+- `lib/nara/site-brain.mjs`: allowlist fuerte de dominios HTTPS de Garciloga; rutas privadas bloqueadas; normalización; extracción de texto visible y enlaces; búsqueda conservadora con fuentes.
+- `lib/nara/site-crawler.mjs`: sitemap y enlaces internos, límites de páginas/tamaño/tiempo/redirecciones, sin cookies ni credenciales, hashes y reconciliación.
+- `scripts/nara-site-learn.mjs`: genera instantánea local en `.cache/nara-site-snapshot.json`; no toca producción.
+- Migración `nara_site_pages`: almacenamiento persistente solo de páginas públicas; RLS habilitada; función de búsqueda solo para `service_role`; evidencia caduca a los 30 días si no se verifica de nuevo.
+- `/api/admin/nara-site-brain`: GET de estado y POST de sincronización por lotes (propietario únicamente).
+- `/api/nara/conocimiento`: POST autenticado de preguntas; rate limit y bloqueo de posibles secretos; recupera documentos sin APIs de IA y entrega extracto + fuentes.
+- `/nara/conocimiento`: UI aislada, responsive y compatible con claro/oscuro, oculta por feature flag.
+- Pruebas unitarias de aislamiento de dominio, extracción, redirecciones, citas, rechazo de evidencia insuficiente y reconciliación.
+
+## Activación posterior (NO realizada en esta rama)
+1. Revisar código y ejecutar `node --test tests/nara-native-site-brain.test.mjs`; luego `npm run typecheck`.
+2. Aplicar migración SQL en el proyecto correcto con control de cambios; verificar RLS y permisos.
+3. Revisar `NEXT_PUBLIC_APP_URL` para que sitemap.xml emita URLs de `garciloga.com`; asegurar que el sitio sea accesible desde el runtime de Vercel.
+4. Activar `GARCILOGA_NARA_SITE_BRAIN_ENABLED=1` inicialmente en Preview.
+5. Iniciar sesión como OWNER, POST a `/api/admin/nara-site-brain` con `{"offset":0,"batch":5}`, avanzar con `nextOffset` hasta completar y observar `failures` y `storedPages`.
+6. Probar preguntas reales desde `/nara/conocimiento` y registrar cobertura, citas correctas, preguntas sin evidencia y latencias.
+7. No habilitar en producción sin cobertura y pruebas comprobadas; no ejecutar despliegues por este documento.
+
+La consulta se rehúsa a inventar datos cuando falta evidencia. Para precios, legalidad, planes, características recién lanzadas o versiones, el extracto debe verificarse con la fuente publicada y actualización editorial.
+
+## Limitaciones verificables
+- Solo páginas públicas renderizadas como HTML. La web autenticada, pantallas tras login, pantallas exclusivamente client-side, PDFs, imágenes, vídeos y contenido privado de cada empresa **NO están en el índice**.
+- Sitemap inaccesible: el explorador local todavía puede seguir enlaces desde la portada, pero la sincronización administrativa por lote solo alcanza la portada; no indicar cobertura completa.
+- Los documentos publicados podrían estar desactualizados. La fuente no es evidencia de que una funcionalidad esté desplegada o legalmente certificada.
+- Ranking léxico: entiende variantes menores, pero no implica razonamiento generativo, comprensión semántica profunda, multilingüismo completo ni aprendizaje neuronal.
+- Solo responde con extractos del sitio, no con conocimiento de personas, prospectos, bases de datos, código privado ni materiales externos.
+
+## Siguientes bloques para aspirar a una IA excepcional
+1. **Cobertura certificada**: inventario de rutas públicas y contenidos autenticados mediante catálogos autorizados por rol, no scraping de sesiones ajenas; ingestión de datos estructurados públicos, políticas y documentación de producto verificadas.
+2. **Aprendizaje automático seguro**: jobs recurrentes con hashes y versiones, detector de discrepancias, cuarentena de material sensible/obsoleto, evaluación de cobertura.
+3. **Calidad**: corpus de al menos 300 preguntas Garciloga revisadas, métricas de precisión de citas, tasa de abstención, recalls por módulo, feedback consentido; sin incorporar preguntas de clientes al conocimiento de forma automática.
+4. **Modelo propio, si realmente se desea**: investigar tokenizador, modelo pequeño con parámetros inicializados al azar, datos de entrenamiento **solo** de Garciloga con permiso, pruebas adversariales y presupuesto de hardware. No se debe prometer que un corpus de una web baste para una conversación avanzada.
+5. **Integración progresiva** con Nara soporte actual, sin quitar su puerta editorial, permisos ni seguridad; soporte ES/EN y después idiomas que Garciloga tenga comprobados.
+
+## Regla de salida
+Decir "entrenada con todo Garciloga" requiere un informe real de cobertura por URL y permisos, un índice actualizado, pruebas de precisión y datos de entrenamiento suficientes para la capacidad que se anuncie. Una rama o PR no demuestra eso.
