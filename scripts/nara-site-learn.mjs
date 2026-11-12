@@ -6,7 +6,8 @@
  */
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
-import {crawlSite,reconcileSnapshot} from '../lib/nara/site-crawler.mjs';
+import {crawlSite,discoverSitePages,reconcileSnapshot} from '../lib/nara/site-crawler.mjs';
+import {auditSiteCoverage} from '../lib/nara/site-coverage.mjs';
 
 const args=process.argv.slice(2);
 const maxArg=args.find(arg=>arg.startsWith('--max-pages='));
@@ -15,13 +16,23 @@ if(!Number.isSafeInteger(maxPages)||maxPages<1||maxPages>1000)throw Error('MAX_P
 const output=resolve(process.cwd(),'.cache/nara-site-snapshot.json');
 let previous=null;
 try{previous=JSON.parse(await readFile(output,'utf8'));}catch{}
-const scan=await crawlSite({maxPages});
+// A homepage fallback is not a verified crawl of the entire public website.
+const discovered=await discoverSitePages({strict:true});
+if(discovered.length>1000)throw Error('SITEMAP_EXCEEDS_SAFE_LIMIT');
+const scan=await crawlSite({seedUrls:discovered,maxPages,followLinks:false});
 const snapshot=reconcileSnapshot(previous,scan);
+const audit=auditSiteCoverage(discovered,snapshot.pages.map(page=>({
+  url:page.url,last_checked_at:page.checkedAt,content_sha256:page.hash
+})),{sitemapVerified:true});
 await mkdir(dirname(output),{recursive:true});
 await writeFile(output,JSON.stringify(snapshot,null,2)+'\n',{mode:0o600});
 console.log(JSON.stringify({
-  output,pagesIndexed:snapshot.pages.length,pagesVisited:scan.scanned,
-  failures:scan.failures.length,complete:snapshot.complete,
-  warning:snapshot.complete?null:'Some pages were not indexed; the snapshot is NOT complete.'
+  output,pagesDiscovered:discovered.length,pagesIndexed:snapshot.pages.length,
+  pagesVisited:scan.scanned,skipped:scan.skipped.length,
+  failures:scan.failures.length,truncated:scan.truncated,
+  publicCoveragePercent:audit.coveragePercent,
+  complete:audit.complete&&snapshot.complete,
+  warning:audit.complete&&snapshot.complete?null:
+    'Some public sitemap pages are missing, skipped, stale or failed. NOT complete.'
 },null,2));
-if(scan.failures.length||scan.truncated)process.exitCode=2;
+if(!audit.complete||!snapshot.complete)process.exitCode=2;
