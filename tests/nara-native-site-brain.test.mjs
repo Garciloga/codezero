@@ -22,6 +22,13 @@ test('allowlist accepts only Garciloga public pages and strips tracking',()=>{
   assert.equal(siteUrl('https://evil.example.com/pricing'),null);
   assert.equal(siteUrl('http://garciloga.com/pricing'),null);
   assert.equal(siteUrl('javascript:alert(1)'),null);
+  // Encoded or duplicated path separators may not bypass private-route filtering.
+  assert.equal(siteUrl('https://garciloga.com//api/customer-data'),null);
+  assert.equal(siteUrl('https://garciloga.com/%61dmin'),null);
+  assert.equal(siteUrl('https://garciloga.com/%2fadmin'),null);
+  assert.equal(siteUrl('https://garciloga.com/%252fadmin'),null);
+  assert.equal(siteUrl('https://garciloga.com/dashboard'),null);
+  assert.equal(siteUrl('https://garciloga.com/como%20funciona'),'https://garciloga.com/como%20funciona');
 });
 
 test('sitemap and links never traverse to third parties or private routes',()=>{
@@ -85,4 +92,12 @@ test('redirect to a non-Garciloga domain is rejected',async()=>{
     location:'https://external.example/private','content-type':'text/html'}});
   await assert.rejects(()=>readSiteResource('https://garciloga.com/faq',{fetcher}),
     /SOURCE_OUTSIDE_GARCILOGA/);
+});
+
+test('strict discovery refuses wrong-domain or fake sitemaps',async()=>{
+  const {discoverSitePages}=await import('../lib/nara/site-crawler.mjs');
+  const fetcher=async()=>new Response('<urlset><loc>https://evil.example.com/admin</loc></urlset>',{
+    headers:{'content-type':'text/xml'}
+  });
+  await assert.rejects(()=>discoverSitePages({fetcher,strict:true}),/SITEMAP_UNAVAILABLE/);
 });
