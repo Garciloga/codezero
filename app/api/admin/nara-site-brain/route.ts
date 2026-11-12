@@ -25,11 +25,22 @@ export async function GET(){
   const actor=await owner();
   if(!actor)return respond({error:'FORBIDDEN'},403);
   const db=createAdminSupabase();
-  const {count,error}=await db.from('nara_site_pages').select('url',{count:'exact',head:true});
-  if(error)return respond({error:'STORAGE_NOT_READY'},503);
-  return respond({source:'https://garciloga.com',storedPages:count??0,
-    privatePagesIndexed:false,externalModelUsed:false,autoSyncEnabled:false,
-    note:'Coverage is limited to publicly rendered Garciloga pages; run batched sync to refresh.'});
+  const cutoff=new Date(Date.now()-30*86400_000).toISOString();
+  const [all,fresh,newest]=await Promise.all([
+    db.from('nara_site_pages').select('url',{count:'exact',head:true}),
+    db.from('nara_site_pages').select('url',{count:'exact',head:true}).gte('last_checked_at',cutoff),
+    db.from('nara_site_pages').select('last_checked_at').order('last_checked_at',{ascending:false}).limit(1).maybeSingle()
+  ]);
+  if(all.error||fresh.error||newest.error)return respond({error:'STORAGE_NOT_READY'},503);
+  return respond({
+    source:'https://garciloga.com',storedPages:all.count??0,
+    freshPages:fresh.count??0,stalePages:Math.max(0,(all.count??0)-(fresh.count??0)),
+    lastCheckedAt:newest.data?.last_checked_at??null,
+    privatePagesIndexed:false,externalModelUsed:false,
+    autoSyncEnabled:process.env.GARCILOGA_NARA_SITE_AUTOLEARN_ENABLED==='1',
+    fullCoverageVerified:false,
+    note:'El porcentaje de la web aprendida no se puede verificar hasta comparar el índice con el sitemap real.'
+  });
 }
 
 /**
