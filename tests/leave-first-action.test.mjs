@@ -19,8 +19,9 @@ function change(tree, label, value) {
 }
 
 /** Real TSX closures; hook commits and HTTP are simulated, no browser required. */
-async function fixture(t, {delegations = false, view = 'self', canEdit = true} = {}) {
+async function fixture(t, {delegations = false, view = 'self', canEdit = true, history = false} = {}) {
   const slots = [], effects = [], posts = [], pending = [], reads = [];
+  const pendingHistory = [];
   let cursor = 0, mounted = false, prompts = 0, answer = 'Motivo válido para auditoría';
   const hooks = {
     useState(initial) {
@@ -40,7 +41,8 @@ async function fixture(t, {delegations = false, view = 'self', canEdit = true} =
   const previous = globalThis.window;
   globalThis.window = {prompt: () => {prompts++; return answer;}};
   t.after(() => {if (previous === undefined) delete globalThis.window; else globalThis.window = previous;
-    for (const release of pending) release(503);});
+    for (const release of pending) release(503);
+    for (const release of pendingHistory) release(503);});
   const policy = {id: 'policy-a', name: 'Vacaciones', category: 'VACATION_STATUTORY', jurisdiction_code: 'MX'};
   t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
     assert.equal(options.credentials, 'same-origin'); assert.equal(options.cache, 'no-store');
@@ -54,6 +56,13 @@ async function fixture(t, {delegations = false, view = 'self', canEdit = true} =
     }
     reads.push(url);
     const path = url.split('?')[0];
+    if(history&&path==='/api/v1/leave/requests'){
+      const cursor=new URL(url,'https://fixture.invalid').searchParams.get('cursor');
+      const result={requests:Array.from({length:100},(_,n)=>({id:'history-'+(n+(cursor?100:0)),policy_id:'policy-a',
+        start_date:'2026-12-01',end_date:'2026-12-02',status:'PENDING_APPROVAL',net_deductible_units:2})),nextCursor:cursor?null:'fixture-next-page'};
+      if(cursor)return new Promise(resolve=>pendingHistory.push((status,malformed=false)=>resolve(Response.json(malformed?{}:status===200?result:{error:'LEAVE_READ_FAILED'},{status}))));
+      return Response.json(result);
+    }
     const data = {
       '/api/v1/leave/policies': {policies: [policy]},
       '/api/v1/leave/balance': {policies: {'policy-a': {availableUnits: 10, buckets: []}}},
@@ -68,7 +77,8 @@ async function fixture(t, {delegations = false, view = 'self', canEdit = true} =
   const render = () => {cursor = 0; const tree = Component({organizationId: org, isManager: true, canEdit, view}); mounted = true; return tree;};
   render(); for (const effect of effects) effect(); await tick(); await tick();
   return {render, posts, reads, answer: value => {answer = value;},
-    release: (index, status) => pending[index](status), promptCount: () => prompts};
+    release: (index, status) => pending[index](status), promptCount: () => prompts,
+    releaseHistory: (index,status=200,malformed=false)=>pendingHistory[index](status,malformed)};
 }
 
 async function preview(x) {
@@ -141,4 +151,50 @@ for (const view of ['self', 'approvals']) test(`read-only ${view} view exposes n
   const x = await fixture(t, {canEdit: false, view});
   assert.equal(nodes(x.render(), n => n.type === 'button').length, 0);
   assert.equal(x.posts.length, 0);
+});
+
+const historyRows = tree => {
+  const section = nodes(tree, n => n.type === 'section' && n.props['aria-labelledby'] === 'leave-requests-title')[0];
+  return nodes(section, n => n.type === 'article');
+};
+test('history pagination keeps only one page, blocks repeated pre-commit reads/mutations and supports returning to recent requests', async t => {
+  const x = await fixture(t, {history: true}), tree = x.render();
+  const older = button(tree, 'Cargar solicitudes anteriores'), cancel = button(tree, 'Cancelar');
+  older.props.onClick(); older.props.onClick(); cancel.props.onClick();
+  assert.equal(x.reads.filter(url => url.includes('/leave/requests')).length, 2);
+  assert.equal(x.posts.length, 0); assert.equal(x.promptCount(), 0);
+  assert.equal(x.render().props['aria-busy'], true);
+  x.releaseHistory(0); await tick(); await tick();
+  assert.equal(historyRows(x.render()).length, 100); assert.equal(historyRows(x.render())[0].key, 'history-100');
+  assert.equal(button(x.render(), 'Cargar solicitudes anteriores'), undefined);
+  button(x.render(), 'Solicitudes más recientes').props.onClick(); await tick(); await tick();
+  assert.equal(historyRows(x.render()).length, 100); assert.equal(historyRows(x.render())[0].key, 'history-0');
+  assert.equal(x.reads.length, 6); // Four initial reads plus one for each history page.
+});
+
+test('failed history reads preserve the visible page and cursor for an explicit retry', async t => {
+  const x = await fixture(t, {history: true}); button(x.render(), 'Cargar solicitudes anteriores').props.onClick();
+  const firstURL = x.reads.at(-1); x.releaseHistory(0, 503); await tick(); await tick();
+  assert.equal(historyRows(x.render())[0].key, 'history-0');
+  assert.ok(text(x.render()).includes('LEAVE_READ_FAILED'));
+  assert.equal(button(x.render(), 'Solicitudes más recientes'), undefined);
+  button(x.render(), 'Cargar solicitudes anteriores').props.onClick(); assert.equal(x.reads.at(-1), firstURL);
+  x.releaseHistory(1,200,true); await tick(); await tick();
+  assert.equal(historyRows(x.render())[0].key, 'history-0');
+  assert.ok(text(x.render()).includes('No fue posible consultar las solicitudes anteriores'));
+  button(x.render(), 'Cargar solicitudes anteriores').props.onClick(); assert.equal(x.reads.at(-1), firstURL);
+  x.releaseHistory(2); await tick(); await tick(); assert.equal(historyRows(x.render())[0].key, 'history-100');
+});
+
+test('read-only history may paginate without mutation controls', async t => {
+  const x = await fixture(t, {history: true, canEdit: false});
+  assert.equal(nodes(x.render(), n => n.type === 'button').length, 1);
+  button(x.render(), 'Cargar solicitudes anteriores').props.onClick(); x.releaseHistory(0); await tick(); await tick();
+  assert.equal(x.posts.length, 0); assert.equal(button(x.render(), 'Cancelar'), undefined);
+});
+
+test('approvals retain their dedicated request and never load personal history pages', async t => {
+  const x = await fixture(t, {history: true, canEdit: false, view: 'approvals'});
+  assert.equal(x.reads.length, 1); assert.ok(x.reads[0].includes('/leave/team-requests?'));
+  assert.equal(button(x.render(), 'Cargar solicitudes anteriores'), undefined); assert.equal(x.posts.length, 0);
 });

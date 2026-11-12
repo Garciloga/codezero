@@ -1,5 +1,7 @@
 # Time Off: historial de ciclos sin truncación de movimientos
 
+Continuación para navegación por solicitudes personales: [LEAVE-REQUEST-PAGES](PERFORMANCE-20261112-LEAVE-REQUEST-PAGES.md).
+
 Continúa [CLOCK-OFFLINE-COMPAT](PERFORMANCE-20261112-CLOCK-OFFLINE-COMPAT.md). Base funcional `0372659`; main previo `689c74a`. #677 no modifica este lector. No hay migraciones, cambios de paquetes, reglas laborales, permisos o diseño.
 
 ## Archivos y corrección
