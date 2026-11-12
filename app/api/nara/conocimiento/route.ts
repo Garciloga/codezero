@@ -1,0 +1,45 @@
+import {createServerSupabase} from '../../../../lib/supabase-server';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {boundedJson} from '../../../../lib/bounded-json';
+import {consumeRateLimit} from '../../../../lib/rate-limit';
+import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
+import {assessNaraInput} from '../../../../lib/nara-input-safety.mjs';
+import {siteAnswer,terms} from '../../../../lib/nara/site-brain.mjs';
+
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+const respond=(data:unknown,status=200)=>Response.json(data,{status,headers:{
+  'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'
+}});
+
+/**
+ * Logged-in, read-only, evidence-based public Garciloga content search.
+ * No LLM API, internet search, tenant tables, employee records, actions or external providers.
+ */
+export async function POST(req:Request){
+  if(process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED!=='1')
+    return respond({error:'NOT_FOUND'},404);
+  if(!trustedWorkspaceMutation(req))return respond({error:'FORBIDDEN'},403);
+  const session=await createServerSupabase();
+  const {data:{user},error}=await session.auth.getUser();
+  if(error||!user)return respond({error:'UNAUTHORIZED'},401);
+  const limit=await consumeRateLimit('nara-native-brain:'+user.id,30,600);
+  if(!limit.allowed)return respond({error:'RATE_LIMITED'},429);
+  let body:unknown;
+  try{body=await boundedJson(req,1500);}catch{return respond({error:'INVALID_BODY'},400);}
+  const question=(body as {question?:unknown})?.question;
+  const assessment=assessNaraInput(question);
+  if(!assessment.allowed)return respond({error:'INVALID_OR_SENSITIVE_QUESTION',
+    warning:assessment.warning||'Escribe una pregunta sobre Garciloga.'},400);
+  const tokens=[...new Set(terms(question))];
+  if(!tokens.length)return respond({error:'QUESTION_TOO_GENERIC'},400);
+  try{
+    const db=createAdminSupabase();
+    const {data,error:queryError}=await db.rpc('nara_site_search',{p_terms:tokens,p_limit:40});
+    if(queryError||!Array.isArray(data))return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);
+    const pages=data.map(p=>({url:p.source_url,title:p.source_title,text:p.source_text}));
+    return respond({...siteAnswer(pages,question as string),
+      indexedCandidates:data.length,provenance:'public_garciloga_website_only',
+      learningType:'website_document_index_not_pretrained_model'});
+  }catch{return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);}
+}
