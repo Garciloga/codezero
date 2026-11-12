@@ -3,8 +3,8 @@ import {createAdminSupabase,requireOwner} from '../../../../lib/admin';
 import {boundedJson} from '../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
-import {crawlSite,discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
-import {normalizeText} from '../../../../lib/nara/site-brain.mjs';
+import {discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
+import {syncPublicGarcilogaUrls} from '../../../../lib/nara/site-sync-server';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -58,36 +58,14 @@ export async function POST(req:Request){
   const selected=discovered.slice(offset,offset+batch);
   if(!selected.length)return respond({source:'https://garciloga.com',
     discovered:discovered.length,indexed:0,failures:0,nextOffset:null,complete:true});
-  const scan=await crawlSite({seedUrls:selected,maxPages:selected.length,followLinks:false,timeoutMs:8000});
-  const db=createAdminSupabase();
-  const ids=scan.pages.map(p=>p.url);
-  let existingRows:{url:string;content_sha256:string;first_seen_at:string;last_changed_at:string}[]=[];
-  if(ids.length){
-    const existing=await db.from('nara_site_pages')
-      .select('url,content_sha256,first_seen_at,last_changed_at').in('url',ids);
-    if(existing.error||!Array.isArray(existing.data))return respond({error:'STORAGE_NOT_READY'},503);
-    existingRows=existing.data;
-  }
-  const previous=new Map(existingRows.map(p=>[p.url,p]));
-  const now=new Date().toISOString();
-  const upserts=scan.pages.map(p=>{
-    const old=previous.get(p.url);
-    return {
-      url:p.url,title:p.title,page_text:p.text,
-      search_text:normalizeText(p.title+' '+p.text),content_sha256:p.hash,
-      first_seen_at:old?.first_seen_at??now,
-      last_changed_at:old?.content_sha256===p.hash?(old.last_changed_at??now):now,
-      last_checked_at:now
-    };
-  });
-  if(upserts.length){
-    const write=await db.from('nara_site_pages').upsert(upserts,{onConflict:'url'});
-    if(write.error)return respond({error:'STORAGE_WRITE_FAILED'},503);
-  }
+  let scan;
+  try{scan=await syncPublicGarcilogaUrls(selected);}
+  catch{return respond({error:'STORAGE_OR_SYNC_UNAVAILABLE',complete:false},503);}
   const nextOffset=offset+selected.length;
   return respond({
-    discovered:discovered.length,visited:scan.scanned,indexed:scan.indexed,
+    discovered:discovered.length,visited:scan.visited,indexed:scan.indexed,
     failures:scan.failures.length,failedUrls:scan.failures.map(f=>f.url),
+    added:scan.added,updated:scan.updated,unchanged:scan.unchanged,
     nextOffset:nextOffset<discovered.length?nextOffset:null,
     complete:nextOffset>=discovered.length&&scan.failures.length===0,
     source:'https://garciloga.com',privatePagesIndexed:false,externalModelUsed:false,
