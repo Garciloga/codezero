@@ -30,9 +30,12 @@ export function attendanceTeamFixture({pageFile = 'app/asistencia/equipo/page.ts
       tt_attendance_exceptions: [], tt_correction_requests: [], tt_open_shifts: [], tt_hr_tickets: [],
       tt_payroll_periods: noPeriods ? [] : [{id: 'period-a', starts_on: '2026-11-01', ends_on: '2026-11-15', status: 'OPEN', export_sha256: null}],
       tt_employee_period_signoffs: [{employee_id: employee.id, status: 'PENDING'}],
-      tt_calculated_timecards: [{employee_id: employee.id, work_date_local: '2026-11-12', worked_minutes: 480, overtime_minutes: 30}],
+      tt_calculated_timecards: [{id: 'card-a', employee_id: employee.id, work_date_local: '2026-11-12', worked_minutes: 480, overtime_minutes: 30}],
     };
-    return q.table === errorTable ? {data: null, error: {message: 'fixture error'}} : {data: data[q.table], error: null};
+    return q.table === errorTable ? {data: null, error: {message: 'fixture error'}} : {
+      data: data[q.table], error: null,
+      count: q.filters?.some(f => f[0] === 'select' && f[2]?.count === 'exact') ? data[q.table].length : null,
+    };
   }
   function client(scope) {
     return {
