@@ -41,6 +41,10 @@
     {
       "path": "/api/cron/harkat-communications",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/nara-site-learn",
+      "schedule": "15 11,17,23 * * *"
     }
   ],
   "headers": [
