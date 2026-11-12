@@ -24,30 +24,41 @@ export async function loadLeadInbox(admin:Admin,userId:string,filter:InboxFilter
  const stopOnError=(error:unknown):never=>{stopped=true;throw error;};
  // Pages within each history retain their order; the two read-only histories
  // are independent and use no shared or cross-user cache.
- const loadIntakes=async()=>{
-  const rows:IntakeRow[]=[];
-  let truncated=false;
-  for(let from=0;!stopped&&from<MAX;from+=PAGE){
-   const res=await admin.from('crm_lead_intakes').select(COLUMNS).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+PAGE-1);
-   if(res.error)throw Error('LEADS_UNAVAILABLE');
-   const batch=(res.data??[]) as IntakeRow[];rows.push(...batch);
-   if(batch.length<PAGE)break;
-   if(from+PAGE===MAX)truncated=true;
+ async function readPages<T>(
+  fetchPage:(from:number,first:boolean)=>PromiseLike<{data:T[]|null;error:unknown;count:number|null}>,
+  key:(row:T)=>unknown,errorCode:string,
+ ){
+  const rows:T[]=[],seen=new Set<string>();
+  let expected:number|null=null,truncated=false;
+  while(!stopped){
+   const res=await fetchPage(rows.length,expected===null);
+   if(res.error||!Array.isArray(res.data))throw Error(errorCode);
+   if(expected===null){
+    if(typeof res.count!=='number'||!Number.isSafeInteger(res.count)||res.count<0)throw Error(errorCode);
+    expected=Math.min(res.count,MAX);truncated=res.count>=MAX;
+   }
+   const batch=res.data;
+   if(batch.length>PAGE||rows.length+batch.length>expected||(!batch.length&&rows.length<expected))throw Error(errorCode);
+   for(const row of batch){
+    const id=key(row);
+    if(typeof id!=='string'||!id||seen.has(id))throw Error(errorCode);
+    seen.add(id);
+   }
+   rows.push(...batch);
+   if(rows.length===expected)break;
   }
   return {rows,truncated};
- };
- const loadStates=async()=>{
-  const rows:{intake_id:string;archived_at:string|null}[]=[];
-  let truncated=false;
-  for(let from=0;!stopped&&from<MAX;from+=PAGE){
-   const res=await admin.from('crm_lead_intake_reads').select('intake_id,archived_at').eq('user_id',userId).order('intake_id').range(from,from+PAGE-1);
-   if(res.error)throw Error('LEAD_STATES_UNAVAILABLE');
-   const batch=(res.data??[]) as typeof rows;rows.push(...batch);
-   if(batch.length<PAGE)break;
-   if(from+PAGE===MAX)truncated=true;
-  }
-  return {rows,truncated};
- };
+ }
+ const loadIntakes=()=>readPages<IntakeRow>(
+  (from,first)=>admin.from('crm_lead_intakes').select(COLUMNS,first?{count:'exact'}:undefined)
+   .order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,Math.min(from+PAGE,MAX)-1),
+  row=>row.id,'LEADS_UNAVAILABLE',
+ );
+ const loadStates=()=>readPages<{intake_id:string;archived_at:string|null}>(
+  (from,first)=>admin.from('crm_lead_intake_reads').select('intake_id,archived_at',first?{count:'exact'}:undefined)
+   .eq('user_id',userId).order('intake_id').range(from,Math.min(from+PAGE,MAX)-1),
+  row=>row.intake_id,'LEAD_STATES_UNAVAILABLE',
+ );
  // A failure still rejects the whole result. Let in-flight reads settle, but
  // stop the peer chain from starting more pages after observing the failure.
  const [intakes,readStates]=await Promise.all([loadIntakes().catch(stopOnError),loadStates().catch(stopOnError)]);

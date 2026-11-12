@@ -63,3 +63,5 @@ Los límites existentes se conservan, incluida la señal conservadora de truncac
 Inventario previo 33/45. Se añade y cierra localmente la tarea concreta 46: eliminar la espera serial entre historiales independientes y los DTO descartados de la bandeja de prospectos, con detención de páginas futuras tras errores. Avance local **34/46 = 73,91%**. No equivale a porcentaje de despliegue o certificación productiva. No se añaden unidades por las pruebas, el diagnóstico o E2E.
 
 Rollback: revertir el commit funcional. No hay esquema, datos o configuración de servicios que restaurar.
+
+Continuación: [paginación completa de prospectos con límites menores del API](PERFORMANCE-20261112-CRM-INBOX-PAGINATION.md).

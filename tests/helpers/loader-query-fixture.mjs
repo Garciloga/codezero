@@ -1,6 +1,6 @@
 /** In-memory transport for server-loader tests. Applies filters/ranges, records
  * executed reads, and can retain a read to inspect concurrency without timing. */
-export function loaderQueryFixture(rows, {wait = async () => {}, errorTable = null, observe = row => row} = {}) {
+export function loaderQueryFixture(rows, {wait = async () => {}, errorTable = null, observe = row => row, apiCap = Infinity} = {}) {
   const calls = [];
   const client = {from(table) {
     const query = {table, filters: [], orders: []};
@@ -17,13 +17,15 @@ export function loaderQueryFixture(rows, {wait = async () => {}, errorTable = nu
         }
         return 0;
       });
+      const count = query.count ? data.length : null;
       if (query.range) data = data.slice(query.range[0], query.range[1] + 1);
       if (query.max) data = data.slice(0, query.max);
+      data = data.slice(0, apiCap);
       data = data.map(row => observe(row, table));
-      return {data: single ? data[0] ?? null : data, error: null};
+      return {data: single ? data[0] ?? null : data, error: null, count};
     }
     const builder = {
-      select(columns) {query.columns = columns; return this;},
+      select(columns, options) {query.columns = columns; if (options?.count) query.count = options.count; return this;},
       order(column, {ascending = true} = {}) {query.orders.push({column, ascending}); return this;},
       range(start, end) {query.range = [start, end]; return this;},
       limit(max) {query.max = max; return this;},

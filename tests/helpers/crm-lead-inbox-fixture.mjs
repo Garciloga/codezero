@@ -22,7 +22,7 @@ export function inboxReader(file = 'lib/crm-leads-server.ts') {
 
 /** Barriers group independent reads without relying on wall-clock latency. */
 export function inboxFixture({leads = leadRows(1201), states = stateRows(901), fail = null,
-  readerFile, decorate = true, hold = async () => {}} = {}) {
+  readerFile, decorate = true, hold = async () => {}, apiCap = Infinity} = {}) {
   const stats = {waves: 0, decorated: 0}, pending = [];
   let scheduled = false;
   const wait = query => new Promise(resolve => {
@@ -39,7 +39,7 @@ export function inboxFixture({leads = leadRows(1201), states = stateRows(901), f
     if (fail?.(query)) throw Error('Fixture transport failed');
   });
   const fixture = loaderQueryFixture({crm_lead_intakes: leads, crm_lead_intake_reads: states}, {
-    wait, observe: (row, table) => table === 'crm_lead_intakes' && decorate ? new Proxy(row, {
+    wait, apiCap, observe: (row, table) => table === 'crm_lead_intakes' && decorate ? new Proxy(row, {
       ownKeys(target) {stats.decorated++; return Reflect.ownKeys(target);},
     }) : row,
   });
@@ -48,13 +48,15 @@ export function inboxFixture({leads = leadRows(1201), states = stateRows(901), f
 }
 
 /** Actual Supabase SDK serializes requests; only the HTTP transport is mocked. */
-export function sdkInboxFixture({leads = leadRows(501), states = stateRows(501), fail = null} = {}) {
+export function sdkInboxFixture({leads = leadRows(501), states = stateRows(501), fail = null,
+  readerFile, apiCap = Infinity, mutate = (rows) => rows, countOverride = value => value} = {}) {
   const requests = [];
   const client = createClient('https://example.supabase.co', 'validation-placeholder', {
     auth: {persistSession: false, autoRefreshToken: false},
     global: {fetch: async (input, options) => {
       const url = new URL(String(input)), q = url.searchParams, table = url.pathname.split('/').at(-1);
-      requests.push({url, method: options.method});
+      const headers = new Headers(options.headers);
+      requests.push({url, method: options.method, prefer: headers.get('prefer')});
       if (fail?.(url)) return Response.json({message: 'fixture unavailable'}, {status: 503});
       let rows = table === 'crm_lead_intakes' ? [...leads] : [...states];
       if (q.has('user_id')) rows = rows.filter(row => 'eq.' + row.user_id === q.get('user_id'));
@@ -65,12 +67,15 @@ export function sdkInboxFixture({leads = leadRows(501), states = stateRows(501),
         }
         return 0;
       });
-      const start = Number(q.get('offset') ?? 0), limit = Number(q.get('limit'));
-      rows = rows.slice(start, start + limit);
+      const total = rows.length, start = Number(q.get('offset') ?? 0), limit = Number(q.get('limit'));
+      rows = mutate(rows.slice(start, start + Math.min(apiCap, limit)), url);
       const columns = q.get('select').split(',');
-      return Response.json(rows.map(row => Object.fromEntries(columns.map(c => [c, row[c]]))));
+      const count = countOverride(total, url);
+      const responseHeaders = headers.get('prefer')?.includes('count=exact') && count !== null
+        ? {'Content-Range': `${start}-${Math.max(start, start + rows.length - 1)}/${count}`} : {};
+      return Response.json(rows.map(row => Object.fromEntries(columns.map(c => [c, row[c]]))), {headers: responseHeaders});
     }},
   });
-  const read = inboxReader();
+  const read = inboxReader(readerFile);
   return {requests, read: (filter = 'all', maxVisible = 200, user = staffId) => read(client, user, filter, maxVisible)};
 }
