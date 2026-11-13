@@ -130,3 +130,17 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 **Sin cambios en base de producción, sin merge ni despliegue del PR, sin API de modelos externos, sin cron automático de Nara y sin nuevos gastos contratados.**
 
 **Revisión de integración del modo bootstrap:** se corrigió la lista de modos aceptados por la API para incluir explícitamente `bootstrap` junto con `audit` y `diagnostic`. Se ajustaron los tiempos de lectura del sitemap y el lote para reducir la probabilidad de exceder los límites de ejecución del servidor. Ninguna de estas operaciones fue activada en producción.
+
+
+## Bloque 8 — almacenamiento QA-only, filtros del corpus y citas verificables
+
+- `lib/nara/site-storage-guard.mjs`: **cierre de escrituras para el piloto**. La ingesta exige `GARCILOGA_NARA_SITE_BRAIN_ENABLED=1`, un entorno no productivo, y `NEXT_PUBLIC_SUPABASE_URL=https://lfbviwinvgcydgcpfezp.supabase.co` (proyecto existente Garciloga QA). `lib/admin.ts` usa esta misma URL para `createAdminSupabase`, verificado por lectura del repositorio. Una futura ingesta a producción requiere revisión y cambio explícito del código; no basta activar una variable por accidente.
+- `lib/nara/site-sync-server.ts` aplica esta comprobación **antes de iniciar rastreo o abrir el cliente privilegiado**. La API de propietario no consulta la tabla equivocada si QA no está configurado; devuelve estado `storageApproved:false` con métricas no disponibles (no presenta ceros falsos). El panel administrativo muestra advertencia y deshabilita botones que escriben. El diagnóstico de sitemap permanece disponible por ser de solo lectura.
+- `lib/nara/site-evidence-safety.mjs`: detección conservadora de señales de claves privadas, tokens de proveedores y texto de secuestro de instrucciones en contenido que parecía público. El extractor HTML y la clasificación extractiva rechazan esos documentos; no se publican respuestas ni citas desde ellos. **No es un detector universal de datos personales, ni reemplaza revisión editorial**.
+- Preguntas sobre Garciloga ahora muestran en cada cita la **fecha de última comprobación** aportada por `source_checked_at` de la RPC de Supabase. No se inventan fechas; sin metadatos, no se muestra la fecha.
+- Suite de pruebas Nara extendida con `tests/nara-native-storage-guard.test.mjs` y `tests/nara-native-evidence-safety.test.mjs`; sigue sin exigir E2E.
+- **Verificación real en Node 22:** 5/5 pruebas unitarias aisladas de seguridad en copias idénticas de `site-storage-guard.mjs` y `site-evidence-safety.mjs`. Longitud y hash FNV-1a de ambas copias coinciden con las versiones del PR. Además 12/12 controles de funciones ejecutados sobre los originales en un entorno JavaScript aislado. **No se ha ejecutado todavía la suite entera del repositorio ni el typecheck**.
+- Consultas de solo lectura a Supabase confirmaron: QA tiene `nara_site_pages`, RLS activo, 0 documentos y sin SELECT ni EXECUTE para `authenticated`; producción no tiene esta tabla. No hubo inserciones nuevas ni nuevas migraciones en este bloque.
+- Los lectores web y DNS del contenedor no acceden a garciloga.com o su sitemap. Por eso **ninguna página real fue indexada todavía**. El progreso técnico no es una medición de conocimiento aprendido.
+
+**Estado:** el PR sigue en borrador; sin merge, despliegue, activación de cron o cargos de proveedores externos. Solo se permitieron consultas de lectura en QA/producción.
