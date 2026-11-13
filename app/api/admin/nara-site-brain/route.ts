@@ -6,6 +6,7 @@ import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
 import {syncPublicGarcilogaUrls} from '../../../../lib/nara/site-sync-server';
 import {auditSiteCoverage} from '../../../../lib/nara/site-coverage.mjs';
+import {approvedSiteLearningStorage} from '../../../../lib/nara/site-storage-guard.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -25,6 +26,13 @@ export async function GET(){
   if(process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED!=='1')return respond({error:'NOT_FOUND'},404);
   const actor=await owner();
   if(!actor)return respond({error:'FORBIDDEN'},403);
+  if(!approvedSiteLearningStorage())return respond({
+    source:'https://garciloga.com',storageApproved:false,
+    storedPages:null,freshPages:null,stalePages:null,lastCheckedAt:null,
+    autoSyncEnabled:false,automationConfigured:false,fullCoverageVerified:false,
+    note:'Las escrituras de Nara están limitadas a Garciloga QA en un entorno no productivo.',
+    privatePagesIndexed:false,externalModelUsed:false
+  });
   const db=createAdminSupabase();
   const cutoff=new Date(Date.now()-30*86400_000).toISOString();
   const [all,fresh,newest]=await Promise.all([
@@ -34,7 +42,7 @@ export async function GET(){
   ]);
   if(all.error||fresh.error||newest.error)return respond({error:'STORAGE_NOT_READY'},503);
   return respond({
-    source:'https://garciloga.com',storedPages:all.count??0,
+    source:'https://garciloga.com',storageApproved:true,storedPages:all.count??0,
     freshPages:fresh.count??0,stalePages:Math.max(0,(all.count??0)-(fresh.count??0)),
     lastCheckedAt:newest.data?.last_checked_at??null,
     privatePagesIndexed:false,externalModelUsed:false,
@@ -101,6 +109,7 @@ export async function POST(req:Request){
     });
   }
   if(request?.mode==='audit'){
+    if(!approvedSiteLearningStorage())return respond({error:'QA_STORAGE_REQUIRED'},503);
     const db=createAdminSupabase();
     // Bounded public metadata only. No tenant rows or page contents returned.
     const rows=await db.from('nara_site_pages')
@@ -110,6 +119,7 @@ export async function POST(req:Request){
     return respond({...auditSiteCoverage(discovered,rows.data,{sitemapVerified:true}),
       sourceType:'public_sitemap',privatePagesIndexed:false,externalModelUsed:false});
   }
+  if(!approvedSiteLearningStorage())return respond({error:'QA_STORAGE_REQUIRED'},503);
   const selected=discovered.slice(offset,offset+batch);
   if(!selected.length)return respond({source:'https://garciloga.com',
     discovered:discovered.length,indexed:0,failures:0,nextOffset:null,batchFinished:true,fullCoverageVerified:false});
