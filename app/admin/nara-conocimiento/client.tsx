@@ -14,8 +14,13 @@ type Batch={
   nextOffset:number|null;batchFinished:boolean;fullCoverageVerified:boolean;
 };
 type Diagnostic={
-  status:'sitemap_accessible';origin:string;publicUrlsFound:number;
-  sampleUrls:string[];canIngest:boolean;fullCoverageVerified:false;
+  origin:string;status:'ready_for_sitemap'|'partial_bootstrap_only'|'not_ready';
+  homepage:{reachable:boolean;indexable:boolean};
+  sitemap:{reachable:boolean;trusted:boolean;publicUrlsFound:number|null};
+  qaStorageApproved:boolean;
+  recommendedNextStep:'verify_homepage'|'sync_sitemap'|'bootstrap_public_homepage'|'configure_qa_preview';
+  canSyncSitemap:boolean;canBootstrap:boolean;
+  fullCoverageVerified:false;pagesStoredByThisDiagnostic:0;
 };
 type Audit={
   sitemapVerified:boolean;publicPagesDiscovered:number;freshPages:number;
@@ -143,9 +148,24 @@ export default function NativeSiteKnowledgeAdmin(){
         </button>
       </div>
       {diagnostic&&<div className={styles.receipt} role="status">
-        <h3>Conexión al sitio</h3>
-        <p>El sitemap público responde desde el servidor. URLs detectadas: <strong>{diagnostic.publicUrlsFound}</strong>.</p>
-        <p>Este diagnóstico no importa contenidos ni confirma precisión de respuestas.</p>
+        <h3>Diagnóstico de conectividad</h3>
+        <p>Portada pública:
+          <strong>{diagnostic.homepage.indexable?' Accesible e indexable':
+            diagnostic.homepage.reachable?' Accesible, sin contenido indexable':' No accesible desde el servidor'}</strong>.
+        </p>
+        <p>Sitemap: <strong>{diagnostic.sitemap.trusted?
+          diagnostic.sitemap.publicUrlsFound+' URLs públicas detectadas':
+          'No verificado'}</strong>.
+          Biblioteca QA: <strong>{diagnostic.qaStorageApproved?'Aprobada':'Sin confirmar'}</strong>.
+        </p>
+        <p>{diagnostic.recommendedNextStep==='sync_sitemap'?
+          'Puedes revisar el siguiente lote de páginas del sitemap.':
+          diagnostic.recommendedNextStep==='bootstrap_public_homepage'?
+          'El sitemap no está disponible; puedes explorar parcialmente la portada.':
+          diagnostic.recommendedNextStep==='configure_qa_preview'?
+          'La web responde. Antes de aprender, conecta este entorno Preview a Garciloga QA.':
+          'Comprueba la accesibilidad y el contenido público de la portada antes de importar.'}</p>
+        <p>Prueba de solo lectura: 0 páginas almacenadas y ninguna cobertura afirmada.</p>
       </div>}
       {bootstrap&&<div className={styles.receipt} role="status">
         <h3>Aprendizaje parcial desde la portada</h3>
