@@ -3,6 +3,7 @@ import {createAdminSupabase} from '../admin';
 import {crawlSite} from './site-crawler.mjs';
 import {normalizeText,siteUrl} from './site-brain.mjs';
 import {retiredSourceUrls} from './site-sync-policy.mjs';
+import {approvedSiteLearningStorage} from './site-storage-guard.mjs';
 
 /**
  * Only owner or authenticated cron routes may call this service.
@@ -10,6 +11,7 @@ import {retiredSourceUrls} from './site-sync-policy.mjs';
  * Crawl failures are recorded in the result, not silently marked as successful.
  */
 export async function syncPublicGarcilogaUrls(urls:readonly string[], options:{followLinks?:boolean;maxPages?:number}={}){
+  if(!approvedSiteLearningStorage())throw new Error('QA_SITE_STORAGE_REQUIRED');
   if(!Array.isArray(urls)||urls.length<1||urls.length>5||
     urls.some(url=>typeof url!=='string'||siteUrl(url)!==url))
     throw new Error('INVALID_SOURCE_URLS');
