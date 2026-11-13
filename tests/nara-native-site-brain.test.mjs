@@ -28,6 +28,11 @@ test('allowlist accepts only Garciloga public pages and strips tracking',()=>{
   assert.equal(siteUrl('https://garciloga.com/%2fadmin'),null);
   assert.equal(siteUrl('https://garciloga.com/%252fadmin'),null);
   assert.equal(siteUrl('https://garciloga.com/dashboard'),null);
+  // Robots-declared private routes may not enter the public knowledge index.
+  for(const path of ['/analytics','/learn/course-123','/tutor','/certificate/test',
+    '/reset-password']){
+    assert.equal(siteUrl('https://garciloga.com'+path),null,path);
+  }
   assert.equal(siteUrl('https://garciloga.com/como%20funciona'),'https://garciloga.com/como%20funciona');
 });
 
