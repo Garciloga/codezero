@@ -147,3 +147,23 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 
 
 **Comprobación de preparación de Vercel Preview:** se inspeccionaron solamente las claves, los destinos y las ramas de las variables de entorno, **sin descifrar valores secretos**. El filtro de Vercel por la rama `feat/nara-native-site-brain-20261112` no devolvió variables específicas de esa rama; pueden existir variables Preview generales, pero esta revisión no verificó que apunten a QA. El guardia de ingesta sigue bloqueando escrituras hasta confirmar la URL de QA mediante la propia configuración del servidor. No se realizó ninguna modificación de variables de entorno ni despliegue.
+
+
+## Bloque 9 — diagnóstico de preparación para la primera ingesta (12 nov 2026)
+
+**Hallazgos comprobados, sin suposiciones:**
+- La consulta externa de `https://garciloga.com/` y `https://garciloga.com/sitemap.xml` sigue sin obtener contenido mediante las herramientas disponibles; el entorno del contenedor tampoco resuelve el dominio por DNS. **No hay páginas reales importadas.**
+- Se inspeccionó Vercel de forma read-only: **0 despliegues Preview** de `feat/nara-native-site-brain-20261112`. Sin un Preview correcto no se puede ejercitar el botón propietario, ni la ingesta real.
+- Lectura SQL en `garciloga-qa` confirmó **0 filas** en `public.nara_site_pages`, RLS activo y SELECT deshabilitado para `anon` y `authenticated`. Producción no se alteró.
+- Las plantillas fuente de las principales rutas públicas (inicio, planes, precios, descripción, cómo funciona, programas, preguntas frecuentes y ayuda) contienen un elemento `<main>`. Esto **no verifica el HTML en producción**, pero confirma que su estructura de código puede ser procesada por el extractor.
+
+**Código añadido/corregido:**
+- `app/robots.ts` ahora anuncia el **sitemap canónico `https://garciloga.com/sitemap.xml`** independientemente de `NEXT_PUBLIC_APP_URL` y de los dominios temporales de Preview.
+- La lista de exclusiones del rastreador público se alineó con `robots.ts` para bloquear también `/analytics`, `/learn`, `/tutor`, `/certificate` y `/reset-password`. Se añadieron aserciones de regresión.
+- `lib/nara/site-readiness.mjs` separa **tres señales**: portada accesible/indexable, sitemap válido y almacenamiento exclusivo en QA. Devuelve `ready_for_sitemap`, `partial_bootstrap_only` o `not_ready` sin inventar cobertura. El diagnóstico **nunca almacena datos**.
+- El POST administrativo `{"mode":"diagnostic"}` prueba portada y sitemap por separado, de forma concurrente y con límite de 4,5 segundos por lectura, conservando autenticación y control de frecuencia. Devuelve el reporte aunque una de las fuentes no esté accesible.
+- El panel muestra una acción siguiente específica: conectar QA en Preview, verificar portada, explorar parcialmente hasta cinco URLs o iniciar sincronización por sitemap. La función de diagnóstico no usa secretos en el cliente.
+- `tests/nara-native-readiness.test.mjs` añadido a `npm run test:nara:native`. Se ejecutaron **6/6 pruebas reales de Node 22** en una carpeta aislada con copias **idénticas (longitud y FNV-1a)** de `site-readiness.mjs` y su archivo de pruebas en el PR. No equivalen a compilar toda la aplicación.
+- **No se ejecutaron pruebas E2E**. Se conservan cron desactivado, bloqueo de escrituras fuera de QA y ninguna dependencia nueva.
+
+**Límite fundamental:** el motor actual es un recuperador estadístico extractivo de páginas públicas de Garciloga, **no un nuevo modelo neuronal de lenguaje entrenado desde cero**. Su calidad real solo podrá medirse tras importar fuentes públicas auténticas y revisar casos de preguntas/respuestas.
