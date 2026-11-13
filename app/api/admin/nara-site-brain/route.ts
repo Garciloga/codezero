@@ -3,7 +3,7 @@ import {createAdminSupabase,requireOwner} from '../../../../lib/admin';
 import {boundedJson} from '../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
-import {discoverSitePages,readSiteResource} from '../../../../lib/nara/site-crawler.mjs';
+import {crawlSite,discoverSitePages,readSiteResource} from '../../../../lib/nara/site-crawler.mjs';
 import {extractPage,siteUrl} from '../../../../lib/nara/site-brain.mjs';
 import {siteReadinessReport} from '../../../../lib/nara/site-readiness.mjs';
 import {syncPublicGarcilogaUrls} from '../../../../lib/nara/site-sync-server';
@@ -70,7 +70,7 @@ export async function POST(req:Request){
   let body:unknown;
   try{body=await boundedJson(req,800);}catch{return respond({error:'INVALID_BODY'},400);}
   const request=body as {offset?:unknown;batch?:unknown;mode?:unknown};
-  if(request?.mode!==undefined&&!['audit','diagnostic','bootstrap'].includes(String(request.mode)))
+  if(request?.mode!==undefined&&!['audit','diagnostic','bootstrap','preview'].includes(String(request.mode)))
     return respond({error:'INVALID_MODE'},400);
   const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
   const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
@@ -99,6 +99,30 @@ export async function POST(req:Request){
       mode:'read_only_website_diagnostic'
     });
   }
+  if(request?.mode==='preview'){
+    // Read-only evidence preflight. Public URLs and metadata only; never
+    // returns page text, calls Supabase storage or modifies tenant records.
+    try{
+      const scan=await crawlSite({
+        seedUrls:['https://garciloga.com'],followLinks:true,maxPages:3,
+        timeoutMs:4500
+      });
+      return respond({
+        mode:'public_source_preview',source:'https://garciloga.com',
+        visited:scan.scanned,indexable:scan.indexed,
+        pages:scan.pages.map(page=>({
+          url:page.url,title:page.title,characters:page.text.length
+        })),
+        failures:scan.failures,skipped:scan.skipped,
+        stored:0,storageAttempted:false,fullCoverageVerified:false,
+        note:'Inspección de lectura pública sin guardar contenido.'
+      });
+    }catch{
+      return respond({error:'PUBLIC_PREVIEW_UNAVAILABLE',
+        stored:0,storageAttempted:false},503);
+    }
+  }
+
   if(request?.mode==='bootstrap'){
     // Explicitly marked partial fallback when the live sitemap points to an
     // obsolete host. Five public linked pages maximum, never full coverage.
