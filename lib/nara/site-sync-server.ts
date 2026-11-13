@@ -2,6 +2,7 @@ import 'server-only';
 import {createAdminSupabase} from '../admin';
 import {crawlSite} from './site-crawler.mjs';
 import {normalizeText,siteUrl} from './site-brain.mjs';
+import {retiredSourceUrls} from './site-sync-policy.mjs';
 
 /**
  * Only owner or authenticated cron routes may call this service.
@@ -19,8 +20,7 @@ export async function syncPublicGarcilogaUrls(urls:readonly string[]){
   // Fail closed: first remove any previously learned material for public URLs
   // which are no longer public, no longer exist, or no longer render safely.
   // Never purge on transient timeout/5xx; those sources retain the 30-day TTL.
-  const retiredUrls=[...new Set(scan.skipped.map(row=>row.url)
-    .filter(url=>siteUrl(url)===url))];
+  const retiredUrls=retiredSourceUrls(scan);
   let retired=0;
   if(retiredUrls.length){
     const removed=await db.from('nara_site_pages')
