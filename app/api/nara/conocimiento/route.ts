@@ -4,6 +4,7 @@ import {boundedJson} from '../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {assessNaraInput} from '../../../../lib/nara-input-safety.mjs';
+import {publicOnlyQuestionSafe} from '../../../../lib/nara/site-question-scope.mjs';
 import {evidenceConfidence,lexicalTokens,siteAnswerTrained} from '../../../../lib/nara/site-retrieval-v2.mjs';
 
 export const runtime='nodejs';
@@ -31,6 +32,9 @@ export async function POST(req:Request){
   const assessment=assessNaraInput(question);
   if(!assessment.allowed)return respond({error:'INVALID_OR_SENSITIVE_QUESTION',
     warning:assessment.warning||'Escribe una pregunta sobre Garciloga.'},400);
+  if(!publicOnlyQuestionSafe(question))
+    return respond({error:'PUBLIC_KNOWLEDGE_ONLY',
+      warning:'Nara Conocimiento solo consulta información pública de Garciloga; no contraseñas, cuentas, empleados ni datos privados.'},400);
   const tokens=[...new Set(lexicalTokens(question))].slice(0,20);
   if(!tokens.length)return respond({error:'QUESTION_TOO_GENERIC'},400);
   try{
