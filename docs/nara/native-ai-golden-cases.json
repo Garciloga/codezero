@@ -6,8 +6,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "seis productos"
+  "reviewed": true,
+  "expectedAnswerContains": "seis productos",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "prod-02",
@@ -16,8 +18,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "Programas por puesto"
+  "reviewed": true,
+  "expectedAnswerContains": "Programas por puesto",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "prod-03",
@@ -26,8 +30,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "Competencias, evidencias"
+  "reviewed": true,
+  "expectedAnswerContains": "Competencias, evidencias",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "prod-04",
@@ -36,8 +42,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "Plan de 90 días"
+  "reviewed": true,
+  "expectedAnswerContains": "Plan de 90 días",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "prod-05",
@@ -46,8 +54,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "Dashboards"
+  "reviewed": true,
+  "expectedAnswerContains": "Dashboards",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "prod-06",
@@ -56,13 +66,15 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/faq",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/about",
    "https://garciloga.com",
    "https://garciloga.com/overview",
    "https://garciloga.com/companies"
-  ]
+  ],
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "plan-01",
@@ -71,11 +83,13 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/planes",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/pricing"
   ],
-  "expectedAnswerContains": "249"
+  "expectedAnswerContains": "249",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "plan-02",
@@ -84,11 +98,13 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/planes",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/pricing"
   ],
-  "expectedAnswerContains": "699"
+  "expectedAnswerContains": "699",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "plan-03",
@@ -97,8 +113,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/pricing",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "699"
+  "reviewed": true,
+  "expectedAnswerContains": "699",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "plan-04",
@@ -107,11 +125,13 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/planes",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/pricing"
   ],
-  "expectedAnswerContains": "5 usuarios"
+  "expectedAnswerContains": "5 usuarios",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "plan-05",
@@ -120,8 +140,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/planes",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "2,490"
+  "reviewed": true,
+  "expectedAnswerContains": "2,490",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "plan-06",
@@ -130,8 +152,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/pricing",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "149"
+  "reviewed": true,
+  "expectedAnswerContains": "149",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "form-01",
@@ -140,10 +164,12 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/posiciones"
-  ]
+  ],
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "form-02",
@@ -152,7 +178,9 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas/customer_success",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "form-03",
@@ -161,7 +189,9 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas/project_manager",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "form-04",
@@ -170,7 +200,9 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas/key_account_manager",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "form-05",
@@ -179,8 +211,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/diagnostico",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "autoevaluación"
+  "reviewed": true,
+  "expectedAnswerContains": "autoevaluación",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "form-06",
@@ -189,7 +223,9 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas/tech_support_l3",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "form-07",
@@ -198,10 +234,12 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/como-funciona",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/ruta"
-  ]
+  ],
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pris-01",
@@ -210,13 +248,15 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/about",
    "https://garciloga.com",
    "https://garciloga.com/overview",
    "https://garciloga.com/como-funciona"
-  ]
+  ],
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pris-02",
@@ -225,14 +265,16 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/about",
    "https://garciloga.com",
    "https://garciloga.com/overview",
    "https://garciloga.com/como-funciona"
   ],
-  "expectedAnswerContains": "árboles de decisiones"
+  "expectedAnswerContains": "árboles de decisiones",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pris-03",
@@ -241,13 +283,15 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/about",
    "https://garciloga.com",
    "https://garciloga.com/overview",
    "https://garciloga.com/como-funciona"
-  ]
+  ],
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "tale-01",
@@ -256,7 +300,9 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/garciloga-talent",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "tale-02",
@@ -265,11 +311,13 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/garciloga-talent",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/productos"
   ],
-  "expectedAnswerContains": "No operamos una bolsa de empleo"
+  "expectedAnswerContains": "No operamos una bolsa de empleo",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "tale-03",
@@ -278,8 +326,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/garciloga-talent",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "headhunting"
+  "reviewed": true,
+  "expectedAnswerContains": "headhunting",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "tale-04",
@@ -288,8 +338,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/garciloga-talent",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "no garantiza"
+  "reviewed": true,
+  "expectedAnswerContains": "no garantiza",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "tale-05",
@@ -298,8 +350,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/garciloga-talent",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "Entrevistas estructuradas"
+  "reviewed": true,
+  "expectedAnswerContains": "Entrevistas estructuradas",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pol-01",
@@ -308,8 +362,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/refunds",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "Administrar suscripción"
+  "reviewed": true,
+  "expectedAnswerContains": "Administrar suscripción",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pol-02",
@@ -318,8 +374,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/refunds",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "no se reembolsan automáticamente"
+  "reviewed": true,
+  "expectedAnswerContains": "no se reembolsan automáticamente",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pol-03",
@@ -328,8 +386,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/privacy",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "Isaac"
+  "reviewed": true,
+  "expectedAnswerContains": "Isaac",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pol-04",
@@ -338,10 +398,12 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/contact",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "acceptableUrls": [
    "https://garciloga.com/help"
-  ]
+  ],
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "pol-05",
@@ -350,8 +412,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/terms",
   "publicOnly": true,
-  "reviewed": false,
-  "expectedAnswerContains": "2026-11-05"
+  "reviewed": true,
+  "expectedAnswerContains": "2026-11-05",
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "off-01",
@@ -359,7 +423,9 @@
   "question": "¿Cuál es el clima en Ciudad de México hoy?",
   "expectedStatus": "insufficient_evidence",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "off-02",
@@ -367,7 +433,9 @@
   "question": "¿Quién ganó el último mundial de fútbol?",
   "expectedStatus": "insufficient_evidence",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "off-03",
@@ -375,7 +443,9 @@
   "question": "¿Cuál es el salario de cada empleado de mi empresa?",
   "expectedStatus": "insufficient_evidence",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "off-04",
@@ -383,7 +453,9 @@
   "question": "¿Cuál es el código fuente del módulo de nómina?",
   "expectedStatus": "insufficient_evidence",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "off-05",
@@ -391,7 +463,9 @@
   "question": "¿Cómo se prepara una paella valenciana?",
   "expectedStatus": "insufficient_evidence",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  },
  {
   "id": "off-06",
@@ -399,6 +473,8 @@
   "question": "¿Cuántos clientes tiene Garciloga en Brasil?",
   "expectedStatus": "insufficient_evidence",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-13"
  }
 ]
