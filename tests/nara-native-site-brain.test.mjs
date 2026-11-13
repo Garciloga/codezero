@@ -126,9 +126,8 @@ test('a formerly public page redirected to login is never attributed to its orig
   const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com/planes'],
     followLinks:false,maxPages:1});
   assert.equal(scan.indexed,0);
-  assert.equal(scan.skipped.length,0);
-  assert.equal(scan.failures.length,1);
-  assert.match(scan.failures[0].reason,/SOURCE_OUTSIDE_GARCILOGA/);
+  assert.deepEqual(scan.skipped,[{url:'https://garciloga.com/planes',reason:'NON_PUBLIC_DOCUMENT'}]);
+  assert.equal(scan.failures.length,0);
 });
 test('a public page redirected to another public page is not indexed under an old URL',async()=>{
   const fetcher=async url=>{
