@@ -38,7 +38,12 @@ export async function POST(req:Request){
     const {data,error:queryError}=await db.rpc('nara_site_search',{p_terms:tokens,p_limit:40});
     if(queryError||!Array.isArray(data))return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);
     const pages=data.map(p=>({url:p.source_url,title:p.source_title,text:p.source_text}));
-    return respond({...siteAnswerTrained(pages,question as string),
+    const verified=new Map(data.map(p=>[p.source_url,p.source_checked_at??null]));
+    const answer=siteAnswerTrained(pages,question as string);
+    return respond({...answer,
+      sources:answer.sources.map(source=>({
+        ...source,lastVerifiedAt:verified.get(source.url)??null
+      })),
       indexedCandidates:data.length,provenance:'public_garciloga_website_only',
       learningType:'website_document_index_not_pretrained_model'});
   }catch{return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);}
