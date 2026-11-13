@@ -3,7 +3,9 @@ import {createAdminSupabase,requireOwner} from '../../../../lib/admin';
 import {boundedJson} from '../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
-import {discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
+import {discoverSitePages,readSiteResource} from '../../../../lib/nara/site-crawler.mjs';
+import {extractPage,siteUrl} from '../../../../lib/nara/site-brain.mjs';
+import {siteReadinessReport} from '../../../../lib/nara/site-readiness.mjs';
 import {syncPublicGarcilogaUrls} from '../../../../lib/nara/site-sync-server';
 import {auditSiteCoverage} from '../../../../lib/nara/site-coverage.mjs';
 import {approvedSiteLearningStorage} from '../../../../lib/nara/site-storage-guard.mjs';
@@ -76,6 +78,27 @@ export async function POST(req:Request){
     !Number.isSafeInteger(batch)||batch<1||batch>5)
     return respond({error:'INVALID_BATCH'},400);
 
+  if(request?.mode==='diagnostic'){
+    // Read-only, bounded probes. Run both independently; even a missing
+    // sitemap may allow a partial, owner-initiated homepage bootstrap.
+    const [homepage,sitemap]=await Promise.all([
+      readSiteResource('https://garciloga.com',{timeoutMs:4500})
+        .then(resource=>({
+          reachable:siteUrl(resource.finalUrl)==='https://garciloga.com',
+          indexable:Boolean(extractPage(resource.text,'https://garciloga.com'))
+        }))
+        .catch(()=>({reachable:false,indexable:false})),
+      discoverSitePages({strict:true,timeoutMs:4500})
+        .then(urls=>({reachable:true,urlCount:urls.length}))
+        .catch(()=>({reachable:false,urlCount:0}))
+    ]);
+    return respond({
+      ...siteReadinessReport({
+        homepage,sitemap,qaStorageApproved:approvedSiteLearningStorage()
+      }),
+      mode:'read_only_website_diagnostic'
+    });
+  }
   if(request?.mode==='bootstrap'){
     // Explicitly marked partial fallback when the live sitemap points to an
     // obsolete host. Five public linked pages maximum, never full coverage.
@@ -100,14 +123,6 @@ export async function POST(req:Request){
   try{discovered=await discoverSitePages({strict:true,timeoutMs:5000});}
   catch{return respond({error:'SITEMAP_UNAVAILABLE',complete:false},503);}
   if(discovered.length>1000)return respond({error:'SITEMAP_TOO_LARGE',fullCoverageVerified:false},503);
-  if(request?.mode==='diagnostic'){
-    return respond({
-      status:'sitemap_accessible',origin:'https://garciloga.com',
-      publicUrlsFound:discovered.length,sampleUrls:discovered.slice(0,8),
-      canIngest:true,fullCoverageVerified:false,documentsStored:false,
-      note:'Diagnóstico de conectividad. No almacena páginas ni garantiza que todas puedan extraerse.'
-    });
-  }
   if(request?.mode==='audit'){
     if(!approvedSiteLearningStorage())return respond({error:'QA_STORAGE_REQUIRED'},503);
     const db=createAdminSupabase();
