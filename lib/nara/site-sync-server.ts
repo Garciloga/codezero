@@ -21,7 +21,7 @@ export async function syncPublicGarcilogaUrls(urls:readonly string[], options:{f
     throw new Error('INVALID_CRAWL_OPTIONS');
   const scan=await crawlSite({
     seedUrls:[...new Set(urls)],followLinks:options.followLinks===true,
-    maxPages:cap,timeoutMs:8000
+    maxPages:cap,timeoutMs:6000
   });
   const db=createAdminSupabase();
   // Fail closed: first remove any previously learned material for public URLs
