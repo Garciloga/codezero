@@ -66,3 +66,5 @@ El CSV sigue acumulando sus filas finales antes de responder; no es streaming HT
 Inventario previo 40/52. Se añade y cierra localmente la tarea concreta 53: completar los listados de empresas/archivo de Nara Sales ante páginas cortas en pantalla y CSV, conservando sus límites y procesamiento por lotes. Avance local **41/53 = 77,36%**; no equivale a porcentaje de despliegue o certificación productiva. No se cuentan pruebas, diagnóstico o E2E como unidades adicionales.
 
 Rollback: revertir conjuntamente ambos consumidores y el soporte asíncrono del helper. No hay datos o esquema que restaurar.
+
+Continuación: [carga de casos de soporte](PERFORMANCE-20261113-SUPPORT-READS.md).
