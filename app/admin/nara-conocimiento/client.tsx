@@ -32,6 +32,7 @@ export default function NativeSiteKnowledgeAdmin(){
   const [status,setStatus]=useState<Status|null>(null);
   const [batch,setBatch]=useState<Batch|null>(null);
   const [audit,setAudit]=useState<Audit|null>(null);
+  const [bootstrap,setBootstrap]=useState<{visited:number;indexed:number;added:number;retired:number;failures:{url:string;reason:string}[];fullCoverageVerified:false}|null>(null);
   const [diagnostic,setDiagnostic]=useState<Diagnostic|null>(null);
   const [offset,setOffset]=useState(0);
   const [busy,setBusy]=useState(false);
@@ -65,6 +66,23 @@ export default function NativeSiteKnowledgeAdmin(){
     }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
     finally{setBusy(false);}
   }
+  async function bootstrapPublicSite(){
+    if(busy)return;
+    setBusy(true);setProblem('');setAudit(null);setBootstrap(null);
+    try{
+      const response=await fetch('/api/admin/nara-site-brain',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mode:'bootstrap'})
+      });
+      if(!response.ok&&!([207].includes(response.status)))
+        throw new Error('No pude explorar las páginas públicas de Garciloga. Revisa la conexión del servidor.');
+      setBootstrap(await response.json());
+      await load();
+    }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
+    finally{setBusy(false);}
+  }
+
   async function runAudit(){
     if(busy)return;
     setBusy(true);setProblem('');
@@ -111,6 +129,9 @@ export default function NativeSiteKnowledgeAdmin(){
         <button className="btn secondary" type="button" disabled={busy} onClick={runAudit}>
           {busy?'Procesando…':'Auditar cobertura real'}
         </button>
+        <button className="btn secondary" type="button" disabled={busy} onClick={bootstrapPublicSite}>
+          {busy?'Explorando…':'Aprender 5 páginas públicas (exploración parcial)'}
+        </button>
         <button className="btn secondary" type="button" disabled={busy} onClick={checkConnection}>
           {busy?'Comprobando…':'Probar conexión al sitio'}
         </button>
@@ -119,6 +140,14 @@ export default function NativeSiteKnowledgeAdmin(){
         <h3>Conexión al sitio</h3>
         <p>El sitemap público responde desde el servidor. URLs detectadas: <strong>{diagnostic.publicUrlsFound}</strong>.</p>
         <p>Este diagnóstico no importa contenidos ni confirma precisión de respuestas.</p>
+      </div>}
+      {bootstrap&&<div className={styles.receipt} role="status">
+        <h3>Aprendizaje parcial desde la portada</h3>
+        <p>Visitadas: <strong>{bootstrap.visited}</strong>.
+          Indexadas: <strong>{bootstrap.indexed}</strong>.
+          Nuevas: {bootstrap.added}. Retiradas: {bootstrap.retired}.
+          Errores: {bootstrap.failures.length}.</p>
+        <p>La exploración no sustituye al sitemap ni demuestra que Nara conozca toda la plataforma.</p>
       </div>}
       {audit&&<div className={styles.receipt} aria-live="polite">
         <h3>Cobertura pública verificada</h3>
