@@ -116,3 +116,45 @@ test('crawler reports unindexable public pages instead of claiming they were lea
   assert.equal(scan.skipped[0].url,'https://garciloga.com/planes');
   assert.equal(reconcileSnapshot(null,scan).complete,false);
 });
+
+test('a formerly public page redirected to login is never attributed to its original URL',async()=>{
+  const fetcher=async url=>{
+    if(url==='https://garciloga.com/planes')return new Response(null,{status:302,
+      headers:{location:'/login'}});
+    throw Error('FORBIDDEN_FETCH');
+  };
+  const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com/planes'],
+    followLinks:false,maxPages:1});
+  assert.equal(scan.indexed,0);
+  assert.equal(scan.skipped.length,0);
+  assert.equal(scan.failures.length,1);
+  assert.match(scan.failures[0].reason,/SOURCE_OUTSIDE_GARCILOGA/);
+});
+test('a public page redirected to another public page is not indexed under an old URL',async()=>{
+  const fetcher=async url=>{
+    if(url==='https://garciloga.com/planes')return new Response(null,{status:308,headers:{
+      location:'/pricing'
+    }});
+    if(url==='https://garciloga.com/pricing')return new Response(fixture('Precios revisados'),{
+      headers:{'content-type':'text/html'}});
+    return new Response('Not found',{status:404,headers:{'content-type':'text/html'}});
+  };
+  const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com/planes'],
+    followLinks:false,maxPages:1});
+  assert.equal(scan.indexed,0);
+  assert.deepEqual(scan.skipped,[{url:'https://garciloga.com/planes',reason:'PUBLIC_SOURCE_REDIRECTED'}]);
+});
+test('404 and noindex retire old source while temporary server errors preserve evidence TTL',async()=>{
+  const urls=['https://garciloga.com/removed','https://garciloga.com/private','https://garciloga.com/temporary'];
+  const fetcher=async url=>{
+    if(url.endsWith('/removed'))return new Response('Gone',{status:410,headers:{'content-type':'text/html'}});
+    if(url.endsWith('/private'))return new Response(fixture('Noindex'),{
+      headers:{'content-type':'text/html','x-robots-tag':'noindex, nofollow'}});
+    return new Response('Unavailable',{status:503,headers:{'content-type':'text/html'}});
+  };
+  const scan=await crawlSite({fetcher,seedUrls:urls,followLinks:false,maxPages:3});
+  assert.equal(scan.indexed,0);
+  assert.deepEqual(scan.skipped.map(row=>row.reason).sort(),['NON_PUBLIC_DOCUMENT','SOURCE_GONE']);
+  assert.equal(scan.failures.length,1);
+  assert.equal(scan.failures[0].url,urls[2]);
+});
