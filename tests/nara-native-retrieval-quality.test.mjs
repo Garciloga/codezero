@@ -108,3 +108,17 @@ test('canonical priority never synthesizes answers when matching evidence is abs
   assert.equal(siteAnswerTrained(sample,'¿Cuánto cuesta una mentoría en Marte?').status,
     'insufficient_evidence');
 });
+
+test('a short visible page name (first heading) identifies the page that defines it',()=>{
+  const site=[
+    {url:B+'/buscar-trabajo',title:'Organiza tu búsqueda de trabajo · Garciloga',
+      text:'Mis oportunidades\nOrganiza tu búsqueda de trabajo sin perder el siguiente paso con vacantes y postulaciones.\nGuarda vacantes con empresa, enlace, modalidad y notas para comparar ofertas con contexto.'},
+    {url:B+'/faq',title:'Preguntas frecuentes',
+      text:'¿Garciloga me ayuda a buscar trabajo? La formación es el centro de la plataforma y no promete resultados ni garantiza empleo para ninguna persona.'},
+    {url:B+'/planes',title:'Planes',text:'Los planes describen límites de usuarios y suscripciones para organizaciones con diferentes necesidades de formación y analítica.'},
+    {url:B+'/terms',title:'Términos',text:'Las condiciones de uso explican obligaciones de las personas usuarias dentro de la plataforma publicada por Garciloga.'}
+  ];
+  const a=siteAnswerTrained(site,'¿Qué es Mis oportunidades?');
+  assert.equal(a.status,'grounded_excerpt');
+  assert.equal(a.sources[0].url,B+'/buscar-trabajo');
+});
