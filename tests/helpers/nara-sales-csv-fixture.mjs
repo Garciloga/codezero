@@ -17,8 +17,9 @@ export function naraSalesCsvFixture({file='app/api/admin/nara-sales/export/route
     auth:{persistSession:false,autoRefreshToken:false},global:{fetch:async(input,options)=>{
       const url=new URL(String(input)),q=url.searchParams,table=url.pathname.split('/').at(-1);
       requests.push(url);assert.equal(options.method,'GET');
-      if(table==='crm_outbound_account_archives')return Response.json(archived?[{account_id:accountId,archived_at:'2026-11-01T00:00:00Z'}]:[]);
-      if(table==='crm_accounts'){assert.equal(q.get('source'),'eq.outbound');return Response.json([account]);}
+      const withCount=rows=>Response.json(rows,{headers:new Headers(options.headers).get('prefer')?.includes('count=exact')?{'Content-Range':rows.length?`0-${rows.length-1}/${rows.length}`:'*/0'}:{}});
+      if(table==='crm_outbound_account_archives')return withCount(archived?[{account_id:accountId,archived_at:'2026-11-01T00:00:00Z'}]:[]);
+      if(table==='crm_accounts'){assert.equal(q.get('source'),'eq.outbound');return withCount([account]);}
       assert.equal(table,'crm_activities');assert.equal(q.get('account_id'),'in.('+accountId+')');
       const from=Number(q.get('offset')??0),limit=Number(q.get('limit'));
       if(from>0&&failLater)return Response.json({message:'synthetic error'},{status:503});

@@ -63,7 +63,7 @@ test('the existing conservative 10,000-row account and archive ceilings remain e
     const x = naraSalesPageFixture(options);
     await assert.rejects(x.render(), new RegExp('NARA_SALES_' + code + '_LIMIT'));
     const reads = x.calls.filter(q => q.table === table);
-    assert.equal(reads.length, 50); assert.deepEqual(reads.at(-1).range, [9800,9999]);
+    assert.equal(reads.length, 1); assert.deepEqual(reads[0].range, [0,199]);
     assert.ok(x.calls.every(q => q.table !== 'crm_activities'));
   }
 });

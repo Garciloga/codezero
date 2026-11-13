@@ -20,9 +20,10 @@ export function naraSalesEvidenceFixture({file = 'app/admin/nara-sales/page.tsx'
     auth: {persistSession: false, autoRefreshToken: false}, global: {fetch: async (input, options) => {
       const url = new URL(String(input)), q = url.searchParams, table = url.pathname.split('/').at(-1);
       assert.equal(options.method, 'GET'); requests.push(url); await hold(url);
-      if (table === 'crm_accounts') {assert.equal(q.get('source'), 'eq.outbound'); return Response.json(accounts);}
+      const withCount=rows=>Response.json(rows,{headers:new Headers(options.headers).get('prefer')?.includes('count=exact')?{'Content-Range':rows.length?`0-${rows.length-1}/${rows.length}`:'*/0'}:{}});
+      if (table === 'crm_accounts') {assert.equal(q.get('source'), 'eq.outbound'); return withCount(accounts);}
       if (table === 'crm_outbound_account_archives') return archiveError
-        ? Response.json({message:'synthetic archive unavailable'},{status:400}) : Response.json([]);
+        ? Response.json({message:'synthetic archive unavailable'},{status:400}) : withCount([]);
       assert.equal(table, 'crm_activities'); assert.equal(q.get('account_id'), 'in.(' + accountId + ')');
       const from = Number(q.get('offset') ?? 0), requested = Number(q.get('limit'));
       if (from > 0 && failLater) return Response.json({message: 'synthetic unavailable'}, {status: 503});

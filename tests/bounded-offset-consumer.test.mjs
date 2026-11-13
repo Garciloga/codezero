@@ -31,3 +31,12 @@ test('dropping rows without an explicit consumer is rejected before any fetch',a
   let calls=0;await assert.rejects(read(async()=>{calls++;return{data:[],count:0,error:null};},{maximum:10,pageSize:1,key:r=>r.id,errorCode:'FAILED',retainRows:false}),/FAILED/);
   assert.equal(calls,0);
 });
+
+test('async consumers provide backpressure and async rejection prevents the next page',async()=>{
+  let release,started,calls=0;const held=new Promise(resolve=>{release=resolve;}),seen=new Promise(resolve=>{started=resolve;});
+  const result=read(async(from)=>{calls++;return{data:[{id:String(from)}],count:2,error:null};},{maximum:10,pageSize:1,
+    key:r=>r.id,errorCode:'FAILED',retainRows:false,onPage:async()=>{started();await held;}});
+  await seen;assert.equal(calls,1);release();assert.deepEqual(await result,{rows:[],truncated:false});assert.equal(calls,2);
+  calls=0;await assert.rejects(read(async()=>{calls++;return{data:[{id:'a'}],count:2,error:null};},{maximum:10,pageSize:1,key:r=>r.id,
+    errorCode:'FAILED',retainRows:false,onPage:async()=>{throw Error('async consumer failed');}}),/async consumer failed/);assert.equal(calls,1);
+});

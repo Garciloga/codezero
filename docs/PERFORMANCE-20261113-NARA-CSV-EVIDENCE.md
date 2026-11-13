@@ -63,3 +63,5 @@ Los conteos y páginas no constituyen una instantánea transaccional. El cambio 
 Inventario previo 39/51. Se añade y cierra localmente la tarea concreta 52: completar evidencias del CSV ante páginas cortas y evitar referencias no observables, conservando su procesamiento incremental y rechazo del límite. Avance local **40/52 = 76,92%**; no equivale a porcentaje de despliegue o certificación productiva. No se cuentan pruebas, diagnóstico o E2E como unidades adicionales.
 
 Rollback: revertir conjuntamente el cambio de ruta y las opciones nuevas del lector compartido. No hay datos o esquema que restaurar.
+
+Continuación: [empresas y archivo de Nara Sales](PERFORMANCE-20261113-NARA-ROSTERS.md).

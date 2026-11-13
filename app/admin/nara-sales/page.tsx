@@ -37,17 +37,15 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
  let readFailure:unknown;
  const stopOnError=(error:unknown):never=>{stopped=true;readFailure=error;throw error;};
  const loadAccountEvidence=async()=>{
-  const accounts:Account[]=[];
-  for(let offset=0;!stopped&&offset<MAX;offset+=PAGE){
+  const result=await readBoundedOffsetRows<Account>(async(from,to,first)=>{
    const r=await admin.from('crm_accounts')
-    .select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)')
-    .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+PAGE-1);
-   if(r.error)throw Error('NARA_SALES_READ_UNAVAILABLE');
-   const batch=(r.data??[]) as Account[];
-   accounts.push(...batch);
-   if(batch.length<PAGE)break;
-   if(offset+PAGE===MAX)throw Error('NARA_SALES_ACCOUNT_LIMIT');
-  }
+    .select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)',first?{count:'exact'}:undefined)
+    .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to);
+   if(first&&typeof r.count==='number'&&r.count>=MAX)throw Error('NARA_SALES_ACCOUNT_LIMIT');
+   return r;
+  },{maximum:MAX,pageSize:PAGE,key:a=>a.id,errorCode:'NARA_SALES_READ_UNAVAILABLE',checkActive:()=>{if(stopped)throw readFailure;}});
+  if(result.truncated)throw Error('NARA_SALES_ACCOUNT_LIMIT');
+  const accounts=result.rows;
   const ids=accounts.map(a=>a.id),notes:Activity[]=[];
   for(let i=0;!stopped&&i<ids.length;i+=100){
    const group=ids.slice(i,i+100);
@@ -64,14 +62,14 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
  };
  const loadArchives=async()=>{
   const archived=new Set<string>();
-  for(let offset=0;!stopped&&offset<MAX;offset+=PAGE){
-   const a=await admin.from('crm_outbound_account_archives').select('account_id').order('account_id').range(offset,offset+PAGE-1);
-   if(a.error)throw Error('NARA_SALES_ARCHIVE_UNAVAILABLE');
-   const batch=a.data??[];
-   for(const row of batch)archived.add(row.account_id as string);
-   if(batch.length<PAGE)break;
-   if(offset+PAGE===MAX)throw Error('NARA_SALES_ARCHIVE_LIMIT');
-  }
+  const result=await readBoundedOffsetRows<{account_id:string}>(async(from,to,first)=>{
+   const a=await admin.from('crm_outbound_account_archives').select('account_id',first?{count:'exact'}:undefined)
+    .order('account_id').range(from,to);
+   if(first&&typeof a.count==='number'&&a.count>=MAX)throw Error('NARA_SALES_ARCHIVE_LIMIT');
+   return a;
+  },{maximum:MAX,pageSize:PAGE,key:a=>a.account_id,errorCode:'NARA_SALES_ARCHIVE_UNAVAILABLE',retainRows:false,
+   checkActive:()=>{if(stopped)throw readFailure;},onPage:rows=>{for(const row of rows)archived.add(row.account_id);}});
+  if(result.truncated)throw Error('NARA_SALES_ARCHIVE_LIMIT');
   return archived;
  };
  // Evidence depends on the account IDs; archives do not. Keep both chains

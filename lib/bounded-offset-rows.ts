@@ -4,12 +4,13 @@ import 'server-only';
  * are requested only on the first page; no cache or authorization is inferred.
  * truncated retains the caller's conservative signal at the exact ceiling.
  * checkActive may throw a peer failure to stop future pages, never in-flight IO.
- * A synchronous local onPage can aggregate records without retaining rows.
+ * onPage may aggregate locally or await dependent reads without retaining rows.
+ * The next page never starts until that consumer completes.
  */
 export async function readBoundedOffsetRows<T>(
  fetchPage:(from:number,to:number,first:boolean)=>PromiseLike<{data:T[]|null;error:unknown;count:number|null}>,
  options:{maximum:number;pageSize:number;key:(row:T)=>unknown;errorCode:string;checkActive?:()=>void;
-  onPage?:(page:readonly T[])=>void;retainRows?:boolean},
+  onPage?:(page:readonly T[])=>void|PromiseLike<void>;retainRows?:boolean},
 ){
  const {maximum,pageSize,key,errorCode}=options;
  if(!Number.isSafeInteger(maximum)||maximum<1||!Number.isSafeInteger(pageSize)||pageSize<1)throw Error(errorCode);
@@ -32,7 +33,7 @@ export async function readBoundedOffsetRows<T>(
    if(typeof id!=='string'||!id||seen.has(id))throw Error(errorCode);
    seen.add(id);
   }
-  options.onPage?.(batch);
+  if(options.onPage)await options.onPage(batch);
   if(options.retainRows!==false)rows.push(...batch);
   received+=batch.length;
   if(received===expected)break;

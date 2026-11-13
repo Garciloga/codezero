@@ -22,20 +22,21 @@ export async function GET(req:Request){
   const view=new URL(req.url).searchParams.get('vista')??'todas';
   if(!['todas','activas','archivadas'].includes(view))return new Response(null,{status:400});
   const archived=new Map<string,string>();
-  for(let offset=0;offset<MAX_ACCOUNTS;offset+=BATCH){
-   const res=await admin.from('crm_outbound_account_archives').select('account_id,archived_at')
-    .order('account_id').range(offset,offset+BATCH-1);
-   if(res.error)throw Error('ARCHIVE_UNAVAILABLE');
-   for(const item of res.data??[])archived.set(item.account_id as string,item.archived_at as string);
-   if((res.data??[]).length<BATCH)break;
-   if(offset+BATCH===MAX_ACCOUNTS)throw Error('ARCHIVE_LIMIT');
-  }
+  const archiveResult=await readBoundedOffsetRows<{account_id:string;archived_at:string}>(async(from,to,first)=>{
+   const res=await admin.from('crm_outbound_account_archives').select('account_id,archived_at',first?{count:'exact'}:undefined)
+    .order('account_id').range(from,to);
+   if(first&&typeof res.count==='number'&&res.count>=MAX_ACCOUNTS)throw Error('ARCHIVE_LIMIT');
+   return res;
+  },{maximum:MAX_ACCOUNTS,pageSize:BATCH,key:a=>a.account_id,errorCode:'ARCHIVE_UNAVAILABLE',retainRows:false,
+   onPage:items=>{for(const item of items)archived.set(item.account_id,item.archived_at);}});
+  if(archiveResult.truncated)throw Error('ARCHIVE_LIMIT');
   const rows:unknown[][]=[['ID cuenta','Empresa','Etapa','Archivada','Fecha de archivo','ID contacto','Nombre','Correo profesional','Teléfono','Departamento publicado','URL de fuente','Próximo paso','Advertencia']];
-  for(let from=0;from<MAX_ACCOUNTS;from+=BATCH){
-   const res=await admin.from('crm_accounts').select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)')
-    .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+BATCH-1);
-   if(res.error)throw Error('ACCOUNTS_UNAVAILABLE');
-   const accounts=(res.data??[]) as Account[];
+  const accountResult=await readBoundedOffsetRows<Account>(async(from,to,first)=>{
+   const res=await admin.from('crm_accounts').select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)',first?{count:'exact'}:undefined)
+    .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to);
+   if(first&&typeof res.count==='number'&&res.count>=MAX_ACCOUNTS)throw Error('ACCOUNT_LIMIT');
+   return res;
+  },{maximum:MAX_ACCOUNTS,pageSize:BATCH,key:a=>a.id,errorCode:'ACCOUNTS_UNAVAILABLE',retainRows:false,onPage:async accounts=>{
    const ids=accounts.map(a=>a.id);
    const sourceByEmail=new Map<string,{department:string|null;url:string|null}>();
    if(ids.length){
@@ -68,9 +69,8 @@ export async function GET(req:Request){
       evidence?.department??null,evidence?.url??null,a.next_step,'Contacto no verificado para envíos']);
     }
    }
-   if(accounts.length<BATCH)break;
-   if(from+BATCH===MAX_ACCOUNTS)throw Error('ACCOUNT_LIMIT');
-  }
+  }});
+  if(accountResult.truncated)throw Error('ACCOUNT_LIMIT');
   return csvResponse(rows,'garciloga_nara_sales_contactos_'+view+'.csv');
  }catch{return new Response('No se pudo exportar la cartera completa.',{status:503});}
 }
