@@ -61,3 +61,16 @@ test('brand identity question is answered only from a substantive public homepag
  assert.deepEqual(lexicalTokens('¿Qué es Garciloga?'),['garciloga']);
  assert.equal(siteAnswerTrained(pages,'¿Qué es Garciloga?').status,'insufficient_evidence');
 });
+
+test('a page title can anchor plan evidence split across public paragraphs',()=>{
+ const site=[{
+   url:'https://garciloga.com/planes',title:'Planes · Garciloga',
+   text:'Las organizaciones administran sus propios accesos y revisan sus condiciones antes de contratar para sus equipos de trabajo.\n'+
+    'Los planes pueden incluir límites de usuarios, suscripciones y beneficios según la opción elegida por cada empresa.'
+ }];
+ const answer=siteAnswerTrained(site,'¿Cuáles son los planes para empresas?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,'https://garciloga.com/planes');
+ assert.ok(site[0].text.includes(answer.answer));
+ assert.equal(answer.generative,false);
+});
