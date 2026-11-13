@@ -74,3 +74,17 @@ test('a page title can anchor plan evidence split across public paragraphs',()=>
  assert.ok(site[0].text.includes(answer.answer));
  assert.equal(answer.generative,false);
 });
+
+test('single-topic questions prefer a substantive cited explanation over short headings',()=>{
+ const site=[
+  {url:'https://garciloga.com/overview',title:'Panorama general',
+    text:'Mes 2 Casos en Prisma y primeras evidencias profesionales\n'+
+      'Prisma se incorpora a la ruta de aprendizaje.'},
+  {url:'https://garciloga.com/faq',title:'Preguntas frecuentes',
+    text:'¿Cómo se conectan Academia, Prisma y Analytics? Academia desarrolla habilidades por puesto, Prisma practica decisiones simuladas y Analytics presenta indicadores con contexto para los equipos de trabajo.'}
+ ];
+ const answer=siteAnswerTrained(site,'¿Cómo funciona Prisma?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,'https://garciloga.com/faq');
+ assert.match(answer.answer,/Prisma practica decisiones simuladas/);
+});
