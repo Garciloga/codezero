@@ -231,9 +231,13 @@ Se retiran únicamente URLs verificadas como inexistentes (404/410), `noindex`, 
 redirigidas a otra ruta o sin `<main>` público; los 5xx/timeouts se informan como error y conservan la
 evidencia, que caduca a los 30 días. Reintentar es seguro (idempotente).
 
-**Recuperación.** Error de escritura → `STORAGE_WRITE_FAILED`, sin cambios parciales visibles; repetir el
-lote. Documento retirado por error → volver a sincronizar su URL. Reversión total: `DROP`/`TRUNCATE` de
-`nara_site_pages` solo en QA; la migración es aditiva y no toca tablas existentes.
+**Recuperación.** Error de escritura → `STORAGE_WRITE_FAILED`; el núcleo evita retirar
+fuentes antiguas antes de confirmar el guardado de las páginas nuevas del mismo lote. Las operaciones
+Supabase `upsert` y `delete` son solicitudes separadas, por lo que **no existe atomicidad total**
+entre ambas; ante un error de retiro puede haberse aplicado una escritura anterior. Repetir el lote
+es seguro por idempotencia y los cambios definitivos se auditan antes de aprobar publicación.
+Documento retirado por error → volver a sincronizar su URL desde el sitio oficial.
+No ejecutar `DROP` o `TRUNCATE` sin una autorización expresa: incluso en QA serían destructivos.
 
 **Pruebas (sin E2E).** `npm run test:nara:native` incluye: integración de sincronización con el núcleo real
 (`site-sync-core.mjs`) sobre cliente en memoria y `fetch` simulado, y autorización de rutas reales con
