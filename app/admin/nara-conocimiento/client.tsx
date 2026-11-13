@@ -22,6 +22,13 @@ type Diagnostic={
   canSyncSitemap:boolean;canBootstrap:boolean;
   fullCoverageVerified:false;pagesStoredByThisDiagnostic:0;
 };
+type PublicPreview={
+  mode:'public_source_preview';source:string;visited:number;indexable:number;
+  pages:{url:string;title:string;characters:number}[];
+  failures:{url:string;reason:string}[];
+  skipped:{url:string;reason:string}[];
+  stored:0;storageAttempted:false;fullCoverageVerified:false;
+};
 type Audit={
   sitemapVerified:boolean;publicPagesDiscovered:number;freshPages:number;
   stalePages:number;missingPages:number;outOfManifestPages:number;
@@ -40,6 +47,7 @@ export default function NativeSiteKnowledgeAdmin(){
   const [audit,setAudit]=useState<Audit|null>(null);
   const [bootstrap,setBootstrap]=useState<{visited:number;indexed:number;added:number;retired:number;failures:{url:string;reason:string}[];fullCoverageVerified:false}|null>(null);
   const [diagnostic,setDiagnostic]=useState<Diagnostic|null>(null);
+  const [sourcePreview,setSourcePreview]=useState<PublicPreview|null>(null);
   const [offset,setOffset]=useState(0);
   const [busy,setBusy]=useState(false);
   const [problem,setProblem]=useState('');
@@ -103,6 +111,23 @@ export default function NativeSiteKnowledgeAdmin(){
     }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
     finally{setBusy(false);}
   }
+  async function previewPublicSources(){
+    if(busy)return;
+    setBusy(true);setProblem('');setSourcePreview(null);
+    try{
+      const response=await fetch('/api/admin/nara-site-brain',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mode:'preview'})
+      });
+      if(!response.ok)throw new Error(
+        'No fue posible leer la portada desde el servidor. No se almacenó contenido.');
+      setSourcePreview(await response.json() as PublicPreview);
+    }catch(error){
+      setProblem(error instanceof Error?error.message:'Error al comprobar fuentes públicas');
+    }finally{setBusy(false);}
+  }
+
   async function checkConnection(){
     if(busy)return;
     setBusy(true);setProblem('');setDiagnostic(null);
@@ -146,7 +171,24 @@ export default function NativeSiteKnowledgeAdmin(){
         <button className="btn secondary" type="button" disabled={busy} onClick={checkConnection}>
           {busy?'Comprobando…':'Probar conexión al sitio'}
         </button>
+        <button className="btn secondary" type="button" disabled={busy} onClick={previewPublicSources}>
+          {busy?'Comprobando…':'Inspeccionar 3 páginas sin guardar'}
+        </button>
       </div>
+      {sourcePreview&&<div className={styles.receipt} role="status">
+        <h3>Inspección pública sin almacenamiento</h3>
+        <p>Visitadas: <strong>{sourcePreview.visited}</strong>.
+          Indexables: <strong>{sourcePreview.indexable}</strong>.
+          Errores: {sourcePreview.failures.length}.
+          Omitidas: {sourcePreview.skipped.length}.</p>
+        {sourcePreview.pages.length>0&&<ul>
+          {sourcePreview.pages.map(page=><li key={page.url}>
+            <a href={page.url} target="_blank" rel="noopener noreferrer">{page.title}</a>
+            {' · '+page.characters+' caracteres'}
+          </li>)}
+        </ul>}
+        <p>No se guardó contenido ni se comprobó cobertura total.</p>
+      </div>}
       {diagnostic&&<div className={styles.receipt} role="status">
         <h3>Diagnóstico de conectividad</h3>
         <p>Portada pública:
