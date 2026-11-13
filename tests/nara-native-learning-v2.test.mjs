@@ -47,3 +47,17 @@ test('daily sync prioritizes previously indexed stale pages when full',()=>{
  {url:urls[1],last_checked_at:'2026-11-01T00:00:00Z'}];
  assert.deepEqual(planDailySiteSync(urls,rows,1,'2026-11-12'),[urls[1]]);
 });
+
+test('brand identity question is answered only from a substantive public homepage',()=>{
+ const home={url:'https://garciloga.com',
+   title:'Suite empresarial de talento y aprendizaje · Garciloga',
+   text:'Garciloga reúne formación por puesto, decisiones profesionales y talento dentro de una suite empresarial modular.\n'+
+     'La plataforma ofrece herramientas para personas y organizaciones que necesitan desarrollar equipos y aprender con evidencias.'};
+ const answer=siteAnswerTrained([...pages,home],'¿Qué es Garciloga?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.deepEqual(answer.sources.map(s=>s.url),['https://garciloga.com']);
+ assert.match(answer.answer,/Garciloga reúne formación/);
+ assert.equal(answer.generative,false);
+ assert.deepEqual(lexicalTokens('¿Qué es Garciloga?'),['garciloga']);
+ assert.equal(siteAnswerTrained(pages,'¿Qué es Garciloga?').status,'insufficient_evidence');
+});
