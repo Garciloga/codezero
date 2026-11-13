@@ -132,7 +132,7 @@ export async function POST(req:Request){
       obsoleteDocuments:rows.data.length-fresh.length,
       evaluation:{...report,failures:report.failures.slice(0,20)},
       editorialGaps:topics,
-      disclaimer:report.provisional?'Casos aún no revisados por una persona: métricas diagnósticas, no certificación.':'Casos revisados por el propietario. Es una medición sobre este banco de preguntas, no una garantía de precisión.',
+      disclaimer:report.provisional?'Casos aún no revisados por una persona: métricas diagnósticas, no certificación.':'Los casos están etiquetados como revisados en el banco de pruebas; este sistema no autentica esa revisión. El porcentaje corresponde solo a las preguntas de referencia, sin garantía de precisión general.',
       externalModelUsed:false});
   }
   if(request?.mode==='preview'){
