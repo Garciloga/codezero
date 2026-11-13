@@ -69,3 +69,5 @@ La paginación de empresas/archivo de esta pantalla con caps inferiores a 200 y 
 Inventario previo 38/50. Se añade y cierra localmente la tarea concreta 51: recuperar las evidencias previstas por lote de Nara Sales cuando el Data API recorta respuestas, reutilizando el paginador y conservando el tope y los consumidores existentes. Avance local **39/51 = 76,47%**; no equivale a porcentaje de despliegue o certificación productiva. No se cuentan E2E, pruebas o diagnóstico como unidades adicionales.
 
 Rollback: revertir conjuntamente el cambio de página, el consumidor CRM y el helper extraído. No hay datos o esquema que restaurar; la versión anterior conserva la limitación aquí descrita.
+
+Continuación: [evidencias del CSV de Nara Sales](PERFORMANCE-20261113-NARA-CSV-EVIDENCE.md).

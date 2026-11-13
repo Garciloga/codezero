@@ -3,12 +3,13 @@ import {operationsStaff} from '../../../../../lib/operations-server';
 import {supportSession} from '../../../../../lib/support-session';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {csvResponse} from '../../../../../lib/crm-csv';
+import {readBoundedOffsetRows} from '../../../../../lib/bounded-offset-rows';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 type Contact={id:string;full_name:string|null;email:string|null;phone:string|null};
 type Account={id:string;name:string;stage:string;source:string;next_step:string|null;crm_contacts:Contact[]};
-type Note={account_id:string;metadata:Record<string,unknown>};
+type Note={id:string;account_id:string;metadata:Record<string,unknown>};
 const BATCH=100,MAX_ACCOUNTS=10000;
 /** Entire owner-only Harkat outbound contact export, never enrolling or messaging contacts. */
 export async function GET(req:Request){
@@ -38,22 +39,24 @@ export async function GET(req:Request){
    const ids=accounts.map(a=>a.id);
    const sourceByEmail=new Map<string,{department:string|null;url:string|null}>();
    if(ids.length){
-    // At most 100 accounts per batch; paginate notes to preserve complete provenance.
-    for(let offset=0;offset<10000;offset+=500){
-     const n=await admin.from('crm_activities').select('account_id,metadata')
-      .in('account_id',ids).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);
-     if(n.error)throw Error('EVIDENCE_UNAVAILABLE');
-     const notes=(n.data??[]) as Note[];
+    const contactKeys=new Set(accounts.flatMap(a=>(a.crm_contacts??[]).map(c=>a.id+'|'+(c.email??'').toLowerCase())));
+    // Aggregate only references that can appear in this CSV batch. Never emit
+    // a response until every required page has passed validation.
+    const evidence=await readBoundedOffsetRows<Note>(async(offset,to,first)=>{
+     const n=await admin.from('crm_activities').select('id,account_id,metadata',first?{count:'exact'}:undefined)
+      .in('account_id',ids).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,to);
+     if(first&&typeof n.count==='number'&&n.count>=10000)throw Error('EVIDENCE_LIMIT');
+     return n;
+    },{maximum:10000,pageSize:500,key:note=>note.id,errorCode:'EVIDENCE_UNAVAILABLE',retainRows:false,onPage:notes=>{
      for(const note of notes){
       const m=note.metadata??{},email=m.contact_email??m.email;
       if(typeof email!=='string')continue;
       const k=note.account_id+'|'+email.trim().toLowerCase();
-      if(!sourceByEmail.has(k))sourceByEmail.set(k,{department:typeof m.department==='string'?m.department:null,
+      if(contactKeys.has(k)&&!sourceByEmail.has(k))sourceByEmail.set(k,{department:typeof m.department==='string'?m.department:null,
        url:typeof m.source_url==='string'&&m.source_url.startsWith('https://')?m.source_url:null});
      }
-     if(notes.length<500)break;
-     if(offset+500===10000)throw Error('EVIDENCE_LIMIT');
-    }
+    }});
+    if(evidence.truncated)throw Error('EVIDENCE_LIMIT');
    }
    for(const a of accounts){
     const archivedAt=archived.get(a.id)??null;
