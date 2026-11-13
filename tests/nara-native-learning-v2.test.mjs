@@ -24,12 +24,12 @@ test('v2 safely abstains on unsupported or generic questions',()=>{
 test('v2 excludes external knowledge and avoids creating synthetic answers',()=>{
  const corrupted=[...pages,{url:'https://evil.example.com/harkat',title:'Harkat',text:'Salarios privados secretos y prospectos personales de clientes importantes.'}];
  assert.equal(siteAnswerTrained(corrupted,'¿Salarios privados secretos?').status,'insufficient_evidence');
- assert.equal(lexicalTokens('¿Dónde configuran los horarios?').includes('configur'),true);
+ assert.equal(lexicalTokens('¿Dónde configuran los horarios?').includes('config'),true);
 });
 test('v2 trains document frequency on passages rather than entire web pages',()=>{
  const model=trainSiteCorpus(pages);
  assert.ok(model.documents>=2);
- assert.ok(model.df.get('escenario')>=1);
+ assert.ok(model.df.get('escena')>=1);
  assert.ok(model.averageLength>0);
 });
 test('daily sync selects exclusively allowed pages and rotates unseen pages',()=>{

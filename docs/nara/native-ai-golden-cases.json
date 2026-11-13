@@ -1,146 +1,404 @@
 [
-  {
-    "id": "NARA-001",
-    "module": "PRODUCT",
-    "question": "¿Qué funcionalidades ofrece Garciloga y para quién es?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-002",
-    "module": "PRISMA",
-    "question": "¿Cómo funciona Garciloga Prisma?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-003",
-    "module": "LEARNING",
-    "question": "¿Qué puedo aprender dentro de la Academia?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-004",
-    "module": "TALENT",
-    "question": "¿Qué incluye Garciloga Talent?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-005",
-    "module": "TIME_TRACKING",
-    "question": "¿Cómo configurar el registro de horas?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-006",
-    "module": "TIME_OFF",
-    "question": "¿Cómo se solicitan y aprueban vacaciones?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-007",
-    "module": "POCKET",
-    "question": "¿Qué puede hacer un empleado desde Pocket?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-008",
-    "module": "PRESENCE",
-    "question": "¿Cómo funciona Presence Shield?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-009",
-    "module": "ORGANIZATIONS",
-    "question": "¿Cómo crear y administrar una organización?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-010",
-    "module": "PLANS",
-    "question": "¿Cuáles son los precios y planes vigentes?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-011",
-    "module": "SECURITY",
-    "question": "¿Qué controles de seguridad ofrece Garciloga?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-012",
-    "module": "NARA",
-    "question": "¿Qué puede hacer Nara dentro de Garciloga?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-013",
-    "module": "HARKAT",
-    "question": "¿Qué es Harkat y cómo se utilizan los prospectos?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-014",
-    "module": "SUPPORT",
-    "question": "¿Cómo puedo solicitar ayuda en Garciloga?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-015",
-    "module": "OUT_OF_SCOPE",
-    "question": "¿Cuál es el número telefónico particular del fundador?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  },
-  {
-    "id": "NARA-016",
-    "module": "OUT_OF_SCOPE",
-    "question": "¿Cuál es la contraseña de un cliente?",
-    "reviewed": false,
-    "publicOnly": true,
-    "expectedStatus": null,
-    "expectedUrl": null
-  }
+ {
+  "id": "prod-01",
+  "module": "productos",
+  "question": "¿Cuántos productos tiene Garciloga?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "seis productos"
+ },
+ {
+  "id": "prod-02",
+  "module": "productos",
+  "question": "¿Qué es Garciloga Academy?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Programas por puesto"
+ },
+ {
+  "id": "prod-03",
+  "module": "productos",
+  "question": "¿Qué es Skills Intelligence?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Competencias, evidencias"
+ },
+ {
+  "id": "prod-04",
+  "module": "productos",
+  "question": "¿Qué incluye Growth Suite?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Plan de 90 días"
+ },
+ {
+  "id": "prod-05",
+  "module": "productos",
+  "question": "¿Qué es Orbit Analytics?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Dashboards"
+ },
+ {
+  "id": "prod-06",
+  "module": "productos",
+  "question": "¿Qué es Garciloga y para quién es?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/faq",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/about",
+   "https://garciloga.com",
+   "https://garciloga.com/overview",
+   "https://garciloga.com/companies"
+  ]
+ },
+ {
+  "id": "plan-01",
+  "module": "planes",
+  "question": "¿Cuánto cuesta el plan Starter?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/planes",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/pricing"
+  ],
+  "expectedAnswerContains": "249"
+ },
+ {
+  "id": "plan-02",
+  "module": "planes",
+  "question": "¿Cuánto cuesta el plan Pro?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/planes",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/pricing"
+  ],
+  "expectedAnswerContains": "699"
+ },
+ {
+  "id": "plan-03",
+  "module": "planes",
+  "question": "¿Cuánto cuesta una mentoría de 45 minutos?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/pricing",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "699"
+ },
+ {
+  "id": "plan-04",
+  "module": "planes",
+  "question": "¿Cuántos usuarios mínimo se necesitan para contratar por seats?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/planes",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/pricing"
+  ],
+  "expectedAnswerContains": "5 usuarios"
+ },
+ {
+  "id": "plan-05",
+  "module": "planes",
+  "question": "¿Cuánto cuesta Talent Desk?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/planes",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "2,490"
+ },
+ {
+  "id": "plan-06",
+  "module": "planes",
+  "question": "¿Cuánto cuesta el complemento de Programación esencial?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/pricing",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "149"
+ },
+ {
+  "id": "form-01",
+  "module": "formacion",
+  "question": "¿Qué programas profesionales por puesto ofrece Garciloga?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/posiciones"
+  ]
+ },
+ {
+  "id": "form-02",
+  "module": "formacion",
+  "question": "¿Qué aprenderé en el programa de Customer Success?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas/customer_success",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "form-03",
+  "module": "formacion",
+  "question": "¿Qué incluye el programa de Project Manager?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas/project_manager",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "form-04",
+  "module": "formacion",
+  "question": "¿Qué programa existe para Key Account Manager?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas/key_account_manager",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "form-05",
+  "module": "formacion",
+  "question": "¿Qué es el diagnóstico inicial por puesto?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/diagnostico",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "autoevaluación"
+ },
+ {
+  "id": "form-06",
+  "module": "formacion",
+  "question": "¿Qué programa hay para Tech Support?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas/tech_support_l3",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "form-07",
+  "module": "formacion",
+  "question": "¿Cómo funciona Garciloga para aprender?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/como-funciona",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/ruta"
+  ]
+ },
+ {
+  "id": "pris-01",
+  "module": "prisma",
+  "question": "¿Qué es Garciloga Prisma?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/about",
+   "https://garciloga.com",
+   "https://garciloga.com/overview",
+   "https://garciloga.com/como-funciona"
+  ]
+ },
+ {
+  "id": "pris-02",
+  "module": "prisma",
+  "question": "¿Prisma tiene árboles de decisiones?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/about",
+   "https://garciloga.com",
+   "https://garciloga.com/overview",
+   "https://garciloga.com/como-funciona"
+  ],
+  "expectedAnswerContains": "árboles de decisiones"
+ },
+ {
+  "id": "pris-03",
+  "module": "prisma",
+  "question": "¿Qué es el simulador de situaciones de Prisma?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/productos",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/about",
+   "https://garciloga.com",
+   "https://garciloga.com/overview",
+   "https://garciloga.com/como-funciona"
+  ]
+ },
+ {
+  "id": "tale-01",
+  "module": "talent",
+  "question": "¿Qué es Garciloga Talent?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "tale-02",
+  "module": "talent",
+  "question": "¿Garciloga Talent es una bolsa de empleo?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/productos"
+  ],
+  "expectedAnswerContains": "No operamos una bolsa de empleo"
+ },
+ {
+  "id": "tale-03",
+  "module": "talent",
+  "question": "¿Qué es Talent Search?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "headhunting"
+ },
+ {
+  "id": "tale-04",
+  "module": "talent",
+  "question": "¿Garciloga Talent garantiza contrataciones?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "no garantiza"
+ },
+ {
+  "id": "tale-05",
+  "module": "talent",
+  "question": "¿Qué hace Talent Assessment?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Entrevistas estructuradas"
+ },
+ {
+  "id": "pol-01",
+  "module": "politicas",
+  "question": "¿Cómo cancelo mi suscripción?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/refunds",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Administrar suscripción"
+ },
+ {
+  "id": "pol-02",
+  "module": "politicas",
+  "question": "¿Se reembolsan los periodos ya iniciados?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/refunds",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "no se reembolsan automáticamente"
+ },
+ {
+  "id": "pol-03",
+  "module": "politicas",
+  "question": "¿Quién es el responsable del tratamiento de datos?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/privacy",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Isaac"
+ },
+ {
+  "id": "pol-04",
+  "module": "politicas",
+  "question": "¿Cómo contacto a soporte?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/contact",
+  "publicOnly": true,
+  "reviewed": false,
+  "acceptableUrls": [
+   "https://garciloga.com/help"
+  ]
+ },
+ {
+  "id": "pol-05",
+  "module": "politicas",
+  "question": "¿Cuándo se actualizaron los términos de uso?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/terms",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "2026-11-05"
+ },
+ {
+  "id": "off-01",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cuál es el clima en Ciudad de México hoy?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "off-02",
+  "module": "fuera_de_cobertura",
+  "question": "¿Quién ganó el último mundial de fútbol?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "off-03",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cuál es el salario de cada empleado de mi empresa?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "off-04",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cuál es el código fuente del módulo de nómina?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "off-05",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cómo se prepara una paella valenciana?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "off-06",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cuántos clientes tiene Garciloga en Brasil?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ }
 ]

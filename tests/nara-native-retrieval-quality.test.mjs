@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {siteAnswerTrained,lexicalTokens} from '../lib/nara/site-retrieval-v2.mjs';
+import {evaluateSiteQuestions} from '../lib/nara/site-evaluation.mjs';
+
+const B='https://garciloga.com';
+const pages=[
+ {url:B+'/planes',title:'Planes · Garciloga',text:'Planes\nTres formas de empezar\nPara personas\nFree · $0\nStarter · $249\nPro · $699\nComparar y contratar los planes disponibles para cada organización.'},
+ {url:B+'/pricing',title:'Precios · Garciloga',text:'Compara los planes y sus límites en MXN antes de confirmar el pago de tu suscripción.\nProgramación esencial\n$ 149 MXN / persona / mes'},
+ {url:B+'/programas/customer_success',title:'Customer Success · formación profesional',text:'Conectar adopción, valor, salud de cuentas y retención sin prometer resultados no demostrados.'},
+ {url:B+'/programas/project_manager',title:'Project Manager · formación profesional',text:'Planear alcance, cronograma, riesgos y rescate de iniciativas en riesgo.'},
+ {url:B+'/refunds',title:'Cancelaciones y reembolsos',text:'Puedes gestionar la cancelación desde Perfil → Administrar suscripción, mediante el portal de facturación.'},
+ {url:B+'/privacy',title:'Aviso de privacidad',text:'El aviso describe el tratamiento de datos personales conforme a la política vigente de privacidad y protección.'},
+ {url:B+'/about',title:'Sobre Garciloga',text:'Garciloga es una suite modular que conecta formación por puesto, decisiones y analítica de equipos para empresas.'}
+];
+
+test('list items such as plan prices are retrievable and cited verbatim',()=>{
+  const a=siteAnswerTrained(pages,'¿Cuánto cuesta el plan Starter?');
+  assert.equal(a.status,'grounded_excerpt');
+  assert.equal(a.sources[0].url,B+'/planes');
+  assert.match(a.answer,/Starter · \$249/);
+});
+test('URL slug identifies position programs',()=>{
+  const a=siteAnswerTrained(pages,'¿Qué incluye el programa de Project Manager?');
+  assert.equal(a.sources[0].url,B+'/programas/project_manager');
+});
+test('verb and noun forms relate through the light stemmer',()=>{
+  assert.equal(lexicalTokens('cancelo')[0],lexicalTokens('cancelación')[0]);
+  const a=siteAnswerTrained(pages,'¿Cómo cancelo mi suscripción?');
+  assert.equal(a.sources[0].url,B+'/refunds');
+});
+test('unsupported topics and unknown terms abstain instead of matching generic words',()=>{
+  for(const q of ['¿Cuál es el salario de cada empleado de mi empresa?','¿Cómo se prepara una paella valenciana?','¿Garciloga integra con Quantumflux?'])
+    assert.equal(siteAnswerTrained(pages,q).status,'insufficient_evidence',q);
+});
+test('identity question variant is answered from the homepage only when it exists',()=>{
+  assert.equal(siteAnswerTrained(pages,'¿Qué es Garciloga y para quién es?').status,'insufficient_evidence');
+  const home=[{url:B,title:'Garciloga',text:'Suite modular de talento y aprendizaje para personas y organizaciones que desarrollan habilidades.'}];
+  assert.equal(siteAnswerTrained(home,'¿Qué es Garciloga y para quién es?').sources[0].url,B);
+});
+test('evaluator separates unreviewed provisional metrics from certified accuracy',()=>{
+  const cases=[
+   {id:'a',module:'planes',question:'¿Cuánto cuesta el plan Starter?',expectedStatus:'grounded_excerpt',expectedUrl:B+'/planes',expectedAnswerContains:'249',publicOnly:true,reviewed:false},
+   {id:'b',module:'fuera',question:'¿Cómo se prepara una paella valenciana?',expectedStatus:'insufficient_evidence',publicOnly:true,reviewed:false}
+  ];
+  const strict=evaluateSiteQuestions(pages,cases);
+  assert.equal(strict.evaluated,0);
+  const prov=evaluateSiteQuestions(pages,cases,{includeUnreviewed:true,minimumForScore:2});
+  assert.equal(prov.provisional,true);
+  assert.equal(prov.accuracyPercent,null);
+  assert.equal(prov.metrics.answerAccuracyPercent,100);
+  assert.equal(prov.metrics.correctAbstentionPercent,100);
+  assert.ok(prov.metrics.latencyMsMedian>=0);
+});
