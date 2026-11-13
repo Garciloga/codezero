@@ -65,7 +65,7 @@ export async function POST(req:Request){
   const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
   const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
   if(!Number.isSafeInteger(offset)||offset<0||offset>5000||
-    !Number.isSafeInteger(batch)||batch<1||batch>8)
+    !Number.isSafeInteger(batch)||batch<1||batch>5)
     return respond({error:'INVALID_BATCH'},400);
 
   let discovered:string[];
