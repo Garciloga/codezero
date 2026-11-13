@@ -1,12 +1,13 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import s from "../asistencia.module.css";
 type Item={id:string;employee_id:string;employeeName:string;recorded_at_utc:string;reason:string;
  radius_meters:number;distance_meters:number|null;accuracy_meters:number|null;self:boolean};
 export function PresenceReviewInbox({organizationId,canEdit}:{organizationId:string;canEdit:boolean}){
  const [items,setItems]=useState<Item[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
- const [pending,setPending]=useState<string|null>(null),[notes,setNotes]=useState<Record<string,string>>({});
+ const [pending,setPending]=useState(()=>new Set<string>()),[notes,setNotes]=useState<Record<string,string>>({});
+ const deciding=useRef(new Set<string>());
  const refresh=useCallback(async()=>{
   try{
    const r=await fetch("/api/v1/presence/review?organizationId="+encodeURIComponent(organizationId),
@@ -18,11 +19,12 @@ export function PresenceReviewInbox({organizationId,canEdit}:{organizationId:str
  },[organizationId]);
  useEffect(()=>{void refresh();},[refresh]);
  async function decide(item:Item,decision:"CONFIRMED"|"DISPUTED"){
+  if(!canEdit||item.self||deciding.current.has(item.id))return;
   const reason=notes[item.id]??"";
   if(decision==="DISPUTED"&&reason.trim().length<5){
    setError("Escribe un motivo de al menos cinco caracteres para disputar la marcación.");return;
   }
-  setPending(item.id);
+  deciding.current.add(item.id);setPending(previous=>new Set(previous).add(item.id));
   try{
    const r=await fetch("/api/v1/presence/review",{method:"POST",credentials:"same-origin",
     headers:{"Content-Type":"application/json"},
@@ -31,7 +33,10 @@ export function PresenceReviewInbox({organizationId,canEdit}:{organizationId:str
    if(!r.ok)throw new Error(j.error??"No se pudo registrar la decisión");
    setError("");await refresh();
   }catch(e){setError(String(e instanceof Error?e.message:e));}
-  finally{setPending(null);}
+  finally{
+   deciding.current.delete(item.id);
+   setPending(previous=>{const next=new Set(previous);next.delete(item.id);return next;});
+  }
  }
  return <section id="presence-reviews" className={s.panel}>
   <h2>Inbox · Presence Shield ({loading?"…":items.length})</h2>
@@ -48,9 +53,9 @@ export function PresenceReviewInbox({organizationId,canEdit}:{organizationId:str
        placeholder="Motivo (obligatorio si se disputa)"
        value={notes[item.id]??""} onChange={e=>setNotes(p=>({...p,[item.id]:e.target.value}))}/>
      <div className={s.row}>
-      <button className={s.btn} type="button" disabled={pending===item.id}
+      <button className={s.btn} type="button" disabled={pending.has(item.id)}
        onClick={()=>void decide(item,"CONFIRMED")}>Confirmar revisión</button>
-      <button className={s.btnGhost} type="button" disabled={pending===item.id}
+      <button className={s.btnGhost} type="button" disabled={pending.has(item.id)}
        onClick={()=>void decide(item,"DISPUTED")}>Disputar entrada</button>
      </div>
     </div>}

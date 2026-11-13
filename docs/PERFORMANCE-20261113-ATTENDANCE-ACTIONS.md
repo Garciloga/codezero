@@ -47,3 +47,5 @@ No se verificó Android ni producción. Los controles restantes del módulo, inc
 Inventario previo 45/57. Tarea 58: cerrar la ventana de envíos repetidos en las cuatro acciones existentes del tablero. Tras validaciones locales: **46/58 = 79,31%**; avance del inventario local, no porcentaje desplegado o certificación. No se cuentan pruebas o E2E como tareas adicionales.
 
 Rollback: revertir el commit; sin datos, esquema o servicios que restaurar.
+
+Continuación: [revisión por entrada de Presence Shield](PERFORMANCE-20261113-PRESENCE-REVIEW.md).
