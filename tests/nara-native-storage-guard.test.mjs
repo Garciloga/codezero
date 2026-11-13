@@ -5,7 +5,9 @@ import {approvedSiteLearningStorage,NARA_QA_SUPABASE_REF}
 
 const qaUrl='https://'+NARA_QA_SUPABASE_REF+'.supabase.co';
 const base={GARCILOGA_NARA_SITE_BRAIN_ENABLED:'1',
- NEXT_PUBLIC_SUPABASE_URL:qaUrl,VERCEL_ENV:'preview'};
+ NEXT_PUBLIC_SUPABASE_URL:qaUrl,VERCEL_ENV:'preview',
+ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_'+'a'.repeat(30),
+ SUPABASE_SECRET_KEY:'sb_secret_'+'b'.repeat(30)};
 
 test('explicitly configured Preview may learn only into QA',()=>{
  assert.equal(approvedSiteLearningStorage(base),true);
@@ -28,4 +30,12 @@ test('feature flag, domain substitutions and invalid URLs fail closed',()=>{
  assert.equal(approvedSiteLearningStorage({...base,
    NEXT_PUBLIC_SUPABASE_URL:'https://'+NARA_QA_SUPABASE_REF+'.supabase.co/stolen'}),false);
  assert.equal(approvedSiteLearningStorage({}),false);
+});
+
+test('missing or incomplete QA credentials cannot approve writes',()=>{
+ for(const field of ['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','SUPABASE_SECRET_KEY']){
+   assert.equal(approvedSiteLearningStorage({...base,[field]:''}),false,field);
+   assert.equal(approvedSiteLearningStorage({...base,[field]:'short'}),false,field);
+   assert.equal(approvedSiteLearningStorage({...base,[field]:undefined}),false,field);
+ }
 });
