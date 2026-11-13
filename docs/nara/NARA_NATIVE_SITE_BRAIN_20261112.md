@@ -119,7 +119,7 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 
 ## Bloque 7 — Arranque parcial y sitemaps múltiples (12 nov 2026)
 
-- **Recuperación sin sitemap válido**: API administrativa propietaria acepta `{"mode":"bootstrap"}`, navega desde la portada pública, sigue únicamente enlaces admitidos por la misma lista de dominios/rutas, no lee cookies ni sesiones y limita cada ejecución a **cinco páginas**. El panel muestra el botón "Aprender 5 páginas públicas (exploración parcial)".
+- **Recuperación sin sitemap válido**: API administrativa propietaria acepta `{"mode":"bootstrap"}`, navega desde la portada pública, sigue únicamente enlaces admitidos por la misma lista de dominios/rutas, no lee cookies ni sesiones y limita cada ejecución a **cinco páginas**. El panel muestra el botón "Explorar hasta 5 páginas públicas".
 - El modo `bootstrap` se identifica como **exploración parcial**, devuelve `coveragePercent: null`, `sitemapVerified: false` y `fullCoverageVerified: false`; nunca proclama que Nara aprendió toda la web. La sincronización por sitemap sigue siendo el camino de cobertura completa cuando pueda verificarse.
 - **Índices de sitemap**: `discoverSitePages` acepta `<urlset>` o un `<sitemapindex>` que referencie hasta **4** archivos XML XML de rutas de sitemap de garciloga.com. Los hijos sólo pueden venir del dominio autorizado, HTTPS sin credenciales, consultas ni fragmentos. Los URL finales se validan igualmente como páginas públicas. Ni un error de XML ni un índice vacío se consideran cobertura completa.
 - Se añadieron casos de prueba Node en `tests/nara-native-site-brain.test.mjs` para índices XML correctos, hijos maliciosos, exploración de portada y restricción de enlaces privados/externos.
@@ -128,3 +128,5 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 - Herramientas web tampoco pudieron abrir `https://garciloga.com` o su sitemap. El contenido público real no pudo importarse, por lo que el índice QA continúa sin páginas verificadas. Tras desplegar Preview con la bandera habilitada para QA, el propietario podrá ejecutar primero el diagnóstico y luego `bootstrap` o sincronización por sitemap.
 
 **Sin cambios en base de producción, sin merge ni despliegue del PR, sin API de modelos externos, sin cron automático de Nara y sin nuevos gastos contratados.**
+
+**Revisión de integración del modo bootstrap:** se corrigió la lista de modos aceptados por la API para incluir explícitamente `bootstrap` junto con `audit` y `diagnostic`. Se ajustaron los tiempos de lectura del sitemap y el lote para reducir la probabilidad de exceder los límites de ejecución del servidor. Ninguna de estas operaciones fue activada en producción.
