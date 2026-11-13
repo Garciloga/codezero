@@ -89,7 +89,7 @@ export async function POST(req:Request){
   }
 
   let discovered:string[];
-  try{discovered=await discoverSitePages({strict:true});}
+  try{discovered=await discoverSitePages({strict:true,timeoutMs:5000});}
   catch{return respond({error:'SITEMAP_UNAVAILABLE',complete:false},503);}
   if(discovered.length>1000)return respond({error:'SITEMAP_TOO_LARGE',fullCoverageVerified:false},503);
   if(request?.mode==='diagnostic'){
