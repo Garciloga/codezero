@@ -10,7 +10,7 @@ import {evaluateSiteQuestions} from '../lib/nara/site-evaluation.mjs';
 const root=process.cwd();
 const [snapshotFile,casesFile]=[
  resolve(root,'.cache/nara-site-snapshot.json'),
- resolve(root,'docs/nara/native-ai-golden-cases.json')
+ resolve(root,(process.argv.find(a=>a.startsWith('--cases='))||'--cases=docs/nara/native-ai-golden-cases.json').slice(8))
 ];
 const snapshot=JSON.parse(await readFile(snapshotFile,'utf8'));
 const cases=JSON.parse(await readFile(casesFile,'utf8'));

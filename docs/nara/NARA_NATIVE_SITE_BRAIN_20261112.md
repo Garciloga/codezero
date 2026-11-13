@@ -201,3 +201,12 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 - La suite Node `test:nara:native` se añadió al `prebuild` del Preview **sin E2E**. Un build anterior detectó tres errores de mocks que usaban `https://garciloga.com` frente a `https://garciloga.com/`; se corrigieron. La validación de la versión final debe confirmarse en los logs del nuevo Preview.
 
 **Límites pendientes**: verificar build final y sesión propietaria en Preview con credenciales QA, ejecutar rutas administrativas de lectura y lectura real del sitio desde el Preview (no solo las inspecciones autenticadas externas), y medir precisión con preguntas revisadas por el equipo. Sin merge a main, sin despliegue a producción, sin pagos adicionales activados, sin cron y sin pruebas E2E.
+
+## Evaluación: banco ajustado vs. banco independiente (2026-11-13)
+
+- `native-ai-golden-cases.json` (38 casos, revisados por el propietario) se usó para ajustar el motor; el
+  enrutamiento `preferredPublicSource` se escribió mirando sus fallos, por lo que su puntaje está inflado.
+- `native-ai-heldout-cases.json` (17 casos, **sin revisar**, nunca usados para ajustar) mide generalización:
+  `npm run nara:site:evaluate -- --cases=docs/nara/native-ai-heldout-cases.json --include-unreviewed`.
+- Limitación conocida: una pregunta como «¿Cuántos empleados tiene Garciloga?» coincide con «5 empleados»
+  (tope de un plan). El motor es léxico y no distingue el sentido; revisión humana de respuestas numéricas.
