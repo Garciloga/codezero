@@ -1,6 +1,7 @@
 'use client';
 import {useState,type FormEvent} from 'react';
 import styles from './site-brain.module.css';
+import {questionsEquivalent} from '../../../lib/nara/site-question-equivalence.mjs';
 
 type Source={url:string;title:string;score:number;lastVerifiedAt?:string|null};
 type Answer={status:'grounded_excerpt'|'insufficient_evidence';answer:string;sources:Source[];
@@ -19,11 +20,15 @@ export default function NativeSiteBrainChat(){
   const [loading,setLoading]=useState(false);
   const [answer,setAnswer]=useState<Answer|null>(null);
   const [error,setError]=useState('');
+  const [reused,setReused]=useState(false);
   // Session-only history: kept in component memory, never persisted or sent anywhere.
   const [history,setHistory]=useState<Turn[]>([]);
   async function ask(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     if(loading||!question.trim())return;
+    const prior=history.find(turn=>questionsEquivalent(turn.question,question));
+    if(prior){setError('');setAnswer(prior.answer);setReused(true);return;}
+    setReused(false);
     setLoading(true);setError('');setAnswer(null);
     try{
       const result=await fetch('/api/nara/conocimiento',{
@@ -59,6 +64,7 @@ export default function NativeSiteBrainChat(){
     {answer&&<article className={styles.answer} aria-live="polite">
       <h2>{answer.status==='grounded_excerpt'?'Información encontrada':'No encontré evidencia suficiente'}</h2>
       {answer.confidence&&<p className={styles.note}><strong>{CONFIDENCE[answer.confidence.level]}.</strong> {answer.confidence.basis}</p>}
+      {reused&&<p className={styles.note}>Ya consultaste una pregunta equivalente en esta sesión; se muestra esa respuesta.</p>}
       <p>{answer.answer}</p>
       {answer.sources.length>0&&<div className={styles.sources}>
         <h3>Fuentes verificables</h3>
