@@ -92,6 +92,7 @@ export async function POST(req:Request){
     discovered:discovered.length,visited:scan.visited,indexed:scan.indexed,
     failures:scan.failures.length,failedUrls:scan.failures.map(f=>f.url),
     skipped:scan.skipped.length,skippedUrls:scan.skipped.map(f=>f.url),
+    retired:scan.retired,
     added:scan.added,updated:scan.updated,unchanged:scan.unchanged,
     nextOffset:nextOffset<discovered.length?nextOffset:null,
     batchFinished:nextOffset>=discovered.length,fullCoverageVerified:false,
