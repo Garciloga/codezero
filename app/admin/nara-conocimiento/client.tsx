@@ -130,7 +130,7 @@ export default function NativeSiteKnowledgeAdmin(){
           {busy?'Procesando…':'Auditar cobertura real'}
         </button>
         <button className="btn secondary" type="button" disabled={busy} onClick={bootstrapPublicSite}>
-          {busy?'Explorando…':'Aprender 5 páginas públicas (exploración parcial)'}
+          {busy?'Explorando…':'Explorar hasta 5 páginas públicas'}
         </button>
         <button className="btn secondary" type="button" disabled={busy} onClick={checkConnection}>
           {busy?'Comprobando…':'Probar conexión al sitio'}
