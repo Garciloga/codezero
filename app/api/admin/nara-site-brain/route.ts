@@ -60,7 +60,8 @@ export async function POST(req:Request){
   let body:unknown;
   try{body=await boundedJson(req,800);}catch{return respond({error:'INVALID_BODY'},400);}
   const request=body as {offset?:unknown;batch?:unknown;mode?:unknown};
-  if(request?.mode!==undefined&&request.mode!=='audit')return respond({error:'INVALID_MODE'},400);
+  if(request?.mode!==undefined&&!['audit','diagnostic'].includes(String(request.mode)))
+    return respond({error:'INVALID_MODE'},400);
   const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
   const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
   if(!Number.isSafeInteger(offset)||offset<0||offset>5000||
@@ -71,6 +72,14 @@ export async function POST(req:Request){
   try{discovered=await discoverSitePages({strict:true});}
   catch{return respond({error:'SITEMAP_UNAVAILABLE',complete:false},503);}
   if(discovered.length>1000)return respond({error:'SITEMAP_TOO_LARGE',fullCoverageVerified:false},503);
+  if(request?.mode==='diagnostic'){
+    return respond({
+      status:'sitemap_accessible',origin:'https://garciloga.com',
+      publicUrlsFound:discovered.length,sampleUrls:discovered.slice(0,8),
+      canIngest:true,fullCoverageVerified:false,documentsStored:false,
+      note:'Diagnóstico de conectividad. No almacena páginas ni garantiza que todas puedan extraerse.'
+    });
+  }
   if(request?.mode==='audit'){
     const db=createAdminSupabase();
     // Bounded public metadata only. No tenant rows or page contents returned.
