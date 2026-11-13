@@ -60,7 +60,7 @@ export async function POST(req:Request){
   let body:unknown;
   try{body=await boundedJson(req,800);}catch{return respond({error:'INVALID_BODY'},400);}
   const request=body as {offset?:unknown;batch?:unknown;mode?:unknown};
-  if(request?.mode!==undefined&&!['audit','diagnostic'].includes(String(request.mode)))
+  if(request?.mode!==undefined&&!['audit','diagnostic','bootstrap'].includes(String(request.mode)))
     return respond({error:'INVALID_MODE'},400);
   const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
   const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
