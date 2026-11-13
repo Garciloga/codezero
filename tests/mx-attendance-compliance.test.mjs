@@ -131,3 +131,22 @@ test("turno nocturno 31 dic → 1 ene se calcula con la fecha de inicio de la jo
   assert.equal(r.overtimeMinutes, 60);
   assert.equal(r.dayType, "NIGHT");
 });
+
+import { rankCoverageCandidates } from "../lib/time-tracking/proactive.ts";
+
+test("cobertura: el tope de extras sube en la frontera 2028→2029 según la fecha del turno", () => {
+  const open = { id: "o", startUtc: "2029-01-01T14:00:00Z", endUtc: "2029-01-01T22:00:00Z", expectedBreakMinutes: 0, branchId: null, role: null };
+  const cand = { employeeId: "c", available: true, weekWorkedMinutes: 2000, weekOvertimeMinutes: 630, weekDoubleMinutesUsed: 0, scheduledIntervals: [], lastClockOutUtc: null, qualifiedRoles: [], branchIds: [] };
+  const rank = date => rankCoverageCandidates(open, [cand], effectiveMexicanPolicy(MX_LFT_POLICY, date));
+  assert.deepEqual(rank("2028-12-31").rejected[0].reasonsRejected, ["WEEKLY_OVERTIME_LIMIT"], "2028: tope 10 h (600) < 630");
+  assert.equal(rank("2029-01-01").eligible.length, 1, "2029: tope 11 h (660) ≥ 630");
+});
+
+test("cron de cobertura y página de cumplimiento usan la fecha del turno y el estado de validación", () => {
+  const cron = readFileSync(new URL("../app/api/cron/time-tracking-coverage/route.ts",import.meta.url),"utf8");
+  assert.match(cron,/shiftDay = localParts\(Date\.parse\(s\.start_utc\)/);
+  assert.match(cron,/loadEmployeeContext\(admin, org, s\.employee_id, shiftDay\)/);
+  const page = readFileSync(new URL("../app/asistencia/cumplimiento/page.tsx",import.meta.url),"utf8");
+  assert.match(page,/MX_LABOR_LIMIT_SCHEDULE\.map/);
+  assert.match(page,/<th>Validación<\/th>/);
+});
