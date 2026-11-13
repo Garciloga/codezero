@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import s from "./leave.module.css";
 import {LeaveManagerDelegations} from "./manager-delegations";
 
@@ -60,6 +60,10 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
  const [policyId,setPolicyId]=useState("");
  const [balances,setBalances]=useState<Record<string,BalanceRow>>({});
  const [requests,setRequests]=useState<RequestRow[]>([]);
+ const [requestsCursor,setRequestsCursor]=useState<string|null>(null);
+ const [requestsPageCursor,setRequestsPageCursor]=useState<string|null>(null);
+ const [requestsBackstack,setRequestsBackstack]=useState<Array<string|null>>([]);
+ const [historyLoading,setHistoryLoading]=useState<"older"|"newer"|null>(null);
  const [team,setTeam]=useState<RequestRow[]>([]);
  const [future,setFuture]=useState<FutureReservation[]>([]);
  const [start,setStart]=useState("");
@@ -71,6 +75,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
  const [folio,setFolio]=useState("");
  const [preview,setPreview]=useState<Preview|null>(null);
  const [busy,setBusy]=useState(false);
+ const actionPending=useRef(false);
  const [notice,setNotice]=useState("");
  const selected=policies.find(x=>x.id===policyId);
  const unit=selected?.policy_config?.unit_settings?.tracking_unit??"DAYS";
@@ -87,14 +92,31 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    const [p,b,r,projections]=await Promise.all([
     api<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId),
     api<{policies:Record<string,BalanceRow>}>("/api/v1/leave/balance?organizationId="+organizationId),
-    api<{requests:RequestRow[]}>("/api/v1/leave/requests?organizationId="+organizationId),
+    api<{requests:RequestRow[];nextCursor?:string|null}>("/api/v1/leave/requests?organizationId="+organizationId),
     api<{reservations:FutureReservation[]}>("/api/v1/leave/future?organizationId="+organizationId)
    ]);
    setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setFuture(projections.reservations);
+   setRequestsCursor(r.nextCursor??null);
+   setRequestsPageCursor(null);setRequestsBackstack([]);
    setPolicyId(current=>current||p.policies[0]?.id||"");
   } catch(e){setNotice((e as Error).message);}
  },[organizationId,isManager,view]);
  useEffect(()=>{void refresh();},[refresh]);
+ async function loadHistoryPage(cursor:string|null,direction:"older"|"newer"){
+  if(actionPending.current||view!=="self"||(direction==="older"&&!cursor)||(direction==="newer"&&!requestsBackstack.length))return;
+  actionPending.current=true;setBusy(true);setHistoryLoading(direction);setNotice("");
+  try{
+   const page=await api<{requests:RequestRow[];nextCursor?:string|null}>("/api/v1/leave/requests?organizationId="+encodeURIComponent(organizationId)+(cursor?"&cursor="+encodeURIComponent(cursor):""));
+   if(!Array.isArray(page.requests)||page.requests.length>100||
+     (page.nextCursor!==undefined&&page.nextCursor!==null&&typeof page.nextCursor!=="string"))
+    throw new Error("No fue posible consultar las solicitudes anteriores. Intenta de nuevo.");
+   setRequests(page.requests);
+   setRequestsBackstack(current=>direction==="older"?[...current,requestsPageCursor]:current.slice(0,-1));
+   setRequestsPageCursor(cursor);
+   setRequestsCursor(page.nextCursor??null);
+  }catch(e){setNotice((e as Error).message);}
+  finally{actionPending.current=false;setBusy(false);setHistoryLoading(null);}
+ }
  const body=()=>{
   const p:Record<string,unknown>={organizationId,policyId,startDate:start,endDate:end,
    startDayPortion:portion,endDayPortion:start===end?portion:"FULL_DAY"};
@@ -105,14 +127,18 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   return p;
  };
  async function doPreview(){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");setPreview(null);
   try{
    if(!policyId||!start||!end)throw new Error("Selecciona tipo de ausencia y fechas.");
    const p=await post("/api/v1/leave/preview",body());
    setPreview(p as unknown as Preview);
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function submit(){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/requests",{
@@ -120,9 +146,11 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    });
    setNotice("Solicitud enviada con folio "+String(result.requestId).slice(0,8)+".");
    setPreview(null);setReason("");await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function queueFuture(){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/future",{
@@ -131,30 +159,36 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    setNotice("Intención futura "+String(result.reservationId).slice(0,8)+
     " registrada. No es una ausencia aprobada ni saldo disponible.");
    setPreview(null);await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function cancelFuture(id:string){
+  if(actionPending.current)return;
   const explanation=window.prompt("Motivo para cancelar este compromiso futuro:");
   if(!explanation?.trim())return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    await post("/api/v1/leave/future/"+id+"/cancel",{organizationId,reason:explanation.trim()});
    setNotice("Compromiso futuro cancelado; su proyección vuelve a estar disponible.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function convertFuture(id:string){
+  if(actionPending.current)return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/future/"+id+"/convert",{organizationId});
    setNotice("Convertido en solicitud "+String(result.requestId).slice(0,8)+
     ". Todavía requiere el flujo normal de aprobaciones.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function decide(id:string,decision:"APPROVED"|"REJECTED"){
+  if(actionPending.current)return;
   const reason=decision==="REJECTED"?window.prompt("Motivo del rechazo:"):null;
   if(decision==="REJECTED"&&!reason?.trim())return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    const result=await post("/api/v1/leave/requests/"+id+"/decision",
@@ -162,20 +196,22 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    setNotice(decision==="REJECTED"?"Solicitud rechazada y reserva liberada.":
      result.nextStageRequired?"Primera aprobación registrada. Pendiente de Recursos Humanos.":"Solicitud aprobada.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
  async function cancel(id:string){
+  if(actionPending.current)return;
   const reason=window.prompt("Motivo de cancelación (queda registrado en auditoría):");
   if(!reason?.trim())return;
+  actionPending.current=true;
   setBusy(true);setNotice("");
   try{
    await post("/api/v1/leave/requests/"+id+"/cancel",
      {organizationId,reason:reason.trim(),idempotencyKey:crypto.randomUUID()});
    setNotice("Solicitud cancelada; los saldos y turnos elegibles se reconciliaron.");
    await refresh();
-  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+  }catch(e){setNotice((e as Error).message);}finally{actionPending.current=false;setBusy(false);}
  }
- return <div className={s.workspace}>
+ return <div className={s.workspace} aria-busy={busy}>
   {view==="self"&&<>
   <div className={s.layout}>
    <section className={s.panel} aria-labelledby="leave-balance-title">
@@ -249,7 +285,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   </div>
   {!canEdit&&view==="self"&&<p className={s.notice}>Tu administrador habilitó este módulo solo para consulta. Las solicitudes y cambios están desactivados.</p>}
   {notice&&<p role="status" className={s.notice}>{notice}</p>}
-  <section className={s.panel}>
+  <section className={s.panel} aria-labelledby="leave-requests-title">
    <p className={s.eyebrow}>03 · HISTORIAL</p><h2 id="leave-requests-title">Mis solicitudes</h2>
    {!requests.length?<p className={s.muted}>Todavía no has solicitado ausencias.</p>:(
     <div className={s.requestList}>{requests.map(r=><article key={r.id} className={s.request}>
@@ -261,6 +297,14 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
       </div>
     </article>)}</div>
    )}
+   {(requestsCursor||requestsBackstack.length>0)&&<div className={s.actions}>
+    {requestsBackstack.length>0&&<button type="button" disabled={busy} aria-busy={historyLoading==="newer"} onClick={()=>void loadHistoryPage(requestsBackstack[requestsBackstack.length-1],"newer")}>
+     {historyLoading==="newer"?"Cargando solicitudes…":"Solicitudes más recientes"}
+    </button>}
+    {requestsCursor&&<button type="button" disabled={busy} aria-busy={historyLoading==="older"} onClick={()=>void loadHistoryPage(requestsCursor,"older")}>
+     {historyLoading==="older"?"Cargando solicitudes…":"Cargar solicitudes anteriores"}
+    </button>}
+   </div>}
   </section>
   {future.length>0&&<section className={s.panel}>
    <p className={s.eyebrow}>COMPROMISOS PROYECTADOS · NO DEVENGADOS</p>

@@ -259,7 +259,12 @@ test('new home is private, counted as dashboard usage and linked from navigation
   assert.equal(usageSection('/inicio?vista=manager&persona=x'), 'dashboard');
   assert.match(readFileSync('next.config.ts', 'utf8'), /source: "\/inicio\/:path\*", headers: privateHeaders/);
   assert.match(readFileSync('app/robots.ts', 'utf8'), /"\/inicio"/);
-  assert.match(readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Inicio", "\/inicio", "home"\]/);
+  assert.match(readFileSync('app/components/vivo-shell.tsx', 'utf8'), /navigationForWorkspace\(config,currentSpace\)/);
+  const {navigationForWorkspace} = await import('../lib/navigation-workspaces.ts');
+  const navigation = navigationForWorkspace({organizationId:null,role:null,canViewTeams:false,operatorRole:null,
+    courses:false,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,
+    roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false}, 'personal');
+  assert.ok(navigation.flatMap(group => group.items).some(item => item[1] === '/inicio?vista=alumno'));
   assert.match(readFileSync('app/(public)/login/page.tsx', 'utf8'), /router\.push\("\/inicio"\)/);
 });
 

@@ -16,7 +16,7 @@ test("learner page reads through RLS and never loads answer keys",()=>{
 });
 test("reviewer guide is loaded only for owners, admins or the direct manager",()=>{
  const s=read("app/teams/[organizationId]/person/[userId]/page.tsx");
- assert.match(s,/const pendingPractices=preview&&\(isAdmin\|\|person\.reports_to===d\.user\.id\)/);
+ assert.match(s,/preview&&\(isAdmin\|\|person\.reports_to===d\.user\.id\)\s*\?createAdminSupabase\(\)\.from\('organization_course_practice_drafts'\)/);
  assert.ok(s.includes("draft_course_unit_keys"));
  assert.ok(!read("app/components/enterprise/draft-unit-review.tsx").includes("use client"));
 });

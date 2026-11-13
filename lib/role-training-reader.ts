@@ -1,7 +1,7 @@
 import type {workspaceUser} from './workspace-server';
 import {readWorkspacePages} from './workspace-pages.ts';
-import {competencyProfile, type CompetencyEvidence, type JobProfile} from './competency-matrix.ts';
-import {canonicalCompetencyView, scopedCompetencyEvidence} from './detroid/competency-view.ts';
+import type {CompetencyEvidence, JobProfile} from './competency-matrix.ts';
+import {canonicalCompetencySnapshot} from './detroid/competency-view.ts';
 
 type TrainingSession = NonNullable<Awaited<ReturnType<typeof workspaceUser>>>;
 
@@ -27,23 +27,23 @@ export async function readTrainingPerson(session: TrainingSession, userId: strin
     : await session.supabase.from('profiles').select('learning_position_key').eq('id',userId).maybeSingle();
   if (position.error) throw Error('TRAINING_DATA_UNAVAILABLE');
   if (!position.data) return null;
-  const history = await readWorkspacePages<CompetencyEvidence>((a,b) => {
-    let q = session.supabase.from('learning_evidence_history')
-      .select('id,submission_id,user_id,organization_id,activity_key,independent_key,kind,competency_scores,assistance,review_source,observed_at,reevaluation_of,critical_errors,feedback,approval_submission_id')
-      .eq('user_id',userId);
-    q = org ? q.eq('organization_id',org) : q.is('organization_id',null);
-    return q.order('observed_at').order('id').range(a,b);
-  });
-  if (history.error) throw Error('TRAINING_DATA_UNAVAILABLE');
-  const profiles = await readWorkspacePages<JobProfile>((a,b) => session.supabase.from('learning_job_profiles')
-    .select('position_key,version,weights,expected').order('version',{ascending:false}).order('position_key').range(a,b));
-  if (profiles.error) throw Error('TRAINING_DATA_UNAVAILABLE');
+  const [history, profiles] = await Promise.all([
+    readWorkspacePages<CompetencyEvidence>((a,b) => {
+      let q = session.supabase.from('learning_evidence_history')
+        .select('id,submission_id,user_id,organization_id,activity_key,independent_key,kind,competency_scores,assistance,review_source,observed_at,reevaluation_of,critical_errors,feedback,approval_submission_id')
+        .eq('user_id',userId);
+      q = org ? q.eq('organization_id',org) : q.is('organization_id',null);
+      return q.order('observed_at').order('id').range(a,b);
+    }),
+    readWorkspacePages<JobProfile>((a,b) => session.supabase.from('learning_job_profiles')
+      .select('position_key,version,weights,expected').order('version',{ascending:false}).order('position_key').range(a,b)),
+  ]);
+  if (history.error || profiles.error) throw Error('TRAINING_DATA_UNAVAILABLE');
   const selected = (position.data.learning_position_key as string | null | undefined) ?? null;
   const profile = (profiles.data ?? []).find(p => p.position_key === selected) ?? null;
-  const evidence = scopedCompetencyEvidence(history.data ?? [], {userId,organizationId:org}, now);
+  const {evidence,summary,competencyView} = canonicalCompetencySnapshot(history.data ?? [], {userId,organizationId:org}, profile, now);
   // One scope, profile version and read clock for both contracts. Existing
   // callers retain summary/evidence; new integrations use competencyView.
-  return {session, evidence, profile, summary:competencyProfile(evidence,profile,now),
-    competencyView:canonicalCompetencyView(evidence,{userId,organizationId:org},profile,now),
+  return {session, evidence, profile, summary, competencyView,
     profiles:profiles.data ?? [], position:selected};
 }

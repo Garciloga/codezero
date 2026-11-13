@@ -15,14 +15,15 @@ export default async function TicketsPage({ searchParams }: PageProps) {
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const {data:profile}=await supabase.from('profiles').select('full_name,plan_name').eq('id',user.id).maybeSingle();
-
-  const { data: tickets } = await supabase
+  const [{data:profile},{data:tickets}]=await Promise.all([
+    supabase.from('profiles').select('full_name,plan_name').eq('id',user.id).maybeSingle(),
+    supabase
     .from("support_tickets")
     .select("id,subject,category,priority,status,created_at,updated_at")
     .eq("user_id",user.id)
     .order("created_at",{ascending:false})
-    .limit(50);
+    .limit(50),
+  ]);
 
   return (
     <LocalizedContent><main className="wrap gx-page gds-app">

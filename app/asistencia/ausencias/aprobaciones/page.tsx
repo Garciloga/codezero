@@ -15,6 +15,6 @@ export default async function LeaveApprovalsPage({searchParams}:{searchParams:Pr
    <p>Revisa solicitudes de tu equipo y delega temporalmente una etapa de aprobación sin alterar el organigrama.</p>
   </header>
   <LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin={ctx.isAdmin} active="approvals"/>
-  <LeaveWorkspace organizationId={ctx.organizationId} isManager canEdit={ctx.canEditTimeOff} view="approvals"/>
+  <LeaveWorkspace organizationId={ctx.organizationId} key={ctx.organizationId+":"+ctx.userId+":approvals"} isManager canEdit={ctx.canEditTimeOff} view="approvals"/>
  </main>;
 }

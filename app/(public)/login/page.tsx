@@ -5,7 +5,7 @@ import publishedPositions from "../../../lib/position-curricula/published.json";
 
 
 import Link from "next/link";
-import { FormEvent, Suspense, useEffect, useState } from "react";
+import { FormEvent, Suspense, useEffect, useRef, useState } from "react";
 import { createBrowserSupabase } from "../../../lib/supabase";
 import { registrationDetails, validRegistrationAge } from "../../../lib/registration-details";
 import { useLanguage } from "../../components/localization/provider";
@@ -33,6 +33,7 @@ function LoginForm() {
   const [msg, setMsg] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [eligibilityConfirmed, setEligibilityConfirmed] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
@@ -55,6 +56,7 @@ function LoginForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
     setMsg("");
     const nextErrors: Partial<Record<Field, string>> = {};
     if (!email || !(event.currentTarget.elements.namedItem("email") as HTMLInputElement).validity.valid) nextErrors.email = "Escribe un correo válido, como nombre@ejemplo.com.";
@@ -71,6 +73,7 @@ function LoginForm() {
     const fieldOrder: Field[] = mode === "signup" ? ["full_name", "age", "email", "password", "confirm_password", "eligibility", "legal"] : ["email", "password"];
     const firstError = fieldOrder.find(field => nextErrors[field]);
     if (firstError) { event.currentTarget.querySelector<HTMLInputElement>("#" + firstError)?.focus(); return; }
+    submitting.current = true;
     setBusy(true);
     try {
       if (mode === "login") {
@@ -113,17 +116,19 @@ function LoginForm() {
       else router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position)); router.refresh();
     } catch {
       setMsg("No pudimos conectar. Intenta de nuevo en unos momentos.");
-    } finally { setBusy(false); }
+    } finally { submitting.current = false; setBusy(false); }
   }
 
   async function resetPassword() {
+    if (submitting.current) return;
     if (!email) { setErrors({ email: "Escribe primero tu correo para enviar el enlace." }); document.getElementById("email")?.focus(); return; }
+    submitting.current = true;
     setBusy(true); setMsg("");
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
       setMsg(error ? "No pudimos enviar el correo de recuperación." : "Te enviamos un enlace para restablecer tu contraseña.");
     } catch { setMsg("No pudimos conectar. Intenta de nuevo en unos momentos."); }
-    finally { setBusy(false); }
+    finally { submitting.current = false; setBusy(false); }
   }
 
   return <LocalizedContent><main className="wrap">

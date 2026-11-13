@@ -38,25 +38,24 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
 
   if (!ticket) notFound();
   const historyEnabled=process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_P0_TICKET_HISTORY==='1';
-  const [profile,planSnapshot]=await Promise.all([
+  // All secondary reads remain behind the authenticated ticket ownership check.
+  const [profile,planSnapshot,{data:messages},{locale},{data:history}]=await Promise.all([
     supabase.from('profiles').select('full_name,plan_name').eq('id',user.id).maybeSingle(),
     historyEnabled?supabase.from('support_tickets').select('plan_at_creation').eq('id',ticketId).eq('user_id',user.id).maybeSingle():Promise.resolve(null),
-  ]);
-  const plans=supportTicketPlanHistory({historyEnabled,historyError:!!planSnapshot?.error,currentPlan:profile.data?.plan_name,planAtCreation:planSnapshot?.data?.plan_at_creation});
-
-  const { data: messages } = await supabase
+    supabase
     .from("support_ticket_messages")
     .select("id,sender_role,body,created_at")
     .eq("ticket_id",ticketId)
-    .order("created_at",{ascending:true});
-
-  const {locale}=await localeContext();
-  const operations=supportOpsCopy(locale);
-  const {data:history}=operatorHistoryDraftEnabled
-    ? await supabase.from('support_ticket_events')
+    .order("created_at",{ascending:true}),
+    localeContext(),
+    operatorHistoryDraftEnabled
+    ? supabase.from('support_ticket_events')
         .select('id,event_type,previous_value,new_value,created_at')
         .eq('ticket_id',ticketId).order('id',{ascending:false}).limit(200)
-    : {data:[]};
+    : Promise.resolve({data:[]}),
+  ]);
+  const plans=supportTicketPlanHistory({historyEnabled,historyError:!!planSnapshot?.error,currentPlan:profile.data?.plan_name,planAtCreation:planSnapshot?.data?.plan_at_creation});
+  const operations=supportOpsCopy(locale);
 
   return (
     <LocalizedContent><main className="wrap">

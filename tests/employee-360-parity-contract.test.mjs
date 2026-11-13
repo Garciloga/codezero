@@ -12,10 +12,11 @@ const personal=readFileSync(resolve(root,'app/teams/[organizationId]/mi-trayecto
 test('employee dossier remains server-authorized before loading any private record',()=>{
   const auth=page.indexOf('await requireOrganization(organizationId');
   const permitted=page.indexOf('if(!permitted)redirect');
-  const adminReads=page.indexOf('await createAdminSupabase()');
+  const adminReads=page.indexOf('createAdminSupabase().from(');
   const dossier=page.indexOf('loadEnterprisePersonDossier(d,organizationId,userId');
   const view=page.indexOf('  return (\n    <LocalizedContent>');
   assert.ok(auth>=0&&permitted>auth&&adminReads>permitted&&dossier>permitted&&view>dossier);
+  for(const match of page.matchAll(/createAdminSupabase\(\)\.from\(/g))assert.ok(match.index>permitted);
   assert.match(page,/const person = d\.people\.find\(\(p\) => p\.user_id === userId\)/);
   assert.match(page,/teamAccess\?\.data\?\.some/);
   assert.match(page,/grants\?\.data\?\.some/);

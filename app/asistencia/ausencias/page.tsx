@@ -34,8 +34,8 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
    <Link className={s.quickStartAction} href={"/time-off/configuracion"+query}>Configurar políticas</Link>
   </section>}
   {ctx.employeeId ? (fromPocket
-    ? <LeaveWorkspace organizationId={ctx.organizationId} isManager={ctx.isManager} canEdit={ctx.canEditTimeOff}/>
-    : <LeaveWorkspace organizationId={ctx.organizationId} isManager={ctx.isManager} canEdit={ctx.canEditTimeOff} view="self"/>) :
+    ? <LeaveWorkspace organizationId={ctx.organizationId} key={ctx.organizationId+":"+ctx.userId+":self"} isManager={ctx.isManager} canEdit={ctx.canEditTimeOff}/>
+    : <LeaveWorkspace organizationId={ctx.organizationId} key={ctx.organizationId+":"+ctx.userId+":self"} isManager={ctx.isManager} canEdit={ctx.canEditTimeOff} view="self"/>) :
    <section className={s.panel}>
     <p className={s.eyebrow}>TU CUENTA</p>
     <h2>Aún no tienes ficha de empleado</h2>

@@ -35,20 +35,29 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
   const canClockIn=employment.covers(currentDay);
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
   const historySince=employment.firstStart&&employment.firstStart>since?employment.firstStart:since;
-  const [{ data: cards }, { data: exceptions }, { data: corrections }, { data: sessions }, { data: periods }, { data: signoffs }] = await Promise.all([
+  const periodsAndSignoffs=(async()=>{
+    const {data:periods}=await supabase.from("tt_payroll_periods").select("id,starts_on,ends_on,status")
+      .eq("organization_id",organizationId).in("status",["OPEN","IN_REVIEW"])
+      .order("starts_on",{ascending:false}).limit(2);
+    const visiblePeriods=(periods??[]).filter(p=>!employment.windows.length||
+      employment.windows.some(w=>w.start<=p.ends_on&&(!w.end||w.end>=p.starts_on)));
+    const {data:signoffs}=visiblePeriods.length
+      ?await supabase.from("tt_employee_period_signoffs").select("period_id,status")
+        .eq("employee_id",employeeId).in("period_id",visiblePeriods.map(p=>p.id))
+      :{data:[]};
+    return {visiblePeriods,signoffs};
+  })();
+  const [{ data: cards }, { data: exceptions }, { data: corrections }, { data: sessions }, {visiblePeriods,signoffs}] = await Promise.all([
     supabase.from("tt_calculated_timecards").select("id,work_date_local,worked_minutes,overtime_minutes,status,tt_timecard_pay_buckets(bucket,minutes)").eq("employee_id", employeeId).gte("work_date_local", historySince).order("work_date_local", { ascending: false }),
     supabase.from("tt_attendance_exceptions").select("id,exception_type,severity,occurred_at_utc,resolution").eq("employee_id", employeeId).order("occurred_at_utc", { ascending: false }).limit(10),
     supabase.from("tt_correction_requests").select("id,requested_type,requested_at_utc,status,reason_code").eq("employee_id", employeeId).order("created_at", { ascending: false }).limit(5),
     supabase.from("tt_work_sessions").select("id,work_date_local,state").eq("employee_id", employeeId).order("created_at", { ascending: false }).limit(10),
-    supabase.from("tt_payroll_periods").select("id,starts_on,ends_on,status").eq("organization_id", organizationId).in("status", ["OPEN", "IN_REVIEW"]).order("starts_on", { ascending: false }).limit(2),
-    supabase.from("tt_employee_period_signoffs").select("period_id,status").eq("employee_id", employeeId),
+    periodsAndSignoffs,
   ]);
   const visibleCards=(cards??[]).filter(c=>employment.covers(c.work_date_local));
   const visibleExceptions=(exceptions??[]).filter(e=>employment.covers(dateInZone(e.occurred_at_utc,ctx.timeZone)));
   const visibleCorrections=(corrections??[]).filter(c=>employment.covers(dateInZone(c.requested_at_utc,ctx.timeZone)));
   const visibleSessions=(sessions??[]).filter(x=>x.work_date_local&&employment.covers(x.work_date_local));
-  const visiblePeriods=(periods??[]).filter(p=>!employment.windows.length||
-    employment.windows.some(w=>w.start<=p.ends_on&&(!w.end||w.end>=p.starts_on)));
   const signed = new Map((signoffs ?? []).map(x => [x.period_id, x.status]));
   return (
     <main className={s.page}>
@@ -58,7 +67,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
         <p className={s.lead}>Registra tu entrada, descansos y salida. Si te quedas sin conexión, tus marcas se guardan en este dispositivo y se envían en cuanto vuelvas a estar en línea.</p>
         <div className={s.row} style={{ marginTop: 12 }}>{ctx.isManager && <Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>Asistencia del equipo</Link>}<Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link> <Link href={"/asistencia/historial?empresa=" + organizationId} className={s.btnGhost}>Historial mensual</Link> <Link href={"/asistencia/cumplimiento?empresa=" + organizationId} className={s.btnGhost}>Cumplimiento laboral México</Link></div>
       </section>
-      {!ctx.canEditTimeTracking?<section className={s.panel}><h2>Solo consulta</h2><p>Tu administrador desactivó las modificaciones de asistencia. Puedes revisar tu historial.</p></section>:canClockIn?<Checada organizationId={organizationId} />:
+      {!ctx.canEditTimeTracking?<section className={s.panel}><h2>Solo consulta</h2><p>Tu administrador desactivó las modificaciones de asistencia. Puedes revisar tu historial.</p></section>:canClockIn?<Checada organizationId={organizationId} key={organizationId+":"+ctx.userId} userId={ctx.userId} />:
         <section className={s.panel}><h2>Fuera de la vigencia del contrato</h2>
           <p>No es posible iniciar una jornada antes del ingreso o después de la finalización laboral. Consulta tu historial o solicita la revisión del contrato.</p>
         </section>}

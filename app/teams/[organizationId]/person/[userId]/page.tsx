@@ -43,27 +43,33 @@ export default async function PersonPage({
   const permitted=isAdmin||userId===d.user.id||person.reports_to===d.user.id||Boolean(teamAccess?.data?.some(m=>grants?.data?.some(g=>g.team_id===m.team_id)));
   if(!permitted)redirect('/dashboard');
   const preview=draftCoursesActive();
-  const availableTeams=preview?await d.supabase.from('organization_teams').select('id,name').eq('organization_id',organizationId):null;
-  const pendingDraftDecisions=preview&&(isAdmin||person.reports_to===d.user.id)
-    ?await createAdminSupabase().from('organization_course_decision_drafts')
+  const [availableTeams,pendingDraftDecisions,pendingPractices,dossier,performance,training]=await Promise.all([
+    preview?d.supabase.from('organization_teams').select('id,name').eq('organization_id',organizationId):null,
+    preview&&(isAdmin||person.reports_to===d.user.id)
+    ?createAdminSupabase().from('organization_course_decision_drafts')
       .select('id,assignment_id,level_number,unit_number,phase_number,option_key,reasoning,evidence_reference,revision')
       .eq('organization_id',organizationId).eq('user_id',userId).eq('status','submitted')
-      .order('submitted_at',{ascending:true}).limit(20):null;
-  const draftAssignmentsForReview=preview&&(isAdmin||person.reports_to===d.user.id)&&pendingDraftDecisions?.data?.length
-    ?await createAdminSupabase().from('organization_course_assignment_drafts').select('id,course_key').eq('organization_id',organizationId).eq('user_id',userId):null;
-  const draftAssignmentNames=new Map((draftAssignmentsForReview?.data??[]).map(c=>[c.id,c.course_key]));
-  const draftReviewRows=(pendingDraftDecisions?.data??[]).map(entry=>({...entry,course_key:draftAssignmentNames.get(entry.assignment_id)??''}));
-  const pendingPractices=preview&&(isAdmin||person.reports_to===d.user.id)
-    ?await createAdminSupabase().from('organization_course_practice_drafts')
+      .order('submitted_at',{ascending:true}).limit(20):null,
+    preview&&(isAdmin||person.reports_to===d.user.id)
+    ?createAdminSupabase().from('organization_course_practice_drafts')
       .select('assignment_id,course_key,version,unit_id,practice_id,answer,evidence_reference,revision')
-      .eq('organization_id',organizationId).eq('user_id',userId).eq('status','submitted').limit(100):null;
+      .eq('organization_id',organizationId).eq('user_id',userId).eq('status','submitted').limit(100):null,
+    loadEnterprisePersonDossier(d,organizationId,userId,new Date().toISOString()).catch(()=>null),
+    loadEnterprisePerformanceDossier(d,organizationId,userId).catch(()=>null),
+    roleTrainingEnabled()?trainingPerson(userId,organizationId):null,
+  ]);
   const unitKeys=[...new Set((pendingPractices?.data??[]).map(p=>p.assignment_id+'|'+p.unit_id))]
     .filter(k=>(pendingPractices?.data??[]).filter(p=>p.assignment_id+'|'+p.unit_id===k).length===5).slice(0,5);
   const reviewUnitIds=unitKeys.map(k=>k.split('|')[1]);
-  const [unitRows,guideRows]=reviewUnitIds.length?await Promise.all([
-    createAdminSupabase().from('draft_course_units').select('course_key,version,unit_id,level_number,position,title,practices').in('unit_id',reviewUnitIds),
-    createAdminSupabase().from('draft_course_unit_keys').select('course_key,version,unit_id,instructor').in('unit_id',reviewUnitIds)
-  ]):[null,null];
+  const [draftAssignmentsForReview,unitRows,guideRows,reinforcement]=await Promise.all([
+    preview&&(isAdmin||person.reports_to===d.user.id)&&pendingDraftDecisions?.data?.length
+      ?createAdminSupabase().from('organization_course_assignment_drafts').select('id,course_key').eq('organization_id',organizationId).eq('user_id',userId):null,
+    reviewUnitIds.length?createAdminSupabase().from('draft_course_units').select('course_key,version,unit_id,level_number,position,title,practices').in('unit_id',reviewUnitIds):null,
+    reviewUnitIds.length?createAdminSupabase().from('draft_course_unit_keys').select('course_key,version,unit_id,instructor').in('unit_id',reviewUnitIds):null,
+    training?d.supabase.from('learning_assignments').select('activity_key,title,due_at,reinforcement_before,reinforcement_after').eq('organization_id',organizationId).eq('user_id',userId).eq('activity_type','route_unit'):null,
+  ]);
+  const draftAssignmentNames=new Map((draftAssignmentsForReview?.data??[]).map(c=>[c.id,c.course_key]));
+  const draftReviewRows=(pendingDraftDecisions?.data??[]).map(entry=>({...entry,course_key:draftAssignmentNames.get(entry.assignment_id)??''}));
   const unitReviews:DraftUnitForReview[]=unitKeys.flatMap(k=>{
     const [assignmentId,unitId]=k.split('|');const answers=(pendingPractices?.data??[]).filter(p=>p.assignment_id===assignmentId&&p.unit_id===unitId);
     const row=unitRows?.data?.find(x=>x.unit_id===unitId&&x.course_key===answers[0].course_key&&x.version===answers[0].version);
@@ -71,12 +77,6 @@ export default async function PersonPage({
     const guide=guideRows?.data?.find(x=>x.unit_id===unitId&&x.course_key===row.course_key&&x.version===row.version)?.instructor??null;
     return [{assignment_id:assignmentId,course_key:row.course_key,unit_id:unitId,level_number:row.level_number,position:row.position,title:row.title,practices:row.practices,answers,guide}];
   });
-  const [dossier,performance]=await Promise.all([
-    loadEnterprisePersonDossier(d,organizationId,userId,new Date().toISOString()).catch(()=>null),
-    loadEnterprisePerformanceDossier(d,organizationId,userId).catch(()=>null),
-  ]);
-  const training=roleTrainingEnabled()?await trainingPerson(userId,organizationId):null;
-  const reinforcement=training?await d.supabase.from('learning_assignments').select('activity_key,title,due_at,reinforcement_before,reinforcement_after').eq('organization_id',organizationId).eq('user_id',userId).eq('activity_type','route_unit'):null;
   const assigned=Number.isSafeInteger(person.total)&&person.total>=0?person.total:null;
   const completed=Number.isSafeInteger(person.completed)&&person.completed>=0?person.completed:null;
   const progress=assigned!==null&&assigned>0&&completed!==null&&completed<=assigned

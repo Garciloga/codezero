@@ -22,7 +22,8 @@ import {codeRuntimeConfiguration} from '../../lib/code-runtime-policy';
 import {localeContext,serverTranslator} from '../../lib/localization/server';
 import {HOME_VIEW_LABELS, availableHomeViews, greeting, lessonProgress, resolveHomeView, type HomeView} from '../../lib/home-dashboard';
 import StudentHome, {type StudentHomeData} from './student-home';
-import ManagerHome, {type TeamPerson} from './manager-home';
+import ManagerHome from './manager-home';
+import {toTeamPeople} from '../../lib/home-team-people';
 import CompanyHome from './company-home';
 import {type PlatformHomeData} from './platform-home';
 import {loadHomeInsights} from '../../lib/home-insights-server';
@@ -194,22 +195,6 @@ async function StudentInsightPanel({insightPromise,data,userId,filters,base,loca
   ]}/></>;
 }
 
-function toTeamPeople(people: NonNullable<Awaited<ReturnType<typeof organizationView>>>['people'],insight:HomeInsights): TeamPerson[] {
-  return people.filter(p=>insight.rows.some(r=>r.user_id===p.user_id)).map(p => {const r=insight.rows.find(r=>r.user_id===p.user_id)!;return ({
-    user_id: p.user_id,
-    display_name: p.display_name,
-    job_title: p.job_title ?? null,
-    percent: r.percent,
-    total: r.total,
-    completed: r.completed,
-    pending: r.pending.length,
-    overdue: insight.errors.some(e=>['assignments','results'].includes(e))?0:r.overdue.length,
-    alert: p.alert,
-    strongest: r.strengths[0]?.name??null,
-    weakest: r.gaps[0]?.name??null,
-    competencies: r.competencies.filter(c=>c.count>=3).map(c=>({name:c.name,score:c.level*25})),
-  });});
-}
 
 async function studentData(userId: string, orgId: string | null, name: string, hello: string, dateLabel: string): Promise<StudentHomeData> {
   const supabase = await createServerSupabase();

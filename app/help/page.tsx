@@ -38,32 +38,34 @@ export default async function HelpPage({ searchParams }: PageProps) {
   const supabase = await createServerSupabase();
   const { data: { user } } = await getServerUser();
 
-  const t = await serverTranslator();
-  const {locale} = await localeContext();
   const request = supabase
     .from("support_faqs")
     .select("id,slug,question,answer,category,keywords,sort_order")
     .eq("status","published")
     .order("sort_order");
 
-  const { data: sourceFaqs } = await request;
-  // Nara has a separate, fail-closed editorial gate: only explicitly verified content is shown in her answers.
-  const naraApprovedFaqs = filterNaraApprovedFaqs(sourceFaqs ?? []);
   // Only fetch own minimal ticket metadata under the caller's Supabase session and RLS.
   // Never use the admin/service-role client or return subjects and message bodies.
-  const latestOwnedCases = user
-    ? await supabase.from("support_tickets")
+  const [t, {locale}, {data: sourceFaqs}, latestOwnedCases] = await Promise.all([
+    serverTranslator(),
+    localeContext(),
+    request,
+    user && naraEnabled
+    ? supabase.from("support_tickets")
         .select("id,status").eq("user_id",user.id)
         .order("updated_at",{ascending:false}).limit(3)
-    : null;
+    : Promise.resolve(null),
+  ]);
+  // Nara has a separate, fail-closed editorial gate: only explicitly verified content is shown in her answers.
+  const naraApprovedFaqs = naraEnabled ? filterNaraApprovedFaqs(sourceFaqs ?? []) : [];
   const recentTicketStatuses = normalizeNaraTicketStatuses(latestOwnedCases?.data ?? []);
   const recentTicketStatusesUnavailable = Boolean(user && latestOwnedCases?.error);
   const normalizeSearch = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
-  const faqs = (sourceFaqs ?? []).filter(faq => {
+  const faqs = terms.length ? (sourceFaqs ?? []).filter(faq => {
     const text = normalizeSearch([faq.question, faq.answer, faq.category, t(faq.question), t(faq.answer), t(faq.category), ...(faq.keywords ?? [])].join(" "));
     return terms.every(term => text.includes(term));
-  });
+  }) : (sourceFaqs ?? []);
   const byCategory = new Map<string, typeof faqs>();
   for (const category of categories) {
     byCategory.set(category, (faqs ?? []).filter((faq) => faq.category === category));

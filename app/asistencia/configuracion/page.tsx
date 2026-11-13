@@ -24,26 +24,23 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
   const { supabase, organizationId: org, isAdmin } = ctx;
-  const {data:approvalSettings}=isAdmin
-    ?await createAdminSupabase().from("tt_approval_settings")
-      .select("overtime_stages,leave_stages,weekly_overtime_limit_minutes,warning_percent")
-      .eq("organization_id",org).maybeSingle()
-    :{data:null};
-  const {data:presencePolicies}=isAdmin
-    ?await createAdminSupabase().from("tt_presence_settings")
-     .select("branch_id,enabled,radius_meters,alerts_enabled").eq("organization_id",org)
-    :{data:[] as {branch_id:string;enabled:boolean;radius_meters:number;alerts_enabled:boolean}[]};
-  const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }] = await Promise.all([
-    supabase.from("tt_organization_settings").select("*").eq("organization_id", org).maybeSingle(),
+  const [{ data: settings }, { data: branches }, { data: projects }, { data: employees }, { data: members }, { data: fences }, { data: calendars }, { data: policies }, { data: assignments }, { data: shifts }, {data:approvalSettings}, {data:presencePolicies}] = await Promise.all([
+    supabase.from("tt_organization_settings").select("default_timezone,currency,week_starts_on,payroll_frequency,critical_no_show_minutes").eq("organization_id", org).maybeSingle(),
     supabase.from("tt_branches").select("id,code,name,timezone,currency,active").eq("organization_id", org).order("name"),
-    supabase.from("tt_projects").select("id,code,name,is_billable_default,active").eq("organization_id", org).order("name"),
+    isAdmin ? supabase.from("tt_projects").select("id,code,name,is_billable_default,active").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
     supabase.from("tt_employees").select("id,employee_number,display_name,user_id,branch_id,pay_type,hourly_rate_cents,active").eq("organization_id", org).order("display_name"),
     isAdmin ? supabase.from("organization_memberships").select("user_id,display_name,role").eq("organization_id", org).eq("active", true).order("display_name") : Promise.resolve({ data: [] as { user_id: string; display_name: string; role: string }[] }),
-    supabase.from("tt_geofences").select("id,name,branch_id,kind,center_lat,center_lng,radius_meters,wifi_bssids,active").eq("organization_id", org).order("name"),
-    supabase.from("tt_holiday_calendars").select("id,name,region_code,tt_holidays(holiday_date,name)").eq("organization_id", org).order("name"),
-    supabase.from("tt_attendance_policies").select("*").eq("organization_id", org).order("name"),
-    supabase.from("tt_policy_assignments").select("id,policy_id,level,branch_id,employee_id,effective_from,priority").eq("organization_id", org).order("level"),
+    isAdmin ? supabase.from("tt_geofences").select("id,name,branch_id,kind,center_lat,center_lng,radius_meters,wifi_bssids,active").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
+    isAdmin ? supabase.from("tt_holiday_calendars").select("id,name,region_code,tt_holidays(holiday_date,name)").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
+    isAdmin ? supabase.from("tt_attendance_policies").select("*").eq("organization_id", org).order("name") : Promise.resolve({data:null}),
+    isAdmin ? supabase.from("tt_policy_assignments").select("id,policy_id,level,branch_id,employee_id,effective_from,priority").eq("organization_id", org).order("level") : Promise.resolve({data:null}),
     supabase.from("tt_shifts_scheduled").select("id,employee_id,start_utc,end_utc,role,is_critical,status").eq("organization_id", org).gte("end_utc", new Date().toISOString()).neq("status", "CANCELLED").order("start_utc").limit(60),
+    isAdmin?createAdminSupabase().from("tt_approval_settings")
+      .select("overtime_stages,leave_stages,weekly_overtime_limit_minutes,warning_percent")
+      .eq("organization_id",org).maybeSingle():Promise.resolve({data:null}),
+    isAdmin?createAdminSupabase().from("tt_presence_settings")
+      .select("branch_id,enabled,radius_meters,alerts_enabled").eq("organization_id",org)
+      :Promise.resolve({data:[] as {branch_id:string;enabled:boolean;radius_meters:number;alerts_enabled:boolean}[]}),
   ]);
   const tz = settings?.default_timezone ?? "America/Mexico_City";
   const branchName = new Map((branches ?? []).map(b => [b.id, b.name]));

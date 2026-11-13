@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {postJson,explain} from "./api";
 import s from "./asistencia.module.css";
 
@@ -13,6 +13,7 @@ export function OvertimeRequest({organizationId}:{organizationId:string}){
  const [reason,setReason]=useState("");
  const [requests,setRequests]=useState<RequestItem[]>([]);
  const [pending,setPending]=useState(false),[notice,setNotice]=useState("");
+ const submitting=useRef(false);
  const refresh=useCallback(async()=>{
   try{
    const r=await fetch("/api/v1/overtime/requests?organizationId="+encodeURIComponent(organizationId),{cache:"no-store"});
@@ -21,17 +22,18 @@ export function OvertimeRequest({organizationId}:{organizationId:string}){
  },[organizationId]);
  useEffect(()=>{void refresh();},[refresh]);
  async function submit(e:React.FormEvent){
-  e.preventDefault();setNotice("");
+  e.preventDefault();if(submitting.current)return;setNotice("");
   const minutes=Math.round(Number(hours)*60);
   if(!Number.isInteger(minutes)||minutes<1||minutes>720){setNotice("Solicita entre 1 minuto y 12 horas.");return;}
-  setPending(true);
+  submitting.current=true;setPending(true);
+  try{
   const r=await postJson<{status:string}>("/api/v1/overtime/requests",{
    organizationId,workDate:day,minutes,reason,idempotencyKey:crypto.randomUUID()
   });
-  setPending(false);
   if(!r.ok){setNotice(r.data?.detail as string||explain(r.code));return;}
   setReason("");setNotice(r.data.status==="APPROVED"?"Solicitud autorizada según el flujo configurado.":"Solicitud enviada al inbox del responsable.");
   void refresh();
+  }finally{submitting.current=false;setPending(false);}
  }
  return <section className={s.panel} aria-label="Solicitudes de horas extra">
   <h2>Solicitar horas extra</h2>

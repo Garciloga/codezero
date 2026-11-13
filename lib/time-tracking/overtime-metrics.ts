@@ -2,8 +2,18 @@ import "server-only";
 import {createAdminSupabase} from "../admin";
 import {dateInZone} from "../leave/engine";
 import {weekStartOf} from "./server";
+import {readTimeTrackingRows,TIME_TRACKING_PAGE_SIZE} from "./paged-rows";
 
 type Admin=ReturnType<typeof createAdminSupabase>;
+const METRICS_PAGE_SIZE=TIME_TRACKING_PAGE_SIZE;
+/** Bound memory/work and reject incomplete reads. Counts are requested only on
+ * the first page; UUID cursors avoid growing offsets and repeated rows. */
+function readMetricRows<T extends {id:string}>(
+ fetchPage:(after:string|null,first:boolean)=>PromiseLike<{data:T[]|null;error:unknown;count:number|null}>,
+ maximum:number,
+){
+ return readTimeTrackingRows(fetchPage,{maximum,cursor:row=>row.id,errorCode:"OVERTIME_METRICS_UNAVAILABLE"});
+}
 export type OvertimeMetric={
  employeeId:string; name:string; confirmedMinutes:number; plannedMinutes:number;
  projectedMinutes:number; limitMinutes:number; percent:number;
@@ -27,12 +37,23 @@ export async function loadOvertimeMetrics(admin:Admin,org:string,timezone:string
         {data:cards,error:cardError},{data:planned,error:plannedError}]=await Promise.all([
   admin.from("tt_approval_settings").select("weekly_overtime_limit_minutes,warning_percent")
     .eq("organization_id",org).maybeSingle(),
-  admin.from("tt_employees").select("id,display_name").eq("organization_id",org).eq("active",true).limit(2000),
-  admin.from("tt_calculated_timecards").select("employee_id,work_date_local,overtime_minutes")
-   .eq("organization_id",org).gte("work_date_local",start).lt("work_date_local",end).limit(10000),
-  admin.from("tt_overtime_requests").select("employee_id,work_date_local,requested_minutes")
-   .eq("organization_id",org).eq("status","APPROVED")
-   .gte("work_date_local",start).lt("work_date_local",end).limit(10000),
+  readMetricRows((after,first)=>{
+   let q=admin.from("tt_employees").select("id,display_name",first?{count:"exact"}:{})
+    .eq("organization_id",org).eq("active",true).order("id").limit(METRICS_PAGE_SIZE);
+   if(after!==null)q=q.gt("id",after);return q;
+  },2000),
+  readMetricRows((after,first)=>{
+   let q=admin.from("tt_calculated_timecards").select("id,employee_id,work_date_local,overtime_minutes",first?{count:"exact"}:{})
+    .eq("organization_id",org).gte("work_date_local",start).lt("work_date_local",end)
+    .order("id").limit(METRICS_PAGE_SIZE);
+   if(after!==null)q=q.gt("id",after);return q;
+  },10000),
+  readMetricRows((after,first)=>{
+   let q=admin.from("tt_overtime_requests").select("id,employee_id,work_date_local,requested_minutes",first?{count:"exact"}:{})
+    .eq("organization_id",org).eq("status","APPROVED")
+    .gte("work_date_local",start).lt("work_date_local",end).order("id").limit(METRICS_PAGE_SIZE);
+   if(after!==null)q=q.gt("id",after);return q;
+  },10000),
  ]);
  if(configError||empError||cardError||plannedError||
     (employees?.length??0)>=2000||(cards?.length??0)>=10000||(planned?.length??0)>=10000)

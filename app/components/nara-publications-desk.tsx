@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import NaraPublicationEditor from "./nara-publication-editor";
 import NaraBufferMonitor from "./nara-buffer-monitor";
 import NaraEditorialIdeas from "./nara-editorial-ideas";
@@ -72,6 +72,7 @@ export default function NaraPublicationsDesk() {
   const [editing,setEditing]=useState<Job|null>(null);
   const [loading,setLoading]=useState(true);
   const [working,setWorking]=useState<string|null>(null);
+  const actionInFlight=useRef(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const load=useCallback(async()=>{
@@ -92,7 +93,7 @@ export default function NaraPublicationsDesk() {
   },[]);
   useEffect(()=>{void load();},[load]);
   const act=async(job:Job,action:string)=>{
-    if(working)return;
+    if(working||actionInFlight.current)return;
     if(action==="approve" && (!job.preview_text || !job.content_hash || job.media_count > 0)){
       setError("No es posible aprobar: falta vista previa, huella del contenido o hay archivos multimedia aún sin vista previa completa.");return;
     }
@@ -105,6 +106,7 @@ export default function NaraPublicationsDesk() {
       "¿Cancelar esta publicación solo en la cola interna de Nara? "+
       "Esta acción NO cancela publicaciones previamente programadas en Buffer o Metricool."
     ))return;
+    actionInFlight.current=true;
     setWorking(job.id);setError("");setNotice("");
     try {
       const response=await fetch("/api/admin/nara-publications",{
@@ -120,7 +122,7 @@ export default function NaraPublicationsDesk() {
         : "Acción guardada. La programación no implica publicación confirmada.");
       await load();
     }catch(err){setError(err instanceof Error?err.message:"Error al actualizar");}
-    finally{setWorking(null);}
+    finally{actionInFlight.current=false;setWorking(null);}
   };
   return <section aria-label="Cola de Nara Copilot">
     <div className="card" style={{marginBottom:16}}>

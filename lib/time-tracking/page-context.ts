@@ -18,11 +18,9 @@ export async function asistenciaContext(requestedOrg?: string) {
   const { data: ctx } = await supabase.rpc("tt_my_context", { p_org: org.organization_id });
   const role = (ctx as { role?: string } | null)?.role ?? null;
   if (!role) return null;
-  const [timeOffAccess,timeTrackingAccess]=await Promise.all([
+  const [timeOffAccess,timeTrackingAccess,{data:orgRow},{data:settings}]=await Promise.all([
     readWorkforcePermission(org.organization_id,user.id,role,"time_off"),
-    readWorkforcePermission(org.organization_id,user.id,role,"time_tracking")
-  ]);
-  const [{ data: orgRow }, { data: settings }] = await Promise.all([
+    readWorkforcePermission(org.organization_id,user.id,role,"time_tracking"),
     supabase.from("organizations").select("name").eq("id", org.organization_id).maybeSingle(),
     supabase.from("tt_organization_settings").select("default_timezone").eq("organization_id", org.organization_id).maybeSingle(),
   ]);

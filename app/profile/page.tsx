@@ -9,7 +9,7 @@ import GarcilogaSocialLinks from "../components/garciloga-social-links";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
 import {platformInternalOrganizationForOwner} from "../../lib/platform-internal-server";
-import {readCompanyMobileExperience} from "../../lib/company-mobile-experience";
+import {readCompanyMobileExperiences} from "../../lib/company-mobile-experience";
 import CompanyMobileModeSetting from "../components/enterprise/company-mobile-mode-setting";
 import "../design-system/tokens.css";
 import "../design-system/app-components.css";
@@ -42,9 +42,10 @@ export default async function ProfilePage({ searchParams }: PageProps) {
   const account = await accountNavigation();
   const hasOrganization = Boolean(account?.organization);
   const companyAdminChoices=(account?.organizations??[]).filter(org=>["owner","admin"].includes(org.role));
-  const mobileProfiles=await Promise.all(companyAdminChoices.map(async org=>({
-    id:org.organization_id,name:org.name??'Empresa',mode:await readCompanyMobileExperience(supabase,org.organization_id)
-  })));
+  const mobileModes=await readCompanyMobileExperiences(supabase,companyAdminChoices.map(org=>org.organization_id));
+  const mobileProfiles=companyAdminChoices.map(org=>({
+    id:org.organization_id,name:org.name??'Empresa',mode:mobileModes.get(org.organization_id)??'classic'
+  }));
   return (
     <LocalizedContent><main className="wrap profile-page gds-app">
       <header className="gx-heading gds-app-heading-row">

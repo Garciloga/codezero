@@ -1,12 +1,14 @@
 "use client";
 
-import {useEffect,useRef,useState,type ChangeEvent} from "react";
+import {lazy,Suspense,useEffect,useRef,useState,type ChangeEvent} from "react";
 import Link from "next/link";
 import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
-import MobileNotices from "./mobile-notices";
-import PrivateMobileNotes from "./private-mobile-notes";
 import MobileVideoRecorder from "./mobile-video-recorder";
-import MobileSupportEvidence from "./mobile-support-evidence";
+import PrivateMobileNotes from "./private-mobile-notes";
+function LoadingPocketTool(){return <p role="status">Cargando…</p>;}
+function UnavailablePocketTool(){return <p role="status">No pudimos cargar esta herramienta. El resto de Pocket sigue disponible.</p>;}
+const MobileNotices=lazy<typeof import("./mobile-notices").default>(()=>import("./mobile-notices").catch(()=>({default:UnavailablePocketTool})));
+const MobileSupportEvidence=lazy<typeof import("./mobile-support-evidence").default>(()=>import("./mobile-support-evidence").catch(()=>({default:UnavailablePocketTool})));
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
@@ -329,9 +331,9 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
     <details className="mobile-pocket-more" onToggle={event=>setUpdatesOpen(event.currentTarget.open)}>
       <summary>Mis avisos, notas y soporte <span>Consultar</span></summary>
       {updatesOpen&&<div className="mobile-pocket-detail-content">
-        <MobileNotices/>
+        <Suspense fallback={<LoadingPocketTool/>}><MobileNotices/></Suspense>
         <PrivateMobileNotes accountId={accountId}/>
-        <MobileSupportEvidence requestId={supportRequestId}/>
+        <Suspense fallback={<LoadingPocketTool/>}><MobileSupportEvidence requestId={supportRequestId}/></Suspense>
       </div>}
     </details>
     <details className="mobile-pocket-more">

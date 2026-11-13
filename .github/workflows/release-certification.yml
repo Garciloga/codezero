@@ -1,8 +1,8 @@
 name: Release certification evidence
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
+# This collector includes browser evidence. Keep it explicitly manual; automatic
+# unit/build/database checks and security scanning remain in ci.yml/security.yml.
 jobs:
   evidence:
     runs-on: ubuntu-latest

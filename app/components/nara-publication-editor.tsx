@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import type { Target } from "../../lib/nara/publication-authoring";
 
 export type EditablePublication = {
@@ -32,6 +32,8 @@ export default function NaraPublicationEditor({
     targets[0] ? keyOf(targets[0]) : "");
   const [dueLocal,setDueLocal]=useState(initial ? toLocalDateTime(initial.due_at) : "");
   const [busy,setBusy]=useState(false);
+  // Cover the pre-commit interval and the awaited onSaved refresh.
+  const saveInFlight=useRef(false);
   const [error,setError]=useState("");
   const [success,setSuccess]=useState("");
   const target=useMemo(()=>targets.find(t=>keyOf(t)===targetKey),[targets,targetKey]);
@@ -41,7 +43,8 @@ export default function NaraPublicationEditor({
     !!scheduledISO && Date.parse(scheduledISO)>Date.now()+60_000;
   const send=async(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault();
-    if(busy||!target||!valid)return;
+    if(saveInFlight.current||!target||!valid)return;
+    saveInFlight.current=true;
     setBusy(true);setError("");setSuccess("");
     try{
       const response=await fetch("/api/admin/nara-publications",{
@@ -61,7 +64,7 @@ export default function NaraPublicationEditor({
       if(initial)onCancel();
       else { setText("");setDueLocal(""); }
     }catch(err){setError(err instanceof Error?err.message:"No fue posible guardar");}
-    finally{setBusy(false);}
+    finally{saveInFlight.current=false;setBusy(false);}
   };
   return <form className="card" onSubmit={e=>void send(e)} style={{marginBottom:18}}>
     <h2>{initial?"Editar y retirar aprobación anterior":"Crear borrador"}</h2>
