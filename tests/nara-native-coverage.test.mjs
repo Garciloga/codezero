@@ -70,3 +70,13 @@ test('evaluation ignores unreviewed and private test cases',()=>{
  assert.equal(report.skippedUnreviewed,2);
  assert.equal(report.accuracyPercent,null);
 });
+
+
+test('100% of sitemap URLs is not a full-index audit if obsolete extra sources remain',()=>{
+ const rows=urls.map(url=>({url,last_checked_at:'2026-11-12T20:00:00.000Z',content_sha256:hash}));
+ rows.push({url:'https://garciloga.com/obsolete',last_checked_at:'2026-11-12T20:00:00.000Z',content_sha256:hash});
+ const result=auditSiteCoverage(urls,rows,{sitemapVerified:true,at:now});
+ assert.equal(result.coveragePercent,100);
+ assert.equal(result.outOfManifestPages,1);
+ assert.equal(result.complete,false);
+});
