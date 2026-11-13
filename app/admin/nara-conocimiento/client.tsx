@@ -4,7 +4,7 @@ import {useCallback,useEffect,useState} from 'react';
 import styles from './site-brain-admin.module.css';
 
 type Status={
-  source:string;storedPages:number;freshPages:number;stalePages:number;
+  source:string;storedPages:number|null;freshPages:number|null;stalePages:number|null;
   lastCheckedAt:string|null;autoSyncEnabled:boolean;fullCoverageVerified:boolean;
   storageApproved:boolean;
 };
