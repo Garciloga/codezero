@@ -144,3 +144,6 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 - Los lectores web y DNS del contenedor no acceden a garciloga.com o su sitemap. Por eso **ninguna página real fue indexada todavía**. El progreso técnico no es una medición de conocimiento aprendido.
 
 **Estado:** el PR sigue en borrador; sin merge, despliegue, activación de cron o cargos de proveedores externos. Solo se permitieron consultas de lectura en QA/producción.
+
+
+**Comprobación de preparación de Vercel Preview:** se inspeccionaron solamente las claves, los destinos y las ramas de las variables de entorno, **sin descifrar valores secretos**. El filtro de Vercel por la rama `feat/nara-native-site-brain-20261112` no devolvió variables específicas de esa rama; pueden existir variables Preview generales, pero esta revisión no verificó que apunten a QA. El guardia de ingesta sigue bloqueando escrituras hasta confirmar la URL de QA mediante la propia configuración del servidor. No se realizó ninguna modificación de variables de entorno ni despliegue.
