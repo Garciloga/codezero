@@ -210,3 +210,35 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
   `npm run nara:site:evaluate -- --cases=docs/nara/native-ai-heldout-cases.json --include-unreviewed`.
 - Limitación conocida: una pregunta como «¿Cuántos empleados tiene Garciloga?» coincide con «5 empleados»
   (tope de un plan). El motor es léxico y no distingue el sentido; revisión humana de respuestas numéricas.
+
+## Operación: configuración, permisos, sincronización y recuperación (2026-11-13)
+
+**Variables (solo Preview/QA; nunca producción).** `GARCILOGA_NARA_SITE_BRAIN_ENABLED=1`,
+`NEXT_PUBLIC_SUPABASE_URL=https://lfbviwinvgcydgcpfezp.supabase.co` (Garciloga QA exacto),
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. El guardia `approvedSiteLearningStorage`
+rechaza cualquier otro proyecto, `VERCEL_ENV=production`, URLs con usuario/puerto/subdominio extra y claves
+ausentes. No hay cron en `vercel.json`; la ruta `/api/cron/nara-site-learn` existe pero no se programa.
+
+**Permisos.** `GET/POST /api/admin/nara-site-brain`: solo `requireOwner` (rol `owner` y estado `active`);
+POST exige `Origin` del mismo sitio (CSRF) y 12 solicitudes/10 min. `POST /api/nara/conocimiento`: cualquier
+sesión autenticada, 30 solicitudes/10 min, solo preguntas públicas (se rechazan credenciales, cuentas,
+empleados, salarios, ubicaciones). La tabla `nara_site_pages` solo es accesible para `service_role`.
+
+**Sincronización manual (panel → API → sitemap → páginas públicas → extracción → QA).** Lotes de ≤5 páginas.
+Páginas nuevas se agregan; modificadas se actualizan (hash SHA-256); sin cambios solo avanzan
+`last_checked_at`; un mismo URL nunca genera dos filas (`PRIMARY KEY url` + deduplicación previa).
+Se retiran únicamente URLs verificadas como inexistentes (404/410), `noindex`, `Cache-Control: private`,
+redirigidas a otra ruta o sin `<main>` público; los 5xx/timeouts se informan como error y conservan la
+evidencia, que caduca a los 30 días. Reintentar es seguro (idempotente).
+
+**Recuperación.** Error de escritura → `STORAGE_WRITE_FAILED`, sin cambios parciales visibles; repetir el
+lote. Documento retirado por error → volver a sincronizar su URL. Reversión total: `DROP`/`TRUNCATE` de
+`nara_site_pages` solo en QA; la migración es aditiva y no toca tablas existentes.
+
+**Pruebas (sin E2E).** `npm run test:nara:native` incluye: integración de sincronización con el núcleo real
+(`site-sync-core.mjs`) sobre cliente en memoria y `fetch` simulado, y autorización de rutas reales con
+esbuild + dobles de Supabase. No sustituyen la verificación manual con una sesión de propietario real en
+el Preview ni la comparación contra el sitemap de producción.
+
+**Pendiente de producción.** Aplicar la migración `20261112203000` a producción, definir variables allí y
+decidir cron/aprendizaje automático tras medir consumo. Nada de esto se hizo.
