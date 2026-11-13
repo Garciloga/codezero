@@ -2,9 +2,15 @@
 import {useState,type FormEvent} from 'react';
 import styles from './site-brain.module.css';
 
-type Source={url:string;title:string;score:number};
+type Source={url:string;title:string;score:number;lastVerifiedAt?:string|null};
 type Answer={status:'grounded_excerpt'|'insufficient_evidence';answer:string;sources:Source[];
   engine:string;generative:false;indexedCandidates?:number};
+function verifiedDate(value:string|null|undefined){
+  if(!value)return null;
+  const date=new Date(value);
+  return Number.isFinite(date.getTime())?
+    date.toLocaleDateString('es-MX',{year:'numeric',month:'short',day:'numeric'}):null;
+}
 export default function NativeSiteBrainChat(){
   const [question,setQuestion]=useState('');
   const [loading,setLoading]=useState(false);
@@ -50,7 +56,8 @@ export default function NativeSiteBrainChat(){
       {answer.sources.length>0&&<div className={styles.sources}>
         <h3>Fuentes verificables</h3>
         <ul>{answer.sources.map(source=><li key={source.url}>
-          <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+          <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>{verifiedDate(source.lastVerifiedAt)&&
+            <small> · Verificado: {verifiedDate(source.lastVerifiedAt)}</small>}
         </li>)}</ul>
       </div>}
       <p className={styles.note}>Extracto de páginas publicadas, no una respuesta generada por un modelo. Comprueba la fuente si necesitas datos actuales de precios, planes o requisitos legales.</p>
