@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {siteAnswerTrained,lexicalTokens} from '../lib/nara/site-retrieval-v2.mjs';
+import {siteAnswerTrained,lexicalTokens,preferredPublicSource} from '../lib/nara/site-retrieval-v2.mjs';
 import {evaluateSiteQuestions} from '../lib/nara/site-evaluation.mjs';
 
 const B='https://garciloga.com';
@@ -57,4 +57,54 @@ test('confidence is evidence based, conservative and never high',()=>{
   assert.equal(evidenceConfidence({status:'insufficient_evidence',sources:[]}).level,'none');
   assert.equal(evidenceConfidence({status:'grounded_excerpt',sources:[{score:4}]}).level,'low');
   assert.equal(evidenceConfidence({status:'grounded_excerpt',sources:[{score:99}]}).level,'moderate');
+});
+
+
+test('canonical public section preferences classify topics, not answers',()=>{
+  assert.equal(preferredPublicSource('¿Cuántos productos tiene Garciloga?'),B+'/productos');
+  assert.equal(preferredPublicSource('¿Qué es Garciloga Academy?'),B+'/productos');
+  assert.equal(preferredPublicSource('¿Qué es Skills Intelligence?'),B+'/productos');
+  assert.equal(preferredPublicSource('¿Qué incluye Growth Suite?'),B+'/productos');
+  assert.equal(preferredPublicSource('¿Qué es Garciloga Prisma?'),B+'/productos');
+  assert.equal(preferredPublicSource('¿Garciloga Talent es una bolsa de empleo?'),B+'/garciloga-talent');
+  assert.equal(preferredPublicSource('¿Cómo funciona Garciloga para aprender?'),B+'/como-funciona');
+  assert.equal(preferredPublicSource('¿Qué aprende Product Specialist?'),null);
+  assert.equal(preferredPublicSource('¿Qué temperatura hace en Marte?'),null);
+});
+
+test('product count answer quotes a public adjacent count and explanation',()=>{
+  const sample=[
+    {url:B+'/productos',title:'Productos · Garciloga',
+      text:'Productos\nSeis productos que funcionan juntos\n'+
+        'Empieza con uno y suma los demás cuando tu organización lo necesite. Todos comparten identidad, permisos y datos de cada empresa.'},
+    {url:B+'/programas/product_specialist',title:'Product Specialist',
+      text:'Producto profesional\nCapacidad del equipo\nNivel 15 Dirección\nPosicionamiento y segmentos de producto con investigación de mercado.'},
+    {url:B+'/about',title:'Sobre Garciloga',
+      text:'Garciloga reúne formación, productos empresariales y aprendizaje por puesto para organizaciones.'}
+  ];
+  const answer=siteAnswerTrained(sample,'¿Cuántos productos tiene Garciloga?');
+  assert.equal(answer.status,'grounded_excerpt');
+  assert.equal(answer.sources[0].url,B+'/productos');
+  assert.match(answer.answer,/Seis productos/);
+  assert.equal(sample[0].text.includes(answer.answer),true);
+  assert.equal(answer.generative,false);
+});
+
+test('definition questions use a substantive sentence on the same cited page',()=>{
+  const sample=[{url:B+'/diagnostico',title:'Diagnóstico inicial por puesto',
+    text:'Diagnóstico inicial Descubre por dónde empezar en tu puesto\n'+
+      'Elige un programa y dinos qué tan cómodo te sientes hoy con cada etapa. En dos minutos sabrás dónde conviene reforzar.\n'+
+      'Es una autoevaluación orientativa: no califica, no certifica y no desbloquea niveles. Tus respuestas se quedan en este navegador; no las guardamos ni las enviamos.'}];
+  const answer=siteAnswerTrained(sample,'¿Qué es el diagnóstico inicial por puesto?');
+  assert.equal(answer.status,'grounded_excerpt');
+  assert.equal(answer.sources[0].url,B+'/diagnostico');
+  assert.match(answer.answer,/Es una autoevaluación orientativa/);
+  assert.equal(sample[0].text.includes(answer.answer),true);
+});
+
+test('canonical priority never synthesizes answers when matching evidence is absent',()=>{
+  const sample=[{url:B+'/productos',title:'Productos',
+    text:'Conoce nuestros productos y módulos en una suite para aprender y gestionar equipos profesionales.'}];
+  assert.equal(siteAnswerTrained(sample,'¿Cuánto cuesta una mentoría en Marte?').status,
+    'insufficient_evidence');
 });
