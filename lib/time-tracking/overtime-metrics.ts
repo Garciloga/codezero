@@ -2,6 +2,7 @@ import "server-only";
 import {createAdminSupabase} from "../admin";
 import {dateInZone} from "../leave/engine";
 import {weekStartOf} from "./server";
+import {mexicanWeekLimits} from "./mx-compliance";
 
 type Admin=ReturnType<typeof createAdminSupabase>;
 export type OvertimeMetric={
@@ -25,7 +26,7 @@ export async function loadOvertimeMetrics(admin:Admin,org:string,timezone:string
  const end=new Date(Date.parse(start+"T00:00:00Z")+7*86400000).toISOString().slice(0,10);
  const [{data:cfg,error:configError},{data:employees,error:empError},
         {data:cards,error:cardError},{data:planned,error:plannedError}]=await Promise.all([
-  admin.from("tt_approval_settings").select("weekly_overtime_limit_minutes,warning_percent")
+  admin.from("tt_approval_settings").select("weekly_overtime_limit_minutes,weekly_overtime_limit_source,warning_percent")
     .eq("organization_id",org).maybeSingle(),
   admin.from("tt_employees").select("id,display_name").eq("organization_id",org).eq("active",true).limit(2000),
   admin.from("tt_calculated_timecards").select("employee_id,work_date_local,overtime_minutes")
@@ -37,7 +38,10 @@ export async function loadOvertimeMetrics(admin:Admin,org:string,timezone:string
  if(configError||empError||cardError||plannedError||
     (employees?.length??0)>=2000||(cards?.length??0)>=10000||(planned?.length??0)>=10000)
    throw new Error("OVERTIME_METRICS_UNAVAILABLE");
- const limitMinutes=Number(cfg?.weekly_overtime_limit_minutes??540);
+ // Tope legal vigente según las fechas de la semana (semanas que cruzan el 1 de enero usan el valor más protector).
+ const legal=mexicanWeekLimits(start).doubleOvertimeWeeklyMinutes;
+ const override=Number(cfg?.weekly_overtime_limit_minutes??legal);
+ const limitMinutes=cfg?.weekly_overtime_limit_source==="ORG_OVERRIDE"?(override===0?0:Math.min(override,legal)):legal;
  const warningPercent=Number(cfg?.warning_percent??80);
  const sums=new Map<string,number>(),logged=new Set<string>(),future=new Map<string,number>();
  for(const c of cards??[]){

@@ -14,23 +14,52 @@ export type MxLaborLimits = {
   overtimeDaysPerWeek: number;
 };
 
+/** Estado de validación de los umbrales: ningún valor ha sido confirmado por un profesional. */
+export const MX_LIMITS_VALIDATION = "PENDING_LABOR_LAWYER_REVIEW" as const;
+export const MX_LIMITS_VALIDATION_LABEL = "por validar con abogado laboral";
+
+/**
+ * Calendario transitorio de la reforma (vigente cada 1 de enero). Configuración, no verdad jurídica:
+ * las fuentes secundarias discrepan en las horas extra de 2028/2029 (10/11 vs 11/10).
+ * Debe coincidir con `tt_mx_labor_limit_schedule` (ver prueba de paridad con la migración).
+ */
+export const MX_LABOR_LIMIT_SCHEDULE: readonly { year: number; ordinaryWeeklyHours: number; doubleOvertimeWeeklyHours: number; validation: typeof MX_LIMITS_VALIDATION }[] = [
+  { year: 2026, ordinaryWeeklyHours: 48, doubleOvertimeWeeklyHours: 9, validation: MX_LIMITS_VALIDATION },
+  { year: 2027, ordinaryWeeklyHours: 46, doubleOvertimeWeeklyHours: 9, validation: MX_LIMITS_VALIDATION },
+  { year: 2028, ordinaryWeeklyHours: 44, doubleOvertimeWeeklyHours: 10, validation: MX_LIMITS_VALIDATION },
+  { year: 2029, ordinaryWeeklyHours: 42, doubleOvertimeWeeklyHours: 11, validation: MX_LIMITS_VALIDATION },
+  { year: 2030, ordinaryWeeklyHours: 40, doubleOvertimeWeeklyHours: 12, validation: MX_LIMITS_VALIDATION },
+];
+/** Tope diario/días del art. 66 reformado (desde 2026-05-01): 4 h por día, máximo 4 días; antes 3 h / 3 días. */
+export const MX_DAILY_RULE_EFFECTIVE_FROM = "2026-05-01";
+
 export function mexicanLaborLimits(localDate: string): MxLaborLimits {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate) || !Number.isFinite(Date.parse(localDate + "T00:00:00Z")) || new Date(localDate + "T00:00:00Z").toISOString().slice(0, 10) !== localDate) {
     throw new Error("INVALID_LOCAL_DATE");
   }
   const year = Number(localDate.slice(0, 4));
-  // Transitorios segundo y cuarto: límites semanales diferentes.
-  const ordinaryHours = year <= 2026 ? 48 : Math.max(40, 48 - 2 * (year - 2026));
-  const overtimeHours = year <= 2027 ? 9 : Math.min(12, year + 2 - 2020);
-  // Art. 66 reformado: 4h por día, hasta 4 días; antes del decreto 3h/3 días.
-  const newDailyRule = localDate >= "2026-05-01";
+  const first = MX_LABOR_LIMIT_SCHEDULE[0], last = MX_LABOR_LIMIT_SCHEDULE[MX_LABOR_LIMIT_SCHEDULE.length - 1];
+  // Antes de 2026 rige el escalón inicial; después de 2030 se mantiene el último (40 h / 12 h).
+  const row = MX_LABOR_LIMIT_SCHEDULE.find(r => r.year === year) ?? (year < first.year ? first : last);
+  const newDailyRule = localDate >= MX_DAILY_RULE_EFFECTIVE_FROM;
   return {
-    effectiveYear: Math.max(2026, Math.min(2030, year)),
-    ordinaryWeeklyMinutes: ordinaryHours * 60,
-    doubleOvertimeWeeklyMinutes: overtimeHours * 60,
+    effectiveYear: row.year,
+    ordinaryWeeklyMinutes: row.ordinaryWeeklyHours * 60,
+    doubleOvertimeWeeklyMinutes: row.doubleOvertimeWeeklyHours * 60,
     overtimeDailyMinutes: (newDailyRule ? 4 : 3) * 60,
     overtimeDaysPerWeek: newDailyRule ? 4 : 3,
   };
+}
+
+/**
+ * Límites para una semana completa que puede cruzar el 1 de enero. El motor calcula cada jornada con su propia
+ * fecha; para alertas y reportes semanales se usa el valor MÁS PROTECTOR (menor) de los 7 días.
+ */
+export function mexicanWeekLimits(weekStartLocal: string, days = 7): MxLaborLimits {
+  const start = Date.parse(weekStartLocal + "T00:00:00Z");
+  const all = Array.from({ length: days }, (_, i) => mexicanLaborLimits(new Date(start + i * 86400000).toISOString().slice(0, 10)));
+  const min = (k: Exclude<keyof MxLaborLimits, "effectiveYear">) => Math.min(...all.map(l => l[k]));
+  return { effectiveYear: all[0].effectiveYear, ordinaryWeeklyMinutes: min("ordinaryWeeklyMinutes"), doubleOvertimeWeeklyMinutes: min("doubleOvertimeWeeklyMinutes"), overtimeDailyMinutes: min("overtimeDailyMinutes"), overtimeDaysPerWeek: min("overtimeDaysPerWeek") };
 }
 
 /** Conserva políticas más protectoras y no toca políticas de otros países.

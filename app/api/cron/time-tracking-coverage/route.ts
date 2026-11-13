@@ -37,7 +37,12 @@ export async function GET(req: Request) {
         report.openShiftsCreated++;
         await admin.from("tt_shifts_scheduled").update({ status: "OPEN_FOR_COVERAGE" }).eq("id", s.id).eq("status", "SCHEDULED");
         await admin.from("tt_punch_audit_logs").insert({ organization_id: org, entity: "OPEN_SHIFT", entity_id: open.id, action: "AUTO_OPEN_NO_SHOW", new_value_json: { originShiftId: s.id, minutesLate: ns.minutesLate } });
-        const origin = await loadEmployeeContext(admin, org, s.employee_id, now.slice(0, 10)).catch(() => null);
+        const today = now.slice(0, 10);
+        const originToday = await loadEmployeeContext(admin, org, s.employee_id, today).catch(() => null);
+        if (!originToday) continue;
+        // Los topes MX dependen de la fecha local del turno (p. ej. un turno del 1 de enero evaluado el 31 de diciembre).
+        const shiftDay = localParts(Date.parse(s.start_utc), originToday.timezone).date;
+        const origin = shiftDay === today ? originToday : await loadEmployeeContext(admin, org, s.employee_id, shiftDay).catch(() => null);
         if (!origin) continue;
         const { data: emps } = await admin.from("tt_employees").select("id,branch_id,qualified_roles,available_for_coverage").eq("organization_id", org).eq("active", true).eq("available_for_coverage", true).neq("id", s.employee_id).limit(200);
         const empIds = (emps ?? []).map(e => e.id);

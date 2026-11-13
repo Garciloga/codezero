@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
-import { mexicanLaborLimits } from "../../../lib/time-tracking/mx-compliance";
+import { mexicanLaborLimits, mexicanWeekLimits, MX_LIMITS_VALIDATION_LABEL } from "../../../lib/time-tracking/mx-compliance";
 import { ComplianceControls } from "./controls";
 import s from "../asistencia.module.css";
 
@@ -44,7 +44,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
     if (card.status === "NEEDS_REVIEW") row.review++;
     grouped.set(key,row);
   }
-  const overLimitWeeks = [...grouped.values()].filter(x=>x.minutes > mexicanLaborLimits(x.weekStart).ordinaryWeeklyMinutes);
+  const overLimitWeeks = [...grouped.values()].filter(x=>x.minutes > mexicanWeekLimits(x.weekStart).ordinaryWeeklyMinutes);
   const needsReview = (recentCards ?? []).filter(x=>x.status === "NEEDS_REVIEW").length;
   const partialSample = (recentCards ?? []).length >= 1501;
 
@@ -68,7 +68,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
           <tbody>{[2026,2027,2028,2029,2030].map(year=>{const l=mexicanLaborLimits(year+"-07-01"); return <tr key={year}>
             <td>{year}</td><td>{l.ordinaryWeeklyMinutes/60} h</td><td>{l.doubleOvertimeWeeklyMinutes/60} h</td><td>{year===currentYear?"Vigente":"Referencia por fecha"}</td>
           </tr>})}</tbody></table></div>
-        <p className={s.muted}>Fuente: DOF 01/05/2026, artículos 59, 66, 68, 132 fracción XXXIV y transitorios. Las disposiciones generales de la STPS se incorporarán cuando se publiquen.</p>
+        <p className={s.muted}>Umbrales {MX_LIMITS_VALIDATION_LABEL}. Fuente: DOF 01/05/2026, artículos 59, 66, 68, 132 fracción XXXIV y transitorios. Las disposiciones generales de la STPS se incorporarán cuando se publiquen.</p>
       </section>
 
       {isAdmin && <section className={s.panel}>
@@ -86,7 +86,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
           <tbody>{overLimitWeeks.slice(0,12).map(x=><tr key={x.employeeId+"-"+x.weekStart}>
             <td>{(employees ?? []).find(e=>e.id===x.employeeId)?.display_name ?? "Empleado"}</td>
             <td>{x.weekStart}</td><td>{(x.minutes/60).toFixed(1)} h</td>
-            <td>{mexicanLaborLimits(x.weekStart).ordinaryWeeklyMinutes/60} h</td>
+            <td>{mexicanWeekLimits(x.weekStart).ordinaryWeeklyMinutes/60} h</td>
           </tr>)}</tbody>
         </table></div>}
       </section>}
