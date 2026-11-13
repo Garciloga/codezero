@@ -61,3 +61,5 @@ No se verificó producción, navegación táctil o traducción completa en naveg
 Inventario previo 41/53. Se añade y cierra localmente la tarea concreta 54: eliminar esperas seriales de lecturas independientes en listado y detalle de soporte sin adelantar datos antes de autorización. Avance local **42/54 = 77,78%**; no equivale a porcentaje de despliegue o certificación productiva. No se cuentan pruebas, diagnóstico o E2E como unidades adicionales.
 
 Rollback: revertir el commit funcional. No hay datos, esquema o configuración de servicios que restaurar.
+
+Continuación: [lecturas del Centro de ayuda](PERFORMANCE-20261113-HELP-READS.md).

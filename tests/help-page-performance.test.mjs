@@ -1,58 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
-import {loadTs} from './helpers/load-typescript.mjs';
-import {filterNaraApprovedFaqs} from '../lib/nara-knowledge-gate.mjs';
-import {normalizeNaraTicketStatuses} from '../lib/nara-ticket-status.mjs';
+import {helpPageFixture as fixture} from './helpers/help-page-fixture.mjs';
 
-function fixture({user = {id: 'member-a'}, ticketError = false} = {}) {
-  const calls = [], nara = [];
-  let translations = 0;
-  const faqs = Array.from({length: 100}, (_, index) => ({id: index + 1, slug: `fixture-${index}`,
-    question: `Pregunta ${index}`, answer: `Respuesta ${index}`, category: 'Cuenta y acceso', keywords: []}));
-  const client = {from(table) {
-    const call = {table, filters: []}; calls.push(call);
-    const query = {
-      select(columns) {call.columns = columns; return this;},
-      eq(column, value) {call.filters.push([column, value]); return this;},
-      order(column, options) {call.order = [column, options]; return this;},
-      limit(count) {call.limit = count; return this;},
-      then(resolve, reject) {return Promise.resolve(table === 'support_faqs' ? {data: faqs, error: null} :
-        {data: ticketError ? null : [{id: 17, status: 'waiting_user', subject: 'PRIVATE_SUBJECT'}],
-          error: ticketError ? {message: 'controlled failure'} : null}).then(resolve, reject);},
-    };
-    return query;
-  }};
-  const link = ({children, ...props}) => React.createElement('a', props, children);
-  const page = loadTs('app/help/page.tsx', {
-    '../components/public-header': () => null,
-    '../../lib/localization/metadata': {translatedMetadata: value => value},
-    '../../lib/public-metadata': {publicMetadata: () => ({})},
-    '../../lib/localization/server': {serverTranslator: async () => value => {
-      translations++; return value === 'Respuesta 2' ? 'Billing support' : value;
-    }, localeContext: async () => ({locale: 'es'})},
-    '../components/localization/server': ({children}) => children,
-    '../components/public-link': link,
-    '../components/nara-assistant': props => {nara.push(props); return React.createElement('div', {'data-nara': true});},
-    '../../lib/nara-career/router': {naraCareerEnabled: () => false},
-    '../../lib/localization/nara-career': {naraCareerCopy: () => ({})},
-    '../../lib/nara-knowledge-gate.mjs': {filterNaraApprovedFaqs},
-    '../../lib/nara-ticket-status.mjs': {normalizeNaraTicketStatuses},
-    '../../lib/nara-verified-support-topics.mjs': {getNaraVerifiedSupportTopics: () => []},
-    '../../lib/supabase-server': {createServerSupabase: async () => client, getServerUser: async () => ({data: {user}})},
-    '../design-system/tokens.css': {}, '../design-system/public-components.css': {},
-  }).default;
-  return {calls, nara, translations: () => translations, render: async (enabled, q = '') => {
-    const previous = process.env.NEXT_PUBLIC_NARA_02_ENABLED;
-    process.env.NEXT_PUBLIC_NARA_02_ENABLED = enabled ? 'true' : 'false';
-    try {return renderToStaticMarkup(await page({searchParams: Promise.resolve({q})}));}
-    finally {
-      if (previous === undefined) delete process.env.NEXT_PUBLIC_NARA_02_ENABLED;
-      else process.env.NEXT_PUBLIC_NARA_02_ENABLED = previous;
-    }
-  }};
-}
+test('independent help reads share a round after authentication without adding queries', async () => {
+  for(const [enabled,user,count] of [[false,{id:'member-a'},1],[true,{id:'member-a'},2],[true,null,1]]){
+    const x=fixture({user});await x.render(enabled);
+    assert.equal(x.stats.rounds,1);assert.equal(x.stats.auth,1);assert.equal(x.calls.length,count);
+    assert.equal(x.events[0],'auth');
+  }
+});
+
+test('no help query or localization helper starts while authentication is unresolved', async () => {
+  let release;const gate=new Promise(resolve=>{release=resolve;});
+  const x=fixture({holdAuth:()=>gate});const rendering=x.render(true);
+  try{await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(x.events,[]);assert.deepEqual(x.calls,[]);}
+  finally{release();await rendering;}
+});
+
+test('FAQ query errors preserve empty rendering and helper/transport rejections still fail the page', async () => {
+  const x=fixture({faqError:true});const html=await x.render(true);
+  assert.ok(!html.includes('Pregunta 99'));assert.equal(x.nara.length,1);
+  for(const rejectSource of ['translator','locale','support_faqs','support_tickets']){
+    const y=fixture({rejectSource});await assert.rejects(()=>y.render(true),/SYNTHETIC_UNAVAILABLE/);
+  }
+});
 
 test('disabled Nara skips private ticket reads and empty searches skip FAQ normalization', async t => {
   const x = fixture();
