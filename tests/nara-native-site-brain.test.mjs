@@ -234,3 +234,27 @@ test('homepage bootstrap never traverses private or third-party links',async()=>
   assert.deepEqual(seen,['https://garciloga.com/']);
   assert.equal(scan.indexed,1);
 });
+
+test('Next.js streamed HTML indexes the substantive public main instead of the skeleton',()=>{
+  const skeleton='<main class="wrap public-loading" aria-busy="true">'+
+    '<div class="public-loading-block public-loading-title"></div></main>';
+  const real='<main class="wrap gds-page"><h1>Garciloga Prisma</h1>'+
+    '<p>Garciloga Prisma permite crear escenarios de decisiones y practicar habilidades profesionales.</p>'+
+    '<p>Las organizaciones pueden explorar rutas de aprendizaje con actividades públicas y módulos configurables.</p></main>';
+  const html='<!doctype html><html><head><title>Prisma · Garciloga</title></head>'+
+    '<body>'+skeleton+'<script>window.leak="SECRET_NOT_PUBLIC";</script>'+
+    '<div hidden id="S:1">'+real+'</div>'+
+    '<script>window.ReactFlight="private_hydration";</script></body></html>';
+  const parsed=extractPage(html,'https://garciloga.com/prisma');
+  assert.ok(parsed);
+  assert.match(parsed.text,/escenarios de decisiones/);
+  assert.ok(!parsed.text.includes('SECRET_NOT_PUBLIC'));
+  assert.ok(!parsed.text.includes('private_hydration'));
+  assert.ok(!parsed.text.includes('public-loading'));
+});
+test('Next.js skeleton-only HTML is not considered learned knowledge',()=>{
+  const html='<!doctype html><html><head><title>Garciloga</title></head>'+
+    '<body><main aria-busy="true" class="public-loading">'+
+    '<p>Loading, please wait for the real content to finish rendering.</p></main></body></html>';
+  assert.equal(extractPage(html,'https://garciloga.com/'),null);
+});
