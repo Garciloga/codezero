@@ -99,3 +99,19 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 
 
 **Validación funcional adicional en QA:** se insertó un documento sintético temporal dentro de un bloque SQL atómico, se comprobó que `configur` localiza un texto con `configuran` y que una consulta con caracteres no permitidos no produce resultados. El documento fue eliminado en la misma operación; lectura posterior confirmó **0 filas restantes**. No se incorporaron documentos al conocimiento de Nara. Este test SQL no es una validación de frontend ni reemplaza los tests Node/TypeScript.
+
+
+## Bloque 6 — diagnóstico de lectura real y retiro de conocimiento despublicado
+
+- `POST /api/admin/nara-site-brain` con `{"mode":"diagnostic"}`: comprueba desde el runtime de la aplicación que el sitemap exclusivo de Garciloga responde y enumera URLs permitidas. No escribe en base de datos y es **solo del propietario**, con controles de sesión, origen y frecuencia.
+- La pantalla `/admin/nara-conocimiento` presenta el botón **Probar conexión al sitio** para ejecutar el diagnóstico antes de intentar importar contenido.
+- El crawler diferencia páginas que desaparecen definitivamente (404/410), respuestas privadas/noindex, redirecciones hacia rutas autenticadas y páginas públicas redirigidas a otra URL. No indexa bajo URLs antiguas ni confunde fallas temporales 5xx con un retiro permanente.
+- `lib/nara/site-sync-server.ts` elimina del índice de Nara las versiones anteriores **únicamente** de las URLs revisadas que pasaron a ser no públicas, fueron retiradas o no ofrecen contenido público indexable. Una falla al eliminar bloquea el lote antes de agregar nueva evidencia.
+- La política de retiro está centralizada en `lib/nara/site-sync-policy.mjs`; **un timeout o error 5xx no justifica borrar el índice**. Las fallas de red conservan la fecha original de verificación, de modo que la información deja de responder al vencer 30 días.
+- API y panel del propietario reportan cuántas páginas fueron retiradas (`retired`) en cada lote.
+- Pruebas de regresión de 404/410, `noindex`, redirección a login, redirección pública y errores temporales añadidas a `npm run test:nara:native`.
+- **Verificación de sintaxis aislada de 18/18 archivos JS:** correcta. Pendiente ejecución integral `node --test`, compilación Next.js, QA end-to-end de API y revisión del sitio real.
+- Conexión externa al sitio: las herramientas de consulta no pudieron acceder a `https://garciloga.com` ni a `https://garciloga.com/sitemap.xml`; no se importó contenido ni se calculó cobertura real. En Vercel el proyecto `codezero` tiene un despliegue READY de `main` anterior a este PR, pero ello no demuestra que el sitemap sea recuperable desde el runtime.
+- Seguridad: ninguna lectura usa cookies de usuarios o credenciales de otros sitios; no se importan datos privados de organizaciones, empleados o clientes.
+
+**Estado real:** la migración está aplicada exclusivamente en Supabase QA; la biblioteca de QA permanece con 0 documentos verificados. El PR no está fusionado ni desplegado y el cron nuevo sigue sin estar programado para evitar gastos no aprobados.
