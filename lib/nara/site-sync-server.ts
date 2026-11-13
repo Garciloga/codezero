@@ -9,12 +9,19 @@ import {retiredSourceUrls} from './site-sync-policy.mjs';
  * It never reads authenticated content, sends cookies, or touches tenant tables.
  * Crawl failures are recorded in the result, not silently marked as successful.
  */
-export async function syncPublicGarcilogaUrls(urls:readonly string[]){
+export async function syncPublicGarcilogaUrls(urls:readonly string[], options:{followLinks?:boolean;maxPages?:number}={}){
   if(!Array.isArray(urls)||urls.length<1||urls.length>5||
     urls.some(url=>typeof url!=='string'||siteUrl(url)!==url))
     throw new Error('INVALID_SOURCE_URLS');
+  if(options.followLinks!==undefined&&typeof options.followLinks!=='boolean')
+    throw new Error('INVALID_CRAWL_OPTIONS');
+  const cap=options.maxPages??urls.length;
+  if(!Number.isSafeInteger(cap)||cap<1||cap>5||
+    (options.followLinks!==true&&cap!==urls.length))
+    throw new Error('INVALID_CRAWL_OPTIONS');
   const scan=await crawlSite({
-    seedUrls:[...new Set(urls)],followLinks:false,maxPages:urls.length,timeoutMs:8000
+    seedUrls:[...new Set(urls)],followLinks:options.followLinks===true,
+    maxPages:cap,timeoutMs:8000
   });
   const db=createAdminSupabase();
   // Fail closed: first remove any previously learned material for public URLs
