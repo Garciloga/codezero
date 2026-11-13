@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { explain, postJson } from "../api";
 import { createPeriod } from "./actions";
@@ -17,15 +17,19 @@ export function ExceptionsBoard({ organizationId, items }: { organizationId: str
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const selectable = items.filter(i => !i.self);
+  const applying = useRef(false);
   if (!items.length) return <p className={s.empty}>No hay anomalías pendientes.</p>;
   const toggle = (id: string) => setSel(x => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   async function apply() {
+    if (applying.current) return;
+    applying.current = true;
+    try {
     setBusy(true); setMsg(null);
     const r = await postJson<{ results: { status: string }[] }>("/api/v1/exceptions/resolve-batch", { organizationId, ids: [...sel], resolution: res, comment: comment || undefined });
-    setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: explain(r.code) });
     const done = r.data.results.filter(x => x.status === "RESOLVED").length;
     setMsg({ ok: true, text: `${done} de ${sel.size} resueltas.` }); setSel(new Set()); setComment(""); router.refresh();
+    } finally { applying.current = false; setBusy(false); }
   }
   return (
     <div className={s.form}>
@@ -52,14 +56,18 @@ export function CorrectionReview({ organizationId, id }: { organizationId: strin
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const reviewing = useRef(false);
   async function act(decision: "APPROVE" | "REJECT") {
+    if (reviewing.current) return;
+    reviewing.current = true;
+    try {
     const comment = decision === "REJECT" ? window.prompt("Motivo del rechazo") ?? undefined : undefined;
     if (decision === "REJECT" && !comment) return;
     setBusy(true); setErr(null);
     const r = await postJson(`/api/v1/punches/correction-request/${id}/review`, { organizationId, decision, comment });
-    setBusy(false);
     if (!r.ok) return setErr(explain(r.code));
     router.refresh();
+    } finally { reviewing.current = false; setBusy(false); }
   }
   return <span className={s.row}><button className={s.btn} disabled={busy} onClick={() => act("APPROVE")}>Aprobar</button><button className={s.btnGhost} disabled={busy} onClick={() => act("REJECT")}>Rechazar</button>{err && <span role="alert" className={s.bad}>{err}</span>}</span>;
 }
@@ -70,16 +78,20 @@ export function PeriodLock({ organizationId, periodId, resume }: { organizationI
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [csv, setCsv] = useState<string | null>(null);
+  const locking = useRef(false);
   async function lock() {
+    if (locking.current) return;
+    locking.current = true;
+    try {
     if (!window.confirm("Cerrar el periodo es definitivo: después solo habrá ajustes retroactivos. ¿Continuar?")) return;
     setBusy(true); setMsg(null);
     const r = await postJson<{ csv: string; employees: number }>(`/api/v1/payroll-periods/${periodId}/lock`, { organizationId, overrideReason: reason.trim() || undefined });
-    setBusy(false);
     if (!r.ok) {
       const d = r.data ?? {};
       return setMsg({ ok: false, text: r.code === "PENDING_ITEMS" ? `${d.pendingExceptions} anomalías pendientes y ${d.unsignedEmployees} empleados sin aprobar. Resuélvelas o escribe un motivo para cerrar de todos modos.` : explain(r.code) });
     }
     setCsv(r.data.csv); setMsg({ ok: true, text: `Periodo cerrado y exportado (${r.data.employees} empleados).` }); router.refresh();
+    } finally { locking.current = false; setBusy(false); }
   }
   const download = () => { if (!csv) return; const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = `nomina-${periodId}.csv`; a.click(); URL.revokeObjectURL(url); };
   return (
@@ -98,11 +110,16 @@ export function PeriodForm({ organizationId }: { organizationId: string }) {
   const [f, setF] = useState({ starts: "", ends: "", pay: "" });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const creating = useRef(false);
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true);
+    e.preventDefault(); if (creating.current) return;
+    creating.current = true;
+    try {
+    setBusy(true);
     const r = await createPeriod(organizationId, f.starts, f.ends, f.pay || null);
-    setBusy(false); setMsg(r.ok ? { ok: true, text: "Periodo creado." } : { ok: false, text: r.error });
+    setMsg(r.ok ? { ok: true, text: "Periodo creado." } : { ok: false, text: r.error });
     if (r.ok) setF({ starts: "", ends: "", pay: "" });
+    } finally { creating.current = false; setBusy(false); }
   }
   return (
     <form className={s.row} style={{ marginTop: 16 }} onSubmit={submit}>

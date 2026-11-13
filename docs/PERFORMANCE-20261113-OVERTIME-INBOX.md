@@ -45,3 +45,5 @@ Un rechazo inesperado libera la fila pero sigue rechazando la función del event
 Inventario previo 44/56. Tarea 57: bloquear decisiones simultáneas de la misma solicitud y mantener las filas pendientes correctamente. Con validaciones locales cerradas: **45/57 = 78,95%**. Avance del inventario local, no porcentaje productivo; no se cuentan pruebas o E2E como tareas adicionales.
 
 Rollback: revertir el commit, sin datos/esquema/servicios que restaurar.
+
+Continuación: [acciones del tablero de asistencia](PERFORMANCE-20261113-ATTENDANCE-ACTIONS.md).
