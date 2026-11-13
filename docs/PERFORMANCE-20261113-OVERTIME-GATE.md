@@ -38,3 +38,5 @@ El bloqueo cubre el envío pendiente en una instancia montada. No coordina otras
 Inventario anterior 43/55. Se añade tarea 56, cerrar la ventana de doble envío de horas extra antes del render. Con validaciones locales cerradas: **44/56 = 78,57%**, sin contar E2E ni pruebas como tareas adicionales. Es avance local, no porcentaje desplegado.
 
 Rollback: revertir el commit; sin cambios de datos, esquema o servicios.
+
+Continuación: [decisiones por solicitud en el inbox](PERFORMANCE-20261113-OVERTIME-INBOX.md).
