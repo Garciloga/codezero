@@ -16,6 +16,19 @@ export async function syncPublicGarcilogaUrls(urls:readonly string[]){
     seedUrls:[...new Set(urls)],followLinks:false,maxPages:urls.length,timeoutMs:8000
   });
   const db=createAdminSupabase();
+  // Fail closed: first remove any previously learned material for public URLs
+  // which are no longer public, no longer exist, or no longer render safely.
+  // Never purge on transient timeout/5xx; those sources retain the 30-day TTL.
+  const retiredUrls=[...new Set(scan.skipped.map(row=>row.url)
+    .filter(url=>siteUrl(url)===url))];
+  let retired=0;
+  if(retiredUrls.length){
+    const removed=await db.from('nara_site_pages')
+      .delete().in('url',retiredUrls).select('url');
+    if(removed.error||!Array.isArray(removed.data))
+      throw new Error('KNOWLEDGE_RETIREMENT_FAILED');
+    retired=removed.data.length;
+  }
   const ids=scan.pages.map(p=>p.url);
   let existingRows:{url:string;content_sha256:string;first_seen_at:string;last_changed_at:string}[]=[];
   if(ids.length){
@@ -43,6 +56,7 @@ export async function syncPublicGarcilogaUrls(urls:readonly string[]){
   return {visited:scan.scanned,indexed:scan.indexed,
     failures:scan.failures.map(({url,reason})=>({url,reason})),
     skipped:scan.skipped.map(({url,reason})=>({url,reason})),
+    retired,
     unchanged:upserts.filter(row=>previous.get(row.url)?.content_sha256===row.content_sha256).length,
     added:upserts.filter(row=>!previous.has(row.url)).length,
     updated:upserts.filter(row=>{
