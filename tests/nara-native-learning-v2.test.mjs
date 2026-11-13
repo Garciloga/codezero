@@ -83,7 +83,16 @@ test('single-topic questions prefer a substantive cited explanation over short h
   {url:'https://garciloga.com/faq',title:'Preguntas frecuentes',
     text:'¿Cómo se conectan Academia, Prisma y Analytics? Academia desarrolla habilidades por puesto, Prisma practica decisiones simuladas y Analytics presenta indicadores con contexto para los equipos de trabajo.'}
  ];
- const answer=siteAnswerTrained(site,'¿Cómo funciona Prisma?');
+ // BM25 needs unrelated passages to produce a meaningful IDF estimate.
+ const unrelated=[
+  {url:'https://garciloga.com/planes',title:'Planes de servicio',
+    text:'Los planes empresariales describen los límites de suscripciones y usuarios para configurar organizaciones con distintos beneficios.'},
+  {url:'https://garciloga.com/contact',title:'Contacto',
+    text:'El formulario de contacto permite solicitar información de productos y recibir atención de acuerdo con el idioma y las necesidades.'},
+  {url:'https://garciloga.com/terms',title:'Términos',
+    text:'Las condiciones de servicio explican normas de acceso, obligaciones y responsabilidades de los usuarios dentro de la plataforma.'}
+ ];
+ const answer=siteAnswerTrained([...site,...unrelated],'¿Cómo funciona Prisma?');
  assert.equal(answer.status,'grounded_excerpt');
  assert.equal(answer.sources[0].url,'https://garciloga.com/faq');
  assert.match(answer.answer,/Prisma practica decisiones simuladas/);
