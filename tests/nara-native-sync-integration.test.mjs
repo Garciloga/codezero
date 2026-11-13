@@ -205,3 +205,24 @@ test('an on-site redirect to another public page retires the old URL and never c
   assert.equal(db.rows.get(B+'/about').title,'Sobre Garciloga');
   assert.equal(total.retired,1);
 });
+
+
+test('failed upsert cannot retire previously valid evidence in the same batch',async()=>{
+  const pages=base(),s=site(pages),db=fakeDb();
+  await runSync(s,db,'2026-11-13T10:00:00.000Z');
+  const before=structuredClone([...db.rows.values()]);
+  pages['/planes']=html('Planes','Starter cuesta 499 pesos mensuales y Pro cuesta 999 pesos mensuales por persona.');
+  s.behaviors.set('/faq',()=>new Response('gone',{status:410}));
+  db.setFailWrite(true);
+  await assert.rejects(
+    ()=>runSync(s,db,'2026-11-14T10:00:00.000Z'),
+    /STORAGE_WRITE_FAILED/
+  );
+  assert.deepEqual([...db.rows.values()],before,
+    'a failed write must not retire the old FAQ, nor leave a half-synced batch');
+  db.setFailWrite(false);
+  const {total}=await runSync(s,db,'2026-11-15T10:00:00.000Z');
+  assert.equal(total.retired,1);
+  assert.equal(db.rows.has(B+'/faq'),false);
+  assert.match(db.rows.get(B+'/planes').page_text,/499/);
+});
