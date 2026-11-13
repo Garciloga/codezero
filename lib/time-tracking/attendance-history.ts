@@ -198,7 +198,7 @@ export const SOURCE_LABEL: Record<string, string> = { DEVICE: "App", KIOSK: "Kio
 export const OT_STATUS_LABEL: Record<string, string> = { PENDING: "Pendiente", APPROVED: "Aprobada", REJECTED: "Rechazada" };
 export const CORRECTION_STATUS_LABEL: Record<string, string> = { PENDING: "Pendiente", APPROVED: "Aprobada", REJECTED: "Rechazada", CANCELLED: "Cancelada" };
 export const RESOLUTION_LABEL: Record<string, string> = { PENDING: "Pendiente", APPROVED_PAID: "Aprobada con pago", APPROVED_UNPAID: "Aprobada sin pago", REJECTED: "Rechazada", EXCUSED: "Justificada" };
-export const SIGNOFF_LABEL: Record<string, string> = { PENDING: "Pendiente de firma", EMPLOYEE_SIGNED: "Firmada por la persona", SUPERVISOR_APPROVED: "Aprobada por supervisión", DISPUTED: "En disputa" };
+export const SIGNOFF_LABEL: Record<string, string> = { NONE: "Sin firma registrada", PENDING: "Pendiente de firma", EMPLOYEE_SIGNED: "Firmada por la persona", SUPERVISOR_APPROVED: "Aprobada por supervisión", DISPUTED: "En disputa" };
 export const LEAVE_STATUS_LABEL: Record<string, string> = { APPROVED: "Aprobada", PENDING_APPROVAL: "Pendiente de aprobación", INTERRUPTED_BY_SICK_LEAVE: "Interrumpida por incapacidad" };
 
 /** Filas del CSV (una por día). Pasar por toCsv() de lib/crm-csv.ts para neutralizar fórmulas. */

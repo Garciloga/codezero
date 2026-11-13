@@ -26,7 +26,7 @@ export async function loadAttendanceHistory(actor: TtActor, targetEmployeeId: un
   if (!(await canAccessEmployeeAttendance(actor, targetEmployeeId))) return { status: "forbidden" };
   const employeeId = targetEmployeeId as string, org = actor.org, admin = actor.admin;
   const { data: emp, error: empError } = await admin.from("tt_employees")
-    .select("id,user_id,display_name,employee_number,active,hired_on,terminated_on,timezone")
+    .select("id,user_id,display_name,employee_number,active,hired_on,terminated_on,timezone,branch_id")
     .eq("organization_id", org).eq("id", employeeId).maybeSingle();
   if (empError) return { status: "error", code: "EMPLOYEE_UNAVAILABLE" };
   if (!emp) return { status: "forbidden" };
@@ -50,7 +50,7 @@ export async function loadAttendanceHistory(actor: TtActor, targetEmployeeId: un
       .gte("work_date_local", range.from).lte("work_date_local", range.to).limit(ROW_LIMIT),
     admin.from("leave_requests").select("id,start_date,end_date,status,net_deductible_units,time_off_policies(category)").eq("tenant_id", org).eq("employee_id", employeeId)
       .lte("start_date", range.to).gte("end_date", range.from).limit(ROW_LIMIT),
-    admin.from("tt_payroll_periods").select("id,starts_on,ends_on,status").eq("organization_id", org).lte("starts_on", range.to).gte("ends_on", range.from).limit(100),
+    admin.from("tt_payroll_periods").select("id,branch_id,starts_on,ends_on,status").eq("organization_id", org).lte("starts_on", range.to).gte("ends_on", range.from).limit(100),
   ]);
   const all = [shifts, punches, cards, exceptions, corrections, overtime, leaves, periods];
   if (all.some(r => r.error)) return { status: "error", code: "HISTORY_QUERY_FAILED" };
@@ -77,7 +77,7 @@ export async function loadAttendanceHistory(actor: TtActor, targetEmployeeId: un
     if (error) return { status: "error", code: "HISTORY_QUERY_FAILED" };
     for (const p of people ?? []) if (p.user_id) names.set(p.user_id, p.display_name);
   }
-  const periodById = new Map((periods.data ?? []).map(p => [p.id, p]));
+  const signoffById = new Map((signoffs.data ?? []).map(s => [s.period_id, s]));
   const input: HistoryInput = {
     from: range.from, to: range.to, today: localDay(now.toISOString(), timeZone), timeZone, employment, names,
     shifts: (shifts.data ?? []).map(s => ({ startUtc: s.start_utc, endUtc: s.end_utc, expectedBreakMinutes: s.expected_break_minutes, status: s.status })),
@@ -91,9 +91,11 @@ export async function loadAttendanceHistory(actor: TtActor, targetEmployeeId: un
       return { id: l.id, start: l.start_date, end: l.end_date, status: l.status, units: l.net_deductible_units == null ? null : Number(l.net_deductible_units),
         policyName: policy?.category && VACATION_CATEGORIES.has(policy.category) ? "Vacaciones / permiso" : "Ausencia autorizada" };
     }),
-    signoffs: (signoffs.data ?? []).flatMap(s => {
-      const p = periodById.get(s.period_id);
-      return p ? [{ periodId: p.id, startsOn: p.starts_on, endsOn: p.ends_on, periodStatus: p.status, status: s.status, employeeSignedAt: s.employee_signed_at, supervisorApprovedAt: s.supervisor_approved_at }] : [];
+    // Todo periodo aplicable (de toda la empresa o de la sucursal de la persona) aparece: sin registro = "NONE".
+    signoffs: (periods.data ?? []).filter(p => !p.branch_id || p.branch_id === emp.branch_id).map(p => {
+      const s = signoffById.get(p.id);
+      return { periodId: p.id, startsOn: p.starts_on, endsOn: p.ends_on, periodStatus: p.status, status: s?.status ?? "NONE",
+        employeeSignedAt: s?.employee_signed_at ?? null, supervisorApprovedAt: s?.supervisor_approved_at ?? null };
     }),
   };
   return {
