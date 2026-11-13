@@ -191,3 +191,41 @@ test('sitemap index cannot fetch off-domain, dynamic or private XML URLs',async(
       /SITEMAP_UNAVAILABLE/);
   }
 });
+
+test('homepage bootstrap discovers public links without claiming complete sitemap coverage',async()=>{
+  const visited=[];
+  const fetcher=async url=>{
+    visited.push(url);
+    if(url==='https://garciloga.com')
+      return new Response(fixture('Información general de Garciloga para empresas.'),{
+        headers:{'content-type':'text/html'}});
+    if(url==='https://garciloga.com/planes')
+      return new Response(fixture('Planes para organizaciones y personas.'),{
+        headers:{'content-type':'text/html'}});
+    throw Error('UNEXPECTED_SOURCE');
+  };
+  const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com'],
+    followLinks:true,maxPages:5});
+  assert.equal(scan.indexed,2);
+  assert.equal(scan.failures.length,0);
+  assert.deepEqual(visited,['https://garciloga.com','https://garciloga.com/planes']);
+  assert.equal(scan.source,'https://garciloga.com');
+});
+test('homepage bootstrap never traverses private or third-party links',async()=>{
+  const html='<!doctype html><html><head><title>Garciloga</title></head>'+
+    '<body><main><p>Garciloga publica sus productos, programas y planes para personas y empresas.</p>'+
+    '<p>El aprendizaje público permite conocer opciones, actividades y servicios de la plataforma.</p>'+
+    '<a href="/api/secrets">Prohibido</a><a href="/login">Login</a>'+
+    '<a href="https://external.example/secret">Otro sitio</a></main></body></html>';
+  const seen=[];
+  const fetcher=async url=>{
+    seen.push(url);
+    if(url==='https://garciloga.com')
+      return new Response(html,{headers:{'content-type':'text/html'}});
+    throw Error('MUST_NOT_FETCH_PRIVATE');
+  };
+  const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com'],
+    followLinks:true,maxPages:5});
+  assert.deepEqual(seen,['https://garciloga.com']);
+  assert.equal(scan.indexed,1);
+});
