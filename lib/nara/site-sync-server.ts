@@ -10,7 +10,7 @@ import {retiredSourceUrls} from './site-sync-policy.mjs';
  * Crawl failures are recorded in the result, not silently marked as successful.
  */
 export async function syncPublicGarcilogaUrls(urls:readonly string[]){
-  if(!Array.isArray(urls)||urls.length<1||urls.length>8||
+  if(!Array.isArray(urls)||urls.length<1||urls.length>5||
     urls.some(url=>typeof url!=='string'||siteUrl(url)!==url))
     throw new Error('INVALID_SOURCE_URLS');
   const scan=await crawlSite({
