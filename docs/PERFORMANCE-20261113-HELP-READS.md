@@ -43,3 +43,5 @@ Los errores devueltos por consultas conservan sus fallbacks. Rechazos de transpo
 Inventario previo 42/54. Tarea concreta 55: eliminar esperas seriales independientes del Centro de ayuda después de autenticación. Tras cerrar validaciones locales: **43/55 = 78,18%**. Es avance del inventario local, no porcentaje desplegado o certificado. No se cuentan pruebas o E2E como tareas adicionales.
 
 Rollback: revertir el commit; sin datos o esquema que restaurar.
+
+Continuación: [protección de solicitudes de horas extra](PERFORMANCE-20261113-OVERTIME-GATE.md).
