@@ -68,6 +68,26 @@ export async function POST(req:Request){
     !Number.isSafeInteger(batch)||batch<1||batch>5)
     return respond({error:'INVALID_BATCH'},400);
 
+  if(request?.mode==='bootstrap'){
+    // Explicitly marked partial fallback when the live sitemap points to an
+    // obsolete host. Five public linked pages maximum, never full coverage.
+    try{
+      const scan=await syncPublicGarcilogaUrls(['https://garciloga.com'],{
+        followLinks:true,maxPages:5
+      });
+      return respond({
+        mode:'partial_public_bootstrap',origin:'https://garciloga.com',
+        visited:scan.visited,indexed:scan.indexed,
+        added:scan.added,updated:scan.updated,unchanged:scan.unchanged,
+        failures:scan.failures,skipped:scan.skipped,retired:scan.retired,
+        coveragePercent:null,fullCoverageVerified:false,sitemapVerified:false,
+        note:'Exploración parcial de enlaces públicos. No equivale a leer toda la web.'
+      },scan.failures.length?207:200);
+    }catch{
+      return respond({error:'PUBLIC_BOOTSTRAP_FAILED',fullCoverageVerified:false},503);
+    }
+  }
+
   let discovered:string[];
   try{discovered=await discoverSitePages({strict:true});}
   catch{return respond({error:'SITEMAP_UNAVAILABLE',complete:false},503);}
