@@ -1,145 +1,138 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {createAdminSupabase} from "../../../lib/admin";
-import {readEmploymentGuard} from "../../../lib/hr/employment-window-server";
-import {asistenciaContext,fmtMinutes} from "../../../lib/time-tracking/page-context";
+import {asistenciaContext,fmtMinutes,PUNCH_LABEL,EXCEPTION_LABEL,CORRECTION_REASON_LABEL,ttTime,ttDateTime} from "../../../lib/time-tracking/page-context";
+import {loadAttendanceHistory} from "../../../lib/time-tracking/attendance-history-server";
+import {
+ isMonth,parseRange,monthStart,monthEnd,monthShift,localDay,
+ SOURCE_LABEL,OT_STATUS_LABEL,CORRECTION_STATUS_LABEL,RESOLUTION_LABEL,SIGNOFF_LABEL,LEAVE_STATUS_LABEL
+} from "../../../lib/time-tracking/attendance-history";
 import s from "../asistencia.module.css";
 
 export const dynamic="force-dynamic";
-const validMonth=(m:unknown):m is string=>
-  typeof m==="string"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m);
-function monthShift(month:string,increment:number):string{
- const [year,n]=month.split("-").map(Number);
- return new Date(Date.UTC(year,n-1+increment,1)).toISOString().slice(0,7);
-}
-function monthEnd(month:string):string{
- return new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0))
-   .toISOString().slice(0,10);
-}
-function localDay(instant:string,timezone:string):string{
- const parts=new Intl.DateTimeFormat("en-US",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"})
-   .formatToParts(new Date(instant));
- const value=(key:string)=>parts.find(p=>p.type===key)?.value??"";
- return value("year")+"-"+value("month")+"-"+value("day");
-}
 const titleDate=(date:string)=>new Date(date+"T12:00:00Z").toLocaleDateString("es-MX",
-  {day:"numeric",month:"long",year:"numeric"});
-function monthTitle(month:string){
- return new Date(month+"-15T12:00:00Z").toLocaleDateString("es-MX",{month:"long",year:"numeric"});
-}
-type DayInfo={date:string;worked:number;expected:number;cards:number;needsReview:boolean};
-export default async function HistorialAsistenciaPage({searchParams}:{
- searchParams:Promise<{empresa?:string;mes?:string}>
-}){
- const {empresa,mes}=await searchParams;
- const ctx=await asistenciaContext(empresa);
- if(!ctx||!ctx.employeeId||!ctx.canViewTimeTracking)notFound();
- const {employeeId,organizationId:org,timeZone}=ctx;
- const admin=createAdminSupabase();
- const {data:employee,error:employeeError}=await admin.from("tt_employees")
-  .select("id,user_id,hired_on,terminated_on")
-  .eq("organization_id",org).eq("id",employeeId).eq("user_id",ctx.userId).maybeSingle();
- if(employeeError||!employee)notFound();
- const employment=await readEmploymentGuard(admin,org,employee);
- const currentMonth=localDay(new Date().toISOString(),timeZone).slice(0,7);
- const firstMonth=employment.firstStart?.slice(0,7)??null;
- const eligible=firstMonth===null||firstMonth<=currentMonth;
- const requested=validMonth(mes)?mes:currentMonth;
- const selected=!eligible?currentMonth:
-   requested>currentMonth?currentMonth:firstMonth&&requested<firstMonth?firstMonth:requested;
- const start=selected+"-01",end=monthEnd(selected);
- const from=employment.firstStart&&employment.firstStart>start?employment.firstStart:start;
- const lowerUtc=new Date(start+"T00:00:00Z");
- lowerUtc.setUTCDate(lowerUtc.getUTCDate()-2);
- const upperUtc=new Date(monthShift(selected,1)+"-01T00:00:00Z");
- upperUtc.setUTCDate(upperUtc.getUTCDate()+2);
+  {weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const monthTitle=(month:string)=>new Date(month+"-15T12:00:00Z").toLocaleDateString("es-MX",{month:"long",year:"numeric"});
+const signed=(m:number)=>(m<0?"−":m>0?"+":"")+fmtMinutes(Math.abs(m));
 
- const [{data:cards,error:cardsError},{data:shifts,error:shiftsError}]=eligible?await Promise.all([
-  ctx.supabase.from("tt_calculated_timecards")
-   .select("id,work_date_local,worked_minutes,status").eq("organization_id",org)
-   .eq("employee_id",employeeId).gte("work_date_local",from).lte("work_date_local",end)
-   .order("work_date_local",{ascending:false}).limit(200),
-  ctx.supabase.from("tt_shifts_scheduled")
-   .select("id,start_utc,end_utc,expected_break_minutes,status").eq("organization_id",org)
-   .eq("employee_id",employeeId).gte("start_utc",lowerUtc.toISOString())
-   .lt("start_utc",upperUtc.toISOString()).neq("status","CANCELLED").limit(200)
- ]):[{data:[],error:null},{data:[],error:null}];
- const rows=new Map<string,DayInfo>();
- const ensure=(date:string)=>{
-   const existing=rows.get(date);
-   if(existing)return existing;
-   const next={date,worked:0,expected:0,cards:0,needsReview:false};
-   rows.set(date,next);
-   return next;
- };
- for(const card of cards??[]){
-   if(card.work_date_local<from||card.work_date_local>end||!employment.covers(card.work_date_local))continue;
-   const row=ensure(card.work_date_local);
-   row.worked+=Math.max(0,Number(card.worked_minutes)||0);
-   row.cards++;
-   row.needsReview ||= card.status==="NEEDS_REVIEW";
- }
- for(const shift of shifts??[]){
-   const date=localDay(shift.start_utc,timeZone);
-   if(date<from||date>end||!employment.covers(date))continue;
-   // El calendario real de turnos es la única fuente de horas esperadas; nunca
-   // extrapolar desde el contrato para días sin jornada planificada.
-   if(shift.status==="ON_LEAVE")continue;
-   const duration=(Date.parse(shift.end_utc)-Date.parse(shift.start_utc))/60000;
-   if(!Number.isFinite(duration)||duration<=0)continue;
-   ensure(date).expected+=Math.max(0,Math.round(duration)-Math.max(0,Number(shift.expected_break_minutes)||0));
- }
- const days=[...rows.values()].sort((a,b)=>b.date.localeCompare(a.date));
- const worked=days.reduce((sum,d)=>sum+d.worked,0);
- const planned=days.reduce((sum,d)=>sum+d.expected,0);
- const previous=monthShift(selected,-1),next=monthShift(selected,1);
- const canGoBack=eligible&&firstMonth!==null&&previous>=firstMonth;
- const canGoForward=eligible&&next<=currentMonth;
- const href=(month:string)=>"/asistencia/historial?empresa="+encodeURIComponent(org)+"&mes="+month;
+export default async function HistorialAsistenciaPage({searchParams}:{
+ searchParams:Promise<{empresa?:string;mes?:string;empleado?:string;desde?:string;hasta?:string}>
+}){
+ const {empresa,mes,empleado,desde,hasta}=await searchParams;
+ const ctx=await asistenciaContext(empresa);
+ if(!ctx||!ctx.canViewTimeTracking)notFound();
+ const org=ctx.organizationId,timeZone=ctx.timeZone;
+ // Sin ?empleado= se consulta el propio historial (comportamiento previo).
+ const targetId=empleado??ctx.employeeId;
+ if(!targetId)notFound();
+ const viewingOther=targetId!==ctx.employeeId;
+ const today=localDay(new Date().toISOString(),timeZone);
+ const currentMonth=today.slice(0,7);
+ const rangeRequested=desde!==undefined||hasta!==undefined;
+ const range=rangeRequested?parseRange(desde,hasta):null;
+ const selected=isMonth(mes)&&mes<=currentMonth?mes:currentMonth;
+ const effective=range??{from:monthStart(selected),to:monthEnd(selected)};
+ const actor={admin:createAdminSupabase(),userId:ctx.userId,org,role:ctx.role,employeeId:ctx.employeeId,isManager:ctx.isManager,isAdmin:ctx.isAdmin};
+ const result=rangeRequested&&!range?null:await loadAttendanceHistory(actor,targetId,effective,timeZone);
+ if(result?.status==="forbidden")notFound();
+ const base="/asistencia/historial?empresa="+encodeURIComponent(org)+(viewingOther?"&empleado="+encodeURIComponent(targetId):"");
+ const monthHref=(m:string)=>base+"&mes="+m;
+ const csvHref="/api/v1/timecards/history/export?organizationId="+encodeURIComponent(org)+"&employeeId="+encodeURIComponent(targetId)+
+   "&desde="+effective.from+"&hasta="+effective.to;
+ const title=range?titleDate(range.from)+" – "+titleDate(range.to):monthTitle(selected);
  return <main className={s.page}>
   <section className={s.hero}>
-   <p className={s.eyebrow}>GARCILOGA · CONTROL HORARIO</p><h1>Historial de asistencia</h1>
-   <p className={s.lead}>Consulta tus jornadas reales desde la fecha de ingreso. Los meses anteriores no generan horas previstas, saldo negativo ni alertas.</p>
+   <p className={s.eyebrow}>GARCILOGA · CONTROL HORARIO</p>
+   <h1>{viewingOther&&result?.status==="ok"?"Historial de "+result.employee.displayName:"Historial de asistencia"}</h1>
+   <p className={s.lead}>Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.</p>
    <div className={s.row} style={{marginTop:12}}>
-     <Link className={s.btnGhost} href={"/asistencia?empresa="+org}>Volver a mi asistencia</Link>
+     <Link className={s.btnGhost} href={viewingOther?"/asistencia/equipo?empresa="+org:"/asistencia?empresa="+org}>{viewingOther?"Volver a asistencia del equipo":"Volver a mi asistencia"}</Link>
      <Link className={s.btnGhost} href={"/time-off?empresa="+org}>Time Off</Link>
    </div>
   </section>
-  <section className={s.panel} aria-label="Selector de mes">
-   <h2>{monthTitle(selected)}</h2>
+  <section className={s.panel} aria-label="Selector de periodo">
+   <h2>{title}</h2>
    <div className={s.row}>
-     {canGoBack?<Link className={s.btnGhost} href={href(previous)}>← Mes anterior</Link>
-       :<span className={s.muted}>Primer mes disponible</span>}
-     {canGoForward?<Link className={s.btnGhost} href={href(next)}>Mes siguiente →</Link>:
-       <span className={s.muted}>Hasta el mes actual</span>}
+     {!range&&<><Link className={s.btnGhost} href={monthHref(monthShift(selected,-1))}>← Mes anterior</Link>
+       {selected<currentMonth?<Link className={s.btnGhost} href={monthHref(monthShift(selected,1))}>Mes siguiente →</Link>:<span className={s.muted}>Hasta el mes actual</span>}</>}
+     {range&&<Link className={s.btnGhost} href={monthHref(currentMonth)}>Volver a vista mensual</Link>}
+     {result?.status==="ok"&&<a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>}
    </div>
-   {!employment.firstStart&&<p className={s.muted} style={{marginTop:12}}>Tu expediente todavía no tiene una fecha de ingreso confirmada. Pide a RR. HH. que la registre para consultar ciclos anteriores.</p>}
-   {employment.firstStart&&<p className={s.muted} style={{marginTop:12}}>
-     Fecha de ingreso: <strong>{titleDate(employment.firstStart)}</strong>.
-     {employment.contractBased?" El historial respeta las vigencias contractuales registradas.":""}
-    </p>}
+   <form method="get" action="/asistencia/historial" className={s.row} style={{marginTop:12}}>
+     <input type="hidden" name="empresa" value={org}/>
+     {viewingOther&&<input type="hidden" name="empleado" value={targetId}/>}
+     <label>Desde <input type="date" name="desde" defaultValue={effective.from} max={today} required/></label>
+     <label>Hasta <input type="date" name="hasta" defaultValue={effective.to} max={today} required/></label>
+     <button className={s.btnGhost} type="submit">Ver rango</button>
+     <span className={s.muted}>Máximo 62 días.</span>
+   </form>
   </section>
-  {!eligible?<section className={s.panel}><h2>Tu contrato todavía no inicia</h2>
-    <p>El historial de asistencia estará disponible a partir de la fecha de ingreso.</p>
-   </section>:cardsError||shiftsError?<section className={s.panel}>
-    <h2>No se pudo consultar el periodo</h2><p>Intenta de nuevo; no se mostraron horas estimadas sin comprobar turnos.</p>
-   </section>:<>
-   <div className={s.grid2}>
-    <section className={s.panel}><h2>Horas trabajadas</h2><p className={s.name}>{fmtMinutes(worked)}</p><p className={s.muted}>Jornadas calculadas y registradas.</p></section>
-    <section className={s.panel}><h2>Horas previstas</h2><p className={s.name}>{fmtMinutes(planned)}</p><p className={s.muted}>Solo turnos programados durante la vigencia laboral; no se estiman días sin turnos.</p></section>
-   </div>
-   <section className={s.panel}>
-    <h2>Detalle diario</h2>
-    {!days.length?<p className={s.empty}>No hay jornadas ni turnos registrados para este mes.</p>:
-    <div className={s.tableWrap}><table className={s.table}>
-     <thead><tr><th>Fecha</th><th>Trabajado</th><th>Previsto</th><th>Estado</th></tr></thead>
-     <tbody>{days.map(day=><tr key={day.date}>
-      <td>{titleDate(day.date)}</td><td>{fmtMinutes(day.worked)}</td><td>{fmtMinutes(day.expected)}</td>
-      <td>{day.needsReview?"En revisión":day.cards?"Registrado":"Programado"}</td>
-     </tr>)}</tbody>
-    </table></div>}
-    <p className={s.muted}>Los periodos aprobados y los fichajes originales se conservan; las correcciones deben solicitarse mediante el flujo autorizado.</p>
-   </section>
-  </>}
+  {result===null?<section className={s.panel}><h2>Rango no válido</h2>
+    <p role="alert">Indica fechas válidas con «desde» anterior o igual a «hasta» y un máximo de 62 días.</p></section>:
+   result.status==="error"?<section className={s.panel}><h2>No se pudo consultar el periodo</h2>
+    <p role="alert">{result.code==="HISTORY_TOO_LARGE"?"El periodo tiene demasiados registros para mostrarse completo; acota el rango.":"Intenta de nuevo."} No se muestran ceros ni totales estimados mientras la consulta no sea confiable.</p></section>:
+   <Body result={result} today={today} range={effective} org={org}/>}
  </main>;
+}
+
+function Body({result,today,range,org}:{result:Extract<Awaited<ReturnType<typeof loadAttendanceHistory>>,{status:"ok"}>;today:string;range:{from:string;to:string};org:string}){
+ const {employee,history:h,timeZone}=result;
+ const sum=h.summary;
+ const days=[...h.days].reverse();
+ return <>
+  <section className={s.panel} aria-label="Datos laborales">
+   <p className={s.muted}>
+    {employee.displayName} · N.º {employee.employeeNumber} · {employee.active?"Activo":"Exempleado"}
+    {employee.firstStart?<> · Ingreso: <strong>{titleDate(employee.firstStart)}</strong></>:" · Sin fecha de ingreso confirmada"}
+    {employee.terminatedOn?<> · Baja: <strong>{titleDate(employee.terminatedOn)}</strong></>:null}
+   </p>
+   {sum.recordsOutsideEmployment>0&&<p className={s.muted} role="status">{sum.recordsOutsideEmployment} registro(s) caen fuera de la vigencia contractual y no se contabilizan.</p>}
+  </section>
+  <div className={s.grid2}>
+   <section className={s.panel} aria-label="Resumen del periodo"><h2>Resumen</h2>
+    <ul className={s.list}>
+     <li><span>Horas trabajadas</span><strong>{fmtMinutes(sum.workedMinutes)}</strong></li>
+     <li><span>Horas previstas (turnos programados)</span><strong>{fmtMinutes(sum.expectedMinutes)}</strong></li>
+     <li><span>Saldo (días cerrados)</span><strong>{signed(sum.balanceMinutes)}</strong></li>
+     <li><span>Horas extra calculadas</span><strong>{fmtMinutes(sum.overtimeMinutes)}</strong></li>
+     <li><span>Ausencias aprobadas (días)</span><strong>{sum.leaveDays}</strong></li>
+    </ul></section>
+   <section className={s.panel} aria-label="Pendientes e incidencias"><h2>Incidencias</h2>
+    <ul className={s.list}>
+     <li><span>Retardos</span><strong>{sum.lateCount}</strong></li>
+     <li><span>Anomalías pendientes / resueltas</span><strong>{sum.anomaliesPending} / {sum.anomaliesResolved}</strong></li>
+     <li><span>Horas extra solicitadas: pendientes</span><strong>{fmtMinutes(sum.overtimePending)}</strong></li>
+     <li><span>Aprobadas / rechazadas</span><strong>{fmtMinutes(sum.overtimeApproved)} / {fmtMinutes(sum.overtimeRejected)}</strong></li>
+     <li><span>Correcciones: pendientes / aprobadas / rechazadas</span><strong>{sum.correctionsPending} / {sum.correctionsApproved} / {sum.correctionsRejected}</strong></li>
+    </ul></section>
+  </div>
+  <section className={s.panel} aria-label="Firma del periodo"><h2>Firma del periodo</h2>
+   {!h.signoffs.length?<p className={s.empty}>No hay firmas registradas para este rango.</p>:
+    <ul className={s.list}>{h.signoffs.map(f=><li key={f.periodId}><span>{titleDate(f.startsOn)} – {titleDate(f.endsOn)}</span>
+     <span className={s.badge}>{SIGNOFF_LABEL[f.status]??f.status}{f.employeeSignedAt?" · firmó "+ttDateTime(f.employeeSignedAt,timeZone):""}{f.supervisorApprovedAt?" · aprobó "+ttDateTime(f.supervisorApprovedAt,timeZone):""}</span></li>)}</ul>}
+  </section>
+  <section className={s.panel} aria-label="Detalle diario"><h2>Detalle diario</h2>
+   {!days.length?<p className={s.empty}>No hay turnos ni jornadas registradas en el periodo.</p>:
+   <div className={s.tableWrap}><table className={s.table}>
+    <thead><tr><th>Día</th><th>Turno</th><th>Marcas</th><th>Trabajado / Previsto</th><th>Horas extra</th><th>Incidencias</th><th>Correcciones</th></tr></thead>
+    <tbody>{days.map(d=><tr key={d.date}>
+     <td>{titleDate(d.date)}{d.date===today&&<span className={s.muted}> · hoy</span>}</td>
+     <td>{d.shifts.length?d.shifts.map((x,i)=><div key={i}>{ttTime(x.startUtc,timeZone)}–{ttTime(x.endUtc,timeZone)}</div>):<span className={s.muted}>Sin turno</span>}
+      {d.leave&&<div><span className={s.badge}>{d.leave.label} · {LEAVE_STATUS_LABEL[d.leave.status]??d.leave.status}</span></div>}</td>
+     <td>{d.punches.length?d.punches.map(p=><div key={p.id}>{ttTime(p.atUtc,timeZone)} {PUNCH_LABEL[p.type]??p.type}<span className={s.muted}> · {SOURCE_LABEL[p.source]??p.source}</span></div>):<span className={s.muted}>Sin marcas</span>}</td>
+     <td>{fmtMinutes(d.workedMinutes)} / {fmtMinutes(d.expectedMinutes)}
+      {d.timecardStatus&&<div className={s.muted}>{d.timecardStatus==="NEEDS_REVIEW"?"En revisión":d.timecardStatus==="APPROVED"?"Aprobada"+(d.timecardApprovedAt?" · "+ttDateTime(d.timecardApprovedAt,timeZone):""):"Calculada"}</div>}</td>
+     <td>{d.overtime.length?d.overtime.map(o=><div key={o.id}>{o.requestedMinutes} min · <span className={s.badge}>{OT_STATUS_LABEL[o.status]??o.status}</span>{o.decidedByName?<span className={s.muted}> · {o.decidedByName}{o.decidedAt?", "+ttDateTime(o.decidedAt,timeZone):""}</span>:null}</div>):
+      d.overtimeMinutes>0?<span>{fmtMinutes(d.overtimeMinutes)} calculadas</span>:<span className={s.muted}>—</span>}</td>
+     <td>{d.exceptions.length?d.exceptions.map(e=><div key={e.id}>{EXCEPTION_LABEL[e.type]??e.type} <span className={s.badge}>{RESOLUTION_LABEL[e.resolution]??e.resolution}</span>
+      {e.resolvedByName&&<span className={s.muted}> · {e.resolvedByName}{e.resolvedAt?", "+ttDateTime(e.resolvedAt,timeZone):""}</span>}</div>):<span className={s.muted}>—</span>}</td>
+     <td>{d.corrections.length?d.corrections.map(c=><div key={c.id}>{PUNCH_LABEL[c.punchType]??c.punchType} {ttTime(c.requestedAtUtc,timeZone)} · {CORRECTION_REASON_LABEL[c.reason]??c.reason}<br/>
+      <span className={s.badge}>{CORRECTION_STATUS_LABEL[c.status]??c.status}</span>
+      <span className={s.muted}> solicitó {c.requestedByName}{c.reviewedByName?" · revisó "+c.reviewedByName+(c.reviewedAt?", "+ttDateTime(c.reviewedAt,timeZone):""):""}</span></div>):<span className={s.muted}>—</span>}</td>
+    </tr>)}</tbody>
+   </table></div>}
+   <p className={s.muted}>Los fichajes originales se conservan; las correcciones se solicitan mediante el flujo autorizado. Periodo: {range.from} a {range.to}.</p>
+  </section>
+  <p className={s.muted}><Link href={"/asistencia?empresa="+org}>Mi asistencia</Link></p>
+ </>;
 }
