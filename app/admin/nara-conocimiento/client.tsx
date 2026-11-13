@@ -2,6 +2,7 @@
 
 import {useCallback,useEffect,useState} from 'react';
 import styles from './site-brain-admin.module.css';
+import {runManualSiteSweep,type NaraSweepProgress} from '../../../lib/nara/site-manual-sweep.mjs';
 
 type Status={
   source:string;storedPages:number|null;freshPages:number|null;stalePages:number|null;
@@ -53,6 +54,7 @@ const dateText=(value:string|null)=>{
 export default function NativeSiteKnowledgeAdmin(){
   const [status,setStatus]=useState<Status|null>(null);
   const [batch,setBatch]=useState<Batch|null>(null);
+  const [sweep,setSweep]=useState<NaraSweepProgress|null>(null);
   const [audit,setAudit]=useState<Audit|null>(null);
   const [bootstrap,setBootstrap]=useState<{visited:number;indexed:number;added:number;retired:number;failures:{url:string;reason:string}[];fullCoverageVerified:false}|null>(null);
   const [diagnostic,setDiagnostic]=useState<Diagnostic|null>(null);
@@ -91,6 +93,57 @@ export default function NativeSiteKnowledgeAdmin(){
     }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
     finally{setBusy(false);}
   }
+  /**
+   * One explicit owner action, at most nine batches of five public URLs.
+   * No cron, no privileged browser key, no unbounded retry loop.
+   * The final audit is a separate authenticated read-only API request.
+   */
+  async function syncAll(){
+    if(busy||status?.storageApproved!==true)return;
+    setBusy(true);setProblem('');setAudit(null);setSweep(null);
+    setDocs(null);setQuality(null);setBatch(null);
+    try{
+      const result=await runManualSiteSweep({
+        maxBatches:9,
+        onProgress:progress=>{
+          setSweep(progress);
+          setOffset(progress.nextOffset);
+          setBatch(progress.lastBatch as Batch);
+        },
+        syncBatch:async cursor=>{
+          const response=await fetch('/api/admin/nara-site-brain',{
+            method:'POST',credentials:'same-origin',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({offset:cursor,batch:5})
+          });
+          if(!response.ok)throw new Error(
+            'Un lote no pudo sincronizarse. No se confirmará cobertura completa. Puedes reintentar desde el siguiente lote.');
+          return await response.json() as Batch;
+        },
+        audit:async()=>{
+          const response=await fetch('/api/admin/nara-site-brain',{
+            method:'POST',credentials:'same-origin',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({mode:'audit'})
+          });
+          if(!response.ok)throw new Error(
+            'Las páginas se revisaron, pero no fue posible auditar la cobertura real.');
+          return await response.json() as Audit;
+        }
+      });
+      if(result.coverage)setAudit(result.coverage as Audit);
+      if(!result.finished)setProblem(
+        'Se alcanzó el límite seguro de lotes por ejecución. Continúa desde la siguiente tanda para evitar exceder los límites de solicitudes.');
+      else if(!result.verified)setProblem(
+        'La revisión terminó, pero hubo páginas fallidas, omitidas o cobertura incompleta. Consulta los indicadores antes de afirmar que Nara aprendió todo.');
+      setOffset(result.nextOffset);
+      await load();
+    }catch(error){
+      setProblem(error instanceof Error?error.message:'No pude completar la revisión pública.');
+      void load().catch(()=>{});
+    }finally{setBusy(false);}
+  }
+
   async function bootstrapPublicSite(){
     if(busy)return;
     setBusy(true);setProblem('');setAudit(null);setBootstrap(null);
@@ -187,7 +240,10 @@ export default function NativeSiteKnowledgeAdmin(){
       <p className={styles.details}>Última página revisada: {dateText(status?.lastCheckedAt??null)}</p>
       <p className={styles.details}>Actualización automática: <strong>{status?.autoSyncEnabled?'Configurada':'Desactivada'}</strong>. La cobertura del sitio completo debe verificarse después de sincronizar el sitemap.</p>
       <div className={styles.controls}>
-        <button className="btn" type="button" disabled={busy||status?.storageApproved!==true} onClick={sync}>
+        <button className="btn" type="button" disabled={busy||status?.storageApproved!==true} onClick={syncAll}>
+          {busy&&sweep?'Sincronizando el sitemap…':'Sincronizar toda la web pública (QA)'}
+        </button>
+        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={sync}>
           {busy?'Revisando Garciloga…':offset>0?'Continuar con las siguientes 5 páginas':'Revisar 5 páginas de Garciloga'}
         </button>
         <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={runAudit}>
@@ -209,6 +265,17 @@ export default function NativeSiteKnowledgeAdmin(){
           {busy?'Comprobando…':'Inspeccionar 3 páginas sin guardar'}
         </button>
       </div>
+      {sweep&&<div className={styles.receipt} role="status" aria-live="polite">
+        <h3>Sincronización manual del sitemap</h3>
+        <p>Lotes revisados: <strong>{sweep.batches}</strong>. Páginas públicas descubiertas: <strong>{sweep.discovered}</strong>.
+          Visitadas en esta ejecución: <strong>{sweep.totals.visited}</strong>.
+          Indexadas: <strong>{sweep.totals.indexed}</strong>.
+          Errores: <strong>{sweep.totals.failures}</strong>.
+          Omitidas: <strong>{sweep.totals.skipped}</strong>.</p>
+        <p>{busy?'Comprobando lotes de hasta cinco páginas, bajo tu sesión autorizada…':
+          sweep.finished?'Último lote procesado. Consulta la auditoría independiente de cobertura.':
+          'Revisión parcial. Continúa desde el siguiente lote cuando corresponda.'}</p>
+      </div>}
       {sourcePreview&&<div className={styles.receipt} role="status">
         <h3>Inspección pública sin almacenamiento</h3>
         <p>Visitadas: <strong>{sourcePreview.visited}</strong>.
