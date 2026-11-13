@@ -176,3 +176,28 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 - **Pruebas del módulo nuevo, repetidas con Node 22:** 6/6 aprobadas. Se comparó longitud y huella FNV-1a del módulo y pruebas locales con sus archivos GitHub y son idénticas.
 - **Contrato TypeScript aislado:** `tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022` se ejecutó sin errores sobre la declaración `site-readiness.d.mts` y un consumidor mínimo. La declaración local coincide exactamente con GitHub por longitud y FNV-1a. Esto **no sustituye** un chequeo TypeScript completo de Next.js.
 - **Aún no hay Preview para PR #691.** No se creó despliegue ni variables de entorno, ni se tocó la configuración de DNS. La etapa de ingesta real continúa bloqueada.
+
+
+## Bloque 11 — Primer corpus público real de garciloga.com y Preview QA (12 nov 2026)
+
+### Fuente verificada
+- La cuenta Vercel devolvió `200 OK` y `application/xml` desde `https://garciloga.com/sitemap.xml`. El XML lista **31 URL canónicas**, todas bajo `https://garciloga.com`.
+- Se verificaron páginas públicas reales: HTML `200 OK`, tipo `text/html`, títulos legibles, y `<main>` sustantivo. El HTML de inicio, planes, productos y programas llega mediante **Next.js streaming**: primero hay un `<main aria-busy="true">` esquelético y después otro `<main>` verdadero en el segmento HTML que Next.js inserta al hidratar. El extractor anterior elegía el primero y descartaba páginas valiosas. La revisión en `lib/nara/site-brain.mjs` excluye scripts/estilos, descarta skeletons y selecciona el `<main>` público más sustantivo. Las pruebas `nara-native-site-brain.test.mjs` cubren este caso.
+- El propietario puede ejecutar desde el panel un nuevo `POST {"mode":"preview"}`: explora máximo **tres URL públicas** y muestra títulos/recuentos **sin guardar contenido** ni conectarse a la tabla de conocimiento.
+
+### Población inicial del corpus **QA únicamente**
+- Se verificó cada URL frente al sitemap público, la lista segura de `siteUrl`, el HTTP 200 y el tipo HTML. Los textos se extrajeron del contenido público con el código fuente `extractPage` de la rama, ejecutado de manera aislada con un adaptador de URL para dominios canónicos; se aplicó `publicSiteTextSafe` a título y texto. Las ingestas iniciales se realizaron por conector SQL autenticado a **`garciloga-qa`**, calculando `SHA-256` en PostgreSQL, sin tocar tablas de clientes/empleados ni bases productivas. La operación es un **seeding inicial directo a QA**, no una prueba de que la ruta del panel haya ejecutado un crawl autónomo.
+- Verificación posterior: **31 filas**, **31 URLs canónicas distintas**, **31 hashes distintos**, **163,885 caracteres públicos de texto**, todos con `last_checked_at` válido. Comparación exacta con sitemap: 31/31, **cero URL faltantes y cero URL sobrantes**. La base de producción continúa sin la tabla `nara_site_pages`.
+- Este dato indica **100% de cobertura de URL del sitemap consultado en esa fecha**, no cobertura de funciones protegidas, precisión perfecta ni entrenamiento de un modelo neuronal. No se recogieron datos autenticados.
+
+### Conexión segura Preview
+- Se configuraron **cinco variables exclusivas** de Vercel para `feat/nara-native-site-brain-20261112`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `CODEZERO_ENVIRONMENT=sandbox` y `GARCILOGA_NARA_SITE_BRAIN_ENABLED=1`.
+- Las tres primeras se reutilizaron de una **rama QA del mismo proyecto**, con URL comprobada igual a `https://lfbviwinvgcydgcpfezp.supabase.co` y clave pública idéntica a una activa de Supabase QA. Las claves secretas se almacenaron cifradas en Vercel, nunca se imprimieron ni añadieron a Git. No se activó `GARCILOGA_NARA_SITE_AUTOLEARN_ENABLED` ni se añadió cron.
+- El guardia `approvedSiteLearningStorage` exige ahora **URL exacta QA, bandera activada, entorno no productivo y presencia de credenciales públicas y administrativas**, además de mantener los controles de propietario y ruta interna.
+
+### Calidad extractiva
+- `site-retrieval-v2.mjs` permite responder a «¿Qué es Garciloga?» **solo** con una cita de la portada pública; una pregunta de esa clase sin portada sigue absteniéndose. Para planes y otras preguntas que reparten el tema entre varios párrafos, se añadió un fallback limitado: exige palabras de la pregunta en el título y evidencia corroboradora en el **mismo documento**, y devuelve texto literal de una página pública.
+- Las preguntas de un solo tópico penalizan encabezados breves sin explicación. La evaluación sobre los 31 documentos pasó de elegir «Mes 2 Casos en Prisma y primeras evidencias» a una explicación extraída de FAQ sobre Academia/Prisma/Analytics. Se mantiene la negativa ante asuntos fuera de la web, incluido Saturno. Se añadieron regresiones a `nara-native-learning-v2.test.mjs`.
+- La suite Node `test:nara:native` se añadió al `prebuild` del Preview **sin E2E**. Un build anterior detectó tres errores de mocks que usaban `https://garciloga.com` frente a `https://garciloga.com/`; se corrigieron. La validación de la versión final debe confirmarse en los logs del nuevo Preview.
+
+**Límites pendientes**: verificar build final y sesión propietaria en Preview con credenciales QA, ejecutar rutas administrativas de lectura y lectura real del sitio desde el Preview (no solo las inspecciones autenticadas externas), y medir precisión con preguntas revisadas por el equipo. Sin merge a main, sin despliegue a producción, sin pagos adicionales activados, sin cron y sin pruebas E2E.
