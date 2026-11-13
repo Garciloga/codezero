@@ -157,3 +157,37 @@ test('404 and noindex retire old source while temporary server errors preserve e
   assert.equal(scan.failures.length,1);
   assert.equal(scan.failures[0].url,urls[2]);
 });
+
+test('sitemap index supports only trusted, bounded child XML manifests',async()=>{
+  const {discoverSitePages}=await import('../lib/nara/site-crawler.mjs');
+  const fakeFetch=async url=>{
+    if(url==='https://garciloga.com/sitemap.xml')
+      return new Response('<sitemapindex><sitemap><loc>https://garciloga.com/sitemap-0.xml</loc></sitemap>'+
+        '<sitemap><loc>https://garciloga.com/sitemap-1.xml</loc></sitemap></sitemapindex>',{
+        headers:{'content-type':'application/xml'}});
+    if(url==='https://garciloga.com/sitemap-0.xml')
+      return new Response('<urlset><url><loc>https://garciloga.com/prisma</loc></url></urlset>',{
+        headers:{'content-type':'text/xml'}});
+    if(url==='https://garciloga.com/sitemap-1.xml')
+      return new Response('<urlset><url><loc>https://garciloga.com/planes</loc></url></urlset>',{
+        headers:{'content-type':'application/xml'}});
+    throw Error('UNEXPECTED_SITEMAP_FETCH');
+  };
+  const found=await discoverSitePages({fetcher:fakeFetch,strict:true});
+  assert.deepEqual(found,['https://garciloga.com','https://garciloga.com/planes',
+    'https://garciloga.com/prisma']);
+});
+test('sitemap index cannot fetch off-domain, dynamic or private XML URLs',async()=>{
+  const {discoverSitePages}=await import('../lib/nara/site-crawler.mjs');
+  for(const child of [
+    'https://external.example.com/sitemap.xml',
+    'https://garciloga.com/api/secret.xml',
+    'https://garciloga.com/sitemap-0.xml?token=x'
+  ]){
+    const fetcher=async()=>new Response(
+      '<sitemapindex><sitemap><loc>'+child+'</loc></sitemap></sitemapindex>',
+      {headers:{'content-type':'application/xml'}});
+    await assert.rejects(()=>discoverSitePages({fetcher,strict:true}),
+      /SITEMAP_UNAVAILABLE/);
+  }
+});
