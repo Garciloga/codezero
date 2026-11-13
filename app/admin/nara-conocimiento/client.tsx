@@ -12,6 +12,10 @@ type Batch={
   failedUrls:string[];skipped:number;skippedUrls:string[];retired:number;added:number;updated:number;unchanged:number;
   nextOffset:number|null;batchFinished:boolean;fullCoverageVerified:boolean;
 };
+type Diagnostic={
+  status:'sitemap_accessible';origin:string;publicUrlsFound:number;
+  sampleUrls:string[];canIngest:boolean;fullCoverageVerified:false;
+};
 type Audit={
   sitemapVerified:boolean;publicPagesDiscovered:number;freshPages:number;
   stalePages:number;missingPages:number;outOfManifestPages:number;
@@ -28,6 +32,7 @@ export default function NativeSiteKnowledgeAdmin(){
   const [status,setStatus]=useState<Status|null>(null);
   const [batch,setBatch]=useState<Batch|null>(null);
   const [audit,setAudit]=useState<Audit|null>(null);
+  const [diagnostic,setDiagnostic]=useState<Diagnostic|null>(null);
   const [offset,setOffset]=useState(0);
   const [busy,setBusy]=useState(false);
   const [problem,setProblem]=useState('');
@@ -74,6 +79,20 @@ export default function NativeSiteKnowledgeAdmin(){
     }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
     finally{setBusy(false);}
   }
+  async function checkConnection(){
+    if(busy)return;
+    setBusy(true);setProblem('');setDiagnostic(null);
+    try{
+      const response=await fetch('/api/admin/nara-site-brain',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mode:'diagnostic'})
+      });
+      if(!response.ok)throw new Error('El sitemap aún no es accesible desde Garciloga. No se importó contenido.');
+      setDiagnostic(await response.json() as Diagnostic);
+    }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
+    finally{setBusy(false);}
+  }
   return <div className={styles.workspace}>
     <section className={styles.stats} aria-label="Estado del conocimiento">
       <div className={styles.metric}><span>Páginas almacenadas</span><strong>{status?.storedPages??'—'}</strong></div>
@@ -92,7 +111,15 @@ export default function NativeSiteKnowledgeAdmin(){
         <button className="btn secondary" type="button" disabled={busy} onClick={runAudit}>
           {busy?'Procesando…':'Auditar cobertura real'}
         </button>
+        <button className="btn secondary" type="button" disabled={busy} onClick={checkConnection}>
+          {busy?'Comprobando…':'Probar conexión al sitio'}
+        </button>
       </div>
+      {diagnostic&&<div className={styles.receipt} role="status">
+        <h3>Conexión al sitio</h3>
+        <p>El sitemap público responde desde el servidor. URLs detectadas: <strong>{diagnostic.publicUrlsFound}</strong>.</p>
+        <p>Este diagnóstico no importa contenidos ni confirma precisión de respuestas.</p>
+      </div>}
       {audit&&<div className={styles.receipt} aria-live="polite">
         <h3>Cobertura pública verificada</h3>
         <p><strong>{audit.coveragePercent===null?'No disponible':audit.coveragePercent+'%'}</strong> del sitemap público con páginas revisadas en los últimos 30 días. No representa el conocimiento de pantallas privadas.</p>
