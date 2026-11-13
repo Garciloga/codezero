@@ -78,7 +78,7 @@ test('crawler stays on site, records failures, and preserves changed timestamps'
     if(url==='https://garciloga.com/prisma')
       return new Response(fixture('Aprender de decisiones en Prisma es parte de Garciloga.'),{
         headers:{'content-type':'text/html'}});
-    if(url==='https://garciloga.com')
+    if(url==='https://garciloga.com/')
       return new Response(fixture('Garciloga tiene aprendizaje y desarrollo profesional.'),{
         headers:{'content-type':'text/html'}});
     return new Response('Not Found',{status:404,headers:{'content-type':'text/html'}});
@@ -201,7 +201,7 @@ test('homepage bootstrap discovers public links without claiming complete sitema
   const visited=[];
   const fetcher=async url=>{
     visited.push(url);
-    if(url==='https://garciloga.com')
+    if(url==='https://garciloga.com/')
       return new Response(fixture('Información general de Garciloga para empresas.'),{
         headers:{'content-type':'text/html'}});
     if(url==='https://garciloga.com/planes')
@@ -213,7 +213,7 @@ test('homepage bootstrap discovers public links without claiming complete sitema
     followLinks:true,maxPages:5});
   assert.equal(scan.indexed,2);
   assert.equal(scan.failures.length,0);
-  assert.deepEqual(visited,['https://garciloga.com','https://garciloga.com/planes']);
+  assert.deepEqual(visited,['https://garciloga.com/','https://garciloga.com/planes']);
   assert.equal(scan.source,'https://garciloga.com');
 });
 test('homepage bootstrap never traverses private or third-party links',async()=>{
@@ -225,12 +225,12 @@ test('homepage bootstrap never traverses private or third-party links',async()=>
   const seen=[];
   const fetcher=async url=>{
     seen.push(url);
-    if(url==='https://garciloga.com')
+    if(url==='https://garciloga.com/')
       return new Response(html,{headers:{'content-type':'text/html'}});
     throw Error('MUST_NOT_FETCH_PRIVATE');
   };
   const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com'],
     followLinks:true,maxPages:5});
-  assert.deepEqual(seen,['https://garciloga.com']);
+  assert.deepEqual(seen,['https://garciloga.com/']);
   assert.equal(scan.indexed,1);
 });
