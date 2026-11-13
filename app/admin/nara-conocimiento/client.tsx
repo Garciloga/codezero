@@ -6,6 +6,7 @@ import styles from './site-brain-admin.module.css';
 type Status={
   source:string;storedPages:number;freshPages:number;stalePages:number;
   lastCheckedAt:string|null;autoSyncEnabled:boolean;fullCoverageVerified:boolean;
+  storageApproved:boolean;
 };
 type Batch={
   discovered:number;visited:number;indexed:number;failures:number;
@@ -120,16 +121,21 @@ export default function NativeSiteKnowledgeAdmin(){
     <section className={styles.panel}>
       <h2>Aprendizaje controlado</h2>
       <p>Origen exclusivo: <a href="https://garciloga.com" target="_blank" rel="noopener noreferrer">garciloga.com</a>. Solo se incluyen páginas públicas visibles. Nunca se leen pantallas de empleados, clientes, organizaciones ni datos privados.</p>
+      {status&&!status.storageApproved&&<p className={styles.error} role="alert">
+        La biblioteca de Nara aún no está conectada a Garciloga QA.
+        Verifica las variables de Preview antes de intentar importar páginas.
+        Producción permanece protegida.
+      </p>}
       <p className={styles.details}>Última página revisada: {dateText(status?.lastCheckedAt??null)}</p>
       <p className={styles.details}>Actualización automática: <strong>{status?.autoSyncEnabled?'Configurada':'Desactivada'}</strong>. La cobertura del sitio completo debe verificarse después de sincronizar el sitemap.</p>
       <div className={styles.controls}>
-        <button className="btn" type="button" disabled={busy} onClick={sync}>
+        <button className="btn" type="button" disabled={busy||status?.storageApproved!==true} onClick={sync}>
           {busy?'Revisando Garciloga…':offset>0?'Continuar con las siguientes 5 páginas':'Revisar 5 páginas de Garciloga'}
         </button>
-        <button className="btn secondary" type="button" disabled={busy} onClick={runAudit}>
+        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={runAudit}>
           {busy?'Procesando…':'Auditar cobertura real'}
         </button>
-        <button className="btn secondary" type="button" disabled={busy} onClick={bootstrapPublicSite}>
+        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={bootstrapPublicSite}>
           {busy?'Explorando…':'Explorar hasta 5 páginas públicas'}
         </button>
         <button className="btn secondary" type="button" disabled={busy} onClick={checkConnection}>
