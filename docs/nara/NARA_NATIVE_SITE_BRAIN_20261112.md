@@ -167,3 +167,12 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 - **No se ejecutaron pruebas E2E**. Se conservan cron desactivado, bloqueo de escrituras fuera de QA y ninguna dependencia nueva.
 
 **Límite fundamental:** el motor actual es un recuperador estadístico extractivo de páginas públicas de Garciloga, **no un nuevo modelo neuronal de lenguaje entrenado desde cero**. Su calidad real solo podrá medirse tras importar fuentes públicas auténticas y revisar casos de preguntas/respuestas.
+
+
+### Bloque 9 — verificaciones finales de infraestructura y contratos
+
+- **Dominio público, read-only:** Vercel confirma que `garciloga.com` está asociado a `codezero`, marcado como `verified: true` y que la configuración del dominio reporta `misconfigured: false` y `ipStatus: no-change`. Esto **no garantiza** que el HTML responda desde las herramientas sin DNS ni prueba la conectividad del futuro Preview.
+- **Permisos de QA, read-only:** existen perfiles con rol `owner` y estado `active` en el proyecto QA (consulta agregada, sin IDs). Esto evita inferir que no hay ningún propietario, pero no demuestra que la sesión concreta del usuario esté autorizada.
+- **Pruebas del módulo nuevo, repetidas con Node 22:** 6/6 aprobadas. Se comparó longitud y huella FNV-1a del módulo y pruebas locales con sus archivos GitHub y son idénticas.
+- **Contrato TypeScript aislado:** `tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022` se ejecutó sin errores sobre la declaración `site-readiness.d.mts` y un consumidor mínimo. La declaración local coincide exactamente con GitHub por longitud y FNV-1a. Esto **no sustituye** un chequeo TypeScript completo de Next.js.
+- **Aún no hay Preview para PR #691.** No se creó despliegue ni variables de entorno, ni se tocó la configuración de DNS. La etapa de ingesta real continúa bloqueada.
