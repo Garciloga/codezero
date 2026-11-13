@@ -38,7 +38,13 @@ export async function POST(req:Request){
     const {data,error:queryError}=await db.rpc('nara_site_search',{p_terms:tokens,p_limit:40});
     if(queryError||!Array.isArray(data))return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);
     const pages=data.map(p=>({url:p.source_url,title:p.source_title,text:p.source_text}));
-    const verified=new Map(data.map(p=>[p.source_url,p.source_checked_at??null]));
+    const verified=new Map<string,string|null>();
+    for(const item of data){
+      if(typeof item.source_url==='string'){
+        verified.set(item.source_url,
+          typeof item.source_checked_at==='string'?item.source_checked_at:null);
+      }
+    }
     const answer=siteAnswerTrained(pages,question as string);
     return respond({...answer,
       sources:answer.sources.map(source=>({
