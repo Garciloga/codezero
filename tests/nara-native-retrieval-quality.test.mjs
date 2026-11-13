@@ -52,3 +52,9 @@ test('evaluator separates unreviewed provisional metrics from certified accuracy
   assert.equal(prov.metrics.correctAbstentionPercent,100);
   assert.ok(prov.metrics.latencyMsMedian>=0);
 });
+import {evidenceConfidence} from '../lib/nara/site-retrieval-v2.mjs';
+test('confidence is evidence based, conservative and never high',()=>{
+  assert.equal(evidenceConfidence({status:'insufficient_evidence',sources:[]}).level,'none');
+  assert.equal(evidenceConfidence({status:'grounded_excerpt',sources:[{score:4}]}).level,'low');
+  assert.equal(evidenceConfidence({status:'grounded_excerpt',sources:[{score:99}]}).level,'moderate');
+});

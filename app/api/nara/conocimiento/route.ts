@@ -4,7 +4,7 @@ import {boundedJson} from '../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {assessNaraInput} from '../../../../lib/nara-input-safety.mjs';
-import {lexicalTokens,siteAnswerTrained} from '../../../../lib/nara/site-retrieval-v2.mjs';
+import {evidenceConfidence,lexicalTokens,siteAnswerTrained} from '../../../../lib/nara/site-retrieval-v2.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -46,7 +46,7 @@ export async function POST(req:Request){
       }
     }
     const answer=siteAnswerTrained(pages,question as string);
-    return respond({...answer,
+    return respond({...answer,confidence:evidenceConfidence(answer),
       sources:answer.sources.map(source=>({
         ...source,lastVerifiedAt:verified.get(source.url)??null
       })),

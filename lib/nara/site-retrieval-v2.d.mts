@@ -18,3 +18,5 @@ export declare function siteAnswerTrained(pages:readonly SiteDocument[],question
   engine:'garciloga-native-statistical-v2';generative:false;
   learning:{passages:number;vocabulary:number};
 };
+
+export declare function evidenceConfidence(answer:{status:string;sources?:readonly {score?:number}[]}|null|undefined):{level:'none'|'low'|'moderate';basis:string};

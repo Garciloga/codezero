@@ -35,6 +35,15 @@ type Audit={
   coveragePercent:number|null;complete:boolean;sampleMissing:string[];
   sampleStale:string[];checkedAt:string;
 };
+type Docs={count:number;documents:{url:string;title:string;hashPrefix:string;lastCheckedAt:string;lastChangedAt:string;status:'current'|'obsolete'}[]};
+type Quality={
+  documents:number;currentDocuments:number;obsoleteDocuments:number;
+  evaluation:{evaluated:number;correct:number;provisional:boolean;
+    metrics:{answerAccuracyPercent:number|null;sourceAccuracyPercent:number|null;answeredPercentOfGroundedExpected:number|null;correctAbstentionPercent:number|null;latencyMsMedian:number|null;latencyMsP95:number|null};
+    perModule:{module:string;total:number;correct:number}[];
+    failures:{id:string;module:string;expectedStatus:string;actualStatus:string;actualSource:string|null}[]};
+  editorialGaps:{id:string;label:string}[];disclaimer:string;
+};
 const dateText=(value:string|null)=>{
   if(!value)return 'Aún no hay lecturas verificadas';
   const date=new Date(value);
@@ -48,6 +57,8 @@ export default function NativeSiteKnowledgeAdmin(){
   const [bootstrap,setBootstrap]=useState<{visited:number;indexed:number;added:number;retired:number;failures:{url:string;reason:string}[];fullCoverageVerified:false}|null>(null);
   const [diagnostic,setDiagnostic]=useState<Diagnostic|null>(null);
   const [sourcePreview,setSourcePreview]=useState<PublicPreview|null>(null);
+  const [docs,setDocs]=useState<Docs|null>(null);
+  const [quality,setQuality]=useState<Quality|null>(null);
   const [offset,setOffset]=useState(0);
   const [busy,setBusy]=useState(false);
   const [problem,setProblem]=useState('');
@@ -128,6 +139,23 @@ export default function NativeSiteKnowledgeAdmin(){
     }finally{setBusy(false);}
   }
 
+  async function ownerView<T>(mode:'documents'|'quality',apply:(value:T)=>void,failure:string){
+    if(busy)return;
+    setBusy(true);setProblem('');
+    try{
+      const response=await fetch('/api/admin/nara-site-brain',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mode})
+      });
+      if(!response.ok)throw new Error(failure);
+      apply(await response.json() as T);
+    }catch(error){setProblem(error instanceof Error?error.message:'Error inesperado');}
+    finally{setBusy(false);}
+  }
+  const showDocuments=()=>ownerView<Docs>('documents',setDocs,'No pude listar los documentos aprendidos.');
+  const showQuality=()=>ownerView<Quality>('quality',setQuality,'No pude calcular los indicadores de calidad.');
+
   async function checkConnection(){
     if(busy)return;
     setBusy(true);setProblem('');setDiagnostic(null);
@@ -170,6 +198,12 @@ export default function NativeSiteKnowledgeAdmin(){
         </button>
         <button className="btn secondary" type="button" disabled={busy} onClick={checkConnection}>
           {busy?'Comprobando…':'Probar conexión al sitio'}
+        </button>
+        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={showDocuments}>
+          {busy?'Cargando…':'Ver documentos aprendidos'}
+        </button>
+        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={showQuality}>
+          {busy?'Calculando…':'Medir calidad y lagunas'}
         </button>
         <button className="btn secondary" type="button" disabled={busy} onClick={previewPublicSources}>
           {busy?'Comprobando…':'Inspeccionar 3 páginas sin guardar'}
@@ -226,6 +260,27 @@ export default function NativeSiteKnowledgeAdmin(){
         {audit.sampleMissing.length>0&&<p>Ejemplos pendientes: {audit.sampleMissing.slice(0,5).join(', ')}</p>}
         {audit.sampleStale.length>0&&<p>Ejemplos por actualizar: {audit.sampleStale.slice(0,5).join(', ')}</p>}
         <p>{audit.complete?'El índice cubre los URLs públicos enumerados y vigentes en este sitemap; falta verificar exactitud de respuestas.':'Todavía no se puede afirmar cobertura completa.'}</p>
+      </div>}
+      {docs&&<div className={styles.receipt} aria-live="polite">
+        <h3>Documentos aprendidos ({docs.count})</h3>
+        <p>Vigentes: {docs.documents.filter(d=>d.status==='current').length}. Obsoletos (más de 30 días sin revisión, no alimentan respuestas): {docs.documents.filter(d=>d.status==='obsolete').length}.</p>
+        <ul>{docs.documents.map(d=><li key={d.url}>
+          <a href={d.url} target="_blank" rel="noopener noreferrer">{d.title}</a>
+          {' · '+(d.status==='current'?'vigente':'obsoleto')+' · verificado '+dateText(d.lastCheckedAt)+' · huella '+d.hashPrefix}
+        </li>)}</ul>
+      </div>}
+      {quality&&<div className={styles.receipt} aria-live="polite">
+        <h3>Indicadores de calidad (diagnóstico)</h3>
+        <p>{quality.disclaimer}</p>
+        <p>Documentos vigentes: <strong>{quality.currentDocuments}</strong> de {quality.documents}. Preguntas evaluadas: {quality.evaluation.evaluated}.</p>
+        <p>Respuestas correctas: <strong>{quality.evaluation.metrics.answerAccuracyPercent??'—'}%</strong>.
+          Fuente correcta: {quality.evaluation.metrics.sourceAccuracyPercent??'—'}%.
+          Respondidas: {quality.evaluation.metrics.answeredPercentOfGroundedExpected??'—'}%.
+          Abstenciones correctas: {quality.evaluation.metrics.correctAbstentionPercent??'—'}%.
+          Latencia mediana: {quality.evaluation.metrics.latencyMsMedian??'—'} ms (p95 {quality.evaluation.metrics.latencyMsP95??'—'} ms).</p>
+        <ul>{quality.evaluation.perModule.map(m=><li key={m.module}>{m.module}: {m.correct}/{m.total}</li>)}</ul>
+        {quality.evaluation.failures.length>0&&<p>Casos con problemas: {quality.evaluation.failures.map(f=>f.id).join(', ')}.</p>}
+        {quality.editorialGaps.length>0&&<p>Temas sin documentación pública (requieren revisión editorial): {quality.editorialGaps.map(g=>g.label).join(', ')}.</p>}
       </div>}
       {problem&&<p className={styles.error} role="alert">{problem}</p>}
       {batch&&<div className={styles.receipt} role="status">

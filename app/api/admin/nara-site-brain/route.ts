@@ -9,6 +9,9 @@ import {siteReadinessReport} from '../../../../lib/nara/site-readiness.mjs';
 import {syncPublicGarcilogaUrls} from '../../../../lib/nara/site-sync-server';
 import {auditSiteCoverage} from '../../../../lib/nara/site-coverage.mjs';
 import {approvedSiteLearningStorage} from '../../../../lib/nara/site-storage-guard.mjs';
+import {evaluateSiteQuestions,type ReviewedSiteCase} from '../../../../lib/nara/site-evaluation.mjs';
+import {auditSiteTopics} from '../../../../lib/nara/site-topic-audit.mjs';
+import goldenCases from '../../../../docs/nara/native-ai-golden-cases.json';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -70,7 +73,7 @@ export async function POST(req:Request){
   let body:unknown;
   try{body=await boundedJson(req,800);}catch{return respond({error:'INVALID_BODY'},400);}
   const request=body as {offset?:unknown;batch?:unknown;mode?:unknown};
-  if(request?.mode!==undefined&&!['audit','diagnostic','bootstrap','preview'].includes(String(request.mode)))
+  if(request?.mode!==undefined&&!['audit','diagnostic','bootstrap','preview','documents','quality'].includes(String(request.mode)))
     return respond({error:'INVALID_MODE'},400);
   const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
   const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
@@ -98,6 +101,39 @@ export async function POST(req:Request){
       }),
       mode:'read_only_website_diagnostic'
     });
+  }
+  if(request?.mode==='documents'||request?.mode==='quality'){
+    // Read-only owner views over the QA index. Never return page text.
+    if(!approvedSiteLearningStorage())return respond({error:'QA_STORAGE_REQUIRED'},503);
+    const db=createAdminSupabase();
+    const staleBefore=Date.now()-30*86400_000;
+    if(request.mode==='documents'){
+      const rows=await db.from('nara_site_pages')
+        .select('url,title,content_sha256,last_checked_at,last_changed_at')
+        .order('url').limit(300);
+      if(rows.error||!Array.isArray(rows.data))return respond({error:'DOCUMENTS_UNAVAILABLE'},503);
+      return respond({mode:'indexed_documents',count:rows.data.length,
+        documents:rows.data.map(r=>({
+          url:r.url,title:r.title,hashPrefix:String(r.content_sha256).slice(0,10),
+          lastCheckedAt:r.last_checked_at,lastChangedAt:r.last_changed_at,
+          status:Date.parse(r.last_checked_at)>=staleBefore?'current':'obsolete'
+        })),privatePagesIndexed:false});
+    }
+    const rows=await db.from('nara_site_pages')
+      .select('url,title,page_text,last_checked_at').order('url').limit(300);
+    if(rows.error||!Array.isArray(rows.data))return respond({error:'QUALITY_UNAVAILABLE'},503);
+    const fresh=rows.data.filter(r=>Date.parse(r.last_checked_at)>=staleBefore);
+    const pages=fresh.map(r=>({url:r.url,title:r.title,text:r.page_text,checkedAt:r.last_checked_at}));
+    const report=evaluateSiteQuestions(pages,goldenCases as unknown as ReviewedSiteCase[],
+      {includeUnreviewed:true});
+    const topics=auditSiteTopics(pages).filter(t=>t.status==='not_documented')
+      .map(t=>({id:t.id,label:t.label}));
+    return respond({mode:'quality_report',documents:rows.data.length,currentDocuments:fresh.length,
+      obsoleteDocuments:rows.data.length-fresh.length,
+      evaluation:{...report,failures:report.failures.slice(0,20)},
+      editorialGaps:topics,
+      disclaimer:'Casos aún no revisados por una persona: métricas diagnósticas, no certificación.',
+      externalModelUsed:false});
   }
   if(request?.mode==='preview'){
     // Read-only evidence preflight. Public URLs and metadata only; never
