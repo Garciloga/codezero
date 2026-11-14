@@ -113,3 +113,19 @@
   .uploadBtn{width:100%}
 }
 @media (prefers-reduced-motion:no-preference){.drawer,.personCard,.iconBtn{transition:background .15s,transform .15s}.drawer:hover{transform:translateY(-1px)}}
+
+/* Ajuste tipográfico móvil: evita escalado excesivo y recupera contraste en Pocket/Documentos. */
+@media (max-width:720px){
+  .page{font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:16px}
+  .hero{padding:22px 20px;border-radius:24px}
+  .eyebrow{font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:.78rem!important;line-height:1.35;letter-spacing:.09em}
+  .hero h1{font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:clamp(1.8rem,7vw,2.25rem)!important;line-height:1.12;letter-spacing:-.035em;color:#f4f1e8!important;margin:9px 0 10px}
+  .lead{font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:clamp(1rem,4.1vw,1.125rem)!important;line-height:1.55;color:#e2ebe5!important;max-width:38ch}
+  .ghostOnDark{font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:.9rem!important;line-height:1.3;font-weight:650;min-height:46px;padding:10px 16px}
+  .panel h2{font-size:1.15rem!important;line-height:1.3}
+  .panel,.panel p,.muted,.empty,.fileName,.personName,.sigTitle,.field,.switch{font-family:var(--font-ui),Inter,system-ui,sans-serif}
+  .muted{font-size:.9rem!important;line-height:1.45}
+  .uploadBtn{font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:1rem!important;font-weight:700;line-height:1.25;min-height:54px}
+  .uploadInner>span{font-size:.92rem!important;line-height:1.5}
+  .btn,.btnGhost,.linkBtn{font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:.92rem!important;line-height:1.3}
+}
