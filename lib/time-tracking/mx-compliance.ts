@@ -62,6 +62,29 @@ export function mexicanWeekLimits(weekStartLocal: string, days = 7): MxLaborLimi
   return { effectiveYear: all[0].effectiveYear, ordinaryWeeklyMinutes: min("ordinaryWeeklyMinutes"), doubleOvertimeWeeklyMinutes: min("doubleOvertimeWeeklyMinutes"), overtimeDailyMinutes: min("overtimeDailyMinutes"), overtimeDaysPerWeek: min("overtimeDaysPerWeek") };
 }
 
+export type MxLimitChangeNotice = { effectiveFrom: string; fromOrdinaryHours: number; toOrdinaryHours: number; fromDoubleOvertimeHours: number; toDoubleOvertimeHours: number; daysUntil: number; message: string };
+
+/**
+ * Aviso para RR. HH.: el 1 de enero baja el tope ordinario semanal. Se muestra desde `leadDays` antes y hasta
+ * `lagDays` después del cambio (por defecto 60 y 45). No modifica tarifas ni cálculos: solo pide revisarlas.
+ */
+export function upcomingMxLimitChange(todayLocal: string, leadDays = 60, lagDays = 45): MxLimitChangeNotice | null {
+  const today = Date.parse(todayLocal + "T00:00:00Z");
+  mexicanLaborLimits(todayLocal); // valida la fecha
+  const year = Number(todayLocal.slice(0, 4));
+  for (const y of [year, year + 1]) {
+    const from = mexicanLaborLimits(`${y - 1}-12-31`), to = mexicanLaborLimits(`${y}-01-01`);
+    if (to.ordinaryWeeklyMinutes >= from.ordinaryWeeklyMinutes) continue;
+    const daysUntil = Math.round((Date.parse(`${y}-01-01T00:00:00Z`) - today) / 86400000);
+    if (daysUntil > leadDays || daysUntil < -lagDays) continue;
+    const when = daysUntil > 0 ? `el 1 de enero de ${y}` : `desde el 1 de enero de ${y}`;
+    return { effectiveFrom: `${y}-01-01`, fromOrdinaryHours: from.ordinaryWeeklyMinutes / 60, toOrdinaryHours: to.ordinaryWeeklyMinutes / 60,
+      fromDoubleOvertimeHours: from.doubleOvertimeWeeklyMinutes / 60, toDoubleOvertimeHours: to.doubleOvertimeWeeklyMinutes / 60, daysUntil,
+      message: `Revisa tarifas por hora y sueldos fijos: ${when} el tope ordinario semanal baja de ${from.ordinaryWeeklyMinutes / 60} h a ${to.ordinaryWeeklyMinutes / 60} h y la reforma exige no reducir el salario. El sistema no ajusta tarifas ni sueldos automáticamente; criterio por validar con abogado laboral.` };
+  }
+  return null;
+}
+
 /** Conserva políticas más protectoras y no toca políticas de otros países.
  * Los tres valores 540/180/3 del preset MX legado se sustituyen por el régimen vigente.
  * Para políticas personalizadas se respetan límites inferiores.
