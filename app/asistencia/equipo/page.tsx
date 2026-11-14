@@ -23,7 +23,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     loadOvertimeMetrics(admin,org,ctx.timeZone).catch(()=>null),
   ]);
   const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
-    supabase.from("tt_employees").select("id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
+    supabase.from("tt_employees").select("id,user_id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
     supabase.from("tt_work_sessions").select("id,employee_id,state,clock_in_utc").eq("organization_id", org).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]),
     supabase.from("tt_attendance_exceptions").select("id,employee_id,exception_type,severity,occurred_at_utc,detail,blocks_auto_approval").eq("organization_id", org).eq("resolution", "PENDING").order("occurred_at_utc", { ascending: false }).limit(150),
     supabase.from("tt_correction_requests").select("id,employee_id,requested_type,requested_at_utc,reason_code,comment").eq("organization_id", org).eq("status", "PENDING").order("created_at").limit(50),
@@ -31,6 +31,11 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     supabase.from("tt_open_shifts").select("id,start_utc,end_utc,role,reason,tt_open_shift_bids(id)").eq("organization_id", org).eq("status", "OPEN").order("start_utc").limit(20),
     ctx.isAdmin ? supabase.from("tt_hr_tickets").select("id,employee_id,priority,category,reasons,created_at").eq("organization_id", org).neq("status", "RESOLVED").order("created_at", { ascending: false }).limit(20) : Promise.resolve({ data: [] as { id: string; employee_id: string; priority: string; category: string; reasons: string[]; created_at: string }[] }),
   ]);
+  // Enlace al historial: admin/RR. HH. toda la empresa; líderes solo sus reportes directos activos
+  // (la autorización real se repite en el servidor con canAccessEmployeeAttendance).
+  const reportIds = ctx.isAdmin ? null : await admin.from("organization_memberships").select("user_id").eq("organization_id", org).eq("reports_to", ctx.userId).eq("active", true);
+  const reportSet = new Set((reportIds?.data ?? []).map(r => r.user_id));
+  const historyPeople = (employees ?? []).filter(e => ctx.isAdmin || e.id === ctx.employeeId || (e.user_id && reportSet.has(e.user_id)));
   const name = new Map((employees ?? []).map(e => [e.id, `${e.display_name} (${e.employee_number})`]));
   const who = (id: string) => name.get(id) ?? "Empleado";
   const period = (periods ?? []).find(p => p.id === periodo) ?? (periods ?? []).find(p => p.status === "OPEN" || p.status === "IN_REVIEW") ?? (periods ?? [])[0];
@@ -102,6 +107,13 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         {!corrections?.length ? <p className={s.empty}>No hay solicitudes pendientes.</p> :
           <ul className={s.list}>{corrections.map(c => <li key={c.id}><div><p className={s.name}>{who(c.employee_id)} · {PUNCH_LABEL[c.requested_type] ?? c.requested_type}</p><p className={s.muted}>{ttDateTime(c.requested_at_utc, ctx.timeZone)} · {CORRECTION_REASON_LABEL[c.reason_code] ?? c.reason_code}{c.comment ? ` · “${c.comment}”` : ""}</p></div>
             {!ctx.canEditTimeTracking || c.employee_id === ctx.employeeId ? <span className={s.muted}>{!ctx.canEditTimeTracking?"Solo consulta":"Tu propia solicitud: la revisa otro supervisor."}</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
+      </section>
+
+      <section className={s.panel} aria-labelledby="historial-personas">
+        <h2 id="historial-personas">Historial de asistencia por persona</h2>
+        {reportIds?.error ? <p role="alert">No fue posible consultar tus reportes directos.</p> : !historyPeople.length ? <p className={s.empty}>No hay personas con historial disponible.</p> :
+          <ul className={s.list}>{historyPeople.map(e => <li key={e.id}><span className={s.name}>{e.display_name} <span className={s.muted}>({e.employee_number})</span></span>
+            <Link className={s.btnGhost} href={`/asistencia/historial?empresa=${org}&empleado=${e.id}`}>Ver historial</Link></li>)}</ul>}
       </section>
 
       <section className={s.panel} aria-labelledby="nomina">
