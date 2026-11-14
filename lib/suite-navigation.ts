@@ -52,6 +52,7 @@ export function suiteForHref(href: string): SuiteId {
   if (path === '/ajustes' && href.includes('#asistencia')) return 'workforce';
   // Archivero de documentos: incluido en todos los planes, vive junto a las personas.
   if (path === '/documentos' || path.startsWith('/documentos/')) return 'people';
+  if (path === '/offboarding' || path.startsWith('/offboarding/')) return 'people';
   if (path === '/ajustes' || path === '/profile') return 'account';
 
   const team = path.match(/^\/teams\/[^/]+(?:\/([^/]+))?(?:\/|$)/);

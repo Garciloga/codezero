@@ -1,8 +1,10 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {documentsActor, loadActivity, loadArchive, resolveAccess} from "../../../../lib/employee-documents/server";
+import {listSignatures} from "../../../../lib/employee-documents/signatures-server";
 import {documentsPageContext} from "../../../../lib/employee-documents/page-context";
 import {ArchiveClient} from "../../archive-client";
+import {SignaturesPanel} from "../../signatures-panel";
 import s from "../../documentos.module.css";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +12,7 @@ const ACTION: Record<string, string> = {
   UPLOADED: "Subió un documento", DOWNLOADED: "Descargó un documento", VISIBILITY_CHANGED: "Cambió la visibilidad", LOCKED: "Bloqueó un documento",
   UNLOCKED: "Desbloqueó un documento", MOVED: "Movió un documento", RENAMED: "Renombró un documento", DELETED: "Eliminó un documento",
   FOLDER_CREATED: "Creó una carpeta", FOLDER_RENAMED: "Renombró una carpeta", FOLDER_ARCHIVED: "Archivó una carpeta",
+  SIGNATURE_REQUESTED: "Pidió un acuse o una firma", SIGNATURE_CANCELLED: "Canceló una solicitud de firma", SIGNED: "Firmó un documento", ACKNOWLEDGED: "Confirmó recibo de un documento",
 };
 
 /** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */
@@ -21,7 +24,7 @@ export default async function ArchiveroPersonaPage({params, searchParams}: {para
   if ("error" in actor) notFound();
   const access = await resolveAccess(actor, userId);
   if (!access) notFound();
-  const archive = await loadArchive(access);
+  const [archive, signatures] = await Promise.all([loadArchive(access), listSignatures(access)]);
   const activity = ctx.isAdmin ? await loadActivity(access, 30) : null;
   const own = userId === ctx.userId;
   return <main className={s.page}>
@@ -35,7 +38,12 @@ export default async function ArchiveroPersonaPage({params, searchParams}: {para
     </section>
     {"error" in archive
       ? <section className={s.panel} role="alert"><h2>No pudimos cargar este archivero</h2><p className={s.muted}>Inténtalo de nuevo en unos minutos. No se muestra nada incompleto.</p></section>
-      : <ArchiveClient org={ctx.organizationId} archive={archive}/>}
+      : <>
+          {Array.isArray(signatures) && <SignaturesPanel org={ctx.organizationId} ownerUserId={userId} ownerName={access.target.displayName} rows={signatures}
+            files={own ? [] : archive.files.map(f => ({id: f.id, filename: f.filename}))}
+            scope={own ? "SELF" : access.scope === "MANAGER" ? "MANAGER" : "ADMIN"} empresa={ctx.organizationId}/>}
+          <ArchiveClient org={ctx.organizationId} archive={archive}/>
+        </>}
     {activity && (Array.isArray(activity)
       ? <section className={s.panel} aria-label="Bitácora">
           <h2>Bitácora</h2>

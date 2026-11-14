@@ -1,0 +1,16 @@
+/* Checklist de salida · mismo lenguaje visual que el archivero (verde pizarrón, acento coral, controles redondos). */
+.bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:999px;background:var(--good)}
+.runCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:20px;color:var(--ink);text-decoration:none;min-height:64px}
+.runCard:hover{background:var(--soft)}
+.runMain{display:grid;gap:6px;min-width:0}.runMain b{overflow-wrap:anywhere}.runMain small{color:var(--muted)}
+.runSide{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.areaGroup{display:grid;gap:10px}
+.areaGroup h3{margin:0;font-size:.95rem;letter-spacing:.02em}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:18px}
+.task[data-status="DONE"]{background:color-mix(in srgb,var(--good) 7%,var(--paper))}
+.task[data-status="SKIPPED"]{background:var(--soft)}
+.taskTitle{display:grid;gap:3px;min-width:0;font-weight:750;overflow-wrap:anywhere}.taskTitle small{color:var(--muted);font-weight:500}
+.taskTools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.skipForm{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:720px){.runCard,.task{grid-template-columns:1fr}.runSide,.taskTools{justify-content:flex-start}}

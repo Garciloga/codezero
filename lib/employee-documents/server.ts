@@ -136,8 +136,9 @@ export async function loadArchive(access: Access): Promise<ArchiveView | {error:
   };
 }
 
-type ActionName = "UPLOADED" | "DOWNLOADED" | "VISIBILITY_CHANGED" | "LOCKED" | "UNLOCKED" | "MOVED" | "RENAMED" | "DELETED" | "FOLDER_CREATED" | "FOLDER_RENAMED" | "FOLDER_ARCHIVED";
-async function logActivity(a: Access, action: ActionName, ids: {fileId?: string; folderId?: string}, detail: Record<string, unknown> = {}) {
+export type ActionName = "UPLOADED" | "DOWNLOADED" | "VISIBILITY_CHANGED" | "LOCKED" | "UNLOCKED" | "MOVED" | "RENAMED" | "DELETED" | "FOLDER_CREATED" | "FOLDER_RENAMED" | "FOLDER_ARCHIVED"
+  | "SIGNATURE_REQUESTED" | "SIGNATURE_CANCELLED" | "SIGNED" | "ACKNOWLEDGED";
+export async function logActivity(a: Access, action: ActionName, ids: {fileId?: string; folderId?: string}, detail: Record<string, unknown> = {}) {
   const {error} = await a.actor.admin.from("emp_doc_activity").insert({
     organization_id: a.actor.org, owner_user_id: a.target.userId, actor_id: a.actor.userId, actor_role: a.actor.role,
     action, file_id: ids.fileId ?? null, folder_id: ids.folderId ?? null, detail,
@@ -146,7 +147,7 @@ async function logActivity(a: Access, action: ActionName, ids: {fileId?: string;
 }
 
 export type Failure = {error: string; status: number};
-const fail = (error: string, status = 400): Failure => ({error, status});
+export const fail = (error: string, status = 400): Failure => ({error, status});
 export const isFailure = (v: unknown): v is Failure => !!v && typeof v === "object" && "error" in v && "status" in v;
 
 async function folderOf(a: Access, folderId: unknown) {
@@ -313,7 +314,7 @@ export async function completeUpload(a: Access, pendingId: unknown): Promise<{id
 
 // ------------------------------------------------------------------ Archivos
 
-async function loadFile(a: Access, fileId: unknown) {
+export async function loadFile(a: Access, fileId: unknown) {
   if (!isUuid(fileId)) return null;
   const {data} = await a.actor.admin.from("emp_doc_files").select("*").eq("organization_id", a.actor.org)
     .eq("owner_user_id", a.target.userId).eq("id", fileId).is("deleted_at", null).maybeSingle();
@@ -417,6 +418,11 @@ export async function deleteFile(a: Access, fileId: unknown): Promise<{ok: true}
   const f = await loadFile(a, fileId);
   if (!f) return fail("NOT_FOUND", 404);
   if (!canDeleteFile(a.scope, a.policyActor, f.facts)) return fail(f.facts.locked ? "DOCUMENT_LOCKED" : "FORBIDDEN", 403);
+  // Un documento con solicitud de firma (pendiente o resuelta) es evidencia: no se elimina, ni siquiera por gestión.
+  const {count, error: sigError} = await a.actor.admin.from("emp_doc_signature_requests").select("id", {count: "exact", head: true})
+    .eq("organization_id", a.actor.org).eq("file_id", f.row.id).in("status", ["PENDING", "COMPLETED"]);
+  if (sigError) return fail("DOCUMENT_UNAVAILABLE", 503);
+  if ((count ?? 0) > 0) return fail("DOCUMENT_HAS_SIGNATURES", 409);
   const {error} = await a.actor.admin.from("emp_doc_files").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})
     .eq("organization_id", a.actor.org).eq("owner_user_id", a.target.userId).eq("id", f.row.id).is("deleted_at", null);
   if (error) return fail("DOCUMENT_UNAVAILABLE", 503);
