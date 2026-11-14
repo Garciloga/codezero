@@ -15,11 +15,12 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
  const [category,setCategory]=useState<"Todos"|Entry["category"]>("Todos");
  const attendanceHref=organizationId&&canViewTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
  const leaveHref=organizationId&&canViewTimeOff?"/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
+ const documentsHref=organizationId?"/documentos?empresa="+encodeURIComponent(organizationId):null;
  const modules:Entry[]=[
   {id:"clock",name:"Clock In",description:"Entrada, pausas y salida de tu jornada.",icon:"clock",href:paidTimeTracking&&!canViewTimeTracking?null:"/mobile/jornada",unavailable:"Tu administrador restringió el acceso a asistencia",category:"Jornada"},
   {id:"time",name:"Time Tracking",description:"Asistencia e historial de horas.",icon:"history",href:attendanceHref,unavailable:"Requiere asistencia empresarial habilitada",category:"Jornada"},
   {id:"leave",name:"Time Off",description:canRequestTimeOff?"Vacaciones, permisos e incapacidades.":canManageTimeOff?"Administrar políticas y solicitudes empresariales.":"Saldos e historial de ausencias (solo consulta).",icon:"approval",href:leaveHref,unavailable:paidTimeTracking?"Necesitas una ficha de empleado autorizada":"Requiere Time Tracking empresarial",category:"Jornada"},
-  {id:"docs",name:"Documentos",description:"Expediente laboral y políticas.",icon:"library",href:null,unavailable:"Pendiente de habilitación",category:"Jornada"},
+  {id:"docs",name:"Documentos",description:"Tu expediente laboral, documentos publicados y firmas.",icon:"library",href:documentsHref,unavailable:"Requiere una membresía empresarial activa",category:"Jornada"},
   {id:"prisma",name:"Prisma",description:"Tu mapa de decisiones y sus consecuencias.",icon:"prisma",href:"/mobile/decisiones",category:"Desarrollo"},
   {id:"progress",name:"Mi progreso",description:"Tus métricas y evolución personal.",icon:"analytics",href:"/mobile/progreso",category:"Desarrollo"},
   {id:"academy",name:"Academia",description:"Aprende y practica con tus programas.",icon:"academy",href:"/practicar",category:"Desarrollo"},
