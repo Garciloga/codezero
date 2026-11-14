@@ -58,7 +58,8 @@ El archivo nunca pasa por el cuerpo de la función (mismo patrón que `lib/mobil
 | `tests/employee-documents.test.mjs` (20: matriz de permisos, equipo directo sin jerarquía, límites 10/50 MB, firma de bytes, saneado, contrato estático de migración/API/menú) | PASS |
 | Sintaxis de la migración (parser de Postgres, 34 sentencias) | PASS |
 | Pruebas de navegación existentes | 40 PASS, 2 FAIL en `tests/navigation-search.test.mjs`; **las mismas 2 fallan sin estos cambios** |
-| Migración aplicada en una base real / pruebas SQL con datos | **NOT RUN** |
+| Migración aplicada en QA (`garciloga-qa`) + 31 pruebas SQL con datos reales, deshechas por transacción (carpetas 3 niveles/ciclos/duplicados, FKs por dueño y empresa, límites 10/50 MB al byte, tipos, identidad inmutable, bitácora append-only incl. TRUNCATE, sin privilegios para anon/authenticated, RLS, bucket privado sin políticas, retención) | **PASS 31/31**; sin datos residuales; avisos de seguridad: solo INFO «RLS sin políticas» (patrón del repo) |
+| Migración en producción | **NOT RUN** (no autorizada) |
 | E2E de subir, publicar y descargar en navegador | **NOT RUN** |
 | Prueba visual en móvil | **NOT RUN** |
 
