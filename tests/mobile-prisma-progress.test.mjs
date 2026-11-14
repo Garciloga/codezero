@@ -68,7 +68,8 @@ test('Mi día keeps live Clock In and absence request while routing development 
  assert.match(hub,/href="\/mobile\/progreso"/);
  assert.match(hub,/href="\/pasaporte"/);
  assert.match(modules,/name:"Time Off"/);
- assert.match(modules,/name:"Documentos"[^\n]*href:null/);
+ assert.ok(modules.includes('{id:"docs",name:"Documentos"'),"Documents module is present");
+ assert.ok(modules.includes("href:documentsHref"),"Documents route is tenant-scoped");
  assert.match(modules,/href:"\/practicar"/);
  assert.match(moduleCSS,/@media\(max-width:370px\)/);
  assert.match(moduleCSS,/\.metricGrid/);
