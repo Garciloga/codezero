@@ -83,7 +83,10 @@ test('Only verified workforce routes become clickable modules',()=>{
  const modules=read('app/mobile/pocket-modules.tsx');
  assert.match(modules,/href:attendanceHref/);
  assert.match(modules,/href:leaveHref/);
- assert.match(modules,/href:null,unavailable:"Pendiente de habilitación"/);
+ // Documents is enabled by default for users with a selected organization;
+ // its destination still passes through the authenticated tenant-scoped page.
+ assert.match(modules,/const documentsHref=organizationId\?/);
+ assert.match(modules,/\{id:"docs",name:"Documentos"[^\n]*href:documentsHref/);
  assert.match(modules,/canViewTimeOff/);
  assert.doesNotMatch(hub,/createAdminSupabase|<form|onSubmit=|fetch\(/);
  assert.doesNotMatch(modules,/createAdminSupabase|<form|onSubmit=|fetch\(/);
