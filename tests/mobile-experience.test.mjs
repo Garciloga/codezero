@@ -34,3 +34,12 @@ test("Mobile CSS preserves nav safe area and keyboard focus",()=>{
   assert.match(css,/@media print/);
 });
 
+
+
+test("Pocket exposes the employee document archive by default for active organization members",()=>{
+  const modules=read("app/mobile/pocket-modules.tsx");
+  assert.match(modules,/id:"docs",name:"Documentos"/);
+  assert.match(modules,/documentsHref=organizationId\?\?"\/documentos\?empresa="/);
+  assert.match(modules,/href:documentsHref/);
+  assert.doesNotMatch(modules,/Pendiente de habilitación/);
+});
