@@ -10,6 +10,17 @@ export type OvertimeMetric={
  projectedMinutes:number; limitMinutes:number; percent:number;
  level:"OK"|"NEAR"|"EXCEEDED";
 };
+/** Columna añadida por la migración 20261113090000: si aún no existe se usa el calendario legal. */
+export const isMissingColumn=(e:{code?:string;message?:string}|null)=>
+ !!e&&(e.code==="42703"||e.code==="PGRST204"||e.code==="PGRST200"||/weekly_overtime_limit_source/.test(e.message??""));
+async function loadApprovalConfig(admin:Admin,org:string){
+ const full=await admin.from("tt_approval_settings")
+  .select("weekly_overtime_limit_minutes,weekly_overtime_limit_source,warning_percent")
+  .eq("organization_id",org).maybeSingle();
+ if(!isMissingColumn(full.error))return full;
+ return admin.from("tt_approval_settings").select("weekly_overtime_limit_minutes,warning_percent")
+  .eq("organization_id",org).maybeSingle();
+}
 /**
  * Horas confirmadas desde tarjetas, y planeadas desde autorizaciones que
  * todavía no tienen tarjeta en esa fecha. Nunca tratar planes como horas pagadas.
@@ -26,8 +37,7 @@ export async function loadOvertimeMetrics(admin:Admin,org:string,timezone:string
  const end=new Date(Date.parse(start+"T00:00:00Z")+7*86400000).toISOString().slice(0,10);
  const [{data:cfg,error:configError},{data:employees,error:empError},
         {data:cards,error:cardError},{data:planned,error:plannedError}]=await Promise.all([
-  admin.from("tt_approval_settings").select("weekly_overtime_limit_minutes,weekly_overtime_limit_source,warning_percent")
-    .eq("organization_id",org).maybeSingle(),
+  loadApprovalConfig(admin,org),
   admin.from("tt_employees").select("id,display_name").eq("organization_id",org).eq("active",true).limit(2000),
   admin.from("tt_calculated_timecards").select("employee_id,work_date_local,overtime_minutes")
    .eq("organization_id",org).gte("work_date_local",start).lt("work_date_local",end).limit(10000),
@@ -41,7 +51,7 @@ export async function loadOvertimeMetrics(admin:Admin,org:string,timezone:string
  // Tope legal vigente según las fechas de la semana (semanas que cruzan el 1 de enero usan el valor más protector).
  const legal=mexicanWeekLimits(start).doubleOvertimeWeeklyMinutes;
  const override=Number(cfg?.weekly_overtime_limit_minutes??legal);
- const limitMinutes=cfg?.weekly_overtime_limit_source==="ORG_OVERRIDE"?(override===0?0:Math.min(override,legal)):legal;
+ const limitMinutes=(cfg as {weekly_overtime_limit_source?:string}|null)?.weekly_overtime_limit_source==="ORG_OVERRIDE"?(override===0?0:Math.min(override,legal)):legal;
  const warningPercent=Number(cfg?.warning_percent??80);
  const sums=new Map<string,number>(),logged=new Set<string>(),future=new Map<string,number>();
  for(const c of cards??[]){

@@ -150,3 +150,11 @@ test("cron de cobertura y página de cumplimiento usan la fecha del turno y el e
   assert.match(page,/MX_LABOR_LIMIT_SCHEDULE\.map/);
   assert.match(page,/<th>Validación<\/th>/);
 });
+
+test("compatibilidad con despliegue previo a la migración: lectura y guardado toleran la columna ausente", () => {
+  const m = readFileSync(new URL("../lib/time-tracking/overtime-metrics.ts",import.meta.url),"utf8");
+  const r = readFileSync(new URL("../app/api/v1/overtime/settings/route.ts",import.meta.url),"utf8");
+  assert.match(m,/isMissingColumn/); assert.match(m,/42703/); assert.match(m,/PGRST204/);
+  assert.match(r,/isMissingColumn\(error\)\)\(\{data,error\}/);
+  assert.match(r,/upsert\(row,\{onConflict/);
+});
