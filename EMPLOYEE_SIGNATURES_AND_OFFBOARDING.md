@@ -62,9 +62,30 @@ Es firma electrónica **simple**: acredita quién confirmó, cuándo y sobre qu�
 ## Pendientes (no simulados)
 
 1. **Aplicar las migraciones** en QA y repetir las comprobaciones con datos reales; la prueba local usó un esquema mínimo, no el real.
-2. **Recordatorios automáticos** de firmas vencidas: hoy se ve "Vencida" en las pantallas, pero no se envía aviso. Falta conectarlo a las notificaciones.
+2. **Recordatorios por correo/push**: los recordatorios ya existen pero solo por la bandeja de avisos de la app (ver "Recordatorios"). Correo o push serían un canal adicional.
 3. **Firma a varias personas a la vez** (por ejemplo un reglamento para toda la empresa): hoy se pide persona por persona.
 4. **Código por correo y proveedor NOM-151** para subir el valor probatorio.
 5. **Plantillas editables de salida:** las 15 tareas sugeridas viven en `lib/offboarding/policy.ts`; gestión agrega tareas por salida pero no edita la plantilla.
 6. **Textos en EN/PT/FR**, igual que el archivero.
 7. Si Operaciones tiene un flag (`GARCILOGA_OPERATIONS_ENABLED`) para bajas de asientos, el checklist de salida **no** depende de él.
+
+
+## Recordatorios
+
+Canal: bandeja de avisos de la app (`notify_in_app`, categoría "Avisos operativos"), respetando las preferencias de aviso de cada persona. No se creó tabla ni canal nuevo; cada aviso es idempotente por clave, así que repetir o retomar el proceso no duplica nada.
+
+| Cuándo | A quién | Frecuencia |
+|---|---|---|
+| Al pedir la firma o el acuse | Persona | una vez |
+| Con fecha límite: de 2 días antes al día de vencimiento | Persona | una vez |
+| Vencida | Persona | una vez por semana |
+| Vencida | Quien la pidió | una vez |
+| Sin fecha límite | Persona | a los 7, 14 y 21 días (máximo 3) |
+| Al firmar | Quien la pidió | una vez |
+
+Solo generan avisos las solicitudes pendientes y las personas con membresía activa. El aviso lleva solo el título de la solicitud.
+
+- Reglas puras: `lib/employee-documents/signature-reminders.ts`. Envío: `signature-reminders-server.ts`.
+- Proceso diario: `GET /api/cron/document-signature-reminders` (requiere `Authorization: Bearer $CRON_SECRET`), programado en `vercel.json` a las 15:25 UTC.
+- Los avisos al pedir y al firmar son de mejor esfuerzo: si fallan, la operación sigue.
+- Pruebas: `tests/employee-document-signature-reminders.test.mjs` (reglas y contrato). Ejecución real del proceso contra una base: NO EJECUTADO.

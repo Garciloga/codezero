@@ -10,6 +10,8 @@ import {
   parseDueOn, sanitizeMessage, sanitizeTitle, sanitizeTypedName, type SignatureKind, type SignatureStatus,
 } from "./signatures-policy.ts";
 import {isUuid} from "../workspace-sandbox";
+import {doneReminder, newRequestReminder, type ReminderRequest} from "./signature-reminders.ts";
+import {sendReminders} from "./signature-reminders-server.ts";
 
 /** Fecha de hoy en la zona horaria de la empresa (México), formato YYYY-MM-DD. */
 export const todayMx = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/Mexico_City"});
@@ -87,6 +89,9 @@ export async function requestSignature(a: Access, input: {fileId: unknown; kind:
     return fail("SIGNATURE_UNAVAILABLE", 503);
   }
   await logActivity(a, "SIGNATURE_REQUESTED", {fileId: String(full.id)}, {requestId: String(req.id), kind: input.kind, dueOn: due.value, madeVisible: full.visibility !== "EMPLOYEE_VISIBLE"});
+  const notice: ReminderRequest = {id: String(req.id), organizationId: a.actor.org, signerId: a.target.userId, requesterId: a.actor.userId,
+    kind: input.kind, title, status: "PENDING", requestedDay: todayMx(), dueOn: due.value};
+  await sendReminders(a.actor.admin, notice, [newRequestReminder(notice)]); // best-effort: nunca bloquea la solicitud
   return {id: String(req.id)};
 }
 
@@ -114,6 +119,12 @@ export async function completeSignature(a: Access, requestId: unknown, input: {t
     if (m.includes("EMP_DOC_SIGNATURE_NAME_REQUIRED")) return fail("SIGNATURE_NAME_REQUIRED", 422);
     if (m.includes("EMP_DOC_SIGNATURE_NOT_FOUND")) return fail("SIGNATURE_NOT_FOUND", 404);
     return fail("SIGNATURE_UNAVAILABLE", 503);
+  }
+  const {data: who} = await a.actor.admin.from("emp_doc_signature_requests").select("requested_by,title").eq("organization_id", a.actor.org).eq("id", requestId).maybeSingle();
+  if (who?.requested_by && who.requested_by !== a.actor.userId) {
+    const notice: ReminderRequest = {id: requestId, organizationId: a.actor.org, signerId: a.target.userId, requesterId: String(who.requested_by),
+      kind: r.kind as SignatureKind, title: String(who.title), status: "COMPLETED", requestedDay: todayMx(), dueOn: null};
+    await sendReminders(a.actor.admin, notice, [doneReminder(notice)]); // best-effort
   }
   return {id: String(data)};
 }
