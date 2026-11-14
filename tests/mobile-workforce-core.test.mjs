@@ -14,7 +14,7 @@ test('Pocket renders real workday first, then the existing supplemental device t
   assert.ok(modules.includes(title),title);
  assert.match(hub,/Solicitar días/);
  assert.match(hub,/\/time-off\?empresa=/);
- assert.match(modules,/Pendiente de habilitación/);
+ assert.match(modules,/\{id:"docs",name:"Documentos"[^\\n]*href:documentsHref/);
 });
 
 test('Pocket preserves the real tenant-scoped clock and guards leave access',()=>{
