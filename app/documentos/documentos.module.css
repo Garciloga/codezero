@@ -83,6 +83,28 @@
 .log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .log li{display:grid;padding:10px 12px;border-radius:14px;background:var(--soft)}.log small{color:var(--muted)}
 
+/* firmas y acuses */
+.sigList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sigItem{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:20px;min-width:0}
+.sigItem[data-pending="true"]{border-color:color-mix(in srgb,var(--coral) 55%,var(--line));background:color-mix(in srgb,var(--coral) 6%,var(--paper))}
+.sigHead{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+.sigTitle{display:grid;min-width:0;font-weight:750;overflow-wrap:anywhere}.sigTitle small{color:var(--muted);font-weight:500}
+.sigForm{display:grid;gap:10px;padding:12px;border-radius:16px;background:var(--soft)}
+.sigConsent{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;line-height:1.5;min-height:44px}
+.sigConsent input{width:22px;height:22px;accent-color:var(--coral);flex:none;margin-top:2px}
+.field{display:grid;gap:4px;font-size:.85rem;font-weight:700}
+.field select,.field textarea,.field input{font:inherit;font-weight:400;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--paper);color:var(--ink);min-height:44px;min-width:0}
+.field textarea{min-height:76px;resize:vertical}
+.field select:focus-visible,.field textarea:focus-visible,.field input:focus-visible{outline:3px solid color-mix(in srgb,var(--coral) 60%,transparent);outline-offset:2px}
+.formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pillDone{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--good) 16%,var(--paper));color:color-mix(in srgb,var(--good) 80%,var(--ink))}
+.receipt{display:grid;gap:14px}
+.receipt dl{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:8px 16px;margin:0}
+.receipt dt{color:var(--muted);font-size:.85rem}.receipt dd{margin:0;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem}
+.quote{margin:0;padding:12px 14px;border-left:4px solid var(--coral);background:var(--soft);border-radius:0 14px 14px 0;line-height:1.55}
+@media print{.uploadBar,.heroActions,.noPrint{display:none!important}.page{padding:0}.hero{background:none;color:#000;border:1px solid #000}.lead,.eyebrow{color:#000}}
+
 @media (max-width:720px){
   .file{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon main" "meta meta" "tools tools"}
   .fileIcon{grid-area:icon}.fileMain{grid-area:main}.fileMeta{grid-area:meta;justify-content:flex-start}.fileTools{grid-area:tools}
