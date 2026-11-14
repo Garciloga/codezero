@@ -9,6 +9,7 @@ Cada miembro de la empresa tiene un archivero con carpetas y documentos. Sin des
 - **Team leader** (`manager`/`supervisor`): ve y gestiona **solo a su equipo directo** (`organization_memberships.reports_to = su user_id`), sin jerarquía hacia abajo. Ve todo el archivero de la persona, crea carpetas, sube (tope 50 MB), elige visibilidad, bloquea y borra.
 - **Admin** (`owner`/`admin`): lo mismo sobre cualquier persona de su empresa, además de la bitácora.
 - Lo que sube la persona nace visible para ella; lo que sube gestión nace `MANAGEMENT_ONLY` salvo que se publique al subir.
+- **Contratos de RR. HH.** aparecen en la raíz del archivero como carpeta "Contratos (RR. HH.)", **solo lectura**, sin duplicar archivos. Los ve la propia persona y la administración (owner/admin), el mismo criterio de `/api/hr/employee-contracts/document`; el team leader no los ve. La descarga usa esa ruta existente. No se pueden mover, editar ni borrar desde el archivero.
 - Retención: borrado lógico; el archivo físico se conserva hasta 1 año después de la baja de la cuenta de la empresa (ver pendientes).
 
 ## Archivos
@@ -54,7 +55,7 @@ El archivo nunca pasa por el cuerpo de la función (mismo patrón que `lib/mobil
 | Qué | Resultado |
 |---|---|
 | `tsc --noEmit` | PASS |
-| `tests/employee-documents.test.mjs` (19: matriz de permisos, equipo directo sin jerarquía, límites 10/50 MB, firma de bytes, saneado, contrato estático de migración/API/menú) | PASS |
+| `tests/employee-documents.test.mjs` (20: matriz de permisos, equipo directo sin jerarquía, límites 10/50 MB, firma de bytes, saneado, contrato estático de migración/API/menú) | PASS |
 | Sintaxis de la migración (parser de Postgres, 34 sentencias) | PASS |
 | Pruebas de navegación existentes | 40 PASS, 2 FAIL en `tests/navigation-search.test.mjs`; **las mismas 2 fallan sin estos cambios** |
 | Migración aplicada en una base real / pruebas SQL con datos | **NOT RUN** |
@@ -68,5 +69,4 @@ El archivo nunca pasa por el cuerpo de la función (mismo patrón que `lib/mobil
 3. **Antivirus:** no existe; se verifica firma de bytes y tipo, no contenido malicioso.
 4. **Capacidad:** el proyecto de producción está en plan gratuito de Supabase (1 GB de archivos según el plan). Con archivos de hasta 50 MB conviene plan Pro antes de lanzar.
 5. Fuera de la primera versión: solicitudes de documentos, plantillas, e-firma, campos personalizados, vencimientos con alertas (la columna `expires_on` ya existe pero ninguna pantalla la captura todavía), textos en EN/PT/FR.
-6. Contratos de RR. HH. dentro del archivero (solo lectura, sin duplicar archivos): decidido, **no implementado** en esta rama.
-7. Los cajones iniciales sugeridos (`SUGGESTED_FOLDERS` en `policy.ts`) existen como constante pero **no se crean automáticamente**: hoy team leader o admin crean las carpetas que necesiten.
+6. Los cajones iniciales sugeridos (`SUGGESTED_FOLDERS` en `policy.ts`) existen como constante pero **no se crean automáticamente**: hoy team leader o admin crean las carpetas que necesiten.

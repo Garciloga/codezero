@@ -202,3 +202,20 @@ test("páginas: equipo solo para gestión y 404 si no hay acceso", () => {
 test("no hay un archivo de migración duplicado para el archivero", () => {
   assert.equal(readdirSync(new URL("../supabase/migrations", import.meta.url)).filter(f => /employee_documents/.test(f)).length, 1);
 });
+
+test("contratos de RR. HH. en el archivero: solo lectura, solo la persona y administración, sin duplicar archivos", () => {
+  const src = read("lib/employee-documents/server.ts");
+  assert.match(src, /async function loadContractDocs/);
+  assert.match(src, /a\.scope === "SELF" \|\| \(a\.scope === "ADMIN" && isAdmin\)/); // el team leader no los ve
+  assert.match(src, /from\("hr_employee_contracts"\)\.select\("id"\)/);
+  assert.match(src, /from\("hr_employee_contract_documents"\)\.select\("id,filename,byte_size,created_at"\)/);
+  // Nunca se escribe en las tablas ni en el bucket de RR. HH. desde el archivero.
+  assert.doesNotMatch(src, /from\("hr_employee_contract[^"]*"\)\.(insert|update|delete|upsert)/);
+  assert.doesNotMatch(src, /storage\.from\("hr-employee-contracts"\)/);
+  assert.match(src, /contracts === null\) return \{error: "ARCHIVE_UNAVAILABLE"\}/); // falla cerrado
+  const ui = read("app/documentos/archive-client.tsx");
+  assert.match(ui, /\/api\/hr\/employee-contracts\/document\?organizationId=/); // descarga por la ruta existente y autorizada
+  assert.match(ui, /Solo lectura · RR\. HH\./);
+  assert.match(ui, /!inContracts && <form/); // sin crear carpetas ni subir dentro de contratos
+  assert.match(ui, /can\.upload && !inContracts/);
+});

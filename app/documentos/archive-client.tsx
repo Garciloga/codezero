@@ -20,7 +20,8 @@ const ACCEPT = ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.heic,.heif";
 
 export function ArchiveClient({org, archive}: Props) {
   const router = useRouter();
-  const {owner, scope, folders, files, can} = archive;
+  const {owner, scope, folders, files, contracts, can} = archive;
+  const CONTRACTS = "__contracts";
   const management = scope === "ADMIN" || scope === "MANAGER";
   const [current, setCurrent] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -32,8 +33,9 @@ export function ArchiveClient({org, archive}: Props) {
 
   const byId = useMemo(() => new Map(folders.map(f => [f.id, f])), [folders]);
   const trail = useMemo(() => { const out: typeof folders = []; let c = current; while (c) { const f = byId.get(c); if (!f) break; out.unshift(f); c = f.parent_id; } return out; }, [current, byId]);
-  const subfolders = folders.filter(f => f.parent_id === current);
-  const here = files.filter(f => f.folder_id === current);
+  const inContracts = current === CONTRACTS;
+  const subfolders = inContracts ? [] : folders.filter(f => f.parent_id === current);
+  const here = inContracts ? [] : files.filter(f => f.folder_id === current);
   const countIn = (id: string) => files.filter(f => f.folder_id === id).length + folders.filter(f => f.parent_id === id).length;
 
   async function call(url: string, method: string, body: Record<string, unknown>) {
@@ -100,10 +102,37 @@ export function ArchiveClient({org, archive}: Props) {
     <section className={s.panel} aria-label="Carpetas y documentos">
       <nav className={s.crumbs} aria-label="Ruta de carpetas">
         <button type="button" onClick={() => setCurrent(null)} className={current === null ? s.crumbNow : s.crumb}>Archivero</button>
+        {inContracts && <span><ChevronRight size={14} aria-hidden="true"/><span className={s.crumbNow}>Contratos (RR. HH.)</span></span>}
         {trail.map(f => <span key={f.id}><ChevronRight size={14} aria-hidden="true"/><button type="button" onClick={() => setCurrent(f.id)} className={f.id === current ? s.crumbNow : s.crumb}>{f.name}</button></span>)}
       </nav>
 
       {status && <p role={status.kind === "error" ? "alert" : "status"} className={status.kind === "error" ? s.bad : s.ok}>{status.text}</p>}
+
+      {current === null && contracts.length > 0 && <ul className={s.drawers}>
+        <li className={s.drawer}>
+          <button type="button" className={s.drawerOpen} onClick={() => setCurrent(CONTRACTS)}>
+            <span className={s.drawerIcon} aria-hidden="true"><Lock size={20}/></span>
+            <span><b>Contratos (RR. HH.)</b><small>{contracts.length} documento{contracts.length === 1 ? "" : "s"} · solo lectura</small></span>
+          </button>
+        </li>
+      </ul>}
+
+      {inContracts && <>
+        <p className={s.muted}>Estos contratos los administra Recursos Humanos. Aquí solo se consultan y se descargan; no se pueden mover, editar ni eliminar.</p>
+        <ul className={s.files}>
+          {contracts.map(c => <li key={c.id} className={s.file}>
+            <span className={s.fileIcon} aria-hidden="true"><FileText size={20}/></span>
+            <span className={s.fileMain}>
+              <a className={s.fileName} href={"/api/hr/employee-contracts/document?organizationId=" + encodeURIComponent(org) + "&documentId=" + encodeURIComponent(c.id)}>{c.filename}</a>
+              <small>{fmtSize(c.byte_size)} · {fmtDate(c.created_at)}</small>
+            </span>
+            <span className={s.fileMeta}><span className={s.pillLock}><Lock size={13}/> Solo lectura · RR. HH.</span></span>
+            <span className={s.fileTools}>
+              <a className={s.iconBtn} aria-label={"Descargar " + c.filename} href={"/api/hr/employee-contracts/document?organizationId=" + encodeURIComponent(org) + "&documentId=" + encodeURIComponent(c.id)}><Download size={16}/></a>
+            </span>
+          </li>)}
+        </ul>
+      </>}
 
       {subfolders.length > 0 && <ul className={s.drawers}>
         {subfolders.map(f => <li key={f.id} className={s.drawer}>
@@ -118,7 +147,7 @@ export function ArchiveClient({org, archive}: Props) {
         </li>)}
       </ul>}
 
-      {can.manageFolders && <form className={s.inlineForm} onSubmit={e => { e.preventDefault(); if (folderName.trim()) createFolder(); }}>
+      {can.manageFolders && !inContracts && <form className={s.inlineForm} onSubmit={e => { e.preventDefault(); if (folderName.trim()) createFolder(); }}>
         <label className={s.srOnly} htmlFor="folder-name">Nombre de la nueva carpeta</label>
         <input id="folder-name" className={s.input} value={folderName} maxLength={80} onChange={e => setFolderName(e.target.value)} placeholder={current ? "Nueva subcarpeta" : "Nueva carpeta"}/>
         <button type="submit" className={s.btnGhost} disabled={busy || !folderName.trim()}><FolderPlus size={16}/> Crear carpeta</button>
@@ -131,7 +160,7 @@ export function ArchiveClient({org, archive}: Props) {
         <button type="button" className={s.linkBtn} onClick={() => setSelected(new Set())}>Limpiar</button>
       </div>}
 
-      {!here.length
+      {inContracts ? null : !here.length
         ? <div className={s.empty}><FileText size={22} aria-hidden="true"/><p>{current ? "Esta carpeta aún no tiene documentos." : "Aún no hay documentos aquí."}</p>{can.upload && <p className={s.muted}>Sube el primero con el botón de abajo.</p>}</div>
         : <ul className={s.files}>
             {here.map(f => <li key={f.id} className={s.file}>
@@ -156,7 +185,7 @@ export function ArchiveClient({org, archive}: Props) {
           </ul>}
     </section>
 
-    {can.upload && <div className={s.uploadBar}>
+    {can.upload && !inContracts && <div className={s.uploadBar}>
       <div className={s.uploadInner}>
         <input ref={input} id="doc-upload" type="file" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>
         <label htmlFor="doc-upload" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ? "Subiendo…" : "Subir documentos"}</label>

@@ -71,8 +71,10 @@ export type FileRow = {
   uploaded_by_role: "EMPLOYEE" | "MANAGER" | "ADMIN"; visibility: Visibility; locked: boolean; note: string | null;
   expires_on: string | null; created_at: string;
 };
+/** Contrato de RR. HH. mostrado en solo lectura; el archivo vive en su bucket y se descarga por su propia ruta. */
+export type ContractDoc = {id: string; filename: string; byte_size: number; created_at: string};
 export type ArchiveView = {
-  owner: {userId: string; displayName: string}; scope: Scope; folders: FolderRow[];
+  owner: {userId: string; displayName: string}; scope: Scope; folders: FolderRow[]; contracts: ContractDoc[];
   files: (FileRow & {uploadedByName: string; canDelete: boolean})[];
   can: {upload: boolean; manageFolders: boolean; setVisibility: boolean; lock: boolean; maxUploadBytes: number};
 };
@@ -80,16 +82,35 @@ export type ArchiveView = {
 const FILE_COLUMNS = "id,folder_id,filename,mime_type,byte_size,uploaded_by,uploaded_by_role,visibility,locked,note,expires_on,created_at";
 const LIST_LIMIT = 2000;
 
+/**
+ * Contratos de RR. HH. de la persona, solo lectura y sin duplicar archivos. Mismo criterio que
+ * /api/hr/employee-contracts/document: solo la propia persona y la administración (owner/admin).
+ * El team leader NO los ve aquí, igual que no los ve en RR. HH. Falla cerrado (error => lista vacía y se avisa).
+ */
+async function loadContractDocs(a: Access): Promise<ContractDoc[] | null> {
+  const isAdmin = a.actor.role === "owner" || a.actor.role === "admin";
+  if (!(a.scope === "SELF" || (a.scope === "ADMIN" && isAdmin))) return [];
+  const {data: contracts, error} = await a.actor.admin.from("hr_employee_contracts").select("id")
+    .eq("organization_id", a.actor.org).eq("user_id", a.target.userId).limit(200);
+  if (error) return null;
+  if (!contracts?.length) return [];
+  const {data: docs, error: docsError} = await a.actor.admin.from("hr_employee_contract_documents").select("id,filename,byte_size,created_at")
+    .eq("organization_id", a.actor.org).in("contract_id", contracts.map(c => c.id)).order("created_at", {ascending: false}).limit(500);
+  if (docsError) return null;
+  return (docs ?? []).map(d => ({id: String(d.id), filename: String(d.filename), byte_size: Number(d.byte_size), created_at: String(d.created_at)}));
+}
+
 /** Archivero de una persona, ya filtrado por lo que este actor puede ver. Falla cerrado ante error o truncado. */
 export async function loadArchive(access: Access): Promise<ArchiveView | {error: string}> {
   const {actor, scope, target, policyActor} = access;
-  const [folders, files] = await Promise.all([
+  const [folders, files, contracts] = await Promise.all([
     actor.admin.from("emp_doc_folders").select("id,parent_id,name,sort_order,created_at").eq("organization_id", actor.org)
       .eq("owner_user_id", target.userId).is("archived_at", null).order("sort_order").order("name").limit(LIST_LIMIT),
     actor.admin.from("emp_doc_files").select(FILE_COLUMNS).eq("organization_id", actor.org)
       .eq("owner_user_id", target.userId).is("deleted_at", null).order("created_at", {ascending: false}).limit(LIST_LIMIT),
+    loadContractDocs(access),
   ]);
-  if (folders.error || files.error) return {error: "ARCHIVE_UNAVAILABLE"};
+  if (folders.error || files.error || contracts === null) return {error: "ARCHIVE_UNAVAILABLE"};
   if ((folders.data?.length ?? 0) >= LIST_LIMIT || (files.data?.length ?? 0) >= LIST_LIMIT) return {error: "ARCHIVE_TOO_LARGE"};
   const visible = ((files.data ?? []) as FileRow[]).filter(f =>
     canSeeFile(scope, policyActor, {uploadedBy: f.uploaded_by, visibility: f.visibility, locked: f.locked}));
@@ -103,7 +124,7 @@ export async function loadArchive(access: Access): Promise<ArchiveView | {error:
   }
   return {
     owner: {userId: target.userId, displayName: target.displayName}, scope,
-    folders: (folders.data ?? []) as FolderRow[],
+    folders: (folders.data ?? []) as FolderRow[], contracts,
     files: visible.map(f => ({
       ...f, uploadedByName: names.get(f.uploaded_by) ?? "—",
       canDelete: canDeleteFile(scope, policyActor, {uploadedBy: f.uploaded_by, visibility: f.visibility, locked: f.locked}),
