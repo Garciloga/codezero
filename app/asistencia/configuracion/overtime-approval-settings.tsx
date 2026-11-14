@@ -5,7 +5,7 @@ import s from "../asistencia.module.css";
 
 export type ApprovalSettings={
  overtime_stages:string[];leave_stages:string[]|null;
- weekly_overtime_limit_minutes:number;warning_percent:number;
+ weekly_overtime_limit_minutes:number;weekly_overtime_limit_source?:"LEGAL_SCHEDULE"|"ORG_OVERRIDE";warning_percent:number;
 };
 type Member={user_id:string;display_name:string|null;role:string};
 const EMPTY="NONE",LEGACY="LEGACY";
@@ -33,6 +33,7 @@ export function OvertimeApprovalSettings({organizationId,members,initial}:{
  organizationId:string;members:Member[];initial:ApprovalSettings|null;
 }){
  const [limit,setLimit]=useState(String((initial?.weekly_overtime_limit_minutes??540)/60));
+ const [followLegal,setFollowLegal]=useState((initial?.weekly_overtime_limit_source??"LEGAL_SCHEDULE")==="LEGAL_SCHEDULE");
  const [warning,setWarning]=useState(String(initial?.warning_percent??80));
  const [ot,setOt]=useState<string[]>(Array.from({length:3},(_,i)=>(initial?.overtime_stages??["HR_ADMIN"])[i]??EMPTY));
  const [leave,setLeave]=useState<string[]>([...(initial?.leave_stages??[LEGACY]),EMPTY,EMPTY].slice(0,3));
@@ -61,7 +62,8 @@ export function OvertimeApprovalSettings({organizationId,members,initial}:{
   }
   setPending(true);
   const r=await postJson("/api/v1/overtime/settings",{
-   organizationId,overtimeStages,leaveStages,weeklyLimitMinutes,warningPercent
+   organizationId,overtimeStages,leaveStages,weeklyLimitMinutes,warningPercent,
+   weeklyLimitSource:followLegal?"LEGAL_SCHEDULE":"ORG_OVERRIDE"
   });
   setPending(false);
   setMessage(r.ok?"Flujos y alertas guardados. Solo aplican a solicitudes nuevas.":r.data?.detail as string||explain(r.code));
@@ -73,6 +75,7 @@ export function OvertimeApprovalSettings({organizationId,members,initial}:{
    <label>Tope de alerta de horas extra por semana
     <span className={s.row}><input className={s.input} type="number" min="0" max="168" step="0.25" value={limit} onChange={e=>setLimit(e.target.value)} /> <span className={s.muted}>h (0 = alertas desactivadas)</span></span>
    </label>
+   <label className={s.row}><input type="checkbox" checked={followLegal} onChange={e=>setFollowLegal(e.target.checked)} /> Seguir el tope legal vigente por fecha (9 h en 2026–2027 hasta 12 h en 2030; umbrales por validar con abogado laboral). Si lo desmarcas, el valor de arriba solo puede ser más estricto.</label>
    <label>Alertar al alcanzar
     <span className={s.row}><input className={s.input} type="number" min="50" max="99" step="1" value={warning} onChange={e=>setWarning(e.target.value)} /> <span className={s.muted}>% del tope semanal</span></span>
    </label>
