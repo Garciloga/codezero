@@ -158,3 +158,23 @@ test("compatibilidad con despliegue previo a la migración: lectura y guardado t
   assert.match(r,/isMissingColumn\(error\)\)\(\{data,error\}/);
   assert.match(r,/upsert\(row,\{onConflict/);
 });
+
+import { upcomingMxLimitChange } from "../lib/time-tracking/mx-compliance.ts";
+
+test("aviso del 1 de enero: aparece 60 días antes y 45 después, solo cuando el tope baja", () => {
+  const n = upcomingMxLimitChange("2026-11-14");
+  assert.equal(n.effectiveFrom, "2027-01-01"); assert.equal(n.fromOrdinaryHours, 48); assert.equal(n.toOrdinaryHours, 46); assert.equal(n.daysUntil, 48);
+  assert.match(n.message, /no ajusta tarifas ni sueldos automáticamente/); assert.match(n.message, /por validar con abogado laboral/);
+  assert.equal(upcomingMxLimitChange("2026-11-01"), null, "62 días antes: aún no");
+  assert.equal(upcomingMxLimitChange("2026-11-02").daysUntil, 60, "límite inclusivo");
+  assert.equal(upcomingMxLimitChange("2027-01-01").daysUntil, 0);
+  assert.ok(upcomingMxLimitChange("2027-02-15"), "45 días después: aún");
+  assert.equal(upcomingMxLimitChange("2027-02-16"), null);
+  assert.equal(upcomingMxLimitChange("2029-12-20").toOrdinaryHours, 40);
+  assert.equal(upcomingMxLimitChange("2030-12-20"), null, "2031 no baja más");
+  assert.equal(upcomingMxLimitChange("2026-07-01"), null);
+  assert.throws(() => upcomingMxLimitChange("2026-13-01"), /INVALID_LOCAL_DATE/);
+  const page = readFileSync(new URL("../app/asistencia/cumplimiento/page.tsx",import.meta.url),"utf8");
+  const cfg = readFileSync(new URL("../app/asistencia/configuracion/page.tsx",import.meta.url),"utf8");
+  assert.match(page, /isAdmin \? upcomingMxLimitChange/); assert.match(cfg, /limitNotice/);
+});

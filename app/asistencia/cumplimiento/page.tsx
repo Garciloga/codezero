@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
-import { mexicanLaborLimits, mexicanWeekLimits, MX_LIMITS_VALIDATION_LABEL, MX_LABOR_LIMIT_SCHEDULE } from "../../../lib/time-tracking/mx-compliance";
+import { mexicanLaborLimits, mexicanWeekLimits, MX_LIMITS_VALIDATION_LABEL, MX_LABOR_LIMIT_SCHEDULE, upcomingMxLimitChange } from "../../../lib/time-tracking/mx-compliance";
 import { ComplianceControls } from "./controls";
 import s from "../asistencia.module.css";
 
@@ -32,6 +32,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
   const isAccepted = Boolean(notice && (myAcknowledgements ?? []).some(x=>x.notice_id === notice.id));
   const acceptedIds = new Set((acknowledgements ?? []).map(x=>x.employee_id));
   const acceptedActive = (employees ?? []).filter(e=>acceptedIds.has(e.id)).length;
+  const limitNotice = isAdmin ? upcomingMxLimitChange(new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())) : null;
   const currentYear = Number(new Intl.DateTimeFormat("en-US",{timeZone,year:"numeric"}).format(new Date()));
   const weekStartsOn = settings?.week_starts_on ?? 1;
   const grouped = new Map<string,{employeeId:string;weekStart:string;minutes:number;review:number}>();
@@ -61,6 +62,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
         </p>
       </section>
 
+      {limitNotice && <section className={s.panel} role="status"><h2>Acción requerida: tarifas y sueldos</h2><p>{limitNotice.message}</p></section>}
       <section className={s.panel}>
         <h2>Calendario legal mexicano</h2>
         <p className={s.muted}>Reducción gradual según la reforma publicada el 1 de mayo de 2026. Los cálculos se hacen según la fecha local de cada turno. Configuraciones empresariales más protectoras se conservan.</p>
