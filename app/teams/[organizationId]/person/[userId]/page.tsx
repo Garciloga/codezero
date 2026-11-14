@@ -136,6 +136,9 @@ export default async function PersonPage({
             <Link prefetch={false} className="btn secondary" href={base+'/person/'+encodeURIComponent(userId)+'/contracts'}>
               <FileText size={16}/> Abrir contratos y documentos
             </Link>
+            {attendanceScope&&<Link prefetch={false} className="btn secondary" href={'/documentos/persona/'+encodeURIComponent(userId)+'?empresa='+encodeURIComponent(organizationId)}>
+              <FileText size={16}/> Abrir archivero de documentos
+            </Link>}
           </div>
         </section>
         {attendanceEmployeeId&&<section id="asistencia" className={styles.moduleSection} aria-label="Asistencia">

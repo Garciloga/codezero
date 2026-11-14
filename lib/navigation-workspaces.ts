@@ -187,6 +187,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Incorporación 30/60/90',base+'/onboarding','person'),
     ...(c.performance?[item('Evaluación 360°','/desempeno','review')]:[]),
     ...(c.timeTracking?[item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org??''),'clock'),item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org??''),'clock'),item('Time Off · Vacaciones y ausencias','/time-off?empresa='+encodeURIComponent(org??''),'clock')]:[]),
+    ...(org?[item('Documentos del equipo','/documentos/equipo?empresa='+encodeURIComponent(org),'review')]:[]),
     ...(c.advanced?[
       item('Reuniones One-on-One',base+'/one-on-ones','messages'),
       item('Proyectos empresariales',base+'/enterprise-projects','approval'),
@@ -240,6 +241,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    item('Mis competencias','/competencies','competency'),
    ...(org&&c.performance?[item('Mi desempeño y carrera','/desempeno','competency')]:[]),
    ...(org&&c.timeTracking?[item('Mi asistencia · Clock In','/asistencia?empresa='+encodeURIComponent(org??''),'clock'),item('Time Off · Mis vacaciones','/time-off?empresa='+encodeURIComponent(org??''),'clock')]:[]),
+   ...(org?[item('Mis documentos','/documentos?empresa='+encodeURIComponent(org),'passport')]:[]),
    ...(c.roleTraining?[item('Mapa de carrera','/role-training/career-map'+(org?'?organization_id='+encodeURIComponent(org??''):''),'map')]:[]),
    ...(org&&c.roleTraining?[item('Movilidad profesional','/growth/mobility','map')]:[]),
    item('Mi pasaporte','/pasaporte','passport'),
