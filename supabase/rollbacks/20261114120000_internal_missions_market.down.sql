@@ -6,11 +6,11 @@ drop function if exists public.apply_organization_challenge(uuid,uuid,uuid,text)
 drop function if exists public.save_organization_challenge(uuid,uuid,uuid,integer,text,text,text,text,text[],integer,boolean,timestamptz,text,text);
 drop function if exists public.mission_active_count(uuid,uuid);
 drop table if exists public.organization_challenge_applications;
--- Las filas de auditoría de acciones de misión se eliminan para poder restaurar la restricción original.
-delete from public.organization_challenge_audit where action in ('apply','apply_withdraw','select','reject_applicant','accept_delivery');
+-- La auditoría es append-only: se conservan las acciones históricas incluso al revertir el módulo.
 alter table public.organization_challenge_audit drop constraint if exists organization_challenge_audit_action_check;
 alter table public.organization_challenge_audit add constraint organization_challenge_audit_action_check
- check(action in ('create','update','open','close','invite','accept','decline','withdraw','recognize'));
+ check(action in ('create','update','open','close','invite','accept','decline','withdraw','recognize',
+  'apply','apply_withdraw','select','reject_applicant','accept_delivery'));
 alter table public.organization_challenge_participants
  drop constraint if exists participant_delivery_pair, drop constraint if exists participant_delivery_requires_accepted,
  drop column if exists delivery_accepted_at, drop column if exists delivery_accepted_by;
