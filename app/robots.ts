@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://codezero-nine.vercel.app";
+  // Canonical public origin, independent of Preview environment variables.
+  const base = "https://garciloga.com";
   return {
     rules: {
       userAgent: "*",
