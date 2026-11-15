@@ -9,7 +9,7 @@ export type LearnedSiteModel = {
   pageLines?:Map<string,{title:string;lines:string[]}>;
 };
 export declare const PRICE_INTENT:RegExp;
-/** DRAFT Spanish wording, pending the owner's approval of the exact text. */
+/** Owner-approved Spanish wording (2026-11-15); EN/PT/FR pending review. */
 export declare const NO_PUBLISHED_PRICE:string;
 export declare function asksForPrice(question:unknown):boolean;
 export declare function statesPrice(text:unknown):boolean;

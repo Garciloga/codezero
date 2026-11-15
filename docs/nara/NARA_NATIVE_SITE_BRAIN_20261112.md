@@ -264,7 +264,7 @@ La RPC sí está en el repo (`supabase/migrations/20261112203000_nara_native_sit
 
 ### P1
 7. Multi-pasaje solo con intención detectada (`answerMode`): `list` continúa con las líneas siguientes de la misma página en orden de documento (≤ 900 caracteres; una línea idéntica a otra ya mostrada no se repite) y `multi_entity` devuelve un bloque literal por entidad nombrada, cada uno con su fuente (`segments`). Por defecto sigue siendo un solo extracto.
-8. Modo «sin precio publicado» (`answerMode: no_published_price`): frase fija + extracto descriptivo como contexto. **Texto en borrador, pendiente de aprobación del propietario:** «No hay un precio publicado para esto en las páginas públicas de Garciloga.» Solo ES; EN/PT/FR pendientes.
+8. Modo «sin precio publicado» (`answerMode: no_published_price`): frase fija + extracto descriptivo como contexto. **Texto aprobado por el propietario (2026-11-15):** «No hay un precio publicado para esto en las páginas públicas de Garciloga.» Solo ES; EN/PT/FR pendientes.
 
 ### P2
 9. Banco de casos: `expectedAnswerContains` en los 17 casos que no lo tenían (11 del banco principal, 6 del independiente) y 11 casos nuevos. La evaluación añade `incomplete` (listas: `expectedAnswerContainsAll` y número de elementos pedido; precios: cifra publicada o aviso esperado con `expectedNoPublishedPrice`) y `reason` por fallo.
@@ -278,8 +278,9 @@ La RPC sí está en el repo (`supabase/migrations/20261112203000_nara_native_sit
 
 ### Medición con el índice real de QA (31 páginas, lectura SELECT, 2026-11-15)
 - Banco principal revisado: **48/48 (100 %)**, 0 respuestas inventadas, 0 incompletas. Con el banco endurecido y antes de los ajustes daba 44/48.
-- `form-09` (instalar la app de Android) sigue con `reviewed: false`: `/descargas` aún no está en el índice de QA y hoy la respuesta sale de `/soluciones`. Con una simulación del texto de la página **(aproximación hecha desde el código fuente, no desde el índice real)** la respuesta sale de `/descargas` con los dos pasos de instalación.
+- `form-09` (instalar la app de Android) pasa a `reviewed: true`. Se verificó con el HTML real de `/descargas` servido por el Preview de esta rama (`codezero-3a2dlr4td-codezerov1.vercel.app`, lectura vía Vercel), procesado por el extractor real `extractPage`: la respuesta sale de `/descargas` en modo `steps`, con «Instalar Garciloga desde el navegador». Con esas 32 páginas, el banco completo da 49/49. **En el índice de QA (31 páginas) este caso fallará hasta re-sincronizar con el sitemap que incluye `/descargas`.**
+- El sitemap del Preview de esta rama ya lista `https://garciloga.com/descargas`.
 - Banco independiente (no revisado): 16/17; el único fallo, `ho-16`, ya era un falso positivo antes de este bloque.
 
 ### Pendiente
-Despliegue del sitemap con `/descargas`, re-sync QA (32 páginas), «Medir calidad y lagunas» con los casos nuevos, re-prueba de las 11 preguntas reales en el Preview y aprobación explícita del texto de «sin precio publicado».
+Despliegue del sitemap con `/descargas`, re-sync QA (32 páginas), «Medir calidad y lagunas» con los casos nuevos, re-prueba de las 11 preguntas reales en el Preview y las versiones EN/PT/FR de los textos nuevos.

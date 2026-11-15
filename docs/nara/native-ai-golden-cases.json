@@ -537,13 +537,13 @@
   "module": "formacion",
   "question": "¿Cómo se instala la app de Android?",
   "publicOnly": true,
-  "reviewed": false,
+  "reviewed": true,
   "reviewedBy": "owner",
   "reviewedAt": "2026-11-15",
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/descargas",
   "expectedAnswerContains": "Instalar Garciloga desde el navegador",
-  "provisionalReason": "Requires /descargas in the production sitemap plus a re-sync; the answer passage is not verified yet."
+  "verifiedAgainst": "Preview HTML of /descargas (branch fix/nara-respuestas-precisas) through extractPage; requires QA re-sync to pass on the index."
  },
  {
   "id": "prod-07",
