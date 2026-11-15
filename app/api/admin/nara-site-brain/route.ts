@@ -199,7 +199,7 @@ export async function POST(req:Request){
   if(!selected.length)return respond({source:'https://garciloga.com',
     discovered:discovered.length,indexed:0,failures:0,nextOffset:null,batchFinished:true,fullCoverageVerified:false});
   let scan;
-  try{scan=await syncPublicGarcilogaUrls(selected);}
+  try{scan=await syncPublicGarcilogaUrls(selected,{timeoutMs:9000});}
   catch{return respond({error:'STORAGE_OR_SYNC_UNAVAILABLE',complete:false},503);}
   const nextOffset=offset+selected.length;
   return respond({
