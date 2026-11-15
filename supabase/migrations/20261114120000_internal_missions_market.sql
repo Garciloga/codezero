@@ -48,6 +48,9 @@ create table public.organization_challenge_applications (
  check((status in ('selected','declined'))=(decided_at is not null and decided_by is not null))
 );
 create index organization_challenge_applications_user on public.organization_challenge_applications(organization_id,user_id,status);
+-- Cover both foreign keys so deletes/updates on the parent rows do not scan the applications table.
+create index organization_challenge_applications_challenge_org on public.organization_challenge_applications(challenge_id,organization_id);
+create index organization_challenge_applications_decided_by on public.organization_challenge_applications(decided_by);
 
 alter table public.organization_challenge_applications enable row level security;
 revoke all on public.organization_challenge_applications from public,anon,authenticated;
