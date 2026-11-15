@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {ALL_MISSION_ERRORS, MISSION_ACTIVE_LIMIT, RUBRIC_CRITERIA, applicationSummary, applyState, decodeMissionForm, internalMissionsEnabled, missionError, missionRpc, missionStage} from '../lib/evolution/mission-market.ts';
+import {missionCopy} from '../lib/localization/mission-market.ts';
+
+const ORG = '00000000-0000-4000-8000-0000000000a1', ID = '00000000-0000-4000-8000-0000000000b1', USER = '00000000-0000-4000-8000-000000000003', ACTOR = '00000000-0000-4000-8000-000000000002';
+const form = (o) => ({get: k => (Array.isArray(o[k]) ? o[k][0] : o[k]), getAll: k => (o[k] === undefined ? [] : Array.isArray(o[k]) ? o[k] : [o[k]])});
+const save = (o = {}) => form({organization_id: ORG, action: 'save', revision: '0', title: 'Propuesta para cliente', brief: 'Preparar la propuesta comercial', activity: 'proj-1', competencies: ['planning'], max: '3', ...o});
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+test('the module is off by default and only the explicit flag turns it on', () => {
+  assert.equal(internalMissionsEnabled({}), false);
+  assert.equal(internalMissionsEnabled({CODEZERO_INTERNAL_MISSIONS: '0'}), false);
+  assert.equal(internalMissionsEnabled({CODEZERO_INTERNAL_MISSIONS: 'true'}), false);
+  assert.equal(internalMissionsEnabled({CODEZERO_INTERNAL_MISSIONS: '1'}), true);
+  assert.equal(internalMissionsEnabled({CODEZERO_EVOLUTION_CHALLENGES: '1'}), false, 'the challenge-bank flag must not enable missions');
+});
+
+test('decoding: valid actions are accepted and bounded', () => {
+  const s = decodeMissionForm(save({context: 'Cliente real, sin datos personales', mode: 'apply'}));
+  assert.equal(s.action, 'save'); assert.equal(s.mode, 'apply'); assert.equal(s.context, 'Cliente real, sin datos personales'); assert.equal(s.input.activity, 'proj-1');
+  assert.equal(decodeMissionForm(save()).mode, 'apply', 'default mode is apply');
+  assert.equal(decodeMissionForm(save({mode: 'invite'})).mode, 'invite');
+  assert.deepEqual(decodeMissionForm(form({organization_id: ORG, action: 'apply', id: ID, motivation: 'Quiero practicar planeación'})), {action: 'apply', organizationId: ORG, id: ID, motivation: 'Quiero practicar planeación'});
+  assert.deepEqual(decodeMissionForm(form({organization_id: ORG, action: 'withdraw_application', id: ID})), {action: 'withdraw_application', organizationId: ORG, id: ID});
+  assert.deepEqual(decodeMissionForm(form({organization_id: ORG, action: 'decide', id: ID, user: USER, decision: 'select'})), {action: 'decide', organizationId: ORG, id: ID, user: USER, decision: 'select'});
+  assert.deepEqual(decodeMissionForm(form({organization_id: ORG, action: 'accept_delivery', id: ID, user: USER})), {action: 'accept_delivery', organizationId: ORG, id: ID, user: USER});
+  assert.equal(decodeMissionForm(form({organization_id: ORG, action: 'open', id: ID, revision: '2'})).action, 'open');
+  assert.equal(decodeMissionForm(form({organization_id: ORG, action: 'close', id: ID, revision: '3'})).revision, 3);
+});
+
+test('decoding: anything unexpected becomes null (400)', () => {
+  const bad = [
+    save({mode: 'open'}), save({context: 'x'.repeat(2001)}), save({context: 'hola <script>'}), save({context: 'a\u0000b'}), save({title: 'ab'}), save({max: '0'}), save({competencies: []}),
+    form({organization_id: 'nope', action: 'apply', id: ID, motivation: 'Quiero practicar planeación'}),
+    form({organization_id: ORG, action: 'apply', id: ID, motivation: 'corto'}),
+    form({organization_id: ORG, action: 'apply', id: ID, motivation: 'x'.repeat(501)}),
+    form({organization_id: ORG, action: 'apply', id: 'not-a-uuid', motivation: 'Quiero practicar planeación'}),
+    form({organization_id: ORG, action: 'apply', id: ID, motivation: '<b>Quiero practicar</b>'}),
+    form({organization_id: ORG, action: 'decide', id: ID, user: USER, decision: 'maybe'}),
+    form({organization_id: ORG, action: 'decide', id: ID, user: 'x', decision: 'select'}),
+    form({organization_id: ORG, action: 'accept_delivery', id: ID}),
+    form({organization_id: ORG, action: 'recognize', id: ID, user: USER}),
+    form({organization_id: ORG, action: 'invite', id: ID}),
+    form({organization_id: ORG}),
+  ];
+  bad.forEach((f, i) => assert.equal(decodeMissionForm(f), null, 'case ' + i));
+});
+
+test('RPC mapping: the actor is the verified session, never a form field', () => {
+  assert.throws(() => missionRpc('not-a-uuid', {action: 'apply', organizationId: ORG, id: ID, motivation: 'Quiero practicar planeación'}), /FORBIDDEN/);
+  const spoof = decodeMissionForm(form({organization_id: ORG, action: 'decide', id: ID, user: USER, decision: 'select', actor: '00000000-0000-4000-8000-0000000000ff', p_actor: 'x'}));
+  const r = missionRpc(ACTOR, spoof);
+  assert.equal(r.fn, 'decide_organization_challenge_application'); assert.equal(r.args.p_actor, ACTOR);
+  assert.deepEqual(r.args, {p_actor: ACTOR, p_org: ORG, p_id: ID, p_user: USER, p_decision: 'select'});
+  assert.equal(missionRpc(ACTOR, {action: 'apply', organizationId: ORG, id: ID, motivation: 'm'.repeat(12)}).fn, 'apply_organization_challenge');
+  assert.equal(missionRpc(ACTOR, {action: 'withdraw_application', organizationId: ORG, id: ID}).fn, 'withdraw_organization_challenge_application');
+  assert.equal(missionRpc(ACTOR, {action: 'accept_delivery', organizationId: ORG, id: ID, user: USER}).fn, 'accept_mission_delivery');
+  const o = missionRpc(ACTOR, {action: 'open', organizationId: ORG, id: ID, revision: 1});
+  assert.equal(o.fn, 'set_organization_challenge_status'); assert.equal(o.args.p_status, 'open');
+  const sv = missionRpc(ACTOR, decodeMissionForm(save({context: 'Cliente real', mode: 'apply'})));
+  assert.equal(sv.fn, 'save_organization_challenge'); assert.equal(sv.args.p_application_mode, 'apply'); assert.equal(sv.args.p_real_context, 'Cliente real');
+  assert.equal(sv.args.p_actor, ACTOR); assert.equal(sv.args.p_activity, 'proj-1'); assert.equal(sv.args.p_max, 3);
+});
+
+const sub = (user, at, key = 'proj-1') => ({user_id: user, activity_key: key, created_at: at});
+const rev = (user, source, at, errors = [], key = 'proj-1') => ({user_id: user, activity_key: key, review_source: source, critical_errors: errors, observed_at: at});
+const stage = (o = {}) => missionStage({userId: USER, activityKey: 'proj-1', assignedAt: '2026-11-10T10:00:00Z', deliveryAcceptedAt: null, submissions: [], history: [], ...o});
+
+test('stages keep presented, completed and validated apart (activity is not competence)', () => {
+  assert.equal(stage(), 'not_started');
+  assert.equal(stage({submissions: [sub(USER, '2026-11-11T10:00:00Z')]}), 'presented');
+  assert.equal(stage({submissions: [sub(USER, '2026-11-11T10:00:00Z')], deliveryAcceptedAt: '2026-11-12T10:00:00Z'}), 'completed', 'acceptance alone never validates');
+  assert.equal(stage({submissions: [sub(USER, '2026-11-11T10:00:00Z')], deliveryAcceptedAt: '2026-11-12T10:00:00Z', history: [rev(USER, 'manager', '2026-11-12T11:00:00Z')]}), 'validated');
+  assert.equal(stage({history: [rev(USER, 'admin', '2026-11-12T11:00:00Z')]}), 'validated', 'a human review without acceptance still validates through the existing rule');
+});
+
+test('validation reuses the existing rule: human reviewer and no critical errors', () => {
+  const s = [sub(USER, '2026-11-11T10:00:00Z')];
+  for (const source of ['self', 'auto']) assert.equal(stage({submissions: s, history: [rev(USER, source, '2026-11-12T10:00:00Z')]}), 'presented', source + ' is not validation');
+  assert.equal(stage({submissions: s, history: [rev(USER, 'manager', '2026-11-12T10:00:00Z', ['data_exposure'])]}), 'presented', 'critical errors block validation');
+  assert.equal(stage({submissions: s, history: [rev('00000000-0000-4000-8000-000000000009', 'manager', '2026-11-12T10:00:00Z')]}), 'presented', "another person's review never counts");
+  assert.equal(stage({submissions: s, history: [rev(USER, 'manager', '2026-11-12T10:00:00Z', [], 'other-activity')]}), 'presented', 'another activity never counts');
+});
+
+test('only work after the assignment counts', () => {
+  assert.equal(stage({submissions: [sub(USER, '2026-11-01T10:00:00Z')]}), 'not_started', 'an older submission does not make the mission look presented');
+  assert.equal(stage({submissions: [sub(USER, '2026-11-01T10:00:00Z')], history: [rev(USER, 'manager', '2026-11-02T10:00:00Z')]}), 'not_started', 'an older validation does not make it validated');
+  assert.equal(stage({assignedAt: null, submissions: [sub(USER, '2026-11-01T10:00:00Z')]}), 'presented');
+});
+
+test('apply state is only a hint and mirrors the SQL rules', () => {
+  const base = {role: 'learner', mode: 'apply', challengeStatus: 'open', participates: false, application: null};
+  assert.equal(applyState(base), 'can_apply');
+  for (const role of ['owner', 'admin', 'manager', 'supervisor']) assert.equal(applyState({...base, role}), 'not_available', role + ' never applies');
+  assert.equal(applyState({...base, mode: 'invite'}), 'not_available');
+  assert.equal(applyState({...base, challengeStatus: 'draft'}), 'not_available');
+  assert.equal(applyState({...base, challengeStatus: 'closed'}), 'not_available');
+  assert.equal(applyState({...base, participates: true}), 'participating');
+  assert.equal(applyState({...base, application: 'pending'}), 'applied');
+  assert.equal(applyState({...base, application: 'selected'}), 'applied');
+  assert.equal(applyState({...base, application: 'declined'}), 'declined');
+  assert.equal(applyState({...base, application: 'withdrawn'}), 'can_apply', 'a withdrawn applicant may apply again');
+  assert.equal(MISSION_ACTIVE_LIMIT, 2);
+});
+
+test('application summary counts only the given mission', () => {
+  const rows = [
+    {challenge_id: ID, user_id: 'a', motivation: 'm', status: 'pending', created_at: ''}, {challenge_id: ID, user_id: 'b', motivation: 'm', status: 'selected', created_at: ''},
+    {challenge_id: ID, user_id: 'c', motivation: 'm', status: 'declined', created_at: ''}, {challenge_id: 'other', user_id: 'd', motivation: 'm', status: 'pending', created_at: ''},
+  ];
+  assert.deepEqual(applicationSummary(ID, rows), {pending: 1, selected: 1, declined: 1, withdrawn: 0});
+});
+
+test('errors map from database messages and never leak the raw text', () => {
+  assert.equal(missionError('ERROR: MISSION_ACTIVE_LIMIT'), 'MISSION_ACTIVE_LIMIT');
+  assert.equal(missionError('MISSION_NO_DELIVERY'), 'MISSION_NO_DELIVERY');
+  assert.equal(missionError('FORBIDDEN'), 'FORBIDDEN');
+  assert.equal(missionError('CHALLENGE_FULL'), 'CHALLENGE_FULL');
+  assert.equal(missionError('relation "secret_table" does not exist'), 'UNAVAILABLE');
+  assert.equal(missionError(undefined), 'UNAVAILABLE');
+});
+
+test('ES, EN, PT and FR are complete and consistent', () => {
+  const locales = ['es', 'en', 'pt', 'fr'], copies = Object.fromEntries(locales.map(l => [l, missionCopy(l)]));
+  const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'string' ? [[p + k, v]] : flat(v, p + k + '.'));
+  const keys = l => flat(copies[l]).map(([k]) => k).sort();
+  for (const l of locales) {
+    assert.deepEqual(keys(l), keys('es'), l + ' has the same keys as es');
+    for (const [k, v] of flat(copies[l])) { assert.ok(v.trim().length > 0, l + ' ' + k + ' is empty'); assert.ok(!/[<>]/.test(v), l + ' ' + k + ' has markup'); }
+    for (const e of ALL_MISSION_ERRORS) assert.ok(copies[l].errors[e], l + ' error ' + e);
+    for (const c of RUBRIC_CRITERIA) assert.ok(copies[l].rubric[c], l + ' rubric ' + c);
+    for (const s of ['not_started', 'presented', 'completed', 'validated']) { assert.ok(copies[l].stages[s]); assert.ok(copies[l].stageHelp[s]); }
+    assert.match(copies[l].seats, /\{0\}/); assert.match(copies[l].applicantSummary, /\{0\}.*\{1\}.*\{2\}/); assert.match(copies[l].limitHint, /2/);
+  }
+  assert.notEqual(copies.es.title, copies.en.title); assert.notEqual(copies.es.title, copies.pt.title); assert.notEqual(copies.en.title, copies.fr.title);
+  for (const l of locales) assert.notEqual(copies[l].stages.completed, copies[l].stages.validated, l + ' must not blur completed and validated');
+});
+
+test('the migration is additive, server-written and never writes evidence', () => {
+  const sql = read('supabase/migrations/20261114120000_internal_missions_market.sql');
+  assert.doesNotMatch(sql, /insert\s+into\s+public\.learning_evidence/i, 'no evidence writes');
+  assert.doesNotMatch(sql, /update\s+public\.learning_evidence/i);
+  assert.doesNotMatch(sql, /grant\s+(insert|update|delete|all)[^;]*to\s+[^;]*authenticated/i, 'clients cannot write');
+  assert.doesNotMatch(sql, /\b(drop\s+policy|alter\s+policy|disable\s+row\s+level\s+security|create\s+policy[^;]*to\s+(anon|public))\b/i, 'no existing RLS is weakened');
+  const code = sql.replace(/--.*$/gm, '');
+  assert.doesNotMatch(code, /stripe|subscription|entitlement|price|quota/i, 'no billing, plan or quota objects are touched');
+  assert.doesNotMatch(code, /alter\s+table\s+public\.(profiles|organizations|organization_memberships|learning_[a-z_]+)\b/i, 'no existing core or evidence table is altered');
+  assert.doesNotMatch(code, /create\s+(trigger|extension|role)|alter\s+role|grant\s+[^;]*\bto\s+(anon|public)\b/i);
+  assert.match(sql, /enable row level security/); assert.match(sql, /revoke all on public\.organization_challenge_applications from public,anon,authenticated/);
+  assert.match(sql, /grant select on public\.organization_challenge_applications to authenticated/);
+  assert.equal((sql.match(/security invoker set search_path=''/g) ?? []).length >= 6, true, 'every function pins search_path');
+  assert.doesNotMatch(sql, /security definer/i);
+  for (const fn of ['apply_organization_challenge', 'withdraw_organization_challenge_application', 'decide_organization_challenge_application', 'accept_mission_delivery', 'mission_active_count'])
+    assert.match(sql, new RegExp('grant execute on function[\\s\\S]*public\\.' + fn + '[\\s\\S]*to service_role'));
+  assert.match(sql, /MISSION_ACTIVE_LIMIT/); assert.match(sql, /SELF_ACCEPT_FORBIDDEN/); assert.match(sql, /s\.created_at>=p\.responded_at/);
+});
+
+test('the route and the page keep the security boundary', () => {
+  const route = read('app/api/misiones/route.ts'), page = read('app/misiones/page.tsx');
+  assert.match(route, /internalMissionsEnabled\(\)\)return new Response\(null,\{status:404/);
+  for (const needle of ['trustedWorkspaceMutation', 'supportSession', 'workspaceUser', 'consumeRateLimit', 'boundedForm', 'missionRpc(session.user.id']) assert.ok(route.includes(needle), 'route uses ' + needle);
+  assert.doesNotMatch(route, /learning_evidence|learning_practice_submissions/, 'the route never touches evidence');
+  assert.match(route, /createAdminSupabase\(\)\.rpc\(fn,args\)/); assert.doesNotMatch(route, /\.from\(/, 'the route writes only through RPC');
+  assert.match(page, /internalMissionsEnabled\(\)\)notFound\(\)/); assert.match(page, /createServerSupabase\(\)/);
+  assert.doesNotMatch(page, /createAdminSupabase|\.insert\(|\.update\(|\.delete\(|\.rpc\(/, 'the page reads with the user session and never writes');
+  assert.match(page, /action="\/api\/misiones"/); assert.doesNotMatch(page, /name="actor"|name="p_actor"|name="user_id"/);
+});

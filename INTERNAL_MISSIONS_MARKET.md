@@ -1,0 +1,72 @@
+# Garciloga · Mercado interno de misiones (idea 1 de Danielo) — estado
+
+Rama de trabajo: `claude/garciloga-mercado-misiones-fsl261` (base `main` @ `787b906`).
+Destino: borrador. **No** hay merge a `main`, despliegue, migración aplicada ni flag activado.
+Alcance: solo la idea 1. Las ideas 2 a 5 de Danielo quedan fuera y no se adelantaron.
+
+## Qué es
+
+Un manager publica una misión real y corta; un colaborador la solicita; un líder elige; la persona entrega y la entrega se
+revisa con rúbrica. No es un curso, ni una bolsa de empleo, ni un ATS: todo está acotado a una organización.
+
+**Decisión de arquitectura:** extiende el Banco de retos (Evolution, Frente 10) en vez de crear un modelo paralelo.
+Una misión es un reto con `application_mode='apply'`. Reutiliza roles, grafo de acceso (`codezero_private.organization_access`),
+auditoría, revisión optimista, cupos y el pipeline de evidencia existente.
+
+## Tres estados que no se mezclan
+
+| Estado | Significado | Quién lo produce | ¿Escribe evidencia? |
+|---|---|---|---|
+| Evidencia presentada | Hay un entregable en el pipeline de práctica | La persona | No (lo hace el pipeline existente) |
+| Misión completada | Un líder aceptó la entrega como trabajo | `accept_mission_delivery` | **No** |
+| Evidencia validada | Revisión humana de manager/admin, sin errores críticos | `review_training_practice` (existente) | Sí, solo ahí |
+
+La validación usa la regla vigente `isValidated` (`lib/validated-evidence.ts`): revisión humana de manager o admin y cero
+errores críticos. **No se introdujo un segundo estándar ni un umbral nuevo.** Las puntuaciones 0–4 determinan el nivel de
+competencia (`summarizeCompetency`), no si la evidencia está validada. Solo cuenta el trabajo posterior a la asignación.
+
+## Piezas
+
+- `supabase/migrations/20261114120000_internal_missions_market.sql` (**BORRADOR**) + `supabase/rollbacks/…down.sql`.
+  Depende de `20261103110000` (Banco de retos) y `20261103130000` (reconocimientos).
+  - `organization_challenges`: `application_mode` (`invite`|`apply`), `real_context`.
+  - `organization_challenge_participants`: `delivery_accepted_at/by`.
+  - Tabla nueva `organization_challenge_applications` (RLS: la persona o quien la ve por el grafo de acceso).
+  - Funciones (solo `service_role`, actor verificado): `apply_…`, `withdraw_…_application`, `decide_…_application`, `accept_mission_delivery`,
+    `mission_active_count`; `save_organization_challenge` gana 2 parámetros opcionales (los llamadores de 12 argumentos siguen funcionando).
+  - Tope de **2 misiones activas** por persona y de 5 solicitudes pendientes, aplicados en SQL.
+- `lib/evolution/mission-market.ts`: contrato puro (decodificación acotada, RPC, etapas, errores).
+- `lib/localization/mission-market.ts`: ES · EN · PT · FR.
+- `app/api/misiones/route.ts` (`POST`) y `app/misiones/page.tsx`.
+
+## Flag y dependencias
+
+- `CODEZERO_INTERNAL_MISSIONS=1` (apagado por defecto → 404). Es independiente de `CODEZERO_EVOLUTION_CHALLENGES`.
+- Requiere que las migraciones del Banco de retos estén aplicadas antes que esta.
+- No cambia Auth, RLS existente, Stripe, precios, cuotas, planes ni entitlements. No activa Tutor IA.
+- El nombre técnico evita colisionar con `CODEZERO_EVOLUTION_MISSIONS` (misiones cooperativas de simulación en Prisma).
+
+## Matriz de permisos (aplicada en SQL, no en el navegador)
+
+| Acción | Owner | Admin | Manager/Supervisor | Colaborador |
+|---|---|---|---|---|
+| Publicar / cerrar | Sí | Sí | Sí | No |
+| Solicitar | No | No | No | Sí |
+| Elegir o rechazar | Sí | Sí | Solo su grafo de acceso | No |
+| Aceptar entrega | Sí | Sí | Solo su grafo de acceso | No |
+| Aceptar la propia entrega | No | No | No | — |
+| Ver solicitudes de otros | Por grafo | Por grafo | Por grafo | Nunca |
+
+## Pruebas
+
+- `npm run test:missions` — unidad y garantías estáticas (contrato, 4 idiomas, ruta y página sin escritura de evidencia).
+- `MISSIONS_DISPOSABLE_CONFIRM=1 MISSIONS_LOCAL_PG_URL=postgresql://postgres@127.0.0.1:55432/garciloga_missions_disposable npm run test:missions:db`
+  — PostgreSQL desechable solo en localhost; se niega a correr contra cualquier otra base.
+
+## Pendiente / fuera de alcance
+
+- Sin enlace en la navegación principal (evita tocar pruebas de navegación existentes); se llega por `/misiones`.
+- E2E con sesiones reales por rol y empresa: **NO EJECUTADO** (política vigente: avisos, no bloquean). No hay certificación.
+- Archivos adjuntos en misiones: no incluidos (solo texto acotado).
+- Umbral de validación propio para misiones: no definido (se reutiliza la regla vigente).
+- Pertenencia a plan o módulo comercial: no definida (solo flag).
