@@ -167,3 +167,12 @@ test('the route and the page keep the security boundary', () => {
   assert.doesNotMatch(page, /createAdminSupabase|\.insert\(|\.update\(|\.delete\(|\.rpc\(/, 'the page reads with the user session and never writes');
   assert.match(page, /action="\/api\/misiones"/); assert.doesNotMatch(page, /name="actor"|name="p_actor"|name="user_id"/);
 });
+
+test('the home shortcut exists only behind the flag and the route belongs to the growth group', () => {
+  const home = read('app/inicio/orbit-home.tsx'), nav = read('lib/suite-navigation.ts');
+  assert.match(home, /\.\.\.\(internalMissionsEnabled\(\)\?\[\{label:\{es:'Misiones',en:'Missions',pt:'Missões',fr:'Missions'\}/);
+  assert.match(home, /href:'\/misiones'/);
+  assert.match(home, /description:\{es:'Trabajo real con rúbrica',en:'Real work with a rubric',pt:'Trabalho real com rubrica',fr:'Travail réel avec grille'\}/);
+  assert.equal((home.match(/href:'\/misiones'/g) ?? []).length, 1, 'a single entry point');
+  assert.match(nav, /path === '\/mi-evolucion' \|\| path === '\/misiones'/);
+});

@@ -11,6 +11,7 @@ import hub from './orbit-action-hub.module.css';
 import OrbitWelcomeWizard from '../components/orbit-welcome-wizard';
 import {orbitPeerEndorsementsEnabled} from '../../lib/orbit-peer-feature';
 import {evolutionMonthlyEnabled} from '../../lib/evolution/monthly-evolution';
+import {internalMissionsEnabled} from '../../lib/evolution/mission-market';
 import {mobileToolboxPaused} from '../../lib/mobile-release';
 import pocket from './pocket-entry.module.css';
 
@@ -35,6 +36,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
   {label:futureCopy.title,href:'/radar-profesional',icon:'analytics',description:futureCopy.description},
   ...(evolutionMonthlyEnabled()?[{label:{es:'Mi Evolución',en:'My Evolution',pt:'Minha Evolução',fr:'Mon Évolution'}[data.locale??'es'],href:'/mi-evolucion',icon:'progress',description:{es:'Descubre tu desarrollo mes a mes',en:'Your progress month by month',pt:'Seu desenvolvimento mês a mês',fr:'Votre progression mois après mois'}[data.locale??'es']}]:[]),
+  ...(internalMissionsEnabled()?[{label:{es:'Misiones',en:'Missions',pt:'Missões',fr:'Missions'}[data.locale??'es'],href:'/misiones',icon:'navigate',description:{es:'Trabajo real con rúbrica',en:'Real work with a rubric',pt:'Trabalho real com rubrica',fr:'Travail réel avec grille'}[data.locale??'es']}]:[]),
   ...(prisma?[{label:'Prisma',href:'/detroid',icon:'prisma',description:'Decisiones y práctica'}]:[]),
   {label:'Analítica',href:'/analytics',icon:'analytics',description:'Consultar mi progreso'},
   ...((data.organizationId&&orbitPeerEndorsementsEnabled())?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),

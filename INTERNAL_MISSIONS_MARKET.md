@@ -65,7 +65,8 @@ competencia (`summarizeCompetency`), no si la evidencia está validada. Solo cue
 
 ## Pendiente / fuera de alcance
 
-- Sin enlace en la navegación principal (evita tocar pruebas de navegación existentes); se llega por `/misiones`.
+- Menú: acceso directo en Inicio, solo con el flag (`app/inicio/orbit-home.tsx`) y `/misiones` agrupada en «growth» (`lib/suite-navigation.ts`).
+  La barra lateral principal NO se tocó: se arma desde el catálogo de funciones y la matriz de planes, y el plan/módulo está sin definir.
 - E2E con sesiones reales por rol y empresa: **NO EJECUTADO** (política vigente: avisos, no bloquean). No hay certificación.
 - Archivos adjuntos en misiones: no incluidos (solo texto acotado).
 - Umbral de validación propio para misiones: no definido (se reutiliza la regla vigente).
