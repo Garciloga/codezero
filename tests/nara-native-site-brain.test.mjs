@@ -323,3 +323,15 @@ test('a dynamically rendered public page (Cache-Control: private, no-store) is s
   assert.deepEqual(scan.skipped,[]);
   assert.deepEqual(scan.failures,[]);
 });
+
+test('a <header> inside <main> is page content: its heading, intro and update date are kept',()=>{
+  const html='<!doctype html><html><head><title>Términos de uso · Garciloga</title></head><body>'+
+    '<header><nav>Entrar · Mi cuenta</nav><p>BARRA-GLOBAL</p></header>'+
+    '<main><header><p>LEGAL</p><h1>Términos de uso</h1><p>Última actualización: 2026-11-05.</p></header>'+
+    '<section><p>Garciloga reúne formación por puesto, decisiones simuladas, evidencia de habilidades y analítica de equipos en una suite modular.</p></section>'+
+    '</main></body></html>';
+  const page=extractPage(html,'https://garciloga.com/terms');
+  assert.match(page.text,/Términos de uso/);
+  assert.match(page.text,/Última actualización: 2026-11-05/);
+  assert.doesNotMatch(page.text,/BARRA-GLOBAL|Mi cuenta/);
+});
