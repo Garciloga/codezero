@@ -70,7 +70,7 @@ Todo lo anterior está **únicamente en PR draft**, sin merge, migración aplica
 ## Bloque 4 — integridad de las fuentes y evaluación de calidad
 
 - `app/sitemap.ts` emite URLs canónicas del dominio verificado `https://garciloga.com` en vez del hostname heredado `codezero-nine.vercel.app`. Solo surte efecto al desplegar el cambio.
-- `lib/nara/site-crawler.mjs` únicamente extrae texto dentro de `<main>`; omite las páginas que indican `noindex` o un `Cache-Control: private`, valida tipos HTML/XML, registra `skipped` y limita los cuerpos recibidos. Una página omitida no cuenta como aprendida.
+- `lib/nara/site-crawler.mjs` únicamente extrae texto dentro de `<main>`; omite las páginas que indican `noindex` (un `Cache-Control: private` no las excluye: Next.js lo envía en toda página pública dinámica), valida tipos HTML/XML, registra `skipped` y limita los cuerpos recibidos. Una página omitida no cuenta como aprendida.
 - `lib/nara/site-brain.mjs` bloquea rutas privadas `/help/tickets`, `/dashboard`, `/api`, etc. y variantes codificadas, sin rastrear sesiones autenticadas.
 - `lib/nara/site-coverage.mjs` calcula cobertura del sitemap **solo** cuando el manifiesto se ha verificado, usando URL canónica, fecha de lectura en los últimos 30 días y hash. Excluye URLs ajenas y páginas obsoletas.
 - API de propietario con `{"mode":"audit"}` y panel `/admin/nara-conocimiento` para ver páginas presentes, faltantes, caducadas y fuera del sitemap. Terminar el último lote nunca implica por sí solo 100%.
@@ -227,7 +227,7 @@ empleados, salarios, ubicaciones). La tabla `nara_site_pages` solo es accesible 
 **Sincronización manual (panel → API → sitemap → páginas públicas → extracción → QA).** Lotes de ≤5 páginas.
 Páginas nuevas se agregan; modificadas se actualizan (hash SHA-256); sin cambios solo avanzan
 `last_checked_at`; un mismo URL nunca genera dos filas (`PRIMARY KEY url` + deduplicación previa).
-Se retiran únicamente URLs verificadas como inexistentes (404/410), `noindex`, `Cache-Control: private`,
+Se retiran únicamente URLs verificadas como inexistentes (404/410), `noindex`,
 redirigidas a otra ruta o sin `<main>` público; los 5xx/timeouts se informan como error y conservan la
 evidencia, que caduca a los 30 días. Reintentar es seguro (idempotente).
 

@@ -91,13 +91,13 @@ export async function POST(req:Request){
     // Read-only, bounded probes. Run both independently; even a missing
     // sitemap may allow a partial, owner-initiated homepage bootstrap.
     const [homepage,sitemap]=await Promise.all([
-      readSiteResource('https://garciloga.com',{timeoutMs:4500})
+      readSiteResource('https://garciloga.com',{timeoutMs:12000})
         .then(resource=>({
           reachable:siteUrl(resource.finalUrl)==='https://garciloga.com',
           indexable:Boolean(extractPage(resource.text,'https://garciloga.com'))
         }))
         .catch(()=>({reachable:false,indexable:false})),
-      discoverSitePages({strict:true,timeoutMs:4500})
+      discoverSitePages({strict:true,timeoutMs:12000})
         .then(urls=>({reachable:true,urlCount:urls.length}))
         .catch(()=>({reachable:false,urlCount:0}))
     ]);
@@ -147,7 +147,7 @@ export async function POST(req:Request){
     try{
       const scan=await crawlSite({
         seedUrls:['https://garciloga.com'],followLinks:true,maxPages:3,
-        timeoutMs:4500
+        timeoutMs:12000
       });
       return respond({
         mode:'public_source_preview',source:'https://garciloga.com',
@@ -186,7 +186,7 @@ export async function POST(req:Request){
   }
 
   let discovered:string[];
-  try{discovered=await discoverSitePages({strict:true,timeoutMs:5000});}
+  try{discovered=await discoverSitePages({strict:true,timeoutMs:12000});}
   catch{return respond({error:'SITEMAP_UNAVAILABLE',complete:false},503);}
   if(discovered.length>1000)return respond({error:'SITEMAP_TOO_LARGE',fullCoverageVerified:false},503);
   if(request?.mode==='audit'){
@@ -207,7 +207,7 @@ export async function POST(req:Request){
     skipped:0,skippedUrls:[],retired:0,added:0,updated:0,unchanged:0,
     nextOffset:null,batchFinished:true,fullCoverageVerified:false});
   let scan;
-  try{scan=await syncPublicGarcilogaUrls(selected);}
+  try{scan=await syncPublicGarcilogaUrls(selected,{timeoutMs:9000});}
   catch{return respond({error:'STORAGE_OR_SYNC_UNAVAILABLE',complete:false},503);}
   const nextOffset=offset+selected.length;
   return respond({
