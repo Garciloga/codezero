@@ -107,9 +107,14 @@ admin y cero errores críticos) con un **piso exclusivo de misiones**: todas las
     (b) el cron `/api/cron/commercial-expiry`, si la organización tiene cualquier otro derecho vencido y activo.
     Una organización sin eventos comerciales no se ve afectada. Hoy es latente porque los cobros de módulos no están certificados; se activará con la
     primera venta o expiración de un módulo.
-  - Corrección mínima probada en PostgreSQL desechable (NO aplicada): en el bucle de revocación, excluir los derechos con alguna fuente sin `:`
-    (`and not exists(select 1 from unnest(e.sources) src where position(':' in src)=0)`). Con ella, Desempeño 360° se conserva y un derecho vencido
-    derivado de una suscripción se sigue revocando. Requiere autorización: modifica una función de otro módulo.
+  - Corrección mínima probada en PostgreSQL desechable, redactada como **migración borrador** (NO aplicada), autorizada por Isaac el 15-nov-2026:
+    `supabase/migrations/20261114140000_commercial_recompute_preserve_manual_grants.sql` (+ rollback `…down.sql`). Es genérica (no nombra ningún módulo)
+    y difiere de la definición vigente en exactamente dos puntos: (1) el bucle de revocación excluye los derechos con alguna fuente sin `:`
+    (`and not exists(select 1 from unnest(e.sources) src where position(':' in src)=0)`); (2) al recalcular se conservan las marcas manuales junto a
+    las derivadas. Con ella, Desempeño 360° se conserva y un derecho vencido derivado de una suscripción se sigue revocando (con auditoría y liberación de
+    asientos). No modifica datos: **no reactiva** derechos ya revocados (la migración trae una consulta de diagnóstico de solo lectura).
+    Pruebas: `npm run test:commercial-recompute` (estática: solo dos diferencias) y `npm run test:commercial-recompute:db` (PostgreSQL desechable; incluye
+    una línea base que demuestra el defecto sin la corrección, y el rollback).
   - `internal_missions` no está expuesto a esto: no llama a `recompute` y mantiene una fila `included`, así que `recompute` la deriva.
 - `commercial_audit_log` es append-only: el rollback conserva sus filas.
 - Enterprise Modular sigue siendo propuesta; «Enterprise Base» se mapeó a la base `enterprise` del catálogo operativo (contrato Enterprise). Si el

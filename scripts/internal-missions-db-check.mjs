@@ -33,6 +33,8 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
   const migration = read('supabase/migrations/20261114120000_internal_missions_market.sql');
   const rollback = read('supabase/rollbacks/20261114120000_internal_missions_market.down.sql');
   const enterprise = read('supabase/migrations/20261114130000_internal_missions_enterprise_base.sql');
+  const recomputeFix = read('supabase/migrations/20261114140000_commercial_recompute_preserve_manual_grants.sql');
+  const recomputeFixDown = read('supabase/rollbacks/20261114140000_commercial_recompute_preserve_manual_grants.down.sql');
   const enterpriseDown = read('supabase/rollbacks/20261114130000_internal_missions_enterprise_base.down.sql');
   const [ORG, OTHER] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2'];
   const [OWNER, MGR, ALICE, BOB, OUT, CARA, DAVE, ERIN] = [1, 2, 3, 4, 5, 6, 7, 8].map(i => '00000000-0000-4000-8000-00000000000' + i);
@@ -248,13 +250,23 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
     check('rollback leaves hand-granted rights exactly as they were', snapshot() === handBefore && handBefore.includes('performance_reviews'), handBefore);
     const e1 = psql(enterprise); check('enterprise-base migration re-applies after rollback and re-grants through backfill', e1.status === 0 && ent(ORG) === '1' && ent(ORG_PRE) === '1', e1.stderr);
 
+    // ── Compatibility with the draft recompute fix (20261114140000) ────────────
+    const rf = psql(recomputeFix); check('the recompute fix applies on top of the missions and enterprise-base migrations', rf.status === 0, rf.stderr);
+    value(`insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources) values('${ORG_PRE}','performance_reviews',0,'infinity',true,array['launch_included_unbilled_20261104']) on conflict do nothing; select 1;`);
+    value(svc(`select public.commercial_recompute_entitlements('${ORG_PRE}','test:compat');`));
+    check('with the fix, a recompute keeps BOTH internal_missions (derived) and a hand-granted right', ent(ORG_PRE) === '1' && value(`select active::text from public.organization_module_entitlements where organization_id='${ORG_PRE}' and entitlement_key='performance_reviews';`) === 'true');
+    value(svc(`update public.organization_contracts set active=false where organization_id='${ORG_PRE}';`));
+    check('with the fix, ending the contract still withdraws internal_missions and leaves the hand-granted right', ent(ORG_PRE) === '0' && value(`select active::text from public.organization_module_entitlements where organization_id='${ORG_PRE}' and entitlement_key='performance_reviews';`) === 'true');
+    value(svc(`update public.organization_contracts set active=true where organization_id='${ORG_PRE}';`));
+    check('with the fix, a recompute after reactivating keeps the derived right', (value(svc(`select public.commercial_recompute_entitlements('${ORG_PRE}','test:compat2');`)), ent(ORG_PRE) === '1'));
+
     // ── Rollback and re-apply ──────────────────────────────────────────────────
     const rb = psql(rollback); check('rollback applies', rb.status === 0, rb.stderr);
     check('rollback removes mission objects', value(`select (to_regclass('public.organization_challenge_applications') is null and to_regprocedure('public.apply_organization_challenge(uuid,uuid,uuid,text)') is null)::text;`) === 'true');
     check('rollback restores the original save function (12 args)', value(`select (to_regprocedure('public.save_organization_challenge(uuid,uuid,uuid,integer,text,text,text,text,text[],integer,boolean,timestamptz)') is not null)::text;`) === 'true');
     check('rollback keeps challenges data', Number(value(`select count(*) from public.organization_challenges;`)) >= 1);
     const again = psql(migration); check('migration re-applies after rollback', again.status === 0, again.stderr);
-    psql(enterpriseDown); psql(rollback); psql(baseDown);
+    psql(recomputeFixDown); psql(enterpriseDown); psql(rollback); psql(baseDown);
     done(0);
   }
 }
