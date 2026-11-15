@@ -97,10 +97,20 @@ admin y cero errores críticos) con un **piso exclusivo de misiones**: todas las
 ### Riesgos conocidos (leer antes de aplicar)
 
 - **Al aplicar la migración `…130000` se concede el derecho a todas las organizaciones con Enterprise vigente** (alta inicial). El módulo sigue apagado por flag.
-- **Riesgo preexistente, ajeno a este cambio:** `commercial_recompute_entitlements` (20261107090000) **desactiva todo derecho activo que no provenga de una
-  suscripción**. La prueba lo comprobó con la función real: tras un recálculo, `performance_reviews` y los derechos internos del propietario quedan inactivos.
-  La sincronización de `internal_missions` NO llama a esa función a propósito y resiste el recálculo (porque tiene fila `included`), pero ese comportamiento
-  sigue afectando a Desempeño 360° y a la organización interna ante cualquier evento de Stripe. Se recomienda revisarlo por separado.
+- **Riesgo preexistente, ajeno a este cambio (reproducido el 15-nov-2026 con la definición VIGENTE de `commercial_recompute_entitlements`,
+  la de `20261108130000`, que añade una guarda para la organización interna):**
+  - La organización **interna del propietario sí está protegida**: la función vigente devuelve 0 si `platform_internal_org(p_org)`.
+    (Una versión anterior de esta nota decía lo contrario; era un error, porque se probó con la definición original.)
+  - Para **cualquier otra organización**, `recompute` desactiva todo derecho activo que no provenga de una suscripción. El derecho de Desempeño 360°
+    (`performance_reviews`, concedido a mano a todas las organizaciones por `20261104112000`, origen `launch_included_unbilled_20261104`) se pierde
+    cuando ocurre un evento comercial en esa organización: (a) un evento de Stripe de un módulo `commercial-v1` (`commercial_apply_stripe_item`) o
+    (b) el cron `/api/cron/commercial-expiry`, si la organización tiene cualquier otro derecho vencido y activo.
+    Una organización sin eventos comerciales no se ve afectada. Hoy es latente porque los cobros de módulos no están certificados; se activará con la
+    primera venta o expiración de un módulo.
+  - Corrección mínima probada en PostgreSQL desechable (NO aplicada): en el bucle de revocación, excluir los derechos con alguna fuente sin `:`
+    (`and not exists(select 1 from unnest(e.sources) src where position(':' in src)=0)`). Con ella, Desempeño 360° se conserva y un derecho vencido
+    derivado de una suscripción se sigue revocando. Requiere autorización: modifica una función de otro módulo.
+  - `internal_missions` no está expuesto a esto: no llama a `recompute` y mantiene una fila `included`, así que `recompute` la deriva.
 - `commercial_audit_log` es append-only: el rollback conserva sus filas.
 - Enterprise Modular sigue siendo propuesta; «Enterprise Base» se mapeó a la base `enterprise` del catálogo operativo (contrato Enterprise). Si el
   contrato Enterprise Modular se certifica con otra estructura, hay que reconciliar este ítem.

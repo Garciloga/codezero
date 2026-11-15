@@ -28,6 +28,8 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
   const base = read('supabase/migrations/20261103110000_garciloga_evolution_challenge_bank.sql');
   const baseDown = read('supabase/rollbacks/20261103110000_garciloga_evolution_challenge_bank.down.sql');
   const commercial = read('supabase/migrations/20261107090000_commercial_modules_entitlements.sql');
+  // The CURRENT recompute is the CREATE OR REPLACE in the owner migration (it adds the internal-org guard); test against it, not the original.
+  const currentRecompute = read('supabase/migrations/20261108130000_platform_internal_owner_unrestricted.sql').match(/CREATE OR REPLACE FUNCTION public\.commercial_recompute_entitlements[\s\S]*?\$function\$;/)?.[0] ?? '';
   const migration = read('supabase/migrations/20261114120000_internal_missions_market.sql');
   const rollback = read('supabase/rollbacks/20261114120000_internal_missions_market.down.sql');
   const enterprise = read('supabase/migrations/20261114130000_internal_missions_enterprise_base.sql');
@@ -40,7 +42,7 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
 
   const reset = psql(`
     drop table if exists public.commercial_stripe_events, public.commercial_audit_log, public.organization_module_seats, public.organization_module_entitlements,
-      public.organization_module_subscriptions, public.commercial_modules, public.organization_contracts, public.crm_accounts cascade;
+      public.organization_module_subscriptions, public.commercial_modules, public.organization_contracts, public.crm_accounts, public.platform_internal_organizations cascade;
     drop table if exists public.organization_challenge_applications, public.organization_challenge_audit, public.organization_challenge_participants, public.organization_challenges,
       public.learning_practice_submissions, public.learning_evidence_history, public.organization_memberships, public.organizations, public.profiles, public.learning_activity_catalog cascade;
     do $$ declare f record; begin
@@ -69,6 +71,9 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
     create table public.learning_evidence_history(id uuid primary key default gen_random_uuid());
     create table public.organization_contracts(organization_id uuid primary key references public.organizations(id), reference text, seat_limit int not null default 5, valid_until timestamptz not null, active boolean not null default true, plan_name text, recorded_by uuid);
     grant select,insert,update,delete on public.organization_contracts to service_role;
+    create table public.platform_internal_organizations(organization_id uuid primary key, enabled boolean not null default true);
+    create function codezero_private.platform_internal_org(p_org uuid) returns boolean language sql stable security definer set search_path to '' as $f$
+     select exists(select 1 from public.platform_internal_organizations where organization_id=p_org and enabled) $f$;
     create table public.crm_accounts(organization_id uuid, stage text, closed_at timestamptz, lost_reason text, updated_at timestamptz default now(), id uuid default gen_random_uuid());
     grant select on public.profiles, public.organizations, public.organization_memberships, public.learning_activity_catalog, public.learning_practice_submissions to authenticated, service_role;
     grant insert on public.learning_practice_submissions to service_role;
@@ -83,6 +88,8 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
   else {
     const b = psql(base); check('challenge-bank migration (dependency) applies', b.status === 0, b.stderr);
     const c = psql(commercial); check('REAL commercial migration (dependency) applies', c.status === 0, c.stderr);
+    check('the CURRENT recompute definition was found in the owner migration', currentRecompute.includes('platform_internal_org'));
+    const cr = psql(currentRecompute); check('CURRENT recompute (with the internal-org guard) applies over the original', cr.status === 0, cr.stderr);
     const m = psql(migration); check('missions migration applies on top of challenge bank and commercial modules', m.status === 0, m.stderr);
     value(svc(`insert into public.organization_contracts(organization_id,reference,valid_until,active) values('${ORG_PRE}','pre-existing',now()+interval '90 days',true);`));
     const e0 = psql(enterprise); check('enterprise-base migration applies (with an Enterprise contract already in place)', e0.status === 0, e0.stderr);
