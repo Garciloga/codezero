@@ -3,6 +3,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {discoverSitePages} from '../../../../lib/nara/site-crawler.mjs';
 import {planDailySiteSync} from '../../../../lib/nara/site-sync-plan.mjs';
 import {syncPublicGarcilogaUrls} from '../../../../lib/nara/site-sync-server';
+import {approvedSiteLearningStorage} from '../../../../lib/nara/site-storage-guard.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -26,6 +27,8 @@ export async function GET(request:Request){
      process.env.GARCILOGA_NARA_SITE_AUTOLEARN_ENABLED!=='1')
     return respond({error:'NOT_FOUND'},404);
   if(!authorized(request))return respond({error:'FORBIDDEN'},403);
+  // Same boundary as the owner panel: no crawl and no table read outside QA.
+  if(!approvedSiteLearningStorage())return respond({error:'QA_STORAGE_REQUIRED'},503);
   try{
     const sitemap=await discoverSitePages({strict:true,timeoutMs:8000});
     if(sitemap.length>1000||sitemap.length<1)
