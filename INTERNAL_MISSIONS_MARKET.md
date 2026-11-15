@@ -78,5 +78,12 @@ admin y cero errores críticos) con un **piso exclusivo de misiones**: todas las
   La barra lateral principal NO se tocó: se arma desde el catálogo de funciones y la matriz de planes, y el plan/módulo está sin definir.
 - E2E con sesiones reales por rol y empresa: **NO EJECUTADO** (política vigente: avisos, no bloquean). No hay certificación.
 - Archivos adjuntos en misiones: no incluidos (solo texto acotado).
-- Piso de 3 aplicado solo a misiones (ver arriba); extenderlo a toda la plataforma es una decisión aparte.
-- Pertenencia a plan o módulo comercial: no definida (solo flag).
+- Plan comercial: **decisión de Isaac del 15-nov-2026: el Mercado de misiones va incluido en el asiento base de Enterprise Modular.**
+  Está registrada aquí y **sin efecto técnico ni comercial todavía**: el acceso sigue siendo solo el flag. Motivos de no cablearlo:
+  - `lib/enterprise-modular-pricing-proposal.ts` es una propuesta (`draft_owner_approval_required`), declara no ser fuente de permisos y
+    `grantsEntitlements:false`; `lib/enterprise-feature-mapping-proposal.ts` pide no convertir sus asociaciones en derechos automáticamente.
+  - En `lib/commercial-catalog.ts` una inclusión (`includedIn`) solo actúa sobre ítems vendibles con precio; Enterprise y asientos son `sellable:false`.
+  - Falta definir en qué base(s) de la propuesta (Essential, Growth, Enterprise Base) va incluido, y el mecanismo de derechos aprobado.
+  Cuando se cierre eso, el cambio previsto es: ítem de catálogo + derecho `internal_missions` + comprobación `has_module_access` en servidor
+  (como `time_tracking` y `performance_reviews`). No se tocaron catálogo, planes, precios, cuotas ni Stripe.
+- Piso de 3 a toda la plataforma: **decidido que no** (15-nov-2026). Se queda solo en misiones.
