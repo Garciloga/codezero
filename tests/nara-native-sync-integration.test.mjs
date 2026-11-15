@@ -146,13 +146,16 @@ test('evidence is retired only when conclusively gone or no longer public',async
   await runSync(s,db,'2026-11-13T10:00:00.000Z');
   s.behaviors.set('/faq',()=>new Response('gone',{status:404}));
   s.behaviors.set('/help',()=>new Response(null,{status:302,headers:{location:'/login'}}));
-  s.behaviors.set('/terms',()=>new Response(html('Términos','Contenido privado de una sesión autenticada que no debe quedar indexado jamás.'),
-    {status:200,headers:{'content-type':'text/html','cache-control':'private, no-store'}}));
+  // Next.js marks every dynamically rendered public page as private/no-store.
+  // That header alone must neither skip nor retire an anonymous public page.
+  s.behaviors.set('/terms',()=>new Response(html('Términos','Los términos públicos describen el uso permitido de la plataforma y las responsabilidades de cada parte.'),
+    {status:200,headers:{'content-type':'text/html','cache-control':'private, no-cache, no-store, max-age=0, must-revalidate'}}));
   s.behaviors.set('/about',()=>new Response(html('Sobre','Contenido con noindex declarado por el propio sitio publico oficial.',{robots:'noindex'}),
     {status:200,headers:{'content-type':'text/html'}}));
   const {total}=await runSync(s,db,'2026-11-14T10:00:00.000Z');
-  assert.equal(total.retired,4);
-  assert.deepEqual([...db.rows.keys()].sort(),[B,B+'/planes',B+'/privacy'].sort());
+  assert.equal(total.retired,3);
+  assert.deepEqual([...db.rows.keys()].sort(),[B,B+'/planes',B+'/privacy',B+'/terms'].sort());
+  assert.match(db.rows.get(B+'/terms').page_text,/términos públicos describen/);
   const gone=siteAnswerTrained([...db.rows.values()].map(r=>({url:r.url,title:r.title,text:r.page_text})),'¿Cómo abro un ticket de soporte?');
   assert.equal(gone.sources.some(x=>x.url===B+'/help'),false);
 });

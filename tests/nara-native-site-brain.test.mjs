@@ -313,3 +313,13 @@ test('a blank <title> falls back to a storable title instead of an empty string'
     '<p>Garciloga reúne formación por puesto, decisiones simuladas, evidencia de habilidades y analítica de equipos en una suite modular.</p></main></body></html>';
   assert.equal(extractPage(html,'https://garciloga.com/planes').title,'Garciloga');
 });
+
+test('a dynamically rendered public page (Cache-Control: private, no-store) is still indexed',async()=>{
+  const fetcher=async()=>new Response(fixture('Página pública dinámica.'),{headers:{
+    'content-type':'text/html; charset=utf-8',
+    'cache-control':'private, no-cache, no-store, max-age=0, must-revalidate'}});
+  const scan=await crawlSite({fetcher,seedUrls:['https://garciloga.com/about'],followLinks:false,maxPages:1});
+  assert.equal(scan.indexed,1);
+  assert.deepEqual(scan.skipped,[]);
+  assert.deepEqual(scan.failures,[]);
+});
