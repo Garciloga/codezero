@@ -42,6 +42,14 @@ export default async function PersonPage({
   const grants=teamAccess?.data?.length?await d.supabase.from('organization_team_grants').select('team_id').eq('organization_id',organizationId).eq('user_id',d.user.id).eq('can_view',true):null;
   const permitted=isAdmin||userId===d.user.id||person.reports_to===d.user.id||Boolean(teamAccess?.data?.some(m=>grants?.data?.some(g=>g.team_id===m.team_id)));
   if(!permitted)redirect('/dashboard');
+  // Historial de asistencia: solo para administración, la propia persona o su líder directo
+  // (las concesiones por equipo NO bastan) y solo si la empresa tiene Time Tracking y existe el empleado.
+  const attendanceScope=isAdmin||userId===d.user.id||person.reports_to===d.user.id;
+  const [attendanceModule,attendanceEmployee]=attendanceScope?await Promise.all([
+    d.supabase.rpc('has_module_access',{p_org:organizationId,p_entitlement:'time_tracking'}),
+    createAdminSupabase().from('tt_employees').select('id').eq('organization_id',organizationId).eq('user_id',userId).maybeSingle()
+  ]):[null,null];
+  const attendanceEmployeeId=attendanceModule?.data===true&&!attendanceEmployee?.error?attendanceEmployee?.data?.id??null:null;
   const preview=draftCoursesActive();
   const availableTeams=preview?await d.supabase.from('organization_teams').select('id,name').eq('organization_id',organizationId):null;
   const pendingDraftDecisions=preview&&(isAdmin||person.reports_to===d.user.id)
@@ -128,8 +136,21 @@ export default async function PersonPage({
             <Link prefetch={false} className="btn secondary" href={base+'/person/'+encodeURIComponent(userId)+'/contracts'}>
               <FileText size={16}/> Abrir contratos y documentos
             </Link>
+            {attendanceScope&&<Link prefetch={false} className="btn secondary" href={'/documentos/persona/'+encodeURIComponent(userId)+'?empresa='+encodeURIComponent(organizationId)}>
+              <FileText size={16}/> Abrir archivero de documentos
+            </Link>}
           </div>
         </section>
+        {attendanceEmployeeId&&<section id="asistencia" className={styles.moduleSection} aria-label="Asistencia">
+          <div className={styles.sectionHeading}><span className={styles.eyebrow}>CONTROL HORARIO · SOLO LECTURA</span>
+            <h2>Historial de asistencia</h2>
+            <p>Hoja de tiempo por periodo: turnos, marcas, horas previstas vs. trabajadas, horas extra, ausencias y correcciones.</p></div>
+          <div className={styles.formCard}>
+            <Link prefetch={false} className="btn secondary" href={'/asistencia/historial?empresa='+encodeURIComponent(organizationId)+'&empleado='+encodeURIComponent(attendanceEmployeeId)}>
+              <FileText size={16}/> Abrir historial de asistencia
+            </Link>
+          </div>
+        </section>}
         <section id="evidencia" className={styles.moduleSection} aria-label="Evidencia y seguimiento">
           <div className={styles.sectionHeading}><span className={styles.eyebrow}>HISTORIAL AUTORIZADO</span><h2>Evidencias y desarrollo</h2>
             <p>La cronología se construye a partir de registros reales, sin rellenar periodos vacíos.</p></div>

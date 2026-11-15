@@ -50,6 +50,9 @@ export function suiteForHref(href: string): SuiteId {
   if (path === '/asistencia' || path.startsWith('/asistencia/') || path === '/time-off' || path.startsWith('/time-off/')) return 'workforce';
   // Attendance settings are reached through an anchor in the shared settings page.
   if (path === '/ajustes' && href.includes('#asistencia')) return 'workforce';
+  // Archivero de documentos: incluido en todos los planes, vive junto a las personas.
+  if (path === '/documentos' || path.startsWith('/documentos/')) return 'people';
+  if (path === '/offboarding' || path.startsWith('/offboarding/')) return 'people';
   if (path === '/ajustes' || path === '/profile') return 'account';
 
   const team = path.match(/^\/teams\/[^/]+(?:\/([^/]+))?(?:\/|$)/);
@@ -62,7 +65,7 @@ export function suiteForHref(href: string): SuiteId {
   if (path === '/role-training/career-map' || path.startsWith('/role-training/career-map/'))
     return 'growth';
   if (path === '/plan-90' || path === '/mentoring' || path === '/oportunidades'
-    || path === '/mi-carrera' || path === '/mi-evolucion'
+    || path === '/mi-carrera' || path === '/mi-evolucion' || path === '/misiones'
     || path === '/radar-profesional' || path.startsWith('/growth/'))
     return 'growth';
 

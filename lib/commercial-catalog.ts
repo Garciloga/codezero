@@ -34,7 +34,7 @@ export type CatalogItem = {
   includedIn: readonly BaseKey[];
   sellable: boolean;
   /** Flujo de cobro dueño del ítem. Los flujos legacy se conservan intactos. */
-  flow: "commercial-v1" | "legacy:base-checkout" | "legacy:company-seats" | "legacy:organization-contract" | "legacy:talent-finance" | "legacy:opportunities-v1";
+  flow: "commercial-v1" | "included:enterprise-base" | "legacy:base-checkout" | "legacy:company-seats" | "legacy:organization-contract" | "legacy:talent-finance" | "legacy:opportunities-v1";
   /** Bandera de readiness de lib/modular-offers.ts; sin ella el módulo no se vende. */
   readiness?: "tutor" | "customerSuccess" | "certificate";
 };
@@ -79,6 +79,11 @@ function build(): CatalogItem[] {
   // Time Tracking (Clock-In, asistencia y pre-nómina): sin precio aprobado → no vendible en checkout;
   // se activa por contrato (organization_module_subscriptions.source='contract'). Semilla: migración 20261108090000.
   out.push(item({ key: "time_tracking", product: "company", kind: "module", name: "Control de asistencia y Time Tracking", billing: "contract", priceCents: null, priceSource: "Sin precio aprobado (activación por contrato)", sellable: false, entitlements: ["time_tracking"] }));
+  // Mercado interno de misiones: incluido en el asiento base Enterprise (decisión de Isaac, 2026-11-15). Sin precio propio,
+  // no vendible y fuera del checkout. NO modifica los derechos de plan_enterprise (certificados por QA): el derecho
+  // `internal_missions` se deriva del contrato Enterprise vigente mediante una fila source='included'
+  // (migración 20261114130000, BORRADOR). El acceso real sigue detrás de CODEZERO_INTERNAL_MISSIONS.
+  out.push(item({ key: "internal_missions", product: "company", kind: "module", name: "Mercado interno de misiones", billing: "contract", priceCents: null, priceSource: "Incluido en el asiento base Enterprise (decisión de Isaac 2026-11-15); sin precio propio", sellable: false, entitlements: ["internal_missions"], includedIn: ["enterprise"], flow: "included:enterprise-base" }));
   out.push(item({ key: "opportunities", product: "opportunities", kind: "addon", name: "Oportunidades", billing: "monthly", priceCents: OPPORTUNITY_MONTHLY_CENTS, priceSource: "lib/opportunity-pricing.ts", flow: "legacy:opportunities-v1" }));
   for (const [plan, p] of Object.entries(TALENT_PLANS)) {
     out.push(item({ key: `talent_${plan}`, product: "talent", kind: "bundle", name: p.name, billing: "monthly", priceCents: subscriptionPrice(plan as keyof typeof TALENT_PLANS, "enterprise", "month"), priceSource: "lib/talent/finance/catalog.ts#PLANS.enterprise", seatBased: true, minSeats: 1, maxSeats: p.users, requiresBase: [], excludes: Object.keys(TALENT_PLANS).filter(k => k !== plan).map(k => `talent_${k}`), flow: "legacy:talent-finance", entitlements: ["talent_search", "talent_assessment", "talent_intelligence", `talent_tier_${plan}`] }));
@@ -124,7 +129,7 @@ export function itemGrantsAccess(i: ContractItem, nowSec: number) {
 export function resolveEntitlements(base: BaseKey, items: readonly ContractItem[], nowSec: number, ready: ReadinessFlags = {}) {
   const out = new Map<string, { seats: number; sources: string[] }>();
   const add = (k: string, seats: number, src: string) => { const e = out.get(k) ?? { seats: 0, sources: [] }; e.seats = Math.max(e.seats, seats); e.sources.push(src); out.set(k, e); };
-  for (const it of COMMERCIAL_CATALOG) if (it.includedIn.includes(base) && sellableNow(it, ready)) for (const e of it.entitlements) add(e, 0, `included:${base}`);
+  for (const it of COMMERCIAL_CATALOG) if (it.includedIn.includes(base) && (sellableNow(it, ready) || it.flow === "included:enterprise-base")) for (const e of it.entitlements) add(e, 0, `included:${base}`);
   for (const i of items) {
     const it = catalogItem(i.key); if (!it || !itemGrantsAccess(i, nowSec)) continue;
     for (const e of it.entitlements) add(e, it.seatBased ? i.quantity : 0, i.key);

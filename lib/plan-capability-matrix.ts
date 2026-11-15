@@ -31,6 +31,7 @@ export function catalogPlanCell(
  if(item.kind==='base')return item.key===`plan_${plan}`?'base':'not_declared';
  if(item.flow.startsWith('legacy:talent-')||item.flow==='legacy:opportunities-v1')return 'separate_billing';
  if(plan==='enterprise')return 'contract_review';
+ if(item.flow==='included:enterprise-base')return 'not_declared';
  if(item.includedIn.includes(plan))
   return sellableNow(item as CatalogItem,ready)?'declared_inclusion':'declared_pending_readiness';
  if(item.flow!=='commercial-v1')return 'separate_billing';

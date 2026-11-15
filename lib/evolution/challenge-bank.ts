@@ -34,6 +34,9 @@ const clean = (v: unknown, min: number, max: number) => {
   return [...s].length >= min && [...s].length <= max && !/[\p{Cc}\p{Cf}<>]/u.test(s.replace(/\n/g, '')) ? s : null;
 };
 
+/** Same bounded-text rule, shared with the internal missions market (no second sanitizer). */
+export const cleanChallengeText = clean;
+
 /** Decode a bounded form into one action; anything unexpected → null (400). */
 export function decodeChallengeForm(f: {get(k: string): unknown; getAll(k: string): unknown[]}): ChallengeAction | null {
   const organizationId = String(f.get('organization_id') ?? ''), action = String(f.get('action') ?? '');

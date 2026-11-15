@@ -14,7 +14,8 @@ test('Pocket renders real workday first, then the existing supplemental device t
   assert.ok(modules.includes(title),title);
  assert.match(hub,/Solicitar días/);
  assert.match(hub,/\/time-off\?empresa=/);
- assert.match(modules,/Pendiente de habilitación/);
+ assert.ok(modules.includes('{id:"docs",name:"Documentos"'),"Documents module is present");
+ assert.ok(modules.includes("href:documentsHref"),"Documents route is tenant-scoped");
 });
 
 test('Pocket preserves the real tenant-scoped clock and guards leave access',()=>{
@@ -83,7 +84,10 @@ test('Only verified workforce routes become clickable modules',()=>{
  const modules=read('app/mobile/pocket-modules.tsx');
  assert.match(modules,/href:attendanceHref/);
  assert.match(modules,/href:leaveHref/);
- assert.match(modules,/href:null,unavailable:"Pendiente de habilitación"/);
+ // Documents is enabled by default for users with a selected organization;
+ // its destination still passes through the authenticated tenant-scoped page.
+ assert.match(modules,/const documentsHref=organizationId\?/);
+ assert.match(modules,/\{id:"docs",name:"Documentos"[^\n]*href:documentsHref/);
  assert.match(modules,/canViewTimeOff/);
  assert.doesNotMatch(hub,/createAdminSupabase|<form|onSubmit=|fetch\(/);
  assert.doesNotMatch(modules,/createAdminSupabase|<form|onSubmit=|fetch\(/);

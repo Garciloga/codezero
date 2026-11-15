@@ -4,6 +4,7 @@ import {OvertimeApprovalSettings} from "./overtime-approval-settings";
 import {PresenceShieldSettings} from "./presence-settings";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
+import { upcomingMxLimitChange } from "../../../lib/time-tracking/mx-compliance";
 import { resolvePolicy } from "../../../lib/time-tracking/policy";
 import { formDefaults, POLICY_COLUMNS } from "../../../lib/time-tracking/policy-form";
 import type { PolicyPatch } from "../../../lib/time-tracking/types";
@@ -23,6 +24,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const { empresa, politica } = await searchParams;
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
+  const limitNotice = upcomingMxLimitChange(new Intl.DateTimeFormat("en-CA",{timeZone:ctx.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));
   const { supabase, organizationId: org, isAdmin } = ctx;
   const {data:approvalSettings}=isAdmin
     ?await createAdminSupabase().from("tt_approval_settings")
@@ -60,6 +62,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
       <section className={s.hero}>
         <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
         <h1>Configuración</h1>
+        {limitNotice && <p className={s.lead} role="status"><strong>Acción requerida:</strong> {limitNotice.message}</p>}
         <p className={s.lead}>{isAdmin ? "Sucursales, empleados, geocercas, festivos, reglas laborales y turnos." : "Como supervisor puedes programar turnos. El resto lo configura un administrador."}</p>
         <nav aria-label="Secciones" className={s.row} style={{ marginTop: 12 }}>
           <Link className={s.btnGhost} href={`/ajustes?empresa=${encodeURIComponent(org)}#asistencia`}>← Ajustes</Link>
