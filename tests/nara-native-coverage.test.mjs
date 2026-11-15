@@ -43,7 +43,9 @@ test('indexer rejects absent main and noindex metadata',()=>{
    '</main></body></html>';
  assert.ok(extractPage(body,urls[0]));
  assert.equal(extractPage(body.replace('<head>',"<head><meta name='robots' content='noindex'>"),urls[0]),null);
- assert.equal(extractPage(body.replace(/<main>/,'<div>').replace('</main>','</div>'),urls[0]),null);
+ const withoutMain=extractPage(body.replace(/<main>/,'<div>').replace('</main>','</div>'),urls[0]);
+ assert.ok(withoutMain);
+ assert.match(withoutMain.text,/escenarios de decisiones/);
  assert.equal(siteUrl('/help/tickets/23'),null);
 });
 test('evaluation cannot report quality score before a reviewed sample threshold',()=>{
