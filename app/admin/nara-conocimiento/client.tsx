@@ -100,11 +100,16 @@ export default function NativeSiteKnowledgeAdmin(){
    */
   async function syncAll(){
     if(busy||status?.storageApproved!==true)return;
-    setBusy(true);setProblem('');setAudit(null);setSweep(null);
+    // Resume after the safe batch limit; restarting at 0 would never get past
+    // the first 45 URLs of a larger sitemap.
+    const startOffset=sweep&&!sweep.finished?sweep.nextOffset:0;
+    setBusy(true);setProblem('');setAudit(null);
+    // Keep the saved cursor while resuming, so a failed first batch can be retried.
+    if(startOffset===0)setSweep(null);
     setDocs(null);setQuality(null);setBatch(null);
     try{
       const result=await runManualSiteSweep({
-        maxBatches:9,
+        maxBatches:9,startOffset,
         onProgress:progress=>{
           setSweep(progress);
           setOffset(progress.nextOffset);
@@ -116,6 +121,8 @@ export default function NativeSiteKnowledgeAdmin(){
             headers:{'Content-Type':'application/json'},
             body:JSON.stringify({offset:cursor,batch:5})
           });
+          if(response.status===429)throw new Error(
+            'Se alcanzó el límite de solicitudes. Espera 10 minutos y continúa desde el siguiente lote; no se confirmó cobertura completa.');
           if(!response.ok)throw new Error(
             'Un lote no pudo sincronizarse. No se confirmará cobertura completa. Puedes reintentar desde el siguiente lote.');
           return await response.json() as Batch;
@@ -241,7 +248,7 @@ export default function NativeSiteKnowledgeAdmin(){
       <p className={styles.details}>Actualización automática: <strong>{status?.autoSyncEnabled?'Configurada':'Desactivada'}</strong>. La cobertura del sitio completo debe verificarse después de sincronizar el sitemap.</p>
       <div className={styles.controls}>
         <button className="btn" type="button" disabled={busy||status?.storageApproved!==true} onClick={syncAll}>
-          {busy&&sweep?'Sincronizando el sitemap…':'Sincronizar toda la web pública (QA)'}
+          {busy&&sweep?'Sincronizando el sitemap…':sweep&&!sweep.finished?'Continuar sincronización del sitemap (QA)':'Sincronizar toda la web pública (QA)'}
         </button>
         <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={sync}>
           {busy?'Revisando Garciloga…':offset>0?'Continuar con las siguientes 5 páginas':'Revisar 5 páginas de Garciloga'}

@@ -72,8 +72,14 @@ export async function POST(req:Request){
   if(!limit.allowed)return respond({error:'RATE_LIMITED'},429);
   let body:unknown;
   try{body=await boundedJson(req,800);}catch{return respond({error:'INVALID_BODY'},400);}
+  // Only a JSON object selects an action: an array or scalar body must never
+  // fall through to the default write sync.
+  if(!body||typeof body!=='object'||Array.isArray(body))return respond({error:'INVALID_BODY'},400);
   const request=body as {offset?:unknown;batch?:unknown;mode?:unknown};
-  if(request?.mode!==undefined&&!['audit','diagnostic','bootstrap','preview','documents','quality'].includes(String(request.mode)))
+  // Exact string match. String(['audit']) === 'audit' would pass a coercing
+  // check and then run the default write sync instead of the read-only audit.
+  if(request.mode!==undefined&&(typeof request.mode!=='string'||
+    !['audit','diagnostic','bootstrap','preview','documents','quality'].includes(request.mode)))
     return respond({error:'INVALID_MODE'},400);
   const offset=typeof request?.offset==='number'?request.offset:request?.offset===undefined?0:-1;
   const batch=typeof request?.batch==='number'?request.batch:request?.batch===undefined?5:-1;
@@ -197,7 +203,9 @@ export async function POST(req:Request){
   if(!approvedSiteLearningStorage())return respond({error:'QA_STORAGE_REQUIRED'},503);
   const selected=discovered.slice(offset,offset+batch);
   if(!selected.length)return respond({source:'https://garciloga.com',
-    discovered:discovered.length,indexed:0,failures:0,nextOffset:null,batchFinished:true,fullCoverageVerified:false});
+    discovered:discovered.length,visited:0,indexed:0,failures:0,failedUrls:[],
+    skipped:0,skippedUrls:[],retired:0,added:0,updated:0,unchanged:0,
+    nextOffset:null,batchFinished:true,fullCoverageVerified:false});
   let scan;
   try{scan=await syncPublicGarcilogaUrls(selected);}
   catch{return respond({error:'STORAGE_OR_SYNC_UNAVAILABLE',complete:false},503);}
