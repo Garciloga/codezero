@@ -85,13 +85,13 @@ export async function POST(req:Request){
     // Read-only, bounded probes. Run both independently; even a missing
     // sitemap may allow a partial, owner-initiated homepage bootstrap.
     const [homepage,sitemap]=await Promise.all([
-      readSiteResource('https://garciloga.com',{timeoutMs:4500})
+      readSiteResource('https://garciloga.com',{timeoutMs:12000})
         .then(resource=>({
           reachable:siteUrl(resource.finalUrl)==='https://garciloga.com',
           indexable:Boolean(extractPage(resource.text,'https://garciloga.com'))
         }))
         .catch(()=>({reachable:false,indexable:false})),
-      discoverSitePages({strict:true,timeoutMs:4500})
+      discoverSitePages({strict:true,timeoutMs:12000})
         .then(urls=>({reachable:true,urlCount:urls.length}))
         .catch(()=>({reachable:false,urlCount:0}))
     ]);
@@ -141,7 +141,7 @@ export async function POST(req:Request){
     try{
       const scan=await crawlSite({
         seedUrls:['https://garciloga.com'],followLinks:true,maxPages:3,
-        timeoutMs:4500
+        timeoutMs:12000
       });
       return respond({
         mode:'public_source_preview',source:'https://garciloga.com',
