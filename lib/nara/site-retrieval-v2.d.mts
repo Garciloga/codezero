@@ -29,7 +29,7 @@ export type SiteAnswer={
   engine:'garciloga-native-statistical-v2';generative:false;
   learning:{passages:number;vocabulary:number};
   /** How the verbatim text was assembled. Absent on abstentions. */
-  answerMode?:'single'|'list'|'multi_entity'|'no_published_price';
+  answerMode?:'single'|'list'|'steps'|'multi_entity'|'no_published_price';
   /** Verbatim pieces of a multi-passage answer, each with its own source. */
   segments?:SiteAnswerSegment[];
   /** Fixed notice shown before the cited context (no-published-price mode). */

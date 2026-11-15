@@ -271,11 +271,15 @@ La RPC sí está en el repo (`supabase/migrations/20261112203000_nara_native_sit
 10. `evidenceConfidence` baja a `low` si se pide precio y no hay cifra, o se pide lista y faltan elementos.
 11. La expansión de definiciones reconoce frases que empiezan por «entrena», «desarrolla», «conecta», «reúne» y «sirve para».
 
+### Ajustes aprobados por el propietario («Hazlo», 2026-11-15)
+- Instalación de la app: «instalar» + app/aplicación/Android/APK se enruta a `/descargas`; sinónimo `app → aplicación`; modo `steps` para preguntas «¿Cómo…?» (no «¿cómo funciona?»): devuelve el procedimiento publicado completo de la misma página (encabezado corto + pasos consecutivos, literal, ≤ 900 caracteres).
+- Páginas de programa: en preguntas «qué incluye / qué aprenderé / qué programa hay / de qué trata», si el extracto es una etiqueta corta de navegación y el título o la URL de la página nombran el tema, se devuelve el encabezado de la página: su línea de nombre y la descripción que está justo debajo (dos líneas literales, misma fuente).
+- Se mantienen el veto estricto, la URL ajustada de `pris-01`, la deduplicación de líneas repetidas en listas y la redacción propuesta de 5 casos.
+
 ### Medición con el índice real de QA (31 páginas, lectura SELECT, 2026-11-15)
-- Banco principal revisado: 44/48 (91,7 %), 0 respuestas inventadas. Antes del endurecimiento: 38/38.
-- Los 4 fallos (`form-02`, `form-03`, `form-04`, `form-06`) son respuestas parciales que el banco anterior no detectaba: la página del programa es correcta pero el extracto es una etiqueta de navegación («Explorar Customer Success Planes y límites») en lugar de la descripción del programa. No se corrigió en este bloque (decisión de diseño pendiente).
-- `form-09` (instalar la app de Android) queda `reviewed: false`: depende del punto 6 y, según una simulación con el texto de la página, indexar `/descargas` por sí solo no basta para que gane el pasaje de los pasos.
-- Banco independiente (no revisado): 13/17; `ho-16` ya era un falso positivo antes de este bloque.
+- Banco principal revisado: **48/48 (100 %)**, 0 respuestas inventadas, 0 incompletas. Con el banco endurecido y antes de los ajustes daba 44/48.
+- `form-09` (instalar la app de Android) sigue con `reviewed: false`: `/descargas` aún no está en el índice de QA y hoy la respuesta sale de `/soluciones`. Con una simulación del texto de la página **(aproximación hecha desde el código fuente, no desde el índice real)** la respuesta sale de `/descargas` con los dos pasos de instalación.
+- Banco independiente (no revisado): 16/17; el único fallo, `ho-16`, ya era un falso positivo antes de este bloque.
 
 ### Pendiente
-Re-sync QA, «Medir calidad y lagunas» con los casos nuevos, re-prueba de las 11 preguntas reales en el Preview y aprobación del texto de «sin precio publicado».
+Despliegue del sitemap con `/descargas`, re-sync QA (32 páginas), «Medir calidad y lagunas» con los casos nuevos, re-prueba de las 11 preguntas reales en el Preview y aprobación explícita del texto de «sin precio publicado».

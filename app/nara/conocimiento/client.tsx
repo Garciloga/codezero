@@ -6,7 +6,7 @@ import {questionsEquivalent} from '../../../lib/nara/site-question-equivalence.m
 type Source={url:string;title:string;score:number;lastVerifiedAt?:string|null};
 type Answer={status:'grounded_excerpt'|'insufficient_evidence';answer:string;sources:Source[];
   engine:string;generative:false;indexedCandidates?:number;
-  answerMode?:'single'|'list'|'multi_entity'|'no_published_price';
+  answerMode?:'single'|'list'|'steps'|'multi_entity'|'no_published_price';
   segments?:{text:string;url:string;title:string}[];
   confidence?:{level:'none'|'low'|'moderate';basis:string}};
 type Turn={question:string;answer:Answer};

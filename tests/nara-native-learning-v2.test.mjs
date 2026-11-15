@@ -267,3 +267,40 @@ test('evaluation checks completeness for lists and prices',()=>{
  assert.equal(report.incomplete,2);
  assert.deepEqual(report.failures.map(f=>[f.id,f.reason]),[['list-missing','incomplete'],['price-missing','incomplete']]);
 });
+
+test('how-to questions return the published procedure from /descargas, step by step',()=>{
+ const descargas={url:G+'/descargas',title:'Descarga Garciloga · Garciloga',
+  text:'Descarga Garciloga\n'+
+   'Tienes dos opciones: instalar Garciloga como aplicación web o descargar una APK beta nativa para probarla y enviarnos comentarios.\n'+
+   'Prueba el APK Android de Garciloga\n'+
+   'Versión beta (compilación de prueba) destinada a instalación manual, distinta de la aplicación publicada por los canales habituales.\n'+
+   'Cómo instalar y actualizar\n'+
+   'Desde Chrome para Android, pulsa «Instalar Garciloga desde el navegador» y acepta la instalación si aparece la solicitud.\n'+
+   'Si Chrome no ofrece el aviso, abre su menú ⋮ y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».\n'+
+   'Centro de ayuda'};
+ const site=[...precision,descargas];
+ assert.equal(preferredPublicSource('¿Cómo se instala la app de Android?'),G+'/descargas');
+ const answer=siteAnswerTrained(site,'¿Cómo se instala la app de Android?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'steps');
+ assert.equal(answer.sources[0].url,G+'/descargas');
+ assert.ok(answer.answer.startsWith('Cómo instalar y actualizar\nDesde Chrome para Android'));
+ assert.match(answer.answer,/Instalar Garciloga desde el navegador[\s\S]*Instalar aplicación/);
+ assert.doesNotMatch(answer.answer,/Centro de ayuda/);
+ assert.ok(answer.answer.split('\n').every(line=>descargas.text.split('\n').includes(line)));
+ // "¿Cómo funciona…?" is an explanation, never a procedure.
+ assert.notEqual(siteAnswerTrained(site,'¿Cómo funciona Prisma?').answerMode,'steps');
+});
+
+test('program questions answer with the page lead, not a navigation label',()=>{
+ const program={url:G+'/programas/project_manager',title:'Project Manager · formación profesional',
+  text:'Temario consultable · Proyectos Project Manager\n'+
+   'Planear alcance, cronograma, riesgos y rescate de iniciativas en riesgo.\n'+
+   'Explora las decisiones y herramientas del puesto. El acceso a actividades depende de tu plan y del estado del programa.\n'+
+   'Explorar Project Manager Planes y límites'};
+ for(const question of ['¿Qué incluye el programa de Project Manager?','¿De qué trata el programa de Project Manager?']){
+   const answer=siteAnswerTrained([...precision,program],question);
+   assert.equal(answer.sources[0].url,G+'/programas/project_manager',question);
+   assert.equal(answer.answer,'Temario consultable · Proyectos Project Manager\nPlanear alcance, cronograma, riesgos y rescate de iniciativas en riesgo.',question);
+ }
+});
