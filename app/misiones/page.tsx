@@ -7,7 +7,7 @@ import {TRAINING_ACTIVITIES} from '../../lib/role-training-content';
 import {PROFESSIONAL_ACTIVITIES} from '../../lib/professional-route-content';
 import {COMPETENCIES,type CompetencyKey} from '../../lib/competency-matrix';
 import type {Challenge} from '../../lib/evolution/challenge-bank';
-import {applicationSummary,applyState,internalMissionsEnabled,missionError,missionStage,MISSION_ACTIVE_LIMIT,RUBRIC_CRITERIA,type Application,type ApplicationMode} from '../../lib/evolution/mission-market';
+import {applicationSummary,applyState,internalMissionsEnabled,missionError,missionStage,MISSION_ACTIVE_LIMIT,MISSION_ENTITLEMENT,RUBRIC_CRITERIA,type Application,type ApplicationMode} from '../../lib/evolution/mission-market';
 import {localeContext} from '../../lib/localization/server';
 import {LANGUAGE_TAGS} from '../../lib/localization/shared';
 import {missionCopy} from '../../lib/localization/mission-market';
@@ -46,6 +46,9 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
   supabase.from('organization_memberships').select('user_id,display_name').eq('organization_id',org).eq('active',true).order('display_name').limit(500),
  ]);
  if(!own.data)notFound();
+ // The module is included in the Enterprise base seat: the server decides with the existing entitlement guard (fails closed).
+ const access=await supabase.rpc('has_module_access',{p_org:org,p_entitlement:MISSION_ENTITLEMENT});
+ if(access.data!==true)return <main className={`wrap ${styles.page}`} lang={locale}>{header}<p role="status" className={styles.card}>{t.notIncluded}</p></main>;
  const list=(challenges.data??[]) as Mission[],parts=(rows.data??[]) as Part[],applications=(apps.data??[]) as Application[];
  // Stage inputs come from the existing practice pipeline; RLS limits rows to people this viewer may see.
  const keys=[...new Set(list.map(c=>c.activity_key))];

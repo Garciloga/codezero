@@ -15,6 +15,7 @@ export type MissionCopy = {
   modeApply: string; modeInvite: string; save: string; publish: string; close: string;
   applicants: string; noApplicants: string; select: string; decline: string; applicantSummary: string; participants: string; acceptDelivery: string; reviewRubric: string;
   practice: string; career: string; challengesLink: string; evidence: string;
+  notIncluded: string;
   done: Record<string, string>; errors: Record<MissionError, string>;
 };
 type Source = Omit<MissionCopy, 'errors'> & {errors: Record<NewMissionError, string>};
@@ -44,12 +45,13 @@ const sources: Record<Locale, Source> = {
     participants: 'Participantes y entregas', acceptDelivery: 'Aceptar entrega como trabajo', reviewRubric: 'Revisar con rúbrica',
     practice: 'Abrir el entregable', career: 'Ver en Mi carrera', challengesLink: 'Ver el Banco de retos',
     evidence: 'Una misión completada no es una competencia demostrada: para figurar como validada, una persona autorizada debe revisar tu entrega con rúbrica, sin errores críticos y con todas las competencias en 3 o más. Evita incluir datos personales o de clientes en tus entregas.',
+    notIncluded: 'El Mercado de misiones está incluido en el asiento base Enterprise. Tu organización todavía no lo tiene habilitado.',
     done: {save: 'Misión guardada.', open: 'Misión publicada.', close: 'Misión cerrada.', apply: 'Solicitud enviada.', withdraw_application: 'Solicitud retirada.', decide: 'Decisión registrada.', accept_delivery: 'Entrega aceptada como trabajo.'},
     errors: {MISSION_NOT_ACCEPTING_APPLICATIONS: 'Esta misión no recibe solicitudes: se une por invitación.', MISSION_ALREADY_PARTICIPATING: 'Ya participas en esta misión.',
       MISSION_ACTIVE_LIMIT: 'Alcanzaste el máximo de 2 misiones activas. Completa una para solicitar otra.', MISSION_TOO_MANY_APPLICATIONS: 'Tienes demasiadas solicitudes pendientes. Espera una respuesta o retira alguna.',
       MISSION_ALREADY_APPLIED: 'Ya enviaste una solicitud para esta misión.', MISSION_APPLICATION_DECLINED: 'Tu solicitud para esta misión no fue elegida.', INVALID_MISSION_APPLICATION: 'Revisa la solicitud: el texto debe tener entre 10 y 500 caracteres.',
       INVALID_MISSION_TRANSITION: 'Esta solicitud ya no admite ese cambio.', MISSION_MODE_LOCKED: 'La modalidad no puede cambiar después de publicar la misión.', INVALID_MISSION_INPUT: 'Revisa los datos de la misión.',
-      SELF_ACCEPT_FORBIDDEN: 'No puedes aceptar tu propia entrega.', MISSION_NO_DELIVERY: 'Aún no hay una entrega posterior a la asignación.', MISSION_ALREADY_ACCEPTED: 'Esta entrega ya fue aceptada.'},
+      SELF_ACCEPT_FORBIDDEN: 'No puedes aceptar tu propia entrega.', MISSION_NO_DELIVERY: 'Aún no hay una entrega posterior a la asignación.', MISSION_ALREADY_ACCEPTED: 'Esta entrega ya fue aceptada.', MISSION_MODULE_NOT_INCLUDED: 'Tu organización no tiene habilitado el Mercado de misiones.'},
   },
   en: {
     eyebrow: 'GARCILOGA · MISSIONS', title: 'Internal mission market',
@@ -75,12 +77,13 @@ const sources: Record<Locale, Source> = {
     participants: 'Participants and deliverables', acceptDelivery: 'Accept delivery as work', reviewRubric: 'Review with rubric',
     practice: 'Open the deliverable', career: 'View in My career', challengesLink: 'View the Challenge bank',
     evidence: 'A completed mission is not demonstrated competence: to show as validated, an authorized person must review your delivery with the rubric, no critical errors and every competency at 3 or above. Avoid including personal or client data in your deliveries.',
+    notIncluded: 'The mission market is included in the Enterprise base seat. Your organization does not have it enabled yet.',
     done: {save: 'Mission saved.', open: 'Mission published.', close: 'Mission closed.', apply: 'Application sent.', withdraw_application: 'Application withdrawn.', decide: 'Decision recorded.', accept_delivery: 'Delivery accepted as work.'},
     errors: {MISSION_NOT_ACCEPTING_APPLICATIONS: 'This mission does not take applications: people join by invitation.', MISSION_ALREADY_PARTICIPATING: 'You are already participating in this mission.',
       MISSION_ACTIVE_LIMIT: 'You reached the maximum of 2 active missions. Complete one to apply for another.', MISSION_TOO_MANY_APPLICATIONS: 'You have too many pending applications. Wait for a reply or withdraw one.',
       MISSION_ALREADY_APPLIED: 'You already applied for this mission.', MISSION_APPLICATION_DECLINED: 'Your application for this mission was not selected.', INVALID_MISSION_APPLICATION: 'Check the application: the text must be between 10 and 500 characters.',
       INVALID_MISSION_TRANSITION: 'This application no longer allows that change.', MISSION_MODE_LOCKED: 'The mode cannot change after the mission is published.', INVALID_MISSION_INPUT: 'Check the mission details.',
-      SELF_ACCEPT_FORBIDDEN: 'You cannot accept your own delivery.', MISSION_NO_DELIVERY: 'There is no delivery made after the assignment yet.', MISSION_ALREADY_ACCEPTED: 'This delivery was already accepted.'},
+      SELF_ACCEPT_FORBIDDEN: 'You cannot accept your own delivery.', MISSION_NO_DELIVERY: 'There is no delivery made after the assignment yet.', MISSION_ALREADY_ACCEPTED: 'This delivery was already accepted.', MISSION_MODULE_NOT_INCLUDED: 'Your organization does not have the mission market enabled.'},
   },
   pt: {
     eyebrow: 'GARCILOGA · MISSÕES', title: 'Mercado interno de missões',
@@ -106,12 +109,13 @@ const sources: Record<Locale, Source> = {
     participants: 'Participantes e entregas', acceptDelivery: 'Aceitar entrega como trabalho', reviewRubric: 'Revisar com rubrica',
     practice: 'Abrir a entrega', career: 'Ver em Minha carreira', challengesLink: 'Ver o Banco de desafios',
     evidence: 'Uma missão concluída não é competência demonstrada: para aparecer como validada, uma pessoa autorizada deve revisar sua entrega com a rubrica, sem erros críticos e com todas as competências em 3 ou mais. Evite incluir dados pessoais ou de clientes nas suas entregas.',
+    notIncluded: 'O mercado de missões está incluído no assento base Enterprise. Sua organização ainda não o tem habilitado.',
     done: {save: 'Missão salva.', open: 'Missão publicada.', close: 'Missão encerrada.', apply: 'Solicitação enviada.', withdraw_application: 'Solicitação retirada.', decide: 'Decisão registrada.', accept_delivery: 'Entrega aceita como trabalho.'},
     errors: {MISSION_NOT_ACCEPTING_APPLICATIONS: 'Esta missão não recebe solicitações: a entrada é por convite.', MISSION_ALREADY_PARTICIPATING: 'Você já participa desta missão.',
       MISSION_ACTIVE_LIMIT: 'Você atingiu o máximo de 2 missões ativas. Conclua uma para solicitar outra.', MISSION_TOO_MANY_APPLICATIONS: 'Você tem muitas solicitações pendentes. Aguarde uma resposta ou retire alguma.',
       MISSION_ALREADY_APPLIED: 'Você já enviou uma solicitação para esta missão.', MISSION_APPLICATION_DECLINED: 'Sua solicitação para esta missão não foi escolhida.', INVALID_MISSION_APPLICATION: 'Revise a solicitação: o texto deve ter entre 10 e 500 caracteres.',
       INVALID_MISSION_TRANSITION: 'Esta solicitação não admite mais essa alteração.', MISSION_MODE_LOCKED: 'A modalidade não pode mudar depois que a missão é publicada.', INVALID_MISSION_INPUT: 'Revise os dados da missão.',
-      SELF_ACCEPT_FORBIDDEN: 'Você não pode aceitar a sua própria entrega.', MISSION_NO_DELIVERY: 'Ainda não há uma entrega posterior à atribuição.', MISSION_ALREADY_ACCEPTED: 'Esta entrega já foi aceita.'},
+      SELF_ACCEPT_FORBIDDEN: 'Você não pode aceitar a sua própria entrega.', MISSION_NO_DELIVERY: 'Ainda não há uma entrega posterior à atribuição.', MISSION_ALREADY_ACCEPTED: 'Esta entrega já foi aceita.', MISSION_MODULE_NOT_INCLUDED: 'Sua organização não tem o mercado de missões habilitado.'},
   },
   fr: {
     eyebrow: 'GARCILOGA · MISSIONS', title: 'Marché interne de missions',
@@ -137,12 +141,13 @@ const sources: Record<Locale, Source> = {
     participants: 'Participants et livrables', acceptDelivery: 'Accepter la remise comme travail', reviewRubric: 'Réviser avec la grille',
     practice: 'Ouvrir le livrable', career: 'Voir dans Ma carrière', challengesLink: 'Voir la banque de défis',
     evidence: 'Une mission terminée n’est pas une compétence démontrée : pour apparaître comme validée, une personne autorisée doit réviser votre remise avec la grille, sans erreur critique et avec toutes les compétences à 3 ou plus. Évitez d’inclure des données personnelles ou clients dans vos remises.',
+    notIncluded: 'Le marché de missions est inclus dans le siège de base Enterprise. Votre organisation ne l’a pas encore activé.',
     done: {save: 'Mission enregistrée.', open: 'Mission publiée.', close: 'Mission clôturée.', apply: 'Demande envoyée.', withdraw_application: 'Demande retirée.', decide: 'Décision enregistrée.', accept_delivery: 'Remise acceptée comme travail.'},
     errors: {MISSION_NOT_ACCEPTING_APPLICATIONS: 'Cette mission ne reçoit pas de demandes : on la rejoint sur invitation.', MISSION_ALREADY_PARTICIPATING: 'Vous participez déjà à cette mission.',
       MISSION_ACTIVE_LIMIT: 'Vous avez atteint le maximum de 2 missions actives. Terminez-en une pour en demander une autre.', MISSION_TOO_MANY_APPLICATIONS: 'Vous avez trop de demandes en attente. Attendez une réponse ou retirez-en une.',
       MISSION_ALREADY_APPLIED: 'Vous avez déjà envoyé une demande pour cette mission.', MISSION_APPLICATION_DECLINED: 'Votre demande pour cette mission n’a pas été retenue.', INVALID_MISSION_APPLICATION: 'Vérifiez la demande : le texte doit comporter entre 10 et 500 caractères.',
       INVALID_MISSION_TRANSITION: 'Cette demande n’admet plus ce changement.', MISSION_MODE_LOCKED: 'Le mode ne peut plus changer une fois la mission publiée.', INVALID_MISSION_INPUT: 'Vérifiez les données de la mission.',
-      SELF_ACCEPT_FORBIDDEN: 'Vous ne pouvez pas accepter votre propre remise.', MISSION_NO_DELIVERY: 'Il n’y a pas encore de remise postérieure à l’affectation.', MISSION_ALREADY_ACCEPTED: 'Cette remise a déjà été acceptée.'},
+      SELF_ACCEPT_FORBIDDEN: 'Vous ne pouvez pas accepter votre propre remise.', MISSION_NO_DELIVERY: 'Il n’y a pas encore de remise postérieure à l’affectation.', MISSION_ALREADY_ACCEPTED: 'Cette remise a déjà été acceptée.', MISSION_MODULE_NOT_INCLUDED: 'Votre organisation n’a pas activé le marché de missions.'},
   },
 };
 

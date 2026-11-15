@@ -27,19 +27,25 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
   const read = p => readFileSync(resolve(root, p), 'utf8');
   const base = read('supabase/migrations/20261103110000_garciloga_evolution_challenge_bank.sql');
   const baseDown = read('supabase/rollbacks/20261103110000_garciloga_evolution_challenge_bank.down.sql');
+  const commercial = read('supabase/migrations/20261107090000_commercial_modules_entitlements.sql');
   const migration = read('supabase/migrations/20261114120000_internal_missions_market.sql');
   const rollback = read('supabase/rollbacks/20261114120000_internal_missions_market.down.sql');
+  const enterprise = read('supabase/migrations/20261114130000_internal_missions_enterprise_base.sql');
+  const enterpriseDown = read('supabase/rollbacks/20261114130000_internal_missions_enterprise_base.down.sql');
   const [ORG, OTHER] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2'];
-  const [OWNER, MGR, ALICE, BOB, OUT, CARA] = [1, 2, 3, 4, 5, 6].map(i => '00000000-0000-4000-8000-00000000000' + i);
+  const [OWNER, MGR, ALICE, BOB, OUT, CARA, DAVE, ERIN] = [1, 2, 3, 4, 5, 6, 7, 8].map(i => '00000000-0000-4000-8000-00000000000' + i);
+  const [ORG_PRE, ORG_STRIPE, ORG_NONE] = ['00000000-0000-4000-8000-0000000000a3', '00000000-0000-4000-8000-0000000000a4', '00000000-0000-4000-8000-0000000000a5'];
   const asUser = (u, sql) => `set role authenticated; set request.jwt.claim.sub = '${u}'; ${sql}`;
   const svc = sql => `set role service_role; ${sql}`;
 
   const reset = psql(`
+    drop table if exists public.commercial_stripe_events, public.commercial_audit_log, public.organization_module_seats, public.organization_module_entitlements,
+      public.organization_module_subscriptions, public.commercial_modules, public.organization_contracts, public.crm_accounts cascade;
     drop table if exists public.organization_challenge_applications, public.organization_challenge_audit, public.organization_challenge_participants, public.organization_challenges,
       public.learning_practice_submissions, public.learning_evidence_history, public.organization_memberships, public.organizations, public.profiles, public.learning_activity_catalog cascade;
     do $$ declare f record; begin
       for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-        where n.nspname='public' and (p.proname like '%challenge%' or p.proname like 'mission_%' or p.proname='accept_mission_delivery')
+        where n.nspname='public' and (p.proname like '%challenge%' or p.proname like 'mission_%' or p.proname='accept_mission_delivery' or p.proname like 'commercial\_%' or p.proname='has_module_access')
       loop execute 'drop function if exists '||f.sig||' cascade'; end loop;
     end $$;
     drop schema if exists codezero_private cascade; drop schema if exists auth cascade;
@@ -53,7 +59,7 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to authenticated, service_role; grant execute on function auth.uid() to authenticated, service_role;
     create schema codezero_private; grant usage on schema codezero_private to authenticated, service_role;
-    create table public.profiles(id uuid primary key, status text not null default 'active');
+    create table public.profiles(id uuid primary key, status text not null default 'active', role text not null default 'learner');
     create table public.organizations(id uuid primary key, active boolean not null default true);
     create table public.organization_memberships(organization_id uuid references public.organizations(id), user_id uuid, role text, active boolean not null default true, primary key(organization_id,user_id));
     create table codezero_private.organization_access(organization_id uuid, viewer_id uuid, target_id uuid, can_manage boolean not null default false, primary key(organization_id,viewer_id,target_id));
@@ -61,19 +67,27 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
     create table public.learning_activity_catalog(id bigint generated always as identity primary key, content_key text unique, kind text, competencies text[], active boolean not null default true);
     create table public.learning_practice_submissions(id uuid primary key default gen_random_uuid(), user_id uuid not null, organization_id uuid, activity_id bigint not null, created_at timestamptz not null default now());
     create table public.learning_evidence_history(id uuid primary key default gen_random_uuid());
+    create table public.organization_contracts(organization_id uuid primary key references public.organizations(id), reference text, seat_limit int not null default 5, valid_until timestamptz not null, active boolean not null default true, plan_name text, recorded_by uuid);
+    grant select,insert,update,delete on public.organization_contracts to service_role;
+    create table public.crm_accounts(organization_id uuid, stage text, closed_at timestamptz, lost_reason text, updated_at timestamptz default now(), id uuid default gen_random_uuid());
     grant select on public.profiles, public.organizations, public.organization_memberships, public.learning_activity_catalog, public.learning_practice_submissions to authenticated, service_role;
     grant insert on public.learning_practice_submissions to service_role;
     grant select on public.learning_evidence_history to service_role;
-    insert into auth.users values ('${OWNER}'),('${MGR}'),('${ALICE}'),('${BOB}'),('${OUT}'),('${CARA}');
-    insert into public.profiles(id) values ('${OWNER}'),('${MGR}'),('${ALICE}'),('${BOB}'),('${OUT}'),('${CARA}');
-    insert into public.organizations(id) values ('${ORG}'),('${OTHER}');
-    insert into public.organization_memberships values ('${ORG}','${OWNER}','owner',true),('${ORG}','${MGR}','manager',true),('${ORG}','${ALICE}','learner',true),('${ORG}','${BOB}','learner',true),('${ORG}','${CARA}','learner',true),('${OTHER}','${OUT}','learner',true);
-    insert into codezero_private.organization_access values ('${ORG}','${MGR}','${ALICE}',false),('${ORG}','${MGR}','${CARA}',false);
+    insert into auth.users values ('${OWNER}'),('${MGR}'),('${ALICE}'),('${BOB}'),('${OUT}'),('${CARA}'),('${DAVE}'),('${ERIN}');
+    insert into public.profiles(id) values ('${OWNER}'),('${MGR}'),('${ALICE}'),('${BOB}'),('${OUT}'),('${CARA}'),('${DAVE}'),('${ERIN}');
+    insert into public.organizations(id) values ('${ORG}'),('${OTHER}'),('${ORG_PRE}'),('${ORG_STRIPE}'),('${ORG_NONE}');
+    insert into public.organization_memberships values ('${ORG}','${OWNER}','owner',true),('${ORG}','${MGR}','manager',true),('${ORG}','${ALICE}','learner',true),('${ORG}','${BOB}','learner',true),('${ORG}','${CARA}','learner',true),('${OTHER}','${OUT}','learner',true),('${ORG_PRE}','${DAVE}','learner',true),('${ORG_STRIPE}','${ERIN}','learner',true),('${ORG_NONE}','${DAVE}','manager',true),('${ORG_NONE}','${ERIN}','learner',true);
+    insert into codezero_private.organization_access values ('${ORG}','${MGR}','${ALICE}',false),('${ORG}','${MGR}','${CARA}',false),('${ORG_NONE}','${DAVE}','${ERIN}',false);
     insert into public.learning_activity_catalog(content_key,kind,competencies) values ('proj-1','project',array['planning','communication']),('ex-1','exercise',array['data']);`);
   if (reset.status !== 0) { out.reason = 'STUB_FAILED'; out.detail = reset.stderr; done(1); }
   else {
     const b = psql(base); check('challenge-bank migration (dependency) applies', b.status === 0, b.stderr);
-    const m = psql(migration); check('missions migration applies on top of challenge bank', m.status === 0, m.stderr);
+    const c = psql(commercial); check('REAL commercial migration (dependency) applies', c.status === 0, c.stderr);
+    const m = psql(migration); check('missions migration applies on top of challenge bank and commercial modules', m.status === 0, m.stderr);
+    value(svc(`insert into public.organization_contracts(organization_id,reference,valid_until,active) values('${ORG_PRE}','pre-existing',now()+interval '90 days',true);`));
+    const e0 = psql(enterprise); check('enterprise-base migration applies (with an Enterprise contract already in place)', e0.status === 0, e0.stderr);
+    check('backfill grants the entitlement to an org that already had an active Enterprise contract', value(`select count(*) from public.organization_module_entitlements where organization_id='${ORG_PRE}' and entitlement_key='internal_missions' and active;`) === '1');
+
 
     const save = (actor, extra = {}) => svc(`select public.save_organization_challenge('${actor}','${extra.org ?? ORG}',${extra.id ? `'${extra.id}'` : 'null'},${extra.rev ?? 0},'Propuesta para cliente','Preparar la propuesta comercial','Entregar borrador','proj-1',array['planning'],${extra.max ?? 3},false,null,'${extra.mode ?? 'apply'}','${extra.ctx ?? 'Cliente real, datos ficticios en la guía'}');`);
     const newMission = (extra = {}) => value(save(MGR, extra));
@@ -82,6 +96,15 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
     const decide = (actor, id, user, d) => svc(`select public.decide_organization_challenge_application('${actor}','${ORG}','${id}','${user}','${d}');`);
     const accept = (actor, id, user) => svc(`select public.accept_mission_delivery('${actor}','${ORG}','${id}','${user}');`);
     const count = (u, table, where = 'true') => value(asUser(u, `select count(*) from public.${table} where ${where};`));
+
+    // Rights that must stay untouched by the new sync (granted by hand, like Desempeño 360 and the internal owner org).
+    value(`insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources) values('${ORG}','performance_reviews',0,'infinity',true,array['launch_included_unbilled_20261104']),('${ORG}','company_workspace',0,'2099-12-31',true,array['platform_internal_no_charge']);`);
+    check('no org has the right before it has an Enterprise contract', value(`select count(*) from public.organization_module_entitlements where organization_id='${ORG}' and entitlement_key='internal_missions';`) === '0');
+    expectError('without the entitlement, applying a mission fails closed', apply(ALICE, '00000000-0000-4000-8000-0000000000ff'), 'MISSION_MODULE_NOT_INCLUDED');
+    expectError('without the entitlement, a leader cannot publish an apply-mode mission', svc(`select public.save_organization_challenge('${MGR}','${ORG}',null,0,'Sin derecho','Preparar propuesta comercial','','proj-1',array['planning'],3,false,null,'apply','');`), 'MISSION_MODULE_NOT_INCLUDED');
+    check('the invite-only Banco de retos still works without the entitlement', /^[0-9a-f-]{36}$/.test(value(svc(`select public.save_organization_challenge('${MGR}','${ORG}',null,0,'Reto clásico sin módulo','Mejorar seguimiento','','proj-1',array['planning'],5,false,null);`))));
+    value(svc(`insert into public.organization_contracts(organization_id,reference,valid_until,active) values('${ORG}','contrato-enterprise',now()+interval '60 days',true);`));
+    check('an Enterprise contract grants internal_missions through the trigger', value(`select count(*) from public.organization_module_entitlements where organization_id='${ORG}' and entitlement_key='internal_missions' and active and seat_limit=0;`) === '1');
 
     // ── Publishing ─────────────────────────────────────────────────────────────
     const m1 = newMission();
@@ -172,13 +195,59 @@ if (process.env.MISSIONS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 'l
     check('audit covers every mission action', ['accept_delivery', 'apply', 'apply_withdraw', 'reject_applicant', 'select'].every(a => audit.split(',').includes(a)), audit);
     check('audit records the actor and the target of a selection', value(svc(`select count(*) from public.organization_challenge_audit where challenge_id='${m1}' and action='select' and actor_id='${MGR}' and target_id='${ALICE}';`)) === '1');
 
+    // ── Entitlement lifecycle (real commercial machinery) ──────────────────────
+    const ent = (org, extra = '') => value(`select count(*) from public.organization_module_entitlements where organization_id='${org}' and entitlement_key='internal_missions' and active ${extra};`);
+    const access = (u, org) => value(asUser(u, `select public.has_module_access('${org}','internal_missions');`));
+    check('plan_enterprise entitlement keys are untouched (QA-certified contract)', value(`select entitlement_keys::text from public.commercial_modules where key='plan_enterprise';`) === '{plan_enterprise,company_workspace}');
+    check('internal_missions is a catalog row with no price columns and the included flow', value(`select flow||'|'||product||'|'||kind from public.commercial_modules where key='internal_missions';`) === 'included:enterprise-base|company|module');
+    check('has_module_access is true for a member of an entitled org', access(ALICE, ORG) === 't');
+    check('has_module_access is false for someone outside that org', access(OUT, ORG) === 'f');
+    check('has_module_access is false for an org without Enterprise', access(ERIN, ORG_NONE) === 'f');
+    check('hand-granted rights (Desempeño, internal owner) are untouched by the sync', value(`select count(*) from public.organization_module_entitlements where organization_id='${ORG}' and entitlement_key in ('performance_reviews','company_workspace') and active;`) === '2');
+    const until0 = value(`select valid_until::date from public.organization_module_entitlements where organization_id='${ORG}' and entitlement_key='internal_missions';`);
+    value(svc(`update public.organization_contracts set valid_until=now()+interval '400 days' where organization_id='${ORG}';`));
+    check('renewing the contract extends the entitlement', value(`select (valid_until>now()+interval '399 days')::text from public.organization_module_entitlements where organization_id='${ORG}' and entitlement_key='internal_missions';`) === 'true' && until0 !== '');
+    const recompute = value(svc(`select public.commercial_recompute_entitlements('${ORG}','test:recompute');`));
+    check('the REAL recompute keeps internal_missions (it is backed by the included subscription)', ent(ORG) === '1', recompute);
+    value(svc(`update public.organization_contracts set active=false where organization_id='${ORG}';`));
+    check('deactivating the contract withdraws the entitlement', ent(ORG) === '0');
+    check('the included subscription is marked expired', value(`select status from public.organization_module_subscriptions where organization_id='${ORG}' and module_key='internal_missions' and source='included';`) === 'expired');
+    check('has_module_access turns false after the contract ends', access(ALICE, ORG) === 'f');
+    expectError('a lapsed entitlement blocks accepting deliveries (fail closed)', accept(MGR, m1, ALICE), 'MISSION_MODULE_NOT_INCLUDED');
+    expectError('a lapsed entitlement blocks new applications', apply(CARA, m4), 'MISSION_MODULE_NOT_INCLUDED');
+    check('but applicants can still withdraw when the module lapses', value(svc(`select public.withdraw_organization_challenge_application('${CARA}','${ORG}','${m4}');`)) === 'withdrawn');
+    value(svc(`update public.organization_contracts set active=true where organization_id='${ORG}';`));
+    check('reactivating the contract restores the entitlement', ent(ORG) === '1' && access(ALICE, ORG) === 't');
+    value(svc(`insert into public.organization_module_subscriptions(organization_id,module_key,source,status,quantity,current_period_end) values('${ORG_STRIPE}','plan_enterprise','stripe','active',5,now()+interval '30 days');`));
+    check('an active plan_enterprise subscription also grants it', ent(ORG_STRIPE) === '1');
+    value(svc(`update public.organization_module_subscriptions set status='past_due' where organization_id='${ORG_STRIPE}' and module_key='plan_enterprise';`));
+    check('past_due without grace withdraws it', ent(ORG_STRIPE) === '0');
+    value(svc(`update public.organization_module_subscriptions set grace_until=now()+interval '5 days' where organization_id='${ORG_STRIPE}' and module_key='plan_enterprise';`));
+    check('past_due inside the grace period keeps it', ent(ORG_STRIPE) === '1');
+    check('a non-Enterprise subscription never grants it', (() => {
+      value(svc(`insert into public.organization_module_subscriptions(organization_id,module_key,source,status,quantity,current_period_end) values('${ORG_NONE}','plan_pro','stripe','active',1,now()+interval '30 days');`));
+      return ent(ORG_NONE) === '0';
+    })());
+    check('the sync never created a Stripe-sourced row', value(`select count(*) from public.organization_module_subscriptions where module_key='internal_missions' and source<>'included';`) === '0');
+    check('the sync wrote audit rows for grants and revocations', Number(value(`select count(*) from public.commercial_audit_log where subject='internal_missions';`)) >= 3);
+
+    // ── Rollback of the Enterprise-base migration ──────────────────────────────
+    const auditBefore = value(`select count(*) from public.commercial_audit_log where subject='internal_missions';`);
+    const snapshot = () => value(`select coalesce(string_agg(entitlement_key||':'||active::text,',' order by entitlement_key),'') from public.organization_module_entitlements where organization_id='${ORG}' and entitlement_key in ('performance_reviews','company_workspace');`);
+    const handBefore = snapshot();
+    const erb = psql(enterpriseDown); check('enterprise-base rollback applies', erb.status === 0, erb.stderr);
+    check('rollback removes triggers, functions, rows and the catalog entry', value(`select (select count(*) from public.organization_module_entitlements where entitlement_key='internal_missions')+(select count(*) from public.organization_module_subscriptions where module_key='internal_missions')+(select count(*) from public.commercial_modules where key='internal_missions')+(select count(*) from pg_trigger where tgname like 'included_enterprise_base%')::int;`) === '0');
+    check('rollback keeps the append-only audit trail', value(`select count(*) from public.commercial_audit_log where subject='internal_missions';`) === auditBefore);
+    check('rollback leaves hand-granted rights exactly as they were', snapshot() === handBefore && handBefore.includes('performance_reviews'), handBefore);
+    const e1 = psql(enterprise); check('enterprise-base migration re-applies after rollback and re-grants through backfill', e1.status === 0 && ent(ORG) === '1' && ent(ORG_PRE) === '1', e1.stderr);
+
     // ── Rollback and re-apply ──────────────────────────────────────────────────
     const rb = psql(rollback); check('rollback applies', rb.status === 0, rb.stderr);
     check('rollback removes mission objects', value(`select (to_regclass('public.organization_challenge_applications') is null and to_regprocedure('public.apply_organization_challenge(uuid,uuid,uuid,text)') is null)::text;`) === 'true');
     check('rollback restores the original save function (12 args)', value(`select (to_regprocedure('public.save_organization_challenge(uuid,uuid,uuid,integer,text,text,text,text,text[],integer,boolean,timestamptz)') is not null)::text;`) === 'true');
     check('rollback keeps challenges data', Number(value(`select count(*) from public.organization_challenges;`)) >= 1);
     const again = psql(migration); check('migration re-applies after rollback', again.status === 0, again.stderr);
-    psql(rollback); psql(baseDown);
+    psql(enterpriseDown); psql(rollback); psql(baseDown);
     done(0);
   }
 }

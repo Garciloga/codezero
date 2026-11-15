@@ -6,8 +6,15 @@
 --    Esta migración NO escribe evidencia ni cambia reglas de validación.
 --  * "Misión completada" (entrega aceptada como trabajo) es distinto de "evidencia validada" (revisión humana
 --    con rúbrica y sin errores críticos). Aceptar una entrega no crea ni modifica evidencia.
+-- Requiere 20261107090000 (derechos por módulo): las funciones que crean, solicitan, eligen o aceptan exigen el derecho
+-- `internal_missions` (incluido en Enterprise Base, ver 20261114130000) y fallan cerradas con MISSION_MODULE_NOT_INCLUDED.
+-- Retirar una solicitud siempre se permite, aunque el derecho caduque.
 -- Sin cambios a Auth, RLS existente, Stripe, planes ni cuotas. Escrituras solo vía funciones de service_role
 -- con el actor verificado en servidor; los clientes autenticados solo leen bajo RLS.
+
+do $guard$ begin
+ if to_regprocedure('codezero_private.org_module_access(uuid,uuid,text)') is null then raise exception 'COMMERCIAL_MODULES_NOT_INSTALLED'; end if;
+end $guard$;
 
 alter table public.organization_challenges
  add column application_mode text not null default 'invite' check(application_mode in ('invite','apply')),
@@ -69,6 +76,8 @@ begin
  r:=public.challenge_actor_role(p_org,p_actor);
  if r is null or r not in ('owner','admin','manager','supervisor') then raise exception 'FORBIDDEN';end if;
  if p_application_mode is null or p_application_mode not in ('invite','apply') or char_length(coalesce(p_real_context,''))>2000 then raise exception 'INVALID_MISSION_INPUT';end if;
+ -- Las misiones por solicitud exigen el derecho internal_missions; el Banco de retos por invitación no cambia.
+ if p_application_mode='apply' and not codezero_private.org_module_access(p_org,p_actor,'internal_missions') then raise exception 'MISSION_MODULE_NOT_INCLUDED';end if;
  select * into a from public.learning_activity_catalog where content_key=p_activity and active;
  if not found or a.kind not in ('deliverable','project','capstone') then raise exception 'INVALID_CHALLENGE_ACTIVITY';end if;
  if not (p_competencies <@ a.competencies) then raise exception 'INVALID_CHALLENGE_COMPETENCIES';end if;
@@ -98,6 +107,7 @@ declare r text; c public.organization_challenges; app public.organization_challe
 begin
  r:=public.challenge_actor_role(p_org,p_actor);
  if r is distinct from 'learner' then raise exception 'FORBIDDEN';end if;
+ if not codezero_private.org_module_access(p_org,p_actor,'internal_missions') then raise exception 'MISSION_MODULE_NOT_INCLUDED';end if;
  m:=trim(coalesce(p_motivation,''));
  if char_length(m) not between 10 and 500 then raise exception 'INVALID_MISSION_APPLICATION';end if;
  select * into c from public.organization_challenges where id=p_id and organization_id=p_org for update;
@@ -137,6 +147,7 @@ begin
  r:=public.challenge_actor_role(p_org,p_actor);
  if r is null or r not in ('owner','admin','manager','supervisor') then raise exception 'FORBIDDEN';end if;
  if p_decision is null or p_decision not in ('select','decline') then raise exception 'INVALID_MISSION_APPLICATION';end if;
+ if not codezero_private.org_module_access(p_org,p_actor,'internal_missions') then raise exception 'MISSION_MODULE_NOT_INCLUDED';end if;
  if p_user=p_actor then raise exception 'FORBIDDEN';end if;
  if r in ('manager','supervisor') and not exists(select 1 from codezero_private.organization_access a where a.organization_id=p_org and a.viewer_id=p_actor and a.target_id=p_user) then raise exception 'FORBIDDEN';end if;
  select * into c from public.organization_challenges where id=p_id and organization_id=p_org for update;
@@ -168,6 +179,7 @@ begin
  r:=public.challenge_actor_role(p_org,p_actor);
  if r is null or r not in ('owner','admin','manager','supervisor') then raise exception 'FORBIDDEN';end if;
  if p_user=p_actor then raise exception 'SELF_ACCEPT_FORBIDDEN';end if;
+ if not codezero_private.org_module_access(p_org,p_actor,'internal_missions') then raise exception 'MISSION_MODULE_NOT_INCLUDED';end if;
  if r in ('manager','supervisor') and not exists(select 1 from codezero_private.organization_access a where a.organization_id=p_org and a.viewer_id=p_actor and a.target_id=p_user) then raise exception 'FORBIDDEN';end if;
  select * into c from public.organization_challenges where id=p_id and organization_id=p_org for update;
  if not found then raise exception 'NOT_FOUND';end if;

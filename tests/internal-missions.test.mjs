@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ALL_MISSION_ERRORS, MISSION_ACTIVE_LIMIT, MISSION_MIN_SCORE, RUBRIC_CRITERIA, applicationSummary, applyState, decodeMissionForm, internalMissionsEnabled, missionError, missionRpc, missionStage} from '../lib/evolution/mission-market.ts';
+import {ALL_MISSION_ERRORS, MISSION_ACTIVE_LIMIT, MISSION_ENTITLEMENT, MISSION_MIN_SCORE, RUBRIC_CRITERIA, applicationSummary, applyState, decodeMissionForm, internalMissionsEnabled, missionError, missionRpc, missionStage} from '../lib/evolution/mission-market.ts';
 import {missionCopy} from '../lib/localization/mission-market.ts';
 import {isValidated} from '../lib/validated-evidence.ts';
+import {COMMERCIAL_CATALOG, catalogItem, resolveEntitlements, sellableNow, validateCombination} from '../lib/commercial-catalog.ts';
+import {catalogPlanCell} from '../lib/plan-capability-matrix.ts';
 
 const ORG = '00000000-0000-4000-8000-0000000000a1', ID = '00000000-0000-4000-8000-0000000000b1', USER = '00000000-0000-4000-8000-000000000003', ACTOR = '00000000-0000-4000-8000-000000000002';
 const form = (o) => ({get: k => (Array.isArray(o[k]) ? o[k][0] : o[k]), getAll: k => (o[k] === undefined ? [] : Array.isArray(o[k]) ? o[k] : [o[k]])});
@@ -165,7 +167,10 @@ test('the route and the page keep the security boundary', () => {
   assert.doesNotMatch(route, /learning_evidence|learning_practice_submissions/, 'the route never touches evidence');
   assert.match(route, /createAdminSupabase\(\)\.rpc\(fn,args\)/); assert.doesNotMatch(route, /\.from\(/, 'the route writes only through RPC');
   assert.match(page, /internalMissionsEnabled\(\)\)notFound\(\)/); assert.match(page, /createServerSupabase\(\)/);
-  assert.doesNotMatch(page, /createAdminSupabase|\.insert\(|\.update\(|\.delete\(|\.rpc\(/, 'the page reads with the user session and never writes');
+  assert.doesNotMatch(page, /createAdminSupabase|\.insert\(|\.update\(|\.delete\(/, 'the page reads with the user session and never writes');
+  const rpcs = [...page.matchAll(/\.rpc\('([a-z_]+)'/g)].map(m => m[1]);
+  assert.deepEqual(rpcs, ['has_module_access'], 'the only RPC the page may call is the read-only entitlement guard');
+  assert.equal((page.match(/\.rpc\(/g) ?? []).length, 1);
   assert.match(page, /action="\/api\/misiones"/); assert.doesNotMatch(page, /name="actor"|name="p_actor"|name="user_id"/);
 });
 
@@ -220,4 +225,80 @@ test('copy never claims that only validated missions feed the history', () => {
     assert.match(c.evidence, /3/, l + ' footer states the floor');
     assert.doesNotMatch(c.stageHelp.validated + c.evidence, /histor|history|historique|histórico/i, l + ' must not promise anything about the history');
   }
+});
+
+const NOW = 1_800_000_000;
+test('catalog: internal_missions is included in Enterprise Base, has no price and cannot be sold', () => {
+  const it = catalogItem('internal_missions');
+  assert.ok(it, 'the item exists');
+  assert.equal(it.product, 'company'); assert.equal(it.kind, 'module'); assert.equal(it.billing, 'contract');
+  assert.equal(it.priceCents, null, 'no invented price'); assert.equal(it.sellable, false);
+  assert.deepEqual([...it.includedIn], ['enterprise']); assert.deepEqual([...it.entitlements], ['internal_missions']); assert.deepEqual([...it.requiresBase], []);
+  assert.equal(it.flow, 'included:enterprise-base');
+  for (const ready of [{}, {tutor: true, customerSuccess: true, certificate: true}]) assert.equal(sellableNow(it, ready), false, 'never sellable at checkout');
+  assert.ok(!COMMERCIAL_CATALOG.some(x => x.key === 'internal_missions' && sellableNow(x, {tutor: true, customerSuccess: true, certificate: true})));
+  assert.equal(MISSION_ENTITLEMENT, it.entitlements[0], 'the app guard and the catalog use the same key');
+  assert.equal(COMMERCIAL_CATALOG.filter(x => x.key === 'internal_missions').length, 1);
+  assert.match(read('lib/commercial-billing-server.ts'), /it\.priceCents === null\) throw Error\(`NOT_SELLABLE/, 'billing refuses items without a price');
+});
+
+test('catalog: the QA-certified Enterprise contract keys are untouched', () => {
+  const base = catalogItem('plan_enterprise');
+  assert.deepEqual([...base.entitlements], ['plan_enterprise', 'company_workspace'], 'plan_enterprise must grant exactly these keys');
+  assert.equal(base.priceCents, null); assert.equal(base.sellable, false); assert.equal(base.flow, 'legacy:organization-contract');
+  assert.deepEqual([...catalogItem('company_seats').entitlements], ['company_workspace']);
+  assert.ok(!COMMERCIAL_CATALOG.some(x => x.key !== 'internal_missions' && x.entitlements.includes('internal_missions')), 'no other item grants it');
+  assert.match(read('lib/enterprise-qa-base-certification-server.ts'), /expectedKeys=\['company_workspace','plan_enterprise'\]/);
+});
+
+test('catalog: inclusion resolves for Enterprise only, with no seat limit', () => {
+  const e = resolveEntitlements('enterprise', [], NOW, {});
+  assert.deepEqual(e.get('internal_missions'), {seats: 0, sources: ['included:enterprise']});
+  for (const base of ['free', 'starter', 'pro']) assert.equal(resolveEntitlements(base, [], NOW, {}).has('internal_missions'), false, base + ' does not include it');
+  assert.equal(resolveEntitlements('pro', [], NOW, {tutor: true, customerSuccess: true, certificate: true}).has('internal_missions'), false);
+  assert.ok(validateCombination('enterprise', [{key: 'internal_missions', quantity: 1}]).errors.includes('ALREADY_INCLUDED:internal_missions'), 'never charge twice');
+  assert.equal(resolveEntitlements('enterprise', [], NOW, {}).size, COMMERCIAL_CATALOG.filter(x => x.includedIn.includes('enterprise')).flatMap(x => x.entitlements).filter((v, i, a) => a.indexOf(v) === i).length);
+});
+
+test('capability matrix never shows internal_missions as separately billed or included for other plans', () => {
+  const it = catalogItem('internal_missions');
+  assert.equal(catalogPlanCell(it, 'enterprise'), 'contract_review', 'Enterprise stays "by contract" until Enterprise Modular is certified');
+  for (const plan of ['free', 'starter', 'pro']) assert.equal(catalogPlanCell(it, plan), 'not_declared', plan);
+});
+
+test('enterprise-base migration: touches only internal_missions and never recomputes other rights', () => {
+  const raw = read('supabase/migrations/20261114130000_internal_missions_enterprise_base.sql'), sql = raw.replace(/--.*$/gm, '');
+  assert.doesNotMatch(sql, /commercial_recompute_entitlements\s*\(/, 'recompute would revoke hand-granted rights (Desempeño 360, internal owner)');
+  assert.doesNotMatch(sql, /stripe|price|quota|checkout/i);
+  assert.doesNotMatch(sql, /update\s+public\.commercial_modules|delete\s+from\s+public\.commercial_modules/i);
+  assert.doesNotMatch(sql, /insert\s+into\s+public\.commercial_modules[^;]*plan_enterprise/is);
+  const keys = [...sql.matchAll(/entitlement_key\s*=\s*'([a-z_]+)'/g)].map(m => m[1]);
+  assert.ok(keys.length >= 2 && keys.every(k => k === 'internal_missions'), 'only internal_missions is read or written: ' + keys);
+  assert.match(sql, /values\('internal_missions','company','module','included:enterprise-base',false,'\{internal_missions\}'/);
+  assert.equal((sql.match(/security definer set search_path=''/g) ?? []).length, 3, 'definer functions pin search_path');
+  assert.match(sql, /grant execute on function codezero_private\.sync_included_enterprise_base\(uuid,text\) to service_role/);
+  assert.doesNotMatch(sql, /\bto\s+(anon|authenticated|public)\b/i);
+  assert.match(sql, /sources <@ array\['included:enterprise-base','internal_missions:included'\]/, 'revokes only what this inclusion granted');
+  const down = read('supabase/rollbacks/20261114130000_internal_missions_enterprise_base.down.sql');
+  assert.doesNotMatch(down.replace(/--.*$/gm, ''), /delete\s+from\s+public\.commercial_audit_log/i, 'the audit log is append-only');
+});
+
+test('mission functions require the module and fail closed; withdrawing never does', () => {
+  const sql = read('supabase/migrations/20261114120000_internal_missions_market.sql');
+  const code = sql.replace(/--.*$/gm, '');
+  assert.equal((code.match(/MISSION_MODULE_NOT_INCLUDED/g) ?? []).length, 4, 'save(apply), apply, decide and accept');
+  assert.match(sql, /p_application_mode='apply' and not codezero_private\.org_module_access\(p_org,p_actor,'internal_missions'\)/, 'invite-only challenges are not gated');
+  const withdraw = sql.slice(sql.indexOf('create function public.withdraw_organization_challenge_application'), sql.indexOf('-- Un líder elige o rechaza'));
+  assert.doesNotMatch(withdraw, /org_module_access/, 'an applicant can always withdraw');
+  assert.match(sql, /COMMERCIAL_MODULES_NOT_INSTALLED/);
+});
+
+test('the page asks the server for the entitlement before showing anything', () => {
+  const page = read('app/misiones/page.tsx');
+  assert.match(page, /rpc\('has_module_access',\{p_org:org,p_entitlement:MISSION_ENTITLEMENT\}\)/);
+  assert.ok(page.indexOf("has_module_access") < page.indexOf("supabase.from('organization_challenges')") || page.indexOf("has_module_access") < page.indexOf('const [subs,reviews,catalog]'), 'guard runs before the heavy reads');
+  assert.match(page, /access\.data!==true\)return/, 'fails closed on error or false');
+  assert.match(page, /t\.notIncluded/);
+  assert.equal(missionError('ERROR: MISSION_MODULE_NOT_INCLUDED'), 'MISSION_MODULE_NOT_INCLUDED');
+  for (const l of ['es', 'en', 'pt', 'fr']) { const c = missionCopy(l); assert.match(c.notIncluded, /Enterprise/); assert.ok(c.errors.MISSION_MODULE_NOT_INCLUDED); }
 });

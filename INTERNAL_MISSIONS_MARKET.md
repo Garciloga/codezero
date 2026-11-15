@@ -51,8 +51,8 @@ admin y cero errores críticos) con un **piso exclusivo de misiones**: todas las
 ## Flag y dependencias
 
 - `CODEZERO_INTERNAL_MISSIONS=1` (apagado por defecto → 404). Es independiente de `CODEZERO_EVOLUTION_CHALLENGES`.
-- Requiere que las migraciones del Banco de retos estén aplicadas antes que esta.
-- No cambia Auth, RLS existente, Stripe, precios, cuotas, planes ni entitlements. No activa Tutor IA.
+- Requiere, en este orden: Banco de retos (`20261103110000`, `20261103130000`), catálogo comercial (`20261107090000`), `20261114120000` y `20261114130000`.
+- No cambia Auth, RLS existente, Stripe, precios ni cuotas, y no modifica los derechos de ningún otro módulo (solo añade `internal_missions`). No activa Tutor IA.
 - El nombre técnico evita colisionar con `CODEZERO_EVOLUTION_MISSIONS` (misiones cooperativas de simulación en Prisma).
 
 ## Matriz de permisos (aplicada en SQL, no en el navegador)
@@ -78,12 +78,30 @@ admin y cero errores críticos) con un **piso exclusivo de misiones**: todas las
   La barra lateral principal NO se tocó: se arma desde el catálogo de funciones y la matriz de planes, y el plan/módulo está sin definir.
 - E2E con sesiones reales por rol y empresa: **NO EJECUTADO** (política vigente: avisos, no bloquean). No hay certificación.
 - Archivos adjuntos en misiones: no incluidos (solo texto acotado).
-- Plan comercial: **decisión de Isaac del 15-nov-2026: el Mercado de misiones va incluido en el asiento base de Enterprise Modular.**
-  Está registrada aquí y **sin efecto técnico ni comercial todavía**: el acceso sigue siendo solo el flag. Motivos de no cablearlo:
-  - `lib/enterprise-modular-pricing-proposal.ts` es una propuesta (`draft_owner_approval_required`), declara no ser fuente de permisos y
-    `grantsEntitlements:false`; `lib/enterprise-feature-mapping-proposal.ts` pide no convertir sus asociaciones en derechos automáticamente.
-  - En `lib/commercial-catalog.ts` una inclusión (`includedIn`) solo actúa sobre ítems vendibles con precio; Enterprise y asientos son `sellable:false`.
-  - Falta definir en qué base(s) de la propuesta (Essential, Growth, Enterprise Base) va incluido, y el mecanismo de derechos aprobado.
-  Cuando se cierre eso, el cambio previsto es: ítem de catálogo + derecho `internal_missions` + comprobación `has_module_access` en servidor
-  (como `time_tracking` y `performance_reviews`). No se tocaron catálogo, planes, precios, cuotas ni Stripe.
+- Plan comercial: **decisión de Isaac del 15-nov-2026: incluido en el asiento base «Enterprise Base» de Enterprise Modular**; catálogo autorizado el mismo día.
+  Implementado como **borrador** (nada aplicado ni desplegado):
+  - `lib/commercial-catalog.ts`: ítem `internal_missions` (`kind: module`, `billing: contract`, **sin precio, no vendible**, `includedIn: ['enterprise']`,
+    `flow: 'included:enterprise-base'`). `resolveEntitlements('enterprise')` lo incluye; free, starter y pro no. **`plan_enterprise` no cambió**
+    (sigue concediendo exactamente `plan_enterprise` y `company_workspace`, fijadas por la certificación QA).
+  - `lib/plan-capability-matrix.ts`: una línea para que la matriz no muestre este módulo como «Contratación independiente» en Free, Starter y Pro.
+  - `supabase/migrations/20261114130000_internal_missions_enterprise_base.sql` (+ rollback): fila en `commercial_modules`, y el derecho
+    `internal_missions` **se deriva del contrato Enterprise vigente** (`organization_contracts` activo o suscripción `plan_enterprise` vigente) con triggers,
+    más una fila `organization_module_subscriptions` con `source='included'`. Alta, renovación y vencimiento siguen al contrato.
+    Incluye un alta inicial (backfill) para las organizaciones con Enterprise vigente, incluida la interna del propietario.
+  - `20261114120000`: crear (modo solicitud), solicitar, elegir y aceptar entrega exigen el derecho y **fallan cerrado** con `MISSION_MODULE_NOT_INCLUDED`.
+    Retirar una solicitud nunca se bloquea. El Banco de retos por invitación no cambia.
+  - `/misiones`: pregunta al servidor con `has_module_access` antes de mostrar nada; sin derecho muestra un aviso en 4 idiomas.
+  - El acceso real exige **ambas** cosas: `CODEZERO_INTERNAL_MISSIONS=1` y el derecho. El acceso directo de Inicio sigue dependiendo solo del flag.
+  - Sin precio propio, sin Stripe, sin checkout, sin cambios de planes, cuotas ni derechos de otros módulos.
+
+### Riesgos conocidos (leer antes de aplicar)
+
+- **Al aplicar la migración `…130000` se concede el derecho a todas las organizaciones con Enterprise vigente** (alta inicial). El módulo sigue apagado por flag.
+- **Riesgo preexistente, ajeno a este cambio:** `commercial_recompute_entitlements` (20261107090000) **desactiva todo derecho activo que no provenga de una
+  suscripción**. La prueba lo comprobó con la función real: tras un recálculo, `performance_reviews` y los derechos internos del propietario quedan inactivos.
+  La sincronización de `internal_missions` NO llama a esa función a propósito y resiste el recálculo (porque tiene fila `included`), pero ese comportamiento
+  sigue afectando a Desempeño 360° y a la organización interna ante cualquier evento de Stripe. Se recomienda revisarlo por separado.
+- `commercial_audit_log` es append-only: el rollback conserva sus filas.
+- Enterprise Modular sigue siendo propuesta; «Enterprise Base» se mapeó a la base `enterprise` del catálogo operativo (contrato Enterprise). Si el
+  contrato Enterprise Modular se certifica con otra estructura, hay que reconciliar este ítem.
 - Piso de 3 a toda la plataforma: **decidido que no** (15-nov-2026). Se queda solo en misiones.

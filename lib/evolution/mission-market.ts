@@ -23,6 +23,8 @@ export const MISSION_CONTRACT_VERSION = 1 as const;
 export const MISSION_ACTIVE_LIMIT = 2 as const;
 export const RUBRIC_CRITERIA = ['deliverable_quality', 'objective_met', 'competency_applied', 'demonstrated_impact', 'documentation_quality', 'verifiable_evidence'] as const;
 export type RubricCriterion = typeof RUBRIC_CRITERIA[number];
+/** Entitlement key of the module (included in the Enterprise base seat, see lib/commercial-catalog.ts). */
+export const MISSION_ENTITLEMENT = 'internal_missions' as const;
 export type MissionStage = 'not_started' | 'presented' | 'completed' | 'validated';
 export type ApplicationStatus = 'pending' | 'selected' | 'declined' | 'withdrawn';
 export type ApplicationMode = 'invite' | 'apply';
@@ -86,7 +88,7 @@ export function missionRpc(actorId: string, a: MissionAction): {fn: string; args
 
 const MISSION_ERRORS = ['MISSION_NOT_ACCEPTING_APPLICATIONS', 'MISSION_ALREADY_PARTICIPATING', 'MISSION_ACTIVE_LIMIT', 'MISSION_TOO_MANY_APPLICATIONS', 'MISSION_ALREADY_APPLIED',
   'MISSION_APPLICATION_DECLINED', 'INVALID_MISSION_APPLICATION', 'INVALID_MISSION_TRANSITION', 'MISSION_MODE_LOCKED', 'INVALID_MISSION_INPUT', 'SELF_ACCEPT_FORBIDDEN',
-  'MISSION_NO_DELIVERY', 'MISSION_ALREADY_ACCEPTED'] as const;
+  'MISSION_NO_DELIVERY', 'MISSION_ALREADY_ACCEPTED', 'MISSION_MODULE_NOT_INCLUDED'] as const;
 export type MissionError = typeof MISSION_ERRORS[number] | ChallengeError;
 export function missionError(message: unknown): MissionError {
   const m = String(message ?? '');
