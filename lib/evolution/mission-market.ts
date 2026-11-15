@@ -11,9 +11,13 @@ import {challengeError, challengeRpc, cleanChallengeText, decodeChallengeForm, t
  * Three states are kept apart on purpose — activity is not demonstrated competence:
  *  - presented: a deliverable exists in the existing practice pipeline.
  *  - completed: a leader accepted the delivery as work. Writes NO evidence.
- *  - validated: the existing rule `isValidated` (human review by manager/admin, no critical errors).
- *    There is no second validation policy and no new threshold.
+ *  - validated: the existing rule `isValidated` (human review by manager/admin, no critical errors) PLUS a
+ *    mission-only floor: every scored competency must be >= MISSION_MIN_SCORE. The floor lives here only, by
+ *    decision of Isaac: the shared rule, SkillProof (and its SQL mirror) and other modules are unchanged, so a
+ *    review below the floor still counts in the history while the mission does not show as validated.
  */
+/** Mission-only validation floor on the 0–4 scale (same value the review RPC uses for learning_evidence.completed). */
+export const MISSION_MIN_SCORE = 3 as const;
 export const MISSION_CONTRACT_VERSION = 1 as const;
 /** Documented here, enforced in SQL (mission_active_count). The browser never decides this. */
 export const MISSION_ACTIVE_LIMIT = 2 as const;
@@ -92,18 +96,27 @@ export const ALL_MISSION_ERRORS: readonly MissionError[] = [...MISSION_ERRORS, '
   'INVALID_CHALLENGE_TRANSITION', 'INVALID_CHALLENGE_ACTIVITY', 'INVALID_CHALLENGE_COMPETENCIES', 'INVALID_CHALLENGE_DUE', 'INVALID_CHALLENGE_INVITE', 'UNAVAILABLE'];
 
 type SubmissionRow = {user_id: string; activity_key: string; created_at: string};
-type HistoryRow = Pick<CompetencyEvidence, 'user_id' | 'activity_key' | 'review_source' | 'critical_errors' | 'observed_at'>;
+type HistoryRow = Pick<CompetencyEvidence, 'user_id' | 'activity_key' | 'review_source' | 'critical_errors' | 'observed_at' | 'competency_scores'>;
 const after = (when: string, since: string | null) => since === null || (Date.parse(when) >= Date.parse(since));
+
+/** Existing human-validation rule plus the mission-only floor. Empty or non-integer scores never pass. */
+export function meetsMissionValidation(h: HistoryRow): boolean {
+  const scores = Object.values(h.competency_scores ?? {});
+  return isValidated(h as CompetencyEvidence) && scores.length > 0 && scores.every(s => Number.isInteger(s) && Number(s) >= MISSION_MIN_SCORE);
+}
 
 /**
  * Stage of one participant's mission. Only work done AFTER the assignment counts, so an older submission or
- * review of the same activity never makes a new mission look presented or validated. Highest stage wins:
- * validated needs the existing human-validation rule; completed only needs the leader's acceptance.
+ * review of the same activity never makes a new mission look presented or validated. Highest stage wins.
+ * Validation is decided by the LATEST human review since the assignment, so a later, lower re-evaluation
+ * revokes an earlier validation and a later passing one restores it. Completed only needs the leader's acceptance.
  */
 export function missionStage(i: {userId: string; activityKey: string; assignedAt: string | null; deliveryAcceptedAt: string | null;
   submissions: readonly SubmissionRow[]; history: readonly HistoryRow[]}): MissionStage {
-  const validated = i.history.some(h => h.user_id === i.userId && h.activity_key === i.activityKey && after(h.observed_at, i.assignedAt) && isValidated(h as CompetencyEvidence));
-  if (validated) return 'validated';
+  const human = i.history.filter(h => h.user_id === i.userId && h.activity_key === i.activityKey && after(h.observed_at, i.assignedAt)
+    && (h.review_source === 'manager' || h.review_source === 'admin'));
+  const latest = human.reduce<HistoryRow | null>((a, h) => (a === null || Date.parse(h.observed_at) >= Date.parse(a.observed_at) ? h : a), null);
+  if (latest && meetsMissionValidation(latest)) return 'validated';
   if (i.deliveryAcceptedAt) return 'completed';
   return i.submissions.some(s => s.user_id === i.userId && s.activity_key === i.activityKey && after(s.created_at, i.assignedAt)) ? 'presented' : 'not_started';
 }

@@ -51,12 +51,12 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
  const keys=[...new Set(list.map(c=>c.activity_key))];
  const [subs,reviews,catalog]=keys.length?await Promise.all([
   supabase.from('learning_practice_submissions').select('user_id,activity_id,created_at').eq('organization_id',org).limit(5000),
-  supabase.from('learning_evidence_history').select('user_id,activity_key,review_source,critical_errors,observed_at').eq('organization_id',org).in('activity_key',keys).limit(5000),
+  supabase.from('learning_evidence_history').select('user_id,activity_key,review_source,critical_errors,observed_at,competency_scores').eq('organization_id',org).in('activity_key',keys).limit(5000),
   supabase.from('learning_activity_catalog').select('id,content_key').in('content_key',keys),
  ]):[{data:[]},{data:[]},{data:[]}];
  const keyOf=new Map(((catalog.data??[]) as {id:number;content_key:string}[]).map(c=>[c.id,c.content_key]));
  const submissions=((subs.data??[]) as {user_id:string;activity_id:number;created_at:string}[]).flatMap(r=>keyOf.has(r.activity_id)?[{user_id:r.user_id,activity_key:keyOf.get(r.activity_id)!,created_at:r.created_at}]:[]);
- const history=(reviews.data??[]) as {user_id:string;activity_key:string;review_source:'auto'|'self'|'manager'|'admin';critical_errors:string[];observed_at:string}[];
+ const history=(reviews.data??[]) as {user_id:string;activity_key:string;review_source:'auto'|'self'|'manager'|'admin';critical_errors:string[];observed_at:string;competency_scores:Partial<Record<CompetencyKey,number>>}[];
  const failed=[challenges,rows,apps,members].some(r=>r.error);
  const role=own.data.role as string,leader=LEADERS.includes(role);
  const nameOf=(id:string)=>(members.data??[]).find(m=>m.user_id===id)?.display_name??'—';

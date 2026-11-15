@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ALL_MISSION_ERRORS, MISSION_ACTIVE_LIMIT, RUBRIC_CRITERIA, applicationSummary, applyState, decodeMissionForm, internalMissionsEnabled, missionError, missionRpc, missionStage} from '../lib/evolution/mission-market.ts';
+import {ALL_MISSION_ERRORS, MISSION_ACTIVE_LIMIT, MISSION_MIN_SCORE, RUBRIC_CRITERIA, applicationSummary, applyState, decodeMissionForm, internalMissionsEnabled, missionError, missionRpc, missionStage} from '../lib/evolution/mission-market.ts';
 import {missionCopy} from '../lib/localization/mission-market.ts';
+import {isValidated} from '../lib/validated-evidence.ts';
 
 const ORG = '00000000-0000-4000-8000-0000000000a1', ID = '00000000-0000-4000-8000-0000000000b1', USER = '00000000-0000-4000-8000-000000000003', ACTOR = '00000000-0000-4000-8000-000000000002';
 const form = (o) => ({get: k => (Array.isArray(o[k]) ? o[k][0] : o[k]), getAll: k => (o[k] === undefined ? [] : Array.isArray(o[k]) ? o[k] : [o[k]])});
@@ -65,7 +66,7 @@ test('RPC mapping: the actor is the verified session, never a form field', () =>
 });
 
 const sub = (user, at, key = 'proj-1') => ({user_id: user, activity_key: key, created_at: at});
-const rev = (user, source, at, errors = [], key = 'proj-1') => ({user_id: user, activity_key: key, review_source: source, critical_errors: errors, observed_at: at});
+const rev = (user, source, at, errors = [], key = 'proj-1', scores = {communication: 3, planning: 3}) => ({user_id: user, activity_key: key, review_source: source, critical_errors: errors, observed_at: at, competency_scores: scores});
 const stage = (o = {}) => missionStage({userId: USER, activityKey: 'proj-1', assignedAt: '2026-11-10T10:00:00Z', deliveryAcceptedAt: null, submissions: [], history: [], ...o});
 
 test('stages keep presented, completed and validated apart (activity is not competence)', () => {
@@ -175,4 +176,48 @@ test('the home shortcut exists only behind the flag and the route belongs to the
   assert.match(home, /description:\{es:'Trabajo real con rúbrica',en:'Real work with a rubric',pt:'Trabalho real com rubrica',fr:'Travail réel avec grille'\}/);
   assert.equal((home.match(/href:'\/misiones'/g) ?? []).length, 1, 'a single entry point');
   assert.match(nav, /path === '\/mi-evolucion' \|\| path === '\/misiones'/);
+});
+
+test('mission floor: every score must reach 3, only inside missions', () => {
+  assert.equal(MISSION_MIN_SCORE, 3);
+  const s = [sub(USER, '2026-11-11T10:00:00Z')], at = '2026-11-12T10:00:00Z';
+  const stageWith = scores => stage({submissions: s, history: [rev(USER, 'manager', at, [], 'proj-1', scores)]});
+  assert.equal(stageWith({communication: 3, planning: 3}), 'validated');
+  assert.equal(stageWith({communication: 4, planning: 3}), 'validated');
+  assert.equal(stageWith({communication: 4, planning: 2}), 'presented', 'one competency below 3 blocks it');
+  assert.equal(stageWith({communication: 2}), 'presented');
+  assert.equal(stageWith({communication: 0}), 'presented');
+  assert.equal(stageWith({}), 'presented', 'empty scores never validate');
+  assert.equal(stageWith({communication: 3.5}), 'presented', 'non-integer scores never validate');
+  assert.equal(stage({submissions: s, deliveryAcceptedAt: at, history: [rev(USER, 'manager', at, [], 'proj-1', {communication: 2})]}), 'completed', 'below the floor the mission stays completed');
+  assert.equal(stageWith({communication: 3, planning: 3}), 'validated');
+});
+
+test('the floor does NOT change the shared validation rule used by other modules', () => {
+  const e = (score, extra = {}) => ({id: 'e', user_id: USER, organization_id: 'o', activity_key: 'proj-1', independent_key: 'k', kind: 'deliverable', competency_scores: {communication: score},
+    assistance: 'independent', review_source: 'admin', observed_at: '2026-11-12T10:00:00Z', critical_errors: [], ...extra});
+  assert.equal(isValidated(e(2)), true, 'shared rule is untouched: a score of 2 still validates outside missions (SkillProof SQL mirror stays consistent)');
+  assert.equal(isValidated(e(4, {critical_errors: ['x']})), false);
+  assert.equal(missionStage({userId: USER, activityKey: 'proj-1', assignedAt: null, deliveryAcceptedAt: null, submissions: [], history: [e(2)]}), 'not_started');
+});
+
+test('the latest human review since the assignment decides validation', () => {
+  const s = [sub(USER, '2026-11-11T10:00:00Z')];
+  const good = rev(USER, 'manager', '2026-11-12T10:00:00Z'), worse = rev(USER, 'manager', '2026-11-13T10:00:00Z', [], 'proj-1', {communication: 1, planning: 3});
+  const critical = rev(USER, 'admin', '2026-11-13T10:00:00Z', ['unverified_closure']), restored = rev(USER, 'admin', '2026-11-14T10:00:00Z');
+  assert.equal(stage({submissions: s, history: [good]}), 'validated');
+  assert.equal(stage({submissions: s, history: [good, worse]}), 'presented', 'a later lower re-evaluation revokes the validation');
+  assert.equal(stage({submissions: s, history: [worse, good]}), 'presented', 'row order does not matter, dates do');
+  assert.equal(stage({submissions: s, history: [good, critical]}), 'presented', 'a later critical error revokes it');
+  assert.equal(stage({submissions: s, history: [good, worse, restored]}), 'validated', 'a later passing review restores it');
+  assert.equal(stage({submissions: s, history: [good, rev(USER, 'self', '2026-11-15T10:00:00Z', [], 'proj-1', {communication: 0})]}), 'validated', 'self or auto rows never override a human review');
+});
+
+test('copy never claims that only validated missions feed the history', () => {
+  for (const l of ['es', 'en', 'pt', 'fr']) {
+    const c = missionCopy(l);
+    assert.match(c.stageHelp.validated, /3/, l + ' validated help states the floor');
+    assert.match(c.evidence, /3/, l + ' footer states the floor');
+    assert.doesNotMatch(c.stageHelp.validated + c.evidence, /histor|history|historique|histórico/i, l + ' must not promise anything about the history');
+  }
 });

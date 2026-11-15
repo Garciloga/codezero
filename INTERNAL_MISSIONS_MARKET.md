@@ -19,11 +19,20 @@ auditoría, revisión optimista, cupos y el pipeline de evidencia existente.
 |---|---|---|---|
 | Evidencia presentada | Hay un entregable en el pipeline de práctica | La persona | No (lo hace el pipeline existente) |
 | Misión completada | Un líder aceptó la entrega como trabajo | `accept_mission_delivery` | **No** |
-| Evidencia validada | Revisión humana de manager/admin, sin errores críticos | `review_training_practice` (existente) | Sí, solo ahí |
+| Evidencia validada | Revisión humana de manager/admin, sin errores críticos y todas las competencias ≥ 3 | `review_training_practice` (existente) | Sí, solo ahí |
 
-La validación usa la regla vigente `isValidated` (`lib/validated-evidence.ts`): revisión humana de manager o admin y cero
-errores críticos. **No se introdujo un segundo estándar ni un umbral nuevo.** Las puntuaciones 0–4 determinan el nivel de
-competencia (`summarizeCompetency`), no si la evidencia está validada. Solo cuenta el trabajo posterior a la asignación.
+La validación de una misión combina la regla compartida `isValidated` (`lib/validated-evidence.ts`: revisión humana de manager o
+admin y cero errores críticos) con un **piso exclusivo de misiones**: todas las competencias puntuadas deben ser **3 o más**
+(`MISSION_MIN_SCORE`, escala 0–4). Decisión de Isaac del 15-nov-2026.
+
+- **El piso vive solo en misiones.** La regla compartida, SkillProof (y su espejo SQL `skillproof_evidence_ok`), el Centro de impacto y la
+  matriz de competencias **no cambiaron**. Una prueba fija que `isValidated` con puntuación 2 sigue siendo `true`.
+- **Consecuencia conocida:** una revisión con alguna competencia menor a 3 sigue contando en el historial y en SkillProof, pero la misión
+  no figura como «Evidencia validada» (queda en «Misión completada» o «Evidencia presentada»).
+- Decide la **última** revisión humana posterior a la asignación: una re-evaluación posterior más baja o con error crítico revoca la
+  validación; una posterior que cumpla la restaura. Las filas `self` y `auto` nunca cuentan. Solo cuenta el trabajo posterior a la asignación.
+- Si se quisiera aplicar el piso a toda la plataforma habría que cambiar `isValidated`, la función SQL `skillproof_evidence_ok` y la prueba
+  existente de `tests/validated-evidence.test.mjs`. No se hizo.
 
 ## Piezas
 
@@ -69,5 +78,5 @@ competencia (`summarizeCompetency`), no si la evidencia está validada. Solo cue
   La barra lateral principal NO se tocó: se arma desde el catálogo de funciones y la matriz de planes, y el plan/módulo está sin definir.
 - E2E con sesiones reales por rol y empresa: **NO EJECUTADO** (política vigente: avisos, no bloquean). No hay certificación.
 - Archivos adjuntos en misiones: no incluidos (solo texto acotado).
-- Umbral de validación propio para misiones: no definido (se reutiliza la regla vigente).
+- Piso de 3 aplicado solo a misiones (ver arriba); extenderlo a toda la plataforma es una decisión aparte.
 - Pertenencia a plan o módulo comercial: no definida (solo flag).
