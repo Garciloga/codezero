@@ -6,6 +6,8 @@ import {questionsEquivalent} from '../../../lib/nara/site-question-equivalence.m
 type Source={url:string;title:string;score:number;lastVerifiedAt?:string|null};
 type Answer={status:'grounded_excerpt'|'insufficient_evidence';answer:string;sources:Source[];
   engine:string;generative:false;indexedCandidates?:number;
+  answerMode?:'single'|'list'|'multi_entity'|'no_published_price';
+  segments?:{text:string;url:string;title:string}[];
   confidence?:{level:'none'|'low'|'moderate';basis:string}};
 type Turn={question:string;answer:Answer};
 const CONFIDENCE={none:'Sin evidencia',low:'Confianza baja',moderate:'Confianza moderada'} as const;
@@ -62,10 +64,14 @@ export default function NativeSiteBrainChat(){
     </form>
     {error&&<p className={styles.error} role="alert">{error}</p>}
     {answer&&<article className={styles.answer} aria-live="polite">
-      <h2>{answer.status==='grounded_excerpt'?'Información encontrada':'No encontré evidencia suficiente'}</h2>
+      <h2>{answer.status!=='grounded_excerpt'?'No encontré evidencia suficiente':
+        answer.answerMode==='no_published_price'?'Sin precio publicado':'Información encontrada'}</h2>
       {answer.confidence&&<p className={styles.note}><strong>{CONFIDENCE[answer.confidence.level]}.</strong> {answer.confidence.basis}</p>}
       {reused&&<p className={styles.note}>Ya consultaste una pregunta equivalente en esta sesión; se muestra esa respuesta.</p>}
-      <p>{answer.answer}</p>
+      {answer.answerMode==='multi_entity'&&answer.segments&&answer.segments.length>1?
+        answer.segments.map((segment,index)=><p key={index}>{segment.text}{'\n'}
+          <small>Fuente: <a href={segment.url} target="_blank" rel="noopener noreferrer">{segment.title}</a></small></p>):
+        <p>{answer.answer}</p>}
       {answer.sources.length>0&&<div className={styles.sources}>
         <h3>Fuentes verificables</h3>
         <ul>{answer.sources.map(source=><li key={source.url}>

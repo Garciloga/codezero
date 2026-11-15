@@ -246,3 +246,36 @@ el Preview ni la comparación contra el sitemap de producción.
 
 **Pendiente de producción.** Aplicar la migración `20261112203000` a producción, definir variables allí y
 decidir cron/aprendizaje automático tras medir consumo. Nada de esto se hizo.
+
+## Bloque 12 — precisión de respuestas en `/nara/conocimiento` (2026-11-15)
+
+Rama `fix/nara-respuestas-precisas`. Sin merge, sin despliegue, sin cambios de esquema, Auth, RLS, Stripe, crawler ni lotes de sync. Todo sigue siendo extracto literal y citado; no hay generación ni LLM.
+
+### Verificación previa de `nara_site_search`
+La RPC sí está en el repo (`supabase/migrations/20261112203000_nara_native_site_brain.sql`) y la función desplegada en QA coincide (consulta de solo lectura a `pg_proc`). Semántica **OR**: devuelve toda página que casa con *cualquier* término (prefijo), ordenada por número de términos coincidentes, máximo 40. No bloquea preguntas con «individual» o «juicio»; el bloqueo estaba en el motor.
+
+### P0
+1. Sinónimos cerrados en la consulta: `juicio → criterio`, `individual → persona/personas`. Valen para veto, ancla y cobertura, y se envían también a la RPC (`searchTerms`). No existe `demo → demostración`.
+2. Veto después de casar pasajes: con términos ausentes del sitio (≥20 % de la pregunta) solo se responde si un mismo pasaje contiene **todos** los términos conocidos y son al menos tres; en otro caso, abstención. La confianza baja a `low` cuando hay términos ausentes.
+3. El ancla nunca recae en un término con `df = 0`.
+4. En preguntas de precio solo se descartan «precio»/«costo»; «plan» se conserva.
+5. `preferredPublicSource`: «qué es Garciloga Prisma» → `/soluciones`; precio + plan → `/planes`.
+6. `/descargas` añadida a `app/sitemap.ts`. **No entra al índice hasta que el sitemap de producción la publique y se re-sincronice.**
+
+### P1
+7. Multi-pasaje solo con intención detectada (`answerMode`): `list` continúa con las líneas siguientes de la misma página en orden de documento (≤ 900 caracteres; una línea idéntica a otra ya mostrada no se repite) y `multi_entity` devuelve un bloque literal por entidad nombrada, cada uno con su fuente (`segments`). Por defecto sigue siendo un solo extracto.
+8. Modo «sin precio publicado» (`answerMode: no_published_price`): frase fija + extracto descriptivo como contexto. **Texto en borrador, pendiente de aprobación del propietario:** «No hay un precio publicado para esto en las páginas públicas de Garciloga.» Solo ES; EN/PT/FR pendientes.
+
+### P2
+9. Banco de casos: `expectedAnswerContains` en los 17 casos que no lo tenían (11 del banco principal, 6 del independiente) y 11 casos nuevos. La evaluación añade `incomplete` (listas: `expectedAnswerContainsAll` y número de elementos pedido; precios: cifra publicada o aviso esperado con `expectedNoPublishedPrice`) y `reason` por fallo.
+10. `evidenceConfidence` baja a `low` si se pide precio y no hay cifra, o se pide lista y faltan elementos.
+11. La expansión de definiciones reconoce frases que empiezan por «entrena», «desarrolla», «conecta», «reúne» y «sirve para».
+
+### Medición con el índice real de QA (31 páginas, lectura SELECT, 2026-11-15)
+- Banco principal revisado: 44/48 (91,7 %), 0 respuestas inventadas. Antes del endurecimiento: 38/38.
+- Los 4 fallos (`form-02`, `form-03`, `form-04`, `form-06`) son respuestas parciales que el banco anterior no detectaba: la página del programa es correcta pero el extracto es una etiqueta de navegación («Explorar Customer Success Planes y límites») en lugar de la descripción del programa. No se corrigió en este bloque (decisión de diseño pendiente).
+- `form-09` (instalar la app de Android) queda `reviewed: false`: depende del punto 6 y, según una simulación con el texto de la página, indexar `/descargas` por sí solo no basta para que gane el pasaje de los pasos.
+- Banco independiente (no revisado): 13/17; `ho-16` ya era un falso positivo antes de este bloque.
+
+### Pendiente
+Re-sync QA, «Medir calidad y lagunas» con los casos nuevos, re-prueba de las 11 preguntas reales en el Preview y aprobación del texto de «sin precio publicado».

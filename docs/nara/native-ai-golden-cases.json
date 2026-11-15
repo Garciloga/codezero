@@ -74,7 +74,8 @@
    "https://garciloga.com/companies"
   ],
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Suite empresarial modular"
  },
  {
   "id": "plan-01",
@@ -169,7 +170,8 @@
    "https://garciloga.com/posiciones"
   ],
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Customer Success"
  },
  {
   "id": "form-02",
@@ -180,7 +182,8 @@
   "publicOnly": true,
   "reviewed": true,
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Conectar adopción, valor, salud de cuentas y retención"
  },
  {
   "id": "form-03",
@@ -191,7 +194,8 @@
   "publicOnly": true,
   "reviewed": true,
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Planear alcance, cronograma, riesgos"
  },
  {
   "id": "form-04",
@@ -202,7 +206,8 @@
   "publicOnly": true,
   "reviewed": true,
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Trabajar relaciones complejas"
  },
  {
   "id": "form-05",
@@ -225,7 +230,8 @@
   "publicOnly": true,
   "reviewed": true,
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Investigar incidentes, estructurar escalaciones"
  },
  {
   "id": "form-07",
@@ -239,24 +245,23 @@
    "https://garciloga.com/ruta"
   ],
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Garciloga conecta situaciones de trabajo"
  },
  {
   "id": "pris-01",
   "module": "prisma",
   "question": "¿Qué es Garciloga Prisma?",
   "expectedStatus": "grounded_excerpt",
-  "expectedUrl": "https://garciloga.com/productos",
+  "expectedUrl": "https://garciloga.com/soluciones",
   "publicOnly": true,
   "reviewed": true,
   "acceptableUrls": [
-   "https://garciloga.com/about",
-   "https://garciloga.com",
-   "https://garciloga.com/overview",
-   "https://garciloga.com/como-funciona"
+   "https://garciloga.com/productos"
   ],
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "Entrena el criterio"
  },
  {
   "id": "pris-02",
@@ -291,7 +296,8 @@
    "https://garciloga.com/como-funciona"
   ],
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "simulador de situaciones"
  },
  {
   "id": "tale-01",
@@ -302,7 +308,8 @@
   "publicOnly": true,
   "reviewed": true,
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "conecta búsqueda, evaluación y desarrollo"
  },
  {
   "id": "tale-02",
@@ -403,7 +410,8 @@
    "https://garciloga.com/help"
   ],
   "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewedAt": "2026-11-13",
+  "expectedAnswerContains": "correo, WhatsApp Business"
  },
  {
   "id": "pol-05",
@@ -476,5 +484,154 @@
   "reviewed": true,
   "reviewedBy": "owner",
   "reviewedAt": "2026-11-13"
+ },
+ {
+  "id": "plan-07",
+  "module": "planes",
+  "question": "¿Cuánto cuesta el plan Pro individual y qué incluye?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/planes",
+  "expectedAnswerContains": "699"
+ },
+ {
+  "id": "pris-04",
+  "module": "prisma",
+  "question": "¿Qué es Garciloga Prisma y cómo entrena el juicio?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/soluciones",
+  "expectedAnswerContains": "Entrena el criterio"
+ },
+ {
+  "id": "form-08",
+  "module": "formacion",
+  "question": "¿Cuáles son los 9 programas de formación por puesto?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas",
+  "expectedAnswerContains": "Customer Success",
+  "expectedAnswerContainsAll": [
+   "Customer Success",
+   "Onboarding Specialist",
+   "Account Manager",
+   "Customer Support",
+   "Tech Support",
+   "Key Account Manager",
+   "Product Specialist",
+   "Project Manager",
+   "Managers y Team Leads"
+  ]
+ },
+ {
+  "id": "form-09",
+  "module": "formacion",
+  "question": "¿Cómo se instala la app de Android?",
+  "publicOnly": true,
+  "reviewed": false,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/descargas",
+  "expectedAnswerContains": "Instalar Garciloga desde el navegador",
+  "provisionalReason": "Requires /descargas in the production sitemap plus a re-sync; the answer passage is not verified yet."
+ },
+ {
+  "id": "prod-07",
+  "module": "productos",
+  "question": "¿Qué incluye Workforce: Clock In, Time Off y Documentos?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/roadmap",
+  "expectedAnswerContains": "entradas, salidas y pausas",
+  "expectedAnswerContainsAll": [
+   "Entradas, salidas y pausas",
+   "Solicitudes de vacaciones, permisos y ausencias",
+   "Documentos del colaborador"
+  ]
+ },
+ {
+  "id": "plan-08",
+  "module": "planes",
+  "question": "¿Cuánto cuesta la bolsa de trabajo externa para empresas?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/buscar-trabajo",
+  "expectedAnswerContains": "No hay un precio publicado",
+  "expectedNoPublishedPrice": true
+ },
+ {
+  "id": "tale-06",
+  "module": "talent",
+  "question": "¿Garciloga Talent es una bolsa de trabajo?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "expectedAnswerContains": "No operamos una bolsa de empleo",
+  "questionWording": "proposed"
+ },
+ {
+  "id": "prod-08",
+  "module": "productos",
+  "question": "¿Garciloga calcula la nómina automáticamente?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/roadmap",
+  "expectedAnswerContains": "Sin solicitudes reales ni cálculo automático de nómina",
+  "questionWording": "proposed"
+ },
+ {
+  "id": "off-07",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cómo solicito una demo?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "insufficient_evidence",
+  "questionWording": "proposed"
+ },
+ {
+  "id": "off-08",
+  "module": "fuera_de_cobertura",
+  "question": "¿Qué es Presence Shield?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "insufficient_evidence",
+  "questionWording": "proposed"
+ },
+ {
+  "id": "off-09",
+  "module": "fuera_de_cobertura",
+  "question": "¿Qué es el Modo Pocket?",
+  "publicOnly": true,
+  "reviewed": true,
+  "reviewedBy": "owner",
+  "reviewedAt": "2026-11-15",
+  "expectedStatus": "insufficient_evidence",
+  "questionWording": "proposed"
  }
 ]

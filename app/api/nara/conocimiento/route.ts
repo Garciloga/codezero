@@ -5,7 +5,7 @@ import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {assessNaraInput} from '../../../../lib/nara-input-safety.mjs';
 import {publicOnlyQuestionSafe} from '../../../../lib/nara/site-question-scope.mjs';
-import {evidenceConfidence,lexicalTokens,siteAnswerTrained} from '../../../../lib/nara/site-retrieval-v2.mjs';
+import {evidenceConfidence,searchTerms,siteAnswerTrained} from '../../../../lib/nara/site-retrieval-v2.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -35,7 +35,9 @@ export async function POST(req:Request){
   if(!publicOnlyQuestionSafe(question))
     return respond({error:'PUBLIC_KNOWLEDGE_ONLY',
       warning:'Nara Conocimiento solo consulta información pública de Garciloga; no contraseñas, cuentas, empleados ni datos privados.'},400);
-  const tokens=[...new Set(lexicalTokens(question))].slice(0,20);
+  // Question terms plus their closed synonym list (e.g. juicio → criterio), so a
+  // page that only uses the published wording is still a search candidate.
+  const tokens=searchTerms(question).slice(0,20);
   if(!tokens.length)return respond({error:'QUESTION_TOO_GENERIC'},400);
   try{
     const db=createAdminSupabase();
@@ -54,6 +56,9 @@ export async function POST(req:Request){
       sources:answer.sources.map(source=>({
         ...source,lastVerifiedAt:verified.get(source.url)??null
       })),
+      ...(answer.segments?{segments:answer.segments.map(segment=>({
+        ...segment,lastVerifiedAt:verified.get(segment.url)??null
+      }))}:{}),
       indexedCandidates:data.length,provenance:'public_garciloga_website_only',
       learningType:'website_document_index_not_pretrained_model'});
   }catch{return respond({error:'KNOWLEDGE_UNAVAILABLE'},503);}

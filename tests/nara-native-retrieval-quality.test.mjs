@@ -65,7 +65,7 @@ test('canonical public section preferences classify topics, not answers',()=>{
   assert.equal(preferredPublicSource('¿Qué es Garciloga Academy?'),B+'/productos');
   assert.equal(preferredPublicSource('¿Qué es Skills Intelligence?'),B+'/productos');
   assert.equal(preferredPublicSource('¿Qué incluye Growth Suite?'),B+'/productos');
-  assert.equal(preferredPublicSource('¿Qué es Garciloga Prisma?'),B+'/productos');
+  assert.equal(preferredPublicSource('¿Qué es Garciloga Prisma?'),B+'/soluciones');
   assert.equal(preferredPublicSource('¿Garciloga Talent es una bolsa de empleo?'),B+'/garciloga-talent');
   assert.equal(preferredPublicSource('¿Cómo funciona Garciloga para aprender?'),B+'/como-funciona');
   assert.equal(preferredPublicSource('¿Qué aprende Product Specialist?'),null);
