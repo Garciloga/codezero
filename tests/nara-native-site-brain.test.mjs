@@ -258,3 +258,33 @@ test('Next.js skeleton-only HTML is not considered learned knowledge',()=>{
     '<p>Loading, please wait for the real content to finish rendering.</p></main></body></html>';
   assert.equal(extractPage(html,'https://garciloga.com/'),null);
 });
+
+
+test('public pages without a main element fall back to semantic article content',()=>{
+  const html='<!doctype html><html><head><title>Cómo funciona · Garciloga</title></head><body>'+
+    '<header><nav>Entrar · Mi cuenta</nav></header>'+
+    '<article><h1>Cómo funciona Garciloga</h1>'+
+    '<p>Garciloga organiza el aprendizaje profesional mediante rutas por puesto, competencias y escenarios de decisión.</p>'+
+    '<p>Las personas practican alternativas y revisan consecuencias simuladas para reunir evidencia de aprendizaje.</p>'+
+    '<p>Las empresas consultan avances de sus equipos conforme a sus roles y permisos autorizados.</p></article>'+
+    '<footer>Información privada de navegación</footer><script>SECRET_RUNTIME_VALUE</script>'+
+    '</body></html>';
+  const page=extractPage(html,'https://garciloga.com/como-funciona');
+  assert.ok(page);
+  assert.match(page.text,/rutas por puesto/);
+  assert.doesNotMatch(page.text,/Entrar|Información privada|SECRET_RUNTIME_VALUE/);
+});
+
+test('public pages without main or article use visible body content, never global chrome',()=>{
+  const html='<!doctype html><html><head><title>Programas · Garciloga</title></head><body>'+
+    '<header><h2>Entrar a Garciloga</h2></header><nav>Inicio · Cuenta · Ayuda</nav>'+
+    '<div class="public-copy"><h1>Programas de Garciloga</h1>'+
+    '<p>Los programas de Garciloga desarrollan competencias profesionales mediante práctica guiada y escenarios laborales.</p>'+
+    '<p>Cada ruta conecta funciones, habilidades, actividades, decisiones y evidencias para mejorar el aprendizaje.</p>'+
+    '<p>Los equipos pueden revisar el progreso individual y colectivo según los permisos establecidos.</p></div>'+
+    '<footer>Pie de página y enlaces legales</footer></body></html>';
+  const page=extractPage(html,'https://garciloga.com/programas');
+  assert.ok(page);
+  assert.match(page.text,/competencias profesionales/);
+  assert.doesNotMatch(page.text,/Entrar a Garciloga|Inicio · Cuenta|Pie de página/);
+});
