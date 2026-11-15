@@ -258,3 +258,28 @@ test('Next.js skeleton-only HTML is not considered learned knowledge',()=>{
     '<p>Loading, please wait for the real content to finish rendering.</p></main></body></html>';
   assert.equal(extractPage(html,'https://garciloga.com/'),null);
 });
+
+test('only real hidden attributes remove content; class names and aria-hidden="false" stay public',()=>{
+  const page=body=>'<!doctype html><html><head><title>Planes · Garciloga</title></head><body><main>'+body+
+    '<p>Garciloga reúne formación por puesto, decisiones simuladas, evidencia de habilidades y analítica de equipos en una suite modular.</p></main></body></html>';
+  const visible=extractPage(page(
+    '<div class="overflow-hidden card"><p>El plan Starter incluye diagnóstico inicial gratuito.</p></div>'+
+    '<p aria-hidden="false">Mentoría profesional disponible cada semana.</p>'+
+    '<p data-state="hidden">Soporte prioritario para organizaciones.</p>'),'https://garciloga.com/planes');
+  assert.match(visible.text,/plan Starter incluye diagnóstico/);
+  assert.match(visible.text,/Mentoría profesional disponible/);
+  assert.match(visible.text,/Soporte prioritario/);
+  const concealed=extractPage(page(
+    '<p>Precio <span aria-hidden="true">DECORATIVO</span> publicado.</p>'+
+    '<div hidden>BORRADOR-OCULTO</div><p HIDDEN="">OTRO-OCULTO</p>'+
+    "<span class='x' aria-hidden='TRUE'>ICONO</span>"),'https://garciloga.com/planes');
+  for(const secret of ['DECORATIVO','BORRADOR-OCULTO','OTRO-OCULTO','ICONO'])
+    assert.equal(concealed.text.includes(secret),false,secret);
+  assert.match(concealed.text,/Precio\s+publicado/);
+});
+
+test('a blank <title> falls back to a storable title instead of an empty string',()=>{
+  const html='<!doctype html><html><head><title>  <b></b> </title></head><body><main>'+
+    '<p>Garciloga reúne formación por puesto, decisiones simuladas, evidencia de habilidades y analítica de equipos en una suite modular.</p></main></body></html>';
+  assert.equal(extractPage(html,'https://garciloga.com/planes').title,'Garciloga');
+});

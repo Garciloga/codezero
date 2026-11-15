@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadRoutes,setup,req,QA_ENV} from './helpers/nara-route-harness.mjs';
+import {runManualSiteSweep} from '../lib/nara/site-manual-sweep.mjs';
 
 const routes=await loadRoutes();
 const profiles={
@@ -84,6 +85,14 @@ test('admin POST validates modes and batch bounds, and applies the request rate 
   setup({user:who('u-owner'),profiles});
   const post=body=>routes.admin.POST(req('/api/admin/nara-site-brain',{body}));
   assert.equal((await post({mode:'delete_everything'})).status,400);
+  // A non-string mode or non-object body must not coerce into the default write sync.
+  const s=globalThis.__nara;
+  for(const bad of [{mode:['audit']},{mode:null},{mode:1},[],['audit'],'audit',null]){
+    const {result,calls}=await withFetch(()=>post(bad),()=>new Response('x',{status:500}));
+    assert.equal(result.status,400,JSON.stringify(bad));
+    assert.deepEqual(calls,[],'no crawl for '+JSON.stringify(bad));
+  }
+  assert.deepEqual(s.writes,[]);
   for(const bad of [{batch:6},{batch:0},{offset:-1},{offset:9999},{batch:'5'},{offset:1.5}])
     assert.equal((await post(bad)).status,400,JSON.stringify(bad));
   setup({user:who('u-owner'),profiles,rateAllowed:false});
@@ -132,6 +141,22 @@ test('owner sync runs the whole pipeline: sitemap -> public pages -> extraction 
   assert.ok(!calls.some(u=>u.includes('/admin')));
   assert.deepEqual(s.writes.filter(w=>w.op==='upsert'),[{name:'nara_site_pages',op:'upsert',n:3}]);
   assert.ok(s.clients.every(c=>c.url===QA_ENV.NEXT_PUBLIC_SUPABASE_URL));
+});
+
+test('a cursor past the end of the sitemap returns a complete, zeroed final receipt',async()=>{
+  const s=setup({user:who('u-owner'),profiles});
+  const {result}=await withFetch(()=>routes.admin.POST(req('/api/admin/nara-site-brain',{body:{offset:40,batch:5}})),
+    ()=>new Response('<urlset><url><loc>https://garciloga.com/faq</loc></url></urlset>',{status:200,headers:{'content-type':'application/xml'}}));
+  assert.equal(result.status,200);
+  const receipt=await result.json();
+  assert.equal(receipt.nextOffset,null);assert.equal(receipt.batchFinished,true);
+  // Every counter the manual sweep validates must be a number, or resuming throws.
+  for(const key of ['visited','indexed','added','updated','unchanged','retired','failures','skipped'])
+    assert.equal(receipt[key],0,key);
+  const sweep=await runManualSiteSweep({startOffset:40,syncBatch:async()=>receipt,
+    audit:async()=>({sitemapVerified:true,publicPagesDiscovered:receipt.discovered,complete:false})});
+  assert.equal(sweep.finished,true);assert.equal(sweep.verified,false);
+  assert.deepEqual(s.writes,[]);
 });
 
 test('owner documents and quality views return metadata and metrics without page text',async()=>{
