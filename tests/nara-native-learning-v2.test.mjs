@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lexicalTokens,siteAnswerTrained,trainSiteCorpus,querySiteCorpus} from '../lib/nara/site-retrieval-v2.mjs';
+import {lexicalTokens,siteAnswerTrained,trainSiteCorpus,querySiteCorpus,searchTerms,preferredPublicSource,evidenceConfidence,NO_PUBLISHED_PRICE} from '../lib/nara/site-retrieval-v2.mjs';
+import {evaluateSiteQuestions} from '../lib/nara/site-evaluation.mjs';
 import {planDailySiteSync} from '../lib/nara/site-sync-plan.mjs';
 
 const pages=[
@@ -96,4 +97,210 @@ test('single-topic questions prefer a substantive cited explanation over short h
  assert.equal(answer.status,'grounded_excerpt');
  assert.equal(answer.sources[0].url,'https://garciloga.com/faq');
  assert.match(answer.answer,/Prisma practica decisiones simuladas/);
+});
+
+// --- Answer precision: synonyms, late veto, multi-passage and honest confidence ---
+const G='https://garciloga.com';
+// Small synthetic corpus shaped like the public pages (wording abridged).
+const precision=[
+ {url:G+'/planes',title:'Planes · Garciloga',
+  text:'Planes\nContrata la suite a la medida de tu organización\n'+
+   'Importes en MXN. Revisa el precio final, impuestos y condiciones en el checkout antes de confirmar el pago.\n'+
+   'Tres formas de empezar\nPara personas\nFree, Starter y Pro\nFree · $0\nStarter · $249\nPro · $699\nComparar y contratar\n'+
+   'Para equipos\nContratación por seats\n'+
+   'Starter o Pro por persona con un mínimo de 5 usuarios. Al confirmarse el pago se crea tu organización.'},
+ {url:G+'/companies',title:'Empresas · Garciloga',
+  text:'Para equipos se contemplan planes Starter o Pro por integrante, con un mínimo de cinco personas. Consulta las condiciones antes de contratar. Una propuesta Enterprise se evalúa de forma individual.'},
+ {url:G+'/soluciones',title:'Soluciones · Garciloga',
+  text:'Soluciones para cada momento del desarrollo profesional de tu organización y de tus equipos.\n'+
+   'Garciloga Prisma\nEntrena el criterio con decisiones y consecuencias simuladas, sin riesgo para clientes reales.\n'+
+   'Árboles de decisiones\nEscenarios por puesto con historial, repetición y retroalimentación.'},
+ {url:G+'/productos',title:'Productos · Garciloga',
+  text:'Seis productos que funcionan juntos\nDecisiones Garciloga Prisma\nÁrboles de decisiones, simulador de situaciones y evolución por temporadas.'},
+ {url:G+'/programas',title:'Programas profesionales por puesto · Garciloga',
+  text:'Programas de formación profesional: la disponibilidad de lecciones y actividades depende del programa, el plan y el estado de publicación.\n'+
+   'Encuentra tu programa\nBuscar por puesto o habilidad\nMostrando 4 de 4 programas disponibles .\n'+
+   'Programa disponible Customer Success\n15 niveles · 92 lecciones · 2 proyectos\nVer el temario\n'+
+   'Programa disponible Onboarding Specialist\n15 niveles · 92 lecciones · 2 proyectos\nVer el temario\n'+
+   'Programa disponible Account Manager\n15 niveles · 92 lecciones · 2 proyectos\nVer el temario\n'+
+   'Programa disponible Project Manager\n15 niveles · 92 lecciones · 2 proyectos\nVer el temario\n'+
+   'Los programas, con sus contenidos reales\n'+
+   'Consulta los niveles, lecciones y proyectos del temario de cada puesto. Las actividades disponibles se muestran en tu cuenta según la ruta y el plan.'},
+ {url:G,title:'Garciloga',
+  text:'Consulta los avances de la suite por estado. En el roadmap añadimos Workforce con Clock In, Time Tracking, Time Off y Documentos, aún sin acceso productivo.'},
+ {url:G+'/roadmap',title:'En evolución · Garciloga',
+  text:'Próximamente · Tiempo, asistencia y documentos\n'+
+   'Próximamente · Diseño Clock In · Registro de asistencia\nEmpleados, Team Leaders y RR. HH.\n'+
+   'Entradas, salidas y pausas con horario y zona horaria, historial personal y solicitudes de corrección con aprobación.\n'+
+   'Próximamente · Definición funcional. Pendiente de diseño, permisos, privacidad, políticas laborales aplicables, pruebas y activación. No disponible para fichar.\n'+
+   'Próximamente · Diseño Time Off · Ausencias y vacaciones\nEmpleados, líderes y RR. HH.\n'+
+   'Solicitudes de vacaciones, permisos y ausencias, calendarios, saldos y aprobaciones; reglas configurables por empresa y jurisdicción.\n'+
+   'Próximamente · Definición funcional. Sin solicitudes reales ni cálculo automático de nómina; políticas, saldos y notificaciones por validar.\n'+
+   'Próximamente · Diseño Documentos · Expediente laboral\nColaboradores y administradores autorizados\n'+
+   'Documentos del colaborador, contratos y políticas con versiones, acceso por rol, acuses de lectura, auditoría y reglas de conservación.'},
+ {url:G+'/buscar-trabajo',title:'Organiza tu búsqueda de trabajo · Garciloga',
+  text:'Mis oportunidades\nEncuentra y guarda vacantes\n'+
+   'Busca por puesto y país en la fuente externa disponible, o registra manualmente una vacante con empresa, enlace, modalidad y notas. No es una búsqueda en todas las bolsas de empleo.'},
+ {url:G+'/overview',title:'Panorama · Garciloga',
+  text:'Explora la demostración interactiva y la presentación general, conversa con nuestro equipo o solicita información del modo empresarial.'}
+];
+const everyLineIsVerbatim=answer=>answer.answer.split('\n').filter(line=>line!==NO_PUBLISHED_PRICE)
+  .every(line=>precision.some(page=>page.text.split('\n').includes(line)));
+
+test('synonym juicio → criterio grounds the Prisma definition on /soluciones',()=>{
+ const answer=siteAnswerTrained(precision,'¿Qué es Garciloga Prisma y cómo entrena el juicio?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,G+'/soluciones');
+ assert.match(answer.answer,/Entrena el criterio/);
+ assert.ok(everyLineIsVerbatim(answer));
+ assert.ok(searchTerms('juicio').includes(lexicalTokens('criterio')[0]),'synonym reaches the index search');
+ assert.equal(preferredPublicSource('¿Qué es Garciloga Prisma?'),G+'/soluciones');
+ // No "demo → demostración": that would turn a correct abstention into a guess.
+ assert.deepEqual(searchTerms('demo'),['demo']);
+});
+
+test('price with "individual" returns the 699 excerpt from /planes and keeps "plan"',()=>{
+ const answer=siteAnswerTrained(precision,'¿Cuánto cuesta el plan Pro individual y qué incluye?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,G+'/planes');
+ assert.match(answer.answer,/Pro · \$699/);
+ assert.match(answer.answer,/Para personas/);
+ assert.ok(everyLineIsVerbatim(answer));
+ assert.equal(preferredPublicSource('¿Cuánto cuesta el plan Pro?'),G+'/planes');
+ assert.notEqual(evidenceConfidence(answer).level,'none');
+});
+
+test('list intent returns the program names from the same page, not only the heading',()=>{
+ const answer=siteAnswerTrained(precision,'¿Cuáles son los 4 programas de formación por puesto?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'list');
+ assert.equal(answer.sources[0].url,G+'/programas');
+ for(const name of ['Customer Success','Onboarding Specialist','Account Manager','Project Manager'])
+   assert.ok(answer.answer.includes('Programa disponible '+name),name);
+ assert.ok(answer.answer.length<=900);
+ assert.ok(answer.segments.every(segment=>segment.url===G+'/programas'));
+ assert.ok(everyLineIsVerbatim(answer));
+ // Repeated boilerplate lines are shown once; the next section is not swallowed.
+ assert.equal(answer.answer.split('Ver el temario').length-1,1);
+ assert.doesNotMatch(answer.answer,/Consulta los niveles/);
+ assert.equal(answer.generative,false);
+});
+
+test('multi-entity question returns one cited block per named module',()=>{
+ const answer=siteAnswerTrained(precision,'¿Qué incluye Workforce: Clock In, Time Off y Documentos?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'multi_entity');
+ assert.equal(answer.sources[0].url,G+'/roadmap');
+ assert.equal(answer.segments.length,3);
+ assert.match(answer.segments[0].text,/Clock In[\s\S]*Entradas, salidas y pausas/);
+ assert.match(answer.segments[1].text,/Time Off[\s\S]*Solicitudes de vacaciones/);
+ assert.match(answer.segments[2].text,/Documentos[\s\S]*Documentos del colaborador/);
+ assert.ok(answer.segments.every(segment=>segment.url===G+'/roadmap'&&segment.title));
+ assert.ok(everyLineIsVerbatim(answer));
+});
+
+test('a single excerpt stays the default when no list or multi-entity intent is detected',()=>{
+ const answer=siteAnswerTrained(precision,'¿Prisma tiene árboles de decisiones?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'single');
+ assert.equal(answer.segments,undefined);
+});
+
+test('price question without a published price returns the fixed notice plus cited context',()=>{
+ const answer=siteAnswerTrained(precision,'¿Cuánto cuesta la bolsa de trabajo externa para empresas?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'no_published_price');
+ assert.equal(NO_PUBLISHED_PRICE,'No hay un precio publicado para esto en las páginas públicas de Garciloga.');
+ assert.ok(answer.answer.startsWith(NO_PUBLISHED_PRICE+'\n'));
+ assert.equal(answer.sources[0].url,G+'/buscar-trabajo');
+ assert.doesNotMatch(answer.answer,/\$\s?\d/);
+ assert.ok(everyLineIsVerbatim(answer));
+ assert.equal(evidenceConfidence(answer).level,'low');
+ assert.match(evidenceConfidence(answer).basis,/precio/);
+});
+
+test('abstention regression: Presence Shield, Modo Pocket and demo still abstain',()=>{
+ for(const question of ['¿Qué es Presence Shield?','¿Qué es el Modo Pocket?','¿Cómo solicito una demo?',
+   '¿Cuánto cuesta el Modo Pocket?','¿Prisma tiene Modo Pocket?']){
+   const answer=siteAnswerTrained(precision,question);
+   assert.equal(answer.status,'insufficient_evidence',question);
+   assert.deepEqual(answer.sources,[],question);
+   assert.equal(evidenceConfidence(answer).level,'none',question);
+ }
+});
+
+test('late veto: an unknown term blocks unless one passage holds every known term',()=>{
+ const model=trainSiteCorpus(precision);
+ // 1 unknown of 3 terms: two known terms are not enough corroboration.
+ assert.equal(querySiteCorpus(model,'¿Prisma entrena el quantumflux?').length,0);
+ // 1 unknown of 4: allowed only because a single passage contains the other three.
+ const ranked=querySiteCorpus(model,'¿Prisma entrena el criterio con quantumflux?');
+ assert.equal(ranked[0]?.url,G+'/soluciones');
+ assert.equal(ranked[0].unknownTerms,1);
+ const answer=siteAnswerTrained(precision,'¿Prisma entrena el criterio con quantumflux?');
+ assert.equal(evidenceConfidence(answer).level,'low');
+});
+
+test('confidence drops when a list question is answered without its elements',()=>{
+ const partial={status:'grounded_excerpt',answer:'Encuentra tu programa\nBuscar por puesto o habilidad',
+   sources:[{score:20}],asked:{price:false,list:true,listCount:9}};
+ assert.equal(evidenceConfidence(partial).level,'low');
+ assert.match(evidenceConfidence(partial).basis,/lista/);
+ const priceless={status:'grounded_excerpt',answer:'Texto descriptivo sin importes.',
+   sources:[{score:20}],asked:{price:true,list:false,listCount:null}};
+ assert.equal(evidenceConfidence(priceless).level,'low');
+});
+
+test('evaluation checks completeness for lists and prices',()=>{
+ const base={module:'calidad',publicOnly:true,reviewed:true,expectedStatus:'grounded_excerpt'};
+ const report=evaluateSiteQuestions(precision,[
+  {...base,id:'list-ok',question:'¿Cuáles son los 4 programas de formación por puesto?',expectedUrl:G+'/programas',
+    expectedAnswerContainsAll:['Customer Success','Onboarding Specialist','Account Manager','Project Manager']},
+  {...base,id:'list-missing',question:'¿Cuáles son los 4 programas de formación por puesto?',expectedUrl:G+'/programas',
+    expectedAnswerContainsAll:['Customer Success','Tech Support']},
+  {...base,id:'price-ok',question:'¿Cuánto cuesta el plan Pro individual y qué incluye?',expectedUrl:G+'/planes',expectedAnswerContains:'699'},
+  {...base,id:'no-price-ok',question:'¿Cuánto cuesta la bolsa de trabajo externa para empresas?',expectedUrl:G+'/buscar-trabajo',
+    expectedAnswerContains:'No hay un precio publicado',expectedNoPublishedPrice:true},
+  {...base,id:'price-missing',question:'¿Cuánto cuesta la bolsa de trabajo externa para empresas?',expectedUrl:G+'/buscar-trabajo'}
+ ],{minimumForScore:1});
+ assert.equal(report.correct,3);
+ assert.equal(report.incomplete,2);
+ assert.deepEqual(report.failures.map(f=>[f.id,f.reason]),[['list-missing','incomplete'],['price-missing','incomplete']]);
+});
+
+test('how-to questions return the published procedure from /descargas, step by step',()=>{
+ const descargas={url:G+'/descargas',title:'Descarga Garciloga · Garciloga',
+  text:'Descarga Garciloga\n'+
+   'Tienes dos opciones: instalar Garciloga como aplicación web o descargar una APK beta nativa para probarla y enviarnos comentarios.\n'+
+   'Prueba el APK Android de Garciloga\n'+
+   'Versión beta (compilación de prueba) destinada a instalación manual, distinta de la aplicación publicada por los canales habituales.\n'+
+   'Cómo instalar y actualizar\n'+
+   'Desde Chrome para Android, pulsa «Instalar Garciloga desde el navegador» y acepta la instalación si aparece la solicitud.\n'+
+   'Si Chrome no ofrece el aviso, abre su menú ⋮ y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».\n'+
+   'Centro de ayuda'};
+ const site=[...precision,descargas];
+ assert.equal(preferredPublicSource('¿Cómo se instala la app de Android?'),G+'/descargas');
+ const answer=siteAnswerTrained(site,'¿Cómo se instala la app de Android?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'steps');
+ assert.equal(answer.sources[0].url,G+'/descargas');
+ assert.ok(answer.answer.startsWith('Cómo instalar y actualizar\nDesde Chrome para Android'));
+ assert.match(answer.answer,/Instalar Garciloga desde el navegador[\s\S]*Instalar aplicación/);
+ assert.doesNotMatch(answer.answer,/Centro de ayuda/);
+ assert.ok(answer.answer.split('\n').every(line=>descargas.text.split('\n').includes(line)));
+ // "¿Cómo funciona…?" is an explanation, never a procedure.
+ assert.notEqual(siteAnswerTrained(site,'¿Cómo funciona Prisma?').answerMode,'steps');
+});
+
+test('program questions answer with the page lead, not a navigation label',()=>{
+ const program={url:G+'/programas/project_manager',title:'Project Manager · formación profesional',
+  text:'Temario consultable · Proyectos Project Manager\n'+
+   'Planear alcance, cronograma, riesgos y rescate de iniciativas en riesgo.\n'+
+   'Explora las decisiones y herramientas del puesto. El acceso a actividades depende de tu plan y del estado del programa.\n'+
+   'Explorar Project Manager Planes y límites'};
+ for(const question of ['¿Qué incluye el programa de Project Manager?','¿De qué trata el programa de Project Manager?']){
+   const answer=siteAnswerTrained([...precision,program],question);
+   assert.equal(answer.sources[0].url,G+'/programas/project_manager',question);
+   assert.equal(answer.answer,'Temario consultable · Proyectos Project Manager\nPlanear alcance, cronograma, riesgos y rescate de iniciativas en riesgo.',question);
+ }
 });

@@ -46,7 +46,8 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas/customer_support",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": false,
+  "expectedAnswerContains": "Priorizar solicitudes, documentar respuestas"
  },
  {
   "id": "ho-06",
@@ -55,7 +56,8 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas/onboarding",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": false,
+  "expectedAnswerContains": "Preparar el traspaso, coordinar hitos"
  },
  {
   "id": "ho-07",
@@ -64,7 +66,8 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/programas/account_manager",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": false,
+  "expectedAnswerContains": "Organizar cuentas, anticipar renovaciones"
  },
  {
   "id": "ho-08",
@@ -73,7 +76,8 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/garciloga-talent",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": false,
+  "expectedAnswerContains": "Propuesta de valor del puesto"
  },
  {
   "id": "ho-09",
@@ -82,7 +86,8 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/garciloga-talent",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": false,
+  "expectedAnswerContains": "Contexto de mercado y escenarios de fuerza laboral"
  },
  {
   "id": "ho-10",
@@ -101,7 +106,8 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/buscar-trabajo",
   "publicOnly": true,
-  "reviewed": false
+  "reviewed": false,
+  "expectedAnswerContains": "Reúne tus vacantes"
  },
  {
   "id": "ho-12",

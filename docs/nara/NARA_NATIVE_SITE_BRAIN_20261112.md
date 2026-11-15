@@ -246,3 +246,41 @@ el Preview ni la comparación contra el sitemap de producción.
 
 **Pendiente de producción.** Aplicar la migración `20261112203000` a producción, definir variables allí y
 decidir cron/aprendizaje automático tras medir consumo. Nada de esto se hizo.
+
+## Bloque 12 — precisión de respuestas en `/nara/conocimiento` (2026-11-15)
+
+Rama `fix/nara-respuestas-precisas`. Sin merge, sin despliegue, sin cambios de esquema, Auth, RLS, Stripe, crawler ni lotes de sync. Todo sigue siendo extracto literal y citado; no hay generación ni LLM.
+
+### Verificación previa de `nara_site_search`
+La RPC sí está en el repo (`supabase/migrations/20261112203000_nara_native_site_brain.sql`) y la función desplegada en QA coincide (consulta de solo lectura a `pg_proc`). Semántica **OR**: devuelve toda página que casa con *cualquier* término (prefijo), ordenada por número de términos coincidentes, máximo 40. No bloquea preguntas con «individual» o «juicio»; el bloqueo estaba en el motor.
+
+### P0
+1. Sinónimos cerrados en la consulta: `juicio → criterio`, `individual → persona/personas`. Valen para veto, ancla y cobertura, y se envían también a la RPC (`searchTerms`). No existe `demo → demostración`.
+2. Veto después de casar pasajes: con términos ausentes del sitio (≥20 % de la pregunta) solo se responde si un mismo pasaje contiene **todos** los términos conocidos y son al menos tres; en otro caso, abstención. La confianza baja a `low` cuando hay términos ausentes.
+3. El ancla nunca recae en un término con `df = 0`.
+4. En preguntas de precio solo se descartan «precio»/«costo»; «plan» se conserva.
+5. `preferredPublicSource`: «qué es Garciloga Prisma» → `/soluciones`; precio + plan → `/planes`.
+6. `/descargas` añadida a `app/sitemap.ts`. **No entra al índice hasta que el sitemap de producción la publique y se re-sincronice.**
+
+### P1
+7. Multi-pasaje solo con intención detectada (`answerMode`): `list` continúa con las líneas siguientes de la misma página en orden de documento (≤ 900 caracteres; una línea idéntica a otra ya mostrada no se repite) y `multi_entity` devuelve un bloque literal por entidad nombrada, cada uno con su fuente (`segments`). Por defecto sigue siendo un solo extracto.
+8. Modo «sin precio publicado» (`answerMode: no_published_price`): frase fija + extracto descriptivo como contexto. **Texto aprobado por el propietario (2026-11-15):** «No hay un precio publicado para esto en las páginas públicas de Garciloga.» Solo ES; EN/PT/FR pendientes.
+
+### P2
+9. Banco de casos: `expectedAnswerContains` en los 17 casos que no lo tenían (11 del banco principal, 6 del independiente) y 11 casos nuevos. La evaluación añade `incomplete` (listas: `expectedAnswerContainsAll` y número de elementos pedido; precios: cifra publicada o aviso esperado con `expectedNoPublishedPrice`) y `reason` por fallo.
+10. `evidenceConfidence` baja a `low` si se pide precio y no hay cifra, o se pide lista y faltan elementos.
+11. La expansión de definiciones reconoce frases que empiezan por «entrena», «desarrolla», «conecta», «reúne» y «sirve para».
+
+### Ajustes aprobados por el propietario («Hazlo», 2026-11-15)
+- Instalación de la app: «instalar» + app/aplicación/Android/APK se enruta a `/descargas`; sinónimo `app → aplicación`; modo `steps` para preguntas «¿Cómo…?» (no «¿cómo funciona?»): devuelve el procedimiento publicado completo de la misma página (encabezado corto + pasos consecutivos, literal, ≤ 900 caracteres).
+- Páginas de programa: en preguntas «qué incluye / qué aprenderé / qué programa hay / de qué trata», si el extracto es una etiqueta corta de navegación y el título o la URL de la página nombran el tema, se devuelve el encabezado de la página: su línea de nombre y la descripción que está justo debajo (dos líneas literales, misma fuente).
+- Se mantienen el veto estricto, la URL ajustada de `pris-01`, la deduplicación de líneas repetidas en listas y la redacción propuesta de 5 casos.
+
+### Medición con el índice real de QA (31 páginas, lectura SELECT, 2026-11-15)
+- Banco principal revisado: **48/48 (100 %)**, 0 respuestas inventadas, 0 incompletas. Con el banco endurecido y antes de los ajustes daba 44/48.
+- `form-09` (instalar la app de Android) pasa a `reviewed: true`. Se verificó con el HTML real de `/descargas` servido por el Preview de esta rama (`codezero-3a2dlr4td-codezerov1.vercel.app`, lectura vía Vercel), procesado por el extractor real `extractPage`: la respuesta sale de `/descargas` en modo `steps`, con «Instalar Garciloga desde el navegador». Con esas 32 páginas, el banco completo da 49/49. **En el índice de QA (31 páginas) este caso fallará hasta re-sincronizar con el sitemap que incluye `/descargas`.**
+- El sitemap del Preview de esta rama ya lista `https://garciloga.com/descargas`.
+- Banco independiente (no revisado): 16/17; el único fallo, `ho-16`, ya era un falso positivo antes de este bloque.
+
+### Pendiente
+Despliegue del sitemap con `/descargas`, re-sync QA (32 páginas), «Medir calidad y lagunas» con los casos nuevos, re-prueba de las 11 preguntas reales en el Preview y las versiones EN/PT/FR de los textos nuevos.
