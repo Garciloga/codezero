@@ -65,7 +65,7 @@ export function suiteForHref(href: string): SuiteId {
   if (path === '/role-training/career-map' || path.startsWith('/role-training/career-map/'))
     return 'growth';
   if (path === '/plan-90' || path === '/mentoring' || path === '/oportunidades'
-    || path === '/mi-carrera' || path === '/mi-evolucion'
+    || path === '/mi-carrera' || path === '/mi-evolucion' || path === '/misiones'
     || path === '/radar-profesional' || path.startsWith('/growth/'))
     return 'growth';
 
