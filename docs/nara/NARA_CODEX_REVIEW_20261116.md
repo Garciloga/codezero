@@ -1,7 +1,7 @@
 # Revisión de Codex — cerebro propio de Nara — PR #717
 
 Fecha: 16 de noviembre de 2026. Base inicial `cc8ac6da`; incorporados sin sobrescribir
-los commits de Claude `25bd3ebf`, `aa17479f` y `06590f48`.
+los commits de Claude `25bd3ebf`, `aa17479f`, `06590f48` y `0730d803`.
 
 ## Resultado y responsabilidades
 
@@ -17,9 +17,9 @@ duplicó el cerebro: revisó y reforzó esa implementación. La rama auxiliar es
 | Interfaz para motor neuronal propio | Preparada en `brain.ts`: entender, responder, aprender |
 | Modelo neuronal real | **No implementado**; no se afirma que exista |
 
-Trabajo de Claude conservado: guías por audiencia, seis de Carreras/Talent, regla
-de `AGENTS.md`, sitemap y regresión en CI. El árbol integrado contiene **73 guías,
-157 preguntas y 6 abstenciones**. El manifiesto de rutas tiene backlog vacío y
+Trabajo de Claude conservado: guías por audiencia, cuatro de Carreras/Talent, regla
+de `AGENTS.md`, sitemap y regresión en CI. El árbol integrado contiene **62 guías,
+136 preguntas y 6 abstenciones**. El manifiesto de rutas tiene backlog vacío y
 exenciones explícitas; esto no significa que cada pantalla tenga guía individual.
 La regla de cobertura comprueba rutas de primer nivel: no garantiza detectar
 cualquier flujo anidado o cambio de interfaz.
@@ -29,8 +29,13 @@ citada, verificación del origen, evaluación de confianza y filtro SQL que excl
 fuentes con más de 30 días sin revisar (`20261112203000_nara_native_site_brain.sql`).
 Las suites de recuperación y guías comprueban esos contratos. Esto verifica el
 código local; no certifica que las guías estén publicadas o indexadas en producción.
-Se contrastaron botones de Oportunidades y el contenido del Kit con sus pantallas;
+Se contrastó el contenido del Kit con su pantalla;
 no se realizó una nueva revisión manual exhaustiva de todas las FAQ de Claude.
+El último commit de Claude retiró guías de funciones apagadas en producción según
+su comprobación de flags: se conserva esa decisión, sin reactivar funciones ni
+consultar o cambiar variables remotas desde Codex. Talent candidato y empresas
+permanecen documentados. Mis oportunidades y Buscar trabajo quedan pendientes
+para cuando se autorice su activación; no se presentan como disponibles.
 
 ## Cambios de Codex
 
@@ -83,7 +88,7 @@ Documentación: este reporte y `NARA_OWN_BRAIN_20261116.md`.
 |---|---|---|
 | Cerebro, privacidad, aislamiento, flag y recibos | PASS | 59/59; handlers reales con dobles de sesión/DB; flag distinto de `1` devuelve 404 sin acceso a datos |
 | PostgreSQL local con PGlite | PASS | Incluida en las 59: contadores, caducidad a 90 días aunque haya repetición, entradas inválidas, acceso denegado a anon/authenticated, rollback y reaplicación |
-| `test:nara:guides` y regresión | PASS | 16/16, 73 guías, 157 preguntas + 6 abstenciones; corpus local de guías |
+| `test:nara:guides` y regresión | PASS | 16/16, 62 guías, 136 preguntas + 6 abstenciones; corpus local de guías |
 | `npm run test:nara:native` | PASS | 17 archivos; recuperación, aislamiento de fuentes, inyección, rutas, autorización y flag |
 | `npm run test:nara` | PASS | 19 archivos de las funciones previas de Nara |
 | `nara:aprender -- --input=tests/fixtures/nara-learning-anonymous.json` | PASS | Reporte y JSON locales; 4 entradas sintéticas, 3 grupos, 5 propuestas de sinónimos, 1 fuente mal valorada; nada aplicado |
