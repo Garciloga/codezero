@@ -322,3 +322,57 @@ del módulo, documentación faltante o alcance privado antes de
 publicar nuevas guías. Congelar un conjunto nuevo de validación
 independiente: el challenge utilizado durante desarrollo no prueba
 generalización ni certificación de Nara.
+
+## Bloque 6 — revisión de pertinencia de preguntas con citas incorrectas
+
+Se examinó el banco de respuestas candidatas del bloque anterior y se
+encontraron **45 pares pregunta/fuente adicionales** cuyas citas eran
+reales, pero su contenido no respondía a la consulta. Estos diagnósticos
+son revisión asistida por IA y NO verificación humana independiente.
+
+Ejemplos: cambiar el correo de registro → recuperar contraseña (#33);
+cargar un contrato de empleado → ver contratos en Perfil (#221);
+consultar la jerarquía de responsables → encuesta trimestral (#185);
+cálculo de horas extra en festivos → política Time Off (#399);
+capacitar a responsables antes que empleados → kit de empleabilidad (#988).
+
+Se creó `lib/nara/known-mismatched-question-sources.mjs`, que conserva
+las 45 preguntas exactas, sus fuentes rechazadas y la razón. Es una
+lista de controles negativos (no contiene respuestas ficticias).
+`lib/nara/evidence-topic-guard.mjs` la utiliza para abstenerse SOLO si
+se repite el mismo par pregunta y fuente. Un cambio de contenido en la
+guía rechazada exige reevaluación; NO se afirma generalización a
+paráfrasis ni se bloquean todas las consultas del módulo.
+
+`tests/nara-known-mismatched-sources.test.mjs` comprueba las 45
+abstenciones y que varias preguntas comunes siguen respondiéndose.
+
+### Resultado de comprobación aislada, NO certificación
+
+| Señal | Resultado |
+|---|---:|
+| Candidatas iniciales | 133 |
+| Rechazadas por filtros temáticos generales | 14 |
+| Rechazadas por revisión preliminar de fuente | 45 |
+| **Candidatas todavía por validar** | **74** |
+| **Abstenciones sobre las 1,000 preguntas** | **926** |
+| Regresión de fuentes esperadas | 134/134 |
+| Challenge de desarrollo, FAQ esperadas | 24/24 |
+| Seguridad, negativas sin fuente | 8/8 |
+| Respuestas certificadas con revisión independiente | **0** |
+
+El registro `docs/nara/customer-1000-quality-audit-20261116.json`
+y la cola `docs/nara/customer-1000-triage-20261116.json` se actualizaron.
+Triaging provisional: 74 candidatas, 3 fuera de alcance, 80 para
+revisión comercial/interna, 156 con pistas léxicas de guías, 687 sin
+guía relacionada clara. Estas pistas no autorizan publicaciones ni
+respuestas en producción.
+
+**Pendiente:** pruebas Node y verificación del código del navegador,
+diagnóstico de fallos de GitHub Actions (sin pasos/logs útiles),
+validación semántica independiente de las 74 candidatas, revisión de
+926 abstenciones, contraste con guías realmente publicadas y
+evaluación nueva de paráfrasis nunca utilizada para ajustar reglas.
+
+Esta rama sigue en borrador: no merge, despliegue, SQL remoto,
+cambios de permisos ni activación neuronal.
