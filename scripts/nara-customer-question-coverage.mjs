@@ -8,6 +8,8 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {usageGuides,usageGuideText} from '../lib/public-usage-guides.ts';
 import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
 import {findVerifiedFaqIntent} from '../lib/nara/faq-intent-disambiguation.mjs';
+import {publicOnlyQuestionSafe} from '../lib/nara/site-question-scope.mjs';
+import {triageCustomerQuestion,summarizeCustomerTriage,triageCsv} from './lib/nara-customer-triage.mjs';
 import {makeReviewRecord,reviewCsv} from './lib/nara-customer-evidence.mjs';
 
 const bank=JSON.parse(readFileSync(new URL('../docs/nara/customer-questions-1000.json',import.meta.url),'utf8'));
@@ -18,12 +20,14 @@ const pages=usageGuides.map(g=>({
  url:'https://garciloga.com/guias/'+g.slug,title:g.title+' · Garciloga',text:usageGuideText(g)
 }));
 const results=[];
+const triageRows=[];
 for(const item of bank.cases){
  const answer=siteAnswerTrained(pages,item.question);
  const row=makeReviewRecord(item,answer,pages);
  const routed=findVerifiedFaqIntent(pages,item.question);
  row.routeRuleId=routed?.ruleId??null;
  results.push(row);
+ triageRows.push(triageCustomerQuestion(item,answer,usageGuides,publicOnlyQuestionSafe));
 }
 const sorted=[...results].sort((a,b)=>a.reviewPriority-b.reviewPriority||a.id-b.id);
 const grouped=bank.categories.map(cat=>{
@@ -49,19 +53,26 @@ const report={
   'unanswered_with_available_evidence','unsupported_feature','needs_follow_up'],
  categories:grouped,results:sorted
 };
+const triageSummary=summarizeCustomerTriage(triageRows,bank.categories);
 const cache=new URL('../.cache/',import.meta.url);
 mkdirSync(cache,{recursive:true});
 writeFileSync(new URL('nara-customer-question-coverage.json',cache),
  JSON.stringify(report,null,2)+'\n',{mode:0o600});
 writeFileSync(new URL('nara-customer-question-review.csv',cache),
  reviewCsv(sorted),{mode:0o600});
+writeFileSync(new URL('nara-customer-question-triage.json',cache),
+ JSON.stringify({summary:triageSummary,rows:triageRows},null,2)+'\n',{mode:0o600});
+writeFileSync(new URL('nara-customer-question-triage.csv',cache),
+ triageCsv(triageRows),{mode:0o600});
 console.log(JSON.stringify({
  total:report.total,evidenceCandidates:report.evidenceCandidates,
  abstentions:report.abstentions,integrityProblems:report.integrityProblems,
- routedCount:report.routedCount,
+ routedCount:report.routedCount,triageCounts:triageSummary.counts,
  humanReviewed:0,verifiedCorrect:0,liveWebsiteVerified:false,
  outputs:['.cache/nara-customer-question-coverage.json',
-  '.cache/nara-customer-question-review.csv']
+  '.cache/nara-customer-question-review.csv',
+  '.cache/nara-customer-question-triage.json',
+  '.cache/nara-customer-question-triage.csv']
 },null,2));
 // A regression alarm for missing/unsupported citations, not a correctness claim.
 // Quality issues require review and must never be promoted automatically.
