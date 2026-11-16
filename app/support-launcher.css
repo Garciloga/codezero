@@ -177,3 +177,98 @@ html[data-design="vivo"] .gx-support-nara-form input:focus-visible {outline:none
 @media(prefers-reduced-motion:reduce){.gx-support-nara-form,.gx-support-nara-form button{transition:none}.gx-support-nara-form button:hover{transform:none}}
 @media(forced-colors:active){.gx-support-nara-form{border:1px solid CanvasText}.gx-support-nara-form input{color:CanvasText !important;-webkit-text-fill-color:CanvasText}}
 .gx-support-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Support surface contrast v3 — the modal must never combine a pale surface
+   with the former dark-panel white typography. Use the selected Garciloga
+   appearance tokens for BOTH foreground and background, including Android.
+   Nara's own dark green identity card remains intentionally independent. */
+html[data-design="vivo"] dialog.gx-support-panel {
+  --nara-ink: var(--vivo-text, #18382b);
+  --nara-ink-strong: var(--vivo-text, #173729);
+  --nara-muted: var(--vivo-muted, #465f53);
+  --nara-muted-soft: var(--vivo-muted, #465f53);
+  --nara-neon: color-mix(in srgb, var(--vivo-primary, #08694b) 78%, var(--vivo-text, #173729));
+  --nara-neon-soft: var(--nara-neon);
+  background: linear-gradient(155deg,
+    var(--vivo-surface, #fffefa) 0%,
+    color-mix(in srgb, var(--vivo-surface, #fffefa) 94%, var(--vivo-soft, #e7f2eb)) 100%) !important;
+  color: var(--nara-ink);
+  border-color: color-mix(in srgb, var(--vivo-primary, #08694b) 28%, var(--vivo-surface, #fffefa));
+  box-shadow: 0 24px 64px rgba(2, 28, 18, .28), 0 0 0 1px rgba(5, 89, 60, .08);
+}
+html[data-design="vivo"] dialog.gx-support-panel :is(.gx-support-action, .gx-support-channel) {
+  background: color-mix(in srgb, var(--vivo-primary, #08694b) 5%, var(--vivo-surface, #fffefa));
+  border-color: color-mix(in srgb, var(--vivo-primary, #08694b) 23%, var(--vivo-surface, #fffefa));
+  color: var(--nara-ink);
+  box-shadow: none;
+}
+html[data-design="vivo"] dialog.gx-support-panel .gx-support-action-primary {
+  background: color-mix(in srgb, var(--vivo-primary, #08694b) 10%, var(--vivo-surface, #fffefa));
+  border-color: color-mix(in srgb, var(--vivo-primary, #08694b) 48%, var(--vivo-surface, #fffefa));
+}
+html[data-design="vivo"] dialog.gx-support-panel :is(.gx-support-brand-icon, .gx-support-action-icon, .gx-support-channel-icon) {
+  background: color-mix(in srgb, var(--vivo-primary, #08694b) 12%, var(--vivo-surface, #fffefa));
+  color: var(--nara-neon);
+  box-shadow: none;
+}
+html[data-design="vivo"] dialog.gx-support-panel .gx-support-close {
+  background: color-mix(in srgb, var(--vivo-primary, #08694b) 6%, var(--vivo-surface, #fffefa));
+  border-color: color-mix(in srgb, var(--vivo-primary, #08694b) 22%, var(--vivo-surface, #fffefa));
+  color: var(--nara-ink-strong);
+}
+html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara {
+  border-color: rgba(69, 206, 150, .55);
+  background: linear-gradient(145deg, #086f50 0%, #07543e 60%, #043d2e 100%);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(0, 38, 24, .25);
+}
+html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-head,
+html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-head strong {
+  color: #fff;
+}
+html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-head small {
+  color: #e2f8eb;
+}
+html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-form input::placeholder {
+  color: #ccebdc;
+  -webkit-text-fill-color: #ccebdc;
+}
+@media (hover:hover) and (pointer:fine) {
+  html[data-design="vivo"] dialog.gx-support-panel :is(.gx-support-action, .gx-support-channel):hover {
+    background: color-mix(in srgb, var(--vivo-primary, #08694b) 10%, var(--vivo-surface, #fffefa));
+    border-color: var(--nara-neon);
+  }
+}
+@media (max-width:480px) {
+  html[data-design="vivo"] dialog.gx-support-panel { padding: 16px; }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-intro { margin: 12px 0 14px; }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-main-actions { gap: 8px; }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-action { min-height: 64px; padding: 11px; }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara { padding: 12px; gap: 10px; }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-head small { font-size: 11px; }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-section-label { margin: 16px 0 8px; }
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  html[data-design="vivo"] dialog.gx-support-panel {
+    background: var(--vivo-surface, #fffefa) !important;
+    box-shadow: none;
+  }
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] dialog.gx-support-panel {
+    background: Canvas !important;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara {
+    background: Canvas !important;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-head,
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-head strong,
+  html[data-design="vivo"] dialog.gx-support-panel .gx-support-nara-head small {
+    color: CanvasText;
+  }
+}
