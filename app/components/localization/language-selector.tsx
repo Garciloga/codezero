@@ -1,8 +1,8 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { LANGUAGE_NAMES, LOCALES } from '../../../lib/localization/shared';
-import { isLocaleBeta } from '../../../lib/localization/release-policy';
+import { LANGUAGE_NAMES } from '../../../lib/localization/shared';
+import { isLocaleBeta, RELEASED_LOCALES } from '../../../lib/localization/release-policy';
 import { useLanguage } from './provider';
 const copy = {
   es: { label: 'Idioma', saving: 'Guardando idioma…', error: 'No pudimos guardar el idioma. Inténtalo de nuevo.', beta: 'Idioma principal' },
@@ -26,7 +26,7 @@ export default function LanguageSelector({id="codezero-language"}:{id?:string}={
         if (!response.ok) throw new Error('locale-save-failed');
         startTransition(() => router.refresh());
       } catch { setError(true); } finally { setBusy(false); }
-    }}>{LOCALES.map(value => <option key={value} value={value} lang={value}>{LANGUAGE_NAMES[value]}{isLocaleBeta(value)?' (beta)':''}</option>)}</select>
+    }}>{RELEASED_LOCALES.map(value => <option key={value} value={value} lang={value}>{LANGUAGE_NAMES[value]}{isLocaleBeta(value)?' (beta)':''}</option>)}</select>
     {isLocaleBeta(locale)&&<small className="language-review-state">{copy[locale].beta}</small>}
     <span role="status" aria-live="polite">{error ? copy[locale].error : busy || pending ? copy[locale].saving : ''}</span>
   </div>;

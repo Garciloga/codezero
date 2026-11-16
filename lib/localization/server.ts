@@ -3,13 +3,14 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerSupabase, getServerUser } from '../supabase-server';
 import { Locale, LOCALE_COOKIE, validLocale, translator } from './shared';
+import { visibleLocale } from './release-policy';
 import frenchQuality from './fr-quality-corrections.json';
 export const localeContext = cache(async () => {
   const supabase = await createServerSupabase();
   const { data: { user } } = await getServerUser();
   const cookie = (await cookies()).get(LOCALE_COOKIE)?.value;
   const stored = user?.user_metadata?.locale;
-  const locale: Locale = validLocale(stored) ? stored : validLocale(cookie) ? cookie : 'es';
+  const locale: Locale = visibleLocale(validLocale(stored) ? stored : cookie);
   return { locale, user, supabase };
 });
 export const uiMessages = cache(async (locale: Locale) => {

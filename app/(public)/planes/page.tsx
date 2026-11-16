@@ -27,7 +27,7 @@ export default async function Plans() {
     <section className="gds-block public-section" aria-labelledby="plans-tracks">
       <h2 id="plans-tracks">Tres formas de empezar</h2>
       <div className="suite-card-grid">
-        <article className="card"><p className="public-eyebrow">Para personas</p><h3>Free, Starter y Pro</h3>
+        <article className="card"><p className="public-eyebrow">Para personas</p><h3>Free, Starter y Pro</h3><p>Starter y Pro tienen modalidades mensual y anual vigentes. Compara los importes y condiciones en Precios.</p>
           {plans ? <ul className="suite-list">{plans.map(p => <li key={p.name}><span translate="no">{PLAN_LABEL[p.name]}</span>{' · '}<span translate="no">{planPrice(p.price_monthly_cents)}</span></li>)}</ul> : <p>Consulta los importes vigentes en Precios.</p>}
           <PublicLink className="btn accent" href="/pricing">Comparar y contratar</PublicLink></article>
         <article className="card"><p className="public-eyebrow">Para equipos</p><h3>Contratación por seats</h3><p>Starter o Pro por persona con un mínimo de {COMMERCIAL_REFERENCES.minimumSeats} usuarios. Al confirmarse el pago se crea tu organización.</p>

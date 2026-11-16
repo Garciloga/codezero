@@ -89,7 +89,7 @@ test("nested marketing components translate in their own server rendering bounda
 
 
 test("English language selector is released without labelling the entire curriculum as certified", () => {
-  assert.deepEqual([...RELEASED_LOCALES], ["es", "en", "pt", "fr"]);
+  assert.deepEqual([...RELEASED_LOCALES], ["es", "en"]);
   assert.equal(isLocaleBeta("en"), false);
   const selector = read("app/components/localization/language-selector.tsx");
   assert.match(selector, /isLocaleBeta\(value\)/);

@@ -1,6 +1,6 @@
 # Acuse y firma simple de documentos + checklist de salida — 2026-11-13
 
-Dos piezas nuevas sobre el archivero. Sin desplegar. Migraciones **sin aplicar** en QA ni en producción.
+Dos piezas nuevas sobre el archivero. Código integrado (#696) y presente en producción `7505cbf4`. Inventario Supabase del 16/11 confirma `employee_document_signatures_20261113` y `offboarding_checklists_20261113` aplicadas el 14/11 (solo metadatos; sin SQL remoto). E2E nuevas: NOT RUN. Las pruebas históricas se conservan abajo.
 
 ## Qué NO se construyó, y por qué
 

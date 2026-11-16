@@ -1,7 +1,7 @@
 /**
  * Billing interval for the individual Starter and Pro plans.
  *
- * Monthly is the only interval sold today. Annual stays dormant until the two
+ * Monthly and annual are current commercial options. Annual display requires the two
  * annual Stripe price IDs exist in the environment: without them nothing is
  * offered, shown or accepted. Monthly quotas do not depend on the interval.
  */
