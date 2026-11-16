@@ -49,8 +49,8 @@ export default async function Home() {
       <div className="home-hero-copy">
         <span className="pill">Suite empresarial modular de talento y aprendizaje</span>
         <h1>Aprende, decide, desarrolla y contrata talento en una sola suite.</h1>
-        <p className="home-lead">Garciloga reúne formación por puesto, decisiones en Prisma, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo y Garciloga Talent. Activa los módulos que necesitas para personas, equipos o toda tu empresa.</p>
-        <div className="public-actions"><PublicLink className="btn accent" href="/login?modo=registro">Empezar gratis</PublicLink><PublicLink className="btn secondary" href="/overview">Ver overview de la suite</PublicLink></div>
+        <p className="home-lead">Garciloga reúne formación por puesto, decisiones en Prisma, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo, operación de personas y Garciloga Talent. Accede a los módulos habilitados para personas, equipos o toda tu empresa.</p>
+        <div className="public-actions"><PublicLink className="btn accent" href="/login?modo=registro">Empezar gratis</PublicLink><PublicLink className="btn secondary" href="/overview">Conocer la suite</PublicLink></div>
         <p className="home-hero-note">Registro sin costo · Nivel 1 gratis · Módulos según plan y permisos · <PublicLink href="/contact">Contactar a ventas</PublicLink></p>
         <p className="muted home-hero-fine">Con Garciloga Prisma, explora escenarios de decisión y sus efectos simulados. La práctica no sustituye la experiencia laboral real; te ayuda a prepararte para ella.</p>
         <p className="public-eyebrow home-hero-tagline">Workforce Development &amp; Skills Intelligence Suite</p>
@@ -84,7 +84,7 @@ export default async function Home() {
     </Chapter>
 
     <Chapter index={2} id="suite">
-      <section className="gds-block public-section" aria-labelledby="home-suite-title"><span className="pill">Suite modular</span><h2 id="home-suite-title">Ocho soluciones conectadas</h2><div className="suite-card-grid">{SUITE_SOLUTIONS.map(x=><article className="card" key={x.id}><p className="public-eyebrow">{x.audience}</p><h3>{x.title}</h3><p>{x.benefit}</p><PublicLink href={'/soluciones#'+x.id}>Ver módulos →</PublicLink></article>)}</div><div className="public-actions"><PublicLink className="btn secondary" href="/soluciones">Ver todas las soluciones</PublicLink><PublicLink className="btn secondary" href="/productos">Ver productos</PublicLink><PublicLink className="btn secondary" href="/planes">Ver planes</PublicLink></div></section>
+      <section className="gds-block public-section" aria-labelledby="home-suite-title"><span className="pill">Suite modular</span><h2 id="home-suite-title">Soluciones conectadas</h2><div className="suite-card-grid">{SUITE_SOLUTIONS.map(x=><article className="card" key={x.id}><p className="public-eyebrow">{x.audience}</p><h3>{x.title}</h3><p>{x.benefit}</p><PublicLink href={'/soluciones#'+x.id}>Ver módulos →</PublicLink></article>)}</div><div className="public-actions"><PublicLink className="btn secondary" href="/soluciones">Ver todas las soluciones</PublicLink><PublicLink className="btn secondary" href="/productos">Ver productos</PublicLink><PublicLink className="btn secondary" href="/planes">Ver planes</PublicLink></div></section>
       <ProductCapabilities/>
       <ProductPillars/>
       <SuiteVisuals/>

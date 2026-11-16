@@ -10,6 +10,10 @@ import {publicMetadata} from "../../lib/public-metadata";
 export async function generateMetadata(){return translatedMetadata(publicMetadata("Preguntas frecuentes","Resuelve tus dudas sobre programas, precios, suscripciones, idiomas y privacidad.","/faq"));}
 
 const faqs = [
+  {q: "¿Qué puedo hacer con asistencia y documentos?", a: "Registra entradas, salidas y pausas, consulta horarios y solicita ausencias según tu acceso. El archivero organiza documentos por persona y permite solicitar acuse o firma simple; no es e.firma avanzada ni NOM-151."},
+  {q: "¿Hay checklists de incorporación y salida?", a: "Sí. La incorporación y el offboarding reúnen tareas y responsables. Completar un checklist de salida no cancela automáticamente licencias, contratos ni pagos."},
+  {q: "¿Sigue disponible el plan anual?", a: "Sí. Starter y Pro conservan modalidades mensual y anual. Consulta el importe vigente y los impuestos en Precios antes de confirmar."},
+
   {q: "¿Qué es Garciloga y para quién es?", a: "Garciloga es una Workforce Development & Skills Intelligence Suite: integra Academia, Prisma, competencias con evidencias, Growth Suite, analítica, soluciones empresariales y Garciloga Talent. El catálogo público reúne Customer Success, Onboarding, Account Manager, Customer Support, Tech Support, Key Account Manager, Product Specialist, Project Manager y Managers y Team Leads."},
   {q: "¿Garciloga Talent es una bolsa de empleo?", a: "No. Las empresas solicitan búsqueda y evaluación de posiciones del catálogo; Garciloga opera el headhunting y presenta candidatos con consentimiento."},
   {q: "¿Qué son Harkat y finanzas?", a: "Harkat gestiona la operación comercial interna. Finanzas de plataforma es un área privada, no visible para colaboradores o empresas sin autorización."},
@@ -30,7 +34,7 @@ const faqs = [
   },
   {
     q: "¿Los idiomas tienen el mismo nivel de revisión?",
-    a: "Español es el idioma principal. Inglés, portugués y francés se ofrecen por secciones y pueden tener distinta cobertura. Revisa el contenido mostrado en tu cuenta.",
+    a: "Español es el idioma principal e inglés es la opción secundaria. El selector público ofrece estos dos idiomas.",
   },
   {
     q: "¿Las horas del programa son horas de video?",
@@ -58,7 +62,7 @@ const faqs = [
   },
   {
     q: "¿El Tutor IA está incluido?",
-    a: "El Tutor IA aparece solo cuando el plan y la configuración de la cuenta lo permiten. Nara de soporte no equivale a tutoría académica ilimitada.",
+    a: "Nara ofrece orientación de soporte sobre contenido verificado. Consulta el estado de otras capacidades de acompañamiento en Próximamente.",
   },
   {
     q: "¿La aplicación Android ya está en una tienda?",

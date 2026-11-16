@@ -15,13 +15,13 @@ export async function generateMetadata() { return translatedMetadata(publicMetad
 export default function Overview() {
   return <LocalizedContent><main className="wrap gds-page public-home suite-page">
     <section className="gds-block gds-page-intro public-section">
-      <p className="public-eyebrow">Overview · Suite empresarial modular</p>
+      <p className="public-eyebrow">Visión general · Suite empresarial modular</p>
       <h1>Una suite para aprender, decidir, crecer y contratar mejor</h1>
-      <p>Garciloga reúne formación por puesto, práctica de decisiones, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo y servicios de talento. Cada organización activa los módulos que necesita.</p>
+      <p>Garciloga reúne formación por puesto, práctica de decisiones, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo y servicios de talento. Asistencia, ausencias, documentos y checklists conectan también la operación de personas. El acceso se confirma según plan, configuración y rol.</p>
       <div className="public-actions"><PublicLink className="btn accent" href="/soluciones">Ver soluciones</PublicLink><PublicLink className="btn secondary" href="/productos">Ver productos</PublicLink></div>
     </section>
     <section className="gds-block public-section" aria-labelledby="overview-map">
-      <h2 id="overview-map">Ocho soluciones, una plataforma</h2>
+      <h2 id="overview-map">Soluciones conectadas, una plataforma</h2>
       <div className="suite-card-grid">{SUITE_SOLUTIONS.map(s => <article className="card" key={s.id}><p className="public-eyebrow">{s.audience}</p><h3>{s.title}</h3><p>{s.benefit}</p><PublicLink href={'/soluciones#' + s.id}>Ver módulos →</PublicLink></article>)}</div>
     </section>
     <SuiteVisuals/>

@@ -1,6 +1,6 @@
 # Archivero de documentos por persona — 2026-11-13
 
-Cada miembro de la empresa tiene un archivero con carpetas y documentos. Sin desplegar. Migración **sin aplicar** en ninguna base.
+Cada miembro de la empresa tiene un archivero con carpetas y documentos. Código integrado (#695) y presente en producción `7505cbf4`. Inventario Supabase del 16/11 confirma `employee_documents_20261113` aplicada el 14/11 (solo metadatos; sin SQL remoto). E2E nuevas: NOT RUN. Los resultados de abajo conservan su fecha histórica.
 
 ## Alcance y reglas (decididas por el propietario)
 

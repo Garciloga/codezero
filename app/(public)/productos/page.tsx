@@ -15,7 +15,7 @@ export default function Products() {
   return <LocalizedContent><main className="wrap gds-page public-home suite-page">
     <section className="gds-block gds-page-intro public-section">
       <p className="public-eyebrow">Productos</p>
-      <h1>Seis productos que funcionan juntos</h1>
+      <h1>Productos que se conectan según tu acceso</h1>
       <p>Empieza con uno y suma los demás cuando tu organización lo necesite. Todos comparten identidad, permisos y datos de cada empresa.</p>
     </section>
     <section className="gds-block public-section" aria-label="Productos">

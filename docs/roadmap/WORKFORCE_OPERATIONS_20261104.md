@@ -1,3 +1,29 @@
+# Garciloga · Operaciones de personas
+
+Corte verificado: 16 noviembre 2026. Repo y Vercel producción `7505cbf456abfc2e604d0b5d92ee78e87e8a859b`, READY. Metadatos Supabase leídos sin SQL remoto. E2E autenticadas nuevas: NOT RUN.
+
+| Capacidad | Estado y evidencia | Límites |
+| --- | --- | --- |
+| Asistencia y horarios | Implementado: `time_tracking_module`, `presence_shield_*`, `/asistencia` y configuración | Según licencia/Free básico, rol y políticas; no es tiempo por proyecto ni nómina |
+| Time Off | Implementado: migraciones `leave_pto_*`, `/time-off` | Solicitudes, políticas, saldos y aprobaciones según organización; no certificación legal |
+| Archivero | Implementado #695, migración `employee_documents_20261113` aplicada | Miembros activos de todos los planes; líder solo equipo directo, admin su empresa |
+| Acuse y firma simple | Implementado #696, migración `employee_document_signatures_20261113` aplicada | Titular confirma versión/hash; no e.firma avanzada ni NOM-151 |
+| Onboarding | Implementado en Operaciones y 30/60/90 | Reutilizar checklist existente |
+| Offboarding | Implementado #696, `offboarding_checklists_20261113` aplicada | Cierre exige tareas; no ejecuta baja de asiento/pago automáticamente |
+| Reforma de jornada MX | En desarrollo: código #692/#694 fusionado, migración `mx_labor_limit_schedule` ausente | Calendario técnico 2027:46h, 2028:44h, 2029:42h, 2030:40h; revisión laboral pendiente. No certificar cumplimiento |
+| Android | Web instalable y beta APK 1.3.0 Debug | Canal comercial desactivado, Play/iOS pendientes; QA física N/D |
+| Retención física automática / firma avanzada / antivirus | Coming soon | Sin implementación productiva ni ETA |
+
+## Fábrica de Willy
+
+PR #423 abierto, rama `incubator/fabrica-de-willy-20261102`, HEAD `6af2b445`. Nara QA: QA_BLOCKED. El registro mantiene Desempeño en desarrollo, pero `main` y las migraciones productivas muestran su extracción por #536/#540. No confundir el estado de la incubadora con cada módulo extraído ni fusionar toda la Fábrica.
+
+## Comunicación y trazabilidad
+
+Actualizar las fuentes existentes en Notion; no duplicar módulos o checklists. Disponibilidad depende del rol, membresía, contrato y configuración. Avance global y ETA: N/D, falta un denominador de aceptación comparable. No usar datos ficticios como métricas reales. Planes anuales vigentes. Esta revisión no ejecutó merge, despliegue, SQL remoto, Stripe Live ni comunicaciones externas.
+
+## Archivo: definición original del 4 de noviembre (superada por el corte anterior)
+
 # Garciloga · Nuevos módulos de operaciones de personas
 **Corte editorial:** 4 de noviembre de 2026  
 **Estado:** Próximamente — definición de producto. **No desarrollados ni activos en producción.** Sin fecha comercial ni compra habilitada.
