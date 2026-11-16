@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-16",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "scope": "isolated local-source evaluation (not production, not independent human review)",
+  "corpus": {
+    "publicGuideSourceFiles": 5,
+    "guides": 61,
+    "customerQuestions": 1000,
+    "categories": 50
+  },
+  "evaluations": {
+    "customerBank": {
+      "questions": 1000,
+      "excerptCandidates": 133,
+      "abstentions": 867,
+      "verifiedCorrect": 0,
+      "independentlyReviewed": 0,
+      "citationIntegrityProblems": 0,
+      "routeRulesMatched": 1,
+      "ruleMatch": {
+        "id": 43,
+        "ruleId": "forgot-password-account-recovery"
+      }
+    },
+    "existingRegression": {
+      "cases": 134,
+      "sourceMatches": 134
+    },
+    "frozenChallenge": {
+      "cases": 24,
+      "expectedSourceMatches": 24,
+      "expectedFaqLiteralMatches": 24,
+      "wrongSources": 0,
+      "abstentions": 0
+    },
+    "negativeChallenge": {
+      "cases": 8,
+      "abstentionsWithoutSources": 8
+    }
+  },
+  "missingEntireCategories": [
+    {
+      "categoryId": 31,
+      "name": "Formación por puesto y rutas de aprendizaje",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 36,
+      "name": "Harkat: prospectos y oportunidades",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 37,
+      "name": "Harkat: clientes y gestión comercial",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 38,
+      "name": "Centro de comunicaciones y campañas masivas",
+      "excerptCandidates": 0,
+      "total": 20
+    }
+  ],
+  "interpretation": [
+    "Excerpt presence is not factual correctness.",
+    "The 24-case challenge informed rule development and is not an independent held-out test.",
+    "No individual customer-bank question has been independently human reviewed.",
+    "No private Harkat or tenant data was published to improve coverage."
+  ],
+  "limitations": {
+    "javascriptHarness": "real guide, security scope and retrieval source evaluated with a simplified siteUrl adapter",
+    "source": "committed local public guide text, not a live HTTP snapshot",
+    "ciFullSuite": "NOT_RUN",
+    "nodeTests": "NOT_RUN",
+    "authenticatedQa": "NOT_RUN",
+    "production": "NOT_RUN",
+    "independentQualityCertification": false,
+    "productionApproved": false
+  },
+  "nextGate": [
+    "Execute node --test for regression, challenge, bank route drift and source-security tests in repo checkout",
+    "Use a NEW reviewer-labeled held-out question set separate from the 24-case development challenge",
+    "Review 133 candidate excerpts for semantic correctness and real published URL freshness",
+    "Classify 867 abstentions as supported-but-undocumented, private/out-of-scope or nonimplemented; add public guides only from verified UI",
+    "Verify production sitemap and auth/readability before promoting a runtime change"
+  ]
+}
