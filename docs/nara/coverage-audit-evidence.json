@@ -1,0 +1,511 @@
+{
+  "version": "nara-coverage-audit-v1",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "weightsHash": "aecfa3d4e135191aea0d46059fd3260a1a7ae4ad92eefbca99b4cccac63b05c4",
+  "cases": 11,
+  "reasons": {
+    "neural_faq_disagreement": 6,
+    "ambiguous_faq": 3,
+    "selector_did_not_accept": 2
+  },
+  "diagnostics": {
+    "expectedSourceNeuralTop1": 9,
+    "expectedFaqSurvivesRanking": 3,
+    "expectedFaqAbsentFromRanking": 8
+  },
+  "records": [
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Qué pasos sigo para pedir unos días de vacaciones?",
+      "reason": "neural_faq_disagreement",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "faqIndex": 0,
+          "question": "¿Cómo pido vacaciones?",
+          "answer": "Entra a Time Off desde la tarjeta «Time Off · Vacaciones y ausencias» de Inicio y pulsa «Solicitar días». Elige el tipo Vacaciones, las fechas de inicio y fin, y pulsa «Enviar solicitud». Recibirás un folio y la solicitud queda Pendiente hasta que la aprueben."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "score": 0.945940624893036
+        },
+        {
+          "url": "https://garciloga.com/guias/onboarding-primeros-pasos",
+          "score": 0.011023741106879372
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "score": 0.008836249847749476
+        }
+      ],
+      "faqTop": [],
+      "suggestedAction": "review_source_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Por qué podría bloquearse el envío de vacaciones?",
+      "reason": "neural_faq_disagreement",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "faqIndex": 1,
+          "question": "¿Por qué no me deja enviar mi solicitud de vacaciones?",
+          "answer": "Revisa el mensaje que muestra Time Off: antigüedad mínima, anticipación requerida, periodo restringido o duración no permitida. Todo depende de la política de tu empresa; consúltala con Recursos Humanos."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "score": 0.7383908399873539
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "score": 0.02657570359481319
+        },
+        {
+          "url": "https://garciloga.com/guias/organizacion-gratuita",
+          "score": 0.016994741486159204
+        }
+      ],
+      "faqTop": [],
+      "suggestedAction": "review_source_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Qué rango de horas admite una solicitud de horas extra?",
+      "reason": "neural_faq_disagreement",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/solicitar-horas-extra",
+          "faqIndex": 1,
+          "question": "¿Cuántas horas extra puedo solicitar?",
+          "answer": "Entre 15 minutos y 12 horas por solicitud. Lo que tu empresa autorice depende de su política."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 2,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/horas-extra-y-correcciones-del-equipo",
+          "score": 0.711991100309445
+        },
+        {
+          "url": "https://garciloga.com/guias/solicitar-horas-extra",
+          "score": 0.08841707155034535
+        },
+        {
+          "url": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+          "score": 0.08369084955670757
+        }
+      ],
+      "faqTop": [],
+      "suggestedAction": "review_source_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿En qué apartado confirmo que mis horas del periodo son correctas?",
+      "reason": "ambiguous_faq",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/firmar-horas-periodo",
+          "faqIndex": 0,
+          "question": "¿Cómo firmo mis horas del periodo?",
+          "answer": "En Asistencia, en «Firma de periodo», pulsa «Firmar mis horas» cuando revises que tus horas son correctas."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": 1,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/firmar-horas-periodo",
+          "score": 0.9453893496587369
+        },
+        {
+          "url": "https://garciloga.com/guias/darse-de-baja-de-correos",
+          "score": 0.023821466100275104
+        },
+        {
+          "url": "https://garciloga.com/guias/solicitar-horas-extra",
+          "score": 0.004840172791908228
+        }
+      ],
+      "faqTop": [
+        {
+          "url": "https://garciloga.com/guias/firmar-horas-periodo",
+          "question": "¿Cómo firmo mis horas del periodo?",
+          "answer": "En Asistencia, en «Firma de periodo», pulsa «Firmar mis horas» cuando revises que tus horas son correctas.",
+          "faqIndex": 0,
+          "title": "Cómo revisar y firmar mis horas del periodo · Garciloga",
+          "coverage": 0.5429197841117902,
+          "score": 0.4528026892360652
+        }
+      ],
+      "suggestedAction": "review_faq_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Cómo agrego un archivo dentro de mi carpeta de documentos?",
+      "reason": "selector_did_not_accept",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "faqIndex": 1,
+          "question": "¿Cómo subo un documento?",
+          "answer": "En Documentos, entra a tu carpeta y usa la opción para subir un archivo. Hay un tamaño máximo por archivo según tu rol."
+        }
+      ],
+      "selectorStatus": "insufficient_evidence",
+      "expectedNeuralRank": 3,
+      "expectedFaqRank": 3,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+          "score": 0.10774621911566643
+        },
+        {
+          "url": "https://garciloga.com/guias/roles-y-permisos",
+          "score": 0.10633642769063201
+        },
+        {
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "score": 0.07755780501172077
+        }
+      ],
+      "faqTop": [
+        {
+          "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+          "question": "¿Cómo subo un documento al archivero de una persona?",
+          "answer": "Usa el botón de subir archivo dentro del archivero. Se aceptan PDF, Word, Excel, JPG, PNG o HEIC, con un tamaño máximo según tu rol.",
+          "faqIndex": 2,
+          "title": "Cómo gestionar carpetas y documentos de mi equipo · Garciloga",
+          "coverage": 0.5429901786720842,
+          "score": 0.4585703275269403
+        },
+        {
+          "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+          "question": "¿Cómo creo una carpeta?",
+          "answer": "Dentro del archivero escribe el nombre y pulsa «Crear carpeta». Las carpetas llegan hasta 3 niveles y el nombre tiene de 1 a 80 caracteres, sin diagonales.",
+          "faqIndex": 1,
+          "title": "Cómo gestionar carpetas y documentos de mi equipo · Garciloga",
+          "coverage": 0.593891494153494,
+          "score": 0.41669276505491754
+        },
+        {
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "question": "¿Cómo subo un documento?",
+          "answer": "En Documentos, entra a tu carpeta y usa la opción para subir un archivo. Hay un tamaño máximo por archivo según tu rol.",
+          "faqIndex": 1,
+          "title": "Cómo consultar y subir mis documentos · Garciloga",
+          "coverage": 0.5849716493991275,
+          "score": 0.39397139002152254
+        }
+      ],
+      "suggestedAction": "review_selector_rejection",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Qué pasos debo seguir para firmar el documento recibido?",
+      "reason": "selector_did_not_accept",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/firmar-documentos",
+          "faqIndex": 0,
+          "question": "¿Cómo firmo un documento que me mandó mi empresa?",
+          "answer": "Abre Documentos, entra a «Firmas y acuses», abre el documento, léelo y pulsa «Firmar documento». Acepta la declaración y confirma."
+        }
+      ],
+      "selectorStatus": "insufficient_evidence",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/firmar-documentos",
+          "score": 0.28813725228261133
+        },
+        {
+          "url": "https://garciloga.com/guias/darse-de-baja-de-correos",
+          "score": 0.20276302338167512
+        },
+        {
+          "url": "https://garciloga.com/guias/onboarding-primeros-pasos",
+          "score": 0.14132092211403005
+        }
+      ],
+      "faqTop": [],
+      "suggestedAction": "review_selector_rejection",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Cómo abro el comprobante de un documento ya firmado?",
+      "reason": "neural_faq_disagreement",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "faqIndex": 0,
+          "question": "¿Dónde veo el comprobante de mi firma?",
+          "answer": "En Documentos › «Firmas y acuses», junto a cada documento ya completado pulsa «Comprobante»."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "score": 0.5108481042686094
+        },
+        {
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "score": 0.17992105311537143
+        },
+        {
+          "url": "https://garciloga.com/guias/instalar-app-android",
+          "score": 0.02192955535350156
+        }
+      ],
+      "faqTop": [],
+      "suggestedAction": "review_source_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Qué información incluye el comprobante de un acuse?",
+      "reason": "ambiguous_faq",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "faqIndex": 1,
+          "question": "¿Qué muestra el comprobante de firma?",
+          "answer": "Muestra el nombre escrito, la fecha y hora (hora de la Ciudad de México), quién lo solicitó, la versión del texto que aceptaste y una huella SHA‑256 del documento."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "score": 0.8175761123033007
+        },
+        {
+          "url": "https://garciloga.com/guias/misiones-internas",
+          "score": 0.01382702084905021
+        },
+        {
+          "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+          "score": 0.013530974757608026
+        }
+      ],
+      "faqTop": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "question": "¿Los comprobantes son recibos de nómina?",
+          "answer": "No. Son comprobantes de firma electrónica simple o de acuse de recibo de documentos. Tu recibo de nómina lo emite tu empresa por sus propios canales.",
+          "faqIndex": 3,
+          "title": "Cómo consultar el comprobante de mi firma o acuse · Garciloga",
+          "coverage": 0.656996544478169,
+          "score": 0.4963224947466726
+        },
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "question": "¿Cómo obtengo una constancia o recibo de que firmé un documento?",
+          "answer": "La constancia es el «Comprobante de acuse de recibo» aparece al confirmar el documento. Desde él puedes volver a «Firmas y acuses».",
+          "faqIndex": 2,
+          "title": "Cómo consultar el comprobante de mi firma o acuse · Garciloga",
+          "coverage": 0.656996544478169,
+          "score": 0.361348099462993
+        }
+      ],
+      "suggestedAction": "review_faq_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿La marca de entrada sin internet se manda al reconectar?",
+      "reason": "ambiguous_faq",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "faqIndex": 0,
+          "question": "¿Puedo checar entrada sin internet?",
+          "answer": "Sí. Si te quedas sin conexión, Asistencia guarda tu marca en este dispositivo y la envía en cuanto vuelvas a estar en línea."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": 1,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "score": 0.52452566147261
+        },
+        {
+          "url": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+          "score": 0.08163367357559062
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "score": 0.05129111278481238
+        }
+      ],
+      "faqTop": [
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "question": "¿Puedo checar entrada sin internet?",
+          "answer": "Sí. Si te quedas sin conexión, Asistencia guarda tu marca en este dispositivo y la envía en cuanto vuelvas a estar en línea.",
+          "faqIndex": 0,
+          "title": "Qué pasa si me quedo sin conexión · Garciloga",
+          "coverage": 0.5149152215065068,
+          "score": 0.44060557907659637
+        },
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "question": "¿Qué pasa con mis marcas sin conexión?",
+          "answer": "Al reconectar se sincronizan y verás «Marcas sin conexión sincronizadas». Si alguna se rechaza, la pantalla te lo indica; las entradas provisionales quedan pendientes de revisión de Recursos Humanos.",
+          "faqIndex": 1,
+          "title": "Qué pasa si me quedo sin conexión · Garciloga",
+          "coverage": 0.5571007389543583,
+          "score": 0.37684257432320456
+        }
+      ],
+      "suggestedAction": "review_faq_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "neural-review-challenge-v1",
+      "question": "¿Qué información debo indicar al pedir una corrección de asistencia?",
+      "reason": "neural_faq_disagreement",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "question": "¿Qué hago si olvidé checar?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa."
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "question": "¿Cómo corrijo una checada que olvidé?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó (entrada, inicio de comida, fin de descanso o salida), la jornada, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección»."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "score": 0.5445890352500566
+        },
+        {
+          "url": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+          "score": 0.06013469488276216
+        },
+        {
+          "url": "https://garciloga.com/guias/diagnostico-punto-de-partida",
+          "score": 0.03870376911192867
+        }
+      ],
+      "faqTop": [],
+      "suggestedAction": "review_source_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    },
+    {
+      "fixture": "neural-review-challenge-v1",
+      "question": "¿Qué tengo que pulsar para confirmar la recepción de un documento?",
+      "reason": "neural_faq_disagreement",
+      "sourceCoverage": "verified_repository_faq",
+      "liveWebsiteVerified": false,
+      "expected": [
+        {
+          "url": "https://garciloga.com/guias/firmar-documentos",
+          "faqIndex": 1,
+          "question": "¿Cómo doy acuse de recibo?",
+          "answer": "En Documentos › «Firmas y acuses», abre el documento y pulsa «Confirmar recibo»."
+        }
+      ],
+      "selectorStatus": "candidate",
+      "expectedNeuralRank": 1,
+      "expectedFaqRank": null,
+      "neuralTop": [
+        {
+          "url": "https://garciloga.com/guias/firmar-documentos",
+          "score": 0.5803667529147571
+        },
+        {
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "score": 0.17574676603733994
+        },
+        {
+          "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+          "score": 0.024468394657795097
+        }
+      ],
+      "faqTop": [],
+      "suggestedAction": "review_source_discrimination",
+      "automaticTrainingAllowed": false,
+      "ownerReviewRequired": true
+    }
+  ],
+  "labelsUsedOnlyForDiagnosis": true,
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "limitation": "Known development questions; repository quotes do not certify the live website. No automatic learning, publication or threshold changes.",
+  "inputs": [
+    {
+      "path": "docs/nara/neural-challenge-v1.json",
+      "sha256": "9e2272d3c5a7a8ecad110a2b5128e8c351d8703747ed166b2ee4d70ad85aa4af"
+    },
+    {
+      "path": "docs/nara/neural-review-challenge-v1.json",
+      "sha256": "06c6ad32cacf68ad724b256b4267b0061e849979ac9438ffc027be5cfd6dcd48"
+    }
+  ],
+  "implementationHash": "327ac8cc110281b6d7d4dce90b7cbaeac14675f16aa850a630ca85fb7f10fcb5"
+}
