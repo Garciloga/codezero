@@ -152,7 +152,7 @@ export default function SupportLauncher({contact, authenticated, naraKnowledge=f
             <p className="gx-support-channel gx-support-unavailable"><span className="gx-support-channel-icon"><SupportIcon kind="whatsapp"/></span><span><strong>{words.whatsapp}</strong><small>{words.missing}</small></span></p>}
           {contact.emailHref?
             <a className="gx-support-channel" href={contact.emailHref} title={contact.email??undefined} aria-label={words.email+': '+contact.email} onClick={close}>
-              <span className="gx-support-channel-icon"><SupportIcon kind="email"/></span><span><strong>{words.email}</strong><small className="gx-support-email" translate="no">{contact.email}</small></span>
+              <span className="gx-support-channel-icon"><SupportIcon kind="email"/></span><span><strong>{words.email}</strong><small className="gx-support-email" translate="no">{(contact.email ?? '').replace(/([@.])/g, '$1\u200B')}</small></span>
             </a>:
             <p className="gx-support-channel gx-support-unavailable"><span className="gx-support-channel-icon"><SupportIcon kind="email"/></span><span><strong>{words.email}</strong><small>{words.missing}</small></span></p>}
         </div>
