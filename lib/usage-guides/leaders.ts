@@ -55,7 +55,7 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Dónde veo los documentos de mi equipo?',a:'En «Archiveros del equipo» (Documentos). Con «Buscar persona» abres el archivero de cada integrante de tu equipo directo.'},
    {q:'¿Cómo creo una carpeta?',a:'Dentro del archivero escribe el nombre y pulsa «Crear carpeta». Las carpetas llegan hasta 3 niveles y el nombre tiene de 1 a 80 caracteres, sin diagonales.'},
    {q:'¿Cómo subo un documento al archivero de una persona?',a:'Usa el botón de subir archivo dentro del archivero. Se aceptan PDF, Word, Excel, JPG, PNG o HEIC, con un tamaño máximo según tu rol.'},
-   {q:'¿Cómo pido que alguien firme o acuse un documento?',a:'Sube el documento y luego, en «Pedir acuse o firma», elige el documento y «Qué necesitas» (Acuse de recibo o Firma electrónica simple) y pulsa «Enviar solicitud».'},
+   {q:'¿Cómo pido a un colaborador que firme o acuse un documento?',a:'Sube el documento y luego, en «Pedir acuse o firma», elige el documento y «Qué necesitas» (Acuse de recibo o Firma electrónica simple) y pulsa «Enviar solicitud».'},
    {q:'¿Quién puede borrar un documento con firma pendiente?',a:'Nadie mientras exista la solicitud: el documento queda visible para la persona y bloqueado, y lo que se firma es esa versión exacta.'}
   ],
   sections:[
@@ -74,20 +74,6 @@ export const leaderGuides:UsageGuide[]=[
   sections:[
    {heading:'Pasos',steps:['Abre One-on-One.','Escribe tu agenda sin datos confidenciales.','Copia la agenda y compártela en la conversación.']},
    {heading:'Importante',paragraphs:['Es solo una agenda privada: para registrar una evaluación, feedback o mentoría interna usa el módulo empresarial autorizado.']}
-  ]},
- {slug:'desempeno-y-evaluaciones',audience:'lider',title:'Cómo funcionan los ciclos de evaluación de desempeño',
-  summary:'Abre un periodo de evaluación, responde tu evaluación y consulta resultados.',
-  keywords:['desempeño','evaluación de desempeño','ciclo de evaluación','360','autoevaluación','retroalimentación ascendente','periodo'],
-  faqs:[
-   {q:'¿Cómo abro un ciclo de evaluación?',a:'En «Administrar ciclos de evaluación» escribe el «Nombre del período», marca si permites evaluación 360° y pulsa «Abrir período». Solo responsables autorizados pueden abrirlo.'},
-   {q:'¿Cómo hago mi autoevaluación?',a:'En Desempeño y carrera elige el ciclo abierto y pulsa «Continuar borrador» o «Continuar evaluación». Cada evaluación usa las competencias del puesto asignado.'},
-   {q:'¿Cómo evalúo a mi líder?',a:'En «Retroalimentación ascendente a mi líder» pulsa «Abrir evaluación».'},
-   {q:'¿Quién ve las evaluaciones de pares?',a:'Los resultados de pares se muestran agregados solo cuando hay dos o más evaluaciones enviadas; no se comparten las individuales con la persona evaluada.'},
-   {q:'¿Dónde veo mi plan de carrera?',a:'En «Mi plan de carrera», con «Ver objetivos y resultados clave».'}
-  ],
-  sections:[
-   {heading:'Pasos para quien responde',steps:['Abre Desempeño y carrera.','Elige el ciclo de evaluación abierto.','Completa y envía tu evaluación; puedes ver la enviada con «Ver evaluación enviada».']},
-   {heading:'Si no hay ciclo',paragraphs:['Si ves «No hay un ciclo de evaluación abierto», tu empresa aún no abrió el periodo.']}
   ]},
  {slug:'offboarding-checklist',audience:'lider',title:'Cómo gestionar una salida con el checklist de offboarding',
   summary:'Inicia el checklist de salida, comparte tareas con la persona y cierra la salida.',
@@ -122,30 +108,19 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿El plan de 90 días se guarda o es oficial?',a:'No. Es una guía calculada en esa sesión, no un plan persistido o aprobado; una meta sugerida no equivale a un objetivo asignado ni a una calificación laboral.'},
    {q:'¿Qué incluye mi plan de 90 días?',a:'Competencias demostradas, objetivos sugeridos con el nivel de referencia de tu ruta y tres puntos de revisión a lo largo de los 90 días.'},
    {q:'¿Por qué mi plan está vacío?',a:'Si no hay un perfil de puesto con metas publicadas, primero elige una ruta. Si no se pueden leer tus evidencias, no se muestra un plan.'},
-   {q:'¿Qué hago después de ver mi plan?',a:'Usa «Continuar formación», «Explorar opciones de carrera» o «Ver evolución».'}
+   {q:'¿Qué hago después de ver mi plan?',a:'Usa «Continuar formación» o «Explorar opciones de carrera».'}
   ],
   sections:[
    {heading:'Los tres puntos de revisión',steps:['Revisa evidencias actuales, elige un objetivo y registra por qué es importante.','Practica decisiones y entrega evidencia propia; solicita revisión cuando corresponda.','Revisa los resultados disponibles y adapta el siguiente plan de desarrollo.']}
   ]},
- {slug:'centro-de-impacto',audience:'lider',title:'Cómo leer el Centro de impacto',
-  summary:'Cobertura de competencias y evolución del equipo o la organización, con datos validados y agregados.',
-  keywords:['centro de impacto','cobertura de competencias','mapa de calor','simulador de talento','antes y después','exportar csv'],
-  faqs:[
-   {q:'¿Qué muestra el Centro de impacto?',a:'Cobertura por competencia, mapa de calor por puesto, evolución mensual, áreas que requieren apoyo y comparación de periodos, con datos validados y agregados.'},
-   {q:'¿Por qué dice «Grupo pequeño»?',a:'Los grupos con menos personas del mínimo se ocultan para proteger la privacidad.'},
-   {q:'¿Cómo uso el simulador de talento?',a:'Elige una competencia y las «Personas a capacitar» en el Escenario A o B y pulsa «Simular». Es una proyección hipotética: no modifica datos reales ni se guarda.'},
-   {q:'¿Puedo exportar los datos del impacto?',a:'Sí, con «Exportar CSV (agregados)».'},
-   {q:'¿El Centro de impacto mide productividad?',a:'No. Usa evidencia validada por una persona autorizada y no mide productividad laboral ni retorno financiero.'}
-  ],
-  sections:[{heading:'Quién lo ve',paragraphs:['Líderes y administradores ven vistas agregadas de su equipo u organización; las demás personas ven «Tu impacto personal» con accesos a Mi evolución y Mi carrera.']}]},
  {slug:'analitica-orbit',audience:'lider',title:'Cómo usar la Analítica de desarrollo',
-  summary:'Avance asignado, actividades completadas, competencias con evidencia y analítica de Prisma por equipo.',
+  summary:'Avance asignado, actividades completadas, competencias con evidencia y actividades pendientes.',
   keywords:['analítica','analytics','avance asignado','prisma analytics','mapa de decisiones','orbit x'],
   faqs:[
    {q:'¿Qué indicadores muestra la Analítica?',a:'Avance asignado, actividades completadas, competencias con evidencia y actividades pendientes, dentro del alcance autorizado de tu rol.'},
    {q:'¿Por qué dice «Acceso restringido»?',a:'Los datos empresariales solo se muestran a quien tiene el alcance autorizado; las demás personas ven «Mi desarrollo profesional».'},
-   {q:'¿Qué es el Mapa de decisiones del equipo de Prisma?',a:'Muestra únicamente decisiones que cada integrante autorizó compartir con la empresa; si no compartió recorridos, no se muestra nada.'},
+   {q:'¿Qué hago si la Analítica dice que los datos no están disponibles?',a:'Si ves «Los datos empresariales autorizados no están disponibles» o «No fue posible consultar la información personal», vuelve a intentar más tarde o abre un ticket en Soporte.'},
    {q:'¿La Analítica incluye datos de Prisma en las competencias?',a:'No: las competencias con evidencia usan el modelo canónico y no incluyen Prisma.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Analítica.','Elige la sección y aplica filtros de alcance.','Para Prisma, entra a Prisma Analytics por nivel.']}]}
+  sections:[{heading:'Pasos',steps:['Abre Analítica.','Elige la sección y aplica filtros de alcance.']}]}
 ];

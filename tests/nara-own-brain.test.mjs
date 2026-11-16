@@ -220,16 +220,22 @@ test('similar questions are grouped and rare ones stay below the report threshol
   assert.ok(!guides.some(g=>g.question.includes('rara')));
 });
 test('synonym proposals are verified against the engine and never applied automatically',()=>{
+  // Self-contained corpus: this test must not depend on the wording of the usage guides.
+  const pages=[
+    {url:'https://garciloga.com/guias/avisos',title:'Cómo configurar mis avisos · Garciloga',text:'Cómo configurar mis avisos\nEn Ajustes puedes desactivar o activar los avisos que recibes dentro de Garciloga.\nGuarda tus preferencias de avisos para que se apliquen de inmediato en tu cuenta.'},
+    {url:'https://garciloga.com/guias/vacaciones',title:'Cómo pedir vacaciones · Garciloga',text:'Cómo pedir vacaciones\nEn Time Off pulsa Solicitar días y elige las fechas de tus vacaciones.\nRecibirás un folio cuando envíes la solicitud de vacaciones.'}];
+  for(const [i,w] of ['facturas','mentorias','talleres','retos','planes','soporte','firmas','descargas'].entries())
+    pages.push({url:'https://garciloga.com/guias/r'+i,title:'Tema '+w+' · Garciloga',text:'Tema '+w+'\nContenido propio sobre '+w+' que no se relaciona con las preguntas de prueba actuales.\nOtro párrafo distinto sobre '+w+' para completar el texto.'});
   const rows=[{question_text:'como desactivo las alertas',times_asked:5},{question_text:'quiero desactivar mis alertas',times_asked:3}];
-  const proposals=proposeSynonyms(clusterQuestions(rows),guidePages);
+  const proposals=proposeSynonyms(clusterQuestions(rows),pages);
   const alertas=proposals.find(p=>p.term==='alertas');
   assert.ok(alertas,'expected a proposal for «alertas»');
-  assert.match(alertas.source,/notificaciones-y-avisos$/);
+  assert.match(alertas.source,/\/guias\/avisos$/);
   // The proposal makes the question answerable — but only when passed explicitly, never by default.
-  assert.equal(ask('¿Cómo desactivo las alertas?').status,'insufficient_evidence');
-  const withProposal=siteAnswerTrained(guidePages,'¿Cómo desactivo las alertas?',{synonyms:{alertas:alertas.equivalents}});
+  assert.equal(siteAnswerTrained(pages,'¿Cómo desactivo las alertas?').status,'insufficient_evidence');
+  const withProposal=siteAnswerTrained(pages,'¿Cómo desactivo las alertas?',{synonyms:{alertas:alertas.equivalents}});
   assert.equal(withProposal.status,'grounded_excerpt');
-  assert.match(withProposal.sources[0].url,/notificaciones-y-avisos$/);
+  assert.match(withProposal.sources[0].url,/\/guias\/avisos$/);
 });
 test('approved learned language is empty and bounded by default (owner approves before production)',()=>{
   for(const [term,alternatives] of LEARNED_SYNONYMS){

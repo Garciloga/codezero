@@ -58,7 +58,7 @@ Nada de eso está activo hasta que el propietario copia entradas a `lib/nara/lea
 ## Verificación
 
 ```
-npm run test:nara:guides                       # guías, 135 preguntas, cobertura de rutas
+npm run test:nara:guides                       # guías, preguntas reales, cobertura de rutas
 node --test tests/nara-own-brain.test.mjs tests/nara-own-brain-routes.test.mjs
 npm run test:nara:native                       # motor y rutas existentes
 npx tsc --noEmit

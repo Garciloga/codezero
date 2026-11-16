@@ -215,14 +215,6 @@
    "guide": "ruta-por-puesto"
   },
   {
-   "question": "¿Dónde veo los cursos disponibles?",
-   "guide": "cursos-publicados"
-  },
-  {
-   "question": "¿Cómo marco una lección como leída?",
-   "guide": "cursos-publicados"
-  },
-  {
    "question": "¿Cómo presento el examen de un nivel?",
    "guide": "lecciones-examenes-proyectos"
   },
@@ -243,14 +235,6 @@
    "guide": "misiones-internas"
   },
   {
-   "question": "¿Cómo acepto un reto?",
-   "guide": "banco-de-retos"
-  },
-  {
-   "question": "¿Dónde veo los retos abiertos?",
-   "guide": "banco-de-retos"
-  },
-  {
    "question": "¿Dónde practico decisiones de trabajo?",
    "guide": "practica-guiada"
   },
@@ -259,28 +243,12 @@
    "guide": "practica-guiada"
   },
   {
-   "question": "¿Cómo uso el simulador?",
-   "guide": "simulador-de-situaciones"
-  },
-  {
-   "question": "¿Dónde veo mi historial del simulador?",
-   "guide": "simulador-de-situaciones"
-  },
-  {
    "question": "¿Dónde veo mi diagnóstico?",
    "guide": "diagnostico-punto-de-partida"
   },
   {
    "question": "¿Qué significa sin evidencia suficiente?",
    "guide": "diagnostico-punto-de-partida"
-  },
-  {
-   "question": "¿Dónde veo mi evolución mes a mes?",
-   "guide": "mi-evolucion"
-  },
-  {
-   "question": "¿Mi evolución es una calificación de desempeño?",
-   "guide": "mi-evolucion"
   },
   {
    "question": "¿Dónde veo mis certificados?",
@@ -391,14 +359,6 @@
    "guide": "one-on-one"
   },
   {
-   "question": "¿Cómo abro un ciclo de evaluación de desempeño?",
-   "guide": "desempeno-y-evaluaciones"
-  },
-  {
-   "question": "¿Cómo hago mi autoevaluación?",
-   "guide": "desempeno-y-evaluaciones"
-  },
-  {
    "question": "¿Cómo inicio la salida de un empleado?",
    "guide": "offboarding-checklist"
   },
@@ -491,22 +451,6 @@
    "guide": "privacidad-y-exportacion-de-datos"
   },
   {
-   "question": "¿Cómo guardo una vacante?",
-   "guide": "mis-oportunidades"
-  },
-  {
-   "question": "¿Cómo registro que ya me postulé a un empleo?",
-   "guide": "mis-oportunidades"
-  },
-  {
-   "question": "¿Cómo comparo ofertas de trabajo?",
-   "guide": "buscar-trabajo"
-  },
-  {
-   "question": "¿Garciloga me consigue trabajo?",
-   "guide": "buscar-trabajo"
-  },
-  {
    "question": "¿Qué incluye el kit de empleabilidad?",
    "guide": "kit-de-empleabilidad"
   },
@@ -551,20 +495,8 @@
    "guide": "preguntarle-a-nara"
   },
   {
-   "question": "¿Cómo me inscribo a un taller?",
-   "guide": "talleres-guiados"
-  },
-  {
-   "question": "¿Hasta cuándo puedo entregar el ejercicio de un taller?",
-   "guide": "talleres-guiados"
-  },
-  {
    "question": "¿Dónde están los casos para practicar?",
    "guide": "casos-semanales"
-  },
-  {
-   "question": "¿Los laboratorios usan datos reales?",
-   "guide": "laboratorios-de-herramientas"
   },
   {
    "question": "¿Qué es ProjectProof?",
@@ -610,28 +542,12 @@
    "guide": "centro-de-recursos"
   },
   {
-   "question": "¿Qué es una SkillProof?",
-   "guide": "skillproof-verificable"
-  },
-  {
-   "question": "¿Cómo comparto mi SkillProof?",
-   "guide": "skillproof-verificable"
-  },
-  {
    "question": "¿Qué es Decisiones profesionales · Faro?",
    "guide": "decisiones-profesionales-faro"
   },
   {
    "question": "¿Dónde veo cómo voy en mi ruta?",
    "guide": "dashboard-ruta-de-aprendizaje"
-  },
-  {
-   "question": "¿Qué muestra el Centro de impacto?",
-   "guide": "centro-de-impacto"
-  },
-  {
-   "question": "¿Cómo uso el simulador de talento?",
-   "guide": "centro-de-impacto"
   },
   {
    "question": "¿Qué indicadores muestra la Analítica?",

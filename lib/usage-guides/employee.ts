@@ -188,12 +188,11 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo marco mis avisos como leídos?',a:'En «Tareas y avisos» usa «Marcar leído» en un aviso o «Marcar todo como leído» para todos.'},
    {q:'¿Cómo quito o apago las notificaciones?',a:'En Ajustes › «Preferencias de avisos» desmarca los tipos que prefieras silenciar y pulsa «Guardar preferencias».'},
    {q:'¿Cómo dejo de recibir ciertos avisos?',a:'En Ajustes › «Preferencias de avisos» desmarca los tipos que quieras silenciar y pulsa «Guardar preferencias».'},
-   {q:'¿Cómo activo o desactivo los correos automáticos?',a:'Para activar o desactivar los correos automáticos, en Ajustes, en «Correos automáticos», marca «Quiero recibir correos automáticos», elige los tipos y pulsa «Guardar correos».'},
-   {q:'¿Los correos de seguridad se pueden desactivar?',a:'No dependen de estas preferencias: los correos de seguridad y recuperación de cuenta son independientes.'}
+   {q:'¿Los avisos llegan también por correo o push?',a:'Las preferencias de avisos controlan los avisos dentro de Garciloga; no activan notificaciones push ni correos electrónicos.'}
   ],
   sections:[
    {heading:'Ver mis avisos',steps:['Abre «Tareas y avisos» (Centro de avisos).','Filtra por lo que necesites y abre un aviso con «Abrir aviso y continuar».','Márcalo como leído con «Marcar leído» o usa «Marcar todo como leído».']},
-   {heading:'Elegir qué recibir',paragraphs:['En Ajustes, «Preferencias de avisos» controla los avisos dentro de Garciloga; no activan notificaciones push ni correos. Los correos automáticos se activan aparte y son opcionales; nunca incluyen mensajes, calificaciones ni datos personales.']}
+   {heading:'Elegir qué recibir',paragraphs:['En Ajustes, «Preferencias de avisos» controla los avisos dentro de Garciloga; no activan notificaciones push ni correos.']}
   ]},
  {slug:'instalar-app-android',audience:'empleado',title:'Cómo instalar Garciloga como app en Android, iPhone o computadora',
   summary:'Instala Garciloga desde el navegador y conoce las opciones de descarga para Android.',
@@ -279,7 +278,7 @@ export const employeeGuides:UsageGuide[]=[
   summary:'Qué encuentras en Inicio según tu rol: asistencia, rutas, evidencias y vistas de equipo o empresa.',
   keywords:['inicio','panel','home','clock in','resumen del equipo','resumen de la empresa','mis rutas'],
   faqs:[
-   {q:'¿Qué veo en Inicio?',a:'Tus herramientas de desarrollo según tu rol: por ejemplo «Mis rutas», «Mis evidencias», «Logros compartibles», «Desarrollo integral» y el «Radar de futuro profesional».'},
+   {q:'¿Qué veo en Inicio?',a:'Tus herramientas de desarrollo según tu rol y lo que tu empresa tenga activo: por ejemplo «Mis rutas», «Mis evidencias», «Desarrollo integral» y el «Radar de futuro profesional».'},
    {q:'¿Cómo registro mi entrada desde Inicio?',a:'Con el widget «Clock In · Time Tracking», si tu empresa activó el registro de jornada y tienes una ficha de empleado activa.'},
    {q:'¿Por qué no aparece mi contador de horas en Inicio?',a:'El contador aparece al habilitar el registro de jornada para tu cuenta y empresa; no se muestran horas simuladas. Si ves «Solo consulta», tu administrador desactivó el registro y las modificaciones.'},
    {q:'¿Qué ve un manager en Inicio?',a:'Un «Resumen del equipo»: avance promedio, actividades pendientes, «Semáforo del equipo», «Mapa de calor de brechas» y los botones «Asignar aprendizaje» y «Reporte mensual».'},

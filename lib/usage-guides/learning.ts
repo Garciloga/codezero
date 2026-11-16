@@ -22,20 +22,6 @@ export const learningGuides:UsageGuide[]=[
    {heading:'Pasos',steps:['Abre Formación por puesto.','En «Puesto de aprendizaje» elige tu puesto y pulsa «Guardar puesto».','Abre el contenido de tu ruta y avanza por niveles, lecciones y actividades.']},
    {heading:'Qué esperar',paragraphs:['Las actividades de tu ruta se revisan según sus reglas; la autoevaluación permanece provisional hasta que una persona la revise. Los planes de tu empresa pueden limitar qué rutas están habilitadas.']}
   ]},
- {slug:'cursos-publicados',audience:'aprendizaje',title:'Cómo tomar un curso publicado',
-  summary:'Explora la biblioteca de cursos aprobados, marca tus lecturas y sigue tu avance.',
-  keywords:['cursos','curso','biblioteca','cursos publicados','marcar como leída','avance de lectura','lecciones'],
-  faqs:[
-   {q:'¿Dónde veo los cursos disponibles?',a:'En «Cursos publicados» (biblioteca de aprendizaje). Ahí aparecen los cursos revisados y aprobados por el equipo académico.'},
-   {q:'¿Cómo marco una lección como leída?',a:'Abre el curso, entra a la lección y pulsa «Marcar como leída». Puedes volver a marcarla como pendiente.'},
-   {q:'¿Por qué no puedo abrir una lección?',a:'Algunas lecciones piden completar primero las lecturas requeridas de esa versión del curso («Prerrequisitos de lectura»).'},
-   {q:'¿Quién ve mi avance de lectura?',a:'Tu avance de lectura es privado. Leer un curso no acredita competencias ni emite certificados.'},
-   {q:'¿Dónde está el índice del curso?',a:'En «Índice del curso», dentro de cada curso, con todas sus lecciones.'}
-  ],
-  sections:[
-   {heading:'Pasos',steps:['Abre «Cursos publicados» y elige un curso.','Revisa el «Índice del curso» y abre la lección que sigue.','Al terminarla pulsa «Marcar como leída».']},
-   {heading:'Cuando algo no carga',paragraphs:['Si el curso cambió de versión o dejó de estar publicado, la pantalla te pide recargar. Si no se pudo guardar tu avance, vuelve a intentarlo.']}
-  ]},
  {slug:'lecciones-examenes-proyectos',audience:'aprendizaje',title:'Cómo avanzar en lecciones, evaluaciones y proyectos de un nivel',
   summary:'Estudia cada lección, resuelve actividades, presenta la evaluación y entrega el proyecto de tu nivel.',
   keywords:['lección','lecciones','nivel','evaluación','examen','proyecto','capstone','actividades','aprobar'],
@@ -64,20 +50,6 @@ export const learningGuides:UsageGuide[]=[
    {heading:'Pasos',steps:['Abre Misiones y revisa las «Misiones abiertas».','Escribe tu motivación y pulsa «Solicitar misión».','Si te eligen, abre el entregable y trabájalo; tu estado aparece en «Mis misiones».']},
    {heading:'Cómo se evalúa',paragraphs:['La rúbrica de evidencia usa una escala de 0 a 4 con calidad del entregable, cumplimiento del objetivo, aplicación de competencias, impacto demostrado, calidad de la documentación y evidencia verificable. Quien revisa nunca es quien ejecuta. No incluyas datos personales ni de clientes en tus entregas.']}
   ]},
- {slug:'banco-de-retos',audience:'aprendizaje',title:'Cómo participar en un reto del Banco de retos',
-  summary:'Acepta invitaciones a retos internos, entrega tu trabajo y recibe reconocimientos.',
-  keywords:['retos','reto','banco de retos','invitación','reto en equipo','reconocimiento','entregable'],
-  faqs:[
-   {q:'¿Cómo acepto un reto?',a:'En el Banco de retos, en «Mis invitaciones», pulsa «Aceptar» en la invitación pendiente. También puedes pulsar «Rechazar» o, ya participando, «Retirarme».'},
-   {q:'¿Dónde veo los retos abiertos?',a:'En el Banco de retos, sección «Retos abiertos». Solo aparecen retos de tu organización.'},
-   {q:'¿Cómo entrego mi trabajo de un reto?',a:'Pulsa «Abrir el entregable»: la entrega y la revisión usan el flujo de la Academia.'},
-   {q:'¿Qué reconocimientos puedo recibir?',a:'Reto completado, Entregable de calidad, Colaboración destacada o Iniciativa. Se muestran en «Reconocimiento recibido».'},
-   {q:'¿Un reto es una bolsa de empleo?',a:'No. Es solo para personas de tu organización y sirve para desarrollar competencias con trabajo real revisado.'}
-  ],
-  sections:[
-   {heading:'Pasos',steps:['Abre el Banco de retos.','Revisa «Mis invitaciones» y pulsa «Aceptar» en el reto que quieras.','Pulsa «Abrir el entregable», trabaja tu entrega y envíala.']},
-   {heading:'Evidencia',paragraphs:['Solo la evidencia validada por una persona llega a SkillProof. Un reto puede ser individual o en equipo.']}
-  ]},
  {slug:'practica-guiada',audience:'aprendizaje',title:'Cómo usar la práctica guiada',
   summary:'Practica decisiones con casos ficticios sin afectar tus evaluaciones.',
   keywords:['práctica','practicar','práctica guiada','casos ficticios','decisiones','entrenar'],
@@ -89,19 +61,6 @@ export const learningGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Practicar.','Elige un camino o una situación.','Toma decisiones, revisa las consecuencias y vuelve a decidir.']}
-  ]},
- {slug:'simulador-de-situaciones',audience:'aprendizaje',title:'Cómo usar el simulador de situaciones',
-  summary:'Practica decisiones en situaciones realistas y revisa tu historial de simulaciones.',
-  keywords:['simulador','simulación','situaciones','empresa de práctica','historial de simulaciones','retroalimentación'],
-  faqs:[
-   {q:'¿Cómo uso el simulador?',a:'Abre «Entrar al simulador» desde Practicar, elige una situación y toma decisiones; recibes retroalimentación inmediata sobre cada elección.'},
-   {q:'¿Dónde veo mi historial de simulaciones?',a:'En «Mi historial de simulaciones» del simulador: muestra tus últimos 20 registros propios.'},
-   {q:'¿Completar el simulador sube mi nivel de competencia?',a:'No. Elegir la mejor alternativa no equivale a una competencia acreditada, y completar el caso no modifica tus niveles.'},
-   {q:'¿Qué significan confianza y riesgo en un caso?',a:'Son estimaciones educativas del caso ficticio; no representan impactos medidos en clientes o equipos.'},
-   {q:'¿Cómo vuelvo a practicar?',a:'Pulsa «Volver a practicar» para empezar de nuevo o elegir otra situación.'}
-  ],
-  sections:[
-   {heading:'Pasos',steps:['Abre Practicar y pulsa «Entrar al simulador».','Elige una situación y toma tus decisiones.','Revisa la retroalimentación y tus objetivos y competencias relacionadas.']}
   ]},
  {slug:'diagnostico-punto-de-partida',audience:'aprendizaje',title:'Cómo leer mi diagnóstico y punto de partida',
   summary:'Consulta tus competencias, evidencias disponibles y siguientes pasos sugeridos.',
@@ -116,18 +75,6 @@ export const learningGuides:UsageGuide[]=[
   sections:[
    {heading:'Pasos',steps:['Abre Mi diagnóstico.','Revisa «Mis competencias» y «Competencias y evidencia disponible».','Pulsa «Explorar mi siguiente práctica» para continuar.']},
    {heading:'Si no hay datos',paragraphs:['Si la evaluación por puesto no está habilitada o las evidencias no están disponibles, la pantalla lo indica: no se convierte un error de lectura en una puntuación de cero.']}
-  ]},
- {slug:'mi-evolucion',audience:'aprendizaje',title:'Cómo ver mi evolución mes a mes',
-  summary:'Consulta cuántas competencias has demostrado y cuál sigue por fortalecer.',
-  keywords:['evolución','mi evolución','desarrollo mes a mes','competencias demostradas','progreso','radar profesional'],
-  faqs:[
-   {q:'¿Dónde veo mi evolución?',a:'En «Mi desarrollo mes a mes» (Mi evolución): cada barra cuenta competencias con al menos tres evidencias independientes y nivel demostrado.'},
-   {q:'¿Mi evolución es una calificación de desempeño?',a:'No. La gráfica no representa una puntuación profesional.'},
-   {q:'¿Qué muestra «Siguiente competencia por fortalecer»?',a:'La competencia que conviene trabajar a continuación. Si ves «Aún no hay brechas comprobables con suficiente evidencia», todavía no hay datos suficientes.'},
-   {q:'¿Dónde exploro mi futuro profesional?',a:'Pulsa «Explorar Radar profesional» desde Mi evolución.'}
-  ],
-  sections:[
-   {heading:'Qué incluye',paragraphs:['Competencias demostradas, nuevas competencias demostradas este mes y niveles formativos que aumentaron este mes, además de la siguiente competencia por fortalecer.']}
   ]},
  {slug:'certificados-de-programa',audience:'aprendizaje',title:'Cómo consultar mis certificados',
   summary:'Encuentra tus certificados emitidos y qué hacer para obtener uno.',
@@ -218,18 +165,6 @@ export const learningGuides:UsageGuide[]=[
   sections:[
    {heading:'Reglas de participación',paragraphs:['Respeta a las personas, usa un alias y publica solo información que puedas compartir: este espacio reúne alumnos de distintas compañías. Puedes reportar contenido o retirar tus publicaciones.']}
   ]},
- {slug:'talleres-guiados',audience:'aprendizaje',title:'Cómo inscribirme y entregar el ejercicio de un taller guiado',
-  summary:'Inscríbete a un taller, entra a la sesión y entrega el ejercicio dentro del plazo.',
-  keywords:['talleres','taller guiado','inscribirme','ejercicio del taller','entrar a la sesión','cancelar inscripción'],
-  faqs:[
-   {q:'¿Cómo me inscribo a un taller?',a:'En «Talleres guiados» abre el taller que sigue («Próximo») y pulsa «Inscribirme». Verás «Inscripción confirmada».'},
-   {q:'¿Cómo cancelo mi inscripción a un taller?',a:'En el mismo taller pulsa «Cancelar inscripción». Verás «Inscripción cancelada». Si el taller ya empezó, ya no se puede.'},
-   {q:'¿Cómo entro a la sesión del taller?',a:'Cuando estés inscrito, pulsa «Entrar a la sesión» para abrir el enlace de la reunión.'},
-   {q:'¿Cómo entrego el ejercicio de un taller?',a:'Escribe tu respuesta (de 20 a 6000 caracteres) y pulsa «Entregar ejercicio». Puedes corregirla con «Actualizar entrega» mientras siga abierto el plazo.'},
-   {q:'¿Hasta cuándo puedo entregar el ejercicio del taller?',a:'Desde el inicio del taller y hasta 7 días después. Después verás «El plazo de entrega terminó».'},
-   {q:'¿Por qué no puedo inscribirme a un taller?',a:'El taller puede no admitir inscripciones, haber empezado ya o no tener lugares disponibles; la pantalla te indica cuál es el caso.'}
-  ],
-  sections:[{heading:'Pasos',steps:['Abre «Talleres guiados».','Inscríbete en el taller que quieras.','Entra a la sesión y, después, entrega el ejercicio dentro de los 7 días siguientes al inicio.']}]},
  {slug:'casos-semanales',audience:'aprendizaje',title:'Cómo resolver un caso del archivo de casos',
   summary:'Practica decisiones, procesos y programación con casos sintéticos de Cuenta Faro.',
   keywords:['casos semanales','archivo de casos','cuenta faro','casos sintéticos','resolver el caso'],
@@ -240,16 +175,6 @@ export const learningGuides:UsageGuide[]=[
    {q:'¿Resolver un caso cuenta como evaluación?',a:'Es práctica; las actividades evaluadas y revisadas de tu ruta son las que construyen tu pasaporte profesional.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre el Archivo de casos.','Elige un caso.','Pulsa «Resolver el caso» y toma tus decisiones.']}]},
- {slug:'laboratorios-de-herramientas',audience:'aprendizaje',title:'Cómo usar los laboratorios de herramientas y la formación por puesto',
-  summary:'Practica las habilidades transversales de tu puesto con datos ficticios y calificación en el servidor.',
-  keywords:['laboratorios','tool labs','role skills','habilidades transversales','formación por puesto','simulaciones de tu puesto'],
-  faqs:[
-   {q:'¿Dónde practico las habilidades de mi puesto?',a:'En «Formación por puesto»: once habilidades transversales con práctica calificada en el servidor; tu puesto define cuáles son prioritarias.'},
-   {q:'¿Dónde están los laboratorios de herramientas?',a:'En «Laboratorios de herramientas», con simulaciones y laboratorios de tu puesto, desde Formación por puesto o desde Módulos.'},
-   {q:'¿Los laboratorios usan datos reales?',a:'No. Usan datos ficticios y tus respuestas se califican en el servidor y se guardan como práctica para medir tu avance.'},
-   {q:'¿Un laboratorio me da una certificación?',a:'No. No es una evaluación, una competencia validada ni un diploma; tu evaluación integral por competencias solo cambia cuando una persona revisa tus entregables.'}
-  ],
-  sections:[{heading:'Pasos',steps:['Abre Formación por puesto.','Entra a «Laboratorios y simulaciones de tu puesto».','Practica; tu avance se guarda aunque no hayas cargado antes tu historial.']}]},
  {slug:'project-proof',audience:'aprendizaje',title:'Cómo usar ProjectProof para mostrar mis proyectos con evidencia',
   summary:'Revisa tus proyectos formativos aprobados y decide cuáles publicar en tu portafolio.',
   keywords:['projectproof','proyectos con evidencia','proyectos aprobados','portafolio y consentimiento'],
@@ -291,17 +216,6 @@ export const learningGuides:UsageGuide[]=[
    {q:'¿Mis resultados son públicos?',a:'No. Son privados y no equivalen a un título, certificado ni evaluación laboral.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Desarrollo integral.','Elige una herramienta y pulsa «Abrir módulo».']}]},
- {slug:'skillproof-verificable',audience:'aprendizaje',title:'Cómo solicitar y compartir una SkillProof verificable',
-  summary:'Convierte evidencias validadas en una prueba revisada por otra persona y compártela con enlaces que caducan.',
-  keywords:['skillproof','prueba verificable','enlace de verificación','revocar enlace','solicitar revisión'],
-  faqs:[
-   {q:'¿Qué es una SkillProof?',a:'Es una validación humana de evidencias de aprendizaje, revisada por una persona independiente. No es una certificación formal ni una simulación.'},
-   {q:'¿Cómo solicito una SkillProof?',a:'En «Competencias que puedes solicitar» elige la competencia y pulsa «Solicitar revisión». Requiere al menos 2 evidencias validadas por otra persona, de casos distintos.'},
-   {q:'¿Cómo comparto mi SkillProof?',a:'Una vez validada, pulsa «Crear enlace para compartir» y copia el enlace en ese momento: por seguridad no vuelve a mostrarse. Hay máximo 5 enlaces activos por SkillProof.'},
-   {q:'¿Cómo retiro un enlace de SkillProof?',a:'En «Enlaces» pulsa «Revocar enlace». Los enlaces también caducan solos.'},
-   {q:'¿Cómo reviso las SkillProof de mi equipo?',a:'En «Revisiones pendientes de tu equipo» elige «Aprobar» o «No aprobar» con un motivo. No puedes aprobar evidencias que tú mismo revisaste.'}
-  ],
-  sections:[{heading:'Pasos',steps:['Abre SkillProof (disponible cuando perteneces a una organización).','Solicita revisión de una competencia elegible.','Cuando esté validada, crea un enlace para compartir.']}]},
  {slug:'decisiones-profesionales-faro',audience:'aprendizaje',title:'Cómo resolver el caso Decisiones profesionales · Faro',
   summary:'Ocho retos con restricciones reales: decide, justifica y guarda tu entrega para revisión humana.',
   keywords:['decisiones profesionales','faro','evaluación avanzada','reto','entrega para revisión','caso sintético'],
@@ -312,7 +226,7 @@ export const learningGuides:UsageGuide[]=[
    {q:'¿Me dan una calificación o certificado al terminar?',a:'No automáticamente. La puntuación de opciones no califica tu razonamiento escrito: un manager o supervisor autorizado debe validar las competencias.'},
    {q:'¿Puedo reiniciar el caso?',a:'Sí, con «Reiniciar caso». No escribas datos de clientes reales.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre el caso desde tus cursos.','Resuelve cada reto con su justificación.','Guarda la entrega para revisión humana.']}]},
+  sections:[{heading:'Pasos',steps:['Abre el caso Decisiones profesionales.','Resuelve cada reto con su justificación.','Guarda la entrega para revisión humana.']}]},
  {slug:'dashboard-ruta-de-aprendizaje',audience:'aprendizaje',title:'Cómo leer mi panel de ruta de aprendizaje',
   summary:'Consulta tu avance por niveles, tus competencias, tu diploma y tu certificación.',
   keywords:['dashboard','mi ruta','mapa de carrera','mis competencias','ruta técnica','niveles','certificación'],

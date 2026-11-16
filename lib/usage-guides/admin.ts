@@ -66,7 +66,7 @@ export const adminGuides:UsageGuide[]=[
   keywords:['módulos','mis módulos','suite','complementos','módulos de mi organización','activar módulo','acceso'],
   faqs:[
    {q:'¿Dónde veo los módulos de mi organización?',a:'En «Módulos de mi organización» dentro de Mis equipos: lista las áreas disponibles, como Control de asistencia y tiempo, Time Off, Academia empresarial y Desempeño y evaluaciones.'},
-   {q:'¿Cómo abro un módulo activo?',a:'Pulsa «Abrir módulo» en «Módulos de mis empresas» o usa el acceso directo de cada tarjeta, por ejemplo «Clock In · Time Tracking».'},
+   {q:'¿Cómo abro un módulo activo?',a:'Usa el acceso directo de la tarjeta de cada módulo, por ejemplo «Clock In · Time Tracking» o «Time Off · Vacaciones y ausencias».'},
    {q:'¿Por qué no veo un módulo?',a:'Tu acceso depende del plan, la organización y los permisos. Los módulos en preparación permiten registrar interés sin cargos.'},
    {q:'¿Dónde configuro las reglas de asistencia y Time Off?',a:'En «Configurar en Ajustes» y «Configurar políticas de Time Off» dentro de la tarjeta de cada módulo.'}
   ],
