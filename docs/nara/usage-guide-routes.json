@@ -1,0 +1,179 @@
+{
+ "description": "Regla de AGENTS.md: ninguna pantalla nueva se integra sin su guía en lib/usage-guides. Cada ruta de primer nivel de app/ debe aparecer aquí como guía (guided), exención justificada (exempt) o pendiente (backlog). tests/nara-guide-coverage.test.mjs falla si aparece una ruta que no está en este archivo o si una guía referenciada no existe. Para cerrar un pendiente: escribe la guía, muévelo a guided.",
+ "guided": {
+  "ajustes": "notificaciones-y-avisos",
+  "asistencia": "registrar-asistencia",
+  "certificate": "certificados-de-programa",
+  "certificates": "certificados-de-programa",
+  "logros-compartibles": "certificados-de-programa",
+  "community": "comunidad",
+  "courses": "cursos-publicados",
+  "desempeno": "desempeno-y-evaluaciones",
+  "diplomas": "diplomas-de-bloque",
+  "documentos": "mis-documentos",
+  "employment-kit": "kit-de-empleabilidad",
+  "install": "instalar-app-android",
+  "learn": "lecciones-examenes-proyectos",
+  "mentoring": "mentorias",
+  "mi-carrera": "radar-profesional",
+  "mi-diagnostico": "diagnostico-punto-de-partida",
+  "mi-evolucion": "mi-evolucion",
+  "evolucion": "mi-evolucion",
+  "misiones": "misiones-internas",
+  "modules": "modulos-de-la-empresa",
+  "my-modules": "modulos-de-la-empresa",
+  "notifications": "notificaciones-y-avisos",
+  "offboarding": "offboarding-checklist",
+  "offline": "modo-sin-conexion",
+  "one-on-one": "one-on-one",
+  "oportunidades": "mis-oportunidades",
+  "pasaporte": "pasaporte-profesional",
+  "competencies": "pasaporte-profesional",
+  "plan-90": "plan-de-90-dias",
+  "portfolio": "portafolio-publico",
+  "positions": "ruta-por-puesto",
+  "role-training": "ruta-por-puesto",
+  "practicar": "practica-guiada",
+  "practice": "practica-guiada",
+  "primeros-pasos": "onboarding-primeros-pasos",
+  "privacy-requests": "privacidad-y-exportacion-de-datos",
+  "profile": "editar-perfil",
+  "radar-profesional": "radar-profesional",
+  "reset-password": "recuperar-contrasena",
+  "retos": "banco-de-retos",
+  "simulator": "simulador-de-situaciones",
+  "teams": "invitar-personas",
+  "time-off": "pedir-vacaciones",
+  "tutor": "tutor-ia",
+  "talent": "garciloga-talent-candidato",
+  "help": "contactar-soporte",
+  "checkout": "facturacion-y-planes"
+ },
+ "exempt": {
+  "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",
+  "admin": "Back-office del propietario de Garciloga; no es una pantalla de personas usuarias.",
+  "beta": "Programa beta por invitación; sus instrucciones llegan con la invitación.",
+  "demo-prisma": "Demostración comercial guiada por el equipo de Garciloga.",
+  "detroid": "Programa/ambiente de demostración dirigido por Garciloga.",
+  "faq": "Página pública de preguntas frecuentes (ya indexada).",
+  "guides": "Contenido editorial de la propia ayuda.",
+  "internal": "Rutas internas de operación; no son públicas ni para usuarios finales.",
+  "mobile": "Contenedor de la app móvil; cubierto por la guía de instalación.",
+  "news": "Novedades publicadas por Garciloga.",
+  "p": "Enlaces cortos/compartidos de contenido; sin flujo propio que explicar.",
+  "p0": "Pantallas de pruebas y QA internas.",
+  "support-return": "Redirección de retorno desde Soporte.",
+  "tutor-preview": "Vista previa interna del Tutor (noindex).",
+  "verificar": "Verificación pública de documentos por enlace/QR.",
+  "verify": "Verificación pública de documentos por enlace/QR."
+ },
+ "backlog": [
+  "analytics",
+  "bi",
+  "business",
+  "comunicaciones",
+  "customer-feedback",
+  "customer-success",
+  "dashboard",
+  "decisions",
+  "diferenciadores",
+  "growth",
+  "impacto",
+  "inicio",
+  "leadership",
+  "nara",
+  "organizations",
+  "prisma-evolution",
+  "project-proof",
+  "resources",
+  "role-skills",
+  "skillproof",
+  "suite-desarrollo",
+  "technical-addon",
+  "tool-labs",
+  "weekly-cases",
+  "workshops"
+ ],
+ "public": {
+  "buscar-trabajo": "buscar-trabajo",
+  "como-funciona": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "companies": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "confianza": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "contact": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "cookies": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "demo": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "descargas": "instalar-app-android",
+  "diagnostico": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "experience-preview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "experiencia": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "garciloga-talent": "garciloga-talent-empresas",
+  "guias": "contactar-soporte",
+  "login": "recuperar-contrasena",
+  "modular-preview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "overview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "planes": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "posiciones": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "practice-preview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "pricing": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "privacy": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "productos": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "programas": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "refunds": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "roadmap": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "ruta": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "soluciones": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "suite": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "talento": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "terms": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  }
+ }
+}

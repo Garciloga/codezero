@@ -58,3 +58,11 @@ test('«contrato» and «contraseña» are different search terms',()=>{
  assert.equal(ask('¿Dónde está mi contrato?').sources[0].url,guideUrl('mis-documentos'));
  assert.equal(ask('¿Olvidé mi contraseña?').sources[0].url,guideUrl('recuperar-contrasena'));
 });
+
+test('the related-words aside is shown to people but never indexed as an answer',()=>{
+ const html='<html><head><title>Guía · Garciloga</title></head><body><main><h1>Guía de prueba</h1><article><p>Resumen suficientemente largo de la guía de uso para el índice.</p><p><strong>¿Cómo pido algo?</strong> Abre la sección y pulsa el botón correspondiente.</p><aside class="muted">Palabras relacionadas: uno, dos, tres.</aside></article></main></body></html>';
+ const page=extractPage(html,'https://garciloga.com/guias/x');
+ assert.ok(!page.text.includes('Palabras relacionadas'));
+ const source=readFileSync(new URL('../app/(public)/guias/[slug]/page.tsx',import.meta.url),'utf8');
+ assert.match(source,/<aside className="muted">Palabras relacionadas:/);
+});

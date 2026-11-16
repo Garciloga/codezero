@@ -23,6 +23,5 @@ export const usageGuide=(slug:string)=>usageGuides.find(g=>g.slug===slug)??null;
 export function usageGuideText(g:UsageGuide):string{
  return [g.title,g.summary,'Preguntas frecuentes',
   ...g.faqs.map(f=>f.q+' '+f.a),
-  ...g.sections.flatMap(s=>[s.heading,...(s.steps??[]),...(s.paragraphs??[])]),
-  'Palabras relacionadas: '+g.keywords.join(', ')+'.'].join('\n');
+  ...g.sections.flatMap(s=>[s.heading,...(s.steps??[]),...(s.paragraphs??[])])].join('\n');
 }

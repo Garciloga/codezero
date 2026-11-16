@@ -118,7 +118,7 @@ export const adminGuides:UsageGuide[]=[
   summary:'Solicitudes de acceso, rectificación, cancelación u oposición, y exportaciones disponibles.',
   keywords:['privacidad','datos personales','ARCO','exportar datos','descargar mis datos','eliminar datos','aviso de privacidad','exportar reporte'],
   faqs:[
-   {q:'¿Cómo solicito acceso o eliminación de mis datos?',a:'En «Mis solicitudes de privacidad» elige qué deseas solicitar (acceso, rectificación, cancelación u oposición), describe cómo localizar tus datos y pulsa «Enviar solicitud de privacidad». No compartas documentos de identidad ahí.'},
+   {q:'¿Cómo solicito que eliminen mis datos?',a:'Abre «Mis solicitudes de privacidad» en Privacidad, elige qué deseas solicitar (acceso, rectificación, cancelación u oposición), describe cómo localizar tus datos y pulsa «Enviar solicitud de privacidad». No compartas documentos de identidad ahí.'},
    {q:'¿Cómo descargo mis datos?',a:'En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.'},
    {q:'¿Cómo exporto reportes de mi empresa?',a:'Hay exportaciones por módulo: «Exportar reporte» del resumen mensual, «Descargar CSV» del periodo de nómina o «Exportar evidencias (CSV privado)» de cada persona.'},
    {q:'¿Dónde veo el estado de mi solicitud de privacidad?',a:'En «Mis casos de soporte», donde también llegan las respuestas.'},

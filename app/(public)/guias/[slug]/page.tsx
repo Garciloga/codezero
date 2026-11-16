@@ -32,7 +32,8 @@ export default async function GuidePage({params}:Props){
     {s.steps&&<ol>{s.steps.map(x=><li key={x}>{x}</li>)}</ol>}
     {s.paragraphs?.map(x=><p key={x}>{x}</p>)}
    </section>)}
-   <p className="muted">Palabras relacionadas: {g.keywords.join(', ')}.</p>
+   {/* En <aside>: se ve y sirve para SEO, pero el índice de Nara no la usa como respuesta. */}
+   <aside className="muted">Palabras relacionadas: {g.keywords.join(', ')}.</aside>
   </article>
  </main></LocalizedContent>;
 }

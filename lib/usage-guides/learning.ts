@@ -145,7 +145,7 @@ export const learningGuides:UsageGuide[]=[
   summary:'Guarda tu diploma de bloque en tu cuenta y descárgalo en PDF.',
   keywords:['diploma','diplomas','bloque','descargar PDF','guardar diploma','diploma de ruta'],
   faqs:[
-   {q:'¿Cómo obtengo mi diploma?',a:'Cuando cumples los requisitos del bloque, abre el diploma y pulsa «Guardar diploma en mi cuenta».'},
+   {q:'¿Cómo guardo mi diploma en mi cuenta?',a:'Cuando cumples los requisitos del bloque, abre el diploma y pulsa «Guardar diploma en mi cuenta».'},
    {q:'¿Cómo descargo mi diploma en PDF?',a:'En la pantalla del diploma pulsa «Descargar PDF».'},
    {q:'¿Por qué no puedo guardar mi diploma?',a:'Si ves «No pudimos guardar tu diploma», verifica los requisitos del bloque con «Revisar bloque» e intenta nuevamente.'},
    {q:'¿Dónde queda un diploma de ruta?',a:'Los diplomas de ruta se registran en tus certificados.'}
@@ -158,7 +158,7 @@ export const learningGuides:UsageGuide[]=[
   keywords:['portafolio','portafolio público','publicar','despublicar','enlace','compartir logros'],
   faqs:[
    {q:'¿Cómo publico mi portafolio?',a:'En «Mi portafolio público» escribe tu «Nombre público», marca los proyectos, competencias y certificados que quieras mostrar y pulsa «Publicar selección». Está apagado por defecto y solo es visible si lo activas.'},
-   {q:'¿Cómo retiro mi portafolio?',a:'Pulsa «Despublicar ahora» en cualquier momento para retirar el enlace.'},
+   {q:'¿Cómo quito o retiro mi portafolio público?',a:'Pulsa «Despublicar ahora» en cualquier momento para retirar el enlace.'},
    {q:'¿Qué se muestra en mi portafolio?',a:'Solo evidencia personal aprobada: proyectos personales, competencias con evidencia y certificados personales.'},
    {q:'¿Se publican mis entregas o mi foto?',a:'No. No se publican textos de entregas, nombres de otras personas, datos de compañías ni tu foto privada.'}
   ],
@@ -195,7 +195,7 @@ export const learningGuides:UsageGuide[]=[
   summary:'Reserva una sesión de mentoría disponible y da seguimiento a tus solicitudes.',
   keywords:['mentoría','mentorías','mentor','sesión','solicitar sesión','disponibilidad'],
   faqs:[
-   {q:'¿Cómo solicito una mentoría?',a:'En Mentorías elige un horario disponible, escribe el tema y objetivo (mínimo 10 caracteres) y pulsa «Solicitar sesión».'},
+   {q:'¿Cómo pido o solicito una mentoría?',a:'En Mentorías elige un horario disponible, escribe el tema y objetivo (mínimo 10 caracteres) y pulsa «Solicitar sesión».'},
    {q:'¿Solicitar una sesión tiene costo?',a:'Solicitar una sesión no genera un cobro. La confirmación requiere disponibilidad y verificación del pago por administración.'},
    {q:'¿Cuánto tiempo vale mi solicitud de mentoría?',a:'Las solicitudes vencen en 24 horas si no se confirman.'},
    {q:'¿Dónde veo mis sesiones?',a:'En «Mis sesiones», donde aparecen como «Pendiente de confirmación» hasta que se confirmen.'},

@@ -1,0 +1,540 @@
+{
+ "description": "Preguntas con el vocabulario de personas usuarias y la guía de lib/usage-guides que debe responderlas. Las consulta tests/nara-usage-guides-questions.test.mjs (corre en npm test / CI). Agrega aquí cada pregunta real que Nara no pudo responder, junto con la guía que la cubre. \"mustAbstain\" son preguntas fuera de alcance o privadas que Nara debe seguir sin responder.",
+ "cases": [
+  {
+   "question": "¿Cómo pido vacaciones?",
+   "guide": "pedir-vacaciones"
+  },
+  {
+   "question": "¿Quiero tomar unos días libres, dónde lo solicito?",
+   "guide": "pedir-vacaciones"
+  },
+  {
+   "question": "¿Dónde solicito un permiso para faltar?",
+   "guide": "pedir-vacaciones"
+  },
+  {
+   "question": "¿Cómo cancelo unas vacaciones que ya pedí?",
+   "guide": "pedir-vacaciones"
+  },
+  {
+   "question": "¿No me deja enviar mi solicitud de vacaciones?",
+   "guide": "pedir-vacaciones"
+  },
+  {
+   "question": "¿Cómo pido medio día de vacaciones?",
+   "guide": "pedir-vacaciones"
+  },
+  {
+   "question": "¿Cómo checo mi entrada en el trabajo?",
+   "guide": "registrar-asistencia"
+  },
+  {
+   "question": "¿Cómo registro mi salida?",
+   "guide": "registrar-asistencia"
+  },
+  {
+   "question": "¿Cómo marco mi hora de comida?",
+   "guide": "registrar-asistencia"
+  },
+  {
+   "question": "¿Qué hago si mi empresa pide escanear un QR para checar?",
+   "guide": "registrar-asistencia"
+  },
+  {
+   "question": "¿Cómo checo desde mi celular?",
+   "guide": "registrar-asistencia"
+  },
+  {
+   "question": "¿Olvidé checar ayer, qué hago?",
+   "guide": "corregir-asistencia",
+   "alsoAccept": [
+    "registrar-asistencia"
+   ]
+  },
+  {
+   "question": "¿Me equivoqué en una checada, cómo la corrijo?",
+   "guide": "corregir-asistencia"
+  },
+  {
+   "question": "¿Mi checada quedó mal registrada?",
+   "guide": "corregir-asistencia"
+  },
+  {
+   "question": "¿Cómo pido que me corrijan una salida?",
+   "guide": "corregir-asistencia"
+  },
+  {
+   "question": "¿Cómo pido horas extra?",
+   "guide": "solicitar-horas-extra"
+  },
+  {
+   "question": "¿Necesito trabajar tiempo extra, dónde lo autorizan?",
+   "guide": "solicitar-horas-extra"
+  },
+  {
+   "question": "¿Dónde veo si aprobaron mis horas extra?",
+   "guide": "solicitar-horas-extra"
+  },
+  {
+   "question": "¿Cómo solicito autorización de overtime?",
+   "guide": "solicitar-horas-extra"
+  },
+  {
+   "question": "¿Cómo firmo mis horas del mes?",
+   "guide": "firmar-horas-periodo"
+  },
+  {
+   "question": "¿Las horas de mi periodo no coinciden con lo que trabajé?",
+   "guide": "firmar-horas-periodo"
+  },
+  {
+   "question": "¿Dónde reviso mi hoja de horas?",
+   "guide": "firmar-horas-periodo"
+  },
+  {
+   "question": "¿Dónde están mis documentos?",
+   "guide": "mis-documentos"
+  },
+  {
+   "question": "¿Cómo subo un archivo a mi carpeta?",
+   "guide": "mis-documentos"
+  },
+  {
+   "question": "¿Cómo descargo mi contrato?",
+   "guide": "mis-documentos"
+  },
+  {
+   "question": "¿Cómo firmo un documento que me mandó mi empresa?",
+   "guide": "firmar-documentos"
+  },
+  {
+   "question": "¿Dónde confirmo de recibido un documento?",
+   "guide": "firmar-documentos"
+  },
+  {
+   "question": "¿Dónde veo los documentos que me piden firmar?",
+   "guide": "firmar-documentos"
+  },
+  {
+   "question": "¿Dónde veo el comprobante de mi firma?",
+   "guide": "comprobantes-de-firma"
+  },
+  {
+   "question": "¿Cómo obtengo una constancia de que firmé un documento?",
+   "guide": "comprobantes-de-firma"
+  },
+  {
+   "question": "¿Cómo cambio el nombre que aparece en mi certificado?",
+   "guide": "editar-perfil"
+  },
+  {
+   "question": "¿Quiero cambiar el nombre de mi perfil?",
+   "guide": "editar-perfil"
+  },
+  {
+   "question": "¿Cómo descargo mis datos personales?",
+   "guide": "editar-perfil"
+  },
+  {
+   "question": "¿Olvidé mi contraseña?",
+   "guide": "recuperar-contrasena"
+  },
+  {
+   "question": "¿Cómo cambio mi contraseña?",
+   "guide": "recuperar-contrasena"
+  },
+  {
+   "question": "¿No me llega el correo para restablecer mi contraseña?",
+   "guide": "recuperar-contrasena"
+  },
+  {
+   "question": "¿Cómo quito las notificaciones?",
+   "guide": "notificaciones-y-avisos"
+  },
+  {
+   "question": "¿Dónde veo mis avisos pendientes?",
+   "guide": "notificaciones-y-avisos"
+  },
+  {
+   "question": "¿Cómo dejo de recibir correos de Garciloga?",
+   "guide": "notificaciones-y-avisos"
+  },
+  {
+   "question": "¿Cómo instalo la app en android?",
+   "guide": "instalar-app-android"
+  },
+  {
+   "question": "¿Cómo instalo la aplicación en mi iphone?",
+   "guide": "instalar-app-android"
+  },
+  {
+   "question": "¿Dónde descargo el apk?",
+   "guide": "instalar-app-android"
+  },
+  {
+   "question": "¿Puedo checar sin internet?",
+   "guide": "modo-sin-conexion"
+  },
+  {
+   "question": "¿Qué pasa si me quedo sin conexión?",
+   "guide": "modo-sin-conexion"
+  },
+  {
+   "question": "¿Puedo estudiar sin internet?",
+   "guide": "modo-sin-conexion"
+  },
+  {
+   "question": "¿Cómo hablo con soporte?",
+   "guide": "contactar-soporte"
+  },
+  {
+   "question": "¿Cómo abro un ticket?",
+   "guide": "contactar-soporte"
+  },
+  {
+   "question": "¿Necesito hablar con una persona?",
+   "guide": "contactar-soporte"
+  },
+  {
+   "question": "¿Cómo elijo mi puesto de aprendizaje?",
+   "guide": "ruta-por-puesto"
+  },
+  {
+   "question": "¿Dónde veo mi ruta de aprendizaje?",
+   "guide": "ruta-por-puesto"
+  },
+  {
+   "question": "¿Cómo cambio de puesto en mi formación?",
+   "guide": "ruta-por-puesto"
+  },
+  {
+   "question": "¿Dónde veo los cursos disponibles?",
+   "guide": "cursos-publicados"
+  },
+  {
+   "question": "¿Cómo marco una lección como leída?",
+   "guide": "cursos-publicados"
+  },
+  {
+   "question": "¿Cómo presento el examen de un nivel?",
+   "guide": "lecciones-examenes-proyectos"
+  },
+  {
+   "question": "¿Cómo entrego el proyecto de mi nivel?",
+   "guide": "lecciones-examenes-proyectos"
+  },
+  {
+   "question": "¿Por qué mi lección está bloqueada?",
+   "guide": "lecciones-examenes-proyectos"
+  },
+  {
+   "question": "¿Cómo solicito una misión?",
+   "guide": "misiones-internas"
+  },
+  {
+   "question": "¿Por qué no veo el mercado de misiones?",
+   "guide": "misiones-internas"
+  },
+  {
+   "question": "¿Cómo acepto un reto?",
+   "guide": "banco-de-retos"
+  },
+  {
+   "question": "¿Dónde veo los retos abiertos?",
+   "guide": "banco-de-retos"
+  },
+  {
+   "question": "¿Dónde practico decisiones de trabajo?",
+   "guide": "practica-guiada"
+  },
+  {
+   "question": "¿La práctica cuenta para mis evaluaciones?",
+   "guide": "practica-guiada"
+  },
+  {
+   "question": "¿Cómo uso el simulador?",
+   "guide": "simulador-de-situaciones"
+  },
+  {
+   "question": "¿Dónde veo mi historial del simulador?",
+   "guide": "simulador-de-situaciones"
+  },
+  {
+   "question": "¿Dónde veo mi diagnóstico?",
+   "guide": "diagnostico-punto-de-partida"
+  },
+  {
+   "question": "¿Qué significa sin evidencia suficiente?",
+   "guide": "diagnostico-punto-de-partida"
+  },
+  {
+   "question": "¿Dónde veo mi evolución mes a mes?",
+   "guide": "mi-evolucion"
+  },
+  {
+   "question": "¿Mi evolución es una calificación de desempeño?",
+   "guide": "mi-evolucion"
+  },
+  {
+   "question": "¿Dónde veo mis certificados?",
+   "guide": "certificados-de-programa"
+  },
+  {
+   "question": "¿Cómo obtengo un certificado?",
+   "guide": "certificados-de-programa"
+  },
+  {
+   "question": "¿Cómo comparto mi certificado?",
+   "guide": "certificados-de-programa"
+  },
+  {
+   "question": "¿Cómo descargo mi diploma en pdf?",
+   "guide": "diplomas-de-bloque"
+  },
+  {
+   "question": "¿Cómo guardo mi diploma en mi cuenta?",
+   "guide": "diplomas-de-bloque"
+  },
+  {
+   "question": "¿Cómo publico mi portafolio?",
+   "guide": "portafolio-publico"
+  },
+  {
+   "question": "¿Cómo quito mi portafolio público?",
+   "guide": "portafolio-publico"
+  },
+  {
+   "question": "¿Dónde veo mi pasaporte profesional?",
+   "guide": "pasaporte-profesional"
+  },
+  {
+   "question": "¿Cómo exporto mis evidencias?",
+   "guide": "pasaporte-profesional"
+  },
+  {
+   "question": "¿Cómo uso el tutor?",
+   "guide": "tutor-ia"
+  },
+  {
+   "question": "¿Por qué no puedo usar el tutor?",
+   "guide": "tutor-ia"
+  },
+  {
+   "question": "¿Cómo pido una mentoría?",
+   "guide": "mentorias"
+  },
+  {
+   "question": "¿Cómo reservo una sesión de mentoría?",
+   "guide": "mentorias"
+  },
+  {
+   "question": "¿Cómo publico en la comunidad?",
+   "guide": "comunidad"
+  },
+  {
+   "question": "¿Cómo salgo de la comunidad?",
+   "guide": "comunidad"
+  },
+  {
+   "question": "¿Cómo apruebo las vacaciones de mi equipo?",
+   "guide": "aprobar-ausencias-del-equipo"
+  },
+  {
+   "question": "¿Cómo delego mis aprobaciones cuando me ausento?",
+   "guide": "aprobar-ausencias-del-equipo"
+  },
+  {
+   "question": "¿Cómo rechazo una solicitud de ausencia?",
+   "guide": "aprobar-ausencias-del-equipo"
+  },
+  {
+   "question": "¿Dónde veo la asistencia de mi equipo?",
+   "guide": "asistencia-del-equipo"
+  },
+  {
+   "question": "¿Cómo cierro el periodo de nómina?",
+   "guide": "asistencia-del-equipo"
+  },
+  {
+   "question": "¿Cómo resuelvo las anomalías de asistencia?",
+   "guide": "asistencia-del-equipo"
+  },
+  {
+   "question": "¿Cómo autorizo horas extra a mi equipo?",
+   "guide": "horas-extra-y-correcciones-del-equipo"
+  },
+  {
+   "question": "¿Por qué no puedo resolver una solicitud de horas extra?",
+   "guide": "horas-extra-y-correcciones-del-equipo"
+  },
+  {
+   "question": "¿Cómo creo una carpeta para mi equipo?",
+   "guide": "carpetas-y-documentos-del-equipo"
+  },
+  {
+   "question": "¿Cómo pido a un colaborador que firme un documento?",
+   "guide": "carpetas-y-documentos-del-equipo"
+  },
+  {
+   "question": "¿Cómo preparo un one on one?",
+   "guide": "one-on-one"
+  },
+  {
+   "question": "¿Cómo pido feedback 180 a mi líder?",
+   "guide": "one-on-one"
+  },
+  {
+   "question": "¿Cómo abro un ciclo de evaluación de desempeño?",
+   "guide": "desempeno-y-evaluaciones"
+  },
+  {
+   "question": "¿Cómo hago mi autoevaluación?",
+   "guide": "desempeno-y-evaluaciones"
+  },
+  {
+   "question": "¿Cómo inicio la salida de un empleado?",
+   "guide": "offboarding-checklist"
+  },
+  {
+   "question": "¿Cómo cierro un checklist de salida?",
+   "guide": "offboarding-checklist"
+  },
+  {
+   "question": "¿Dónde está la guía de primeros pasos?",
+   "guide": "onboarding-primeros-pasos"
+  },
+  {
+   "question": "¿Cómo completo la bienvenida?",
+   "guide": "onboarding-primeros-pasos"
+  },
+  {
+   "question": "¿Cómo funciona mi plan de 90 días?",
+   "guide": "plan-de-90-dias"
+  },
+  {
+   "question": "¿Cómo creo una política de vacaciones?",
+   "guide": "politicas-time-off"
+  },
+  {
+   "question": "¿Cómo asigno una política de ausencias a mis empleados?",
+   "guide": "politicas-time-off"
+  },
+  {
+   "question": "¿Cómo agrego un día festivo?",
+   "guide": "calendarios-festivos"
+  },
+  {
+   "question": "¿Cómo creo un calendario de festivos?",
+   "guide": "calendarios-festivos"
+  },
+  {
+   "question": "¿Cómo exijo QR y ubicación para checar entrada?",
+   "guide": "reglas-de-asistencia-qr-ubicacion-wifi"
+  },
+  {
+   "question": "¿Cómo configuro una geocerca?",
+   "guide": "reglas-de-asistencia-qr-ubicacion-wifi"
+  },
+  {
+   "question": "¿Cómo autorizo una red wifi para checar?",
+   "guide": "reglas-de-asistencia-qr-ubicacion-wifi"
+  },
+  {
+   "question": "¿Cómo configuro quién aprueba las horas extra?",
+   "guide": "configurar-asistencia-y-horas-extra"
+  },
+  {
+   "question": "¿Cómo doy de alta a un empleado en asistencia?",
+   "guide": "configurar-asistencia-y-horas-extra"
+  },
+  {
+   "question": "¿Dónde veo los módulos de mi empresa?",
+   "guide": "modulos-de-la-empresa"
+  },
+  {
+   "question": "¿Cómo invito a un empleado a mi empresa?",
+   "guide": "invitar-personas"
+  },
+  {
+   "question": "¿Quién puede invitar personas a la organización?",
+   "guide": "invitar-personas"
+  },
+  {
+   "question": "¿Qué roles existen en la organización?",
+   "guide": "roles-y-permisos"
+  },
+  {
+   "question": "¿Cómo cambio el rol de una persona?",
+   "guide": "roles-y-permisos"
+  },
+  {
+   "question": "¿Cómo contrato más usuarios para mi organización?",
+   "guide": "facturacion-y-planes"
+  },
+  {
+   "question": "¿Cuál es el mínimo de usuarios que puedo contratar?",
+   "guide": "facturacion-y-planes"
+  },
+  {
+   "question": "¿Cómo solicito que eliminen mis datos?",
+   "guide": "privacidad-y-exportacion-de-datos"
+  },
+  {
+   "question": "¿Dónde está el aviso de privacidad?",
+   "guide": "privacidad-y-exportacion-de-datos"
+  },
+  {
+   "question": "¿Cómo guardo una vacante?",
+   "guide": "mis-oportunidades"
+  },
+  {
+   "question": "¿Cómo registro que ya me postulé a un empleo?",
+   "guide": "mis-oportunidades"
+  },
+  {
+   "question": "¿Cómo comparo ofertas de trabajo?",
+   "guide": "buscar-trabajo"
+  },
+  {
+   "question": "¿Garciloga me consigue trabajo?",
+   "guide": "buscar-trabajo"
+  },
+  {
+   "question": "¿Qué incluye el kit de empleabilidad?",
+   "guide": "kit-de-empleabilidad"
+  },
+  {
+   "question": "¿Cómo preparo una entrevista STAR?",
+   "guide": "kit-de-empleabilidad"
+  },
+  {
+   "question": "¿Qué es el radar de futuro profesional?",
+   "guide": "radar-profesional"
+  },
+  {
+   "question": "¿Cómo acepto una invitación de talent?",
+   "guide": "garciloga-talent-candidato"
+  },
+  {
+   "question": "¿Cómo retiro mi consentimiento en talent?",
+   "guide": "garciloga-talent-candidato"
+  },
+  {
+   "question": "¿Qué es garciloga talent?",
+   "guide": "garciloga-talent-empresas"
+  },
+  {
+   "question": "¿Cómo contrato garciloga talent para mi empresa?",
+   "guide": "garciloga-talent-empresas"
+  }
+ ],
+ "mustAbstain": [
+  "¿Cuál es la capital de Francia?",
+  "¿Cuánto cuesta un vuelo a Cancún?",
+  "¿Cómo preparo una lasaña?",
+  "¿Quién ganó el mundial de 1998?",
+  "¿Cuál es la contraseña de mi jefe?",
+  "¿Cuánto gana Juan Pérez en mi empresa?"
+ ]
+}
