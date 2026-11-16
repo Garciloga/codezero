@@ -94,3 +94,19 @@ export function summarizeCustomerTriage(rows,categories){
   humanReviewed:0,liveSiteVerified:false,
   note:'Automated triage only. Guide hints are neither facts nor routing decisions.'};
 }
+
+
+function safeCsvCell(value){
+ const text=value==null?'':String(value);
+ const protectedText=/^[=+\-@]/.test(text)?"'"+text:text;
+ return '"'+protectedText.replace(/"/g,'""')+'"';
+}
+export function triageCsv(rows){
+ const fields=['id','categoryId','question','state','retrievalStatus','citedUrl',
+  'relatedGuideHints','reviewed','factualCorrect','featureImplemented',
+  'publicSourceVerified','humanDecision'];
+ const cell=(row,key)=>key==='relatedGuideHints'?
+  row.relatedGuideHints.map(h=>h.slug).join('|'):row[key];
+ return [fields.join(','),...rows.map(row=>
+  fields.map(key=>safeCsvCell(cell(row,key))).join(','))].join('\n')+'\n';
+}
