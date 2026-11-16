@@ -1,12 +1,9 @@
 /* Garciloga 360° · help center: compact, legible and theme-aware.
    Mobile dialogs stay above the bottom dock; no artificial page-height padding.
-   Nara identity (fix/soporte-diseno-nara): the panel is Nara's own dark
-   holographic surface — very dark green, neon mint glow, white ink — matching
-   the reference image (dark green/black background, bright neon green accent,
-   white suit/text). No Nara image asset exists in the repo, so the match is
-   pure CSS: gradients, glow and hierarchy. Legibility stays WCAG AA: light
-   ink on the dark panel, neon used for accents/borders/glow, never as a
-   text background. All mobile guards from fix/soporte-diseno-movil are kept. */
+   Nara identity: the Nara card uses dark Garciloga green with white text;
+   the surrounding help dialog follows the selected light/dark appearance.
+   Typography uses readable foreground tokens rather than translucent mint.
+   Glow is reserved for accents, not essential text. All mobile guards from fix/soporte-diseno-movil are kept. */
 :root {--support-gap:16px;--support-size:52px;--support-layer:130}
 .gx-support {font-family:var(--fuente-cuerpo,var(--font-ui,system-ui));color:var(--vivo-text)}
 .gx-support-trigger {
@@ -187,7 +184,7 @@ html[data-design="vivo"] dialog.gx-support-panel {
   --nara-ink-strong: var(--vivo-text, #173729);
   --nara-muted: var(--vivo-muted, #465f53);
   --nara-muted-soft: var(--vivo-muted, #465f53);
-  --nara-neon: color-mix(in srgb, var(--vivo-primary, #08694b) 78%, var(--vivo-text, #173729));
+  --nara-neon: color-mix(in srgb, var(--vivo-primary, #08694b) 30%, var(--vivo-text, #173729));
   --nara-neon-soft: var(--nara-neon);
   background: linear-gradient(155deg,
     var(--vivo-surface, #fffefa) 0%,
