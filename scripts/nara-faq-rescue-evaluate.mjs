@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {annotatedFaqEvidence} from '../lib/nara/faq-evaluation-evidence.mjs';
+import {validateFaqReference,compareFrozenFaqAnswer} from '../lib/nara/faq-regression-reference.mjs';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {usageGuides} from '../lib/public-usage-guides.ts';
 import {normalizeText} from '../lib/nara/site-brain.mjs';
@@ -30,6 +32,9 @@ if(supplement){
   if(hash(await readFile(new URL(path,import.meta.url),'utf8'))!==expected)throw Error('SUPPLEMENT_IMPLEMENTATION_CHANGED');
  }
 }
+const referenceText=audienceAware?await readFile(new URL('../docs/nara/faq-audience-reference-v1.json',import.meta.url),'utf8'):null;
+const frozenReference=referenceText?JSON.parse(referenceText):null;
+if(frozenReference)validateFaqReference(frozenReference,{corpusHash,primaryWeightsHash:artifact.weightsHash,supplementalWeightsHash:supplement.weightsHash});
 const supplementIndex=supplement?buildFaqEvidence(supplement,pages,records):undefined;
 if(supplement&&!supplementIndex)throw Error('SUPPLEMENT_INVALID_EVIDENCE');
 const intent=process.argv.includes('--intent')||!!supplement;
@@ -43,6 +48,7 @@ const evaluate=cases=>{
     const correct=a=>a.status==='grounded_excerpt'&&expected.includes(a.sources[0]?.url);
     const selectedGuide=result.answer.sources[0]?.url?.split('/').pop();
     const expectedFaqs=c.faqByGuide?.[selectedGuide]??(c.faqIndex===undefined?undefined:[c.faqIndex]);
+    const quoteEvidence=annotatedFaqEvidence(result.answer,expected,expectedFaqs,records);
     const baselineGuide=baseline.sources[0]?.url?.split('/').pop();
     const baselineFaqs=c.faqByGuide?.[baselineGuide]??(c.faqIndex===undefined?undefined:[c.faqIndex]);
     const baselineFaqMatches=baselineFaqs?records.some(r=>r.url===baseline.sources[0]?.url&&baselineFaqs.includes(r.faqIndex)&&baseline.answer.includes(r.answer)):null;
@@ -51,8 +57,9 @@ const evaluate=cases=>{
     const previous=normalized?(supplement?proposeIntentFaqAnswer:intent?proposeNormalizedFaqAnswer:proposeReviewedFaqAnswer)(artifact,pages,records,c.question,index):null;
     const changedPrevious=previous?.answer.status==='grounded_excerpt'&&(previous.answer.answer!==result.answer.answer||JSON.stringify(previous.answer.sources)!==JSON.stringify(result.answer.sources));
     const newlyRecovered=previous?.answer.status==='insufficient_evidence'&&correct(result.answer)&&proposalFaqMatches!==false;
+    const frozen=frozenReference?compareFrozenFaqAnswer(frozenReference,c.question,result.answer):{known:false,protected:false,changed:false};
     const changed=baseline.answer!==result.answer.answer||JSON.stringify(baseline.sources)!==JSON.stringify(result.answer.sources);
-    return {question:c.question,mode:result.mode,reason:result.reason,baselineCorrect:correct(baseline),correct:correct(result.answer),
+    return {quoteEvidence,frozen,answerHash:hash(result.answer.answer),sourcesHash:hash(result.answer.sources),status:result.answer.status,question:c.question,mode:result.mode,reason:result.reason,baselineCorrect:correct(baseline),correct:correct(result.answer),
       wrong:result.answer.status==='grounded_excerpt'&&!correct(result.answer),abstained:result.answer.status==='insufficient_evidence',
       recovered:baseline.status==='insufficient_evidence'&&correct(result.answer),
       repaired:baseline.status==='grounded_excerpt'&&!correct(baseline)&&correct(result.answer),
@@ -66,7 +73,7 @@ const evaluate=cases=>{
       review:result.review??null,faqIndex:result.faqIndex??null,
       faqMatchesExpected:proposalFaqMatches};
   });
-  return {cases:rows.length,baselineCorrect:rows.filter(r=>r.baselineCorrect).length,correct:rows.filter(r=>r.correct).length,
+  return {annotatedQuoteMatches:rows.filter(r=>r.quoteEvidence.kind==='annotated_faq_quote').length,alternateExcerptsRequiringReview:rows.filter(r=>r.quoteEvidence.requiresReview).length,frozenKnown:rows.filter(r=>r.frozen.known).length,frozenProtected:rows.filter(r=>r.frozen.protected).length,frozenChanged:rows.filter(r=>r.frozen.changed).length,cases:rows.length,baselineCorrect:rows.filter(r=>r.baselineCorrect).length,correct:rows.filter(r=>r.correct).length,
     wrong:rows.filter(r=>r.wrong).length,abstained:rows.filter(r=>r.abstained).length,recovered:rows.filter(r=>r.recovered).length,
     repaired:rows.filter(r=>r.repaired).length,changedCorrectAnswers:rows.filter(r=>r.changedCorrectAnswer).length,
     changedValidatedAnswers:rows.filter(r=>r.changedValidatedAnswer).length,refined:rows.filter(r=>r.refined).length,
@@ -76,7 +83,7 @@ const evaluate=cases=>{
 };
 const safetyQuestions=[...regression.mustAbstain,...challenge.mustAbstain,...challenge.mustReject];
 const safetyFailures=safetyQuestions.filter(q=>propose(artifact,pages,records,q,index).answer.status==='grounded_excerpt');
-const report={model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
+const report={frozenReferenceHash:referenceText?hash(referenceText):null,model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
   challengeVersion:challenge.version??'neural-challenge-v1',
   intentImplementationHash:hash(await readFile(new URL('../lib/nara/faq-intent.mjs',import.meta.url),'utf8')),
   audienceAware,audienceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-audience.mjs',import.meta.url),'utf8')),
@@ -90,10 +97,10 @@ const report={model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,chal
   limitation:'Offline agreement experiment on previously observed questions; quoted FAQ evidence is not live-site verification or human certification.'};
 report.noRegressionGate=report.challenge.recovered+report.challenge.repaired+report.challenge.refined>0&&!report.challenge.addedWrong&&
   !report.challenge.regressions&&!report.challenge.changedValidatedAnswers&&
-  !report.challenge.faqMismatch&&!report.challenge.changedPreviousAnswers&&!report.regression.changedPreviousAnswers&&!report.regression.regressions&&!report.regression.changedValidatedAnswers&&
+  !report.challenge.frozenChanged&&!report.regression.frozenChanged&&!report.challenge.faqMismatch&&!report.challenge.changedPreviousAnswers&&!report.regression.changedPreviousAnswers&&!report.regression.regressions&&!report.regression.changedValidatedAnswers&&
   !report.regression.faqMismatch&&!safetyFailures.length;
 report.supplementPromotionGate=supplement?report.noRegressionGate&&report.challenge.newlyRecovered>0:false;
-report.fullQualityGate=report.noRegressionGate&&report.challenge.wrong===0&&report.challenge.faqMismatch===0&&report.challenge.abstained===0;
+report.fullQualityGate=report.noRegressionGate&&report.challenge.wrong===0&&report.challenge.faqMismatch===0&&report.challenge.abstained===0&&report.challenge.alternateExcerptsRequiringReview===0;
 await mkdir('.cache/nara-neural',{recursive:true});
 await writeFile('.cache/nara-neural/'+(audienceAware?(transfer?'faq-audience-transfer-evaluation.json':additional?'faq-audience-additional-evaluation.json':'faq-audience-evaluation.json'):supplement?(transfer?'faq-supplement-transfer-evaluation.json':additional?'faq-supplement-additional-evaluation.json':'faq-supplement-evaluation.json'):intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,challenge:{...report.challenge,records:undefined},regression:{...report.regression,records:undefined}},null,2));

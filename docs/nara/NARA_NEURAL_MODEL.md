@@ -239,3 +239,14 @@ tres preguntas adicionales: 23/24, 11/12 y 4/6; conservan 134 respuestas literal
 El clasificador empeora su validación global (91/236 frente a 94/236), por lo que
 no reemplaza la referencia ni se integra al runtime. Calidad completa sigue FAIL.
 Ver [NARA_ACTION_AUDIENCE_20261116.md](NARA_ACTION_AUDIENCE_20261116.md).
+
+## Normalización corregida y medición de citas
+
+Un error hacía descartar el texto transformado en varias consultas experimentales.
+Corregirlo conserva 23/24 y 11/12 fuentes y pasa de 4/6 a 6/6 en transferencia.
+La evaluación distingue ahora citas coincidentes con FAQ (17, 8 y 6) de extractos
+alternativos que requieren revisión (6, 3 y 0). Hay dos abstenciones pendientes.
+Los recuentos históricos de «correctas» medían fuentes esperadas, no certificación
+semántica de todas las respuestas. Una referencia congelada protege 172 salidas
+anteriores. No cambia pesos ni runtime. Ver
+[NARA_QUERY_NORMALIZATION_20261116.md](NARA_QUERY_NORMALIZATION_20261116.md).
