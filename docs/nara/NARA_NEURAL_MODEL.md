@@ -157,3 +157,13 @@ completo, Preview autenticado y evaluación del sitio real: NOT RUN en este incr
 El porcentaje de finalización local no declara terminada la certificación ni
 autoriza producción. Las migraciones y obligaciones de privacidad de fase 7
 siguen siendo las documentadas en `NARA_CODEX_REVIEW_20261116.md`.
+
+## Evaluación adicional posterior
+
+La revisión siguiente encontró límites que las 136 preguntas anteriores no
+mostraban: en 24 preguntas nuevas el motor protegido seleccionó la fuente
+esperada en nueve, se abstuvo en doce y citó otra guía en tres. El comando
+`npm run nara:neural:challenge` devuelve **FAIL**, aunque las pruebas de código y
+seguridad pasen. Se corrigió un filtro de inyección y se optimizó procesamiento
+público sin cambiar pesos. No inferir precisión general de la regresión previa.
+Ver [resultados adicionales, HTTP local y rendimiento](NARA_NEURAL_QUALITY_20261116.md).
