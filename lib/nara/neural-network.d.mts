@@ -1,0 +1,10 @@
+export type NeuralNetwork={featureVersion:string;inputs:number;hidden:number;weights:number[]};
+export declare const FEATURE_VERSION:string;
+export declare const INPUTS:12;
+export declare const HIDDEN:16;
+export declare const PARAMETERS:224;
+export declare function validNetwork(model:unknown):model is NeuralNetwork;
+export declare function initializeNetwork(seed?:number):NeuralNetwork;
+export declare function forward(model:NeuralNetwork,features:number[]):{score:number;hidden:number[]};
+export declare function sigmoid(x:number):number;
+export declare function seededRandom(seed?:number):()=>number;

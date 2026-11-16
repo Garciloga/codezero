@@ -7,7 +7,8 @@
  * public Garciloga content and hosted on Garciloga infrastructure) with
  * `setBrain()`, without touching the route, the UI or the guides.
  *
- * Layer 2 is NOT implemented here. The default engine is Layer 1: statistical
+ * An optional Garciloga-owned neural ranker is now implemented; it is not a generative model.
+ * The default engine remains Layer 1: statistical
  * retrieval + rules over public Garciloga pages. It never calls an outside
  * provider, and `aprender` only RETURNS what could be remembered; persisting it
  * is the memory store's job (lib/nara/memory-store.ts).
@@ -16,6 +17,7 @@ import type {SiteAnswer} from './site-retrieval-v2.mjs';
 import type {SiteDocument} from './site-brain.mjs';
 import {evidenceConfidence,lexicalTokens,searchTerms,siteAnswerTrained} from './site-retrieval-v2.mjs';
 import {normalizeText,siteUrl} from './site-brain.mjs';
+import {neuralEnabled,runNeuralRetrieval,NEURAL_MODEL_ID,NEURAL_WEIGHTS_HASH} from './neural-runtime.mjs';
 import {assessNaraInput} from '../nara-input-safety.mjs';
 import {publicOnlyQuestionSafe} from './site-question-scope.mjs';
 import {memoryReason,redactQuestionForMemory,type MemoryReason} from './question-memory.mjs';
@@ -52,6 +54,7 @@ export type RespuestaNara=Omit<SiteAnswer,'answerMode'|'engine'>&{
   engine:string;
   answerMode?:SiteAnswer['answerMode']|'identity'|'self_knowledge';
   kind:Intencion;
+  neural?:{model:string;weightsHash:string;proposalAccepted:boolean;reason:string};
   confidence:{level:'none'|'low'|'moderate';basis:string}|null;
   nara:{
     identityVersion:string;
@@ -112,6 +115,42 @@ const base=(kind:Intencion,over:Partial<RespuestaNara>&Pick<RespuestaNara,'answe
   ...over
 });
 
+function respondWithRetrieval(
+  {entendimiento,paginas,conocimiento}:ContextoRespuesta,
+  retrieve:(pages:readonly SiteDocument[],question:string)=>SiteAnswer=siteAnswerTrained
+):RespuestaNara{
+    switch(entendimiento.intencion){
+      case 'saludo':return base('saludo',{answer:saludo(),answerMode:'identity'});
+      case 'identidad':return base('identidad',{answer:presentacion(),answerMode:'identity'});
+      case 'autoconocimiento_sabes':
+      case 'autoconocimiento_no_sabes':{
+        const kind=entendimiento.intencion==='autoconocimiento_sabes'?'sabes':'no_sabes';
+        if(!conocimiento)return base(entendimiento.intencion,{
+          status:'insufficient_evidence',answer:'No pude consultar mi índice en este momento. Inténtalo de nuevo en unos minutos.',
+          answerMode:undefined
+        });
+        const described=describeKnowledge(kind,conocimiento);
+        return base(entendimiento.intencion,{answer:described.answer,answerMode:'self_knowledge'});
+      }
+      default:{
+        const answer=retrieve(paginas,entendimiento.pregunta);
+        const confidence=evidenceConfidence(answer);
+        const framing:RespuestaNara['nara']['framing']={};
+        const razon=razonDeDerivacion({
+          status:answer.status,confidenceLevel:confidence.level,companyPolicy:entendimiento.reglaDeEmpresa
+        });
+        if(answer.status!=='grounded_excerpt'){
+          framing.noSe=noSe();
+          framing.alternatives=alternativesFor(entendimiento,paginas);
+          framing.alternativesText=ofrecerAlternativas(framing.alternatives);
+        }
+        if(razon)framing.handoff=derivar(razon);
+        return {...answer,kind:'consulta',confidence,
+          nara:{identityVersion:NARA_IDENTITY_VERSION,disclosure:NARA_DISCLOSURE,shortDisclosure:NARA_SHORT_DISCLOSURE,framing}};
+      }
+    }
+}
+
 export const statisticalBrain:NaraBrain={
   id:'garciloga-statistical-rules',
   version:'1.0.0',
@@ -133,38 +172,7 @@ export const statisticalBrain:NaraBrain={
     };
   },
 
-  responder({entendimiento,paginas,conocimiento}){
-    switch(entendimiento.intencion){
-      case 'saludo':return base('saludo',{answer:saludo(),answerMode:'identity'});
-      case 'identidad':return base('identidad',{answer:presentacion(),answerMode:'identity'});
-      case 'autoconocimiento_sabes':
-      case 'autoconocimiento_no_sabes':{
-        const kind=entendimiento.intencion==='autoconocimiento_sabes'?'sabes':'no_sabes';
-        if(!conocimiento)return base(entendimiento.intencion,{
-          status:'insufficient_evidence',answer:'No pude consultar mi índice en este momento. Inténtalo de nuevo en unos minutos.',
-          answerMode:undefined
-        });
-        const described=describeKnowledge(kind,conocimiento);
-        return base(entendimiento.intencion,{answer:described.answer,answerMode:'self_knowledge'});
-      }
-      default:{
-        const answer=siteAnswerTrained(paginas,entendimiento.pregunta);
-        const confidence=evidenceConfidence(answer);
-        const framing:RespuestaNara['nara']['framing']={};
-        const razon=razonDeDerivacion({
-          status:answer.status,confidenceLevel:confidence.level,companyPolicy:entendimiento.reglaDeEmpresa
-        });
-        if(answer.status!=='grounded_excerpt'){
-          framing.noSe=noSe();
-          framing.alternatives=alternativesFor(entendimiento,paginas);
-          framing.alternativesText=ofrecerAlternativas(framing.alternatives);
-        }
-        if(razon)framing.handoff=derivar(razon);
-        return {...answer,kind:'consulta',confidence,
-          nara:{identityVersion:NARA_IDENTITY_VERSION,disclosure:NARA_DISCLOSURE,shortDisclosure:NARA_SHORT_DISCLOSURE,framing}};
-      }
-    }
-  },
+  responder(contexto){return respondWithRetrieval(contexto);},
 
   aprender(feedback){
     if(feedback.tipo==='voto'){
@@ -183,9 +191,20 @@ export const statisticalBrain:NaraBrain={
   }
 };
 
+export const neuralBrain:NaraBrain={
+  ...statisticalBrain,id:'garciloga-own-neural-ranker',version:'1.0.0',
+  responder(contexto){
+    if(contexto.entendimiento.intencion!=='consulta')return statisticalBrain.responder(contexto);
+    const result=runNeuralRetrieval(contexto.paginas,contexto.entendimiento.pregunta);
+    const reply=respondWithRetrieval(contexto,()=>result.answer);
+    return {...reply,engine:'garciloga-native-neural-ranker-v1',
+      neural:{model:NEURAL_MODEL_ID,weightsHash:NEURAL_WEIGHTS_HASH,proposalAccepted:result.accepted,reason:result.reason}};
+  }
+};
+
 let active:NaraBrain=statisticalBrain;
 /** The brain the route uses. Replaceable (Layer 2) without touching route, UI or guides. */
-export const getBrain=():NaraBrain=>active;
+export const getBrain=():NaraBrain=>active===statisticalBrain&&neuralEnabled()?neuralBrain:active;
 export function setBrain(brain:NaraBrain):void{
   if(!brain||typeof brain.entender!=='function'||typeof brain.responder!=='function'||typeof brain.aprender!=='function')
     throw new Error('INVALID_NARA_BRAIN');

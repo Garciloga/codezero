@@ -37,3 +37,5 @@ reports/local-e2e/
 # Locally extracted public-site knowledge, regenerated on demand
 .cache/nara-site-snapshot.json
 .cache/nara-learning/
+.cache/nara-neural/
+.cache/nara-neural-candidate.json

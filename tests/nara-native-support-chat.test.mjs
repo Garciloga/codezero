@@ -42,7 +42,7 @@ test('the chat only calls the cited-excerpt API and keeps history in memory',()=
   // Phase 7: the ONLY other call is the anonymous vote, to Nara's own feedback endpoint.
   assert.match(chat,/fetch\('\/api\/nara\/conocimiento\/feedback'/);
   assert.equal((chat.match(/fetch\(/g)||[]).length,2);
-  assert.match(chat,/body:JSON\.stringify\(\{helpful,source:turn\.answer\.sources\[0\]\?\.url\?\?null\}\)/,
+  assert.match(chat,/body:JSON\.stringify\(\{helpful,source:turn\.answer\.sources\[0\]\?\.url\?\?null,receipt:turn\.answer\.feedbackReceipt\}\)/,
     'a vote carries only the vote and the source shown, never the question or the answer');
   assert.doesNotMatch(chat,/localStorage|sessionStorage|indexedDB/);
   assert.match(chat,/no genera respuestas ni consulta datos privados/);

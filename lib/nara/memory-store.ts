@@ -1,7 +1,7 @@
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {approvedSiteLearningStorage} from './site-storage-guard.mjs';
-import {summarizeFeedback,summarizeGaps,summarizeIndex} from './self-knowledge.mjs';
+import {summarizeFeedback,summarizeIndex} from './self-knowledge.mjs';
 import type {ConocimientoPropio} from './brain.ts';
 import type {MemoryReason} from './question-memory.mjs';
 
@@ -35,19 +35,19 @@ export function supabaseMemoryStore(db:Pick<SupabaseClient,'rpc'|'from'>):NaraMe
       }catch{return false;}
     },
     async readSelfKnowledge(){
+      if(!allowed())return null;
       try{
         const since=new Date(Date.now()-90*86_400_000).toISOString().slice(0,10);
-        const [pages,votes,gaps]=await Promise.all([
+        const [pages,votes]=await Promise.all([
           db.from('nara_site_pages').select('url,title,last_checked_at').order('url').limit(1000),
-          db.from('nara_source_votes').select('vote_day,helpful_count,not_helpful_count').gte('vote_day',since).limit(5000),
-          db.from('nara_question_memory').select('question_text,times_asked').gte('times_asked',3).order('times_asked',{ascending:false}).limit(20)
+          db.from('nara_source_votes').select('vote_day,helpful_count,not_helpful_count').gte('vote_day',since).limit(5000)
         ]);
         if(pages.error||!Array.isArray(pages.data))return null;
         // Votes and gaps are optional: before the migration is applied they are simply empty.
         return {
           index:summarizeIndex(pages.data),
           feedback:summarizeFeedback(votes.error?[]:votes.data),
-          gaps:summarizeGaps(gaps.error?[]:gaps.data)
+          gaps:[]
         };
       }catch{return null;}
     }
