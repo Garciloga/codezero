@@ -64,6 +64,9 @@ export function renderExcerptReview(report){
   '',`Casos: ${report.cases}; sin respuesta: ${report.unanswered}; extractos alternativos: ${report.alternateExcerpts}.`,
   '','Las FAQ anotadas son referencia de evaluación; no son respuestas emitidas por el modelo. Las líneas corresponden al texto público local, no al HTML del sitio desplegado.',''];
  if(report.pairRanker)lines.push(`Ranker de FAQ experimental: ${safe(report.pairRanker.featureSchema)} · pesos \`${report.pairRanker.weightsHash}\``, '');
+ if(report.authorReview)lines.push('## Revisión técnica del autor', '',
+  `Casos evaluados por Codex: ${report.authorReview.assessed}; alternativas respaldadas: ${report.authorReview.supportedAlternatives}; reemplazos propuestos: ${report.authorReview.proposedReplacements}.`,
+  'Revisión independiente y aprobación del propietario: pendientes. Las propuestas no modifican respuestas ni etiquetas.', '');
  for(const row of report.records){
   lines.push('## '+safe(row.question),'',`ID: \`${row.id}\` · Tipo: ${row.reviewType} · Revisión: pendiente`,'');
   if(row.actual)lines.push('**Respuesta emitida:**','',quote(row.actual.text),'',
@@ -71,6 +74,14 @@ export function renderExcerptReview(report){
   else lines.push('**Respuesta emitida:** abstención. Motivo: '+row.engineReason,'');
   for(const faq of row.expected)lines.push('**FAQ anotada — referencia para revisar:** '+safe(faq.question),'',quote(faq.text),'',
    `Fuente: ${faq.url} · FAQ ${faq.faqIndex} · líneas ${faq.startLine}–${faq.endLine}`,`Hash de página: \`${faq.pageHash}\``,'');
+  if(row.authorAssessment){
+   const review=row.authorAssessment;
+   lines.push('**Evaluación técnica de Codex (no independiente):** '+review.finding,'',safe(review.rationale),'');
+   if(review.recommendation.action==='replace_with_literal')lines.push('**Reemplazo literal propuesto — no aplicado:**','',quote(review.recommendation.text),'',`Fuente: ${review.recommendation.url}`,'');
+   else lines.push('**Recomendación:** conservar el extracto actual; aprobación del propietario pendiente.','');
+   for(const proof of review.codeEvidence)lines.push(`Código: \`${safe(proof.path)}:${proof.startLine}\` · hash \`${proof.sha256}\``,'',quote(proof.text),'');
+  }
+
  }
  return lines.join('\n')+'\n';
 }

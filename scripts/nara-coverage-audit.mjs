@@ -6,6 +6,8 @@ import {auditCoverage} from './lib/nara-coverage-audit.mjs';
 const review=process.argv.includes('--review');
 const pairPath=process.argv.find(a=>a.startsWith('--pair-ranker='))?.slice(14);
 if(pairPath&&!review)throw Error('PAIR_REVIEW_REQUIRES_REVIEW_MODE');
+const authorPath=process.argv.find(a=>a.startsWith('--author-assessments='))?.slice(21);
+if(authorPath&&!review)throw Error('AUTHOR_ASSESSMENTS_REQUIRE_REVIEW_MODE');
 const artifact=JSON.parse(await readFile('.cache/nara-neural/selector-candidate.json','utf8'));
 const paths=['docs/nara/neural-challenge-v1.json','docs/nara/neural-review-challenge-v1.json',...(review?['docs/nara/neural-faq-transfer-v1.json']:[])];
 const texts=await Promise.all(paths.map(p=>readFile(p,'utf8')));
@@ -20,13 +22,18 @@ if(review){
   if(hash(await readFile(path,'utf8'))!==expected)throw Error('REVIEW_PAIR_IMPLEMENTATION_CHANGED');
  }
  report=auditExcerptReview({...input,supplement,pairArtifact});
+ if(authorPath){
+  const {readAuthorAssessmentLedger,attachAuthorAssessments}=await import('./lib/nara-author-review.mjs');
+  report=await attachAuthorAssessments(report,await readAuthorAssessmentLedger(authorPath));
+ }
  await mkdir('.cache/nara-neural',{recursive:true});
  await writeFile('.cache/nara-neural/excerpt-review.md',renderExcerptReview(report));
 }else report=auditCoverage(input);
 report.inputs=paths.map((path,i)=>({path,sha256:hash(texts[i])}));
 if(review)report.implementationHashes=Object.fromEntries(await Promise.all([
  'scripts/lib/nara-coverage-audit.mjs','scripts/lib/nara-excerpt-review.mjs','lib/nara/neural-faq-rescue.mjs',
- 'lib/nara/faq-field-equivalence.mjs','lib/nara/faq-evaluation-evidence.mjs','lib/nara/faq-pair-ranker.mjs','lib/nara/faq-pair-features.mjs'
+ 'lib/nara/faq-field-equivalence.mjs','lib/nara/faq-evaluation-evidence.mjs','lib/nara/faq-pair-ranker.mjs','lib/nara/faq-pair-features.mjs',
+ ...(authorPath?['scripts/lib/nara-author-review.mjs']:[])
 ].map(async path=>[path,hash(await readFile(path,'utf8'))])));
 report.implementationHash=hash(await readFile(review?'scripts/lib/nara-excerpt-review.mjs':'scripts/lib/nara-coverage-audit.mjs','utf8'));
 await mkdir('.cache/nara-neural',{recursive:true});

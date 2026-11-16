@@ -279,3 +279,11 @@ neuronales no cambian; se conserva el comportamiento activo. La captura web volv
 a fallar con conexión rechazada desde el entorno. La guía describe el formulario
 de 15 minutos a 12 horas; la prevalidación API usa otro mínimo y queda documentada.
 Ver [NARA_QUANTITY_SCHEMA_20261116.md](NARA_QUANTITY_SCHEMA_20261116.md).
+
+## Revisión técnica del autor
+
+Los nueve extractos pendientes cuentan con revisión de código por Codex: cuatro
+alternativas respaldadas y cinco reemplazos literales propuestos, incluida la
+confirmación final de instalación en iPhone. No se aplican cambios ni se modifican
+estados o métricas de calidad. La revisión independiente/propietario sigue pendiente.
+Ver [NARA_AUTHOR_REVIEW_WORKFLOW_20261116.md](NARA_AUTHOR_REVIEW_WORKFLOW_20261116.md).
