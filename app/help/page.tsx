@@ -6,6 +6,7 @@ import { serverTranslator } from "../../lib/localization/server";
 import LocalizedContent from "../components/localization/server";
 import PublicLink from '../components/public-link';
 import NaraAssistant from "../components/nara-assistant";
+import NaraKnowledgeChat from "../components/nara-knowledge-chat";
 import {naraCareerEnabled} from "../../lib/nara-career/router";
 import {naraCareerCopy} from "../../lib/localization/nara-career";
 import {localeContext} from "../../lib/localization/server";
@@ -33,6 +34,8 @@ const categories = [
 export default async function HelpPage({ searchParams }: PageProps) {
   // Nara 0.2 is opt-in. Production keeps the existing FAQs and ticketing until release certification.
   const naraEnabled = process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
+  // Nara knowledge chat (literal, cited excerpts of public pages). Same gate as its API route.
+  const naraKnowledgeEnabled = process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED === '1';
   const { q = "", feedback } = await searchParams;
   const query = q.trim();
   const supabase = await createServerSupabase();
@@ -78,10 +81,14 @@ export default async function HelpPage({ searchParams }: PageProps) {
         </div>
         <div className="public-actions">
           {user ? <PublicLink className="btn secondary" href="/help/tickets">Mis tickets</PublicLink> : null}
-          {process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1' && <PublicLink className="btn secondary" href="/nara/conocimiento">Nara · Conocimiento Garciloga</PublicLink>}
+          {naraKnowledgeEnabled && <PublicLink className="btn secondary" href="#nara-conocimiento">Pregúntale a Nara</PublicLink>}
           <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
         </div>
       </header>
+
+      {naraKnowledgeEnabled && <div id="nara-conocimiento" className="gds-block" style={{scrollMarginTop:80}}>
+        <NaraKnowledgeChat authenticated={Boolean(user)} loginHref="/login?next=%2Fhelp"/>
+      </div>}
 
       <section className="gds-block card"><h2>Conoce tu suite Garciloga</h2><p>Academia, Prisma, inteligencia de competencias, desarrollo de equipos, Talent y analítica trabajan conectados según tu plan y permisos.</p><div className="public-actions"><PublicLink className="btn secondary" href="/overview">Ver la suite</PublicLink><PublicLink className="btn secondary" href="/como-funciona">Cómo funciona</PublicLink><PublicLink className="btn secondary" href="/soluciones">Explorar módulos</PublicLink></div></section><section className="card"><h2>Garciloga en Android</h2><p>Consulta la versión web instalable y las APK beta, con versiones y requisitos actualizados en Descargas. Google Play e iOS se anuncian por separado.</p><PublicLink className="btn secondary" href="/descargas">Descargas e instrucciones</PublicLink></section><section className="card" data-help-welcome-guide><h2>Tus primeros pasos</h2><p>Vuelve a abrir la guía de bienvenida en cualquier momento. Ocultarla del inicio no borra tu avance ni tu objetivo.</p><PublicLink className="btn secondary" href="/inicio?vista=alumno&guia=bienvenida">Abrir guía de bienvenida</PublicLink> <PublicLink className="btn secondary" href="/primeros-pasos">Mi recorrido inicial</PublicLink></section><section className="card"><h2>Guía para responsables de equipos</h2><p>Asignación desde el perfil, competencias, proyectos y preguntas frecuentes con procedimiento ilustrado.</p><PublicLink className="btn secondary" href="/guides/companies">Abrir guía para empresas</PublicLink></section>
 

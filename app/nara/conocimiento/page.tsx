@@ -1,7 +1,7 @@
 import {notFound,redirect} from 'next/navigation';
 import Link from 'next/link';
 import {accountNavigation} from '../../../lib/organization-server';
-import NativeSiteBrainChat from './client';
+import NaraKnowledgeChat from '../../components/nara-knowledge-chat';
 import styles from './site-brain.module.css';
 
 export const dynamic='force-dynamic';
@@ -17,7 +17,7 @@ export default async function GarcilogaKnowledgePage(){
       <h1>Conocimiento Garciloga</h1>
       <p>Respuestas basadas exclusivamente en páginas públicas de Garciloga, con su fuente original.</p>
     </header>
-    <NativeSiteBrainChat />
+    <NaraKnowledgeChat authenticated compact/>
     <footer className={styles.footer}>
       <p>Este modo no utiliza ChatGPT, Claude ni modelos preentrenados. Busca coincidencias en contenido publicado y puede no comprender preguntas complejas. No consulta datos privados de tu organización.</p>
       <Link href="/help">Abrir Centro de ayuda</Link>
