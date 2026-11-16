@@ -167,3 +167,21 @@ esperada en nueve, se abstuvo en doce y citó otra guía en tres. El comando
 seguridad pasen. Se corrigió un filtro de inyección y se optimizó procesamiento
 público sin cambiar pesos. No inferir precisión general de la regresión previa.
 Ver [resultados adicionales, HTTP local y rendimiento](NARA_NEURAL_QUALITY_20261116.md).
+
+## Selector neuronal experimental posterior
+
+Se entrenó un candidato de clasificación de fuentes con 50.726 parámetros. Su
+primera selección mejoró a 18/24 en el challenge, pero con sus umbrales cayó a
+117/136 en la regresión anterior. La puerta de calidad lo rechazó y **no se
+sustituyeron los pesos ni el runtime activos**. Entrenamiento, validación y
+continuación: [NARA_SELECTOR_CANDIDATE_20261116.md](NARA_SELECTOR_CANDIDATE_20261116.md).
+
+## Corpus vigente tras retirar Tutor IA
+
+La referencia de 62 guías descrita en la entrega inicial se actualizó mediante
+reentrenamiento tras `e1336dc1` de Claude. El artefacto propuesto ahora usa 61
+guías, 2.724 pares y 6.880 pasos. Su hash de pesos es
+`2451b4a46a50b76c8f5b7931282f0aa50f97ce5eafe6eb678c8c14116e3e7ba2`.
+La evaluación actual mantiene 67/67 paráfrasis y 134/134 preguntas con guard.
+Sigue bloqueado para producción. El selector experimental continúa separado y
+rechazado; los resultados actuales están en `selector-candidate-evidence.json`.
