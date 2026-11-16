@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "observedAt": "2026-11-16",
   "branch": "nara/banco-1000-preguntas-20261116",
   "scope": "isolated local-source evaluation (not production, not independent human review)",
@@ -12,8 +12,8 @@
   "evaluations": {
     "customerBank": {
       "questions": 1000,
-      "excerptCandidates": 119,
-      "abstentions": 881,
+      "excerptCandidates": 74,
+      "abstentions": 926,
       "priorToTopicGuard": {
         "excerptCandidates": 133,
         "abstentions": 867
@@ -44,12 +44,78 @@
         "ruleId": "forgot-password-account-recovery"
       },
       "triageSummary": {
-        "answer_candidate_needs_semantic_review": 119,
+        "answer_candidate_needs_semantic_review": 74,
         "query_scope_blocked": 3,
-        "internal_or_commercial_workflow_review": 79,
-        "possible_related_public_guide_needs_review": 138,
-        "no_clear_public_guide_needs_product_validation": 661
-      }
+        "internal_or_commercial_workflow_review": 80,
+        "possible_related_public_guide_needs_review": 156,
+        "no_clear_public_guide_needs_product_validation": 687
+      },
+      "preliminarySemanticMismatchRejections": 45,
+      "preliminaryCuratedMismatchIds": [
+        10,
+        33,
+        41,
+        65,
+        69,
+        87,
+        121,
+        136,
+        149,
+        185,
+        188,
+        202,
+        203,
+        221,
+        269,
+        284,
+        298,
+        325,
+        329,
+        340,
+        386,
+        391,
+        399,
+        404,
+        421,
+        429,
+        449,
+        459,
+        478,
+        481,
+        599,
+        659,
+        674,
+        677,
+        769,
+        781,
+        782,
+        792,
+        794,
+        832,
+        876,
+        913,
+        956,
+        978,
+        988
+      ],
+      "totalKnownWrongRejectionsFromEarlierStages": 59,
+      "history": [
+        {
+          "stage": "original excerpt scan",
+          "candidates": 133,
+          "abstentions": 867
+        },
+        {
+          "stage": "general topic guard",
+          "candidates": 119,
+          "abstentions": 881
+        },
+        {
+          "stage": "45 source-specific mismatch curation",
+          "candidates": 74,
+          "abstentions": 926
+        }
+      ]
     },
     "existingRegression": {
       "cases": 134,
@@ -69,14 +135,74 @@
   },
   "missingEntireCategories": [
     {
+      "categoryId": 2,
+      "name": "Registro y activación",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 5,
+      "name": "Navegación y espacios de trabajo",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
       "categoryId": 6,
       "name": "Creación de organizaciones",
       "excerptCandidates": 0,
       "total": 20
     },
     {
+      "categoryId": 10,
+      "name": "Directorio, departamentos y equipos",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 11,
+      "name": "Expediente del empleado",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 12,
+      "name": "Contratos laborales",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 14,
+      "name": "Experiencia Pocket",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 21,
+      "name": "Alertas y seguimiento del tiempo",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 22,
+      "name": "Aprobaciones y responsables",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 30,
+      "name": "Formación y catálogo de cursos",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
       "categoryId": 31,
       "name": "Formación por puesto y rutas de aprendizaje",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 34,
+      "name": "Prisma y decisiones basadas en evidencia",
       "excerptCandidates": 0,
       "total": 20
     },
@@ -97,6 +223,18 @@
       "name": "Centro de comunicaciones y campañas masivas",
       "excerptCandidates": 0,
       "total": 20
+    },
+    {
+      "categoryId": 39,
+      "name": "Correos, plantillas y entregabilidad",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 50,
+      "name": "Implementación, migración y salida del servicio",
+      "excerptCandidates": 0,
+      "total": 20
     }
   ],
   "interpretation": [
@@ -105,7 +243,9 @@
     "No individual customer-bank question has been independently human reviewed.",
     "No private Harkat or tenant data was published to improve coverage.",
     "14 unrelated excerpts were rejected by high-specificity topic/source guards, not replaced by guessed answers.",
-    "The 1000-question triage labels are preliminary lexical/scope work queues, not feature-availability judgments."
+    "The 1000-question triage labels are preliminary lexical/scope work queues, not feature-availability judgments.",
+    "45 additional question/source pairs were preliminarily judged not responsive by the assistant, and now return insufficient evidence; not independent human review.",
+    "The curated rejection is exact question/source matching; paraphrases still need independent evaluation."
   ],
   "limitations": {
     "javascriptHarness": "real guide, security scope and retrieval source evaluated with a simplified siteUrl adapter",
@@ -118,10 +258,10 @@
     "productionApproved": false
   },
   "nextGate": [
-    "Run Node source regression and unit tests in a full GitHub checkout before merging.",
-    "Create and label an independent held-out set of real user questions, separate from development challenge.",
-    "Review the 119 remaining candidate excerpts for semantic correctness and published URL freshness.",
-    "Review the 881 abstentions to identify unimplemented, internal/private and missing-public-guide cases.",
-    "Write new public guides only after verifying actual screen code, tenant isolation and release availability."
+    "Execute full Node/Next.js source, security, regression and challenge tests on a real checkout; inspect GitHub Actions failures.",
+    "Independently review the remaining 74 excerpt candidates against actual feature code and live public guide content.",
+    "Review the 926 abstentions; prioritize missing public guides for genuine implemented features, not hypothetical internal Harkat workflows.",
+    "Create a NEW blinded sample of user language to assess paraphrases, high-risk policy and factual source correctness.",
+    "Do not promote or deploy this branch before source/semantic quality gates and release authorization."
   ]
 }
