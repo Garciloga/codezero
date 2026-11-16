@@ -16,7 +16,7 @@ const PREFETCHABLE = new Set([
   "/", "/overview", "/soluciones", "/productos", "/garciloga-talent", "/posiciones", "/planes",
   "/pricing", "/contact", "/about", "/como-funciona", "/programas", "/ruta", "/companies",
   "/experiencia", "/roadmap", "/faq", "/news", "/help", "/descargas", "/terms", "/privacy",
-  "/cookies", "/confianza", "/refunds",
+  "/cookies", "/confianza", "/refunds", "/guias",
 ]);
 
 export function canIntentPrefetch(href: string) {
