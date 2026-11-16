@@ -113,7 +113,7 @@ export default function SupportLauncher({contact, authenticated, naraKnowledge=f
           {/* Nara answers first, next to the human channels, so common questions do not become tickets. */}
           {naraKnowledge && <div className="gx-support-nara">
             <Link prefetch={false} href="/help#nara-conocimiento" className="gx-support-nara-head" onClick={close}>
-              <span className="gx-support-nara-avatar" aria-hidden="true">N<i/></span>
+              <span className="gx-support-nara-avatar" aria-hidden="true">N<img src="/nara-avatar-face.jpg" alt=""/><i/></span>
               <span className="gx-support-action-copy"><strong>{naraWords.title}</strong><small>{naraWords.detail}</small></span>
             </Link>
             {/* Plain GET to /help: Nara asks the typed question there once the page loads. */}

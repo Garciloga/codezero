@@ -145,7 +145,7 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
 
   return <div className={styles.root}>
     <form onSubmit={submit} className={styles.search} role="search" aria-label="Pregúntale a Nara">
-      <span className={styles.avatar} aria-hidden="true">N<i/></span>
+      <span className={styles.avatar} aria-hidden="true">N<img src="/nara-avatar-face.jpg" alt=""/><i/></span>
       <label htmlFor="nara-knowledge-question" className={styles.srOnly}>Escribe tu pregunta para Nara</label>
       <input ref={input} id="nara-knowledge-question" type="text" maxLength={280} autoComplete="off"
         placeholder={authenticated?'Escribe tu pregunta, por ejemplo: ¿cómo instalo la app en Android?':'Inicia sesión para preguntarle a Nara'}
@@ -167,7 +167,7 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
 
     {turns.length>0&&<section className={styles.conversation} aria-label="Conversación con Nara">
       <div className={styles.conversationHead}>
-        <span className={styles.miniAvatar} aria-hidden="true">N</span>
+        <span className={styles.miniAvatar} aria-hidden="true">N<img src="/nara-avatar-face.jpg" alt=""/></span>
         <strong>Nara</strong>
         <button type="button" className={styles.reset} onClick={reset} disabled={loading}>Nueva conversación</button>
       </div>
