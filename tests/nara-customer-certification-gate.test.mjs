@@ -12,7 +12,8 @@ const QUESTION_ID=43;
 const GUIDE='https://garciloga.com/guias/recuperar-contrasena';
 const EXCERPT='¿Olvidé mi contraseña, qué hago? En la pantalla de inicio de sesión escribe tu correo y pulsa «Olvidé mi contraseña».';
 const coverage=()=>({
- total:1000,
+ total:1000,commit:COMMIT,
+ basis:'local public guide source code, NOT live garciloga.com',
  results:bank.cases.map(item=>({
   id:item.id,categoryId:item.categoryId,question:item.question,
   retrievalStatus:item.id===QUESTION_ID?'grounded_excerpt':'insufficient_evidence',
@@ -60,6 +61,14 @@ test('without all 1000 human reviews no certification is issued',()=>{
  assert.equal(result.answerEvidencePassed,1);
  assert.equal(result.certifiedByThisTool,false);
  assert.equal(result.productionActivated,false);
+ assert.equal(result.readyForIndependentFinalAudit,false);
+});
+
+test('stale coverage from a different commit cannot be certified',()=>{
+ const copy=coverage();copy.commit='b'.repeat(40);
+ const result=run({coverage:copy});
+ assert.equal(result.approvedDecisions,0);
+ assert.equal(result.coverageRowsPresent,1000);
  assert.equal(result.readyForIndependentFinalAudit,false);
 });
 
