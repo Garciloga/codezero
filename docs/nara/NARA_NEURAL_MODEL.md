@@ -167,3 +167,11 @@ esperada en nueve, se abstuvo en doce y citó otra guía en tres. El comando
 seguridad pasen. Se corrigió un filtro de inyección y se optimizó procesamiento
 público sin cambiar pesos. No inferir precisión general de la regresión previa.
 Ver [resultados adicionales, HTTP local y rendimiento](NARA_NEURAL_QUALITY_20261116.md).
+
+## Selector neuronal experimental posterior
+
+Se entrenó un candidato de clasificación de fuentes con 50.726 parámetros. Su
+primera selección mejoró a 18/24 en el challenge, pero con sus umbrales cayó a
+117/136 en la regresión anterior. La puerta de calidad lo rechazó y **no se
+sustituyeron los pesos ni el runtime activos**. Entrenamiento, validación y
+continuación: [NARA_SELECTOR_CANDIDATE_20261116.md](NARA_SELECTOR_CANDIDATE_20261116.md).
