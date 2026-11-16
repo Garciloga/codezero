@@ -1,0 +1,38 @@
+{
+  "development": {
+    "cases": 24,
+    "correct": 24,
+    "annotatedQuoteMatches": 18,
+    "alternateExcerptsRequiringReview": 6,
+    "frozenChanged": 0,
+    "fullQualityGate": false
+  },
+  "additional_development": {
+    "cases": 12,
+    "correct": 12,
+    "annotatedQuoteMatches": 9,
+    "alternateExcerptsRequiringReview": 3,
+    "frozenChanged": 0,
+    "fullQualityGate": false
+  },
+  "previously_frozen_transfer": {
+    "cases": 6,
+    "correct": 6,
+    "annotatedQuoteMatches": 6,
+    "alternateExcerptsRequiringReview": 0,
+    "frozenChanged": 0,
+    "fullQualityGate": true
+  },
+  "challengeOutputsUnchanged": 42,
+  "regressionFrozenOutputsUnchanged": 134,
+  "softwareTests": {
+    "status": "PASS",
+    "tests": 105
+  },
+  "typecheck": "PASS exit 0",
+  "brain": "PASS 3 tests",
+  "proposalReport": "PASS",
+  "siteEvaluation": "NOT RUN this block; prior network/snapshot blocker persists",
+  "ownerReview": "NOT RUN; nine pending",
+  "production": "NOT RUN"
+}
