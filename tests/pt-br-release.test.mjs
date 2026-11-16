@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { RELEASED_LOCALES, visibleLocale } from '../lib/localization/release-policy.ts';
 
 const read = path => fs.readFileSync(path, 'utf8');
 const json = path => JSON.parse(read(path));
@@ -46,13 +47,15 @@ test('pt-BR corrections are merged last in server, curriculum and scoped client 
   assert.match(sections, /if\(locale==='pt'\)Object\.assign\(full,/);
 });
 
-test('Portuguese, French and English are released in the language selector', () => {
+test('Only Spanish and English are selectable while Portuguese and French catalogs are preserved', () => {
   const selector = read('app/components/localization/language-selector.tsx');
   assert.doesNotMatch(selector, /Tradução beta/);
   assert.match(selector, /isLocaleBeta\(value\)/);
   assert.match(selector, /isLocaleBeta\(locale\)/);
-  const policy = read('lib/localization/release-policy.ts');
-  assert.match(policy, /\['es', 'en', 'pt', 'fr'\]/);
+  assert.deepEqual([...RELEASED_LOCALES], ['es', 'en']);
+  assert.match(selector, /RELEASED_LOCALES\.map/);
+  assert.equal(visibleLocale('pt'), 'es');
+  assert.equal(visibleLocale('fr'), 'es');
   assert.match(selector, /pt: \{ label: 'Idioma'/);
 });
 
