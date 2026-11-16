@@ -63,3 +63,43 @@ test('abstentions and missing results remain unchanged by the guard',()=>{
  assert.equal(publicAnswerTopicMismatch('¿Cómo crear una cuenta?',{
   status:'insufficient_evidence',answer:'Sin evidencia',sources:[]}),null);
 });
+
+test('signed-document proof cannot be confused with the general team archiver',()=>{
+ const question='¿Dónde está la evidencia de un documento que firmé?';
+ const wrong={
+  status:'grounded_excerpt',
+  answer:'En el archivero puedes ver documentos.',
+  sources:[{url:guideUrl('carpetas-y-documentos-del-equipo')}]
+ };
+ assert.equal(publicAnswerTopicMismatch(question,wrong),
+  'signed-document-proof-needs-receipt');
+ const receipt={...wrong,sources:[{url:guideUrl('comprobantes-de-firma')}]};
+ assert.equal(publicAnswerTopicMismatch(question,receipt),null);
+ assert.equal(ask(question).status,'insufficient_evidence');
+});
+
+test('general new platform alerts cannot cite attendance-policy configuration',()=>{
+ const question='¿Dónde veo las alertas nuevas de la plataforma?';
+ const wrong={
+  status:'grounded_excerpt',answer:'En la configuración activa las alertas.',
+  sources:[{url:guideUrl('configurar-asistencia-y-horas-extra')}]
+ };
+ assert.equal(publicAnswerTopicMismatch(question,wrong),
+  'general-notifications-not-attendance-configuration');
+ assert.equal(publicAnswerTopicMismatch(question,{
+  ...wrong,sources:[{url:guideUrl('notificaciones-y-avisos')}] 
+ }),null);
+ assert.equal(ask(question).status,'insufficient_evidence');
+});
+
+test('source guards do not silence documented actions for the right guides',()=>{
+ for(const [question,slug] of [
+  ['¿Dónde veo el comprobante de mi firma?','comprobantes-de-firma'],
+  ['¿Dónde veo mis notificaciones y avisos pendientes?','notificaciones-y-avisos'],
+  ['¿Cómo configuro quién aprueba las horas extra?','configurar-asistencia-y-horas-extra']
+ ]){
+  const result=ask(question);
+  assert.equal(result.status,'grounded_excerpt',question);
+  assert.equal(result.sources[0]?.url,guideUrl(slug),question);
+ }
+});
