@@ -163,3 +163,51 @@ Para graduar esta corrección se exige al menos: pruebas Node del repositorio,
 regresión existente de 134 preguntas, challenge de 24 preguntas con cero
 citas erróneas y ninguna regresión, y evaluación del contenido publicado.
 Los aciertos de selección de guía no sustituyen exactitud semántica.
+
+
+## Bloque 3.1: ampliación conservadora con 61 guías (resultado aislado)
+
+Después de las tres correcciones de fuente se añadieron **cuatro** intenciones
+adicionales cuyos procedimientos ya aparecían de forma literal en las
+FAQ públicas: confirmar salida, firma de horas del periodo, abrir el
+comprobante de un documento firmado y guardar el nombre del perfil.
+
+Se recompiló el texto fuente real de las **61 guías** de la rama, se construyó
+el corpus local con el mismo formato que usa el recuperador y se ejecutó
+su código actual en un entorno JS aislado, con los módulos de URL/seguridad
+sustituidos por equivalentes mínimos para esta comprobación (por tanto **no**
+es una prueba de seguridad de producción ni el test Node completo).
+
+| Evaluación aislada | Resultado |
+|---|---:|
+| Regresión de guías: fuente admitida | **134/134** |
+| Challenge: fuente esperada | **16/24** |
+| Challenge: fuente incorrecta | **0/24** |
+| Challenge: sin evidencia | **8/24** |
+| Extractos hallados fuera de su página citada | **0** |
+
+Las ocho abstenciones pendientes son:
+
+- Solicitar vacaciones: procedimiento y razones por las que se bloquea el envío.
+- Horas extra: autorización previa y rango permitido por solicitud.
+- Documentos: agregar archivo, pasos de firma e información del comprobante.
+- Modo sin conexión: sincronización de marcas al recuperar conectividad.
+
+Son oportunidades de mejora de recuperación de guías **existentes**, no
+pruebas de que Nara esté certificada para responderlas. No se han inventado
+respuestas ni se han reducido los criterios de abstención.
+
+Pruebas versionadas en `tests/nara-faq-intent-disambiguation.test.mjs`:
+siete intenciones corregidas, ausencia/mutación de FAQ, fuentes exactas
+y controles negativos. Para contrastar en un checkout real:
+
+```sh
+node --test tests/nara-faq-intent-disambiguation.test.mjs
+node --test tests/nara-usage-guides-questions.test.mjs
+node scripts/nara-customer-quality-challenge.mjs
+```
+
+GitHub Actions todavía no aporta ejecución válida: los trabajos consultados
+terminaron como fallo sin pasos ni registros útiles. No declarar PASS de CI.
+No hay merge, despliegue, cambios de configuración remota ni entrenamiento
+de un modelo conversacional generativo.
