@@ -25,11 +25,12 @@ export default async function GuidePage({params}:Props){
   </header>
   <article className="gds-block gds-prose card">
    <p>{g.summary}</p>
+   <h2>Preguntas frecuentes</h2>
+   {g.faqs.map(f=><section key={f.q}><h3>{f.q}</h3><p>{f.a}</p></section>)}
    {g.sections.map(s=><section key={s.heading}><h2>{s.heading}</h2>
     {s.steps&&<ol>{s.steps.map(x=><li key={x}>{x}</li>)}</ol>}
     {s.paragraphs?.map(x=><p key={x}>{x}</p>)}
    </section>)}
-   <h2>Preguntas que responde esta guía</h2><ul>{g.questions.map(q=><li key={q}>{q}</li>)}</ul>
    <p className="muted">Palabras relacionadas: {g.keywords.join(', ')}.</p>
   </article>
  </main></LocalizedContent>;
