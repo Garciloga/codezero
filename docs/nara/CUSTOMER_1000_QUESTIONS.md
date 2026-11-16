@@ -112,3 +112,54 @@ o una cita errónea no se transforma en respuesta válida por aparecer en una FA
 **Estado de esta contribución:** revisión humana de las 1,000 respuestas
 pendiente; comprobación del sitio en vivo y tests del repositorio completo
 NO EJECUTADOS. No se hizo merge, despliegue, SQL remoto ni flags de producción.
+
+
+## Bloque de calidad 3: tres fuentes históricamente equivocadas
+
+El challenge congelado de 24 consultas ya documentaba **tres citas
+incorrectas**: (1) datos para corregir asistencia, (2) responsable de esa
+corrección y (3) inicio de sesión antes de preguntarle a Nara. Las guías
+correctas YA existían; el problema era recuperación/enrutamiento, no
+ausencia de contenido.
+
+Se añadieron:
+
+- `lib/nara/faq-intent-disambiguation.mjs`: tres intenciones explícitas
+  de alta precisión que apuntan a una FAQ de la guía correcta, usando solo
+  el texto LITERAL de una página pública válida y examinada. No hay
+  respuestas inventadas ni nuevas dependencias.
+- `lib/nara/site-retrieval-v2.mjs`: aplica esta comprobación únicamente
+  después del rechazo de preguntas privadas. Si la FAQ citada no existe,
+  cambia o desaparece del índice, **se abstiene** en vez de contestar con
+  una guía ajena.
+- `tests/nara-faq-intent-disambiguation.test.mjs`: comprueba las tres
+  preguntas del challenge, cita literal, abstenciones al retirar/modificar
+  la fuente, protección de otros temas y regresión básica.
+- `scripts/nara-customer-quality-challenge.mjs`: evalúa las 24 preguntas
+  del challenge congelado y sus ocho casos negativos; informa por
+  separado la fuente correcta, coincidencia de FAQ, abstención y
+  fuentes incorrectas. Solo genera
+  `.cache/nara-customer-quality-challenge.json` y retorna fallo de
+  calidad si no supera todos los casos. No se utiliza el challenge
+  para entrenar pesos ni clasificar las 1,000 preguntas.
+
+```sh
+node --test tests/nara-faq-intent-disambiguation.test.mjs
+node --test tests/nara-usage-guides-questions.test.mjs
+node scripts/nara-customer-quality-challenge.mjs
+node scripts/nara-customer-question-coverage.mjs
+```
+
+**Ejecución de pruebas:** los tres patrones de intención fueron comprobados
+contra las frases normalizadas y coinciden; no equivale a ejecutar la
+aplicación ni al challenge completo. Los controles GitHub Actions reportaron
+`failure` para el commit de la PR, pero devolvieron trabajos sin pasos ni
+logs utilizables; **no se atribuye el fallo al código ni se declara PASS**
+sin pruebas. La evaluación completa, QA autenticado y verificación de
+páginas publicadas siguen pendientes. La PR permanece en borrador y no
+se activa ninguna variante en producción.
+
+Para graduar esta corrección se exige al menos: pruebas Node del repositorio,
+regresión existente de 134 preguntas, challenge de 24 preguntas con cero
+citas erróneas y ninguna regresión, y evaluación del contenido publicado.
+Los aciertos de selección de guía no sustituyen exactitud semántica.
