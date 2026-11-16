@@ -460,3 +460,41 @@ Bloque pendiente: mejorar recuperación con un candidato independiente
 sin sobreajustar el nuevo conjunto y validar en checkout Node,
 sitemap HTTP y sesión real. GitHub Actions sigue sin dar una suite
 usable; PR borrador, SIN merge ni despliegue.
+
+## Bloque 8 — paráfrasis seguras y sugerencias para revisión
+
+Se corrigieron dos confusiones de citas en preguntas nuevas:
+comprobantes de firma confundidos con archiveros de equipo y avisos
+generales confundidos con alertas de asistencia. El recuperador
+continúa siendo extractivo y se abstiene ante ambas fuentes erróneas.
+
+Evaluación aislada de 29 paráfrasis nuevas, después del cambio:
+6 fuentes esperadas, **2 FAQ exactas**, **0 fuentes equivocadas** y
+23 abstenciones. Esto mejora la seguridad, no la comprensión.
+
+Se desarrolló un experimento **exclusivamente offline** para sugerir
+FAQ a revisores, basado en n-gramas y términos de las 287 FAQ públicas.
+Con los umbrales experimentales (.40 de similitud, .20 de margen):
+114/134 fuentes aceptadas entre las sugerencias de regresión;
+12/24 fuentes esperadas en el challenge; 4/29 en paráfrasis;
+8/8 negativas sin pistas revisables. En el banco completo:
+47 pistas para revisión (33 eran abstenciones actuales).
+
+**NO integrar el candidato**: entre esas 47 pistas hay falsos
+parecidos evidentes, como #26 (activación→Mentorías), #297
+(marcar salida→Offboarding) y #314 (turnos→Kit de empleabilidad).
+Ni un número de similitud alto ni la fuente pública bastan para
+contestar de forma segura.
+
+Artefactos:
+- `scripts/lib/nara-faq-review-candidate.mjs` y
+  `scripts/nara-faq-review-candidate-eval.mjs`: sugerencias offline;
+  no importados por Nara en ejecución.
+- `tests/nara-faq-review-candidate.test.mjs`: integridad y seguridad
+  del candidato sin generación de respuestas.
+- `docs/nara/FAQ_REVIEW_CANDIDATE_EXPERIMENT_20261116.md`: resultados,
+  errores reales y condiciones de promoción.
+
+Verificaciones de código: JS aislado con fuentes de GitHub,
+sin tests Node completos ni QA independiente. Estado PR: borrador.
+Sin merge, despliegue, envíos, SQL remoto ni modelo generativo nuevo.
