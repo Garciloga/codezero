@@ -195,3 +195,14 @@ integrarse al runtime: la calidad completa falla por tres errores heredados y
 nueve abstenciones. Las correcciones de etiquetas de BI de Claude cambiaron la
 procedencia del corpus; el reentrenamiento confirmó pesos de referencia idénticos.
 Ver [NARA_NEURAL_FAQ_RESCUE_20261116.md](NARA_NEURAL_FAQ_RESCUE_20261116.md).
+
+## Revisión acotada de evidencia en las respuestas
+
+El prototipo local revisa sujeto, campos, destinatario y requisito de sesión antes
+de aceptar determinados extractos. Corrige las tres citas incorrectas observadas:
+15/24, cero citas incorrectas y nueve abstenciones; las 134 respuestas de regresión
+conservan literalmente texto y fuentes. Una muestra adicional de desarrollo logra
+10/12, cero citas incorrectas y dos abstenciones. No es evaluación ciega ni precisión
+general. Ambas puertas de calidad completa siguen en FAIL. No cambia pesos ni
+runtime. Ver [revisión y limitaciones](NARA_ANSWER_EVIDENCE_REVIEW_20261116.md) y
+[evidencia reproducible](answer-review-evidence.json).
