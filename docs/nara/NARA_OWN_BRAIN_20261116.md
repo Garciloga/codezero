@@ -11,7 +11,7 @@ Todo esto vive detrás de `GARCILOGA_NARA_SITE_BRAIN_ENABLED=1`. Con cualquier o
 | Capa | Estado | Qué es |
 |---|---|---|
 | 1 | **Entregada** | Recuperación y aprendizaje propios, estadísticos y por reglas (puntos a–h). |
-| 2 | **Solo la interfaz** | `lib/nara/brain.ts`: `entender(pregunta)`, `responder(contexto)`, `aprender(feedback)`. Un motor más avanzado, propio y alojado en infraestructura de Garciloga, puede sustituir al actual con `setBrain()` sin tocar la ruta, la UI ni las guías. **No hay ningún modelo implementado.** |
+| 2 | **Modelo neuronal auxiliar implementado, apagado por defecto** | Red propia 12→16→1, entrenada desde cero para puntuar fuentes. Integración protegida en `brain.ts`. No es un modelo generativo. Pesos, evaluación y límites: [NARA_NEURAL_MODEL.md](NARA_NEURAL_MODEL.md). Sin autorización de producción. |
 
 La ruta solo habla con `getBrain()`. El motor por defecto (`statisticalBrain`) envuelve el motor léxico ya existente (`site-retrieval-v2.mjs`).
 

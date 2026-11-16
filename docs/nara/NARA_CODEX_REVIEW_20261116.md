@@ -15,7 +15,7 @@ duplicó el cerebro: revisó y reforzó esa implementación. La rama auxiliar es
 | Cerebro propio | Implementado: recuperación léxica, reglas, identidad, abstención y fuentes |
 | Aprendizaje estadístico | Implementado: agrupaciones y propuestas de sinónimos/pesos; revisión humana obligatoria |
 | Interfaz para motor neuronal propio | Preparada en `brain.ts`: entender, responder, aprender |
-| Modelo neuronal real | **No implementado**; no se afirma que exista |
+| Modelo neuronal real | En la revisión inicial no existía; el incremento posterior incorpora una red auxiliar de ranking. Véase [NARA_NEURAL_MODEL.md](NARA_NEURAL_MODEL.md). No es generativa ni está desplegada. |
 
 Trabajo de Claude conservado: guías por audiencia, cuatro de Carreras/Talent, regla
 de `AGENTS.md`, sitemap y regresión en CI. El árbol integrado contiene **62 guías,

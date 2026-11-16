@@ -44,6 +44,17 @@ test('a good answer is returned with the identity and nothing is remembered',asy
   assert.equal(body.provenance,'public_garciloga_website_only');
   assert.deepEqual(memoryCalls(s),[]);
 });
+test('neural flag uses the real model behind the existing authenticated route',async()=>{
+  const s=setup({env:{...QA_ENV,GARCILOGA_NARA_NEURAL_RERANKER_ENABLED:'1'},user:USER,searchRows:rows});
+  const res=await ask('¿Cómo pido vacaciones?');
+  assert.equal(res.status,200);
+  const body=await res.json();
+  assert.equal(body.engine,'garciloga-native-neural-ranker-v1');
+  assert.equal(body.neural.model,'garciloga-neural-ranker-v1');
+  assert.equal(body.generative,false);
+  assert.equal(body.sources[0].url,'https://garciloga.com/guias/pedir-vacaciones');
+  assert.deepEqual(memoryCalls(s),[]);
+});
 
 test('an unanswered question is remembered redacted: no user id, no name, no number',async()=>{
   const s=setup({user:USER,searchRows:rows});
