@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { translator } from '../lib/localization/shared.ts';
-import { isLocaleBeta, RELEASED_LOCALES } from '../lib/localization/release-policy.ts';
+import { isLocaleBeta, RELEASED_LOCALES, visibleLocale } from '../lib/localization/release-policy.ts';
 
 const read = name => JSON.parse(fs.readFileSync(new URL('../lib/localization/' + name + '.json', import.meta.url), 'utf8'));
 const corrections = read('fr-quality-corrections');
@@ -20,12 +20,14 @@ test('French editorial corrections cover actual catalog entries and preserve int
   }
 });
 
-test('French and English public locales are released without lifting curriculum review gates', () => {
-  assert.deepEqual([...RELEASED_LOCALES], ['es', 'en', 'pt', 'fr']);
+test('Only Spanish and English are public while French catalogs retain their review gates', () => {
+  assert.deepEqual([...RELEASED_LOCALES], ['es', 'en']);
   assert.equal(isLocaleBeta('es'), false);
-  assert.equal(isLocaleBeta('fr'), false);
+  assert.equal(isLocaleBeta('fr'), true);
+  assert.equal(visibleLocale('fr'), 'es');
   assert.equal(isLocaleBeta('en'), false);
-  assert.equal(isLocaleBeta('pt'), false);
+  assert.equal(isLocaleBeta('pt'), true);
+  assert.equal(visibleLocale('pt'), 'es');
   const selector = fs.readFileSync(new URL('../app/components/localization/language-selector.tsx', import.meta.url), 'utf8');
   assert.match(selector, /isLocaleBeta\(value\)/);
   assert.match(selector, /isLocaleBeta\(locale\)/);
