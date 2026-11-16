@@ -10,6 +10,7 @@ const STOP=new Set([
  'me','mi','mis','tu','tus','sus','mas','muy','ser','haber','hay',
  'cuanto','cuantos','cuantas','garciloga','empresa','empleado','empleados',
  'organizacion','sistema','plataforma','modulo','funcion','funciones',
+ 'administrador','administradores','usuario','usuarios','equipo',
  'permite','pueden','nuevo','nueva','actualmente','tipo','tipos'
 ]);
 
@@ -39,8 +40,10 @@ export function suggestedGuides(question,guides,limit=3){
  for(const guide of guides){
   const vocabulary=guideVocabulary(guide);
   const overlap=[...questionWords].filter(word=>vocabulary.has(word));
+  const anchorWords=terms([guide.title,...(guide.keywords??[])].join(' '));
   const coverage=overlap.length/questionWords.size;
-  if(overlap.length>=2&&coverage>=0.35){
+  // A general word repeated in a FAQ is not enough to recommend a guide.
+  if(overlap.length>=2&&coverage>=0.4&&overlap.some(word=>anchorWords.has(word))){
    matches.push({slug:guide.slug,sharedTerms:overlap,overlapCount:overlap.length,
     coverage:Number(coverage.toFixed(3))});
   }
