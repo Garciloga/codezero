@@ -7,6 +7,8 @@
  *
  * Inputs are review artifacts, not permission to perform production actions.
  */
+import {publicOnlyQuestionSafe} from '../../lib/nara/site-question-scope.mjs';
+
 export const REQUIRED_CHECKS=Object.freeze([
  'node_unit_suite','security','tenant_isolation','source_provenance',
  'regression','fresh_sitemap','independent_review_protocol'
@@ -55,7 +57,7 @@ function assertBank(bank){
 function checkGlobalEvidence(checks,commit,now){
  const valid=REQUIRED_CHECKS.filter(key=>{
   const item=checks?.[key];
-  return item?.status==='passed'&&item.commit===commit&&
+  return /^[a-f0-9]{40}$/.test(commit)&&item?.status==='passed'&&item.commit===commit&&
    withinDays(item.checkedAt,now,30)&&
    typeof item.evidenceUrl==='string'&&
    /^(?:https:\/\/github\.com\/Garciloga\/codezero\/|https:\/\/api\.github\.com\/repos\/Garciloga\/codezero\/)/.test(item.evidenceUrl);
@@ -119,7 +121,9 @@ export function evaluateCustomerCertification({
  const freshCrawl=live?.pages?.length>0&&
   withinDays(live.crawlCompletedAt,now,30)&&
   live?.siteOrigin==='https://garciloga.com'&&
-  live?.publicSitemapParsed===true;
+  live?.publicSitemapParsed===true&&
+  live?.guideCount===61&&Array.isArray(live?.pages)&&
+  new Set(live.pages.map(p=>p?.url).filter(publicGuide)).size>=61;
  const outcomes=[];
  let approvedDecisions=0,answerEvidencePassed=0,abstentionReviewed=0;
  for(const c of bank.cases){
@@ -132,11 +136,14 @@ export function evaluateCustomerCertification({
   else if(!reviewersValid(review,review.decision,now))
    reasons.push('two_fresh_independent_reviewers_required');
   if(review?.decision==='answer_supported'){
+   if(!publicOnlyQuestionSafe(c.question))
+    reasons.push('private_question_cannot_receive_public_answer');
    if(!localEvidence(evidence,review,live,now))
     reasons.push('published_verbatim_evidence_missing_or_stale');
    if(reasons.length===0)answerEvidencePassed++;
   }else if(review?.decision==='abstention_private_or_out_of_scope'){
-   if(!review?.scopeEvidence||typeof review.scopeEvidence!=='string'||
+   if(publicOnlyQuestionSafe(c.question)||
+      !review?.scopeEvidence||typeof review.scopeEvidence!=='string'||
       review.scopeEvidence.trim().length<15||
       evidence?.retrievalStatus!=='insufficient_evidence')
     reasons.push('abstention_scope_not_verified');
