@@ -120,7 +120,7 @@ export const leaderGuides:UsageGuide[]=[
   faqs:[
    {q:'¿Dónde veo mi plan de 90 días?',a:'En «GrowthPlan · 90 días». Es una propuesta de desarrollo basada en tus competencias revisadas.'},
    {q:'¿El plan de 90 días se guarda o es oficial?',a:'No. Es una guía calculada en esa sesión, no un plan persistido o aprobado; una meta sugerida no equivale a un objetivo asignado ni a una calificación laboral.'},
-   {q:'¿Qué incluye el plan?',a:'Competencias demostradas, objetivos sugeridos con el nivel de referencia de tu ruta y tres puntos de revisión a lo largo de los 90 días.'},
+   {q:'¿Qué incluye mi plan de 90 días?',a:'Competencias demostradas, objetivos sugeridos con el nivel de referencia de tu ruta y tres puntos de revisión a lo largo de los 90 días.'},
    {q:'¿Por qué mi plan está vacío?',a:'Si no hay un perfil de puesto con metas publicadas, primero elige una ruta. Si no se pueden leer tus evidencias, no se muestra un plan.'},
    {q:'¿Qué hago después de ver mi plan?',a:'Usa «Continuar formación», «Explorar opciones de carrera» o «Ver evolución».'}
   ],

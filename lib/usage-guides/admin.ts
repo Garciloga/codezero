@@ -1,0 +1,131 @@
+import type {UsageGuide} from './types.ts';
+
+/**
+ * Fase 4 · Administrador de la empresa. Texto tomado de app/asistencia/ausencias,
+ * app/asistencia/configuracion, app/teams, app/modules, app/my-modules y app/privacy-requests.
+ * Garciloga no define las políticas de cada empresa: cada guía explica dónde se configuran,
+ * no qué valores usar.
+ */
+export const adminGuides:UsageGuide[]=[
+ {slug:'politicas-time-off',audience:'administrador',title:'Cómo crear y asignar políticas de Time Off',
+  summary:'Crea políticas de vacaciones y ausencias propias de tu empresa y asígnalas a las personas.',
+  keywords:['política de vacaciones','políticas time off','constructor de políticas','saldo','asignar política','antigüedad','días personales'],
+  faqs:[
+   {q:'¿Cómo creo una política de vacaciones?',a:'En Time Off abre el «Constructor de políticas Time Off», elige «Seleccionar plantilla existente» o crea una nueva, define el nombre (de 3 a 150 caracteres) y las reglas, y guárdala.'},
+   {q:'¿Cómo personalizo una política existente?',a:'Pulsa «Copiar para personalizar». Se crea una política nueva y la anterior conserva su historial; asigna la nueva cuando esté lista.'},
+   {q:'¿Cómo asigno una política a mis empleados?',a:'Los derechos y saldos solo se aplican al asignarla y contabilizarlos. Hazlo desde «Administración de Time Off»; la asignación queda registrada en auditoría.'},
+   {q:'¿Qué reglas puedo configurar en una política?',a:'Medios días, permisos por horas, contar días calendario, excluir festivos, excluir días de descanso, antigüedad mínima y rangos de fechas bloqueadas, entre otras.'},
+   {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Time Off › Configuración y entra al constructor de políticas.','Elige una plantilla o crea la política y define sus reglas.','Guarda y asigna la política a las personas que correspondan.']},
+   {heading:'Importante',paragraphs:['Los saldos, aprobadores y plazos dependen de la política que configures. Garciloga no define esos valores por tu empresa.']}
+  ]},
+ {slug:'calendarios-festivos',audience:'administrador',title:'Cómo configurar calendarios de festivos',
+  summary:'Publica calendarios de días festivos por país y región con historial de cambios.',
+  keywords:['festivos','días festivos','calendario festivo','calendarios por región','feriados','añadir festivo'],
+  faqs:[
+   {q:'¿Cómo agrego un día festivo?',a:'En «Calendarios por país y región» abre el calendario, pulsa «Editar nueva revisión», usa «Añadir festivo» y publica con «Publicar con auditoría».'},
+   {q:'¿Cómo creo un calendario de festivos nuevo?',a:'En «Calendarios por país y región» crea un nuevo calendario, escribe el «Nombre del calendario» y añade sus festivos.'},
+   {q:'¿Un cambio de festivos modifica las ausencias ya aprobadas?',a:'No. Los días publicados se consideran al calcular nuevas solicitudes según su política; cada cambio queda versionado y no recalcula ni borra ausencias aprobadas.'},
+   {q:'¿Qué debo escribir en el motivo de publicación?',a:'Describe por qué publicas o cambias el calendario: queda en el historial de auditoría.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre la administración de Time Off › Calendarios por país y región.','Elige el calendario y pulsa «Editar nueva revisión».','Añade o ajusta festivos, escribe el motivo y pulsa «Publicar con auditoría».']}
+  ]},
+ {slug:'reglas-de-asistencia-qr-ubicacion-wifi',audience:'administrador',title:'Cómo configurar QR, ubicación y Wi‑Fi para registrar asistencia',
+  summary:'Activa Garciloga Presence Shield por sucursal con geocercas, QR temporal y redes autorizadas.',
+  keywords:['presence shield','geocerca','qr','ubicación','wifi','bssid','gps','sucursal','validar presencia'],
+  faqs:[
+   {q:'¿Cómo exijo QR y ubicación para checar entrada?',a:'En Configuración de asistencia, en «Garciloga Presence Shield», marca «Requerir GPS + QR para Clock In» en la sucursal y pulsa «Guardar». Se activa por oficina para no interrumpir marcaciones existentes.'},
+   {q:'¿Cómo creo una geocerca para mi oficina?',a:'En «Geocercas» elige la sucursal, escribe el nombre, la latitud y longitud y el radio en metros, y pulsa «Agregar geocerca». Sin geocerca no se valida ubicación.'},
+   {q:'¿Cómo autorizo una red Wi‑Fi?',a:'Al agregar la geocerca escribe el BSSID de la red en «Wi-Fi autorizadas (BSSID, opcional)». También puedes indicar rangos de IP pública.'},
+   {q:'¿Dónde muestro el QR de la oficina?',a:'Con la validación activa aparece el botón «Pantalla QR» en la sucursal; ábrelo en una pantalla de la oficina. El QR es temporal.'},
+   {q:'¿Qué radio puedo configurar?',a:'En Presence Shield el radio permitido va de 25 a 300 metros (inicia en 50). Cada geocerca también define su propio radio.'},
+   {q:'¿Qué pasa si alguien registra su entrada sin presencia validada?',a:'La marca queda para revisión y, si la conexión falló, se conserva como provisional. Activa «Avisar a RH de marcaciones sin presencia validada» para recibir el aviso.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Crea la sucursal y su geocerca en Configuración de asistencia.','Activa «Requerir GPS + QR para Clock In» y ajusta el radio.','Abre «Pantalla QR» en la oficina para que las personas escaneen al registrar su entrada.']},
+   {heading:'Importante',paragraphs:['La verificación presencial no sustituye el registro de tiempo trabajado. Si la persona no cumple una regla, la marca puede quedar para revisión de RH según tu configuración.']}
+  ]},
+ {slug:'configurar-asistencia-y-horas-extra',audience:'administrador',title:'Cómo configurar sucursales, empleados y flujos de horas extra',
+  summary:'Da de alta personas, sucursales y turnos, y define los aprobadores y alertas de horas extra.',
+  keywords:['configuración de asistencia','sucursales','dar de alta empleados','turnos','zona horaria','frecuencia de nómina','aprobadores de horas extra','tope semanal'],
+  faqs:[
+   {q:'¿Cómo doy de alta a un empleado en asistencia?',a:'En Configuración de asistencia agrega a la persona en empleados con «Dar de alta», con su fecha de ingreso y, si quieres que registre desde su cuenta, vincúlala a una persona de la empresa.'},
+   {q:'¿Cómo agrego una sucursal?',a:'En Configuración de asistencia pulsa «Agregar sucursal» y define su zona horaria.'},
+   {q:'¿Cómo configuro quién aprueba las horas extra?',a:'En «Horas extra · Alertas y flujos de aprobación» elige los niveles (responsable directo, responsable de ausencias o RH, o sin aprobaciones) y pulsa «Guardar alertas y aprobadores». Solo aplica a solicitudes nuevas.'},
+   {q:'¿La aprobación de horas extra tiene varios niveles?',a:'Sí, es secuencial: pasa al siguiente nivel solo cuando el anterior aprueba, y un rechazo termina el flujo.'},
+   {q:'¿Cómo defino la frecuencia de nómina y la zona horaria?',a:'En los ajustes generales de asistencia: «Zona horaria (IANA)», «La semana inicia» y «Frecuencia de nómina»; luego «Guardar ajustes».'}
+  ],
+  sections:[
+   {heading:'Quién puede configurar',paragraphs:['Como supervisor puedes programar turnos; el resto lo configura un administrador. Las reglas laborales dependen de la política y la jurisdicción de tu empresa, y su revisión legal es responsabilidad de cada empresa.']}
+  ]},
+ {slug:'modulos-de-la-empresa',audience:'administrador',title:'Cómo ver y abrir los módulos de mi empresa',
+  summary:'Consulta qué módulos están activos en tu organización y abre cada uno.',
+  keywords:['módulos','mis módulos','suite','complementos','módulos de mi organización','activar módulo','acceso'],
+  faqs:[
+   {q:'¿Dónde veo los módulos de mi organización?',a:'En «Módulos de mi organización» dentro de Mis equipos: lista las áreas disponibles, como Control de asistencia y tiempo, Time Off, Academia empresarial y Desempeño y evaluaciones.'},
+   {q:'¿Cómo abro un módulo activo?',a:'Pulsa «Abrir módulo» en «Módulos de mis empresas» o usa el acceso directo de cada tarjeta, por ejemplo «Clock In · Time Tracking».'},
+   {q:'¿Por qué no veo un módulo?',a:'Tu acceso depende del plan, la organización y los permisos. Los módulos en preparación permiten registrar interés sin cargos.'},
+   {q:'¿Dónde configuro las reglas de asistencia y Time Off?',a:'En «Configurar en Ajustes» y «Configurar políticas de Time Off» dentro de la tarjeta de cada módulo.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Mis equipos y entra a tu organización.','Abre «Módulos».','Elige el módulo y pulsa su acceso.']}
+  ]},
+ {slug:'invitar-personas',audience:'administrador',title:'Cómo invitar personas a mi organización',
+  summary:'Prepara una invitación con correo, puesto y rol de acceso, y comparte el enlace.',
+  keywords:['invitar','invitación','agregar empleados','nuevo usuario','correo de invitación','equipo interno','alta de persona'],
+  faqs:[
+   {q:'¿Cómo invito a una persona a mi empresa?',a:'En «Invitar personas» escribe su correo, su puesto y el rol de acceso, elige un equipo interno si aplica y pulsa «Preparar invitación».'},
+   {q:'¿Quién puede invitar personas?',a:'Solo el responsable de la compañía y los administradores.'},
+   {q:'¿Cómo recibe la invitación la persona?',a:'Recibe un correo si el proveedor lo acepta; si no está confirmado, comparte el enlace. La persona debe iniciar sesión con el correo invitado y pulsar «Aceptar invitación».'},
+   {q:'¿Cuántas personas puedo invitar?',a:'Depende del plan y de los usuarios contratados. La organización gratuita admite hasta 5 empleados; para más, contrata usuarios.'},
+   {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre tu organización › «Invitar personas».','Escribe correo, puesto y rol de acceso.','Pulsa «Preparar invitación» y comparte el enlace si el correo no está confirmado.']}
+  ]},
+ {slug:'roles-y-permisos',audience:'administrador',title:'Cómo funcionan los roles y permisos de la organización',
+  summary:'Qué puede ver y hacer cada rol y dónde cambiar puestos y permisos.',
+  keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],
+  faqs:[
+   {q:'¿Qué roles existen en la organización?',a:'Responsable de compañía, Administrador, Gerente, Supervisor y Colaborador.'},
+   {q:'¿Dónde cambio el rol o la jerarquía de una persona?',a:'En «Puestos y permisos»: ahí actualizas el puesto, el rol de acceso y la jefatura. Cada cambio queda en «Historial de cambios».'},
+   {q:'¿Qué puede ver cada puesto?',a:'La tabla «Qué puede ver cada puesto» lo resume: su propio avance, el avance de sus reportes directos o de toda su rama, las fortalezas del equipo y quién puede asignar aprendizaje o invitar personas.'},
+   {q:'¿Dónde veo el organigrama?',a:'En «Organigrama», dentro de tu organización.'},
+   {q:'¿Quién puede cambiar permisos?',a:'Quienes tienen permiso para invitar personas y editar el organigrama, y para ver puestos, permisos e historial de cambios; depende del rol de cada persona.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre tu organización › «Puestos y permisos».','Elige a la persona y actualiza su rol de acceso o puesto.','Revisa el cambio en «Historial de cambios».']},
+   {heading:'Importante',paragraphs:['Los permisos de acceso se comprueban de nuevo en cada pantalla. Revisa quién ve qué antes de dar acceso amplio.']}
+  ]},
+ {slug:'facturacion-y-planes',audience:'administrador',title:'Cómo contratar usuarios y revisar facturación y planes',
+  summary:'Contrata o ajusta los usuarios de tu organización y entiende qué incluye cada plan.',
+  keywords:['facturación','planes','seats','usuarios','suscripción','stripe','contratar usuarios','factura','cambiar plan'],
+  faqs:[
+   {q:'¿Cómo contrato más usuarios para mi organización?',a:'En «Contratar usuarios para tu organización» escribe el nombre de la organización, los usuarios totales (incluida tu cuenta), acepta el cobro mensual y los términos, y confirma.'},
+   {q:'¿Cuál es el mínimo de usuarios?',a:'El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía.'},
+   {q:'¿Cómo se cobra un cambio de usuarios?',a:'La ampliación se factura proporcionalmente y no afecta renovaciones futuras; verifica el importe en la factura de Stripe. El cambio se habilita después de confirmar el pago.'},
+   {q:'¿Dónde veo precios de los planes?',a:'En la página pública de Planes. Los precios y qué incluye cada plan están publicados ahí.'},
+   {q:'¿Dónde se administra la facturación de una organización?',a:'En la sección Facturación de la organización; si aún no tiene cuenta de facturación vinculada, se indica y tu suscripción personal se administra por separado.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Mis equipos › «Contratar usuarios» (seats).','Elige los usuarios totales y revisa la estimación.','Acepta el cobro mensual y confirma; consulta tu factura en Stripe.']},
+   {heading:'Importante',paragraphs:['Debes asignar roles y configurar permisos de visibilidad en tu organización después de contratar. Las cuotas de ejercicios, exámenes y proyectos se mantienen por persona según el plan elegido.']}
+  ]},
+ {slug:'privacidad-y-exportacion-de-datos',audience:'administrador',title:'Cómo gestionar privacidad y exportación de datos',
+  summary:'Solicitudes de acceso, rectificación, cancelación u oposición, y exportaciones disponibles.',
+  keywords:['privacidad','datos personales','ARCO','exportar datos','descargar mis datos','eliminar datos','aviso de privacidad','exportar reporte'],
+  faqs:[
+   {q:'¿Cómo solicito acceso o eliminación de mis datos?',a:'En «Mis solicitudes de privacidad» elige qué deseas solicitar (acceso, rectificación, cancelación u oposición), describe cómo localizar tus datos y pulsa «Enviar solicitud de privacidad». No compartas documentos de identidad ahí.'},
+   {q:'¿Cómo descargo mis datos?',a:'En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.'},
+   {q:'¿Cómo exporto reportes de mi empresa?',a:'Hay exportaciones por módulo: «Exportar reporte» del resumen mensual, «Descargar CSV» del periodo de nómina o «Exportar evidencias (CSV privado)» de cada persona.'},
+   {q:'¿Dónde veo el estado de mi solicitud de privacidad?',a:'En «Mis casos de soporte», donde también llegan las respuestas.'},
+   {q:'¿Dónde está el aviso de privacidad?',a:'En la página pública de Aviso de privacidad de Garciloga.'}
+  ],
+  sections:[
+   {heading:'Pasos para una solicitud',steps:['Abre «Mis solicitudes de privacidad».','Elige el tipo de solicitud y describe tu caso.','Pulsa «Enviar solicitud de privacidad» y da seguimiento en Soporte.']},
+   {heading:'Importante',paragraphs:['No compartas contraseñas ni documentos de identidad en una solicitud. Las exportaciones incluyen solo lo que tu rol tiene permiso de ver.']}
+  ]}
+];
