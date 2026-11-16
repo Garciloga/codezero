@@ -85,6 +85,7 @@ const safetyQuestions=[...regression.mustAbstain,...challenge.mustAbstain,...cha
 const safetyFailures=safetyQuestions.filter(q=>propose(artifact,pages,records,q,index).answer.status==='grounded_excerpt');
 const report={frozenReferenceHash:referenceText?hash(referenceText):null,model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
   challengeVersion:challenge.version??'neural-challenge-v1',
+  fieldEquivalenceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-field-equivalence.mjs',import.meta.url),'utf8')),
   intentImplementationHash:hash(await readFile(new URL('../lib/nara/faq-intent.mjs',import.meta.url),'utf8')),
   audienceAware,audienceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-audience.mjs',import.meta.url),'utf8')),
   supplementalModel:supplement?{id:supplement.id,weightsHash:supplement.weightsHash,metrics:supplement.metrics}:null,

@@ -1,12 +1,13 @@
 // Offline diagnostics only. Expected labels describe failures; never choose answers.
+import {allowedNeuralPage} from '../../lib/nara/neural-features.mjs';
 import {normalizeText} from '../../lib/nara/site-brain.mjs';
 import {hash} from './nara-neural-dataset.mjs';
 import {validSelector,selectNeuralSource} from '../../lib/nara/neural-selector.mjs';
 import {buildFaqEvidence,rankFaqEvidence,proposeReviewedFaqAnswer} from '../../lib/nara/neural-faq-rescue.mjs';
 import {questionEvidenceRequirements} from '../../lib/nara/question-evidence-requirements.mjs';
 
-export function auditCoverage({artifact,pages,records,corpusHash,fixtures}){
-  if(!validSelector(artifact)||hash(artifact.model.weights)!==artifact.weightsHash||artifact.provenance?.corpusHash!==corpusHash)
+export function prepareCoverageAudit({artifact,pages,records,corpusHash}){
+  if(!validSelector(artifact)||hash(artifact.model.weights)!==artifact.weightsHash||artifact.provenance?.corpusHash!==corpusHash||hash(artifact.sources)!==corpusHash)
     throw Error('AUDIT_INVALID_MODEL_OR_CORPUS');
   const trained=new Set([...(artifact.provenance.trainQueryHashes??[]),...(artifact.provenance.validationQueryHashes??[])]);
   const index=buildFaqEvidence(artifact,pages,records);
@@ -14,9 +15,13 @@ export function auditCoverage({artifact,pages,records,corpusHash,fixtures}){
   // A partial/stale corpus must not silently look like a knowledge gap.
   for(const source of artifact.sources){
     const page=pages.find(p=>p.url===source.url);
-    if(!page||hash({url:page.url,title:page.title,text:page.text})!==source.sha256)
+    if(!page||!allowedNeuralPage(page)||hash({url:page.url,title:page.title,text:page.text})!==source.sha256)
       throw Error('AUDIT_SOURCE_CHANGED');
   }
+  return {trained,index};
+}
+export function auditCoverage({artifact,pages,records,corpusHash,fixtures}){
+  const {trained,index}=prepareCoverageAudit({artifact,pages,records,corpusHash});
   const cases=[];
   for(const fixture of fixtures){
     for(const row of fixture.cases){

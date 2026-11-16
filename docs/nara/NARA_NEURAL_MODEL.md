@@ -250,3 +250,13 @@ Los recuentos históricos de «correctas» medían fuentes esperadas, no certifi
 semántica de todas las respuestas. Una referencia congelada protege 172 salidas
 anteriores. No cambia pesos ni runtime. Ver
 [NARA_QUERY_NORMALIZATION_20261116.md](NARA_QUERY_NORMALIZATION_20261116.md).
+
+## Campos equivalentes e informe de revisión
+
+Una excepción acotada de desempate para instrucciones literales compatibles
+recupera la pregunta sobre campos de corrección: 23/24, 12/12 y 6/6 fuentes
+esperadas; 17, 9 y 6 coincidencias de FAQ. Quedan una abstención y nueve extractos
+alternativos pendientes. Se conservan 174 salidas anteriores sin cambiar pesos.
+El comando de cobertura añade --review para presentar los diez casos con fuentes
+y posiciones exactas, sin aprobar o aprender contenido. Ver
+[NARA_FIELD_EQUIVALENCE_20261116.md](NARA_FIELD_EQUIVALENCE_20261116.md).

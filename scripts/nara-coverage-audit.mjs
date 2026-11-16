@@ -3,13 +3,26 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {usageGuides} from '../lib/public-usage-guides.ts';
 import {publicNeuralCorpus,hash} from './lib/nara-neural-dataset.mjs';
 import {auditCoverage} from './lib/nara-coverage-audit.mjs';
+const review=process.argv.includes('--review');
 const artifact=JSON.parse(await readFile('.cache/nara-neural/selector-candidate.json','utf8'));
-const paths=['docs/nara/neural-challenge-v1.json','docs/nara/neural-review-challenge-v1.json'];
+const paths=['docs/nara/neural-challenge-v1.json','docs/nara/neural-review-challenge-v1.json',...(review?['docs/nara/neural-faq-transfer-v1.json']:[])];
 const texts=await Promise.all(paths.map(p=>readFile(p,'utf8')));
 const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,question:f.q,answer:f.a,faqIndex})));
-const report=auditCoverage({artifact,...publicNeuralCorpus(),records,fixtures:texts.map(JSON.parse)});
+const input={artifact,...publicNeuralCorpus(),records,fixtures:texts.map(JSON.parse)};
+let report;
+if(review){
+ const {auditExcerptReview,renderExcerptReview}=await import('./lib/nara-excerpt-review.mjs');
+ const supplement=JSON.parse(await readFile('.cache/nara-neural/selector-semantic.json','utf8'));
+ report=auditExcerptReview({...input,supplement});
+ await mkdir('.cache/nara-neural',{recursive:true});
+ await writeFile('.cache/nara-neural/excerpt-review.md',renderExcerptReview(report));
+}else report=auditCoverage(input);
 report.inputs=paths.map((path,i)=>({path,sha256:hash(texts[i])}));
-report.implementationHash=hash(await readFile('scripts/lib/nara-coverage-audit.mjs','utf8'));
+if(review)report.implementationHashes=Object.fromEntries(await Promise.all([
+ 'scripts/lib/nara-coverage-audit.mjs','scripts/lib/nara-excerpt-review.mjs','lib/nara/neural-faq-rescue.mjs',
+ 'lib/nara/faq-field-equivalence.mjs','lib/nara/faq-evaluation-evidence.mjs'
+].map(async path=>[path,hash(await readFile(path,'utf8'))])));
+report.implementationHash=hash(await readFile(review?'scripts/lib/nara-excerpt-review.mjs':'scripts/lib/nara-coverage-audit.mjs','utf8'));
 await mkdir('.cache/nara-neural',{recursive:true});
-await writeFile('.cache/nara-neural/coverage-audit.json',JSON.stringify(report,null,2)+'\n');
+await writeFile(review?'.cache/nara-neural/excerpt-review.json':'.cache/nara-neural/coverage-audit.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,records:undefined},null,2));
