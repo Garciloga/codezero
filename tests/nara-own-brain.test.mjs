@@ -216,7 +216,7 @@ test('similar questions are grouped and rare ones stay below the report threshol
     {question_text:'donde veo mi recibo de nomina',times_asked:3},{question_text:'pregunta rara solo una vez',times_asked:1}]);
   assert.equal(clusters[0].total,10);assert.equal(clusters[0].variants.length,2);
   const guides=proposeGuideCandidates(clusters,guidePages);
-  assert.ok(guides.every(g=>g.asked>=MIN_REPORT_COUNT),'k-anonymity threshold');
+  assert.ok(guides.every(g=>g.asked>=MIN_REPORT_COUNT),'minimum repetition threshold');
   assert.ok(!guides.some(g=>g.question.includes('rara')));
 });
 test('synonym proposals are verified against the engine and never applied automatically',()=>{

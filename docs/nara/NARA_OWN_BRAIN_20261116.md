@@ -4,6 +4,8 @@
 
 Todo esto vive detrás de `GARCILOGA_NARA_SITE_BRAIN_ENABLED=1`. Con cualquier otro valor la ruta `/api/nara/conocimiento` (y la nueva `/feedback`) responde `404 NOT_FOUND` exactamente como antes.
 
+> Auditoría posterior de Codex y evidencia vigente: [NARA_CODEX_REVIEW_20261116.md](NARA_CODEX_REVIEW_20261116.md).
+
 ## Capas
 
 | Capa | Estado | Qué es |
@@ -36,11 +38,11 @@ Capas de protección, en orden:
 1. `assessNaraInput` y `publicOnlyQuestionSafe` (ya existentes) rechazan contraseñas, claves, tarjetas y preguntas sobre datos de cuenta/empresa **antes** de cualquier búsqueda o escritura.
 2. `redactQuestionForMemory`: correos, UUID, enlaces, códigos tipo RFC/CURP/tokens, números, frases «me llamo / soy …» y palabras con mayúscula que no son vocabulario del producto pasan a marcadores (`xcorreox`, `xnumerox`, `xenlacex`, `xidx`, `xnombrex`); un barrido final elimina cualquier dígito. Si queda poco texto real, no se guarda.
 3. La base de datos rechaza lo que no sea `^[a-z]+( [a-z]+){2,}$` (≤ 140 caracteres), así que ni un bug del servidor puede insertar dígitos, `@` o símbolos.
-4. Los reportes solo muestran frases preguntadas **3+ veces** (anonimato por umbral).
-5. Retención: las preguntas se borran a más tardar **90 días** después de la última vez que se hicieron (`nara_purge_expired_memory`, además de una purga oportunista en cada escritura y la opción `--purge`). Los contadores de votos (sin texto) se conservan 400 días.
-6. Límite de tasa: 30 preguntas / 10 min y 60 votos / 10 min por persona; la clave del límite vive solo en la tabla de rate-limit y nunca llega a lo que Nara aprende. La tabla de memoria tiene tope de 20 000 filas.
+4. Los reportes del propietario solo muestran frases preguntadas **3+ veces**. Es un umbral de evidencia, no k-anonimato ni prueba de personas distintas. El autoconocimiento público no consulta esas frases.
+5. Retención: preguntas desde su primera observación y votos caducan a los **90 días**. Purga determinista en escrituras y tarea diaria preparada si existe `pg_cron`. Sin un programador verificado no se debe activar: una base inactiva no se purga sola. No se aplicó la migración.
+6. Cada voto requiere un comprobante firmado por el servidor para la fuente mostrada, ligado al usuario autenticado, válido 10 minutos y con consumo único durante 24 horas. No contiene el identificador del usuario; la deduplicación vive fuera del aprendizaje. Límite de tasa: 30 preguntas / 10 min y 60 votos / 10 min por persona; la clave del límite vive solo en la tabla de rate-limit y nunca llega a lo que Nara aprende. La tabla de memoria tiene tope de 20 000 filas.
 
-Limitación conocida: un nombre propio escrito todo en minúsculas dentro de una pregunta («pedro») no se puede distinguir de una palabra común. Por eso existen el umbral de 3+ y la retención de 90 días.
+El vocabulario de memoria ahora es cerrado y revisable (`memory-vocabulary.mjs`), derivado de las guías. Los términos desconocidos, incluidos nombres en minúsculas fuera de ese vocabulario, se sustituyen antes de guardar y antes de generar reportes. Esto reduce el aprendizaje de palabras nuevas; no constituye una garantía universal de anonimización semántica. Los nombres que coincidan con palabras comunes siguen siendo ambiguos. Un umbral de repetición no resuelve esa ambigüedad.
 
 ## Propuestas, no autopublicación
 
