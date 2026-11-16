@@ -231,3 +231,11 @@ Un candidato entrenado con variaciones parciales de vectores públicos logra
 respuesta adicional: conserva 21/24, 11/12 y 3/6. La puerta de promoción falla;
 no se sustituyen pesos ni runtime. Ambas recetas son reproducibles byte por byte.
 Ver [NARA_SELECTOR_REGULARIZATION_20261116.md](NARA_SELECTOR_REGULARIZATION_20261116.md).
+
+## Acciones y audiencia: experimento combinado
+
+Una codificación neuronal opcional y comprobaciones de recuperación recuperan
+tres preguntas adicionales: 23/24, 11/12 y 4/6; conservan 134 respuestas literalmente.
+El clasificador empeora su validación global (91/236 frente a 94/236), por lo que
+no reemplaza la referencia ni se integra al runtime. Calidad completa sigue FAIL.
+Ver [NARA_ACTION_AUDIENCE_20261116.md](NARA_ACTION_AUDIENCE_20261116.md).

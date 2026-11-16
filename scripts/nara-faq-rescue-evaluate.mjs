@@ -18,8 +18,10 @@ if(challenge.cases.some(row=>trained.has(hash(normalizeText(row.question)))))thr
 const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,question:f.q,answer:f.a,faqIndex})));
 const index=buildFaqEvidence(artifact,pages,records);
 if(!index)throw Error('RESCUE_INVALID_EVIDENCE');
+const audienceAware=process.argv.includes('--audience');
 const supplementPath=process.argv.find(a=>a.startsWith('--supplement='))?.slice(13);
 const supplement=supplementPath?JSON.parse(await readFile(supplementPath,'utf8')):null;
+if(audienceAware&&!supplement)throw Error('AUDIENCE_REQUIRES_SUPPLEMENTAL_MODEL');
 if(supplement&&(supplement.provenance.corpusHash!==corpusHash||hash(supplement.sources)!==hash(artifact.sources)))throw Error('SUPPLEMENT_CORPUS_CHANGED');
 if(supplement){
  const seen=new Set([...supplement.provenance.trainQueryHashes,...supplement.provenance.validationQueryHashes]);
@@ -33,7 +35,7 @@ if(supplement&&!supplementIndex)throw Error('SUPPLEMENT_INVALID_EVIDENCE');
 const intent=process.argv.includes('--intent')||!!supplement;
 const normalized=process.argv.includes('--normalized')||intent;
 const review=process.argv.includes('--review')||normalized;
-const propose=supplement?((a,p,r,q,i)=>proposeSupplementalFaqAnswer(a,supplement,p,r,q,i,supplementIndex)):intent?proposeIntentFaqAnswer:normalized?proposeNormalizedFaqAnswer:review?proposeReviewedFaqAnswer:proposeFaqRescue;
+const propose=supplement?((a,p,r,q,i)=>proposeSupplementalFaqAnswer(a,supplement,p,r,q,i,supplementIndex,{audienceAware})):intent?proposeIntentFaqAnswer:normalized?proposeNormalizedFaqAnswer:review?proposeReviewedFaqAnswer:proposeFaqRescue;
 const evaluate=cases=>{
   const rows=cases.map(c=>{
     const expected=[c.guide,...(c.alsoAccept??[])].map(slug=>'https://garciloga.com/guias/'+slug);
@@ -77,6 +79,7 @@ const safetyFailures=safetyQuestions.filter(q=>propose(artifact,pages,records,q,
 const report={model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
   challengeVersion:challenge.version??'neural-challenge-v1',
   intentImplementationHash:hash(await readFile(new URL('../lib/nara/faq-intent.mjs',import.meta.url),'utf8')),
+  audienceAware,audienceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-audience.mjs',import.meta.url),'utf8')),
   supplementalModel:supplement?{id:supplement.id,weightsHash:supplement.weightsHash,metrics:supplement.metrics}:null,
   experiment:supplement?'supplemental-neural-selector':intent?'intent-faq-retrieval':normalized?'normalized-faq-retrieval':review?'bounded-answer-review':'abstention-rescue',
   normalizationImplementationHash:hash(await readFile(new URL('../lib/nara/faq-normalization.mjs',import.meta.url),'utf8')),
@@ -92,6 +95,6 @@ report.noRegressionGate=report.challenge.recovered+report.challenge.repaired+rep
 report.supplementPromotionGate=supplement?report.noRegressionGate&&report.challenge.newlyRecovered>0:false;
 report.fullQualityGate=report.noRegressionGate&&report.challenge.wrong===0&&report.challenge.faqMismatch===0&&report.challenge.abstained===0;
 await mkdir('.cache/nara-neural',{recursive:true});
-await writeFile('.cache/nara-neural/'+(supplement?(transfer?'faq-supplement-transfer-evaluation.json':additional?'faq-supplement-additional-evaluation.json':'faq-supplement-evaluation.json'):intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
+await writeFile('.cache/nara-neural/'+(audienceAware?(transfer?'faq-audience-transfer-evaluation.json':additional?'faq-audience-additional-evaluation.json':'faq-audience-evaluation.json'):supplement?(transfer?'faq-supplement-transfer-evaluation.json':additional?'faq-supplement-additional-evaluation.json':'faq-supplement-evaluation.json'):intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,challenge:{...report.challenge,records:undefined},regression:{...report.regression,records:undefined}},null,2));
 if(!report.fullQualityGate)process.exitCode=2;
