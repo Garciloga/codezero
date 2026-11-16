@@ -376,3 +376,87 @@ evaluación nueva de paráfrasis nunca utilizada para ajustar reglas.
 
 Esta rama sigue en borrador: no merge, despliegue, SQL remoto,
 cambios de permisos ni activación neuronal.
+
+## Bloque 7 — revisar 74 candidatas, rescatar 6 y probar lenguaje nuevo
+
+Se revisaron las 74 candidatas del bloque previo con sus extractos
+públicos. En 6 casos había FAQ existentes más apropiadas, pero la
+recuperación general daba un extracto demasiado amplio o incompleto:
+- #44: enlace de recuperación caducado.
+- #61: ubicación del Perfil personal en PC y teléfono.
+- #241: subir archivos personales desde Documentos.
+- #292: quién aprueba una corrección de asistencia.
+- #381: cómo pedir autorización de horas extra.
+- #385: quién autoriza una solicitud de tiempo extra.
+
+Se añadieron reglas de alta precisión que solo devuelven la FAQ literal
+de la guía pública correcta; si la FAQ se retira se abstienen.
+Tests: `tests/nara-bank-faq-recovery.test.mjs`; se actualizó también
+`tests/nara-customer-question-routing-bank.test.mjs` para requerir
+las siete reglas conocidas del banco (incluida #43 ya existente).
+
+Se catalogaron **37 cruces pregunta-fuente adicionales** cuya respuesta
+no demostraba el dato preguntado (p. ej. editar vacaciones pendientes,
+importar calendarios, acceso a la API, reducción de usuarios y canales
+de avisos). El registro negativo de
+`lib/nara/known-mismatched-question-sources.mjs` suma **82** pares
+observados: ningún veto concede información nueva ni se extrapola de
+forma automática a toda paráfrasis. Las pruebas de ese inventario se
+ampliaron a 82 casos.
+
+### Evaluación del banco, aislada (NO independiente ni producción)
+
+| Señal | Resultado |
+|---|---:|
+| Preguntas totales | 1,000 |
+| Extractos candidatos restantes | **37** |
+| Abstenciones | **963** |
+| Citas evidentemente ajenas bloqueadas desde la primera revisión | 96 |
+| Fuente esperada en regresiones existentes | 134/134 |
+| FAQ esperada en challenge usado durante el desarrollo | 24/24 |
+| Preguntas negativas sin respuesta | 8/8 |
+| Correctas certificadas por evaluadores independientes | 0 |
+
+La cola completa se recalculó en
+`docs/nara/customer-1000-triage-20261116.json`: 37 candidatas,
+3 preguntas bloqueadas por alcance, 80 de revisión comercial/interna,
+172 con pista léxica de guía pública y 708 sin guía relacionada clara.
+La clasificación es provisional. No demuestra que una función esté
+implementada y ninguna pista genera respuestas.
+
+### Nuevas paráfrasis: límite real de generalización
+
+Se creó `docs/nara/paraphrase-shadow-v1.json` con **29 preguntas
+nuevas y sin coincidencias literales** con las 1,000 del banco, las
+134 de regresión y las 24 del challenge anterior.
+Es un conjunto redactado por el asistente; **NO es ciego ni revisado
+independientemente**. No se utilizó para ajustar el motor.
+
+Resultado de la prueba aislada del motor actual:
+- **2/29** FAQ exactas esperadas.
+- **6/29** con fuente esperada (de esas, 4 no recuperaron la FAQ).
+- **2/29** con fuente equivocada.
+- **21/29** abstenciones.
+
+Esto demuestra que el 24/24 del challenge de desarrollo refleja
+una muestra conocida y NO prueba comprensión de nuevas redacciones.
+El nuevo script `scripts/nara-paraphrase-shadow-eval.mjs` genera
+el informe en `.cache/nara-paraphrase-shadow-report.json` sin
+entrenamiento ni publicación. Para exigir su cumplimiento manualmente:
+
+```sh
+node scripts/nara-paraphrase-shadow-eval.mjs
+node scripts/nara-paraphrase-shadow-eval.mjs --strict
+node --test tests/nara-bank-faq-recovery.test.mjs tests/nara-known-mismatched-sources.test.mjs tests/nara-paraphrase-shadow.test.mjs
+```
+
+Un prototipo exploratorio de similitud TF-IDF de caracteres sobre las
+287 FAQ públicas, sin integración ni despliegue, obtuvo 4/29 FAQ
+exactas en esas paráfrasis pero mostró tres fuentes incorrectas en
+134 regresiones; **NO se recomienda integrarlo** sin más control
+de calidad y validación humana independiente.
+
+Bloque pendiente: mejorar recuperación con un candidato independiente
+sin sobreajustar el nuevo conjunto y validar en checkout Node,
+sitemap HTTP y sesión real. GitHub Actions sigue sin dar una suite
+usable; PR borrador, SIN merge ni despliegue.
