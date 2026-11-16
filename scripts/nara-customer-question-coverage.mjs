@@ -8,6 +8,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {usageGuides,usageGuideText} from '../lib/public-usage-guides.ts';
 import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
 import {findVerifiedFaqIntent} from '../lib/nara/faq-intent-disambiguation.mjs';
+import {knownMismatchedQuestionSources} from '../lib/nara/known-mismatched-question-sources.mjs';
 import {publicOnlyQuestionSafe} from '../lib/nara/site-question-scope.mjs';
 import {triageCustomerQuestion,summarizeCustomerTriage,triageCsv} from './lib/nara-customer-triage.mjs';
 import {makeReviewRecord,reviewCsv} from './lib/nara-customer-evidence.mjs';
@@ -19,11 +20,21 @@ if(bank.cases?.length!==1000||bank.categories?.length!==50)
 const pages=usageGuides.map(g=>({
  url:'https://garciloga.com/guias/'+g.slug,title:g.title+' · Garciloga',text:usageGuideText(g)
 }));
+const curatedMismatchById=new Map(knownMismatchedQuestionSources.map(({id,sourceUrl,reason})=>[id,{sourceUrl,reason}]));
 const results=[];
 const triageRows=[];
 for(const item of bank.cases){
  const answer=siteAnswerTrained(pages,item.question);
  const row=makeReviewRecord(item,answer,pages);
+ const curated=curatedMismatchById.get(item.id);
+ if(curated){
+  if(answer.status!=='insufficient_evidence')throw Error('CURATED_MISMATCH_STILL_ANSWERED:'+item.id);
+  row.curatedRejectedSource=curated.sourceUrl;
+  row.curatedMismatchReason=curated.reason;
+ }else{
+  row.curatedRejectedSource=null;
+  row.curatedMismatchReason=null;
+ }
  const routed=findVerifiedFaqIntent(pages,item.question);
  row.routeRuleId=routed?.ruleId??null;
  results.push(row);
@@ -42,12 +53,14 @@ const evidenceCount=results.filter(r=>r.retrievalStatus==='grounded_excerpt').le
 const integrityProblems=results.filter(r=>!['verbatim_source_match','not_applicable'].includes(r.sourceIntegrity));
 const routedCases=results.filter(row=>row.routeRuleId!==null);
 const report={
- schemaVersion:3,generatedBy:'nara-customer-question-coverage',
+ schemaVersion:4,generatedBy:'nara-customer-question-coverage',
  basis:'local public guide source code, NOT live garciloga.com',
  interpretation:'A source match is not a correct answer. All 1000 questions require human evaluation.',
  total:results.length,evidenceCandidates:evidenceCount,
  abstentions:results.length-evidenceCount,integrityProblems:integrityProblems.length,
  routedCount:routedCases.length,routedCases:routedCases.map(({id,categoryId,routeRuleId})=>({id,categoryId,routeRuleId})),
+ curatedSourceMismatchCount:curatedMismatchById.size,
+ curatedSourceMismatchIds:[...curatedMismatchById.keys()],
  verifiedCorrect:0,humanReviewed:0,liveWebsiteVerified:false,
  reviewLabels:['correct_with_public_evidence','incorrect_or_misleading','wrong_source',
   'unanswered_with_available_evidence','unsupported_feature','needs_follow_up'],
@@ -67,7 +80,8 @@ writeFileSync(new URL('nara-customer-question-triage.csv',cache),
 console.log(JSON.stringify({
  total:report.total,evidenceCandidates:report.evidenceCandidates,
  abstentions:report.abstentions,integrityProblems:report.integrityProblems,
- routedCount:report.routedCount,triageCounts:triageSummary.counts,
+ routedCount:report.routedCount,curatedSourceMismatchCount:report.curatedSourceMismatchCount,
+ triageCounts:triageSummary.counts,
  humanReviewed:0,verifiedCorrect:0,liveWebsiteVerified:false,
  outputs:['.cache/nara-customer-question-coverage.json',
   '.cache/nara-customer-question-review.csv',
