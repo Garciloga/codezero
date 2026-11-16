@@ -138,5 +138,25 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo mejoro mi organización a un plan de pago?',a:'Pulsa «Mejorar mi organización» o «Conocer planes empresariales». La organización sigue gratuita hasta que se confirme el pago.'},
    {q:'¿Qué incluye la operación básica gratuita?',a:'Incluye sin costo el registro de asistencia y Time Off desde «Abrir Clock In · Time Tracking · Time Off».'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre «Mis organizaciones gratuitas».','Crea una invitación gratuita con el correo de la persona.','Comparte el enlace y revisa «Cupo gratuito».']}]}
+  sections:[{heading:'Pasos',steps:['Abre «Mis organizaciones gratuitas».','Crea una invitación gratuita con el correo de la persona.','Comparte el enlace y revisa «Cupo gratuito».']}]},
+ {slug:'tablero-ejecutivo-bi',audience:'administrador',title:'Cómo leer el tablero ejecutivo de Business Intelligence',
+  summary:'Consulta indicadores reales autorizados de la empresa y distingue una demostración simulada.',
+  keywords:['business intelligence','bi','tablero ejecutivo','uso y adopción','ingresos confirmados','demostración simulada'],
+  faqs:[
+   {q:'¿Dónde veo el tablero ejecutivo?',a:'En «Business Intelligence · Tablero ejecutivo» de tu organización.'},
+   {q:'¿Cómo sé si los datos son reales o simulados?',a:'Verás «Datos reales autorizados» (fuente real autorizada) o «Demostración simulada» con el aviso «todos los valores son simulados».'},
+   {q:'¿Por qué no aparecen indicadores?',a:'Si los indicadores reales no están disponibles, el tablero lo indica y no los sustituye por cifras simuladas; muestra un código de diagnóstico para Soporte.'},
+   {q:'¿Cómo filtro el tablero?',a:'Elige tus filtros y pulsa «Aplicar filtros». Los cortes desactualizados se marcan como tales.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]},
+ {slug:'business-operations',audience:'administrador',title:'Cómo usar Business Operations',
+  summary:'Procesos, transferencias, conocimiento, continuidad y Team Pulse de tu organización.',
+  keywords:['business operations','procesos','transferencias','team pulse','base de conocimiento','tareas vencidas','business intelligence módulos'],
+  faqs:[
+   {q:'¿Qué incluye Business Operations?',a:'Transferencias entre áreas y responsables, procesos, tareas y aprobaciones, procedimientos y guías, continuidad operativa y Team Pulse.'},
+   {q:'¿Qué muestra Team Pulse?',a:'La carga operativa del equipo y alertas como carga por encima del umbral, ausencia registrada con tareas abiertas y tareas bloqueadas.'},
+   {q:'¿Qué hago con los artículos obsoletos?',a:'En el resumen aparecen «Artículos por revisar (obsoletos)» para actualizarlos.'},
+   {q:'¿Qué módulos de inteligencia empresarial hay?',a:'Customer Health, Talent Match, Process Intelligence, comentarios voluntarios y Business Services. Usan solo tareas y registros reales; no inventan puntuaciones.'}
+  ],
+  sections:[{heading:'Importante',paragraphs:['Su disponibilidad depende de los módulos que tu organización tenga habilitados.']}]}
 ];

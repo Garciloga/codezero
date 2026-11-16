@@ -274,5 +274,26 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Qué datos guarda la encuesta?',a:'Tus dos calificaciones, tu usuario, la empresa seleccionada, la fecha y tu aceptación; no solicita comentarios libres ni datos de contacto.'},
    {q:'¿Puedo responder más de una vez por trimestre?',a:'No. Si ya existe una respuesta de este trimestre puedes retirarla.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre la evaluación trimestral de experiencia.','Elige tus calificaciones y acepta el registro.','Pulsa «Enviar mi opinión».']}]}
+  sections:[{heading:'Pasos',steps:['Abre la evaluación trimestral de experiencia.','Elige tus calificaciones y acepta el registro.','Pulsa «Enviar mi opinión».']}]},
+ {slug:'panel-principal',audience:'empleado',title:'Cómo usar mi panel principal',
+  summary:'Qué encuentras en Inicio según tu rol: asistencia, rutas, evidencias y vistas de equipo o empresa.',
+  keywords:['inicio','panel','home','clock in','resumen del equipo','resumen de la empresa','mis rutas'],
+  faqs:[
+   {q:'¿Qué veo en Inicio?',a:'Tus herramientas de desarrollo según tu rol: por ejemplo «Mis rutas», «Mis evidencias», «Logros compartibles», «Desarrollo integral» y el «Radar de futuro profesional».'},
+   {q:'¿Cómo registro mi entrada desde Inicio?',a:'Con el widget «Clock In · Time Tracking», si tu empresa activó el registro de jornada y tienes una ficha de empleado activa.'},
+   {q:'¿Por qué no aparece mi contador de horas en Inicio?',a:'El contador aparece al habilitar el registro de jornada para tu cuenta y empresa; no se muestran horas simuladas. Si ves «Solo consulta», tu administrador desactivó el registro y las modificaciones.'},
+   {q:'¿Qué ve un manager en Inicio?',a:'Un «Resumen del equipo»: avance promedio, actividades pendientes, «Semáforo del equipo», «Mapa de calor de brechas» y los botones «Asignar aprendizaje» y «Reporte mensual».'},
+   {q:'¿Qué ve el administrador de la empresa en Inicio?',a:'Un «Resumen de la empresa»: avance promedio, competencias medidas, «Avance por puesto», «Accesos rápidos» y botones como «Invitar personas» y «Exportar reporte».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre Inicio.','Usa las tarjetas de tu rol para entrar a cada herramienta.','Si tu empresa activó el registro de jornada, marca tu entrada desde el widget de Clock In.']}]},
+ {slug:'centro-de-recursos',audience:'empleado',title:'Cómo buscar en el Centro de recursos profesionales',
+  summary:'Busca recursos de Garciloga por tema y categoría y ábrelos desde un solo lugar.',
+  keywords:['recursos','centro de recursos','buscar recursos','categoría','catálogo editorial'],
+  faqs:[
+   {q:'¿Cómo busco un recurso?',a:'En «Centro de recursos profesionales» escribe en «Buscar recursos», elige una «Categoría» y pulsa «Buscar». Usa «Limpiar» para empezar de nuevo.'},
+   {q:'¿Qué categorías de recursos hay?',a:'Todas, Aprendizaje, Carrera, Comunidad y Ayuda.'},
+   {q:'¿Cómo abro un recurso?',a:'Pulsa «Abrir recurso». Algunos requieren sesión, plan o habilitación; cada recurso indica su acceso.'},
+   {q:'¿El buscador revisa mis documentos privados?',a:'No. Examina únicamente el catálogo editorial, nunca documentos privados, y cada recurso conserva sus permisos y límites de plan.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el Centro de recursos profesionales.','Escribe tu búsqueda y elige la categoría.','Pulsa «Abrir recurso».']}]}
 ];

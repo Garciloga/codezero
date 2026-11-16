@@ -290,5 +290,37 @@ export const learningGuides:UsageGuide[]=[
    {q:'¿Qué incluye Desarrollo profesional?',a:'Tu onboarding, el playbook de tu puesto, tus siguientes pasos de carrera y la evidencia que puedes mostrar, calculados con tu práctica real. También hay Movilidad interna.'},
    {q:'¿Mis resultados son públicos?',a:'No. Son privados y no equivalen a un título, certificado ni evaluación laboral.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Desarrollo integral.','Elige una herramienta y pulsa «Abrir módulo».']}]}
+  sections:[{heading:'Pasos',steps:['Abre Desarrollo integral.','Elige una herramienta y pulsa «Abrir módulo».']}]},
+ {slug:'skillproof-verificable',audience:'aprendizaje',title:'Cómo solicitar y compartir una SkillProof verificable',
+  summary:'Convierte evidencias validadas en una prueba revisada por otra persona y compártela con enlaces que caducan.',
+  keywords:['skillproof','prueba verificable','enlace de verificación','revocar enlace','solicitar revisión'],
+  faqs:[
+   {q:'¿Qué es una SkillProof?',a:'Es una validación humana de evidencias de aprendizaje, revisada por una persona independiente. No es una certificación formal ni una simulación.'},
+   {q:'¿Cómo solicito una SkillProof?',a:'En «Competencias que puedes solicitar» elige la competencia y pulsa «Solicitar revisión». Requiere al menos 2 evidencias validadas por otra persona, de casos distintos.'},
+   {q:'¿Cómo comparto mi SkillProof?',a:'Una vez validada, pulsa «Crear enlace para compartir» y copia el enlace en ese momento: por seguridad no vuelve a mostrarse. Hay máximo 5 enlaces activos por SkillProof.'},
+   {q:'¿Cómo retiro un enlace de SkillProof?',a:'En «Enlaces» pulsa «Revocar enlace». Los enlaces también caducan solos.'},
+   {q:'¿Cómo reviso las SkillProof de mi equipo?',a:'En «Revisiones pendientes de tu equipo» elige «Aprobar» o «No aprobar» con un motivo. No puedes aprobar evidencias que tú mismo revisaste.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre SkillProof (disponible cuando perteneces a una organización).','Solicita revisión de una competencia elegible.','Cuando esté validada, crea un enlace para compartir.']}]},
+ {slug:'decisiones-profesionales-faro',audience:'aprendizaje',title:'Cómo resolver el caso Decisiones profesionales · Faro',
+  summary:'Ocho retos con restricciones reales: decide, justifica y guarda tu entrega para revisión humana.',
+  keywords:['decisiones profesionales','faro','evaluación avanzada','reto','entrega para revisión','caso sintético'],
+  faqs:[
+   {q:'¿Qué es Decisiones profesionales · Faro?',a:'Ocho retos con restricciones reales, alternativas defendibles y consecuencias, en un caso sintético. Debes fundamentar con datos, reconocer costos y definir cómo verificar el resultado.'},
+   {q:'¿Cómo avanzo al siguiente reto?',a:'Elige tu estrategia, escribe tus hechos, el costo de la alternativa y la verificación, pulsa «Confirmar decisión» y luego «Continuar al siguiente reto».'},
+   {q:'¿Cómo guardo mi entrega?',a:'Al final pulsa «Guardar entrega para revisión». Debes aceptar compartirla con los revisores autorizados de tu compañía.'},
+   {q:'¿Me dan una calificación o certificado al terminar?',a:'No automáticamente. La puntuación de opciones no califica tu razonamiento escrito: un manager o supervisor autorizado debe validar las competencias.'},
+   {q:'¿Puedo reiniciar el caso?',a:'Sí, con «Reiniciar caso». No escribas datos de clientes reales.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el caso desde tus cursos.','Resuelve cada reto con su justificación.','Guarda la entrega para revisión humana.']}]},
+ {slug:'dashboard-ruta-de-aprendizaje',audience:'aprendizaje',title:'Cómo leer mi panel de ruta de aprendizaje',
+  summary:'Consulta tu avance por niveles, tus competencias, tu diploma y tu certificación.',
+  keywords:['dashboard','mi ruta','mapa de carrera','mis competencias','ruta técnica','niveles','certificación'],
+  faqs:[
+   {q:'¿Dónde veo cómo voy en mi ruta?',a:'En el panel «Así vas en tu ruta», con tu avance por niveles, «Mapa de carrera» y «Mis competencias».'},
+   {q:'¿Cómo entro a un nivel?',a:'Pulsa «Entrar al nivel» (o «Repasar nivel» si ya lo completaste). Si ves «Requiere plan», ese nivel depende de tu plan.'},
+   {q:'¿Qué pasa cuando completo los 15 niveles?',a:'Al completar los 15 niveles y aprobar la evaluación final, el panel muestra «Tu certificación Garciloga está disponible» con el botón «Ver certificado».'},
+   {q:'¿Cómo veo el estado de mi suscripción o pago?',a:'El panel avisa si el checkout está en verificación, si hubo un problema con tu último pago o si tu suscripción está programada para cancelarse.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu panel de ruta.','Revisa tus niveles y el diploma del bloque.','Pulsa «Entrar al nivel» para continuar.']}]}
 ];

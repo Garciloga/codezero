@@ -205,7 +205,10 @@
   },
   {
    "question": "¿Dónde veo mi ruta de aprendizaje?",
-   "guide": "ruta-por-puesto"
+   "guide": "ruta-por-puesto",
+   "alsoAccept": [
+    "dashboard-ruta-de-aprendizaje"
+   ]
   },
   {
    "question": "¿Cómo cambio de puesto en mi formación?",
@@ -597,6 +600,50 @@
   {
    "question": "¿Cómo invito a alguien a mi organización gratuita?",
    "guide": "organizacion-gratuita"
+  },
+  {
+   "question": "¿Qué veo en Inicio?",
+   "guide": "panel-principal"
+  },
+  {
+   "question": "¿Cómo busco un recurso?",
+   "guide": "centro-de-recursos"
+  },
+  {
+   "question": "¿Qué es una SkillProof?",
+   "guide": "skillproof-verificable"
+  },
+  {
+   "question": "¿Cómo comparto mi SkillProof?",
+   "guide": "skillproof-verificable"
+  },
+  {
+   "question": "¿Qué es Decisiones profesionales · Faro?",
+   "guide": "decisiones-profesionales-faro"
+  },
+  {
+   "question": "¿Dónde veo cómo voy en mi ruta?",
+   "guide": "dashboard-ruta-de-aprendizaje"
+  },
+  {
+   "question": "¿Qué muestra el Centro de impacto?",
+   "guide": "centro-de-impacto"
+  },
+  {
+   "question": "¿Cómo uso el simulador de talento?",
+   "guide": "centro-de-impacto"
+  },
+  {
+   "question": "¿Qué indicadores muestra la Analítica?",
+   "guide": "analitica-orbit"
+  },
+  {
+   "question": "¿Cómo sé si los datos del tablero son reales o simulados?",
+   "guide": "tablero-ejecutivo-bi"
+  },
+  {
+   "question": "¿Qué muestra Team Pulse?",
+   "guide": "business-operations"
   }
  ],
  "mustAbstain": [

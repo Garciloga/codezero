@@ -126,5 +126,26 @@ export const leaderGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Los tres puntos de revisión',steps:['Revisa evidencias actuales, elige un objetivo y registra por qué es importante.','Practica decisiones y entrega evidencia propia; solicita revisión cuando corresponda.','Revisa los resultados disponibles y adapta el siguiente plan de desarrollo.']}
-  ]}
+  ]},
+ {slug:'centro-de-impacto',audience:'lider',title:'Cómo leer el Centro de impacto',
+  summary:'Cobertura de competencias y evolución del equipo o la organización, con datos validados y agregados.',
+  keywords:['centro de impacto','cobertura de competencias','mapa de calor','simulador de talento','antes y después','exportar csv'],
+  faqs:[
+   {q:'¿Qué muestra el Centro de impacto?',a:'Cobertura por competencia, mapa de calor por puesto, evolución mensual, áreas que requieren apoyo y comparación de periodos, con datos validados y agregados.'},
+   {q:'¿Por qué dice «Grupo pequeño»?',a:'Los grupos con menos personas del mínimo se ocultan para proteger la privacidad.'},
+   {q:'¿Cómo uso el simulador de talento?',a:'Elige una competencia y las «Personas a capacitar» en el Escenario A o B y pulsa «Simular». Es una proyección hipotética: no modifica datos reales ni se guarda.'},
+   {q:'¿Puedo exportar los datos del impacto?',a:'Sí, con «Exportar CSV (agregados)».'},
+   {q:'¿El Centro de impacto mide productividad?',a:'No. Usa evidencia validada por una persona autorizada y no mide productividad laboral ni retorno financiero.'}
+  ],
+  sections:[{heading:'Quién lo ve',paragraphs:['Líderes y administradores ven vistas agregadas de su equipo u organización; las demás personas ven «Tu impacto personal» con accesos a Mi evolución y Mi carrera.']}]},
+ {slug:'analitica-orbit',audience:'lider',title:'Cómo usar la Analítica de desarrollo',
+  summary:'Avance asignado, actividades completadas, competencias con evidencia y analítica de Prisma por equipo.',
+  keywords:['analítica','analytics','avance asignado','prisma analytics','mapa de decisiones','orbit x'],
+  faqs:[
+   {q:'¿Qué indicadores muestra la Analítica?',a:'Avance asignado, actividades completadas, competencias con evidencia y actividades pendientes, dentro del alcance autorizado de tu rol.'},
+   {q:'¿Por qué dice «Acceso restringido»?',a:'Los datos empresariales solo se muestran a quien tiene el alcance autorizado; las demás personas ven «Mi desarrollo profesional».'},
+   {q:'¿Qué es el Mapa de decisiones del equipo de Prisma?',a:'Muestra únicamente decisiones que cada integrante autorizó compartir con la empresa; si no compartió recorridos, no se muestra nada.'},
+   {q:'¿La Analítica incluye datos de Prisma en las competencias?',a:'No: las competencias con evidencia usan el modelo canónico y no incluyen Prisma.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre Analítica.','Elige la sección y aplica filtros de alcance.','Para Prisma, entra a Prisma Analytics por nivel.']}]}
 ];
