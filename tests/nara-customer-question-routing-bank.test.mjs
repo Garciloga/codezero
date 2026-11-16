@@ -12,11 +12,17 @@ test('1000-question routing drift requires explicit review, never an accidental 
   const result=findVerifiedFaqIntent([],item.question);
   return result?[{id:item.id,categoryId:item.categoryId,ruleId:result.ruleId}]:[];
  });
- // Only this recovery-related query is unambiguously covered by a routed
- // public guide. This is a conservative frozen baseline, not a coverage target.
- assert.deepEqual(routed,[{
-  id:43,categoryId:3,ruleId:'forgot-password-account-recovery'
- }]);
+ // Curated FAQ recovery routes have source text in currently indexed guides.
+ // Adding a route requires updating this explicit baseline after independent QA.
+ assert.deepEqual(routed,[
+  {id:43,categoryId:3,ruleId:'forgot-password-account-recovery'},
+  {id:44,categoryId:3,ruleId:'expired-password-reset-link'},
+  {id:61,categoryId:4,ruleId:'find-personal-profile'},
+  {id:241,categoryId:13,ruleId:'where-upload-personal-work-documents'},
+  {id:292,categoryId:15,ruleId:'who-approves-attendance-correction'},
+  {id:381,categoryId:20,ruleId:'how-request-overtime-authorisation'},
+  {id:385,categoryId:20,ruleId:'who-approves-or-rejects-overtime'}
+ ]);
 });
 
 test('ambiguous business rules, alerts and Pocket workflows are not generalized',()=>{
