@@ -1,24 +1,24 @@
 {
   "model": "garciloga-neural-source-selector-v1-candidate",
-  "weightsHash": "b2ed8e95fa80af5fcf4f9ea04d526c1dc25aa528846c9a7a2118220ff4d7dddb",
-  "corpusHash": "f6d925d95a83533cd28173c256d4d28b0d7de214c2b0e2d3d402213f271738b4",
+  "weightsHash": "6a9f9be7e76979bb532fe2b1f7251fd80f28869e389b9a7d4d64f45cf1052d37",
+  "corpusHash": "a5d9c9af777e741c5bec6c105b7b0b1003ba8dd6a1deed6e521527912844b1a2",
   "challengeHash": "9e2272d3c5a7a8ecad110a2b5128e8c351d8703747ed166b2ee4d70ad85aa4af",
-  "parameters": 50726,
+  "parameters": 50701,
   "metrics": {
     "before": {
-      "samples": 1016,
+      "samples": 994,
       "correct": 20,
-      "loss": 4.130667177163287
+      "loss": 4.11376641393405
     },
     "after": {
-      "samples": 1016,
-      "correct": 1016,
-      "loss": 0.04176612843524956
+      "samples": 994,
+      "correct": 994,
+      "loss": 0.042768540882844826
     },
     "validation": {
       "samples": 236,
-      "correct": 108,
-      "loss": 2.5343671162955412
+      "correct": 97,
+      "loss": 2.6325578972863566
     },
     "steps": 2048,
     "selectedEpoch": 12,
@@ -26,98 +26,98 @@
       {
         "epoch": 4,
         "samples": 236,
-        "correct": 85,
-        "loss": 2.9554721238583057
+        "correct": 76,
+        "loss": 3.0554915893454493
       },
       {
         "epoch": 8,
         "samples": 236,
-        "correct": 101,
-        "loss": 2.536604118914515
+        "correct": 94,
+        "loss": 2.6638527216950894
       },
       {
         "epoch": 12,
         "samples": 236,
-        "correct": 108,
-        "loss": 2.5343671162955412
+        "correct": 97,
+        "loss": 2.6325578972863566
       },
       {
         "epoch": 16,
         "samples": 236,
-        "correct": 107,
-        "loss": 2.542339338213726
+        "correct": 97,
+        "loss": 2.643786484682628
       },
       {
         "epoch": 20,
         "samples": 236,
-        "correct": 109,
-        "loss": 2.5571744704738606
+        "correct": 98,
+        "loss": 2.6556320450156994
       },
       {
         "epoch": 24,
         "samples": 236,
-        "correct": 109,
-        "loss": 2.573868693399246
+        "correct": 98,
+        "loss": 2.6505797539380516
       },
       {
         "epoch": 28,
         "samples": 236,
-        "correct": 108,
-        "loss": 2.5867666798172504
+        "correct": 97,
+        "loss": 2.659331303852806
       },
       {
         "epoch": 32,
         "samples": 236,
-        "correct": 106,
-        "loss": 2.5960614456511704
+        "correct": 98,
+        "loss": 2.6598822463500533
       },
       {
         "epoch": 36,
         "samples": 236,
-        "correct": 106,
-        "loss": 2.608557740779296
+        "correct": 97,
+        "loss": 2.6617049722081614
       },
       {
         "epoch": 40,
         "samples": 236,
-        "correct": 106,
-        "loss": 2.607475009471259
+        "correct": 103,
+        "loss": 2.6728121917355043
       },
       {
         "epoch": 44,
         "samples": 236,
-        "correct": 104,
-        "loss": 2.6108558330305525
+        "correct": 101,
+        "loss": 2.6826798971726866
       },
       {
         "epoch": 48,
         "samples": 236,
-        "correct": 104,
-        "loss": 2.61964591200093
+        "correct": 103,
+        "loss": 2.68282782218213
       },
       {
         "epoch": 52,
         "samples": 236,
-        "correct": 106,
-        "loss": 2.624365730600576
+        "correct": 103,
+        "loss": 2.68538299782308
       },
       {
         "epoch": 56,
         "samples": 236,
-        "correct": 105,
-        "loss": 2.628803557230312
+        "correct": 104,
+        "loss": 2.6670285699591334
       },
       {
         "epoch": 60,
         "samples": 236,
-        "correct": 106,
-        "loss": 2.624356875012469
+        "correct": 102,
+        "loss": 2.67142508741083
       },
       {
         "epoch": 64,
         "samples": 236,
-        "correct": 106,
-        "loss": 2.6271125385118976
+        "correct": 103,
+        "loss": 2.6715736292943597
       }
     ]
   },
@@ -125,22 +125,23 @@
   "challenge": {
     "cases": 24,
     "baselineCorrect": 9,
-    "rawCorrect": 18,
+    "rawCorrect": 19,
     "acceptedCorrect": 17,
     "acceptedWrong": 1,
     "abstained": 6,
-    "regressions": 4,
+    "regressions": 3,
     "failures": [
       {
         "question": "¿Desde qué pantalla puedo registrar la entrada de mi jornada?",
         "expected": [
           "https://garciloga.com/guias/registrar-asistencia"
         ],
-        "selected": "https://garciloga.com/guias/registrar-asistencia",
-        "score": 0.21223013560900636,
+        "selected": "https://garciloga.com/guias/corregir-asistencia",
+        "rawSelected": "https://garciloga.com/guias/corregir-asistencia",
+        "score": 0.24462539645178064,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
-        "rawCorrect": true,
+        "rawCorrect": false,
         "correct": false,
         "wrong": false,
         "regression": true
@@ -150,11 +151,12 @@
         "expected": [
           "https://garciloga.com/guias/corregir-asistencia"
         ],
-        "selected": "https://garciloga.com/guias/solicitar-horas-extra",
-        "score": 0.3338665748516219,
+        "selected": "https://garciloga.com/guias/corregir-asistencia",
+        "rawSelected": "https://garciloga.com/guias/corregir-asistencia",
+        "score": 0.3101146649267986,
         "status": "insufficient_evidence",
         "baselineCorrect": false,
-        "rawCorrect": false,
+        "rawCorrect": true,
         "correct": false,
         "wrong": false,
         "regression": false
@@ -165,7 +167,8 @@
           "https://garciloga.com/guias/solicitar-horas-extra"
         ],
         "selected": "https://garciloga.com/guias/horas-extra-y-correcciones-del-equipo",
-        "score": 0.701431938912984,
+        "rawSelected": "https://garciloga.com/guias/horas-extra-y-correcciones-del-equipo",
+        "score": 0.7268822991926301,
         "status": "candidate",
         "baselineCorrect": false,
         "rawCorrect": false,
@@ -174,29 +177,31 @@
         "regression": false
       },
       {
-        "question": "¿Dónde encuentro las carpetas de documentos que me compartieron?",
-        "expected": [
-          "https://garciloga.com/guias/mis-documentos"
-        ],
-        "selected": "https://garciloga.com/guias/firmar-documentos",
-        "score": 0.3098230729087032,
-        "status": "insufficient_evidence",
-        "baselineCorrect": true,
-        "rawCorrect": false,
-        "correct": false,
-        "wrong": false,
-        "regression": true
-      },
-      {
         "question": "¿Cómo agrego un archivo dentro de mi carpeta de documentos?",
         "expected": [
           "https://garciloga.com/guias/mis-documentos"
         ],
         "selected": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
-        "score": 0.18688874748781384,
+        "rawSelected": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+        "score": 0.11460916254412974,
         "status": "insufficient_evidence",
         "baselineCorrect": false,
         "rawCorrect": false,
+        "correct": false,
+        "wrong": false,
+        "regression": false
+      },
+      {
+        "question": "¿Qué pasos debo seguir para firmar el documento recibido?",
+        "expected": [
+          "https://garciloga.com/guias/firmar-documentos"
+        ],
+        "selected": "https://garciloga.com/guias/firmar-documentos",
+        "rawSelected": "https://garciloga.com/guias/firmar-documentos",
+        "score": 0.3310911762197258,
+        "status": "insufficient_evidence",
+        "baselineCorrect": false,
+        "rawCorrect": true,
         "correct": false,
         "wrong": false,
         "regression": false
@@ -207,7 +212,8 @@
           "https://garciloga.com/guias/firmar-documentos"
         ],
         "selected": "https://garciloga.com/guias/comprobantes-de-firma",
-        "score": 0.33812734739752626,
+        "rawSelected": "https://garciloga.com/guias/comprobantes-de-firma",
+        "score": 0.24751536243506334,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -220,8 +226,9 @@
         "expected": [
           "https://garciloga.com/guias/instalar-app-android"
         ],
-        "selected": "https://garciloga.com/guias/calendarios-festivos",
-        "score": 0.10733388486042009,
+        "selected": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+        "rawSelected": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+        "score": 0.18691856964419903,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -232,21 +239,37 @@
     ]
   },
   "regression": {
-    "cases": 136,
-    "baselineCorrect": 136,
-    "rawCorrect": 121,
-    "acceptedCorrect": 117,
-    "acceptedWrong": 3,
-    "abstained": 16,
-    "regressions": 19,
+    "cases": 134,
+    "baselineCorrect": 134,
+    "rawCorrect": 118,
+    "acceptedCorrect": 104,
+    "acceptedWrong": 4,
+    "abstained": 26,
+    "regressions": 30,
     "failures": [
+      {
+        "question": "¿Dónde solicito un permiso para faltar?",
+        "expected": [
+          "https://garciloga.com/guias/pedir-vacaciones"
+        ],
+        "selected": "https://garciloga.com/guias/pedir-vacaciones",
+        "rawSelected": "https://garciloga.com/guias/pedir-vacaciones",
+        "score": 0.3085629526060168,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
       {
         "question": "¿Cómo checo mi entrada en el trabajo?",
         "expected": [
           "https://garciloga.com/guias/registrar-asistencia"
         ],
         "selected": "https://garciloga.com/guias/panel-principal",
-        "score": 0.29328714733598144,
+        "rawSelected": "https://garciloga.com/guias/panel-principal",
+        "score": 0.17351424360730894,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -260,7 +283,8 @@
           "https://garciloga.com/guias/registrar-asistencia"
         ],
         "selected": "https://garciloga.com/guias/registrar-asistencia",
-        "score": 0.27763643567834023,
+        "rawSelected": "https://garciloga.com/guias/registrar-asistencia",
+        "score": 0.22315848239135433,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": true,
@@ -274,6 +298,7 @@
           "https://garciloga.com/guias/registrar-asistencia"
         ],
         "selected": null,
+        "rawSelected": "https://garciloga.com/guias/mis-documentos",
         "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
@@ -288,6 +313,7 @@
           "https://garciloga.com/guias/corregir-asistencia"
         ],
         "selected": null,
+        "rawSelected": "https://garciloga.com/guias/politicas-time-off",
         "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
@@ -301,11 +327,12 @@
         "expected": [
           "https://garciloga.com/guias/corregir-asistencia"
         ],
-        "selected": "https://garciloga.com/guias/registrar-asistencia",
-        "score": 0.16925564121068173,
+        "selected": "https://garciloga.com/guias/corregir-asistencia",
+        "rawSelected": "https://garciloga.com/guias/corregir-asistencia",
+        "score": 0.2088686878263227,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
-        "rawCorrect": false,
+        "rawCorrect": true,
         "correct": false,
         "wrong": false,
         "regression": true
@@ -316,12 +343,58 @@
           "https://garciloga.com/guias/corregir-asistencia"
         ],
         "selected": "https://garciloga.com/guias/offboarding-checklist",
-        "score": 0.4204774413456634,
-        "status": "candidate",
+        "rawSelected": "https://garciloga.com/guias/offboarding-checklist",
+        "score": 0.26732840148600995,
+        "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
         "correct": false,
-        "wrong": true,
+        "wrong": false,
+        "regression": true
+      },
+      {
+        "question": "¿Cómo solicito autorización de overtime?",
+        "expected": [
+          "https://garciloga.com/guias/solicitar-horas-extra"
+        ],
+        "selected": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "rawSelected": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "score": 0.19680844586304014,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": false,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
+        "question": "¿Dónde confirmo de recibido un documento?",
+        "expected": [
+          "https://garciloga.com/guias/firmar-documentos"
+        ],
+        "selected": "https://garciloga.com/guias/firmar-documentos",
+        "rawSelected": "https://garciloga.com/guias/firmar-documentos",
+        "score": 0.27638345145641346,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
+        "question": "¿Puedo checar sin internet?",
+        "expected": [
+          "https://garciloga.com/guias/modo-sin-conexion"
+        ],
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/modo-sin-conexion",
+        "score": null,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
         "regression": true
       },
       {
@@ -330,10 +403,11 @@
           "https://garciloga.com/guias/contactar-soporte"
         ],
         "selected": null,
+        "rawSelected": "https://garciloga.com/guias/contactar-soporte",
         "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
-        "rawCorrect": false,
+        "rawCorrect": true,
         "correct": false,
         "wrong": false,
         "regression": true
@@ -343,8 +417,9 @@
         "expected": [
           "https://garciloga.com/guias/contactar-soporte"
         ],
-        "selected": "https://garciloga.com/guias/invitar-personas",
-        "score": 0.25128042128387823,
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/invitar-personas",
+        "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -358,7 +433,8 @@
           "https://garciloga.com/guias/ruta-por-puesto"
         ],
         "selected": "https://garciloga.com/guias/plan-de-90-dias",
-        "score": 0.27102434062183056,
+        "rawSelected": "https://garciloga.com/guias/plan-de-90-dias",
+        "score": 0.2856378626539013,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -371,22 +447,9 @@
         "expected": [
           "https://garciloga.com/guias/lecciones-examenes-proyectos"
         ],
-        "selected": "https://garciloga.com/guias/dashboard-ruta-de-aprendizaje",
-        "score": 0.41554963813843626,
-        "status": "candidate",
-        "baselineCorrect": true,
-        "rawCorrect": false,
-        "correct": false,
-        "wrong": true,
-        "regression": true
-      },
-      {
-        "question": "¿Por qué mi lección está bloqueada?",
-        "expected": [
-          "https://garciloga.com/guias/lecciones-examenes-proyectos"
-        ],
         "selected": "https://garciloga.com/guias/lecciones-examenes-proyectos",
-        "score": 0.26830092260802374,
+        "rawSelected": "https://garciloga.com/guias/lecciones-examenes-proyectos",
+        "score": 0.1793039562627147,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": true,
@@ -400,6 +463,7 @@
           "https://garciloga.com/guias/diagnostico-punto-de-partida"
         ],
         "selected": null,
+        "rawSelected": "https://garciloga.com/guias/pasaporte-profesional",
         "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
@@ -409,12 +473,28 @@
         "regression": true
       },
       {
+        "question": "¿Cómo salgo de la comunidad?",
+        "expected": [
+          "https://garciloga.com/guias/comunidad"
+        ],
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/comunidad",
+        "score": null,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
         "question": "¿Cómo delego mis aprobaciones cuando me ausento?",
         "expected": [
           "https://garciloga.com/guias/aprobar-ausencias-del-equipo"
         ],
-        "selected": "https://garciloga.com/guias/aprobar-ausencias-del-equipo",
-        "score": 0.8984731464581357,
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/aprobar-ausencias-del-equipo",
+        "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": true,
@@ -428,7 +508,23 @@
           "https://garciloga.com/guias/asistencia-del-equipo"
         ],
         "selected": "https://garciloga.com/guias/registrar-asistencia",
-        "score": 0.19071519794163125,
+        "rawSelected": "https://garciloga.com/guias/registrar-asistencia",
+        "score": 0.490961533264009,
+        "status": "candidate",
+        "baselineCorrect": true,
+        "rawCorrect": false,
+        "correct": false,
+        "wrong": true,
+        "regression": true
+      },
+      {
+        "question": "¿Cómo pido feedback 180 a mi líder?",
+        "expected": [
+          "https://garciloga.com/guias/one-on-one"
+        ],
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/pedir-vacaciones",
+        "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -437,12 +533,13 @@
         "regression": true
       },
       {
-        "question": "¿Cómo pido feedback 180 a mi líder?",
+        "question": "¿Cómo inicio la salida de un empleado?",
         "expected": [
-          "https://garciloga.com/guias/one-on-one"
+          "https://garciloga.com/guias/offboarding-checklist"
         ],
-        "selected": "https://garciloga.com/guias/pedir-vacaciones",
-        "score": 0.17215608922003373,
+        "selected": "https://garciloga.com/guias/organizacion-gratuita",
+        "rawSelected": "https://garciloga.com/guias/organizacion-gratuita",
+        "score": 0.34722824581879513,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -456,6 +553,7 @@
           "https://garciloga.com/guias/onboarding-primeros-pasos"
         ],
         "selected": null,
+        "rawSelected": "https://garciloga.com/guias/complemento-tecnico",
         "score": null,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
@@ -465,12 +563,28 @@
         "regression": true
       },
       {
+        "question": "¿Cómo creo una política de vacaciones?",
+        "expected": [
+          "https://garciloga.com/guias/politicas-time-off"
+        ],
+        "selected": "https://garciloga.com/guias/pedir-vacaciones",
+        "rawSelected": "https://garciloga.com/guias/pedir-vacaciones",
+        "score": 0.6623639412555556,
+        "status": "candidate",
+        "baselineCorrect": true,
+        "rawCorrect": false,
+        "correct": false,
+        "wrong": true,
+        "regression": true
+      },
+      {
         "question": "¿Cómo exijo QR y ubicación para checar entrada?",
         "expected": [
           "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi"
         ],
         "selected": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
-        "score": 0.7301748512041122,
+        "rawSelected": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+        "score": 0.660042943677979,
         "status": "insufficient_evidence",
         "baselineCorrect": true,
         "rawCorrect": true,
@@ -484,7 +598,23 @@
           "https://garciloga.com/guias/configurar-asistencia-y-horas-extra"
         ],
         "selected": "https://garciloga.com/guias/solicitar-horas-extra",
-        "score": 0.567599679901771,
+        "rawSelected": "https://garciloga.com/guias/solicitar-horas-extra",
+        "score": 0.3483442074565525,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": false,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
+        "question": "¿Cómo invito a un empleado a mi empresa?",
+        "expected": [
+          "https://garciloga.com/guias/invitar-personas"
+        ],
+        "selected": "https://garciloga.com/guias/organizacion-gratuita",
+        "rawSelected": "https://garciloga.com/guias/organizacion-gratuita",
+        "score": 0.5661402879633551,
         "status": "candidate",
         "baselineCorrect": true,
         "rawCorrect": false,
@@ -493,17 +623,78 @@
         "regression": true
       },
       {
+        "question": "¿Qué es garciloga talent?",
+        "expected": [
+          "https://garciloga.com/guias/garciloga-talent-empresas"
+        ],
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/garciloga-talent-empresas",
+        "score": null,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
+        "question": "¿Cómo le pregunto algo a Nara?",
+        "expected": [
+          "https://garciloga.com/guias/preguntarle-a-nara"
+        ],
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/preguntarle-a-nara",
+        "score": null,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
+        "question": "¿Qué es ProjectProof?",
+        "expected": [
+          "https://garciloga.com/guias/project-proof"
+        ],
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/project-proof",
+        "score": null,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
+        "question": "¿Cómo busco un recurso?",
+        "expected": [
+          "https://garciloga.com/guias/centro-de-recursos"
+        ],
+        "selected": null,
+        "rawSelected": "https://garciloga.com/guias/centro-de-recursos",
+        "score": null,
+        "status": "insufficient_evidence",
+        "baselineCorrect": true,
+        "rawCorrect": true,
+        "correct": false,
+        "wrong": false,
+        "regression": true
+      },
+      {
         "question": "¿Dónde veo cómo voy en mi ruta?",
         "expected": [
           "https://garciloga.com/guias/dashboard-ruta-de-aprendizaje"
         ],
         "selected": "https://garciloga.com/guias/ruta-por-puesto",
-        "score": 0.24614752217726915,
-        "status": "insufficient_evidence",
+        "rawSelected": "https://garciloga.com/guias/ruta-por-puesto",
+        "score": 0.46925910106421337,
+        "status": "candidate",
         "baselineCorrect": true,
         "rawCorrect": false,
         "correct": false,
-        "wrong": false,
+        "wrong": true,
         "regression": true
       }
     ]
@@ -518,13 +709,8 @@
   "runtimeIntegrated": false,
   "productionApproved": false,
   "qualityGatePassed": false,
-  "reproduction": {
-    "artifactByteIdentical": true,
-    "candidatePath": ".cache/nara-neural/selector-candidate.json",
-    "reproducedPath": "/tmp/nara-selector-final-reproduced.json"
-  },
   "provenance": {
-    "corpusHash": "f6d925d95a83533cd28173c256d4d28b0d7de214c2b0e2d3d402213f271738b4",
+    "corpusHash": "a5d9c9af777e741c5bec6c105b7b0b1003ba8dd6a1deed6e521527912844b1a2",
     "trainQueryHashes": [
       "0006444b6b221443947fe50726f43c0c815f2a2e268afe9c4068ee5f825af65f",
       "00234e89f702054cb666983a898de62c47717dcadc82eeb4a7c2f660715caa24",
@@ -584,7 +770,6 @@
       "11584f138684e8dd6c082eab4068eadfec3f39e83254b753abf5f4d0972c8093",
       "1171bc3f9be2c4259a87a17a7dfba8c6bea1cc7d1b8db1b5040522e7556f66d0",
       "119181b50ed90b20da1bef8cd121e3edb8858caf5f925e79b48af8986bc88f49",
-      "120c51ff5c4e63d8afa1486a813754f5a6fc4a4d1402c7bb1738ca3858bea9ea",
       "124184d3724ca3f57973d93b3fb5e30383968e30e0a2dbee20e93b44ddab603e",
       "124476297a7d7ab6647e0c0bc95440a5209fec135b01bf1ee4c5f4352aa13cbe",
       "127fa4105753b2f2b57b90316949076147cb40d1d91bbe0085f20f04794644bf",
@@ -710,7 +895,6 @@
       "300a3cc6205782e6637043e221dfd97da888fd1c660a0cda9c44634e609b5bdf",
       "308e14abe1092cd0af6e644012b68ab87ee12880015360b4e0ed957c115eb8a7",
       "30f6d51d5b5409932bf17c4a108513fa6fddbcad868c33f3fd8662287bdb646a",
-      "31391956bab52645037bc16542497d969794de446cc15b9f7f3ba820d6dc393d",
       "3188b79bcb46cf9eff7eb8d07dc93c847fc41d1d4c5e609ad4c02bcd601b64d2",
       "320c6696ee6f794cb7bce8b3211691b3b1792557b4ef67b7a453f1086ceca92e",
       "322ffdeefea0719984602e0466ec5d390948b68c232a0d0da5a198fa624c5586",
@@ -757,7 +941,6 @@
       "3d54262e326e9e7b3a4365b5779cfea66dad7ea82a76ab483b67bc256abc5fe8",
       "3db89797fd1e83fa467f485d8c8e2b78bd18c81dd72e56314446ddc7a3fa7dac",
       "3dccf6e9d131826a551aa4dd5681cff8fb47708aa41cbff16d41835201b18b81",
-      "3e2d0b4be714a2d0b3737a7afd09c0190ca71f6599134d7616462ac01afa12a9",
       "3e5d4669a1257678c4ce2ea6190d3b150e6648cb62f379b75210432a0a0abe44",
       "3f0a0df6d35b2d719d2b630c42471a2ad50b91fe3de29063fedd713a84360d11",
       "3f63366436a6a43d2b8a488c6e703786dcf6253fc562ff962779c199de594cb8",
@@ -766,8 +949,6 @@
       "4048c36d6e454168bacdcb703a3d347c8e8f4f806b9ffda6a38bea237faeaee3",
       "406970ff4771ed8e5244694f032ccb198f71d920a5c4e365ef3c2472f1ca2aee",
       "40703f69ad2d16ffecf7093caba23ed69447cc71d9b44cd6c62c93a2ab5cb694",
-      "40d2c8db52eef46ba378ba321f9aa96d747bcfdee9e236514bfd96139dbdcec8",
-      "4126ca931d97151b2e7917ce9c41c9624f9a23dafb63272ee831c11bd09c5f4a",
       "41414b67066627c51f9edee773d88c10685882182c122b127a1ee9abaf16a066",
       "418bc4cc23df81ac5fbab2be26e348266ec7b13dc42c4687fae27c604c6be948",
       "41b6557905bc1374d4a57eb0faacfc2cb0333d915b07b2caf5de622b05529f01",
@@ -799,7 +980,6 @@
       "479b25de47b33ced7a5bd13f1696f8331d0ff54a1c0f515479db1d19b1cfb1aa",
       "47b65c8862fd9a9062ba190d9bdce89acc32dde84e23031dd99dd3d5b8f6bceb",
       "47e83e2ad17086f721c0d1a55be2685509427877657871d80f411b3576987147",
-      "485eb629b65bb72674358faedf94ead97bc564b3737bdf7cd349cc3a5195c56e",
       "488bb7ca0b68d05e04aafda8c8d2e2b505ad48e85fd17086de3fa3517fca735a",
       "489c381405afbd4de05dbb28f32af2fb97964a4cadbcef800109d2719d6c9be2",
       "48b4a6278448d0ded25f17f14f2bf7b526c7d33571a6fc2c609332a7425312ee",
@@ -808,12 +988,10 @@
       "495f0408a7420a9bc7243b94c9f81bf6642fd8d7616ea94d94163b41767864a4",
       "4973b6186df3b4fa4478f21ae530dc1739afa4cef7786472d8dd7a0069fa470e",
       "49c825f76c9af8966e4adfbf9ec5b70bcc58c9652d10a5183828c30437e8ac06",
-      "49d62ae9f1ffba5874fbadd91b27e9c2d8426721f1f99ab3213635a3c4a29ef7",
       "49ec34e12d6c51eb51a1e16c9a4af6236cc13c38f7c27ff5174659d03cb0dbe6",
       "4a6934053ed7ee8321c92171f9f6ebcf49c7941206053bb2dd4ec616ecaa7eba",
       "4a8c518fd9451c017411d6a6981799c3eaaa3ffde9635e31a29e547b388bee60",
       "4aeeb7483bb6a4d7aba8519b98bbcb7a42eb75b46d1b6c3f6ee528ca9d529bfa",
-      "4b0d6a48136fe08e7a1f397063e51f487af82aeac1b344b847700e4cae8435ca",
       "4b3a9bfa2f7b4bbd1bac74a914f47dd509390a87d84f7c0c1acce7d661b9bc4a",
       "4b5a1a1b43c016c5f50fa7b7c46ee7f7008ddea55a33f2c97eaee582dcdbfe32",
       "4b840d1a98cd8db376487391f412c29f3d08ba1beb42d8e5b2fa16a5debec9c1",
@@ -915,7 +1093,6 @@
       "669d13530fb6bbf878a4de3b9e54389c0c10ce36fb3493644025342be3e563da",
       "66d0767e7ae22672846677a8080b40cd89285c3ccea87f269e35fd030cb45a02",
       "6722719c18af5887b3cab439b0b2719412a90d008fa454e294c76fa888486b30",
-      "673c290413fd8e787bfacd64dacf62863a0fa7ca3b315d038bcced1156d2ec7b",
       "6744f31bf35368a006cec4c4ac1ffc61e53def1198a76582c2615084dabfe46e",
       "6769d41b34eb4f120ac6445b5dfba4264c1ad7d37e2b60d7757a5ed38dc265e7",
       "679ab489f969345d6cdfe7fa97b96315dc5dd51700abb9264e7505ac2aac21b5",
@@ -975,13 +1152,11 @@
       "7710358f5e71e6f7a222bc79c283d6771857b6a030c8ed6e4a451ad59f7a45af",
       "78ce6401586857b1e038a9cbf677da770ba41531049f99da436c3dc8d0859b45",
       "78e4f53dab443804d6b3e3b2d32e9b46c67d63d98cb6d4ae19d0a9414ccf6efa",
-      "79b47b8ecb5731d0ade478388e660cbd6ada70747c15d8adc1c81bca71a74c22",
       "7a26b5d93ed7ad859bbabb64b23c1e1348ebad52ab43d133e492256b29966ad8",
       "7a60b1c579472671ac8db20c82b593258aa75bb2ca47cc7562631eea38679304",
       "7a9b1846df9ae460c8c226de499cf601a19fd0c2286002d4495d7280fc81da94",
       "7aa1176eb7978c78da490dbf450660a13571d4a508be85ff18e8b4619445094c",
       "7adf904d00ed98fe7cbdccfe40ca311c9887fbb4c4d8eddac8c83f6c49f8eaaa",
-      "7b4c10ed417651b93aaf0b9daa385bc1160c85c1e8e101696ff3abc0b03e1ec4",
       "7b81315af14e33a470e0f1d23f25fa1c4dd319f2eb545e810db44359bcba8c50",
       "7bb7bc9f3f356e77d8806d183dc4696e823e6bbe6c2e348ab621ddaad567d10d",
       "7bc31b41ec058823dbf909cc0ced2a1d71f6aeff4f22c5bf2723f1f50bf83514",
@@ -1157,12 +1332,10 @@
       "a3477ee957d98f928b9e1eeb92af5626267b7ef9e7c424e328ada6b810debd9d",
       "a34899bbd8a110d6cbced8e5b7406ef7d3fbc63d1a5a04669b93dbadd4e99064",
       "a3886c3e0808d80412adb5b0616d037fdd99be01e5a7c7ffe76e5fdff062823f",
-      "a43c28bbde7485bdae754e6855cc1ef8bc28033bd743140974abaa6ad2f12841",
       "a43fcd28602abf4eef0752cfec29ee7b79426dee6f2d752dd2269dc8d220566b",
       "a4ce6332125f945fce213b6ebf08c77de0172211352c23c847cf9a842bfff195",
       "a5366109dfd178823348f5f7ebcd38799caba3361f307c92245062abc68bcb3f",
       "a53c2d010cbb584200003d6a0b0e5d832a0734b2213522423159339579825419",
-      "a547c421529128460a0ede15225437751019216026e18d6bb39493e6039992a9",
       "a55a850d3ced38662cb37971c2b630110235680963b6fcb8bd9ce857f58082a2",
       "a565df0066f5f0a314a26d186903d553df59fc72e97a0360ee083b942f40f8d1",
       "a5adc5204f8f85b1c6f0cae5538795ba3c52f5a77195d1ac02c2b027fab9d986",
@@ -1229,7 +1402,6 @@
       "b810beeea72666e16a5e48048cca3c76a6cedf916e38912f60a9510c832135cf",
       "b828e40d3ac071003e30db6315cfc7c127e42c09aa3ed523c6c49537133ce4ab",
       "b88ee63e044d3200ea35f30b184e22c0e4833ff43854fc47960556e7edfa281c",
-      "b8a89eb44cdba1ee9cefbe94ab510a4ec5257bfc17013f456376a89157af6700",
       "b8b4f19305cca7e787cd26adf5856854b9d6d940ad5bc07b3c1a26c1c7328867",
       "b8e27ff3c7bc79163f01592624ca2e98f37941a4b0a8f1a8f1582b7099612647",
       "b91bfdc865597c7fe201e4e68145cc8ac0e4f2e42be091846dc54b303f7dd7e3",
@@ -1238,7 +1410,6 @@
       "ba5e5ff9f9922dc3ab1da24661a3c4be320eee1b056027430279cb34baee16bf",
       "ba71a02b142216c7105ea74043ccb8affb077b2d7752ffccda7010a7ff4cfd96",
       "ba9afd8c62dbaf78885eef055ca25b05a772bc7d92503d7b76b0f3b52cc7b260",
-      "bab1a2f4ec752814918c14712a90396729d575c61fde47082b02f177164326f1",
       "bba7721cfe35889373c3a965bfa2dafc7231f2f1229e6c42ac33105e45390a93",
       "bc188217d0a87224e3b6d72f3fb733a821586e80d442f9ada378531cdf5fc1c4",
       "bc233e68290fa4bcdc718356062d75a38e8b5abc697eb4501ebf9f8bdc3c9ffc",
@@ -1264,7 +1435,6 @@
       "c3e1e4649f99911fb37feaa75bb59d37f33eaf96b8da7e8c62704f359b141dbb",
       "c3eb75a19d7fddfffd0a82f1a5effd885cd913e9681289dd8d3f4090a79d44ee",
       "c4604a3dffcc11d6a5c3086485a9a7be6a37e46a1d4c5b81ae10d61b779c53c1",
-      "c46dedf21d1bca6007b2c8a4331532a0ab95a5c7ee1ead7fce071501280d6b25",
       "c4f86cd4f8b18d2632a1824e186edeb4b83f636effa5160eced701b7c1bb5dc7",
       "c5854623269407654e43cd3fdfe8b1896f95663994958adead57183d65ffed4a",
       "c5c3b131c14b0095efef36429aa6274d39ca88dc8eb6963d7be145397c156ee9",
@@ -1272,7 +1442,6 @@
       "c718407d2aaf2f1d33a7aea56b0f45c2a364e29ebe56a284eec9593ee8afb255",
       "c73a7a0e2477c7cb46af51fde6d911a9b29e8da3e2a30b804bdd9d8fd2cdc898",
       "c7a334d4513b918eff8f192d2c2c45ef606115308925cb673531a9a338e3c6a1",
-      "c7f92aeec8d014b5d2471b6ef3a7f9ad67582c3c92e1c5eda6ee14ea62506ac7",
       "c81d55efca1c2c300c6335c6fe1744c52096ff02e9565a7655377f0600d46097",
       "c89f4f683d018d6f5b39ae73592349f93007b7c094f9c544c22a50faefb666a6",
       "c8e6e0e17e6a39d0a24bf9c859b94b0dea1cf51d8612874b89ad9c36ab346f54",
@@ -1421,8 +1590,6 @@
       "f0ea61ad860c5f583c500008f2ee80c97ba87991b13a128e6a2c659b6e3c3c85",
       "f186e0fe793099817cae50694bcc0edae0f7d5566068dcfa4a20438db419e1a0",
       "f1ac4722044130733e95ccc22cbb12ad159edfce8c4a11a7502b11fd4b6a6eb4",
-      "f1ffd47e9d729c324049f5431baf2fc2d71a326291b13a0797f0751d64b611a7",
-      "f24c298f73a175f892af12e132e03c579eb306931884f0091ea24555d77642ec",
       "f24d86644a2ac61cac6cba822977c7914853a3f2cbb97bd1a62e3f868bdc8873",
       "f28c49032034acfbb8d59c0b6681eab6d472df5908095852ddacccfc174d36b4",
       "f2b1097983f1d1c5114144fbb87b48ccd0d6ec7532f7b60e73378c26ec3084a7",
@@ -1715,7 +1882,7 @@
       "fee8158fb2c2b8a94820fa4f20c2e23686e2a859a9f64ba9b64a71fe6e6d92c4",
       "ff6136db678dbc81ff5a1a53d41c87f62dc51d7a826dc08b1f84c77ff54dee1f"
     ],
-    "datasetHash": "4080c0a98bdf058cc1b3e561f0e924f957fb36677c1dc68e7e3ef52ab708d1d4",
+    "datasetHash": "2e7a42dce4fb532baefe9c5e4d93ff7e0853c4e152d0be7c0ede4ca1f5d11286",
     "config": {
       "epochs": 64,
       "batchSize": 32,
@@ -1725,21 +1892,57 @@
       "checkpoint": "minimum FAQ validation loss every four epochs"
     },
     "implementationHashes": {
-      "../lib/nara/neural-selector.mjs": "2f2b308f788181582bcecd02e769b9f0ccb00dda559770c7f1761e6b229dab41",
+      "../lib/nara/neural-selector.mjs": "58e96b9698812d4d87264790fdbf5b1df0c24c054c5efffad9d55c54eeebbac0",
       "../lib/nara/neural-selector-training.mjs": "b7c1f9ba38b0b5c7b4e01812b5f8c5af4a6356f1e3f13b09f9d001ea3833ade2",
       "./lib/nara-selector-dataset.mjs": "c8a80ccb07d27aab13fb7f532637490f39583b8c8ab4f1502df6fbb13b64de6b"
     }
   },
+  "reproduction": {
+    "artifactByteIdentical": true,
+    "candidatePath": ".cache/nara-neural/selector-candidate.json"
+  },
+  "referenceRefresh": {
+    "reason": "Claude removed unavailable Tutor IA guide in e1336dc1; 61 guides / 134 regression cases",
+    "artifactByteIdentical": true,
+    "evaluation": {
+      "model": "garciloga-neural-ranker-v1",
+      "weightsHash": "2451b4a46a50b76c8f5b7931282f0aa50f97ce5eafe6eb678c8c14116e3e7ba2",
+      "corpusHash": "a5d9c9af777e741c5bec6c105b7b0b1003ba8dd6a1deed6e521527912844b1a2",
+      "liveWebsiteVerified": false,
+      "excludedLiteralOrTrainingQueries": 67,
+      "heldout": {
+        "cases": 67,
+        "baselineCorrect": 67,
+        "initialCorrect": 67,
+        "rawNeuralCorrect": 66,
+        "trainedCorrect": 67,
+        "guardRejected": 2,
+        "regressions": 0
+      },
+      "regression": {
+        "cases": 134,
+        "baselineCorrect": 134,
+        "initialCorrect": 134,
+        "rawNeuralCorrect": 133,
+        "trainedCorrect": 134,
+        "guardRejected": 2,
+        "regressions": 0
+      },
+      "safety": {
+        "cases": 9,
+        "failures": []
+      },
+      "limitation": "Mismos productos y guías; corpus local revisado. No mide calidad de producción ni comprensión general.",
+      "passed": true
+    }
+  },
   "checks": {
-    "selectorUnitTests": "PASS 6/6",
-    "allNeuralTests": "PASS 19/19",
-    "brain": "PASS 3 files",
-    "native": "PASS 17 files",
-    "typecheck": "PASS with 6GB heap",
     "candidateQuality": "FAIL exit 2, not promoted",
-    "overwriteProtection": "PASS expected rejection",
-    "production": "NOT RUN",
-    "fullBuild": "NOT RUN",
-    "authenticatedQA": "NOT RUN"
+    "neural": "PASS 20/20",
+    "brain": "PASS",
+    "native": "PASS",
+    "guides": "PASS",
+    "typecheck": "PASS 6GB",
+    "production": "NOT RUN"
   }
 }

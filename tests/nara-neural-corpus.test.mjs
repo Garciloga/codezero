@@ -12,7 +12,7 @@ const cases=JSON.parse(await readFile(new URL('../docs/nara/usage-guide-question
 test('trained artifact matches reviewed corpus, records learning and remains unapproved for production',()=>{
   assert.equal(artifact.provenance.corpusHash,corpusHash,'Guides changed: retrain, evaluate and review a candidate; never silently replace weights.');
   assert.equal(artifact.weightsHash,hash(artifact.model.weights));
-  assert.equal(artifact.metrics.steps,6960);
+  assert.equal(artifact.metrics.steps,Math.ceil(artifact.metrics.trainingBefore.pairs/ artifact.provenance.config.batchSize)*artifact.provenance.config.epochs);
   assert.ok(artifact.metrics.validationAfter.loss<artifact.metrics.validationBefore.loss);
   assert.equal(artifact.restrictions.privateData,false);
   assert.equal(artifact.restrictions.autoPublish,false);

@@ -1,15 +1,15 @@
 {
   "model": "garciloga-neural-ranker-v1",
-  "weightsHash": "038ec9786e6811eebce09ba449a024d5eeedca74e36b4c60a29ef23baf4491cb",
-  "corpusHash": "f6d925d95a83533cd28173c256d4d28b0d7de214c2b0e2d3d402213f271738b4",
+  "weightsHash": "2451b4a46a50b76c8f5b7931282f0aa50f97ce5eafe6eb678c8c14116e3e7ba2",
+  "corpusHash": "a5d9c9af777e741c5bec6c105b7b0b1003ba8dd6a1deed6e521527912844b1a2",
   "liveWebsiteVerified": false,
   "excludedLiteralOrTrainingQueries": 67,
   "heldout": {
-    "cases": 69,
-    "baselineCorrect": 69,
-    "initialCorrect": 69,
-    "rawNeuralCorrect": 68,
-    "trainedCorrect": 69,
+    "cases": 67,
+    "baselineCorrect": 67,
+    "initialCorrect": 67,
+    "rawNeuralCorrect": 66,
+    "trainedCorrect": 67,
     "guardRejected": 2,
     "regressions": 0,
     "rawFailures": [
@@ -27,11 +27,11 @@
     ]
   },
   "regression": {
-    "cases": 136,
-    "baselineCorrect": 136,
-    "initialCorrect": 136,
-    "rawNeuralCorrect": 135,
-    "trainedCorrect": 136,
+    "cases": 134,
+    "baselineCorrect": 134,
+    "initialCorrect": 134,
+    "rawNeuralCorrect": 133,
+    "trainedCorrect": 134,
     "guardRejected": 2,
     "regressions": 0,
     "rawFailures": [
@@ -54,47 +54,5 @@
   },
   "limitation": "Mismos productos y guías; corpus local revisado. No mide calidad de producción ni comprensión general.",
   "passed": true,
-  "trainingMetrics": {
-    "trainingBefore": {
-      "pairs": 2784,
-      "loss": 0.6921863050301483,
-      "correct": 1376,
-      "accuracy": 0.4942528735632184
-    },
-    "trainingAfter": {
-      "pairs": 2784,
-      "loss": 0.00018730956504399277,
-      "correct": 2784,
-      "accuracy": 1
-    },
-    "validationBefore": {
-      "pairs": 720,
-      "loss": 0.6906747269299999,
-      "correct": 358,
-      "accuracy": 0.49722222222222223
-    },
-    "validationAfter": {
-      "pairs": 720,
-      "loss": 8.845940492504333e-05,
-      "correct": 720,
-      "accuracy": 1
-    },
-    "steps": 6960
-  },
-  "reproduction": {
-    "artifactByteIdentical": true,
-    "secondRunOutput": "/tmp/nara-neural-reproduced.json"
-  },
-  "checks": {
-    "neuralTests": "PASS 9/9",
-    "brainTests": "PASS",
-    "nativeTests": "PASS 17 files",
-    "guideTests": "PASS 16 tests",
-    "typecheck": "PASS exit 0 with NODE_OPTIONS=--max-old-space-size=6144",
-    "overwriteProtection": "PASS expected rejection",
-    "productionDeployment": "NOT RUN",
-    "liveSiteEvaluation": "NOT RUN",
-    "fullBuild": "NOT RUN",
-    "fullNpmTest": "NOT RUN"
-  }
+  "corpusRefreshReason": "Tutor IA withdrawn in e1336dc1; 61 guides, no live-site certification or activation"
 }

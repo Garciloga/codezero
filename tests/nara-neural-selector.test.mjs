@@ -55,3 +55,12 @@ test('FAQ validation groups and normalized validation inputs do not enter traini
   const hashes=new Set(data.trainQueryHashes);
   assert.equal(data.validationQueryHashes.some(h=>hashes.has(h)),false);
 });
+test('generic preparation phrases cannot substitute for two known content terms',()=>{
+  const vocabulary=buildSelectorVocabulary(['Como preparo una solicitud','Como preparo mis vacaciones']);
+  const model=initializeSelector(vocabulary.terms.length,2,{hidden:4});model.weights.fill(0);model.weights[model.weights.length-2]=10;
+  const artifact={version:SELECTOR_VERSION,vocabulary,model,sources:['vacaciones','documentos'].map(slug=>({url:'https://garciloga.com/guias/'+slug,sha256:'a'.repeat(64)}))};
+  const question='¿Como preparo una lasaña?';
+  assert.ok(selectorVector(question,vocabulary).known>=2);
+  assert.equal(selectorVector(question,vocabulary).knownContent,1);
+  assert.equal(selectNeuralSource(artifact,question).status,'insufficient_evidence');
+});

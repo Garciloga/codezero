@@ -2,7 +2,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {normalizeText} from '../lib/nara/site-brain.mjs';
-import {selectNeuralSource,validSelector} from '../lib/nara/neural-selector.mjs';
+import {selectNeuralSource,validSelector,selectorVector,selectorForward} from '../lib/nara/neural-selector.mjs';
 import {runNeuralRetrieval} from '../lib/nara/neural-runtime.mjs';
 import {hash,publicNeuralCorpus} from './lib/nara-neural-dataset.mjs';
 const argument=process.argv.find(a=>a.startsWith('--model='));
@@ -24,11 +24,14 @@ const evaluate=cases=>{
     const expected=[c.guide,...(c.alsoAccept??[])].map(s=>'https://garciloga.com/guias/'+s);
     const baseline=runNeuralRetrieval(corpus.pages,c.question).answer;
     const candidate=selectNeuralSource(artifact,c.question),selected=candidate.ranking[0]?.url??null;
+    // Raw classifier performance must not be conflated with rejection-policy output.
+    const raw=selectorForward(artifact.model,selectorVector(c.question,artifact.vocabulary));
+    const rawSelected=artifact.sources[raw.probabilities.indexOf(Math.max(...raw.probabilities))].url;
     const baselineCorrect=baseline.status==='grounded_excerpt'&&expected.includes(baseline.sources[0]?.url);
-    const rawCorrect=expected.includes(selected),accepted=candidate.status==='candidate';
-    return {question:c.question,expected,selected,score:candidate.ranking[0]?.score??null,
-      status:candidate.status,baselineCorrect,rawCorrect,correct:accepted&&rawCorrect,
-      wrong:accepted&&!rawCorrect,regression:baselineCorrect&&!(accepted&&rawCorrect)};
+    const rawCorrect=expected.includes(rawSelected),accepted=candidate.status==='candidate',correct=accepted&&expected.includes(selected);
+    return {question:c.question,expected,selected,rawSelected,score:candidate.ranking[0]?.score??null,
+      status:candidate.status,baselineCorrect,rawCorrect,correct,
+      wrong:accepted&&!correct,regression:baselineCorrect&&!correct};
   });
   return {cases:records.length,baselineCorrect:records.filter(r=>r.baselineCorrect).length,
     rawCorrect:records.filter(r=>r.rawCorrect).length,acceptedCorrect:records.filter(r=>r.correct).length,
