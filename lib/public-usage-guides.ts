@@ -5,10 +5,12 @@
  */
 import type {UsageGuide} from './usage-guides/types.ts';
 import {employeeGuides} from './usage-guides/employee.ts';
+import {learningGuides} from './usage-guides/learning.ts';
 
 export type {UsageGuide,UsageGuideAudience} from './usage-guides/types.ts';
 export const usageGuides:UsageGuide[]=[
- ...employeeGuides
+ ...employeeGuides,
+ ...learningGuides
 ];
 export const usageGuide=(slug:string)=>usageGuides.find(g=>g.slug===slug)??null;
 /** Plain text of a guide page, in the order the public page renders it. */

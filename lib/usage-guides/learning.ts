@@ -1,0 +1,220 @@
+import type {UsageGuide} from './types.ts';
+
+/**
+ * Fase 2 · Aprendizaje. Texto tomado de app/role-training, app/positions, app/courses,
+ * app/learn, app/misiones, app/retos, app/practicar, app/simulator, app/mi-diagnostico,
+ * app/mi-evolucion, app/certificates, app/diplomas, app/portfolio, app/pasaporte,
+ * app/tutor, app/mentoring y app/community.
+ */
+export const learningGuides:UsageGuide[]=[
+ {slug:'ruta-por-puesto',audience:'aprendizaje',title:'Cómo elegir mi puesto y seguir mi ruta de aprendizaje',
+  summary:'Elige tu puesto de aprendizaje, abre el contenido de tu ruta y avanza con actividades.',
+  keywords:['ruta','ruta por puesto','puesto de aprendizaje','formación por puesto','programa','posición','mi ruta'],
+  faqs:[
+   {q:'¿Cómo elijo mi puesto de aprendizaje?',a:'En Formación por puesto abre «Puesto de aprendizaje», elige tu puesto en la lista «Selecciona un puesto» y pulsa «Guardar puesto».'},
+   {q:'¿Qué cambia cuando elijo un puesto?',a:'Define con qué nivel esperado se comparan tus competencias. No cambia tus permisos, tu plan ni tus derechos.'},
+   {q:'¿Dónde veo el contenido y las actividades de mi ruta?',a:'En tu ruta, en «Contenido y actividades de la ruta»: cada nivel enumera sus lecciones y actividades, y marca las que ya completaste.'},
+   {q:'¿Por qué no puedo cambiar de posición?',a:'Si tu equipo te asignó una posición verás «Posición asignada por tu equipo» y las actividades de otras posiciones no están disponibles.'},
+   {q:'¿Cómo envío una actividad de mi ruta para revisión?',a:'Abre la actividad, completa tu entrega y pulsa «Enviar para revisión humana» (proyectos) o «Enviar evaluación» (ejercicios). Si es práctica, usa «Guardar práctica y autoevaluación».'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Formación por puesto.','En «Puesto de aprendizaje» elige tu puesto y pulsa «Guardar puesto».','Abre el contenido de tu ruta y avanza por niveles, lecciones y actividades.']},
+   {heading:'Qué esperar',paragraphs:['Las actividades de tu ruta se revisan según sus reglas; la autoevaluación permanece provisional hasta que una persona la revise. Los planes de tu empresa pueden limitar qué rutas están habilitadas.']}
+  ]},
+ {slug:'cursos-publicados',audience:'aprendizaje',title:'Cómo tomar un curso publicado',
+  summary:'Explora la biblioteca de cursos aprobados, marca tus lecturas y sigue tu avance.',
+  keywords:['cursos','curso','biblioteca','cursos publicados','marcar como leída','avance de lectura','lecciones'],
+  faqs:[
+   {q:'¿Dónde veo los cursos disponibles?',a:'En «Cursos publicados» (biblioteca de aprendizaje). Ahí aparecen los cursos revisados y aprobados por el equipo académico.'},
+   {q:'¿Cómo marco una lección como leída?',a:'Abre el curso, entra a la lección y pulsa «Marcar como leída». Puedes volver a marcarla como pendiente.'},
+   {q:'¿Por qué no puedo abrir una lección?',a:'Algunas lecciones piden completar primero las lecturas requeridas de esa versión del curso («Prerrequisitos de lectura»).'},
+   {q:'¿Quién ve mi avance de lectura?',a:'Tu avance de lectura es privado. Leer un curso no acredita competencias ni emite certificados.'},
+   {q:'¿Dónde está el índice del curso?',a:'En «Índice del curso», dentro de cada curso, con todas sus lecciones.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre «Cursos publicados» y elige un curso.','Revisa el «Índice del curso» y abre la lección que sigue.','Al terminarla pulsa «Marcar como leída».']},
+   {heading:'Cuando algo no carga',paragraphs:['Si el curso cambió de versión o dejó de estar publicado, la pantalla te pide recargar. Si no se pudo guardar tu avance, vuelve a intentarlo.']}
+  ]},
+ {slug:'lecciones-examenes-proyectos',audience:'aprendizaje',title:'Cómo avanzar en lecciones, evaluaciones y proyectos de un nivel',
+  summary:'Estudia cada lección, resuelve actividades, presenta la evaluación y entrega el proyecto de tu nivel.',
+  keywords:['lección','lecciones','nivel','evaluación','examen','proyecto','capstone','actividades','aprobar'],
+  faqs:[
+   {q:'¿Cómo completo una lección?',a:'Cada lección tiene fases: «Estudia el contenido», «Resuelve las actividades», «Aprueba cada actividad» y «Completa y continúa». Al terminar verás «Lección completada».'},
+   {q:'¿Por qué una lección aparece bloqueada?',a:'Porque debes completar primero la lección anterior. La pantalla indica «Completa la lección anterior».'},
+   {q:'¿Cómo presento la evaluación de un nivel?',a:'Abre la evaluación del nivel, resuélvela por tu cuenta y pulsa «Enviar evaluación». Las preguntas y opciones cambian de orden en cada intento y el formulario es válido por dos horas.'},
+   {q:'¿Cómo entrego el proyecto del nivel?',a:'Abre el proyecto, escribe la descripción de tu solución, decisiones técnicas y cómo verificaste que funciona, y pulsa «Enviar proyecto». Si piden cambios usa «Reenviar proyecto».'},
+   {q:'¿Qué hago si alcancé el límite de ejercicios?',a:'Si ves «Alcanzaste el límite mensual de ejercicios de tu plan», espera al siguiente mes o consulta con tu administrador qué plan tiene tu empresa.'}
+  ],
+  sections:[
+   {heading:'Lección por lección',steps:['Estudia el contenido de la lección.','Resuelve las actividades y comprueba lo aprendido.','Aprueba cada actividad y pulsa «Completa y continúa».']},
+   {heading:'Evaluación y proyecto',paragraphs:['Al terminar las lecciones presentas la evaluación del nivel y, si aplica, el proyecto capstone. Tu entrega queda registrada para revisión y puede devolverse con cambios por hacer.']}
+  ]},
+ {slug:'misiones-internas',audience:'aprendizaje',title:'Cómo solicitar y completar una misión',
+  summary:'Solicita misiones de trabajo real dentro de tu organización y genera evidencia con rúbrica.',
+  keywords:['misiones','misión','mercado de misiones','solicitar misión','evidencia','rúbrica','trabajo real'],
+  faqs:[
+   {q:'¿Cómo solicito una misión?',a:'En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».'},
+   {q:'¿Cuántas misiones puedo tener a la vez?',a:'Puedes tener hasta 2 misiones activas a la vez. Completa una para solicitar otra.'},
+   {q:'¿Cómo retiro mi solicitud de misión?',a:'En «Mis solicitudes» pulsa «Retirar solicitud» en la misión que quieras dejar.'},
+   {q:'¿Una misión completada ya es una competencia demostrada?',a:'No. Completarla es actividad; para figurar como validada una persona autorizada debe revisar tu entrega con rúbrica, sin errores críticos y con todas las competencias en 3 o más.'},
+   {q:'¿Por qué no veo el Mercado de misiones?',a:'Aparece cuando perteneces a una organización que lo tiene habilitado. Si tu organización no lo incluye, verás un aviso.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Misiones y revisa las «Misiones abiertas».','Escribe tu motivación y pulsa «Solicitar misión».','Si te eligen, abre el entregable y trabájalo; tu estado aparece en «Mis misiones».']},
+   {heading:'Cómo se evalúa',paragraphs:['La rúbrica de evidencia usa una escala de 0 a 4 con calidad del entregable, cumplimiento del objetivo, aplicación de competencias, impacto demostrado, calidad de la documentación y evidencia verificable. Quien revisa nunca es quien ejecuta. No incluyas datos personales ni de clientes en tus entregas.']}
+  ]},
+ {slug:'banco-de-retos',audience:'aprendizaje',title:'Cómo participar en un reto del Banco de retos',
+  summary:'Acepta invitaciones a retos internos, entrega tu trabajo y recibe reconocimientos.',
+  keywords:['retos','reto','banco de retos','invitación','reto en equipo','reconocimiento','entregable'],
+  faqs:[
+   {q:'¿Cómo acepto un reto?',a:'En el Banco de retos, en «Mis invitaciones», pulsa «Aceptar» en la invitación pendiente. También puedes pulsar «Rechazar» o, ya participando, «Retirarme».'},
+   {q:'¿Dónde veo los retos abiertos?',a:'En el Banco de retos, sección «Retos abiertos». Solo aparecen retos de tu organización.'},
+   {q:'¿Cómo entrego mi trabajo de un reto?',a:'Pulsa «Abrir el entregable»: la entrega y la revisión usan el flujo de la Academia.'},
+   {q:'¿Qué reconocimientos puedo recibir?',a:'Reto completado, Entregable de calidad, Colaboración destacada o Iniciativa. Se muestran en «Reconocimiento recibido».'},
+   {q:'¿Un reto es una bolsa de empleo?',a:'No. Es solo para personas de tu organización y sirve para desarrollar competencias con trabajo real revisado.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre el Banco de retos.','Revisa «Mis invitaciones» y pulsa «Aceptar» en el reto que quieras.','Pulsa «Abrir el entregable», trabaja tu entrega y envíala.']},
+   {heading:'Evidencia',paragraphs:['Solo la evidencia validada por una persona llega a SkillProof. Un reto puede ser individual o en equipo.']}
+  ]},
+ {slug:'practica-guiada',audience:'aprendizaje',title:'Cómo usar la práctica guiada',
+  summary:'Practica decisiones con casos ficticios sin afectar tus evaluaciones.',
+  keywords:['práctica','practicar','práctica guiada','casos ficticios','decisiones','entrenar'],
+  faqs:[
+   {q:'¿Dónde practico decisiones de trabajo?',a:'En «Práctica y decisiones» (Tu espacio de práctica): eliges una situación, pones a prueba tu criterio y descubres qué puedes mejorar.'},
+   {q:'¿La práctica cuenta para mis evaluaciones?',a:'No. La práctica guiada no acredita competencias ni modifica tus evaluaciones; tu progreso en ella es privado.'},
+   {q:'¿Con qué casos puedo practicar?',a:'Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.'},
+   {q:'¿Cómo paso de la práctica a la evidencia?',a:'Las simulaciones sirven para ensayar; las actividades evaluadas y revisadas de tu ruta son las que construyen tu perfil de habilidades y tu pasaporte profesional.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Practicar.','Elige un camino o una situación.','Toma decisiones, revisa las consecuencias y vuelve a decidir.']}
+  ]},
+ {slug:'simulador-de-situaciones',audience:'aprendizaje',title:'Cómo usar el simulador de situaciones',
+  summary:'Practica decisiones en situaciones realistas y revisa tu historial de simulaciones.',
+  keywords:['simulador','simulación','situaciones','empresa de práctica','historial de simulaciones','retroalimentación'],
+  faqs:[
+   {q:'¿Cómo uso el simulador?',a:'Abre «Entrar al simulador» desde Practicar, elige una situación y toma decisiones; recibes retroalimentación inmediata sobre cada elección.'},
+   {q:'¿Dónde veo mi historial de simulaciones?',a:'En «Mi historial de simulaciones» del simulador: muestra tus últimos 20 registros propios.'},
+   {q:'¿Completar el simulador sube mi nivel de competencia?',a:'No. Elegir la mejor alternativa no equivale a una competencia acreditada, y completar el caso no modifica tus niveles.'},
+   {q:'¿Qué significan confianza y riesgo en un caso?',a:'Son estimaciones educativas del caso ficticio; no representan impactos medidos en clientes o equipos.'},
+   {q:'¿Cómo vuelvo a practicar?',a:'Pulsa «Volver a practicar» para empezar de nuevo o elegir otra situación.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Practicar y pulsa «Entrar al simulador».','Elige una situación y toma tus decisiones.','Revisa la retroalimentación y tus objetivos y competencias relacionadas.']}
+  ]},
+ {slug:'diagnostico-punto-de-partida',audience:'aprendizaje',title:'Cómo leer mi diagnóstico y punto de partida',
+  summary:'Consulta tus competencias, evidencias disponibles y siguientes pasos sugeridos.',
+  keywords:['diagnóstico','punto de partida','competencias','nivel evidenciado','evidencias','área de refuerzo'],
+  faqs:[
+   {q:'¿Dónde veo mi diagnóstico?',a:'En «Tu punto de partida profesional» (Mi diagnóstico), con tus competencias y la evidencia disponible. Es privado.'},
+   {q:'¿Por qué dice «Sin evidencia suficiente»?',a:'Los niveles se muestran solo cuando existen evidencias suficientes en tu historial; antes verás qué evidencias reunir.'},
+   {q:'¿Qué significa «Área de refuerzo»?',a:'Es una sugerencia orientativa sobre dónde seguir desarrollando. Solo una revisión humana y las reglas del programa pueden validar habilidades.'},
+   {q:'¿El diagnóstico mide mi desempeño laboral?',a:'No. La referencia por puesto no equivale a rendimiento laboral ni a certificación externa.'},
+   {q:'¿Cómo reúno pruebas de aprendizaje?',a:'Practica situaciones por puesto, completa entregas, solicita revisión cuando corresponda y consulta los resultados con su procedencia.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Mi diagnóstico.','Revisa «Mis competencias» y «Competencias y evidencia disponible».','Pulsa «Explorar mi siguiente práctica» para continuar.']},
+   {heading:'Si no hay datos',paragraphs:['Si la evaluación por puesto no está habilitada o las evidencias no están disponibles, la pantalla lo indica: no se convierte un error de lectura en una puntuación de cero.']}
+  ]},
+ {slug:'mi-evolucion',audience:'aprendizaje',title:'Cómo ver mi evolución mes a mes',
+  summary:'Consulta cuántas competencias has demostrado y cuál sigue por fortalecer.',
+  keywords:['evolución','mi evolución','desarrollo mes a mes','competencias demostradas','progreso','radar profesional'],
+  faqs:[
+   {q:'¿Dónde veo mi evolución?',a:'En «Mi desarrollo mes a mes» (Mi evolución): cada barra cuenta competencias con al menos tres evidencias independientes y nivel demostrado.'},
+   {q:'¿Mi evolución es una calificación de desempeño?',a:'No. La gráfica no representa una puntuación profesional.'},
+   {q:'¿Qué muestra «Siguiente competencia por fortalecer»?',a:'La competencia que conviene trabajar a continuación. Si ves «Aún no hay brechas comprobables con suficiente evidencia», todavía no hay datos suficientes.'},
+   {q:'¿Dónde exploro mi futuro profesional?',a:'Pulsa «Explorar Radar profesional» desde Mi evolución.'}
+  ],
+  sections:[
+   {heading:'Qué incluye',paragraphs:['Competencias demostradas, nuevas competencias demostradas este mes y niveles formativos que aumentaron este mes, además de la siguiente competencia por fortalecer.']}
+  ]},
+ {slug:'certificados-de-programa',audience:'aprendizaje',title:'Cómo consultar mis certificados',
+  summary:'Encuentra tus certificados emitidos y qué hacer para obtener uno.',
+  keywords:['certificado','certificados','constancia','mis certificados','emitido','logros'],
+  faqs:[
+   {q:'¿Dónde veo mis certificados?',a:'En «Mis certificados». Ahí aparecen los que ya se emitieron; si no tienes, verás «Todavía no tienes certificados emitidos».'},
+   {q:'¿Cómo obtengo un certificado?',a:'Completa las lecciones, exámenes y proyectos requeridos de tu programa.'},
+   {q:'¿Tiene costo emitir un certificado?',a:'Los certificados se incluyen al aprobar; no hay cargo adicional por emisión. Los ya emitidos se conservan al cambiar de plan.'},
+   {q:'¿Un certificado de Garciloga es un título oficial?',a:'No. Es una constancia de formación; no es un título con reconocimiento oficial ni garantiza empleo.'},
+   {q:'¿Cómo comparto mi certificado?',a:'Desde «Ver logros compartibles». Publicar el enlace es opcional.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Mis certificados.','Pulsa «Ver documento del programa» para abrir el certificado.','Usa «Ver logros compartibles» si quieres compartirlo.']}
+  ]},
+ {slug:'diplomas-de-bloque',audience:'aprendizaje',title:'Cómo obtener y descargar un diploma',
+  summary:'Guarda tu diploma de bloque en tu cuenta y descárgalo en PDF.',
+  keywords:['diploma','diplomas','bloque','descargar PDF','guardar diploma','diploma de ruta'],
+  faqs:[
+   {q:'¿Cómo obtengo mi diploma?',a:'Cuando cumples los requisitos del bloque, abre el diploma y pulsa «Guardar diploma en mi cuenta».'},
+   {q:'¿Cómo descargo mi diploma en PDF?',a:'En la pantalla del diploma pulsa «Descargar PDF».'},
+   {q:'¿Por qué no puedo guardar mi diploma?',a:'Si ves «No pudimos guardar tu diploma», verifica los requisitos del bloque con «Revisar bloque» e intenta nuevamente.'},
+   {q:'¿Dónde queda un diploma de ruta?',a:'Los diplomas de ruta se registran en tus certificados.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Completa los requisitos del bloque.','Abre el diploma y pulsa «Guardar diploma en mi cuenta».','Pulsa «Descargar PDF» para guardarlo en tu dispositivo.']}
+  ]},
+ {slug:'portafolio-publico',audience:'aprendizaje',title:'Cómo publicar mi portafolio público',
+  summary:'Elige qué evidencia personal aprobada mostrar y retira el enlace cuando quieras.',
+  keywords:['portafolio','portafolio público','publicar','despublicar','enlace','compartir logros'],
+  faqs:[
+   {q:'¿Cómo publico mi portafolio?',a:'En «Mi portafolio público» escribe tu «Nombre público», marca los proyectos, competencias y certificados que quieras mostrar y pulsa «Publicar selección». Está apagado por defecto y solo es visible si lo activas.'},
+   {q:'¿Cómo retiro mi portafolio?',a:'Pulsa «Despublicar ahora» en cualquier momento para retirar el enlace.'},
+   {q:'¿Qué se muestra en mi portafolio?',a:'Solo evidencia personal aprobada: proyectos personales, competencias con evidencia y certificados personales.'},
+   {q:'¿Se publican mis entregas o mi foto?',a:'No. No se publican textos de entregas, nombres de otras personas, datos de compañías ni tu foto privada.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Mi portafolio público.','Escribe tu nombre público y marca la evidencia que quieres compartir.','Pulsa «Publicar selección». Para retirar el enlace pulsa «Despublicar ahora».']}
+  ]},
+ {slug:'pasaporte-profesional',audience:'aprendizaje',title:'Cómo usar mi pasaporte profesional',
+  summary:'Consulta tus habilidades, evidencias revisadas y cómo exportarlas.',
+  keywords:['pasaporte','pasaporte profesional','habilidades','evidencias','skillproof','exportar evidencias'],
+  faqs:[
+   {q:'¿Qué es mi pasaporte profesional?',a:'Es tu espacio privado con lo que has demostrado: cada habilidad está vinculada a actividades y revisiones, con su nivel y sus evidencias.'},
+   {q:'¿Dónde veo mis evidencias revisadas?',a:'En «Mis evidencias profesionales», que reúne actividades con revisión humana y sin errores críticos registrados.'},
+   {q:'¿Cómo exporto mis evidencias?',a:'En «Mis evidencias profesionales» pulsa «Exportar evidencias (CSV privado)».'},
+   {q:'¿Mi pasaporte es público?',a:'No. Es privado; compartir tu portafolio requiere tu elección explícita.'},
+   {q:'¿Por qué una habilidad no tiene evidencias?',a:'Las habilidades aparecen cuando tienes actividades registradas: completa actividades de tu ruta y solicita revisión cuando corresponda.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Mi pasaporte profesional.','Consulta cada habilidad y sus evidencias; los marcadores indican revisión automática o humana.','Usa «Elegir qué compartir» si quieres llevar evidencia a tu portafolio.']}
+  ]},
+ {slug:'tutor-ia',audience:'aprendizaje',title:'Cómo usar el Tutor IA en una lección',
+  summary:'Pide explicaciones breves, ejemplos y preguntas para comprobar tu comprensión.',
+  keywords:['explicación','ayuda en la lección','consultas','contexto'],
+  faqs:[
+   {q:'¿Qué hace el Tutor IA?',a:'Ofrece explicaciones breves, ejemplos y preguntas para comprobar tu comprensión, con el contenido de tu lección y tus intentos recientes.'},
+   {q:'¿Cómo uso el Tutor en una lección?',a:'Dentro de la lección abre «Tutor de tu lección» y escribe tu consulta. También puedes pulsar «Revisar contexto del Tutor».'},
+   {q:'¿Por qué no me deja usar el Tutor?',a:'Las lecciones se habilitan según tu plan y el avance aprobado.'},
+   {q:'¿Hay un límite de consultas al Tutor?',a:'Sí, hay un límite mensual de consultas según tu plan. Una consulta enviada cuenta aunque no recibamos respuesta.'},
+   {q:'¿El Tutor reintenta mi consulta si falla?',a:'No. Si no se puede completar no se envía un reintento automático; vuelve a preguntar.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre una lección que tengas habilitada.','En «Tutor de tu lección» escribe tu duda.','Lee la explicación y responde las preguntas de comprobación.']}
+  ]},
+ {slug:'mentorias',audience:'aprendizaje',title:'Cómo solicitar una mentoría',
+  summary:'Reserva una sesión de mentoría disponible y da seguimiento a tus solicitudes.',
+  keywords:['mentoría','mentorías','mentor','sesión','solicitar sesión','disponibilidad'],
+  faqs:[
+   {q:'¿Cómo solicito una mentoría?',a:'En Mentorías elige un horario disponible, escribe el tema y objetivo (mínimo 10 caracteres) y pulsa «Solicitar sesión».'},
+   {q:'¿Solicitar una sesión tiene costo?',a:'Solicitar una sesión no genera un cobro. La confirmación requiere disponibilidad y verificación del pago por administración.'},
+   {q:'¿Cuánto tiempo vale mi solicitud de mentoría?',a:'Las solicitudes vencen en 24 horas si no se confirman.'},
+   {q:'¿Dónde veo mis sesiones?',a:'En «Mis sesiones», donde aparecen como «Pendiente de confirmación» hasta que se confirmen.'},
+   {q:'¿En qué huso horario están los horarios?',a:'Los horarios se muestran en UTC.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Mentorías y revisa los horarios publicados.','Escribe «Tema y objetivo».','Pulsa «Solicitar sesión» y sigue el estado en «Mis sesiones».']}
+  ]},
+ {slug:'comunidad',audience:'aprendizaje',title:'Cómo participar en la comunidad',
+  summary:'Publica con un alias, conoce las reglas y retira tu participación cuando quieras.',
+  keywords:['comunidad','publicar','alias','conversación','reglas de participación','salir de la comunidad'],
+  faqs:[
+   {q:'¿Cómo publico en la comunidad?',a:'En «Nueva conversación» elige la categoría (Dudas, Avances o Experiencias), escribe título y publicación y pulsa «Enviar a revisión».'},
+   {q:'¿Mis publicaciones se ven de inmediato?',a:'No. Las publicaciones se revisan antes de ser visibles.'},
+   {q:'¿Se muestra mi nombre en la comunidad?',a:'No. Usas un alias; tu correo, perfil y compañía no se comparten automáticamente.'},
+   {q:'¿Cómo salgo de la comunidad?',a:'En «Salir de la comunidad» pulsa «Retirar mi participación»: se retiran tu alias y tus publicaciones, incluidas las respuestas asociadas.'},
+   {q:'¿Qué no debo publicar?',a:'Contraseñas, datos de clientes, información confidencial, publicidad ni contenido ofensivo.'}
+  ],
+  sections:[
+   {heading:'Reglas de participación',paragraphs:['Respeta a las personas, usa un alias y publica solo información que puedas compartir: este espacio reúne alumnos de distintas compañías. Puedes reportar contenido o retirar tus publicaciones.']}
+  ]}
+];

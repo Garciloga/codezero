@@ -75,7 +75,7 @@ export const employeeGuides:UsageGuide[]=[
   ]},
  {slug:'solicitar-horas-extra',audience:'empleado',title:'Cómo solicitar horas extra',
   summary:'Pide autorización para trabajar tiempo adicional y revisa el estado de tus solicitudes.',
-  keywords:['horas extra','tiempo extra','overtime','solicitar horas extra','autorización','trabajar más horas'],
+  keywords:['tiempo extra','overtime','trabajar más horas'],
   faqs:[
    {q:'¿Cómo pido horas extra?',a:'En Asistencia, abre «Solicitar horas extra», elige la fecha, las horas solicitadas y escribe el motivo; luego pulsa «Enviar solicitud». Pídelas antes de trabajar el tiempo adicional.'},
    {q:'¿Cuántas horas extra puedo solicitar?',a:'Entre 15 minutos y 12 horas por solicitud. Lo que tu empresa autorice depende de su política.'},
