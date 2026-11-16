@@ -227,6 +227,21 @@ export const employeeGuides:UsageGuide[]=[
    {heading:'Asistencia sin conexión',paragraphs:['Registra tu entrada, descansos y salida como siempre. Si no hay red, la marca se guarda en este dispositivo y se envía al reconectar. Si tu empresa exige QR y ubicación, esas validaciones se revisan al sincronizar.']},
    {heading:'Aprendizaje sin conexión',paragraphs:['La pantalla «Sin conexión» ofrece ejercicios cortos de práctica pública mientras vuelve la red. Son orientativos y no cuentan como evaluaciones.']}
   ]},
+ {slug:'preguntarle-a-nara',audience:'empleado',title:'Cómo preguntarle a Nara y calificar sus respuestas',
+  summary:'Nara es el asistente automático de Garciloga: responde con páginas públicas verificadas y cita su fuente.',
+  keywords:['nara','asistente','preguntar a nara','me sirvió','no me sirvió','calificar respuesta','fuente'],
+  faqs:[
+   {q:'¿Cómo le pregunto algo a Nara?',a:'En el Centro de ayuda escribe tu pregunta en el campo de Nara (hasta 280 caracteres) y pulsa «Preguntar». También puedes elegir una de las preguntas sugeridas. Necesitas iniciar sesión.'},
+   {q:'¿Qué es Nara y de dónde saca sus respuestas?',a:'Nara es un asistente automático de Garciloga. Responde con páginas públicas verificadas del sitio, cita la fuente de cada respuesta y no inventa datos.'},
+   {q:'¿Nara puede ver mis datos o los de mi empresa?',a:'No. Nara solo consulta contenido público: no ve tu cuenta, tus solicitudes, tus documentos ni los datos de tu empresa. No escribas contraseñas ni datos de pago en la pregunta.'},
+   {q:'¿Qué hago si Nara no encuentra la respuesta?',a:'Nara te lo dice con claridad, puede sugerirte páginas cercanas y te ofrece abrir un ticket en Soporte.'},
+   {q:'¿Cómo califico una respuesta de Nara?',a:'Debajo de cada respuesta pulsa «Me sirvió» o «No me sirvió». Solo se guarda tu voto y la fuente que se mostró, sin tu nombre, tu empresa ni tu pregunta.'},
+   {q:'¿Nara aprende de mis preguntas?',a:'Solo de forma anónima: guarda las preguntas que no pudo responder sin nombres, correos ni números, sin tu usuario ni tu empresa, y las borra a más tardar a los 90 días. Esos datos solo sirven para proponer nuevas guías; el equipo de Garciloga aprueba cualquier cambio.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre el Centro de ayuda e inicia sesión.','Escribe tu pregunta y pulsa «Preguntar».','Lee la respuesta y abre la fuente citada; pulsa «Me sirvió» o «No me sirvió».']},
+   {heading:'Qué no hace Nara',paragraphs:['Nara es un programa, no un ser humano; no conoce las políticas internas de tu empresa (esas las define Recursos Humanos) y no garantiza resultados. Todo lo que sabe y aprende vive en Garciloga.']}
+  ]},
  {slug:'contactar-soporte',audience:'empleado',title:'Cómo contactar a soporte',
   summary:'Qué hacer cuando Nara no encuentra la respuesta.',
   keywords:['soporte','ayuda','hablar con una persona','ticket','problema','centro de ayuda','mis tickets'],

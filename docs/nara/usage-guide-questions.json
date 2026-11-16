@@ -527,6 +527,22 @@
   {
    "question": "¿Cómo contrato garciloga talent para mi empresa?",
    "guide": "garciloga-talent-empresas"
+  },
+  {
+   "question": "¿Cómo le pregunto algo a Nara?",
+   "guide": "preguntarle-a-nara"
+  },
+  {
+   "question": "¿Nara puede ver los datos de mi empresa?",
+   "guide": "preguntarle-a-nara"
+  },
+  {
+   "question": "¿Cómo califico una respuesta de Nara?",
+   "guide": "preguntarle-a-nara"
+  },
+  {
+   "question": "¿Nara aprende de lo que le pregunto?",
+   "guide": "preguntarle-a-nara"
   }
  ],
  "mustAbstain": [

@@ -49,6 +49,7 @@ const FAKES={
         s.rpcs.push({fn,args});
         if(fn==='consume_api_rate_limit')return {data:{allowed:s.rateAllowed!==false,count:1,limit:args.p_limit,retry_after_seconds:60},error:null};
         if(fn==='nara_site_search')return s.searchError?{data:null,error:{message:'x'}}:{data:s.searchRows,error:null};
+        if(fn==='nara_record_unanswered'||fn==='nara_record_vote')return {data:null,error:s.memoryError?{message:'x'}:null};
         return {data:null,error:{message:'unknown rpc'}};
       }};
     }`
@@ -69,7 +70,8 @@ export async function loadRoutes(){
   const out={};
   for(const [name,entry] of Object.entries({
     admin:'app/api/admin/nara-site-brain/route.ts',
-    query:'app/api/nara/conocimiento/route.ts'})){
+    query:'app/api/nara/conocimiento/route.ts',
+    feedback:'app/api/nara/conocimiento/feedback/route.ts'})){
     const outfile=join(dir,name+'.mjs');
     await build({entryPoints:[resolve(root,entry)],outfile,bundle:true,format:'esm',platform:'node',
       logLevel:'silent',plugins:[plugin],target:'node22'});
@@ -83,10 +85,10 @@ export const QA_ENV={
   NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co',
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'p'.repeat(32),SUPABASE_SECRET_KEY:'s'.repeat(32)
 };
-export function setup({env=QA_ENV,user=null,profiles={},pages=[],searchRows=[],rateAllowed=true,searchError=false}={}){
+export function setup({env=QA_ENV,user=null,profiles={},pages=[],searchRows=[],rateAllowed=true,searchError=false,memoryError=false}={}){
   for(const k of Object.keys(process.env))if(k.startsWith('GARCILOGA_NARA')||k==='VERCEL_ENV'||k.startsWith('NEXT_PUBLIC_SUPABASE')||k==='SUPABASE_SECRET_KEY')delete process.env[k];
   Object.assign(process.env,env);
-  globalThis.__nara={user,profiles,pages,searchRows,rateAllowed,searchError,clients:[],writes:[],reads:[],rpcs:[]};
+  globalThis.__nara={user,profiles,pages,searchRows,rateAllowed,searchError,memoryError,clients:[],writes:[],reads:[],rpcs:[]};
   return globalThis.__nara;
 }
 export const req=(path,{method='POST',body,origin='https://preview.example',headers={}}={})=>{

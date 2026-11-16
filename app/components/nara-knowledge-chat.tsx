@@ -6,12 +6,15 @@ import {NARA_KNOWLEDGE_SUGGESTIONS} from '../../lib/nara/site-suggestions.mjs';
 
 type Source={url:string;title:string;score:number;lastVerifiedAt?:string|null};
 type Segment={text:string;url:string;title:string};
+type Handoff={reason:string;message:string;ticketPath:string};
 type Answer={status:'grounded_excerpt'|'insufficient_evidence';answer:string;sources:Source[];
   engine:string;generative:false;indexedCandidates?:number;
-  answerMode?:'single'|'list'|'steps'|'multi_entity'|'no_published_price';
+  answerMode?:'single'|'list'|'steps'|'multi_entity'|'no_published_price'|'identity'|'self_knowledge';
   segments?:Segment[];notice?:string;
-  confidence?:{level:'none'|'low'|'moderate';basis:string}};
-type Turn={id:number;question:string;answer?:Answer;error?:string;reused?:boolean;helpful?:boolean};
+  confidence?:{level:'none'|'low'|'moderate';basis:string}|null;
+  nara?:{identityVersion:string;disclosure:string;shortDisclosure:string;
+    framing:{noSe?:string;alternativesText?:string;alternatives?:{title:string;url:string}[];handoff?:Handoff}}};
+type Turn={id:number;question:string;answer?:Answer;error?:string;reused?:boolean;vote?:'up'|'down';voteFailed?:boolean;handoff?:Handoff};
 
 const CONFIDENCE={none:'Sin evidencia',low:'Confianza baja',moderate:'Confianza moderada'} as const;
 const MAX_TURNS=6;
@@ -42,12 +45,20 @@ function stepLines(text:string){
 
 function AnswerBody({answer}:{answer:Answer}){
   const grounded=answer.status==='grounded_excerpt';
+  const framing=answer.nara?.framing;
   if(!grounded)return <>
     <div className={styles.answerHead}><strong>No encontré evidencia suficiente</strong>
       <span className={`${styles.badge} ${styles.none}`}>{CONFIDENCE.none}</span></div>
-    <p className={styles.plain}>No encontré esto en las páginas públicas de Garciloga. Prueba con otras palabras o habla con una persona.</p>
+    <p className={styles.plain}>{framing?.noSe??'No encontré esto en las páginas públicas de Garciloga. Prueba con otras palabras o habla con una persona.'}</p>
+    {framing?.alternatives&&framing.alternatives.length>0&&<p className={styles.plain}>{framing.alternativesText}{' '}
+      {framing.alternatives.map(item=><a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className={styles.inlineSource}><External/>{item.title}</a>)}</p>}
+    {framing?.handoff&&<p className={styles.plain}>{framing.handoff.message}</p>}
   </>;
   const mode=answer.answerMode;
+  if(mode==='identity'||mode==='self_knowledge')return <>
+    <div className={styles.answerHead}><strong>{mode==='identity'?'Soy Nara':'Esto sé, según mi índice'}</strong></div>
+    {answer.answer.split('\n').map((line,index)=><p key={index} className={styles.plain}>{line}</p>)}
+  </>;
   const title=mode==='no_published_price'?'Sin precio publicado':
     mode==='steps'?`Así se hace, según ${answer.sources[0]?.title.split(' · ')[0]??'Garciloga'}`:
     'Esto dicen las páginas de Garciloga';
@@ -71,6 +82,7 @@ function AnswerBody({answer}:{answer:Answer}){
         <ol className={styles.steps}>{steps.steps.map((step,index)=><li key={index}>{step}</li>)}</ol>
       </div>:
       <blockquote className={styles.excerpt}><p>{body}</p></blockquote>}
+    {framing?.handoff&&<p className={styles.plain}>{framing.handoff.message}</p>}
     {answer.sources.length>0&&<div className={styles.sources}>
       <span>{answer.sources.length===1?'Fuente':'Fuentes'}</span>
       {answer.sources.map(source=><a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className={styles.sourceChip}>
@@ -84,8 +96,8 @@ function AnswerBody({answer}:{answer:Answer}){
 /**
  * Nara knowledge search for the help center. Asks /api/nara/conocimiento,
  * which answers only with literal, cited excerpts of public Garciloga pages.
- * The conversation lives in component memory for this tab only; nothing is
- * persisted, and "¿Te ayudó?" is not sent anywhere.
+ * The conversation lives in component memory for this tab only. "Me sirvió / No me sirvió" sends only the vote
+ * and the source shown (never the question or the answer) to /api/nara/conocimiento/feedback.
  */
 export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=%2Fhelp',initialQuestion='',ticketHref='/help/tickets'}:{
   authenticated:boolean;loginHref?:string;initialQuestion?:string;ticketHref?:string
@@ -140,7 +152,21 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
   },[authenticated,initialQuestion]);
 
   function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();void ask(question);}
-  function rate(id:number,helpful:boolean){setTurns(prev=>prev.map(turn=>turn.id===id?{...turn,helpful}:turn));}
+  async function vote(turn:Turn,helpful:boolean){
+    if(turn.vote||!turn.answer)return;
+    setTurns(prev=>prev.map(item=>item.id===turn.id?{...item,vote:helpful?'up':'down'}:item));
+    // Only the vote and the source shown are sent: never the question or the answer text.
+    try{
+      const result=await fetch('/api/nara/conocimiento/feedback',{
+        method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({helpful,source:turn.answer.sources[0]?.url??null})
+      });
+      const data=await result.json().catch(()=>null);
+      setTurns(prev=>prev.map(item=>item.id===turn.id?{...item,voteFailed:!result.ok,handoff:helpful?undefined:(data?.handoff??{reason:'no_me_sirvio',message:'Lamento que no te haya servido. Puedes abrir un ticket en Soporte con tu pregunta y una persona te responderá.',ticketPath:'/help/tickets'})}:item));
+    }catch{
+      setTurns(prev=>prev.map(item=>item.id===turn.id?{...item,voteFailed:true}:item));
+    }
+  }
   function reset(){setTurns([]);input.current?.focus();}
 
   return <div className={styles.root}>
@@ -159,6 +185,7 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
     {authenticated&&turns.length===0&&<div className={styles.suggestions} aria-label="Preguntas sugeridas">
       {NARA_KNOWLEDGE_SUGGESTIONS.map(item=><button key={item} type="button" onClick={()=>void ask(item)} disabled={loading}>{item}</button>)}
     </div>}
+    <p className={styles.plain} data-nara-disclosure>Nara es un asistente automático de Garciloga y responde con páginas públicas verificadas.</p>
     <ul className={styles.trust}>
       <li><Check/>Cita la página de donde sale cada respuesta</li>
       <li><Check/>Solo contenido público</li>
@@ -178,11 +205,16 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
             {turn.reused&&<p className={styles.note}>Ya lo preguntaste en esta sesión; te muestro la misma respuesta.</p>}
             <AnswerBody answer={turn.answer}/>
             <div className={styles.feedback}>
-              {turn.helpful===undefined?<>
-                <span>¿Te ayudó?</span>
-                <button type="button" onClick={()=>rate(turn.id,true)}>Sí</button>
-                <a href={ticketHref+'?q='+encodeURIComponent(turn.question)} onClick={()=>rate(turn.id,false)}>No, abrir ticket</a>
-              </>:<span role="status">{turn.helpful?'Gracias por avisarnos.':'Abriendo un ticket con tu pregunta…'}</span>}
+              {turn.vote===undefined?<>
+                <span>¿Te sirvió esta respuesta?</span>
+                <button type="button" onClick={()=>void vote(turn,true)}>Me sirvió</button>
+                <button type="button" onClick={()=>void vote(turn,false)}>No me sirvió</button>
+              </>:<span role="status">
+                Gracias por avisarnos.
+                {turn.voteFailed&&' (No pudimos guardar tu valoración.)'}
+                {turn.vote==='down'&&<>{' '}{turn.handoff?.message??''}{' '}
+                  <a href={ticketHref+'?q='+encodeURIComponent(turn.question)}>Abrir un ticket</a></>}
+              </span>}
             </div>
           </article>}
           {turn.error&&<div className={`${styles.assistant} ${styles.errorBubble}`} role="alert">{turn.error}</div>}
