@@ -58,6 +58,9 @@ test('removing a guide or specific FAQ from a routed case forces safe abstention
 test('nearby but different intents cannot be hijacked into an unrelated FAQ',()=>{
  const unrelated=[
   '¿Por qué no puedo resolver una solicitud de horas extra?',
+  '¿Puedo recibir una alerta antes de exceder el límite de horas extra?',
+  '¿Cómo establezco un periodo mínimo antes de pedir vacaciones?',
+  '¿Cómo solicito vacaciones desde Pocket?',
   '¿Cómo reviso la asistencia de mi equipo?',
   '¿Quién inicia una solicitud de corrección de asistencia?',
   '¿Cómo pido horas extra?',
