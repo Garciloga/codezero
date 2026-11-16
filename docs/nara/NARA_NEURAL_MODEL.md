@@ -214,3 +214,12 @@ abstenciones adicionales: 18/24, cero citas o FAQ incorrectas observadas y seis
 abstenciones. Conserva 10/12 y 134/134; un conjunto nuevo congelado logra 3/6.
 No cambia pesos ni runtime; calidad completa sigue en FAIL. Ver
 [NARA_NORMALIZED_FAQ_20261116.md](NARA_NORMALIZED_FAQ_20261116.md).
+
+## Discriminación del tipo de respuesta
+
+Una continuación offline conserva propuestas anteriores y exige una FAQ de
+procedimiento, botón, campos o acuse según la pregunta. Obtiene 21/24 y 11/12,
+conserva 3/6 de transferencia y 134/134 respuestas literalmente. No hay errores
+de cita/FAQ observados en esas muestras; quedan abstenciones y la calidad
+completa sigue en FAIL. No cambia pesos ni runtime. Ver
+[NARA_FAQ_INTENT_20261116.md](NARA_FAQ_INTENT_20261116.md).

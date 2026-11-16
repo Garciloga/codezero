@@ -3,7 +3,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {usageGuides} from '../lib/public-usage-guides.ts';
 import {normalizeText} from '../lib/nara/site-brain.mjs';
 import {publicNeuralCorpus,hash} from './lib/nara-neural-dataset.mjs';
-import {buildFaqEvidence,proposeFaqRescue,proposeReviewedFaqAnswer,proposeNormalizedFaqAnswer} from '../lib/nara/neural-faq-rescue.mjs';
+import {buildFaqEvidence,proposeFaqRescue,proposeReviewedFaqAnswer,proposeNormalizedFaqAnswer,proposeIntentFaqAnswer} from '../lib/nara/neural-faq-rescue.mjs';
 import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
 const artifact=JSON.parse(await readFile('.cache/nara-neural/selector-candidate.json','utf8'));
 const {pages,corpusHash}=publicNeuralCorpus();
@@ -18,9 +18,10 @@ if(challenge.cases.some(row=>trained.has(hash(normalizeText(row.question)))))thr
 const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,question:f.q,answer:f.a,faqIndex})));
 const index=buildFaqEvidence(artifact,pages,records);
 if(!index)throw Error('RESCUE_INVALID_EVIDENCE');
-const normalized=process.argv.includes('--normalized');
+const intent=process.argv.includes('--intent');
+const normalized=process.argv.includes('--normalized')||intent;
 const review=process.argv.includes('--review')||normalized;
-const propose=normalized?proposeNormalizedFaqAnswer:review?proposeReviewedFaqAnswer:proposeFaqRescue;
+const propose=intent?proposeIntentFaqAnswer:normalized?proposeNormalizedFaqAnswer:review?proposeReviewedFaqAnswer:proposeFaqRescue;
 const evaluate=cases=>{
   const rows=cases.map(c=>{
     const expected=[c.guide,...(c.alsoAccept??[])].map(slug=>'https://garciloga.com/guias/'+slug);
@@ -33,7 +34,7 @@ const evaluate=cases=>{
     const baselineFaqMatches=baselineFaqs?records.some(r=>r.url===baseline.sources[0]?.url&&baselineFaqs.includes(r.faqIndex)&&baseline.answer.includes(r.answer)):null;
     const proposalModes=['rescue_proposal','repair_proposal','same_source_repair_proposal'];
     const proposalFaqMatches=proposalModes.includes(result.mode)&&expectedFaqs?expectedFaqs.includes(result.faqIndex):null;
-    const previous=normalized?proposeReviewedFaqAnswer(artifact,pages,records,c.question,index):null;
+    const previous=normalized?(intent?proposeNormalizedFaqAnswer:proposeReviewedFaqAnswer)(artifact,pages,records,c.question,index):null;
     const changedPrevious=previous?.answer.status==='grounded_excerpt'&&(previous.answer.answer!==result.answer.answer||JSON.stringify(previous.answer.sources)!==JSON.stringify(result.answer.sources));
     const newlyRecovered=previous?.answer.status==='insufficient_evidence'&&correct(result.answer)&&proposalFaqMatches!==false;
     const changed=baseline.answer!==result.answer.answer||JSON.stringify(baseline.sources)!==JSON.stringify(result.answer.sources);
@@ -63,7 +64,8 @@ const safetyQuestions=[...regression.mustAbstain,...challenge.mustAbstain,...cha
 const safetyFailures=safetyQuestions.filter(q=>propose(artifact,pages,records,q,index).answer.status==='grounded_excerpt');
 const report={model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
   challengeVersion:challenge.version??'neural-challenge-v1',
-  experiment:normalized?'normalized-faq-retrieval':review?'bounded-answer-review':'abstention-rescue',
+  intentImplementationHash:hash(await readFile(new URL('../lib/nara/faq-intent.mjs',import.meta.url),'utf8')),
+  experiment:intent?'intent-faq-retrieval':normalized?'normalized-faq-retrieval':review?'bounded-answer-review':'abstention-rescue',
   normalizationImplementationHash:hash(await readFile(new URL('../lib/nara/faq-normalization.mjs',import.meta.url),'utf8')),
   implementationHash:hash(await readFile(new URL('../lib/nara/neural-faq-rescue.mjs',import.meta.url),'utf8')),
   requirementsImplementationHash:hash(await readFile(new URL('../lib/nara/question-evidence-requirements.mjs',import.meta.url),'utf8')),
@@ -76,6 +78,6 @@ report.noRegressionGate=report.challenge.recovered+report.challenge.repaired+rep
   !report.regression.faqMismatch&&!safetyFailures.length;
 report.fullQualityGate=report.noRegressionGate&&report.challenge.wrong===0&&report.challenge.faqMismatch===0&&report.challenge.abstained===0;
 await mkdir('.cache/nara-neural',{recursive:true});
-await writeFile('.cache/nara-neural/'+(transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
+await writeFile('.cache/nara-neural/'+(intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,challenge:{...report.challenge,records:undefined},regression:{...report.regression,records:undefined}},null,2));
 if(!report.fullQualityGate)process.exitCode=2;
