@@ -17,7 +17,7 @@ export default async function GarcilogaKnowledgePage(){
       <h1>Conocimiento Garciloga</h1>
       <p>Respuestas basadas exclusivamente en páginas públicas de Garciloga, con su fuente original.</p>
     </header>
-    <NaraKnowledgeChat authenticated compact/>
+    <NaraKnowledgeChat authenticated/>
     <footer className={styles.footer}>
       <p>Este modo no utiliza ChatGPT, Claude ni modelos preentrenados. Busca coincidencias en contenido publicado y puede no comprender preguntas complejas. No consulta datos privados de tu organización.</p>
       <Link href="/help">Abrir Centro de ayuda</Link>

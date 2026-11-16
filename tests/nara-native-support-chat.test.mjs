@@ -19,8 +19,18 @@ test('every suggested question is a human-reviewed grounded golden case',()=>{
 test('the help center embeds Nara behind the same gate as its API',()=>{
   const help=read('app/help/page.tsx');
   assert.match(help,/const naraKnowledgeEnabled = process\.env\.GARCILOGA_NARA_SITE_BRAIN_ENABLED === '1';/);
-  assert.match(help,/\{naraKnowledgeEnabled && <div id="nara-conocimiento"/);
-  assert.match(help,/<NaraKnowledgeChat authenticated=\{Boolean\(user\)\}/);
+  assert.match(help,/\{naraKnowledgeEnabled \? <>/);
+  assert.match(help,/<section id="nara-conocimiento" className=\{naraStyles\.hero\}/);
+  assert.match(help,/¿En qué te ayudamos hoy\?/);
+  assert.match(help,/<NaraKnowledgeChat authenticated=\{Boolean\(user\)\} loginHref="\/login\?next=%2Fhelp" initialQuestion=\{naraQuestion\}/);
+  // Human channels sit right below Nara: WhatsApp, email and ticket.
+  const people=help.indexOf('Si prefieres hablar con una persona');
+  assert.ok(people>help.indexOf('<NaraKnowledgeChat'));
+  for(const token of ['href={contact.whatsappHref}','href={contact.emailHref}','href={ticketHref}'])assert.ok(help.indexOf(token)>people,token);
+  // A launcher question arrives as ?nara= and is bounded before use.
+  assert.match(help,/nara\.trim\(\)\.slice\(0, 280\)/);
+  // Without the flag the help center keeps its previous header.
+  assert.match(help,/: <>\n      <header className="gds-block gds-page-intro public-section gds-intro-row">/);
   assert.doesNotMatch(help,/href="\/nara\/conocimiento"/,'no longer hidden behind a link to another page');
   const route=read('app/api/nara/conocimiento/route.ts');
   assert.match(route,/GARCILOGA_NARA_SITE_BRAIN_ENABLED!=='1'/);
@@ -35,18 +45,24 @@ test('the chat only calls the cited-excerpt API and keeps history in memory',()=
   // Logged-out visitors see the panel but cannot send questions.
   assert.match(chat,/if\(loading\|\|!value\|\|!authenticated\)return;/);
   assert.match(chat,/Inicia sesión para preguntar/);
+  // Steps are shown as a numbered list; "¿Te ayudó?" stays local and offers a ticket.
+  assert.match(chat,/<ol className=\{styles\.steps\}>/);
+  assert.match(chat,/No, abrir ticket/);
   // The dedicated page reuses the same component; the old chat is gone.
-  assert.match(read('app/nara/conocimiento/page.tsx'),/<NaraKnowledgeChat authenticated compact\/>/);
+  assert.match(read('app/nara/conocimiento/page.tsx'),/<NaraKnowledgeChat authenticated\/>/);
   assert.equal(existsSync(new URL('../app/nara/conocimiento/client.tsx',import.meta.url)),false);
 });
 
 test('the support launcher offers Nara first, next to WhatsApp and email',()=>{
   const launcher=read('app/components/support-launcher.tsx');
   const nara=launcher.indexOf('href="/help#nara-conocimiento"');
+  // The launcher card lets people ask right there: a GET to /help with ?nara=.
+  assert.match(launcher,/<form className="gx-support-nara-form" action="\/help" method="get"/);
+  assert.match(launcher,/name="nara" type="text" maxLength=\{280\}/);
   assert.ok(nara>0,'Nara entry exists');
   assert.ok(nara<launcher.indexOf("'/help/tickets':'/login?next=%2Fhelp%2Ftickets'"),'Nara comes before creating a ticket');
   assert.ok(nara<launcher.indexOf('href={contact.whatsappHref}')&&nara<launcher.indexOf('href={contact.emailHref}'));
-  assert.match(launcher,/\{naraKnowledge && <Link prefetch=\{false\} href="\/help#nara-conocimiento"/);
+  assert.match(launcher,/\{naraKnowledge && <div className="gx-support-nara">/);
   for(const lang of ['es:','en:','pt:','fr:'])assert.match(launcher,new RegExp(lang+"\\{title:"));
   assert.match(read('app/layout.tsx'),/naraKnowledge=\{process\.env\.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'\}/);
   // Before opening a ticket, the help center points to Nara.
