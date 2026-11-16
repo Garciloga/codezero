@@ -287,3 +287,7 @@ alternativas respaldadas y cinco reemplazos literales propuestos, incluida la
 confirmación final de instalación en iPhone. No se aplican cambios ni se modifican
 estados o métricas de calidad. La revisión independiente/propietario sigue pendiente.
 Ver [NARA_AUTHOR_REVIEW_WORKFLOW_20261116.md](NARA_AUTHOR_REVIEW_WORKFLOW_20261116.md).
+
+## Experimento posterior: reelección en la misma fuente (rechazado)
+
+La variante offline `--same-source-experiment` ejecuta el ranker FAQ existente sobre respuestas ya fundamentadas. No mejora los nueve extractos pendientes y cambia 64 textos protegidos de regresión; no se promueve ni integra en runtime. Conserva los umbrales y la referencia original. Véase [resultado y reproducción](NARA_SAME_SOURCE_EXPERIMENT_20261116.md) y [evidencia](same-source-experiment-evidence.json). Los 111 tests pasan; la calidad completa de la variante falla en los tres conjuntos. No se implementa generación neuronal.

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {proposeSameSourceFaq} from '../lib/nara/faq-same-source-experiment.mjs';
 import {proposeFaqPairSupplement,validFaqPairArtifact} from '../lib/nara/faq-pair-ranker.mjs';
 import {annotatedFaqEvidence} from '../lib/nara/faq-evaluation-evidence.mjs';
 import {validateFaqReference,compareFrozenFaqAnswer} from '../lib/nara/faq-regression-reference.mjs';
@@ -52,9 +53,12 @@ if(pairArtifact){
   if(hash(await readFile(new URL('../'+path,import.meta.url),'utf8'))!==expected)throw Error('PAIR_RANKER_IMPLEMENTATION_CHANGED');
  }
 }
+const sameSource=process.argv.includes('--same-source-experiment');
+if(sameSource&&!pairArtifact)throw Error('SAME_SOURCE_REQUIRES_PAIR_RANKER');
 const propose=(a,p,r,q,i)=>{
  const previous=basePropose(a,p,r,q,i);
- return pairArtifact?proposeFaqPairSupplement(pairArtifact,p,r,q,previous):previous;
+ const current=pairArtifact?proposeFaqPairSupplement(pairArtifact,p,r,q,previous):previous;
+ return sameSource?proposeSameSourceFaq(pairArtifact,p,r,q,current):current;
 };
 const evaluate=cases=>{
   const rows=cases.map(c=>{
@@ -98,7 +102,7 @@ const evaluate=cases=>{
 };
 const safetyQuestions=[...regression.mustAbstain,...challenge.mustAbstain,...challenge.mustReject];
 const safetyFailures=safetyQuestions.filter(q=>propose(artifact,pages,records,q,index).answer.status==='grounded_excerpt');
-const report={pairRanker:pairArtifact?{id:pairArtifact.id,featureSchema:pairArtifact.featureSchema,weightsHash:pairArtifact.weightsHash,metrics:pairArtifact.metrics}:null,
+const report={...(sameSource?{sameSourceExperiment:true,sameSourceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-same-source-experiment.mjs',import.meta.url),'utf8'))}:{}),pairRanker:pairArtifact?{id:pairArtifact.id,featureSchema:pairArtifact.featureSchema,weightsHash:pairArtifact.weightsHash,metrics:pairArtifact.metrics}:null,
   pairFeatureImplementationHash:hash(await readFile(new URL('../lib/nara/faq-pair-features.mjs',import.meta.url),'utf8')),
   pairRankerImplementationHash:hash(await readFile(new URL('../lib/nara/faq-pair-ranker.mjs',import.meta.url),'utf8')),
   frozenReferenceHash:referenceText?hash(referenceText):null,model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
@@ -107,13 +111,13 @@ const report={pairRanker:pairArtifact?{id:pairArtifact.id,featureSchema:pairArti
   intentImplementationHash:hash(await readFile(new URL('../lib/nara/faq-intent.mjs',import.meta.url),'utf8')),
   audienceAware,audienceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-audience.mjs',import.meta.url),'utf8')),
   supplementalModel:supplement?{id:supplement.id,weightsHash:supplement.weightsHash,metrics:supplement.metrics}:null,
-  experiment:pairArtifact?'faq-pair-ranker-supplement':supplement?'supplemental-neural-selector':intent?'intent-faq-retrieval':normalized?'normalized-faq-retrieval':review?'bounded-answer-review':'abstention-rescue',
+  experiment:sameSource?'same-source-neural-faq-experiment':pairArtifact?'faq-pair-ranker-supplement':supplement?'supplemental-neural-selector':intent?'intent-faq-retrieval':normalized?'normalized-faq-retrieval':review?'bounded-answer-review':'abstention-rescue',
   normalizationImplementationHash:hash(await readFile(new URL('../lib/nara/faq-normalization.mjs',import.meta.url),'utf8')),
   implementationHash:hash(await readFile(new URL('../lib/nara/neural-faq-rescue.mjs',import.meta.url),'utf8')),
   requirementsImplementationHash:hash(await readFile(new URL('../lib/nara/question-evidence-requirements.mjs',import.meta.url),'utf8')),
   challenge:evaluate(challenge.cases),regression:evaluate(regression.cases),safety:{cases:safetyQuestions.length,failures:safetyFailures},
   runtimeIntegrated:false,productionApproved:false,
-  limitation:pairArtifact?'Offline FAQ pair relevance experiment; no source-classifier agreement is required by this alternative. Scores are uncalibrated and live-site/human certification is absent.':'Offline agreement experiment on previously observed questions; quoted FAQ evidence is not live-site verification or human certification.'};
+  limitation:sameSource?'Offline same-source replacement experiment. Protected output changes block promotion; source agreement and neural scores do not certify answer quality.':pairArtifact?'Offline FAQ pair relevance experiment; no source-classifier agreement is required by this alternative. Scores are uncalibrated and live-site/human certification is absent.':'Offline agreement experiment on previously observed questions; quoted FAQ evidence is not live-site verification or human certification.'};
 report.noRegressionGate=report.challenge.recovered+report.challenge.repaired+report.challenge.refined>0&&!report.challenge.addedWrong&&
   !report.challenge.regressions&&!report.challenge.changedValidatedAnswers&&
   !report.challenge.frozenChanged&&!report.regression.frozenChanged&&!report.challenge.faqMismatch&&!report.challenge.changedPreviousAnswers&&!report.regression.changedPreviousAnswers&&!report.regression.regressions&&!report.regression.changedValidatedAnswers&&
@@ -122,6 +126,6 @@ report.supplementPromotionGate=supplement?report.noRegressionGate&&report.challe
 report.pairRankerPromotionGate=pairArtifact?report.noRegressionGate&&report.challenge.newlyRecovered>0:false;
 report.fullQualityGate=report.noRegressionGate&&report.challenge.wrong===0&&report.challenge.faqMismatch===0&&report.challenge.abstained===0&&report.challenge.alternateExcerptsRequiringReview===0;
 await mkdir('.cache/nara-neural',{recursive:true});
-await writeFile('.cache/nara-neural/'+(pairArtifact?(transfer?'faq-pair-transfer-evaluation.json':additional?'faq-pair-additional-evaluation.json':'faq-pair-evaluation.json'):audienceAware?(transfer?'faq-audience-transfer-evaluation.json':additional?'faq-audience-additional-evaluation.json':'faq-audience-evaluation.json'):supplement?(transfer?'faq-supplement-transfer-evaluation.json':additional?'faq-supplement-additional-evaluation.json':'faq-supplement-evaluation.json'):intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
+await writeFile('.cache/nara-neural/'+(sameSource?(transfer?'faq-same-source-transfer.json':additional?'faq-same-source-additional.json':'faq-same-source-primary.json'):pairArtifact?(transfer?'faq-pair-transfer-evaluation.json':additional?'faq-pair-additional-evaluation.json':'faq-pair-evaluation.json'):audienceAware?(transfer?'faq-audience-transfer-evaluation.json':additional?'faq-audience-additional-evaluation.json':'faq-audience-evaluation.json'):supplement?(transfer?'faq-supplement-transfer-evaluation.json':additional?'faq-supplement-additional-evaluation.json':'faq-supplement-evaluation.json'):intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,challenge:{...report.challenge,records:undefined},regression:{...report.regression,records:undefined}},null,2));
 if(!report.fullQualityGate)process.exitCode=2;
