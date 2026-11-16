@@ -54,3 +54,61 @@ aprender como respuesta que una función existe por estar preguntada,
 entrenar el ranker con pares pregunta–respuesta ficticios, usar datos
 de clientes/tenants, promocionar pesos al runtime sin evaluación,
 publicar en producción o cambiar flags/SQL sin autorización.
+
+
+## Bloque de calidad 2: mejor clasificación y verificación de evidencia
+
+**Comparación local sobre el mismo conjunto reservado (4 preguntas por cada
+una de 50 categorías, 200 en total):**
+
+| Candidato experimental | Temas correctos | Temas incorrectos | Tasa top-1 |
+|---|---:|---:|---:|
+| v1 unigramas/bigramas | 57 | 143 | 28.5 % |
+| v2 n-gramas de caracteres + TF-IDF + Naive Bayes | **83** | 117 | **41.5 %** |
+
+La mejora es de **26 preguntas (+13 puntos porcentuales)**, **solo** en
+clasificación de temas. El mismo conjunto reservado se usó para explorar la
+alternativa: no es una evaluación ciega independiente ni prueba de generalización.
+Se reentrena el candidato final sobre las 1,000 preguntas en modo offline. La
+clasificación sigue insuficiente para habilitarse como router de conversaciones
+reales. No está conectada al cerebro de Nara ni al selector neuronal.
+
+Archivos adicionales:
+
+- \`scripts/lib/nara-customer-intents-v2.mjs\`: entrenamiento y evaluación
+  deterministas sin librerías externas.
+- \`scripts/nara-customer-intents-v2-train.mjs\`: genera únicamente
+  \`.cache/nara-customer-intents-character-v2.json\` (no comiteado).
+- \`scripts/lib/nara-customer-evidence.mjs\`: audita si los extractos candidatos
+  son **literales y pertenecen a una fuente citada**; eso **no** demuestra
+  relevancia semántica ni corrección.
+- \`scripts/nara-customer-question-coverage.mjs\`: ahora genera informe JSON
+  y cola de revisión \`.cache/nara-customer-question-review.csv\`. Toda fila
+  comienza con \`reviewed:false\` y etiqueta humana nula. Da prioridad a
+  citas sospechosas, seguridad, privacidad, facturación y legislación laboral.
+- \`tests/nara-customer-quality-v2.test.mjs\`: pruebas de entrenamiento,
+  citas, abstenciones y prohibición de autoaprobar respuestas.
+
+\`\`\`sh
+node --test tests/nara-customer-question-bank.test.mjs \
+  tests/nara-customer-intents-training.test.mjs \
+  tests/nara-customer-quality-v2.test.mjs
+node scripts/nara-customer-intents-v2-train.mjs
+node scripts/nara-customer-question-coverage.mjs
+\`\`\`
+
+La cola de revisión permite etiquetar cada respuesta con:
+\`correct_with_public_evidence\`, \`incorrect_or_misleading\`,
+\`wrong_source\`, \`unanswered_with_available_evidence\`,
+\`unsupported_feature\` o \`needs_follow_up\`.
+
+**Política de promoción:** ninguna métrica de clasificación sustituye la
+evaluación de respuesta/fuente correcta. Antes de promover algo a runtime,
+hacer revisión independiente de casos reales, ampliar las guías desde pantallas
+verificadas, ejecutar regresiones existentes y un nuevo conjunto ciego de
+preguntas, y comprobar las URLs públicas y sus fechas. Una respuesta incorrecta
+o una cita errónea no se transforma en respuesta válida por aparecer en una FAQ.
+
+**Estado de esta contribución:** revisión humana de las 1,000 respuestas
+pendiente; comprobación del sitio en vivo y tests del repositorio completo
+NO EJECUTADOS. No se hizo merge, despliegue, SQL remoto ni flags de producción.
