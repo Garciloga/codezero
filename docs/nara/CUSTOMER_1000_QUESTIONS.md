@@ -211,3 +211,53 @@ GitHub Actions todavía no aporta ejecución válida: los trabajos consultados
 terminaron como fallo sin pasos ni registros útiles. No declarar PASS de CI.
 No hay merge, despliegue, cambios de configuración remota ni entrenamiento
 de un modelo conversacional generativo.
+
+## Bloque 4 — auditoría de 1,000 preguntas y rutas seguras
+
+Evaluación aislada del código de recuperación contra las 61 guías locales.
+El módulo de URL se sustituyó para la prueba; NO es QA Node/CI ni validación HTTP real.
+
+| Métrica | Resultado |
+|---|---:|
+| Preguntas del banco | 1,000 |
+| Con extracto candidato (no necesariamente correcto) | **133** |
+| Abstenciones sin evidencia suficiente | **867** |
+| Extractos ajenos a la fuente citada | **0** |
+| Casos del banco dirigidos por reglas específicas | **1** |
+| Respuestas verificadas por personas | **0** |
+
+Se corrigieron tres rutas imprecisas detectadas al ampliar el conjunto:
+- #269: vacaciones desde Pocket no equivale al flujo general de Time Off.
+- #402: alerta de exceso de horas extra no equivale al rango de solicitud.
+- #466: configurar antigüedad mínima no equivale a solicitar vacaciones.
+
+El test tests/nara-customer-question-routing-bank.test.mjs impide nuevos
+desvíos sobre las 1,000 preguntas sin revisión explícita; el evaluador
+scripts/nara-customer-question-coverage.mjs registra routeRuleId en su
+cola CSV y reporte JSON. Solo #43 (recuperación de contraseña) activa
+una regla específica en el banco tras la corrección.
+
+En la misma evaluación aislada, regresión 134/134; challenge 24/24
+con la FAQ exacta; ocho negativas mantienen abstención. El challenge
+se utilizó para ajustar las reglas y NO es evaluación independiente.
+
+Categorías sin extractos candidatos (0/20): #31 formación por puesto,
+#36 Harkat prospectos, #37 Harkat clientes, #38 campañas masivas.
+Las preguntas sobre funciones internas o hipotéticas no autorizan
+publicar procesos privados en la web.
+
+Se dejó un registro estructurado en
+docs/nara/customer-1000-quality-audit-20261116.json.
+
+Comandos pendientes de ejecutar en un checkout real:
+
+```sh
+node --test tests/nara-faq-intent-disambiguation.test.mjs tests/nara-customer-question-routing-bank.test.mjs tests/nara-usage-guides-questions.test.mjs
+node scripts/nara-customer-quality-challenge.mjs
+node scripts/nara-customer-question-coverage.mjs
+```
+
+Las 133 candidatas requieren revisión semántica y las 867 abstenciones
+requieren clasificación humana: documentación faltante, dato privado,
+producto no disponible o consulta verdaderamente fuera de alcance.
+Sin pruebas Node, sitemap en vivo, QA autenticado, merge ni despliegue.
