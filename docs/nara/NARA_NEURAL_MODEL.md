@@ -195,3 +195,99 @@ integrarse al runtime: la calidad completa falla por tres errores heredados y
 nueve abstenciones. Las correcciones de etiquetas de BI de Claude cambiaron la
 procedencia del corpus; el reentrenamiento confirmó pesos de referencia idénticos.
 Ver [NARA_NEURAL_FAQ_RESCUE_20261116.md](NARA_NEURAL_FAQ_RESCUE_20261116.md).
+
+## Revisión acotada de evidencia en las respuestas
+
+El prototipo local revisa sujeto, campos, destinatario y requisito de sesión antes
+de aceptar determinados extractos. Corrige las tres citas incorrectas observadas:
+15/24, cero citas incorrectas y nueve abstenciones; las 134 respuestas de regresión
+conservan literalmente texto y fuentes. Una muestra adicional de desarrollo logra
+10/12, cero citas incorrectas y dos abstenciones. No es evaluación ciega ni precisión
+general. Ambas puertas de calidad completa siguen en FAIL. No cambia pesos ni
+runtime. Ver [revisión y limitaciones](NARA_ANSWER_EVIDENCE_REVIEW_20261116.md) y
+[evidencia reproducible](answer-review-evidence.json).
+
+## Recuperación normalizada posterior
+
+El experimento offline conserva las respuestas del revisor y recupera tres
+abstenciones adicionales: 18/24, cero citas o FAQ incorrectas observadas y seis
+abstenciones. Conserva 10/12 y 134/134; un conjunto nuevo congelado logra 3/6.
+No cambia pesos ni runtime; calidad completa sigue en FAIL. Ver
+[NARA_NORMALIZED_FAQ_20261116.md](NARA_NORMALIZED_FAQ_20261116.md).
+
+## Discriminación del tipo de respuesta
+
+Una continuación offline conserva propuestas anteriores y exige una FAQ de
+procedimiento, botón, campos o acuse según la pregunta. Obtiene 21/24 y 11/12,
+conserva 3/6 de transferencia y 134/134 respuestas literalmente. No hay errores
+de cita/FAQ observados en esas muestras; quedan abstenciones y la calidad
+completa sigue en FAIL. No cambia pesos ni runtime. Ver
+[NARA_FAQ_INTENT_20261116.md](NARA_FAQ_INTENT_20261116.md).
+
+## Experimento de regularización no promovido
+
+Un candidato entrenado con variaciones parciales de vectores públicos logra
+99/236 en validación frente a 94/236, pero empeora la pérdida y no recupera ninguna
+respuesta adicional: conserva 21/24, 11/12 y 3/6. La puerta de promoción falla;
+no se sustituyen pesos ni runtime. Ambas recetas son reproducibles byte por byte.
+Ver [NARA_SELECTOR_REGULARIZATION_20261116.md](NARA_SELECTOR_REGULARIZATION_20261116.md).
+
+## Acciones y audiencia: experimento combinado
+
+Una codificación neuronal opcional y comprobaciones de recuperación recuperan
+tres preguntas adicionales: 23/24, 11/12 y 4/6; conservan 134 respuestas literalmente.
+El clasificador empeora su validación global (91/236 frente a 94/236), por lo que
+no reemplaza la referencia ni se integra al runtime. Calidad completa sigue FAIL.
+Ver [NARA_ACTION_AUDIENCE_20261116.md](NARA_ACTION_AUDIENCE_20261116.md).
+
+## Normalización corregida y medición de citas
+
+Un error hacía descartar el texto transformado en varias consultas experimentales.
+Corregirlo conserva 23/24 y 11/12 fuentes y pasa de 4/6 a 6/6 en transferencia.
+La evaluación distingue ahora citas coincidentes con FAQ (17, 8 y 6) de extractos
+alternativos que requieren revisión (6, 3 y 0). Hay dos abstenciones pendientes.
+Los recuentos históricos de «correctas» medían fuentes esperadas, no certificación
+semántica de todas las respuestas. Una referencia congelada protege 172 salidas
+anteriores. No cambia pesos ni runtime. Ver
+[NARA_QUERY_NORMALIZATION_20261116.md](NARA_QUERY_NORMALIZATION_20261116.md).
+
+## Campos equivalentes e informe de revisión
+
+Una excepción acotada de desempate para instrucciones literales compatibles
+recupera la pregunta sobre campos de corrección: 23/24, 12/12 y 6/6 fuentes
+esperadas; 17, 9 y 6 coincidencias de FAQ. Quedan una abstención y nueve extractos
+alternativos pendientes. Se conservan 174 salidas anteriores sin cambiar pesos.
+El comando de cobertura añade --review para presentar los diez casos con fuentes
+y posiciones exactas, sin aprobar o aprender contenido. Ver
+[NARA_FIELD_EQUIVALENCE_20261116.md](NARA_FIELD_EQUIVALENCE_20261116.md).
+
+## Ranker neuronal de FAQ no promovido
+
+Se entrenó una red propia de relevancia pregunta–FAQ, 12→16→2 y 242 parámetros,
+reutilizando el optimizador existente. Aunque acierta 1,395/1,416 pares de validación,
+no supera el criterio de aceptación para la pregunta pendiente ni aporta respuestas.
+Se conserva 23/24, 12/12 y 6/6, una abstención y nueve extractos pendientes.
+El modelo no se promueve ni cambia el runtime. Ver
+[NARA_FAQ_PAIR_RANKER_20261116.md](NARA_FAQ_PAIR_RANKER_20261116.md).
+
+## Consultas de cantidad v2
+
+Separar la forma cuantitativa del tema y exigir límites explícitos recupera la
+última abstención conocida: 24/24, 12/12 y 6/6 fuentes esperadas; 18, 9 y 6
+coincidencias de FAQ. Permanecen nueve extractos por revisar. Pesos y validación
+neuronales no cambian; se conserva el comportamiento activo. La captura web volvió
+a fallar con conexión rechazada desde el entorno. La guía describe el formulario
+de 15 minutos a 12 horas; la prevalidación API usa otro mínimo y queda documentada.
+Ver [NARA_QUANTITY_SCHEMA_20261116.md](NARA_QUANTITY_SCHEMA_20261116.md).
+
+## Revisión técnica del autor
+
+Los nueve extractos pendientes cuentan con revisión de código por Codex: cuatro
+alternativas respaldadas y cinco reemplazos literales propuestos, incluida la
+confirmación final de instalación en iPhone. No se aplican cambios ni se modifican
+estados o métricas de calidad. La revisión independiente/propietario sigue pendiente.
+Ver [NARA_AUTHOR_REVIEW_WORKFLOW_20261116.md](NARA_AUTHOR_REVIEW_WORKFLOW_20261116.md).
+
+## Experimento posterior: reelección en la misma fuente (rechazado)
+
+La variante offline `--same-source-experiment` ejecuta el ranker FAQ existente sobre respuestas ya fundamentadas. No mejora los nueve extractos pendientes y cambia 64 textos protegidos de regresión; no se promueve ni integra en runtime. Conserva los umbrales y la referencia original. Véase [resultado y reproducción](NARA_SAME_SOURCE_EXPERIMENT_20261116.md) y [evidencia](same-source-experiment-evidence.json). Los 111 tests pasan; la calidad completa de la variante falla en los tres conjuntos. No se implementa generación neuronal.

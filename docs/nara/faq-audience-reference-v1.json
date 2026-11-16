@@ -1,0 +1,892 @@
+{
+  "version": "nara-audience-reference-v1",
+  "referenceCommit": "a8291cda",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "primaryWeightsHash": "aecfa3d4e135191aea0d46059fd3260a1a7ae4ad92eefbca99b4cccac63b05c4",
+  "supplementalWeightsHash": "28b0356d1975a34b562b65d93ea141ec854b3faf79f881068db655f0d67f8ac3",
+  "engineHash": "05e3dfdb4120c02c6fa9da2acd2e0d8f9282398fdc110f1241093becc4d04b27",
+  "normalizationHash": "68f56929c4b6937c36d569e1cb5511ca6972d62f054c47983c1e22c54806d683",
+  "cases": {
+    "4c834c1301a5d288003f4b175da2a3955b53b0dc5997b22453f0e1d367e0447a": {
+      "status": "grounded_excerpt",
+      "answerHash": "6cfbedc336849b80a1108c37976936b21fb6e366e9c727f344bc86ed33f53025",
+      "sourcesHash": "560f94b9b672f78c761e0d20492c96818d01a0abc507989df19e805ff56cb5cd"
+    },
+    "23071a5cc789ad172f21ab8854b3ea9e669d986a8ca5589596e8e00bd3a3561e": {
+      "status": "grounded_excerpt",
+      "answerHash": "d648821bce7989218a35b2e737ff25aa94f81d9875130b8e2595040be8359131",
+      "sourcesHash": "24b9f1f1585e1cd307c28d913bba2b3c4ec4c713aeef39a79809f67b80ecb67b"
+    },
+    "69c79628d62188115b84621893c8ee607cec4cbd498812f6f37035484e15c289": {
+      "status": "grounded_excerpt",
+      "answerHash": "7dbfba61c1a330fa1de58a1b9db35a7a2874f8411a1a42bf092ef3ae4ce5ac19",
+      "sourcesHash": "9ebbf28e61d97bed0112fe821995fe53dcd497a9226c4d513e88b519dd19b8da"
+    },
+    "107269c573c03162d96ef46f556923b7607c91d446154d844002a49f685c3d06": {
+      "status": "grounded_excerpt",
+      "answerHash": "61bdb1097de5a00f644fcc453cb0b24a01eeba18b1f448183caa3ec789d383a9",
+      "sourcesHash": "a3a921095f004064fe10eb7cdc9897247f7ceca55551601cdc7ce84eaf183175"
+    },
+    "37dbb0ff3a8950b1b1abfde07cee730fa99f23fcca964d538bcd4d6102f4acaa": {
+      "status": "grounded_excerpt",
+      "answerHash": "0a1159f6704141af96c0ff8dfd94c8ba82bb91ac4617a5a6cc171f74ab04ab4a",
+      "sourcesHash": "706a8a40c2b0fc40d5a2fb573b5f573c8192fd61ee9f8be202428930b2c8b668"
+    },
+    "c5821af620d977530e2a0bd4637bdb5671166a84fba1213e9cce55a4fa0b3658": {
+      "status": "grounded_excerpt",
+      "answerHash": "39e157bf1e7799177443fc473eb6a8ba3ccf35ae35215ebb5a221b994d3330aa",
+      "sourcesHash": "8af249ecc4debc9e3823805872459092e04584ac2df7bec87f5ef3d08fcf7e90"
+    },
+    "3af399c45ad442044667a84fbbf6ecc791e9a1b9dc5659ba9c90f9d4503bb09b": {
+      "status": "grounded_excerpt",
+      "answerHash": "7bb7c1157fe950d0f31e7d2361a1985d8834c577f77b391a65fff2f2ed55e32a",
+      "sourcesHash": "2b2f01fe68b8d9173645308c5de5f53d793b03a83f0d807ffff4f713d7f1c8a7"
+    },
+    "a6ab58f782bc27fbd3bcaec912f969ea9b9746cd7c035c96abde1f204cf023ad": {
+      "status": "insufficient_evidence",
+      "answerHash": "c5bacede640fa1e70f2d76ac53828b0fa5dbf4c235373e326570ca29e6dae612",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "cce6cc8e29af1611646412745361728d9fabf8c2e755f1121f7ff74d653c73fc": {
+      "status": "grounded_excerpt",
+      "answerHash": "e88100ce3a38133801f00b308ae38a36509a4bfeddb1b46e9d90953edc462063",
+      "sourcesHash": "139be22c29c416305af33adaefb460be57e09077ed3088cf2988d37887e26a93"
+    },
+    "6b6ecaa8fa50f31eaaeed8dc67a3d7fc0e6cec3d51336a56030963914674bb18": {
+      "status": "grounded_excerpt",
+      "answerHash": "981207f3e133a3399728ec76bf7b5efdd18875ffb66fe9451b2f887aa5c2a8cc",
+      "sourcesHash": "298b5af02ee1d52810a5d47078424e84c27afcf9f25cb711e77d49a8f68326eb"
+    },
+    "8a37a957955cb879cbe9595ef5ee56ea02b2c4fc9934ff0146e7c241dec267b7": {
+      "status": "grounded_excerpt",
+      "answerHash": "fae928f6eebed18ae892e7fcc701026c13c3dedc3957d6e8c0c830a994e542cc",
+      "sourcesHash": "aaddc1b80679415ddd583c09070d60c0dc461380d67e61ad76aa4bd85b7e1d2d"
+    },
+    "01e65b21bc88dcc44fa7816915b0f536493453ff19ee7eec3ccd6c35f2f97ae1": {
+      "status": "grounded_excerpt",
+      "answerHash": "01e2da2c2478676334f7b578c58efae088b92e0821472b5c7ecb6fb4093ccf2d",
+      "sourcesHash": "323013e8a0be0f933ead87eb3034e3bbe52635b16a0275bb41ac7559fe069cff"
+    },
+    "1353cd9142bb41edead3475793048f454cdaf211722987b6240b1d17e38fd366": {
+      "status": "grounded_excerpt",
+      "answerHash": "73c2e5bbaec5e1acb622dc0c358c32bcf7ac70a9a1d82727261e8594b973def7",
+      "sourcesHash": "302901d77763b75ead243a891d0b23978713275d90027a04aa6d79d8b150acd1"
+    },
+    "d6f746186c922a052bf21a5bc61d88e20e60ff309ee4a100a041e65afb77cb10": {
+      "status": "grounded_excerpt",
+      "answerHash": "0b61d3aa791c3bfaef1fe3d1ec856f0b74c150532f7f12bd4a1fc1e14aca7830",
+      "sourcesHash": "b1fede02ad72d6df71539a21b973ff2993dbdfd6e1e9d742a0e200777d3de2c2"
+    },
+    "bcfb89fb90b49ce1b70b7532d0d0cd71e2ca3a0c43009141aa5fb3113f8790b4": {
+      "status": "grounded_excerpt",
+      "answerHash": "c5bc7b61bc8ffbc8015ba53868987c3c2499bf4531ddb88a58972f7efc4bce57",
+      "sourcesHash": "d72bf412efddc39e02e386db2f8cd58486a4e30dca8562ebb10c495e0e7c5929"
+    },
+    "a9e794dce04474fddcc3f601cb238087bdc2b1174a1b8af05736858fe6c68093": {
+      "status": "grounded_excerpt",
+      "answerHash": "77e145da26a2f16f3242e02bfcb240694b588acccf8144630264f74a3f4b2efb",
+      "sourcesHash": "ffe5a1016466b04a34eec2280a5bea2fd999dba5ada5c3480618928c9edcdcd6"
+    },
+    "7fceffd6f41688b2c6182e22fe2d3b86b157e37f8446c1214d68dafd0b34a1e5": {
+      "status": "grounded_excerpt",
+      "answerHash": "8bf0329cda0f8711b5217850ab9af125e8d09ef3b1c833ea9e4281846a4beacc",
+      "sourcesHash": "64d07435027a1800b6b485481c21d6c11f1a82c685fbe7f0cfdd4b50555c795b"
+    },
+    "a798f5e92ef9d7902ee685ddf86d08206f2ba4654f6ece9c52fcb41c962877e9": {
+      "status": "grounded_excerpt",
+      "answerHash": "f85e8da54775c3089427d330f11769a64b1a5246d324d472b2654daf8f65845b",
+      "sourcesHash": "915ee3f0079d805ced280aaad6942e61bbdc12e302fbaadb85749573a3746aba"
+    },
+    "fc9df18c5f99b82ac28a91eff6bec1a4a8c98d84e577f78eac4d8315b05a38b4": {
+      "status": "grounded_excerpt",
+      "answerHash": "8782f5c351fe5622feac4e7a04ca4a0143472008d8fc86e31e36824c36cc2ba3",
+      "sourcesHash": "f1aa882cb310528f4e937fca8ae3917924553a94c6e6f009bb0c1aca5ac6cafa"
+    },
+    "f977b30a910b919c3bad540e9dca713d5d580963f15959785dfdc34ba56b587a": {
+      "status": "grounded_excerpt",
+      "answerHash": "2b43051c5984667e2de4475be0ae0e61fa6b22c3168dd3a4f0d5bd971ff18d6b",
+      "sourcesHash": "934f1a498424e30bdfb82d06727c1df3cd709abb56742c4e787c13a843b96348"
+    },
+    "094dfb87f8b15a3c1fedb6551c200beccb61c8ffe3d9210dcbb3cf9aaa766bc5": {
+      "status": "grounded_excerpt",
+      "answerHash": "54d4ee2c9dc69416352c749293998a87fc49fb698d702f47c65bc13541f5c26c",
+      "sourcesHash": "be2a7dceb53782eb700e0cbd973460c1770ff75fc382f316d825762893c051c9"
+    },
+    "3ffc6da8604a61195398459281b1647eb07e94df1b94f6a82156cc469b7b50b7": {
+      "status": "grounded_excerpt",
+      "answerHash": "53197bb407e69e7df0b5573a3e83d4ca559fef75735c8734a7ae141465157ec2",
+      "sourcesHash": "222c68065dbe2be0b01aa5ea8f69cd23f567b7337d31a9c4d95b5d2dd1563d7b"
+    },
+    "99e26b81eea7c770db21f1ce1f8cf30d45256fb258a0466cb354ed1e8acec386": {
+      "status": "grounded_excerpt",
+      "answerHash": "efab8b1cebe93274446abdbba94be90a1aeddd2ea039a68b5c48278775298122",
+      "sourcesHash": "ba91468f6218f3c500c8345ea03cf5e2b6b8a43bab0ac99590f874bd8e57134c"
+    },
+    "1848fc776d0a000c9bf238bcf2ee42d886f3f0e264e7d1b23882064a27d0ebd5": {
+      "status": "grounded_excerpt",
+      "answerHash": "b1f0e432e4456c7c9e24204af55ef5304e34b6fb8044ebc052e92fbaa538b904",
+      "sourcesHash": "73b63109813955d34fc94bd29d56692962ad4623c823828ea892e42b6700b251"
+    },
+    "88a685bd4ed0374699afbbaf119cd2f4202bc82e0945cea64721785210278e7f": {
+      "status": "grounded_excerpt",
+      "answerHash": "9815040a9beb68e874423e8ad16b277fc546f573db92e883b8822e570b30cdb1",
+      "sourcesHash": "e871fab45fb2589fe2533ab05ff91053312ff177358253f964fd9d85dab7c39d"
+    },
+    "6b7deb09ab9089561ee0fa45bd39ba45514037a34d79787b78b2087367e062bc": {
+      "status": "grounded_excerpt",
+      "answerHash": "2579158374b480d9892cc11f95dcc60e44fedab32acf7844a620fed6ef8a6145",
+      "sourcesHash": "4b7d1cc3b240ae3f784b6136f304f905d63e28a90dae55fdbe230e08f98f0e62"
+    },
+    "2ae46873bf5425646439d2989b4f1c1dc4c72e77577387e4798e06f111c387a8": {
+      "status": "grounded_excerpt",
+      "answerHash": "2579158374b480d9892cc11f95dcc60e44fedab32acf7844a620fed6ef8a6145",
+      "sourcesHash": "3de674a9a7f67b88b77ddb62031c37427eebea607d722d414260f757ed79712f"
+    },
+    "85d949bfd3a364998ee66a03d06eaef3c88b1a41d1848d3896ca5336b3af84b1": {
+      "status": "grounded_excerpt",
+      "answerHash": "a47c3d126db24bdc074bec8070a3b15bcf7baeb8879a54b29bf84242efdfed43",
+      "sourcesHash": "69cf105c5dd8de86c58e91dd98bda0b515ac1fd82968f2c5403da23a7803046e"
+    },
+    "4de296b1eda295c95220a473aadf38aea4e18505cfeb184432225e89d906e357": {
+      "status": "grounded_excerpt",
+      "answerHash": "102ff2e4e5bdf0446d58adbdc4b1dced259605cd94f533c4d5397d1858eaa113",
+      "sourcesHash": "53e1b845024becfe2be943779dcdbe17a549f8500613250371bb568873307a18"
+    },
+    "ada507222cf0c4d15336a9801506a388f52d68832b15a889e1b4cb7e2458bc40": {
+      "status": "grounded_excerpt",
+      "answerHash": "2aa69f0654520cb283371ddf5df7247ef2f8f21002738952dc85fd3b60d92889",
+      "sourcesHash": "8ebb55eac5011c0e3e9baedd72acb795e604b55102d9bcb649cd682f1d35163d"
+    },
+    "312857c80f45ce9998a9c4e7f19c0a5619f2fe778fb110d14770e1e45d50ce32": {
+      "status": "grounded_excerpt",
+      "answerHash": "f192598bb3d9ae3af5c8ff251ecc84fbbca7868b4b8a65a7181ec081b6e04dd1",
+      "sourcesHash": "749ca15f9217df28063bca9cf640ccf471413fc71c70c64d0eb396468a2ce241"
+    },
+    "3a52ab9148fdc39a9f62e54349e5c68065b52b3ee0eda766a03613569ffed52a": {
+      "status": "grounded_excerpt",
+      "answerHash": "f192598bb3d9ae3af5c8ff251ecc84fbbca7868b4b8a65a7181ec081b6e04dd1",
+      "sourcesHash": "28bb76db3e533a073b2032327c26abdac6e09307ffd6a01a5a1b94c1722d292f"
+    },
+    "ad7f6d5d409086dec58782dcdaf75e57d8ae6ba211b6175e55be46cd8362f5b7": {
+      "status": "grounded_excerpt",
+      "answerHash": "f192598bb3d9ae3af5c8ff251ecc84fbbca7868b4b8a65a7181ec081b6e04dd1",
+      "sourcesHash": "14e268db0d085a8974d6be25c66412e891dfbbb8d3bc594c8bba61e96275cecd"
+    },
+    "bcd2201fe81aa8df20fd02ffb8b7ecef3592304600c8dde165855659189901f4": {
+      "status": "grounded_excerpt",
+      "answerHash": "8f484b780a07eac59ab5facbe572649961f58b1c771cfee710133bae59f90f61",
+      "sourcesHash": "1ddb99baa1ea3a8b41fbae9410f97adfb5ecb9a384f5908fe277f47afa743571"
+    },
+    "e2119fc92266b65b8d8794da8c91de22150766110c83bfa726e0403c58accc90": {
+      "status": "grounded_excerpt",
+      "answerHash": "f192598bb3d9ae3af5c8ff251ecc84fbbca7868b4b8a65a7181ec081b6e04dd1",
+      "sourcesHash": "6ba37dad0e42968bc700b1aaadb4fda296fe531cda935d07712b4227bd356681"
+    },
+    "1c6a1f74574cfa641cbfc677a60cd56ae31340f906b4933d828b06f3b60af880": {
+      "status": "grounded_excerpt",
+      "answerHash": "de3beb1835e8765544525a90c9f6f85c3645ad6b6e477d6903bc114a97c566cf",
+      "sourcesHash": "0ad95d3ef3a16c2fa10282382d4665f0538bcf3fb53f969b2bac7b715b9dcadc"
+    },
+    "f1240c9a2e93605c21f6686837329eefb646163159aa994e1d2a04091867b936": {
+      "status": "grounded_excerpt",
+      "answerHash": "dd242b5436846f358acbd54bb0403936a1f822464ac0fdff409902c4f983bb03",
+      "sourcesHash": "f21ec0b23758f2803748a0b89954176aa1ec24703ba683b3e040b4fff35c589f"
+    },
+    "c6ecea2c623c60ed18b269e62a5fc984171ddd97a31207c6a7d25a98cc05284f": {
+      "status": "grounded_excerpt",
+      "answerHash": "cf5bb200373a7ea715813360ab797a1afebba468f2dde188aef57e89a501ec21",
+      "sourcesHash": "c1fa44cbc9bb454aebb28772f52eef6a38b845a2f716f2343cbb5d552af9b51e"
+    },
+    "ba2452653ff4caa7d2f7787398271191a906360aa91585471caab46f4cf935d0": {
+      "status": "grounded_excerpt",
+      "answerHash": "68e5c24f2779ebda6ff82f652da865c0d39800bf977b4d335cc537c45b4f4769",
+      "sourcesHash": "fe556ffc5648ae6779545ff1dd197218d47ea7d2a17d4e2fe855bcce70d6ebdf"
+    },
+    "3db89797fd1e83fa467f485d8c8e2b78bd18c81dd72e56314446ddc7a3fa7dac": {
+      "status": "grounded_excerpt",
+      "answerHash": "7cf33174c4129956aedcfef51cdd2b21f917e9f304c04a262d660b7a7c8fee04",
+      "sourcesHash": "aa0a22c57f07abb8a49f28168cadd58a37e06deaf534e882156d95e6b144e9d5"
+    },
+    "f9f0d81a81c26e9ed91c1f21c50bf52cf79ddbd52ca33294b6dff3b55d0063bd": {
+      "status": "grounded_excerpt",
+      "answerHash": "a1862e2917085004eb1a1c955e7e5a3f59d7f7774b4d8a9d940237b2d1583ea2",
+      "sourcesHash": "dec4fd91ce0b036af895455140bd9519fabb288df6bf6e39eb6bf500dce52de1"
+    },
+    "08f7538ff16c3f799d8a556016712815b89fae576313a638a70be3d97710d44d": {
+      "status": "grounded_excerpt",
+      "answerHash": "01bfea3968edf0565c6a56a154508db8f7a22ab1d241b8ae4014ba65513c1fce",
+      "sourcesHash": "adeafe10d63daee0bd3df71844c1e2d543c4a6571bd8eb30b89e1d7451402a82"
+    },
+    "be8279a4f4d7d13f41cc77759422212515168b8c8cfa3b38981280d9949ce5ea": {
+      "status": "grounded_excerpt",
+      "answerHash": "7cf33174c4129956aedcfef51cdd2b21f917e9f304c04a262d660b7a7c8fee04",
+      "sourcesHash": "20746a3824ce1db60c45e3e57b358c3659a7a3685d6aa47262a62fc75e250c60"
+    },
+    "2dd61e3bf71cdc43e9a043794a258e355f144e717ca9b22e8dd987a093b988a1": {
+      "status": "grounded_excerpt",
+      "answerHash": "f13797f658892c1464a352ca8713d319a92f389fd623e7289d8ef1bfff19c69d",
+      "sourcesHash": "4952294892923959f46159ace993eee4221165b57bb51bbe3499566b67942b6f"
+    },
+    "4429e5ab9bcc40bc301bdecf4389aa5bd8e5cbdd0343f95246de01bb07402f04": {
+      "status": "grounded_excerpt",
+      "answerHash": "981207f3e133a3399728ec76bf7b5efdd18875ffb66fe9451b2f887aa5c2a8cc",
+      "sourcesHash": "206e1443879a5cab33c16913dce76c2fadcf95dd980f074a09db0278ea35a93e"
+    },
+    "19f3207c357d2d918782a3f428d028d0694ca4feccd95e9b80910aea2ff0ebb0": {
+      "status": "grounded_excerpt",
+      "answerHash": "f13797f658892c1464a352ca8713d319a92f389fd623e7289d8ef1bfff19c69d",
+      "sourcesHash": "1ca95d406ce487f7d99da98afab79343ccf126ab0f4d9e057b1415eb2744db09"
+    },
+    "50aaf9429564e25be3c711b6fc6f57f859d90447fce440454447f8352fdfe8ca": {
+      "status": "grounded_excerpt",
+      "answerHash": "0f74efe300f6228ac693df4b36d85a4cef07250782a98266821a4266f96c4d16",
+      "sourcesHash": "50309374b3da0e1ca6b350a078fdd1d001ca7b8255e46b95414be02582c592b3"
+    },
+    "4189ee272a9417153107f0f696e9602bd2e64c85b701345856a5bd88a9e50840": {
+      "status": "grounded_excerpt",
+      "answerHash": "e9da409896eb72226cea9637586503cfa28163b85042ee6bc245ed2a8a3cc17b",
+      "sourcesHash": "aa6fd60c1a80970dad84b5f3a4862111a30d6905737e6d5cb18e9a54dacda799"
+    },
+    "7987235a492581bf849d888c7a953856b74f1e59049230eb51d2df12eb2a5821": {
+      "status": "grounded_excerpt",
+      "answerHash": "73d4f9dae84996de796a545ec3013e291a72cb75990059bc0b92d31798a7c6fa",
+      "sourcesHash": "e2a79fbf90e73ded27ea52e8c388d69dd1d7affe89690c46f2d99928db79e064"
+    },
+    "55e7ac002f6342f06b7eda97150fdd42e1caf460fefd499e370089952c139d9c": {
+      "status": "grounded_excerpt",
+      "answerHash": "63357657fdc1c82d3474aa171f65518e8080208a15cf5fc784f40d9574860e91",
+      "sourcesHash": "13227ad7d8d0d0c4959d848cecdeffb523c77f1e2e0feb5b10548d34df7f5675"
+    },
+    "340489add0f6bb6be9a2016078183caba8972beec64a5e82aa5b9b95f4144c80": {
+      "status": "grounded_excerpt",
+      "answerHash": "5665fd5caad3a16411c8bcbe674bb06ec492827e2f1b0c6261fd56839eafe0cb",
+      "sourcesHash": "7419d02c6c65d0bb0e23e696edbdce3cdb3214655e37b520e8289617d2e42627"
+    },
+    "fcda4cc94c8de7243dc2b4cc6285e12f7170110b19fd0943a0a321a64679dd2c": {
+      "status": "grounded_excerpt",
+      "answerHash": "c14b01ebf7551c20499b409bfa95a2fcb58f11e4acbf23ee4706ead82e805af3",
+      "sourcesHash": "567ffa9469845d4d3a886c01bd1cb28ff35f97de844c5fddd46e8b990e081090"
+    },
+    "fc9a32d1393105abc332d16a4d809e0fbc449a31de464df04833f6b84442f700": {
+      "status": "grounded_excerpt",
+      "answerHash": "b29f4e5baa3f24c4e62eb1a79bb6831e24ebc12af66a7e416aa03d107a55594f",
+      "sourcesHash": "6fededae69ba497ec7f6cd8004aed5f82b84e4367aa13cdf3a6789399d350b94"
+    },
+    "5e3de016def4e8d511aa8ddf0c476baee74830dec4cdb5943d0bd9c9cc1e4d6c": {
+      "status": "grounded_excerpt",
+      "answerHash": "c2932e00237aa63419511b45748e73fc1a256e38037713d299071c565bff8118",
+      "sourcesHash": "c6882e46d0172352e5d949a594fd614e8e9cad5b2f0c0d9d98200c24fad657cd"
+    },
+    "21042d617e7064392bc9657c7ce51c209c9f19fa4d2288ac2cc50f4af5880275": {
+      "status": "grounded_excerpt",
+      "answerHash": "55c539844328b098765aaf9f292c2cb28860a60429cbe1020c3b0e0a78b320dc",
+      "sourcesHash": "5f576bf7364f36415fd8c4a297ea6cccc1d4f2189691d20eac96f9d528b6c1bb"
+    },
+    "ffdfbc6c942dc001bae07bb1a913a6d23228c018c2d166b48dde2ce58f247b13": {
+      "status": "grounded_excerpt",
+      "answerHash": "1af99bd781cfc6d4e82fa4a2cdf1d8f5b974fa5f38662a48a82a1ae32a3a3e3c",
+      "sourcesHash": "2191b62cea7924d3c6ec22c6f443061d9cecb620828c24d7ebfa3949a69a42c2"
+    },
+    "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9": {
+      "status": "grounded_excerpt",
+      "answerHash": "044aa6ab2fa5964a7e966994281781597169adb14497bc319098663214e1318e",
+      "sourcesHash": "d17111d7123b65046a4b894c77f887589ee674d098507d358a87d416601baf04"
+    },
+    "b8a452dfe4368144898936c2c0d35a982a25edf03ec2463152f8556ab84e9d4e": {
+      "status": "grounded_excerpt",
+      "answerHash": "9054bb5746b1a132c30a82464113b9b330dfc149f06d9851e3db20ab242a79c6",
+      "sourcesHash": "db459e4660a84d13435052ace0ece30a15c1e95297f4efb43fd160be7c32d973"
+    },
+    "807d7b76aff560f5554e0cb7e82a256850cf9948b488952a6e165261207d67b1": {
+      "status": "grounded_excerpt",
+      "answerHash": "d58b70665ebd6a6d7a8b052777ca30bb2ea1822ce6c3b5d94b27e3bf40a878d6",
+      "sourcesHash": "a159d81d8426433cdc7c9c13fe9ecabd622da758eef78ea7efd0f7cccaa7af9b"
+    },
+    "fe9adc72c756931a204ae10184ccd9eca7874ae909e079aec81b658a33e30745": {
+      "status": "grounded_excerpt",
+      "answerHash": "53eb94416caf31ca044adda8aa755b026569bff3ab2caac590ced02466875575",
+      "sourcesHash": "a7d100b976eab7ee7f55bbf69f682defc7ab4a8a3f4fedfb69a0c1d2a445b224"
+    },
+    "3c3838974839c76754004c2bc56c960e6686a5ef68102fe5089448cbc389dd31": {
+      "status": "grounded_excerpt",
+      "answerHash": "c770692634549dd41f2a99474efcc32fc6be6ddb5d05feba02ae5cb10443d6a7",
+      "sourcesHash": "101b48412a85e23e0e004cadcbaa250e634824476c305cb324cf70106f7a229f"
+    },
+    "51599977d312e143c07b43047889394d99f61e00839d7501c192419625128fa0": {
+      "status": "grounded_excerpt",
+      "answerHash": "9bcbbe4d97744972118d37c23c3fca8354161cca81c64b07ecc49c30083aa2d2",
+      "sourcesHash": "4942efe08f925d4c67e1d9c3206f9dba38b2343ebd6f5379b690ca66d6689d39"
+    },
+    "889e13eadaad90dfb8a6b50fa707f4c0f458f111675773fb2ae85c5dc358bdff": {
+      "status": "grounded_excerpt",
+      "answerHash": "4d366c78d01e87d2573c88386ac68e13f652e1243082e2992798037f0ceb608e",
+      "sourcesHash": "be7847c7c7c331f0c0f329b5364ca10f73a0ac2631008741623bd10c31670510"
+    },
+    "19b351c095f03fcc3fcb50bf5bedb4ee1f71ade63d2143140cd214aba15eee32": {
+      "status": "grounded_excerpt",
+      "answerHash": "724aaf04f94fe4a464671c901726e2fb1a420a58ae5c9ee1449966cdcba2d969",
+      "sourcesHash": "80956b15b6f5baf3565f83d1989ee5cc7c9077dbab526f3d0b4dfd409bbeb743"
+    },
+    "31b6e9c957c5224f6d777c3541b6b62f4629a10c52825e7d502438b67afc6dd0": {
+      "status": "grounded_excerpt",
+      "answerHash": "724aaf04f94fe4a464671c901726e2fb1a420a58ae5c9ee1449966cdcba2d969",
+      "sourcesHash": "82a7e672775cab77f293323640f8def66fbebf48bd99f91a7ca240da84134fa3"
+    },
+    "547d0909d31e9690500acc11ee59aacc3e5fe43e41835bd23e52cc0bef633d64": {
+      "status": "grounded_excerpt",
+      "answerHash": "359dabd1f627592e8044060547b28d2c6b023ec3bcfd5b14769859a7738e699b",
+      "sourcesHash": "0f34b4e222c8185a821e1e3f62ce352e4b9d48fd5fa1d7c0197b0e802c9645ad"
+    },
+    "bcd6d0383f3c119fc697f831d3c9c89cbfa446d87ce89f24c0f8581ad48d0912": {
+      "status": "grounded_excerpt",
+      "answerHash": "5ab813d5afad94c985d54f1584a5d58186b08dc93c59faed0ec201607edf2d45",
+      "sourcesHash": "357f9e7950a8d94bd7cd83632d7ae2c8769c73681825cc3cb83802833e9681d2"
+    },
+    "97c9123baf737a94ac4fdfce02e97f040e21b559bce1f9f5d0517ccfc2d59542": {
+      "status": "grounded_excerpt",
+      "answerHash": "854d3d2292fa10a835e794f9d25ec25ab1341051331a542a5cb481dd18132118",
+      "sourcesHash": "d7074fcd57c27308da7cfc785e9373a54e0d716e7be66bc8cc3fa8f2ad5c1f72"
+    },
+    "018f67f99f0a5cf3c162ac948db9612b368bbbb040a66ca68cc03a9022a084f3": {
+      "status": "grounded_excerpt",
+      "answerHash": "b12cb6fd61389060e311339b5c51bf05fa219bd5b765a8730e00b08adeefbc12",
+      "sourcesHash": "76dc19b7b1069c726ae754f5679213faa6660da9e5a2a1b846cb069c4d7f5103"
+    },
+    "5cf378a752107687767b184b74792e058c5ebe6249dad50014b57b886333e9c6": {
+      "status": "grounded_excerpt",
+      "answerHash": "b501061a2e1329aff48407e2f1c2879613c65da70ebb757ac4d744fcc48b2a6f",
+      "sourcesHash": "0b78b7a501f61e18a176b56647630ef2550100e5979d7ec692cfd4581265bc63"
+    },
+    "79fc7f094249c2f0bb973ddd2d6017dcee434ccd44041964f86e5122a7785565": {
+      "status": "grounded_excerpt",
+      "answerHash": "8db4bdac3fb4fb518d151abcde1745af3b0368e98f38c09cc7bfb2373185194d",
+      "sourcesHash": "20e836c6543139b8010b3e546c18a98e9f2cdaff7bdcb586cf3d5d2e7638f6e0"
+    },
+    "7a8e97e5410ffe6546151e59e268d4d92bde98a915753c7ced81ebcd090efbd6": {
+      "status": "grounded_excerpt",
+      "answerHash": "b501061a2e1329aff48407e2f1c2879613c65da70ebb757ac4d744fcc48b2a6f",
+      "sourcesHash": "e59b3ab54748d8fb7ed720368ab6e88d34f6fa5b1fa7d09030fc7a32e130ceb3"
+    },
+    "cfa50114173298f346a5cf36c269a88e577046b95980655c319cb34209a342c6": {
+      "status": "grounded_excerpt",
+      "answerHash": "a1986d10f28162cd41ad7f43bd0a626e933433e5f287e5786a7d3f92dc4b4e45",
+      "sourcesHash": "2cf20e07e0529545da51917512a6181ce49e72b0c4927ece980857c5af55472f"
+    },
+    "17758fd1d3408ba629aea3c0f34870cc744124aba7984712962380fa2bfe76a5": {
+      "status": "grounded_excerpt",
+      "answerHash": "1a35b67630917237d258de68e7cb3a12423e7c080e669cdc6e98d56aa1226b0f",
+      "sourcesHash": "cf12eec6d0bb2ac4e9bf3514c0e1f5d620d98147756647e358421bf77cc3eee9"
+    },
+    "5c6036f3529ffb42b54674a3904f5d77225dca37daa59a88d9a35e6f1974414b": {
+      "status": "grounded_excerpt",
+      "answerHash": "68d21527a31154270e073adeb9c47018bbe7ce2b2c2affc4742dc6a2ddaa1a63",
+      "sourcesHash": "a63c26143793a945b7d8a1c9328b91f3dc7d90372f5cb54af0587e82775d4bbb"
+    },
+    "479f3f159bb027083a506ff26e860b56f14b9c20f39d5d0f30df60ce90989e57": {
+      "status": "grounded_excerpt",
+      "answerHash": "711d73d619ca07abe724c26c39c3fc126c3c8ba20e72b8d8a98bc6032246f5b6",
+      "sourcesHash": "660776867fb033b56136ac7c1d5e8e58bfda093476340251093234fd6c740658"
+    },
+    "ae98246f9ef1bc0947bef87ea03aad136b1fa0b57629fc1959a7eda78777df7c": {
+      "status": "grounded_excerpt",
+      "answerHash": "711d73d619ca07abe724c26c39c3fc126c3c8ba20e72b8d8a98bc6032246f5b6",
+      "sourcesHash": "addf78b216c4112d0f04571b242e4c1c125e952e4bec7ebdc4fc98bd11ea7035"
+    },
+    "e5b20dde40083a93d5219150b86abfb9a12780aad086c8c3458f295ba5fd227b": {
+      "status": "grounded_excerpt",
+      "answerHash": "cba5eb043e3818053c315e515761200adc2a6785ec9ed1eff9d4f6978a44f617",
+      "sourcesHash": "0423219e76e9e685a7aed642b624fb96e7990a6cd89276c6aaf0d62abf2a6307"
+    },
+    "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a": {
+      "status": "grounded_excerpt",
+      "answerHash": "775d626c75d41d1dc33aae8346492b05976a4a9d61900ff58e722e689170eee1",
+      "sourcesHash": "b18f02aedd7a5ecba6b6ff7779f61f3fc09641f5a77c517738fae0a6b8d96629"
+    },
+    "349598d2d83f20559500db509b46e3739a3beb20baa2225fb43be34442fa0610": {
+      "status": "grounded_excerpt",
+      "answerHash": "d2fc4f21c48915a2c3a3e3884b682f2a61497371fb1f256b9d4738df75be773b",
+      "sourcesHash": "2e69dde8d0162d35e7e2b1ef326bbb131c165146839333b501da091bdc383484"
+    },
+    "d50cce1905bb77f6cdd64ad68f0d3f2c7b83dba2eb2d3cf37b1771f120f3c277": {
+      "status": "grounded_excerpt",
+      "answerHash": "b21bc8180c693d20a36b44eb25b463875cc382963f7f5f6697c34b576494ae36",
+      "sourcesHash": "b1bbea27fa097dde3f430264549ae7417d066abef66429488f01b4e34c190c39"
+    },
+    "208d8e3639af8d8dcf635f1bb9602952a21739c46941d576ee05302130c8a0d9": {
+      "status": "grounded_excerpt",
+      "answerHash": "720ba1f7e02129d9d67be19780a2cb5ae5a77bff8f41917316958b09912e56e0",
+      "sourcesHash": "d2cc5a271dd1daf96913561d9cba2ac44b25b8539c02e5d680e27e896a78be52"
+    },
+    "4322eaf1306a6b08484f1a476d7167fb2e673e3b0127a9e6dd6e2f13be7cc6b3": {
+      "status": "grounded_excerpt",
+      "answerHash": "01e857275da10baf5660cf9d8f6b48e9120f10338052de7b96128eab28989fd7",
+      "sourcesHash": "0f830cee426733626077abcc14ed7516e99c8278d756eab1ff01a46024e51ebd"
+    },
+    "8febf7009bec4c998805fedd215f28727e46ab3d8b448a2ade54e5dd9384eebb": {
+      "status": "grounded_excerpt",
+      "answerHash": "646be4051a14b1be72bf58d974ddfae07f9099208ef3693b48486ad4c3dbb3de",
+      "sourcesHash": "18d5f8af4b286e33634eb7671c5909023ee450819189508e54a0193a16f7e206"
+    },
+    "6c07b86d8ec260fceff2114d363527ac4a45d219386ba49165ae207a1b239d7a": {
+      "status": "grounded_excerpt",
+      "answerHash": "9a2e42fc33bd623c43ec9bff54731e5a54e49da7ef1b240c10cb1c20b40dcd1c",
+      "sourcesHash": "0bf8e2a02111c832e8b7d792e3422b5679ae823ec979b56d68ba997cba967915"
+    },
+    "d4ba794dab9622c151805eebe97e4c28a4e0eb1884559b9ac3f36bcaf8c01770": {
+      "status": "grounded_excerpt",
+      "answerHash": "22d8d177b26d6af863906c03217c4c73de362e8000fd6af0f8f545237efc1a57",
+      "sourcesHash": "163d87d94ec44918e0a8c714483bc3b00438f9cc3155686cd22fcf431089e996"
+    },
+    "b50ebc1e3cf50fddfda3eaa593723d092b9e150454c7801f20aec0d17ad0e37d": {
+      "status": "grounded_excerpt",
+      "answerHash": "9b634e4f4a55c64b24415e7ba7d0f12dae1df6edfa8e37f359f839395cd7c622",
+      "sourcesHash": "d70a691ae0b241eb2d3738be9c0f6c56abbfe85fc0cb0f16a7e8b4efaeeb20a7"
+    },
+    "a09688ac5967295c8c09dbd3c8b3c7536e74fb8602529ffb59427dbefd036efb": {
+      "status": "grounded_excerpt",
+      "answerHash": "ec04d56825c9e1063e5d92a143341678507cd8766975451e1a67bb5d45a0ece5",
+      "sourcesHash": "e13e4d468b52af68270ddec5aebb73328515d4a65b59f6791eea3da9811bb13b"
+    },
+    "239e3e10d1df9034571ed5e58c950a8d3565fb70274d74beaadfff9e0cbbee7e": {
+      "status": "grounded_excerpt",
+      "answerHash": "ec04d56825c9e1063e5d92a143341678507cd8766975451e1a67bb5d45a0ece5",
+      "sourcesHash": "8445ca502addb9aafe86ee7e584458a79a8daedbbabdd6d735a929aa04df5528"
+    },
+    "a0a01d6b2aebe8d513753bb23dad5b5722822c08b69d9906aca010d3483bcd94": {
+      "status": "grounded_excerpt",
+      "answerHash": "cd3f5ad0e250f237ad07090409ca4fc39bab4710488984ac75bbd41454d5435d",
+      "sourcesHash": "2fc63387e9bce2d8d70da96b12974bd9438843abfdb03eb3ebd63fdbdb75f1ba"
+    },
+    "7ec9f0b7a13e0ce42484689ae6f6d3069debc0bd3444dbcc0b4dfeb4f8462f5f": {
+      "status": "grounded_excerpt",
+      "answerHash": "cd3f5ad0e250f237ad07090409ca4fc39bab4710488984ac75bbd41454d5435d",
+      "sourcesHash": "45bf1e267cafd9b19ec4e6525f70bf72d234ac7f4d597c74342ab92820396d67"
+    },
+    "959451e43aad5a399a8a24b58294ae20bd78915217880b540a4753d20468a3d5": {
+      "status": "grounded_excerpt",
+      "answerHash": "96043aee57b13dd445b5fef5c3d52c65157e4893b2bbd36732f598b82e0e599a",
+      "sourcesHash": "2ed39eeea9a20c72218862251e72fad0c1c3fe80f5c7eb7a7665772725b3e9fc"
+    },
+    "fd15d1cb35492a271d4b1182f65188818a7ba06525904ec5d48b86ba2473a878": {
+      "status": "grounded_excerpt",
+      "answerHash": "694c353fd0d928557b52b4e7da8a5ea23bb3dced80f719a2c332e9a059107e3b",
+      "sourcesHash": "fdf0626110180e99a02b3068012d4f70d1fa8dc0ee38e1eee6e9ec046f6c5efb"
+    },
+    "fbe26d520f40aec6b7e920cd0c3da674b504348ccd6bcdc045fb1b1c07a6aee0": {
+      "status": "grounded_excerpt",
+      "answerHash": "14e748ea4e0278cfc7e6dd05c7bf83fe513698d93d28fb09ee2a1320e8628285",
+      "sourcesHash": "25285a977d23d17e6a3ed2da2dc5dee378bbdb8066abfa3b477f25314e5ebd42"
+    },
+    "eb1c8ec78ac3edd136978d963f127e03e0480bfc0b8b9ba03fa62f6868c5e094": {
+      "status": "grounded_excerpt",
+      "answerHash": "b0766515009bc2052ad953789b8e0a234ca8b5a3ff2576611f1a10bfe407057f",
+      "sourcesHash": "5d7ff52908b29f09c253a2e3be831ece52fc3438604a2fbacfff3a50ad3c2348"
+    },
+    "2b404b0890075c494f3ef2d3070f2333d87e9d1c5aada42b10ea52e6a71ea4c9": {
+      "status": "grounded_excerpt",
+      "answerHash": "59efaf16a41dfb9ef2c9b6347815eec24b7643e80099f3f975ea17921879f417",
+      "sourcesHash": "bcc9d27a311366679e76646e8b33190b9e2a9b3c863c041993880ace77ef7eaf"
+    },
+    "25155ec058d089a1cc9cb2547c9e6c71ec0c928989252c7a8cc6f982b4e7cf2a": {
+      "status": "grounded_excerpt",
+      "answerHash": "c7cc96d210b8863bed7852c1f9795a07c8ae69414919b1b1fab64e658b62b363",
+      "sourcesHash": "8ca1873347053bb80a53f863d8d0610f20acf30bfbf13235a8e25816f35e381e"
+    },
+    "8c48555f6442c5fa43954c5f933cf6169269a22491e981233b41975ab9cc4ae8": {
+      "status": "grounded_excerpt",
+      "answerHash": "5748115db8ebf43152674a55b64f45ff2e2ea9035ba7ddf127549c8ca458ac8c",
+      "sourcesHash": "cf120b9bbead042712c855b3f1c706326688dc2804414039ea8bdbb38e5a71bd"
+    },
+    "369bdeecdc977a185da93f27140493a29edcd56da462a26213bee642bb37a7ed": {
+      "status": "grounded_excerpt",
+      "answerHash": "5748115db8ebf43152674a55b64f45ff2e2ea9035ba7ddf127549c8ca458ac8c",
+      "sourcesHash": "f6193e0e479afb516c565fd5b6dfbfcae662c586049ca10e6bbd7780ca05e971"
+    },
+    "ec255adca8e381545efddb512eb8b650c4bffc944a9e3e3c9a18864db1b3040b": {
+      "status": "grounded_excerpt",
+      "answerHash": "5748115db8ebf43152674a55b64f45ff2e2ea9035ba7ddf127549c8ca458ac8c",
+      "sourcesHash": "024b2f0ba4f5b8a6d2a64b41e583523e6dd612c45cfa4d9020105f41c6dba178"
+    },
+    "b1db704e6fbf5d4a35e6c9259a4f869feb34ce07eb167b58f941313c2cfca79f": {
+      "status": "grounded_excerpt",
+      "answerHash": "bc1eeabbe27009608ea1df8b564671802a3e841e81aa87dfdd3c0eef2c0d1eeb",
+      "sourcesHash": "74c679e711c900a90ec6e90d6aaf651355e70792660dd67faf77c6c19663413c"
+    },
+    "a6812e626dd60482be4535eb47c5889265e2172f423075b2921e3c46a45b6961": {
+      "status": "grounded_excerpt",
+      "answerHash": "97b100852968109854d827e2e57170747831919c3ec0a43d0ce9b77bdb6fe2b3",
+      "sourcesHash": "4b85bd65e0f30a1da0b62592c1fd9d05c8006e268fe38257c64d33bdab1e84b4"
+    },
+    "2777f883be8e62fd17098a0d72990e39a99238c333ed1058b83ec725fc24703e": {
+      "status": "grounded_excerpt",
+      "answerHash": "97b100852968109854d827e2e57170747831919c3ec0a43d0ce9b77bdb6fe2b3",
+      "sourcesHash": "15aa7d4d8eb8b4fb21898041d86db49a23396fc34ace6aacc5b76cd9b8651222"
+    },
+    "bf46daf308324248246d5e47535f8c8d0c17869b5a0088553ef2cb735e4fff3a": {
+      "status": "grounded_excerpt",
+      "answerHash": "941a2afe5580db3dd6016d502b0540537699a9d7ed4494b5534bbbb66f944347",
+      "sourcesHash": "e4f2122b34af47b0c1e99017791229bdf69cd420c667dadf05ad53ebc1a69894"
+    },
+    "9c3a3dfd8011fbb7ec3e771d5be21bb32ca4f3f4e380aec648660f7f5e60d97f": {
+      "status": "grounded_excerpt",
+      "answerHash": "e31f76cf10bb9ac7bd856084e64097c17a3d29f79517cdb109572eba83f6e498",
+      "sourcesHash": "9e26c3be58e0ccc5cc63787df4d7be74f2f978d41609430107a5697dad16d590"
+    },
+    "38ad480f9554bc159845921eb9565ae4f438fba8459ece7472132482c48bf3e4": {
+      "status": "grounded_excerpt",
+      "answerHash": "f9027a0addb2ef8796ac1577bd97f0dd3bc05cf91d0e91df2c5d8393561362e3",
+      "sourcesHash": "62cd12ae3fb520a0437f8f142ff2baee7fb440c2fd60dceca22ee085969ad690"
+    },
+    "de5bd2780102fd52863439f5a6b67f5c5f711160738c00dfeb91ca001951f78f": {
+      "status": "grounded_excerpt",
+      "answerHash": "b5af68b497176ead356253132730f9d498a8f141ea232b1d948644ff9c623319",
+      "sourcesHash": "6758be3e4ff633c4a2aa18508679c39672c75bbcb4f40ca80ffe247ace115f37"
+    },
+    "ea20daf0860c2171ace429ec7830122615a078ae64e2247215ea6779850e3b3c": {
+      "status": "grounded_excerpt",
+      "answerHash": "e360bf2227d555e3955ed790e584358605092dd343fe832689a60bb5ca078960",
+      "sourcesHash": "fe04e20257d80f049bf5da36daf32e16c8ef5fa5c39a45c3bf6fed3fb0c0a1ac"
+    },
+    "b1c8e5366a7683d2a870192cd5b47ffbe42eb7811257cd0b65a8c4c5d258dbcc": {
+      "status": "grounded_excerpt",
+      "answerHash": "a1fc3f475aa5acfb0b06c42c29e3b85dd56ccfbd15e927350abebd6fcb3dcd00",
+      "sourcesHash": "dcb7a2f2f06ee968aa234d2b03d9bb69f13a740ce31be20afdd06b558b617a72"
+    },
+    "2dd882f38092bc3f2efdab979a7f3a36fef97e37a8a1cc3c6408b587272585f8": {
+      "status": "grounded_excerpt",
+      "answerHash": "edbc4ab76a715e11acb5a9a98316cd697e48e952b13faaee6352121ad23183b2",
+      "sourcesHash": "40ae8c02cec4fffc9435f2503ed4cd98d8cf53f6b0bfdeb3e12f3aaeb8897066"
+    },
+    "a795318e1ae5018aab2fe1c54c02e301c9a02ed2daa37e6deb8fb5fe280df3c8": {
+      "status": "grounded_excerpt",
+      "answerHash": "0f4e2a594082663b69b8b05769d4e8686cbb54cfe983aec65cb6820e3545098f",
+      "sourcesHash": "416a4afe9ca40b4ca2a8b2d03610575d282de5b15ff8e9efa89d5b37c1918c42"
+    },
+    "5125850a53f28e34b181788f20bade539c38923e2ba048e262c3896c37e571b0": {
+      "status": "grounded_excerpt",
+      "answerHash": "7424ce9c7eb251b11f8645fcb5f0836ad5c7ed2a11f8d9eb8f6eff3f5622470a",
+      "sourcesHash": "8a2da62906e63456c33a7bf4cb38cda23995bfc6de819fb4b5c06f8c84100c14"
+    },
+    "0fcf9225453d9b6b5943f4d2af14f8f7be6d56186a99941d048385378f2d7f16": {
+      "status": "grounded_excerpt",
+      "answerHash": "fc79d234f3f79c70bd7759535ec9f7e847ecc95f20f0bf0698a5ae9e636935dc",
+      "sourcesHash": "cdc0fb9c2cf68c81a7e5dcf0c720ee450269e683ed59c630399b8c8639363f86"
+    },
+    "c7ec38d6ecf5f9fd33cd36ed45d19031fb94d2f56e604933d25f0138ab8df774": {
+      "status": "grounded_excerpt",
+      "answerHash": "28c5f6d828081188a7e853664304f9fb6db3eb2914181e4f2accbb93f749d878",
+      "sourcesHash": "24874a16f4da982ac917ede29594ed99852ed8cd293ed1b813bf502ab5995342"
+    },
+    "a5ff9be11879879045eecab1b440054a9d648b2679cca513cb38f5864b3fba33": {
+      "status": "grounded_excerpt",
+      "answerHash": "e98b298747546f8527391316edb23c36c6554911783da3aa29e969703947da07",
+      "sourcesHash": "75e66691a8f276b3f9908a45ee6ae3491be8d59d841217cb9c32a406f896f23c"
+    },
+    "4736243625e8fdd59f1e41337b015f82d15bbc27152e4f3413ace7aa5fc0c65c": {
+      "status": "grounded_excerpt",
+      "answerHash": "35b3993e7ce1595acb30ac48692beb00237c25d9ccc20cee6fd13083c877d293",
+      "sourcesHash": "a92e675bba1644dfb195af7a04d3e24777193523d78c395cd5b7dd121197fae4"
+    },
+    "2cc94d07ca305e410dffcfcae7a6254fce7a7f8bfe7beac921b3ce049da1c772": {
+      "status": "grounded_excerpt",
+      "answerHash": "0e96af350b34350453c3e0e172deb49c20c7066199610c96f378c9cbe606ea82",
+      "sourcesHash": "de4d9266221159c2ce1bc747ab0f85425a00ac1f4e7a825ba0289bdb07f3e309"
+    },
+    "a5026a759b46a37f77ad6e828da008841b8dfffb89cd2a9912ec6d7523197af4": {
+      "status": "grounded_excerpt",
+      "answerHash": "c821775bf2693f4ab6a81aba1cb945e08067e0316d995c5271175819880b0e92",
+      "sourcesHash": "7c547e4bb9f4078a1f321a0d47b88cf2330f00663453d8f7776f620c6eb37a1f"
+    },
+    "2324a1533c9c8d145824c196aa48c858a45f7eea9a4aafa8cc735a754e8a8858": {
+      "status": "grounded_excerpt",
+      "answerHash": "762abd95362dbb2f5a4633ad44084c6c80779a35f3e11c1a77d5489b12218f6a",
+      "sourcesHash": "4f8fb61e9605d202a88a4a97f87c6bdbdac7f00b763ed7f11a2f621f41c3d686"
+    },
+    "b90060cad3716cc7fa82b830292aabdc16892aa27da72885a3529e3d85074363": {
+      "status": "grounded_excerpt",
+      "answerHash": "3acfb863dcad48fd8dc4f9411591ac6f99d8939a85bdab379bb25d6b32c029ac",
+      "sourcesHash": "e8b72c38f87e4e14d20a4ad63694a345d57749c09b29ba46d960264519055733"
+    },
+    "3a254b8967e1d45e3bdb4d0d569edb183970a7536fd34fbcda0ecef444841175": {
+      "status": "grounded_excerpt",
+      "answerHash": "1cda8645fc98053da1f795898e235f556fc0f2f7739ce4d76d102d57d5ce5c4e",
+      "sourcesHash": "4a7b19970306622246b8a6ea4f4779f2233e975e12601855f8da46bbe5a5b804"
+    },
+    "2d37fc034076559740109808ff938b278fcfd966cd0be7619d677e9e15df48ce": {
+      "status": "grounded_excerpt",
+      "answerHash": "bff93f00eb758804d5be3cc99b2ed11bfba25abfdb473f24b85e68d2d616f873",
+      "sourcesHash": "f5326d436dd88e2e19ddfa2f53b497f64345e4c6faad4dc0efb38895a09847a3"
+    },
+    "489c381405afbd4de05dbb28f32af2fb97964a4cadbcef800109d2719d6c9be2": {
+      "status": "grounded_excerpt",
+      "answerHash": "4125bedb935ce555fd145d27eaaf63c5640d0b8c54eb4b1484f6174437d96523",
+      "sourcesHash": "918b0627fd3c24ac8d849aa3a9f8eb231a0d0b9430e729ecc95dd3a8d8296025"
+    },
+    "39ff7a4e0dc7e225756f468279eaad640bc6428cc32ac4219e58903594f95281": {
+      "status": "grounded_excerpt",
+      "answerHash": "079ceb000f913f2ff6eb0456468785195603715b688a78198ec83038ab6f64ed",
+      "sourcesHash": "98556b9e4dca8f2416cb05e11e50729fb0f665347ccc47f96153a8bd9aeb9dbf"
+    },
+    "6229545e62baac0cc4aaebc7c038107fa6c58bbc4a8c5bd703215cf464956458": {
+      "status": "grounded_excerpt",
+      "answerHash": "647d957051a1c2264ffe8c401036855a26c8f12b557aed6adc57942e5e521d62",
+      "sourcesHash": "576c0d7ec834cfc852d14cdc545472bc690b48efa8632f6b5e94051b6eff570e"
+    },
+    "76100dcffa9e6d67eef93290c31edf3c00a87c12d70e180b4e4f82ad144fe5ad": {
+      "status": "grounded_excerpt",
+      "answerHash": "090c31b7efe7165db7b71b22935fe192641ab474381502abf15851aba18b0f50",
+      "sourcesHash": "45a18b8c8094cf23978d6cbd4a9ed93c02a2e2aa9e5b422ecffd4f8b8615dbbd"
+    },
+    "4aeeb7483bb6a4d7aba8519b98bbcb7a42eb75b46d1b6c3f6ee528ca9d529bfa": {
+      "status": "grounded_excerpt",
+      "answerHash": "4cfca8ff019ffe29b040f7a82ec4598706e0091286efbf24fa952ddcdbe105ac",
+      "sourcesHash": "2a84eb02c59c07ed99a4a9c43cd7859fb1f7273e71897d1107ee1ad373c9a77c"
+    },
+    "9bd896e27d203dd56e589c986a7e7bce0989e280402b18b01af7f36a416c9cb4": {
+      "status": "grounded_excerpt",
+      "answerHash": "0cc3e31961c294b4a9aab8115d5595c271a046d0946851be241dbb9ed2cf9c99",
+      "sourcesHash": "b9a65bb40c517c7ceab58fa697fd8e719a95e5ccc60080ec1ca8893c49db9e69"
+    },
+    "8cca529f23867491a692cb666e5fbd85e91147b6cd00b25d7ee57eb5e87e7e2c": {
+      "status": "grounded_excerpt",
+      "answerHash": "b454b37502e072db0c46436dc48fc4614e93ff27d91c84dbe4eb3ea2856f2fc5",
+      "sourcesHash": "c7818bab1ab0d5d755d16531ca7bda3800942685179425386854a0befc391af4"
+    },
+    "b64db104c3468d003cf227134a4b32f53e83b0a9c03510a0ad08bec401605a27": {
+      "status": "grounded_excerpt",
+      "answerHash": "4b95759ab52771d620af7dd4cb2b883990ddb76e2a5a08f2d455475c18e8aa13",
+      "sourcesHash": "4a7d625520e79e292bd3e1974a1e4994ec86f3a5a5a454f2879b6858390ed13b"
+    },
+    "6e89d1b47077c3776a8b2535ab21ac664dbd79436ca8e6cffb44328dab1bb928": {
+      "status": "grounded_excerpt",
+      "answerHash": "e56e02329df703e0bc4c0ddb38a498bc0fac8f6d2d1a7a1d28180c13262050d4",
+      "sourcesHash": "2fe2214540cd810598b22f532982cbc5b19127322fed89499acc42273f110882"
+    },
+    "028a8693ec1c7695e08da2e5c2705adcbd17a5751b872fcb59d29252c6cb1a41": {
+      "status": "grounded_excerpt",
+      "answerHash": "819bb7f3a213e7fb24ea0bc3e604485b749986767930e16a89d8534ec54e9849",
+      "sourcesHash": "f5508bc861e9c71128dabeb870767dc111d8cef6b44d55b50052800a6d6698a2"
+    },
+    "ab6e71741a0524a17dca0613e1ffdc8e90861fa62b01010dcd96946acbf8f5f2": {
+      "status": "grounded_excerpt",
+      "answerHash": "f117c5f05e3277865f65c486fec617934e6fb70d231d4aa917df1608416fbc85",
+      "sourcesHash": "9ad9f7aca46aac16b7a18d51d590e40c8d67ea24c84203322fc9d14e273bc895"
+    },
+    "244fec5b753e9832a8a9523b47b4d4474e23df3e9945d6512948ab472e5ee5eb": {
+      "status": "grounded_excerpt",
+      "answerHash": "55eff06e677103de8cb3c4cafe317ba31733fe360f093e95d437f13d00d3c290",
+      "sourcesHash": "18abaca0eee50d882b2088ad11f89569a0b032864532f2f79c0f9ab67f6d4134"
+    },
+    "2ac481a76ae87bbc758931ff1a90675cb574ccf2d35a952b68608f2ed626c832": {
+      "status": "grounded_excerpt",
+      "answerHash": "26cdde8ebb2475cfe85e96dcbb9de54daa6c52c3b963367a5e87003a113e710c",
+      "sourcesHash": "2d49ff6065c25a5db0db38227a59b32f8452b0bf3f8dd0b3e2cfb231937b197c"
+    },
+    "11584f138684e8dd6c082eab4068eadfec3f39e83254b753abf5f4d0972c8093": {
+      "status": "grounded_excerpt",
+      "answerHash": "535c0a445e602935af22d345d947ecd25b1e393e9658919d7aeee8854e0854d8",
+      "sourcesHash": "4d186880908a682660dd0c1222ea87d7c795967daae24f8559d9b3691b4cba66"
+    },
+    "02fe8f12695432b70153b4288690e15ddd4f92855ca72b51a6504999dc7c6c01": {
+      "status": "grounded_excerpt",
+      "answerHash": "535c0a445e602935af22d345d947ecd25b1e393e9658919d7aeee8854e0854d8",
+      "sourcesHash": "dee4b9535f375a9cccdcdd76ed74de9e3c9c8688bc48cf5809b877037da80270"
+    },
+    "a4ce6332125f945fce213b6ebf08c77de0172211352c23c847cf9a842bfff195": {
+      "status": "grounded_excerpt",
+      "answerHash": "77bd3ab7cc9017994e81dc2570080eaccc3b14124bac0fba8d9e56992a590e74",
+      "sourcesHash": "36a78085c151d35198316b9f8c574e3c1dcc6989f3dd9a604603b64d540c5fdc"
+    },
+    "df36e0e2024d033d9882358423d9a871b2ea295c22489f658c78936ada995695": {
+      "status": "grounded_excerpt",
+      "answerHash": "ccf5d54df048d92c35fc94022a055d4578cd6bf9be1d8e55c78acdfba911f892",
+      "sourcesHash": "d7324afc2615f7c9289fab00b1d0c00c1592e7faaceade4528412b76fbf64171"
+    },
+    "67a21e4d238924dcc63f941ca99ba429c2b981d66c8a880fb94cc1d8622eee47": {
+      "status": "grounded_excerpt",
+      "answerHash": "b256bd3484174bf155676e83e5c80c97ef77605b1e214e7443a61a4f82764685",
+      "sourcesHash": "6ced1c2164639ae5c9e7dc57ee5852e133e06b11b8d71863380401f54c525a45"
+    },
+    "d71748a5d216ad46cf0b54d6c90de0b9e6c5cab7930e41d8824602320942931c": {
+      "status": "grounded_excerpt",
+      "answerHash": "cbc83e3586b95318c96bf4c72e7434a6d5afee81c4bce7d645c8a2709aaba2bb",
+      "sourcesHash": "363faac6ccb52cb05675d2534663384c52e6d29c30459bb6eb0b0b2d942cda35"
+    },
+    "d8cf62c397a37800b21090f33ad18d32eb22cfe3435d036bd71ec7534834c5d8": {
+      "status": "grounded_excerpt",
+      "answerHash": "9b0ac81b54d2c120b4461a0c8213a3d7d2de491e952b1a5910a68b2fea795c15",
+      "sourcesHash": "238aa4d0e8e3decef6fbf3edf7ca666046e238e8f629103c6e49372656ce5523"
+    },
+    "64339dd88f30ce5dddfb705d10d143abab42c8b1dc4cf441eec4694b41bf334a": {
+      "status": "grounded_excerpt",
+      "answerHash": "46c37f76539cfbaedbe0e3a286d34063f0664030af62a884e1db621ac47adbb2",
+      "sourcesHash": "7ec98af1a8e1617ac6a0e9007cc9ac7a6c11f72b65fe696b8da7daac2cf662f4"
+    },
+    "2ae1fbaa8ba137ed57dc5d3cb853cb59bbda092a9508a340088aa2536f9ac115": {
+      "status": "grounded_excerpt",
+      "answerHash": "22cea720ac5f69be068d007332250b0e87d5aca32a9272ce42697ebccf020fe9",
+      "sourcesHash": "c5f83050044da7fa8672e1501c8f7ba0473b652756d476ddf90f1d6e40c578ce"
+    },
+    "26a19a0fe1b6152a16cb885fcfad33537207623fa48884b8353e2895117e966a": {
+      "status": "grounded_excerpt",
+      "answerHash": "5723ebd7c9a6b8eba33777fe62e85ba0753672c20af42fdb1160017b66852a6b",
+      "sourcesHash": "a650ef89acdeed93b8cb221f24dfd3a8062f5003715f92a8f19a25986a4b62b2"
+    },
+    "ae90a2b5eba7a6d1d10b907464bf4968fca4ac14df8de5b634a8fb9eb9558141": {
+      "status": "grounded_excerpt",
+      "answerHash": "92b784484db935ff1edcde1a6fa4e889fa1ee8bc13df4314b5eaea62508a34aa",
+      "sourcesHash": "2f552220a5944b31b5188058e426985f5015664486360a5715ccba0b93deaa62"
+    },
+    "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2": {
+      "status": "grounded_excerpt",
+      "answerHash": "c02a4ac6f411a696729312359a6990dc095fc7703b3b27e979000fc5fca3f69f",
+      "sourcesHash": "1f4a509790deb6458ac86c1228d7db568f8ad83c96c053ce8b874f3a79815efd"
+    },
+    "1aca7f34750005c40dbe4f16bf96ccd117be5f1ba3a67858318c326d2d1145c2": {
+      "status": "grounded_excerpt",
+      "answerHash": "410e04f15e543cc8495b17672c79bf0a538105a1a54f3833564a90a3e43b6d7a",
+      "sourcesHash": "1996b5c6e62df7edd67a59990df321ac80fc2c62c7ac8a1a93a871ee3a90b9b8"
+    },
+    "7cc10e3e3aec5fb8f16e4279d37f7ef3b95bdfa2f28cffbb3a270462e425b8a6": {
+      "status": "grounded_excerpt",
+      "answerHash": "4d366c78d01e87d2573c88386ac68e13f652e1243082e2992798037f0ceb608e",
+      "sourcesHash": "5f26a1e10d91b6bc565e5f471996bbb1edc026bd6ef7748f52dd5166ea2db26c"
+    },
+    "fb88c9d89e912c88b249d230c5e9802caefebe71e8d380633a4fa131a32b0142": {
+      "status": "grounded_excerpt",
+      "answerHash": "84e794c899bf935417cecc23fcecacf3ec4c204705bc7a8c5d9196bc315d2829",
+      "sourcesHash": "baa34e171ef7f2e0d0e03b34cd3ee1eab7fffdcc90179a4e84172ab2119030a1"
+    },
+    "455d5a920061f96e8b1e81f519349170bf98300ff3dd11f92c8f06956f86e1e9": {
+      "status": "grounded_excerpt",
+      "answerHash": "f7bd9a86da364307e76c1f1b2ad96a76759a461c8966bedaa5c4551109ed7ac7",
+      "sourcesHash": "d16a34431f255fc1f24c4fe40245620590d939d96a9bce1f67ee95e05682c77f"
+    },
+    "0a50b8734f7d4cf7030c5d84b748b8b3017782ef9516fba9a4eaaeae80121fd1": {
+      "status": "grounded_excerpt",
+      "answerHash": "2c759d64230ffd729c7b279dc1902b3091ffb8ddd54657fadd6dc7698d7a9315",
+      "sourcesHash": "daea08849ca090345b0da238b82e02523ef85a491c577deba6cb214f2f359b0b"
+    },
+    "87a21cb56089e29eaed058dc0af35e8b1f211094603c6b021f161ccf717fbeba": {
+      "status": "grounded_excerpt",
+      "answerHash": "577d74f3baedcadb098fc30a43862ddbb51f21ab313f1536ffcf387418836e81",
+      "sourcesHash": "5594d9b4dd130f4e98ce4eeb7bbc0c8880794082dda092c66af01e8bd1d6fe75"
+    },
+    "ce0bdf4af5b9746d74ba17a286f748b4101ae59d5081cafe5c9d7f4f34e37136": {
+      "status": "grounded_excerpt",
+      "answerHash": "4f61c07263f2d0ffa330c8ea33daffd5188966bdd4c148c89f0e37eeed214ae5",
+      "sourcesHash": "438866d91300c09a05cf0455d0519daa63e02012202d4e3ea8e9cd8d1a5aeddc"
+    },
+    "1d38eca3d975d7269cfc4c368fa8051698557a3b264dba03c8e1376c1b12cd2e": {
+      "status": "grounded_excerpt",
+      "answerHash": "016cc212b287fa472fbdec4432a1be436d69b5a159f0b617ebc7d3d0cb332fff",
+      "sourcesHash": "c4dd711e4e6cd8c84c5781ca2b14af55058a2683d126555cd1b2a343bf9e9f97"
+    },
+    "5ccd3613b57cac9d53c446772317a5cb3964ddc86853cb4684a7bf61092ff059": {
+      "status": "grounded_excerpt",
+      "answerHash": "1a35b67630917237d258de68e7cb3a12423e7c080e669cdc6e98d56aa1226b0f",
+      "sourcesHash": "dc725009c00c445cf1600c3c1b06565d72e45f9a93a8a227073029bef551fa7b"
+    },
+    "648f7c6c88d7c765584a842d7989b9701b96c69cdf705ee4d27fd6c9733ec59c": {
+      "status": "grounded_excerpt",
+      "answerHash": "72954e6a895821a4ee2d8f476ddcad74baf7e595f328413cd57aea6ac83ff558",
+      "sourcesHash": "7b73041f15b93d782198d396286810067b75199386246e818f1ba9bc40838e5b"
+    },
+    "2434005db22e74e997ede0937d3c0148ccb0072f18b864e9a8b2a70297c6d4a2": {
+      "status": "grounded_excerpt",
+      "answerHash": "a7615d98d746173c43fb9a3b7f7aff907e9fc6918eeb9a29b652c448738400a1",
+      "sourcesHash": "f81ef3a79ef107815a869f0efab406d480b2b6fc1dcece442f8b4cb1826e14f6"
+    },
+    "5a5d88580adf9e41fc26d5e982acb0365e292128cdf36549ff7e583ac9a6a691": {
+      "status": "insufficient_evidence",
+      "answerHash": "c5bacede640fa1e70f2d76ac53828b0fa5dbf4c235373e326570ca29e6dae612",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "10027da951af5080fec4794705659d099a55e9b938a474803a8749e94e802ae6": {
+      "status": "grounded_excerpt",
+      "answerHash": "dd242b5436846f358acbd54bb0403936a1f822464ac0fdff409902c4f983bb03",
+      "sourcesHash": "186a27f2226760033b537f56a44d6f2f03b35d3c3d238b4d991981325fb6edc1"
+    },
+    "ace441ce4e00a36a398900db895c52b40337636f4e8dc97fc7512edceb1a12bd": {
+      "status": "grounded_excerpt",
+      "answerHash": "cd9073215e235d3c56e80bc0349120a1812f94dc775f5e71dd047f20598b8095",
+      "sourcesHash": "bc07dd45005426765fdfc0730bb797b974d4f1d4a6bf8f8372170a8ee797941b"
+    },
+    "b6e704dc9a84873f0239252bbb56d3f555ca4bc2e72407fcd021bbe89ed9b54a": {
+      "status": "grounded_excerpt",
+      "answerHash": "39e157bf1e7799177443fc473eb6a8ba3ccf35ae35215ebb5a221b994d3330aa",
+      "sourcesHash": "2a313488401d152a58e438b5c1a3303af25f5445a06f8ad901e6e22df798d828"
+    },
+    "1d53723ed54108b0b0726c589f77b7cc0306deb8fd1d111f735ae3e69ee674d3": {
+      "status": "grounded_excerpt",
+      "answerHash": "0e58ba5a3a4b104ee7cd843a415af565eb9d643f9da3a44c37c47c74eac94685",
+      "sourcesHash": "a7ab9b3fade8ee8849825c7dee89dd7e54dc4175957c0ad12f27431d0b9c38cd"
+    },
+    "06996f3ffebf87caaed7ef2ccfe8eeebc7f68bb0747d366a3e68c5b72789f9c3": {
+      "status": "grounded_excerpt",
+      "answerHash": "efab8b1cebe93274446abdbba94be90a1aeddd2ea039a68b5c48278775298122",
+      "sourcesHash": "9c14dd52d31eb3e7578d7ed48af5b8c0a750f89f590a0877ac858058b2065f04"
+    },
+    "cb89e70f6c3b773aa628cfb9d2b0d95091b58ac98ea58a5d059e0f434c93fc59": {
+      "status": "grounded_excerpt",
+      "answerHash": "c2932e00237aa63419511b45748e73fc1a256e38037713d299071c565bff8118",
+      "sourcesHash": "f9b5bb2f7b7e04787b398847c13f4054df03c955b22ef04f2eee200a04efaf11"
+    },
+    "209cbc45b3fc2671dc08061cedaddaca4eb5cffb898fe3272c47986737c1b3ea": {
+      "status": "grounded_excerpt",
+      "answerHash": "1af99bd781cfc6d4e82fa4a2cdf1d8f5b974fa5f38662a48a82a1ae32a3a3e3c",
+      "sourcesHash": "1846b67a7b27bfb736cb70ac441828a85c5c0f97b2b9e71001b03f991d3156f0"
+    },
+    "c5eeb7811621f6a6ee59ffa6ee17a529968320ca0abdd763608fe9996e53471b": {
+      "status": "grounded_excerpt",
+      "answerHash": "c770692634549dd41f2a99474efcc32fc6be6ddb5d05feba02ae5cb10443d6a7",
+      "sourcesHash": "6d2d1183cf0c785a1d8ec03299abfe21286449f724b88e29afbe66b71ce3a000"
+    },
+    "5a024d15db5074837d1621a4aa1e05f4166cd074839cadc5f0297204fe278215": {
+      "status": "grounded_excerpt",
+      "answerHash": "f3b4ed0788337dd2e199cafd9960e640f19c1a582f5201a261dd86438337fab8",
+      "sourcesHash": "eee528cef73561f12c59d913958cbd9dab80dba1353ac4d03c2b9be88f47be71"
+    },
+    "b2ec24f55a4b8f91afa56db01676218d6a33ef6a1096e5f7eeeed51e4e069358": {
+      "status": "grounded_excerpt",
+      "answerHash": "724aaf04f94fe4a464671c901726e2fb1a420a58ae5c9ee1449966cdcba2d969",
+      "sourcesHash": "f27e9051306ab6341c227ad8346f203b52d9f60c8b48ce194a0f5f1354c323ba"
+    },
+    "10f9ee3e97780c102108a5860f23ff94a8fbec94acf9b3ebeecac4aed910779a": {
+      "status": "grounded_excerpt",
+      "answerHash": "50b0e1854e1e6f652e70d8d70c4a211e788f31afba33729c008a2c57f4aa49d3",
+      "sourcesHash": "b177c1d1cbdb53f9823151eb32d65e3edcec01522f54d38feac232f6a1511fee"
+    },
+    "2459721813d342997b344caad2784e3ed20ca9d04478ce285238afe2f0c74152": {
+      "status": "insufficient_evidence",
+      "answerHash": "c5bacede640fa1e70f2d76ac53828b0fa5dbf4c235373e326570ca29e6dae612",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "bc1b44ef16cd8ae349548d9137ef623a096146db770d5ffa4e090be8b9b34135": {
+      "status": "grounded_excerpt",
+      "answerHash": "77e145da26a2f16f3242e02bfcb240694b588acccf8144630264f74a3f4b2efb",
+      "sourcesHash": "2e19efecc60d6b5530135d196690986b765aadb5ae3eb5cef784f35dd2140733"
+    },
+    "3c3fa17fdcd36af97d68464de52a0e1b32ab6fb493d68c7b53d1ec40c2c46bca": {
+      "status": "grounded_excerpt",
+      "answerHash": "5ab813d5afad94c985d54f1584a5d58186b08dc93c59faed0ec201607edf2d45",
+      "sourcesHash": "edbd68bff28dc51c402348f1346bd1a6c30316a952073d0b859e29375d0caccd"
+    },
+    "ccaffbf5417d9d0502cd1f35fe1c85e2f6a67be66e474e7a091a6afa2181f574": {
+      "status": "grounded_excerpt",
+      "answerHash": "854d3d2292fa10a835e794f9d25ec25ab1341051331a542a5cb481dd18132118",
+      "sourcesHash": "5004119d2e4b3625defae8d2d72e112317e462b38c17003a19eb191cc3dbad3d"
+    },
+    "cfe47e8924d02f702db9fa2bfaa4b16b8a766471ec31e4fb2c6a3b54ec83ed40": {
+      "status": "grounded_excerpt",
+      "answerHash": "6cfbedc336849b80a1108c37976936b21fb6e366e9c727f344bc86ed33f53025",
+      "sourcesHash": "88702768484ead81018896248c22eae1c92b50fb9842a1b7580c39dbf5072c75"
+    },
+    "e39bddc1519f8de4cb4cc5d82faf3ba90b0ad1d04e780dfd4ac7d7ff03054340": {
+      "status": "insufficient_evidence",
+      "answerHash": "c5bacede640fa1e70f2d76ac53828b0fa5dbf4c235373e326570ca29e6dae612",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "limitation": "Observed public development fixtures, not human-certified correctness. Hashes enforce preservation, not truth."
+}

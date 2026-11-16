@@ -1,0 +1,780 @@
+{
+  "version": "nara-same-source-experiment-v1",
+  "decision": "REJECTED_NOT_PROMOTED",
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "weightsChanged": false,
+  "referenceChanged": false,
+  "annotationUsedForInference": false,
+  "sets": {
+    "primary": {
+      "sameSourceImplementationHash": "197bec36cb594e384d1c61ad250182210f7e5bdd30d877a752415cc9fcb10a55",
+      "pairFeatureImplementationHash": "ec53e8acfd19f7e0fa477d57fb955a0d16d8a616352e3522a685c5dc34dfba54",
+      "pairRankerImplementationHash": "0097571b101d22fd6cd4cd6735bd0c84f481725185fb0376d555a0e9cc8dc2a9",
+      "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+      "challengeHash": "9e2272d3c5a7a8ecad110a2b5128e8c351d8703747ed166b2ee4d70ad85aa4af",
+      "frozenReferenceHash": "a9f623587b144ab66a8ba0d3f3e64b1f85a0e4e04091a1b6bc0cd457132c0291",
+      "weightsHash": "aecfa3d4e135191aea0d46059fd3260a1a7ae4ad92eefbca99b4cccac63b05c4",
+      "safety": {
+        "cases": 14,
+        "failures": []
+      },
+      "noRegressionGate": false,
+      "fullQualityGate": false,
+      "pairWeightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "challenge": {
+        "annotatedQuoteMatches": 18,
+        "alternateExcerptsRequiringReview": 6,
+        "frozenKnown": 24,
+        "frozenProtected": 23,
+        "frozenChanged": 0,
+        "cases": 24,
+        "baselineCorrect": 9,
+        "correct": 24,
+        "wrong": 0,
+        "abstained": 0,
+        "recovered": 12,
+        "repaired": 3,
+        "changedCorrectAnswers": 0,
+        "changedValidatedAnswers": 0,
+        "refined": 0,
+        "addedWrong": 0,
+        "regressions": 0,
+        "changedPreviousAnswers": 0,
+        "newlyRecovered": 1,
+        "faqMismatch": 0
+      },
+      "regression": {
+        "annotatedQuoteMatches": 0,
+        "alternateExcerptsRequiringReview": 0,
+        "frozenKnown": 134,
+        "frozenProtected": 134,
+        "frozenChanged": 64,
+        "cases": 134,
+        "baselineCorrect": 134,
+        "correct": 134,
+        "wrong": 0,
+        "abstained": 0,
+        "recovered": 0,
+        "repaired": 0,
+        "changedCorrectAnswers": 64,
+        "changedValidatedAnswers": 64,
+        "refined": 0,
+        "addedWrong": 0,
+        "regressions": 0,
+        "changedPreviousAnswers": 64,
+        "newlyRecovered": 0,
+        "faqMismatch": 0
+      }
+    },
+    "additional": {
+      "sameSourceImplementationHash": "197bec36cb594e384d1c61ad250182210f7e5bdd30d877a752415cc9fcb10a55",
+      "pairFeatureImplementationHash": "ec53e8acfd19f7e0fa477d57fb955a0d16d8a616352e3522a685c5dc34dfba54",
+      "pairRankerImplementationHash": "0097571b101d22fd6cd4cd6735bd0c84f481725185fb0376d555a0e9cc8dc2a9",
+      "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+      "challengeHash": "06c6ad32cacf68ad724b256b4267b0061e849979ac9438ffc027be5cfd6dcd48",
+      "frozenReferenceHash": "a9f623587b144ab66a8ba0d3f3e64b1f85a0e4e04091a1b6bc0cd457132c0291",
+      "weightsHash": "aecfa3d4e135191aea0d46059fd3260a1a7ae4ad92eefbca99b4cccac63b05c4",
+      "safety": {
+        "cases": 14,
+        "failures": []
+      },
+      "noRegressionGate": false,
+      "fullQualityGate": false,
+      "pairWeightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "challenge": {
+        "annotatedQuoteMatches": 9,
+        "alternateExcerptsRequiringReview": 3,
+        "frozenKnown": 12,
+        "frozenProtected": 11,
+        "frozenChanged": 0,
+        "cases": 12,
+        "baselineCorrect": 9,
+        "correct": 12,
+        "wrong": 0,
+        "abstained": 0,
+        "recovered": 3,
+        "repaired": 0,
+        "changedCorrectAnswers": 1,
+        "changedValidatedAnswers": 0,
+        "refined": 1,
+        "addedWrong": 0,
+        "regressions": 0,
+        "changedPreviousAnswers": 0,
+        "newlyRecovered": 0,
+        "faqMismatch": 0
+      },
+      "regression": {
+        "annotatedQuoteMatches": 0,
+        "alternateExcerptsRequiringReview": 0,
+        "frozenKnown": 134,
+        "frozenProtected": 134,
+        "frozenChanged": 64,
+        "cases": 134,
+        "baselineCorrect": 134,
+        "correct": 134,
+        "wrong": 0,
+        "abstained": 0,
+        "recovered": 0,
+        "repaired": 0,
+        "changedCorrectAnswers": 64,
+        "changedValidatedAnswers": 64,
+        "refined": 0,
+        "addedWrong": 0,
+        "regressions": 0,
+        "changedPreviousAnswers": 64,
+        "newlyRecovered": 0,
+        "faqMismatch": 0
+      }
+    },
+    "transfer": {
+      "sameSourceImplementationHash": "197bec36cb594e384d1c61ad250182210f7e5bdd30d877a752415cc9fcb10a55",
+      "pairFeatureImplementationHash": "ec53e8acfd19f7e0fa477d57fb955a0d16d8a616352e3522a685c5dc34dfba54",
+      "pairRankerImplementationHash": "0097571b101d22fd6cd4cd6735bd0c84f481725185fb0376d555a0e9cc8dc2a9",
+      "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+      "challengeHash": "0ff072b23671fc890b06154a95e4a756761425af5b42cccfe38cf0a7b4a8584d",
+      "frozenReferenceHash": "a9f623587b144ab66a8ba0d3f3e64b1f85a0e4e04091a1b6bc0cd457132c0291",
+      "weightsHash": "aecfa3d4e135191aea0d46059fd3260a1a7ae4ad92eefbca99b4cccac63b05c4",
+      "safety": {
+        "cases": 14,
+        "failures": []
+      },
+      "noRegressionGate": false,
+      "fullQualityGate": false,
+      "pairWeightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "challenge": {
+        "annotatedQuoteMatches": 6,
+        "alternateExcerptsRequiringReview": 0,
+        "frozenKnown": 6,
+        "frozenProtected": 4,
+        "frozenChanged": 0,
+        "cases": 6,
+        "baselineCorrect": 2,
+        "correct": 6,
+        "wrong": 0,
+        "abstained": 0,
+        "recovered": 4,
+        "repaired": 0,
+        "changedCorrectAnswers": 0,
+        "changedValidatedAnswers": 0,
+        "refined": 0,
+        "addedWrong": 0,
+        "regressions": 0,
+        "changedPreviousAnswers": 0,
+        "newlyRecovered": 0,
+        "faqMismatch": 0
+      },
+      "regression": {
+        "annotatedQuoteMatches": 0,
+        "alternateExcerptsRequiringReview": 0,
+        "frozenKnown": 134,
+        "frozenProtected": 134,
+        "frozenChanged": 64,
+        "cases": 134,
+        "baselineCorrect": 134,
+        "correct": 134,
+        "wrong": 0,
+        "abstained": 0,
+        "recovered": 0,
+        "repaired": 0,
+        "changedCorrectAnswers": 64,
+        "changedValidatedAnswers": 64,
+        "refined": 0,
+        "addedWrong": 0,
+        "regressions": 0,
+        "changedPreviousAnswers": 64,
+        "newlyRecovered": 0,
+        "faqMismatch": 0
+      }
+    }
+  },
+  "regressionChanges": [
+    {
+      "question": "¿Cómo pido vacaciones?",
+      "currentAnswerHash": "9815040a9beb68e874423e8ad16b277fc546f573db92e883b8822e570b30cdb1",
+      "candidateAnswerHash": "6cfbedc336849b80a1108c37976936b21fb6e366e9c727f344bc86ed33f53025",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/pedir-vacaciones",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde solicito un permiso para faltar?",
+      "currentAnswerHash": "2579158374b480d9892cc11f95dcc60e44fedab32acf7844a620fed6ef8a6145",
+      "candidateAnswerHash": "b16e3f06e597e40bf59a8c8ad5716f1b6825ea6328764cf9eb5535a809dab594",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/pedir-vacaciones",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo cancelo unas vacaciones que ya pedí?",
+      "currentAnswerHash": "a47c3d126db24bdc074bec8070a3b15bcf7baeb8879a54b29bf84242efdfed43",
+      "candidateAnswerHash": "f36945aedf618b4a8770223835f176a69d5bf1ebf4b3867dff41483b3a88089a",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/pedir-vacaciones",
+      "candidateFaqIndex": 5,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿No me deja enviar mi solicitud de vacaciones?",
+      "currentAnswerHash": "102ff2e4e5bdf0446d58adbdc4b1dced259605cd94f533c4d5397d1858eaa113",
+      "candidateAnswerHash": "d648821bce7989218a35b2e737ff25aa94f81d9875130b8e2595040be8359131",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/pedir-vacaciones",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo marco mi hora de comida?",
+      "currentAnswerHash": "f192598bb3d9ae3af5c8ff251ecc84fbbca7868b4b8a65a7181ec081b6e04dd1",
+      "candidateAnswerHash": "3e3298f71a3f8542e9da2a7cc9c5a0beb4189c7fc2c709ed330f6a0548ad964a",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/registrar-asistencia",
+      "candidateFaqIndex": 3,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo pido horas extra?",
+      "currentAnswerHash": "7cf33174c4129956aedcfef51cdd2b21f917e9f304c04a262d660b7a7c8fee04",
+      "candidateAnswerHash": "7bb7c1157fe950d0f31e7d2361a1985d8834c577f77b391a65fff2f2ed55e32a",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/solicitar-horas-extra",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Necesito trabajar tiempo extra, dónde lo autorizan?",
+      "currentAnswerHash": "a1862e2917085004eb1a1c955e7e5a3f59d7f7774b4d8a9d940237b2d1583ea2",
+      "candidateAnswerHash": "7bb7c1157fe950d0f31e7d2361a1985d8834c577f77b391a65fff2f2ed55e32a",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/solicitar-horas-extra",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde veo si aprobaron mis horas extra?",
+      "currentAnswerHash": "01bfea3968edf0565c6a56a154508db8f7a22ab1d241b8ae4014ba65513c1fce",
+      "candidateAnswerHash": "245778161ec233dcb9b4e938f5414ced18c1553a35aa7b28227987155c60f814",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/solicitar-horas-extra",
+      "candidateFaqIndex": 3,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo solicito autorización de overtime?",
+      "currentAnswerHash": "7cf33174c4129956aedcfef51cdd2b21f917e9f304c04a262d660b7a7c8fee04",
+      "candidateAnswerHash": "7bb7c1157fe950d0f31e7d2361a1985d8834c577f77b391a65fff2f2ed55e32a",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/solicitar-horas-extra",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo descargo mi contrato?",
+      "currentAnswerHash": "73d4f9dae84996de796a545ec3013e291a72cb75990059bc0b92d31798a7c6fa",
+      "candidateAnswerHash": "00cc11e629af381fc04aa71453c8a07d21446e002d3015e279f28553b8841f9d",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/mis-documentos",
+      "candidateFaqIndex": 3,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo firmo un documento que me mandó mi empresa?",
+      "currentAnswerHash": "63357657fdc1c82d3474aa171f65518e8080208a15cf5fc784f40d9574860e91",
+      "candidateAnswerHash": "73c2e5bbaec5e1acb622dc0c358c32bcf7ac70a9a1d82727261e8594b973def7",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/firmar-documentos",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde veo los documentos que me piden firmar?",
+      "currentAnswerHash": "c14b01ebf7551c20499b409bfa95a2fcb58f11e4acbf23ee4706ead82e805af3",
+      "candidateAnswerHash": "a27096736ff590ab53a5b3faa25e2506c45614f545ea5156ac0163db4428df66",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/firmar-documentos",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo obtengo una constancia de que firmé un documento?",
+      "currentAnswerHash": "c2932e00237aa63419511b45748e73fc1a256e38037713d299071c565bff8118",
+      "candidateAnswerHash": "6aaa137014f3cbd5696bef06f27403e858862785fa7ea1331ee9d6f7e33756a6",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/comprobantes-de-firma",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Olvidé mi contraseña?",
+      "currentAnswerHash": "9054bb5746b1a132c30a82464113b9b330dfc149f06d9851e3db20ab242a79c6",
+      "candidateAnswerHash": "ca354ae14bacce019ea1350b10daf9adc3c4342568fa5f19d67a88e9f7213a43",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/recuperar-contrasena",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo cambio mi contraseña?",
+      "currentAnswerHash": "d58b70665ebd6a6d7a8b052777ca30bb2ea1822ce6c3b5d94b27e3bf40a878d6",
+      "candidateAnswerHash": "ff9424ba6d4ce1a29c695a8516a56ffc5ec1dfcb5fca52a5819383e03c76b13e",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/recuperar-contrasena",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo quito las notificaciones?",
+      "currentAnswerHash": "c770692634549dd41f2a99474efcc32fc6be6ddb5d05feba02ae5cb10443d6a7",
+      "candidateAnswerHash": "f95757bb4075107ad41ac1ad2ad86c756bc534f4004ce94349c5dd14c34d4a9d",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/notificaciones-y-avisos",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo instalo la app en android?",
+      "currentAnswerHash": "724aaf04f94fe4a464671c901726e2fb1a420a58ae5c9ee1449966cdcba2d969",
+      "candidateAnswerHash": "e3dd7ad4f621006ec5a26ef4d116349b43d0ce19ddfae309d5f46bf655c68b8b",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/instalar-app-android",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo instalo la aplicación en mi iphone?",
+      "currentAnswerHash": "724aaf04f94fe4a464671c901726e2fb1a420a58ae5c9ee1449966cdcba2d969",
+      "candidateAnswerHash": "785d6a818d8ed44a19ef90c6ef9df2c0284da10db2461a0a73b4065b896c00b8",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/instalar-app-android",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde descargo el apk?",
+      "currentAnswerHash": "359dabd1f627592e8044060547b28d2c6b023ec3bcfd5b14769859a7738e699b",
+      "candidateAnswerHash": "9365b21da8c326133e129d509f2a87a90299c0fa3d3c14c1ab6716419fb48be1",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/instalar-app-android",
+      "candidateFaqIndex": 3,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Puedo checar sin internet?",
+      "currentAnswerHash": "5ab813d5afad94c985d54f1584a5d58186b08dc93c59faed0ec201607edf2d45",
+      "candidateAnswerHash": "53197bb407e69e7df0b5573a3e83d4ca559fef75735c8734a7ae141465157ec2",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/modo-sin-conexion",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Puedo estudiar sin internet?",
+      "currentAnswerHash": "b12cb6fd61389060e311339b5c51bf05fa219bd5b765a8730e00b08adeefbc12",
+      "candidateAnswerHash": "6bb97c9a411c63662af4fcf7da7fba4e6c1fe8c9f5c7610bda307329d32a16d2",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/modo-sin-conexion",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo abro un ticket?",
+      "currentAnswerHash": "8db4bdac3fb4fb518d151abcde1745af3b0368e98f38c09cc7bfb2373185194d",
+      "candidateAnswerHash": "67136e23c1f980d8bba865230e617cbcc842b9b3bc9bd4d10ccceeb1b85f6026",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/contactar-soporte",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Necesito hablar con una persona?",
+      "currentAnswerHash": "b501061a2e1329aff48407e2f1c2879613c65da70ebb757ac4d744fcc48b2a6f",
+      "candidateAnswerHash": "2bbce5ca931637ed2fd5beb8d64b7e51e9b27f96edace97beb0e7d5220e39d79",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/contactar-soporte",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo elijo mi puesto de aprendizaje?",
+      "currentAnswerHash": "a1986d10f28162cd41ad7f43bd0a626e933433e5f287e5786a7d3f92dc4b4e45",
+      "candidateAnswerHash": "ec3426dbf8a12a08373e70dfab6eb86f834cd5ea22df63514c2949b09d4658b0",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/ruta-por-puesto",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Por qué mi lección está bloqueada?",
+      "currentAnswerHash": "cba5eb043e3818053c315e515761200adc2a6785ec9ed1eff9d4f6978a44f617",
+      "candidateAnswerHash": "65fe0aa6904eaadffbc3bf208c959249e8a72a4d28eb0239efe8ce816ea8f26c",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/lecciones-examenes-proyectos",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Por qué no veo el mercado de misiones?",
+      "currentAnswerHash": "d2fc4f21c48915a2c3a3e3884b682f2a61497371fb1f256b9d4738df75be773b",
+      "candidateAnswerHash": "560acea9fcdcd1af96f90f5713ab1f49adf47f66d66177ed122f714de8bc236b",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/misiones-internas",
+      "candidateFaqIndex": 4,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde veo mi diagnóstico?",
+      "currentAnswerHash": "01e857275da10baf5660cf9d8f6b48e9120f10338052de7b96128eab28989fd7",
+      "candidateAnswerHash": "14303d2e91c7cea374d79c0e43b8c4cf5a2c569831ce6959623566ce4c77d9d7",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/diagnostico-punto-de-partida",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Qué significa sin evidencia suficiente?",
+      "currentAnswerHash": "646be4051a14b1be72bf58d974ddfae07f9099208ef3693b48486ad4c3dbb3de",
+      "candidateAnswerHash": "c006d38dbf619c7af2f27483570960b18aeacf665072c10763ef453007ca84e4",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/diagnostico-punto-de-partida",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde veo mis certificados?",
+      "currentAnswerHash": "9a2e42fc33bd623c43ec9bff54731e5a54e49da7ef1b240c10cb1c20b40dcd1c",
+      "candidateAnswerHash": "8f08dd54657926fada3c9b1ac12438e84b6c0d74c5db4920c9d02e50ed978e2f",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/certificados-de-programa",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo obtengo un certificado?",
+      "currentAnswerHash": "22d8d177b26d6af863906c03217c4c73de362e8000fd6af0f8f545237efc1a57",
+      "candidateAnswerHash": "00006945853f26c8da382f0345e918fb9dd7143eab6b1e8834d6f5c543f7c8a7",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/certificados-de-programa",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo comparto mi certificado?",
+      "currentAnswerHash": "9b634e4f4a55c64b24415e7ba7d0f12dae1df6edfa8e37f359f839395cd7c622",
+      "candidateAnswerHash": "e1d1d4a79a53113d7bbf14650f51c59224da87f28570bc957d4786e562e2df7f",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/certificados-de-programa",
+      "candidateFaqIndex": 4,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo descargo mi diploma en pdf?",
+      "currentAnswerHash": "ec04d56825c9e1063e5d92a143341678507cd8766975451e1a67bb5d45a0ece5",
+      "candidateAnswerHash": "71bfd7b3c0ac4be499a8b9889fcbbf44e4bec28eddd7688d3a8c3b3a21f4691e",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/diplomas-de-bloque",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo guardo mi diploma en mi cuenta?",
+      "currentAnswerHash": "ec04d56825c9e1063e5d92a143341678507cd8766975451e1a67bb5d45a0ece5",
+      "candidateAnswerHash": "2a8758458e21c17668b8e1314e0420795daf84777223bfc696594206a1e3a9e1",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/diplomas-de-bloque",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo quito mi portafolio público?",
+      "currentAnswerHash": "cd3f5ad0e250f237ad07090409ca4fc39bab4710488984ac75bbd41454d5435d",
+      "candidateAnswerHash": "bec49ae215e91f22d566625cee94f3011b8f036c83780ba794c41b6298020701",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/portafolio-publico",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo pido una mentoría?",
+      "currentAnswerHash": "14e748ea4e0278cfc7e6dd05c7bf83fe513698d93d28fb09ee2a1320e8628285",
+      "candidateAnswerHash": "94a724de37c095ab8d60c765e6c8988a606efd481e34f1a1fae20676412b7e85",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/mentorias",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo publico en la comunidad?",
+      "currentAnswerHash": "59efaf16a41dfb9ef2c9b6347815eec24b7643e80099f3f975ea17921879f417",
+      "candidateAnswerHash": "fc9f31afa0741cd337ad64537ba7d74c54fcf9f7258a8550356c32062e103731",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/comunidad",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo salgo de la comunidad?",
+      "currentAnswerHash": "c7cc96d210b8863bed7852c1f9795a07c8ae69414919b1b1fab64e658b62b363",
+      "candidateAnswerHash": "bba5b40286b624eaf9cc29b2fb5ab54847b86af8ad54209cec1c2cdea088e321",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/comunidad",
+      "candidateFaqIndex": 3,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo delego mis aprobaciones cuando me ausento?",
+      "currentAnswerHash": "5748115db8ebf43152674a55b64f45ff2e2ea9035ba7ddf127549c8ca458ac8c",
+      "candidateAnswerHash": "8435dc3af2cd0b87648006969c2c0e50d9f2c243fe62285ad05aed562ccc97d6",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/aprobar-ausencias-del-equipo",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo cierro el periodo de nómina?",
+      "currentAnswerHash": "97b100852968109854d827e2e57170747831919c3ec0a43d0ce9b77bdb6fe2b3",
+      "candidateAnswerHash": "9a0f8bb0e8f782201820ce6f50480bb88553d4beaf56ed0901b02cff6eeb5d48",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/asistencia-del-equipo",
+      "candidateFaqIndex": 3,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo resuelvo las anomalías de asistencia?",
+      "currentAnswerHash": "97b100852968109854d827e2e57170747831919c3ec0a43d0ce9b77bdb6fe2b3",
+      "candidateAnswerHash": "47a60c7f0a723dd788b38d3ff4f1fe72e61bbd22b7caa36f597018d6b7a88a18",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/asistencia-del-equipo",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Por qué no puedo resolver una solicitud de horas extra?",
+      "currentAnswerHash": "e31f76cf10bb9ac7bd856084e64097c17a3d29f79517cdb109572eba83f6e498",
+      "candidateAnswerHash": "78b594789fe5fac2b5aeaa84c18710cf8ae21b279f6b2e3bbf017b580776ddd2",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/horas-extra-y-correcciones-del-equipo",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo pido a un colaborador que firme un documento?",
+      "currentAnswerHash": "b5af68b497176ead356253132730f9d498a8f141ea232b1d948644ff9c623319",
+      "candidateAnswerHash": "fd1ea9efbbf734f1eab1875a0822fa16fbc211f6138df34cda8c816a65f5eb30",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+      "candidateFaqIndex": 3,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo pido feedback 180 a mi líder?",
+      "currentAnswerHash": "a1fc3f475aa5acfb0b06c42c29e3b85dd56ccfbd15e927350abebd6fcb3dcd00",
+      "candidateAnswerHash": "aa707851fe16a7ab8d983a5289c9869f19112bbc805b3960d34ef025f6e57e5e",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/one-on-one",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo completo la bienvenida?",
+      "currentAnswerHash": "fc79d234f3f79c70bd7759535ec9f7e847ecc95f20f0bf0698a5ae9e636935dc",
+      "candidateAnswerHash": "feecc51383deec2f1b4f9b6286e4e54b45ffcbe5ffd02e001d96afc715923559",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/onboarding-primeros-pasos",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo creo una política de vacaciones?",
+      "currentAnswerHash": "e98b298747546f8527391316edb23c36c6554911783da3aa29e969703947da07",
+      "candidateAnswerHash": "165d41fda19baad32e5c70b35553cb3cc2f7109e6f25a16e5eaafb5a99da2061",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/politicas-time-off",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo agrego un día festivo?",
+      "currentAnswerHash": "0e96af350b34350453c3e0e172deb49c20c7066199610c96f378c9cbe606ea82",
+      "candidateAnswerHash": "4309776da3c024e1ede3a2033e88f61613c14d7b40cd9c6a6c624c5698af64cc",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/calendarios-festivos",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo creo un calendario de festivos?",
+      "currentAnswerHash": "c821775bf2693f4ab6a81aba1cb945e08067e0316d995c5271175819880b0e92",
+      "candidateAnswerHash": "50ec2497b96c507948b4244bf54ca412c04915f990bfa126d5337e359d8b0b24",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/calendarios-festivos",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo exijo QR y ubicación para checar entrada?",
+      "currentAnswerHash": "762abd95362dbb2f5a4633ad44084c6c80779a35f3e11c1a77d5489b12218f6a",
+      "candidateAnswerHash": "225e08896fd88e9b5e1c605041dc0829e65592bd1b0a38e1a4f6a8e1ffdfb2da",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo configuro quién aprueba las horas extra?",
+      "currentAnswerHash": "bff93f00eb758804d5be3cc99b2ed11bfba25abfdb473f24b85e68d2d616f873",
+      "candidateAnswerHash": "4454d503c332a37c694d7a926a01b4d69accb03aa7d1d142cab0fa5b405b6cbd",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo doy de alta a un empleado en asistencia?",
+      "currentAnswerHash": "4125bedb935ce555fd145d27eaaf63c5640d0b8c54eb4b1484f6174437d96523",
+      "candidateAnswerHash": "8a2ff316633785bf89491bd9420165aa43bee564b23591922b48c8b0ad02cf1e",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo cambio el rol de una persona?",
+      "currentAnswerHash": "0cc3e31961c294b4a9aab8115d5595c271a046d0946851be241dbb9ed2cf9c99",
+      "candidateAnswerHash": "ea9e25b5da19c254cae02072fd1da19b2c26395224f7dde7c8aa3e018ef7dadc",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/roles-y-permisos",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde está el aviso de privacidad?",
+      "currentAnswerHash": "819bb7f3a213e7fb24ea0bc3e604485b749986767930e16a89d8534ec54e9849",
+      "candidateAnswerHash": "1cf8297f9afab936743bf0a00b83173546b7cc878fba342c30a386f55fd4f213",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+      "candidateFaqIndex": 4,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Qué incluye el kit de empleabilidad?",
+      "currentAnswerHash": "f117c5f05e3277865f65c486fec617934e6fb70d231d4aa917df1608416fbc85",
+      "candidateAnswerHash": "18ae7342fe0a093912a86af34c47a0a38747a43d886134d3a0f9a436e8807bc7",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/kit-de-empleabilidad",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo preparo una entrevista STAR?",
+      "currentAnswerHash": "55eff06e677103de8cb3c4cafe317ba31733fe360f093e95d437f13d00d3c290",
+      "candidateAnswerHash": "8b4bcf0d2aecfb90e6ac51f0eec179d5d161584246ddd704ae2350061ad80322",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/kit-de-empleabilidad",
+      "candidateFaqIndex": 2,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo acepto una invitación de talent?",
+      "currentAnswerHash": "535c0a445e602935af22d345d947ecd25b1e393e9658919d7aeee8854e0854d8",
+      "candidateAnswerHash": "b582d4c47cab631cc7b92347768325ff5ec6d3ba087aba753d1388d5733d5bbb",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/garciloga-talent-candidato",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo practico una decisión de liderazgo?",
+      "currentAnswerHash": "92b784484db935ff1edcde1a6fa4e889fa1ee8bc13df4314b5eaea62508a34aa",
+      "candidateAnswerHash": "1d94f474171de0e95c0675257208249b304a9ab41c6456d923ddbe7378719635",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/liderazgo-y-procesos",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Qué es la suite de desarrollo integral?",
+      "currentAnswerHash": "410e04f15e543cc8495b17672c79bf0a538105a1a54f3833564a90a3e43b6d7a",
+      "candidateAnswerHash": "2bcc1d95e0a9226238a1bc1f6fe96fee1a3b4673f47c2780e5b744b3d58fe247",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/suite-de-desarrollo",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo dejo de recibir correos de novedades de Garciloga?",
+      "currentAnswerHash": "4d366c78d01e87d2573c88386ac68e13f652e1243082e2992798037f0ceb608e",
+      "candidateAnswerHash": "a3adae1e727e1f1ddf30116db47c5919b275c82a7835a88a82639470e8a2cdbd",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/darse-de-baja-de-correos",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo invito a alguien a mi organización gratuita?",
+      "currentAnswerHash": "2c759d64230ffd729c7b279dc1902b3091ffb8ddd54657fadd6dc7698d7a9315",
+      "candidateAnswerHash": "fde4fa9364136e4357a482f38be3b2edb991ac718990131d33e900ea4d0dba61",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/organizacion-gratuita",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Qué veo en Inicio?",
+      "currentAnswerHash": "577d74f3baedcadb098fc30a43862ddbb51f21ab313f1536ffcf387418836e81",
+      "candidateAnswerHash": "3443d707f2b6054055d81fe049168e8342233788f1bb7c5d43c94e1f326cfa2a",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/panel-principal",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo busco un recurso?",
+      "currentAnswerHash": "4f61c07263f2d0ffa330c8ea33daffd5188966bdd4c148c89f0e37eeed214ae5",
+      "candidateAnswerHash": "18142eb20f979dc0215317c5101dfa30ea51e5eec693ad0fa23e181164bf27cf",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/centro-de-recursos",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Dónde veo cómo voy en mi ruta?",
+      "currentAnswerHash": "1a35b67630917237d258de68e7cb3a12423e7c080e669cdc6e98d56aa1226b0f",
+      "candidateAnswerHash": "2026aa4ff1db3547b193fb21a81db97b3e28881bdd49d7ebed805ac11d6c6789",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/dashboard-ruta-de-aprendizaje",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Qué indicadores muestra la Analítica?",
+      "currentAnswerHash": "72954e6a895821a4ee2d8f476ddcad74baf7e595f328413cd57aea6ac83ff558",
+      "candidateAnswerHash": "6159a46feb71cd625807850042c6843b5b5f259bb222089addfa44a134eaea57",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/analitica-orbit",
+      "candidateFaqIndex": 0,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    },
+    {
+      "question": "¿Cómo sé si los datos del tablero son reales o simulados?",
+      "currentAnswerHash": "a7615d98d746173c43fb9a3b7f7aff907e9fc6918eeb9a29b652c448738400a1",
+      "candidateAnswerHash": "5ba93e61d3cb28e75135d1dd73274df37bb41912123101fb4019c74a43af0b6e",
+      "sourcesHashUnchanged": true,
+      "candidateSource": "https://garciloga.com/guias/tablero-ejecutivo-bi",
+      "candidateFaqIndex": 1,
+      "semanticValidation": "NOT RUN: no FAQ annotations for regression questions"
+    }
+  ],
+  "checks": {
+    "software": "PASS 111 tests",
+    "typecheck": "PASS exit 0",
+    "brain": "PASS 3 tests",
+    "learning": "PASS synthetic offline input only, exit 0",
+    "defaultPreservation": "PASS 24 challenge hashes plus 134 frozen regression outputs",
+    "defaultFullQuality": "FAIL existing six pending excerpts in primary",
+    "independentReview": "NOT RUN; nine pending",
+    "site": "NOT RUN; prior network/snapshot blocker",
+    "production": "NOT RUN"
+  }
+}
