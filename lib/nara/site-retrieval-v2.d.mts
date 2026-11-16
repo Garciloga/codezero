@@ -16,9 +16,15 @@ export declare function statesPrice(text:unknown):boolean;
 export declare function preferredPublicSource(question:unknown):string|null;
 export declare function lexicalTokens(value:unknown):string[];
 /** Question terms plus their closed synonym list, for the index search. */
-export declare function searchTerms(value:unknown):string[];
+export type RetrievalOptions={
+  /** Extra equivalences for one call only: {pregunta:['equivalente']} (normalized words). */
+  synonyms?:Record<string,readonly string[]>;
+  /** Ranking multipliers per source URL (clamped to 0.8–1.2). */
+  sourceWeights?:Record<string,number>;
+};
+export declare function searchTerms(value:unknown,options?:RetrievalOptions):string[];
 export declare function trainSiteCorpus(pages:readonly SiteDocument[]):LearnedSiteModel;
-export declare function querySiteCorpus(model:LearnedSiteModel,question:string,limit?:number):Array<{
+export declare function querySiteCorpus(model:LearnedSiteModel,question:string,limit?:number,options?:RetrievalOptions):Array<{
   url:string;title:string;excerpt:string;score:number;coverage:number;matched:number;
   priced:boolean;unknownTerms:number;
 }>;
@@ -37,7 +43,7 @@ export type SiteAnswer={
   asked?:{price:boolean;list:boolean;listCount:number|null};
   unknownTerms?:number;
 };
-export declare function siteAnswerTrained(pages:readonly SiteDocument[],question:string):SiteAnswer;
+export declare function siteAnswerTrained(pages:readonly SiteDocument[],question:string,options?:RetrievalOptions):SiteAnswer;
 
 export declare function evidenceConfidence(answer:{
   status:string;answer?:string;sources?:readonly {score?:number}[];

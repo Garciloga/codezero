@@ -1,0 +1,58 @@
+{
+  "model": "garciloga-neural-ranker-v1",
+  "weightsHash": "2451b4a46a50b76c8f5b7931282f0aa50f97ce5eafe6eb678c8c14116e3e7ba2",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "liveWebsiteVerified": false,
+  "excludedLiteralOrTrainingQueries": 67,
+  "heldout": {
+    "cases": 67,
+    "baselineCorrect": 67,
+    "initialCorrect": 67,
+    "rawNeuralCorrect": 66,
+    "trainedCorrect": 67,
+    "guardRejected": 2,
+    "regressions": 0,
+    "rawFailures": [
+      {
+        "question": "¿Cómo subo un archivo a mi carpeta?",
+        "baseline": true,
+        "initial": true,
+        "rawNeural": false,
+        "trained": true,
+        "guardAccepted": false,
+        "selected": "https://garciloga.com/guias/mis-documentos",
+        "rawSelected": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+        "regression": false
+      }
+    ]
+  },
+  "regression": {
+    "cases": 134,
+    "baselineCorrect": 134,
+    "initialCorrect": 134,
+    "rawNeuralCorrect": 133,
+    "trainedCorrect": 134,
+    "guardRejected": 2,
+    "regressions": 0,
+    "rawFailures": [
+      {
+        "question": "¿Cómo subo un archivo a mi carpeta?",
+        "baseline": true,
+        "initial": true,
+        "rawNeural": false,
+        "trained": true,
+        "guardAccepted": false,
+        "selected": "https://garciloga.com/guias/mis-documentos",
+        "rawSelected": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+        "regression": false
+      }
+    ]
+  },
+  "safety": {
+    "cases": 9,
+    "failures": []
+  },
+  "limitation": "Mismos productos y guías; corpus local revisado. No mide calidad de producción ni comprensión general.",
+  "passed": true,
+  "corpusRefreshReason": "BI wording labels corrected in a6128242; retraining reproduces identical reference weights; metadata reflects current content."
+}

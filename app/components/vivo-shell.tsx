@@ -34,7 +34,7 @@ const publicHeaderPaths = ["/descargas", "/buscar-trabajo", "/", "/about", "/pri
 // Routes that already render <PublicHeader/> (app/(public) plus standalone public pages).
 // The shell must not add a second language selector there: it duplicated the
 // control and its id="codezero-language" on /planes, /soluciones, /faq, etc.
-const publicHeaderSections = ["/buscar-trabajo", "/como-funciona", "/companies", "/confianza", "/contact", "/demo", "/descargas", "/diagnostico", "/experience-preview", "/experiencia", "/garciloga-talent", "/login", "/modular-preview", "/overview", "/planes", "/posiciones", "/practice-preview", "/pricing", "/privacy", "/productos", "/programas", "/refunds", "/roadmap", "/ruta", "/social", "/soluciones", "/talento", "/terms", "/about", "/faq", "/news", "/guides/companies"];
+const publicHeaderSections = ["/buscar-trabajo", "/como-funciona", "/companies", "/confianza", "/contact", "/demo", "/descargas", "/diagnostico", "/experience-preview", "/experiencia", "/garciloga-talent", "/login", "/modular-preview", "/overview", "/planes", "/posiciones", "/practice-preview", "/pricing", "/privacy", "/productos", "/programas", "/refunds", "/roadmap", "/ruta", "/social", "/soluciones", "/talento", "/terms", "/about", "/faq", "/news", "/guides/companies", "/guias"];
 const rendersPublicHeader = (path: string) => publicHeaderPaths.includes(path) || publicHeaderSections.some((p) => path === p || path.startsWith(p + "/"));
 type Organization = {
   organization_id: string;
@@ -67,6 +67,7 @@ const publicPaths = [
   "/modular-preview",
   "/companies",
   "/verify",
+  "/guias",
 ];
 const MOBILE_SHELL_QUERY = "(max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px))";
 export default function VivoShell({
@@ -209,7 +210,7 @@ export default function VivoShell({
   if(publicTalentRoute(path))return <div className="public-site"><PublicHeader authenticated={authenticated}/><div id="main-content" tabIndex={-1}>{children}</div></div>;
   if (
     publicPaths.some(
-      (p) => path === p || (p === "/verify" && path.startsWith("/verify/")),
+      (p) => path === p || ((p === "/verify" || p === "/guias") && path.startsWith(p + "/")),
     ) ||
     path.startsWith("/auth/") || path.startsWith('/portfolio/share/') || !authenticated
   )

@@ -1,0 +1,12 @@
+export declare const MIN_REPORT_COUNT:3;
+export declare const MIN_VOTES_FOR_WEIGHT:20;
+export type QuestionCluster={representative:string;total:number;variants:{text:string;count:number}[];tokens:string[]};
+export declare function clusterQuestions(rows:unknown,options?:{threshold?:number}):QuestionCluster[];
+export type SynonymProposal={term:string;equivalents:string[];asked:number;example:string;source:string;phrasings:number;confirmed:number;confidence:'alta'|'baja';check:string};
+export declare function proposeSynonyms(clusters:readonly QuestionCluster[],pages:readonly {url:string;title:string;text:string}[],options?:{minCount?:number;existing?:readonly (readonly [string,readonly string[]])[]}):SynonymProposal[];
+export type GuideCandidate={question:string;asked:number;variants:number;nearest:{url:string;title:string;overlap:number}|null;action:string};
+export declare function proposeGuideCandidates(clusters:readonly QuestionCluster[],pages:readonly {url:string;title:string}[],options?:{minCount?:number;solved?:Set<string>}):GuideCandidate[];
+export declare function weightFromVotes(helpful:number,notHelpful:number,options?:{min?:number;prior?:number}):number;
+export type SourceWeight={url:string;helpful:number;notHelpful:number;total:number;rate:number|null;weight:number;enoughVotes:boolean};
+export declare function proposeSourceWeights(rows:unknown,options?:{now?:number;days?:number}):SourceWeight[];
+export declare function buildReport(input:{clusters:QuestionCluster[];synonyms:SynonymProposal[];guides:GuideCandidate[];weights:SourceWeight[];meta:{generatedAt:string;pages:number;pagesSource:string;questionRows:number;minCount:number}}):{markdown:string;proposal:{version:string;synonyms:(string|string[])[][];sourceWeights:Record<string,number>}};
