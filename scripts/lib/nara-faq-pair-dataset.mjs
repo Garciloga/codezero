@@ -3,7 +3,8 @@ import {normalizeText} from '../../lib/nara/site-brain.mjs';
 import {allowedNeuralPage} from '../../lib/nara/neural-features.mjs';
 import {prepareFaqPairRecords,prepareFaqPairQuestion,faqPairFeatures} from '../../lib/nara/faq-pair-features.mjs';
 import {publicNeuralCorpus,hash} from './nara-neural-dataset.mjs';
-export function makeFaqPairDataset(){
+export function makeFaqPairDataset({encodePair=faqPairFeatures}={}){
+ if(typeof encodePair!=='function')throw Error('INVALID_FAQ_PAIR_ENCODER');
  const corpus=publicNeuralCorpus();if(!corpus.pages.every(allowedNeuralPage))throw Error('UNSAFE_FAQ_PAIR_CORPUS');
  const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,title:g.title,question:f.q,answer:f.a,faqIndex})));
  const prepared=prepareFaqPairRecords(records),samples=[];
@@ -23,8 +24,12 @@ export function makeFaqPairDataset(){
    return rough(b)-rough(a)||a.i-b.i;
   }).slice(0,3);
   const target=sample.heldout?validation:train;
-  for(const negative of negatives)for(const [row,label] of [[positive,1],[negative,0]])
-   target.push({vector:{values:row.features.map((v,i)=>[i,v]).filter(([,v])=>v!==0)},label,group:sample.group});
+  for(const negative of negatives)for(const [row,label] of [[positive,1],[negative,0]]){
+   // Keep the original negatives and labels; only representation may differ.
+   const features=encodePair(q,prepared[row.i],sample.text);
+   if(!Array.isArray(features)||!features.length||features.some(v=>!Number.isFinite(v)||v<0||v>1))throw Error('INVALID_FAQ_PAIR_FEATURES');
+   target.push({vector:{values:features.map((v,i)=>[i,v]).filter(([,v])=>v!==0)},label,group:sample.group});
+  }
  }
  return {...corpus,records,train,validation,trainQueryHashes:[...trainTexts].map(hash).sort(),
   validationQueryHashes:[...new Set(selected.filter(s=>s.heldout).map(s=>normalizeText(s.text)))].map(hash).sort(),

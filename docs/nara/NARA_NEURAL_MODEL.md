@@ -295,3 +295,7 @@ La variante offline `--same-source-experiment` ejecuta el ranker FAQ existente s
 ## Auditoría exacta de características
 
 `npm run nara:neural:faq:audit` examina colisiones de etiquetas y representación compartida entre particiones sin entrenar ni modificar modelos. Encontró tres vectores contradictorios en entrenamiento y uno en validación, con mínimos de siete y dos errores sobre sus pares respectivos. Compartir características no demuestra compartir preguntas. Véase [análisis y límites](NARA_FEATURE_AUDIT_20261116.md) y [evidencia](faq-feature-audit-evidence.json). Estos límites no son precisión conversacional.
+
+## Candidata de representación estructural (sin promover)
+
+Se entrenó una red propia de 338 parámetros con 18 entradas sobre los mismos pares y etiquetas que v2. El encoder adicional elimina colisiones exactas en este dataset y reduce de 340 a 87 los pares de validación con vector presente en entrenamiento. Clasifica 1,416/1,416 pares de validación; no es precisión de respuestas ni evaluación independiente. No hay adaptador de inferencia integrado ni promoción. La reproducción v2 mantiene pesos, métricas y datos originales; solo se actualiza su procedencia local para el constructor compartido. Véase [procedimiento y límites](NARA_FAQ_STRUCTURE_CANDIDATE_20261116.md) y [evidencia](faq-structure-candidate-evidence.json).
