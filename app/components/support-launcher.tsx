@@ -12,10 +12,10 @@ import {supportLauncherCopy as copy} from '../../lib/localization/support-launch
 /** One launcher outside the animated shell. Never creates tickets on opening. */
 const TOUCH_MOBILE_QUERY = '(max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px))';
 const NARA_KNOWLEDGE_COPY={
-  es:{title:'Pregúntale a Nara',detail:'Respuesta inmediata con su fuente, sin abrir un ticket'},
-  en:{title:'Ask Nara',detail:'Instant answer with its source, no ticket needed'},
-  pt:{title:'Pergunte à Nara',detail:'Resposta imediata com a fonte, sem abrir chamado'},
-  fr:{title:'Demandez à Nara',detail:'Réponse immédiate avec sa source, sans ticket'}
+  es:{title:'Pregúntale a Nara',detail:'Respuesta inmediata con su fuente, sin abrir un ticket',label:'Pregunta para Nara',placeholder:'Escribe tu pregunta…',submit:'Preguntar a Nara'},
+  en:{title:'Ask Nara',detail:'Instant answer with its source, no ticket needed',label:'Question for Nara',placeholder:'Type your question…',submit:'Ask Nara'},
+  pt:{title:'Pergunte à Nara',detail:'Resposta imediata com a fonte, sem abrir chamado',label:'Pergunta para a Nara',placeholder:'Escreva sua pergunta…',submit:'Perguntar à Nara'},
+  fr:{title:'Demandez à Nara',detail:'Réponse immédiate avec sa source, sans ticket',label:'Question pour Nara',placeholder:'Écrivez votre question…',submit:'Demander à Nara'}
 } as const;
 export default function SupportLauncher({contact, authenticated, naraKnowledge=false}:{contact:SupportContact; authenticated:boolean; naraKnowledge?:boolean}) {
   const {locale}=useLanguage();
@@ -111,11 +111,20 @@ export default function SupportLauncher({contact, authenticated, naraKnowledge=f
       <nav aria-label={words.title}>
         <div className="gx-support-main-actions">
           {/* Nara answers first, next to the human channels, so common questions do not become tickets. */}
-          {naraKnowledge && <Link prefetch={false} href="/help#nara-conocimiento" className="gx-support-action gx-support-action-primary gx-support-action-nara" onClick={close}>
-            <span className="gx-support-action-icon" aria-hidden="true">✦</span>
-            <span className="gx-support-action-copy"><strong>{naraWords.title}</strong><small>{naraWords.detail}</small></span>
-            <span className="gx-support-action-arrow" aria-hidden="true">→</span>
-          </Link>}
+          {naraKnowledge && <div className="gx-support-nara">
+            <Link prefetch={false} href="/help#nara-conocimiento" className="gx-support-nara-head" onClick={close}>
+              <span className="gx-support-nara-avatar" aria-hidden="true">N<i/></span>
+              <span className="gx-support-action-copy"><strong>{naraWords.title}</strong><small>{naraWords.detail}</small></span>
+            </Link>
+            {/* Plain GET to /help: Nara asks the typed question there once the page loads. */}
+            <form className="gx-support-nara-form" action="/help" method="get" onSubmit={()=>dialog.current?.close()}>
+              <label htmlFor="gx-support-nara-q" className="gx-support-sr">{naraWords.label}</label>
+              <input id="gx-support-nara-q" name="nara" type="text" maxLength={280} required autoComplete="off" placeholder={naraWords.placeholder}/>
+              <button type="submit" aria-label={naraWords.submit}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </form>
+          </div>}
           {naraEnabled && <Link prefetch={false} href="/help#nara" className="gx-support-action" onClick={close}>
             <span className="gx-support-action-icon" aria-hidden="true">✦</span>
             <span className="gx-support-action-copy"><strong>Nara</strong><small>{({es:'Asistente de ayuda guiada',en:'Guided support assistant',pt:'Assistente de suporte guiado',fr:'Assistante de support guidée'} as const)[locale] ?? 'Asistente de ayuda guiada'}</small></span>
