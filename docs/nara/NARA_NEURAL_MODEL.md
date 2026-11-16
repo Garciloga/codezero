@@ -260,3 +260,12 @@ alternativos pendientes. Se conservan 174 salidas anteriores sin cambiar pesos.
 El comando de cobertura añade --review para presentar los diez casos con fuentes
 y posiciones exactas, sin aprobar o aprender contenido. Ver
 [NARA_FIELD_EQUIVALENCE_20261116.md](NARA_FIELD_EQUIVALENCE_20261116.md).
+
+## Ranker neuronal de FAQ no promovido
+
+Se entrenó una red propia de relevancia pregunta–FAQ, 12→16→2 y 242 parámetros,
+reutilizando el optimizador existente. Aunque acierta 1,395/1,416 pares de validación,
+no supera el criterio de aceptación para la pregunta pendiente ni aporta respuestas.
+Se conserva 23/24, 12/12 y 6/6, una abstención y nueve extractos pendientes.
+El modelo no se promueve ni cambia el runtime. Ver
+[NARA_FAQ_PAIR_RANKER_20261116.md](NARA_FAQ_PAIR_RANKER_20261116.md).
