@@ -26,7 +26,8 @@ export default async function GuidePage({params}:Props){
   <article className="gds-block gds-prose card">
    <p>{g.summary}</p>
    <h2>Preguntas frecuentes</h2>
-   {g.faqs.map(f=><section key={f.q}><h3>{f.q}</h3><p>{f.a}</p></section>)}
+   {/* Pregunta y respuesta en un solo párrafo: así Nara cita la respuesta junto con las palabras de la pregunta. */}
+   {g.faqs.map(f=><p key={f.q}><strong>{f.q}</strong> {f.a}</p>)}
    {g.sections.map(s=><section key={s.heading}><h2>{s.heading}</h2>
     {s.steps&&<ol>{s.steps.map(x=><li key={x}>{x}</li>)}</ol>}
     {s.paragraphs?.map(x=><p key={x}>{x}</p>)}

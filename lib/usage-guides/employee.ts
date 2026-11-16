@@ -1,0 +1,242 @@
+import type {UsageGuide} from './types.ts';
+
+/** Fase 1 · Empleado. Texto tomado de app/asistencia, app/time-off, app/documentos, app/profile, app/ajustes, app/notifications, app/install y app/offline. */
+export const employeeGuides:UsageGuide[]=[
+ {slug:'pedir-vacaciones',audience:'empleado',title:'Cómo pedir vacaciones o días libres',
+  summary:'Solicita vacaciones, permisos y otras ausencias desde Time Off y da seguimiento a tu solicitud.',
+  keywords:['vacaciones','pedir vacaciones','solicitar vacaciones','días libres','permiso','ausencia','time off','PTO','días personales'],
+  faqs:[
+   {q:'¿Cómo pido vacaciones?',a:'Entra a Time Off desde la tarjeta «Time Off · Vacaciones y ausencias» de Inicio y pulsa «Solicitar días». Elige el tipo Vacaciones, las fechas de inicio y fin, y pulsa «Enviar solicitud». Recibirás un folio y la solicitud queda Pendiente hasta que la aprueben.'},
+   {q:'¿Cómo solicito mis vacaciones?',a:'Desde Time Off: «Solicitar días», tipo Vacaciones, fechas y «Enviar solicitud».'},
+   {q:'¿Dónde pido días libres o un permiso?',a:'En Time Off. Ahí eliges el tipo de ausencia: Vacaciones, Días personales, Tiempo personal, Permiso sin goce u otros que tu empresa tenga activos.'},
+   {q:'¿Dónde consulto mi saldo de vacaciones?',a:'Tu saldo de días disponibles aparece en Time Off. El número depende de la política de tu empresa.'},
+   {q:'¿Quién aprueba mis vacaciones?',a:'Normalmente tu responsable directo y, según la política de tu empresa, también Recursos Humanos.'},
+   {q:'¿Cómo cancelo mis vacaciones?',a:'En Time Off, abre la solicitud en «Mis solicitudes» y cancélala indicando el motivo. Si la ausencia ya comenzó, pide a Recursos Humanos una conciliación de asistencia.'}
+  ],
+  sections:[
+   {heading:'Pasos para pedir vacaciones',steps:[
+    'Entra a Garciloga con tu cuenta de empresa.',
+    'En Inicio, abre la tarjeta «Time Off · Vacaciones y ausencias» y pulsa «Solicitar días». También puedes entrar directo a la sección Time Off.',
+    'Elige el tipo de ausencia: Vacaciones, Días personales, Tiempo personal, Permiso sin goce u otro tipo que tu empresa tenga activo.',
+    'Selecciona la fecha de inicio y la fecha final. Si tu empresa lo permite, puedes pedir día completo o medio día (mañana o tarde).',
+    'Revisa el descuento de días que muestra la pantalla y pulsa «Enviar solicitud». Recibirás un folio.'
+   ]},
+   {heading:'¿Quién aprueba mis vacaciones?',paragraphs:[
+    'Depende de la política de tu empresa: normalmente aprueba tu responsable directo y, en algunos casos, también Recursos Humanos. Mientras tanto la solicitud aparece como «Pendiente» en «Mis solicitudes».',
+    'Cuando la aprueben verás el estado «Aprobada». Si la rechazan, verás el motivo y los días reservados vuelven a tu saldo.'
+   ]},
+   {heading:'Consultar saldo, cancelar o cambiar una solicitud',paragraphs:[
+    'En Time Off ves tus días disponibles y el historial de solicitudes. Puedes cancelar una solicitud indicando el motivo; queda registrado.',
+    'Si la ausencia ya comenzó, pide a Recursos Humanos una conciliación de asistencia antes de modificarla.'
+   ]},
+   {heading:'Si no puedo enviar la solicitud',paragraphs:[
+    'Los mensajes más comunes son: «Aún no se cumple la antigüedad mínima para solicitar», «La política exige solicitar con mayor anticipación», «Las fechas incluyen un periodo restringido por la política» o «La duración no está permitida por la política». Todos dependen de las reglas que configuró tu empresa; consúltalas con Recursos Humanos.',
+    'Si no ves la tarjeta de Time Off, tu empresa aún no activó el módulo o tu administrador deshabilitó las solicitudes para tu cuenta.'
+   ]}
+  ]},
+ {slug:'registrar-asistencia',audience:'empleado',title:'Cómo registrar mi entrada, salida y descansos',
+  summary:'Registra tu jornada desde Asistencia, corrige un registro olvidado y consulta tu historial.',
+  keywords:['asistencia','checar','checada','fichar','fichaje','entrada','salida','descanso','comida','olvidé checar','horario','clock in','clock out'],
+  faqs:[
+   {q:'¿Cómo checo mi entrada?',a:'Abre Asistencia y pulsa «Registrar entrada». Si tu empresa lo exige, escanea el QR de tu oficina, activa la ubicación o conéctate a la Wi‑Fi autorizada.'},
+   {q:'¿Cómo registro mi salida?',a:'En Asistencia, pulsa «Registrar salida» al terminar tu jornada y confirma. Si tomaste tus descansos, marca «Tomé mis descansos» y pulsa «Confirmar salida».'},
+   {q:'¿Qué hago si olvidé checar?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.'},
+   {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.'},
+   {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus horas trabajadas, el detalle diario y los avisos.'}
+  ],
+  sections:[
+   {heading:'Registrar entrada y salida',steps:[
+    'Abre la sección Asistencia.',
+    'Pulsa «Registrar entrada» al iniciar tu jornada. Durante el día puedes iniciar y finalizar tu comida o pausa.',
+    'Al terminar, pulsa «Registrar salida» y confirma. Si hubo un incidente o trabajaste tiempo sin registrar, indícalo en la confirmación para que Recursos Humanos lo revise.'
+   ],paragraphs:['Si tu empresa lo exige, tendrás que escanear el código QR vigente de tu oficina, activar la ubicación del teléfono o conectarte a la red Wi‑Fi autorizada.']},
+   {heading:'Si olvidé checar',paragraphs:['Desde Asistencia, en «¿Olvidaste registrar?», envía una solicitud de corrección indicando el motivo (olvidé registrar, falla del dispositivo, sin conexión, proyecto equivocado u otro). La revisa tu supervisor y hay un límite mensual de correcciones.']},
+   {heading:'Ver mi historial',paragraphs:['En el historial mensual de Asistencia ves tus registros y horarios. Tu team leader y el administrador de tu empresa también pueden consultarlos.']}
+  ]},
+ {slug:'corregir-asistencia',audience:'empleado',title:'Cómo corregir un registro de asistencia',
+  summary:'Pide la corrección de una entrada, comida o salida que olvidaste o que quedó mal registrada.',
+  keywords:['corregir asistencia','corrección','olvidé registrar','marca faltante','falla del dispositivo','registro equivocado','solicitar corrección'],
+  faqs:[
+   {q:'¿Cómo corrijo una checada que olvidé?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó (entrada, inicio de comida, fin de descanso o salida), la jornada, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección».'},
+   {q:'¿Quién aprueba mi corrección de asistencia?',a:'La solicitud se envía a tu supervisor. Depende de la política de tu empresa si también interviene Recursos Humanos.'},
+   {q:'¿Hasta cuándo puedo pedir una corrección?',a:'La fecha debe ser de los últimos 31 días y no puede ser futura. Además hay un límite mensual de correcciones que define tu empresa.'},
+   {q:'¿Por qué me rechazan la corrección?',a:'Puede ser porque no encaja con las marcas existentes, porque el periodo ya está cerrado o porque llegaste al límite mensual. Consulta a tu supervisor o a Recursos Humanos.'},
+   {q:'¿Qué motivos puedo elegir al corregir?',a:'Olvidé registrar, Falla del dispositivo, Sin conexión, Proyecto equivocado u Otro. Puedes añadir un comentario opcional.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:[
+    'Abre Asistencia y baja a «¿Olvidaste registrar?».',
+    'En «Marca que faltó» elige Entrada, Inicio de comida, Fin de descanso o Salida.',
+    'Si no es una entrada, elige la jornada que quieres corregir.',
+    'Escribe la fecha y hora reales y elige el motivo.',
+    'Pulsa «Solicitar corrección». Verás un aviso con cuántas correcciones te quedan este mes.'
+   ]},
+   {heading:'Cuando el periodo ya se cerró',paragraphs:['Si el periodo está cerrado, el historial no se puede editar directamente. Si la hoja ya fue aprobada, tu supervisor debe reabrirla con un motivo («Reabrir con motivo») y tú volver a firmar.']}
+  ]},
+ {slug:'solicitar-horas-extra',audience:'empleado',title:'Cómo solicitar horas extra',
+  summary:'Pide autorización para trabajar tiempo adicional y revisa el estado de tus solicitudes.',
+  keywords:['horas extra','tiempo extra','overtime','solicitar horas extra','autorización','trabajar más horas'],
+  faqs:[
+   {q:'¿Cómo pido horas extra?',a:'En Asistencia, abre «Solicitar horas extra», elige la fecha, las horas solicitadas y escribe el motivo; luego pulsa «Enviar solicitud». Pídelas antes de trabajar el tiempo adicional.'},
+   {q:'¿Cuántas horas extra puedo solicitar?',a:'Entre 15 minutos y 12 horas por solicitud. Lo que tu empresa autorice depende de su política.'},
+   {q:'¿Quién autoriza mis horas extra?',a:'La solicitud llega al inbox de tu responsable. Según el flujo que configuró tu empresa también puede autorizarse de forma automática.'},
+   {q:'¿Dónde veo si me aprobaron las horas extra?',a:'En «Mis solicitudes», dentro de Asistencia. Cada una muestra su estado: En revisión, Aprobada o Rechazada.'},
+   {q:'¿La aprobación de horas extra sustituye mi registro de asistencia?',a:'No. La aprobación autoriza el tiempo adicional, pero debes seguir registrando tu entrada y salida reales en Asistencia.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:[
+    'Abre Asistencia. La sección «Solicitar horas extra» aparece si tu empresa permite registrar y modificar asistencia.',
+    'Elige la fecha y las horas solicitadas (en pasos de 15 minutos, hasta 12 horas).',
+    'Escribe el motivo (mínimo 5 caracteres).',
+    'Pulsa «Enviar solicitud». Verás «Solicitud enviada al inbox del responsable» o, si el flujo lo autoriza, «Solicitud autorizada según el flujo configurado».'
+   ]},
+   {heading:'Dar seguimiento',paragraphs:['En «Mis solicitudes» aparece cada petición con su fecha, horas y motivo, y un estado: En revisión, Aprobada o Rechazada. En tu historial mensual las horas extra calculadas aparecen en el resumen del periodo.']}
+  ]},
+ {slug:'firmar-horas-periodo',audience:'empleado',title:'Cómo revisar y firmar mis horas del periodo',
+  summary:'Consulta tu historial mensual y firma tus horas o avisa si no coinciden.',
+  keywords:['firma de periodo','firmar mis horas','historial mensual','hoja de horas','no coinciden','periodo de nómina','resumen del periodo'],
+  faqs:[
+   {q:'¿Cómo firmo mis horas del periodo?',a:'En Asistencia, en «Firma de periodo», pulsa «Firmar mis horas» cuando revises que tus horas son correctas.'},
+   {q:'¿Qué hago si mis horas no coinciden?',a:'En «Firma de periodo» pulsa «No coinciden» y escribe qué no coincide con tus horas. El periodo queda como Disputado para que lo revisen.'},
+   {q:'¿Dónde veo mis horas trabajadas del mes?',a:'En «Historial mensual» de Asistencia: el resumen del periodo muestra horas trabajadas, horas previstas, saldo, horas extra calculadas y ausencias aprobadas.'},
+   {q:'¿Qué significa que mi periodo esté Aprobado?',a:'Que tu supervisor ya aprobó tus horas después de tu firma. Si hay que corregir algo, el supervisor reabre la hoja con un motivo y tú debes volver a firmar.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:[
+    'Abre Asistencia y entra a «Historial mensual» para revisar el resumen del periodo y el detalle diario.',
+    'En «Firma de periodo» pulsa «Firmar mis horas» si todo es correcto.',
+    'Si algo no coincide, pulsa «No coinciden» y describe la diferencia.'
+   ]},
+   {heading:'Estados que puedes ver',paragraphs:['Firmado: ya firmaste. Aprobado: tu supervisor aprobó tus horas. Disputado: avisaste que no coinciden. «Revisa tus horas y vuelve a firmar»: la hoja se reabrió para que corrijas y firmes de nuevo.']}
+  ]},
+ {slug:'mis-documentos',audience:'empleado',title:'Cómo consultar y subir mis documentos',
+  summary:'Encuentra tus documentos laborales, sube archivos y revisa lo que comparte tu empresa.',
+  keywords:['documentos','mis documentos','subir documento','carpeta','archivo','contrato','descargar documento'],
+  faqs:[
+   {q:'¿Dónde veo mis documentos?',a:'En la sección Documentos, dentro de tu carpeta y las carpetas que tu empresa compartió contigo.'},
+   {q:'¿Cómo subo un documento?',a:'En Documentos, entra a tu carpeta y usa la opción para subir un archivo. Hay un tamaño máximo por archivo según tu rol.'},
+   {q:'¿Dónde está mi contrato?',a:'Si tu empresa lo compartió, está en Documentos, en tu carpeta o en las carpetas compartidas contigo. También puedes ver «Mis contratos laborales» desde tu Perfil.'},
+   {q:'¿Cómo descargo un documento?',a:'En Documentos, pulsa «Descargar» junto al documento.'},
+   {q:'¿Quién puede ver los documentos que subo?',a:'Tu team leader y el administrador de tu empresa pueden ver lo que subes. Solo ellos crean carpetas.'}
+  ],
+  sections:[
+   {heading:'Consultar tus documentos',steps:['Abre la sección Documentos.','Entra a tu carpeta y a las carpetas que tu empresa compartió contigo.','Pulsa «Descargar» en el documento que necesites.']},
+   {heading:'Subir un documento',paragraphs:['Dentro de tu carpeta usa la opción para subir un archivo. Hay un tamaño máximo por archivo según tu rol. Tu team leader y el administrador pueden ver lo que subes.','Solo el team leader y el administrador crean carpetas.']}
+  ]},
+ {slug:'firmar-documentos',audience:'empleado',title:'Cómo firmar o dar acuse de un documento',
+  summary:'Firma electrónicamente o confirma de recibido los documentos que te envía tu empresa.',
+  keywords:['firmar','firma','acuse','acuse de recibo','firma electrónica','documentos por firmar'],
+  faqs:[
+   {q:'¿Cómo firmo un documento?',a:'Abre Documentos, entra a «Firmas y acuses», abre el documento, léelo y pulsa «Firmar documento». Acepta la declaración y confirma.'},
+   {q:'¿Cómo doy acuse de recibo?',a:'En Documentos › «Firmas y acuses», abre el documento y pulsa «Confirmar recibo».'},
+   {q:'¿Dónde están mis documentos por firmar?',a:'En Documentos, en la sección «Firmas y acuses», dentro de «Mis pendientes».'},
+   {q:'¿Qué hago si no tengo documentos pendientes?',a:'Si ves «No tienes firmas ni acuses pendientes», no hay nada que firmar. Tu equipo te avisará cuando pida uno nuevo.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Documentos y entra a «Firmas y acuses» o «Documentos por firmar».','Abre el documento y léelo.','Pulsa «Firmar documento» o «Confirmar recibo», acepta la declaración y confirma.']}
+  ]},
+ {slug:'comprobantes-de-firma',audience:'empleado',title:'Cómo consultar el comprobante de mi firma o acuse',
+  summary:'Encuentra el comprobante que Garciloga genera cuando firmas o confirmas de recibido un documento.',
+  keywords:['comprobante','recibo','comprobante de firma','comprobante de acuse','constancia','huella','evidencia de firma'],
+  faqs:[
+   {q:'¿Dónde veo el comprobante de mi firma?',a:'En Documentos › «Firmas y acuses», junto a cada documento ya completado pulsa «Comprobante».'},
+   {q:'¿Qué muestra el comprobante de firma?',a:'Muestra el nombre escrito, la fecha y hora (hora de la Ciudad de México), quién lo solicitó, la versión del texto que aceptaste y una huella SHA‑256 del documento.'},
+   {q:'¿Cómo obtengo el recibo de un acuse de recibo?',a:'El «Comprobante de acuse de recibo» aparece al confirmar el documento. Desde él puedes volver a «Firmas y acuses».'},
+   {q:'¿Los comprobantes son recibos de nómina?',a:'No. Son comprobantes de firma electrónica simple o de acuse de recibo de documentos. Tu recibo de nómina lo emite tu empresa por sus propios canales.'}
+  ],
+  sections:[
+   {heading:'Dónde encontrarlo',steps:['Abre Documentos y entra a «Firmas y acuses».','Pulsa «Comprobante» junto al documento que ya firmaste o confirmaste.','Revisa el comprobante: nombre escrito, fecha y hora, solicitante, versión del texto y huella SHA‑256.']}
+  ]},
+ {slug:'editar-perfil',audience:'empleado',title:'Cómo editar mi perfil y mi nombre',
+  summary:'Cambia el nombre que aparece en tu perfil y certificado, y encuentra tus opciones de cuenta.',
+  keywords:['perfil','cambiar nombre','editar perfil','mi cuenta','nombre del certificado','guardar nombre','descargar mis datos'],
+  faqs:[
+   {q:'¿Cómo cambio mi nombre?',a:'Abre tu Perfil, escribe tu nombre en «Nombre para tu perfil y certificado» (entre 2 y 100 caracteres) y pulsa «Guardar nombre». Verás «Perfil actualizado».'},
+   {q:'¿Dónde está mi perfil?',a:'En «Mi perfil» (en computadora) o en la pestaña Perfil (en el teléfono). Ahí ves tu cuenta, tu estado de aprendizaje y accesos a Ajustes, ayuda y privacidad.'},
+   {q:'¿El nombre del perfil aparece en mi certificado?',a:'Sí. El nombre que guardas en tu perfil es el que se usa en tus certificados, por eso conviene escribirlo completo.'},
+   {q:'¿Cómo descargo mis datos o pido que los eliminen?',a:'En Perfil, en la sección de privacidad, usa «Descargar mis datos» o «Solicitar acceso o eliminación de datos».'},
+   {q:'¿Dónde cambio apariencia y avisos?',a:'En Ajustes: desde Perfil pulsa «Abrir Ajustes» para cambiar tu apariencia, notificaciones y correos.'}
+  ],
+  sections:[
+   {heading:'Cambiar el nombre',steps:['Abre tu Perfil.','Escribe tu nombre en «Nombre para tu perfil y certificado».','Pulsa «Guardar nombre».']},
+   {heading:'Otras opciones del perfil',paragraphs:['Desde tu Perfil también puedes abrir Ajustes, ver «Mis contratos laborales» si tu empresa los cargó, abrir tu portafolio público, entrar al Centro de ayuda o a «Mis tickets», y gestionar tus datos personales.','Tu correo y tu contraseña se gestionan desde el inicio de sesión: consulta la guía para recuperar tu contraseña.']}
+  ]},
+ {slug:'recuperar-contrasena',audience:'empleado',title:'Cómo recuperar o cambiar mi contraseña',
+  summary:'Restablece tu contraseña con un enlace que llega a tu correo.',
+  keywords:['contraseña','recuperar acceso','restablecer','password','no puedo entrar'],
+  faqs:[
+   {q:'¿Olvidé mi contraseña, qué hago?',a:'En la pantalla de inicio de sesión escribe tu correo y pulsa «Olvidé mi contraseña». Te enviamos un enlace para restablecerla.'},
+   {q:'¿Cómo cambio mi contraseña?',a:'Usa el mismo camino: en Iniciar sesión pulsa «Olvidé mi contraseña», abre el enlace del correo y escribe tu nueva contraseña.'},
+   {q:'¿Qué requisitos tiene la nueva contraseña?',a:'Debe tener al menos 8 caracteres y escribirse igual en «Nueva contraseña» y «Confirmar contraseña». Luego pulsa «Guardar contraseña».'},
+   {q:'¿Por qué el enlace de recuperación no funciona?',a:'Puede haber expirado. Vuelve a Iniciar sesión y solicita uno nuevo con «Olvidé mi contraseña».'},
+   {q:'¿No me llega el correo de recuperación, qué hago?',a:'Revisa la carpeta de spam y confirma que escribiste bien tu correo. Si sigue sin llegar, crea un ticket en Soporte sin incluir tu contraseña.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:[
+    'Abre Iniciar sesión y escribe tu correo.',
+    'Pulsa «Olvidé mi contraseña». Verás «Te enviamos un enlace para restablecer tu contraseña».',
+    'Abre el enlace del correo, escribe la nueva contraseña y confírmala.',
+    'Pulsa «Guardar contraseña» y vuelve a iniciar sesión.'
+   ]},
+   {heading:'Importante',paragraphs:['Nunca compartas tu contraseña con nadie, ni con Nara ni con Soporte: no la necesitan.']}
+  ]},
+ {slug:'notificaciones-y-avisos',audience:'empleado',title:'Cómo ver y configurar mis avisos y notificaciones',
+  summary:'Consulta tus tareas y avisos, márcalos como leídos y elige cuáles recibir.',
+  keywords:['notificaciones','avisos','centro de avisos','correos automáticos','marcar leído','silenciar avisos','preferencias de avisos'],
+  faqs:[
+   {q:'¿Dónde veo mis notificaciones?',a:'En el Centro de avisos («Tareas y avisos»): muestra la actividad de los últimos 90 días dentro de tu alcance.'},
+   {q:'¿Cómo marco mis avisos como leídos?',a:'En «Tareas y avisos» usa «Marcar leído» en un aviso o «Marcar todo como leído» para todos.'},
+   {q:'¿Cómo desactivo o apago las notificaciones?',a:'En Ajustes › «Preferencias de avisos» desmarca los tipos que prefieras silenciar y pulsa «Guardar preferencias».'},
+   {q:'¿Cómo dejo de recibir ciertos avisos?',a:'En Ajustes › «Preferencias de avisos» desmarca los tipos que quieras silenciar y pulsa «Guardar preferencias».'},
+   {q:'¿Cómo activo o desactivo los correos automáticos?',a:'En Ajustes, en «Correos automáticos», marca «Quiero recibir correos automáticos», elige los tipos y pulsa «Guardar correos».'},
+   {q:'¿Los correos de seguridad se pueden desactivar?',a:'No dependen de estas preferencias: los correos de seguridad y recuperación de cuenta son independientes.'}
+  ],
+  sections:[
+   {heading:'Ver mis avisos',steps:['Abre «Tareas y avisos» (Centro de avisos).','Filtra por lo que necesites y abre un aviso con «Abrir aviso y continuar».','Márcalo como leído con «Marcar leído» o usa «Marcar todo como leído».']},
+   {heading:'Elegir qué recibir',paragraphs:['En Ajustes, «Preferencias de avisos» controla los avisos dentro de Garciloga; no activan notificaciones push ni correos. Los correos automáticos se activan aparte y son opcionales; nunca incluyen mensajes, calificaciones ni datos personales.']}
+  ]},
+ {slug:'instalar-app-android',audience:'empleado',title:'Cómo instalar Garciloga como app en Android, iPhone o computadora',
+  summary:'Instala Garciloga desde el navegador y conoce las opciones de descarga para Android.',
+  keywords:['app','aplicación','android','instalar app','apk','iphone','descargar app','pantalla de inicio','instalar garciloga'],
+  faqs:[
+   {q:'¿Cómo instalo la app en Android?',a:'Abre Garciloga en Chrome, toca el menú de tres puntos y elige «Instalar aplicación» o «Agregar a la pantalla principal».'},
+   {q:'¿Cómo instalo Garciloga en iPhone?',a:'Abre Garciloga en Safari, toca el botón Compartir y elige «Agregar a inicio»; confirma.'},
+   {q:'¿Puedo instalarla en mi computadora?',a:'Sí. Abre Garciloga en Chrome o Edge, haz clic en el ícono de instalar de la barra de direcciones y confirma «Instalar».'},
+   {q:'¿Dónde descargo la APK de Android?',a:'En la página Descargas hay una APK beta opcional para pruebas. Para el uso diario se recomienda la versión web instalable; el enlace de Google Play y App Store aparecerá cuando estén publicadas.'},
+   {q:'¿Necesito reinstalar para recibir actualizaciones?',a:'No. Si ya usas la app, los cambios del contenido web se cargan al cerrarla y volver a abrirla.'}
+  ],
+  sections:[
+   {heading:'Instalar desde el navegador',steps:[
+    'Android: abre Garciloga en Chrome, toca el menú de tres puntos y elige «Instalar aplicación» o «Agregar a la pantalla principal».',
+    'iPhone y iPad: abre Garciloga en Safari, toca Compartir y elige «Agregar a inicio».',
+    'Computadora: en Chrome o Edge haz clic en el ícono de instalar de la barra de direcciones y confirma «Instalar».'
+   ]},
+   {heading:'Qué esperar',paragraphs:['La app abre en pantalla completa con la misma cuenta y el mismo avance. Necesitas conexión para estudiar y guardar avance. En un equipo compartido, al cerrar sesión la app no conserva tus páginas.','La APK beta de la página Descargas es opcional, puede contener errores y se instala solo si aceptas participar en la beta.']}
+  ]},
+ {slug:'modo-sin-conexion',audience:'empleado',title:'Qué pasa si me quedo sin conexión',
+  summary:'Cómo se comporta Garciloga sin internet: tus marcas de asistencia y tu avance.',
+  keywords:['sin conexión','offline','sin internet','no hay conexión','marcas sin conexión','modo offline','sincronizar'],
+  faqs:[
+   {q:'¿Puedo checar entrada sin internet?',a:'Sí. Si te quedas sin conexión, Asistencia guarda tu marca en este dispositivo y la envía en cuanto vuelvas a estar en línea.'},
+   {q:'¿Qué pasa con mis marcas sin conexión?',a:'Al reconectar se sincronizan y verás «Marcas sin conexión sincronizadas». Si alguna se rechaza, la pantalla te lo indica; las entradas provisionales quedan pendientes de revisión de Recursos Humanos.'},
+   {q:'¿Puedo estudiar sin conexión?',a:'Necesitas conexión para estudiar y guardar avance. Sin conexión verás un aviso y una pantalla con ejercicios públicos de práctica que no cuentan como progreso académico.'},
+   {q:'¿Se pierde mi avance si se va el internet?',a:'Los avances confirmados por el servidor permanecen en tu cuenta. Los formularios que no se hayan enviado deben revisarse al recuperar la conexión.'},
+   {q:'¿Garciloga guarda mis páginas privadas en el teléfono?',a:'No. Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones para protegerte.'}
+  ],
+  sections:[
+   {heading:'Asistencia sin conexión',paragraphs:['Registra tu entrada, descansos y salida como siempre. Si no hay red, la marca se guarda en este dispositivo y se envía al reconectar. Si tu empresa exige QR y ubicación, esas validaciones se revisan al sincronizar.']},
+   {heading:'Aprendizaje sin conexión',paragraphs:['La pantalla «Sin conexión» ofrece ejercicios cortos de práctica pública mientras vuelve la red. Son orientativos y no cuentan como evaluaciones.']}
+  ]},
+ {slug:'contactar-soporte',audience:'empleado',title:'Cómo contactar a soporte',
+  summary:'Qué hacer cuando Nara no encuentra la respuesta.',
+  keywords:['soporte','ayuda','hablar con una persona','ticket','problema','centro de ayuda','mis tickets'],
+  faqs:[
+   {q:'¿Cómo contacto a soporte?',a:'Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema.'},
+   {q:'¿Cómo hablo con una persona?',a:'Crea un ticket en Soporte. Para políticas de tu empresa (saldos, aprobadores, horarios) contacta a Recursos Humanos de tu empresa.'},
+   {q:'¿Cómo levanto un ticket?',a:'Abre Soporte y crea un ticket describiendo el problema.'},
+   {q:'¿Dónde veo el estado de mi ticket?',a:'En «Mis tickets», dentro del Centro de ayuda o desde tu Perfil.'}
+  ],
+  sections:[
+   {heading:'Opciones',paragraphs:['Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema.','Para dudas sobre políticas de tu empresa (saldos de vacaciones, aprobadores, horarios), contacta a Recursos Humanos de tu empresa: Garciloga no define esas reglas.']}
+  ]}
+];
