@@ -56,7 +56,10 @@ test('RH offer reuses TOTAL Workforce price and never bills each RH screen',()=>
  const q=quoteRhCommercialCandidate({seats:5});
  assert.equal(q.monthlyPerSeatCents,4800);
  assert.equal(q.monthlyEquivalentCents,24000);
- assert.equal(q.annualPrepayCents,288000);
+ assert.equal(q.monthlyRecurringCents,24000);
+ assert.equal(q.billingInterval,'month');
+ assert.equal('annualPrepayCents' in q,false);
+ assert.equal(q.stripePriceId,null);
  assert.ok(Object.values(q.commercialScope).every(x=>x.separatelyBillable===false));
  assert.equal(q.standaloneModulePrices,null);
  assert.equal(q.checkoutEnabled,false);

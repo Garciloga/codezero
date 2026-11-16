@@ -103,7 +103,8 @@ export function quoteEnterpriseProposal(request:EnterpriseQuoteRequest):Enterpri
 }
 
 /** RH-first commercial candidate. This is a quote, never an access or payment gate.
- * Reuses the existing Workforce bundle total; Clock In and Time Tracking share
+ * Owner requested monthly billing on 2026-11-16. Reuses only the existing
+ * Workforce unit-amount reference, never an annual Stripe Price or prepayment; Clock In and Time Tracking share
  * one scope and must not be billed as two independent modules. Existing contracts
  * need reconciliation rather than silently adding a new subscription.
  */
@@ -123,9 +124,11 @@ export const RH_COMMERCIAL_EXCLUSIONS = [
 export function quoteRhCommercialCandidate(input:{seats:number;hasExistingContract?:boolean}) {
   if(input.hasExistingContract)throw Error('CONTRACT_RECONCILIATION_REQUIRED');
   const quote=quoteEnterpriseProposal({seats:input.seats,base:'enterprise',bundle:'workforce'});
-  return {...quote,commercialScope:RH_COMMERCIAL_SCOPE,exclusions:RH_COMMERCIAL_EXCLUSIONS,
+  const {annualPrepayCents: _annualPrepay, billingInterval: _annualInterval, ...reference}=quote;
+  return {...reference,billingInterval:'month' as const,monthlyRecurringCents:quote.monthlyEquivalentCents,
+    stripePriceId:null,commercialScope:RH_COMMERCIAL_SCOPE,exclusions:RH_COMMERCIAL_EXCLUSIONS,
     standaloneModulePrices:null,checkoutEnabled:false as const,
-    approvalStatus:'owner_commercial_approval_required' as const,
+    approvalStatus:'monthly_terms_selected_certification_pending' as const,
     entitlementCertificationRequired:true as const,
     preservesExistingFreeRights:true as const};
 }
