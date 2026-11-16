@@ -3,15 +3,16 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
 import {
   ARCHETYPES, DIFFICULTIES, INDICATORS, INDICATOR_LABELS, INDUSTRIES, SCENARIOS_V2, WORLD_VARS,
-  availableOptions, choose, debrief, decisionMap, effectiveDelta, exportCarry, investigate, nodeBody, nodeOf, scenarioById,
-  startGame, text, timeLimitFor, timeout,
-  type ArchetypeKey, type Carry, type DifficultyKey, type GameState, type IndicatorKey, type Locale, type Scenario, type WorldVar,
+  act, availableOptions, debrief, decisionMap, effectiveDelta, exportCarry, nodeBody, nodeOf, replayGame, scenarioById,
+  startGame, text, timeLimitFor,
+  type Action, type ArchetypeKey, type Carry, type DifficultyKey, type GameState, type IndicatorKey, type Locale, type Scenario, type WorldVar,
 } from '../../../lib/prisma-engine-v2/index.ts';
+import type {AttemptView} from '../../../lib/prisma-engine-v2/attempts.ts';
 import styles from './simulator.module.css';
 
 const COPY = {
   es: {eyebrow: 'PRISMA · SIMULADOR DE DECISIONES', title: 'Decide bajo presión. Mira lo que provoca después.',
-    intro: 'Casos ficticios de Customer Success con variables ocultas, efectos diferidos y dilemas sin opción buena. No guarda progreso ni otorga certificados.',
+    intro: 'Casos ficticios de Customer Success con variables ocultas, efectos diferidos y dilemas sin opción buena. Con sesión iniciada, tu avance se guarda; no otorga certificados.',
     scenario: 'Escenario', client: 'Tipo de cliente', industry: 'Industria', difficulty: 'Dificultad', seed: 'Semilla', newSeed: 'Otra semilla',
     noTimer: 'Desactivar temporizadores (accesibilidad)', chain: 'Continuar con el estado final del escenario anterior', start: 'Empezar',
     hidden: 'Oculto en esta dificultad', investigate: 'Investigar', investigateCost: 'cuesta tiempo', unknown: 'Sin investigar',
@@ -21,10 +22,13 @@ const COPY = {
     close: 'Cierre', in3m: 'A 3 meses', in1y: 'A 1 año', noReturn: 'Punto de no retorno', noReturnStart: 'Desde el inicio, este cierre ya era el único posible con este cliente.',
     noReturnText: (n: string, o: string) => `A partir de «${n}», al elegir «${o}», el cierre quedó definido.`, noReturnNone: 'El cierre se definió en la última decisión.',
     evolution: 'Evolución de los indicadores', competencies: 'Competencias del puesto que practicaste', skills: 'Ver competencias en Skills Intelligence',
-    simulation: 'Resultado de práctica: no es evidencia de competencia ni se guarda.', again: 'Jugar otra vez', next: 'Siguiente escenario encadenado', setup: 'Cambiar configuración',
-    locked: 'Requiere condiciones que aún no cumples'},
+    simulation: 'Resultado de práctica: no cuenta como evidencia de competencia.', again: 'Jugar otra vez', next: 'Siguiente escenario encadenado', setup: 'Cambiar configuración',
+    locked: 'Requiere condiciones que aún no cumples',
+    saved: 'Tu avance se guarda en cada decisión. Las decisiones no se pueden corregir ni repetir.', signIn: 'Inicia sesión para guardar tu avance', signInHint: 'Sin sesión puedes jugar, pero la partida no se guarda.',
+    resume: 'Tienes partidas sin terminar', continue: 'Continuar', exitSaved: 'Salir (tu avance queda guardado)', serverSeed: 'El mundo de cada partida lo sortea el servidor.',
+    openExists: 'Termina primero tu partida abierta de este escenario.', saveError: 'No se pudo guardar la decisión. Inténtalo de nuevo.', lateTimeout: 'Tu decisión llegó después del tiempo: se aplicó «no decidir».'},
   en: {eyebrow: 'PRISMA · DECISION SIMULATOR', title: 'Decide under pressure. See what it causes later.',
-    intro: 'Fictional Customer Success cases with hidden variables, delayed effects and dilemmas with no good option. No progress is saved and no certificates are issued.',
+    intro: 'Fictional Customer Success cases with hidden variables, delayed effects and dilemmas with no good option. When signed in, your progress is saved; no certificates are issued.',
     scenario: 'Scenario', client: 'Client type', industry: 'Industry', difficulty: 'Difficulty', seed: 'Seed', newSeed: 'Another seed',
     noTimer: 'Turn off timers (accessibility)', chain: 'Continue from the previous scenario\'s final state', start: 'Start',
     hidden: 'Hidden at this difficulty', investigate: 'Investigate', investigateCost: 'costs time', unknown: 'Not investigated',
@@ -34,14 +38,30 @@ const COPY = {
     close: 'Outcome', in3m: 'In 3 months', in1y: 'In 1 year', noReturn: 'Point of no return', noReturnStart: 'From the start, this was the only reachable outcome with this client.',
     noReturnText: (n: string, o: string) => `From "${n}", when you chose "${o}", the outcome was set.`, noReturnNone: 'The outcome was set by the last decision.',
     evolution: 'How the indicators moved', competencies: 'Role competencies you practiced', skills: 'See competencies in Skills Intelligence',
-    simulation: 'Practice result: not competency evidence and not saved.', again: 'Play again', next: 'Next chained scenario', setup: 'Change setup',
-    locked: 'Requires conditions you do not meet yet'},
+    simulation: 'Practice result: it does not count as competency evidence.', again: 'Play again', next: 'Next chained scenario', setup: 'Change setup',
+    locked: 'Requires conditions you do not meet yet',
+    saved: 'Your progress is saved on every decision. Decisions cannot be corrected or replayed.', signIn: 'Sign in to save your progress', signInHint: 'You can play signed out, but the game is not saved.',
+    resume: 'You have unfinished games', continue: 'Continue', exitSaved: 'Leave (progress is saved)', serverSeed: 'The server draws each game\'s world.',
+    openExists: 'Finish your open game for this scenario first.', saveError: 'The decision could not be saved. Try again.', lateTimeout: 'Your decision arrived after time ran out: «do not decide» was applied.'},
 } as const;
 
 const NODE_W = 150, NODE_H = 54, GAP_X = 70, GAP_Y = 26;
 const randomSeed = () => Math.floor(Math.random() * 1_000_000);
 
 type Setup = {scenario: string; archetype: ArchetypeKey; industry: string; difficulty: DifficultyKey; seed: number; timers: boolean; chain: boolean};
+type Game = {s: Scenario; st: GameState; carry?: Carry; attempt?: AttemptView};
+type Remote = {saving: boolean; signedIn: boolean; open: AttemptView[]; finished: {id: string; scenario: string; close: string | null}[]};
+
+async function post(body: unknown): Promise<AttemptView & {applied?: Action}> {
+  const res = await fetch('/api/prisma-v2/attempts', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? 'PRISMA_V2_UNAVAILABLE');
+  return data;
+}
+const gameFrom = (v: AttemptView): Game => {
+  const s = scenarioById(v.scenario)!;
+  return {s, attempt: v, carry: v.carry ?? undefined, st: replayGame(s, v.config, v.actions, v.carry ?? undefined)};
+};
 
 export default function PrismaSimulator({locale}: {locale: Locale}) {
   const c = COPY[locale];
@@ -49,15 +69,51 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
   const scenarios = SCENARIOS_V2.filter(s => s.id.startsWith('cs-'));
   const [setup, setSetup] = useState<Setup>({scenario: scenarios[0].id, archetype: 'analitico', industry: 'saas', difficulty: 'senior', seed: 1, timers: true, chain: false});
   const [carry, setCarry] = useState<Carry | null>(null);
-  const [game, setGame] = useState<{s: Scenario; st: GameState; carry?: Carry} | null>(null);
-  useEffect(() => { setSetup(x => ({...x, seed: randomSeed()})); }, []);
+  const [game, setGame] = useState<Game | null>(null);
+  const [remote, setRemote] = useState<Remote | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const server = !!remote?.saving && remote.signedIn;
+  const refresh = () => fetch('/api/prisma-v2/attempts').then(r => r.json()).then(setRemote).catch(() => setRemote(null));
+  useEffect(() => { setSetup(x => ({...x, seed: randomSeed()})); refresh(); }, []);
 
-  const chainable = !!carry && !!scenarioById(carry.from)?.chainsTo?.includes(setup.scenario);
-  const begin = (over: Partial<Setup> = {}) => {
-    const cfg = {...setup, ...over}; setSetup(cfg);
+  const lastFinished = server ? remote!.finished.find(f => scenarioById(f.scenario)?.chainsTo?.includes(setup.scenario)) : null;
+  const chainable = server ? !!lastFinished : !!carry && !!scenarioById(carry.from)?.chainsTo?.includes(setup.scenario);
+  const openForScenario = server ? remote!.open.find(o => o.scenario === setup.scenario) : undefined;
+
+  const begin = async (over: Partial<Setup> = {}, fromAttempt: string | null = null) => {
+    const cfg = {...setup, ...over}; setSetup(cfg); setError(null);
     const s = scenarioById(cfg.scenario)!;
+    if (server) {
+      const from = fromAttempt ?? (cfg.chain ? remote!.finished.find(f => scenarioById(f.scenario)?.chainsTo?.includes(s.id))?.id ?? null : null);
+      setBusy(true);
+      try { setGame(gameFrom(await post({kind: 'start', scenario: s.id, archetype: cfg.archetype, industry: cfg.industry, difficulty: cfg.difficulty, timers: cfg.timers, fromAttempt: from}))); }
+      catch (e) { setError((e as Error).message === 'OPEN_ATTEMPT_EXISTS' ? c.openExists : c.saveError); }
+      finally { setBusy(false); }
+      return;
+    }
     const useCarry = cfg.chain && carry && scenarioById(carry.from)?.chainsTo?.includes(s.id) ? carry : undefined;
     setGame({s, carry: useCarry, st: startGame(s, {seed: cfg.seed, archetype: cfg.archetype, industry: cfg.industry, difficulty: cfg.difficulty}, useCarry)});
+  };
+
+  const perform = async (a: Action) => {
+    if (!game || busy) return;
+    setError(null);
+    if (!game.attempt) {
+      const st = act(game.s, game.st, a);
+      setGame({...game, st}); if (st.finished) setCarry(exportCarry(game.s, st));
+      return;
+    }
+    setBusy(true);
+    try {
+      const v = await post({kind: 'act', id: game.attempt.id, revision: game.attempt.revision, action: a});
+      setGame(gameFrom(v));
+      if (v.applied?.type === 'timeout' && a.type !== 'timeout') setError(c.lateTimeout);
+      if (v.finished) refresh();
+    } catch (e) {
+      setError(c.saveError);
+      if ((e as Error).message === 'REVISION_CONFLICT' || (e as Error).message === 'ATTEMPT_FINISHED') { await refresh(); setGame(null); }
+    } finally { setBusy(false); }
   };
 
   if (!game) return <section className={styles.shell} aria-labelledby="prisma-sim-title">
@@ -65,7 +121,17 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
       <p className="gx-eyebrow">{c.eyebrow}</p>
       <h1 id="prisma-sim-title">{c.title}</h1>
       <p>{c.intro}</p>
+      {server && <p className={styles.notice}>{c.saved}</p>}
+      {remote?.saving && !remote.signedIn && <p className={styles.notice}><Link prefetch={false} href="/login?next=/simulador-prisma">{c.signIn}</Link> · {c.signInHint}</p>}
     </header>
+    {server && remote!.open.length > 0 && <div className={styles.setup}>
+      <h2>{c.resume}</h2>
+      <div className={styles.cards}>{remote!.open.map(o => <div key={o.id} className={styles.card}>
+        <strong>{L(scenarioById(o.scenario)!.title)}</strong>
+        <span>{L(ARCHETYPES[o.config.archetype].label)} · {L(DIFFICULTIES[o.config.difficulty].label)}</span>
+        <button type="button" className={styles.primary} onClick={() => setGame(gameFrom(o))}>{c.continue}</button>
+      </div>)}</div>
+    </div>}
     <div className={styles.setup}>
       <fieldset className={styles.field}><legend>{c.scenario}</legend>
         <div className={styles.cards}>{scenarios.map(s => <label key={s.id} className={styles.card} data-active={setup.scenario === s.id}>
@@ -86,45 +152,48 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
         <fieldset className={styles.field}><legend>{c.difficulty}</legend>
           <div className={styles.chips}>{Object.values(DIFFICULTIES).map(d => <button type="button" key={d.key} className={styles.chip} aria-pressed={setup.difficulty === d.key}
             onClick={() => setSetup({...setup, difficulty: d.key})}>{L(d.label)}</button>)}</div></fieldset>
-        <label className={styles.field}><span>{c.seed}</span>
+        {server ? <p className={styles.help}>{c.serverSeed}</p> : <label className={styles.field}><span>{c.seed}</span>
           <span className={styles.inline}><input type="number" inputMode="numeric" value={setup.seed} onChange={e => setSetup({...setup, seed: Number(e.target.value) || 0})}/>
-            <button type="button" className={styles.chip} onClick={() => setSetup({...setup, seed: randomSeed()})}>{c.newSeed}</button></span></label>
+            <button type="button" className={styles.chip} onClick={() => setSetup({...setup, seed: randomSeed()})}>{c.newSeed}</button></span></label>}
       </div>
       <label className={styles.check}><input type="checkbox" checked={!setup.timers} onChange={e => setSetup({...setup, timers: !e.target.checked})}/>{c.noTimer}</label>
       {chainable && <label className={styles.check}><input type="checkbox" checked={setup.chain} onChange={e => setSetup({...setup, chain: e.target.checked})}/>{c.chain}</label>}
-      <button type="button" className={styles.primary} onClick={() => begin()}>{c.start}</button>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      {openForScenario
+        ? <button type="button" className={styles.primary} onClick={() => setGame(gameFrom(openForScenario))}>{c.continue}</button>
+        : <button type="button" className={styles.primary} disabled={busy} onClick={() => begin()}>{c.start}</button>}
     </div>
   </section>;
 
-  return <Play key={`${game.s.id}-${game.st.config.seed}`} c={c} L={L} locale={locale} game={game} timers={setup.timers}
-    onState={st => setGame({...game, st})}
-    onFinish={st => setCarry(exportCarry(game.s, st))}
+  return <Play key={game.attempt?.id ?? `${game.s.id}-${game.st.config.seed}`} c={c} L={L} locale={locale} game={game}
+    timers={game.attempt ? game.attempt.timers : setup.timers} initialLeft={game.attempt?.secondsLeft ?? null} busy={busy} error={error}
+    saved={!!game.attempt} perform={perform}
     onAgain={() => begin({seed: randomSeed(), chain: false})}
-    onSetup={() => setGame(null)}
-    onNext={id => begin({scenario: id, seed: randomSeed(), chain: true})}/>;
+    onSetup={() => { setGame(null); setError(null); if (server) refresh(); }}
+    onNext={id => begin({scenario: id, seed: randomSeed(), chain: true}, game.attempt?.id ?? null)}/>;
 }
 
 type Copy = typeof COPY[Locale];
-function Play({c, L, locale, game, timers, onState, onFinish, onAgain, onSetup, onNext}: {
-  c: Copy; L: (t: Parameters<typeof text>[0]) => string; locale: Locale; game: {s: Scenario; st: GameState; carry?: Carry}; timers: boolean;
-  onState: (st: GameState) => void; onFinish: (st: GameState) => void; onAgain: () => void; onSetup: () => void; onNext: (id: string) => void;
+function Play({c, L, locale, game, timers, initialLeft, busy, error, saved, perform, onAgain, onSetup, onNext}: {
+  c: Copy; L: (t: Parameters<typeof text>[0]) => string; locale: Locale; game: Game; timers: boolean; initialLeft: number | null;
+  busy: boolean; error: string | null; saved: boolean; perform: (a: Action) => void; onAgain: () => void; onSetup: () => void; onNext: (id: string) => void;
 }) {
   const {s, st} = game;
   const node = nodeOf(s, st.node);
   const visible = new Set<IndicatorKey>(DIFFICULTIES[st.config.difficulty].visible);
   const limit = timers && !st.finished ? timeLimitFor(s, st) : null;
-  const [left, setLeft] = useState<number | null>(limit);
-  const stRef = useRef(st); stRef.current = st;
+  // Al continuar una partida guardada, el reloj sigue desde lo que diga el servidor.
+  const [left, setLeft] = useState<number | null>(limit === null ? null : initialLeft ?? limit);
   const decisionKey = `${st.node}-${st.decisions}`;
-  useEffect(() => { setLeft(limit); }, [decisionKey, limit]);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } setLeft(limit); }, [decisionKey, limit]);
   useEffect(() => {
     if (left === null) return;
-    if (left <= 0) { apply(timeout(s, stRef.current)); return; }
+    if (left <= 0) { if (!busy) perform({type: 'timeout'}); return; }
     const id = setTimeout(() => setLeft(v => (v === null ? v : v - 1)), 1000);
     return () => clearTimeout(id);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left]);
-  const apply = (next: GameState) => { onState(next); if (next.finished) onFinish(next); };
+  }, [left, busy]);
   const map = useMemo(() => decisionMap(s, st), [s, st]);
   const report = useMemo(() => (st.finished ? debrief(s, st, game.carry) : null), [s, st, game.carry]);
   const options = availableOptions(s, st);
@@ -137,7 +206,7 @@ function Play({c, L, locale, game, timers, onState, onFinish, onAgain, onSetup, 
     <header className={styles.playHead}>
       <div><p className="gx-eyebrow">{L(s.title)} · {L(ARCHETYPES[st.config.archetype].label)} · {L(DIFFICULTIES[st.config.difficulty].label)}</p>
         <h1>{st.finished && close ? L(close.title) : L(node.title)}</h1></div>
-      <button type="button" className={styles.chip} onClick={onSetup}>{c.setup}</button>
+      <button type="button" className={styles.chip} onClick={onSetup}>{saved && !st.finished ? c.exitSaved : c.setup}</button>
     </header>
 
     <ul className={styles.meters} aria-label={locale === 'en' ? 'Indicators' : 'Indicadores'}>
@@ -151,12 +220,13 @@ function Play({c, L, locale, game, timers, onState, onFinish, onAgain, onSetup, 
       <div className={styles.main}>
         {!st.finished && <article className={styles.node} data-kind={node.kind}>
           {node.kind === 'dilemma' && <p className={styles.badge}>{c.dilemma}</p>}
+          {error && <p className={styles.error} role="alert">{error}</p>}
           <p className={styles.body}>{nodeBody(node, st, locale)}</p>
           {left !== null && limit && <div className={styles.timer} role="timer" aria-label={c.timer}>
             <span style={{width: `${(left / limit) * 100}%`}}/><b>{left}{c.seconds}</b></div>}
           <div className={styles.options}>{options.map(o => {
             const d = effectiveDelta(st, o);
-            return <button type="button" key={o.id} className={styles.option} data-inaction={!!o.inaction} onClick={() => apply(choose(s, st, o.id))}>
+            return <button type="button" key={o.id} className={styles.option} data-inaction={!!o.inaction} disabled={busy} onClick={() => perform({type: 'choose', option: o.id})}>
               <span>{L(o.label)}</span>
               {st.config.difficulty === 'junior' && <small>{(Object.entries(d) as [IndicatorKey, number][]).map(([k, v]) => `${INDICATOR_LABELS[k][locale]} ${v > 0 ? '+' : ''}${v}`).join(' · ')}</small>}
             </button>;
@@ -186,7 +256,7 @@ function Play({c, L, locale, game, timers, onState, onFinish, onAgain, onSetup, 
           <h2>{c.world}</h2>
           <ul>{WORLD_VARS.map((v: WorldVar) => <li key={v}>
             {st.revealed.includes(v) ? <span>{L(s.world[v].find(x => x.id === st.world[v])!.label)}</span>
-              : <button type="button" className={styles.chip} onClick={() => apply(investigate(s, st, v))}>{c.investigate}: {varName(v, locale)} <small>({c.investigateCost})</small></button>}
+              : <button type="button" className={styles.chip} disabled={busy} onClick={() => perform({type: 'investigate', variable: v})}>{c.investigate}: {varName(v, locale)} <small>({c.investigateCost})</small></button>}
           </li>)}</ul>
         </section>}
       </div>

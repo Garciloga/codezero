@@ -94,3 +94,8 @@
 .mapNode[data-kind=final] rect{stroke-dasharray:4 3}
 @media (prefers-reduced-motion:reduce){.timer span,.meters li i{transition:none}}
 @media (max-width:560px){.setup,.node,.debrief,.world,.log,.mapWrap{padding:var(--gds-space-4)}.sparks li{grid-template-columns:minmax(0,1fr) 72px}.sparks li b{grid-column:1/-1}}
+.notice{background:var(--gds-primary-soft);border-radius:var(--gds-radius-md);padding:var(--gds-space-3) var(--gds-space-4);font-size:var(--gds-text-sm);color:var(--gds-ink)}
+.notice a{color:var(--gds-primary);font-weight:700}
+.error{background:color-mix(in srgb,var(--gds-accent) 16%,transparent);border-radius:var(--gds-radius-md);padding:var(--gds-space-3) var(--gds-space-4);font-size:var(--gds-text-sm);margin:0 0 var(--gds-space-3)}
+.primary:disabled{opacity:.6;cursor:wait}
+.setup h2{font-size:var(--gds-text-lg);margin:0}
