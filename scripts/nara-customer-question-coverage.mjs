@@ -7,6 +7,7 @@
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {usageGuides,usageGuideText} from '../lib/public-usage-guides.ts';
 import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
+import {findVerifiedFaqIntent} from '../lib/nara/faq-intent-disambiguation.mjs';
 import {makeReviewRecord,reviewCsv} from './lib/nara-customer-evidence.mjs';
 
 const bank=JSON.parse(readFileSync(new URL('../docs/nara/customer-questions-1000.json',import.meta.url),'utf8'));
@@ -19,7 +20,10 @@ const pages=usageGuides.map(g=>({
 const results=[];
 for(const item of bank.cases){
  const answer=siteAnswerTrained(pages,item.question);
- results.push(makeReviewRecord(item,answer,pages));
+ const row=makeReviewRecord(item,answer,pages);
+ const routed=findVerifiedFaqIntent(pages,item.question);
+ row.routeRuleId=routed?.ruleId??null;
+ results.push(row);
 }
 const sorted=[...results].sort((a,b)=>a.reviewPriority-b.reviewPriority||a.id-b.id);
 const grouped=bank.categories.map(cat=>{
@@ -32,12 +36,14 @@ const grouped=bank.categories.map(cat=>{
 });
 const evidenceCount=results.filter(r=>r.retrievalStatus==='grounded_excerpt').length;
 const integrityProblems=results.filter(r=>!['verbatim_source_match','not_applicable'].includes(r.sourceIntegrity));
+const routedCases=results.filter(row=>row.routeRuleId!==null);
 const report={
- schemaVersion:2,generatedBy:'nara-customer-question-coverage',
+ schemaVersion:3,generatedBy:'nara-customer-question-coverage',
  basis:'local public guide source code, NOT live garciloga.com',
  interpretation:'A source match is not a correct answer. All 1000 questions require human evaluation.',
  total:results.length,evidenceCandidates:evidenceCount,
  abstentions:results.length-evidenceCount,integrityProblems:integrityProblems.length,
+ routedCount:routedCases.length,routedCases:routedCases.map(({id,categoryId,routeRuleId})=>({id,categoryId,routeRuleId})),
  verifiedCorrect:0,humanReviewed:0,liveWebsiteVerified:false,
  reviewLabels:['correct_with_public_evidence','incorrect_or_misleading','wrong_source',
   'unanswered_with_available_evidence','unsupported_feature','needs_follow_up'],
@@ -52,6 +58,7 @@ writeFileSync(new URL('nara-customer-question-review.csv',cache),
 console.log(JSON.stringify({
  total:report.total,evidenceCandidates:report.evidenceCandidates,
  abstentions:report.abstentions,integrityProblems:report.integrityProblems,
+ routedCount:report.routedCount,
  humanReviewed:0,verifiedCorrect:0,liveWebsiteVerified:false,
  outputs:['.cache/nara-customer-question-coverage.json',
   '.cache/nara-customer-question-review.csv']
