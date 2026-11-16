@@ -32,7 +32,7 @@ export type Condition = Readonly<{
   max?: Delta;
   flags?: readonly string[];
   notFlags?: readonly string[];
-  /** Ids de opciones elegidas antes en esta partida. */
+  /** Ids de opciones elegidas antes en esta simulación. */
   chose?: readonly string[];
   world?: Readonly<Partial<WorldState>>;
   archetype?: readonly ArchetypeKey[];

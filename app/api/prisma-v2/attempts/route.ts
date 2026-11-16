@@ -11,7 +11,7 @@ function fail(error: unknown) {
   return privateJson({error: s.error}, s.status);
 }
 
-/** Partidas abiertas (para continuar donde se quedó) y últimas terminadas. */
+/** Simulaciones abiertas (para continuar donde se quedó) y últimas terminadas. */
 export async function GET() {
   if (!prismaV2SavingEnabled()) return privateJson({saving: false, signedIn: false, open: [], finished: []});
   try {

@@ -1,7 +1,7 @@
 /**
  * Prisma · motor v2. Puro y determinista: (escenario, estado, acción) → estado nuevo.
  * Toda la aleatoriedad sale de `state.rng` (mulberry32), así que la misma semilla y
- * las mismas acciones reproducen exactamente la misma partida.
+ * las mismas acciones reproducen exactamente la misma simulación.
  */
 import {ARCHETYPES, DIFFICULTIES, INDUSTRIES} from './catalog.ts';
 import {INDICATORS, LOWER_IS_BETTER, WORLD_VARS} from './types.ts';
@@ -208,7 +208,7 @@ export function act(s: Scenario, st: GameState, a: Action): GameState {
   if (a.type === 'timeout') return timeout(s, st);
   return investigate(s, st, a.variable);
 }
-/** Reconstruye una partida a partir de semilla + acciones (no confía en estados guardados). */
+/** Reconstruye una simulación a partir de semilla + acciones (no confía en estados guardados). */
 export function replayGame(s: Scenario, config: GameConfig, actions: readonly Action[], carry?: Carry): GameState {
   return actions.reduce((st, a) => act(s, st, a), startGame(s, config, carry));
 }

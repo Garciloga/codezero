@@ -1,9 +1,9 @@
--- Prisma · simulador v2: partidas guardadas. NO APLICADA: requiere revisión del owner.
+-- Prisma · simulador v2: simulaciones guardadas. NO APLICADA: requiere revisión del owner.
 -- Reglas que la base de datos hace cumplir aunque falle la aplicación:
 --  * solo service_role escribe (la API valida sesión y reconstruye el estado con el motor);
 --  * las acciones solo se agregan al final: el prefijo guardado no puede cambiar;
---  * una partida terminada no se modifica; no existe borrado para la aplicación;
---  * una sola partida abierta por persona y escenario;
+--  * una simulación terminada no se modifica; no existe borrado para la aplicación;
+--  * una sola simulación abierta por persona y escenario;
 --  * semilla, escenario, configuración y dueño son inmutables.
 -- Rollback: supabase/rollbacks/20261116200000_prisma_v2_attempts.down.sql
 create schema if not exists codezero_private;

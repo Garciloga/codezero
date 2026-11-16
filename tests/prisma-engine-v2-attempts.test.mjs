@@ -20,7 +20,7 @@ test('el servidor sortea la semilla: la petición no puede elegirla', async () =
   assert.equal(v.config.seed, 4242);
 });
 
-test('se guarda dónde se quedó: al volver, la partida abierta se reconstruye igual', async () => {
+test('se guarda dónde se quedó: al volver, la simulación abierta se reconstruye igual', async () => {
   const {svc} = setup();
   const v = await svc.start('u1', start());
   const a = await svc.act('u1', {id: v.id, revision: 1, action: {type: 'choose', option: 'escuchar'}});
@@ -41,7 +41,7 @@ test('no se puede corregir: una decisión tomada no se reescribe ni se repite', 
   assert.deepEqual(open[0].actions, [{type: 'choose', option: 'prometer'}]);
 });
 
-test('una sola partida abierta por escenario; terminada no admite cambios; jugar otra vez crea una nueva', async () => {
+test('una sola simulación abierta por escenario; terminada no admite cambios; repetir crea una nueva', async () => {
   const {svc} = setup();
   const v = await svc.start('u1', start('cs-incidente-critico'));
   await assert.rejects(svc.start('u1', start('cs-incidente-critico')), /OPEN_ATTEMPT_EXISTS/);
@@ -66,7 +66,7 @@ test('el reloj lo lleva el servidor: una decisión tardía se convierte en «no 
   assert.deepEqual(r.actions, [{type: 'timeout'}]);
 });
 
-test('otra persona no puede ver ni mover la partida; opciones inválidas se rechazan', async () => {
+test('otra persona no puede ver ni mover la simulación; opciones inválidas se rechazan', async () => {
   const {svc} = setup();
   const v = await svc.start('u1', start());
   await assert.rejects(svc.act('u2', {id: v.id, revision: 1, action: {type: 'choose', option: 'escuchar'}}), /ATTEMPT_NOT_FOUND/);
@@ -74,7 +74,7 @@ test('otra persona no puede ver ni mover la partida; opciones inválidas se rech
   assert.equal((await svc.list('u2')).open.length, 0);
 });
 
-test('encadenar usa el estado final guardado de la partida anterior', async () => {
+test('encadenar usa el estado final guardado de la simulación anterior', async () => {
   const {svc} = setup();
   const a = await svc.start('u1', start('cs-onboarding-descarrilado'));
   let cur = a;

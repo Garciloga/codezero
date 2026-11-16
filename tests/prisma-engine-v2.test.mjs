@@ -49,7 +49,7 @@ test('el validador detecta opciones sin costo, ciclos y cierres fuera de rango',
   assert.match(errs, /6–8 cierres/);
 });
 
-test('motor puro y determinista: misma semilla + mismas acciones = misma partida; no muta el estado', () => {
+test('motor puro y determinista: misma semilla + mismas acciones = misma simulación; no muta el estado', () => {
   const actions = [{type: 'investigate', variable: 'competidor'}, {type: 'choose', option: 'escuchar'}, {type: 'choose', option: 'taller'},
     {type: 'choose', option: 'plan_conjunto'}];
   const a = replayGame(renov, cfg({seed: 42}), actions);
@@ -142,7 +142,7 @@ test('grafo, no árbol: caminos distintos llegan al mismo nodo con indicadores d
   assert.notDeepEqual(p1.indicators, p2.indicators);
 });
 
-test('eventos a mitad de partida: aparecen según probabilidad y estado, de forma reproducible', () => {
+test('eventos a mitad de la simulación: aparecen según probabilidad y estado, de forma reproducible', () => {
   let fired = null;
   for (let seed = 0; seed < 200 && !fired; seed++) {
     const st = choose(renov, startGame(renov, cfg({seed})), 'escuchar');

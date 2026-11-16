@@ -22,11 +22,11 @@ const COPY = {
     close: 'Cierre', in3m: 'A 3 meses', in1y: 'A 1 año', noReturn: 'Punto de no retorno', noReturnStart: 'Desde el inicio, este cierre ya era el único posible con este cliente.',
     noReturnText: (n: string, o: string) => `A partir de «${n}», al elegir «${o}», el cierre quedó definido.`, noReturnNone: 'El cierre se definió en la última decisión.',
     evolution: 'Evolución de los indicadores', competencies: 'Competencias del puesto que practicaste', skills: 'Ver competencias en Skills Intelligence',
-    simulation: 'Resultado de práctica: no cuenta como evidencia de competencia.', again: 'Jugar otra vez', next: 'Siguiente escenario encadenado', setup: 'Cambiar configuración',
+    simulation: 'Resultado de práctica: no cuenta como evidencia de competencia.', again: 'Repetir la simulación', next: 'Siguiente escenario encadenado', setup: 'Cambiar configuración',
     locked: 'Requiere condiciones que aún no cumples',
     saved: 'Tu avance se guarda en cada decisión. Las decisiones no se pueden corregir ni repetir.', signIn: 'Inicia sesión para guardar tu avance', signInHint: 'Sin sesión puedes jugar, pero la partida no se guarda.',
-    resume: 'Tienes partidas sin terminar', continue: 'Continuar', exitSaved: 'Salir (tu avance queda guardado)', serverSeed: 'El mundo de cada partida lo sortea el servidor.',
-    openExists: 'Termina primero tu partida abierta de este escenario.', saveError: 'No se pudo guardar la decisión. Inténtalo de nuevo.', lateTimeout: 'Tu decisión llegó después del tiempo: se aplicó «no decidir».'},
+    resume: 'Tienes simulaciones sin terminar', continue: 'Continuar', exitSaved: 'Salir (tu avance queda guardado)', serverSeed: 'El contexto oculto de cada simulación lo sortea el servidor.',
+    openExists: 'Termina primero tu simulación abierta de este escenario.', saveError: 'No se pudo guardar la decisión. Inténtalo de nuevo.', lateTimeout: 'Tu decisión llegó después del tiempo: se aplicó «no decidir».'},
   en: {eyebrow: 'PRISMA · DECISION SIMULATOR', title: 'Decide under pressure. See what it causes later.',
     intro: 'Fictional Customer Success cases with hidden variables, delayed effects and dilemmas with no good option. When signed in, your progress is saved; no certificates are issued.',
     scenario: 'Scenario', client: 'Client type', industry: 'Industry', difficulty: 'Difficulty', seed: 'Seed', newSeed: 'Another seed',
@@ -38,11 +38,11 @@ const COPY = {
     close: 'Outcome', in3m: 'In 3 months', in1y: 'In 1 year', noReturn: 'Point of no return', noReturnStart: 'From the start, this was the only reachable outcome with this client.',
     noReturnText: (n: string, o: string) => `From "${n}", when you chose "${o}", the outcome was set.`, noReturnNone: 'The outcome was set by the last decision.',
     evolution: 'How the indicators moved', competencies: 'Role competencies you practiced', skills: 'See competencies in Skills Intelligence',
-    simulation: 'Practice result: it does not count as competency evidence.', again: 'Play again', next: 'Next chained scenario', setup: 'Change setup',
+    simulation: 'Practice result: it does not count as competency evidence.', again: 'Run the simulation again', next: 'Next chained scenario', setup: 'Change setup',
     locked: 'Requires conditions you do not meet yet',
-    saved: 'Your progress is saved on every decision. Decisions cannot be corrected or replayed.', signIn: 'Sign in to save your progress', signInHint: 'You can play signed out, but the game is not saved.',
-    resume: 'You have unfinished games', continue: 'Continue', exitSaved: 'Leave (progress is saved)', serverSeed: 'The server draws each game\'s world.',
-    openExists: 'Finish your open game for this scenario first.', saveError: 'The decision could not be saved. Try again.', lateTimeout: 'Your decision arrived after time ran out: «do not decide» was applied.'},
+    saved: 'Your progress is saved on every decision. Decisions cannot be corrected or redone.', signIn: 'Sign in to save your progress', signInHint: 'You can play signed out, but the game is not saved.',
+    resume: 'You have unfinished simulations', continue: 'Continue', exitSaved: 'Leave (progress is saved)', serverSeed: 'The server draws each simulation\'s hidden context.',
+    openExists: 'Finish your open simulation for this scenario first.', saveError: 'The decision could not be saved. Try again.', lateTimeout: 'Your decision arrived after time ran out: «do not decide» was applied.'},
 } as const;
 
 const NODE_W = 150, NODE_H = 54, GAP_X = 70, GAP_Y = 26;
@@ -165,7 +165,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
     </div>
   </section>;
 
-  return <Play key={game.attempt?.id ?? `${game.s.id}-${game.st.config.seed}`} c={c} L={L} locale={locale} game={game}
+  return <SimulationRun key={game.attempt?.id ?? `${game.s.id}-${game.st.config.seed}`} c={c} L={L} locale={locale} game={game}
     timers={game.attempt ? game.attempt.timers : setup.timers} initialLeft={game.attempt?.secondsLeft ?? null} busy={busy} error={error}
     saved={!!game.attempt} perform={perform}
     onAgain={() => begin({seed: randomSeed(), chain: false})}
@@ -174,7 +174,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
 }
 
 type Copy = typeof COPY[Locale];
-function Play({c, L, locale, game, timers, initialLeft, busy, error, saved, perform, onAgain, onSetup, onNext}: {
+function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, saved, perform, onAgain, onSetup, onNext}: {
   c: Copy; L: (t: Parameters<typeof text>[0]) => string; locale: Locale; game: Game; timers: boolean; initialLeft: number | null;
   busy: boolean; error: string | null; saved: boolean; perform: (a: Action) => void; onAgain: () => void; onSetup: () => void; onNext: (id: string) => void;
 }) {
@@ -182,7 +182,7 @@ function Play({c, L, locale, game, timers, initialLeft, busy, error, saved, perf
   const node = nodeOf(s, st.node);
   const visible = new Set<IndicatorKey>(DIFFICULTIES[st.config.difficulty].visible);
   const limit = timers && !st.finished ? timeLimitFor(s, st) : null;
-  // Al continuar una partida guardada, el reloj sigue desde lo que diga el servidor.
+  // Al continuar una simulación guardada, el reloj sigue desde lo que diga el servidor.
   const [left, setLeft] = useState<number | null>(limit === null ? null : initialLeft ?? limit);
   const decisionKey = `${st.node}-${st.decisions}`;
   const first = useRef(true);

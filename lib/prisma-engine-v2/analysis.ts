@@ -1,5 +1,5 @@
 /**
- * Mapa único y debrief. Todo se calcula a partir del escenario y de la partida
+ * Mapa único y debrief. Todo se calcula a partir del escenario y de la simulación
  * (semilla + acciones), sin estado oculto adicional.
  */
 import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';

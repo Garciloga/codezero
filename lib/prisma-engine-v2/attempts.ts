@@ -1,9 +1,9 @@
 /**
- * Partidas guardadas del simulador v2. Reglas:
+ * Simulaciones guardadas del simulador v2. Reglas:
  *  - El servidor sortea la semilla: nadie puede elegir ni repetir un mundo favorable.
  *  - Las acciones solo se agregan al final (append-only): una decisión tomada no se corrige.
- *  - Una sola partida abierta por escenario y persona: hay que terminarla antes de empezar otra.
- *    Las partidas terminadas se conservan; jugar otra vez crea una partida nueva.
+ *  - Una sola simulación abierta por escenario y persona: hay que terminarla antes de empezar otra.
+ *    Las simulaciones terminadas se conservan; repetir crea una simulación nueva.
  *  - Con temporizador, el servidor mide el tiempo: si la decisión llega tarde, se aplica «no decidir».
  *  - El estado nunca viene del cliente: se reconstruye con replayGame(semilla + acciones).
  * Lógica pura con repositorio inyectado; server.ts conecta Supabase.
@@ -66,7 +66,7 @@ export function decodeWrite(v: unknown): ({kind: 'start'} & StartInput) | ({kind
   return null;
 }
 
-/** Vista que se entrega al navegador: suficiente para reconstruir la partida, sin poder alterarla. */
+/** Vista que se entrega al navegador: suficiente para reconstruir la simulación, sin poder alterarla. */
 export type AttemptView = Pick<AttemptRecord, 'id'|'scenario'|'config'|'timers'|'actions'|'revision'|'finished'|'close'|'carryFrom'> & {secondsLeft: number | null; carry: Carry | null};
 
 export function createAttemptService(repo: AttemptRepository, deps: {now: () => number; seed: () => number; newId: () => string}) {
