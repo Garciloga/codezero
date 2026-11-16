@@ -1,0 +1,93 @@
+{
+  "version": "nara-exact-feature-audit-v1",
+  "dimensions": 12,
+  "train": {
+    "samples": 5232,
+    "uniqueVectors": 2497,
+    "contradictoryVectors": 3,
+    "minimumErrorsFromRepresentation": 7,
+    "maximumCorrectFromRepresentation": 5225,
+    "exactInputAccuracyCeiling": 0.9986620795107034,
+    "contradictions": [
+      {
+        "featureHash": "1af21e54066cd16ae0518f50c5bb5742589f3b263aaba02a5ef94b7826452b8e",
+        "labels": [
+          4,
+          6
+        ],
+        "minimumErrors": 4
+      },
+      {
+        "featureHash": "434215c27267b9a668fae24cf60f4ad518a478ecc6e48dcb24376f87c91ab3bd",
+        "labels": [
+          1,
+          6
+        ],
+        "minimumErrors": 1
+      },
+      {
+        "featureHash": "f99ad33d44dd9d03fa781dbe6166b35ce8f69f44b036c7057a2b4ab688394708",
+        "labels": [
+          2,
+          6
+        ],
+        "minimumErrors": 2
+      }
+    ]
+  },
+  "validation": {
+    "samples": 1416,
+    "uniqueVectors": 782,
+    "contradictoryVectors": 1,
+    "minimumErrorsFromRepresentation": 2,
+    "maximumCorrectFromRepresentation": 1414,
+    "exactInputAccuracyCeiling": 0.998587570621469,
+    "contradictions": [
+      {
+        "featureHash": "b4f66969cbac33b7216ce759be610b56d8dccfec57262b9245a7ace5ec9afc62",
+        "labels": [
+          2,
+          3
+        ],
+        "minimumErrors": 2
+      }
+    ]
+  },
+  "crossPartition": {
+    "sharedUniqueVectors": 153,
+    "validationSamplesWithTrainingVector": 340,
+    "sharedVectorsWithDifferentMajority": 1
+  },
+  "modelEvaluated": false,
+  "independentEvaluation": false,
+  "trainingPerformed": false,
+  "labelsModified": false,
+  "limitation": "Exact vector equality only. Shared features do not prove shared questions or training leakage. Accuracy ceilings describe these labeled samples for a deterministic classifier with only these inputs, not real-world answer accuracy.",
+  "featureSchema": "faq-pair-features-v2",
+  "featureNames": [
+    "heading_coverage",
+    "answer_coverage",
+    "title_coverage",
+    "all_jaccard",
+    "raw_heading_coverage",
+    "raw_answer_coverage",
+    "raw_all_coverage",
+    "action_agreement",
+    "audience_agreement",
+    "question_shape_agreement",
+    "answer_requirements",
+    "named_subject"
+  ],
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "datasetHash": "4870df876f6e17d1c96bbe422eadbeb55b7638daeac77906a3a2878c2f317e8f",
+  "partition": {
+    "sharedQueryHashes": 0,
+    "sharedFaqGroups": 0
+  },
+  "implementationHashes": {
+    "scripts/nara-faq-feature-audit.mjs": "8f15c56abe765cc173042b48125de0a740700e4cf91a8c903b180dc762d20d25",
+    "scripts/lib/nara-feature-audit.mjs": "f0cd58fbf76a6cedfb23589bbb929970b6a763f008489697928cb7c1e1c4d573",
+    "scripts/lib/nara-faq-pair-dataset.mjs": "8b6fe87b877aa087150e245c8c60b8df15d481988378bc81f6bc400ff0b13e01",
+    "lib/nara/faq-pair-features.mjs": "ec53e8acfd19f7e0fa477d57fb955a0d16d8a616352e3522a685c5dc34dfba54"
+  }
+}
