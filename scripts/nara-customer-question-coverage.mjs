@@ -1,43 +1,61 @@
 #!/usr/bin/env node
 /**
- * Local, read-only coverage probe against the currently authored public guides.
- * A retrieved excerpt is NOT a correctness label. Human review is mandatory.
- * No user data, network, Supabase, model promotion or production mutation.
+ * Offline QA against committed public guides. A quote found in a guide is
+ * NOT proof of relevance, correctness or publication on garciloga.com.
+ * No database/network/tenant data, no model activation or feature flags.
  */
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {usageGuides,usageGuideText} from '../lib/public-usage-guides.ts';
 import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
+import {makeReviewRecord,reviewCsv} from './lib/nara-customer-evidence.mjs';
 
 const bank=JSON.parse(readFileSync(new URL('../docs/nara/customer-questions-1000.json',import.meta.url),'utf8'));
+if(bank.cases?.length!==1000||bank.categories?.length!==50)
+ throw Error('CUSTOMER_QUESTION_BANK_INCOMPLETE');
+
 const pages=usageGuides.map(g=>({
  url:'https://garciloga.com/guias/'+g.slug,title:g.title+' · Garciloga',text:usageGuideText(g)
 }));
 const results=[];
-for(const c of bank.cases){
- const answer=siteAnswerTrained(pages,c.question);
- results.push({
-  id:c.id,categoryId:c.categoryId,question:c.question,
-  retrievalStatus:answer.status,sourceUrl:answer.sources?.[0]?.url??null,
-  reviewed:false,answerCorrect:null
- });
+for(const item of bank.cases){
+ const answer=siteAnswerTrained(pages,item.question);
+ results.push(makeReviewRecord(item,answer,pages));
 }
+const sorted=[...results].sort((a,b)=>a.reviewPriority-b.reviewPriority||a.id-b.id);
 const grouped=bank.categories.map(cat=>{
  const rows=results.filter(r=>r.categoryId===cat.id);
  return {categoryId:cat.id,name:cat.name,total:rows.length,
-  excerptsFound:rows.filter(r=>r.retrievalStatus==='grounded_excerpt').length,
-  abstained:rows.filter(r=>r.retrievalStatus!=='grounded_excerpt').length};
+  candidateExcerpts:rows.filter(r=>r.retrievalStatus==='grounded_excerpt').length,
+  abstentions:rows.filter(r=>r.retrievalStatus!=='grounded_excerpt').length,
+  integrityProblems:rows.filter(r=>!['verbatim_source_match','not_applicable'].includes(r.sourceIntegrity)).length,
+  humanReviewed:0,verifiedCorrect:0};
 });
 const evidenceCount=results.filter(r=>r.retrievalStatus==='grounded_excerpt').length;
+const integrityProblems=results.filter(r=>!['verbatim_source_match','not_applicable'].includes(r.sourceIntegrity));
 const report={
- generatedBy:'nara-customer-question-coverage',basis:'local public guide source code',
- interpretation:'Retrieval counts do not measure correct answers, live deployment, or factual support.',
- total:results.length,evidenceCandidates:evidenceCount,abstentions:results.length-evidenceCount,
+ schemaVersion:2,generatedBy:'nara-customer-question-coverage',
+ basis:'local public guide source code, NOT live garciloga.com',
+ interpretation:'A source match is not a correct answer. All 1000 questions require human evaluation.',
+ total:results.length,evidenceCandidates:evidenceCount,
+ abstentions:results.length-evidenceCount,integrityProblems:integrityProblems.length,
  verifiedCorrect:0,humanReviewed:0,liveWebsiteVerified:false,
- categories:grouped,results
+ reviewLabels:['correct_with_public_evidence','incorrect_or_misleading','wrong_source',
+  'unanswered_with_available_evidence','unsupported_feature','needs_follow_up'],
+ categories:grouped,results:sorted
 };
-const destination=new URL('../.cache/nara-customer-question-coverage.json',import.meta.url);
-mkdirSync(new URL('../.cache/',import.meta.url),{recursive:true});
-writeFileSync(destination,JSON.stringify(report,null,2)+'\n',{mode:0o600});
-console.log(JSON.stringify({total:report.total,evidenceCandidates:report.evidenceCandidates,
- abstentions:report.abstentions,humanReviewed:0,correctnessUnverified:true,
- report:'.cache/nara-customer-question-coverage.json'},null,2));
+const cache=new URL('../.cache/',import.meta.url);
+mkdirSync(cache,{recursive:true});
+writeFileSync(new URL('nara-customer-question-coverage.json',cache),
+ JSON.stringify(report,null,2)+'\n',{mode:0o600});
+writeFileSync(new URL('nara-customer-question-review.csv',cache),
+ reviewCsv(sorted),{mode:0o600});
+console.log(JSON.stringify({
+ total:report.total,evidenceCandidates:report.evidenceCandidates,
+ abstentions:report.abstentions,integrityProblems:report.integrityProblems,
+ humanReviewed:0,verifiedCorrect:0,liveWebsiteVerified:false,
+ outputs:['.cache/nara-customer-question-coverage.json',
+  '.cache/nara-customer-question-review.csv']
+},null,2));
+// A regression alarm for missing/unsupported citations, not a correctness claim.
+// Quality issues require review and must never be promoted automatically.
+if(integrityProblems.length)process.exitCode=2;
