@@ -287,14 +287,6 @@
    "guide": "pasaporte-profesional"
   },
   {
-   "question": "¿Cómo uso el tutor?",
-   "guide": "tutor-ia"
-  },
-  {
-   "question": "¿Por qué no puedo usar el tutor?",
-   "guide": "tutor-ia"
-  },
-  {
    "question": "¿Cómo pido una mentoría?",
    "guide": "mentorias"
   },

@@ -126,19 +126,6 @@ export const learningGuides:UsageGuide[]=[
   sections:[
    {heading:'Pasos',steps:['Abre Mi pasaporte profesional.','Consulta cada habilidad y sus evidencias; los marcadores indican revisión automática o humana.','Usa «Elegir qué compartir» si quieres llevar evidencia a tu portafolio.']}
   ]},
- {slug:'tutor-ia',audience:'aprendizaje',title:'Cómo usar el Tutor IA en una lección',
-  summary:'Pide explicaciones breves, ejemplos y preguntas para comprobar tu comprensión.',
-  keywords:['explicación','ayuda en la lección','consultas','contexto'],
-  faqs:[
-   {q:'¿Qué hace el Tutor IA?',a:'Ofrece explicaciones breves, ejemplos y preguntas para comprobar tu comprensión, con el contenido de tu lección y tus intentos recientes.'},
-   {q:'¿Cómo uso el Tutor en una lección?',a:'Dentro de la lección abre «Tutor de tu lección» y escribe tu consulta. También puedes pulsar «Revisar contexto del Tutor».'},
-   {q:'¿Por qué no me deja usar el Tutor?',a:'Las lecciones se habilitan según tu plan y el avance aprobado.'},
-   {q:'¿Hay un límite de consultas al Tutor?',a:'Sí, hay un límite mensual de consultas según tu plan. Una consulta enviada cuenta aunque no recibamos respuesta.'},
-   {q:'¿El Tutor reintenta mi consulta si falla?',a:'No. Si no se puede completar no se envía un reintento automático; vuelve a preguntar.'}
-  ],
-  sections:[
-   {heading:'Pasos',steps:['Abre una lección que tengas habilitada.','En «Tutor de tu lección» escribe tu duda.','Lee la explicación y responde las preguntas de comprobación.']}
-  ]},
  {slug:'mentorias',audience:'aprendizaje',title:'Cómo solicitar una mentoría',
   summary:'Reserva una sesión de mentoría disponible y da seguimiento a tus solicitudes.',
   keywords:['mentoría','mentorías','mentor','sesión','solicitar sesión','disponibilidad'],

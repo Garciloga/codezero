@@ -54,7 +54,6 @@
   "teams": "invitar-personas",
   "technical-addon": "complemento-tecnico",
   "time-off": "pedir-vacaciones",
-  "tutor": "tutor-ia",
   "weekly-cases": "casos-semanales"
  },
  "exempt": {
@@ -87,6 +86,7 @@
   "skillproof": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_SKILLPROOF_LINKS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "support-return": "Redirección de retorno desde Soporte.",
   "tool-labs": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_TOOL_LABS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "tutor": "Sin OPENAI_API_KEY definida en producción (verificado en Vercel el 2026-11-16): la pantalla no queda lista y el panel dice «próximamente». Escribe la guía al activarlo.",
   "tutor-preview": "Vista previa interna del Tutor (noindex).",
   "verificar": "Verificación pública de documentos por enlace/QR.",
   "verify": "Verificación pública de documentos por enlace/QR.",
