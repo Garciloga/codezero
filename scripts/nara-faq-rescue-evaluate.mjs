@@ -74,7 +74,7 @@ const evaluate=cases=>{
     const newlyRecovered=previous?.answer.status==='insufficient_evidence'&&correct(result.answer)&&proposalFaqMatches!==false;
     const frozen=frozenReference?compareFrozenFaqAnswer(frozenReference,c.question,result.answer):{known:false,protected:false,changed:false};
     const changed=baseline.answer!==result.answer.answer||JSON.stringify(baseline.sources)!==JSON.stringify(result.answer.sources);
-    return {pairAttempt:result.pairAttempt??null,pairDiagnostics:result.pairDiagnostics??null,quoteEvidence,frozen,answerHash:hash(result.answer.answer),sourcesHash:hash(result.answer.sources),status:result.answer.status,question:c.question,mode:result.mode,reason:result.reason,baselineCorrect:correct(baseline),correct:correct(result.answer),
+    return {pairNeuralRankScore:result.neuralRankScore??null,pairModelHash:result.pairModelHash??null,pairAttempt:result.pairAttempt??null,pairDiagnostics:result.pairDiagnostics??null,quoteEvidence,frozen,answerHash:hash(result.answer.answer),sourcesHash:hash(result.answer.sources),status:result.answer.status,question:c.question,mode:result.mode,reason:result.reason,baselineCorrect:correct(baseline),correct:correct(result.answer),
       wrong:result.answer.status==='grounded_excerpt'&&!correct(result.answer),abstained:result.answer.status==='insufficient_evidence',
       recovered:baseline.status==='insufficient_evidence'&&correct(result.answer),
       repaired:baseline.status==='grounded_excerpt'&&!correct(baseline)&&correct(result.answer),
@@ -98,7 +98,8 @@ const evaluate=cases=>{
 };
 const safetyQuestions=[...regression.mustAbstain,...challenge.mustAbstain,...challenge.mustReject];
 const safetyFailures=safetyQuestions.filter(q=>propose(artifact,pages,records,q,index).answer.status==='grounded_excerpt');
-const report={pairRanker:pairArtifact?{id:pairArtifact.id,weightsHash:pairArtifact.weightsHash,metrics:pairArtifact.metrics}:null,
+const report={pairRanker:pairArtifact?{id:pairArtifact.id,featureSchema:pairArtifact.featureSchema,weightsHash:pairArtifact.weightsHash,metrics:pairArtifact.metrics}:null,
+  pairFeatureImplementationHash:hash(await readFile(new URL('../lib/nara/faq-pair-features.mjs',import.meta.url),'utf8')),
   pairRankerImplementationHash:hash(await readFile(new URL('../lib/nara/faq-pair-ranker.mjs',import.meta.url),'utf8')),
   frozenReferenceHash:referenceText?hash(referenceText):null,model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
   challengeVersion:challenge.version??'neural-challenge-v1',

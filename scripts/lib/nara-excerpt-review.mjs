@@ -1,3 +1,4 @@
+import {validFaqPairArtifact,proposeFaqPairSupplement} from '../../lib/nara/faq-pair-ranker.mjs';
 // Reviewer evidence only: expected labels never influence the answer being audited.
 import {prepareCoverageAudit} from './nara-coverage-audit.mjs';
 import {hash} from './nara-neural-dataset.mjs';
@@ -14,14 +15,16 @@ function literalEvidence(pages,url,text){
   endLine:page.text.slice(0,start+text.length).split('\n').length,
   location:page.text.split('\n')[1]===text?'guide_summary':'public_excerpt'};
 }
-export function auditExcerptReview({artifact,supplement,pages,records,corpusHash,fixtures}){
+export function auditExcerptReview({artifact,supplement,pages,records,corpusHash,fixtures,pairArtifact=null}){
  const primary=prepareCoverageAudit({artifact,pages,records,corpusHash});
  const candidate=prepareCoverageAudit({artifact:supplement,pages,records,corpusHash});
  if(hash(artifact.sources)!==hash(supplement.sources))throw Error('REVIEW_SOURCE_MANIFEST_MISMATCH');
- const trained=new Set([...primary.trained,...candidate.trained]),pending=[];
+ if(pairArtifact&&(!validFaqPairArtifact(pairArtifact)||pairArtifact.provenance.corpusHash!==corpusHash||hash(pairArtifact.sources)!==hash(artifact.sources)))throw Error('REVIEW_PAIR_MODEL_INVALID');
+ const trained=new Set([...primary.trained,...candidate.trained,...(pairArtifact?.provenance.trainQueryHashes??[]),...(pairArtifact?.provenance.validationQueryHashes??[])]),pending=[];
  for(const fixture of fixtures)for(const row of fixture.cases){
   if(trained.has(hash(normalizeText(row.question))))throw Error('AUDIT_QUESTION_IN_TRAINING_OR_VALIDATION');
-  const result=proposeSupplementalFaqAnswer(artifact,supplement,pages,records,row.question,primary.index,candidate.index,{audienceAware:true});
+  const previous=proposeSupplementalFaqAnswer(artifact,supplement,pages,records,row.question,primary.index,candidate.index,{audienceAware:true});
+  const result=pairArtifact?proposeFaqPairSupplement(pairArtifact,pages,records,row.question,previous):previous;
   if(result.mode==='rejected')throw Error('AUDIT_UNSAFE_QUESTION');
   const expectedUrls=[row.guide,...(row.alsoAccept??[])].map(s=>'https://garciloga.com/guias/'+s);
   const selected=result.answer.sources[0]?.url,slug=selected?.split('/').pop();
@@ -41,7 +44,7 @@ export function auditExcerptReview({artifact,supplement,pages,records,corpusHash
    expectedIsAnnotationNotModelOutput:true,reviewStatus:'pending',ownerReviewRequired:true,
    liveWebsiteVerified:false,automaticTrainingAllowed:false,automaticPublicationAllowed:false});
  }
- return {version:'nara-excerpt-review-v1',corpusHash,primaryWeightsHash:artifact.weightsHash,
+ return {pairRanker:pairArtifact?{id:pairArtifact.id,featureSchema:pairArtifact.featureSchema,weightsHash:pairArtifact.weightsHash}:null,version:'nara-excerpt-review-v1',corpusHash,primaryWeightsHash:artifact.weightsHash,
   supplementalWeightsHash:supplement.weightsHash,cases:pending.length,
   unanswered:pending.filter(r=>r.reviewType==='unanswered').length,
   alternateExcerpts:pending.filter(r=>r.reviewType==='alternate_excerpt_requires_review').length,
@@ -60,6 +63,7 @@ export function renderExcerptReview(report){
   `Pesos del suplemento: \`${report.supplementalWeightsHash}\``,
   '',`Casos: ${report.cases}; sin respuesta: ${report.unanswered}; extractos alternativos: ${report.alternateExcerpts}.`,
   '','Las FAQ anotadas son referencia de evaluación; no son respuestas emitidas por el modelo. Las líneas corresponden al texto público local, no al HTML del sitio desplegado.',''];
+ if(report.pairRanker)lines.push(`Ranker de FAQ experimental: ${safe(report.pairRanker.featureSchema)} · pesos \`${report.pairRanker.weightsHash}\``, '');
  for(const row of report.records){
   lines.push('## '+safe(row.question),'',`ID: \`${row.id}\` · Tipo: ${row.reviewType} · Revisión: pendiente`,'');
   if(row.actual)lines.push('**Respuesta emitida:**','',quote(row.actual.text),'',

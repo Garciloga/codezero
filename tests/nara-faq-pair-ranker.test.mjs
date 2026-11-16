@@ -6,7 +6,7 @@ import {usageGuides} from '../lib/public-usage-guides.ts';
 import {publicNeuralCorpus,hash} from '../scripts/lib/nara-neural-dataset.mjs';
 import {normalizeText} from '../lib/nara/site-brain.mjs';
 import {makeFaqPairDataset} from '../scripts/lib/nara-faq-pair-dataset.mjs';
-import {FAQ_PAIR_SCHEMA,FAQ_PAIR_FEATURES,prepareFaqPairRecords,prepareFaqPairQuestion,faqPairFeatures} from '../lib/nara/faq-pair-features.mjs';
+import {FAQ_PAIR_SCHEMA,FAQ_PAIR_FEATURES,prepareFaqPairRecords,prepareFaqPairQuestion,faqPairFeatures,faqPairRangeSupported} from '../lib/nara/faq-pair-features.mjs';
 import {initializeSelector} from '../lib/nara/neural-selector-training.mjs';
 import {validFaqPairArtifact,rankFaqPairEvidence,proposeFaqPairSupplement} from '../lib/nara/faq-pair-ranker.mjs';
 const corpus=publicNeuralCorpus(),records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,title:g.title,question:f.q,answer:f.a,faqIndex})));
@@ -38,7 +38,7 @@ test('model rejects unknown schemas, corrupt tensors and nonpublic sources',()=>
  const unsafe=structuredClone(artifact);unsafe.sources[0].url='https://example.org/private';unsafe.provenance.corpusHash=hash(unsafe.sources);assert.equal(validFaqPairArtifact(unsafe),false);
 });
 test('a high but tied neural score cannot force an answer and prior answers stay intact',()=>{
- const q='¿Qué rango de horas admite una solicitud de horas extra?',ranked=rankFaqPairEvidence(artifact,corpus.pages,records,q);
+ const q='¿Cuántas horas admite una solicitud?',ranked=rankFaqPairEvidence(artifact,corpus.pages,records,q);
  assert.ok(ranked.ranking.length>=2);assert.ok(ranked.ranking[0].neuralRankScore>0.75);
  const result=proposeFaqPairSupplement(artifact,corpus.pages,records,q,previous);
  assert.equal(result.answer.status,'insufficient_evidence');assert.equal(result.pairAttempt,'faq_pair_ambiguous');
@@ -60,4 +60,30 @@ test('FAQ training cannot overwrite reviewed model files or source-selector cand
   assert.notEqual(r.status,0);assert.match(r.stderr,/FAQ_PAIR_CANNOT_OVERWRITE/);
  }
  assert.equal(await readFile(path,'utf8'),before);
+});
+
+test('quantity question form is separated from its topic without dropping bounds or unknown topics',()=>{
+ const range=prepareFaqPairQuestion('¿Qué rango de horas admite una solicitud de horas extra?');
+ const count=prepareFaqPairQuestion('¿Cuántas horas extra puedo solicitar?');
+ assert.deepEqual(range.normal,count.normal);assert.deepEqual(range.raw,count.raw);
+ const limits=prepareFaqPairQuestion('¿Qué máximo y mínimo de horas permite la nebulosa?');
+ assert.ok(limits.raw.has('maximo'));assert.ok(limits.raw.has('minimo'));assert.ok(limits.raw.has('nebulo'));
+ assert.equal(range.shape,'quantity');
+});
+test('a requested time range needs both explicit integer bounds and units',()=>{
+ const q='¿Qué rango de horas admite una solicitud?';
+ assert.equal(faqPairRangeSupported(q,'Entre 15 minutos y 12 horas por solicitud.'),true);
+ assert.equal(faqPairRangeSupported(q,'De 1 hora a 3 horas.'),true);
+ for(const text of ['Hasta 12 horas.','Hay 2 solicitudes. Se permiten 12 horas.','Entre 1 y 3 documentos.','Entre 1.5 horas y 12 horas.'])
+  assert.equal(faqPairRangeSupported(q,text),false,text);
+});
+test('range filtering returns the exact FAQ and preserves the company-policy qualification',()=>{
+ const q='¿Qué rango de horas admite una solicitud de horas extra?';
+ const r=proposeFaqPairSupplement(artifact,corpus.pages,records,q,previous);
+ const expected=records.find(f=>f.url.endsWith('/solicitar-horas-extra')&&f.faqIndex===1);
+ assert.equal(r.answer.status,'grounded_excerpt');assert.equal(r.answer.answer,expected.answer);
+ assert.match(r.answer.answer,/depende de su política/);assert.ok(r.answer.sources[0].url.endsWith('/solicitar-horas-extra'));
+});
+test('schema v1 cannot silently use the changed quantity features',()=>{
+ assert.equal(validFaqPairArtifact({...artifact,featureSchema:'faq-pair-features-v1'}),false);
 });

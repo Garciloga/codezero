@@ -1,3 +1,4 @@
+import {FAQ_PAIR_SCHEMA,FAQ_PAIR_FEATURES} from '../lib/nara/faq-pair-features.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {usageGuides} from '../lib/public-usage-guides.ts';
@@ -55,4 +56,14 @@ test('Markdown labels expected text as an annotation and keeps every review pend
  assert.match(markdown,/no son respuestas emitidas por el modelo/);
  const hostile=structuredClone(report);hostile.records[0].question='<script>alert(1)</script>';
  assert.ok(!renderExcerptReview(hostile).includes('<script>'));
+});
+
+test('explicit FAQ pair profile resolves the range while keeping actual and expected evidence separate',()=>{
+ const model=initializeSelector(12,2,{hidden:16});model.weights.fill(0);model.weights[model.weights.length-1]=12;
+ const pairArtifact={version:'nara-faq-pair-ranker-v1',id:'controlled-test-model',featureSchema:FAQ_PAIR_SCHEMA,featureNames:FAQ_PAIR_FEATURES,model,weightsHash:hash(model.weights),sources:corpus.sources,provenance:{corpusHash:corpus.corpusHash,trainQueryHashes:[],validationQueryHashes:[]},restrictions:{privateData:false,productionApproved:false}};
+ const report=auditExcerptReview({...input,pairArtifact});
+ assert.equal(report.unanswered,0);assert.equal(report.alternateExcerpts,1);assert.equal(report.cases,1);
+ assert.equal(report.pairRanker.featureSchema,FAQ_PAIR_SCHEMA);assert.equal(report.records[0].reviewStatus,'pending');
+ const wrong=structuredClone(pairArtifact);wrong.featureSchema='faq-pair-features-v1';
+ assert.throws(()=>auditExcerptReview({...input,pairArtifact:wrong}),/REVIEW_PAIR_MODEL_INVALID/);
 });

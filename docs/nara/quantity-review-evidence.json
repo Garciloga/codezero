@@ -1,0 +1,440 @@
+{
+  "pairRanker": {
+    "id": "garciloga-faq-relevance-candidate",
+    "featureSchema": "faq-pair-features-v2",
+    "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379"
+  },
+  "version": "nara-excerpt-review-v1",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "primaryWeightsHash": "aecfa3d4e135191aea0d46059fd3260a1a7ae4ad92eefbca99b4cccac63b05c4",
+  "supplementalWeightsHash": "28b0356d1975a34b562b65d93ea141ec854b3faf79f881068db655f0d67f8ac3",
+  "cases": 9,
+  "unanswered": 0,
+  "alternateExcerpts": 9,
+  "wrongSources": 0,
+  "summaryExcerpts": 4,
+  "records": [
+    {
+      "id": "69c79628d62188115b84621893c8ee607cec4cbd498812f6f37035484e15c289",
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Desde qué pantalla puedo registrar la entrada de mi jornada?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/registrar-asistencia",
+        "title": "Cómo registrar mi entrada, salida y descansos · Garciloga",
+        "pageHash": "b969eaa45f43c80b69c1c67f2c23dc1c99eab5b7baa8073388d7d40c5b719712",
+        "text": "Registra tu jornada desde Asistencia, corrige un registro olvidado y consulta tu historial.",
+        "start": 46,
+        "end": 137,
+        "startLine": 2,
+        "endLine": 2,
+        "location": "guide_summary"
+      },
+      "expected": [
+        {
+          "faqIndex": 0,
+          "question": "¿Cómo checo mi entrada?",
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "title": "Cómo registrar mi entrada, salida y descansos · Garciloga",
+          "pageHash": "b969eaa45f43c80b69c1c67f2c23dc1c99eab5b7baa8073388d7d40c5b719712",
+          "text": "Abre Asistencia desde tu celular o computadora y pulsa «Registrar entrada». Si tu empresa pide escanear un QR para checar, escanea el QR de tu oficina, activa la ubicación o conéctate a la Wi‑Fi autorizada.",
+          "start": 183,
+          "end": 389,
+          "startLine": 4,
+          "endLine": 4,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "7dbfba61c1a330fa1de58a1b9db35a7a2874f8411a1a42bf092ef3ae4ce5ac19",
+      "sourcesHash": "9ebbf28e61d97bed0112fe821995fe53dcd497a9226c4d513e88b519dd19b8da",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "8a37a957955cb879cbe9595ef5ee56ea02b2c4fc9934ff0146e7c241dec267b7",
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Dónde encuentro las carpetas de documentos que me compartieron?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/mis-documentos",
+        "title": "Cómo consultar y subir mis documentos · Garciloga",
+        "pageHash": "ed8bc1cc4ce98560d745001932b948eb617e7d51433ecd421df342aeed5d15cc",
+        "text": "Encuentra tus documentos laborales, sube archivos y revisa lo que comparte tu empresa.",
+        "start": 38,
+        "end": 124,
+        "startLine": 2,
+        "endLine": 2,
+        "location": "guide_summary"
+      },
+      "expected": [
+        {
+          "faqIndex": 0,
+          "question": "¿Dónde están mis documentos?",
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "title": "Cómo consultar y subir mis documentos · Garciloga",
+          "pageHash": "ed8bc1cc4ce98560d745001932b948eb617e7d51433ecd421df342aeed5d15cc",
+          "text": "En la sección Documentos, dentro de tu carpeta y las carpetas que tu empresa compartió contigo.",
+          "start": 175,
+          "end": 270,
+          "startLine": 4,
+          "endLine": 4,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "fae928f6eebed18ae892e7fcc701026c13c3dedc3957d6e8c0c830a994e542cc",
+      "sourcesHash": "aaddc1b80679415ddd583c09070d60c0dc461380d67e61ad76aa4bd85b7e1d2d",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "a798f5e92ef9d7902ee685ddf86d08206f2ba4654f6ece9c52fcb41c962877e9",
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Desde el teléfono dónde puedo abrir mi perfil?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "title": "Cómo editar mi perfil y mi nombre · Garciloga",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+        "text": "Desde tu Perfil también puedes abrir Ajustes, ver «Mis contratos laborales» si tu empresa los cargó, abrir tu portafolio público, entrar al Centro de ayuda o a «Mis tickets», y gestionar tus datos personales.",
+        "start": 1163,
+        "end": 1371,
+        "startLine": 14,
+        "endLine": 14,
+        "location": "public_excerpt"
+      },
+      "expected": [
+        {
+          "faqIndex": 1,
+          "question": "¿Dónde está mi perfil?",
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "title": "Cómo editar mi perfil y mi nombre · Garciloga",
+          "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+          "text": "En «Mi perfil» (en computadora) o en la pestaña Perfil (en el teléfono). Ahí ves tu cuenta, tu estado de aprendizaje y accesos a Ajustes, ayuda y privacidad.",
+          "start": 376,
+          "end": 533,
+          "startLine": 5,
+          "endLine": 5,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "f85e8da54775c3089427d330f11769a64b1a5246d324d472b2654daf8f65845b",
+      "sourcesHash": "915ee3f0079d805ced280aaad6942e61bbdc12e302fbaadb85749573a3746aba",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "fc9df18c5f99b82ac28a91eff6bec1a4a8c98d84e577f78eac4d8315b05a38b4",
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Cómo recupero el acceso cuando olvidé mi contraseña?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/recuperar-contrasena",
+        "title": "Cómo recuperar o cambiar mi contraseña · Garciloga",
+        "pageHash": "359d19b020a8ca34b2ffc7907603443d81ee7f154730400c2701d0e7131e4343",
+        "text": "Pasos\nAbre Iniciar sesión y escribe tu correo.\nPulsa «Olvidé mi contraseña». Verás «Te enviamos un enlace para restablecer tu contraseña».\nAbre el enlace del correo, escribe la nueva contraseña y confírmala.\nPulsa «Guardar contraseña» y vuelve a iniciar sesión.",
+        "start": 948,
+        "end": 1209,
+        "startLine": 9,
+        "endLine": 13,
+        "location": "public_excerpt"
+      },
+      "expected": [
+        {
+          "faqIndex": 0,
+          "question": "¿Olvidé mi contraseña, qué hago?",
+          "url": "https://garciloga.com/guias/recuperar-contrasena",
+          "title": "Cómo recuperar o cambiar mi contraseña · Garciloga",
+          "pageHash": "359d19b020a8ca34b2ffc7907603443d81ee7f154730400c2701d0e7131e4343",
+          "text": "En la pantalla de inicio de sesión escribe tu correo y pulsa «Olvidé mi contraseña». Te enviamos un enlace para restablecerla.",
+          "start": 155,
+          "end": 281,
+          "startLine": 4,
+          "endLine": 4,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "8782f5c351fe5622feac4e7a04ca4a0143472008d8fc86e31e36824c36cc2ba3",
+      "sourcesHash": "f1aa882cb310528f4e937fca8ae3917924553a94c6e6f009bb0c1aca5ac6cafa",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "094dfb87f8b15a3c1fedb6551c200beccb61c8ffe3d9210dcbb3cf9aaa766bc5",
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Cómo agrego Garciloga al inicio de mi iPhone con Safari?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/instalar-app-android",
+        "title": "Cómo instalar Garciloga como app en Android, iPhone o computadora · Garciloga",
+        "pageHash": "2cb70a816c85238c9b73d6f3601aa0b48f197094b81456bb216303b24a346156",
+        "text": "Instalar desde el navegador\nAndroid: abre Garciloga en Chrome, toca el menú de tres puntos y elige «Instalar aplicación» o «Agregar a la pantalla principal».\niPhone y iPad: abre Garciloga en Safari, toca Compartir y elige «Agregar a inicio».\nComputadora: en Chrome o Edge haz clic en el ícono de instalar de la barra de direcciones y confirma «Instalar».",
+        "start": 989,
+        "end": 1343,
+        "startLine": 9,
+        "endLine": 12,
+        "location": "public_excerpt"
+      },
+      "expected": [
+        {
+          "faqIndex": 1,
+          "question": "¿Cómo instalo la aplicación en mi iPhone?",
+          "url": "https://garciloga.com/guias/instalar-app-android",
+          "title": "Cómo instalar Garciloga como app en Android, iPhone o computadora · Garciloga",
+          "pageHash": "2cb70a816c85238c9b73d6f3601aa0b48f197094b81456bb216303b24a346156",
+          "text": "Abre Garciloga en Safari, toca el botón Compartir y elige «Agregar a inicio»; confirma.",
+          "start": 368,
+          "end": 455,
+          "startLine": 5,
+          "endLine": 5,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "54d4ee2c9dc69416352c749293998a87fc49fb698d702f47c65bc13541f5c26c",
+      "sourcesHash": "be2a7dceb53782eb700e0cbd973460c1770ff75fc382f316d825762893c051c9",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "1848fc776d0a000c9bf238bcf2ee42d886f3f0e264e7d1b23882064a27d0ebd5",
+      "fixture": "nara-neural-challenge-v1",
+      "question": "¿Puedo cerrar mi cuenta al cancelar los correos comerciales?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/darse-de-baja-de-correos",
+        "title": "Cómo dejar de recibir correos comerciales de Garciloga · Garciloga",
+        "pageHash": "d88e90b43dddabb8fd9f2ae91617b6233df8feace600b3f32ef393a56ef46c5d",
+        "text": "Cancela la suscripción a novedades y mensajes promocionales sin cerrar tu cuenta.",
+        "start": 55,
+        "end": 136,
+        "startLine": 2,
+        "endLine": 2,
+        "location": "guide_summary"
+      },
+      "expected": [
+        {
+          "faqIndex": 1,
+          "question": "¿Cancelar la suscripción cierra mi cuenta?",
+          "url": "https://garciloga.com/guias/darse-de-baja-de-correos",
+          "title": "Cómo dejar de recibir correos comerciales de Garciloga · Garciloga",
+          "pageHash": "d88e90b43dddabb8fd9f2ae91617b6233df8feace600b3f32ef393a56ef46c5d",
+          "text": "No. Esta acción no cancela tu cuenta ni los avisos operativos necesarios.",
+          "start": 355,
+          "end": 428,
+          "startLine": 5,
+          "endLine": 5,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "b1f0e432e4456c7c9e24204af55ef5304e34b6fb8044ebc052e92fbaa538b904",
+      "sourcesHash": "73b63109813955d34fc94bd29d56692962ad4623c823828ea892e42b6700b251",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "cb89e70f6c3b773aa628cfb9d2b0d95091b58ac98ea58a5d059e0f434c93fc59",
+      "fixture": "neural-review-challenge-v1",
+      "question": "¿Cómo obtengo el comprobante después de firmar un documento?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/comprobantes-de-firma",
+        "title": "Cómo consultar el comprobante de mi firma o acuse · Garciloga",
+        "pageHash": "7ce4a1189d825969e7c7ad6b1117e967fe4fc1a90934f6a8f5ea8ba81529c508",
+        "text": "¿Cómo obtengo una constancia o recibo de que firmé un documento? La constancia es el «Comprobante de acuse de recibo» aparece al confirmar el documento. Desde él puedes volver a «Firmas y acuses».",
+        "start": 503,
+        "end": 699,
+        "startLine": 6,
+        "endLine": 6,
+        "location": "public_excerpt"
+      },
+      "expected": [
+        {
+          "faqIndex": 0,
+          "question": "¿Dónde veo el comprobante de mi firma?",
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "title": "Cómo consultar el comprobante de mi firma o acuse · Garciloga",
+          "pageHash": "7ce4a1189d825969e7c7ad6b1117e967fe4fc1a90934f6a8f5ea8ba81529c508",
+          "text": "En Documentos › «Firmas y acuses», junto a cada documento ya completado pulsa «Comprobante».",
+          "start": 208,
+          "end": 300,
+          "startLine": 4,
+          "endLine": 4,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "c2932e00237aa63419511b45748e73fc1a256e38037713d299071c565bff8118",
+      "sourcesHash": "f9b5bb2f7b7e04787b398847c13f4054df03c955b22ef04f2eee200a04efaf11",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "209cbc45b3fc2671dc08061cedaddaca4eb5cffb898fe3272c47986737c1b3ea",
+      "fixture": "neural-review-challenge-v1",
+      "question": "¿Dónde puedo cambiar el nombre que aparece en mi perfil?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "title": "Cómo editar mi perfil y mi nombre · Garciloga",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+        "text": "Cambia el nombre que aparece en tu perfil y certificado, y encuentra tus opciones de cuenta.",
+        "start": 34,
+        "end": 126,
+        "startLine": 2,
+        "endLine": 2,
+        "location": "guide_summary"
+      },
+      "expected": [
+        {
+          "faqIndex": 0,
+          "question": "¿Cómo cambio mi nombre o el nombre de mi perfil?",
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "title": "Cómo editar mi perfil y mi nombre · Garciloga",
+          "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+          "text": "Abre tu Perfil, escribe tu nombre en «Nombre para tu perfil y certificado» (entre 2 y 100 caracteres) y pulsa «Guardar nombre». Verás «Perfil actualizado».",
+          "start": 197,
+          "end": 352,
+          "startLine": 4,
+          "endLine": 4,
+          "location": "public_excerpt"
+        },
+        {
+          "faqIndex": 1,
+          "question": "¿Dónde está mi perfil?",
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "title": "Cómo editar mi perfil y mi nombre · Garciloga",
+          "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+          "text": "En «Mi perfil» (en computadora) o en la pestaña Perfil (en el teléfono). Ahí ves tu cuenta, tu estado de aprendizaje y accesos a Ajustes, ayuda y privacidad.",
+          "start": 376,
+          "end": 533,
+          "startLine": 5,
+          "endLine": 5,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "1af99bd781cfc6d4e82fa4a2cdf1d8f5b974fa5f38662a48a82a1ae32a3a3e3c",
+      "sourcesHash": "1846b67a7b27bfb736cb70ac441828a85c5c0f97b2b9e71001b03f991d3156f0",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "id": "5a024d15db5074837d1621a4aa1e05f4166cd074839cadc5f0297204fe278215",
+      "fixture": "neural-review-challenge-v1",
+      "question": "¿Si registro mi entrada sin internet, se enviará al reconectar?",
+      "reviewType": "alternate_excerpt_requires_review",
+      "engineReason": "bounded_evidence_checks_passed",
+      "actual": {
+        "url": "https://garciloga.com/guias/modo-sin-conexion",
+        "title": "Qué pasa si me quedo sin conexión · Garciloga",
+        "pageHash": "7708832e3ae52c4e359be29672389461c1e4463a94a5025f064bc7d4c42e11ae",
+        "text": "Registra tu entrada, descansos y salida como siempre. Si no hay red, la marca se guarda en este dispositivo y se envía al reconectar. Si tu empresa exige QR y ubicación, esas validaciones se revisan al sincronizar.",
+        "start": 1100,
+        "end": 1314,
+        "startLine": 10,
+        "endLine": 10,
+        "location": "public_excerpt"
+      },
+      "expected": [
+        {
+          "faqIndex": 0,
+          "question": "¿Puedo checar entrada sin internet?",
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "title": "Qué pasa si me quedo sin conexión · Garciloga",
+          "pageHash": "7708832e3ae52c4e359be29672389461c1e4463a94a5025f064bc7d4c42e11ae",
+          "text": "Sí. Si te quedas sin conexión, Asistencia guarda tu marca en este dispositivo y la envía en cuanto vuelvas a estar en línea.",
+          "start": 170,
+          "end": 294,
+          "startLine": 4,
+          "endLine": 4,
+          "location": "public_excerpt"
+        },
+        {
+          "faqIndex": 1,
+          "question": "¿Qué pasa con mis marcas sin conexión?",
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "title": "Qué pasa si me quedo sin conexión · Garciloga",
+          "pageHash": "7708832e3ae52c4e359be29672389461c1e4463a94a5025f064bc7d4c42e11ae",
+          "text": "Al reconectar se sincronizan y verás «Marcas sin conexión sincronizadas». Si alguna se rechaza, la pantalla te lo indica; las entradas provisionales quedan pendientes de revisión de Recursos Humanos.",
+          "start": 334,
+          "end": 533,
+          "startLine": 5,
+          "endLine": 5,
+          "location": "public_excerpt"
+        }
+      ],
+      "answerHash": "f3b4ed0788337dd2e199cafd9960e640f19c1a582f5201a261dd86438337fab8",
+      "sourcesHash": "eee528cef73561f12c59d913958cbd9dab80dba1353ac4d03c2b9be88f47be71",
+      "expectedIsAnnotationNotModelOutput": true,
+      "reviewStatus": "pending",
+      "ownerReviewRequired": true,
+      "liveWebsiteVerified": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    }
+  ],
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "limitation": "Review packet only. Literal repository evidence is not semantic approval, live-site verification or automatic knowledge publication.",
+  "inputs": [
+    {
+      "path": "docs/nara/neural-challenge-v1.json",
+      "sha256": "9e2272d3c5a7a8ecad110a2b5128e8c351d8703747ed166b2ee4d70ad85aa4af"
+    },
+    {
+      "path": "docs/nara/neural-review-challenge-v1.json",
+      "sha256": "06c6ad32cacf68ad724b256b4267b0061e849979ac9438ffc027be5cfd6dcd48"
+    },
+    {
+      "path": "docs/nara/neural-faq-transfer-v1.json",
+      "sha256": "0ff072b23671fc890b06154a95e4a756761425af5b42cccfe38cf0a7b4a8584d"
+    }
+  ],
+  "implementationHashes": {
+    "scripts/lib/nara-coverage-audit.mjs": "5e2ab43e7a1127a7744d4e6d6e18ef707526931d15e4231243b708a51a887c52",
+    "scripts/lib/nara-excerpt-review.mjs": "e89e8fd90901a1679f7a1f497297532ee36b50471dbf09b3183bc16311af9a6d",
+    "lib/nara/neural-faq-rescue.mjs": "c73c743672109f3cf70533907d3674e2d54d4142d24818f037400a866fefb550",
+    "lib/nara/faq-field-equivalence.mjs": "02cdb7c2f69b54d695722337e841c2d5baba611468743d09f2c5ff6bb1eb1b80",
+    "lib/nara/faq-evaluation-evidence.mjs": "65bfb6267720e3c5c26159867a117842e130d577991a79e195fc317beb24d13d",
+    "lib/nara/faq-pair-ranker.mjs": "0097571b101d22fd6cd4cd6735bd0c84f481725185fb0376d555a0e9cc8dc2a9",
+    "lib/nara/faq-pair-features.mjs": "ec53e8acfd19f7e0fa477d57fb955a0d16d8a616352e3522a685c5dc34dfba54"
+  },
+  "implementationHash": "e89e8fd90901a1679f7a1f497297532ee36b50471dbf09b3183bc16311af9a6d"
+}

@@ -269,3 +269,13 @@ no supera el criterio de aceptación para la pregunta pendiente ni aporta respue
 Se conserva 23/24, 12/12 y 6/6, una abstención y nueve extractos pendientes.
 El modelo no se promueve ni cambia el runtime. Ver
 [NARA_FAQ_PAIR_RANKER_20261116.md](NARA_FAQ_PAIR_RANKER_20261116.md).
+
+## Consultas de cantidad v2
+
+Separar la forma cuantitativa del tema y exigir límites explícitos recupera la
+última abstención conocida: 24/24, 12/12 y 6/6 fuentes esperadas; 18, 9 y 6
+coincidencias de FAQ. Permanecen nueve extractos por revisar. Pesos y validación
+neuronales no cambian; se conserva el comportamiento activo. La captura web volvió
+a fallar con conexión rechazada desde el entorno. La guía describe el formulario
+de 15 minutos a 12 horas; la prevalidación API usa otro mínimo y queda documentada.
+Ver [NARA_QUANTITY_SCHEMA_20261116.md](NARA_QUANTITY_SCHEMA_20261116.md).
