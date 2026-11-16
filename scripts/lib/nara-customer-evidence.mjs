@@ -80,6 +80,6 @@ const csvCell=value=>{
 };
 export function reviewCsv(rows){
  const fields=['id','categoryId','question','retrievalStatus','sourceUrl','sourceIntegrity',
-  'reviewPriority','riskFlags','candidateExcerpt','humanAnswerLabel','humanSourceLabel','reviewed'];
+  'reviewPriority','riskFlags','routeRuleId','candidateExcerpt','humanAnswerLabel','humanSourceLabel','reviewed'];
  return [fields.join(','),...rows.map(r=>fields.map(k=>csvCell(r[k])).join(','))].join('\n')+'\n';
 }
