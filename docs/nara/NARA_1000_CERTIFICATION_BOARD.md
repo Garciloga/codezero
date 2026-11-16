@@ -1,0 +1,84 @@
+# Tablero de certificación de las 1,000 preguntas
+
+**Corte:** 2026-11-16 · PR #722, borrador · Resultado de revisión independiente: **0 / 1,000**.
+
+Este tablero representa la cola de calidad, no una certificación del producto. Las respuestas candidatas deben contrastarse con la función real y las guías publicadas; las abstenciones también necesitan dictamen independiente.
+
+## Resumen
+
+| Estado provisional | Cantidad |
+|---|---:|
+| Extractos candidatos no aprobados | 37 |
+| Alcance privado/bloqueado por filtro | 3 |
+| Flujo comercial o interno a revisar | 80 |
+| Abstención con pistas léxicas de guías | 172 |
+| Sin guía pública claramente relacionada | 708 |
+| **Total** | **1,000** |
+| **Certificados por revisión independiente** | **0** |
+
+## Cobertura por categoría
+
+| # | Tema | Candidatas | Abstenciones | Dictámenes certificados |
+|---:|---|---:|---:|---:|
+| 1 | Descubrimiento y propuesta de valor | 0 | 20 | 0 |
+| 2 | Registro y activación | 0 | 20 | 0 |
+| 3 | Inicio de sesión y recuperación | 2 | 18 | 0 |
+| 4 | Cuenta personal y perfil | 1 | 19 | 0 |
+| 5 | Navegación y espacios de trabajo | 0 | 20 | 0 |
+| 6 | Creación de organizaciones | 0 | 20 | 0 |
+| 7 | Configuración de empresa y sucursales | 0 | 20 | 0 |
+| 8 | Invitaciones y alta de empleados | 0 | 20 | 0 |
+| 9 | Roles y permisos | 1 | 19 | 0 |
+| 10 | Directorio, departamentos y equipos | 0 | 20 | 0 |
+| 11 | Expediente del empleado | 0 | 20 | 0 |
+| 12 | Contratos laborales | 0 | 20 | 0 |
+| 13 | Documentos y archivos | 3 | 17 | 0 |
+| 14 | Experiencia Pocket | 0 | 20 | 0 |
+| 15 | Registro de asistencia: Clock In y Clock Out | 3 | 17 | 0 |
+| 16 | Turnos, horarios y jornadas | 0 | 20 | 0 |
+| 17 | Pausas, comidas y descansos | 1 | 19 | 0 |
+| 18 | Control de presencia: GPS y QR | 2 | 18 | 0 |
+| 19 | Trabajo remoto y conectividad | 2 | 18 | 0 |
+| 20 | Horas extra y solicitudes | 5 | 15 | 0 |
+| 21 | Alertas y seguimiento del tiempo | 0 | 20 | 0 |
+| 22 | Aprobaciones y responsables | 0 | 20 | 0 |
+| 23 | Solicitudes de vacaciones | 1 | 19 | 0 |
+| 24 | Políticas de vacaciones y beneficios | 2 | 18 | 0 |
+| 25 | Saldos, acumulación y vencimientos | 0 | 20 | 0 |
+| 26 | Incapacidades, permisos y ausencias especiales | 2 | 18 | 0 |
+| 27 | Festivos y calendarios laborales | 1 | 19 | 0 |
+| 28 | Coordinación entre ausencias y asistencia | 0 | 20 | 0 |
+| 29 | Reportes de asistencia y control horario | 0 | 20 | 0 |
+| 30 | Formación y catálogo de cursos | 0 | 20 | 0 |
+| 31 | Formación por puesto y rutas de aprendizaje | 0 | 20 | 0 |
+| 32 | Habilidades y competencias | 0 | 20 | 0 |
+| 33 | Evaluaciones y evidencia de aprendizaje | 1 | 19 | 0 |
+| 34 | Prisma y decisiones basadas en evidencia | 0 | 20 | 0 |
+| 35 | Garciloga Talent | 0 | 20 | 0 |
+| 36 | Harkat: prospectos y oportunidades | 0 | 20 | 0 |
+| 37 | Harkat: clientes y gestión comercial | 0 | 20 | 0 |
+| 38 | Centro de comunicaciones y campañas masivas | 0 | 20 | 0 |
+| 39 | Correos, plantillas y entregabilidad | 0 | 20 | 0 |
+| 40 | Nara: asistente, conocimiento y límites | 1 | 19 | 0 |
+| 41 | Paneles, indicadores y analítica | 0 | 20 | 0 |
+| 42 | Notificaciones, solicitudes e inbox | 2 | 18 | 0 |
+| 43 | Android, móvil y accesibilidad | 0 | 20 | 0 |
+| 44 | Idiomas, monedas y operación internacional | 0 | 20 | 0 |
+| 45 | Integraciones, importaciones y exportaciones | 1 | 19 | 0 |
+| 46 | Seguridad, privacidad y control de datos | 1 | 19 | 0 |
+| 47 | Planes, precios y funciones incluidas | 3 | 17 | 0 |
+| 48 | Pagos, facturación y suscripciones | 1 | 19 | 0 |
+| 49 | Soporte, errores y resolución de problemas | 1 | 19 | 0 |
+| 50 | Implementación, migración y salida del servicio | 0 | 20 | 0 |
+
+## Prioridad de revisión
+
+Las categorías de privacidad (46), planes y precios (47), pagos (48), Time Tracking (15–22), Time Off (23–29), Nara (40) y comunicaciones/Harkat (36–39) requieren comprobar permisos, exactitud y disponibilidad antes de publicar instrucciones.
+
+**Pruebas de desarrollo disponibles:** 134 regresiones, 24 casos de challenge, 8 negativas; el conjunto de 29 paráfrasis mostró baja generalización. Estas pruebas se analizaron mediante evaluador JavaScript aislado, NO la suite Node/CI en checkout.
+
+**Bloqueadores:** pruebas completas con resultado positivo; verificación HTTP/sitemap de 61 guías; decisión sobre 37 respuestas candidatas; clasificación y revisión de 963 abstenciones; dos revisiones independientes por consulta; aprobación final del propietario.
+
+El control automático está en `scripts/nara-customer-certification-gate.mjs`; el protocolo y las reglas de aceptación están en `docs/nara/NARA_1000_CERTIFICATION_PROTOCOL.md`.
+
+**Estado de liberación:** NO GO. Sin merge ni despliegue.
