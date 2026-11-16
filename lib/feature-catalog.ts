@@ -73,8 +73,8 @@ export const FEATURE_CATALOG:readonly FeatureSpec[]=[
  feature('workforce.clockin.record','workforce','time_tracking','Clock In','Registrar entradas, descansos y salidas.','/asistencia','personal','company_contract','time_tracking'),
  feature('workforce.timecards.review','workforce','time_tracking','Time Tracking del equipo','Revisar registros y anomalías autorizadas.','/asistencia/equipo','team','company_contract','time_tracking',['workforce.clockin.record']),
  feature('workforce.schedule.configure','workforce','time_tracking','Horarios y políticas','Configurar turnos y políticas según permisos.','/asistencia/configuracion','organization','company_contract','time_tracking',['workforce.clockin.record']),
- feature('workforce.timeoff.manage','workforce','time_off','Time Off','Gestionar ausencias y aprobaciones empresariales. ',null,'organization','unassigned',null,[],'planned'),
- feature('workforce.documents.manage','workforce','documents','Documentos laborales','Administrar documentación laboral de manera protegida.',null,'organization','unassigned',null,[],'planned'),
+ feature('workforce.timeoff.manage','workforce','time_off','Time Off','Gestionar ausencias y aprobaciones empresariales.','/time-off','organization','unassigned'),
+ feature('workforce.documents.manage','workforce','documents','Documentos laborales','Administrar documentación laboral de manera protegida.','/documentos','organization','unassigned'),
  // BI
  feature('intelligence.analytics.open','intelligence','analytics','Centro de análisis','Consultar indicadores sujetos a permisos.','/analytics','personal','existing_plan'),
  feature('intelligence.learning_roi.view','intelligence','learning_roi','Learning ROI','Consultar análisis de impacto con evidencia trazable.','/teams/:organizationId/impact','organization','company_contract'),
