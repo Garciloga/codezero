@@ -188,7 +188,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo marco mis avisos como leídos?',a:'En «Tareas y avisos» usa «Marcar leído» en un aviso o «Marcar todo como leído» para todos.'},
    {q:'¿Cómo quito o apago las notificaciones?',a:'En Ajustes › «Preferencias de avisos» desmarca los tipos que prefieras silenciar y pulsa «Guardar preferencias».'},
    {q:'¿Cómo dejo de recibir ciertos avisos?',a:'En Ajustes › «Preferencias de avisos» desmarca los tipos que quieras silenciar y pulsa «Guardar preferencias».'},
-   {q:'¿Cómo dejo de recibir correos de Garciloga?',a:'Para activar o desactivar los correos automáticos, en Ajustes, en «Correos automáticos», marca «Quiero recibir correos automáticos», elige los tipos y pulsa «Guardar correos».'},
+   {q:'¿Cómo activo o desactivo los correos automáticos?',a:'Para activar o desactivar los correos automáticos, en Ajustes, en «Correos automáticos», marca «Quiero recibir correos automáticos», elige los tipos y pulsa «Guardar correos».'},
    {q:'¿Los correos de seguridad se pueden desactivar?',a:'No dependen de estas preferencias: los correos de seguridad y recuperación de cuenta son independientes.'}
   ],
   sections:[
@@ -253,5 +253,26 @@ export const employeeGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Opciones',paragraphs:['Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema.','Para dudas sobre políticas de tu empresa (saldos de vacaciones, aprobadores, horarios), contacta a Recursos Humanos de tu empresa: Garciloga no define esas reglas.']}
-  ]}
+  ]},
+ {slug:'darse-de-baja-de-correos',audience:'empleado',title:'Cómo dejar de recibir correos comerciales de Garciloga',
+  summary:'Cancela la suscripción a novedades y mensajes promocionales sin cerrar tu cuenta.',
+  keywords:['baja de correos','cancelar suscripción','novedades','correos promocionales','preferencias de contacto'],
+  faqs:[
+   {q:'¿Cómo dejo de recibir correos de novedades de Garciloga?',a:'Abre el enlace de baja del correo y pulsa «Cancelar suscripción» en «Comunicaciones por correo».'},
+   {q:'¿Cancelar la suscripción cierra mi cuenta?',a:'No. Esta acción no cancela tu cuenta ni los avisos operativos necesarios.'},
+   {q:'¿Seguiré recibiendo avisos de mi servicio?',a:'Las notificaciones estrictamente relacionadas con un servicio activo se gestionan por separado.'},
+   {q:'¿Cómo confirmo que me di de baja?',a:'Verás que tu solicitud de baja quedó registrada y que no recibirás más campañas de novedades ni mensajes promocionales en esa dirección.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el enlace de baja de un correo de Garciloga.','Pulsa «Cancelar suscripción».']}]},
+ {slug:'opinion-trimestral',audience:'empleado',title:'Cómo responder la evaluación trimestral de experiencia',
+  summary:'Califica tu experiencia con Garciloga y retira tu respuesta si lo deseas.',
+  keywords:['encuesta','opinión','CSAT','NPS','evaluación trimestral','experiencia del cliente'],
+  faqs:[
+   {q:'¿Cómo doy mi opinión sobre Garciloga?',a:'En «Tu opinión sobre Garciloga» elige una calificación del 1 al 5 y otra del 0 al 10, acepta el uso agregado y pulsa «Enviar mi opinión».'},
+   {q:'¿Es obligatorio responder la encuesta?',a:'No. La participación es opcional y no afecta tu acceso a Garciloga.'},
+   {q:'¿Cómo retiro mi respuesta?',a:'Pulsa «Retirar mi respuesta de este trimestre».'},
+   {q:'¿Qué datos guarda la encuesta?',a:'Tus dos calificaciones, tu usuario, la empresa seleccionada, la fecha y tu aceptación; no solicita comentarios libres ni datos de contacto.'},
+   {q:'¿Puedo responder más de una vez por trimestre?',a:'No. Si ya existe una respuesta de este trimestre puedes retirarla.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre la evaluación trimestral de experiencia.','Elige tus calificaciones y acepta el registro.','Pulsa «Enviar mi opinión».']}]}
 ];

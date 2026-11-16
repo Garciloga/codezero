@@ -127,5 +127,16 @@ export const adminGuides:UsageGuide[]=[
   sections:[
    {heading:'Pasos para una solicitud',steps:['Abre «Mis solicitudes de privacidad».','Elige el tipo de solicitud y describe tu caso.','Pulsa «Enviar solicitud de privacidad» y da seguimiento en Soporte.']},
    {heading:'Importante',paragraphs:['No compartas contraseñas ni documentos de identidad en una solicitud. Las exportaciones incluyen solo lo que tu rol tiene permiso de ver.']}
-  ]}
+  ]},
+ {slug:'organizacion-gratuita',audience:'administrador',title:'Cómo administrar mi organización gratuita',
+  summary:'Invita hasta 5 personas sin costo, revisa tus lugares y decide cuándo mejorar el plan.',
+  keywords:['organización gratuita','plan gratis','invitar empleados gratis','cupo gratuito','mejorar mi organización'],
+  faqs:[
+   {q:'¿Cuál es el cupo gratuito de empleados de la organización gratuita?',a:'Hasta 5 empleados sin costo; el responsable no cuenta dentro de esos cinco.'},
+   {q:'¿Cómo invito a alguien a mi organización gratuita?',a:'Escribe su correo y pulsa «Crear invitación gratuita»; comparte el enlace con la persona. Las invitaciones expiran en siete días.'},
+   {q:'¿Cómo libero un lugar del cupo gratuito?',a:'Usa «Revocar invitación» en las pendientes o «Retirar» a un empleado.'},
+   {q:'¿Cómo mejoro mi organización a un plan de pago?',a:'Pulsa «Mejorar mi organización» o «Conocer planes empresariales». La organización sigue gratuita hasta que se confirme el pago.'},
+   {q:'¿Qué incluye la operación básica gratuita?',a:'Incluye sin costo el registro de asistencia y Time Off desde «Abrir Clock In · Time Tracking · Time Off».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Mis organizaciones gratuitas».','Crea una invitación gratuita con el correo de la persona.','Comparte el enlace y revisa «Cupo gratuito».']}]}
 ];

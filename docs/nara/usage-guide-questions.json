@@ -158,7 +158,10 @@
   },
   {
    "question": "¿Cómo dejo de recibir correos de Garciloga?",
-   "guide": "notificaciones-y-avisos"
+   "guide": "notificaciones-y-avisos",
+   "alsoAccept": [
+    "darse-de-baja-de-correos"
+   ]
   },
   {
    "question": "¿Cómo instalo la app en android?",
@@ -543,6 +546,57 @@
   {
    "question": "¿Nara aprende de lo que le pregunto?",
    "guide": "preguntarle-a-nara"
+  },
+  {
+   "question": "¿Cómo me inscribo a un taller?",
+   "guide": "talleres-guiados"
+  },
+  {
+   "question": "¿Hasta cuándo puedo entregar el ejercicio de un taller?",
+   "guide": "talleres-guiados"
+  },
+  {
+   "question": "¿Dónde están los casos para practicar?",
+   "guide": "casos-semanales"
+  },
+  {
+   "question": "¿Los laboratorios usan datos reales?",
+   "guide": "laboratorios-de-herramientas"
+  },
+  {
+   "question": "¿Qué es ProjectProof?",
+   "guide": "project-proof"
+  },
+  {
+   "question": "¿Cómo practico una decisión de liderazgo?",
+   "guide": "liderazgo-y-procesos"
+  },
+  {
+   "question": "¿Qué es el complemento técnico?",
+   "guide": "complemento-tecnico"
+  },
+  {
+   "question": "¿Qué es la suite de desarrollo integral?",
+   "guide": "suite-de-desarrollo"
+  },
+  {
+   "question": "¿Cómo dejo de recibir correos de novedades de Garciloga?",
+   "guide": "darse-de-baja-de-correos"
+  },
+  {
+   "question": "¿Cómo respondo la evaluación trimestral de experiencia?",
+   "guide": "opinion-trimestral"
+  },
+  {
+   "question": "¿Cuántas personas puedo invitar en la organización gratuita?",
+   "guide": "organizacion-gratuita",
+   "alsoAccept": [
+    "invitar-personas"
+   ]
+  },
+  {
+   "question": "¿Cómo invito a alguien a mi organización gratuita?",
+   "guide": "organizacion-gratuita"
   }
  ],
  "mustAbstain": [
