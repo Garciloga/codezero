@@ -185,3 +185,13 @@ guías, 2.724 pares y 6.880 pasos. Su hash de pesos es
 La evaluación actual mantiene 67/67 paráfrasis y 134/134 preguntas con guard.
 Sigue bloqueado para producción. El selector experimental continúa separado y
 rechazado; los resultados actuales están en `selector-candidate-evidence.json`.
+
+## Prototipo de recuperación con FAQ
+
+Una revisión posterior conserva respuestas existentes y exige acuerdo de la red
+con una FAQ literal para proponer recuperaciones de abstenciones. Obtiene 12/24
+frente a 9/24, conserva 134/134 y no añade errores en esas muestras. Sigue sin
+integrarse al runtime: la calidad completa falla por tres errores heredados y
+nueve abstenciones. Las correcciones de etiquetas de BI de Claude cambiaron la
+procedencia del corpus; el reentrenamiento confirmó pesos de referencia idénticos.
+Ver [NARA_NEURAL_FAQ_RESCUE_20261116.md](NARA_NEURAL_FAQ_RESCUE_20261116.md).

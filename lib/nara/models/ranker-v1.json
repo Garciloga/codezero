@@ -251,7 +251,7 @@
   "provenance": {
     "dataset": "reviewed-public-usage-guides-in-repository",
     "liveWebsiteVerified": false,
-    "corpusHash": "a5d9c9af777e741c5bec6c105b7b0b1003ba8dd6a1deed6e521527912844b1a2",
+    "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
     "sources": [
       {
         "url": "https://garciloga.com/guias/analitica-orbit",
@@ -495,7 +495,7 @@
       },
       {
         "url": "https://garciloga.com/guias/tablero-ejecutivo-bi",
-        "sha256": "f1360b91461acb0aefc8873e4fff8b8e074220dd76c831c9f5963d221fe9cafa"
+        "sha256": "54c3ff40612f5c950ddd2b18e650ee38462e91136374eed6bbc20bd2cbbdecef"
       }
     ],
     "trainQueryHashes": [

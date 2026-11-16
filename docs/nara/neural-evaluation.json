@@ -1,7 +1,7 @@
 {
   "model": "garciloga-neural-ranker-v1",
   "weightsHash": "2451b4a46a50b76c8f5b7931282f0aa50f97ce5eafe6eb678c8c14116e3e7ba2",
-  "corpusHash": "a5d9c9af777e741c5bec6c105b7b0b1003ba8dd6a1deed6e521527912844b1a2",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
   "liveWebsiteVerified": false,
   "excludedLiteralOrTrainingQueries": 67,
   "heldout": {
@@ -54,5 +54,5 @@
   },
   "limitation": "Mismos productos y guías; corpus local revisado. No mide calidad de producción ni comprensión general.",
   "passed": true,
-  "corpusRefreshReason": "Tutor IA withdrawn in e1336dc1; 61 guides, no live-site certification or activation"
+  "corpusRefreshReason": "BI wording labels corrected in a6128242; retraining reproduces identical reference weights; metadata reflects current content."
 }
