@@ -206,3 +206,11 @@ conservan literalmente texto y fuentes. Una muestra adicional de desarrollo logr
 general. Ambas puertas de calidad completa siguen en FAIL. No cambia pesos ni
 runtime. Ver [revisión y limitaciones](NARA_ANSWER_EVIDENCE_REVIEW_20261116.md) y
 [evidencia reproducible](answer-review-evidence.json).
+
+## Recuperación normalizada posterior
+
+El experimento offline conserva las respuestas del revisor y recupera tres
+abstenciones adicionales: 18/24, cero citas o FAQ incorrectas observadas y seis
+abstenciones. Conserva 10/12 y 134/134; un conjunto nuevo congelado logra 3/6.
+No cambia pesos ni runtime; calidad completa sigue en FAIL. Ver
+[NARA_NORMALIZED_FAQ_20261116.md](NARA_NORMALIZED_FAQ_20261116.md).
