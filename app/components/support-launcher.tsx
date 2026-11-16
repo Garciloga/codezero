@@ -11,9 +11,16 @@ import {supportLauncherCopy as copy} from '../../lib/localization/support-launch
 
 /** One launcher outside the animated shell. Never creates tickets on opening. */
 const TOUCH_MOBILE_QUERY = '(max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px))';
-export default function SupportLauncher({contact, authenticated}:{contact:SupportContact; authenticated:boolean}) {
+const NARA_KNOWLEDGE_COPY={
+  es:{title:'Pregúntale a Nara',detail:'Respuesta inmediata con su fuente, sin abrir un ticket'},
+  en:{title:'Ask Nara',detail:'Instant answer with its source, no ticket needed'},
+  pt:{title:'Pergunte à Nara',detail:'Resposta imediata com a fonte, sem abrir chamado'},
+  fr:{title:'Demandez à Nara',detail:'Réponse immédiate avec sa source, sans ticket'}
+} as const;
+export default function SupportLauncher({contact, authenticated, naraKnowledge=false}:{contact:SupportContact; authenticated:boolean; naraKnowledge?:boolean}) {
   const {locale}=useLanguage();
   const words=copy[locale]??copy.es;
+  const naraWords=NARA_KNOWLEDGE_COPY[locale as keyof typeof NARA_KNOWLEDGE_COPY]??NARA_KNOWLEDGE_COPY.es;
   // Keep the Nara launcher hidden until its explicit release flag is enabled.
   const naraEnabled=process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
   const path=usePathname();
@@ -103,12 +110,18 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       <p className="gx-support-intro" id="garciloga-support-intro">{words.intro}</p>
       <nav aria-label={words.title}>
         <div className="gx-support-main-actions">
+          {/* Nara answers first, next to the human channels, so common questions do not become tickets. */}
+          {naraKnowledge && <Link prefetch={false} href="/help#nara-conocimiento" className="gx-support-action gx-support-action-primary gx-support-action-nara" onClick={close}>
+            <span className="gx-support-action-icon" aria-hidden="true">✦</span>
+            <span className="gx-support-action-copy"><strong>{naraWords.title}</strong><small>{naraWords.detail}</small></span>
+            <span className="gx-support-action-arrow" aria-hidden="true">→</span>
+          </Link>}
           {naraEnabled && <Link prefetch={false} href="/help#nara" className="gx-support-action" onClick={close}>
             <span className="gx-support-action-icon" aria-hidden="true">✦</span>
             <span className="gx-support-action-copy"><strong>Nara</strong><small>{({es:'Asistente de ayuda guiada',en:'Guided support assistant',pt:'Assistente de suporte guiado',fr:'Assistante de support guidée'} as const)[locale] ?? 'Asistente de ayuda guiada'}</small></span>
             <span className="gx-support-action-arrow" aria-hidden="true">→</span>
           </Link>}
-          <Link prefetch={false} href={authenticated?'/help/tickets':'/login?next=%2Fhelp%2Ftickets'} className="gx-support-action gx-support-action-primary" onClick={close}>
+          <Link prefetch={false} href={authenticated?'/help/tickets':'/login?next=%2Fhelp%2Ftickets'} className={naraKnowledge?'gx-support-action':'gx-support-action gx-support-action-primary'} onClick={close}>
             <span className="gx-support-action-icon"><SupportIcon kind="ticket"/></span>
             <span className="gx-support-action-copy"><strong>{words.ticket}</strong><small>{words.ticketDetail}</small></span>
             <span className="gx-support-action-arrow" aria-hidden="true">→</span>

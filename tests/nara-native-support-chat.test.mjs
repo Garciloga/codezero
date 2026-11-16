@@ -39,3 +39,16 @@ test('the chat only calls the cited-excerpt API and keeps history in memory',()=
   assert.match(read('app/nara/conocimiento/page.tsx'),/<NaraKnowledgeChat authenticated compact\/>/);
   assert.equal(existsSync(new URL('../app/nara/conocimiento/client.tsx',import.meta.url)),false);
 });
+
+test('the support launcher offers Nara first, next to WhatsApp and email',()=>{
+  const launcher=read('app/components/support-launcher.tsx');
+  const nara=launcher.indexOf('href="/help#nara-conocimiento"');
+  assert.ok(nara>0,'Nara entry exists');
+  assert.ok(nara<launcher.indexOf("'/help/tickets':'/login?next=%2Fhelp%2Ftickets'"),'Nara comes before creating a ticket');
+  assert.ok(nara<launcher.indexOf('href={contact.whatsappHref}')&&nara<launcher.indexOf('href={contact.emailHref}'));
+  assert.match(launcher,/\{naraKnowledge && <Link prefetch=\{false\} href="\/help#nara-conocimiento"/);
+  for(const lang of ['es:','en:','pt:','fr:'])assert.match(launcher,new RegExp(lang+"\\{title:"));
+  assert.match(read('app/layout.tsx'),/naraKnowledge=\{process\.env\.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'\}/);
+  // Before opening a ticket, the help center points to Nara.
+  assert.match(read('app/help/page.tsx'),/\{naraKnowledgeEnabled && <PublicLink className="btn" href="#nara-conocimiento">Pregúntale a Nara<\/PublicLink>\}/);
+});

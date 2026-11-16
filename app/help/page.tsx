@@ -171,8 +171,9 @@ export default async function HelpPage({ searchParams }: PageProps) {
 
       <section className="gds-block card">
         <h2>¿No encontraste la respuesta?</h2>
-        <p className="muted">El soporte está integrado dentro de Garciloga.</p>
+        <p className="muted">El soporte está integrado dentro de Garciloga.{naraKnowledgeEnabled ? " Antes de abrir un ticket, pregúntale a Nara: responde al momento con la página de Garciloga que lo explica." : ""}</p>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+          {naraKnowledgeEnabled && <PublicLink className="btn" href="#nara-conocimiento">Pregúntale a Nara</PublicLink>}
           {user ? (
             <>
               <PublicLink className="btn" href={"/help/tickets"+(query ? "?q="+encodeURIComponent(query) : "")}>Abrir ticket</PublicLink>
