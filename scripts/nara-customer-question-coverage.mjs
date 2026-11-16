@@ -53,7 +53,8 @@ const evidenceCount=results.filter(r=>r.retrievalStatus==='grounded_excerpt').le
 const integrityProblems=results.filter(r=>!['verbatim_source_match','not_applicable'].includes(r.sourceIntegrity));
 const routedCases=results.filter(row=>row.routeRuleId!==null);
 const report={
- schemaVersion:4,generatedBy:'nara-customer-question-coverage',
+ schemaVersion:5,generatedBy:'nara-customer-question-coverage',
+ commit:process.env.GITHUB_SHA??null,
  basis:'local public guide source code, NOT live garciloga.com',
  interpretation:'A source match is not a correct answer. All 1000 questions require human evaluation.',
  total:results.length,evidenceCandidates:evidenceCount,
