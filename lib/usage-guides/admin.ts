@@ -148,5 +148,17 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Por qué no aparecen indicadores?',a:'Si los indicadores reales no están disponibles, el tablero lo indica y no los sustituye por cifras simuladas; muestra un código de diagnóstico para Soporte.'},
    {q:'¿Cómo filtro el tablero?',a:'Elige tus filtros y pulsa «Aplicar filtros». Los cortes desactualizados se marcan como tales.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]}
+  sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]},
+ {slug:'seguimiento-de-prospectos-por-correo',audience:'administrador',title:'Cómo avanza el pipeline de prospectos después de un correo',
+  summary:'Distingue un envío confirmado de una respuesta humana y consulta el avance comercial sin confundir entrega con contacto.',
+  keywords:['pipeline de prospectos','intentando contactar','contactado','correo enviado','respuesta humana','Harkat','Centro de comunicaciones'],
+  faqs:[
+   {q:'¿Cómo cambia el pipeline después de enviar un correo a un prospecto?',a:'Con la integración habilitada, un envío confirmado por el proveedor cambia Prospecto a Intentando contactar. Preparar o encolar un correo no cambia la etapa.'},
+   {q:'¿Cuándo pasa un prospecto a Contactado?',a:'Cuando el lector de correo autorizado verifica una respuesta humana del mismo remitente e hilo. Un correo entregado, abierto o con un clic no basta para marcar Contactado.'},
+   {q:'¿Un correo fallido marca al prospecto como Perdido?',a:'No. Los fallos, rebotes y bloqueos de correo se registran en la entrega y conservan sus controles; no convierten automáticamente una oportunidad en Perdido.'},
+   {q:'¿Un nuevo envío cambia una oportunidad que ya está en Propuesta?',a:'No. Las etapas Calificado, Demostración, Propuesta, Negociación, seguimiento, pausa y cierre se conservan; la automatización no las retrocede ni cierra ventas.'},
+   {q:'¿Dónde reviso la trazabilidad del cambio de etapa?',a:'El propietario de Garciloga consulta Harkat, su pipeline y las actividades de la cuenta. La actividad indica la etapa anterior, la nueva y la evidencia de envío o respuesta; el Centro de comunicaciones es privado del propietario.'}
+  ],
+  sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]}
+
 ];

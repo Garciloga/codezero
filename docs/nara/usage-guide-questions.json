@@ -548,6 +548,14 @@
   {
    "question": "¿Cómo sé si los datos del tablero son reales o simulados?",
    "guide": "tablero-ejecutivo-bi"
+  },
+  {
+   "question": "¿Cómo cambia el pipeline después de enviar un correo a un prospecto?",
+   "guide": "seguimiento-de-prospectos-por-correo"
+  },
+  {
+   "question": "¿Cuándo pasa un prospecto a Contactado?",
+   "guide": "seguimiento-de-prospectos-por-correo"
   }
  ],
  "mustAbstain": [
