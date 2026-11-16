@@ -306,7 +306,7 @@ export default function NativeSiteKnowledgeAdmin(){
         <p>Sitemap: <strong>{diagnostic.sitemap.trusted?
           diagnostic.sitemap.publicUrlsFound+' URLs públicas detectadas':
           'No verificado'}</strong>.
-          Biblioteca QA: <strong>{diagnostic.qaStorageApproved?'Aprobada':'Sin confirmar'}</strong>.
+          Almacenamiento aprobado: <strong>{diagnostic.qaStorageApproved?'Sí':'Sin confirmar'}</strong>.
         </p>
         <p>{diagnostic.recommendedNextStep==='sync_sitemap'?
           'Puedes revisar el siguiente lote de páginas del sitemap.':

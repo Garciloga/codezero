@@ -218,7 +218,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <VivoShell pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
         <GlassEffects/>
         <MobileViewport/>
-        <SupportLauncher contact={supportContact()} authenticated={Boolean(user)}/>
+        <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} naraKnowledge={process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>
       </LanguageProvider>
       </body>
     </html>

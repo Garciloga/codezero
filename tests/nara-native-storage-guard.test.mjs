@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {approvedSiteLearningStorage,NARA_QA_SUPABASE_REF}
+import {approvedSiteLearningStorage,NARA_QA_SUPABASE_REF,NARA_PRODUCTION_SUPABASE_REF}
   from '../lib/nara/site-storage-guard.mjs';
 
 const qaUrl='https://'+NARA_QA_SUPABASE_REF+'.supabase.co';
@@ -13,10 +13,21 @@ test('explicitly configured Preview may learn only into QA',()=>{
  assert.equal(approvedSiteLearningStorage(base),true);
  assert.equal(approvedSiteLearningStorage({...base,VERCEL_ENV:'development'}),true);
 });
-test('production is never a learning target in the QA pilot',()=>{
+const prodUrl='https://'+NARA_PRODUCTION_SUPABASE_REF+'.supabase.co';
+const prod={...base,VERCEL_ENV:'production',NEXT_PUBLIC_SUPABASE_URL:prodUrl,GARCILOGA_NARA_SITE_BRAIN_PRODUCTION:'1'};
+test('production learns only into the production project with its explicit approval',()=>{
+ assert.equal(approvedSiteLearningStorage(prod),true);
+ // Without the separate production approval, production stays closed.
+ assert.equal(approvedSiteLearningStorage({...prod,GARCILOGA_NARA_SITE_BRAIN_PRODUCTION:undefined}),false);
+ assert.equal(approvedSiteLearningStorage({...prod,GARCILOGA_NARA_SITE_BRAIN_PRODUCTION:'true'}),false);
+ // Production never writes to QA, and Previews never write to production.
+ assert.equal(approvedSiteLearningStorage({...prod,NEXT_PUBLIC_SUPABASE_URL:qaUrl}),false);
  assert.equal(approvedSiteLearningStorage({...base,VERCEL_ENV:'production'}),false);
- assert.equal(approvedSiteLearningStorage({...base,
-   NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co'}),false);
+ assert.equal(approvedSiteLearningStorage({...base,NEXT_PUBLIC_SUPABASE_URL:prodUrl}),false);
+ assert.equal(approvedSiteLearningStorage({...base,NEXT_PUBLIC_SUPABASE_URL:prodUrl,GARCILOGA_NARA_SITE_BRAIN_PRODUCTION:'1'}),false);
+ // Substituted production hosts fail closed too.
+ assert.equal(approvedSiteLearningStorage({...prod,NEXT_PUBLIC_SUPABASE_URL:prodUrl+'.evil.example'}),false);
+ assert.equal(approvedSiteLearningStorage({...prod,GARCILOGA_NARA_SITE_BRAIN_ENABLED:'0'}),false);
 });
 test('feature flag, domain substitutions and invalid URLs fail closed',()=>{
  assert.equal(approvedSiteLearningStorage({...base,
