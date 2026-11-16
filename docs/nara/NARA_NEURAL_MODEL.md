@@ -223,3 +223,11 @@ conserva 3/6 de transferencia y 134/134 respuestas literalmente. No hay errores
 de cita/FAQ observados en esas muestras; quedan abstenciones y la calidad
 completa sigue en FAIL. No cambia pesos ni runtime. Ver
 [NARA_FAQ_INTENT_20261116.md](NARA_FAQ_INTENT_20261116.md).
+
+## Experimento de regularización no promovido
+
+Un candidato entrenado con variaciones parciales de vectores públicos logra
+99/236 en validación frente a 94/236, pero empeora la pérdida y no recupera ninguna
+respuesta adicional: conserva 21/24, 11/12 y 3/6. La puerta de promoción falla;
+no se sustituyen pesos ni runtime. Ambas recetas son reproducibles byte por byte.
+Ver [NARA_SELECTOR_REGULARIZATION_20261116.md](NARA_SELECTOR_REGULARIZATION_20261116.md).
