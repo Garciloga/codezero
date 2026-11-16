@@ -261,3 +261,64 @@ Las 133 candidatas requieren revisión semántica y las 867 abstenciones
 requieren clasificación humana: documentación faltante, dato privado,
 producto no disponible o consulta verdaderamente fuera de alcance.
 Sin pruebas Node, sitemap en vivo, QA autenticado, merge ni despliegue.
+
+## Bloque 5 — control de pertinencia y cola completa
+
+Además de verificar que una cita exista en una página, Nara ahora aplica
+un control conservador de tema/fuente (`lib/nara/evidence-topic-guard.mjs`).
+En la auditoría local de las 1,000 consultas había 14 extractos de guía
+literalmente auténticos pero claramente ajenos a la pregunta. Ejemplos:
+- Crear una cuenta respondido con crear una política Time Off (#21).
+- Registrar cuenta con correo personal respondido con una invitación (#22).
+- Cambiar nombre visible respondido con publicar un portafolio (#62).
+- Horario laboral respondido con crear una carpeta (#301).
+- Tamaño máximo de archivo sin ningún tamaño concreto (#243).
+
+Si se detecta un conflicto fuerte, se devuelve **sin evidencia** sin
+sustituirlo por otra fuente adivinada. `tests/nara-evidence-topic-guard.test.mjs`
+congela 14 errores detectados fuera del challenge y conserva consultas
+que sí son propias de la guía. No se ha demostrado que todos los
+extractos restantes respondan correctamente.
+
+### Auditoría provisional de las 1,000 preguntas
+
+| Clasificación de trabajo | Casos |
+|---|---:|
+| Extracto candidato: requiere validar respuesta y fuente | 119 |
+| Bloqueada por filtro de alcance de pregunta | 3 |
+| Posible flujo comercial/interno: revisar antes de documentar | 79 |
+| Abstención con palabras relacionadas a alguna guía pública | 138 |
+| Abstención sin guía pública claramente relacionada | 661 |
+| **Total** | **1,000** |
+
+Estos grupos son **etiquetas preliminares**, no datos de entrenamiento
+supervisados ni verificación de funcionalidades. Las coincidencias léxicas
+no se conectan al recuperador y no se muestran como fuentes a usuarios.
+
+Archivos: `scripts/lib/nara-customer-triage.mjs`,
+`tests/nara-customer-triage.test.mjs` y
+`docs/nara/customer-1000-triage-20261116.json` (las 1,000 filas).
+Al ejecutar `node scripts/nara-customer-question-coverage.mjs` en un
+checkout del repositorio se regeneran los reportes y las colas CSV/JSON
+en `.cache` sin alterar el producto.
+
+### Regresiones observadas en el evaluador aislado
+
+- 134/134 fuentes de la regresión existente.
+- 24/24 FAQ exactas del challenge de desarrollo (no ciego).
+- 8/8 preguntas negativas sin respuesta ni fuentes.
+- 119 extractos candidatos; 881 abstenciones.
+- 0 etiquetas de respuesta aprobadas por revisión independiente.
+
+**Limitaciones:** prueba JS aislada con adaptador simplificado de URL;
+no se ha ejecutado la suite Node del checkout, QA autenticado ni
+verificación de URLs del sitio publicado. Sin merge ni despliegue.
+
+### Siguiente puerta de calidad
+
+Revisar las 119 respuestas candidatas con el contenido de las
+pantallas reales; distinguir las 881 abstenciones por disponibilidad
+del módulo, documentación faltante o alcance privado antes de
+publicar nuevas guías. Congelar un conjunto nuevo de validación
+independiente: el challenge utilizado durante desarrollo no prueba
+generalización ni certificación de Nara.
