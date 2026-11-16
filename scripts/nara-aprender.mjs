@@ -15,6 +15,7 @@ import {resolve} from 'node:path';
 import {buildReport,clusterQuestions,proposeGuideCandidates,proposeSourceWeights,proposeSynonyms,MIN_REPORT_COUNT} from '../lib/nara/learning.mjs';
 import {LEARNED_SYNONYMS} from '../lib/nara/learned-lexicon.mjs';
 import {NARA_PRODUCTION_SUPABASE_REF,NARA_QA_SUPABASE_REF} from '../lib/nara/site-storage-guard.mjs';
+import {redactQuestionForMemory} from '../lib/nara/question-memory.mjs';
 
 const args=process.argv.slice(2);
 const flag=name=>args.find(a=>a.startsWith('--'+name+'='))?.slice(name.length+3);
@@ -35,8 +36,9 @@ async function readRemote(){
   }
   const {createClient}=await import('@supabase/supabase-js');
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
-  const questions=await db.from('nara_question_memory').select('question_text,times_asked').order('times_asked',{ascending:false}).limit(5000);
-  const votes=await db.from('nara_source_votes').select('source_url,vote_day,helpful_count,not_helpful_count').limit(20000);
+  const since=new Date(Date.now()-90*86400000).toISOString().slice(0,10);
+  const questions=await db.from('nara_question_memory').select('question_text,times_asked').gt('first_seen_on',since).order('times_asked',{ascending:false}).limit(5000);
+  const votes=await db.from('nara_source_votes').select('source_url,vote_day,helpful_count,not_helpful_count').gt('vote_day',since).limit(20000);
   if(questions.error||votes.error)throw Error('NARA_MEMORY_UNREADABLE (¿ya se aplicó la migración 20261116120000?)');
   let purged=null;
   if(args.includes('--purge')){
@@ -63,11 +65,20 @@ if(!pages){
   pagesSource='solo guías de uso (no hay snapshot; corre npm run nara:site:learn para uno completo)';
 }
 
-const clusters=clusterQuestions(data.questions);
+// Defense in depth for offline files and any records written before hardening.
+// Never copy raw input or arbitrary extra fields to the owner report.
+const safeQuestions=(Array.isArray(data.questions)?data.questions:[]).flatMap(row=>{
+  const redacted=redactQuestionForMemory(row?.question_text);
+  const count=Number(row?.times_asked);
+  return redacted.storable&&Number.isSafeInteger(count)&&count>0&&count<=1000000
+    ?[{question_text:redacted.text,times_asked:count}]:[];
+});
+const clusters=clusterQuestions(safeQuestions);
 const synonyms=proposeSynonyms(clusters,pages,{minCount,existing:LEARNED_SYNONYMS});
 const solved=new Set(synonyms.map(s=>s.example));
 const guides=proposeGuideCandidates(clusters,pages,{minCount,solved});
-const weights=proposeSourceWeights(data.votes);
+const publicSources=new Set(pages.map(page=>page.url));
+const weights=proposeSourceWeights(data.votes).filter(row=>publicSources.has(row.url));
 const generatedAt=new Date().toISOString();
 const report=buildReport({clusters,synonyms,guides,weights,meta:{
   generatedAt,pages:pages.length,pagesSource,questionRows:data.questions.length,minCount}});

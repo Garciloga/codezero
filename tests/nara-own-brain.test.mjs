@@ -192,7 +192,7 @@ test('self-knowledge is computed from the index, not from claims',()=>{
   assert.match(sabes.answer,/Todavía no tengo suficientes valoraciones/);
   const no=describeKnowledge('no_sabes',{index,feedback:summarizeFeedback([],{now:NOW}),gaps:[{text:'como apago las alertas',times:5}]});
   assert.match(no.answer,/datos de tu cuenta/);assert.match(no.answer,/1 de mis 4 páginas lleva más de 30 días/);
-  assert.match(no.answer,/«como apago las alertas» \(5\)/);
+  assert.doesNotMatch(no.answer,/como apago las alertas/);
 });
 test('hit rate needs enough votes and only counts the last 90 days',()=>{
   const few=summarizeFeedback([{vote_day:'2026-11-10',helpful_count:5,not_helpful_count:1}],{now:NOW});
@@ -291,7 +291,8 @@ test('the migration stores no user, tenant or raw question and enforces retentio
   assert.match(code,/ALTER TABLE public\.nara_source_votes ENABLE ROW LEVEL SECURITY/);
   assert.match(code,/REVOKE ALL ON TABLE public\.nara_question_memory FROM PUBLIC, anon, authenticated/);
   assert.match(code,/REVOKE ALL ON TABLE public\.nara_source_votes FROM PUBLIC, anon, authenticated/);
-  assert.match(code,/last_seen_on < \(\(now\(\) AT TIME ZONE 'utc'\)::date - 90\)/);
+  assert.match(code,/first_seen_on <= \(\(now\(\) AT TIME ZONE 'utc'\)::date - 90\)/);
+  assert.match(code,/vote_day <= \(\(now\(\) AT TIME ZONE 'utc'\)::date - 90\)/);
   assert.match(code,/>= 20000/,'bounded table');
   assert.match(code,/GRANT EXECUTE ON FUNCTION public\.nara_record_unanswered\(text, text\) TO service_role/);
   assert.doesNotMatch(code,/\bGRANT\b[^;]*\bTO\s+(anon|authenticated|PUBLIC)\b/i);

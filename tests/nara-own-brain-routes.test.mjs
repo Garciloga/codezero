@@ -7,12 +7,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadRoutes,setup,req,QA_ENV} from './helpers/nara-route-harness.mjs';
 import {guidePages} from './helpers/usage-guides-corpus.mjs';
+import {issueFeedbackReceipt} from '../lib/nara/feedback-receipt.ts';
 
 const routes=await loadRoutes();
 const USER={id:'u-secret-user-id-123'};
 const rows=guidePages.map(p=>({source_url:p.url,source_title:p.title,source_text:p.text,source_checked_at:'2026-11-15T10:00:00Z'}));
 const ask=(question,opts={})=>routes.query.POST(req('/api/nara/conocimiento',{body:{question},...opts}));
-const vote=(body,opts={})=>routes.feedback.POST(req('/api/nara/conocimiento/feedback',{body,...opts}));
+const vote=(body,opts={})=>routes.feedback.POST(req('/api/nara/conocimiento/feedback',{
+  body:{receipt:issueFeedbackReceipt(typeof body.source==='string'?body.source:null,USER.id),...body},...opts}));
 const memoryCalls=s=>s.rpcs.filter(r=>r.fn==='nara_record_unanswered');
 const voteCalls=s=>s.rpcs.filter(r=>r.fn==='nara_record_vote');
 const dataRpcs=s=>s.rpcs.filter(r=>r.fn!=='consume_api_rate_limit');
@@ -132,6 +134,27 @@ test('a vote stores only the vote and the source shown',async()=>{
   assert.ok(!everythingStored(s).includes(USER.id));
   assert.deepEqual(s.writes,[]);
 });
+test('issued answer receipt rejects replay, tampering, another user and another source',async()=>{
+  const s=setup({user:USER,searchRows:rows});
+  const answer=await (await ask('¿Cómo pido vacaciones?')).json();
+  const body={helpful:true,source:answer.sources[0].url,receipt:answer.feedbackReceipt};
+  assert.equal((await vote({...body,receipt:undefined})).status,400);
+  assert.equal((await vote({...body,source:'https://garciloga.com/planes'})).status,400);
+  assert.equal((await vote({...body,receipt:body.receipt+'x'})).status,400);
+  s.user={id:'another-user'};
+  assert.equal((await vote(body)).status,400);
+  s.user=USER;
+  assert.equal((await vote({...body,receipt:issueFeedbackReceipt(body.source,USER.id,Date.now()-601000)})).status,400);
+  assert.equal((await vote(body)).status,200);
+  assert.equal((await vote({...body,helpful:false})).status,409);
+  assert.equal(voteCalls(s).length,1);
+});
+test('unresolved phrases are not disclosed to another user through self-knowledge',async()=>{
+  const s=setup({user:{id:'other-company-user'},pages:[rows[0]]});
+  await ask('¿Qué no sabes?');
+  assert.equal(s.reads.some(r=>['profiles','employees','nara_question_memory'].includes(r.name)),false);
+  assert.deepEqual(memoryCalls(s),[]);
+});
 test('a negative vote offers a person; an answer without source stores «none»',async()=>{
   const s=setup({user:USER});
   const body=await (await vote({helpful:false,source:null})).json();
@@ -165,7 +188,7 @@ test('feedback and questions share the session, CSRF and rate-limit boundary',as
 });
 test('an oversized or malformed vote body is rejected without a write',async()=>{
   const s=setup({user:USER});
-  const big=await routes.feedback.POST(new Request('https://preview.example/api/nara/conocimiento/feedback',{method:'POST',headers:{origin:'https://preview.example','content-type':'application/json'},body:JSON.stringify({helpful:true,source:'https://garciloga.com/'+'a'.repeat(900)})}));
+  const big=await routes.feedback.POST(new Request('https://preview.example/api/nara/conocimiento/feedback',{method:'POST',headers:{origin:'https://preview.example','content-type':'application/json'},body:JSON.stringify({helpful:true,source:'https://garciloga.com/'+'a'.repeat(2000)})}));
   assert.equal(big.status,400);
   const bad=await routes.feedback.POST(new Request('https://preview.example/api/nara/conocimiento/feedback',{method:'POST',headers:{origin:'https://preview.example','content-type':'application/json'},body:'{nope'}));
   assert.equal(bad.status,400);

@@ -47,7 +47,11 @@ const FAKES={
       };
       return {from:table,rpc:async(fn,args)=>{
         s.rpcs.push({fn,args});
-        if(fn==='consume_api_rate_limit')return {data:{allowed:s.rateAllowed!==false,count:1,limit:args.p_limit,retry_after_seconds:60},error:null};
+        if(fn==='consume_api_rate_limit'){
+          const key=args.p_bucket_key;
+          s.buckets[key]=(s.buckets[key]||0)+1;
+          return {data:{allowed:s.rateAllowed!==false&&(!key.startsWith('nara-feedback-answer:')||s.buckets[key]<=args.p_limit),count:s.buckets[key],limit:args.p_limit,retry_after_seconds:60},error:null};
+        }
         if(fn==='nara_site_search')return s.searchError?{data:null,error:{message:'x'}}:{data:s.searchRows,error:null};
         if(fn==='nara_record_unanswered'||fn==='nara_record_vote')return {data:null,error:s.memoryError?{message:'x'}:null};
         return {data:null,error:{message:'unknown rpc'}};
@@ -88,7 +92,7 @@ export const QA_ENV={
 export function setup({env=QA_ENV,user=null,profiles={},pages=[],searchRows=[],rateAllowed=true,searchError=false,memoryError=false}={}){
   for(const k of Object.keys(process.env))if(k.startsWith('GARCILOGA_NARA')||k==='VERCEL_ENV'||k.startsWith('NEXT_PUBLIC_SUPABASE')||k==='SUPABASE_SECRET_KEY')delete process.env[k];
   Object.assign(process.env,env);
-  globalThis.__nara={user,profiles,pages,searchRows,rateAllowed,searchError,memoryError,clients:[],writes:[],reads:[],rpcs:[]};
+  globalThis.__nara={user,profiles,pages,searchRows,rateAllowed,searchError,memoryError,buckets:{},clients:[],writes:[],reads:[],rpcs:[]};
   return globalThis.__nara;
 }
 export const req=(path,{method='POST',body,origin='https://preview.example',headers={}}={})=>{

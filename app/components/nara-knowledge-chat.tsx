@@ -8,7 +8,7 @@ type Source={url:string;title:string;score:number;lastVerifiedAt?:string|null};
 type Segment={text:string;url:string;title:string};
 type Handoff={reason:string;message:string;ticketPath:string};
 type Answer={status:'grounded_excerpt'|'insufficient_evidence';answer:string;sources:Source[];
-  engine:string;generative:false;indexedCandidates?:number;
+  engine:string;generative:false;indexedCandidates?:number;feedbackReceipt?:string;
   answerMode?:'single'|'list'|'steps'|'multi_entity'|'no_published_price'|'identity'|'self_knowledge';
   segments?:Segment[];notice?:string;
   confidence?:{level:'none'|'low'|'moderate';basis:string}|null;
@@ -153,13 +153,13 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
 
   function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();void ask(question);}
   async function vote(turn:Turn,helpful:boolean){
-    if(turn.vote||!turn.answer)return;
+    if(turn.vote||!turn.answer?.feedbackReceipt)return;
     setTurns(prev=>prev.map(item=>item.id===turn.id?{...item,vote:helpful?'up':'down'}:item));
     // Only the vote and the source shown are sent: never the question or the answer text.
     try{
       const result=await fetch('/api/nara/conocimiento/feedback',{
         method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({helpful,source:turn.answer.sources[0]?.url??null})
+        body:JSON.stringify({helpful,source:turn.answer.sources[0]?.url??null,receipt:turn.answer.feedbackReceipt})
       });
       const data=await result.json().catch(()=>null);
       setTurns(prev=>prev.map(item=>item.id===turn.id?{...item,voteFailed:!result.ok,handoff:helpful?undefined:(data?.handoff??{reason:'no_me_sirvio',message:'Lamento que no te haya servido. Puedes abrir un ticket en Soporte con tu pregunta y una persona te responderá.',ticketPath:'/help/tickets'})}:item));
@@ -204,7 +204,7 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
           {turn.answer&&<article className={styles.assistant}>
             {turn.reused&&<p className={styles.note}>Ya lo preguntaste en esta sesión; te muestro la misma respuesta.</p>}
             <AnswerBody answer={turn.answer}/>
-            <div className={styles.feedback}>
+            {turn.answer.feedbackReceipt&&<div className={styles.feedback}>
               {turn.vote===undefined?<>
                 <span>¿Te sirvió esta respuesta?</span>
                 <button type="button" onClick={()=>void vote(turn,true)}>Me sirvió</button>
@@ -215,7 +215,7 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
                 {turn.vote==='down'&&<>{' '}{turn.handoff?.message??''}{' '}
                   <a href={ticketHref+'?q='+encodeURIComponent(turn.question)}>Abrir un ticket</a></>}
               </span>}
-            </div>
+            </div>}
           </article>}
           {turn.error&&<div className={`${styles.assistant} ${styles.errorBubble}`} role="alert">{turn.error}</div>}
           {!turn.answer&&!turn.error&&<div className={`${styles.assistant} ${styles.typing}`} aria-label="Nara está buscando">

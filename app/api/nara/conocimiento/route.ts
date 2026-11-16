@@ -7,6 +7,7 @@ import {assessNaraInput} from '../../../../lib/nara-input-safety.mjs';
 import {publicOnlyQuestionSafe} from '../../../../lib/nara/site-question-scope.mjs';
 import {getBrain} from '../../../../lib/nara/brain.ts';
 import {supabaseMemoryStore} from '../../../../lib/nara/memory-store.ts';
+import {issueFeedbackReceipt} from '../../../../lib/nara/feedback-receipt';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -73,6 +74,7 @@ export async function POST(req:Request){
         await store.saveQuestion(effect.guardar.texto,effect.guardar.motivo);
     }
     return respond({...answer,
+      feedbackReceipt:issueFeedbackReceipt(answer.sources[0]?.url??null,user.id),
       sources:answer.sources.map(source=>({
         ...source,lastVerifiedAt:verified.get(source.url)??null
       })),

@@ -47,8 +47,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.nara_source_votes TO servic
 CREATE INDEX IF NOT EXISTS nara_question_memory_last_seen_idx
   ON public.nara_question_memory (last_seen_on);
 
--- 3) Retention: raw (redacted) questions live at most 90 days after they were last asked;
---    vote counters (no text) are kept 400 days.
+-- 3) Retention: questions expire from their FIRST observation; repetitions never extend it.
+--    All learning records, including votes, expire after 90 days.
+--    Activation requires a daily scheduled call to this function, including on idle days.
 CREATE OR REPLACE FUNCTION public.nara_purge_expired_memory()
 RETURNS integer
 LANGUAGE plpgsql SECURITY INVOKER
@@ -57,10 +58,10 @@ AS $$
 DECLARE removed integer;
 BEGIN
   DELETE FROM public.nara_question_memory
-  WHERE last_seen_on < ((now() AT TIME ZONE 'utc')::date - 90);
+  WHERE first_seen_on <= ((now() AT TIME ZONE 'utc')::date - 90);
   GET DIAGNOSTICS removed = ROW_COUNT;
   DELETE FROM public.nara_source_votes
-  WHERE vote_day < ((now() AT TIME ZONE 'utc')::date - 400);
+  WHERE vote_day <= ((now() AT TIME ZONE 'utc')::date - 90);
   RETURN removed;
 END;
 $$;
@@ -78,9 +79,7 @@ BEGIN
     RETURN;
   END IF;
   -- Opportunistic retention, so the 90-day limit holds even without a scheduled job.
-  IF random() < 0.02 THEN
-    PERFORM public.nara_purge_expired_memory();
-  END IF;
+  PERFORM public.nara_purge_expired_memory();
   IF NOT EXISTS (SELECT 1 FROM public.nara_question_memory
                  WHERE question_text = p_text AND reason = p_reason)
      AND (SELECT count(*) FROM public.nara_question_memory) >= 20000 THEN
@@ -104,6 +103,7 @@ BEGIN
      OR NOT (p_source_url = 'none' OR p_source_url ~ '^https://garciloga[.]com(/[^?#]*)?$') THEN
     RETURN;
   END IF;
+  PERFORM public.nara_purge_expired_memory();
   INSERT INTO public.nara_source_votes AS v (source_url, helpful_count, not_helpful_count)
   VALUES (p_source_url, CASE WHEN p_helpful THEN 1 ELSE 0 END, CASE WHEN p_helpful THEN 0 ELSE 1 END)
   ON CONFLICT (source_url, vote_day) DO UPDATE
@@ -120,6 +120,22 @@ GRANT EXECUTE ON FUNCTION public.nara_record_unanswered(text, text) TO service_r
 GRANT EXECUTE ON FUNCTION public.nara_record_vote(text, boolean) TO service_role;
 
 COMMENT ON TABLE public.nara_question_memory IS
-  'Redacted, anonymous questions Nara could not answer. No user, tenant or raw text. Max 90 days after last_seen_on.';
+  'Redacted, anonymous questions Nara could not answer. No user, tenant or raw text. Expires 90 days after first_seen_on; daily purge required.';
 COMMENT ON TABLE public.nara_source_votes IS
   'Anonymous daily «Me sirvió / No me sirvió» counters per shown source. No user, tenant or question text.';
+
+-- Prepare autonomous retention when pg_cron is already available. Do not install
+-- extensions implicitly. Without pg_cron, the owner must configure an equivalent
+-- daily job BEFORE enabling the brain; idle databases otherwise cannot self-purge.
+DO $retention$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname='pg_cron') THEN
+    EXECUTE $schedule$SELECT cron.schedule(
+      'nara-learning-retention', '0 0 * * *',
+      'SELECT public.nara_purge_expired_memory();'
+    )$schedule$;
+  ELSE
+    RAISE NOTICE 'Nara activation blocked until a daily retention job is configured (pg_cron unavailable).';
+  END IF;
+END;
+$retention$;
