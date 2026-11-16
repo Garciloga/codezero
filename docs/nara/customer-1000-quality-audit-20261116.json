@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "observedAt": "2026-11-16",
   "branch": "nara/banco-1000-preguntas-20261116",
   "scope": "isolated local-source evaluation (not production, not independent human review)",
@@ -12,8 +12,29 @@
   "evaluations": {
     "customerBank": {
       "questions": 1000,
-      "excerptCandidates": 133,
-      "abstentions": 867,
+      "excerptCandidates": 119,
+      "abstentions": 881,
+      "priorToTopicGuard": {
+        "excerptCandidates": 133,
+        "abstentions": 867
+      },
+      "blockedUnrelatedExcerpts": 14,
+      "blockedQuestionIds": [
+        21,
+        22,
+        30,
+        36,
+        38,
+        62,
+        93,
+        101,
+        242,
+        243,
+        245,
+        281,
+        301,
+        314
+      ],
       "verifiedCorrect": 0,
       "independentlyReviewed": 0,
       "citationIntegrityProblems": 0,
@@ -21,6 +42,13 @@
       "ruleMatch": {
         "id": 43,
         "ruleId": "forgot-password-account-recovery"
+      },
+      "triageSummary": {
+        "answer_candidate_needs_semantic_review": 119,
+        "query_scope_blocked": 3,
+        "internal_or_commercial_workflow_review": 79,
+        "possible_related_public_guide_needs_review": 138,
+        "no_clear_public_guide_needs_product_validation": 661
       }
     },
     "existingRegression": {
@@ -40,6 +68,12 @@
     }
   },
   "missingEntireCategories": [
+    {
+      "categoryId": 6,
+      "name": "Creación de organizaciones",
+      "excerptCandidates": 0,
+      "total": 20
+    },
     {
       "categoryId": 31,
       "name": "Formación por puesto y rutas de aprendizaje",
@@ -69,7 +103,9 @@
     "Excerpt presence is not factual correctness.",
     "The 24-case challenge informed rule development and is not an independent held-out test.",
     "No individual customer-bank question has been independently human reviewed.",
-    "No private Harkat or tenant data was published to improve coverage."
+    "No private Harkat or tenant data was published to improve coverage.",
+    "14 unrelated excerpts were rejected by high-specificity topic/source guards, not replaced by guessed answers.",
+    "The 1000-question triage labels are preliminary lexical/scope work queues, not feature-availability judgments."
   ],
   "limitations": {
     "javascriptHarness": "real guide, security scope and retrieval source evaluated with a simplified siteUrl adapter",
@@ -82,10 +118,10 @@
     "productionApproved": false
   },
   "nextGate": [
-    "Execute node --test for regression, challenge, bank route drift and source-security tests in repo checkout",
-    "Use a NEW reviewer-labeled held-out question set separate from the 24-case development challenge",
-    "Review 133 candidate excerpts for semantic correctness and real published URL freshness",
-    "Classify 867 abstentions as supported-but-undocumented, private/out-of-scope or nonimplemented; add public guides only from verified UI",
-    "Verify production sitemap and auth/readability before promoting a runtime change"
+    "Run Node source regression and unit tests in a full GitHub checkout before merging.",
+    "Create and label an independent held-out set of real user questions, separate from development challenge.",
+    "Review the 119 remaining candidate excerpts for semantic correctness and published URL freshness.",
+    "Review the 881 abstentions to identify unimplemented, internal/private and missing-public-guide cases.",
+    "Write new public guides only after verifying actual screen code, tenant isolation and release availability."
   ]
 }
