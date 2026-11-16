@@ -167,7 +167,7 @@ export const learningGuides:UsageGuide[]=[
   ]},
  {slug:'pasaporte-profesional',audience:'aprendizaje',title:'Cómo usar mi pasaporte profesional',
   summary:'Consulta tus habilidades, evidencias revisadas y cómo exportarlas.',
-  keywords:['pasaporte','pasaporte profesional','habilidades','evidencias','skillproof','exportar evidencias'],
+  keywords:['habilidades','evidencias','skillproof','exportar evidencias'],
   faqs:[
    {q:'¿Qué es mi pasaporte profesional?',a:'Es tu espacio privado con lo que has demostrado: cada habilidad está vinculada a actividades y revisiones, con su nivel y sus evidencias.'},
    {q:'¿Dónde veo mis evidencias revisadas?',a:'En «Mis evidencias profesionales», que reúne actividades con revisión humana y sin errores críticos registrados.'},
