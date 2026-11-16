@@ -116,7 +116,9 @@ export function evaluateCustomerCertification({
    coverageRows.set(row.id,row);
   }
  }
- const sourceReportReady=coverageRows.size===1000;
+ const sourceReportReady=coverageRows.size===1000&&
+  /^[a-f0-9]{40}$/.test(commit)&&coverage?.commit===commit&&
+  coverage?.basis==='local public guide source code, NOT live garciloga.com';
  const global=checkGlobalEvidence(checks,commit,now);
  const freshCrawl=live?.pages?.length>0&&
   withinDays(live.crawlCompletedAt,now,30)&&
