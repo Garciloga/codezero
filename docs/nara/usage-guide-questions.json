@@ -640,10 +640,6 @@
   {
    "question": "¿Cómo sé si los datos del tablero son reales o simulados?",
    "guide": "tablero-ejecutivo-bi"
-  },
-  {
-   "question": "¿Qué muestra Team Pulse?",
-   "guide": "business-operations"
   }
  ],
  "mustAbstain": [

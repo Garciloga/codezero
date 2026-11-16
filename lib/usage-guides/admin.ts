@@ -148,15 +148,5 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Por qué no aparecen indicadores?',a:'Si los indicadores reales no están disponibles, el tablero lo indica y no los sustituye por cifras simuladas; muestra un código de diagnóstico para Soporte.'},
    {q:'¿Cómo filtro el tablero?',a:'Elige tus filtros y pulsa «Aplicar filtros». Los cortes desactualizados se marcan como tales.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]},
- {slug:'business-operations',audience:'administrador',title:'Cómo usar Business Operations',
-  summary:'Procesos, transferencias, conocimiento, continuidad y Team Pulse de tu organización.',
-  keywords:['business operations','procesos','transferencias','team pulse','base de conocimiento','tareas vencidas','business intelligence módulos'],
-  faqs:[
-   {q:'¿Qué incluye Business Operations?',a:'Transferencias entre áreas y responsables, procesos, tareas y aprobaciones, procedimientos y guías, continuidad operativa y Team Pulse.'},
-   {q:'¿Qué muestra Team Pulse?',a:'La carga operativa del equipo y alertas como carga por encima del umbral, ausencia registrada con tareas abiertas y tareas bloqueadas.'},
-   {q:'¿Qué hago con los artículos obsoletos?',a:'En el resumen aparecen «Artículos por revisar (obsoletos)» para actualizarlos.'},
-   {q:'¿Qué módulos de inteligencia empresarial hay?',a:'Customer Health, Talent Match, Process Intelligence, comentarios voluntarios y Business Services. Usan solo tareas y registros reales; no inventan puntuaciones.'}
-  ],
-  sections:[{heading:'Importante',paragraphs:['Su disponibilidad depende de los módulos que tu organización tenga habilitados.']}]}
+  sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]}
 ];
