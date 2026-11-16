@@ -195,3 +195,11 @@ integrarse al runtime: la calidad completa falla por tres errores heredados y
 nueve abstenciones. Las correcciones de etiquetas de BI de Claude cambiaron la
 procedencia del corpus; el reentrenamiento confirmó pesos de referencia idénticos.
 Ver [NARA_NEURAL_FAQ_RESCUE_20261116.md](NARA_NEURAL_FAQ_RESCUE_20261116.md).
+
+## Corpus con la guía del simulador Prisma v2 (2026-11-16)
+
+La guía pública `simulador-prisma` cambió el corpus. Se reentrenó el candidato
+(`npm run nara:neural:train`) y se evaluó (`npm run nara:neural:evaluate`) antes de
+reemplazar `ranker-v1.json`: 70/70 preguntas no vistas y 137/137 de regresión, 0
+regresiones y 0 fallas de seguridad. Pesos: `39f2c0dffee06dc03bcf235726b793240e143a6f97ec0f0e749c922ad77d4a72`.
+`productionApproved`, `autoPublish` y `privateData` siguen en `false`.
