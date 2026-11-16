@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "source": "docs/nara/customer-1000-triage-20261116.json",
+  "repo": "Garciloga/codezero",
+  "pr": 722,
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "total": 1000,
+  "sourceCandidates": 37,
+  "abstentions": 963,
+  "independentlyCertified": 0,
+  "pendingIndependentReview": 1000,
+  "readyForProduction": false,
+  "merged": false,
+  "deployedFromPr": false,
+  "gitHubChecks": "FAILURE_UNDIAGNOSED",
+  "liveGuideHttpVerification": "NOT_AVAILABLE",
+  "guideSourceCount": 61,
+  "requiredChecks": [
+    "node_unit_suite",
+    "security",
+    "tenant_isolation",
+    "source_provenance",
+    "regression",
+    "fresh_sitemap",
+    "independent_review_protocol"
+  ],
+  "independentReviewerRequirement": 2,
+  "manualOwnerApprovalRequired": true,
+  "distinction": "Certification means independently reviewed answer OR justified abstention, not 1000 invented answers.",
+  "artifacts": [
+    "docs/nara/NARA_1000_CERTIFICATION_PROTOCOL.md",
+    "docs/nara/NARA_1000_CERTIFICATION_BOARD.md",
+    "scripts/nara-customer-certification-gate.mjs"
+  ]
+}
