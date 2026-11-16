@@ -143,8 +143,8 @@ export const adminGuides:UsageGuide[]=[
   summary:'Consulta indicadores reales autorizados de la empresa y distingue una demostración simulada.',
   keywords:['business intelligence','bi','tablero ejecutivo','uso y adopción','ingresos confirmados','demostración simulada'],
   faqs:[
-   {q:'¿Dónde veo el tablero ejecutivo?',a:'En «Business Intelligence · Tablero ejecutivo» de tu organización.'},
-   {q:'¿Cómo sé si los datos son reales o simulados?',a:'Verás «Datos reales autorizados» (fuente real autorizada) o «Demostración simulada» con el aviso «todos los valores son simulados».'},
+   {q:'¿Dónde veo el tablero ejecutivo?',a:'En «Business Intelligence», el «Tablero ejecutivo» de tu organización.'},
+   {q:'¿Cómo sé si los datos son reales o simulados?',a:'Verás «Datos reales autorizados» (fuente real autorizada) o «Demostración simulada» con el aviso «DEMOSTRACIÓN — TODOS LOS VALORES SON SIMULADOS».'},
    {q:'¿Por qué no aparecen indicadores?',a:'Si los indicadores reales no están disponibles, el tablero lo indica y no los sustituye por cifras simuladas; muestra un código de diagnóstico para Soporte.'},
    {q:'¿Cómo filtro el tablero?',a:'Elige tus filtros y pulsa «Aplicar filtros». Los cortes desactualizados se marcan como tales.'}
   ],
