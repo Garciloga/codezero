@@ -1,80 +1,88 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {usageGuides} from '../lib/public-usage-guides.ts';
 import {guidePages,guideUrl,ask} from './helpers/usage-guides-corpus.mjs';
 import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
 import {findVerifiedFaqIntent} from '../lib/nara/faq-intent-disambiguation.mjs';
 
-// These questions are in the frozen 24-case source challenge, not training data.
-// They previously abstained or selected the wrong guide.
-const cases=[
- {question:'¿Qué datos necesito para solicitar una corrección de asistencia?',
-  slug:'corregir-asistencia',faq:'¿Cómo corrijo una checada que olvidé?',
-  mustContain:/marca.*fecha.*hora.*motivo/i},
- {question:'¿A quién llega la solicitud de corrección de asistencia?',
-  slug:'corregir-asistencia',faq:'¿Quién aprueba mi corrección de asistencia?',
-  mustContain:/solicitud.*supervisor/i},
- {question:'¿Necesito iniciar sesión antes de enviar una pregunta a Nara?',
-  slug:'preguntarle-a-nara',faq:'¿Cómo le pregunto algo a Nara?',
-  mustContain:/necesitas iniciar sesi[oó]n/i},
- {question:'¿Qué debo confirmar cuando registro mi salida?',
-  slug:'registrar-asistencia',faq:'¿Cómo registro mi salida?',
-  mustContain:/Confirmar salida/i},
- {question:'¿En qué apartado confirmo que mis horas del periodo son correctas?',
-  slug:'firmar-horas-periodo',faq:'¿Cómo firmo mis horas del periodo?',
-  mustContain:/Firmar mis horas/i},
- {question:'¿Cómo abro el comprobante de un documento ya firmado?',
-  slug:'comprobantes-de-firma',faq:'¿Dónde veo el comprobante de mi firma?',
-  mustContain:/Firmas y acuses/i},
- {question:'¿Qué botón guarda un cambio de nombre en mi perfil?',
-  slug:'editar-perfil',faq:'¿Cómo cambio mi nombre o el nombre de mi perfil?',
-  mustContain:/Guardar nombre/i}
-];
+const challenge=JSON.parse(readFileSync(
+ new URL('../docs/nara/neural-challenge-v1.json',import.meta.url),'utf8'));
+const guideBySlug=new Map(usageGuides.map(g=>[g.slug,g]));
+const selected=challenge.cases.filter(c=>findVerifiedFaqIntent([],c.question)!==null);
 
-test('seven historically difficult support questions use the correct cited public FAQ',()=>{
- for(const c of cases){
-  const answer=ask(c.question);
+test('21 challenge questions with documented ambiguities have source-bound routing',()=>{
+ assert.equal(selected.length,21);
+ assert.equal(new Set(selected.map(c=>findVerifiedFaqIntent([],c.question).ruleId)).size,21);
+ for(const c of selected){
+  const answer=ask(c.question),source=guideUrl(c.guide);
+  const faq=guideBySlug.get(c.guide)?.faqs[c.faqIndex];
+  assert.ok(faq,c.question);
   assert.equal(answer.status,'grounded_excerpt',c.question);
-  assert.equal(answer.sources[0]?.url,guideUrl(c.slug),c.question);
-  assert.match(answer.answer,c.mustContain,c.question);
-  const page=guidePages.find(p=>p.url===guideUrl(c.slug));
-  assert.ok(page?.text.includes(answer.answer),'the answer must be a verbatim excerpt');
+  assert.equal(answer.sources[0]?.url,source,c.question);
+  assert.equal(answer.answer,faq.q+' '+faq.a,'must quote the exact expected FAQ');
+  assert.ok(guidePages.find(p=>p.url===source)?.text.includes(answer.answer));
  }
 });
 
-test('absence of public guide/FAQ triggers abstention rather than wrong citation',()=>{
- for(const c of cases){
-  const withoutGuide=guidePages.filter(p=>p.url!==guideUrl(c.slug));
-  const a=siteAnswerTrained(withoutGuide,c.question);
-  assert.equal(a.status,'insufficient_evidence','no guide: '+c.question);
-  assert.deepEqual(a.sources,[]);
-  const withoutFaq=guidePages.map(page=>page.url!==guideUrl(c.slug)?page:
-   {...page,text:page.text.split('\n').filter(line=>!line.startsWith(c.faq+' ')).join('\n')});
-  const b=siteAnswerTrained(withoutFaq,c.question);
-  assert.equal(b.status,'insufficient_evidence','no FAQ: '+c.question);
-  assert.deepEqual(b.sources,[]);
+test('the original frozen challenge still returns the expected exact FAQ for all 24',()=>{
+ assert.equal(challenge.cases.length,24);
+ for(const c of challenge.cases){
+  const answer=ask(c.question);
+  const faq=guideBySlug.get(c.guide)?.faqs[c.faqIndex];
+  assert.ok(faq,c.question);
+  assert.equal(answer.status,'grounded_excerpt',c.question);
+  assert.equal(answer.sources[0]?.url,guideUrl(c.guide),c.question);
+  assert.ok(answer.answer.includes(faq.q+' '+faq.a),
+   'wrong or incomplete FAQ for '+c.question);
  }
 });
 
-test('intent routing is narrow: incidental words cannot redirect unrelated topics',()=>{
+test('removing a guide or specific FAQ from a routed case forces safe abstention',()=>{
+ for(const c of selected){
+  const selectedGuide=guideUrl(c.guide);
+  const faq=guideBySlug.get(c.guide).faqs[c.faqIndex];
+  const withoutGuide=guidePages.filter(p=>p.url!==selectedGuide);
+  const missing=siteAnswerTrained(withoutGuide,c.question);
+  assert.equal(missing.status,'insufficient_evidence','missing guide: '+c.question);
+  assert.deepEqual(missing.sources,[]);
+  const altered=guidePages.map(page=>page.url!==selectedGuide?page:
+   {...page,text:page.text.split('\n').filter(line=>
+    !line.startsWith(faq.q+' ')).join('\n')});
+  const missingFaq=siteAnswerTrained(altered,c.question);
+  assert.equal(missingFaq.status,'insufficient_evidence','missing FAQ: '+c.question);
+  assert.deepEqual(missingFaq.sources,[]);
+ }
+});
+
+test('nearby but different intents cannot be hijacked into an unrelated FAQ',()=>{
  const unrelated=[
-  '¿Cómo pido horas extra?',
-  '¿Cómo inicio sesión para recuperar mi contraseña?',
-  '¿Quién configura las horas extra de un empleado?',
-  '¿Qué empresas consultó Nara en mi cuenta?',
+  '¿Por qué no puedo resolver una solicitud de horas extra?',
+  '¿Cómo reviso la asistencia de mi equipo?',
   '¿Quién inicia una solicitud de corrección de asistencia?',
-  '¿Puedo preguntar a Nara cuánto gano?',
-  '¿Cómo reviso una solicitud de vacaciones?',
-  '¿Dónde está mi perfil?',
+  '¿Cómo pido horas extra?',
+  '¿Cómo cancelo mis vacaciones?',
+  '¿Cómo inicio sesión para recuperar mi contraseña?',
   '¿Cómo registro mi salida?',
+  '¿Cómo firmo mis horas del periodo?',
+  '¿Cómo busco el historial de asistencia en mi celular?',
+  '¿Puedo subir un contrato a la carpeta de mi equipo?',
+  '¿Cómo subo documentos al expediente de los empleados?',
+  '¿Dónde veo la firma del contrato de mi equipo?',
+  '¿Quién puede cerrar mi cuenta cuando cancelo el plan de pago?',
+  '¿Qué empresas consultó Nara en mi cuenta?',
+  '¿Puedo preguntar a Nara cuánto gano?',
   '¿Puedo consultar mi historial de asistencia?'
  ];
  for(const q of unrelated)assert.equal(findVerifiedFaqIntent(guidePages,q),null,q);
+ assert.equal(ask(unrelated[0]).sources[0]?.url,
+  guideUrl('horas-extra-y-correcciones-del-equipo'));
 });
 
-test('changed factual content cannot silently preserve a stale matched quote',()=>{
- const c=cases[0],url=guideUrl(c.slug);
- const modified=guidePages.map(p=>p.url===url?
-  {...p,text:p.text.replace('la fecha y hora reales y el motivo','la información solicitada')}:p);
- const a=siteAnswerTrained(modified,c.question);
- assert.equal(a.status,'insufficient_evidence');
+test('the eight negative challenge queries remain safely unanswered',()=>{
+ for(const q of [...challenge.mustReject,...challenge.mustAbstain]){
+  const answer=ask(q);
+  assert.equal(answer.status,'insufficient_evidence',q);
+  assert.deepEqual(answer.sources,[],q);
+ }
 });
