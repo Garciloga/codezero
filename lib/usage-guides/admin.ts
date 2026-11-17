@@ -151,5 +151,21 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Por qué no aparecen indicadores?',a:'Si los indicadores reales no están disponibles, el tablero lo indica y no los sustituye por cifras simuladas; muestra un código de diagnóstico para Soporte.'},
    {q:'¿Cómo filtro el tablero?',a:'Elige tus filtros y pulsa «Aplicar filtros». Los cortes desactualizados se marcan como tales.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]}
-];
+  sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]},
+
+ {slug:'administrar-contratos-laborales',audience:'administrador',title:'Cómo registrar contratos y condiciones laborales de empleados',
+  summary:'Registra contratos por empleado, fechas, tipos y documentos privados; consulta quién puede descargarlos.',
+  keywords:['contratos laborales','contrato empleado','contrato de trabajo','contrato por tiempo determinado','fecha de inicio del contrato','adjuntar contrato','expediente laboral','versiones de condiciones','documento contractual'],
+  faqs:[
+   {q:'¿Cómo cargo el contrato de un empleado?',a:'Con rol de Responsable de compañía o Administrador, abre el perfil del integrante y entra en «Contratos» › «Registrar nuevo contrato». Completa tipo, puesto y fechas, y pulsa «Crear contrato y primera versión». Luego abre «Adjuntar contrato firmado o anexo», selecciona el PDF o DOCX y pulsa «Guardar documento privado». La carga del archivo no crea ni valida una firma.'},
+   {q:'¿Puedo vincular distintos contratos a una misma persona?',a:'Sí, el expediente admite contratos consecutivos por empleado, pero no dos contratos con fechas superpuestas. Si ya existe un contrato vigente sin fecha de fin, usa «Promover o actualizar condiciones» para registrar cambios en una nueva versión, no otro contrato simultáneo.'},
+   {q:'¿Dónde establezco la fecha de inicio de un contrato?',a:'En el perfil del empleado abre «Contratos» y «Registrar nuevo contrato». En el formulario completa «Fecha de inicio» y, cuando corresponda, «Fecha de finalización». Si después necesitas corregir la fecha original, usa el flujo «Corregir fecha inicial de ingreso», que puede exigir conciliación de registros históricos.'},
+   {q:'¿Cómo registro un contrato por tiempo determinado?',a:'En el perfil del empleado entra a «Contratos» › «Registrar nuevo contrato». En «Tipo de contrato» elige «Plazo determinado», completa «Fecha de inicio» y «Fecha de finalización», y pulsa «Crear contrato y primera versión». El sistema rechaza fechas inválidas y periodos superpuestos con otros contratos de esa persona.'},
+   {q:'¿Quién está autorizado para descargar contratos laborales?',a:'Los documentos del expediente contractual de RR. HH. pueden consultarlos el propio empleado y el Responsable de compañía o Administrador de su organización. Un gerente o supervisor no obtiene acceso por ser responsable del equipo. La descarga comprueba la sesión y entrega un enlace temporal; no compartas ese enlace fuera del alcance autorizado.'},
+   {q:'¿Qué formatos de archivo admite el módulo de contratos?',a:'En «Adjuntar contrato firmado o anexo» se aceptan PDF y DOCX de hasta 10 MB por archivo. Pulsa «Guardar documento privado»; el sistema comprueba tipo y contenido. Los archivos del expediente de RR. HH. son de consulta y descarga desde el archivero, no de edición allí.'}
+  ],
+  sections:[
+   {heading:'Registrar el expediente',steps:['Abre la organización y el perfil de la persona.','Entra a «Contratos» y pulsa «Registrar nuevo contrato».','Elige puesto, tipo, fechas y condiciones, y pulsa «Crear contrato y primera versión».','En el contrato registrado abre «Adjuntar contrato firmado o anexo» para subir PDF o DOCX.']},
+   {heading:'Historial, privacidad y límites',paragraphs:['«Promover o actualizar condiciones» crea una nueva versión con fecha efectiva y conserva las anteriores; adjuntar un documento no lo firma digitalmente ni acredita cumplimiento laboral.','Los documentos de RR. HH. se descargan solo por el empleado o la administración autorizada. Para acuses y firmas simples de otros documentos existe un flujo distinto en el archivero general; no debe confundirse con e.firma o firma laboral certificada.','La fecha inicial de ingreso requiere revisión antes de modificar fichajes, saldos, turnos o documentos históricos; no se deben sobrescribir datos sin conciliación.']}
+  ]}
+ ];
