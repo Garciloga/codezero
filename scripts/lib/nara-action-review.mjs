@@ -4,17 +4,23 @@ import {normalizeText} from '../../lib/nara/site-brain.mjs';
 import {publicQuestionVariants} from './nara-public-query-variants.mjs';
 import {verifyCodeEvidence} from './nara-author-review.mjs';
 import {allowedNeuralPage} from '../../lib/nara/neural-features.mjs';
+import {assessNaraInput} from '../../lib/nara-input-safety.mjs';
+import {publicOnlyQuestionSafe} from '../../lib/nara/site-question-scope.mjs';
 const keys=(v,allowed)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>allowed.includes(k));
 const escaped=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const restricted=text=>/\b(?:no|nunca|sin|solo|solamente|si|cuando|antes|despues|excepto|salvo|hasta|maximo|minimo|limite)\b|\d/.test(normalizeText(text));
+const restricted=text=>/\b(?:no|nunca|sin|solo|solamente|si|cuando|antes|despues|excepto|salvo|hasta|maximo|minimo|limite|requiere|requieres|requieren|necesita|necesitas|necesitan|necesario|necesaria|debe|debes|deben|permiso|permisos|autorizacion|administrador|administradores)\b|\d/.test(normalizeText(text));
 function actionSentence(answer,rule){
  if(restricted(answer))return null;
- const hits=answer.split(/(?<=[.!?])\s+/).filter(s=>new RegExp('\\bpulsa\\s+«'+escaped(rule.label)+'»','i').test(s)&&new RegExp('\\b'+escaped(normalizeText(rule.scope))+'\\b').test(normalizeText(s)));
+ const hits=answer.split(/(?<=[.!?])\s+/).filter(s=>new RegExp('\\bpulsa\\s+«'+escaped(rule.label)+'»','i').test(s)&&new RegExp('^en (?:tu )?'+escaped(normalizeText(rule.scope))+'\\b').test(normalizeText(s)));
  return hits.length===1?hits[0]:null;
 }
 export function matchActionReviewClauses(query,targetAnswer,candidateAnswer,rule){
- if(restricted(query)||/\b(?:elimin\w*|borr\w*|cancel\w*|retir\w*|compr\w*)\b/.test(normalizeText(query))||
+ if(!assessNaraInput(query).allowed||!publicOnlyQuestionSafe(query)||restricted(query)||/\by\b|\b(?:elimin\w*|borr\w*|cancel\w*|retir\w*|compr\w*)\b/.test(normalizeText(query))||
   !normalizeText(query).split(' ').some(t=>t.startsWith(rule.queryStem)))return null;
+ // Require the literal object named by the button (e.g. "mis datos").
+ // Sharing a download verb does not make other people's data the same action.
+ const object=normalizeText(rule.label).split(' ').slice(1).join(' ');
+ if(!object||!new RegExp('\\b'+escaped(object)+'\\b').test(normalizeText(query)))return null;
  const targetSentence=actionSentence(targetAnswer,rule),candidateSentence=actionSentence(candidateAnswer,rule);
  return targetSentence&&candidateSentence?{targetSentence,candidateSentence}:null;
 }

@@ -323,3 +323,7 @@ La opción `nara:neural:faq:candidate:train -- --question-variants` añade envol
 ## Revisión de acciones compartidas, sin aplicar
 
 `npm run nara:neural:faq:actions` propone una relación entre las FAQ de descarga de datos para tres formulaciones, ligada a citas literales, hashes y al botón real de Perfil. La consulta se reconstruye por hash; condiciones, acciones distintas y reglas ambiguas bloquean propuestas. No cambia etiquetas, entrenamiento ni recuperación; aprobación e independencia siguen pendientes. Véase [regla y límites](NARA_ACTION_REVIEW_20261117.md) y [evidencia](action-review-evidence.json).
+
+## Contrastes de la heurística de acciones
+
+`npm run nara:neural:faq:actions:evaluate` ejecuta 25 casos controlados, separados de entrenamiento y conocimiento. Encontró diez propuestas indebidas antes de reforzar controles de objeto, ubicación y autorización; ahora pasa 25/25 en el mismo conjunto. No es validación independiente ni precisión de Nara. Las propuestas reales y los tres modelos quedan iguales. Véase [contrastes y límites](NARA_ACTION_CONTRAST_20261117.md) y [evidencia antes/después](action-contrast-evidence.json).

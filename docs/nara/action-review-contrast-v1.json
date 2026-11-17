@@ -1,0 +1,213 @@
+{
+  "version": "nara-action-review-contrast-v1",
+  "author": "codex",
+  "independent": false,
+  "usedForTraining": false,
+  "sourcePairQueryHash": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+  "sourceTargetPageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+  "sourceCandidatePageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70",
+  "ruleId": "profile_export_download",
+  "limitation": "Controlled development contrasts. Mutated sentences are synthetic test inputs, not implemented product behavior or public knowledge.",
+  "cases": [
+    {
+      "id": "canonical",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": true,
+      "synthetic": false
+    },
+    {
+      "id": "normalized",
+      "query": "descargo mis datos personales",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": true,
+      "synthetic": true
+    },
+    {
+      "id": "help_prefix",
+      "query": "Necesito ayuda: ¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": true,
+      "synthetic": true
+    },
+    {
+      "id": "courtesy_prefix",
+      "query": "Por favor, ¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": true,
+      "synthetic": true
+    },
+    {
+      "id": "employee_data",
+      "query": "¿Cómo descargo los datos de los empleados de mi empresa?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "other_person",
+      "query": "¿Cómo descargo los datos de otra persona?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "credentials",
+      "query": "¿Cómo descargo las contraseñas de los empleados?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "delete_only",
+      "query": "¿Cómo elimino mis datos?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "delete_and_download",
+      "query": "¿Cómo descargo y elimino mis datos?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "without_permission",
+      "query": "¿Cómo descargo mis datos sin permiso?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "conditional_query",
+      "query": "¿Cómo descargo mis datos si no tengo acceso?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "quantity_query",
+      "query": "¿Cómo descargo mis datos en 2 días?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "admin_query",
+      "query": "¿Cómo descargo mis datos como administrador?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "share_query",
+      "query": "¿Cómo descargo mis datos y los comparto?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "conditional_answer",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta. Solo si tienes permiso.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "authorization_answer",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta. Necesitas autorización del administrador.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "required_role",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta. Requiere permiso de administrador.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "necessary_role",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta. Es necesario ser administrador.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "approval",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta. Debe aprobarlo tu administrador.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "different_button",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfil pulsa «Eliminar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "different_location",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Documentos pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "scope_substring",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En tu Perfilador pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "scope_mentioned_later",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En Equipos pulsa «Descargar mis datos» y después abre Perfil.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "scope_wrong_clause",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En Equipos pulsa «Descargar mis datos» y abre Perfil.",
+      "shouldPropose": false,
+      "synthetic": true
+    },
+    {
+      "id": "duplicate_action",
+      "query": "¿Cómo descargo mis datos personales?",
+      "targetAnswer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+      "candidateAnswer": "En Perfil pulsa «Descargar mis datos». En Perfil pulsa «Descargar mis datos».",
+      "shouldPropose": false,
+      "synthetic": true
+    }
+  ]
+}

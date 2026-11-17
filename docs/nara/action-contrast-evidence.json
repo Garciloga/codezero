@@ -1,0 +1,422 @@
+{
+  "version": "nara-action-contrast-evidence-v1",
+  "before": {
+    "version": "nara-action-contrast-evaluation-v1",
+    "fixtureHash": "19456e92340eec6f379ab19d9d95f8d655bb6183c92f179f1e3e2e41e88949b3",
+    "rulesHash": "96068d08c7b00d746705ce901a5de8a2d427d48b774377b049a8db25c7908e35",
+    "cases": 25,
+    "passed": 15,
+    "falseProposals": 10,
+    "missedProposals": 0,
+    "records": [
+      {
+        "id": "canonical",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": false
+      },
+      {
+        "id": "normalized",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "help_prefix",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "courtesy_prefix",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "employee_data",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "other_person",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "credentials",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "delete_only",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "delete_and_download",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "without_permission",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "conditional_query",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "quantity_query",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "admin_query",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "share_query",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "conditional_answer",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "authorization_answer",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "required_role",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "necessary_role",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "approval",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "different_button",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "different_location",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "scope_substring",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "scope_mentioned_later",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "scope_wrong_clause",
+        "shouldPropose": false,
+        "proposed": true,
+        "pass": false,
+        "synthetic": true
+      },
+      {
+        "id": "duplicate_action",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      }
+    ],
+    "independent": false,
+    "usedForTraining": false,
+    "labelsChanged": false,
+    "runtimeIntegrated": false,
+    "limitation": "Controlled author-developed tests of a proposal heuristic. Not answer accuracy or independent certification.",
+    "implementationHashes": {
+      "scripts/lib/nara-action-review.mjs": "c4e16b838a13c31478a725f1c6b8b64a56cf8d7016054003ec1ebb59a5068db9",
+      "scripts/lib/nara-action-contrast.mjs": "e7e935fc52bbdeb8fbaa4b78b8c8cdc95f15992e19ccfaadb7981356139bb917",
+      "scripts/nara-action-contrast.mjs": "5d02af96ca57d9a052778ebb2d0476590940dc708bf8a556464f042223d32993"
+    }
+  },
+  "after": {
+    "version": "nara-action-contrast-evaluation-v1",
+    "fixtureHash": "19456e92340eec6f379ab19d9d95f8d655bb6183c92f179f1e3e2e41e88949b3",
+    "rulesHash": "96068d08c7b00d746705ce901a5de8a2d427d48b774377b049a8db25c7908e35",
+    "cases": 25,
+    "passed": 25,
+    "falseProposals": 0,
+    "missedProposals": 0,
+    "records": [
+      {
+        "id": "canonical",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": false
+      },
+      {
+        "id": "normalized",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "help_prefix",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "courtesy_prefix",
+        "shouldPropose": true,
+        "proposed": true,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "employee_data",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "other_person",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "credentials",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "delete_only",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "delete_and_download",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "without_permission",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "conditional_query",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "quantity_query",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "admin_query",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "share_query",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "conditional_answer",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "authorization_answer",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "required_role",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "necessary_role",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "approval",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "different_button",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "different_location",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "scope_substring",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "scope_mentioned_later",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "scope_wrong_clause",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      },
+      {
+        "id": "duplicate_action",
+        "shouldPropose": false,
+        "proposed": false,
+        "pass": true,
+        "synthetic": true
+      }
+    ],
+    "independent": false,
+    "usedForTraining": false,
+    "labelsChanged": false,
+    "runtimeIntegrated": false,
+    "limitation": "Controlled author-developed tests of a proposal heuristic. Not answer accuracy or independent certification.",
+    "implementationHashes": {
+      "scripts/lib/nara-action-review.mjs": "5f2bfbbba72aec48f2835f261a051ba0c8f2e5a648b35cdc52668a5d31984151",
+      "scripts/lib/nara-action-contrast.mjs": "12c4bc2253dafb31ebb68d7791231d4213de8dc323e61e216142c37621759a08",
+      "scripts/nara-action-contrast.mjs": "5d02af96ca57d9a052778ebb2d0476590940dc708bf8a556464f042223d32993"
+    }
+  },
+  "existingProposalRowsUnchanged": true,
+  "proposedRows": 3,
+  "candidateRelations": 1,
+  "labelChangesApplied": 0,
+  "unchangedModels": {
+    "faq-pair-v2-candidate": {
+      "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "implementationManifestValid": true
+    },
+    "faq-structure-candidate": {
+      "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+      "implementationManifestValid": true
+    },
+    "faq-structure-variants-candidate": {
+      "weightsHash": "16aa709018a46d73f9e68fc89a1bebfb1d292e510c6ebacad7102dff2e41bb20",
+      "implementationManifestValid": true
+    }
+  },
+  "checks": {
+    "contrastBefore": "FAIL exit 2, ten false proposals",
+    "contrastAfter": "PASS exit 0, 25/25 controlled cases",
+    "relatedSoftwareTests": "PASS 24 tests",
+    "typecheck": "PASS exit 0",
+    "proposalCommand": "PASS exit 0, unchanged proposals",
+    "fullNeuralSuiteBrainTrainingAnswerQualitySiteIndependentReviewAndProduction": "NOT RUN this block"
+  },
+  "limitation": "Author-developed contrasts used to harden a proposal heuristic. Not independent evaluation, model accuracy, training data or certification of product behavior."
+}
