@@ -16,11 +16,12 @@ const cases=[
  [292,'corregir-asistencia','¿Quién aprueba mi corrección de asistencia?'],
  [381,'solicitar-horas-extra','¿Cómo pido horas extra?'],
  [385,'solicitar-horas-extra','¿Quién autoriza mis horas extra?'],
+ [511,'politicas-time-off','¿Puedo configurar permisos con o sin saldo?'],
  [941,'organizacion-gratuita','¿Cómo mejoro mi organización a un plan de pago?']
 ];
 const bySlug=new Map(usageGuides.map(g=>[g.slug,g]));
 
-test('seven bank questions get their actual relevant FAQ, not just a page title',()=>{
+test('eight bank questions get their actual relevant FAQ, not just a page title',()=>{
  for(const [id,slug,faqQuestion] of cases){
   const question=bank.cases[id-1].question;
   const rule=findVerifiedFaqIntent(guidePages,question);
