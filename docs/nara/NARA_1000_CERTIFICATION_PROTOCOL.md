@@ -18,10 +18,10 @@ Las abstenciones actuales **no se aprueban automáticamente**: algunas se deben 
 | Métrica | Estado |
 |---|---:|
 | Banco total | 1,000 |
-| Respuestas candidatas pendientes de QA humano | 37 |
-| Abstenciones pendientes de revisión | 963 |
+| Respuestas candidatas pendientes de QA humano | 32 |
+| Abstenciones pendientes de revisión | 968 |
 | Casos certificados independientemente | **0** |
-| Regresiones, prueba JS aislada | 134/134 |
+| Regresiones, prueba JS aislada | 135/135 |
 | Challenge de desarrollo, prueba JS aislada | 24/24 |
 | Negativas, prueba JS aislada | 8/8 |
 | Paráfrasis nuevas, FAQ exacta | 2/29 |
@@ -67,8 +67,8 @@ En el estado actual, el último comando **debe fallar**; es una condición de se
 ## Trabajo obligatorio para avanzar
 
 1. Resolver o diagnosticar los fallos de CI y ejecutar las pruebas Node reales del mismo SHA. Las ejecuciones consultadas mostraron failure, sin pasos/logs recuperables.
-2. Revisar semánticamente las 33 respuestas candidatas contra las pantallas y reglas implementadas. Priorizar privacidad, permisos, pagos, Time Off y asistencia.
-3. Clasificar las 967 abstenciones: privacidad, información de producto no publicada, función inexistente o consulta ambigua.
+2. Revisar semánticamente las 32 respuestas candidatas contra las pantallas y reglas implementadas. Priorizar privacidad, permisos, pagos, Time Off y asistencia.
+3. Clasificar y revisar las 968 abstenciones: privacidad, información de producto no publicada, función inexistente o consulta ambigua.
 4. Añadir guías solo para funciones comprobadas, con botones y mensajes reales, y volver a probar las 1,000 preguntas.
 5. Evaluar con preguntas nuevas y revisores independientes: las 29 paráfrasis existentes muestran baja generalización.
 6. Verificar HTTP real, frescura del sitemap y permisos multitenant, luego obtener aprobación del propietario.
@@ -113,7 +113,7 @@ al sitemap o a dos páginas de guía. No es prueba de que el sitio no
 funcione para usuarios; es una limitación de la comprobación. Por tanto
 el conteo de guías HTTP verificadas sigue en **0 de 61**.
 
-## Cola de revisión de las 33 respuestas candidatas
+## Cola de revisión de las 32 respuestas candidatas
 
 `docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json` contiene, para cada
 candidata, pregunta, categoría, URL, extracto literal del código público,
@@ -130,3 +130,22 @@ node scripts/nara-customer-certification-gate.mjs --strict
 
 Sin doble dictamen independiente, pruebas de seguridad y sitemap válido,
 el último comando debe fallar. No se ha hecho merge ni despliegue.
+
+## Bloque 12 — cola exhaustiva de abstenciones (estado vigente)
+
+- **32** respuestas candidatas pendientes y **968** abstenciones pendientes.
+- **87** citas no pertinentes documentadas; ninguna responde sin evidencia.
+- Se añadió una FAQ real de Time Off para configurar beneficios con
+  acumulación y permisos «Sin saldo acumulable / sin límite anual».
+- Se bloquearon dos citas que no daban respuesta a «hora incorrecta
+  en una checada» ni «notificaciones Android».
+- `NARA_ABSTENTION_REVIEW_QUEUE.json` distribuye **las 968** consultas
+  en cinco colas de revisión: 3 privadas, 87 citas improcedentes,
+  79 internas/comerciales, 138 con pista de guía existente,
+  661 que requieren revisión de producto o una guía nueva.
+- `scripts/nara-abstention-review-queue.mjs` genera reportes JSON y CSV
+  seguros para revisión humana. No publica guías ni aprueba preguntas.
+- **135/135** regresiones de fuente en evaluación aislada;
+  **24/24** del challenge de desarrollo y **8/8** controles negativos.
+- QA real de permisos, sitio HTTP, Node CI, doble revisión y aprobación
+  independiente siguen pendientes. **0/1,000 certificadas**.
