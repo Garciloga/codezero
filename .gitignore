@@ -39,3 +39,4 @@ reports/local-e2e/
 .cache/nara-learning/
 .cache/nara-neural/
 .cache/nara-neural-candidate.json
+.cache/
