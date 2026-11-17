@@ -9,6 +9,7 @@ import {usageGuides,usageGuideText} from '../lib/public-usage-guides.ts';
 import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
 import {findVerifiedFaqIntent} from '../lib/nara/faq-intent-disambiguation.mjs';
 import {knownMismatchedQuestionSources} from '../lib/nara/known-mismatched-question-sources.mjs';
+import {compareCustomerCoverage} from './lib/nara-customer-coverage-delta.mjs';
 import {publicOnlyQuestionSafe} from '../lib/nara/site-question-scope.mjs';
 import {triageCustomerQuestion,summarizeCustomerTriage,triageCsv} from './lib/nara-customer-triage.mjs';
 import {makeReviewRecord,reviewCsv} from './lib/nara-customer-evidence.mjs';
@@ -41,6 +42,27 @@ for(const item of bank.cases){
  results.push(row);
  triageRows.push(triageCustomerQuestion(item,answer,usageGuides,publicOnlyQuestionSafe));
 }
+const priorTriage=JSON.parse(readFileSync(
+ new URL('../docs/nara/customer-1000-triage-20261116.json',import.meta.url),'utf8'));
+const exactAlignment=JSON.parse(readFileSync(
+ new URL('../docs/nara/NARA_1000_BLOCK21_EXACT_FAQ_ALIGNMENT.json',import.meta.url),'utf8'));
+const exactFaqById=new Map(exactAlignment.rows.map(item=>{
+ const guide=usageGuides.find(g=>g.slug===item.guideSlug);
+ const faq=guide?.faqs.find(f=>f.q===item.faqQuestion);
+ if(!faq)throw Error('BLOCK21_EXACT_FAQ_SOURCE_MISSING:'+item.id);
+ return [item.id,{slug:guide.slug,q:faq.q,a:faq.a}];
+}));
+const delta=compareCustomerCoverage({
+ bank,baseline:priorTriage,current:results,
+ exactFaqRows:exactAlignment.rows,
+ knownMismatches:knownMismatchedQuestionSources,
+ faqByQuestion:exactFaqById
+});
+delta.evaluatedCommit=process.env.GITHUB_SHA??null;
+delta.generatedAt=new Date().toISOString();
+delta.guideCount=usageGuides.length;
+delta.faqCount=usageGuides.reduce((n,g)=>n+g.faqs.length,0);
+
 const sorted=[...results].sort((a,b)=>a.reviewPriority-b.reviewPriority||a.id-b.id);
 const grouped=bank.categories.map(cat=>{
  const rows=results.filter(r=>r.categoryId===cat.id);
@@ -73,6 +95,8 @@ const cache=new URL('../.cache/',import.meta.url);
 mkdirSync(cache,{recursive:true});
 writeFileSync(new URL('nara-customer-question-coverage.json',cache),
  JSON.stringify(report,null,2)+'\n',{mode:0o600});
+writeFileSync(new URL('nara-customer-question-coverage-delta.json',cache),
+ JSON.stringify(delta,null,2)+'\n',{mode:0o600});
 writeFileSync(new URL('nara-customer-question-review.csv',cache),
  reviewCsv(sorted),{mode:0o600});
 writeFileSync(new URL('nara-customer-question-triage.json',cache),
@@ -84,12 +108,22 @@ console.log(JSON.stringify({
  abstentions:report.abstentions,integrityProblems:report.integrityProblems,
  routedCount:report.routedCount,curatedSourceMismatchCount:report.curatedSourceMismatchCount,
  triageCounts:triageSummary.counts,
+ previousCandidates:delta.totals.oldCandidates,
+ newCandidates:delta.totals.newCandidates,
+ newlyCited:delta.totals.newlyCited,
+ lostCitations:delta.totals.lostCitations,
+ exactFaqRetrieval:delta.exactFaq.summary,
+ sourceIntegrityFailures:delta.totals.sourceIntegrityFailures,
+ unsafeKnownSourcePairs:delta.totals.unsafeKnownSourcePairs,
  humanReviewed:0,verifiedCorrect:0,liveWebsiteVerified:false,
  outputs:['.cache/nara-customer-question-coverage.json',
+  '.cache/nara-customer-question-coverage-delta.json',
   '.cache/nara-customer-question-review.csv',
   '.cache/nara-customer-question-triage.json',
   '.cache/nara-customer-question-triage.csv']
 },null,2));
 // A regression alarm for missing/unsupported citations, not a correctness claim.
 // Quality issues require review and must never be promoted automatically.
-if(integrityProblems.length)process.exitCode=2;
+if(integrityProblems.length||delta.blockedForReview||
+ delta.exactFaq.summary.quoted_expected_faq!==delta.exactFaq.total)
+ process.exitCode=2;
