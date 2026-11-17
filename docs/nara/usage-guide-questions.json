@@ -592,6 +592,10 @@
   {
    "question": "¿Dónde veo los resultados del simulador de las personas de mi equipo?",
    "guide": "simulaciones-compartidas-prisma"
+  },
+  {
+   "question": "¿Por qué el botón Enviar al siguiente prospecto no envía y dónde veo el motivo?",
+   "guide": "seguimiento-de-prospectos-por-correo"
   }
  ],
  "mustAbstain": [

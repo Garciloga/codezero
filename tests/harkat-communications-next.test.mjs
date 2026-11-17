@@ -4,23 +4,28 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import React from 'react';
+import * as jsxRuntime from 'react/jsx-runtime';
 import {renderToStaticMarkup} from 'react-dom/server';
+import {randomUUID} from 'node:crypto';
+import * as feedbackModule from '../lib/harkat/commercial-send-feedback.mjs';
 import {nextCommercialRecipient} from '../lib/harkat/commercial-next-recipient.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const actor='10000000-0000-4000-8000-000000000001',account='10000000-0000-4000-8000-000000000002';
 const nonce='10000000-0000-4000-8000-000000000003',campaign='10000000-0000-4000-8000-000000000004';
 const email='ready@example.test';
-function compile(path,modules,env={}){
+function compile(path,modules,env={},log=console){
  const exports={};const code=ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
  vm.runInNewContext(code,{exports,require:key=>{
   const value=Object.entries(modules).find(([name])=>key.endsWith(name));if(!value)throw Error('Unexpected dependency '+key);return value[1];
- },process:{env},Request,Response,URL,FormData,Date,console},{filename:path});return exports;
+ },process:{env},Request,Response,URL,FormData,Date,console:log},{filename:path});return exports;
 }
 const env={HARKAT_BULK_QUEUE_ENABLED:'1',HARKAT_BULK_SEND_ENABLED:'1',HARKAT_EMAIL_SEND_MODE:'resend',HARKAT_EMAIL_SENDING_APPROVED:'1',HARKAT_RESEND_API_KEY:'synthetic',HARKAT_UNSUBSCRIBE_SECRET:'synthetic',NEXT_PUBLIC_APP_URL:'https://garciloga.test'};
 function route({owner=true,eligible=true,flags=env,selectionError=false,diagnostic={contacts:1,missingConsent:0}}={}){
- const calls=[];const requests=new Set();
+ const calls=[];const logs=[];const requests=new Set();
  const modules={
-  'next/server':{NextResponse:{redirect:(url,status)=>new Response(null,{status,headers:{location:String(url)}})}},
+  'node:crypto':{randomUUID},
+  '/commercial-send-feedback.mjs':feedbackModule,
+  'next/server':{NextResponse:{json:(data,options={})=>new Response(JSON.stringify(data),{...options,headers:{...options.headers,'Content-Type':'application/json'}}),redirect:(url,status)=>new Response(null,{status,headers:{location:String(url)}})}},
   '/operations-server':{operationsStaff:async()=>owner?{user:{id:actor},profile:{role:'owner'}}:null},
   '/support-session':{supportSession:async()=>false},
   '/security':{isTrustedBrowserRequest:r=>r.headers.get('origin')==='https://garciloga.test'},
@@ -31,12 +36,12 @@ function route({owner=true,eligible=true,flags=env,selectionError=false,diagnost
   '/commercial-template-server':{prepareCommercialTemplate:async(...args)=>{calls.push(['prepare',...args]);return {id:campaign,status:'draft'};},queueCommercialTemplate:async(...args)=>{calls.push(['queue',...args]);}},
   '/communications-delivery-server':{processHarkatEmailBatch:async scope=>{calls.push(['dispatch',scope]);return {accepted:1};}}
  };
- return {...compile('app/api/admin/crm/comunicaciones/template/route.ts',modules,{...flags}),calls};
+ return {...compile('app/api/admin/crm/comunicaciones/template/route.ts',modules,{...flags},{info:(...args)=>logs.push(args),warn:(...args)=>logs.push(args)}),calls,logs};
 }
-function request(overrides={},origin='https://garciloga.test'){
+function request(overrides={},origin='https://garciloga.test',json=false){
  const form=new FormData();const values={action:'send_next',request_id:nonce,request_day:new Date().toISOString().slice(0,10),...overrides};
  for(const [key,value] of Object.entries(values))form.set(key,value);
- return new Request('https://garciloga.test/api/admin/crm/comunicaciones/template',{method:'POST',headers:{origin},body:form});
+ return new Request('https://garciloga.test/api/admin/crm/comunicaciones/template',{method:'POST',headers:{origin,...(json?{Accept:'application/json'}:{})},body:form});
 }
 test('automatic picker skips absent records, paused accounts and previous/uncertain reservations',()=>{
  const contacts=[{account_id:'p',email:'a@x.test'},{account_id:'a',email:'c@x.test'},{account_id:'b',email:'b@x.test'},{account_id:'missing',email:'0@x.test'}];
@@ -79,10 +84,39 @@ test('manual recipient workflow continues to address only the chosen contact',as
  const r=route();const response=await r.POST(request({action:'send',account_id:account,email}));assert.match(response.headers.get('location'),/commercial_accepted/);assert.equal(r.calls.filter(c=>c[0]==='select').length,0);
 });
 test('automatic button is visible without account or contacts; contactless manual button stays visible disabled',()=>{
- const jsx=React.createElement;const reactModules={'react/jsx-runtime':{jsx:jsx,jsxs:jsx,Fragment:React.Fragment},'react-dom':{useFormStatus:()=>({pending:false})}};
+ const jsx=React.createElement;const reactModules={'react':React,'/commercial-send-feedback.mjs':feedbackModule,'react/jsx-runtime':jsxRuntime,'react-dom':{useFormStatus:()=>({pending:false})}};
  // JSX runtime takes a props object, while createElement's children are already in props.
  const automatic=compile('app/admin/crm/commercial-next-form.tsx',reactModules).default;
- const html=renderToStaticMarkup(jsx(automatic,{requestId:nonce,requestDay:'2026-11-17'}));assert.match(html,/Enviar al siguiente prospecto/);assert.match(html,/<button[^>]*name="action"/);assert.match(html,/<button[^>]*value="send_next"/);assert.doesNotMatch(html,/<select/);
+ const html=renderToStaticMarkup(jsx(automatic,{requestId:nonce,requestDay:'2026-11-17',ready:true}));assert.match(html,/Enviar al siguiente prospecto/);assert.match(html,/<input[^>]*name="action"[^>]*value="send_next"/);assert.match(html,/<button[^>]*type="submit"/);assert.doesNotMatch(html,/<select/);
  const manual=compile('app/admin/crm/commercial-template-form.tsx',reactModules).default;
  const empty=renderToStaticMarkup(jsx(manual,{accountId:account,contacts:[]}));assert.match(empty,/Enviar presentación comercial con dossier/);assert.match(empty,/disabled=""/);assert.match(empty,/no tiene correo/);
+});
+
+
+test('JSON no-consent response stays on the page, returns a new token and performs no preparation',async()=>{
+ const r=route({eligible:false,diagnostic:{contacts:1102,missingConsent:1102,companiesWithLanguage:0}});
+ const response=await r.POST(request({},'https://garciloga.test',true));const body=await response.json();
+ assert.equal(response.status,200);assert.equal(response.headers.get('location'),null);assert.equal(response.headers.get('cache-control'),'private, no-store');
+ assert.equal(body.code,'commercial_no_consent');assert.match(body.message,/No se envió/);assert.notEqual(body.nextRequestId,nonce);
+ assert.equal(body.diagnostic.companiesWithLanguage,0);assert.deepEqual(r.calls.map(c=>c[0]),['select']);assert.ok(!JSON.stringify(r.logs).includes(email));
+});
+test('native no-consent redirect targets the card that now contains the feedback',async()=>{
+ const r=route({eligible:false,diagnostic:{contacts:1,missingConsent:1}});const response=await r.POST(request());
+ assert.equal(new URL(response.headers.get('location')).hash,'#envio-comercial');
+ const reactModules={'react':React,'react/jsx-runtime':jsxRuntime,'/commercial-send-feedback.mjs':feedbackModule};
+ const form=compile('app/admin/crm/commercial-next-form.tsx',reactModules).default;
+ const html=renderToStaticMarkup(React.createElement(form,{requestId:nonce,requestDay:'2026-11-17',ready:false,blockedCode:'commercial_no_consent',initialCode:'commercial_no_consent',initialDiagnostics:{contacts:1102,missingConsent:1102,companiesWithLanguage:0}}));
+ assert.match(html,/id="envio-comercial"/);assert.match(html,/No se envió ningún correo/);assert.match(html,/1102/);assert.match(html,/disabled=""/);
+ assert.ok(html.indexOf('No se envió ningún correo')<html.indexOf('Enviar al siguiente prospecto'));
+});
+test('JSON accepted response exposes only confirmed status and its canonical campaign link',async()=>{
+ const r=route();const response=await r.POST(request({},'https://garciloga.test',true));const body=await response.json();
+ assert.equal(body.code,'commercial_accepted');assert.equal(body.campaignId,campaign);assert.equal(r.calls.filter(c=>c[0]==='dispatch').length,1);
+});
+test('configuration fails closed for production without the dedicated sender key',()=>{
+ assert.equal(feedbackModule.commercialSendingConfigured({...env,VERCEL_ENV:'production',HARKAT_RESEND_API_KEY:'',RESEND_API_KEY:'synthetic'}),false);
+});
+test('permitted contacts without geography are distinct from contacts requiring consent',()=>{
+ assert.equal(feedbackModule.commercialNoRecipientCode({contacts:1,missingConsent:0,eligible:0,allowedBeforeLanguage:1,unidentifiedCountry:1}),'commercial_language_missing');
+ assert.equal(feedbackModule.commercialNoRecipientCode({contacts:1,missingConsent:0,eligible:0,allowedBeforeLanguage:1,unidentifiedCountry:0}),'commercial_no_spanish');
 });
