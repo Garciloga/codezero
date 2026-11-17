@@ -3,17 +3,18 @@ import {useEffect,useState,type FormEvent} from 'react';
 import LocalizedContent from '../../components/localization/client';
 import Link from 'next/link';
 import {PUBLIC_TERMS_VERSION} from '../../../lib/legal-document-version';
-import {usdCentsFromMxn,type BillingCurrency} from '../../../lib/billing-currency';
-export default function SeatPurchase({requestId,prices,existingSubscription,initial,initialCurrency='mxn',usdAvailable=false}:{requestId:string;prices:{name:'starter'|'pro';cents:number}[];existingSubscription:boolean;initialCurrency?:BillingCurrency;usdAvailable?:boolean;initial?:{company_name:string;plan_name:string;requested_seats:number;status:string}}){
+import {usdCentsFromMxn,type BillingCurrency,type CompanySeatPlan} from '../../../lib/billing-currency';
+export default function SeatPurchase({requestId,prices,existingSubscription,initial,initialCurrency='mxn',usdAvailable=false}:{requestId:string;prices:{name:CompanySeatPlan;cents:number}[];existingSubscription:boolean;initialCurrency?:BillingCurrency;usdAvailable?:boolean;initial?:{company_name:string;plan_name:string;requested_seats:number;status:string}}){
  const [plan,setPlan]=useState(initial?.plan_name??'starter'),[seats,setSeats]=useState(initial?.requested_seats??5),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [billingCurrency,setBillingCurrency]=useState<BillingCurrency>(initialCurrency);
- const price=prices.map(p=>({...p,cents:billingCurrency==='usd'?usdCentsFromMxn(p.cents):p.cents})).find(p=>p.name===plan);
+ const visiblePrices=prices.filter(p=>billingCurrency==='mxn'||p.name!=='enterprise');
+ const price=visiblePrices.map(p=>({...p,cents:billingCurrency==='usd'?usdCentsFromMxn(p.cents):p.cents})).find(p=>p.name===plan);
  const [discountPreview,setDiscountPreview]=useState<{percentOff:number;discountCents:number;totalCents:number}|null>(null);
  const [amendmentPreview,setAmendmentPreview]=useState<{percentOff:number|null;estimatedDiscountCents:number;estimatedAmountDueCents:number}|null>(null);
  useEffect(()=>{
   const ctrl=new AbortController();
   setDiscountPreview(null);setAmendmentPreview(null);
-  if(!price||!Number.isSafeInteger(seats)||seats<5||seats>100000)return()=>ctrl.abort();
+  if(!price||plan==='enterprise'||!Number.isSafeInteger(seats)||seats<5||seats>100000)return()=>ctrl.abort();
   const qs=new URLSearchParams({plan,currency:billingCurrency,seats:String(seats)});
   if(existingSubscription){
    void fetch('/api/p0/seat-change-preview?'+qs,{signal:ctrl.signal,cache:'no-store',credentials:'same-origin'})
@@ -37,9 +38,9 @@ export default function SeatPurchase({requestId,prices,existingSubscription,init
   setMessage('El cambio fue recibido. La organización y el cupo se habilitan después de confirmar el pago. Consulta Mis equipos.');
  }catch{setMessage('No pudimos confirmar el resultado. Revisa tu facturación antes de volver a intentar.');}finally{setBusy(false);}}
  return <LocalizedContent><section className="card"><h2>{initial?'Administrar seats contratados':'Crear plan por seats'}</h2><form className="seat-form" onSubmit={submit}><input type="hidden" name="request_id" value={requestId}/>
- <label>Moneda<select aria-label="Moneda del cobro" value={billingCurrency} disabled={existingSubscription} onChange={e=>setBillingCurrency(e.target.value as BillingCurrency)}><option value="mxn">MXN</option>{(usdAvailable||initialCurrency==='usd')&&<option value="usd">USD</option>}</select></label>
+ <label>Moneda<select aria-label="Moneda del cobro" value={billingCurrency} disabled={existingSubscription} onChange={e=>{const next=e.target.value as BillingCurrency;setBillingCurrency(next);if(next==='usd'&&plan==='enterprise')setPlan('starter');}}><option value="mxn">MXN</option>{(usdAvailable||initialCurrency==='usd')&&<option value="usd">USD</option>}</select></label>
  {existingSubscription&&<p>La actualización conserva la moneda de tu suscripción.</p>}
- <label>Nombre de organización<input name="company_name" defaultValue={initial?.company_name??''} minLength={2} maxLength={120} required/></label><label>Plan por persona<select name="plan" value={plan} onChange={e=>setPlan(e.target.value)}>{prices.map(p=><option key={p.name} value={p.name}>{p.name==='starter'?'Starter':'Pro'}</option>)}</select><small>{price&&currency(price.cents)} {billingCurrency.toUpperCase()} / usuario / mes</small></label><label>Usuarios totales, incluida tu cuenta<input name="seats" type="number" min={5} max={100000} step={1} value={seats} onChange={e=>setSeats(Number(e.target.value))} required/></label><div className="seat-summary" aria-live="polite"><strong>{price&&Number.isSafeInteger(seats)&&seats>=5?currency(price.cents*seats):'Elige al menos cinco usuarios'} {billingCurrency.toUpperCase()} / mes</strong><p>{seats} usuarios en total: tu cuenta y {Math.max(0,seats-1)} seats adicionales.</p>
+ <label>Nombre de organización<input name="company_name" defaultValue={initial?.company_name??''} minLength={2} maxLength={120} required/></label><label>Plan por persona<select name="plan" value={plan} onChange={e=>setPlan(e.target.value)}>{visiblePrices.map(p=><option key={p.name} value={p.name}>{p.name==='starter'?'Starter':p.name==='pro'?'Pro':'Enterprise Base'}</option>)}</select><small>{price&&currency(price.cents)} {billingCurrency.toUpperCase()} / usuario / mes</small>{plan==='enterprise'&&<small>Enterprise Base incluye contrato y cupo empresarial. Los módulos premium no se activan ni se cobran con esta compra.</small>}</label><label>Usuarios totales, incluida tu cuenta<input name="seats" type="number" min={5} max={100000} step={1} value={seats} onChange={e=>setSeats(Number(e.target.value))} required/></label><div className="seat-summary" aria-live="polite"><strong>{price&&Number.isSafeInteger(seats)&&seats>=5?currency(price.cents*seats):'Elige al menos cinco usuarios'} {billingCurrency.toUpperCase()} / mes</strong><p>{seats} usuarios en total: tu cuenta y {Math.max(0,seats-1)} seats adicionales.</p>
  {amendmentPreview&&<div className="card" role="status" aria-label="Cotización proporcional">
   <p><strong>Cargo proporcional estimado: {currency(amendmentPreview.estimatedAmountDueCents)}</strong></p>
   {amendmentPreview.percentOff!=null&&<p>Autorización del propietario: {amendmentPreview.percentOff}% · Crédito de esta operación: {currency(amendmentPreview.estimatedDiscountCents)}</p>}

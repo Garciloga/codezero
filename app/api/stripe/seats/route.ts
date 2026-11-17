@@ -13,6 +13,7 @@ import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {parseBillingCurrency,monthlyAmount,monthlyPriceId,monthlyPriceBinding,usdBillingConfigured} from '../../../../lib/billing-currency';
+import {ENTERPRISE_MODULAR_LIVE_PRODUCT_ID} from '../../../../lib/enterprise-modular-live-stripe-preflight.ts';
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return NextResponse.json({error:'FORBIDDEN'},{status:403});
  const {data:{user}}=await getServerUser();if(!user)return NextResponse.json({error:'UNAUTHENTICATED'},{status:401});
@@ -22,16 +23,32 @@ export async function POST(req:Request){
  const rate=await consumeRateLimit('seat-checkout:'+user.id,5,600);if(!rate.allowed)return NextResponse.json({error:'RATE_LIMITED'},{status:429});
  let form:FormData;try{form=await boundedForm(req,4096);}catch{return NextResponse.json({error:'INVALID_REQUEST'},{status:400});}
  const seats=Number(form.get('seats')),plan=String(form.get('plan')),name=String(form.get('company_name')??'').trim(),request=String(form.get('request_id'));
- if(!isUuid(request)||!validSeatQuantity(seats)||!['starter','pro'].includes(plan)||name.length<2||name.length>120||form.get('payment_authorization')!=='1'||form.get('permissions_acknowledged')!=='1')return NextResponse.json({error:'INVALID_REQUEST'},{status:400});
+ if(!isUuid(request)||!validSeatQuantity(seats)||!['starter','pro','enterprise'].includes(plan)||name.length<2||name.length>120||form.get('payment_authorization')!=='1'||form.get('permissions_acknowledged')!=='1')return NextResponse.json({error:'INVALID_REQUEST'},{status:400});
  if(form.get('terms_accepted')!=='1')return NextResponse.json({error:'TERMS_ACCEPTANCE_REQUIRED'},{status:400});
  const currency=parseBillingCurrency(form.get('currency'));
  if(!currency)return NextResponse.json({error:'INVALID_CURRENCY'},{status:400});
  if(currency==='usd'&&!usdBillingConfigured())return NextResponse.json({error:'CURRENCY_NOT_AVAILABLE'},{status:409});
- const priceId=monthlyPriceId(plan as 'starter'|'pro',currency);
+ const enterprise=plan==='enterprise';
+ // Only new MXN subscriptions can select the approved Enterprise Base offer.
+ // Existing subscriptions require separate migration review to prevent double billing.
+ if(enterprise&&(currency!=='mxn'||profile.stripe_subscription_id||
+  !workspaceProductionEnabled()||process.env.GARCILOGA_ENTERPRISE_BASE_DIRECT_UPGRADE!=='1'||
+  !process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')))
+  return NextResponse.json({error:'ENTERPRISE_BASE_NOT_AVAILABLE'},{status:409});
+ const priceId=monthlyPriceId(plan as 'starter'|'pro'|'enterprise',currency);
  if(!priceId||!process.env.STRIPE_SECRET_KEY)return NextResponse.json({error:'STRIPE_NOT_CONFIGURED'},{status:503});
  const stripe=new Stripe(process.env.STRIPE_SECRET_KEY),admin=createAdminSupabase(),base=process.env.NEXT_PUBLIC_APP_URL!;
  try{
-  const price=await stripe.prices.retrieve(priceId);if(!price.active||!validSeatPrice(price,monthlyAmount(plan as 'starter'|'pro',currency),currency))return NextResponse.json({error:'PRICE_MISMATCH'},{status:503});
+  const price=await stripe.prices.retrieve(priceId);if(!price.active||!validSeatPrice(price,monthlyAmount(plan as 'starter'|'pro'|'enterprise',currency),currency))return NextResponse.json({error:'PRICE_MISMATCH'},{status:503});
+  if(enterprise){
+   if(!price.livemode||price.tax_behavior!=='exclusive'||
+      (typeof price.product==='string'?price.product:price.product.id)!==ENTERPRISE_MODULAR_LIVE_PRODUCT_ID||
+      price.lookup_key!=='gc_enterprise_modular_v1_enterprise_custom_none_month')
+    return NextResponse.json({error:'ENTERPRISE_PRICE_NOT_APPROVED'},{status:503});
+   const product=await stripe.products.retrieve(ENTERPRISE_MODULAR_LIVE_PRODUCT_ID);
+   if('deleted' in product||!product.active||!product.livemode||product.metadata?.scope!=='enterprise_modular')
+    return NextResponse.json({error:'ENTERPRISE_PRODUCT_UNAVAILABLE'},{status:503});
+  }
   let orderId=request;
   if(profile.stripe_subscription_id){
    const subscription=await stripe.subscriptions.retrieve(profile.stripe_subscription_id,{expand:['latest_invoice']});
@@ -81,7 +98,7 @@ export async function POST(req:Request){
   const discountEnabled=(workspaceSandboxEnabled()&&process.env.GARCILOGA_P0_DISCOUNT_CHECKOUT==='1'&&process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_'))||
     (currency==='mxn'&&workspaceProductionEnabled()&&process.env.GARCILOGA_P0_DISCOUNT_OWNER==='1'&&
       process.env.GARCILOGA_P0_DISCOUNT_LIVE_CHECKOUT==='1'&&process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_'));
-  if(discountEnabled){
+  if(discountEnabled&&!enterprise){
    const eligibility=await eligibleDiscount(admin,supabase,user.id,plan as 'starter'|'pro');
    if(!eligibility.ok)return NextResponse.json({error:eligibility.error},{status:eligibility.status});
    if(eligibility.discount){
@@ -105,6 +122,7 @@ export async function POST(req:Request){
    checkout=await stripe.checkout.sessions.create({integration_identifier:'garciloga-seats-'+suffix,mode:'subscription',currency,line_items:[{price:priceId,quantity:seats}],
     ...(profile.stripe_customer_id?{customer:profile.stripe_customer_id}:{customer_email:user.email}),
     client_reference_id:user.id,metadata,subscription_data:{metadata},
+    ...(enterprise?{automatic_tax:{enabled:true},tax_id_collection:{enabled:true},billing_address_collection:'required' as const}:{}),
     ...(discount?{discounts:[{coupon:discount.couponId}],expires_at:Math.floor(Date.now()/1000)+30*60}:{}),
     success_url:base+'/teams?seats=processing',cancel_url:base+'/teams/seats?checkout=cancelled'},{idempotencyKey:'garciloga-seat-checkout-'+request});
   }catch(e){

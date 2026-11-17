@@ -572,6 +572,10 @@
   {
    "question": "¿Cómo envío la presentación comercial con dossier a un solo prospecto?",
    "guide": "seguimiento-de-prospectos-por-correo"
+  },
+  {
+   "question": "¿Cómo contrato Enterprise Base con cinco empleados?",
+   "guide": "facturacion-y-planes"
   }
  ],
  "mustAbstain": [
