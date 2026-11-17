@@ -1,16 +1,16 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "asOf": "2026-11-16",
   "branch": "nara/banco-1000-preguntas-20261116",
   "sourceGuideFileShas": {
     "employee": "3391e5261531aa82844589dfb2986a9467d6d35f",
     "learning": "705436fe7b448b846279eb275e268fc0c0443090",
     "leaders": "386da1b01b4f5e34c46989c791e6e76d0a8f8a67",
-    "admin": "760886974013cef3e3b25f67b93e958bed354a98",
+    "admin": "80aa2d87ef6f8c7bde17bd36dae64eee92c9b779",
     "careers": "704ac7fc8b7382588f0ca98b88ff7ff6db8af246"
   },
   "retrievalEngineSha": "66ab5d507dbcd9853f6ae786b54a8b77cbcc9bb9",
-  "total": 33,
+  "total": 32,
   "source": "61 public guide source definitions and exact current retrieval; isolated JS source evaluation",
   "status": "CANDIDATE_ONLY_NO_INDEPENDENT_CERTIFICATION",
   "independentlyCertified": 0,
@@ -137,27 +137,6 @@
       ],
       "sourceUrl": "https://garciloga.com/guias/panel-principal",
       "sourceExcerpt": "¿Cómo registro mi entrada desde Inicio? Con el widget «Clock In · Time Tracking», si tu empresa activó el registro de jornada y tienes una ficha de empleado activa.",
-      "sourceVerbatimInCommittedGuide": true,
-      "sourceUrlLiveVerified": false,
-      "actualUiFeatureVerified": false,
-      "crossTenantPrivacyVerified": false,
-      "semanticsIndependentlyVerified": false,
-      "reviewers": [],
-      "reviewDecision": null,
-      "certified": false,
-      "comment": "This is a cited candidate, NOT an approved answer."
-    },
-    {
-      "id": 291,
-      "categoryId": 15,
-      "category": "Registro de asistencia: Clock In y Clock Out",
-      "question": "¿Cómo corrijo un registro con hora incorrecta?",
-      "riskTier": "P2_EMPLOYMENT",
-      "riskFlags": [
-        "employment_policy"
-      ],
-      "sourceUrl": "https://garciloga.com/guias/corregir-asistencia",
-      "sourceExcerpt": "Preguntas frecuentes\n¿Cómo corrijo una checada que olvidé? En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó (entrada, inicio de comida, fin de descanso o salida), la jornada, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección».",
       "sourceVerbatimInCommittedGuide": true,
       "sourceUrlLiveVerified": false,
       "actualUiFeatureVerified": false,
@@ -400,6 +379,27 @@
       "comment": "This is a cited candidate, NOT an approved answer."
     },
     {
+      "id": 511,
+      "categoryId": 26,
+      "category": "Incapacidades, permisos y ausencias especiales",
+      "question": "¿Puede la empresa configurar permisos con o sin saldo?",
+      "riskTier": "P2_EMPLOYMENT",
+      "riskFlags": [
+        "employment_policy"
+      ],
+      "sourceUrl": "https://garciloga.com/guias/politicas-time-off",
+      "sourceExcerpt": "¿Puedo configurar permisos con o sin saldo? Sí. En Time Off › Configuración abre el «Constructor de políticas Time Off» y elige el tipo de permiso. En «Cómo se acumula el beneficio» selecciona una frecuencia de acumulación para beneficios con saldo o «Sin saldo acumulable / sin límite anual» para permisos sin devengo. Pulsa «Crear política personalizada». Guardar las reglas no concede saldos; debes asignar la política y contabilizar los derechos que correspondan.",
+      "sourceVerbatimInCommittedGuide": true,
+      "sourceUrlLiveVerified": false,
+      "actualUiFeatureVerified": false,
+      "crossTenantPrivacyVerified": false,
+      "semanticsIndependentlyVerified": false,
+      "reviewers": [],
+      "reviewDecision": null,
+      "certified": false,
+      "comment": "New code-grounded FAQ; source code consistency ONLY, not independently certified."
+    },
+    {
       "id": 787,
       "categoryId": 40,
       "category": "Nara: asistente, conocimiento y límites",
@@ -630,25 +630,6 @@
       "comment": "This is a cited candidate, NOT an approved answer."
     },
     {
-      "id": 828,
-      "categoryId": 42,
-      "category": "Notificaciones, solicitudes e inbox",
-      "question": "¿Las notificaciones llegan a Android?",
-      "riskTier": "P4_GENERAL",
-      "riskFlags": [],
-      "sourceUrl": "https://garciloga.com/guias/notificaciones-y-avisos",
-      "sourceExcerpt": "¿Los avisos llegan también por correo o push? Las preferencias de avisos controlan los avisos dentro de Garciloga; no activan notificaciones push ni correos electrónicos.",
-      "sourceVerbatimInCommittedGuide": true,
-      "sourceUrlLiveVerified": false,
-      "actualUiFeatureVerified": false,
-      "crossTenantPrivacyVerified": false,
-      "semanticsIndependentlyVerified": false,
-      "reviewers": [],
-      "reviewDecision": null,
-      "certified": false,
-      "comment": "This is a cited candidate, NOT an approved answer."
-    },
-    {
       "id": 887,
       "categoryId": 45,
       "category": "Integraciones, importaciones y exportaciones",
@@ -689,7 +670,7 @@
       "comment": "This is a cited candidate, NOT an approved answer."
     }
   ],
-  "currentFaqIntentSha": "caa62cd693f9873a57d78fdedf913d9f27535cd5",
-  "currentMismatchedSourceInventorySha": "373311375db0a1abe2eb9659fcbe0098aa81b191",
-  "description": "Source-excerpt QA queue; 33 candidates after 86 assistant-identified wrong citations blocked. This is NOT certification."
+  "currentFaqIntentSha": "6a0a4a0188bd38789dfe6ca0cdc1c1e4a2311c9d",
+  "currentMismatchedSourceInventorySha": "274b6b0e11d911e8a10d5a2af2cdd4f910bf9a66",
+  "description": "32 current source excerpts; zero independently certified; 87 source mismatches excluded."
 }
