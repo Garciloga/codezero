@@ -1,13 +1,13 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "asOf": "2026-11-16",
   "source": "docs/nara/customer-1000-triage-20261116.json",
   "repo": "Garciloga/codezero",
   "pr": 722,
   "branch": "nara/banco-1000-preguntas-20261116",
   "total": 1000,
-  "sourceCandidates": 37,
-  "abstentions": 963,
+  "sourceCandidates": 33,
+  "abstentions": 967,
   "independentlyCertified": 0,
   "pendingIndependentReview": 1000,
   "readyForProduction": false,
@@ -54,6 +54,6 @@
     "faqAnchorsRequired": true,
     "entrypoint": "scripts/nara-public-live-guide-crawl.mjs"
   },
-  "candidateQueue": "docs/nara/NARA_37_CANDIDATE_EVIDENCE_QUEUE.json",
+  "candidateQueue": "docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json",
   "certificationGateRejectsInventedGuideUrls": true
 }
