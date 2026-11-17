@@ -571,3 +571,25 @@ quedan sin avance y necesitan conciliación, no una asociación aproximada.
 por este cambio. Debe conectarse al buzón existente y obtener metadatos
 verificados; no se modifica MX ni se sustituye Zoho por otro proveedor.
 La migración está instalada: trigger activo, RLS y permisos service_role verificados, sin trabajos ni eventos previos. El avance tras envío queda instalado en la base; el avance tras respuesta no está operativo hasta conectar ese lector y validar el ciclo real. No se han enviado pruebas ni correos a prospectos. El propietario autorizó merge, migración y despliegue mediante «Hazlo». El identificador de la migración es el asignado por Supabase, alineado con el archivo del repositorio; no se alteró el historial remoto.
+
+## Presentación comercial individual con dossier
+
+El propietario abre Harkat → Cuentas → detalle de un prospecto activo.
+«Ver presentación y dossier» guarda/reutiliza una vista previa privada, sin cola ni envío.
+«Enviar presentación comercial con dossier» dirige la plantilla aprobada a un solo contacto seleccionado.
+Incluye siete imágenes CID y el PDF comercial original; se comprueba SHA-256 de los ocho archivos.
+La plantilla empaquetada vive en `assets/harkat-commercial`, fuera de `public`, y se incluye exclusivamente en el trazado de la ruta privada.
+No se crea una página o dossier adicional. Se conserva la versión aprobada
+`de517720b9e0600aeeaaca44270fb0946f717c9f9ca0dc1e3a1613c66b69af50`.
+Los CID se separan por versión y correo para respetar la unicidad global existente sin cambiar el contenido visible.
+
+La preparación y la cola de exactamente un destinatario son transaccionales y revalidan consentimiento, bajas, archivo, idioma español y pertenencia del contacto.
+La reserva privada por versión/correo impide duplicados entre clics, cuentas y reintentos.
+La reclamación inmediata se limita al trabajo de esa campaña, con la misma cuota diaria del motor existente; no despacha otros prospectos por ese clic.
+El cron existente puede procesar trabajos pendientes autorizados, sujeto a los mismos controles.
+Pausa o baja posteriores a la vista previa bloquean la salida.
+No se reintentan automáticamente resultados inciertos; se muestra su estado existente.
+
+El correo aceptado por Resend puede avanzar a Intentando contactar mediante el trigger instalado.
+Aceptación, entrega y respuesta se muestran separadamente. Zoho sigue sin lector conectado; Contactado por respuesta no está operativo.
+Publicar el botón no constituye una orden de enviar a prospectos: la acción expresa del propietario en cada ficha autoriza ese destinatario.

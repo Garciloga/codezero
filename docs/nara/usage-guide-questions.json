@@ -568,6 +568,10 @@
   {
    "question": "¿Dónde veo el punto de no retorno de mi simulación en Prisma?",
    "guide": "simulador-prisma"
+  },
+  {
+   "question": "¿Cómo envío la presentación comercial con dossier a un solo prospecto?",
+   "guide": "seguimiento-de-prospectos-por-correo"
   }
  ],
  "mustAbstain": [

@@ -22,7 +22,7 @@ const maxLimit=(s:string|undefined)=>s&&/^\d{1,3}$/.test(s)?Math.min(100,Math.ma
 /** No external mail is sent unless ALL separate deployment switches are set.
  * This function is only reachable from the authenticated server worker.
  */
-export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
+export async function processHarkatEmailBatch(scope?:{campaignId:string;actorId:string}):Promise<HarkatDispatchResult>{
  if(process.env.HARKAT_BULK_SEND_ENABLED!=='1'
   ||process.env.HARKAT_EMAIL_SEND_MODE!=='resend'
   ||process.env.HARKAT_EMAIL_SENDING_APPROVED!=='1'
@@ -33,11 +33,13 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
   throw Error('HARKAT_BULK_SENDING_DISABLED');
  const admin=createAdminSupabase();
  const cap=maxLimit(process.env.HARKAT_BULK_DAILY_LIMIT);
- const {data:claimed,error}=await admin.rpc('harkat_claim_communication_batch',{
-  // Drain an approved campaign in small bounded batches; a single owner
-  // confirmation creates up to 100 jobs, not one oversized network request.
-  p_limit:Math.min(10,cap),p_daily_cap:cap
- });
+ const {data:claimed,error}=scope
+  ?await admin.rpc('harkat_claim_commercial_template_job',{
+   p_campaign:scope.campaignId,p_actor:scope.actorId,p_daily_cap:cap
+  })
+  :await admin.rpc('harkat_claim_communication_batch',{
+   p_limit:Math.min(10,cap),p_daily_cap:cap
+  });
  if(error||!Array.isArray(claimed))throw Error('HARKAT_CLAIM_UNAVAILABLE');
  const result:HarkatDispatchResult={claimed:claimed.length,accepted:0,suppressed:0,rateLimited:0,uncertain:0,stale:0,completed:0};
  for(const job of claimed as Job[]){

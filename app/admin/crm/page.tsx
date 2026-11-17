@@ -11,6 +11,7 @@ import LocalizedContent from '../../components/localization/server';
 import {operationsEnabled as talentOperationsEnabled} from '../../../lib/talent/operations/workspace';
 import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp, BriefcaseBusiness, CircleX, ClipboardList, Funnel, Tag, ShieldCheck, ReceiptText, ArrowUpRight, CalendarDays} from 'lucide-react';
 import ProspectStageForm from './prospect-stage-form';
+import CommercialTemplateForm from './commercial-template-form';
 import './crm-premium.css';
 import './crm-owner-premium.css';
 import './crm-pro.css';
@@ -253,6 +254,10 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <nav aria-label="Flujo comercial"><ol className="crm-lifecycle">{[...CRM_MAIN_FLOW,...CRM_ALTERNATE_STAGES].map(stage=><li key={stage} aria-current={selected.stage===stage?'step':undefined} className={stage==='nurture'||stage==='on_hold'||stage==='lost'?'alternate':undefined}>{CRM_STAGE_LABELS[stage]}</li>)}</ol></nav>
      <h3>Contactos</h3>{selected.crm_contacts.length?selected.crm_contacts.map((c,i)=><p key={i} translate="no">{[c.full_name,c.email,c.phone].filter(Boolean).join(' · ')}</p>):<p className="crm-muted">Sin contactos registrados.</p>}
     <h3>Actividad reciente</h3>{(activities??[]).filter(a=>a.account_id===selected.id).length?<ol className="crm-timeline">{(activities??[]).filter(a=>a.account_id===selected.id).map(a=><li key={a.id}><time>{date(a.created_at)}</time><b>{KIND[a.kind]??a.kind}</b>{a.body&&<span>{a.body}</span>}</li>)}</ol>:<p className="crm-muted">Sin actividad entre los 40 eventos más recientes. La ficha 360° muestra el historial completo.</p>}
+    {isOwner&&!archivedIds.has(selected.id)&&!['won','lost','on_hold','nurture'].includes(selected.stage)&&
+     <CommercialTemplateForm accountId={selected.id} contacts={selected.crm_contacts}/>}
+    {result==='commercial_unavailable'&&<p role="alert">No se pudo preparar el envío. Verifica consentimiento, bajas, idioma español, archivos y envíos existentes en el Centro de comunicaciones.</p>}
+    {result==='commercial_disabled'&&<p role="alert">El envío está desactivado o incompleto. No se ha encolado ningún correo.</p>}
     <div className="crm-cols">
      {selected.stage!=='won'&&<ProspectStageForm accountId={selected.id} currentStage={selected.stage} organizations={orgs}/>}
       {selected.stage!=='won'&&selected.stage!=='lost'&&<form action="/api/admin/crm" method="post" className="crm-form"><h3>Registrar seguimiento</h3><input type="hidden" name="action" value="note"/><input type="hidden" name="account_id" value={selected.id}/>
