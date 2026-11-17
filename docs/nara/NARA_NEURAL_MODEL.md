@@ -319,3 +319,7 @@ La opción `nara:neural:faq:candidate:train -- --question-variants` añade envol
 ## Procedencia de pares negativos
 
 `npm run nara:neural:faq:pairs` vincula las 49 filas conflictivas con su FAQ objetivo y candidata concreta: 24 observaciones únicas, 13 filas negativas y 36 positivas. El observador del constructor no altera vectores ni etiquetas. Se documenta un posible falso negativo entre las dos guías de descarga de datos, respaldado por el botón de Perfil; revisión independiente pendiente, sin reetiquetado. Los tres modelos se reprodujeron idénticos tras actualizar procedencia local. Véase [procedimiento y evidencia estática](NARA_PAIR_PROVENANCE_20261117.md) y [reporte](pair-provenance-evidence.json).
+
+## Revisión de acciones compartidas, sin aplicar
+
+`npm run nara:neural:faq:actions` propone una relación entre las FAQ de descarga de datos para tres formulaciones, ligada a citas literales, hashes y al botón real de Perfil. La consulta se reconstruye por hash; condiciones, acciones distintas y reglas ambiguas bloquean propuestas. No cambia etiquetas, entrenamiento ni recuperación; aprobación e independencia siguen pendientes. Véase [regla y límites](NARA_ACTION_REVIEW_20261117.md) y [evidencia](action-review-evidence.json).

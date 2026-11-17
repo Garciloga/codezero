@@ -23,7 +23,7 @@ export async function readAuthorAssessmentLedger(path,root=process.cwd()){
  const file=await confinedFile(path,root,/^docs\/nara\/[a-zA-Z0-9_.-]+\.json$/);
  return JSON.parse(await readFile(file,'utf8'));
 }
-async function verifyCodeEvidence(evidence,root){
+export async function verifyCodeEvidence(evidence,root){
  if(!onlyKeys(evidence,['path','sha256','startLine','endLine','text'])||typeof evidence.path!=='string')throw Error('AUTHOR_REVIEW_CODE_EVIDENCE_INVALID');
  const file=await confinedFile(evidence.path,root,/^(?:app|lib)\/.+\.(?:tsx?|mjs)$/);
  const text=await readFile(file,'utf8'),lines=text.split('\n');

@@ -1,0 +1,384 @@
+{
+  "version": "nara-shared-action-review-v1",
+  "packetHash": "4a71c686a506dd7e3060738f2f932d8e73825811a046cbc67cc01713b06656e8",
+  "rulesHash": "96068d08c7b00d746705ce901a5de8a2d427d48b774377b049a8db25c7908e35",
+  "negativeRowsReviewed": 13,
+  "proposedRows": 3,
+  "candidateRelations": 1,
+  "labelChangesApplied": 0,
+  "trainingPerformed": false,
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "records": [
+    {
+      "featureHash": "b44590e2c7e5d5252aa5e25a05724e62213f4928546322cb3fa05ec7b6c06870",
+      "queryHash": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "faqIndex": 3,
+        "question": "¿Cómo descargo mis datos personales?",
+        "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "queryReconstructed": true,
+      "result": "propose_shared_action_review",
+      "proposal": {
+        "ruleId": "profile_export_download",
+        "label": "Descargar mis datos",
+        "href": "/api/profile/export",
+        "targetSentence": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos».",
+        "candidateSentence": "En tu Perfil pulsa «Descargar mis datos»."
+      },
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+      "queryHash": "5893a2be9b250ac45a2abdf1df7c6aec2d8654c5a0f31e04d92f42f606ada9de",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "faqIndex": 3,
+        "question": "¿Cómo descargo mis datos personales?",
+        "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "queryReconstructed": true,
+      "result": "propose_shared_action_review",
+      "proposal": {
+        "ruleId": "profile_export_download",
+        "label": "Descargar mis datos",
+        "href": "/api/profile/export",
+        "targetSentence": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos».",
+        "candidateSentence": "En tu Perfil pulsa «Descargar mis datos»."
+      },
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+      "queryHash": "aad01b0a3f6b90cc948360af0d310e57e47a8d3a1fdb062b9398afb07cbf36d7",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "faqIndex": 3,
+        "question": "¿Cómo descargo mis datos personales?",
+        "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "queryReconstructed": true,
+      "result": "propose_shared_action_review",
+      "proposal": {
+        "ruleId": "profile_export_download",
+        "label": "Descargar mis datos",
+        "href": "/api/profile/export",
+        "targetSentence": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos».",
+        "candidateSentence": "En tu Perfil pulsa «Descargar mis datos»."
+      },
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "debf531c291b3c1c4e4a3937edd7a4157425108876d0834c74023dccb687cda1",
+      "queryHash": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 2,
+        "question": "¿Cómo retiro mi solicitud de misión?",
+        "answer": "En «Mis solicitudes» pulsa «Retirar solicitud» en la misión que quieras dejar.",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+      "queryHash": "b337cd05e9e32c5cd3402867ed2fce7cd866a220245aa9270d8c8bdd0af73db1",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 2,
+        "question": "¿Cómo retiro mi solicitud de misión?",
+        "answer": "En «Mis solicitudes» pulsa «Retirar solicitud» en la misión que quieras dejar.",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+      "queryHash": "c405970b1d2f1384b1757058fc38fd2f25c3a2e87e62f2c6f552810399dfffee",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 2,
+        "question": "¿Cómo retiro mi solicitud de misión?",
+        "answer": "En «Mis solicitudes» pulsa «Retirar solicitud» en la misión que quieras dejar.",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+      "queryHash": "d417556390d54032bb0f0f24248fd7ce7341b4984fbd408fe849c6fe31133bcb",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/casos-semanales",
+        "faqIndex": 0,
+        "question": "¿Dónde están los casos para practicar?",
+        "answer": "En el «Archivo de casos»: casos sintéticos de Cuenta Faro para practicar decisiones, procesos y programación.",
+        "pageHash": "b8bfc1c149fa3e37a7fb7790ec4147ab100d4cdb5e26fcbddc33d8ada3114766"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+      "queryHash": "5cea41b18df9e6a4a9368732eaa13a9a3c75435ba62ca2184fd98427acdabd92",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/casos-semanales",
+        "faqIndex": 0,
+        "question": "¿Dónde están los casos para practicar?",
+        "answer": "En el «Archivo de casos»: casos sintéticos de Cuenta Faro para practicar decisiones, procesos y programación.",
+        "pageHash": "b8bfc1c149fa3e37a7fb7790ec4147ab100d4cdb5e26fcbddc33d8ada3114766"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "12be4bfa9f15ea8f33bb8dc80df73d2b001dcac2acda4728c57a81b983675951",
+      "count": 2,
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 2,
+        "question": "¿Necesito comprar el complemento técnico?",
+        "answer": "No siempre: tu plan actual conserva su acceso a los niveles de programación con sus cuotas vigentes, y puedes continuar el primer nivel sin contratar un complemento adicional.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "ed72263d7605983bbc52609a01614c5484f4df85287c9530ff850cb53fb36f67",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 2,
+        "question": "¿Necesito comprar el complemento técnico?",
+        "answer": "No siempre: tu plan actual conserva su acceso a los niveles de programación con sus cuotas vigentes, y puedes continuar el primer nivel sin contratar un complemento adicional.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "ba4fad4f4c0347764e8abc5da091f4ce0e05bcdba12f26fb80dd7338fd6961d2",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 3,
+        "question": "¿Cómo empiezo con el complemento técnico?",
+        "answer": "Pulsa «Explorar prácticas»; hay prácticas con proyectos e integración de herramientas.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    },
+    {
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "ee17e282d443c4dea3ef1cb5cfedb2653fe9ab54767a20eb3f0892ead52f7d11",
+      "count": 1,
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 3,
+        "question": "¿Cómo empiezo con el complemento técnico?",
+        "answer": "Pulsa «Explorar prácticas»; hay prácticas con proyectos e integración de herramientas.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "queryReconstructed": true,
+      "result": "no_scoped_rule_match",
+      "proposal": null,
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "labelChanged": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    }
+  ],
+  "limitation": "Author proposal based on an exact shared UI action, limited query forms and literal source evidence. Not independent approval, semantic equivalence certification or permission to train/publish.",
+  "implementationHashes": {
+    "scripts/nara-action-review.mjs": "5a0940628d8d8e5baf356f0b892c5e65b36e913433ffb4030bd56ad74a044a9a",
+    "scripts/lib/nara-action-review.mjs": "c4e16b838a13c31478a725f1c6b8b64a56cf8d7016054003ec1ebb59a5068db9",
+    "scripts/lib/nara-author-review.mjs": "9e511aa7b78dad5caff25c1fb5b67368a4b6205c1afcd769cebc2a42b7fca0b8"
+  },
+  "unchangedModels": {
+    "faq-pair-v2-candidate": {
+      "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "implementationManifestValid": true
+    },
+    "faq-structure-candidate": {
+      "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+      "implementationManifestValid": true
+    },
+    "faq-structure-variants-candidate": {
+      "weightsHash": "16aa709018a46d73f9e68fc89a1bebfb1d292e510c6ebacad7102dff2e41bb20",
+      "implementationManifestValid": true
+    }
+  },
+  "checks": {
+    "relatedTests": "PASS 19 tests",
+    "typecheck": "PASS exit 0",
+    "command": "PASS exit 0",
+    "modelIntegrity": "PASS three weight hashes and manifests unchanged",
+    "fullNeuralSuiteBrainTrainingAnswerQualitySiteAndProduction": "NOT RUN this block",
+    "independentReview": "NOT RUN; proposals pending"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "version": "nara-action-review-rules-v1",
+  "packetHash": "4a71c686a506dd7e3060738f2f932d8e73825811a046cbc67cc01713b06656e8",
+  "ownerApproved": false,
+  "independent": false,
+  "rules": [
+    {
+      "id": "profile_export_download",
+      "label": "Descargar mis datos",
+      "scope": "Perfil",
+      "queryStem": "descarg",
+      "urls": [
+        "https://garciloga.com/guias/editar-perfil",
+        "https://garciloga.com/guias/privacidad-y-exportacion-de-datos"
+      ],
+      "href": "/api/profile/export",
+      "codeEvidence": {
+        "path": "app/profile/page.tsx",
+        "sha256": "4a8008eb691017d564a13d833edac1aceeb08f11afd331ad259b6e0a3d1f498a",
+        "startLine": 180,
+        "endLine": 180,
+        "text": "          <a className=\"btn secondary\" href=\"/api/profile/export\">Descargar mis datos</a>"
+      }
+    }
+  ]
+}
