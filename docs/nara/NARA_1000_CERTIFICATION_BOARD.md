@@ -336,3 +336,45 @@ PR #722 sigue en borrador, sin merge ni despliegue.
   **32/968** es un snapshot *anterior* a los cambios.
 
 **NO GO — PR #722 sigue en borrador y sin despliegue.**
+
+## Bloque 22 — QA real preparada, todavía no ejecutada
+
+- El runner de **1,000 preguntas** ahora
+  genera `.cache/nara-customer-question-coverage-delta.json`,
+  con conteos de nuevas fuentes, citas
+  perdidas, retención de citas,
+  abstenciones, integridad y parejas
+  de fuentes ya descartadas.
+- **14** coincidencias FAQ de fuente
+  del bloque 21 pasan a una prueba
+  real del motor con exigencia de guía
+  exacta y respuesta completa;
+  no se afirma que hayan pasado.
+- Las **3 preguntas P0** sin garantía
+  técnica real verificada (#904, #913,
+  #914) tienen abstención estricta
+  en el motor y una prueba específica;
+  no se bloquearon preguntas ordinarias
+  sobre privacidad.
+- **3 archivos nuevos de pruebas**
+  y módulo comparador de 1,000,
+  todos guardados en el PR.
+- **No se ejecutaron pruebas Node** ni
+  la recuperación de 1,000 preguntas:
+  no existe un checkout privado disponible
+  en el entorno; el commit observado no
+  expuso runs de GitHub Actions.
+- El histórico **32/968** no se promueve
+  a nuevo resultado. La cobertura
+  estática **14/1,000 FAQ textualmente
+  coincidentes** tampoco es métrica
+  de recuperación. El resultado vivo
+  del motor sigue **NO MEDIDO**.
+- **0/1,000 certificadas** y
+  **0/76 P0 con revisión independiente**.
+  Espera evidencia en el mismo SHA,
+  revisión de QA por tenant, HTTP y
+  dos personas antes de habilitar producción.
+
+**PR #722: abierto en draft, NO GO.
+Sin merge ni despliegue.**
