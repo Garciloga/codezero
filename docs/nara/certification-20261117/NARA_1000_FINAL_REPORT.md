@@ -39,7 +39,7 @@ Evidencia: `coverage-delta.json`, `triage-1000.csv`.
 
 | Control | Resultado | Evidencia |
 |---|---|---|
-| Suite Nara (input safety, autorización de rutas, RLS de soporte, guardias de tenant y propietario, privacidad, cron auth) | **PASS 738/738** | `node --test tests/nara-*.test.mjs` |
+| Suite Nara (input safety, autorización de rutas, RLS de soporte, guardias de tenant y propietario, privacidad, cron auth, embargo de garantías de seguridad no probadas) | **PASS 743/743** | `node --test tests/nara-*.test.mjs` |
 | Suite completa del repositorio | **6,593/6,648**, 51 FAQ | `npm test` |
 | Fallos introducidos por el PR | **0** (mismos fallos que `main`, que tiene 52; el PR corrige 1) | comparación por nombre de prueba |
 | Anclas de evidencia estática (código y UI) | **819/819** coinciden; 2 de pagos reancladas con revisión manual | `scripts/nara-reanchor-static-evidence.mjs` |

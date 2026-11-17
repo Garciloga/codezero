@@ -130,8 +130,8 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 21,
-  "latestEvidenceCommitState": "Block21 exact FAQ lexical alignment 14/1000 in 63 guide corpus with 302 FAQ. Repaired guide-count gate/crawler and stale status test; full 1000 runtime recheck and Node suite still NOT RUN, 0 certified.",
+  "latestEvidenceBlock": 22,
+  "latestEvidenceCommitState": "Block22 1000-question before/after retrieval delta runner prepared and 14 FAQ runtime regression + 3 P0 security embargo tests authored. No private checkout, no Node/HTTP/tenant QA or actual 1000 engine run. Historical 32/968 not updated. Formal certifications 0.",
   "httpSpotCheckBlock15": {
     "requestedUrls": [
       "https://garciloga.com/sitemap.xml",
@@ -350,5 +350,61 @@
     "githubCombinedStatuses": 0,
     "githubWorkflowRuns": 0,
     "interpretation": "The observed PR head did not expose any reported workflow or commit statuses; this does not indicate CI passed."
-  }
+  },
+  "block22RuntimeCoverage": {
+    "state": "INSTRUMENTED_NOT_EXECUTED",
+    "sourceRunner": "scripts/nara-customer-question-coverage.mjs",
+    "newDeltaHelper": "scripts/lib/nara-customer-coverage-delta.mjs",
+    "outputOnExecution": ".cache/nara-customer-question-coverage-delta.json",
+    "outputPrivacy": "local 0600 only; never shipped to users or public pages",
+    "historicalBaseline": "docs/nara/customer-1000-triage-20261116.json",
+    "baselineCandidates": 32,
+    "baselineAbstentions": 968,
+    "liveEngineNewCandidates": null,
+    "liveEngineNewAbstentions": null,
+    "observedNewlyCited": null,
+    "observedLostCitations": null,
+    "observedExactFaqQuoted": null,
+    "sourceIntegrityViolations": null,
+    "knownIncorrectSourceViolations": null,
+    "whyNotRun": "Private repository checkout and Node workspace not available in this session; no reported workflow run for inspected PR head.",
+    "nodeSuiteRun": false,
+    "guideRuntimeCoverageRun": false,
+    "httpGuideCrawlRun": false,
+    "independentlyCertified": 0,
+    "meaningfulCategories": [
+      "newlyCited",
+      "lostCitations",
+      "retainedCitations",
+      "stillAbstained",
+      "wrongSource",
+      "missingExpectedFaqExcerpt",
+      "sourceIntegrityFailure",
+      "knownIncorrectCitationPair"
+    ],
+    "qualityGate": "If any of the 14 exact FAQ bank questions fails full quote/source integrity, the runner exits nonzero. All candidates require human review."
+  },
+  "block22UnverifiedSecurityClaims": {
+    "ids": [
+      904,
+      913,
+      914
+    ],
+    "classification": "source inspection found no independently verified TLS transport, third-party access approval or backup restore guarantee",
+    "file": "lib/nara/unverified-security-claims.mjs",
+    "retrievalFence": "lib/nara/site-retrieval-v2.mjs",
+    "test": "tests/nara-unverified-security-claims.test.mjs",
+    "narrowScope": true,
+    "reviewedByTwoHumans": false,
+    "environmentSecurityVerified": false,
+    "runtimeTestExecuted": false,
+    "productionCertified": false
+  },
+  "block22NewTests": [
+    "tests/nara-customer-coverage-delta.test.mjs",
+    "tests/nara-block22-real-faq-retrieval.test.mjs",
+    "tests/nara-unverified-security-claims.test.mjs"
+  ],
+  "block22KnownIncorrectSourcePolicy": "Reject the exact bad citation pair, e.g. question 221 / editar-perfil; do not blanket-reject a newly verified different guide.",
+  "block22SourceOnlyInspection": true
 }
