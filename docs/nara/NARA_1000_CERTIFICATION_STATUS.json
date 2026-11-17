@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "asOf": "2026-11-16",
   "source": "docs/nara/customer-1000-triage-20261116.json",
   "repo": "Garciloga/codezero",
@@ -55,5 +55,17 @@
     "entrypoint": "scripts/nara-public-live-guide-crawl.mjs"
   },
   "candidateQueue": "docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json",
-  "certificationGateRejectsInventedGuideUrls": true
+  "certificationGateRejectsInventedGuideUrls": true,
+  "staticCodeSourceInspection": {
+    "codeTraces": 7,
+    "independentCertifications": 0,
+    "path": "docs/nara/NARA_7_STATIC_SOURCE_TRACES.json",
+    "verification": "Repository source SHA + literal UI anchor matches only; real permissions/production not tested",
+    "checksRequired": [
+      "authenticated_user_flow",
+      "tenant_isolation",
+      "real_internet_public_guide",
+      "independent_human_reviews"
+    ]
+  }
 }
