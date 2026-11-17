@@ -238,3 +238,33 @@ aprobada para despliegue.
   del banco completo antes de reportar resultados actualizados.
 
 **Certificaciones formales: 0/1000. NO GO.** Sin merge ni despliegue.
+
+## Bloque 19 — 63/76 P0 inspeccionadas, sin certificación
+
+- Se inspeccionaron **18** abstenciones de documentos:
+  **5** flujos en código, **9** con restricciones y
+  **4** funciones sin confirmar, con **119/119** anclajes.
+- Se inspeccionaron **19** abstenciones de roles:
+  **5** flujos en código, **9** limitados y
+  **5** controles sin confirmar, con **147/147** anclajes.
+- Se añadieron dos FAQ #243 (tamaños de archivo) y
+  #245 (archivos por persona/equipo) en guías existentes;
+  dos casos nuevos en `usage-guide-questions.json`.
+- Dos tests de integridad nuevos, **Node NOT RUN**;
+  fuente estática no equivale a verificación de la API,
+  RLS, sesión o navegador.
+- Mantener bloqueados: apertura vs descarga de archivo;
+  notificación automática por vencimiento; compartir
+  con una única persona concreta; reemplazo versionado;
+  carga masiva de departamento; permisos autoconcedidos,
+  revocación de sesiones, autoaprobación y recuperación
+  de cuentas sin otro administrador.
+- **63/76** P0 con inspección de fuente inicial
+  (**82.9%**); **13** casos de seguridad aún pendientes
+  de auditoría específica.
+- **0/1,000** certificaciones; **32/968** es snapshot
+  de cobertura anterior a las FAQ nuevas y se debe
+  recalcular. Sin revisión independiente, Node,
+  QA multitenant o publicación web.
+
+**PR #722: borrador; NO GO.** Sin merge ni despliegue.
