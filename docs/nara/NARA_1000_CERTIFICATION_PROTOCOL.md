@@ -291,3 +291,57 @@ No significa que la web esté caída.
 32 candidatas requieren dictamen y 968 abstenciones también.
 Ninguna evidencia fue aprobada independientemente. Puerta **NO GO**,
 sin merge ni despliegue, SQL remoto, cambios de flags, Stripe o costos.
+
+## Bloque 17 — clasificación de 76 abstenciones P0 sin aprobación
+
+Se filtraron las **76** consultas P0 de las **968** abstenciones del
+snapshot previo. Segmentos: **19 roles y permisos, 20 contratos laborales,
+18 documentos y archivos, 19 seguridad/privacidad**. Distribución del
+origen de abstención: **59 sin guía relacionada, 14 guías candidatas
+pendientes de cotejo semántico, 3 citas observadas como no pertinentes**.
+
+La revisión se registra en
+`docs/nara/NARA_P0_PRIVACY_ABSTENTION_TRIAGE.json` con **76 IDs únicos**
+y sin inventar decisiones humanas. Se inspeccionaron fuentes de código
+para **12** preguntas y cotejaron **49/49** anclajes de línea y SHA de
+blob en ocho archivos, mediante lectura aislada del repositorio. Esta
+inspección NO verifica permisos reales, RLS, endpoints en funcionamiento
+ni disponibilidad pública; no sustituye dos revisores.
+
+Se incorporaron **dos preguntas concretas** a la guía existente
+`lib/usage-guides/admin.ts`:
+
+- **#161:** diferencia entre roles y dónde consultar la matriz visible;
+  limita cada función al rol y evita atribuir a gerentes privilegios de
+  propietario.
+- **#905:** ubicación de `/privacy` y vía de solicitudes de privacidad,
+  sin asegurar que una solicitud borre datos de inmediato.
+
+Las preguntas #161 y #905 también se añadieron al conjunto de regresión
+`docs/nara/usage-guide-questions.json`. **La suite Node NO se ha
+ejecutado** y el contenido de la rama NO se ha validado por HTTP en
+producción: estas respuestas son **borradores de guía, no certificaciones**.
+
+Hallazgos que NO autorizan respuestas definitivas:
+
+- **#259:** la interfaz muestra eventos de descarga, pero eso NO demuestra
+  un registro de toda apertura de documento.
+- **#903/#918:** controles de acceso en algunas rutas no prueban
+  aislamiento entre empresas ni resistencia integral a elevación de
+  privilegios.
+- **#904:** no afirmar cifrado TLS específico o certificación de
+  seguridad sin evidencia de infraestructura.
+- **#916:** el aviso de privacidad contempla un proveedor de IA bajo
+  condiciones; no prometer que jamás existen tratamientos externos
+  sin auditar flags, proveedores y flujos de datos.
+- **#913:** no inferir quién puede autorizar transferencias a terceros
+  basándose en una guía de Talent u otras citas ajenas.
+
+Prueba de integridad nueva:
+`tests/nara-p0-privacy-abstention-triage.test.mjs` (**NO RUN Node**).
+La evaluación de **32 candidatas / 968 abstenciones** es un **snapshot
+anterior a estas dos FAQ nuevas**; debe recalcularse con el banco de
+1,000 preguntas, guías y pruebas del mismo commit. No atribuirse
+mejoras de recuperación hasta medirlas. Se mantienen **0/1,000
+certificaciones**, sin merge, despliegue, cambios de flags, SQL remoto ni
+Stripe. Estado **NO GO**.
