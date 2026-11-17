@@ -593,3 +593,5 @@ No se reintentan automáticamente resultados inciertos; se muestra su estado exi
 El correo aceptado por Resend puede avanzar a Intentando contactar mediante el trigger instalado.
 Aceptación, entrega y respuesta se muestran separadamente. Zoho sigue sin lector conectado; Contactado por respuesta no está operativo.
 Publicar el botón no constituye una orden de enviar a prospectos: la acción expresa del propietario en cada ficha autoriza ese destinatario.
+
+Migración del botón: `20261117002626_harkat_commercial_template.sql`, generada con CLI, probada en PostgreSQL local y pendiente de aplicar. La revisión automática rechazó su aplicación productiva por requerir autorización explícita del SQL remoto de este alcance nuevo. El botón permanece en rama/PR; no se fusionó ni desplegó. La bandera de recuperación de hilos tampoco se activó tras un rechazo de configuración productiva; no es necesaria para el trigger de avance tras envío.
