@@ -580,6 +580,22 @@
     {
       "question": "¿Cómo se organizan documentos por empleado?",
       "guide": "carpetas-y-documentos-del-equipo"
+    },
+    {
+      "question": "¿Puedo conocer cuánto tiempo se conserva un documento?",
+      "guide": "privacidad-y-exportacion-de-datos"
+    },
+    {
+      "question": "¿Qué hago si sospecho de una filtración de información?",
+      "guide": "privacidad-y-exportacion-de-datos"
+    },
+    {
+      "question": "¿Puedo consultar dónde se alojan los datos de mi organización?",
+      "guide": "privacidad-y-exportacion-de-datos"
+    },
+    {
+      "question": "¿Qué información ofrece Garciloga para evaluar sus prácticas de seguridad?",
+      "guide": "privacidad-y-exportacion-de-datos"
     }
   ],
   "mustAbstain": [
