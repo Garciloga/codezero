@@ -42,16 +42,16 @@ function mockFetch({redirectSlug=null,missingSlug=null,loginSlug=null,
  return {fetchImpl,urls};
 }
 
-test('crawl accepts the exact 61 publicly rendered guide FAQs and no other hosts',async()=>{
+test('crawl accepts the exact 63 publicly rendered guide FAQs and no other hosts',async()=>{
  const mock=mockFetch();
  const result=await crawlPublicUsageGuides({fetchImpl:mock.fetchImpl,now:DATE});
- assert.equal(result.guideCount,61);
- assert.equal(result.verifiedPublicGuideCount,61);
+ assert.equal(result.guideCount,63);
+ assert.equal(result.verifiedPublicGuideCount,63);
  assert.equal(result.failures,0);
  assert.equal(result.complete,true);
  assert.equal(result.publicSitemapParsed,true);
  assert.equal(result.safeForNaraCert,false);
- assert.equal(mock.urls.length,62);
+ assert.equal(mock.urls.length,64);
  assert.ok(mock.urls.every(x=>x===GUIDE_SITE+'/sitemap.xml'||x.startsWith(GUIDE_SITE+'/guias/')));
  assert.ok(result.pages.every(x=>x.faqAnchorsPresent&&x.inSitemap&&
   x.httpStatus===200&&x.publicNoAuth===true&&x.text.length>80));
