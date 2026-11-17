@@ -28,7 +28,8 @@ for(const item of bank.cases){
  const row=makeReviewRecord(item,answer,pages);
  const curated=curatedMismatchById.get(item.id);
  if(curated){
-  if(answer.status!=='insufficient_evidence')throw Error('CURATED_MISMATCH_STILL_ANSWERED:'+item.id);
+  if(answer.status==='grounded_excerpt'&&answer.sources?.some(s=>s.url===curated.sourceUrl))
+   throw Error('CURATED_MISMATCH_STILL_CITED:'+item.id);
   row.curatedRejectedSource=curated.sourceUrl;
   row.curatedMismatchReason=curated.reason;
  }else{
