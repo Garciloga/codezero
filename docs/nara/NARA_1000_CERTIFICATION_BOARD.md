@@ -190,3 +190,25 @@ aprobada para despliegue.
   controles globales y revisión de dos personas.
 
 **NO GO.** La rama sigue en borrador; sin merge ni despliegue.
+
+## Bloque 17 — primera clasificación de P0 de privacidad
+
+- De **968** abstenciones previas, **76 P0** separadas para revisión:
+  **19 roles, 20 contratos, 18 documentos, 19 seguridad y privacidad**.
+- Casos originales: **59** sin guía confirmada, **14** con posible guía
+  aún no comprobada semánticamente y **3** citas incompatibles.
+- **12/76** casos con inspección de código inicial; **49/49** extractos
+  de fuente coinciden con sus líneas y SHA en revisión aislada.
+  No se ha aprobado ninguna de esas 12 preguntas.
+- Dos nuevas FAQ de la rama: **#161** (alcance de roles) y **#905**
+  (dónde está el aviso de privacidad). Añadidas al corpus de regresión;
+  todavía **sin Node, HTTP ni revisión independiente**.
+- Paquete de auditoría:
+  `NARA_P0_PRIVACY_ABSTENTION_TRIAGE.json`;
+  prueba `tests/nara-p0-privacy-abstention-triage.test.mjs` (NO RUN).
+- Mantener bloqueadas las afirmaciones amplias sobre separación de
+  tenants, cifrado, procesamiento de datos por proveedores o
+  aprobación automática de documentación.
+- **0/1000 certificaciones independientes**. Los **32/968** del tablero
+  son el último snapshot ANTERIOR a las FAQ; re-ejecutar cobertura.
+  Estado NO GO, sin merge ni despliegue.
