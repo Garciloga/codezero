@@ -4,9 +4,10 @@
  * las mismas acciones reproducen exactamente la misma simulación.
  */
 import {ARCHETYPES, DIFFICULTIES, INDUSTRIES} from './catalog.ts';
+import {SITUATION_AFTER_DECISION} from './industry-situations.ts';
 import {INDICATORS, LOWER_IS_BETTER, WORLD_VARS} from './types.ts';
 import type {
-  Carry, Condition, Delta, GameConfig, GameState, IndicatorKey, Indicators, Locale, Option, Pending,
+  Carry, Condition, Delta, GameConfig, GameState, IndicatorKey, Indicators, IndustrySituation, Locale, Option, Pending,
   Scenario, ScenarioNode, Step, Text, Triggered, WorldState, WorldVar,
 } from './types.ts';
 
@@ -44,6 +45,7 @@ export function evalCondition(c: Condition | undefined, st: Pick<GameState,'indi
   if (c.chose && !c.chose.every(o => st.chosen.includes(o))) return false;
   if (c.world && !Object.entries(c.world).every(([k, v]) => st.world[k as WorldVar] === v)) return false;
   if (c.archetype && !c.archetype.includes(st.config.archetype)) return false;
+  if (c.industry && !c.industry.includes(st.config.industry)) return false;
   if (c.all && !c.all.every(x => evalCondition(x, st))) return false;
   if (c.any && !c.any.some(x => evalCondition(x, st))) return false;
   return true;
@@ -90,18 +92,32 @@ export function startGame(s: Scenario, config: GameConfig, carry?: Carry): GameS
     for (const o of opts) { acc += o.weight / total; if (r < acc) { pick = o.id; break; } }
     world[v] = pick;
   }
+  // Situación de industria: solo si la configuración la pide (las simulaciones guardadas antes no la tienen).
+  let situation: string | null = null;
+  const pool = INDUSTRIES.find(i => i.key === config.industry)!.situations;
+  if (config.situations === true && pool.length) {
+    let r: number; [r, rng] = nextRandom(rng);
+    situation = pool[Math.min(pool.length - 1, Math.floor(r * pool.length))].id;
+  }
   // Encadenamiento: el estado final de otro escenario se mezcla con el inicial (promedio).
   const indicators = carry
     ? Object.fromEntries(INDICATORS.map(k => [k, clamp((s.initial[k] + carry.indicators[k]) / 2)])) as Indicators
     : {...s.initial};
   return {scenario: s.id, version: s.version, config, rng, node: s.start, indicators, world, revealed: [],
     flags: carry ? [...carry.flags] : [], chosen: [], decisions: 0, history: [], pending: [], firedEvents: [],
-    finished: false, close: null};
+    situation, interrupt: false, situationDone: false, finished: false, close: null};
 }
 
 // ── Consultas ──────────────────────────────────────────────────────────────
+/** Situación de industria activa (o sorteada) en esta simulación. */
+export function situationOf(st: Pick<GameState, 'situation'|'config'>): IndustrySituation | null {
+  if (!st.situation) return null;
+  return INDUSTRIES.find(i => i.key === st.config.industry)?.situations.find(x => x.id === st.situation) ?? null;
+}
+
 export function availableOptions(s: Scenario, st: GameState): Option[] {
   if (st.finished) return [];
+  if (st.interrupt) return situationOf(st)!.options.filter(o => evalCondition(o.requires, st)).map(o => ({...o, next: st.node}));
   return nodeOf(s, st.node).options.filter(o => evalCondition(o.requires, st));
 }
 
@@ -112,9 +128,9 @@ export function effectiveDelta(st: GameState, o: Option): Delta {
 }
 
 export function timeLimitFor(s: Scenario, st: GameState, nodeId = st.node): number | null {
-  const n = nodeOf(s, nodeId);
-  if (!n.timeLimit) return null;
-  return Math.max(5, Math.round(n.timeLimit * DIFFICULTIES[st.config.difficulty].timeFactor * ARCHETYPES[st.config.archetype].timeFactor));
+  const base = st.interrupt && nodeId === st.node ? situationOf(st)!.timeLimit : nodeOf(s, nodeId).timeLimit;
+  if (!base) return null;
+  return Math.max(5, Math.round(base * DIFFICULTIES[st.config.difficulty].timeFactor * ARCHETYPES[st.config.archetype].timeFactor));
 }
 
 export function nodeBody(n: ScenarioNode, st: GameState, locale: Locale): string {
@@ -176,18 +192,34 @@ function applyOption(s: Scenario, st: GameState, o: Option, kind: 'choice'|'time
   const step: Step = {seq, kind, node: st.node, option: o.id, to, before, after: next.indicators, applied, triggered: fired.triggered};
   next = {...next, history: [...next.history, step]};
   if (final) return {...next, finished: true, close: resolveClose(s, next)};
-  return opts.events === false ? next : rollEvent(s, next);
+  next = opts.events === false ? next : rollEvent(s, next);
+  return next.situation && !next.situationDone && next.decisions === SITUATION_AFTER_DECISION ? {...next, interrupt: true} : next;
+}
+
+/** Resuelve la situación de industria: aplica la opción y la simulación sigue en el mismo nodo. */
+function applySituation(st: GameState, o: Option, timedOut: boolean): GameState {
+  const before = st.indicators;
+  const applied = effectiveDelta(st, o);
+  const seq = st.history.length + 1;
+  const flags = [...new Set([...st.flags.filter(f => !(o.clearFlags ?? []).includes(f)), ...(o.setFlags ?? [])])];
+  const pending: Pending[] = [...st.pending, ...(o.deferred ?? []).map(d => ({fromSeq: seq, fromNode: st.node, option: o.id, deferred: d,
+    ...(d.afterSteps !== undefined ? {dueDecision: st.decisions + d.afterSteps} : {})}))];
+  const after = addDelta(before, applied);
+  const step: Step = {seq, kind: 'situation', node: st.node, option: o.id, situation: st.situation!, timedOut, before, after, applied, triggered: []};
+  return {...st, indicators: after, flags, chosen: [...st.chosen, o.id], pending, history: [...st.history, step], interrupt: false, situationDone: true};
 }
 
 export function choose(s: Scenario, st: GameState, optionId: string, opts: ChooseOptions = {}): GameState {
   if (st.finished) fail('GAME_FINISHED');
   const o = availableOptions(s, st).find(x => x.id === optionId) ?? fail('OPTION_NOT_AVAILABLE');
+  if (st.interrupt) return applySituation(st, o, false);
   return applyOption(s, st, o, 'choice', opts);
 }
 
 /** El temporizador venció: se aplica la opción «no decidir» del nodo. */
 export function timeout(s: Scenario, st: GameState, opts: ChooseOptions = {}): GameState {
   if (st.finished) fail('GAME_FINISHED');
+  if (st.interrupt) return applySituation(st, availableOptions(s, st).find(x => x.inaction) ?? fail('NODE_NOT_TIMED'), true);
   const o = nodeOf(s, st.node).options.find(x => x.inaction) ?? fail('NODE_NOT_TIMED');
   return applyOption(s, st, o, 'timeout', opts);
 }

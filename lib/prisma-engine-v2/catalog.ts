@@ -1,3 +1,4 @@
+import {SITUATIONS_BY_INDUSTRY} from './industry-situations.ts';
 import type {Archetype, ArchetypeKey, Difficulty, DifficultyKey, Industry, IndicatorKey} from './types.ts';
 
 /** Arquetipos de cliente: cambian pesos de efectos, tiempo disponible y textos. */
@@ -17,10 +18,10 @@ export const ARCHETYPES: Readonly<Record<ArchetypeKey, Archetype>> = {
 };
 
 export const INDUSTRIES: readonly Industry[] = [
-  {key: 'saas', label: {es: 'Software B2B', en: 'B2B software'}, client: {es: 'una empresa de software', en: 'a software company'}, weights: {capacidad: 1.1}},
-  {key: 'salud', label: {es: 'Salud', en: 'Healthcare'}, client: {es: 'una red de clínicas', en: 'a clinic network'}, weights: {riesgo: 1.3, reputacion: 1.2}},
-  {key: 'retail', label: {es: 'Comercio minorista', en: 'Retail'}, client: {es: 'una cadena de tiendas', en: 'a retail chain'}, weights: {margen: 1.3, tiempo: 1.1}},
-  {key: 'logistica', label: {es: 'Logística', en: 'Logistics'}, client: {es: 'un operador logístico', en: 'a logistics operator'}, weights: {capacidad: 1.2, tiempo: 1.2}},
+  {key: 'saas', label: {es: 'Software B2B', en: 'B2B software'}, client: {es: 'una empresa de software', en: 'a software company'}, weights: {capacidad: 1.1}, situations: SITUATIONS_BY_INDUSTRY.saas},
+  {key: 'salud', label: {es: 'Salud', en: 'Healthcare'}, client: {es: 'una red de clínicas', en: 'a clinic network'}, weights: {riesgo: 1.3, reputacion: 1.2}, situations: SITUATIONS_BY_INDUSTRY.salud},
+  {key: 'retail', label: {es: 'Comercio minorista', en: 'Retail'}, client: {es: 'una cadena de tiendas', en: 'a retail chain'}, weights: {margen: 1.3, tiempo: 1.1}, situations: SITUATIONS_BY_INDUSTRY.retail},
+  {key: 'logistica', label: {es: 'Logística', en: 'Logistics'}, client: {es: 'un operador logístico', en: 'a logistics operator'}, weights: {capacidad: 1.2, tiempo: 1.2}, situations: SITUATIONS_BY_INDUSTRY.logistica},
 ];
 
 export const DIFFICULTIES: Readonly<Record<DifficultyKey, Difficulty>> = {

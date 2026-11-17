@@ -9,7 +9,7 @@
  * Lógica pura con repositorio inyectado; server.ts conecta Supabase.
  */
 import {ARCHETYPES, DIFFICULTIES, INDUSTRIES} from './catalog.ts';
-import {exportCarry, nodeOf, replayGame, timeLimitFor, act, type Action} from './engine.ts';
+import {exportCarry, replayGame, timeLimitFor, act, type Action} from './engine.ts';
 import {scenarioById} from './registry.ts';
 import {WORLD_VARS} from './types.ts';
 import type {ArchetypeKey, Carry, DifficultyKey, GameConfig, GameState, WorldVar} from './types.ts';
@@ -107,7 +107,7 @@ export function createAttemptService(repo: AttemptRepository, deps: {now: () => 
         const prev = mine.find(r => r.id === input.fromAttempt);
         if (!prev || !prev.finished || !scenarioById(prev.scenario)?.chainsTo?.includes(s.id)) fail('CARRY_NOT_AVAILABLE');
       }
-      const config: GameConfig = {seed: deps.seed(), archetype: input.archetype, industry: input.industry, difficulty: input.difficulty};
+      const config: GameConfig = {seed: deps.seed(), archetype: input.archetype, industry: input.industry, difficulty: input.difficulty, situations: true};
       const r: AttemptRecord = {id: deps.newId(), ownerId, scenario: s.id, version: s.version, config, timers: input.timers,
         carryFrom: input.fromAttempt, actions: [], revision: 1, nodeStartedAt: deps.now(), finished: false, close: null, createdAt: deps.now()};
       await stateOf(r); // valida la cadena antes de guardar
@@ -126,11 +126,10 @@ export function createAttemptService(repo: AttemptRepository, deps: {now: () => 
       // El reloj lo lleva el servidor: una decisión tardía se convierte en «no decidir».
       const left = await secondsLeft(r!, before);
       if (left !== null && action.type !== 'timeout' && deps.now() - r!.nodeStartedAt > timeLimitFor(s, before)! * 1000 + TIMER_GRACE_MS) action = {type: 'timeout'};
-      if (action.type === 'timeout' && !nodeOf(s, before.node).options.some(o => o.inaction)) fail('INVALID_TRANSITION');
       let after: GameState;
       try { after = act(s, before, action); } catch { return fail('INVALID_TRANSITION'); }
       const next: AttemptRecord = {...r!, actions: [...r!.actions, action], revision: r!.revision + 1,
-        nodeStartedAt: after.node !== before.node ? deps.now() : r!.nodeStartedAt, finished: after.finished, close: after.close};
+        nodeStartedAt: after.node !== before.node || after.interrupt !== before.interrupt ? deps.now() : r!.nodeStartedAt, finished: after.finished, close: after.close};
       if (!(await repo.update(next, r!.revision))) fail('REVISION_CONFLICT');
       return {...(await view(next, after)), applied: action};
     },

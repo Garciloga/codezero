@@ -576,6 +576,10 @@
   {
    "question": "¿Cómo contrato Enterprise Base con cinco empleados?",
    "guide": "facturacion-y-planes"
+  },
+  {
+   "question": "¿Por qué me salió una situación de la industria a mitad de la simulación?",
+   "guide": "simulador-prisma"
   }
  ],
  "mustAbstain": [

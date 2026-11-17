@@ -36,6 +36,8 @@ export type Condition = Readonly<{
   chose?: readonly string[];
   world?: Readonly<Partial<WorldState>>;
   archetype?: readonly ArchetypeKey[];
+  /** Claves de industria (catalog.ts). */
+  industry?: readonly string[];
   all?: readonly Condition[];
   any?: readonly Condition[];
 }>;
@@ -134,18 +136,24 @@ export type Scenario = Readonly<{
 
 export type ArchetypeKey = 'analitico'|'politico'|'apurado'|'hostil';
 export type Archetype = Readonly<{key: ArchetypeKey; label: Text; description: Text; weights: Delta; timeFactor: number}>;
-export type Industry = Readonly<{key: string; label: Text; client: Text; weights: Delta}>;
+/** Opción de una situación de industria: no mueve el nodo; la simulación sigue donde estaba. */
+export type SituationOption = Omit<Option, 'next'|'nextWhen'>;
+/** Situación propia de una industria: interrumpe la simulación una vez, en cualquier escenario. */
+export type IndustrySituation = Readonly<{id: string; title: Text; body: Text; timeLimit?: number; options: readonly SituationOption[]}>;
+export type Industry = Readonly<{key: string; label: Text; client: Text; weights: Delta; situations: readonly IndustrySituation[]}>;
 export type DifficultyKey = 'junior'|'senior'|'manager';
 export type Difficulty = Readonly<{key: DifficultyKey; label: Text; visible: readonly IndicatorKey[]; timeFactor: number; effectScale: number}>;
 
-export type GameConfig = Readonly<{seed: number; archetype: ArchetypeKey; industry: string; difficulty: DifficultyKey}>;
+export type GameConfig = Readonly<{seed: number; archetype: ArchetypeKey; industry: string; difficulty: DifficultyKey;
+  /** Activa las situaciones de industria. Ausente en simulaciones guardadas antes de existir: se reconstruyen igual. */
+  situations?: boolean}>;
 
 /** Estado que un escenario entrega al siguiente. */
 export type Carry = Readonly<{indicators: Indicators; flags: readonly string[]; from: string; close: string}>;
 
 export type Triggered = Readonly<{fromSeq: number; fromNode: string; option: string; text: Text; applied: Delta; defused: boolean}>;
 
-export type StepKind = 'choice'|'timeout'|'investigate'|'event';
+export type StepKind = 'choice'|'timeout'|'investigate'|'event'|'situation';
 export type Step = Readonly<{
   seq: number;
   kind: StepKind;
@@ -155,6 +163,9 @@ export type Step = Readonly<{
   to?: string;
   reveal?: WorldVar;
   event?: string;
+  /** Situación de industria resuelta en este paso. */
+  situation?: string;
+  timedOut?: boolean;
   before: Indicators;
   after: Indicators;
   applied: Delta;
@@ -178,6 +189,11 @@ export type GameState = Readonly<{
   history: readonly Step[];
   pending: readonly Pending[];
   firedEvents: readonly string[];
+  /** Situación de industria sorteada para esta simulación (null si no aplica). */
+  situation: string | null;
+  /** La situación está activa y espera una decisión. */
+  interrupt: boolean;
+  situationDone: boolean;
   finished: boolean;
   close: string|null;
 }>;
