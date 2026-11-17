@@ -572,6 +572,14 @@
     {
       "question": "¿Quién está autorizado para descargar contratos laborales?",
       "guide": "administrar-contratos-laborales"
+    },
+    {
+      "question": "¿Cuál es el tamaño máximo permitido por archivo?",
+      "guide": "mis-documentos"
+    },
+    {
+      "question": "¿Cómo se organizan documentos por empleado?",
+      "guide": "carpetas-y-documentos-del-equipo"
     }
   ],
   "mustAbstain": [
