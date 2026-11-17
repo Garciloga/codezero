@@ -151,3 +151,22 @@ aprobada para despliegue.
   desde la herramienta; no equivale a afirmar fallo del sitio.
 
 **Estado: NO GO.** Sin merge ni despliegue.
+
+## Bloque 15 — 31 trazas y una pregunta semánticamente pendiente
+
+- Se incorporaron **17** nuevas trazas de código para #341, #345,
+  #365, #366, #292, #382, #385, #395, #44, #61, #442, #504,
+  #241, #247, #825, #887 y #961.
+- El acumulado es **31/32** candidatas con referencias estáticas,
+  sin aprobación: el nuevo test `nara-block15-static-source-traces.test.mjs`
+  está escrito pero NO ejecutado en checkout real.
+- **#651** sigue en `NARA_651_PRACTICE_ASSESSMENT_REVIEW.json`:
+  la práctica guiada no demuestra evaluación oficial ni acreditación
+  de habilidades. Se requiere rastrear la evaluación formal antes de
+  decidir si la pregunta puede contestarse o necesita abstención.
+- **0/1,000 certificaciones**; se mantiene el banco de
+  **32 candidatas + 968 abstenciones** sin dictámenes humanos.
+  La prueba de código no reemplaza permisos/tenant, QA autenticado,
+  validación de HTTP público, CI y revisión independiente.
+
+**Estado: NO GO.** Sin merge ni despliegue.
