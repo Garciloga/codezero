@@ -67,8 +67,8 @@ En el estado actual, el último comando **debe fallar**; es una condición de se
 ## Trabajo obligatorio para avanzar
 
 1. Resolver o diagnosticar los fallos de CI y ejecutar las pruebas Node reales del mismo SHA. Las ejecuciones consultadas mostraron failure, sin pasos/logs recuperables.
-2. Revisar semánticamente las 37 respuestas candidatas contra las pantallas y reglas implementadas. Priorizar privacidad, permisos, pagos, Time Off y asistencia.
-3. Clasificar las 963 abstenciones: privacidad, información de producto no publicada, función inexistente o consulta ambigua.
+2. Revisar semánticamente las 33 respuestas candidatas contra las pantallas y reglas implementadas. Priorizar privacidad, permisos, pagos, Time Off y asistencia.
+3. Clasificar las 967 abstenciones: privacidad, información de producto no publicada, función inexistente o consulta ambigua.
 4. Añadir guías solo para funciones comprobadas, con botones y mensajes reales, y volver a probar las 1,000 preguntas.
 5. Evaluar con preguntas nuevas y revisores independientes: las 29 paráfrasis existentes muestran baja generalización.
 6. Verificar HTTP real, frescura del sitemap y permisos multitenant, luego obtener aprobación del propietario.
@@ -113,16 +113,16 @@ al sitemap o a dos páginas de guía. No es prueba de que el sitio no
 funcione para usuarios; es una limitación de la comprobación. Por tanto
 el conteo de guías HTTP verificadas sigue en **0 de 61**.
 
-## Cola de revisión de las 37 respuestas candidatas
+## Cola de revisión de las 33 respuestas candidatas
 
-`docs/nara/NARA_37_CANDIDATE_EVIDENCE_QUEUE.json` contiene, para cada
+`docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json` contiene, para cada
 candidata, pregunta, categoría, URL, extracto literal del código público,
 prioridad, y campos explícitos de revisión en blanco. La fuente local
 se corroboró mediante el recuperador en una prueba aislada; **ningún
 fragmento confirma por sí solo que la función exista hoy en producción**.
 
 ```sh
-node --test tests/nara-public-live-guide-crawl.test.mjs tests/nara-customer-certification-gate.test.mjs tests/nara-37-candidate-review-queue.test.mjs
+node --test tests/nara-public-live-guide-crawl.test.mjs tests/nara-customer-certification-gate.test.mjs tests/nara-candidate-review-queue.test.mjs
 node scripts/nara-public-live-guide-crawl.mjs
 node scripts/nara-customer-question-coverage.mjs
 node scripts/nara-customer-certification-gate.mjs --strict
