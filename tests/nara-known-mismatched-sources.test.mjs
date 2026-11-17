@@ -9,9 +9,9 @@ import {knownMismatchedQuestionSources,knownMismatchedSource}
 const bank=JSON.parse(readFileSync(
  new URL('../docs/nara/customer-questions-1000.json',import.meta.url),'utf8'));
 
-test('82 assistant-identified source collisions are an exact subset of question-only bank',()=>{
- assert.equal(knownMismatchedQuestionSources.length,82);
- assert.equal(new Set(knownMismatchedQuestionSources.map(row=>row.id)).size,45);
+test('86 assistant-identified source collisions are an exact subset of question-only bank',()=>{
+ assert.equal(knownMismatchedQuestionSources.length,86);
+ assert.equal(new Set(knownMismatchedQuestionSources.map(row=>row.id)).size,86);
  for(const row of knownMismatchedQuestionSources){
   assert.equal(bank.cases[row.id-1].id,row.id);
   assert.equal(bank.cases[row.id-1].question,row.question);
@@ -23,7 +23,7 @@ test('82 assistant-identified source collisions are an exact subset of question-
  }
 });
 
-test('all 82 known mismatched answer candidates now abstain instead of citing a bad source',()=>{
+test('all 86 known mismatched answer candidates now abstain instead of citing a bad source',()=>{
  for(const row of knownMismatchedQuestionSources){
   const result=siteAnswerTrained(guidePages,row.question);
   assert.equal(result.status,'insufficient_evidence','question '+row.id);
