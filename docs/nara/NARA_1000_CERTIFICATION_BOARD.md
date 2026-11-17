@@ -96,3 +96,20 @@ El control automático está en `scripts/nara-customer-certification-gate.mjs`; 
   pruebas Node del repositorio ni un crawl completo de producción.
 
 **Estado inalterado: NO GO, 0/1,000 certificadas.**
+
+## Bloque 11 — código real y recuperación de fuentes
+
+- **33** respuestas candidatas y **967** abstenciones tras corregir cuatro citas
+  insuficientes (#259, #383, #511, #523). La pregunta #941 sobre contratar
+  un plan usa ahora la FAQ literal de mejora de la organización gratuita.
+- **86** pares pregunta/cita incorrectos quedaron como controles negativos.
+- Siete candidatas tienen **trazas de código**, NO certificaciones:
+  #43 (restablecer contraseña), #282 (widget de ficha), #322 (regreso de
+  descanso), #381 (solicitar horas extra), #922 (5 empleados Free),
+  #924 (asistencia Free) y #941 (mejora de plan).
+- Cada traza fija archivos, líneas, literales de interfaz y hash Git;
+  `tests/nara-static-source-traces.test.mjs` comprueba su integridad.
+- Las fuentes estáticas no demuestran permisos, uso real ni páginas publicadas.
+
+**Certificaciones humanas independientes: 0/1,000.** La PR no está
+aprobada para despliegue.
