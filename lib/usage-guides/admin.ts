@@ -92,6 +92,7 @@ export const adminGuides:UsageGuide[]=[
   keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],
   faqs:[
    {q:'¿Qué roles existen en la organización?',a:'Responsable de compañía, Administrador, Gerente, Supervisor y Colaborador.'},
+   {q:'¿Cuál es la diferencia entre propietario, administrador, gerente y empleado?',a:'Los permisos dependen del rol. El Responsable de compañía puede acceder a Facturación; el Responsable y el Administrador acceden a «Puestos y permisos» y «Historial de cambios»; Gerente y Supervisor tienen vistas y tareas de equipo según su alcance, y Colaborador consulta su propio avance. En la organización abre «Puestos y permisos» y revisa «Qué puede ver cada puesto». Otros módulos pueden tener controles específicos.'},
    {q:'¿Dónde cambio el rol o la jerarquía de una persona?',a:'En «Puestos y permisos»: ahí actualizas el puesto, el rol de acceso y la jefatura. Cada cambio queda en «Historial de cambios».'},
    {q:'¿Qué puede ver cada puesto?',a:'La tabla «Qué puede ver cada puesto» lo resume: su propio avance, el avance de sus reportes directos o de toda su rama, las fortalezas del equipo y quién puede asignar aprendizaje o invitar personas.'},
    {q:'¿Dónde veo el organigrama?',a:'En «Organigrama», dentro de tu organización.'},
@@ -123,7 +124,8 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo descargo mis datos?',a:'En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.'},
    {q:'¿Cómo exporto reportes de mi empresa?',a:'Hay exportaciones por módulo: «Exportar reporte» del resumen mensual, «Descargar CSV» del periodo de nómina o «Exportar evidencias (CSV privado)» de cada persona.'},
    {q:'¿Dónde veo el estado de mi solicitud de privacidad?',a:'En «Mis casos de soporte», donde también llegan las respuestas.'},
-   {q:'¿Dónde está el aviso de privacidad?',a:'En la página pública de Aviso de privacidad de Garciloga.'}
+   {q:'¿Dónde está el aviso de privacidad?',a:'En la página pública de Aviso de privacidad de Garciloga.'},
+   {q:'¿Dónde puedo consultar la política de privacidad?',a:'En el «Aviso de privacidad» público de Garciloga, en /privacy. Ahí se describen el tratamiento y las finalidades de los datos personales y cómo presentar una solicitud de acceso, rectificación, cancelación u oposición. Para iniciar una solicitud desde tu cuenta entra en «Mis solicitudes de privacidad».'}
   ],
   sections:[
    {heading:'Pasos para una solicitud',steps:['Abre «Mis solicitudes de privacidad».','Elige el tipo de solicitud y describe tu caso.','Pulsa «Enviar solicitud de privacidad» y da seguimiento en Soporte.']},
