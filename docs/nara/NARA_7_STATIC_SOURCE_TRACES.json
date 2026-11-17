@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Read-only repository source traces for seven pending Q&A candidates; not independent certification",
+  "totalCases": 7,
+  "independentlyCertified": 0,
+  "liveSiteVerified": false,
+  "ciNodeSuiteRun": false,
+  "traces": [
+    {
+      "id": 43,
+      "question": "¿Cómo recupero una contraseña olvidada?",
+      "sourceGuideUrl": "https://garciloga.com/guias/recuperar-contrasena",
+      "codeEvidence": [
+        {
+          "path": "app/(public)/login/page.tsx",
+          "blobSha": "094d8dcae743a2499cafbe1fb83cebb0d420b552",
+          "needle": "Olvidé mi contraseña",
+          "matchedLine": 201,
+          "sourceExcerpt": "{mode === \"login\" && <button className=\"btn secondary public-forgot\" type=\"button\" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>}"
+        },
+        {
+          "path": "app/(public)/login/page.tsx",
+          "blobSha": "094d8dcae743a2499cafbe1fb83cebb0d420b552",
+          "needle": "resetPasswordForEmail",
+          "matchedLine": 123,
+          "sourceExcerpt": "const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });"
+        }
+      ],
+      "staticSourceInterpretation": "Password recovery button and reset request appear in the public login screen",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 282,
+      "question": "¿Dónde está el botón de Clock In en el inicio?",
+      "sourceGuideUrl": "https://garciloga.com/guias/panel-principal",
+      "codeEvidence": [
+        {
+          "path": "app/inicio/page.tsx",
+          "blobSha": "4718d6b5ba1f0efb123975ef2c6164c823003f91",
+          "needle": "<InicioTimeClock",
+          "matchedLine": 168,
+          "sourceExcerpt": "<InicioTimeClock organizationId={orgId} userId={user.id}/>"
+        },
+        {
+          "path": "app/inicio/time-clock-widget.tsx",
+          "blobSha": "4393e456a499acaf77bc991258c0b57adbf6a662",
+          "needle": "<Checada",
+          "matchedLine": 40,
+          "sourceExcerpt": "return <Checada organizationId={organizationId} compact"
+        }
+      ],
+      "staticSourceInterpretation": "Start page renders the time-clock widget; component resolves employee/free context",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 322,
+      "question": "¿Dónde registro el regreso de mi descanso?",
+      "sourceGuideUrl": "https://garciloga.com/guias/registrar-asistencia",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
+          "needle": "Regresar a trabajar",
+          "matchedLine": 192,
+          "sourceExcerpt": "{(st === \"ON_BREAK\" || st === \"ON_MEAL\") && <button className={s.btnBig} disabled={busy} onClick={() => punch(\"BREAK_END\")}>Regresar a trabajar</button>}"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
+          "needle": "BREAK_END",
+          "matchedLine": 144,
+          "sourceExcerpt": "disabled={busy} onClick={() => punch(\"BREAK_END\")}>Finalizar pausa · Reanudar</button>}"
+        }
+      ],
+      "staticSourceInterpretation": "Break-end UI control calls a BREAK_END action",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 381,
+      "question": "¿Cómo solicito autorización para trabajar tiempo extra?",
+      "sourceGuideUrl": "https://garciloga.com/guias/solicitar-horas-extra",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/overtime-request.tsx",
+          "blobSha": "eff87090c1bab5ddceeea16dc019ae9e8a895f10",
+          "needle": "Solicitar horas extra",
+          "matchedLine": 37,
+          "sourceExcerpt": "<h2>Solicitar horas extra</h2>"
+        },
+        {
+          "path": "app/asistencia/overtime-request.tsx",
+          "blobSha": "eff87090c1bab5ddceeea16dc019ae9e8a895f10",
+          "needle": "Enviar solicitud",
+          "matchedLine": 45,
+          "sourceExcerpt": "<button className={s.btn} disabled={pending}>{pending?\"Enviando…\":\"Enviar solicitud\"}</button>"
+        },
+        {
+          "path": "app/asistencia/overtime-request.tsx",
+          "blobSha": "eff87090c1bab5ddceeea16dc019ae9e8a895f10",
+          "needle": "/api/v1/overtime/requests",
+          "matchedLine": 18,
+          "sourceExcerpt": "const r=await fetch(\"/api/v1/overtime/requests?organizationId=\"+encodeURIComponent(organizationId),{cache:\"no-store\"});"
+        }
+      ],
+      "staticSourceInterpretation": "Overtime request form posts to the expected requests endpoint",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 922,
+      "question": "¿Cuántos empleados pueden utilizar el plan gratuito?",
+      "sourceGuideUrl": "https://garciloga.com/guias/invitar-personas",
+      "codeEvidence": [
+        {
+          "path": "app/organizations/free/page.tsx",
+          "blobSha": "4bdff5e8a1f7d8cc78ab957e42b94336ddb359af",
+          "needle": "hasta {FREE_EMPLOYEE_LIMIT} empleados",
+          "matchedLine": 26,
+          "sourceExcerpt": "<p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>"
+        },
+        {
+          "path": "app/organizations/free/[organizationId]/page.tsx",
+          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "needle": "FREE_EMPLOYEE_LIMIT",
+          "matchedLine": 4,
+          "sourceExcerpt": "import {freeOrganizationForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../../lib/free-organization-server';"
+        }
+      ],
+      "staticSourceInterpretation": "Free organization pages display a declared free employee limit; value requires checking its source constant",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 924,
+      "question": "¿El registro de asistencia funciona en el plan gratuito?",
+      "sourceGuideUrl": "https://garciloga.com/guias/organizacion-gratuita",
+      "codeEvidence": [
+        {
+          "path": "app/organizations/free/page.tsx",
+          "blobSha": "4bdff5e8a1f7d8cc78ab957e42b94336ddb359af",
+          "needle": "Incluye Clock In",
+          "matchedLine": 26,
+          "sourceExcerpt": "<p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>"
+        },
+        {
+          "path": "app/organizations/free/[organizationId]/page.tsx",
+          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "needle": "Abrir Clock In · Time Tracking · Time Off",
+          "matchedLine": 49,
+          "sourceExcerpt": "<Link className=\"btn\" href={'/organizations/free/'+organization.id+'/work'}>Abrir Clock In · Time Tracking · Time Off</Link>"
+        }
+      ],
+      "staticSourceInterpretation": "Free organization page advertises and links to clock in and Time Off",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 941,
+      "question": "¿Cómo contrato un plan de pago en Garciloga?",
+      "sourceGuideUrl": "https://garciloga.com/guias/organizacion-gratuita",
+      "codeEvidence": [
+        {
+          "path": "app/organizations/free/[organizationId]/page.tsx",
+          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "needle": "Mejorar mi organización",
+          "matchedLine": 109,
+          "sourceExcerpt": "<Link className=\"btn\" href={'/organizations/free/'+organization.id+'/upgrade'}>Mejorar mi organización</Link>"
+        },
+        {
+          "path": "app/organizations/free/[organizationId]/page.tsx",
+          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "needle": "Conocer planes empresariales",
+          "matchedLine": 122,
+          "sourceExcerpt": "<Link className=\"btn\" href=\"/companies\">Conocer planes empresariales</Link></p>"
+        },
+        {
+          "path": "app/organizations/free/[organizationId]/upgrade/page.tsx",
+          "blobSha": "ce16857191539c4ec107b2f22efb53b1b98bcac4",
+          "needle": "Stripe confirme el pago",
+          "matchedLine": 25,
+          "sourceExcerpt": "<p><strong translate=\"no\">{data.organization.name}</strong> mantendrá su identidad, su responsable, sus empleados y las invitaciones vigentes cuando Stripe confirme el pago.</p>"
+        }
+      ],
+      "staticSourceInterpretation": "Free organization owner sees upgrade buttons and upgrade page awaits confirmed Stripe payment",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}
