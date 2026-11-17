@@ -405,3 +405,80 @@ Cobertura de inspección P0 acumulada: **31/76 IDs distintos**
 las nuevas FAQ de los bloques 17 y 18: no atribuir mejoras
 hasta recalcular las 1,000 preguntas. **0/1000 certificadas.**
 Sin merge, despliegue, SQL remoto, Stripe Live ni gastos. **NO GO**.
+
+## Bloque 19 — documentos y roles, 63/76 P0 inspeccionadas
+
+Se investigaron en la rama **18** preguntas P0 de «Documentos y
+archivos» y **19** de «Roles y permisos», contrastando UI, permisos,
+endpoints y servicio. Resultado de documentos: **5** flujos
+identificables en código, **9** preguntas que necesitan límites
+explícitos y **4** funciones no confirmadas (#248, #249, #252, #253).
+Resultado de roles: **5** flujos identificables, **9** con alcance
+limitado y **5** controles no confirmados (#172, #173, #176, #177,
+#178).
+
+Evidencia persistida:
+`docs/nara/NARA_P0_DOCUMENT_ACCESS_SOURCE_AUDIT.json`
+(**18 preguntas, 119/119 anclajes**) y
+`docs/nara/NARA_P0_ROLES_PERMISSIONS_SOURCE_AUDIT.json`
+(**19 preguntas, 147/147 anclajes**). Los **266** fragmentos coinciden
+con las líneas y SHA de los archivos del repositorio mediante una
+verificación aislada; **NO** se corrió la suite Node ni tests reales
+de permisos/tenants.
+
+Se añadieron dos FAQ a guías existentes:
+- **#243** «¿Cuál es el tamaño máximo permitido por archivo?»:
+  archivero general, 10 MB por persona, 50 MB por gestión; no
+  confundir con 10 MB del módulo contractual específico.
+- **#245** «¿Cómo se organizan documentos por empleado?»:
+  archiveros por persona, gestión limitada a equipo directo,
+  administración a su organización.
+
+Se agregaron también ambos casos a
+`docs/nara/usage-guide-questions.json`. Archivos de prueba
+`tests/nara-p0-document-access-source-audit.test.mjs`
+y `tests/nara-p0-roles-permissions-source-audit.test.mjs` creados,
+**NO RUN** en Node. No hay publicación HTTP comprobada.
+
+Límites esenciales para Nara:
+
+- El archivero general permite algunos tipos de archivo y
+  visibilidad `EMPLOYEE_VISIBLE` / `MANAGEMENT_ONLY`. No demuestra
+  compartir un archivo exclusivamente con un responsable elegido,
+  reemplazarlo preservando versiones, ni marcarlo como aprobado/rechazado.
+- Una acción «en lote» en documentos cambia la **visibilidad
+  de archivos de una sola persona**, no representa carga masiva
+  por departamento. El campo de vencimiento y el indicador de
+  próximos a vencer no prueban alertas automáticas.
+- La bitácora registra solicitudes de **descarga**, no cada apertura,
+  lectura o visualización efectiva.
+- Solo la persona puede borrar un archivo suyo y no bloqueado,
+  con otras restricciones por firmas; el borrado es **lógico**.
+  No afirmar purga definitiva ni política de retención global
+  solo por ello.
+- Los permisos `Ver`/`Editar` por empleado existen para
+  **Time Off y Time Tracking**; editar/operar no habilita
+  modificar saldos, políticas ni convertirse en administrador.
+  Pocket es presentación, no rol o acceso.
+- No se demostró un sistema de copia de roles, invalidación
+  inmediata de sesiones tras revocar permiso, veto universal a
+  autoaprobación, recuperación del único administrador o
+  control independiente de cada exportación. Estos puntos
+  siguen bloqueados, sin respuesta afirmativa.
+
+**Acumulado de inspección técnica P0:** 63 IDs únicos de las 76,
+equivalentes a 82.9% de esa cohorte. Se cuentan sin duplicados
+las 12 inspecciones de bloque 17, 20 contratos del bloque 18,
+18 documentos y 19 roles del bloque 19. Quedan **13**
+preguntas P0 de seguridad/privacidad sin inspección por
+pregunta (cifrado, retención, proveedores, terceros,
+incident response, etc.).
+
+**No es avance de certificación:** todas las 76 están sin
+dictamen humano independiente, sin validación HTTP y
+sin QA autenticado multitenant. El snapshot
+**32 candidatas / 968 abstenciones** es anterior a las
+FAQ añadidas en bloques 17–19; debe repetirse el análisis
+de 1,000 preguntas del mismo SHA. **0/1,000 certificadas.
+NO GO.** Sin merge, despliegue, activación ni cambios
+de permisos, SQL remoto o Stripe.
