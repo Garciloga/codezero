@@ -3,7 +3,7 @@
  * (semilla + acciones), sin estado oculto adicional.
  */
 import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
-import {act, availableOptions, choose, nodeOf, startGame, type Action} from './engine.ts';
+import {act, availableOptions, choose, nodeOf, situationOf, startGame, type Action} from './engine.ts';
 import {INDICATORS} from './types.ts';
 import type {Carry, GameConfig, GameState, IndicatorKey, Scenario} from './types.ts';
 
@@ -66,7 +66,8 @@ export function reachableCloses(s: Scenario, st: GameState, budget = 20000): Set
 }
 
 export function actionsOf(st: GameState): Action[] {
-  return st.history.flatMap((h): Action[] => h.kind === 'choice' ? [{type: 'choose', option: h.option!}]
+  return st.history.flatMap((h): Action[] => h.kind === 'situation' ? [h.timedOut ? {type: 'timeout'} : {type: 'choose', option: h.option!}]
+    : h.kind === 'choice' ? [{type: 'choose', option: h.option!}]
     : h.kind === 'timeout' ? [{type: 'timeout'}] : h.kind === 'investigate' ? [{type: 'investigate', variable: h.reveal!}] : []);
 }
 
@@ -103,7 +104,7 @@ export function debrief(s: Scenario, st: GameState, carry?: Carry): Debrief {
   const series = Object.fromEntries(INDICATORS.map(k => [k, [st.history[0]?.before[k] ?? st.indicators[k], ...st.history.map(h => h.after[k])]])) as Record<IndicatorKey, number[]>;
   const counts = new Map<CompetencyKey, number>();
   for (const h of st.history) if (h.option) {
-    const o = nodeOf(s, h.node).options.find(x => x.id === h.option)!;
+    const o = h.kind === 'situation' ? situationOf(st)!.options.find(x => x.id === h.option)! : nodeOf(s, h.node).options.find(x => x.id === h.option)!;
     for (const c of o.competencies) counts.set(c, (counts.get(c) ?? 0) + 1);
   }
   const trig = st.history.flatMap(h => h.triggered);

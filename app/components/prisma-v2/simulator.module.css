@@ -100,3 +100,4 @@
 .primary:disabled{opacity:.6;cursor:wait}
 .setup h2{font-size:var(--gds-text-lg);margin:0}
 .card .position{font-size:var(--gds-text-xs);font-weight:700;color:var(--gds-primary);text-transform:uppercase;letter-spacing:.04em}
+.node[data-kind=situation]{border-color:var(--gds-accent);box-shadow:0 0 0 1px var(--gds-accent)}

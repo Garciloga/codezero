@@ -1,4 +1,4 @@
-import {ARCHETYPES} from './catalog.ts';
+import {ARCHETYPES, INDUSTRIES} from './catalog.ts';
 import {goodness} from './engine.ts';
 import {INDICATORS, WORLD_VARS} from './types.ts';
 import type {Condition, Delta, IndicatorKey, Option, Scenario, Text} from './types.ts';
@@ -40,6 +40,7 @@ export function scenarioErrors(s: Scenario, {requireEnglish = true} = {}): strin
       if (!def || !def.some(x => x.id === v)) err(`${where}: valor de mundo inválido ${k}=${v}`);
     }
     for (const a of c.archetype ?? []) if (!ARCHETYPES[a]) err(`${where}: arquetipo inválido ${a}`);
+    for (const k of c.industry ?? []) if (!INDUSTRIES.some(i => i.key === k)) err(`${where}: industria inválida ${k}`);
     (c.all ?? []).forEach((x, i) => cond(x, `${where}.all${i}`)); (c.any ?? []).forEach((x, i) => cond(x, `${where}.any${i}`));
   };
 
@@ -120,4 +121,34 @@ export function scenarioErrors(s: Scenario, {requireEnglish = true} = {}): strin
 export function assertValidScenario(s: Scenario, opts?: {requireEnglish?: boolean}): void {
   const e = scenarioErrors(s, opts);
   if (e.length) throw new Error(`Escenario ${s.id} inválido:\n- ${e.join('\n- ')}`);
+}
+
+/** Valida las situaciones de industria contra los escenarios (ids de opción únicos en todo el simulador). */
+export function industryErrors(scenarios: readonly Scenario[]): string[] {
+  const errs: string[] = [];
+  const err = (m: string) => errs.push(m);
+  const taken = new Set(scenarios.flatMap(s => s.nodes.flatMap(n => n.options.map(o => o.id))));
+  const seen = new Set<string>();
+  const txt = (t: Text | undefined, w: string) => { if (!t?.es?.trim() || !t.en?.trim()) err(`${w}: falta texto en español o inglés`); };
+  for (const ind of INDUSTRIES) {
+    if (ind.situations.length < 2) err(`${ind.key}: se esperan al menos 2 situaciones`);
+    for (const sit of ind.situations) {
+      const w = `${ind.key}.${sit.id}`;
+      if (!ID.test(sit.id) || seen.has(sit.id)) err(`${w}: id inválido o repetido`); seen.add(sit.id);
+      txt(sit.title, w); txt(sit.body, `${w}.body`);
+      const inaction = sit.options.filter(o => o.inaction);
+      if (sit.timeLimit && inaction.length !== 1) err(`${w}: con tiempo necesita exactamente una opción «no decidir»`);
+      if (sit.options.filter(o => !o.inaction).length < 2) err(`${w}: se esperan al menos 2 opciones reales`);
+      for (const o of sit.options) {
+        const wo = `${w}.${o.id}`;
+        if (!ID.test(o.id) || taken.has(o.id) || seen.has(o.id)) err(`${wo}: id inválido o repetido`); seen.add(o.id);
+        txt(o.label, wo);
+        for (const [k, v] of Object.entries(o.effects)) if (!(INDICATORS as readonly string[]).includes(k) || !Number.isFinite(v)) err(`${wo}: indicador inválido ${k}`);
+        if (!optionCosts(o as Option).length) err(`${wo}: la opción no tiene ningún costo`);
+        if (!o.competencies.length || o.competencies.some(c => !(c in COMPETENCIES))) err(`${wo}: competencias inválidas`);
+        for (const d of o.deferred ?? []) { if (d.atNode || d.afterSteps === undefined) err(`${wo}: en situaciones el efecto diferido usa afterSteps`); txt(d.text, `${wo}.deferred`); }
+      }
+    }
+  }
+  return errs;
 }

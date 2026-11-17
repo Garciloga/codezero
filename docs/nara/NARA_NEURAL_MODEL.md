@@ -203,3 +203,10 @@ La guía pública `simulador-prisma` cambió el corpus. Se reentrenó el candida
 reemplazar `ranker-v1.json`: 70/70 preguntas no vistas y 137/137 de regresión, 0
 regresiones y 0 fallas de seguridad. Pesos: `39f2c0dffee06dc03bcf235726b793240e143a6f97ec0f0e749c922ad77d4a72`.
 `productionApproved`, `autoPublish` y `privateData` siguen en `false`.
+
+## Situaciones de industria en el simulador (2026-11-17)
+
+La guía `simulador-prisma` sumó una pregunta sobre situaciones de industria. Candidato
+reentrenado y evaluado antes de reemplazar `ranker-v1.json`: 71/71 no vistas, 142/142
+de regresión, 0 regresiones y 0 fallas de seguridad. Pesos: `86389f0638668ed46a0577a845812ffef86bdce1110421b94fb28b4aebc24586`.
+`productionApproved`, `autoPublish` y `privateData` siguen en `false`.
