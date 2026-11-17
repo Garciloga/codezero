@@ -82,3 +82,17 @@ Las categorías de privacidad (46), planes y precios (47), pagos (48), Time Trac
 El control automático está en `scripts/nara-customer-certification-gate.mjs`; el protocolo y las reglas de aceptación están en `docs/nara/NARA_1000_CERTIFICATION_PROTOCOL.md`.
 
 **Estado de liberación:** NO GO. Sin merge ni despliegue.
+
+## Evidencia y prioridades actualizadas
+
+- **61/61 guías previstas en el sitemap del código**, pero **0/61
+  verificadas por HTTP externo** en esta conversación.
+- **37 extractos públicos literales** quedaron en la cola
+  `NARA_37_CANDIDATE_EVIDENCE_QUEUE.json`; ninguna decisión se ha
+  certificado de forma independiente.
+- **CI y Security fallan también en main**, con jobs sin pasos ejecutados
+  recuperables; la causa es desconocida.
+- Crawler de solo lectura y tests añadidos. No se han ejecutado las
+  pruebas Node del repositorio ni un crawl completo de producción.
+
+**Estado inalterado: NO GO, 0/1,000 certificadas.**
