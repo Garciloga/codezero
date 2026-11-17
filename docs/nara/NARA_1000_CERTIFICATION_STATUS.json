@@ -130,8 +130,8 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 17,
-  "latestEvidenceCommitState": "P0 triage documentation and two new FAQ drafts on draft PR; no live verification or independent certification.",
+  "latestEvidenceBlock": 18,
+  "latestEvidenceCommitState": "Block18 HR contract guidance and scoped audit in draft PR; Node/HTTP/independent QA unavailable, no production merge/deploy.",
   "httpSpotCheckBlock15": {
     "requestedUrls": [
       "https://garciloga.com/sitemap.xml",
@@ -178,11 +178,44 @@
     "publicGuideVerified": 0,
     "testInFullNodeSuite": "NOT_RUN",
     "currentCoverageSnapshot": "STALE_AFTER_2_FAQ_DRAFTS",
-    "nextAction": "Re-run exact 1000-question coverage and baseline tests after guide edits; no success assumptions."
+    "nextAction": "Re-run exact 1000-question coverage and baseline tests after guide edits; no success assumptions.",
+    "aggregateUniqueCodeInspectedAfterHrAudit": 31,
+    "aggregateP0StillWithoutSpecificCodeReview": 45,
+    "aggregateReason": "12 source-inspected cases in Block17 plus 20 contracts reviewed in Block18, with #221 counted in both: 31 distinct IDs of 76."
   },
   "sourceCountsSnapshotAsOfPreviousEvaluation": {
     "sourceCandidates": 32,
     "abstentions": 968,
-    "mayChangeAfterFaqRerun": true
+    "mayChangeAfterFaqRerun": true,
+    "snapshotPrecedesGuideAdditions": [
+      161,
+      905,
+      221,
+      222,
+      223,
+      224,
+      227,
+      235
+    ]
+  },
+  "p0HrContractsAudit": {
+    "path": "docs/nara/NARA_P0_HR_CONTRACTS_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-hr-contracts-source-audit.test.mjs",
+    "originalQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+    "total": 20,
+    "supportedCodePaths": 10,
+    "limitedOrDistinctFlows": 8,
+    "functionalityNotConfirmed": 2,
+    "newGuide": "administrar-contratos-laborales",
+    "newGuideFaqs": 6,
+    "newGuideRegressionCases": 3,
+    "sourceCodeAnchors": 163,
+    "sourceAnchorsVerifiedViaConnector": 163,
+    "independentCertifications": 0,
+    "nodeSuiteRun": "NOT_RUN",
+    "guidePubliclyVerified": false,
+    "guideAvailableOnlyInDraftBranch": true,
+    "caution": "Contract HR documents cannot be conflated with the generic employee archive's simple signature flow. Feature/legal outcomes not proven.",
+    "block18HumanReviews": 0
   }
 }
