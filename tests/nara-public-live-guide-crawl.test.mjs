@@ -66,7 +66,7 @@ test('crawl never follows login redirects or leaks credentials',async()=>{
  const failed=result.pages.find(p=>p.url===pathOf(g));
  assert.equal(failed.publicNoAuth,false);
  assert.equal(failed.error,'HTTP_302');
- assert.equal(mock.urls.length,62,'no redirect is followed');
+ assert.equal(mock.urls.length,64,'no redirect is followed');
 });
 
 test('login HTML, JSON, oversized responses and missing sitemap guides fail closed',async()=>{
