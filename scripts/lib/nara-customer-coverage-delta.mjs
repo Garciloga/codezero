@@ -4,7 +4,6 @@
  * It never upgrades an excerpt or an abstention to "certified".
  */
 const cited=row=>row?.retrievalStatus==='grounded_excerpt';
-const allowedIntegrity=new Set(['verbatim_source_match','not_applicable']);
 
 export function compareCustomerCoverage({bank,baseline,current,exactFaqRows,knownMismatches,faqByQuestion}){
  if(bank?.cases?.length!==1000||baseline?.rows?.length!==1000||
@@ -41,11 +40,8 @@ export function compareCustomerCoverage({bank,baseline,current,exactFaqRows,know
    throw Error('MISSING_SOURCE_URL:'+q.id);
   if(!newCited&&after.sourceUrl!==null)
    throw Error('UNEXPECTED_ABSTENTION_SOURCE:'+q.id);
-  if(!allowedIntegrity.has(after.sourceIntegrity))
-   totals.sourceIntegrityFailures++;
-  if(newCited&&after.sourceIntegrity!=='verbatim_source_match')
-   totals.sourceIntegrityFailures++;
-  if(!newCited&&after.sourceIntegrity!=='not_applicable')
+  if((newCited&&after.sourceIntegrity!=='verbatim_source_match')||
+     (!newCited&&after.sourceIntegrity!=='not_applicable'))
    totals.sourceIntegrityFailures++;
   totals[oldCited?'oldCandidates':'oldAbstentions']++;
   totals[newCited?'newCandidates':'newAbstentions']++;
