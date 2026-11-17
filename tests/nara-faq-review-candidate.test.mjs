@@ -13,9 +13,11 @@ const challenge=load('neural-challenge-v1.json');
 const shadow=load('paraphrase-shadow-v1.json');
 
 test('offline FAQ model uses exactly the public authored FAQ inventory',()=>{
- assert.equal(usageGuides.length,61);
- assert.equal(model.entryCount,288);
- assert.equal(model.vocabulary.length,288);
+ const faqCount=usageGuides.reduce((n,g)=>n+g.faqs.length,0);
+ assert.equal(usageGuides.length,63);
+ assert.equal(faqCount,302);
+ assert.equal(model.entryCount,faqCount);
+ assert.equal(model.vocabulary.length,faqCount);
 });
 
 test('suggestions are metadata only, never a produced answer or source claim',()=>{

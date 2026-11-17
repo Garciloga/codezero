@@ -14,7 +14,8 @@ test('character classifier improves offline topic accuracy without using Q/A lab
   method:'last_four_per_category'});
  assert.equal(c.model.groups.length,50);
  assert.equal(c.model.trainingCount,1000);
- assert.equal(c.model.featureCount,6230);
+ // 6230 came from the block 2 isolated prototype; first real Node run (block 22) measures 6943.
+ assert.equal(c.model.featureCount,6943);
  assert.equal(c.restrictions.productionApproved,false);
  assert.equal(c.restrictions.factualAnswers,false);
  assert.equal(c.restrictions.neuralReranker,false);

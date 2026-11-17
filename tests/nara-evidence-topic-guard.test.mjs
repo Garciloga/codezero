@@ -9,11 +9,13 @@ const bank=JSON.parse(readFileSync(
 
 // Independent from the 24-question development challenge. Each ID was
 // investigated as a plausible-looking but topically wrong citation.
+// #243 and #245 left this list in block 22: block 19 added FAQ for them
+// (file size limit and documents per person) and they are tested below.
 const knownWrongBeforeGuard=[
-  21,22,30,36,38,62,93,101,242,243,245,281,301,314
+  21,22,30,36,38,62,93,101,242,281,301,314
 ];
 
-test('14 verified cross-topic collisions do not become public answers',()=>{
+test('12 verified cross-topic collisions do not become public answers',()=>{
  for(const id of knownWrongBeforeGuard){
   const row=bank.cases[id-1];
   assert.equal(row.id,id);
@@ -101,5 +103,13 @@ test('source guards do not silence documented actions for the right guides',()=>
   const result=ask(question);
   assert.equal(result.status,'grounded_excerpt',question);
   assert.equal(result.sources[0]?.url,guideUrl(slug),question);
+ }
+});
+
+test('block 19 FAQ for #243 and #245 answer primarily from their document guides',()=>{
+ for(const [id,slug] of [[243,'mis-documentos'],[245,'carpetas-y-documentos-del-equipo']]){
+  const response=ask(bank.cases[id-1].question);
+  assert.equal(response.status,'grounded_excerpt','#'+id);
+  assert.equal(response.sources[0].url,guideUrl(slug),'#'+id);
  }
 });

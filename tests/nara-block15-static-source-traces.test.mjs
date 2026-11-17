@@ -24,7 +24,8 @@ test('block 15 contains 17 unique code-only candidates and leaves practice-asses
  assert.equal(unresolved.questionId,651);
  assert.equal(unresolved.certified,false);
  assert.equal(unresolved.staticTraceApproved,false);
- assert.equal(unresolved.reviewState,'NEEDS_SEMANTIC_PRODUCT_REVIEW');
+ // Block 16 traced #651 to role-training; it stays conditional and uncertified.
+ assert.equal(unresolved.reviewState,'STATIC_CODE_TRACED_CONDITIONAL_FEATURE_PENDING_SEMANTIC_QA');
  assert.ok(!rows.some(r=>r.id===651));
  for(const file of traceFiles){
   assert.equal(file.independentlyCertified,0);
