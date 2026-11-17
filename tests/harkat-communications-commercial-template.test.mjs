@@ -8,7 +8,7 @@ import {renderHarkatEmail} from '../lib/harkat/communications-email.mjs';
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
 const template=JSON.parse(read('assets/harkat-commercial/template.json'));
-const migration=read('supabase/migrations/20261117002626_harkat_commercial_template.sql');
+const migration=read('supabase/migrations/20261117051847_harkat_commercial_template.sql');
 const db=new PGlite();const actor=randomUUID();
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
 create schema codezero_private;
