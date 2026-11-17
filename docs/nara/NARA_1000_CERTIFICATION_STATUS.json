@@ -126,5 +126,15 @@
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
   "latestEvidenceBlock": 15,
-  "latestEvidenceCommitState": "Block 15 static references documented only; no live confirmation or certifications"
+  "latestEvidenceCommitState": "Block 15 static references documented only; no live confirmation or certifications",
+  "httpSpotCheckBlock15": {
+    "requestedUrls": [
+      "https://garciloga.com/sitemap.xml",
+      "https://garciloga.com/guias/practica-guiada",
+      "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi"
+    ],
+    "result": "UNAVAILABLE_VIA_WEB_ACCESS",
+    "publicGuidesVerified": 0,
+    "interpretation": "The web reader could not open these URLs; this is not evidence the live website is down. Do not mark guides verified or not published."
+  }
 }
