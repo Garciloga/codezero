@@ -17,7 +17,7 @@ create table public.harkat_communication_delivery_jobs(id uuid primary key,campa
 insert into public.profiles values('${owner}','owner','active');
 grant usage on schema public,codezero_private to service_role;
 grant all on all tables in schema public to service_role;`);
-await db.exec(readFileSync(new URL('../supabase/migrations/20261116231937_harkat_email_pipeline.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261117002240_harkat_email_pipeline.sql',import.meta.url),'utf8'));
 async function fixture(stage='lead',audience='prospects'){
  const a=randomUUID(),c=randomUUID(),r=randomUUID(),j=randomUUID(),provider=randomUUID();
  await db.query('insert into crm_accounts(id,stage) values($1,$2)',[a,stage]);

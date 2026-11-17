@@ -532,8 +532,8 @@ respuesta humana verificada → Contactado**. Preparación, cola, aceptación
 incierta, fallo, apertura o entrega por sí sola no prueban una respuesta.
 No se retroceden etapas avanzadas, pausadas, archivadas, ganadas o perdidas.
 
-Implementación en rama, no aplicada remotamente:
-`20261116231937_harkat_email_pipeline.sql`. El trigger transaccional procesa
+Migración aplicada en producción con autorización expresa el 17 noviembre 2026:
+`20261117002240_harkat_email_pipeline.sql`. El trigger transaccional procesa
 la aceptación confirmada o recibos autenticados `sent`/`delivered` hacia
 `contacting`, nunca hacia `contacted`. Registra una actividad y evidencia
 privada, deduplicada por trabajo y tipo de evento; no recorre ni modifica
@@ -570,7 +570,4 @@ quedan sin avance y necesitan conciliación, no una asociación aproximada.
 **Pendiente operativo explícito:** no hay lector OAuth/worker Zoho instalado
 por este cambio. Debe conectarse al buzón existente y obtener metadatos
 verificados; no se modifica MX ni se sustituye Zoho por otro proveedor.
-La integración no está activa hasta instalar la migración, conectar ese
-lector y validar el ciclo real con autorización. No se han enviado pruebas,
-correos a prospectos ni escrito SQL remoto en esta tarea. Migración, merge,
-deployment y configuración productiva conservan autorización independiente.
+La migración está instalada: trigger activo, RLS y permisos service_role verificados, sin trabajos ni eventos previos. El avance tras envío queda instalado en la base; el avance tras respuesta no está operativo hasta conectar ese lector y validar el ciclo real. No se han enviado pruebas ni correos a prospectos. El propietario autorizó merge, migración y despliegue mediante «Hazlo». El identificador de la migración es el asignado por Supabase, alineado con el archivo del repositorio; no se alteró el historial remoto.
