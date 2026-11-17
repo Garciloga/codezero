@@ -57,7 +57,7 @@ test('four new FAQs stay grounded in public privacy/trust text and are regressio
  for(const id of report.proposedFaqIds){
   const row=report.rows.find(x=>x.id===id);
   assert.ok(guide.includes("q:'"+row.question+"'"),'missing FAQ '+id);
-  assert.ok(q.cases.some(x=>x.question===row.question&&x.guide==='privacidad-y-exportacion-de-datos'),
+  assert.ok(q.cases.some(x=>x.question===row.question&&x.guide==='privacidad-y-seguridad'),
    'missing regression '+id);
  }
  assert.ok(guide.includes('no hay un plazo único confirmado'));
