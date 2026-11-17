@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {
   ARCHETYPES, DIFFICULTIES, INDICATORS, INDICATOR_LABELS, INDUSTRIES, LISTED_SCENARIOS, WORLD_VARS,
   act, availableOptions, debrief, decisionMap, effectiveDelta, exportCarry, nodeBody, nodeOf, replayGame, scenarioById,
-  startGame, text, timeLimitFor,
+  situationOf, startGame, text, timeLimitFor,
   type Action, type ArchetypeKey, type Carry, type DifficultyKey, type GameState, type IndicatorKey, type Locale, type Scenario, type WorldVar,
 } from '../../../lib/prisma-engine-v2/index.ts';
 import type {AttemptView} from '../../../lib/prisma-engine-v2/attempts.ts';
@@ -23,7 +23,7 @@ const COPY = {
     noReturnText: (n: string, o: string) => `A partir de «${n}», al elegir «${o}», el cierre quedó definido.`, noReturnNone: 'El cierre se definió en la última decisión.',
     evolution: 'Evolución de los indicadores', competencies: 'Competencias del puesto que practicaste', skills: 'Ver competencias en Skills Intelligence',
     simulation: 'Resultado de práctica: no cuenta como evidencia de competencia.', again: 'Repetir la simulación', next: 'Siguiente escenario encadenado', setup: 'Cambiar configuración',
-    locked: 'Requiere condiciones que aún no cumples',
+    locked: 'Requiere condiciones que aún no cumples', industrySituation: 'Situación de la industria',
     saved: 'Tu avance se guarda en cada decisión. Las decisiones no se pueden corregir ni repetir.', signIn: 'Inicia sesión para guardar tu avance', signInHint: 'Sin sesión puedes jugar, pero la partida no se guarda.',
     resume: 'Tienes simulaciones sin terminar', continue: 'Continuar', exitSaved: 'Salir (tu avance queda guardado)', serverSeed: 'El contexto oculto de cada simulación lo sortea el servidor.',
     openExists: 'Termina primero tu simulación abierta de este escenario.', saveError: 'No se pudo guardar la decisión. Inténtalo de nuevo.', lateTimeout: 'Tu decisión llegó después del tiempo: se aplicó «no decidir».'},
@@ -39,7 +39,7 @@ const COPY = {
     noReturnText: (n: string, o: string) => `From "${n}", when you chose "${o}", the outcome was set.`, noReturnNone: 'The outcome was set by the last decision.',
     evolution: 'How the indicators moved', competencies: 'Role competencies you practiced', skills: 'See competencies in Skills Intelligence',
     simulation: 'Practice result: it does not count as competency evidence.', again: 'Run the simulation again', next: 'Next chained scenario', setup: 'Change setup',
-    locked: 'Requires conditions you do not meet yet',
+    locked: 'Requires conditions you do not meet yet', industrySituation: 'Industry situation',
     saved: 'Your progress is saved on every decision. Decisions cannot be corrected or redone.', signIn: 'Sign in to save your progress', signInHint: 'You can play signed out, but the game is not saved.',
     resume: 'You have unfinished simulations', continue: 'Continue', exitSaved: 'Leave (progress is saved)', serverSeed: 'The server draws each simulation\'s hidden context.',
     openExists: 'Finish your open simulation for this scenario first.', saveError: 'The decision could not be saved. Try again.', lateTimeout: 'Your decision arrived after time ran out: «do not decide» was applied.'},
@@ -93,7 +93,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
       return;
     }
     const useCarry = cfg.chain && carry && scenarioById(carry.from)?.chainsTo?.includes(s.id) ? carry : undefined;
-    setGame({s, carry: useCarry, st: startGame(s, {seed: cfg.seed, archetype: cfg.archetype, industry: cfg.industry, difficulty: cfg.difficulty}, useCarry)});
+    setGame({s, carry: useCarry, st: startGame(s, {seed: cfg.seed, archetype: cfg.archetype, industry: cfg.industry, difficulty: cfg.difficulty, situations: true}, useCarry)});
   };
 
   const perform = async (a: Action) => {
@@ -180,6 +180,8 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
 }) {
   const {s, st} = game;
   const node = nodeOf(s, st.node);
+  const sit = st.interrupt ? situationOf(st) : null;
+  const industry = INDUSTRIES.find(i => i.key === st.config.industry)!;
   const visible = new Set<IndicatorKey>(DIFFICULTIES[st.config.difficulty].visible);
   const limit = timers && !st.finished ? timeLimitFor(s, st) : null;
   // Al continuar una simulación guardada, el reloj sigue desde lo que diga el servidor.
@@ -197,15 +199,18 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
   const map = useMemo(() => decisionMap(s, st), [s, st]);
   const report = useMemo(() => (st.finished ? debrief(s, st, game.carry) : null), [s, st, game.carry]);
   const options = availableOptions(s, st);
-  const locked = node.options.filter(o => !options.includes(o));
+  const locked = sit ? [] : node.options.filter(o => !options.some(x => x.id === o.id));
   const close = st.close ? s.closes.find(x => x.id === st.close)! : null;
-  const optLabel = (nodeId: string, id: string) => L(nodeOf(s, nodeId).options.find(o => o.id === id)!.label);
+  const optLabel = (nodeId: string, id: string) => {
+    const o = nodeOf(s, nodeId).options.find(x => x.id === id) ?? situationOf(st)?.options.find(x => x.id === id);
+    return o ? L(o.label) : id;
+  };
   const ev = (id: string) => s.events?.find(e => e.id === id);
 
   return <section className={styles.shell}>
     <header className={styles.playHead}>
       <div><p className="gx-eyebrow">{L(s.title)} · {L(ARCHETYPES[st.config.archetype].label)} · {L(DIFFICULTIES[st.config.difficulty].label)}</p>
-        <h1>{st.finished && close ? L(close.title) : L(node.title)}</h1></div>
+        <h1>{st.finished && close ? L(close.title) : sit ? L(sit.title) : L(node.title)}</h1></div>
       <button type="button" className={styles.chip} onClick={onSetup}>{saved && !st.finished ? c.exitSaved : c.setup}</button>
     </header>
 
@@ -218,10 +223,10 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
 
     <div className={styles.layout}>
       <div className={styles.main}>
-        {!st.finished && <article className={styles.node} data-kind={node.kind}>
-          {node.kind === 'dilemma' && <p className={styles.badge}>{c.dilemma}</p>}
+        {!st.finished && <article className={styles.node} data-kind={sit ? 'situation' : node.kind}>
+          {sit ? <p className={styles.badge}>{c.industrySituation}: {L(industry.label)}</p> : node.kind === 'dilemma' && <p className={styles.badge}>{c.dilemma}</p>}
           {error && <p className={styles.error} role="alert">{error}</p>}
-          <p className={styles.body}>{nodeBody(node, st, locale)}</p>
+          <p className={styles.body}>{sit ? L(sit.body) : nodeBody(node, st, locale)}</p>
           {left !== null && limit && <div className={styles.timer} role="timer" aria-label={c.timer}>
             <span style={{width: `${(left / limit) * 100}%`}}/><b>{left}{c.seconds}</b></div>}
           <div className={styles.options}>{options.map(o => {
@@ -266,6 +271,7 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
         <ol>{[...st.history].reverse().map(h => <li key={h.seq} data-kind={h.kind}>
           {h.kind === 'event' && <><b>{c.event}: {L(ev(h.event!)!.title)}</b><p>{L(ev(h.event!)!.body)}</p></>}
           {h.kind === 'investigate' && <p>{c.investigate}: {varName(h.reveal!, locale)}</p>}
+          {h.kind === 'situation' && <p><b>{c.industrySituation}: {L(situationOf(st)!.title)}. </b>{h.timedOut && <>{c.timeoutLog}. </>}{optLabel(h.node, h.option!)}</p>}
           {(h.kind === 'choice' || h.kind === 'timeout') && <p>{h.kind === 'timeout' && <b>{c.timeoutLog}. </b>}{optLabel(h.node, h.option!)}</p>}
           {h.triggered.map((t, i) => <p key={i} className={styles.deferred}>{t.defused ? c.defused : `${c.deferred}: ${L(t.text)}`}</p>)}
         </li>)}</ol>

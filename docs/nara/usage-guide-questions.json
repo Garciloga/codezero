@@ -580,6 +580,10 @@
   {
    "question": "¿Cómo envío al siguiente prospecto sin elegir manualmente empresa y contacto?",
    "guide": "seguimiento-de-prospectos-por-correo"
+  },
+  {
+   "question": "¿Por qué me salió una situación de la industria a mitad de la simulación?",
+   "guide": "simulador-prisma"
   }
  ],
  "mustAbstain": [

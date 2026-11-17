@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createAttemptService, memoryAttemptRepository, decodeWrite, TIMER_GRACE_MS} from '../lib/prisma-engine-v2/attempts.ts';
-import {replayGame, scenarioById, timeLimitFor} from '../lib/prisma-engine-v2/index.ts';
+import {replayGame, scenarioById, timeLimitFor, availableOptions} from '../lib/prisma-engine-v2/index.ts';
+
+/** Responde la situación de industria si quedó activa (aparece en toda simulación nueva). */
+async function answerSituation(svc, owner, cur) {
+  const sc = scenarioById(cur.scenario), st = replayGame(sc, cur.config, cur.actions, cur.carry ?? undefined);
+  return st.interrupt ? svc.act(owner, {id: cur.id, revision: cur.revision, action: {type: 'choose', option: availableOptions(sc, st)[0].id}}) : cur;
+}
 
 const setup = () => {
   let clock = 1_000_000, n = 0;
@@ -47,7 +53,7 @@ test('una sola simulación abierta por escenario; terminada no admite cambios; r
   await assert.rejects(svc.start('u1', start('cs-incidente-critico')), /OPEN_ATTEMPT_EXISTS/);
   let cur = v;
   for (const o of ['avisar_ya', 'cada_hora', 'transparencia', 'credito_parcial', 'postmortem_conjunto'])
-    cur = await svc.act('u1', {id: v.id, revision: cur.revision, action: {type: 'choose', option: o}});
+  { cur = await svc.act('u1', {id: v.id, revision: cur.revision, action: {type: 'choose', option: o}}); cur = await answerSituation(svc, 'u1', cur); }
   assert.ok(cur.finished && cur.close);
   await assert.rejects(svc.act('u1', {id: v.id, revision: cur.revision, action: {type: 'choose', option: 'x'}}), /ATTEMPT_FINISHED/);
   const again = await svc.start('u1', start('cs-incidente-critico'));
@@ -79,7 +85,7 @@ test('encadenar usa el estado final guardado de la simulación anterior', async 
   const a = await svc.start('u1', start('cs-onboarding-descarrilado'));
   let cur = a;
   for (const o of ['alcance_minimo', 'documentar_bloqueo', 'pausar', 'salida_parcial', 'guardia'])
-    cur = await svc.act('u1', {id: a.id, revision: cur.revision, action: {type: 'choose', option: o}});
+  { cur = await svc.act('u1', {id: a.id, revision: cur.revision, action: {type: 'choose', option: o}}); cur = await answerSituation(svc, 'u1', cur); }
   await assert.rejects(svc.start('u1', start('cs-incidente-critico', false, a.id)), /CARRY_NOT_AVAILABLE/);
   const b = await svc.start('u1', start('cs-renovacion-en-riesgo', false, a.id));
   assert.ok(b.carry && b.carry.flags.includes('bloqueo_documentado'));
