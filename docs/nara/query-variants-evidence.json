@@ -1,0 +1,654 @@
+{
+  "version": "nara-courtesy-query-variants-evidence-v1",
+  "recipe": "public-faq-courtesy-v1",
+  "weightsHash": "16aa709018a46d73f9e68fc89a1bebfb1d292e510c6ebacad7102dff2e41bb20",
+  "featureSchema": "faq-pair-structure-candidate-v1",
+  "parameters": 338,
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "datasetHash": "b8231e0dbdf75bd387ec6dea0886614749bd7570975009fafa902b0166bb7482",
+  "originalCandidateDatasetHash": "85c031934c177c0d5eb8c02830f5f5ab1213fffeb2f8f6c2cfe361e76ee2084b",
+  "config": {
+    "epochs": 64,
+    "batchSize": 32,
+    "learningRate": 0.006,
+    "seed": 717,
+    "hidden": 16,
+    "checkpoint": "minimum FAQ validation loss every four epochs"
+  },
+  "implementationHashes": {
+    "scripts/nara-faq-candidate-train.mjs": "1a99d309dfa60909de5f5adaf47acce1be57a26551399686344a489b7a656bd4",
+    "scripts/lib/nara-faq-pair-dataset.mjs": "7f7e36159507f508288438c078eb260e4181165d77fa939abadb5e4a295b9c7d",
+    "lib/nara/faq-pair-candidate-features.mjs": "4a0b1b113426210bcbf80d0f8a12cadaeb71f28abf2000659af99efb963057cd",
+    "lib/nara/faq-pair-features.mjs": "ec53e8acfd19f7e0fa477d57fb955a0d16d8a616352e3522a685c5dc34dfba54",
+    "scripts/lib/nara-feature-audit.mjs": "f0cd58fbf76a6cedfb23589bbb929970b6a763f008489697928cb7c1e1c4d573",
+    "lib/nara/neural-selector-training.mjs": "b7c1f9ba38b0b5c7b4e01812b5f8c5af4a6356f1e3f13b09f9d001ea3833ade2",
+    "lib/nara/neural-selector.mjs": "c9eaaf1447805843dd45090ab390eeb0997d036cea76d7304efb5a63463e1234",
+    "lib/nara/site-retrieval-v2.mjs": "af07b7af5cc0e1741a5387ff3debd4f3e3fd3bee7b2d27e2f5d2cf8dfe94af0c",
+    "lib/nara/faq-normalization.mjs": "b26a0c31260caf73792847562ab58b91b7d5223193e948bf6e7b1c84dd4d82a0",
+    "lib/nara/faq-audience.mjs": "13150a4d4ddf1289c4aa8b6d6c5192d61340e8fa4471d9c600b635343d955fbd",
+    "lib/nara/question-evidence-requirements.mjs": "2874f38b0131234367ddc83124acb5f7f117d0232e9a2ebbb5bb1fb3fb5f005a",
+    "lib/nara/site-brain.mjs": "a8e5fdf227e1f99c35e0942e277e6af93d19f88c20a7e08b355983f628b3abc6",
+    "lib/nara/learned-lexicon.mjs": "97b6923fcfc14ab91499b3a469a223fd75c686e9892792801b6febe66b3ee937",
+    "lib/nara/neural-network.mjs": "1063854fb365e1615886a43e5e6f422fd1c7a8e514548c9f93403ca07ca0faf7",
+    "lib/nara/neural-features.mjs": "629209ad954332a095372c940af9b99e5850836b117c8da00142da4a0c6dedd0",
+    "scripts/lib/nara-neural-dataset.mjs": "fca9107640b0171ce80c4750a834f4ba2d1e635056aaea2d99aa485a37c7f6a8",
+    "scripts/lib/nara-public-query-variants.mjs": "ffbb908b5b829705ad160a83c6e171fc9d9ac6f5c425f1f6a8f7ebfd355cae66",
+    "lib/nara-input-safety.mjs": "6ab2b01a89ed89bb37d31dcce0fefb9b8963affdb09d79defae9e8991ec3fdd7",
+    "lib/nara/site-question-scope.mjs": "896014eaff6ee057cb7afa4d5316fd1970f3611879fa62ceda09ea934f2efabe"
+  },
+  "metrics": {
+    "trainingBefore": {
+      "samples": 10680,
+      "correct": 5340,
+      "loss": 0.7169156046726183
+    },
+    "trainingAfter": {
+      "samples": 10680,
+      "correct": 10646,
+      "loss": 0.010976859843368353
+    },
+    "selectedEpoch": 64,
+    "history": [
+      {
+        "epoch": 4,
+        "samples": 2856,
+        "correct": 2807,
+        "loss": 0.04586813124410448
+      },
+      {
+        "epoch": 8,
+        "samples": 2856,
+        "correct": 2821,
+        "loss": 0.026200515506661116
+      },
+      {
+        "epoch": 12,
+        "samples": 2856,
+        "correct": 2840,
+        "loss": 0.015909233635164572
+      },
+      {
+        "epoch": 16,
+        "samples": 2856,
+        "correct": 2828,
+        "loss": 0.018931271354205855
+      },
+      {
+        "epoch": 20,
+        "samples": 2856,
+        "correct": 2851,
+        "loss": 0.013625333577876807
+      },
+      {
+        "epoch": 24,
+        "samples": 2856,
+        "correct": 2839,
+        "loss": 0.014125631337768394
+      },
+      {
+        "epoch": 28,
+        "samples": 2856,
+        "correct": 2848,
+        "loss": 0.010259724595851248
+      },
+      {
+        "epoch": 32,
+        "samples": 2856,
+        "correct": 2847,
+        "loss": 0.01051509805435498
+      },
+      {
+        "epoch": 36,
+        "samples": 2856,
+        "correct": 2848,
+        "loss": 0.016572871882742268
+      },
+      {
+        "epoch": 40,
+        "samples": 2856,
+        "correct": 2845,
+        "loss": 0.012896635506118356
+      },
+      {
+        "epoch": 44,
+        "samples": 2856,
+        "correct": 2851,
+        "loss": 0.009122922988299913
+      },
+      {
+        "epoch": 48,
+        "samples": 2856,
+        "correct": 2833,
+        "loss": 0.020180145047849384
+      },
+      {
+        "epoch": 52,
+        "samples": 2856,
+        "correct": 2845,
+        "loss": 0.010546742394011054
+      },
+      {
+        "epoch": 56,
+        "samples": 2856,
+        "correct": 2839,
+        "loss": 0.013933386454160104
+      },
+      {
+        "epoch": 60,
+        "samples": 2856,
+        "correct": 2838,
+        "loss": 0.011107702587513583
+      },
+      {
+        "epoch": 64,
+        "samples": 2856,
+        "correct": 2848,
+        "loss": 0.00874490893409721
+      }
+    ],
+    "steps": 21376
+  },
+  "representation": {
+    "version": "nara-exact-feature-audit-v1",
+    "dimensions": 18,
+    "train": {
+      "samples": 10680,
+      "uniqueVectors": 4183,
+      "contradictoryVectors": 6,
+      "minimumErrorsFromRepresentation": 13,
+      "maximumCorrectFromRepresentation": 10667,
+      "exactInputAccuracyCeiling": 0.9987827715355805,
+      "contradictions": [
+        {
+          "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+          "labels": [
+            2,
+            9
+          ],
+          "minimumErrors": 2
+        },
+        {
+          "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+          "labels": [
+            2,
+            6
+          ],
+          "minimumErrors": 2
+        },
+        {
+          "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+          "labels": [
+            2,
+            6
+          ],
+          "minimumErrors": 2
+        },
+        {
+          "featureHash": "b44590e2c7e5d5252aa5e25a05724e62213f4928546322cb3fa05ec7b6c06870",
+          "labels": [
+            1,
+            3
+          ],
+          "minimumErrors": 1
+        },
+        {
+          "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+          "labels": [
+            5,
+            9
+          ],
+          "minimumErrors": 5
+        },
+        {
+          "featureHash": "debf531c291b3c1c4e4a3937edd7a4157425108876d0834c74023dccb687cda1",
+          "labels": [
+            1,
+            3
+          ],
+          "minimumErrors": 1
+        }
+      ]
+    },
+    "validation": {
+      "samples": 2856,
+      "uniqueVectors": 1208,
+      "contradictoryVectors": 0,
+      "minimumErrorsFromRepresentation": 0,
+      "maximumCorrectFromRepresentation": 2856,
+      "exactInputAccuracyCeiling": 1,
+      "contradictions": []
+    },
+    "crossPartition": {
+      "sharedUniqueVectors": 126,
+      "validationSamplesWithTrainingVector": 290,
+      "sharedVectorsWithDifferentMajority": 3
+    },
+    "modelEvaluated": false,
+    "independentEvaluation": false,
+    "trainingPerformed": false,
+    "labelsModified": false,
+    "limitation": "Exact vector equality only. Shared features do not prove shared questions or training leakage. Accuracy ceilings describe these labeled samples for a deterministic classifier with only these inputs, not real-world answer accuracy."
+  },
+  "reproducedPreviousModels": {
+    "faq-pair-v2-candidate": {
+      "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "datasetHash": "4870df876f6e17d1c96bbe422eadbeb55b7638daeac77906a3a2878c2f317e8f",
+      "sameWeightsMetricsDataset": true,
+      "localProvenanceRefreshed": true
+    },
+    "faq-structure-candidate": {
+      "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+      "datasetHash": "85c031934c177c0d5eb8c02830f5f5ab1213fffeb2f8f6c2cfe361e76ee2084b",
+      "sameWeightsMetricsDataset": true,
+      "localProvenanceRefreshed": true
+    }
+  },
+  "sets": {
+    "development": {
+      "isolated": {
+        "noRegressionGate": false,
+        "fullQualityGate": false,
+        "structurePromotionGate": false,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        },
+        "challenge": {
+          "annotatedQuoteMatches": 2,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 24,
+          "frozenProtected": 23,
+          "frozenChanged": 23,
+          "cases": 24,
+          "baselineCorrect": 9,
+          "correct": 2,
+          "wrong": 0,
+          "abstained": 22,
+          "recovered": 2,
+          "repaired": 0,
+          "changedCorrectAnswers": 9,
+          "changedValidatedAnswers": 3,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 9,
+          "changedPreviousAnswers": 23,
+          "newlyRecovered": 1,
+          "faqMismatch": 0
+        },
+        "regression": {
+          "annotatedQuoteMatches": 0,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 134,
+          "frozenProtected": 134,
+          "frozenChanged": 134,
+          "cases": 134,
+          "baselineCorrect": 134,
+          "correct": 87,
+          "wrong": 0,
+          "abstained": 47,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 134,
+          "changedValidatedAnswers": 134,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 47,
+          "changedPreviousAnswers": 134,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "neuralChallengeAnswers": [
+          {
+            "question": "¿Qué rango de horas admite una solicitud de horas extra?",
+            "selected": "https://garciloga.com/guias/solicitar-horas-extra",
+            "faqIndex": 1,
+            "answerHash": "207edac487be4b1c84ae226a99f7317264edf3b34429e38c1c5be177778d9ba4",
+            "sourcesHash": "a353225c493e377f487e2cabde365722da05630137b78e21d52852966cfcff43",
+            "quoteEvidence": {
+              "kind": "annotated_faq_quote",
+              "matches": true,
+              "requiresReview": false
+            }
+          },
+          {
+            "question": "¿Qué botón guarda un cambio de nombre en mi perfil?",
+            "selected": "https://garciloga.com/guias/editar-perfil",
+            "faqIndex": 0,
+            "answerHash": "8bf0329cda0f8711b5217850ab9af125e8d09ef3b1c833ea9e4281846a4beacc",
+            "sourcesHash": "58f20f0519e33eee387060e277789a580c0a8791f63c8cc82c2c27efa833b774",
+            "quoteEvidence": {
+              "kind": "annotated_faq_quote",
+              "matches": true,
+              "requiresReview": false
+            }
+          }
+        ]
+      },
+      "supplement": {
+        "noRegressionGate": true,
+        "fullQualityGate": false,
+        "structurePromotionGate": false,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        },
+        "challenge": {
+          "annotatedQuoteMatches": 18,
+          "alternateExcerptsRequiringReview": 6,
+          "frozenKnown": 24,
+          "frozenProtected": 23,
+          "frozenChanged": 0,
+          "cases": 24,
+          "baselineCorrect": 9,
+          "correct": 24,
+          "wrong": 0,
+          "abstained": 0,
+          "recovered": 12,
+          "repaired": 3,
+          "changedCorrectAnswers": 0,
+          "changedValidatedAnswers": 0,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 0,
+          "changedPreviousAnswers": 0,
+          "newlyRecovered": 1,
+          "faqMismatch": 0
+        },
+        "regression": {
+          "annotatedQuoteMatches": 0,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 134,
+          "frozenProtected": 134,
+          "frozenChanged": 0,
+          "cases": 134,
+          "baselineCorrect": 134,
+          "correct": 134,
+          "wrong": 0,
+          "abstained": 0,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 0,
+          "changedValidatedAnswers": 0,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 0,
+          "changedPreviousAnswers": 0,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "neuralChallengeAnswers": [
+          {
+            "question": "¿Qué rango de horas admite una solicitud de horas extra?",
+            "selected": "https://garciloga.com/guias/solicitar-horas-extra",
+            "faqIndex": 1,
+            "answerHash": "207edac487be4b1c84ae226a99f7317264edf3b34429e38c1c5be177778d9ba4",
+            "sourcesHash": "a353225c493e377f487e2cabde365722da05630137b78e21d52852966cfcff43",
+            "quoteEvidence": {
+              "kind": "annotated_faq_quote",
+              "matches": true,
+              "requiresReview": false
+            }
+          }
+        ]
+      }
+    },
+    "additional_development": {
+      "isolated": {
+        "noRegressionGate": false,
+        "fullQualityGate": false,
+        "structurePromotionGate": false,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        },
+        "challenge": {
+          "annotatedQuoteMatches": 1,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 12,
+          "frozenProtected": 11,
+          "frozenChanged": 11,
+          "cases": 12,
+          "baselineCorrect": 9,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 11,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 9,
+          "changedValidatedAnswers": 5,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 8,
+          "changedPreviousAnswers": 12,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "regression": {
+          "annotatedQuoteMatches": 0,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 134,
+          "frozenProtected": 134,
+          "frozenChanged": 134,
+          "cases": 134,
+          "baselineCorrect": 134,
+          "correct": 87,
+          "wrong": 0,
+          "abstained": 47,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 134,
+          "changedValidatedAnswers": 134,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 47,
+          "changedPreviousAnswers": 134,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "neuralChallengeAnswers": [
+          {
+            "question": "¿Cómo marco los avisos pendientes como leídos?",
+            "selected": "https://garciloga.com/guias/notificaciones-y-avisos",
+            "faqIndex": 1,
+            "answerHash": "0ba4623e738040fc75dd4dc60a29580408adae931506847bc2d32922c3f64769",
+            "sourcesHash": "5c253046e970d927c2573967f2cf01354f8e8674f5afb73697372a3d2b8ec90b",
+            "quoteEvidence": {
+              "kind": "annotated_faq_quote",
+              "matches": true,
+              "requiresReview": false
+            }
+          }
+        ]
+      },
+      "supplement": {
+        "noRegressionGate": true,
+        "fullQualityGate": false,
+        "structurePromotionGate": false,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        },
+        "challenge": {
+          "annotatedQuoteMatches": 9,
+          "alternateExcerptsRequiringReview": 3,
+          "frozenKnown": 12,
+          "frozenProtected": 11,
+          "frozenChanged": 0,
+          "cases": 12,
+          "baselineCorrect": 9,
+          "correct": 12,
+          "wrong": 0,
+          "abstained": 0,
+          "recovered": 3,
+          "repaired": 0,
+          "changedCorrectAnswers": 1,
+          "changedValidatedAnswers": 0,
+          "refined": 1,
+          "addedWrong": 0,
+          "regressions": 0,
+          "changedPreviousAnswers": 0,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "regression": {
+          "annotatedQuoteMatches": 0,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 134,
+          "frozenProtected": 134,
+          "frozenChanged": 0,
+          "cases": 134,
+          "baselineCorrect": 134,
+          "correct": 134,
+          "wrong": 0,
+          "abstained": 0,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 0,
+          "changedValidatedAnswers": 0,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 0,
+          "changedPreviousAnswers": 0,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "neuralChallengeAnswers": []
+      }
+    },
+    "previously_frozen_transfer": {
+      "isolated": {
+        "noRegressionGate": false,
+        "fullQualityGate": false,
+        "structurePromotionGate": false,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        },
+        "challenge": {
+          "annotatedQuoteMatches": 0,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 6,
+          "frozenProtected": 4,
+          "frozenChanged": 4,
+          "cases": 6,
+          "baselineCorrect": 2,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 6,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 2,
+          "changedValidatedAnswers": 2,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 2,
+          "changedPreviousAnswers": 6,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "regression": {
+          "annotatedQuoteMatches": 0,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 134,
+          "frozenProtected": 134,
+          "frozenChanged": 134,
+          "cases": 134,
+          "baselineCorrect": 134,
+          "correct": 87,
+          "wrong": 0,
+          "abstained": 47,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 134,
+          "changedValidatedAnswers": 134,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 47,
+          "changedPreviousAnswers": 134,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "neuralChallengeAnswers": []
+      },
+      "supplement": {
+        "noRegressionGate": true,
+        "fullQualityGate": true,
+        "structurePromotionGate": false,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        },
+        "challenge": {
+          "annotatedQuoteMatches": 6,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 6,
+          "frozenProtected": 4,
+          "frozenChanged": 0,
+          "cases": 6,
+          "baselineCorrect": 2,
+          "correct": 6,
+          "wrong": 0,
+          "abstained": 0,
+          "recovered": 4,
+          "repaired": 0,
+          "changedCorrectAnswers": 0,
+          "changedValidatedAnswers": 0,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 0,
+          "changedPreviousAnswers": 0,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "regression": {
+          "annotatedQuoteMatches": 0,
+          "alternateExcerptsRequiringReview": 0,
+          "frozenKnown": 134,
+          "frozenProtected": 134,
+          "frozenChanged": 0,
+          "cases": 134,
+          "baselineCorrect": 134,
+          "correct": 134,
+          "wrong": 0,
+          "abstained": 0,
+          "recovered": 0,
+          "repaired": 0,
+          "changedCorrectAnswers": 0,
+          "changedValidatedAnswers": 0,
+          "refined": 0,
+          "addedWrong": 0,
+          "regressions": 0,
+          "changedPreviousAnswers": 0,
+          "newlyRecovered": 0,
+          "faqMismatch": 0
+        },
+        "neuralChallengeAnswers": []
+      }
+    }
+  },
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "decision": "NOT_PROMOTED",
+  "preservation": {
+    "supplementChallengeOutputs": 42,
+    "supplementFrozenRegressionOutputs": 134,
+    "knownDevelopmentQuestionsInNewTrainingOrValidation": 0,
+    "regressionQuestionsNewlyAdded": 0,
+    "faqGroupsUnchanged": true
+  },
+  "checks": {
+    "software": "PASS 136 tests",
+    "typecheck": "PASS exit 0",
+    "brain": "PASS 3 tests",
+    "trainingAndPreviousReproduction": "PASS exit 0",
+    "isolatedQuality": "FAIL exit 2 all three",
+    "supplementQuality": "FAIL main/additional exit 2, PASS transfer exit 0",
+    "siteLearningIndependentReviewAndProduction": "NOT RUN"
+  },
+  "limitations": [
+    "Courtesy wrappers preserve questions verbatim; no new semantic synonyms are asserted.",
+    "Known development fixtures, not independent human validation.",
+    "Six contradictory training vectors (minimum 13 errors) emerged in the expanded dataset.",
+    "Nine excerpts still require independent review; no reference or knowledge publication."
+  ]
+}

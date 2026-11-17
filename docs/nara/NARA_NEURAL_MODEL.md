@@ -307,3 +307,7 @@ El adaptador del esquema de 338 parámetros ya ejecuta inferencia con los contro
 ## Diagnóstico de abstenciones — 17 de noviembre
 
 `npm run nara:neural:faq:diagnose` explica las 42 preguntas de desarrollo con trazas del mismo ranker: una respuesta, 39 puntuaciones insuficientes, dos sin FAQ admisible y cero ambigüedades. La FAQ anotada aparece primera en 30 casos; no se convierte ese ranking en respuestas aprobadas ni se bajan umbrales. Las anotaciones solo explican resultados posteriores a inferencia. Véase [diagnóstico y pruebas](NARA_STRUCTURE_DIAGNOSTICS_20261117.md) y [evidencia](structure-diagnostics-evidence.json).
+
+## Variantes sintéticas de cortesía — candidata sin promover
+
+La opción `nara:neural:faq:candidate:train -- --question-variants` añade envolturas que conservan la pregunta pública completa. El modelo separado de 338 parámetros obtiene la FAQ anotada en 3/42 preguntas conocidas aisladas, frente a 1/42; no se promueve. Introduce seis vectores contradictorios de entrenamiento y mantiene 39 abstenciones de desarrollo. En modo suplemento conserva 176 salidas. Los modelos previos se reprodujeron con pesos/métricas/datos iguales tras actualizar procedencia local. Véase [receta, resultados y límites](NARA_QUERY_VARIANTS_20261117.md) y [evidencia](query-variants-evidence.json).

@@ -3,15 +3,18 @@ import {normalizeText} from '../../lib/nara/site-brain.mjs';
 import {allowedNeuralPage} from '../../lib/nara/neural-features.mjs';
 import {prepareFaqPairRecords,prepareFaqPairQuestion,faqPairFeatures} from '../../lib/nara/faq-pair-features.mjs';
 import {publicNeuralCorpus,hash} from './nara-neural-dataset.mjs';
-export function makeFaqPairDataset({encodePair=faqPairFeatures}={}){
+export function makeFaqPairDataset({encodePair=faqPairFeatures,queryVariants=()=>[]}={}){
  if(typeof encodePair!=='function')throw Error('INVALID_FAQ_PAIR_ENCODER');
+ if(typeof queryVariants!=='function')throw Error('INVALID_FAQ_QUERY_VARIANTS');
  const corpus=publicNeuralCorpus();if(!corpus.pages.every(allowedNeuralPage))throw Error('UNSAFE_FAQ_PAIR_CORPUS');
  const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,title:g.title,question:f.q,answer:f.a,faqIndex})));
  const prepared=prepareFaqPairRecords(records),samples=[];
  for(let target=0;target<records.length;target++){
   const f=records[target],group=hash(normalizeText(f.question)),heldout=parseInt(group.slice(0,8),16)%5===0;
+  const extra=queryVariants(f.question);
+  if(!Array.isArray(extra)||extra.length>8||extra.some(q=>typeof q!=='string'||q.length>800))throw Error('INVALID_FAQ_QUERY_VARIANTS');
   const variants=[f.question,normalizeText(f.question).replace(/^(como|donde|que|puedo) /,''),f.answer.slice(0,280),
-   ...f.answer.split(/(?<=[.!?])\s+/).filter(s=>s.length>=35&&s.length<=280)];
+   ...f.answer.split(/(?<=[.!?])\s+/).filter(s=>s.length>=35&&s.length<=280),...extra];
   for(const text of new Set(variants))samples.push({text,target,group,heldout});
  }
  const trainTexts=new Set(samples.filter(s=>!s.heldout).map(s=>normalizeText(s.text)));
