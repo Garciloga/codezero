@@ -4,7 +4,7 @@
   "questionId": 651,
   "question": "¿Puedo evaluar una habilidad mediante una actividad práctica?",
   "sourceGuideUrl": "https://garciloga.com/guias/practica-guiada",
-  "reviewState": "NEEDS_SEMANTIC_PRODUCT_REVIEW",
+  "reviewState": "STATIC_CODE_TRACED_CONDITIONAL_FEATURE_PENDING_SEMANTIC_QA",
   "isCandidate": true,
   "staticTraceApproved": false,
   "independentlyCertified": false,
@@ -42,5 +42,36 @@
     "Todas las prácticas generan evaluación oficial",
     "Nara certifica esta respuesta"
   ],
-  "certified": false
+  "certified": false,
+  "staticCodeObserved": true,
+  "sourceTracePath": "docs/nara/NARA_651_FORMAL_ASSESSMENT_SOURCE_TRACE.json",
+  "codeSourceFiles": [
+    "app/practice/page.tsx",
+    "app/role-training/page.tsx",
+    "app/role-training/review/page.tsx",
+    "app/api/role-training/route.ts",
+    "app/api/role-training/review/route.ts",
+    "lib/role-training-policy.ts"
+  ],
+  "featureFlagConditions": [
+    "CODEZERO_ROLE_TRAINING=1",
+    "workspaceSandboxEnabled OR (CODEZERO_ROLE_TRAINING_PRODUCTION=1 AND workspaceProductionEnabled)"
+  ],
+  "productCodeFindings": [
+    "La práctica autónoma de /practice no es una evaluación ni acredita competencias",
+    "La formación por puesto sí incluye actividades relacionadas con competencias, autoevaluación provisional y proyectos para revisión humana",
+    "El endpoint de revisión exige sesión y autorización; no permite que el alumno se revise a sí mismo",
+    "El flujo de revisión registra calificaciones por competencia y puede actualizar historial de evidencia",
+    "El acceso depende de flags de entorno y políticas; no se ha confirmado en producción"
+  ],
+  "proposedSafeAnswerForIndependentReview": "Las simulaciones de «Práctica y decisiones» sirven para practicar, pero no acreditan habilidades. Cuando tu organización tenga habilitada «Formación por puesto», las actividades y proyectos de esa ruta pueden enviarse para evaluación y revisión según sus reglas. Tu autoevaluación es provisional: la validación de habilidades requiere evidencia y una revisión autorizada.",
+  "pendingEvidence": [
+    "Habilitación del módulo en ambiente objetivo",
+    "Navegación real con alumno y revisor distintos",
+    "Autorización multiempresa y sin autorrevisión",
+    "Resultado de revisión reflejado en perfil de competencias",
+    "Publicación y vigencia de guía pública",
+    "Dos dictámenes humanos independientes",
+    "Suite Node y controles globales"
+  ]
 }
