@@ -23,7 +23,7 @@ test('resume por persona: cierre, punto de no retorno, competencias y contexto, 
   assert.equal(t.total, 2); assert.equal(t.members.length, 2);
   const ana = t.members.find(m => m.name === 'Ana').results[0];
   assert.equal(ana.closeTitle, a.s.closes.find(c => c.id === a.st.close).title.es);
-  assert.equal(ana.position, 'Support Specialist');
+  assert.equal(ana.position, 'Customer Support');
   assert.ok(ana.noReturn && ana.competencies.length);
   assert.equal(ana.industry, 'Salud');
   assert.ok(!JSON.stringify(t).includes('"actions"'));

@@ -5,7 +5,7 @@ import {CS_WORLD, INVESTIGATE_COST, t} from './shared.ts';
 export const CS_INCIDENTE: Scenario = {
   id: 'cs-incidente-critico',
   version: 1,
-  position: 'Customer Success Manager',
+  position: 'Customer Success',
   title: t('Incidente crítico', 'Critical incident'),
   brief: t('Una falla deja a {cliente} sin poder facturar. Te enteras antes que el propio cliente.',
     'An outage leaves {cliente} unable to invoice. You find out before the client does.'),
