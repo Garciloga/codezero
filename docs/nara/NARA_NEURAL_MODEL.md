@@ -331,3 +331,7 @@ La opción `nara:neural:faq:candidate:train -- --question-variants` añade envol
 ## Barrido de acciones del corpus local
 
 `npm run nara:neural:faq:actions -- --corpus` revisa 61 guías y 287 FAQ. Detecta seis etiquetas repetidas y cinco pares entre fuentes; solo el par de descarga de datos cumple la regla propuesta, todavía pendiente. Los otros cuatro necesitan evidencia, no se aprueban por texto compartido. Se volvió a intentar la captura web: sitemap rechazado desde el entorno y evaluación sin snapshot. Véase [cobertura y bloqueo](NARA_ACTION_CORPUS_20261117.md) y [evidencia](action-corpus-evidence.json). No cambian modelos, guías ni etiquetas.
+
+## Contrato estático del formulario de corrección
+
+`npm run nara:neural:faq:actions -- --forms` analiza con TypeScript el permiso de visualización, componente, submit, helper POST, payload y jornada condicional del formulario real. No ejecuta la aplicación ni certifica autorización del servidor. Ambas FAQ conservan sus citas, sin declarar equivalencia o cambiar etiquetas. Los modos anteriores y modelos quedan iguales. Véase [alcance y pruebas](NARA_FORM_REVIEW_20261117.md) y [evidencia](form-review-evidence.json).

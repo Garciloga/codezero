@@ -31,6 +31,7 @@ export async function verifyCodeEvidence(evidence,root){
   evidence.startLine<1||evidence.endLine<evidence.startLine||evidence.endLine>lines.length||
   lines.slice(evidence.startLine-1,evidence.endLine).join('\n')!==evidence.text||!publicSiteTextSafe(evidence.text))
   throw Error('AUTHOR_REVIEW_CODE_CHANGED');
+ return {text};
 }
 export async function attachAuthorAssessments(report,ledger,{root=process.cwd()}={}){
  if(!onlyKeys(ledger,['version','author','ownerApproved','packetFingerprint','records','limitation'])||!onlyKeys(ledger.author,['kind','independent'])||ledger?.version!=='nara-author-assessments-v1'||ledger.author?.kind!=='codex_author'||ledger.author.independent!==false||

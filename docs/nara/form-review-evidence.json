@@ -1,0 +1,125 @@
+{
+  "version": "nara-form-contract-review-v1",
+  "rulesHash": "eaa9069c6346c13d8ddda18764801b6faeb8458593bd5a5cd88ea7836d0ffdff",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "formsVerified": 1,
+  "records": [
+    {
+      "id": "attendance_correction_form",
+      "contract": {
+        "component": "CorrectionForm",
+        "uiPermissionObserved": "ctx.canEditTimeTracking",
+        "submitHandler": "submit",
+        "endpoint": "/api/v1/punches/correction-request",
+        "httpMethod": "POST",
+        "credentials": "same-origin",
+        "button": {
+          "label": "Solicitar corrección",
+          "busyVariable": "busy",
+          "busyLabel": "Enviando…"
+        },
+        "controls": [
+          {
+            "state": "type",
+            "element": "select",
+            "htmlRequired": false,
+            "visibleWhen": null
+          },
+          {
+            "state": "session",
+            "element": "select",
+            "htmlRequired": true,
+            "visibleWhen": "f.type !== \"CLOCK_IN\""
+          },
+          {
+            "state": "at",
+            "element": "input",
+            "htmlRequired": true,
+            "visibleWhen": null
+          },
+          {
+            "state": "reason",
+            "element": "select",
+            "htmlRequired": false,
+            "visibleWhen": null
+          },
+          {
+            "state": "comment",
+            "element": "textarea",
+            "htmlRequired": false,
+            "visibleWhen": null
+          }
+        ],
+        "payloadBindings": {
+          "organizationId": "organizationId",
+          "type": "f.type",
+          "workSessionId": "f.type === \"CLOCK_IN\" ? undefined : f.session || undefined",
+          "breakKind": "f.type === \"BREAK_START\" ? \"UNPAID_MEAL\" : undefined",
+          "requestedAtUtc": "f.at ? new Date(f.at).toISOString() : \"\"",
+          "reasonCode": "f.reason",
+          "comment": "f.comment || undefined"
+        },
+        "codeExecuted": false,
+        "endpointCalled": false,
+        "authorizationCertified": false
+      },
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "question": "¿Qué hago si olvidé checar?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.",
+          "pageHash": "b969eaa45f43c80b69c1c67f2c23dc1c99eab5b7baa8073388d7d40c5b719712",
+          "conditionalSessionMentioned": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "question": "¿Cómo corrijo una checada que olvidé?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó (entrada, inicio de comida, fin de descanso o salida), la jornada, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección».",
+          "pageHash": "9c70eb3a5cf16a24c46c769c0705fb8d93117a296d00987442adb14cd653e0bf",
+          "conditionalSessionMentioned": true
+        }
+      ],
+      "independentReview": "pending",
+      "ownerApproved": false,
+      "equivalenceEstablished": false,
+      "automaticTrainingAllowed": false,
+      "automaticPublicationAllowed": false
+    }
+  ],
+  "labelChangesApplied": 0,
+  "trainingPerformed": false,
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "limitation": "Pinned source syntax and literal FAQ review only. UI visibility is not API authorization or authenticated QA; no equivalence approval or training permission.",
+  "implementationHashes": {
+    "scripts/nara-action-review.mjs": "305f3a9b32271bc44f08d48ec671ca3de6c5b30367f7eabbbd11927bba6a90c4",
+    "scripts/lib/nara-author-review.mjs": "aa008c395bb56c1879219bbeb4fee0d6c8f24f5cdaca1ac47f989b50f0806116",
+    "scripts/lib/nara-form-review.mjs": "bec75c072ef85c019efa635a7dcc5267ff6c1086bb45585d7534a862b860b272"
+  },
+  "preservedDefaultProposals": true,
+  "preservedCorpusGroups": true,
+  "unchangedModels": {
+    "faq-pair-v2-candidate": {
+      "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "implementationManifestValid": true
+    },
+    "faq-structure-candidate": {
+      "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+      "implementationManifestValid": true
+    },
+    "faq-structure-variants-candidate": {
+      "weightsHash": "16aa709018a46d73f9e68fc89a1bebfb1d292e510c6ebacad7102dff2e41bb20",
+      "implementationManifestValid": true
+    }
+  },
+  "checks": {
+    "relatedSoftwareTests": "PASS 30 tests",
+    "typecheck": "PASS exit 0",
+    "formReview": "PASS exit 0",
+    "defaultAndCorpusReview": "PASS exit 0, same records/groups",
+    "controlledContrasts": "PASS exit 0, 25/25",
+    "fullNeuralSuiteBrainTrainingAnswerQualitySiteIndependentReviewAndProduction": "NOT RUN this block"
+  }
+}

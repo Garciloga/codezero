@@ -1,0 +1,96 @@
+{
+  "version": "nara-form-review-v1",
+  "ownerApproved": false,
+  "independent": false,
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "forms": [
+    {
+      "id": "attendance_correction_form",
+      "component": "CorrectionForm",
+      "componentImport": "./correction-form",
+      "handler": "submit",
+      "permission": "ctx.canEditTimeTracking",
+      "endpoint": "/api/v1/punches/correction-request",
+      "label": "Solicitar corrección",
+      "busyVariable": "busy",
+      "busyLabel": "Enviando…",
+      "stateVariable": "f",
+      "payload": {
+        "organizationId": "organizationId",
+        "type": "f.type",
+        "workSessionId": "f.type === \"CLOCK_IN\" ? undefined : f.session || undefined",
+        "breakKind": "f.type === \"BREAK_START\" ? \"UNPAID_MEAL\" : undefined",
+        "requestedAtUtc": "f.at ? new Date(f.at).toISOString() : \"\"",
+        "reasonCode": "f.reason",
+        "comment": "f.comment || undefined"
+      },
+      "fields": [
+        {
+          "state": "type",
+          "element": "select",
+          "required": false
+        },
+        {
+          "state": "session",
+          "element": "select",
+          "required": true,
+          "visibleWhen": "f.type !== \"CLOCK_IN\""
+        },
+        {
+          "state": "at",
+          "element": "input",
+          "required": true
+        },
+        {
+          "state": "reason",
+          "element": "select",
+          "required": false
+        },
+        {
+          "state": "comment",
+          "element": "textarea",
+          "required": false
+        }
+      ],
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "question": "¿Qué hago si olvidé checar?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.",
+          "pageHash": "b969eaa45f43c80b69c1c67f2c23dc1c99eab5b7baa8073388d7d40c5b719712"
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "question": "¿Cómo corrijo una checada que olvidé?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó (entrada, inicio de comida, fin de descanso o salida), la jornada, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección».",
+          "pageHash": "9c70eb3a5cf16a24c46c769c0705fb8d93117a296d00987442adb14cd653e0bf"
+        }
+      ],
+      "codeEvidence": {
+        "page": {
+          "path": "app/asistencia/page.tsx",
+          "sha256": "1e242f282e0065fbeef0fdaa9b70701c96be4e29c5394883a0401fdccb7b2efd",
+          "startLine": 86,
+          "endLine": 87,
+          "text": "          <h2 id=\"correccion\">¿Olvidaste registrar?</h2>\n          {ctx.canEditTimeTracking&&<CorrectionForm organizationId={organizationId} sessions={visibleSessions.map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : \"Sin fecha\"} · ${SESSION_STATE_LABEL[x.state] ?? x.state}` }))} />}"
+        },
+        "component": {
+          "path": "app/asistencia/correction-form.tsx",
+          "sha256": "64ed43b247dafa80b8113649b50d3be746645d6f13d2e796a90bfa1fbacea2ca",
+          "startLine": 36,
+          "endLine": 36,
+          "text": "      <button className={s.btn} disabled={busy}>{busy ? \"Enviando…\" : \"Solicitar corrección\"}</button>"
+        },
+        "api": {
+          "path": "app/asistencia/api.ts",
+          "sha256": "556413176c4744f724e53eeaf21746bec32debecd904589b3bb3ae185a632585",
+          "startLine": 24,
+          "endLine": 24,
+          "text": "  try {"
+        }
+      }
+    }
+  ]
+}
