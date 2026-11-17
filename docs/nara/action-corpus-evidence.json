@@ -1,0 +1,415 @@
+{
+  "version": "nara-action-corpus-scan-v1",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "guides": 61,
+  "faqsChecked": 287,
+  "faqsWithLiteralPressedButton": 81,
+  "distinctButtonKeys": 77,
+  "repeatedButtonKeys": 6,
+  "crossSourcePairs": 5,
+  "withinSourcePairs": 3,
+  "scopedProposals": 1,
+  "additionalPairsNeedingEvidence": 4,
+  "groups": [
+    {
+      "buttonKey": "descargar mis datos",
+      "labels": [
+        "Descargar mis datos"
+      ],
+      "occurrences": 2,
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "faqIndex": 3,
+          "question": "¿Cómo descargo mis datos personales?",
+          "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+          "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+          "start": 735,
+          "end": 882
+        },
+        {
+          "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+          "faqIndex": 1,
+          "question": "¿Cómo descargo mis datos?",
+          "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+          "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70",
+          "start": 474,
+          "end": 552
+        }
+      ],
+      "withinSourcePairs": 0,
+      "pairs": [
+        {
+          "left": {
+            "url": "https://garciloga.com/guias/editar-perfil",
+            "faqIndex": 3,
+            "question": "¿Cómo descargo mis datos personales?",
+            "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+            "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5",
+            "start": 735,
+            "end": 882
+          },
+          "right": {
+            "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+            "faqIndex": 1,
+            "question": "¿Cómo descargo mis datos?",
+            "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+            "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70",
+            "start": 474,
+            "end": 552
+          },
+          "ruleIds": [
+            "profile_export_download"
+          ],
+          "status": "scoped_proposal_pending",
+          "ownerApproved": false,
+          "independentReview": "pending",
+          "automaticTrainingAllowed": false,
+          "automaticPublicationAllowed": false
+        }
+      ]
+    },
+    {
+      "buttonKey": "enviar solicitud",
+      "labels": [
+        "Enviar solicitud"
+      ],
+      "occurrences": 3,
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "faqIndex": 0,
+          "question": "¿Cómo pido vacaciones?",
+          "answer": "Entra a Time Off desde la tarjeta «Time Off · Vacaciones y ausencias» de Inicio y pulsa «Solicitar días». Elige el tipo Vacaciones, las fechas de inicio y fin, y pulsa «Enviar solicitud». Recibirás un folio y la solicitud queda Pendiente hasta que la aprueben.",
+          "pageHash": "246532ed53699d58a067581f31614205969bc66311fe310a507ecaacd65a871e",
+          "start": 176,
+          "end": 436
+        },
+        {
+          "url": "https://garciloga.com/guias/solicitar-horas-extra",
+          "faqIndex": 0,
+          "question": "¿Cómo pido horas extra?",
+          "answer": "En Asistencia, abre «Solicitar horas extra» (overtime), elige la fecha, las horas solicitadas y escribe el motivo; luego pulsa «Enviar solicitud». Solicita la autorización antes de trabajar el tiempo adicional.",
+          "pageHash": "bb19dfa1de7fd9c9cba09314ba85f0f096620c5781c309684c02c31584173dce",
+          "start": 160,
+          "end": 370
+        },
+        {
+          "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+          "faqIndex": 3,
+          "question": "¿Cómo pido a un colaborador que firme o acuse un documento?",
+          "answer": "Sube el documento y luego, en «Pedir acuse o firma», elige el documento y «Qué necesitas» (Acuse de recibo o Firma electrónica simple) y pulsa «Enviar solicitud».",
+          "pageHash": "edb5e190e28c5b7f6821be529e1df4b2f94273fe983a51017a4831d0cbf8b7a9",
+          "start": 749,
+          "end": 911
+        }
+      ],
+      "withinSourcePairs": 0,
+      "pairs": [
+        {
+          "left": {
+            "url": "https://garciloga.com/guias/pedir-vacaciones",
+            "faqIndex": 0,
+            "question": "¿Cómo pido vacaciones?",
+            "answer": "Entra a Time Off desde la tarjeta «Time Off · Vacaciones y ausencias» de Inicio y pulsa «Solicitar días». Elige el tipo Vacaciones, las fechas de inicio y fin, y pulsa «Enviar solicitud». Recibirás un folio y la solicitud queda Pendiente hasta que la aprueben.",
+            "pageHash": "246532ed53699d58a067581f31614205969bc66311fe310a507ecaacd65a871e",
+            "start": 176,
+            "end": 436
+          },
+          "right": {
+            "url": "https://garciloga.com/guias/solicitar-horas-extra",
+            "faqIndex": 0,
+            "question": "¿Cómo pido horas extra?",
+            "answer": "En Asistencia, abre «Solicitar horas extra» (overtime), elige la fecha, las horas solicitadas y escribe el motivo; luego pulsa «Enviar solicitud». Solicita la autorización antes de trabajar el tiempo adicional.",
+            "pageHash": "bb19dfa1de7fd9c9cba09314ba85f0f096620c5781c309684c02c31584173dce",
+            "start": 160,
+            "end": 370
+          },
+          "ruleIds": [],
+          "status": "needs_scoped_rule_and_code",
+          "ownerApproved": false,
+          "independentReview": "pending",
+          "automaticTrainingAllowed": false,
+          "automaticPublicationAllowed": false
+        },
+        {
+          "left": {
+            "url": "https://garciloga.com/guias/pedir-vacaciones",
+            "faqIndex": 0,
+            "question": "¿Cómo pido vacaciones?",
+            "answer": "Entra a Time Off desde la tarjeta «Time Off · Vacaciones y ausencias» de Inicio y pulsa «Solicitar días». Elige el tipo Vacaciones, las fechas de inicio y fin, y pulsa «Enviar solicitud». Recibirás un folio y la solicitud queda Pendiente hasta que la aprueben.",
+            "pageHash": "246532ed53699d58a067581f31614205969bc66311fe310a507ecaacd65a871e",
+            "start": 176,
+            "end": 436
+          },
+          "right": {
+            "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+            "faqIndex": 3,
+            "question": "¿Cómo pido a un colaborador que firme o acuse un documento?",
+            "answer": "Sube el documento y luego, en «Pedir acuse o firma», elige el documento y «Qué necesitas» (Acuse de recibo o Firma electrónica simple) y pulsa «Enviar solicitud».",
+            "pageHash": "edb5e190e28c5b7f6821be529e1df4b2f94273fe983a51017a4831d0cbf8b7a9",
+            "start": 749,
+            "end": 911
+          },
+          "ruleIds": [],
+          "status": "needs_scoped_rule_and_code",
+          "ownerApproved": false,
+          "independentReview": "pending",
+          "automaticTrainingAllowed": false,
+          "automaticPublicationAllowed": false
+        },
+        {
+          "left": {
+            "url": "https://garciloga.com/guias/solicitar-horas-extra",
+            "faqIndex": 0,
+            "question": "¿Cómo pido horas extra?",
+            "answer": "En Asistencia, abre «Solicitar horas extra» (overtime), elige la fecha, las horas solicitadas y escribe el motivo; luego pulsa «Enviar solicitud». Solicita la autorización antes de trabajar el tiempo adicional.",
+            "pageHash": "bb19dfa1de7fd9c9cba09314ba85f0f096620c5781c309684c02c31584173dce",
+            "start": 160,
+            "end": 370
+          },
+          "right": {
+            "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+            "faqIndex": 3,
+            "question": "¿Cómo pido a un colaborador que firme o acuse un documento?",
+            "answer": "Sube el documento y luego, en «Pedir acuse o firma», elige el documento y «Qué necesitas» (Acuse de recibo o Firma electrónica simple) y pulsa «Enviar solicitud».",
+            "pageHash": "edb5e190e28c5b7f6821be529e1df4b2f94273fe983a51017a4831d0cbf8b7a9",
+            "start": 749,
+            "end": 911
+          },
+          "ruleIds": [],
+          "status": "needs_scoped_rule_and_code",
+          "ownerApproved": false,
+          "independentReview": "pending",
+          "automaticTrainingAllowed": false,
+          "automaticPublicationAllowed": false
+        }
+      ]
+    },
+    {
+      "buttonKey": "guardar preferencias",
+      "labels": [
+        "Guardar preferencias"
+      ],
+      "occurrences": 2,
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/notificaciones-y-avisos",
+          "faqIndex": 2,
+          "question": "¿Cómo quito o apago las notificaciones?",
+          "answer": "En Ajustes › «Preferencias de avisos» desmarca los tipos que prefieras silenciar y pulsa «Guardar preferencias».",
+          "pageHash": "6bdfcf0c1e5daa017133c3dc91a41af60723bdb98a1a1b0f2874109ee07c7204",
+          "start": 474,
+          "end": 586
+        },
+        {
+          "url": "https://garciloga.com/guias/notificaciones-y-avisos",
+          "faqIndex": 3,
+          "question": "¿Cómo dejo de recibir ciertos avisos?",
+          "answer": "En Ajustes › «Preferencias de avisos» desmarca los tipos que quieras silenciar y pulsa «Guardar preferencias».",
+          "pageHash": "6bdfcf0c1e5daa017133c3dc91a41af60723bdb98a1a1b0f2874109ee07c7204",
+          "start": 625,
+          "end": 735
+        }
+      ],
+      "withinSourcePairs": 1,
+      "pairs": []
+    },
+    {
+      "buttonKey": "guardar puesto",
+      "labels": [
+        "Guardar puesto"
+      ],
+      "occurrences": 2,
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/ruta-por-puesto",
+          "faqIndex": 0,
+          "question": "¿Cómo elijo mi puesto de aprendizaje?",
+          "answer": "En Formación por puesto abre «Puesto de aprendizaje», elige tu puesto en la lista «Selecciona un puesto» y pulsa «Guardar puesto».",
+          "pageHash": "bd5e95e30eb162deaf74352902b0383500e54ca2cf3fb2098e5797339c3caa18",
+          "start": 200,
+          "end": 330
+        },
+        {
+          "url": "https://garciloga.com/guias/ruta-por-puesto",
+          "faqIndex": 4,
+          "question": "¿Cómo cambio de puesto en mi formación?",
+          "answer": "En Formación por puesto, en «Puesto de aprendizaje», elige otro puesto y pulsa «Guardar puesto». Si tu equipo te asignó una posición, no podrás cambiarla.",
+          "pageHash": "bd5e95e30eb162deaf74352902b0383500e54ca2cf3fb2098e5797339c3caa18",
+          "start": 878,
+          "end": 1032
+        }
+      ],
+      "withinSourcePairs": 1,
+      "pairs": []
+    },
+    {
+      "buttonKey": "olvide mi contrasena",
+      "labels": [
+        "Olvidé mi contraseña"
+      ],
+      "occurrences": 2,
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/recuperar-contrasena",
+          "faqIndex": 0,
+          "question": "¿Olvidé mi contraseña, qué hago?",
+          "answer": "En la pantalla de inicio de sesión escribe tu correo y pulsa «Olvidé mi contraseña». Te enviamos un enlace para restablecerla.",
+          "pageHash": "359d19b020a8ca34b2ffc7907603443d81ee7f154730400c2701d0e7131e4343",
+          "start": 155,
+          "end": 281
+        },
+        {
+          "url": "https://garciloga.com/guias/recuperar-contrasena",
+          "faqIndex": 1,
+          "question": "¿Cómo cambio mi contraseña?",
+          "answer": "Usa el mismo camino: en Iniciar sesión pulsa «Olvidé mi contraseña», abre el enlace del correo y escribe tu nueva contraseña.",
+          "pageHash": "359d19b020a8ca34b2ffc7907603443d81ee7f154730400c2701d0e7131e4343",
+          "start": 310,
+          "end": 435
+        }
+      ],
+      "withinSourcePairs": 1,
+      "pairs": []
+    },
+    {
+      "buttonKey": "solicitar correccion",
+      "labels": [
+        "Solicitar corrección"
+      ],
+      "occurrences": 2,
+      "faqs": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "question": "¿Qué hago si olvidé checar?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.",
+          "pageHash": "b969eaa45f43c80b69c1c67f2c23dc1c99eab5b7baa8073388d7d40c5b719712",
+          "start": 600,
+          "end": 761
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "question": "¿Cómo corrijo una checada que olvidé?",
+          "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó (entrada, inicio de comida, fin de descanso o salida), la jornada, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección».",
+          "pageHash": "9c70eb3a5cf16a24c46c769c0705fb8d93117a296d00987442adb14cd653e0bf",
+          "start": 192,
+          "end": 394
+        }
+      ],
+      "withinSourcePairs": 0,
+      "pairs": [
+        {
+          "left": {
+            "url": "https://garciloga.com/guias/registrar-asistencia",
+            "faqIndex": 2,
+            "question": "¿Qué hago si olvidé checar?",
+            "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.",
+            "pageHash": "b969eaa45f43c80b69c1c67f2c23dc1c99eab5b7baa8073388d7d40c5b719712",
+            "start": 600,
+            "end": 761
+          },
+          "right": {
+            "url": "https://garciloga.com/guias/corregir-asistencia",
+            "faqIndex": 0,
+            "question": "¿Cómo corrijo una checada que olvidé?",
+            "answer": "En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó (entrada, inicio de comida, fin de descanso o salida), la jornada, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección».",
+            "pageHash": "9c70eb3a5cf16a24c46c769c0705fb8d93117a296d00987442adb14cd653e0bf",
+            "start": 192,
+            "end": 394
+          },
+          "ruleIds": [],
+          "status": "needs_scoped_rule_and_code",
+          "ownerApproved": false,
+          "independentReview": "pending",
+          "automaticTrainingAllowed": false,
+          "automaticPublicationAllowed": false
+        }
+      ]
+    }
+  ],
+  "labelChangesApplied": 0,
+  "trainingPerformed": false,
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "limitation": "Literal pulsa + quoted-button discovery over the local public corpus. Repeated labels and heuristic matches do not certify equivalence, destinations, deployed freshness or independent approval.",
+  "rulesHash": "96068d08c7b00d746705ce901a5de8a2d427d48b774377b049a8db25c7908e35",
+  "codeEvidenceRevalidated": true,
+  "implementationHashes": {
+    "scripts/nara-action-review.mjs": "1b3a00481df48b6874d224316dfb82c9212556dd4b440e8becae5b6c52905915",
+    "scripts/lib/nara-action-review.mjs": "5f2bfbbba72aec48f2835f261a051ba0c8f2e5a648b35cdc52668a5d31984151",
+    "scripts/lib/nara-author-review.mjs": "9e511aa7b78dad5caff25c1fb5b67368a4b6205c1afcd769cebc2a42b7fca0b8",
+    "scripts/lib/nara-action-corpus.mjs": "2d3309c81ab2c8674004f5d87e57942e5b37e12c3a3df4c95c27d9cf497eb5f1"
+  },
+  "existingProposalsUnchanged": true,
+  "unchangedModels": {
+    "faq-pair-v2-candidate": {
+      "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "implementationManifestValid": true
+    },
+    "faq-structure-candidate": {
+      "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+      "implementationManifestValid": true
+    },
+    "faq-structure-variants-candidate": {
+      "weightsHash": "16aa709018a46d73f9e68fc89a1bebfb1d292e510c6ebacad7102dff2e41bb20",
+      "implementationManifestValid": true
+    }
+  },
+  "checks": {
+    "relatedTests": "PASS 24 tests",
+    "typecheck": "PASS exit 0",
+    "scan": "PASS exit 0",
+    "defaultReview": "PASS exit 0, unchanged records",
+    "controlledContrasts": "PASS exit 0, 25/25",
+    "siteLearn": "FAIL exit 1 SITEMAP_UNAVAILABLE",
+    "anonymousSitemapGet": "FAIL exit 2 ECONNREFUSED from execution environment",
+    "siteEvaluate": "FAIL exit 1 missing snapshot ENOENT",
+    "fullNeuralSuiteBrainTrainingAnswerQualityIndependentReviewAndProduction": "NOT RUN this block"
+  },
+  "correctionFollowUp": {
+    "button": "Solicitar corrección",
+    "status": "static_component_observed_not_approved",
+    "codeEvidence": [
+      {
+        "path": "app/asistencia/page.tsx",
+        "sha256": "1e242f282e0065fbeef0fdaa9b70701c96be4e29c5394883a0401fdccb7b2efd",
+        "startLine": 86,
+        "endLine": 87,
+        "text": "          <h2 id=\"correccion\">¿Olvidaste registrar?</h2>\n          {ctx.canEditTimeTracking&&<CorrectionForm organizationId={organizationId} sessions={visibleSessions.map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : \"Sin fecha\"} · ${SESSION_STATE_LABEL[x.state] ?? x.state}` }))} />}"
+      },
+      {
+        "path": "app/asistencia/correction-form.tsx",
+        "sha256": "64ed43b247dafa80b8113649b50d3be746645d6f13d2e796a90bfa1fbacea2ca",
+        "startLine": 15,
+        "endLine": 20,
+        "text": "  async function submit(e: React.FormEvent) {\n    e.preventDefault(); setBusy(true); setMsg(null);\n    const r = await postJson<{ remainingThisMonth: number }>(\"/api/v1/punches/correction-request\", {\n      organizationId, type: f.type, workSessionId: f.type === \"CLOCK_IN\" ? undefined : f.session || undefined,\n      breakKind: f.type === \"BREAK_START\" ? \"UNPAID_MEAL\" : undefined, requestedAtUtc: f.at ? new Date(f.at).toISOString() : \"\", reasonCode: f.reason, comment: f.comment || undefined,\n    });"
+      },
+      {
+        "path": "app/asistencia/correction-form.tsx",
+        "sha256": "64ed43b247dafa80b8113649b50d3be746645d6f13d2e796a90bfa1fbacea2ca",
+        "startLine": 27,
+        "endLine": 27,
+        "text": "    <form className={s.form} onSubmit={submit}>"
+      },
+      {
+        "path": "app/asistencia/correction-form.tsx",
+        "sha256": "64ed43b247dafa80b8113649b50d3be746645d6f13d2e796a90bfa1fbacea2ca",
+        "startLine": 36,
+        "endLine": 36,
+        "text": "      <button className={s.btn} disabled={busy}>{busy ? \"Enviando…\" : \"Solicitar corrección\"}</button>"
+      }
+    ],
+    "constraints": [
+      "Visibility gated by ctx.canEditTimeTracking",
+      "Dynamic busy button label and form onSubmit rather than a static anchor",
+      "Current shared-action rule verifies literal anchors only"
+    ],
+    "authenticatedQA": "NOT RUN",
+    "endpointCalled": false,
+    "labelsChanged": false,
+    "ownerApproved": false
+  }
+}

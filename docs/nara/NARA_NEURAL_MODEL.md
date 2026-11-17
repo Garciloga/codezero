@@ -327,3 +327,7 @@ La opción `nara:neural:faq:candidate:train -- --question-variants` añade envol
 ## Contrastes de la heurística de acciones
 
 `npm run nara:neural:faq:actions:evaluate` ejecuta 25 casos controlados, separados de entrenamiento y conocimiento. Encontró diez propuestas indebidas antes de reforzar controles de objeto, ubicación y autorización; ahora pasa 25/25 en el mismo conjunto. No es validación independiente ni precisión de Nara. Las propuestas reales y los tres modelos quedan iguales. Véase [contrastes y límites](NARA_ACTION_CONTRAST_20261117.md) y [evidencia antes/después](action-contrast-evidence.json).
+
+## Barrido de acciones del corpus local
+
+`npm run nara:neural:faq:actions -- --corpus` revisa 61 guías y 287 FAQ. Detecta seis etiquetas repetidas y cinco pares entre fuentes; solo el par de descarga de datos cumple la regla propuesta, todavía pendiente. Los otros cuatro necesitan evidencia, no se aprueban por texto compartido. Se volvió a intentar la captura web: sitemap rechazado desde el entorno y evaluación sin snapshot. Véase [cobertura y bloqueo](NARA_ACTION_CORPUS_20261117.md) y [evidencia](action-corpus-evidence.json). No cambian modelos, guías ni etiquetas.
