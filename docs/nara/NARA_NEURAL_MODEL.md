@@ -335,3 +335,7 @@ La opción `nara:neural:faq:candidate:train -- --question-variants` añade envol
 ## Contrato estático del formulario de corrección
 
 `npm run nara:neural:faq:actions -- --forms` analiza con TypeScript el permiso de visualización, componente, submit, helper POST, payload y jornada condicional del formulario real. No ejecuta la aplicación ni certifica autorización del servidor. Ambas FAQ conservan sus citas, sin declarar equivalencia o cambiar etiquetas. Los modos anteriores y modelos quedan iguales. Véase [alcance y pruebas](NARA_FORM_REVIEW_20261117.md) y [evidencia](form-review-evidence.json).
+
+## Proyección de contextos del formulario
+
+`npm run nara:neural:faq:actions -- --form-context` revalida fuentes y proyecta diez estados sintéticos con interpretación acotada de expresiones, sin ejecutar la app ni enviar requests. Conserva jornada condicional y datos omitidos; difiere la fecha y no certifica navegador, autorización o validez API. Las observaciones sobre FAQ no cambian etiquetas. Verificación consolidada: 174 pruebas de software, tres archivos del cerebro y TypeScript en PASS. Véase [contextos y límites](NARA_FORM_CONTEXT_20261117.md) y [evidencia](form-context-evidence.json).

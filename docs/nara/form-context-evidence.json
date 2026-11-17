@@ -1,0 +1,743 @@
+{
+  "version": "nara-form-context-review-v1",
+  "rulesHash": "eaa9069c6346c13d8ddda18764801b6faeb8458593bd5a5cd88ea7836d0ffdff",
+  "fixtureHash": "32de32e03577f8e2b1b31aa5cdd5d1abe435b1f74f51a4edc880182ca2e48828",
+  "formId": "attendance_correction_form",
+  "cases": 10,
+  "passed": 10,
+  "records": [
+    {
+      "id": "clock_in",
+      "type": "CLOCK_IN",
+      "formVisible": true,
+      "sessionVisible": false,
+      "sessionPayloadPresent": false,
+      "breakKind": null,
+      "missingHtmlRequired": [],
+      "requestedTimeState": "conversion_deferred",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": false,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "break_start",
+      "type": "BREAK_START",
+      "formVisible": true,
+      "sessionVisible": true,
+      "sessionPayloadPresent": true,
+      "breakKind": "UNPAID_MEAL",
+      "missingHtmlRequired": [],
+      "requestedTimeState": "conversion_deferred",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "workSessionId",
+        "breakKind",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "review_conditional_session_context",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "break_end",
+      "type": "BREAK_END",
+      "formVisible": true,
+      "sessionVisible": true,
+      "sessionPayloadPresent": true,
+      "breakKind": null,
+      "missingHtmlRequired": [],
+      "requestedTimeState": "conversion_deferred",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "workSessionId",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "review_conditional_session_context",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "clock_out",
+      "type": "CLOCK_OUT",
+      "formVisible": true,
+      "sessionVisible": true,
+      "sessionPayloadPresent": true,
+      "breakKind": null,
+      "missingHtmlRequired": [],
+      "requestedTimeState": "conversion_deferred",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "workSessionId",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "review_conditional_session_context",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "permission_false",
+      "type": "CLOCK_OUT",
+      "formVisible": false,
+      "sessionVisible": false,
+      "sessionPayloadPresent": false,
+      "breakKind": null,
+      "missingHtmlRequired": [],
+      "requestedTimeState": "not_projected",
+      "reasonPayloadNonempty": false,
+      "commentPayloadPresent": false,
+      "payloadKeys": [],
+      "controls": [
+        {
+          "state": "type",
+          "visible": false,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": false,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": false,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": false,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": false,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "ui_visibility_context_required",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "ui_visibility_context_required",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "missing_session",
+      "type": "CLOCK_OUT",
+      "formVisible": true,
+      "sessionVisible": true,
+      "sessionPayloadPresent": false,
+      "breakKind": null,
+      "missingHtmlRequired": [
+        "session"
+      ],
+      "requestedTimeState": "conversion_deferred",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "review_conditional_session_context",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "missing_time",
+      "type": "CLOCK_IN",
+      "formVisible": true,
+      "sessionVisible": false,
+      "sessionPayloadPresent": false,
+      "breakKind": null,
+      "missingHtmlRequired": [
+        "at"
+      ],
+      "requestedTimeState": "empty_string",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": false,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "missing_reason",
+      "type": "CLOCK_OUT",
+      "formVisible": true,
+      "sessionVisible": true,
+      "sessionPayloadPresent": true,
+      "breakKind": null,
+      "missingHtmlRequired": [],
+      "requestedTimeState": "conversion_deferred",
+      "reasonPayloadNonempty": false,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "workSessionId",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "review_conditional_session_context",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "optional_comment",
+      "type": "CLOCK_OUT",
+      "formVisible": true,
+      "sessionVisible": true,
+      "sessionPayloadPresent": true,
+      "breakKind": null,
+      "missingHtmlRequired": [],
+      "requestedTimeState": "conversion_deferred",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": true,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "workSessionId",
+        "requestedAtUtc",
+        "reasonCode",
+        "comment"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "review_conditional_session_context",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    },
+    {
+      "id": "missing_session_and_time",
+      "type": "BREAK_START",
+      "formVisible": true,
+      "sessionVisible": true,
+      "sessionPayloadPresent": false,
+      "breakKind": "UNPAID_MEAL",
+      "missingHtmlRequired": [
+        "session",
+        "at"
+      ],
+      "requestedTimeState": "empty_string",
+      "reasonPayloadNonempty": true,
+      "commentPayloadPresent": false,
+      "payloadKeys": [
+        "organizationId",
+        "type",
+        "breakKind",
+        "requestedAtUtc",
+        "reasonCode"
+      ],
+      "controls": [
+        {
+          "state": "type",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "session",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "at",
+          "visible": true,
+          "htmlRequired": true
+        },
+        {
+          "state": "reason",
+          "visible": true,
+          "htmlRequired": false
+        },
+        {
+          "state": "comment",
+          "visible": true,
+          "htmlRequired": false
+        }
+      ],
+      "applicationCodeExecuted": false,
+      "endpointCalled": false,
+      "apiAuthorization": "NOT_TESTED",
+      "businessValidity": "NOT_EVALUATED",
+      "faqContext": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "sessionMentioned": false,
+          "finding": "review_conditional_session_context",
+          "equivalenceApproved": false
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "sessionMentioned": true,
+          "finding": "no_session_omission_identified_in_this_projection",
+          "equivalenceApproved": false
+        }
+      ],
+      "pass": true,
+      "mismatches": []
+    }
+  ],
+  "options": {
+    "types": [
+      "CLOCK_IN",
+      "BREAK_START",
+      "BREAK_END",
+      "CLOCK_OUT"
+    ],
+    "reasons": [
+      "FORGOT_PUNCH",
+      "DEVICE_FAILURE",
+      "NO_CONNECTIVITY",
+      "WRONG_PROJECT",
+      "OTHER"
+    ]
+  },
+  "independent": false,
+  "usedForTraining": false,
+  "trainingPerformed": false,
+  "labelChangesApplied": 0,
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "limitation": "Synthetic source-derived projections only. Not browser behavior, date/timezone conversion, API validation, tenant isolation or authenticated QA. No actual payload or context identifiers are persisted.",
+  "implementationHashes": {
+    "scripts/nara-action-review.mjs": "48e3da9597d618bd2320a3a1ffd845449d1499fd89d6cdf1939993a0c7717dee",
+    "scripts/lib/nara-author-review.mjs": "aa008c395bb56c1879219bbeb4fee0d6c8f24f5cdaca1ac47f989b50f0806116",
+    "scripts/lib/nara-form-review.mjs": "bec75c072ef85c019efa635a7dcc5267ff6c1086bb45585d7534a862b860b272",
+    "scripts/lib/nara-form-context.mjs": "7f1f92de1868fe06a098639e5ee377d1532198a40fc6024a74c390e609eb9b6b"
+  },
+  "previousModesUnchanged": true,
+  "unchangedModels": {
+    "faq-pair-v2-candidate": {
+      "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "implementationManifestValid": true
+    },
+    "faq-structure-candidate": {
+      "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+      "implementationManifestValid": true
+    },
+    "faq-structure-variants-candidate": {
+      "weightsHash": "16aa709018a46d73f9e68fc89a1bebfb1d292e510c6ebacad7102dff2e41bb20",
+      "implementationManifestValid": true
+    }
+  },
+  "checks": {
+    "fullNeuralSoftwareSuite": "PASS 174 tests, --test-isolation=none",
+    "relatedSoftwareSubset": "PASS 36 tests (overlaps full suite)",
+    "brain": "PASS 3 test files",
+    "typecheck": "PASS exit 0",
+    "sourceContexts": "PASS exit 0, 10/10 synthetic projections",
+    "controlledActionContrasts": "PASS exit 0, 25/25",
+    "previousModes": "PASS unchanged records/groups",
+    "answerQualitySiteLearningIndependentReviewAndProduction": "NOT RUN this block"
+  }
+}

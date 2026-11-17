@@ -1,0 +1,179 @@
+{
+  "version": "nara-form-context-cases-v1",
+  "rulesHash": "eaa9069c6346c13d8ddda18764801b6faeb8458593bd5a5cd88ea7836d0ffdff",
+  "formId": "attendance_correction_form",
+  "independent": false,
+  "usedForTraining": false,
+  "limitation": "Synthetic states, including potentially unreachable browser states. Date conversion is deferred; no requests are sent.",
+  "cases": [
+    {
+      "id": "clock_in",
+      "type": "CLOCK_IN",
+      "permission": true,
+      "hasSession": true,
+      "hasTimestamp": true,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "formVisible": true,
+        "sessionVisible": false,
+        "sessionPayloadPresent": false,
+        "breakKind": null,
+        "missingHtmlRequired": [],
+        "requestedTimeState": "conversion_deferred",
+        "reasonPayloadNonempty": true,
+        "commentPayloadPresent": false
+      }
+    },
+    {
+      "id": "break_start",
+      "type": "BREAK_START",
+      "permission": true,
+      "hasSession": true,
+      "hasTimestamp": true,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "formVisible": true,
+        "sessionVisible": true,
+        "sessionPayloadPresent": true,
+        "breakKind": "UNPAID_MEAL",
+        "missingHtmlRequired": [],
+        "requestedTimeState": "conversion_deferred",
+        "reasonPayloadNonempty": true,
+        "commentPayloadPresent": false
+      }
+    },
+    {
+      "id": "break_end",
+      "type": "BREAK_END",
+      "permission": true,
+      "hasSession": true,
+      "hasTimestamp": true,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "formVisible": true,
+        "sessionVisible": true,
+        "sessionPayloadPresent": true,
+        "breakKind": null,
+        "missingHtmlRequired": [],
+        "requestedTimeState": "conversion_deferred",
+        "reasonPayloadNonempty": true,
+        "commentPayloadPresent": false
+      }
+    },
+    {
+      "id": "clock_out",
+      "type": "CLOCK_OUT",
+      "permission": true,
+      "hasSession": true,
+      "hasTimestamp": true,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "formVisible": true,
+        "sessionVisible": true,
+        "sessionPayloadPresent": true,
+        "breakKind": null,
+        "missingHtmlRequired": [],
+        "requestedTimeState": "conversion_deferred",
+        "reasonPayloadNonempty": true,
+        "commentPayloadPresent": false
+      }
+    },
+    {
+      "id": "permission_false",
+      "type": "CLOCK_OUT",
+      "permission": false,
+      "hasSession": true,
+      "hasTimestamp": true,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "formVisible": false,
+        "sessionVisible": false,
+        "sessionPayloadPresent": false,
+        "missingHtmlRequired": [],
+        "requestedTimeState": "not_projected"
+      }
+    },
+    {
+      "id": "missing_session",
+      "type": "CLOCK_OUT",
+      "permission": true,
+      "hasSession": false,
+      "hasTimestamp": true,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "sessionVisible": true,
+        "sessionPayloadPresent": false,
+        "missingHtmlRequired": [
+          "session"
+        ]
+      }
+    },
+    {
+      "id": "missing_time",
+      "type": "CLOCK_IN",
+      "permission": true,
+      "hasSession": true,
+      "hasTimestamp": false,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "sessionVisible": false,
+        "missingHtmlRequired": [
+          "at"
+        ],
+        "requestedTimeState": "empty_string"
+      }
+    },
+    {
+      "id": "missing_reason",
+      "type": "CLOCK_OUT",
+      "permission": true,
+      "hasSession": true,
+      "hasTimestamp": true,
+      "hasReason": false,
+      "hasComment": false,
+      "expected": {
+        "missingHtmlRequired": [],
+        "reasonPayloadNonempty": false
+      }
+    },
+    {
+      "id": "optional_comment",
+      "type": "CLOCK_OUT",
+      "permission": true,
+      "hasSession": true,
+      "hasTimestamp": true,
+      "hasReason": true,
+      "hasComment": true,
+      "expected": {
+        "missingHtmlRequired": [],
+        "commentPayloadPresent": true
+      }
+    },
+    {
+      "id": "missing_session_and_time",
+      "type": "BREAK_START",
+      "permission": true,
+      "hasSession": false,
+      "hasTimestamp": false,
+      "hasReason": true,
+      "hasComment": false,
+      "expected": {
+        "sessionVisible": true,
+        "sessionPayloadPresent": false,
+        "missingHtmlRequired": [
+          "session",
+          "at"
+        ],
+        "requestedTimeState": "empty_string",
+        "breakKind": "UNPAID_MEAL"
+      }
+    }
+  ]
+}
