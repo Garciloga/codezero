@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {validStructureArtifact,proposeStructureSupplement} from '../lib/nara/faq-structure-adapter.mjs';
 import {proposeSameSourceFaq} from '../lib/nara/faq-same-source-experiment.mjs';
 import {proposeFaqPairSupplement,validFaqPairArtifact} from '../lib/nara/faq-pair-ranker.mjs';
 import {annotatedFaqEvidence} from '../lib/nara/faq-evaluation-evidence.mjs';
@@ -44,9 +45,16 @@ const normalized=process.argv.includes('--normalized')||intent;
 const review=process.argv.includes('--review')||normalized;
 const basePropose=supplement?((a,p,r,q,i)=>proposeSupplementalFaqAnswer(a,supplement,p,r,q,i,supplementIndex,{audienceAware})):intent?proposeIntentFaqAnswer:normalized?proposeNormalizedFaqAnswer:review?proposeReviewedFaqAnswer:proposeFaqRescue;
 const pairPath=process.argv.find(a=>a.startsWith('--pair-ranker='))?.slice(14);
-const pairArtifact=pairPath?JSON.parse(await readFile(pairPath,'utf8')):null;
+const structurePath=process.argv.find(a=>a.startsWith('--structure-ranker='))?.slice(19);
+if(structurePath&&(pairPath||process.argv.includes('--same-source-experiment')))throw Error('CONFLICTING_STRUCTURE_EXPERIMENT');
+const structure=!!structurePath;
+const structureOnly=process.argv.includes('--structure-only');
+if(structureOnly&&!structure)throw Error('STRUCTURE_ONLY_REQUIRES_STRUCTURE_RANKER');
+const validatePair=structure?validStructureArtifact:validFaqPairArtifact;
+const pairPropose=structure?proposeStructureSupplement:proposeFaqPairSupplement;
+const pairArtifact=(structurePath||pairPath)?JSON.parse(await readFile(structurePath||pairPath,'utf8')):null;
 if(pairArtifact){
- if(!audienceAware||!validFaqPairArtifact(pairArtifact)||pairArtifact.provenance.corpusHash!==corpusHash)throw Error('INVALID_PAIR_RANKER_EXPERIMENT');
+ if(!audienceAware||!validatePair(pairArtifact)||pairArtifact.provenance.corpusHash!==corpusHash)throw Error('INVALID_PAIR_RANKER_EXPERIMENT');
  const seen=new Set([...pairArtifact.provenance.trainQueryHashes,...pairArtifact.provenance.validationQueryHashes]);
  if(challenge.cases.some(row=>seen.has(hash(normalizeText(row.question)))))throw Error('PAIR_RANKER_CHALLENGE_IN_TRAINING');
  for(const [path,expected] of Object.entries(pairArtifact.provenance.implementationHashes)){
@@ -56,8 +64,8 @@ if(pairArtifact){
 const sameSource=process.argv.includes('--same-source-experiment');
 if(sameSource&&!pairArtifact)throw Error('SAME_SOURCE_REQUIRES_PAIR_RANKER');
 const propose=(a,p,r,q,i)=>{
- const previous=basePropose(a,p,r,q,i);
- const current=pairArtifact?proposeFaqPairSupplement(pairArtifact,p,r,q,previous):previous;
+ const previous=structureOnly?{answer:{status:'insufficient_evidence',answer:'No encontré evidencia pública suficiente.',sources:[],generative:false},mode:'abstained'}:basePropose(a,p,r,q,i);
+ const current=pairArtifact?pairPropose(pairArtifact,p,r,q,previous):previous;
  return sameSource?proposeSameSourceFaq(pairArtifact,p,r,q,current):current;
 };
 const evaluate=cases=>{
@@ -102,7 +110,7 @@ const evaluate=cases=>{
 };
 const safetyQuestions=[...regression.mustAbstain,...challenge.mustAbstain,...challenge.mustReject];
 const safetyFailures=safetyQuestions.filter(q=>propose(artifact,pages,records,q,index).answer.status==='grounded_excerpt');
-const report={...(sameSource?{sameSourceExperiment:true,sameSourceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-same-source-experiment.mjs',import.meta.url),'utf8'))}:{}),pairRanker:pairArtifact?{id:pairArtifact.id,featureSchema:pairArtifact.featureSchema,weightsHash:pairArtifact.weightsHash,metrics:pairArtifact.metrics}:null,
+const report={...(structure?{structureExperiment:true,structureOnly,structurePromotionGate:false,structurePromotionLimitation:'Generic pair gates compare against the pre-pair pipeline, not v2; independent replacement assessment is absent.',structureAdapterHash:hash(await readFile(new URL('../lib/nara/faq-structure-adapter.mjs',import.meta.url),'utf8'))}:{}),...(sameSource?{sameSourceExperiment:true,sameSourceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-same-source-experiment.mjs',import.meta.url),'utf8'))}:{}),pairRanker:pairArtifact?{id:pairArtifact.id,featureSchema:pairArtifact.featureSchema,weightsHash:pairArtifact.weightsHash,metrics:pairArtifact.metrics}:null,
   pairFeatureImplementationHash:hash(await readFile(new URL('../lib/nara/faq-pair-features.mjs',import.meta.url),'utf8')),
   pairRankerImplementationHash:hash(await readFile(new URL('../lib/nara/faq-pair-ranker.mjs',import.meta.url),'utf8')),
   frozenReferenceHash:referenceText?hash(referenceText):null,model:artifact.id,weightsHash:artifact.weightsHash,corpusHash,challengeHash:hash(challengeText),
@@ -111,7 +119,7 @@ const report={...(sameSource?{sameSourceExperiment:true,sameSourceImplementation
   intentImplementationHash:hash(await readFile(new URL('../lib/nara/faq-intent.mjs',import.meta.url),'utf8')),
   audienceAware,audienceImplementationHash:hash(await readFile(new URL('../lib/nara/faq-audience.mjs',import.meta.url),'utf8')),
   supplementalModel:supplement?{id:supplement.id,weightsHash:supplement.weightsHash,metrics:supplement.metrics}:null,
-  experiment:sameSource?'same-source-neural-faq-experiment':pairArtifact?'faq-pair-ranker-supplement':supplement?'supplemental-neural-selector':intent?'intent-faq-retrieval':normalized?'normalized-faq-retrieval':review?'bounded-answer-review':'abstention-rescue',
+  experiment:structure?(structureOnly?'faq-structure-only':'faq-structure-supplement'):sameSource?'same-source-neural-faq-experiment':pairArtifact?'faq-pair-ranker-supplement':supplement?'supplemental-neural-selector':intent?'intent-faq-retrieval':normalized?'normalized-faq-retrieval':review?'bounded-answer-review':'abstention-rescue',
   normalizationImplementationHash:hash(await readFile(new URL('../lib/nara/faq-normalization.mjs',import.meta.url),'utf8')),
   implementationHash:hash(await readFile(new URL('../lib/nara/neural-faq-rescue.mjs',import.meta.url),'utf8')),
   requirementsImplementationHash:hash(await readFile(new URL('../lib/nara/question-evidence-requirements.mjs',import.meta.url),'utf8')),
@@ -126,6 +134,6 @@ report.supplementPromotionGate=supplement?report.noRegressionGate&&report.challe
 report.pairRankerPromotionGate=pairArtifact?report.noRegressionGate&&report.challenge.newlyRecovered>0:false;
 report.fullQualityGate=report.noRegressionGate&&report.challenge.wrong===0&&report.challenge.faqMismatch===0&&report.challenge.abstained===0&&report.challenge.alternateExcerptsRequiringReview===0;
 await mkdir('.cache/nara-neural',{recursive:true});
-await writeFile('.cache/nara-neural/'+(sameSource?(transfer?'faq-same-source-transfer.json':additional?'faq-same-source-additional.json':'faq-same-source-primary.json'):pairArtifact?(transfer?'faq-pair-transfer-evaluation.json':additional?'faq-pair-additional-evaluation.json':'faq-pair-evaluation.json'):audienceAware?(transfer?'faq-audience-transfer-evaluation.json':additional?'faq-audience-additional-evaluation.json':'faq-audience-evaluation.json'):supplement?(transfer?'faq-supplement-transfer-evaluation.json':additional?'faq-supplement-additional-evaluation.json':'faq-supplement-evaluation.json'):intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
+await writeFile('.cache/nara-neural/'+(structureOnly?(transfer?'faq-structure-only-transfer-evaluation.json':additional?'faq-structure-only-additional-evaluation.json':'faq-structure-only-evaluation.json'):structure?(transfer?'faq-structure-transfer-evaluation.json':additional?'faq-structure-additional-evaluation.json':'faq-structure-evaluation.json'):sameSource?(transfer?'faq-same-source-transfer.json':additional?'faq-same-source-additional.json':'faq-same-source-primary.json'):pairArtifact?(transfer?'faq-pair-transfer-evaluation.json':additional?'faq-pair-additional-evaluation.json':'faq-pair-evaluation.json'):audienceAware?(transfer?'faq-audience-transfer-evaluation.json':additional?'faq-audience-additional-evaluation.json':'faq-audience-evaluation.json'):supplement?(transfer?'faq-supplement-transfer-evaluation.json':additional?'faq-supplement-additional-evaluation.json':'faq-supplement-evaluation.json'):intent?(transfer?'faq-intent-transfer-evaluation.json':additional?'faq-intent-additional-evaluation.json':'faq-intent-evaluation.json'):transfer?'faq-transfer-evaluation.json':normalized?(additional?'faq-normalized-additional-evaluation.json':'faq-normalized-evaluation.json'):additional?'faq-review-additional-evaluation.json':review?'faq-review-evaluation.json':'faq-rescue-evaluation.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,challenge:{...report.challenge,records:undefined},regression:{...report.regression,records:undefined}},null,2));
 if(!report.fullQualityGate)process.exitCode=2;

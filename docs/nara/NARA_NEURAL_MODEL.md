@@ -299,3 +299,7 @@ La variante offline `--same-source-experiment` ejecuta el ranker FAQ existente s
 ## Candidata de representación estructural (sin promover)
 
 Se entrenó una red propia de 338 parámetros con 18 entradas sobre los mismos pares y etiquetas que v2. El encoder adicional elimina colisiones exactas en este dataset y reduce de 340 a 87 los pares de validación con vector presente en entrenamiento. Clasifica 1,416/1,416 pares de validación; no es precisión de respuestas ni evaluación independiente. No hay adaptador de inferencia integrado ni promoción. La reproducción v2 mantiene pesos, métricas y datos originales; solo se actualiza su procedencia local para el constructor compartido. Véase [procedimiento y límites](NARA_FAQ_STRUCTURE_CANDIDATE_20261116.md) y [evidencia](faq-structure-candidate-evidence.json).
+
+## Inferencia estructural offline — 17 de noviembre
+
+El adaptador del esquema de 338 parámetros ya ejecuta inferencia con los controles compartidos de v2. En modo suplemento conserva 176 salidas, pero solo emite una respuesta propia. Aislado obtiene la fuente esperada en 1/42 preguntas de desarrollo y se abstiene en las otras 41; en regresión selecciona 78/134 fuentes esperadas, sin certificación semántica de extractos. No se promueve ni cambia el runtime. Véase [evaluación y comandos](NARA_STRUCTURE_INFERENCE_20261117.md) y [evidencia](structure-inference-evidence.json).
