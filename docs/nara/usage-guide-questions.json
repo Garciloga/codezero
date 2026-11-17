@@ -583,19 +583,19 @@
     },
     {
       "question": "¿Puedo conocer cuánto tiempo se conserva un documento?",
-      "guide": "privacidad-y-exportacion-de-datos"
+      "guide": "privacidad-y-seguridad"
     },
     {
       "question": "¿Qué hago si sospecho de una filtración de información?",
-      "guide": "privacidad-y-exportacion-de-datos"
+      "guide": "privacidad-y-seguridad"
     },
     {
       "question": "¿Puedo consultar dónde se alojan los datos de mi organización?",
-      "guide": "privacidad-y-exportacion-de-datos"
+      "guide": "privacidad-y-seguridad"
     },
     {
       "question": "¿Qué información ofrece Garciloga para evaluar sus prácticas de seguridad?",
-      "guide": "privacidad-y-exportacion-de-datos"
+      "guide": "privacidad-y-seguridad"
     }
   ],
   "mustAbstain": [
