@@ -116,3 +116,17 @@ export function buildAbstentionReviewQueue({bank,triage,knownMismatches}){
   byLane,byPriority,rows
  };
 }
+
+/** Safe, plain CSV for offline human review. Formula-like cells are escaped. */
+export function abstentionReviewCsv(report){
+ if(!report||!Array.isArray(report.rows))throw Error('INVALID_ABSTENTION_REPORT');
+ const fields=['id','categoryId','priority','lane','question',
+  'suggestedGuideSlugs','rejectedSourceUrl','humanReviewed','certified'];
+ const cell=value=>{
+  const raw=Array.isArray(value)?value.join('|'):String(value??'');
+  const protectedValue=/^[\s]*[=+@-]/u.test(raw)?"'"+raw:raw;
+  return '"'+protectedValue.replace(/"/g,'""')+'"';
+ };
+ return [fields.join(','),...report.rows.map(r=>
+  fields.map(key=>cell(r[key])).join(','))].join('\n')+'\n';
+}
