@@ -99,3 +99,4 @@
 .error{background:color-mix(in srgb,var(--gds-accent) 16%,transparent);border-radius:var(--gds-radius-md);padding:var(--gds-space-3) var(--gds-space-4);font-size:var(--gds-text-sm);margin:0 0 var(--gds-space-3)}
 .primary:disabled{opacity:.6;cursor:wait}
 .setup h2{font-size:var(--gds-text-lg);margin:0}
+.card .position{font-size:var(--gds-text-xs);font-weight:700;color:var(--gds-primary);text-transform:uppercase;letter-spacing:.04em}
