@@ -150,9 +150,16 @@
           "needle": "FREE_EMPLOYEE_LIMIT",
           "matchedLine": 4,
           "sourceExcerpt": "import {freeOrganizationForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../../lib/free-organization-server';"
+        },
+        {
+          "path": "lib/free-organization-server.ts",
+          "blobSha": "fd7adf3a4082d0482f60c3462a515369ea56448d",
+          "needle": "FREE_EMPLOYEE_LIMIT=5",
+          "matchedLine": 6,
+          "sourceExcerpt": "export const FREE_EMPLOYEE_LIMIT=5 as const;"
         }
       ],
-      "staticSourceInterpretation": "Free organization pages display a declared free employee limit; value requires checking its source constant",
+      "staticSourceInterpretation": "Free organization UI displays FREE_EMPLOYEE_LIMIT, defined in server code as 5; no real account state or billing activation was checked.",
       "staticCodeObserved": true,
       "actualUiFeatureVerified": false,
       "authenticatedBrowserTestRun": false,
