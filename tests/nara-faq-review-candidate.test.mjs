@@ -14,8 +14,8 @@ const shadow=load('paraphrase-shadow-v1.json');
 
 test('offline FAQ model uses exactly the public authored FAQ inventory',()=>{
  assert.equal(usageGuides.length,61);
- assert.equal(model.entryCount,287);
- assert.equal(model.vocabulary.length,287);
+ assert.equal(model.entryCount,288);
+ assert.equal(model.vocabulary.length,288);
 });
 
 test('suggestions are metadata only, never a produced answer or source claim',()=>{
