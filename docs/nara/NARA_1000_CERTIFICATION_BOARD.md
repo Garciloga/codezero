@@ -8,10 +8,10 @@ Este tablero representa la cola de calidad, no una certificación del producto. 
 
 | Estado provisional | Cantidad |
 |---|---:|
-| Extractos candidatos no aprobados | 33 |
+| Extractos candidatos no aprobados | 32 |
 | Alcance privado/bloqueado por filtro | 3 |
 | Flujo comercial o interno a revisar | 80 |
-| Abstención con pistas léxicas de guías | 176 |
+| Abstención con pistas léxicas de guías | 177 |
 | Sin guía pública claramente relacionada | 708 |
 | **Total** | **1,000** |
 | **Certificados por revisión independiente** | **0** |
@@ -34,7 +34,7 @@ Este tablero representa la cola de calidad, no una certificación del producto. 
 | 12 | Contratos laborales | 0 | 20 | 0 |
 | 13 | Documentos y archivos | 2 | 18 | 0 |
 | 14 | Experiencia Pocket | 0 | 20 | 0 |
-| 15 | Registro de asistencia: Clock In y Clock Out | 3 | 17 | 0 |
+| 15 | Registro de asistencia: Clock In y Clock Out | 2 | 18 | 0 |
 | 16 | Turnos, horarios y jornadas | 0 | 20 | 0 |
 | 17 | Pausas, comidas y descansos | 1 | 19 | 0 |
 | 18 | Control de presencia: GPS y QR | 2 | 18 | 0 |
@@ -45,7 +45,7 @@ Este tablero representa la cola de calidad, no una certificación del producto. 
 | 23 | Solicitudes de vacaciones | 1 | 19 | 0 |
 | 24 | Políticas de vacaciones y beneficios | 2 | 18 | 0 |
 | 25 | Saldos, acumulación y vencimientos | 0 | 20 | 0 |
-| 26 | Incapacidades, permisos y ausencias especiales | 1 | 19 | 0 |
+| 26 | Incapacidades, permisos y ausencias especiales | 2 | 18 | 0 |
 | 27 | Festivos y calendarios laborales | 0 | 20 | 0 |
 | 28 | Coordinación entre ausencias y asistencia | 0 | 20 | 0 |
 | 29 | Reportes de asistencia y control horario | 0 | 20 | 0 |
@@ -61,7 +61,7 @@ Este tablero representa la cola de calidad, no una certificación del producto. 
 | 39 | Correos, plantillas y entregabilidad | 0 | 20 | 0 |
 | 40 | Nara: asistente, conocimiento y límites | 1 | 19 | 0 |
 | 41 | Paneles, indicadores y analítica | 0 | 20 | 0 |
-| 42 | Notificaciones, solicitudes e inbox | 2 | 18 | 0 |
+| 42 | Notificaciones, solicitudes e inbox | 1 | 19 | 0 |
 | 43 | Android, móvil y accesibilidad | 0 | 20 | 0 |
 | 44 | Idiomas, monedas y operación internacional | 0 | 20 | 0 |
 | 45 | Integraciones, importaciones y exportaciones | 1 | 19 | 0 |
@@ -75,9 +75,9 @@ Este tablero representa la cola de calidad, no una certificación del producto. 
 
 Las categorías de privacidad (46), planes y precios (47), pagos (48), Time Tracking (15–22), Time Off (23–29), Nara (40) y comunicaciones/Harkat (36–39) requieren comprobar permisos, exactitud y disponibilidad antes de publicar instrucciones.
 
-**Pruebas de desarrollo disponibles:** 134 regresiones, 24 casos de challenge, 8 negativas; el conjunto de 29 paráfrasis mostró baja generalización. Estas pruebas se analizaron mediante evaluador JavaScript aislado, NO la suite Node/CI en checkout.
+**Pruebas de desarrollo disponibles:** 135 regresiones, 24 casos de challenge, 8 negativas; el conjunto de 29 paráfrasis mostró baja generalización. Estas pruebas se analizaron mediante evaluador JavaScript aislado, NO la suite Node/CI en checkout.
 
-**Bloqueadores:** pruebas completas con resultado positivo; verificación HTTP/sitemap de 61 guías; decisión sobre 33 respuestas candidatas; clasificación y revisión de 967 abstenciones; dos revisiones independientes por consulta; aprobación final del propietario.
+**Bloqueadores:** pruebas completas con resultado positivo; verificación HTTP/sitemap de 61 guías; decisión sobre 32 respuestas candidatas; clasificación y revisión de 968 abstenciones; dos revisiones independientes por consulta; aprobación final del propietario.
 
 El control automático está en `scripts/nara-customer-certification-gate.mjs`; el protocolo y las reglas de aceptación están en `docs/nara/NARA_1000_CERTIFICATION_PROTOCOL.md`.
 
@@ -113,3 +113,22 @@ El control automático está en `scripts/nara-customer-certification-gate.mjs`; 
 
 **Certificaciones humanas independientes: 0/1,000.** La PR no está
 aprobada para despliegue.
+
+## Bloque 12 — cola exhaustiva de abstenciones (estado vigente)
+
+- **32** respuestas candidatas pendientes y **968** abstenciones pendientes.
+- **87** citas no pertinentes documentadas; ninguna responde sin evidencia.
+- Se añadió una FAQ real de Time Off para configurar beneficios con
+  acumulación y permisos «Sin saldo acumulable / sin límite anual».
+- Se bloquearon dos citas que no daban respuesta a «hora incorrecta
+  en una checada» ni «notificaciones Android».
+- `NARA_ABSTENTION_REVIEW_QUEUE.json` distribuye **las 968** consultas
+  en cinco colas de revisión: 3 privadas, 87 citas improcedentes,
+  79 internas/comerciales, 138 con pista de guía existente,
+  661 que requieren revisión de producto o una guía nueva.
+- `scripts/nara-abstention-review-queue.mjs` genera reportes JSON y CSV
+  seguros para revisión humana. No publica guías ni aprueba preguntas.
+- **135/135** regresiones de fuente en evaluación aislada;
+  **24/24** del challenge de desarrollo y **8/8** controles negativos.
+- QA real de permisos, sitio HTTP, Node CI, doble revisión y aprobación
+  independiente siguen pendientes. **0/1,000 certificadas**.
