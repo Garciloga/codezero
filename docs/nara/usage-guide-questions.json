@@ -584,6 +584,14 @@
   {
    "question": "¿Por qué me salió una situación de la industria a mitad de la simulación?",
    "guide": "simulador-prisma"
+  },
+  {
+   "question": "¿Cómo le muestro a mi jefe cómo me fue en el simulador Prisma?",
+   "guide": "simulador-prisma"
+  },
+  {
+   "question": "¿Dónde veo los resultados del simulador de las personas de mi equipo?",
+   "guide": "simulaciones-compartidas-prisma"
   }
  ],
  "mustAbstain": [

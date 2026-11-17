@@ -9,6 +9,7 @@ import TeamPeerVisibilityControl from '../../components/experience/team-peer-vis
 import PeerProgressSection from '../../components/experience/peer-progress-section';
 import PresenceReport from '../../components/presence-report';
 import Link from 'next/link';
+import {prismaV2TeamEnabled} from '../../../lib/prisma-engine-v2/team-server';
 import styles from '../../components/orbit-surface.module.css';
 
 /** Stable historical URL now hosts the module; child tools keep their routes. */
@@ -32,7 +33,7 @@ export default async function TeamHome({params,searchParams}:{
  return <LocalizedContent><OrbitTeamHub organizationId={organizationId} organizationName={d.organization.name} role={d.own.role}
   own={own?{percent:own.percent,total:own.total,completed:own.completed,pending:own.pending}:null}
   result={typeof query.result==='string'?query.result:undefined} controls={controls}
-  heroActions={management?<><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>{internal?'Acceso interno completo':'Ampliar plan y módulos'}</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></>:undefined}
+  heroActions={management?<><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>{internal?'Acceso interno completo':'Ampliar plan y módulos'}</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link>{prismaV2TeamEnabled()&&<Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/simulador-prisma`}>Simulaciones compartidas · Prisma</Link>}</>:undefined}
   peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/>
   {internal&&<div className="wrap" style={{paddingBottom:14}}>
   <div className="card"><h2>Garciloga · Organización interna Enterprise</h2>

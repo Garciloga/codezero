@@ -65,7 +65,10 @@ test('default brain is unchanged; enabled brain runs learned weights without cha
     process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED='1';process.env.VERCEL_ENV='preview';
     delete process.env.GARCILOGA_NARA_NEURAL_RERANKER_ENABLED;
     resetBrain();assert.equal(getBrain(),statisticalBrain);
-    const question='¿Cómo subo un archivo a mi carpeta?';
+    // Debe ser una pregunta donde la red propone otra fuente, para ejercitar el veto. Con los pesos
+    // reentrenados (guía simulaciones-compartidas-prisma) «subo un archivo» ya coincide con la fuente
+    // determinista, así que se usa otra pregunta que sigue proponiendo un cambio inseguro.
+    const question='¿Cómo pido un día libre?';
     const context={entendimiento:getBrain().entender(question),paginas:guidePages};
     const old=getBrain().responder(context);
     process.env.GARCILOGA_NARA_NEURAL_RERANKER_ENABLED='1';
