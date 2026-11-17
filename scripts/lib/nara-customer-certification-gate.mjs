@@ -8,6 +8,8 @@
  * Inputs are review artifacts, not permission to perform production actions.
  */
 import {publicOnlyQuestionSafe} from '../../lib/nara/site-question-scope.mjs';
+import {publicSiteTextSafe} from '../../lib/nara/site-evidence-safety.mjs';
+import {usageGuides} from '../../lib/public-usage-guides.ts';
 
 export const REQUIRED_CHECKS=Object.freeze([
  'node_unit_suite','security','tenant_isolation','source_provenance',
@@ -26,6 +28,9 @@ const withinDays=(date,now,days)=>{
 };
 const publicGuide=url=>typeof url==='string'&&
  /^https:\/\/garciloga\.com\/guias\/[a-z0-9-]+$/.test(url);
+export const EXPECTED_PUBLIC_GUIDES=Object.freeze(usageGuides.map(g=>'https://garciloga.com/guias/'+g.slug));
+if(EXPECTED_PUBLIC_GUIDES.length!==61||new Set(EXPECTED_PUBLIC_GUIDES).size!==61)
+ throw Error('CERTIFICATION_PUBLIC_GUIDE_INVENTORY_CHANGED');
 const reviewersValid=(entry,decision,now)=>{
  const approvals=entry?.reviewers;
  if(!Array.isArray(approvals)||approvals.length<2)return false;
@@ -120,12 +125,20 @@ export function evaluateCustomerCertification({
   /^[a-f0-9]{40}$/.test(commit)&&coverage?.commit===commit&&
   coverage?.basis==='local public guide source code, NOT live garciloga.com';
  const global=checkGlobalEvidence(checks,commit,now);
- const freshCrawl=live?.pages?.length>0&&
-  withinDays(live.crawlCompletedAt,now,30)&&
+ const livePages=new Map(Array.isArray(live?.pages)?live.pages.map(p=>[p?.url,p]):[]);
+ const fullGuideInventory=livePages.size===EXPECTED_PUBLIC_GUIDES.length&&
+  EXPECTED_PUBLIC_GUIDES.every(url=>{
+   const page=livePages.get(url);
+   return page?.httpStatus===200&&page.publicNoAuth===true&&
+     page.inSitemap===true&&withinDays(page.fetchedAt,now,30)&&
+     typeof page.text==='string'&&page.text.length>=80&&
+     publicSiteTextSafe(page.text);
+  });
+ const freshCrawl=withinDays(live?.crawlCompletedAt,now,30)&&
   live?.siteOrigin==='https://garciloga.com'&&
   live?.publicSitemapParsed===true&&
-  live?.guideCount===61&&Array.isArray(live?.pages)&&
-  new Set(live.pages.map(p=>p?.url).filter(publicGuide)).size>=61;
+  live?.guideCount===EXPECTED_PUBLIC_GUIDES.length&&
+  fullGuideInventory;
  const outcomes=[];
  let approvedDecisions=0,answerEvidencePassed=0,abstentionReviewed=0;
  for(const c of bank.cases){
