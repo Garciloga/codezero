@@ -32,21 +32,21 @@ Este tablero representa la cola de calidad, no una certificación del producto. 
 | 10 | Directorio, departamentos y equipos | 0 | 20 | 0 |
 | 11 | Expediente del empleado | 0 | 20 | 0 |
 | 12 | Contratos laborales | 0 | 20 | 0 |
-| 13 | Documentos y archivos | 3 | 17 | 0 |
+| 13 | Documentos y archivos | 2 | 18 | 0 |
 | 14 | Experiencia Pocket | 0 | 20 | 0 |
 | 15 | Registro de asistencia: Clock In y Clock Out | 3 | 17 | 0 |
 | 16 | Turnos, horarios y jornadas | 0 | 20 | 0 |
 | 17 | Pausas, comidas y descansos | 1 | 19 | 0 |
 | 18 | Control de presencia: GPS y QR | 2 | 18 | 0 |
 | 19 | Trabajo remoto y conectividad | 2 | 18 | 0 |
-| 20 | Horas extra y solicitudes | 5 | 15 | 0 |
+| 20 | Horas extra y solicitudes | 4 | 16 | 0 |
 | 21 | Alertas y seguimiento del tiempo | 0 | 20 | 0 |
 | 22 | Aprobaciones y responsables | 0 | 20 | 0 |
 | 23 | Solicitudes de vacaciones | 1 | 19 | 0 |
 | 24 | Políticas de vacaciones y beneficios | 2 | 18 | 0 |
 | 25 | Saldos, acumulación y vencimientos | 0 | 20 | 0 |
-| 26 | Incapacidades, permisos y ausencias especiales | 2 | 18 | 0 |
-| 27 | Festivos y calendarios laborales | 1 | 19 | 0 |
+| 26 | Incapacidades, permisos y ausencias especiales | 1 | 19 | 0 |
+| 27 | Festivos y calendarios laborales | 0 | 20 | 0 |
 | 28 | Coordinación entre ausencias y asistencia | 0 | 20 | 0 |
 | 29 | Reportes de asistencia y control horario | 0 | 20 | 0 |
 | 30 | Formación y catálogo de cursos | 0 | 20 | 0 |
