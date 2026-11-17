@@ -482,3 +482,77 @@ FAQ añadidas en bloques 17–19; debe repetirse el análisis
 de 1,000 preguntas del mismo SHA. **0/1,000 certificadas.
 NO GO.** Sin merge, despliegue, activación ni cambios
 de permisos, SQL remoto o Stripe.
+
+## Bloque 20 — 76/76 P0 con inspección inicial, sin certificar
+
+Se cerró la **revisión estática preliminar** de las trece preguntas de
+seguridad y privacidad P0 que aún no tenían un expediente específico
+(#901, #904, #908–#915, #917, #919, #920). Se contrastó la
+declaración pública de privacidad y confianza con controles de
+sesión/membresía, rutas de documentos, soporte y bitácoras disponibles
+en la rama. No se inspeccionó la infraestructura de producción
+ni se ejecutó una prueba de penetración, un respaldo o una restauración.
+
+Archivo independiente:
+`docs/nara/NARA_P0_SECURITY_REMAINING13_SOURCE_AUDIT.json`
+contiene las 13 preguntas individualizadas y **139/139** anclajes
+exactos de SHA/línea cotejados en el conector de GitHub.
+Resultado: **3** rutas/información observables, **7**
+respuestas con condiciones y **3** garantías sin confirmar:
+#904 (versiones/condiciones reales de TLS), #913 (autorización
+granular de terceros) y #914 (respaldos y recuperación restaurada).
+
+Se redactaron cuatro FAQ adicionales en
+`lib/usage-guides/admin.ts`, dentro de la guía ya existente
+`privacidad-y-exportacion-de-datos`, con casos de regresión
+en `docs/nara/usage-guide-questions.json`:
+- **#908:** retención por categoría; no prometer periodo universal;
+  el inventario y la ejecución siguen sujetos a verificación.
+- **#915:** reportar posible incidente por el contacto publicado
+  en `/privacy` o registrar caso de soporte, sin prometer
+  SLA ni confirmar automáticamente una filtración.
+- **#917:** consulta a proveedores y transferencias en `/privacy`;
+  no inventar región o país concreto de alojamiento por organización.
+- **#920:** consultar `/confianza` y `/privacy`;
+  se mencionan referencias ISO, **no** certificación obtenida.
+
+La prueba
+`tests/nara-p0-security-remaining13-source-audit.test.mjs`
+comprueba anclajes, IDs, seguridad de las abstenciones y
+presencia de las cuatro FAQ en el corpus de regresión.
+Fue **versionada, pero NO RUN en Node**. El nuevo contenido
+no tiene confirmación de publicación por HTTP ni se ha
+comprobado que Nara recupere una cita relevante de él.
+
+**Criterios de no certificación:** la página de privacidad
+declara una adopción progresiva de controles y reconoce
+que auditoría/certificación externa no está completada.
+La existencia de una bitácora en ciertos módulos
+no acredita un registro completo/inmutable de toda
+acción sensible. La revocación de **invitaciones** no
+demuestra la baja de una membresía activa ni cierre
+inmediato de su sesión. El borrado lógico de un archivo
+no acredita eliminación completa ni su calendario
+de conservación. El rol autorizado a descargar no prueba
+una política que prohíba descargas selectivamente.
+Una ruta `/privacy-requests` es un mecanismo
+de solicitud, no ejecución automática de purga.
+
+**Recuento revisado sin solapamientos:**
+76/76 P0 con inspección de fuentes inicial en bloques
+17–20: 19 roles, 20 contratos, 18 documentos,
+19 seguridad/privacidad. El cotejo cruzado de los
+cinco grupos de evidencia dio 76 IDs únicos sin huecos.
+Esta cobertura de *investigación preliminar* no
+convierte en positivas 76 abstenciones.
+
+**Certificación formal 0/1,000.** Permanecen sin
+ejecutar QA autenticada por rol/tenant, comprobación
+de infraestructura TLS, restauración de respaldo,
+matriz de accesos a terceros, verificación pública,
+la suite Node y revisión de dos personas.
+La distribución 32 candidatas / 968 abstenciones es
+snapshot anterior a las FAQ de bloques 17–20
+y requiere reevaluación del banco completo en el
+mismo commit. **NO GO**, sin merge, despliegue,
+SQL remoto, Stripe ni ajustes de permisos.
