@@ -18,6 +18,9 @@ test('1000-question routing drift requires explicit review, never an accidental 
   {id:43,categoryId:3,ruleId:'forgot-password-account-recovery'},
   {id:44,categoryId:3,ruleId:'expired-password-reset-link'},
   {id:61,categoryId:4,ruleId:'find-personal-profile'},
+  // Block 23: bank question is the exact authored FAQ text; without the route the
+  // excerpt came from a different FAQ of the same guide (wrong_or_incomplete_excerpt).
+  {id:224,categoryId:12,ruleId:'fixed-term-employment-contract'},
   {id:241,categoryId:13,ruleId:'where-upload-personal-work-documents'},
   {id:292,categoryId:15,ruleId:'who-approves-attendance-correction'},
   {id:381,categoryId:20,ruleId:'how-request-overtime-authorisation'},

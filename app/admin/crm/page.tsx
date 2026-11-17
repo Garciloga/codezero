@@ -1,3 +1,4 @@
+import {Suspense} from 'react';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
 import {createAdminSupabase} from '../../../lib/admin';
@@ -11,6 +12,8 @@ import LocalizedContent from '../../components/localization/server';
 import {operationsEnabled as talentOperationsEnabled} from '../../../lib/talent/operations/workspace';
 import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp, BriefcaseBusiness, CircleX, ClipboardList, Funnel, Tag, ShieldCheck, ReceiptText, ArrowUpRight, CalendarDays} from 'lucide-react';
 import ProspectStageForm from './prospect-stage-form';
+import CommercialTemplateForm from './commercial-template-form';
+import CommercialNextPanel from './commercial-next-panel';
 import './crm-premium.css';
 import './crm-owner-premium.css';
 import './crm-pro.css';
@@ -121,9 +124,11 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     </details>
    </div>
   </header>
-  {result&&<p role="status" className={'crm-flash '+(['saved','archived','restored','existing'].includes(result)?'ok':'bad')}>
+  {result&&!result.startsWith('commercial_')&&<p role="status" className={'crm-flash '+(['saved','archived','restored','existing'].includes(result)?'ok':'bad')}>
     {result==='saved'?'Cambios guardados.':result==='archived'?'Prospecto archivado. Conservamos su identidad para evitar registros duplicados.':result==='restored'?'Prospecto restaurado.':result==='existing'?'Ya existía este prospecto: abrimos su expediente sin crear otro.':result==='archived_match'?'Prospecto ya archivado: no se creó una copia ni se reactivó.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
   <nav className="crm-tabs" aria-label="Vistas de Harkat">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
+
+  {isOwner&&<Suspense fallback={<section className="crm-card" id="envio-comercial" role="status"><h2>Enviar presentación con dossier</h2><p>Comprobando contactos, permisos y configuración…</p></section>}><CommercialNextPanel result={result?.startsWith('commercial_')?result:undefined}/></Suspense>}
 
   {view==='resumen'&&<>
    <div className="crm-today-grid">
@@ -253,6 +258,8 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <nav aria-label="Flujo comercial"><ol className="crm-lifecycle">{[...CRM_MAIN_FLOW,...CRM_ALTERNATE_STAGES].map(stage=><li key={stage} aria-current={selected.stage===stage?'step':undefined} className={stage==='nurture'||stage==='on_hold'||stage==='lost'?'alternate':undefined}>{CRM_STAGE_LABELS[stage]}</li>)}</ol></nav>
      <h3>Contactos</h3>{selected.crm_contacts.length?selected.crm_contacts.map((c,i)=><p key={i} translate="no">{[c.full_name,c.email,c.phone].filter(Boolean).join(' · ')}</p>):<p className="crm-muted">Sin contactos registrados.</p>}
     <h3>Actividad reciente</h3>{(activities??[]).filter(a=>a.account_id===selected.id).length?<ol className="crm-timeline">{(activities??[]).filter(a=>a.account_id===selected.id).map(a=><li key={a.id}><time>{date(a.created_at)}</time><b>{KIND[a.kind]??a.kind}</b>{a.body&&<span>{a.body}</span>}</li>)}</ol>:<p className="crm-muted">Sin actividad entre los 40 eventos más recientes. La ficha 360° muestra el historial completo.</p>}
+    {isOwner&&!archivedIds.has(selected.id)&&!['won','lost','on_hold','nurture'].includes(selected.stage)&&
+     <CommercialTemplateForm accountId={selected.id} contacts={selected.crm_contacts}/>}
     <div className="crm-cols">
      {selected.stage!=='won'&&<ProspectStageForm accountId={selected.id} currentStage={selected.stage} organizations={orgs}/>}
       {selected.stage!=='won'&&selected.stage!=='lost'&&<form action="/api/admin/crm" method="post" className="crm-form"><h3>Registrar seguimiento</h3><input type="hidden" name="action" value="note"/><input type="hidden" name="account_id" value={selected.id}/>

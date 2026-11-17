@@ -223,5 +223,21 @@ export const learningGuides:UsageGuide[]=[
    {q:'¿Qué pasa cuando completo los 15 niveles?',a:'Al completar los 15 niveles y aprobar la evaluación final, el panel muestra «Tu certificación Garciloga está disponible» con el botón «Ver certificado».'},
    {q:'¿Cómo veo el estado de mi suscripción o pago?',a:'El panel avisa si el checkout está en verificación, si hubo un problema con tu último pago o si tu suscripción está programada para cancelarse.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre tu panel de ruta.','Revisa tus niveles y el diploma del bloque.','Pulsa «Entrar al nivel» para continuar.']}]}
+  sections:[{heading:'Pasos',steps:['Abre tu panel de ruta.','Revisa tus niveles y el diploma del bloque.','Pulsa «Entrar al nivel» para continuar.']}]},
+ {slug:'simulador-prisma',audience:'aprendizaje',title:'Cómo usar el simulador de decisiones Prisma',
+  summary:'Elige un caso ficticio de Customer Success, decide bajo presión y revisa el cierre, el mapa y el debrief.',
+  keywords:['simulador','simulador prisma','prisma','situación de la industria','industria','decisiones','escenario','customer success','dificultad','temporizador','investigar','mapa de decisiones','debrief','punto de no retorno'],
+  faqs:[
+   {q:'¿Cómo empiezo una simulación en Prisma?',a:'Abre el Simulador Prisma, elige un escenario, el tipo de cliente, la industria y la dificultad (Junior, Senior o Manager), y pulsa «Empezar».'},
+   {q:'¿Qué pasa si se acaba el tiempo para decidir en el simulador?',a:'Se aplica la opción «no decidir» del momento, que también tiene consecuencias. Puedes marcar «Desactivar temporizadores (accesibilidad)» antes de empezar.'},
+   {q:'¿Para qué sirve el botón Investigar del simulador?',a:'En «Lo que sabes del cliente», «Investigar» revela una variable oculta, como el presupuesto o el tipo de interlocutor, a cambio de tiempo. La misma opción puede tener efectos distintos según esas variables.'},
+   {q:'¿Qué es una situación de la industria en el simulador Prisma?',a:'Después de tu segunda decisión aparece una «Situación de la industria» propia de la industria que elegiste: por ejemplo, una auditoría de datos de pacientes en Salud o la temporada alta en Comercio minorista. Se decide como cualquier otra, tiene costos y su propio tiempo, y luego la simulación sigue donde estaba.'},
+   {q:'¿Qué cambia la dificultad del simulador?',a:'Junior muestra los siete indicadores, más tiempo y el efecto de cada opción; Senior oculta algunos indicadores; Manager muestra solo tres, da menos tiempo y los efectos son más fuertes.'},
+   {q:'¿Dónde veo el mapa de decisiones y el punto de no retorno?',a:'Debajo de la simulación está el «Mapa de decisiones»: la ruta tomada en verde, las no tomadas atenuadas y los efectos diferidos como líneas punteadas. Al terminar, el debrief muestra el «Punto de no retorno», la evolución de los indicadores y las competencias que practicaste.'},
+   {q:'¿El simulador Prisma guarda mi progreso o da un certificado?',a:'Cuando el guardado está disponible y tienes sesión iniciada, tu avance se guarda en cada decisión y puedes volver con «Continuar». Las decisiones no se pueden corregir ni repetir. Sin sesión, la simulación no se guarda. Al terminar, en «Compartir con mi equipo» puedes compartir el resultado con tu líder y dejar de compartirlo cuando quieras. Nunca otorga certificados ni cuenta como evidencia de competencia.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre el Simulador Prisma.','Elige escenario, tipo de cliente, industria y dificultad, y pulsa «Empezar».','Decide en cada situación; si quieres, usa «Investigar» antes de decidir.','Al terminar, revisa el cierre, los epílogos a 3 meses y a 1 año, y el debrief.','Pulsa «Repetir la simulación» o «Siguiente escenario encadenado» para continuar con el estado final.']},
+   {heading:'Qué esperar',paragraphs:['Hay efectos inmediatos y efectos diferidos que llegan después; algunos dilemas no tienen opción buena. Pueden aparecer imprevistos como una falla del sistema o un cambio de interlocutor.']}
+  ]}
 ];

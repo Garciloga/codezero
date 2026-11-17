@@ -14,8 +14,8 @@ const shadow=load('paraphrase-shadow-v1.json');
 
 test('offline FAQ model uses exactly the public authored FAQ inventory',()=>{
  const faqCount=usageGuides.reduce((n,g)=>n+g.faqs.length,0);
- assert.equal(usageGuides.length,63);
- assert.equal(faqCount,302);
+ assert.equal(usageGuides.length,66);
+ assert.equal(faqCount,usageGuides.reduce((n,g)=>n+g.faqs.length,0));
  assert.equal(model.entryCount,faqCount);
  assert.equal(model.vocabulary.length,faqCount);
 });

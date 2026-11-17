@@ -596,6 +596,54 @@
     {
       "question": "¿Qué información ofrece Garciloga para evaluar sus prácticas de seguridad?",
       "guide": "privacidad-y-seguridad"
+    },
+    {
+      "question": "¿Cómo cambia el pipeline después de enviar un correo a un prospecto?",
+      "guide": "seguimiento-de-prospectos-por-correo"
+    },
+    {
+      "question": "¿Cuándo pasa un prospecto a Contactado?",
+      "guide": "seguimiento-de-prospectos-por-correo"
+    },
+    {
+      "question": "¿Qué pasa si se me acaba el tiempo en el simulador Prisma?",
+      "guide": "simulador-prisma"
+    },
+    {
+      "question": "¿Cómo investigo una variable oculta en el simulador?",
+      "guide": "simulador-prisma"
+    },
+    {
+      "question": "¿Dónde veo el punto de no retorno de mi simulación en Prisma?",
+      "guide": "simulador-prisma"
+    },
+    {
+      "question": "¿Cómo envío la presentación comercial con dossier a un solo prospecto?",
+      "guide": "seguimiento-de-prospectos-por-correo"
+    },
+    {
+      "question": "¿Cómo contrato Enterprise Base con cinco empleados?",
+      "guide": "facturacion-y-planes"
+    },
+    {
+      "question": "¿Cómo envío al siguiente prospecto sin elegir manualmente empresa y contacto?",
+      "guide": "seguimiento-de-prospectos-por-correo"
+    },
+    {
+      "question": "¿Por qué me salió una situación de la industria a mitad de la simulación?",
+      "guide": "simulador-prisma"
+    },
+    {
+      "question": "¿Cómo le muestro a mi jefe cómo me fue en el simulador Prisma?",
+      "guide": "simulador-prisma"
+    },
+    {
+      "question": "¿Dónde veo los resultados del simulador de las personas de mi equipo?",
+      "guide": "simulaciones-compartidas-prisma"
+    },
+    {
+      "question": "¿Por qué el botón Enviar al siguiente prospecto no envía y dónde veo el motivo?",
+      "guide": "seguimiento-de-prospectos-por-correo"
     }
   ],
   "mustAbstain": [

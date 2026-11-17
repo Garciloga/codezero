@@ -12,10 +12,11 @@ const bank=JSON.parse(readFileSync(
 // #243 and #245 left this list in block 22: block 19 added FAQ for them
 // (file size limit and documents per person) and they are tested below.
 const knownWrongBeforeGuard=[
-  21,22,30,36,38,62,93,101,242,281,301,314
+  21,22,30,36,38,62,101,242,281,301,314
 ];
+// #93 left in block 23: main added the literal pedir-vacaciones FAQ «¿Dónde pido días libres o un permiso?».
 
-test('12 verified cross-topic collisions do not become public answers',()=>{
+test('11 verified cross-topic collisions do not become public answers',()=>{
  for(const id of knownWrongBeforeGuard){
   const row=bank.cases[id-1];
   assert.equal(row.id,id);
@@ -112,4 +113,11 @@ test('block 19 FAQ for #243 and #245 answer primarily from their document guides
   assert.equal(response.status,'grounded_excerpt','#'+id);
   assert.equal(response.sources[0].url,guideUrl(slug),'#'+id);
  }
+});
+
+test('#93 now answers from the literal pedir-vacaciones FAQ merged from main',()=>{
+ const response=ask(bank.cases[92].question);
+ assert.equal(response.status,'grounded_excerpt');
+ assert.equal(response.sources[0].url,guideUrl('pedir-vacaciones'));
+ assert.match(response.answer,/Time Off/);
 });

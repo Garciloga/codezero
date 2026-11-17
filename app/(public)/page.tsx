@@ -1,4 +1,4 @@
-import PublicPrismaTree from '../components/public-prisma-tree';
+import PrismaHomeTeaser from '../components/prisma-v2/home-teaser-server';
 import {publishedCatalogCounts} from '../../lib/published-catalog-server';
 import PublicDevelopmentShowcase from '../components/public-development-showcase';
 import ProductCapabilities from '../components/product-capabilities';
@@ -49,8 +49,8 @@ export default async function Home() {
       <div className="home-hero-copy">
         <span className="pill">Suite empresarial modular de talento y aprendizaje</span>
         <h1>Aprende, decide, desarrolla y contrata talento en una sola suite.</h1>
-        <p className="home-lead">Garciloga reúne formación por puesto, decisiones en Prisma, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo y Garciloga Talent. Activa los módulos que necesitas para personas, equipos o toda tu empresa.</p>
-        <div className="public-actions"><PublicLink className="btn accent" href="/login?modo=registro">Empezar gratis</PublicLink><PublicLink className="btn secondary" href="/overview">Ver overview de la suite</PublicLink></div>
+        <p className="home-lead">Garciloga reúne formación por puesto, decisiones en Prisma, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo, operación de personas y Garciloga Talent. Accede a los módulos habilitados para personas, equipos o toda tu empresa.</p>
+        <div className="public-actions"><PublicLink className="btn accent" href="/login?modo=registro">Empezar gratis</PublicLink><PublicLink className="btn secondary" href="/overview">Conocer la suite</PublicLink></div>
         <p className="home-hero-note">Registro sin costo · Nivel 1 gratis · Módulos según plan y permisos · <PublicLink href="/contact">Contactar a ventas</PublicLink></p>
         <p className="muted home-hero-fine">Con Garciloga Prisma, explora escenarios de decisión y sus efectos simulados. La práctica no sustituye la experiencia laboral real; te ayuda a prepararte para ella.</p>
         <p className="public-eyebrow home-hero-tagline">Workforce Development &amp; Skills Intelligence Suite</p>
@@ -84,7 +84,7 @@ export default async function Home() {
     </Chapter>
 
     <Chapter index={2} id="suite">
-      <section className="gds-block public-section" aria-labelledby="home-suite-title"><span className="pill">Suite modular</span><h2 id="home-suite-title">Ocho soluciones conectadas</h2><div className="suite-card-grid">{SUITE_SOLUTIONS.map(x=><article className="card" key={x.id}><p className="public-eyebrow">{x.audience}</p><h3>{x.title}</h3><p>{x.benefit}</p><PublicLink href={'/soluciones#'+x.id}>Ver módulos →</PublicLink></article>)}</div><div className="public-actions"><PublicLink className="btn secondary" href="/soluciones">Ver todas las soluciones</PublicLink><PublicLink className="btn secondary" href="/productos">Ver productos</PublicLink><PublicLink className="btn secondary" href="/planes">Ver planes</PublicLink></div></section>
+      <section className="gds-block public-section" aria-labelledby="home-suite-title"><span className="pill">Suite modular</span><h2 id="home-suite-title">Soluciones conectadas</h2><div className="suite-card-grid">{SUITE_SOLUTIONS.map(x=><article className="card" key={x.id}><p className="public-eyebrow">{x.audience}</p><h3>{x.title}</h3><p>{x.benefit}</p><PublicLink href={'/soluciones#'+x.id}>Ver módulos →</PublicLink></article>)}</div><div className="public-actions"><PublicLink className="btn secondary" href="/soluciones">Ver todas las soluciones</PublicLink><PublicLink className="btn secondary" href="/productos">Ver productos</PublicLink><PublicLink className="btn secondary" href="/planes">Ver planes</PublicLink></div></section>
       <ProductCapabilities/>
       <ProductPillars/>
       <SuiteVisuals/>
@@ -92,7 +92,7 @@ export default async function Home() {
 
     <Chapter index={3} id="aprendizaje">
       <section id="como-funciona" className="gds-block public-section editorial-home-bridge"><span className="pill">Cómo funciona · contenido nuevo</span><h2>Decide, observa las consecuencias y aprende a corregir</h2><p>Elige un puesto, conoce el contexto, toma una decisión y contrasta sus consecuencias simuladas con otras alternativas. Explica tu razonamiento y reúne evidencias. El acceso a escenarios, revisión y seguimiento depende de tu ruta, plan y permisos.</p><div className="editorial-feature-grid"><article className="card"><h3>Aprende con contexto</h3><p>Conoce el objetivo, los datos y las limitaciones de cada situación.</p></article><article className="card"><h3>Descubre las consecuencias</h3><p>Compara riesgos y efectos dentro del caso, sin comprometer clientes ni operaciones reales.</p></article><article className="card"><h3>Presenta entregables</h3><p>Aplica lo aprendido en proyectos y consulta tu progreso cuando esté disponible.</p></article></div><PublicLink className="btn secondary" href="/como-funciona">Conocer los seis pasos y ver un caso práctico →</PublicLink></section>
-      <PublicPrismaTree/>
+      <PrismaHomeTeaser/>
       <section className="gds-block public-section"><h2>Practica tu trabajo</h2><ul className="job-cases">{PUBLIC_JOB_CASES.map(unit=><li key={unit.key}><h3>{unit.title}</h3><p>{unit.caseTitle}</p><PublicLink href={'/role-training/mixed?unit='+unit.key}>Explorar el caso</PublicLink></li>)}</ul><aside className="job-answer"><span className="pill">Decisión respondida · Cuenta Faro</span><h3>Dos usuarios no pueden exportar. ¿Qué confirmas primero?</h3><p>Respuesta: compara permisos, pasos y alcance con una cuenta que sí funciona. Un error aislado no demuestra una caída general.</p></aside></section>
       <PublicDevelopmentShowcase/>
       <section id="ruta" className="gds-block public-section editorial-home-bridge"><span className="pill">La ruta · formación por puesto</span><h2>Nueve programas organizados en tres áreas</h2><p>Experiencia de cliente y soporte; cuentas, producto y proyectos; liderazgo y equipos. Empieza por una profesión: programación e integraciones son una especialización opcional y no el punto de partida obligatorio.</p><div className="editorial-feature-grid"><article className="card"><h3>Clientes y soporte</h3><p>Customer Success, Onboarding, Customer Support y Tech Support.</p></article><article className="card"><h3>Cuentas y proyectos</h3><p>Account Manager, Key Account Manager, Product Specialist y Project Manager.</p></article><article className="card"><h3>Liderazgo</h3><p>Managers y Team Leads: personas, procesos y decisiones de equipo.</p></article></div><PublicLink className="btn secondary" href="/ruta">Explorar rutas y proyectos por área →</PublicLink></section>

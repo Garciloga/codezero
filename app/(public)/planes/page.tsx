@@ -27,13 +27,13 @@ export default async function Plans() {
     <section className="gds-block public-section" aria-labelledby="plans-tracks">
       <h2 id="plans-tracks">Tres formas de empezar</h2>
       <div className="suite-card-grid">
-        <article className="card"><p className="public-eyebrow">Para personas</p><h3>Free, Starter y Pro</h3>
+        <article className="card"><p className="public-eyebrow">Para personas</p><h3>Free, Starter y Pro</h3><p>Starter y Pro tienen modalidades mensual y anual vigentes. Compara los importes y condiciones en Precios.</p>
           {plans ? <ul className="suite-list">{plans.map(p => <li key={p.name}><span translate="no">{PLAN_LABEL[p.name]}</span>{' · '}<span translate="no">{planPrice(p.price_monthly_cents)}</span></li>)}</ul> : <p>Consulta los importes vigentes en Precios.</p>}
           <PublicLink className="btn accent" href="/pricing">Comparar y contratar</PublicLink></article>
         <article className="card"><p className="public-eyebrow">Para equipos</p><h3>Contratación por seats</h3><p>Starter o Pro por persona con un mínimo de {COMMERCIAL_REFERENCES.minimumSeats} usuarios. Al confirmarse el pago se crea tu organización.</p>
           <PublicLink className="btn accent" href="/teams/seats">Contratar por seats</PublicLink></article>
-        <article className="card"><p className="public-eyebrow">Para empresas</p><h3>Enterprise</h3><p>Cotización por usuarios activos, volumen y alcance: academia corporativa, analítica, BI y funciones de equipos.</p>
-          <PublicLink className="btn accent" href="/contact">Solicitar propuesta Enterprise</PublicLink></article>
+        <article className="card"><p className="public-eyebrow">Para empresas</p><h3>Enterprise Base y módulos</h3><p>Enterprise Base desde $40 MXN por usuario al mes, con un mínimo de cinco seats. Los módulos y bundles adicionales requieren una propuesta independiente hasta completar su certificación.</p>
+          <div className="public-actions"><PublicLink className="btn accent" href="/teams/seats">Contratar Enterprise Base</PublicLink><PublicLink className="btn secondary" href="/contact">Solicitar módulos</PublicLink></div></article>
       </div>
     </section>
     <section className="gds-block public-section card" aria-labelledby="plans-talent">

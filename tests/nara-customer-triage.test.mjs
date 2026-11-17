@@ -40,7 +40,9 @@ test('internal commercial workflows remain review-only, never auto-published',()
   const caseRow=bank.cases[id-1];
   const row=triageCustomerQuestion(caseRow,abstained,usageGuides,publicOnlyQuestionSafe);
   assert.equal(row.state,'internal_or_commercial_workflow_review');
-  assert.deepEqual(row.relatedGuideHints,[]);
+  // Block 23: main added the owner-only guide seguimiento-de-prospectos-por-correo.
+  // It may appear as a review hint, but the state stays review-only (never published).
+  assert.ok(row.relatedGuideHints.every(h=>h.slug==='seguimiento-de-prospectos-por-correo'),'#'+id);
  }
 });
 

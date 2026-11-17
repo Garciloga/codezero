@@ -101,17 +101,18 @@
       "codeEvidence": [
         {
           "path": "app/teams/seats/page.tsx",
-          "blobSha": "b31ac94a6bacad1a4bffacb6d1cb8f80941884a3",
+          "blobSha": "34cdb25ca9f4567e642280fdf5404e888d6b2340",
           "needle": "return <LocalizedContent><main className=\"wrap\"><header className=\"gx-heading\"><h1>Contratar usuario",
-          "matchedLine": 21,
+          "matchedLine": 25,
           "sourceExcerpt": "return <LocalizedContent><main className=\"wrap\"><header className=\"gx-heading\"><h1>Contratar usuarios para tu organización</h1></header><p>El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía, aunque participe en varios equipos.</p><p>Al confirmarse el pago se crea una orga"
         },
         {
           "path": "app/teams/seats/purchase.tsx",
-          "blobSha": "a72cfae6c2ff1d4a38fd3933908257f06c53d7ad",
-          "needle": "<label>Nombre de organización<input name=\"company_name\" defaultValue={initial?.company_name??''} min",
-          "matchedLine": 42,
-          "sourceExcerpt": "<label>Nombre de organización<input name=\"company_name\" defaultValue={initial?.company_name??''} minLength={2} maxLength={120} required/></label><label>Plan por persona<select name=\"plan\" value={plan} onChange={e=>setPlan(e.target.value)}>{prices.map(p=><option key={p.name} value={p.name}>{p.name==='starter'?'Starter':'Pro'}</option>)}</select><sma"
+          "blobSha": "80d196ba04a24422f351931a9909ab8e31a147be",
+          "needle": "<label>Nombre de organización<input name=\"company_name\" defaultValue={initial?.company_name??''} minLength={2} maxLength={120} required/>",
+          "matchedLine": 43,
+          "sourceExcerpt": "<label>Nombre de organización<input name=\"company_name\" defaultValue={initial?.company_name??''} minLength={2} maxLength={120} required/></label><label>Plan por persona<select name=\"plan\" value={plan} onChange={e=>setPlan(e.target.value)}>{visiblePrices.map(p=><option key={p.name} value={p.name}>{p.name==='starter'?'Starter':p.name==='pro'?'Pro':'E",
+          "reanchoredBlock23": "Upstream added Enterprise Base plan; the cited validations (company name 2–120, UUID request, seat quantity, payment authorization, permissions acknowledgment) remain. Manual review, not certification."
         },
         {
           "path": "lib/seat-policy.ts",
@@ -129,17 +130,19 @@
         },
         {
           "path": "app/api/stripe/seats/route.ts",
-          "blobSha": "b8a5e5152cd100799ab88c66887d472bd194ec54",
+          "blobSha": "ca28c9912307e95dd7851ef231ff1125073e9097",
           "needle": "import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';",
           "matchedLine": 13,
-          "sourceExcerpt": "import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';"
+          "sourceExcerpt": "import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';",
+          "reanchoredBlock23": "Upstream added Enterprise Base plan; the cited validations (company name 2–120, UUID request, seat quantity, payment authorization, permissions acknowledgment) remain. Manual review, not certification."
         },
         {
           "path": "app/api/stripe/seats/route.ts",
-          "blobSha": "b8a5e5152cd100799ab88c66887d472bd194ec54",
-          "needle": "if(!isUuid(request)||!validSeatQuantity(seats)||!['starter','pro'].includes(plan)||name.length<2||na",
-          "matchedLine": 25,
-          "sourceExcerpt": "if(!isUuid(request)||!validSeatQuantity(seats)||!['starter','pro'].includes(plan)||name.length<2||name.length>120||form.get('payment_authorization')!=='1'||form.get('permissions_acknowledged')!=='1')return NextResponse.json({error:'INVALID_REQUEST'},{status:400});"
+          "blobSha": "ca28c9912307e95dd7851ef231ff1125073e9097",
+          "needle": "if(!isUuid(request)||!validSeatQuantity(seats)||",
+          "matchedLine": 26,
+          "sourceExcerpt": "if(!isUuid(request)||!validSeatQuantity(seats)||!['starter','pro','enterprise'].includes(plan)||name.length<2||name.length>120||form.get('payment_authorization')!=='1'||form.get('permissions_acknowledged')!=='1')return NextResponse.json({error:'INVALID_REQUEST'},{status:400});",
+          "reanchoredBlock23": "Upstream added Enterprise Base plan; the cited validations (company name 2–120, UUID request, seat quantity, payment authorization, permissions acknowledgment) remain. Manual review, not certification."
         }
       ],
       "staticSourceInterpretation": "La pantalla comunica mínimo cinco usuarios, el formulario fija min=5 y la ruta de pago invoca validSeatQuantity, cuyo predicado exige cinco como mínimo. No se probó Checkout real, catálogo ni Stripe Live.",

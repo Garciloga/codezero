@@ -110,7 +110,8 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cuál es el mínimo de usuarios?',a:'El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía.'},
    {q:'¿Cómo se cobra un cambio de usuarios?',a:'La ampliación se factura proporcionalmente y no afecta renovaciones futuras; verifica el importe en la factura de Stripe. El cambio se habilita después de confirmar el pago.'},
    {q:'¿Dónde veo precios de los planes?',a:'En la página pública de Planes. Los precios y qué incluye cada plan están publicados ahí.'},
-   {q:'¿Dónde se administra la facturación de una organización?',a:'En la sección Facturación de la organización; si aún no tiene cuenta de facturación vinculada, se indica y tu suscripción personal se administra por separado.'}
+   {q:'¿Dónde se administra la facturación de una organización?',a:'En la sección Facturación de la organización; si aún no tiene cuenta de facturación vinculada, se indica y tu suscripción personal se administra por separado.'},
+   {q:'¿Cómo contrato Enterprise Base con cinco empleados?',a:'Abre Planes y entra en «Contratar Enterprise Base». Inicia sesión, escribe el nombre de tu empresa, selecciona Enterprise Base y al menos cinco usuarios totales, acepta el cobro y las condiciones y continúa a Stripe. Los módulos premium se solicitan por separado y no se activan con esta compra.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Mis equipos › «Contratar usuarios» (seats).','Elige los usuarios totales y revisa la estimación.','Acepta el cobro mensual y confirma; consulta tu factura en Stripe.']},
@@ -165,7 +166,6 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo filtro el tablero?',a:'Elige tus filtros y pulsa «Aplicar filtros». Los cortes desactualizados se marcan como tales.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]},
-
  {slug:'administrar-contratos-laborales',audience:'administrador',title:'Cómo registrar contratos y condiciones laborales de empleados',
   summary:'Registra contratos por empleado, fechas, tipos y documentos privados; consulta quién puede descargarlos.',
   keywords:['contratos laborales','contrato empleado','contrato de trabajo','contrato por tiempo determinado','fecha de inicio del contrato','adjuntar contrato','expediente laboral','versiones de condiciones','documento contractual'],
@@ -180,5 +180,18 @@ export const adminGuides:UsageGuide[]=[
   sections:[
    {heading:'Registrar el expediente',steps:['Abre la organización y el perfil de la persona.','Entra a «Contratos» y pulsa «Registrar nuevo contrato».','Elige puesto, tipo, fechas y condiciones, y pulsa «Crear contrato y primera versión».','En el contrato registrado abre «Adjuntar contrato firmado o anexo» para subir PDF o DOCX.']},
    {heading:'Historial, privacidad y límites',paragraphs:['«Promover o actualizar condiciones» crea una nueva versión con fecha efectiva y conserva las anteriores; adjuntar un documento no lo firma digitalmente ni acredita cumplimiento laboral.','Los documentos de RR. HH. se descargan solo por el empleado o la administración autorizada. Para acuses y firmas simples de otros documentos existe un flujo distinto en el archivero general; no debe confundirse con e.firma o firma laboral certificada.','La fecha inicial de ingreso requiere revisión antes de modificar fichajes, saldos, turnos o documentos históricos; no se deben sobrescribir datos sin conciliación.']}
-  ]}
- ];
+  ]},
+ {slug:'seguimiento-de-prospectos-por-correo',audience:'administrador',title:'Cómo avanza el pipeline de prospectos después de un correo',
+  summary:'Distingue un envío confirmado de una respuesta humana y consulta el avance comercial sin confundir entrega con contacto.',
+  keywords:['pipeline de prospectos','intentando contactar','contactado','correo enviado','respuesta humana','Harkat','Centro de comunicaciones','siguiente prospecto','presentación comercial con dossier','envío automático individual'],
+  faqs:[
+   {q:'¿Cómo cambia el pipeline después de enviar un correo a un prospecto?',a:'Con la integración habilitada, un envío confirmado por el proveedor cambia Prospecto a Intentando contactar. Preparar o encolar un correo no cambia la etapa. Los fallos no marcan Perdido y las etapas avanzadas, pausas y cierres se conservan.'},
+   {q:'¿Cuándo pasa un prospecto a Contactado?',a:'Cuando el lector de correo autorizado verifica una respuesta humana del mismo remitente e hilo. Un correo entregado, abierto o con un clic no basta para marcar Contactado.'},
+   {q:'¿Por qué el botón Enviar al siguiente prospecto no envía y dónde veo el motivo?',a:'El recuadro Enviar presentación con dossier comprueba contactos, permisos, país/idioma y configuración antes de habilitar el botón. El motivo y los contadores se ven dentro del mismo recuadro. Usa Registrar permisos reales, Confirmar país e idioma y Volver a comprobar para resolver datos pendientes. Durante un intento muestra Comprobando y enviando; después muestra el resultado allí, sin saltarlo fuera de la pantalla. No inventa correos ni confirma permisos por pulsar.'},
+   {q:'¿Cómo envío la presentación comercial con dossier a un solo prospecto?',a:'En la ficha de Harkat selecciona el correo y pulsa Enviar presentación comercial con dossier. Ver presentación y dossier permite revisar sin enviar. Si esa empresa no tiene correo, los botones quedan visibles deshabilitados: usa Enviar al siguiente prospecto, arriba de Harkat, para que seleccione otro contacto habilitado.'},
+   {q:'¿Cómo envío al siguiente prospecto sin elegir manualmente empresa y contacto?',a:'El propietario revisa la comprobación arriba de Harkat y, si está habilitado, pulsa Enviar al siguiente prospecto. Elige un contacto con correo, permiso e idioma español registrados y envía la plantilla aprobada, siete imágenes y dossier, uno por clic. Omite pausas, bajas y reservas anteriores. El resultado aparece junto al botón. Si falta algún dato, lo explica y no envía. También se conserva la elección manual en la ficha.'},
+   {q:'¿Dónde reviso la trazabilidad del cambio de etapa?',a:'El propietario de Garciloga consulta Harkat, su pipeline y las actividades de la cuenta. La actividad indica la etapa anterior, la nueva y la evidencia de envío o respuesta; el Centro de comunicaciones es privado del propietario.'}
+  ],
+  sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]}
+
+];

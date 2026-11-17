@@ -4,12 +4,21 @@
  * catalogue never grants access, activates a feature flag or implies that a plan includes it:
  * availability depends on plan, organization configuration and permissions.
  */
-export const PUBLIC_SUITE_DATE = '2026-11-04';
+export const PUBLIC_SUITE_DATE = '2026-11-16';
 
 export type SuiteModule = {name: string; detail: string; route: string};
 export type SuiteSolution = {id: string; audience: string; title: string; benefit: string; modules: SuiteModule[]};
 
+export const WORKFORCE_AVAILABLE = [
+  {name: 'Asistencia y horarios', detail: 'Registra entradas, salidas y pausas, consulta el historial y organiza turnos según la configuración y los permisos de tu empresa.', route: '/asistencia'},
+  {name: 'Ausencias y vacaciones', detail: 'Solicita días, consulta saldos y sigue las aprobaciones conforme a las políticas asignadas por tu organización.', route: '/time-off'},
+  {name: 'Archivero de documentos', detail: 'Organiza documentos privados por persona y carpeta. Cada persona consulta sus archivos y los publicados para ella; los responsables gestionan su alcance autorizado.', route: '/documentos'},
+  {name: 'Acuse y firma simple', detail: 'Solicita lectura o firma simple sobre una versión concreta y conserva su comprobante. Cada titular confirma desde su propia sesión.', route: '/documentos/firmas'},
+  {name: 'Incorporación y salida', detail: 'Da seguimiento a checklists de onboarding y offboarding, responsables y tareas pendientes. El checklist de salida no cancela por sí solo licencias ni pagos.', route: '/offboarding'},
+] as const;
+
 export const SUITE_SOLUTIONS: SuiteSolution[] = [
+  {id: 'workforce', audience: 'Empleados, líderes y administración', title: 'Operación de personas', benefit: 'Conecta la jornada, las ausencias, los documentos y los procesos de incorporación y salida.', modules: [...WORKFORCE_AVAILABLE]},
   {id: 'academia', audience: 'Personas y empresas', title: 'Academia por puesto', benefit: 'Desarrolla competencias conectadas con las responsabilidades reales de cada función.', modules: [
     {name: 'Programas por puesto', detail: 'Nueve programas publicados con niveles, lecciones, evaluaciones y proyectos integradores.', route: '/programas'},
     {name: 'Práctica y casos semanales', detail: 'Ejercicios, casos y repaso espaciado para aplicar lo aprendido.', route: '/practicar'},
@@ -29,7 +38,7 @@ export const SUITE_SOLUTIONS: SuiteSolution[] = [
   ]},
   {id: 'desarrollo', audience: 'Equipos y empresas', title: 'Suite de desarrollo', benefit: 'Conecta la formación con el acompañamiento cotidiano de personas y equipos.', modules: [
     {name: 'Plan de 90 días', detail: 'Objetivos, check-ins semanales y replanificación con historial.', route: '/plan-90'},
-    {name: 'Conversaciones 1:1 y mentoría', detail: 'Sesiones, recordatorios y emparejamiento de mentores.', route: '/one-on-one'},
+    {name: 'Conversaciones 1:1 y mentoría', detail: 'Sesiones, recordatorios y mentorías acordadas entre participantes.', route: '/one-on-one'},
     {name: 'Academia corporativa', detail: 'Cursos propios de la empresa, asignaciones por equipo y playbooks.', route: '/teams'},
     {name: 'Campañas y proyectos corporativos', detail: 'Campañas de formación programadas y reportes de impacto.', route: '/suite-desarrollo'},
   ]},
@@ -50,8 +59,7 @@ export const SUITE_SOLUTIONS: SuiteSolution[] = [
   ]},
   {id: 'soporte', audience: 'Todos', title: 'Acompañamiento y movilidad', benefit: 'Aprende donde estés y resuelve dudas con ayuda verificada.', modules: [
     {name: 'Nara, asistente de soporte', detail: 'Respuestas sobre temas verificados y preparación de tickets.', route: '/nara'},
-    {name: 'Tutor de aprendizaje', detail: 'Acompañamiento contextual sujeto a plan y presupuesto de uso.', route: '/tutor'},
-    {name: 'App web instalable', detail: 'Versión instalable desde Chrome para Android; tiendas aún no disponibles.', route: '/descargas'},
+    {name: 'Web y Android beta', detail: 'Usa la web adaptable o instálala desde el navegador. También puedes probar la APK beta Android 1.3.0 con firma de desarrollo.', route: '/descargas'},
   ]},
 ];
 
@@ -62,6 +70,7 @@ export const SUITE_AUDIENCES = [
 ] as const;
 
 export const SUITE_PRODUCTS = [
+  {name: 'Garciloga Workforce', tag: 'Operación de personas', detail: 'Asistencia, horarios, ausencias, documentos, acuse y firma simple, incorporación y salida según acceso.', href: '/soluciones#workforce'},
   {name: 'Garciloga Academy', tag: 'Formación', detail: 'Programas por puesto, práctica, evaluaciones, proyectos y certificados.', href: '/programas'},
   {name: 'Garciloga Prisma', tag: 'Decisiones', detail: 'Árboles de decisiones, simulador de situaciones y evolución por temporadas.', href: '/experiencia'},
   {name: 'Skills Intelligence', tag: 'Habilidades', detail: 'Competencias, evidencias, Radar profesional, pasaporte y SkillProof.', href: '/overview#habilidades'},

@@ -123,5 +123,15 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Qué hago si la Analítica dice que los datos no están disponibles?',a:'Si ves «Los datos empresariales autorizados no están disponibles» o «No fue posible consultar la información personal», vuelve a intentar más tarde o abre un ticket en Soporte.'},
    {q:'¿La Analítica incluye datos de Prisma en las competencias?',a:'No: las competencias con evidencia usan el modelo canónico y no incluyen Prisma.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Analítica.','Elige la sección y aplica filtros de alcance.']}]}
+  sections:[{heading:'Pasos',steps:['Abre Analítica.','Elige la sección y aplica filtros de alcance.']}]},
+ {slug:'simulaciones-compartidas-prisma',audience:'lider',title:'Cómo ver las simulaciones Prisma que comparte mi equipo',
+  summary:'Revisa cómo terminaron las simulaciones que cada persona decidió compartir contigo, su punto de no retorno y las competencias que practicó.',
+  keywords:['simulaciones compartidas','prisma','simulador','resultados del simulador','resultados del equipo','compartir resultados','punto de no retorno','líder','equipo'],
+  faqs:[
+   {q:'¿Dónde veo los resultados del simulador Prisma de las personas de mi equipo?',a:'En la página de tu equipo pulsa «Simulaciones compartidas · Prisma». Verás un resumen del equipo y, por persona, cada simulación compartida.'},
+   {q:'¿Por qué no aparece la simulación de una persona de mi equipo?',a:'Solo aparecen simulaciones terminadas que la persona compartió con tu organización y que puedes ver por jerarquía, o porque eres owner o admin. Si deja de compartir, desaparece.'},
+   {q:'¿Qué veo de cada simulación compartida?',a:'El escenario y el puesto, cómo terminó, el punto de no retorno, la industria, la dificultad, la situación de la industria y las competencias practicadas. No ves cada respuesta.'},
+   {q:'¿Las simulaciones compartidas sirven para evaluar el desempeño?',a:'No. Son práctica: sirven para conversar sobre decisiones y no cuentan como evidencia de competencia. Cada consulta queda registrada.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre la página de tu equipo.','Pulsa «Simulaciones compartidas · Prisma».','Revisa el resumen del equipo y las simulaciones de cada persona.']}]}
 ];

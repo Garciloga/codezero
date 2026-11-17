@@ -54,11 +54,11 @@
   "teams": "invitar-personas",
   "technical-addon": "complemento-tecnico",
   "time-off": "pedir-vacaciones",
-  "weekly-cases": "casos-semanales"
+  "weekly-cases": "casos-semanales",
+  "admin": "seguimiento-de-prospectos-por-correo"
  },
  "exempt": {
   "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",
-  "admin": "Back-office del propietario de Garciloga; no es una pantalla de personas usuarias.",
   "beta": "Programa beta por invitación; sus instrucciones llegan con la invitación.",
   "business": "Business Operations e Inteligencia empresarial están apagados en producción salvo con GARCILOGA_BUSINESS_OPERATIONS_ENABLED / GARCILOGA_BUSINESS_INTELLIGENCE_ENABLED. No se publica guía de una función no lanzada; escribirla al habilitarlos y moverla a guided.",
   "courses": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_PUBLISHED_COURSES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
@@ -164,6 +164,7 @@
   "ruta": {
    "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
   },
+  "simulador-prisma": "simulador-prisma",
   "soluciones": {
    "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
   },

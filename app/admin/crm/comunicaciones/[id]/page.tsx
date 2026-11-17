@@ -108,6 +108,11 @@ export default async function HarkatDraft({params,searchParams}:Params){
   {saveResult==='resume'&&<p className="crm-card" role="status">Campaña reanudada. El motor solo operará si está activado y el destinatario sigue siendo elegible.</p>}
   {saveResult==='pause_failed'&&<p className="crm-card" role="alert">No se pudo modificar la pausa. Revisa los permisos y el estado de la campaña.</p>}
   {saveResult==='queued'&&<p className="crm-card" role="status">Campaña programada en la cola, sin confirmación de envíos. Los envíos reales requieren otra activación independiente.</p>}
+  {saveResult==='commercial_preview'&&<p className="crm-card" role="status">Esta es la presentación aprobada con sus imágenes y dossier. No se ha enviado. Vuelve a la ficha del prospecto para pulsar Enviar.</p>}
+  {saveResult==='commercial_accepted'&&<p className="crm-card" role="status">El proveedor confirmó la aceptación del correo individual. Consulta la etapa en Harkat; la aceptación aún no confirma entrega ni respuesta.</p>}
+  {saveResult==='commercial_existing'&&<p className="crm-card" role="status">Ya existe un envío de esta plantilla para este contacto. Se conserva su estado y no se crea otra copia.</p>}
+  {saveResult==='commercial_uncertain'&&<p className="crm-card" role="alert">El resultado del proveedor es incierto. No reenvíes: hay que conciliar el recibo primero.</p>}
+  {saveResult==='commercial_queued'&&<p className="crm-card" role="status">Solicitud registrada. Todavía no hay confirmación de envío: revisa los trabajos y la cuota disponible. Se conserva el envío para el ejecutor autorizado.</p>}
   {saveResult==='queue_failed'&&<p className="crm-card" role="alert">No se pudo programar la campaña. Revisa los destinatarios y su estado actual.</p>}
   {saveResult==='invalid_schedule'&&<p className="crm-card" role="alert">La fecha programada no es válida. Utiliza la hora de Ciudad de México.</p>}
   {saveResult==='prepared'&&<p className="crm-card" role="status">Audiencia preparada y congelada. No se ha enviado ningún correo.</p>}

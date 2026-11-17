@@ -524,3 +524,98 @@ La disponibilidad de Resend y la presencia de sus variables no
 demuestran la coincidencia de la clave de servicio con QA.
 Un fallo de credencial o sesión debe detener la prueba, no
 enviar por otro entorno.
+
+## Pipeline ligado a evidencia · 16 noviembre 2026
+
+Decisión del propietario: **enviado confirmado → Intentando contactar;
+respuesta humana verificada → Contactado**. Preparación, cola, aceptación
+incierta, fallo, apertura o entrega por sí sola no prueban una respuesta.
+No se retroceden etapas avanzadas, pausadas, archivadas, ganadas o perdidas.
+
+Migración aplicada en producción con autorización expresa el 17 noviembre 2026:
+`20261117002240_harkat_email_pipeline.sql`. El trigger transaccional procesa
+la aceptación confirmada o recibos autenticados `sent`/`delivered` hacia
+`contacting`, nunca hacia `contacted`. Registra una actividad y evidencia
+privada, deduplicada por trabajo y tipo de evento; no recorre ni modifica
+prospectos históricos durante la migración.
+
+La respuesta exige remitente exacto del destinatario original,
+`In-Reply-To` igual al RFC Message-ID real registrado del proveedor,
+buzón corporativo correcto, fecha posterior al trabajo, autenticación del
+remitente verificada y mensaje no automático. No se guarda asunto/cuerpo,
+no se ejecutan instrucciones del correo y no se correlaciona por asunto.
+Solo backend service_role puede registrar la evidencia. El ID RFC se lee
+por GET del proveedor después de la aceptación; nunca se inventa ni se
+supone igual a su ID de API. Un fallo de esa lectura no reenvía el mensaje.
+
+**Puertos separados y apagados por defecto:**
+- `HARKAT_PIPELINE_SYNC_ENABLED=1`: reconciliación de hasta tres IDs RFC por
+  pasada del despachador, solo campañas marketing/prospects, sin nuevos envíos por esa reconciliación. Se priorizan los trabajos más antiguos y un lote necesita varias pasadas; las lecturas fallidas quedan pendientes para diagnóstico, nunca se interpretan como respuestas. Si la credencial de envío no permite consultas, configurar una credencial de lectura autorizada en HARKAT_RESEND_READ_API_KEY; no ampliar permisos ni cambiar claves automáticamente.
+- `HARKAT_REPLY_INGEST_ENABLED=1`: permite al worker de recepción invocar
+  POST `/api/internal/harkat-delivery` con `action:record_reply`.
+- `HARKAT_REPLY_INGEST_SECRET`: credencial propia, distinta del secreto del
+  despachador. Guardar en el servidor; nunca en navegador, repositorio o chat.
+- El despachador conserva su autorización y banderas originales. La nueva
+  credencial de recepción no puede despachar campañas.
+
+El cuerpo de recepción contiene solo `reply` con `source:zoho`,
+`sender_authenticated:true`, `automatic:false`, `mailbox`, `message_id`,
+`in_reply_to`, `from` y `received_at`. Estas afirmaciones las debe derivar
+un conector backend autenticado de Zoho de evidencia de transporte y correo,
+no de JSON del navegador ni del texto del mensaje. El endpoint no descarga
+ni interpreta cuerpos. Respuestas automáticas/DSN/OOO y remitentes no
+verificados deben excluirse antes de llamar al puerto; las no correlacionadas
+quedan sin avance y necesitan conciliación, no una asociación aproximada.
+
+**Pendiente operativo explícito:** no hay lector OAuth/worker Zoho instalado
+por este cambio. Debe conectarse al buzón existente y obtener metadatos
+verificados; no se modifica MX ni se sustituye Zoho por otro proveedor.
+La migración está instalada: trigger activo, RLS y permisos service_role verificados, sin trabajos ni eventos previos. El avance tras envío queda instalado en la base; el avance tras respuesta no está operativo hasta conectar ese lector y validar el ciclo real. No se han enviado pruebas ni correos a prospectos. El propietario autorizó merge, migración y despliegue mediante «Hazlo». El identificador de la migración es el asignado por Supabase, alineado con el archivo del repositorio; no se alteró el historial remoto.
+
+## Presentación comercial individual con dossier
+
+El propietario abre Harkat → Cuentas → detalle de un prospecto activo.
+«Ver presentación y dossier» guarda/reutiliza una vista previa privada, sin cola ni envío.
+«Enviar presentación comercial con dossier» dirige la plantilla aprobada a un solo contacto seleccionado.
+Incluye siete imágenes CID y el PDF comercial original; se comprueba SHA-256 de los ocho archivos.
+La plantilla empaquetada vive en `assets/harkat-commercial`, fuera de `public`, y se incluye exclusivamente en el trazado de la ruta privada.
+No se crea una página o dossier adicional. Se conserva la versión aprobada
+`de517720b9e0600aeeaaca44270fb0946f717c9f9ca0dc1e3a1613c66b69af50`.
+Los CID se separan por versión y correo para respetar la unicidad global existente sin cambiar el contenido visible.
+
+La preparación y la cola de exactamente un destinatario son transaccionales y revalidan consentimiento, bajas, archivo, idioma español y pertenencia del contacto.
+La reserva privada por versión/correo impide duplicados entre clics, cuentas y reintentos.
+La reclamación inmediata se limita al trabajo de esa campaña, con la misma cuota diaria del motor existente; no despacha otros prospectos por ese clic.
+El cron existente puede procesar trabajos pendientes autorizados, sujeto a los mismos controles.
+Pausa o baja posteriores a la vista previa bloquean la salida.
+No se reintentan automáticamente resultados inciertos; se muestra su estado existente.
+
+El correo aceptado por Resend puede avanzar a Intentando contactar mediante el trigger instalado.
+Aceptación, entrega y respuesta se muestran separadamente. Zoho sigue sin lector conectado; Contactado por respuesta no está operativo.
+Publicar el botón no constituye una orden de enviar a prospectos: la acción expresa del propietario en cada ficha autoriza ese destinatario.
+
+Migración del botón: `20261117051847_harkat_commercial_template.sql`, aplicada en producción con autorización expresa «Fusiona y despliegalo». Se usa el número asignado por Supabase; no se altera historial remoto. RLS y permisos de las RPC verificados, con cero campañas/trabajos al instalar. El despliegue no envía correos por sí solo. La recuperación de hilos sigue apagada y Zoho sin conexión; el trigger de envío confirmado no depende de esa bandera.
+
+## Corrección del acceso al envío · 17 noviembre 2026
+
+Publicado mediante PR #728: el control «Enviar al siguiente prospecto» se muestra en la parte superior de Harkat para el propietario, incluso sin seleccionar una ficha. El POST `send_next` selecciona un único prospecto/contacto de la audiencia completa con permiso comercial e idioma español, excluye pausas y reservas de la versión/serie, y reutiliza el envío individual existente. No inicia un envío desde una visita GET ni crea una programación.
+
+Cada formulario lleva un identificador de solicitud y fecha UTC. El rate limit transaccional permite una ejecución de ese identificador por día y se rechazan formularios de días anteriores: repetir el POST no selecciona una segunda persona. Se conservan la reserva por versión/correo y la reclamación limitada a esa campaña. No hay SQL nuevo ni cambios de credenciales.
+
+Si no hay contacto o permiso, se muestra un resultado específico y accesos a contactos, permisos, idiomas e historial. El formulario de una ficha sin correo conserva sus botones visibles deshabilitados y dirige al control superior. Nunca se inventan correos, consentimiento o idiomas.
+
+Consulta de solo lectura al conector Apollo el 17 noviembre: cero contactos guardados, `total_entries=0`. Esto no prueba ausencia de contactos en todo Harkat; sí impide asumir que las fichas de empresas importadas desde Apollo aporten correos. No se hizo enriquecimiento, compra de créditos, sincronización externa ni envío. La publicación del cambio debe distinguirse de tener una audiencia habilitada con datos reales.
+
+## Diagnóstico visible del intento de envío · 17 noviembre 2026
+
+El propietario reportó 15 clics sin resultado visible. El código anterior colocaba el aviso antes del recuadro, pero la redirección saltaba a `#envio-comercial`, pudiendo dejar el aviso fuera de la vista. No existían eventos de resultado en los logs de esa ruta; por tanto no se atribuye una causa exacta a cada clic histórico.
+
+La inspección de metadatos de producción mediante `list_tables` reportó 2,362 cuentas, 1,102 filas de contactos, 0 preferencias comerciales, 0 registros de país/idioma y 0 campañas/trabajos. Las filas de contactos no equivalen a correos válidos, idioma o permiso; tampoco el resultado previo de Apollo permitía inferir que Harkat estuviera vacío. No se ejecutó SQL remoto ni se modificaron registros para diagnosticar.
+
+Ahora la visita del propietario hace una comprobación de solo lectura antes de habilitar el envío. El panel muestra correos únicos revisados, permisos faltantes y empresas con país/idioma, junto al motivo y los enlaces existentes para completar datos. Una comprobación incompleta o fallida no habilita la acción. Visitar, refrescar y volver a comprobar no reservan ni envían mensajes.
+
+El POST mantiene el formato de formulario y la redirección para clientes sin JavaScript. Para el componente interactivo devuelve JSON privado sin caché: estado, campaña si existe, diagnóstico y un nuevo identificador de solicitud. El resultado se anuncia y se hace visible dentro del mismo panel, con estado pendiente y exclusión de clics simultáneos. Una respuesta perdida o incierta bloquea nuevos intentos hasta revisar el historial; se conserva la protección del servidor frente a POST repetidos. No se reintenta el proveedor desde el navegador.
+
+Los logs registran códigos de resultado, referencias UUID y causas de configuración por categoría; no registran emails, cuerpo, evidencia de consentimiento ni secretos. El envío requiere la credencial dedicada en producción, como el worker existente. No se activan flags ni se marcan permisos o idiomas automáticamente.
+
+QA local reproducible: `node scripts/qa-harkat-commercial-feedback.mjs`. Usa el componente real en un servidor de loopback con respuestas sintéticas, sin sesión de aplicación, proveedor o DB remota. Cubre bloqueo previo, resultado dentro del viewport móvil, solicitud pendiente, repetición, aceptación simulada y enlace de campaña, pérdida de respuesta y sesión caducada. No constituye una E2E autenticada con correo real.

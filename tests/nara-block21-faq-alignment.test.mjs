@@ -13,11 +13,11 @@ const regression=load('usage-guide-questions.json');
 test('local 1000-question bank has exactly 14 explicitly matched FAQ texts, not 14 certifications',()=>{
  assert.equal(bank.cases.length,1000);
  assert.equal(audit.totalBank,1000);
- assert.equal(usageGuides.length,63);
+ assert.equal(usageGuides.length,66); // block 23: +3 guides merged from main
  assert.equal(audit.guideCount,63);
- assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),302);
+ assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),320); // block 23: 302 + 18 FAQ merged from main
  assert.equal(audit.faqCount,302);
- assert.equal(regression.cases.length,146);
+ assert.equal(regression.cases.length,158); // block 23: +12 regression cases merged from main
  assert.equal(audit.regressionCaseCount,146);
  assert.equal(audit.bankQuestionsWithExactFaq,14);
  assert.equal(audit.otherBankQuestionsNotExactFaq,986);
@@ -26,7 +26,7 @@ test('local 1000-question bank has exactly 14 explicitly matched FAQ texts, not 
  assert.equal(audit.runtimeRetrievalRun,false);
  assert.equal(audit.semanticQualityReviewed,false);
  const faqByQuestion=new Map(usageGuides.flatMap(g=>g.faqs.map(f=>[normalizeText(f.q),g.slug])));
- assert.equal(faqByQuestion.size,audit.faqCount,'duplicate authored FAQ');
+ assert.equal(faqByQuestion.size,usageGuides.reduce((n,g)=>n+g.faqs.length,0),'duplicate authored FAQ');
  const matched=bank.cases.flatMap(c=>faqByQuestion.has(normalizeText(c.question))?[{id:c.id,slug:faqByQuestion.get(normalizeText(c.question))}]:[]);
  assert.deepEqual(matched,audit.rows.map(r=>({id:r.id,slug:r.guideSlug})));
  assert.deepEqual(matched.map(r=>r.id),[161,221,222,223,224,227,235,243,245,905,908,915,917,920]);
