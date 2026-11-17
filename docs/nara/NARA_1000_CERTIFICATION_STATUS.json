@@ -130,8 +130,8 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 19,
-  "latestEvidenceCommitState": "Block19 document/role source audits and two FAQ drafts saved to draft PR; no Node suite, HTTP verification, tenant QA, independent certification or production actions.",
+  "latestEvidenceBlock": 20,
+  "latestEvidenceCommitState": "Block20 13 remaining P0 security source reviews completed and 4 conditional privacy FAQs drafted; 76/76 P0 have preliminary code/policy triage, 0 formal QA certifications. Node/HTTP/tenant security tests not run.",
   "httpSpotCheckBlock15": {
     "requestedUrls": [
       "https://garciloga.com/sitemap.xml",
@@ -180,11 +180,16 @@
     "currentCoverageSnapshot": "STALE_AFTER_2_FAQ_DRAFTS",
     "nextAction": "Re-run exact 1000-question coverage and baseline tests after guide edits; no success assumptions.",
     "aggregateUniqueCodeInspectedAfterHrAudit": 31,
-    "aggregateP0StillWithoutSpecificCodeReview": 13,
+    "aggregateP0StillWithoutSpecificCodeReview": 0,
     "aggregateReason": "Conservatively count IDs in block17 12 code-supported, block18 20 contract, block19 18 document and 19 role reports: 63 unique P0 IDs. Other 13 security/privacidad P0 remain.",
     "aggregateUniqueCodeInspectedAfterBlock19": 63,
     "block19Anchors": 266,
-    "block19AllAnchorsMatched": true
+    "block19AllAnchorsMatched": true,
+    "aggregateUniqueCodeInspectedAfterBlock20": 76,
+    "aggregateSourceInspectionCoveragePct": 100,
+    "coverageInterpretation": "76/76 P0 have a code/public-policy source inspection or a documented lack of proof; 0/76 are independently approved, runtime-validated or security-certified.",
+    "block20SourceAnchors": 139,
+    "block20AllAnchorsMatched": true
   },
   "sourceCountsSnapshotAsOfPreviousEvaluation": {
     "sourceCandidates": 32,
@@ -200,7 +205,11 @@
       227,
       235,
       243,
-      245
+      245,
+      908,
+      915,
+      917,
+      920
     ]
   },
   "p0HrContractsAudit": {
@@ -253,6 +262,36 @@
     "newFaqIds": [],
     "nodeSuiteStatus": "NOT_RUN",
     "publicGuideVerified": false,
+    "independentCertifications": 0
+  },
+  "p0SecurityRemaining13Audit": {
+    "path": "docs/nara/NARA_P0_SECURITY_REMAINING13_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-security-remaining13-source-audit.test.mjs",
+    "total": 13,
+    "documentedPaths": 3,
+    "limitedOrDistinct": 7,
+    "notConfirmed": 3,
+    "notConfirmedIds": [
+      904,
+      913,
+      914
+    ],
+    "sourceAnchors": 139,
+    "matchedSourceAnchors": 139,
+    "addedFaqIds": [
+      908,
+      915,
+      917,
+      920
+    ],
+    "newRegressionCases": 4,
+    "sourceInspection": "139/139 exact source line and Git blob SHA matches via connector, not tests or a runtime security assessment.",
+    "nodeSuiteStatus": "NOT_RUN",
+    "authenticatedBrowserTests": "NOT_RUN",
+    "dataResidencyAudit": "NOT_RUN",
+    "backupRestoreDrill": "NOT_RUN",
+    "tlsTransportAudit": "NOT_RUN",
+    "livePublicGuideVerified": false,
     "independentCertifications": 0
   }
 }
