@@ -8,6 +8,7 @@ import {
   type Action, type ArchetypeKey, type Carry, type DifficultyKey, type GameState, type IndicatorKey, type Locale, type Scenario, type WorldVar,
 } from '../../../lib/prisma-engine-v2/index.ts';
 import type {AttemptView} from '../../../lib/prisma-engine-v2/attempts.ts';
+import ShareWithTeam from './share-team';
 import styles from './simulator.module.css';
 
 const COPY = {
@@ -251,6 +252,7 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
           <h3>{c.competencies}</h3>
           <ul className={styles.tags}>{report.competencies.map(x => <li key={x.key}>{x.label} ×{x.count}</li>)}</ul>
           <p className={styles.help}>{c.simulation} <Link prefetch={false} href="/competencies">{c.skills}</Link></p>
+          {game.attempt && <ShareWithTeam attemptId={game.attempt.id} locale={locale}/>}
           <div className={styles.actions}>
             <button type="button" className={styles.primary} onClick={onAgain}>{c.again}</button>
             {s.chainsTo?.map(id => <button type="button" key={id} className={styles.chip} onClick={() => onNext(id)}>{c.next}: {L(scenarioById(id)!.title)}</button>)}

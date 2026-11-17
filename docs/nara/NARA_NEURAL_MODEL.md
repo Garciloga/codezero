@@ -210,3 +210,10 @@ La guía `simulador-prisma` sumó una pregunta sobre situaciones de industria. C
 reentrenado y evaluado antes de reemplazar `ranker-v1.json`: 71/71 no vistas, 142/142
 de regresión, 0 regresiones y 0 fallas de seguridad. Pesos: `86389f0638668ed46a0577a845812ffef86bdce1110421b94fb28b4aebc24586`.
 `productionApproved`, `autoPublish` y `privateData` siguen en `false`.
+
+## Simulaciones compartidas con el equipo (2026-11-17)
+
+Nueva guía `simulaciones-compartidas-prisma` (líderes) y compartir en `simulador-prisma`.
+Candidato reentrenado y evaluado antes de reemplazar `ranker-v1.json`: 73/73 no vistas,
+145/145 de regresión, 0 regresiones y 0 fallas de seguridad. Pesos: `fa257cd7ddcd6a294659178539d2140c4da11730ad47519d17253049250a2ca1`.
+`productionApproved`, `autoPublish` y `privateData` siguen en `false`.
