@@ -22,6 +22,7 @@ test('1000-question routing drift requires explicit review, never an accidental 
   {id:292,categoryId:15,ruleId:'who-approves-attendance-correction'},
   {id:381,categoryId:20,ruleId:'how-request-overtime-authorisation'},
   {id:385,categoryId:20,ruleId:'who-approves-or-rejects-overtime'},
+  {id:511,categoryId:26,ruleId:'time-off-policy-with-or-without-accrual-balance'},
   {id:941,categoryId:48,ruleId:'upgrade-free-organization-to-paid-plan'}
  ]);
 });
