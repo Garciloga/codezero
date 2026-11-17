@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "questionId": 651,
+  "question": "¿Puedo evaluar una habilidad mediante una actividad práctica?",
+  "sourceGuideUrl": "https://garciloga.com/guias/practica-guiada",
+  "reviewState": "NEEDS_SEMANTIC_PRODUCT_REVIEW",
+  "isCandidate": true,
+  "staticTraceApproved": false,
+  "independentlyCertified": false,
+  "problem": "La guía menciona actividades evaluadas de la ruta, pero las pantallas de /practice no acreditan habilidades ni sustituyen evaluaciones del curso. Se necesita un enlace concreto a flujo de evaluación oficial y verificar sus permisos y efecto sobre perfil de competencias antes de responder que sí.",
+  "directObservations": [
+    {
+      "path": "app/practice/page.tsx",
+      "line": 26,
+      "meaning": "El progreso de práctica es privado y no sustituye evaluaciones del curso."
+    },
+    {
+      "path": "app/components/practice-evidence-review.tsx",
+      "line": 9,
+      "meaning": "El borrador de evidencia no se envía ni se califica."
+    },
+    {
+      "path": "app/components/role-case-practice.tsx",
+      "line": 14,
+      "meaning": "Los casos no modifican avance oficial."
+    },
+    {
+      "path": "app/components/browser-code-practice.tsx",
+      "line": 59,
+      "meaning": "Las ejecuciones no cuentan como examen, avance o diploma."
+    },
+    {
+      "path": "app/components/practice-learning-preview.tsx",
+      "line": 128,
+      "meaning": "Las prácticas no acreditan dominio por sí solas."
+    }
+  ],
+  "nextAction": "Auditar la ruta de evaluaciones oficiales con fuente UI/backend y verificar que una actividad práctica pueda constituir evidencia evaluada; si no, ajustar fuente/routing para abstenerse, sin inventar función.",
+  "prohibitedClaims": [
+    "La práctica guiada acredita competencias",
+    "Todas las prácticas generan evaluación oficial",
+    "Nara certifica esta respuesta"
+  ],
+  "certified": false
+}
