@@ -115,6 +115,7 @@ export const employeeGuides:UsageGuide[]=[
   faqs:[
    {q:'¿Dónde están mis documentos?',a:'En la sección Documentos, dentro de tu carpeta y las carpetas que tu empresa compartió contigo.'},
    {q:'¿Cómo subo un documento?',a:'En Documentos, entra a tu carpeta y usa la opción para subir un archivo. Hay un tamaño máximo por archivo según tu rol.'},
+   {q:'¿Cuál es el tamaño máximo permitido por archivo?',a:'En el archivero de Documentos, el máximo por archivo es 10 MB si sube la propia persona. Los responsables autorizados de equipo y administradores pueden subir hasta 50 MB por archivo. La pantalla muestra el límite de tu rol. Estos límites son del archivero general; el módulo de contratos de RR. HH. tiene un límite independiente.'},
    {q:'¿Dónde está mi contrato?',a:'Si tu empresa lo compartió, está en Documentos, en tu carpeta o en las carpetas compartidas contigo. También puedes ver «Mis contratos laborales» desde tu Perfil.'},
    {q:'¿Cómo descargo un documento o mi contrato?',a:'En Documentos, pulsa «Descargar» junto al documento, incluido tu contrato si tu empresa lo compartió.'},
    {q:'¿Quién puede ver los documentos que subo?',a:'Tu team leader y el administrador de tu empresa pueden ver lo que subes. Solo ellos crean carpetas.'}
