@@ -149,3 +149,32 @@ el último comando debe fallar. No se ha hecho merge ni despliegue.
   **24/24** del challenge de desarrollo y **8/8** controles negativos.
 - QA real de permisos, sitio HTTP, Node CI, doble revisión y aprobación
   independiente siguen pendientes. **0/1,000 certificadas**.
+
+## Bloque 13 — tres trazas estáticas Time Off
+
+Se inspeccionó `app/asistencia/ausencias/policy-configurator.tsx` en la misma rama del PR
+y se registraron tres candidatas aún pendientes de revisión en
+`docs/nara/NARA_TIME_OFF_STATIC_SOURCE_TRACES.json`:
+
+- **#461:** pantalla «Constructor de políticas Time Off», selección de tipo/nombre
+  y creación mediante `/api/v1/leave/policies`.
+- **#476:** opción «Copiar para personalizar» y texto de creación de nueva
+  política que mantiene el historial de la anterior. No se ha auditado el
+  backend ni probado la integridad del libro mayor.
+- **#511:** selector «Cómo se acumula el beneficio», opción
+  `NONE_UNLIMITED` y aviso explícito de que crear una política no concede
+  derechos ni saldos hasta su asignación y contabilización.
+
+Para cada cita se guardaron ruta, SHA de blob, línea y texto literal; el
+nuevo `tests/nara-timeoff-static-source-traces.test.mjs` comprueba esos
+anclajes contra el fichero de código, la pregunta original y la cola canónica.
+**Este test está escrito pero NO EJECUTADO en el checkout completo.**
+
+Ahora hay **10 casos con traza de código estático** (7 previos + 3 nuevos).
+El banco sigue en **32 candidatas + 968 abstenciones, 0/1,000 certificadas**.
+Ninguna traza valida permisos, sesión, tenant, API, contenido publicado,
+revisión humana o disponibilidad en producción. Se intentó abrir
+`/sitemap.xml` y `/guias/politicas-time-off` por herramienta web sin acceso;
+las comprobaciones HTTP públicas continúan en **0/61**, no se interpreta como
+fallo confirmado del sitio. No se han tocado flags ni datos reales, y el PR
+permanece sin merge ni despliegue.
