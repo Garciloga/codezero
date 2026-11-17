@@ -1,5 +1,5 @@
 /**
- * Read-only HTTP audit of the exact 61 authored public guide pages.
+ * Read-only HTTP audit of the exact 63 authored public guide pages.
  * 
  * No user-supplied hosts, auth headers, cookies, redirects, APIs, writes,
  * paid providers or private data. Output is evidence to REVIEW, not a stamp
@@ -14,7 +14,7 @@ export const MAX_SITEMAP_BYTES=5_000_000;
 const guideUrl=guide=>GUIDE_SITE+'/guias/'+guide.slug;
 const normalize=s=>String(s??'').replace(/\s+/gu,' ').trim();
 const exactlyExpected=usageGuides.map(guideUrl);
-if(exactlyExpected.length!==61||new Set(exactlyExpected).size!==61)
+if(exactlyExpected.length!==63||new Set(exactlyExpected).size!==63)
  throw Error('INVALID_PUBLIC_GUIDE_INVENTORY');
 
 async function boundedText(response,maxBytes){
@@ -109,8 +109,8 @@ export async function crawlPublicUsageGuides({
  return {
   schemaVersion:1,siteOrigin:GUIDE_SITE,sitemapUrl,sitemapStatus,
   publicSitemapParsed:!sitemapError,sitemapError,
-  guideCount:usageGuides.length,expectedGuideCount:61,
-  guideUrlsMatch:new Set(pages.map(p=>p.url)).size===61,
+  guideCount:usageGuides.length,expectedGuideCount:63,
+  guideUrlsMatch:new Set(pages.map(p=>p.url)).size===63,
   verifiedPublicGuideCount:pages.filter(p=>p.publicNoAuth).length,
   failures:pages.filter(p=>!p.publicNoAuth).length,
   complete,safeForNaraCert:false,
