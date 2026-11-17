@@ -57,16 +57,26 @@
   "candidateQueue": "docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json",
   "certificationGateRejectsInventedGuideUrls": true,
   "staticCodeSourceInspection": {
-    "codeTraces": 7,
+    "codeTraces": 10,
     "independentCertifications": 0,
     "path": "docs/nara/NARA_7_STATIC_SOURCE_TRACES.json",
-    "verification": "Repository source SHA + literal UI anchor matches only; real permissions/production not tested",
+    "verification": "10 file/line anchors documented against repository blob SHAs. Real UI, permissions, production and independent review NOT verified.",
     "checksRequired": [
       "authenticated_user_flow",
       "tenant_isolation",
       "real_internet_public_guide",
       "independent_human_reviews"
-    ]
+    ],
+    "originalTraceCount": 7,
+    "additionalTimeOffTraceCount": 3,
+    "supplementalPath": "docs/nara/NARA_TIME_OFF_STATIC_SOURCE_TRACES.json",
+    "supplementalTest": "tests/nara-timeoff-static-source-traces.test.mjs",
+    "supplementalIds": [
+      461,
+      476,
+      511
+    ],
+    "nodeSuiteStatus": "NOT_RUN"
   },
   "abstentionQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
   "abstentionReviewLanes": {
@@ -79,5 +89,13 @@
   "abstentionQueueHumanReviewed": 0,
   "knownIncorrectSourcePairs": 87,
   "publicGuideFAQCount": 288,
-  "regressionCases": 135
+  "regressionCases": 135,
+  "publicSpotCheck": {
+    "urls": [
+      "https://garciloga.com/sitemap.xml",
+      "https://garciloga.com/guias/politicas-time-off"
+    ],
+    "result": "UNAVAILABLE_VIA_WEB_TOOL",
+    "conclusion": "No HTTP 200 or published-text assertion possible; verified public guides remain 0/61"
+  }
 }
