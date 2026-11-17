@@ -345,3 +345,63 @@ anterior a estas dos FAQ nuevas**; debe recalcularse con el banco de
 mejoras de recuperación hasta medirlas. Se mantienen **0/1,000
 certificaciones**, sin merge, despliegue, cambios de flags, SQL remoto ni
 Stripe. Estado **NO GO**.
+
+## Bloque 18 — 20 contratos P0, guía verificada contra código
+
+Se revisaron **20/20 preguntas de contratos laborales P0**, utilizando
+`docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json` como línea base. El
+resultado técnico (no humano) es: **10 flujos identificados en código**,
+**8 consultas que combinan flujos distintos o requieren límites
+explícitos**, **2 funcionalidades no confirmadas** (avisos automáticos de
+vencimiento y plantillas reutilizables). Se documentaron **163/163**
+anclajes de fuente coincidentes con líneas y SHA de archivos de la rama,
+mediante lectura aislada del conector; no fue una ejecución Node ni QA
+con usuarios.
+
+El nuevo documento
+`docs/nara/NARA_P0_HR_CONTRACTS_SOURCE_AUDIT.json` presenta el análisis
+individual de #221 a #240 sin aprobar respuestas. Se añadió la prueba
+`tests/nara-p0-hr-contracts-source-audit.test.mjs` (**NO RUN**).
+
+Se creó la guía
+`administrar-contratos-laborales` en
+`lib/usage-guides/admin.ts`, con **seis FAQ** (preguntas #221, #222,
+#223, #224, #227 y #235) y tres casos de regresión en
+`docs/nara/usage-guide-questions.json`. No se ha confirmado que el
+nuevo contenido de la rama esté publicado ni que las preguntas sean
+respondidas con la guía correcta: debe ejecutarse la suite Node y el
+ciclo de consulta del mismo SHA.
+
+Distinciones obligatorias para Nara:
+
+- El **expediente de contratos de RR. HH.** registra tipos, fechas,
+  puesto textual, documentos PDF o DOCX de hasta 10 MB y versiones
+  de condiciones; admite contratos **consecutivos, no superpuestos**.
+- **Propietario y administrador** gestionan contratos; el empleado
+  consulta sus propios contratos; un líder de equipo **no** puede
+  descargar por defecto contratos privados de RR. HH. Solo se observó
+  este límite en código, sin pruebas de pertenencia cruzada.
+- El flujo de **firma electrónica simple** del archivero general no
+  demuestra firma avanzada, e.firma, validez legal automática ni
+  solicitud específica de firma del contrato de RR. HH.
+- Se conservan versiones de condiciones, **no está demostrada** una
+  función de reemplazo con historial del mismo archivo ni una prórroga
+  contractual que actualice su fecha final.
+- Que aparezca **«Finalizado»** por transcurso de la fecha no
+  demuestra un proceso explícito de baja o notificación automática;
+  tampoco se verificaron plantillas o descarga masiva.
+- Corregir la fecha de ingreso puede requerir **conciliación** de
+  historial de asistencia y saldos. No indicar que modifica de
+  inmediato registros históricos.
+
+En todo P0, una guía redactada sin autenticación, aislamiento,
+publicación web, revisión jurídica pertinente y dos personas
+revisoras **sigue siendo un borrador sin certificar**.
+
+Cobertura de inspección P0 acumulada: **31/76 IDs distintos**
+(12 previos + 20 contratos – pregunta #221 repetida), quedan
+**45/76** sin inspección técnica por pregunta. El estado
+**32 candidatas / 968 abstenciones** es un snapshot anterior a
+las nuevas FAQ de los bloques 17 y 18: no atribuir mejoras
+hasta recalcular las 1,000 preguntas. **0/1000 certificadas.**
+Sin merge, despliegue, SQL remoto, Stripe Live ni gastos. **NO GO**.
