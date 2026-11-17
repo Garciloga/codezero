@@ -550,6 +550,14 @@
    "guide": "tablero-ejecutivo-bi"
   },
   {
+   "question": "¿Cómo cambia el pipeline después de enviar un correo a un prospecto?",
+   "guide": "seguimiento-de-prospectos-por-correo"
+  },
+  {
+   "question": "¿Cuándo pasa un prospecto a Contactado?",
+   "guide": "seguimiento-de-prospectos-por-correo"
+  },
+  {
    "question": "¿Qué pasa si se me acaba el tiempo en el simulador Prisma?",
    "guide": "simulador-prisma"
   },
@@ -560,6 +568,10 @@
   {
    "question": "¿Dónde veo el punto de no retorno de mi simulación en Prisma?",
    "guide": "simulador-prisma"
+  },
+  {
+   "question": "¿Cómo envío la presentación comercial con dossier a un solo prospecto?",
+   "guide": "seguimiento-de-prospectos-por-correo"
   }
  ],
  "mustAbstain": [

@@ -524,3 +524,74 @@ La disponibilidad de Resend y la presencia de sus variables no
 demuestran la coincidencia de la clave de servicio con QA.
 Un fallo de credencial o sesión debe detener la prueba, no
 enviar por otro entorno.
+
+## Pipeline ligado a evidencia · 16 noviembre 2026
+
+Decisión del propietario: **enviado confirmado → Intentando contactar;
+respuesta humana verificada → Contactado**. Preparación, cola, aceptación
+incierta, fallo, apertura o entrega por sí sola no prueban una respuesta.
+No se retroceden etapas avanzadas, pausadas, archivadas, ganadas o perdidas.
+
+Migración aplicada en producción con autorización expresa el 17 noviembre 2026:
+`20261117002240_harkat_email_pipeline.sql`. El trigger transaccional procesa
+la aceptación confirmada o recibos autenticados `sent`/`delivered` hacia
+`contacting`, nunca hacia `contacted`. Registra una actividad y evidencia
+privada, deduplicada por trabajo y tipo de evento; no recorre ni modifica
+prospectos históricos durante la migración.
+
+La respuesta exige remitente exacto del destinatario original,
+`In-Reply-To` igual al RFC Message-ID real registrado del proveedor,
+buzón corporativo correcto, fecha posterior al trabajo, autenticación del
+remitente verificada y mensaje no automático. No se guarda asunto/cuerpo,
+no se ejecutan instrucciones del correo y no se correlaciona por asunto.
+Solo backend service_role puede registrar la evidencia. El ID RFC se lee
+por GET del proveedor después de la aceptación; nunca se inventa ni se
+supone igual a su ID de API. Un fallo de esa lectura no reenvía el mensaje.
+
+**Puertos separados y apagados por defecto:**
+- `HARKAT_PIPELINE_SYNC_ENABLED=1`: reconciliación de hasta tres IDs RFC por
+  pasada del despachador, solo campañas marketing/prospects, sin nuevos envíos por esa reconciliación. Se priorizan los trabajos más antiguos y un lote necesita varias pasadas; las lecturas fallidas quedan pendientes para diagnóstico, nunca se interpretan como respuestas. Si la credencial de envío no permite consultas, configurar una credencial de lectura autorizada en HARKAT_RESEND_READ_API_KEY; no ampliar permisos ni cambiar claves automáticamente.
+- `HARKAT_REPLY_INGEST_ENABLED=1`: permite al worker de recepción invocar
+  POST `/api/internal/harkat-delivery` con `action:record_reply`.
+- `HARKAT_REPLY_INGEST_SECRET`: credencial propia, distinta del secreto del
+  despachador. Guardar en el servidor; nunca en navegador, repositorio o chat.
+- El despachador conserva su autorización y banderas originales. La nueva
+  credencial de recepción no puede despachar campañas.
+
+El cuerpo de recepción contiene solo `reply` con `source:zoho`,
+`sender_authenticated:true`, `automatic:false`, `mailbox`, `message_id`,
+`in_reply_to`, `from` y `received_at`. Estas afirmaciones las debe derivar
+un conector backend autenticado de Zoho de evidencia de transporte y correo,
+no de JSON del navegador ni del texto del mensaje. El endpoint no descarga
+ni interpreta cuerpos. Respuestas automáticas/DSN/OOO y remitentes no
+verificados deben excluirse antes de llamar al puerto; las no correlacionadas
+quedan sin avance y necesitan conciliación, no una asociación aproximada.
+
+**Pendiente operativo explícito:** no hay lector OAuth/worker Zoho instalado
+por este cambio. Debe conectarse al buzón existente y obtener metadatos
+verificados; no se modifica MX ni se sustituye Zoho por otro proveedor.
+La migración está instalada: trigger activo, RLS y permisos service_role verificados, sin trabajos ni eventos previos. El avance tras envío queda instalado en la base; el avance tras respuesta no está operativo hasta conectar ese lector y validar el ciclo real. No se han enviado pruebas ni correos a prospectos. El propietario autorizó merge, migración y despliegue mediante «Hazlo». El identificador de la migración es el asignado por Supabase, alineado con el archivo del repositorio; no se alteró el historial remoto.
+
+## Presentación comercial individual con dossier
+
+El propietario abre Harkat → Cuentas → detalle de un prospecto activo.
+«Ver presentación y dossier» guarda/reutiliza una vista previa privada, sin cola ni envío.
+«Enviar presentación comercial con dossier» dirige la plantilla aprobada a un solo contacto seleccionado.
+Incluye siete imágenes CID y el PDF comercial original; se comprueba SHA-256 de los ocho archivos.
+La plantilla empaquetada vive en `assets/harkat-commercial`, fuera de `public`, y se incluye exclusivamente en el trazado de la ruta privada.
+No se crea una página o dossier adicional. Se conserva la versión aprobada
+`de517720b9e0600aeeaaca44270fb0946f717c9f9ca0dc1e3a1613c66b69af50`.
+Los CID se separan por versión y correo para respetar la unicidad global existente sin cambiar el contenido visible.
+
+La preparación y la cola de exactamente un destinatario son transaccionales y revalidan consentimiento, bajas, archivo, idioma español y pertenencia del contacto.
+La reserva privada por versión/correo impide duplicados entre clics, cuentas y reintentos.
+La reclamación inmediata se limita al trabajo de esa campaña, con la misma cuota diaria del motor existente; no despacha otros prospectos por ese clic.
+El cron existente puede procesar trabajos pendientes autorizados, sujeto a los mismos controles.
+Pausa o baja posteriores a la vista previa bloquean la salida.
+No se reintentan automáticamente resultados inciertos; se muestra su estado existente.
+
+El correo aceptado por Resend puede avanzar a Intentando contactar mediante el trigger instalado.
+Aceptación, entrega y respuesta se muestran separadamente. Zoho sigue sin lector conectado; Contactado por respuesta no está operativo.
+Publicar el botón no constituye una orden de enviar a prospectos: la acción expresa del propietario en cada ficha autoriza ese destinatario.
+
+Migración del botón: `20261117051847_harkat_commercial_template.sql`, aplicada en producción con autorización expresa «Fusiona y despliegalo». Se usa el número asignado por Supabase; no se altera historial remoto. RLS y permisos de las RPC verificados, con cero campañas/trabajos al instalar. El despliegue no envía correos por sí solo. La recuperación de hilos sigue apagada y Zoho sin conexión; el trigger de envío confirmado no depende de esa bandera.

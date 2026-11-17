@@ -5,6 +5,7 @@ import {
  HARKAT_FILES_MAX_TOTAL,matchingFileSignature
 } from './communications-email.mjs';
 import {sendApprovedHarkatMessage} from './communications-resend-adapter.mjs';
+import {lookupHarkatOutboundMessageId} from './communications-pipeline.mjs';
 import {harkatUnsubscribeUrl} from './communications-unsubscribe.mjs';
 
 type Job={job_id:string;lease_token:string;recipient_id:string;campaign_id:string};
@@ -14,14 +15,14 @@ type FileRow={
 };
 export type HarkatDispatchResult={
  claimed:number;accepted:number;suppressed:number;rateLimited:number;
- uncertain:number;stale:number;completed:number;reason?:string
+ uncertain:number;stale:number;completed:number;threadLookupPending?:number;reason?:string
 };
 const maxLimit=(s:string|undefined)=>s&&/^\d{1,3}$/.test(s)?Math.min(100,Math.max(1,Number(s))):100;
 
 /** No external mail is sent unless ALL separate deployment switches are set.
  * This function is only reachable from the authenticated server worker.
  */
-export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
+export async function processHarkatEmailBatch(scope?:{campaignId:string;actorId:string}):Promise<HarkatDispatchResult>{
  if(process.env.HARKAT_BULK_SEND_ENABLED!=='1'
   ||process.env.HARKAT_EMAIL_SEND_MODE!=='resend'
   ||process.env.HARKAT_EMAIL_SENDING_APPROVED!=='1'
@@ -32,11 +33,13 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
   throw Error('HARKAT_BULK_SENDING_DISABLED');
  const admin=createAdminSupabase();
  const cap=maxLimit(process.env.HARKAT_BULK_DAILY_LIMIT);
- const {data:claimed,error}=await admin.rpc('harkat_claim_communication_batch',{
-  // Drain an approved campaign in small bounded batches; a single owner
-  // confirmation creates up to 100 jobs, not one oversized network request.
-  p_limit:Math.min(10,cap),p_daily_cap:cap
- });
+ const {data:claimed,error}=scope
+  ?await admin.rpc('harkat_claim_commercial_template_job',{
+   p_campaign:scope.campaignId,p_actor:scope.actorId,p_daily_cap:cap
+  })
+  :await admin.rpc('harkat_claim_communication_batch',{
+   p_limit:Math.min(10,cap),p_daily_cap:cap
+  });
  if(error||!Array.isArray(claimed))throw Error('HARKAT_CLAIM_UNAVAILABLE');
  const result:HarkatDispatchResult={claimed:claimed.length,accepted:0,suppressed:0,rateLimited:0,uncertain:0,stale:0,completed:0};
  for(const job of claimed as Job[]){
@@ -107,6 +110,30 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
   else if(disposition==='suppressed')result.suppressed++;
   else if(disposition==='retry')result.rateLimited++;
   else result.uncertain++;
+ }
+ // Metadata reconciliation is separate from sending. Never re-send an accepted
+ // message because a provider lookup or thread registration failed.
+ if(process.env.HARKAT_PIPELINE_SYNC_ENABLED==='1'){
+  const pending=await admin.from('harkat_communication_delivery_jobs')
+   .select('id,recipient_id,campaign_id,provider_message_id,harkat_communication_campaigns!inner(audience,category)')
+   .eq('harkat_communication_campaigns.audience','prospects')
+   .eq('harkat_communication_campaigns.category','marketing')
+   .or('state.eq.accepted,delivery_state.in.(sent,delivered)')
+   .is('outbound_message_id',null).not('provider_message_id','is',null)
+   .order('created_at',{ascending:true}).limit(3);
+  if(pending.error)result.threadLookupPending=1;
+  for(const row of pending.data??[]){
+   const recipient=await admin.from('harkat_communication_recipients').select('email')
+    .eq('id',row.recipient_id).eq('campaign_id',row.campaign_id).maybeSingle();
+   const messageId=recipient.data?await lookupHarkatOutboundMessageId({
+    providerId:row.provider_message_id!,email:recipient.data.email,
+    key:process.env.HARKAT_RESEND_READ_API_KEY||process.env.HARKAT_RESEND_API_KEY||process.env.RESEND_API_KEY
+   }):null;
+   if(!messageId){result.threadLookupPending=(result.threadLookupPending??0)+1;continue;}
+   const saved=await admin.rpc('harkat_register_outbound_thread',{
+    p_job:row.id,p_provider:row.provider_message_id,p_message:messageId});
+   if(saved.error||saved.data!==true)result.threadLookupPending=(result.threadLookupPending??0)+1;
+  }
  }
  // Complete only campaigns whose EVERY recipient is terminal. Calling
  // this even for an empty batch repairs a previous worker interruption.
