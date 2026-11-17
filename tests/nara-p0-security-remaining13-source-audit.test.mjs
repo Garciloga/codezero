@@ -61,7 +61,7 @@ test('four new FAQs stay grounded in public privacy/trust text and are regressio
    'missing regression '+id);
  }
  assert.ok(guide.includes('no hay un plazo único confirmado'));
- assert.ok(guide.includes('no confirma una región exacta'));
+ assert.ok(guide.includes('No se confirma una región exacta'));
  assert.ok(guide.includes('no se anuncia una certificación ISO'));
  assert.ok(!report.rows.find(x=>x.id===904).guideDraftInPr,'no false TLS guide');
  assert.ok(!report.rows.find(x=>x.id===914).guideDraftInPr,'no false backup guide');
