@@ -32,10 +32,14 @@ test('no unsupported certification or false production state is committed',()=>{
  assert.equal(status.liveGuideHttpVerification,'NOT_AVAILABLE');
  assert.equal(status.independentReviewerRequirement,2);
  assert.equal(status.manualOwnerApprovalRequired,true);
- assert.equal(status.staticCodeSourceInspection.codeTraces,7);
+ assert.equal(status.staticCodeSourceInspection.codeTraces,32);
  assert.equal(status.staticCodeSourceInspection.independentCertifications,0);
  assert.equal(status.staticCodeSourceInspection.path,
   'docs/nara/NARA_7_STATIC_SOURCE_TRACES.json');
+ assert.equal(status.p0PrivacyAbstentionTriage.aggregateUniqueCodeInspectedAfterBlock20,76);
+ assert.equal(status.p0PrivacyAbstentionTriage.aggregateP0StillWithoutSpecificCodeReview,0);
+ assert.equal(status.sourceCountsSnapshotAsOfPreviousEvaluation.mayChangeAfterFaqRerun,true);
+ assert.equal(status.p0SecurityRemaining13Audit.nodeSuiteStatus,'NOT_RUN');
  assert.ok(triage.rows.every(row=>row.reviewed===false&&
   row.factualCorrect===null&&row.humanDecision===null));
 });
