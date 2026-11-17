@@ -556,3 +556,77 @@ snapshot anterior a las FAQ de bloques 17–20
 y requiere reevaluación del banco completo en el
 mismo commit. **NO GO**, sin merge, despliegue,
 SQL remoto, Stripe ni ajustes de permisos.
+
+## Bloque 21 — preevaluación de 1,000 preguntas y reparación de inventario
+
+La rama integra ahora **63 guías públicas definidas en código**,
+**302 preguntas frecuentes** y **146 preguntas de regresión**.
+Inspección fuente del banco completo de **1,000** preguntas:
+**14** preguntas coinciden literalmente (tras normalizar como
+`normalizeText`) con preguntas de FAQ escritas en las guías actuales,
+y **986** no coinciden textualmente. La correspondencia no equivale
+a una respuesta de Nara, a su corrección, ni a certificación:
+no se ha invocado en esta sesión la recuperación
+`siteAnswerTrained` sobre las 1,000 preguntas.
+
+El diagnóstico está en
+`docs/nara/NARA_1000_BLOCK21_EXACT_FAQ_ALIGNMENT.json`
+con ID, fuente y línea por cada coincidencia, SHA de los cinco
+archivos de guías, y cinco indicadores de **NO VERIFICADO**.
+Nuevo test de regresión:
+`tests/nara-block21-faq-alignment.test.mjs` (**NO RUN Node**).
+
+Los IDs con coincidencia exacta son:
+`161, 221, 222, 223, 224, 227, 235, 243, 245, 905, 908, 915,
+917, 920`; no son 14 respuestas certificadas.
+
+Se corrigieron bloqueos de integración originados al añadir las FAQ:
+
+1. La guía `privacidad-y-exportacion-de-datos` había llegado a
+   **10 FAQ**, por encima del límite de 4–7 del test. Se dividió
+   en esa guía con **6 FAQ** y la nueva
+   `privacidad-y-seguridad` con **4**, con fuente y pasos
+   públicos explícitos. Las cuatro regresiones #908, #915,
+   #917, #920 se cambiaron al slug correcto.
+2. El inventario del gate de certificación y del crawler
+   todavía exigía **61** guías después de crear contratos
+   y la nueva guía de seguridad. Se actualizó el gate,
+   el crawler HTTP y sus tests al inventario exacto **63**,
+   con verificación de URLs únicas.
+3. La prueba del estado de certificación seguía exigiendo
+   **7** trazas cuando actualmente hay **32**. Se actualizó
+   la expectativa y se conservaron todos los bloqueos
+   de aprobación y producción.
+4. La lista de 87 pares pregunta/fuente incorrectos
+   se conserva. En la pregunta **#221** la cita
+   `editar-perfil` continúa prohibida, pero no
+   se bloquea por principio una nueva respuesta
+   de `administrar-contratos-laborales`.
+   Se corrigieron el test y la auditoría para bloquear
+   *exactamente el par incorrecto* y nunca declarar
+   que una fuente nueva es correcta sin revisión.
+
+**Ejecución reproducible pendiente con un checkout de la rama:**
+
+```bash
+node --experimental-strip-types --test tests/nara-block21-faq-alignment.test.mjs tests/nara-customer-certification-status.test.mjs tests/nara-known-mismatched-sources.test.mjs tests/nara-usage-guides.test.mjs tests/nara-usage-guides-questions.test.mjs tests/nara-public-live-guide-crawl.test.mjs tests/nara-customer-certification-gate.test.mjs
+node --experimental-strip-types scripts/nara-customer-question-coverage.mjs
+```
+
+El segundo comando usa las 1,000 preguntas y escribe la cobertura
+de recuperación actualizada en
+`.cache/nara-customer-question-coverage.json`, junto a CSV
+de revisión. **No se ejecutó**: no había checkout de este
+repositorio privado en el entorno Node disponible, ni un
+workflow reportado en el SHA del PR. No atribuir nuevos
+conteos de respuestas recuperadas sin ese artefacto.
+El snapshot previo **32/968** se mantiene marcado como
+histórico, no como medición del código actual.
+
+Todos los flujos de inspección de P0 siguen
+**sin 2 revisores**, sin pruebas autenticadas de roles/tenants,
+sin HTTP publicado y sin verificación de seguridad de
+infraestructura. La certificación formal continúa **0/1,000**
+y `readyForProduction=false`; no se habilitan
+respuestas automáticamente, ni merge, despliegue,
+SQL remoto, Stripe Live o gastos.
