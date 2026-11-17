@@ -560,6 +560,18 @@
     {
       "question": "¿Dónde puedo consultar la política de privacidad?",
       "guide": "privacidad-y-exportacion-de-datos"
+    },
+    {
+      "question": "¿Cómo cargo el contrato de un empleado?",
+      "guide": "administrar-contratos-laborales"
+    },
+    {
+      "question": "¿Cómo registro un contrato por tiempo determinado?",
+      "guide": "administrar-contratos-laborales"
+    },
+    {
+      "question": "¿Quién está autorizado para descargar contratos laborales?",
+      "guide": "administrar-contratos-laborales"
     }
   ],
   "mustAbstain": [
