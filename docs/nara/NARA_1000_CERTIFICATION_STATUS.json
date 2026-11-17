@@ -57,10 +57,10 @@
   "candidateQueue": "docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json",
   "certificationGateRejectsInventedGuideUrls": true,
   "staticCodeSourceInspection": {
-    "codeTraces": 10,
+    "codeTraces": 14,
     "independentCertifications": 0,
     "path": "docs/nara/NARA_7_STATIC_SOURCE_TRACES.json",
-    "verification": "10 file/line anchors documented against repository blob SHAs. Real UI, permissions, production and independent review NOT verified.",
+    "verification": "14 unresolved candidate questions traced through committed UI/API code; 0 independent approvals. API results, database writes, permissions, and production remain unverified.",
     "checksRequired": [
       "authenticated_user_flow",
       "tenant_isolation",
@@ -76,7 +76,18 @@
       476,
       511
     ],
-    "nodeSuiteStatus": "NOT_RUN"
+    "nodeSuiteStatus": "NOT_RUN",
+    "additionalPrivacyBillingAccessTraceCount": 4,
+    "additionalPrivacyBillingAccessIds": [
+      907,
+      927,
+      175,
+      787
+    ],
+    "additionalPrivacyBillingAccessPath": "docs/nara/NARA_PRIVACY_BILLING_ACCESS_SOURCE_TRACES.json",
+    "additionalPrivacyBillingAccessTest": "tests/nara-privacy-billing-access-source-traces.test.mjs",
+    "additionalPrivacyBillingAccessAnchors": 35,
+    "additionalPrivacyBillingAccessVerified": "35/35 exact lines and repository blob SHA match via connector-side isolated check, not Node/CI or live QA"
   },
   "abstentionQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
   "abstentionReviewLanes": {
@@ -93,9 +104,12 @@
   "publicSpotCheck": {
     "urls": [
       "https://garciloga.com/sitemap.xml",
-      "https://garciloga.com/guias/politicas-time-off"
+      "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+      "https://garciloga.com/guias/facturacion-y-planes"
     ],
-    "result": "UNAVAILABLE_VIA_WEB_TOOL",
-    "conclusion": "No HTTP 200 or published-text assertion possible; verified public guides remain 0/61"
-  }
+    "result": "INACCESSIBLE_TO_WEB_TOOL",
+    "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
+  },
+  "latestEvidenceBlock": 14,
+  "latestEvidenceCommitState": "New PR head after static trace changes; Node suite NOT RUN and independent review still missing"
 }
