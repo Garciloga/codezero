@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "observedAt": "2026-11-16",
   "branch": "nara/banco-1000-preguntas-20261116",
   "method": "isolated source-code evaluation with simplified URL adapter, not Node/CI",
@@ -22,10 +22,10 @@
   "summary": {
     "total": 1000,
     "counts": {
-      "answer_candidate_needs_semantic_review": 37,
+      "answer_candidate_needs_semantic_review": 33,
       "query_scope_blocked": 3,
       "internal_or_commercial_workflow_review": 80,
-      "possible_related_public_guide_needs_review": 172,
+      "possible_related_public_guide_needs_review": 176,
       "no_clear_public_guide_needs_product_validation": 708
     },
     "byCategory": [
@@ -117,8 +117,8 @@
         "id": 13,
         "name": "Documentos y archivos",
         "total": 20,
-        "candidates": 3,
-        "abstentions": 17
+        "candidates": 2,
+        "abstentions": 18
       },
       {
         "id": 14,
@@ -166,8 +166,8 @@
         "id": 20,
         "name": "Horas extra y solicitudes",
         "total": 20,
-        "candidates": 5,
-        "abstentions": 15
+        "candidates": 4,
+        "abstentions": 16
       },
       {
         "id": 21,
@@ -208,15 +208,15 @@
         "id": 26,
         "name": "Incapacidades, permisos y ausencias especiales",
         "total": 20,
-        "candidates": 2,
-        "abstentions": 18
+        "candidates": 1,
+        "abstentions": 19
       },
       {
         "id": 27,
         "name": "Festivos y calendarios laborales",
         "total": 20,
-        "candidates": 1,
-        "abstentions": 19
+        "candidates": 0,
+        "abstentions": 20
       },
       {
         "id": 28,
@@ -4808,10 +4808,10 @@
       "id": 259,
       "categoryId": 13,
       "question": "¿Existe un registro de quién abrió o descargó un documento?",
-      "state": "answer_candidate_needs_semantic_review",
-      "retrievalStatus": "grounded_excerpt",
-      "answerCandidate": true,
-      "citedUrl": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+      "state": "possible_related_public_guide_needs_review",
+      "retrievalStatus": "insufficient_evidence",
+      "answerCandidate": false,
+      "citedUrl": null,
       "relatedGuideHints": [
         {
           "slug": "mis-documentos",
@@ -4823,7 +4823,9 @@
       "factualCorrect": null,
       "featureImplemented": null,
       "publicSourceVerified": null,
-      "humanDecision": null
+      "humanDecision": null,
+      "curatedRejectedSource": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+      "curatedMismatchReason": "El archivero enumera eventos de descarga y otras acciones, pero no acredita un registro de quién abrió un documento."
     },
     {
       "id": 260,
@@ -6999,10 +7001,10 @@
       "id": 383,
       "categoryId": 20,
       "question": "¿Puedo solicitar horas extra antes de que empiece mi turno?",
-      "state": "answer_candidate_needs_semantic_review",
-      "retrievalStatus": "grounded_excerpt",
-      "answerCandidate": true,
-      "citedUrl": "https://garciloga.com/guias/solicitar-horas-extra",
+      "state": "possible_related_public_guide_needs_review",
+      "retrievalStatus": "insufficient_evidence",
+      "answerCandidate": false,
+      "citedUrl": null,
       "relatedGuideHints": [
         {
           "slug": "solicitar-horas-extra",
@@ -7014,7 +7016,9 @@
       "factualCorrect": null,
       "featureImplemented": null,
       "publicSourceVerified": null,
-      "humanDecision": null
+      "humanDecision": null,
+      "curatedRejectedSource": "https://garciloga.com/guias/solicitar-horas-extra",
+      "curatedMismatchReason": "Pedir autorización antes de realizar las horas extra no demuestra que sea posible solicitarlas antes de que comience el turno."
     },
     {
       "id": 384,
@@ -9338,10 +9342,10 @@
       "id": 511,
       "categoryId": 26,
       "question": "¿Puede la empresa configurar permisos con o sin saldo?",
-      "state": "answer_candidate_needs_semantic_review",
-      "retrievalStatus": "grounded_excerpt",
-      "answerCandidate": true,
-      "citedUrl": "https://garciloga.com/guias/politicas-time-off",
+      "state": "possible_related_public_guide_needs_review",
+      "retrievalStatus": "insufficient_evidence",
+      "answerCandidate": false,
+      "citedUrl": null,
       "relatedGuideHints": [
         {
           "slug": "politicas-time-off",
@@ -9353,7 +9357,9 @@
       "factualCorrect": null,
       "featureImplemented": null,
       "publicSourceVerified": null,
-      "humanDecision": null
+      "humanDecision": null,
+      "curatedRejectedSource": "https://garciloga.com/guias/politicas-time-off",
+      "curatedMismatchReason": "La guía permite personalizar políticas, pero el extracto no demuestra una configuración específica de permisos con o sin saldo."
     },
     {
       "id": 512,
@@ -9554,10 +9560,10 @@
       "id": 523,
       "categoryId": 27,
       "question": "¿Puedo agregar festivos de otro país?",
-      "state": "answer_candidate_needs_semantic_review",
-      "retrievalStatus": "grounded_excerpt",
-      "answerCandidate": true,
-      "citedUrl": "https://garciloga.com/guias/calendarios-festivos",
+      "state": "possible_related_public_guide_needs_review",
+      "retrievalStatus": "insufficient_evidence",
+      "answerCandidate": false,
+      "citedUrl": null,
       "relatedGuideHints": [
         {
           "slug": "calendarios-festivos",
@@ -9569,7 +9575,9 @@
       "factualCorrect": null,
       "featureImplemented": null,
       "publicSourceVerified": null,
-      "humanDecision": null
+      "humanDecision": null,
+      "curatedRejectedSource": "https://garciloga.com/guias/calendarios-festivos",
+      "curatedMismatchReason": "El procedimiento para añadir un festivo no confirma que la empresa pueda crear o aplicar festivos de un país diferente."
     },
     {
       "id": 524,
@@ -17838,5 +17846,6 @@
       "publicSourceVerified": null,
       "humanDecision": null
     }
-  ]
+  ],
+  "assistantObservedMismatches": 86
 }
