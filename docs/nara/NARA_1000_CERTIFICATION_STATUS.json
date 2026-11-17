@@ -1,13 +1,13 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "asOf": "2026-11-16",
   "source": "docs/nara/customer-1000-triage-20261116.json",
   "repo": "Garciloga/codezero",
   "pr": 722,
   "branch": "nara/banco-1000-preguntas-20261116",
   "total": 1000,
-  "sourceCandidates": 33,
-  "abstentions": 967,
+  "sourceCandidates": 32,
+  "abstentions": 968,
   "independentlyCertified": 0,
   "pendingIndependentReview": 1000,
   "readyForProduction": false,
@@ -67,5 +67,17 @@
       "real_internet_public_guide",
       "independent_human_reviews"
     ]
-  }
+  },
+  "abstentionQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+  "abstentionReviewLanes": {
+    "private_or_out_of_scope_needs_policy_audit": 3,
+    "observed_nonresponsive_citation_needs_source_audit": 87,
+    "internal_commercial_feature_needs_visibility_audit": 79,
+    "possible_existing_guide_needs_semantic_audit": 138,
+    "no_matching_public_guide_needs_product_audit": 661
+  },
+  "abstentionQueueHumanReviewed": 0,
+  "knownIncorrectSourcePairs": 87,
+  "publicGuideFAQCount": 288,
+  "regressionCases": 135
 }
