@@ -23,11 +23,13 @@ test('87 assistant-identified source collisions are an exact subset of question-
  }
 });
 
-test('all 87 known mismatched answer candidates now abstain instead of citing a bad source',()=>{
+test('all 87 known bad question/source pairs remain blocked, even if a new valid guide exists',()=>{
  for(const row of knownMismatchedQuestionSources){
   const result=siteAnswerTrained(guidePages,row.question);
-  assert.equal(result.status,'insufficient_evidence','question '+row.id);
-  assert.deepEqual(result.sources,[],'question '+row.id);
+  assert.ok(['grounded_excerpt','insufficient_evidence'].includes(result.status),'question '+row.id);
+  assert.ok(!(result.sources??[]).some(s=>s.url===row.sourceUrl),
+   'known incorrect citation must remain blocked for question '+row.id);
+  if(result.status==='insufficient_evidence')assert.deepEqual(result.sources,[],'question '+row.id);
  }
 });
 
