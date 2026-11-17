@@ -15,7 +15,8 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo personalizo una política existente?',a:'Pulsa «Copiar para personalizar». Se crea una política nueva y la anterior conserva su historial; asigna la nueva cuando esté lista.'},
    {q:'¿Cómo asigno una política a mis empleados?',a:'Los derechos y saldos solo se aplican al asignarla y contabilizarlos. Hazlo desde «Administración de Time Off»; la asignación queda registrada en auditoría.'},
    {q:'¿Qué reglas puedo configurar en una política?',a:'Medios días, permisos por horas, contar días calendario, excluir festivos, excluir días de descanso, antigüedad mínima y rangos de fechas bloqueadas, entre otras.'},
-   {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'}
+   {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'},
+   {q:'¿Puedo configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración abre el «Constructor de políticas Time Off» y elige el tipo de permiso. En «Cómo se acumula el beneficio» selecciona una frecuencia de acumulación para beneficios con saldo o «Sin saldo acumulable / sin límite anual» para permisos sin devengo. Pulsa «Crear política personalizada». Guardar las reglas no concede saldos; debes asignar la política y contabilizar los derechos que correspondan.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Time Off › Configuración y entra al constructor de políticas.','Elige una plantilla o crea la política y define sus reglas.','Guarda y asigna la política a las personas que correspondan.']},
