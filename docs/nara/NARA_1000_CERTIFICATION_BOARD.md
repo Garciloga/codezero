@@ -132,3 +132,22 @@ aprobada para despliegue.
   **24/24** del challenge de desarrollo y **8/8** controles negativos.
 - QA real de permisos, sitio HTTP, Node CI, doble revisión y aprobación
   independiente siguen pendientes. **0/1,000 certificadas**.
+
+## Bloque 14 — ampliación de trazabilidad, sin aprobación humana
+
+- Nuevas trazas pendientes para **#907** (rectificación de datos),
+  **#927** (mínimo de seats), **#175** (historial de roles y permisos)
+  y **#787** (citas de fuentes Nara), con 35 anclajes verificados
+  contra ocho archivos de código real.
+- El total de trazas técnicas aumenta a **14/32** candidatas.
+  Fuente: `NARA_7_STATIC_SOURCE_TRACES.json` (7),
+  `NARA_TIME_OFF_STATIC_SOURCE_TRACES.json` (3)
+  y `NARA_PRIVACY_BILLING_ACCESS_SOURCE_TRACES.json` (4).
+- Persisten **32 candidatas sin revisión independiente**, **968 abstenciones
+  sin dictamen** y **0/1000 certificaciones**.
+- La validación de código fue aislada, las pruebas Node/CI y QA de
+  sesiones, permisos/tenant, API y sitio público siguen pendientes.
+  Sitio HTTP público: **0/61 verificadas** debido a inaccesibilidad
+  desde la herramienta; no equivale a afirmar fallo del sitio.
+
+**Estado: NO GO.** Sin merge ni despliegue.
