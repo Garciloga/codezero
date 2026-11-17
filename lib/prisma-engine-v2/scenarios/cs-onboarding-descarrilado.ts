@@ -5,7 +5,7 @@ import {CS_WORLD, INVESTIGATE_COST, t} from './shared.ts';
 export const CS_ONBOARDING: Scenario = {
   id: 'cs-onboarding-descarrilado',
   version: 1,
-  position: 'Customer Success Manager',
+  position: 'Customer Success',
   title: t('Onboarding que se descarrila', 'Onboarding off the rails'),
   brief: t('{cliente} acaba de firmar y quiere salir en vivo en cuatro semanas. Una implementación normal toma ocho.',
     '{cliente} just signed and wants to go live in four weeks. A normal implementation takes eight.'),

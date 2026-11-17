@@ -5,7 +5,7 @@ import {CS_WORLD, INVESTIGATE_COST, t} from './shared.ts';
 export const CS_RENOVACION: Scenario = {
   id: 'cs-renovacion-en-riesgo',
   version: 1,
-  position: 'Customer Success Manager',
+  position: 'Customer Success',
   title: t('Renovación en riesgo', 'Renewal at risk'),
   brief: t(
     'Faltan 60 días para que renueve {cliente}. Hubo un incidente fuerte el mes pasado y el sponsor acaba de llamar molesto.',
