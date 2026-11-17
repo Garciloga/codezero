@@ -215,3 +215,36 @@ Intento web de tres URL públicas (sitemap y dos guías) no accesibles por
 la herramienta: **0/61 verificadas**, lo que no confirma caída del sitio.
 No se realizaron merge, despliegue, SQL remoto, cobros ni cambios de
 modelo en producción. El PR permanece **draft/NO GO**.
+
+## Bloque 15 — cobertura estática de 31 candidatas, brecha semántica #651
+
+Se añadieron **17 trazas estáticas más** en cinco archivos por dominio
+(Presence/offline, horas extra/correcciones, Time Off/cuenta,
+documentos y avisos/exportación/soporte). Los fragmentos se tomaron de
+archivos actuales de código y fijan rutas, líneas, extractos y SHA de
+blob para **107 anclajes**.
+
+**Resultado acumulado:** **31 de 32** respuestas candidatas poseen una
+referencia técnica de código; las **31 siguen sin aprobar**. Algunas
+trazas verifican la existencia de una pantalla o control, pero no validan
+que el paso funcione, los permisos, ni la pertinencia completa de la
+respuesta. Test nuevo:
+`tests/nara-block15-static-source-traces.test.mjs` (**escrito, NO RUN
+en checkout Node completo**).
+
+La candidata **#651** (evaluar una habilidad mediante actividad práctica)
+no fue incluida como traza aprobada: la guía distingue la práctica de
+las evaluaciones oficiales, y el código de `/practice` dice
+expresamente que sus ejercicios y borradores no acreditan dominio,
+no cuentan como examen y no modifican el avance oficial. Se documentó
+el caso en `docs/nara/NARA_651_PRACTICE_ASSESSMENT_REVIEW.json`.
+Antes de responder positivamente se debe rastrear una ruta real de
+evaluación de competencias y demostrar su funcionamiento y relevancia;
+hasta entonces, revisión semántica pendiente. No convertirlo en una
+respuesta inventada.
+
+Se mantiene el estado formal: **32 candidatas, 968 abstenciones,
+0/1,000 decisiones independientemente certificadas, NO GO**.
+Permanecen pendientes Node/CI real, revisión humana independiente,
+permisos multitenant, sitio/sitemap y pruebas funcionales. No merge,
+despliegue, pagos, SQL remoto ni modificación del motor en producción.
