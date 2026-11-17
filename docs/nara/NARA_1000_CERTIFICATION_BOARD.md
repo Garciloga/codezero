@@ -170,3 +170,23 @@ aprobada para despliegue.
   validación de HTTP público, CI y revisión independiente.
 
 **Estado: NO GO.** Sin merge ni despliegue.
+
+## Bloque 16 — 32/32 con trazas de código, NO certificadas
+
+- La pregunta #651 se investigó contrastando `/practice` y
+  `/role-training`. La práctica libre no acredita competencias;
+  la formación por puesto contempla revisión humana condicionada a
+  flags de entorno y a los permisos del usuario.
+- Paquete nuevo: `NARA_651_FORMAL_ASSESSMENT_SOURCE_TRACE.json`,
+  con **31/31 anclajes** cotejados con código real.
+- Comprobación transversal de **32/32 IDs únicos** documentados en
+  nueve archivos de trazas, con **202 anclajes**. Se añadió
+  `tests/nara-all-32-static-source-traces.test.mjs`, NO ejecutado
+  aún sobre el checkout completo.
+- Todas estas trazas son evidencia estática, no QA de uso real
+  ni garantía de publicación, seguridad o corrección semántica.
+- **32 candidatas no certificadas + 968 abstenciones sin dictamen
+  = 0/1,000 certificaciones independientes.** Continúan pendientes
+  controles globales y revisión de dos personas.
+
+**NO GO.** La rama sigue en borrador; sin merge ni despliegue.
