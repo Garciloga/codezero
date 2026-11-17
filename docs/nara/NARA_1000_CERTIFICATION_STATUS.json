@@ -130,8 +130,8 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 16,
-  "latestEvidenceCommitState": "Static trace coverage complete, certification 0/1000, branch draft; new commit invalidates any previous SHA-scoped approval.",
+  "latestEvidenceBlock": 17,
+  "latestEvidenceCommitState": "P0 triage documentation and two new FAQ drafts on draft PR; no live verification or independent certification.",
   "httpSpotCheckBlock15": {
     "requestedUrls": [
       "https://garciloga.com/sitemap.xml",
@@ -150,5 +150,39 @@
     "result": "WEB_TOOL_INACCESSIBLE",
     "verified": 0,
     "interpretation": "Cannot assert page publication or downtime"
+  },
+  "p0PrivacyAbstentionTriage": {
+    "sourceSnapshot": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+    "path": "docs/nara/NARA_P0_PRIVACY_ABSTENTION_TRIAGE.json",
+    "test": "tests/nara-p0-privacy-abstention-triage.test.mjs",
+    "total": 76,
+    "breakdown": {
+      "roles": 19,
+      "contracts": 20,
+      "documents": 18,
+      "securityAndPrivacy": 19
+    },
+    "originalLanes": {
+      "noGuide": 59,
+      "semanticAudit": 14,
+      "knownNonresponsiveCitation": 3
+    },
+    "codeInspectedCases": 12,
+    "codeAnchorsMatchedInConnectorCheck": 49,
+    "codeAnchorsTotal": 49,
+    "newGuideFaqDrafts": [
+      161,
+      905
+    ],
+    "independentlyCertified": 0,
+    "publicGuideVerified": 0,
+    "testInFullNodeSuite": "NOT_RUN",
+    "currentCoverageSnapshot": "STALE_AFTER_2_FAQ_DRAFTS",
+    "nextAction": "Re-run exact 1000-question coverage and baseline tests after guide edits; no success assumptions."
+  },
+  "sourceCountsSnapshotAsOfPreviousEvaluation": {
+    "sourceCandidates": 32,
+    "abstentions": 968,
+    "mayChangeAfterFaqRerun": true
   }
 }
