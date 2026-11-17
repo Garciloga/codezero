@@ -630,3 +630,96 @@ infraestructura. La certificación formal continúa **0/1,000**
 y `readyForProduction=false`; no se habilitan
 respuestas automáticamente, ni merge, despliegue,
 SQL remoto, Stripe Live o gastos.
+
+## Bloque 22 — medición de recuperación instrumentada, todavía sin ejecución
+
+Se preparó una **comparación real y reproducible** de las 1,000
+preguntas, pero no se pudo ejecutar el motor Nara en un checkout privado
+de esta sesión. Los resultados de recuperación actuales siguen en
+estado **desconocido**; los conteos **32 candidatas y 968 abstenciones**
+pertenecen al snapshot histórico del 16 de noviembre.
+
+**Trabajo incorporado (solo rama draft PR #722):**
+
+- Nuevo módulo
+  `scripts/lib/nara-customer-coverage-delta.mjs`:
+  contrasta, por ID/orden/categoría, 1,000 preguntas, el
+  `customer-1000-triage-20261116.json` histórico y los
+  **resultados de una ejecución auténtica de**
+  `siteAnswerTrained`. Produce la matriz de
+  recuperaciones nuevas, respuestas perdidas, citas
+  preservadas y abstenciones continuadas. Falla
+  si hay IDs duplicados, preguntas alteradas o
+  cambios de baseline no autorizados.
+- El runner existente
+  `scripts/nara-customer-question-coverage.mjs`
+  crea, además de sus reportes originales,
+  `.cache/nara-customer-question-coverage-delta.json`
+  con modo de archivo **0600**. Para las 14
+  preguntas que coinciden exactamente con FAQ,
+  exige guía esperada, texto completo, cita
+  literalmente presente y ausencia del par
+  de fuente equivocada. Los reportes no afirman
+  revisión humana ni publicación pública.
+- Prueba
+  `tests/nara-customer-coverage-delta.test.mjs`
+  con 5 escenarios sintéticos:
+  incrementos, fuente errónea, cita curada
+  incorrecta, integridad defectuosa,
+  e intento de alterar el baseline.
+  **Escrita, NO EJECUTADA en Node.**
+- Prueba
+  `tests/nara-block22-real-faq-retrieval.test.mjs`
+  que invoca el motor real sobre las 14
+  FAQ del banco, exige el fragmento completo
+  de la guía esperada, cita literal y
+  bloqueo de citas rechazadas.
+  **Escrita, NO EJECUTADA en Node.**
+- Se añadieron
+  `lib/nara/unverified-security-claims.mjs`,
+  una protección de alcance **exacto**
+  incorporada al motor en
+  `lib/nara/site-retrieval-v2.mjs`, y
+  `tests/nara-unverified-security-claims.test.mjs`
+  para **abstener** tres afirmaciones
+  P0 sin prueba independiente: #904
+  cifrado/transporte TLS real, #913
+  aprobación específica de accesos de terceros
+  y #914 respaldos/restauración probada.
+  No se bloquean las consultas públicas generales
+  de privacidad, y ninguna de las tres se
+  considera demostrada, ni ausente, solo no probada.
+  **Prueba escrita, NO EJECUTADA.**
+
+**Comandos para el checkout de esta misma rama:**
+
+```bash
+node --experimental-strip-types --test \
+  tests/nara-customer-coverage-delta.test.mjs \
+  tests/nara-block22-real-faq-retrieval.test.mjs \
+  tests/nara-unverified-security-claims.test.mjs \
+  tests/nara-customer-certification-status.test.mjs \
+  tests/nara-known-mismatched-sources.test.mjs \
+  tests/nara-usage-guides.test.mjs \
+  tests/nara-usage-guides-questions.test.mjs
+node --experimental-strip-types scripts/nara-customer-question-coverage.mjs
+```
+
+El segundo comando produce el **único reporte de
+nuevo conteo que podemos citar** del motor
+actual. El script sale con código no cero
+ante citas mal fundamentadas, las 3 garantías
+P0 bloqueadas que rompan su política,
+o cualquiera de las 14 FAQ que no se recuperen
+con texto completo desde su guía adecuada.
+No convertir el conteo automático en
+respuestas factual o independientemente
+correctas. Deben realizarse pruebas
+autenticadas por rol/organización y
+dos revisiones humanas antes de certificar.
+
+**Bloque 22 — instrumentación y defensas
+persistidas; ejecución Node / 1,000 casos
+PENDIENTE, 0/1,000 certificaciones.
+NO GO.** Sin merge, despliegue, SQL
+remoto, Stripe Live, gastos o publicación.
