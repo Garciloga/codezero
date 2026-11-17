@@ -29,6 +29,10 @@ const withinDays=(date,now,days)=>{
 const publicGuide=url=>typeof url==='string'&&
  /^https:\/\/garciloga\.com\/guias\/[a-z0-9-]+$/.test(url);
 export const EXPECTED_PUBLIC_GUIDES=Object.freeze(usageGuides.map(g=>'https://garciloga.com/guias/'+g.slug));
+const EXPECTED_FAQ_ANCHORS=new Map(usageGuides.map(g=>[
+ 'https://garciloga.com/guias/'+g.slug,
+ [g.faqs[0]?.q,g.faqs.at(-1)?.q].filter(Boolean)
+]));
 if(EXPECTED_PUBLIC_GUIDES.length!==61||new Set(EXPECTED_PUBLIC_GUIDES).size!==61)
  throw Error('CERTIFICATION_PUBLIC_GUIDE_INVENTORY_CHANGED');
 const reviewersValid=(entry,decision,now)=>{
@@ -132,7 +136,8 @@ export function evaluateCustomerCertification({
    return page?.httpStatus===200&&page.publicNoAuth===true&&
      page.inSitemap===true&&withinDays(page.fetchedAt,now,30)&&
      typeof page.text==='string'&&page.text.length>=80&&
-     publicSiteTextSafe(page.text);
+     publicSiteTextSafe(page.text)&&
+     EXPECTED_FAQ_ANCHORS.get(url).every(q=>clean(page.text).includes(clean(q)));
   });
  const freshCrawl=withinDays(live?.crawlCompletedAt,now,30)&&
   live?.siteOrigin==='https://garciloga.com'&&
@@ -151,6 +156,7 @@ export function evaluateCustomerCertification({
   else if(!reviewersValid(review,review.decision,now))
    reasons.push('two_fresh_independent_reviewers_required');
   if(review?.decision==='answer_supported'){
+   if(!freshCrawl)reasons.push('full_current_public_guide_crawl_required');
    if(!publicOnlyQuestionSafe(c.question))
     reasons.push('private_question_cannot_receive_public_answer');
    if(!localEvidence(evidence,review,live,now))
