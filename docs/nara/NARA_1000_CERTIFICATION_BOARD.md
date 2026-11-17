@@ -8,10 +8,10 @@ Este tablero representa la cola de calidad, no una certificación del producto. 
 
 | Estado provisional | Cantidad |
 |---|---:|
-| Extractos candidatos no aprobados | 37 |
+| Extractos candidatos no aprobados | 33 |
 | Alcance privado/bloqueado por filtro | 3 |
 | Flujo comercial o interno a revisar | 80 |
-| Abstención con pistas léxicas de guías | 172 |
+| Abstención con pistas léxicas de guías | 176 |
 | Sin guía pública claramente relacionada | 708 |
 | **Total** | **1,000** |
 | **Certificados por revisión independiente** | **0** |
@@ -77,7 +77,7 @@ Las categorías de privacidad (46), planes y precios (47), pagos (48), Time Trac
 
 **Pruebas de desarrollo disponibles:** 134 regresiones, 24 casos de challenge, 8 negativas; el conjunto de 29 paráfrasis mostró baja generalización. Estas pruebas se analizaron mediante evaluador JavaScript aislado, NO la suite Node/CI en checkout.
 
-**Bloqueadores:** pruebas completas con resultado positivo; verificación HTTP/sitemap de 61 guías; decisión sobre 37 respuestas candidatas; clasificación y revisión de 963 abstenciones; dos revisiones independientes por consulta; aprobación final del propietario.
+**Bloqueadores:** pruebas completas con resultado positivo; verificación HTTP/sitemap de 61 guías; decisión sobre 33 respuestas candidatas; clasificación y revisión de 967 abstenciones; dos revisiones independientes por consulta; aprobación final del propietario.
 
 El control automático está en `scripts/nara-customer-certification-gate.mjs`; el protocolo y las reglas de aceptación están en `docs/nara/NARA_1000_CERTIFICATION_PROTOCOL.md`.
 
@@ -87,8 +87,8 @@ El control automático está en `scripts/nara-customer-certification-gate.mjs`; 
 
 - **61/61 guías previstas en el sitemap del código**, pero **0/61
   verificadas por HTTP externo** en esta conversación.
-- **37 extractos públicos literales** quedaron en la cola
-  `NARA_37_CANDIDATE_EVIDENCE_QUEUE.json`; ninguna decisión se ha
+- **33 extractos públicos literales** quedaron en la cola
+  `NARA_CANDIDATE_EVIDENCE_QUEUE.json`; ninguna decisión se ha
   certificado de forma independiente.
 - **CI y Security fallan también en main**, con jobs sin pasos ejecutados
   recuperables; la causa es desconocida.
