@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "asOf": "2026-11-16",
   "source": "docs/nara/customer-1000-triage-20261116.json",
   "repo": "Garciloga/codezero",
@@ -32,5 +32,28 @@
     "docs/nara/NARA_1000_CERTIFICATION_PROTOCOL.md",
     "docs/nara/NARA_1000_CERTIFICATION_BOARD.md",
     "scripts/nara-customer-certification-gate.mjs"
-  ]
+  ],
+  "ciBaselineComparison": {
+    "mainCommit": "c3ee02211d8fddf1550ca3174cd567215ccdf70f",
+    "mainCI": "failure",
+    "mainSecurity": "failure",
+    "prCI": "failure",
+    "prSecurity": "failure",
+    "prReleaseEvidence": "failure",
+    "jobsObservedWithRunner": "",
+    "jobStepsObserved": 0,
+    "interpretation": "Both main and PR CI failed very rapidly without runnable step logs. Cause not established; does not prove code passed or failed."
+  },
+  "liveGuideCrawler": {
+    "implemented": true,
+    "executedAgainstPublicSite": false,
+    "exactGuideCount": 61,
+    "httpPubliclyVerified": 0,
+    "sitemapPubliclyVerified": false,
+    "redirectsRejected": true,
+    "faqAnchorsRequired": true,
+    "entrypoint": "scripts/nara-public-live-guide-crawl.mjs"
+  },
+  "candidateQueue": "docs/nara/NARA_37_CANDIDATE_EVIDENCE_QUEUE.json",
+  "certificationGateRejectsInventedGuideUrls": true
 }
