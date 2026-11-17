@@ -13,11 +13,11 @@ const publicGuides=new Map(usageGuides.map(g=>[
 ]));
 const clean=x=>String(x??'').replace(/\s+/gu,' ').trim();
 
-test('33 candidate queue is a unique subset of the 1000-question bank',()=>{
- assert.equal(queue.rows.length,33);
- assert.equal(queue.total,33);
+test('32 candidate queue is a unique subset of the 1000-question bank',()=>{
+ assert.equal(queue.rows.length,32);
+ assert.equal(queue.total,32);
  assert.equal(queue.independentlyCertified,0);
- assert.equal(new Set(queue.rows.map(x=>x.id)).size,33);
+ assert.equal(new Set(queue.rows.map(x=>x.id)).size,32);
  for(const row of queue.rows){
   assert.equal(row.question,bank.cases[row.id-1].question,'question #'+row.id);
   assert.equal(row.categoryId,bank.cases[row.id-1].categoryId);
