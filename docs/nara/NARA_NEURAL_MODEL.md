@@ -315,3 +315,7 @@ La opción `nara:neural:faq:candidate:train -- --question-variants` añade envol
 ## Atribución de conflictos de cortesía
 
 `npm run nara:neural:faq:conflicts` reconstruye exactamente la base y las cuatro aportaciones sintéticas. Los seis vectores conflictivos mezclan negativos de la base con positivos de variantes, con mínimo 13 errores; no se eliminan filas ni se cambian etiquetas. Los grupos identifican la FAQ objetivo, no la candidata negativa: no prueban etiquetas falsas. Véase [método y límites](NARA_QUERY_CONFLICTS_20261117.md) y [evidencia](query-conflicts-evidence.json). No hay reentrenamiento ni cambios de inferencia.
+
+## Procedencia de pares negativos
+
+`npm run nara:neural:faq:pairs` vincula las 49 filas conflictivas con su FAQ objetivo y candidata concreta: 24 observaciones únicas, 13 filas negativas y 36 positivas. El observador del constructor no altera vectores ni etiquetas. Se documenta un posible falso negativo entre las dos guías de descarga de datos, respaldado por el botón de Perfil; revisión independiente pendiente, sin reetiquetado. Los tres modelos se reprodujeron idénticos tras actualizar procedencia local. Véase [procedimiento y evidencia estática](NARA_PAIR_PROVENANCE_20261117.md) y [reporte](pair-provenance-evidence.json).

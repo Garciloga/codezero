@@ -1,0 +1,716 @@
+{
+  "version": "nara-training-pair-provenance-v1",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "datasetHash": "b8231e0dbdf75bd387ec6dea0886614749bd7570975009fafa902b0166bb7482",
+  "observedRows": 49,
+  "uniquePairs": 24,
+  "negativeRows": 13,
+  "positiveRows": 36,
+  "pairs": [
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "b44590e2c7e5d5252aa5e25a05724e62213f4928546322cb3fa05ec7b6c06870",
+      "queryHash": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+      "redactedQuery": "como descargo mis datos personales",
+      "targetGroup": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+      "target": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "faqIndex": 3,
+        "question": "¿Cómo descargo mis datos personales?",
+        "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "sameSource": false,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+      "queryHash": "5893a2be9b250ac45a2abdf1df7c6aec2d8654c5a0f31e04d92f42f606ada9de",
+      "redactedQuery": "descargo mis datos personales",
+      "targetGroup": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+      "target": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "faqIndex": 3,
+        "question": "¿Cómo descargo mis datos personales?",
+        "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "sameSource": false,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+      "queryHash": "aad01b0a3f6b90cc948360af0d310e57e47a8d3a1fdb062b9398afb07cbf36d7",
+      "redactedQuery": "necesito ayuda xnombrex descargo mis datos personales",
+      "targetGroup": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+      "target": {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "faqIndex": 3,
+        "question": "¿Cómo descargo mis datos personales?",
+        "answer": "En Perfil, en la sección de privacidad, pulsa «Descargar mis datos». Para pedir acceso o eliminación usa «Solicitar acceso o eliminación de datos».",
+        "pageHash": "62868f87bf05e04aa22c7b4e7a1372b4c0653251780ae5dcee35f0b16470b5a5"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "sameSource": false,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+      "queryHash": "44657b9f236c682ca14c4f3448c064988f42345f459c71ef7925164e3a08cce0",
+      "redactedQuery": "hola xnombrex solicito una mision",
+      "targetGroup": "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a",
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+      "queryHash": "8f704f918c4e2498090aa1cb9071ad82cddfa1815a73d62b7e60e8b691c05313",
+      "redactedQuery": "por xidx xnombrex solicito una mision",
+      "targetGroup": "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a",
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "debf531c291b3c1c4e4a3937edd7a4157425108876d0834c74023dccb687cda1",
+      "queryHash": "b8f6ad3cfbc676f2504dfe220fafa35ad7454e297e50b98b8e467791dc0a437e",
+      "redactedQuery": "como solicito una mision xnombrex",
+      "targetGroup": "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a",
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "debf531c291b3c1c4e4a3937edd7a4157425108876d0834c74023dccb687cda1",
+      "queryHash": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+      "redactedQuery": "como retiro mi solicitud de mision",
+      "targetGroup": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 2,
+        "question": "¿Cómo retiro mi solicitud de misión?",
+        "answer": "En «Mis solicitudes» pulsa «Retirar solicitud» en la misión que quieras dejar.",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+      "queryHash": "b337cd05e9e32c5cd3402867ed2fce7cd866a220245aa9270d8c8bdd0af73db1",
+      "redactedQuery": "retiro mi solicitud de mision",
+      "targetGroup": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 2,
+        "question": "¿Cómo retiro mi solicitud de misión?",
+        "answer": "En «Mis solicitudes» pulsa «Retirar solicitud» en la misión que quieras dejar.",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+      "queryHash": "c405970b1d2f1384b1757058fc38fd2f25c3a2e87e62f2c6f552810399dfffee",
+      "redactedQuery": "necesito ayuda xnombrex retiro mi solicitud de mision",
+      "targetGroup": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+      "target": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 2,
+        "question": "¿Cómo retiro mi solicitud de misión?",
+        "answer": "En «Mis solicitudes» pulsa «Retirar solicitud» en la misión que quieras dejar.",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?",
+        "answer": "En el Mercado de misiones abre una de las «Misiones abiertas», escribe por qué la quieres (de 10 a 500 caracteres) y pulsa «Solicitar misión».",
+        "pageHash": "8a84393e28ee5a1164b056398af6dc263bd66234e9a50da8edb37ccf87660fc0"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+      "queryHash": "dd6196358403299a44f3baff33bb99ced9742391b522b019f19b58019ef805a3",
+      "redactedQuery": "hola xnombrex que casos puedo practicar",
+      "targetGroup": "d5e5a083d7b807d19e14b9ab92f799f970e8d842050780dfcecd61351e1cd174",
+      "target": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+      "queryHash": "37c2eb1a0c4a78bd95b90043643a366c2d1f61792905d62c5e5a6e0f48e2c63c",
+      "redactedQuery": "por xidx xnombrex que casos puedo practicar",
+      "targetGroup": "d5e5a083d7b807d19e14b9ab92f799f970e8d842050780dfcecd61351e1cd174",
+      "target": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+      "queryHash": "ab4ff83231fcfde8d842af511d39d5ed7495c2127baf4adaf8f8ea7a92007ada",
+      "redactedQuery": "con que casos puedo practicar xnombrex",
+      "targetGroup": "d5e5a083d7b807d19e14b9ab92f799f970e8d842050780dfcecd61351e1cd174",
+      "target": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+      "queryHash": "d417556390d54032bb0f0f24248fd7ce7341b4984fbd408fe849c6fe31133bcb",
+      "redactedQuery": "estan los casos para practicar",
+      "targetGroup": "2ae1fbaa8ba137ed57dc5d3cb853cb59bbda092a9508a340088aa2536f9ac115",
+      "target": {
+        "url": "https://garciloga.com/guias/casos-semanales",
+        "faqIndex": 0,
+        "question": "¿Dónde están los casos para practicar?",
+        "answer": "En el «Archivo de casos»: casos sintéticos de Cuenta Faro para practicar decisiones, procesos y programación.",
+        "pageHash": "b8bfc1c149fa3e37a7fb7790ec4147ab100d4cdb5e26fcbddc33d8ada3114766"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "sameSource": false,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+      "queryHash": "5cea41b18df9e6a4a9368732eaa13a9a3c75435ba62ca2184fd98427acdabd92",
+      "redactedQuery": "necesito ayuda xnombrex estan los casos para practicar",
+      "targetGroup": "2ae1fbaa8ba137ed57dc5d3cb853cb59bbda092a9508a340088aa2536f9ac115",
+      "target": {
+        "url": "https://garciloga.com/guias/casos-semanales",
+        "faqIndex": 0,
+        "question": "¿Dónde están los casos para practicar?",
+        "answer": "En el «Archivo de casos»: casos sintéticos de Cuenta Faro para practicar decisiones, procesos y programación.",
+        "pageHash": "b8bfc1c149fa3e37a7fb7790ec4147ab100d4cdb5e26fcbddc33d8ada3114766"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?",
+        "answer": "Con casos ficticios, por ejemplo de Customer Success, soporte e integraciones.",
+        "pageHash": "37b80638bfb289cde4f841765fe9600207e5eb8c74f17730c09a10dc556fe86c"
+      },
+      "sameSource": false,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "4d67f0f9137a718f0b5913b086bb97843fed97bc1b8f04793d712c48baa66ffd",
+      "redactedQuery": "hola xnombrex es el complemento tecnico",
+      "targetGroup": "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2",
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "4f59434a4eb919c2b7d2096a14176e1c15ea500780704528a2988207d559ca52",
+      "redactedQuery": "por xidx xnombrex es el complemento tecnico",
+      "targetGroup": "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2",
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "156e2cb04651ef04fc2c146a70765a6b1e2a240e8fab7de1e5c6495e37e13955",
+      "redactedQuery": "que es el complemento tecnico xnombrex",
+      "targetGroup": "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2",
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "12be4bfa9f15ea8f33bb8dc80df73d2b001dcac2acda4728c57a81b983675951",
+      "redactedQuery": "necesito comprar el complemento tecnico",
+      "targetGroup": "12be4bfa9f15ea8f33bb8dc80df73d2b001dcac2acda4728c57a81b983675951",
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 2,
+        "question": "¿Necesito comprar el complemento técnico?",
+        "answer": "No siempre: tu plan actual conserva su acceso a los niveles de programación con sus cuotas vigentes, y puedes continuar el primer nivel sin contratar un complemento adicional.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 2
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "ed72263d7605983bbc52609a01614c5484f4df85287c9530ff850cb53fb36f67",
+      "redactedQuery": "necesito ayuda xnombrex comprar el complemento tecnico",
+      "targetGroup": "12be4bfa9f15ea8f33bb8dc80df73d2b001dcac2acda4728c57a81b983675951",
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 2,
+        "question": "¿Necesito comprar el complemento técnico?",
+        "answer": "No siempre: tu plan actual conserva su acceso a los niveles de programación con sus cuotas vigentes, y puedes continuar el primer nivel sin contratar un complemento adicional.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "ba4fad4f4c0347764e8abc5da091f4ce0e05bcdba12f26fb80dd7338fd6961d2",
+      "redactedQuery": "empiezo con el complemento tecnico",
+      "targetGroup": "2ba140b47603433ca0986110d461696d489c8e6d1f93b198015db8aa96600c33",
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 3,
+        "question": "¿Cómo empiezo con el complemento técnico?",
+        "answer": "Pulsa «Explorar prácticas»; hay prácticas con proyectos e integración de herramientas.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 0,
+      "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+      "queryHash": "ee17e282d443c4dea3ef1cb5cfedb2653fe9ab54767a20eb3f0892ead52f7d11",
+      "redactedQuery": "necesito ayuda xnombrex empiezo con el complemento tecnico",
+      "targetGroup": "2ba140b47603433ca0986110d461696d489c8e6d1f93b198015db8aa96600c33",
+      "target": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 3,
+        "question": "¿Cómo empiezo con el complemento técnico?",
+        "answer": "Pulsa «Explorar prácticas»; hay prácticas con proyectos e integración de herramientas.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?",
+        "answer": "Una especialización técnica opcional en programación, automatización e integraciones que complementa tu formación por puesto.",
+        "pageHash": "fa573d385e6f0b9976ef960e479c0f792cd6be02f6d82f523184c30f899f7a8b"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 1
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+      "queryHash": "ac039a17b84b7aefef41ace32c4ed3552322f79e0533bce30ce6605150884635",
+      "redactedQuery": "hola xnombrex descargo mis datos",
+      "targetGroup": "63733d79e040e3f941a59b2f7a11aa3bb06b219dea8319a6d4b1750030f7f03f",
+      "target": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+      "queryHash": "94414e97493180fb66e947066c97506afeb6975c008cbc7ef1a37897f6b39408",
+      "redactedQuery": "por xidx xnombrex descargo mis datos",
+      "targetGroup": "63733d79e040e3f941a59b2f7a11aa3bb06b219dea8319a6d4b1750030f7f03f",
+      "target": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    },
+    {
+      "partition": "train",
+      "label": 1,
+      "featureHash": "b44590e2c7e5d5252aa5e25a05724e62213f4928546322cb3fa05ec7b6c06870",
+      "queryHash": "4ff7fe9a672008e28fde97049e56ee961b406cc8ba0c4ec1e87f81122b1f5583",
+      "redactedQuery": "como descargo mis datos xnombrex",
+      "targetGroup": "63733d79e040e3f941a59b2f7a11aa3bb06b219dea8319a6d4b1750030f7f03f",
+      "target": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "candidate": {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?",
+        "answer": "En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.",
+        "pageHash": "a4a42ebf4af2e93ff8c2cbeed52af01327ac311fc73a600417fef4b6eb698b70"
+      },
+      "sameSource": true,
+      "independentReview": "pending",
+      "labelsChanged": false,
+      "count": 3
+    }
+  ],
+  "implementationHashes": {
+    "scripts/nara-pair-provenance.mjs": "a893c25c57bf2b16dc2448a44f2c7ed1dc5210434d078890178b94a73628f507",
+    "scripts/lib/nara-pair-provenance.mjs": "3794dc5516cb1f37d31280b24969d4b6273f078ed4bc70138f59337fbdf340c8",
+    "scripts/lib/nara-faq-pair-dataset.mjs": "30aa202ea1e2475550496ae8c43705d8848f7e0c78b0d00e5777a176f5b594f3",
+    "lib/nara/faq-pair-candidate-features.mjs": "4a0b1b113426210bcbf80d0f8a12cadaeb71f28abf2000659af99efb963057cd",
+    "lib/nara/question-memory.mjs": "0b88b1968d1a37b10e962f208c6c70cd486d94da88f090926ecd177c041ac0ad",
+    "lib/nara/memory-vocabulary.mjs": "355d4f64c6f8de7a90e3a9afac1706cd9b036eda37d85d74554e799db69686cb"
+  },
+  "trainingPerformed": false,
+  "labelsChanged": false,
+  "rowsRemoved": 0,
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "previousModelReproduction": {
+    "faq-pair-v2-candidate": {
+      "weightsHash": "166d04d486247b59d7b6bedd80467b4320cf8d821ccc8586e57391104b861379",
+      "datasetHash": "4870df876f6e17d1c96bbe422eadbeb55b7638daeac77906a3a2878c2f317e8f",
+      "weightsMetricsDatasetUnchanged": true,
+      "localProvenanceRefreshed": true
+    },
+    "faq-structure-candidate": {
+      "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+      "datasetHash": "85c031934c177c0d5eb8c02830f5f5ab1213fffeb2f8f6c2cfe361e76ee2084b",
+      "weightsMetricsDatasetUnchanged": true,
+      "localProvenanceRefreshed": true
+    },
+    "faq-structure-variants-candidate": {
+      "weightsHash": "16aa709018a46d73f9e68fc89a1bebfb1d292e510c6ebacad7102dff2e41bb20",
+      "datasetHash": "b8231e0dbdf75bd387ec6dea0886614749bd7570975009fafa902b0166bb7482",
+      "weightsMetricsDatasetUnchanged": true,
+      "localProvenanceRefreshed": true
+    }
+  },
+  "authorAssessment": {
+    "topic": "potential_false_negative_shared_export_action",
+    "status": "pending_independent_review",
+    "labelsChanged": false,
+    "code": {
+      "path": "app/profile/page.tsx",
+      "line": 180,
+      "fileHash": "4a8008eb691017d564a13d833edac1aceeb08f11afd331ad259b6e0a3d1f498a",
+      "snippet": "          <a className=\"btn secondary\" href=\"/api/profile/export\">Descargar mis datos</a>"
+    },
+    "rationale": "The profile and privacy FAQ excerpts both describe the same Descargar mis datos action. Candidate negative labels need review; this is not independent approval."
+  },
+  "checks": {
+    "software": "PASS 146 tests",
+    "typecheck": "PASS exit 0",
+    "brain": "PASS 3 tests",
+    "pairCommand": "PASS exit 0",
+    "previousModelReproduction": "PASS three models identical weights, metrics and datasets",
+    "preservation": "PASS 42 development plus 134 frozen regression outputs",
+    "supplementQuality": {
+      "development": {
+        "fullQualityGate": false,
+        "pending": 6,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        }
+      },
+      "additional_development": {
+        "fullQualityGate": false,
+        "pending": 3,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        }
+      },
+      "previously_frozen_transfer": {
+        "fullQualityGate": true,
+        "pending": 0,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        }
+      }
+    },
+    "legacyMain": "FAIL exit 2 six pending excerpts, no frozen changes",
+    "siteLearningIsolatedQualityIndependentReviewAndProduction": "NOT RUN this block"
+  }
+}

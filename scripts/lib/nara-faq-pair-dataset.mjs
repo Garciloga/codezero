@@ -3,9 +3,10 @@ import {normalizeText} from '../../lib/nara/site-brain.mjs';
 import {allowedNeuralPage} from '../../lib/nara/neural-features.mjs';
 import {prepareFaqPairRecords,prepareFaqPairQuestion,faqPairFeatures} from '../../lib/nara/faq-pair-features.mjs';
 import {publicNeuralCorpus,hash} from './nara-neural-dataset.mjs';
-export function makeFaqPairDataset({encodePair=faqPairFeatures,queryVariants=()=>[]}={}){
+export function makeFaqPairDataset({encodePair=faqPairFeatures,queryVariants=()=>[],onPair=null}={}){
  if(typeof encodePair!=='function')throw Error('INVALID_FAQ_PAIR_ENCODER');
  if(typeof queryVariants!=='function')throw Error('INVALID_FAQ_QUERY_VARIANTS');
+ if(onPair!==null&&typeof onPair!=='function')throw Error('INVALID_FAQ_PAIR_OBSERVER');
  const corpus=publicNeuralCorpus();if(!corpus.pages.every(allowedNeuralPage))throw Error('UNSAFE_FAQ_PAIR_CORPUS');
  const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,title:g.title,question:f.q,answer:f.a,faqIndex})));
  const prepared=prepareFaqPairRecords(records),samples=[];
@@ -31,7 +32,11 @@ export function makeFaqPairDataset({encodePair=faqPairFeatures,queryVariants=()=
    // Keep the original negatives and labels; only representation may differ.
    const features=encodePair(q,prepared[row.i],sample.text);
    if(!Array.isArray(features)||!features.length||features.some(v=>!Number.isFinite(v)||v<0||v>1))throw Error('INVALID_FAQ_PAIR_FEATURES');
-   target.push({vector:{values:features.map((v,i)=>[i,v]).filter(([,v])=>v!==0)},label,group:sample.group});
+   const entry={vector:{values:features.map((v,i)=>[i,v]).filter(([,v])=>v!==0)},label,group:sample.group};
+   target.push(entry);
+   if(onPair)onPair(Object.freeze({partition:sample.heldout?'validation':'train',queryText:sample.text,
+    queryHash:hash(normalizeText(sample.text)),targetIndex:sample.target,candidateIndex:row.i,
+    label,group:sample.group,featureHash:hash(entry.vector.values)}));
   }
  }
  return {...corpus,records,train,validation,trainQueryHashes:[...trainTexts].map(hash).sort(),
