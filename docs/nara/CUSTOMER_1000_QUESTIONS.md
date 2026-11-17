@@ -498,3 +498,31 @@ Artefactos:
 Verificaciones de código: JS aislado con fuentes de GitHub,
 sin tests Node completos ni QA independiente. Estado PR: borrador.
 Sin merge, despliegue, envíos, SQL remoto ni modelo generativo nuevo.
+
+## Bloque 11 — comprobación de pertinencia y reparación de pruebas
+
+Se rescata la pregunta #941 («¿Cómo contrato un plan de pago?») con la
+FAQ pública exacta «¿Cómo mejoro mi organización a un plan de pago?»,
+no con instrucciones de invitaciones. Si la FAQ deja de estar publicada,
+la regla se abstiene en vez de inventar un paso. Se agregaron tests
+de extracción y ruta del banco.
+
+Se bloquean cuatro respuestas incompletas: #259 (registro de aperturas
+de documentos), #383 (horas extra antes de iniciar el turno), #511
+(permisos con/sin saldo) y #523 (festivos de otro país). Las guías
+existentes no respaldaban la afirmación exacta.
+
+Se corrigió un fallo comprobable en
+`tests/nara-known-mismatched-sources.test.mjs`: validaba 82 elementos
+pero exigía 45 identificadores únicos. Ahora comprueba 86/86 casos.
+
+**Reevaluación aislada del código de GitHub:** 33 candidatas,
+967 abstenciones, 134/134 regresiones de fuente, 24/24 casos del
+challenge, 8/8 controles negativos y 0 fuentes equivocadas en
+29 paráfrasis (solo 2/29 FAQ exactas). **No** son pruebas Node completas
+ni validación humana independiente.
+
+Se creó la cola canónica
+`docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json` para evitar
+filenames obsoletos por cada cambio de conteo.
+Estado: **0/1,000 certificadas**; PR draft, sin merge ni despliegue.
