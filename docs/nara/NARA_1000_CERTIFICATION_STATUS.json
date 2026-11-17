@@ -130,8 +130,8 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 18,
-  "latestEvidenceCommitState": "Block18 HR contract guidance and scoped audit in draft PR; Node/HTTP/independent QA unavailable, no production merge/deploy.",
+  "latestEvidenceBlock": 19,
+  "latestEvidenceCommitState": "Block19 document/role source audits and two FAQ drafts saved to draft PR; no Node suite, HTTP verification, tenant QA, independent certification or production actions.",
   "httpSpotCheckBlock15": {
     "requestedUrls": [
       "https://garciloga.com/sitemap.xml",
@@ -180,8 +180,11 @@
     "currentCoverageSnapshot": "STALE_AFTER_2_FAQ_DRAFTS",
     "nextAction": "Re-run exact 1000-question coverage and baseline tests after guide edits; no success assumptions.",
     "aggregateUniqueCodeInspectedAfterHrAudit": 31,
-    "aggregateP0StillWithoutSpecificCodeReview": 45,
-    "aggregateReason": "12 source-inspected cases in Block17 plus 20 contracts reviewed in Block18, with #221 counted in both: 31 distinct IDs of 76."
+    "aggregateP0StillWithoutSpecificCodeReview": 13,
+    "aggregateReason": "Conservatively count IDs in block17 12 code-supported, block18 20 contract, block19 18 document and 19 role reports: 63 unique P0 IDs. Other 13 security/privacidad P0 remain.",
+    "aggregateUniqueCodeInspectedAfterBlock19": 63,
+    "block19Anchors": 266,
+    "block19AllAnchorsMatched": true
   },
   "sourceCountsSnapshotAsOfPreviousEvaluation": {
     "sourceCandidates": 32,
@@ -195,7 +198,9 @@
       223,
       224,
       227,
-      235
+      235,
+      243,
+      245
     ]
   },
   "p0HrContractsAudit": {
@@ -217,5 +222,37 @@
     "guideAvailableOnlyInDraftBranch": true,
     "caution": "Contract HR documents cannot be conflated with the generic employee archive's simple signature flow. Feature/legal outcomes not proven.",
     "block18HumanReviews": 0
+  },
+  "p0DocumentAccessAudit": {
+    "path": "docs/nara/NARA_P0_DOCUMENT_ACCESS_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-document-access-source-audit.test.mjs",
+    "total": 18,
+    "documentedCodePaths": 5,
+    "limitedOrDistinctFlows": 9,
+    "notConfirmed": 4,
+    "sourceAnchors": 119,
+    "matchedSourceAnchors": 119,
+    "newFaqIds": [
+      243,
+      245
+    ],
+    "newRegressionCases": 2,
+    "nodeSuiteStatus": "NOT_RUN",
+    "publicGuideVerified": false,
+    "independentCertifications": 0
+  },
+  "p0RolesPermissionsAudit": {
+    "path": "docs/nara/NARA_P0_ROLES_PERMISSIONS_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-roles-permissions-source-audit.test.mjs",
+    "total": 19,
+    "documentedCodePaths": 5,
+    "limitedOrDistinctFlows": 9,
+    "notConfirmed": 5,
+    "sourceAnchors": 147,
+    "matchedSourceAnchors": 147,
+    "newFaqIds": [],
+    "nodeSuiteStatus": "NOT_RUN",
+    "publicGuideVerified": false,
+    "independentCertifications": 0
   }
 }
