@@ -248,3 +248,46 @@ Se mantiene el estado formal: **32 candidatas, 968 abstenciones,
 Permanecen pendientes Node/CI real, revisión humana independiente,
 permisos multitenant, sitio/sitemap y pruebas funcionales. No merge,
 despliegue, pagos, SQL remoto ni modificación del motor en producción.
+
+## Bloque 16 — #651 contrastada con evaluación formal y 32 trazas estáticas
+
+La pregunta **#651** («¿Puedo evaluar una habilidad mediante una actividad práctica?») requería
+separar dos experiencias distintas. Se corroboró en el código de la rama:
+
+- **`/practice`:** simulaciones y casos ficticios; su progreso privado **no**
+  reemplaza evaluación oficial ni acredita competencias.
+- **`/role-training`:** actividades asociadas a competencias y entregas con
+  autoevaluación provisional, proyectos para revisión humana y rúbrica de
+  0 a 4 por competencia. El backend de envío registra solicitudes vía
+  `submit_training_practice`; el de revisión verifica usuario, alcance,
+  ausencia de autorrevisión y delega a `review_training_practice`.
+- **Disponibilidad condicionada:** `roleTrainingEnabled` exige
+  `CODEZERO_ROLE_TRAINING=1` y un espacio permitido; en producción
+  también exige `CODEZERO_ROLE_TRAINING_PRODUCTION=1` y la comprobación
+  correspondiente. No se ha demostrado que estos flags estén activos
+  para los clientes.
+
+Se añadió `docs/nara/NARA_651_FORMAL_ASSESSMENT_SOURCE_TRACE.json` con
+**31 anclajes** en seis archivos, cotejados aisladamente contra sus SHA y
+líneas de código (**31/31**). El paquete de revisión
+`docs/nara/NARA_651_PRACTICE_ASSESSMENT_REVIEW.json` contiene una
+respuesta segura *propuesta* para revisión humana; ni la fuente pública
+actual ni la respuesta quedan aprobadas por este análisis.
+
+**Cobertura estática completa:** 32 IDs únicos de 32 candidatas, **202
+anclajes de código** en nueve archivos de trazas. Se creó
+`tests/nara-all-32-static-source-traces.test.mjs` para verificar
+integridad, correspondencia con el banco y ausencia de autoaprobación.
+El test está versionado pero **NO RUN** en un checkout Node completo.
+
+Sigue faltando comprobar el producto en sesión autenticada, flags de
+producción, separación entre organizaciones, función real de evaluación,
+sitemap y guías públicas, suite Node/seguridad y dos revisores humanos.
+Desde la herramienta de navegación pública no fue posible acceder
+al sitemap ni a la guía de práctica: **0/61 guías HTTP verificadas**.
+No significa que la web esté caída.
+
+**Certificación global sigue 0/1,000**:
+32 candidatas requieren dictamen y 968 abstenciones también.
+Ninguna evidencia fue aprobada independientemente. Puerta **NO GO**,
+sin merge ni despliegue, SQL remoto, cambios de flags, Stripe o costos.
