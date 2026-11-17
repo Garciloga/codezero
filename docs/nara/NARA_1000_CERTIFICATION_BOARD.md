@@ -297,3 +297,42 @@ aprobada para despliegue.
 
 **CERTIFICACIÓN GLOBAL 0/1,000 — NO GO.**
 PR #722 sigue en borrador, sin merge ni despliegue.
+
+## Bloque 21 — 14 coincidencias exactas, no 14 certificaciones
+
+- Se comparó la lista **completa de 1,000 preguntas**
+  con las preguntas de FAQ escritas en las guías:
+  **14/1,000 coincidencias textuales exactas**
+  bajo normalización; **986** carecen de
+  coincidencia *literal* (lo que NO equivale
+  automáticamente a abstención).
+- Inventario actualizado: **63 guías, 302 FAQ,
+  146 preguntas de regresión**.
+- Se dividió la guía de privacidad de
+  **10** preguntas en dos guías (6 y 4).
+  Cada guía cumple el límite del test (4–7),
+  y todas tienen regresión asignada.
+- Gate y crawler HTTP corregidos de **61 a
+  63** guías; test de certificación corregido
+  de **7 a 32** trazas.
+- La excepción de 87 citas erróneas ahora
+  bloquea cada **par pregunta/fuente**,
+  no toda recuperación posterior para esa
+  pregunta. La fuente errónea de #221
+  sigue explícitamente rechazada.
+- Evidencia estática:
+  `NARA_1000_BLOCK21_EXACT_FAQ_ALIGNMENT.json`
+  y `tests/nara-block21-faq-alignment.test.mjs`
+  (**no ejecutado en Node**).
+- El reporte real de recuperación de 1,000
+  preguntas requiere ejecutar
+  `node --experimental-strip-types scripts/nara-customer-question-coverage.mjs`
+  en checkout de la misma rama. Ni Node ni
+  HTTP se ejecutaron aquí. GitHub no reportó
+  workflow/checks en el commit consultado.
+- 76/76 P0 con investigación estática inicial,
+  0/1,000 dictámenes de certificación, sin
+  verificación de permisos o tenants en sesión real.
+  **32/968** es un snapshot *anterior* a los cambios.
+
+**NO GO — PR #722 sigue en borrador y sin despliegue.**
