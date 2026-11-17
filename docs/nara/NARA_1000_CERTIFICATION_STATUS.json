@@ -15,7 +15,7 @@
   "deployedFromPr": false,
   "gitHubChecks": "FAILURE_UNDIAGNOSED",
   "liveGuideHttpVerification": "NOT_AVAILABLE",
-  "guideSourceCount": 61,
+  "guideSourceCount": 63,
   "requiredChecks": [
     "node_unit_suite",
     "security",
@@ -119,8 +119,8 @@
   },
   "abstentionQueueHumanReviewed": 0,
   "knownIncorrectSourcePairs": 87,
-  "publicGuideFAQCount": 288,
-  "regressionCases": 135,
+  "publicGuideFAQCount": 302,
+  "regressionCases": 146,
   "publicSpotCheck": {
     "urls": [
       "https://garciloga.com/sitemap.xml",
@@ -130,8 +130,8 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 20,
-  "latestEvidenceCommitState": "Block20 13 remaining P0 security source reviews completed and 4 conditional privacy FAQs drafted; 76/76 P0 have preliminary code/policy triage, 0 formal QA certifications. Node/HTTP/tenant security tests not run.",
+  "latestEvidenceBlock": 21,
+  "latestEvidenceCommitState": "Block21 exact FAQ lexical alignment 14/1000 in 63 guide corpus with 302 FAQ. Repaired guide-count gate/crawler and stale status test; full 1000 runtime recheck and Node suite still NOT RUN, 0 certified.",
   "httpSpotCheckBlock15": {
     "requestedUrls": [
       "https://garciloga.com/sitemap.xml",
@@ -210,7 +210,8 @@
       915,
       917,
       920
-    ]
+    ],
+    "snapshotAt": "2026-11-16"
   },
   "p0HrContractsAudit": {
     "path": "docs/nara/NARA_P0_HR_CONTRACTS_SOURCE_AUDIT.json",
@@ -293,5 +294,61 @@
     "tlsTransportAudit": "NOT_RUN",
     "livePublicGuideVerified": false,
     "independentCertifications": 0
+  },
+  "block21StaticAlignment": {
+    "path": "docs/nara/NARA_1000_BLOCK21_EXACT_FAQ_ALIGNMENT.json",
+    "test": "tests/nara-block21-faq-alignment.test.mjs",
+    "bankTotal": 1000,
+    "authoredGuideCount": 63,
+    "authoredFaqCount": 302,
+    "regressionQuestions": 146,
+    "exactQuestionFaqSourceMatches": 14,
+    "exactMatchedIds": [
+      161,
+      221,
+      222,
+      223,
+      224,
+      227,
+      235,
+      243,
+      245,
+      905,
+      908,
+      915,
+      917,
+      920
+    ],
+    "originalRejectedCitationOn221": "https://garciloga.com/guias/editar-perfil",
+    "newGuideFor221": "https://garciloga.com/guias/administrar-contratos-laborales",
+    "sourceLineInspection": "MATCHED_IN_GITHUB_CONNECTOR_ONLY",
+    "local1000RuntimeCoverage": "NOT_RUN",
+    "nodeTestSuite": "NOT_RUN",
+    "livePublishedGuideHttp": "NOT_VERIFIED",
+    "independentCertifications": 0,
+    "reasonNotPromoted": "Exact FAQ question text in a source file does not establish Nara retrieval success, relevance, live published guide, product feature behavior or human certification."
+  },
+  "block21GuideInventoryRepair": {
+    "guideCountPrevious": 61,
+    "guideCountCurrent": 63,
+    "added": "administrar-contratos-laborales",
+    "splitFromExisting": "privacidad-y-exportacion-de-datos",
+    "newSecurityGuide": "privacidad-y-seguridad",
+    "oldPrivacyFaqCount": 10,
+    "splitCounts": [
+      6,
+      4
+    ],
+    "updatedGate": "scripts/lib/nara-customer-certification-gate.mjs",
+    "updatedCrawler": "scripts/lib/nara-public-live-guide-crawl.mjs",
+    "wrongSourcePairGuardPreserved": true,
+    "testsForCountsUpdated": true
+  },
+  "block21CommitChecks": {
+    "currentHeadChecked": false,
+    "latestObservedAt": "2026-11-17",
+    "githubCombinedStatuses": 0,
+    "githubWorkflowRuns": 0,
+    "interpretation": "The observed PR head did not expose any reported workflow or commit statuses; this does not indicate CI passed."
   }
 }
