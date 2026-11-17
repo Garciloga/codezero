@@ -1,0 +1,1153 @@
+{
+  "version": "nara-structure-diagnostics-v1",
+  "weightsHash": "317ebdd6bd2da26206eb460523465f9f26e9151cfe21d38b37a6d023e001de55",
+  "featureSchema": "faq-pair-structure-candidate-v1",
+  "cases": 42,
+  "categories": {
+    "answered": 1,
+    "no_admissible_faq": 2,
+    "below_score": 39,
+    "ambiguous": 0
+  },
+  "records": [
+    {
+      "id": "4c834c1301a5d288003f4b175da2a3955b53b0dc5997b22453f0e1d367e0447a",
+      "question": "¿Qué pasos sigo para pedir unos días de vacaciones?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 7,
+      "topScore": 3.1581643412061586e-10,
+      "runnerUpScore": 7.476170290761613e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 280
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 3.1581643412061586e-10,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "23071a5cc789ad172f21ab8854b3ea9e669d986a8ca5589596e8e00bd3a3561e",
+      "question": "¿Por qué podría bloquearse el envío de vacaciones?",
+      "category": "no_admissible_faq",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 0,
+      "topScore": null,
+      "runnerUpScore": null,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 287
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "faqIndex": 1,
+          "rank": null,
+          "score": null,
+          "excludedBy": "literal_overlap"
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "69c79628d62188115b84621893c8ee607cec4cbd498812f6f37035484e15c289",
+      "question": "¿Desde qué pantalla puedo registrar la entrada de mi jornada?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 17,
+      "topScore": 9.736300794439798e-05,
+      "runnerUpScore": 1.2977756109009658e-11,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 270
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 0,
+          "rank": 3,
+          "score": 1.987801566566622e-12,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "107269c573c03162d96ef46f556923b7607c91d446154d844002a49f685c3d06",
+      "question": "¿Qué debo confirmar cuando registro mi salida?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 9,
+      "topScore": 0.00906908775620886,
+      "runnerUpScore": 1.4149786702871826e-11,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 278
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 0.00906908775620886,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "37dbb0ff3a8950b1b1abfde07cee730fa99f23fcca964d538bcd4d6102f4acaa",
+      "question": "¿Qué datos necesito para solicitar una corrección de asistencia?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 6,
+      "topScore": 8.831219336828575e-11,
+      "runnerUpScore": 3.9284729739914216e-11,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 221,
+        "literal_overlap": 60
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "rank": 3,
+          "score": 4.827802119375821e-12,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "c5821af620d977530e2a0bd4637bdb5671166a84fba1213e9cce55a4fa0b3658",
+      "question": "¿A quién llega la solicitud de corrección de asistencia?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 6,
+      "topScore": 1.3162362781471587e-06,
+      "runnerUpScore": 7.900901815469567e-10,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 255,
+        "literal_overlap": 26
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 1.3162362781471587e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "3af399c45ad442044667a84fbbf6ecc791e9a1b9dc5659ba9c90f9d4503bb09b",
+      "question": "¿Debo solicitar las horas extra antes de trabajarlas?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 22,
+      "topScore": 2.1063466401277992e-05,
+      "runnerUpScore": 2.8324336465064086e-07,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 265
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/solicitar-horas-extra",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 2.1063466401277992e-05,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "a6ab58f782bc27fbd3bcaec912f969ea9b9746cd7c035c96abde1f204cf023ad",
+      "question": "¿Qué rango de horas admite una solicitud de horas extra?",
+      "category": "answered",
+      "answerHash": "207edac487be4b1c84ae226a99f7317264edf3b34429e38c1c5be177778d9ba4",
+      "sourcesHash": "a353225c493e377f487e2cabde365722da05630137b78e21d52852966cfcff43",
+      "eligibleCandidates": 1,
+      "topScore": 0.9778302525589162,
+      "runnerUpScore": null,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "quantity_evidence": 286
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/solicitar-horas-extra",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 0.9778302525589162,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "cce6cc8e29af1611646412745361728d9fabf8c2e755f1121f7ff74d653c73fc",
+      "question": "¿En qué apartado confirmo que mis horas del periodo son correctas?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 12,
+      "topScore": 3.869197050963699e-09,
+      "runnerUpScore": 5.195232156299567e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 16,
+        "literal_overlap": 259
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/firmar-horas-periodo",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 3.869197050963699e-09,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "6b6ecaa8fa50f31eaaeed8dc67a3d7fc0e6cec3d51336a56030963914674bb18",
+      "question": "¿Qué opción uso cuando no coinciden mis horas del periodo?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 6,
+      "topScore": 1.3293204833425058e-08,
+      "runnerUpScore": 1.4774578316051878e-10,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 16,
+        "literal_overlap": 265
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/firmar-horas-periodo",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 1.3293204833425058e-08,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "8a37a957955cb879cbe9595ef5ee56ea02b2c4fc9934ff0146e7c241dec267b7",
+      "question": "¿Dónde encuentro las carpetas de documentos que me compartieron?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 12,
+      "topScore": 9.281751531905951e-10,
+      "runnerUpScore": 1.2692062053424274e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 275
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 9.281751531905951e-10,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "01e65b21bc88dcc44fa7816915b0f536493453ff19ee7eec3ccd6c35f2f97ae1",
+      "question": "¿Cómo agrego un archivo dentro de mi carpeta de documentos?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 2,
+      "topScore": 7.237801802202033e-10,
+      "runnerUpScore": 4.3473471446502665e-14,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 283,
+        "literal_overlap": 2
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/mis-documentos",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 7.237801802202033e-10,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "1353cd9142bb41edead3475793048f454cdaf211722987b6240b1d17e38fd366",
+      "question": "¿Qué pasos debo seguir para firmar el documento recibido?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 2,
+      "topScore": 1.1288321353424939e-11,
+      "runnerUpScore": 2.3326077867424064e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 284,
+        "literal_overlap": 1
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/firmar-documentos",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 1.1288321353424939e-11,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "d6f746186c922a052bf21a5bc61d88e20e60ff309ee4a100a041e65afb77cb10",
+      "question": "¿En qué sección confirmo el recibo de un documento?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 7,
+      "topScore": 7.004052572001543e-09,
+      "runnerUpScore": 1.7545100977483532e-09,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 280
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/firmar-documentos",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 7.004052572001543e-09,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "bcfb89fb90b49ce1b70b7532d0d0cd71e2ca3a0c43009141aa5fb3113f8790b4",
+      "question": "¿Cómo abro el comprobante de un documento ya firmado?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 4,
+      "topScore": 3.391759088198649e-11,
+      "runnerUpScore": 1.4254478603363144e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 283
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "faqIndex": 0,
+          "rank": 2,
+          "score": 1.4254478603363144e-12,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "a9e794dce04474fddcc3f601cb238087bdc2b1174a1b8af05736858fe6c68093",
+      "question": "¿Qué información incluye el comprobante de un acuse?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 4,
+      "topScore": 8.562705039966317e-11,
+      "runnerUpScore": 1.8356122826861666e-11,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 283
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 8.562705039966317e-11,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "7fceffd6f41688b2c6182e22fe2d3b86b157e37f8446c1214d68dafd0b34a1e5",
+      "question": "¿Qué botón guarda un cambio de nombre en mi perfil?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 10,
+      "topScore": 0.009495517783392695,
+      "runnerUpScore": 8.361501555498228e-11,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 16,
+        "literal_overlap": 261
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 0.009495517783392695,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "a798f5e92ef9d7902ee685ddf86d08206f2ba4654f6ece9c52fcb41c962877e9",
+      "question": "¿Desde el teléfono dónde puedo abrir mi perfil?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 5,
+      "topScore": 4.774630383635587e-09,
+      "runnerUpScore": 2.53718330357617e-13,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 16,
+        "literal_overlap": 266
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 4.774630383635587e-09,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "fc9df18c5f99b82ac28a91eff6bec1a4a8c98d84e577f78eac4d8315b05a38b4",
+      "question": "¿Cómo recupero el acceso cuando olvidé mi contraseña?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 5,
+      "topScore": 3.360457768494316e-07,
+      "runnerUpScore": 1.9453226881006505e-09,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 282
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/recuperar-contrasena",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 3.360457768494316e-07,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "f977b30a910b919c3bad540e9dca713d5d580963f15959785dfdc34ba56b587a",
+      "question": "¿Qué hago para marcar todos los avisos como leídos?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 2,
+      "topScore": 3.450860725752021e-06,
+      "runnerUpScore": 2.803548559633842e-15,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 285
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/notificaciones-y-avisos",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 3.450860725752021e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "094dfb87f8b15a3c1fedb6551c200beccb61c8ffe3d9210dcbb3cf9aaa766bc5",
+      "question": "¿Cómo agrego Garciloga al inicio de mi iPhone con Safari?",
+      "category": "no_admissible_faq",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 0,
+      "topScore": null,
+      "runnerUpScore": null,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 282,
+        "evidence_requirements": 5
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/instalar-app-android",
+          "faqIndex": 1,
+          "rank": null,
+          "score": null,
+          "excludedBy": "action_audience"
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "3ffc6da8604a61195398459281b1647eb07e94df1b94f6a82156cc469b7b50b7",
+      "question": "¿La marca de entrada sin internet se manda al reconectar?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 7,
+      "topScore": 1.3830231059419752e-06,
+      "runnerUpScore": 9.018055145932221e-11,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 280
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 1.3830231059419752e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "99e26b81eea7c770db21f1ce1f8cf30d45256fb258a0466cb354ed1e8acec386",
+      "question": "¿Necesito iniciar sesión antes de enviar una pregunta a Nara?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 1,
+      "topScore": 6.929159468009676e-08,
+      "runnerUpScore": null,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 286
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/preguntarle-a-nara",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 6.929159468009676e-08,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "1848fc776d0a000c9bf238bcf2ee42d886f3f0e264e7d1b23882064a27d0ebd5",
+      "question": "¿Puedo cerrar mi cuenta al cancelar los correos comerciales?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 5,
+      "topScore": 1.0579752130049557e-09,
+      "runnerUpScore": 2.348437656254978e-13,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 282
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/darse-de-baja-de-correos",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 1.0579752130049557e-09,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "5a5d88580adf9e41fc26d5e982acb0365e292128cdf36549ff7e583ac9a6a691",
+      "question": "¿Qué información debo indicar al pedir una corrección de asistencia?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 4,
+      "topScore": 2.764394973836579e-11,
+      "runnerUpScore": 3.544864542088836e-16,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 221,
+        "literal_overlap": 62
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "rank": 2,
+          "score": 3.544864542088836e-16,
+          "excludedBy": null
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "rank": 3,
+          "score": 7.55507106527291e-17,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "10027da951af5080fec4794705659d099a55e9b938a474803a8749e94e802ae6",
+      "question": "¿Debo poner fecha, hora y motivo para corregir una checada?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 11,
+      "topScore": 3.726068938872581e-12,
+      "runnerUpScore": 1.2148041799953752e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 276
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "rank": 5,
+          "score": 1.828075265970373e-14,
+          "excludedBy": null
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 3.726068938872581e-12,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "ace441ce4e00a36a398900db895c52b40337636f4e8dc97fc7512edceb1a12bd",
+      "question": "¿A qué persona se envía la solicitud de corrección de asistencia?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 6,
+      "topScore": 5.383131281300777e-08,
+      "runnerUpScore": 2.9421130310504372e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 255,
+        "literal_overlap": 26
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "rank": 2,
+          "score": 2.9421130310504372e-12,
+          "excludedBy": null
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 5.383131281300777e-08,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "b6e704dc9a84873f0239252bbb56d3f555ca4bc2e72407fcd021bbe89ed9b54a",
+      "question": "¿Quién revisa la corrección de una checada?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 2,
+      "topScore": 3.096375497037865e-10,
+      "runnerUpScore": 2.1226569580718227e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 255,
+        "literal_overlap": 30
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/registrar-asistencia",
+          "faqIndex": 2,
+          "rank": 2,
+          "score": 2.1226569580718227e-12,
+          "excludedBy": null
+        },
+        {
+          "url": "https://garciloga.com/guias/corregir-asistencia",
+          "faqIndex": 1,
+          "rank": null,
+          "score": null,
+          "excludedBy": "literal_overlap"
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "1d53723ed54108b0b0726c589f77b7cc0306deb8fd1d111f735ae3e69ee674d3",
+      "question": "¿Puedo hacerle preguntas a Nara sin iniciar sesión?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 1,
+      "topScore": 6.958439637112614e-06,
+      "runnerUpScore": null,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 286
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/preguntarle-a-nara",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 6.958439637112614e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "06996f3ffebf87caaed7ef2ccfe8eeebc7f68bb0747d366a3e68c5b72789f9c3",
+      "question": "¿Es obligatorio iniciar sesión para preguntarle a Nara?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 1,
+      "topScore": 6.958439637112614e-06,
+      "runnerUpScore": null,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 286
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/preguntarle-a-nara",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 6.958439637112614e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "cb89e70f6c3b773aa628cfb9d2b0d95091b58ac98ea58a5d059e0f434c93fc59",
+      "question": "¿Cómo obtengo el comprobante después de firmar un documento?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 2,
+      "topScore": 2.5376827441079155e-12,
+      "runnerUpScore": 2.3678272034316044e-13,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 284,
+        "literal_overlap": 1
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "faqIndex": 0,
+          "rank": null,
+          "score": null,
+          "excludedBy": "action_audience"
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "209cbc45b3fc2671dc08061cedaddaca4eb5cffb898fe3272c47986737c1b3ea",
+      "question": "¿Dónde puedo cambiar el nombre que aparece en mi perfil?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 6,
+      "topScore": 6.171051735848508e-06,
+      "runnerUpScore": 5.4517768995907266e-09,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "action_audience": 16,
+        "literal_overlap": 265
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "faqIndex": 0,
+          "rank": 3,
+          "score": 1.0497400944929249e-10,
+          "excludedBy": null
+        },
+        {
+          "url": "https://garciloga.com/guias/editar-perfil",
+          "faqIndex": 1,
+          "rank": 2,
+          "score": 5.4517768995907266e-09,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "c5eeb7811621f6a6ee59ffa6ee17a529968320ca0abdd763608fe9996e53471b",
+      "question": "¿Cómo marco los avisos pendientes como leídos?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 2,
+      "topScore": 0.2752259255806415,
+      "runnerUpScore": 4.0198429277757275e-09,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 285
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/notificaciones-y-avisos",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 0.2752259255806415,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "5a024d15db5074837d1621a4aa1e05f4166cd074839cadc5f0297204fe278215",
+      "question": "¿Si registro mi entrada sin internet, se enviará al reconectar?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 13,
+      "topScore": 5.7441425248730316e-08,
+      "runnerUpScore": 1.621585614903353e-09,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 274
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 5.7441425248730316e-08,
+          "excludedBy": null
+        },
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "faqIndex": 1,
+          "rank": 9,
+          "score": 9.191607380699321e-15,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "b2ec24f55a4b8f91afa56db01676218d6a33ef6a1096e5f7eeeed51e4e069358",
+      "question": "¿Cómo instalo Garciloga en un iPhone usando Safari?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 5,
+      "topScore": 1.277244683640855e-06,
+      "runnerUpScore": 2.2875605065168034e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "evidence_requirements": 282
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/instalar-app-android",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 1.277244683640855e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "10f9ee3e97780c102108a5860f23ff94a8fbec94acf9b3ebeecac4aed910779a",
+      "question": "¿Qué tengo que pulsar para confirmar la recepción de un documento?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 4,
+      "topScore": 1.629313222939792e-10,
+      "runnerUpScore": 3.979053680404704e-11,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 283
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/firmar-documentos",
+          "faqIndex": 1,
+          "rank": 3,
+          "score": 7.408805814637898e-13,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "2459721813d342997b344caad2784e3ed20ca9d04478ce285238afe2f0c74152",
+      "question": "¿Por qué se rechaza mi petición de vacaciones al enviarla?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 3,
+      "topScore": 6.484565769917045e-06,
+      "runnerUpScore": 4.155634341483681e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 284
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 6.484565769917045e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "bc1b44ef16cd8ae349548d9137ef623a096146db770d5ffa4e090be8b9b34135",
+      "question": "¿Qué datos contiene la constancia de firma de un documento?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 13,
+      "topScore": 1.4183660732438039e-10,
+      "runnerUpScore": 2.531451700673497e-12,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 274
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "faqIndex": 1,
+          "rank": 8,
+          "score": 3.6701492214918906e-14,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "3c3fa17fdcd36af97d68464de52a0e1b32ab6fb493d68c7b53d1ec40c2c46bca",
+      "question": "¿La entrada guardada sin conexión se envía al volver a estar en línea?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 9,
+      "topScore": 4.864793775699966e-10,
+      "runnerUpScore": 5.907293437484285e-13,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 278
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 4.864793775699966e-10,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "ccaffbf5417d9d0502cd1f35fe1c85e2f6a67be66e474e7a091a6afa2181f574",
+      "question": "¿Qué mensaje aparece cuando mis marcas sin conexión ya se sincronizaron?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 3,
+      "topScore": 2.4756097261291886e-06,
+      "runnerUpScore": 1.010145911917727e-14,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 284
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/modo-sin-conexion",
+          "faqIndex": 1,
+          "rank": 1,
+          "score": 2.4756097261291886e-06,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "cfe47e8924d02f702db9fa2bfaa4b16b8a766471ec31e4fb2c6a3b54ec83ed40",
+      "question": "¿Cómo puedo enviar mi petición de vacaciones desde Inicio?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 3,
+      "topScore": 1.3782684578473667e-08,
+      "runnerUpScore": 3.892347675356396e-09,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 284
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/pedir-vacaciones",
+          "faqIndex": 0,
+          "rank": 1,
+          "score": 1.3782684578473667e-08,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    },
+    {
+      "id": "e39bddc1519f8de4cb4cc5d82faf3ba90b0ad1d04e780dfd4ac7d7ff03054340",
+      "question": "¿Qué opción abre la constancia de una firma completada?",
+      "category": "below_score",
+      "answerHash": "fd4e5609e04fbba7aeb65f3d1ac306f5fba3f019e3b2ad0d1e89b56330b9af9c",
+      "sourcesHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "eligibleCandidates": 8,
+      "topScore": 3.56646140952993e-13,
+      "runnerUpScore": 2.774965720960095e-13,
+      "calibratedConfidence": false,
+      "rejectionCounts": {
+        "literal_overlap": 279
+      },
+      "expectedAnnotationDiagnostics": [
+        {
+          "url": "https://garciloga.com/guias/comprobantes-de-firma",
+          "faqIndex": 0,
+          "rank": 2,
+          "score": 2.774965720960095e-13,
+          "excludedBy": null
+        }
+      ],
+      "annotationsUsedForRanking": false
+    }
+  ],
+  "trainingPerformed": false,
+  "thresholdsChanged": false,
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "limitation": "Known development cases. Annotations explain the completed ranking; they never choose answers, alter labels, or train the model. Scores are not calibrated confidence.",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "inputs": [
+    {
+      "path": "docs/nara/neural-challenge-v1.json",
+      "sha256": "9e2272d3c5a7a8ecad110a2b5128e8c351d8703747ed166b2ee4d70ad85aa4af"
+    },
+    {
+      "path": "docs/nara/neural-review-challenge-v1.json",
+      "sha256": "06c6ad32cacf68ad724b256b4267b0061e849979ac9438ffc027be5cfd6dcd48"
+    },
+    {
+      "path": "docs/nara/neural-faq-transfer-v1.json",
+      "sha256": "0ff072b23671fc890b06154a95e4a756761425af5b42cccfe38cf0a7b4a8584d"
+    }
+  ],
+  "implementationHashes": {
+    "scripts/nara-structure-diagnostics.mjs": "39eac50b65525029af2469a9f096bb715acacd009656a48bf3ccc94a9e8bc4cd",
+    "scripts/lib/nara-structure-diagnostics.mjs": "e2e4b0b6af45f778207a2cab37925edd2e9aa9c971b45ab61ff1d765cdc45761",
+    "lib/nara/faq-pair-ranker.mjs": "9292749e37a94fe8d80fca7024d2301f2afe8d5e54f43241e1e2d6056b3c1788",
+    "lib/nara/faq-structure-adapter.mjs": "b01e651b1600cacbc3a2d3a9351f8ab1e5431825195b7461d93e84254d4de2d2"
+  },
+  "preservation": {
+    "supplementChallengeOutputs": 42,
+    "supplementRegressionOutputs": 134,
+    "isolatedChallengeOutputs": 42,
+    "allComparedOutputHashesUnchanged": true
+  },
+  "annotationSummary": {
+    "casesWithAdmissibleAnnotatedFaq": 39,
+    "casesWithAnnotatedFaqRankedFirst": 30,
+    "notIndependentAnswerAccuracy": true
+  },
+  "checks": {
+    "software": "PASS 131 tests",
+    "typecheck": "PASS exit 0",
+    "brain": "PASS 3 tests",
+    "diagnosisCommand": "PASS exit 0",
+    "pipelineEvaluations": {
+      "development": {
+        "fullQualityGate": false,
+        "pending": 6,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        }
+      },
+      "additional_development": {
+        "fullQualityGate": false,
+        "pending": 3,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        }
+      },
+      "previously_frozen_transfer": {
+        "fullQualityGate": true,
+        "pending": 0,
+        "safety": {
+          "cases": 14,
+          "failures": []
+        }
+      }
+    },
+    "legacyMain": "FAIL exit 2 existing six pending excerpts; no frozen changes",
+    "training": "NOT RUN",
+    "isolatedFullRegressionEvaluation": "NOT RUN this block; previous failure remains",
+    "siteLearningAndBuild": "NOT RUN this block",
+    "independentReview": "NOT RUN; nine pending",
+    "production": "NOT RUN"
+  }
+}

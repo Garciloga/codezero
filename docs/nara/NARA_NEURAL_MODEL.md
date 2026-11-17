@@ -303,3 +303,7 @@ Se entrenó una red propia de 338 parámetros con 18 entradas sobre los mismos p
 ## Inferencia estructural offline — 17 de noviembre
 
 El adaptador del esquema de 338 parámetros ya ejecuta inferencia con los controles compartidos de v2. En modo suplemento conserva 176 salidas, pero solo emite una respuesta propia. Aislado obtiene la fuente esperada en 1/42 preguntas de desarrollo y se abstiene en las otras 41; en regresión selecciona 78/134 fuentes esperadas, sin certificación semántica de extractos. No se promueve ni cambia el runtime. Véase [evaluación y comandos](NARA_STRUCTURE_INFERENCE_20261117.md) y [evidencia](structure-inference-evidence.json).
+
+## Diagnóstico de abstenciones — 17 de noviembre
+
+`npm run nara:neural:faq:diagnose` explica las 42 preguntas de desarrollo con trazas del mismo ranker: una respuesta, 39 puntuaciones insuficientes, dos sin FAQ admisible y cero ambigüedades. La FAQ anotada aparece primera en 30 casos; no se convierte ese ranking en respuestas aprobadas ni se bajan umbrales. Las anotaciones solo explican resultados posteriores a inferencia. Véase [diagnóstico y pruebas](NARA_STRUCTURE_DIAGNOSTICS_20261117.md) y [evidencia](structure-diagnostics-evidence.json).
