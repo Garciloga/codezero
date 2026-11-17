@@ -268,3 +268,32 @@ aprobada para despliegue.
   QA multitenant o publicación web.
 
 **PR #722: borrador; NO GO.** Sin merge ni despliegue.
+
+## Bloque 20 — P0 con evidencia inspeccionada al 100%; 0 certificaciones
+
+- 13 preguntas de seguridad/privacidad faltantes revisadas
+  con **139/139** anclajes de fuente correctos:
+  3 con información documental, 7 con alcance limitado,
+  3 con garantía no confirmada (#904 TLS, #913 terceros,
+  #914 respaldos/restauración).
+- Cuatro FAQ propuestas en la guía de privacidad ya
+  existente (#908, #915, #917, #920) y cuatro entradas
+  de regresión; nuevas pruebas:
+  `tests/nara-p0-security-remaining13-source-audit.test.mjs`
+  (**Node NO RUN**).
+- **76/76** preguntas P0 con análisis técnico inicial
+  y una limitación o referencia registrada, sin
+  duplicados ni huecos de ID. Ninguna cuenta con
+  dos revisores ni pruebas autenticadas de seguridad.
+- **No anunciar** certificación ISO, residencia fija
+  de datos, cifrado específico, restauración garantizada,
+  retención uniforme, revocación inmediata de sesiones
+  o investigación de incidentes con SLA.
+- Cifras **32 candidatas / 968 abstenciones**:
+  snapshot anterior a todas las FAQ nuevas;
+  volver a correr el banco completo para conocer
+  la cobertura actual. La validación pública de
+  las guías y Node/CI sigue pendiente.
+
+**CERTIFICACIÓN GLOBAL 0/1,000 — NO GO.**
+PR #722 sigue en borrador, sin merge ni despliegue.
