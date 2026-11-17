@@ -19,5 +19,5 @@ console.log(JSON.stringify({
  productionCertified:false,
  artifact:'.cache/nara-public-live-guide-crawl.json'
 },null,2));
-// A partial or blocked crawl is never promoted as 61 verified pages.
+// A partial or blocked crawl is never promoted as 63 verified pages.
 if(!report.complete||!report.publicSitemapParsed)process.exitCode=2;
