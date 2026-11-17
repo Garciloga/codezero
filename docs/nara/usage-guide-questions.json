@@ -556,6 +556,18 @@
   {
    "question": "¿Cuándo pasa un prospecto a Contactado?",
    "guide": "seguimiento-de-prospectos-por-correo"
+  },
+  {
+   "question": "¿Qué pasa si se me acaba el tiempo en el simulador Prisma?",
+   "guide": "simulador-prisma"
+  },
+  {
+   "question": "¿Cómo investigo una variable oculta en el simulador?",
+   "guide": "simulador-prisma"
+  },
+  {
+   "question": "¿Dónde veo el punto de no retorno de mi simulación en Prisma?",
+   "guide": "simulador-prisma"
   }
  ],
  "mustAbstain": [
