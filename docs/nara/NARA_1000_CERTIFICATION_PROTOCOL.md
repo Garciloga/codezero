@@ -74,3 +74,59 @@ En el estado actual, el último comando **debe fallar**; es una condición de se
 6. Verificar HTTP real, frescura del sitemap y permisos multitenant, luego obtener aprobación del propietario.
 
 **Estado:** NO GO. Sin pruebas reales y doble revisión no se puede afirmar que 1,000/1,000 están certificadas.
+
+## Bloque siguiente — comprobación HTTP y cotejo de CI
+
+En Vercel, `garciloga.com` sigue asignado a un despliegue `READY` de
+`main` (commit `c3ee02211d8fddf1550ca3174cd567215ccdf70f`). Eso
+**no** equivale a comprobar el contenido del sitio ni a aprobar Nara.
+
+Se revisaron ejecuciones recientes de GitHub: **CodeZero CI y CodeZero
+Security fallan también en main**, no solo en la PR #722. Al consultar
+un job fallido, la respuesta mostró `runner_name` vacío y `steps: []`,
+con duración de pocos segundos. **Causa indeterminada**, requiere
+revisión del entorno de Actions (configuración, cuota, facturación o
+disponibilidad de runners), no es evidencia de fallo del código.
+
+Se añadieron archivos de solo lectura:
+
+- `scripts/lib/nara-public-live-guide-crawl.mjs`: fetch sin credenciales
+  ni redirecciones, exclusivamente `https://garciloga.com/sitemap.xml`
+  y las 61 rutas de guías enumeradas en el código.
+- `scripts/nara-public-live-guide-crawl.mjs`: escribe
+  `.cache/nara-public-live-guide-crawl.json`, devuelve salida no cero
+  si alguna guía/sitemap está incompleta, inaccesible o no contiene
+  las FAQ exactas esperadas.
+- `tests/nara-public-live-guide-crawl.test.mjs`: casos con respuestas
+  HTTP simuladas de 61 páginas, login/redirección, MIME inesperado,
+  contenido excesivo y URL fuera del sitemap.
+
+El verificador de certificación ya no admite 61 rutas arbitrarias:
+exige **las 61 URL correctas**, HTTP 200 sin login, sitemap, texto
+comprobable y **primera/última FAQ** de cada guía. Los controles
+rechazan un conjunto sintético de 61 URL inventadas o páginas de login.
+Las pruebas en este apartado todavía no se ejecutaron en un checkout
+Node real; sí se comprobó la lógica esencial con un harness JS aislado.
+
+**Estado real:** herramientas de navegación externa no pudieron acceder
+al sitemap o a dos páginas de guía. No es prueba de que el sitio no
+funcione para usuarios; es una limitación de la comprobación. Por tanto
+el conteo de guías HTTP verificadas sigue en **0 de 61**.
+
+## Cola de revisión de las 37 respuestas candidatas
+
+`docs/nara/NARA_37_CANDIDATE_EVIDENCE_QUEUE.json` contiene, para cada
+candidata, pregunta, categoría, URL, extracto literal del código público,
+prioridad, y campos explícitos de revisión en blanco. La fuente local
+se corroboró mediante el recuperador en una prueba aislada; **ningún
+fragmento confirma por sí solo que la función exista hoy en producción**.
+
+```sh
+node --test tests/nara-public-live-guide-crawl.test.mjs tests/nara-customer-certification-gate.test.mjs tests/nara-37-candidate-review-queue.test.mjs
+node scripts/nara-public-live-guide-crawl.mjs
+node scripts/nara-customer-question-coverage.mjs
+node scripts/nara-customer-certification-gate.mjs --strict
+```
+
+Sin doble dictamen independiente, pruebas de seguridad y sitemap válido,
+el último comando debe fallar. No se ha hecho merge ni despliegue.
