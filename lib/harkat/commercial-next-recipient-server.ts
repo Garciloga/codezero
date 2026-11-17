@@ -29,6 +29,7 @@ export async function selectNextCommercialRecipient(){
  }
  return {recipient:nextCommercialRecipient(preview.eligible,accounts,reserved),diagnostic:{
   accounts:preview.accountCount,contacts:preview.contactCount,missingEmails:preview.missingEmails,missingConsent:preview.missingConsent,
-  blocked:preview.blocked,eligible:preview.eligible.length
+  blocked:preview.blocked,eligible:preview.eligible.length,allowedBeforeLanguage:preview.eligibleBeforeLanguage,
+  unidentifiedCountry:preview.unidentifiedCountry,companiesWithLanguage:preview.geographies.length
  }};
 }

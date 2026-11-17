@@ -598,10 +598,24 @@ Migración del botón: `20261117051847_harkat_commercial_template.sql`, aplicada
 
 ## Corrección del acceso al envío · 17 noviembre 2026
 
-En desarrollo: el control «Enviar al siguiente prospecto» se muestra en la parte superior de Harkat para el propietario, incluso sin seleccionar una ficha. El POST `send_next` selecciona un único prospecto/contacto de la audiencia completa con permiso comercial e idioma español, excluye pausas y reservas de la versión/serie, y reutiliza el envío individual existente. No inicia un envío desde una visita GET ni crea una programación.
+Publicado mediante PR #728: el control «Enviar al siguiente prospecto» se muestra en la parte superior de Harkat para el propietario, incluso sin seleccionar una ficha. El POST `send_next` selecciona un único prospecto/contacto de la audiencia completa con permiso comercial e idioma español, excluye pausas y reservas de la versión/serie, y reutiliza el envío individual existente. No inicia un envío desde una visita GET ni crea una programación.
 
 Cada formulario lleva un identificador de solicitud y fecha UTC. El rate limit transaccional permite una ejecución de ese identificador por día y se rechazan formularios de días anteriores: repetir el POST no selecciona una segunda persona. Se conservan la reserva por versión/correo y la reclamación limitada a esa campaña. No hay SQL nuevo ni cambios de credenciales.
 
 Si no hay contacto o permiso, se muestra un resultado específico y accesos a contactos, permisos, idiomas e historial. El formulario de una ficha sin correo conserva sus botones visibles deshabilitados y dirige al control superior. Nunca se inventan correos, consentimiento o idiomas.
 
 Consulta de solo lectura al conector Apollo el 17 noviembre: cero contactos guardados, `total_entries=0`. Esto no prueba ausencia de contactos en todo Harkat; sí impide asumir que las fichas de empresas importadas desde Apollo aporten correos. No se hizo enriquecimiento, compra de créditos, sincronización externa ni envío. La publicación del cambio debe distinguirse de tener una audiencia habilitada con datos reales.
+
+## Diagnóstico visible del intento de envío · 17 noviembre 2026
+
+El propietario reportó 15 clics sin resultado visible. El código anterior colocaba el aviso antes del recuadro, pero la redirección saltaba a `#envio-comercial`, pudiendo dejar el aviso fuera de la vista. No existían eventos de resultado en los logs de esa ruta; por tanto no se atribuye una causa exacta a cada clic histórico.
+
+La inspección de metadatos de producción mediante `list_tables` reportó 2,362 cuentas, 1,102 filas de contactos, 0 preferencias comerciales, 0 registros de país/idioma y 0 campañas/trabajos. Las filas de contactos no equivalen a correos válidos, idioma o permiso; tampoco el resultado previo de Apollo permitía inferir que Harkat estuviera vacío. No se ejecutó SQL remoto ni se modificaron registros para diagnosticar.
+
+Ahora la visita del propietario hace una comprobación de solo lectura antes de habilitar el envío. El panel muestra correos únicos revisados, permisos faltantes y empresas con país/idioma, junto al motivo y los enlaces existentes para completar datos. Una comprobación incompleta o fallida no habilita la acción. Visitar, refrescar y volver a comprobar no reservan ni envían mensajes.
+
+El POST mantiene el formato de formulario y la redirección para clientes sin JavaScript. Para el componente interactivo devuelve JSON privado sin caché: estado, campaña si existe, diagnóstico y un nuevo identificador de solicitud. El resultado se anuncia y se hace visible dentro del mismo panel, con estado pendiente y exclusión de clics simultáneos. Una respuesta perdida o incierta bloquea nuevos intentos hasta revisar el historial; se conserva la protección del servidor frente a POST repetidos. No se reintenta el proveedor desde el navegador.
+
+Los logs registran códigos de resultado, referencias UUID y causas de configuración por categoría; no registran emails, cuerpo, evidencia de consentimiento ni secretos. El envío requiere la credencial dedicada en producción, como el worker existente. No se activan flags ni se marcan permisos o idiomas automáticamente.
+
+QA local reproducible: `node scripts/qa-harkat-commercial-feedback.mjs`. Usa el componente real en un servidor de loopback con respuestas sintéticas, sin sesión de aplicación, proveedor o DB remota. Cubre bloqueo previo, resultado dentro del viewport móvil, solicitud pendiente, repetición, aceptación simulada y enlace de campaña, pérdida de respuesta y sesión caducada. No constituye una E2E autenticada con correo real.

@@ -96,5 +96,5 @@ export async function getCompleteHarkatPreview(
  const eligible:Array<AudienceRecord&{country_code?:string;locale?:HarkatMailLanguage}>=filter?chooseHarkatGeoRecipients(
   base.eligible,geographies,filter.language,filter.country,10000
  ):base.eligible;
- return {...base,eligible,unidentifiedCountry:unidentified,geographies};
+ return {...base,eligible,eligibleBeforeLanguage:base.eligible.length,unidentifiedCountry:unidentified,geographies};
 }
