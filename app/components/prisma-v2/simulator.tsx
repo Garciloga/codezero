@@ -2,7 +2,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
 import {
-  ARCHETYPES, DIFFICULTIES, INDICATORS, INDICATOR_LABELS, INDUSTRIES, SCENARIOS_V2, WORLD_VARS,
+  ARCHETYPES, DIFFICULTIES, INDICATORS, INDICATOR_LABELS, INDUSTRIES, LISTED_SCENARIOS, WORLD_VARS,
   act, availableOptions, debrief, decisionMap, effectiveDelta, exportCarry, nodeBody, nodeOf, replayGame, scenarioById,
   startGame, text, timeLimitFor,
   type Action, type ArchetypeKey, type Carry, type DifficultyKey, type GameState, type IndicatorKey, type Locale, type Scenario, type WorldVar,
@@ -66,7 +66,7 @@ const gameFrom = (v: AttemptView): Game => {
 export default function PrismaSimulator({locale}: {locale: Locale}) {
   const c = COPY[locale];
   const L = (t: Parameters<typeof text>[0]) => text(t, locale);
-  const scenarios = SCENARIOS_V2.filter(s => s.id.startsWith('cs-'));
+  const scenarios = LISTED_SCENARIOS;
   const [setup, setSetup] = useState<Setup>({scenario: scenarios[0].id, archetype: 'analitico', industry: 'saas', difficulty: 'senior', seed: 1, timers: true, chain: false});
   const [carry, setCarry] = useState<Carry | null>(null);
   const [game, setGame] = useState<Game | null>(null);
@@ -136,7 +136,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
       <fieldset className={styles.field}><legend>{c.scenario}</legend>
         <div className={styles.cards}>{scenarios.map(s => <label key={s.id} className={styles.card} data-active={setup.scenario === s.id}>
           <input type="radio" name="scenario" checked={setup.scenario === s.id} onChange={() => setSetup({...setup, scenario: s.id})}/>
-          <strong>{L(s.title)}</strong><span>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'the client' : 'el cliente')}</span>
+          <small className={styles.position}>{s.position}</small><strong>{L(s.title)}</strong><span>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</span>
         </label>)}</div>
       </fieldset>
       <fieldset className={styles.field}><legend>{c.client}</legend>
