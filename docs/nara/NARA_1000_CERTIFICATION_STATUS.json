@@ -57,10 +57,10 @@
   "candidateQueue": "docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json",
   "certificationGateRejectsInventedGuideUrls": true,
   "staticCodeSourceInspection": {
-    "codeTraces": 14,
+    "codeTraces": 31,
     "independentCertifications": 0,
     "path": "docs/nara/NARA_7_STATIC_SOURCE_TRACES.json",
-    "verification": "14 unresolved candidate questions traced through committed UI/API code; 0 independent approvals. API results, database writes, permissions, and production remain unverified.",
+    "verification": "31 of 32 unresolved response candidates have static code traces; #651 flagged separately for misleading assessment/accreditation ambiguity. No independent certifications, authenticated app QA, permission/tenant tests, public URL crawl, or Node suite.",
     "checksRequired": [
       "authenticated_user_flow",
       "tenant_isolation",
@@ -87,7 +87,22 @@
     "additionalPrivacyBillingAccessPath": "docs/nara/NARA_PRIVACY_BILLING_ACCESS_SOURCE_TRACES.json",
     "additionalPrivacyBillingAccessTest": "tests/nara-privacy-billing-access-source-traces.test.mjs",
     "additionalPrivacyBillingAccessAnchors": 35,
-    "additionalPrivacyBillingAccessVerified": "35/35 exact lines and repository blob SHA match via connector-side isolated check, not Node/CI or live QA"
+    "additionalPrivacyBillingAccessVerified": "35/35 exact lines and repository blob SHA match via connector-side isolated check, not Node/CI or live QA",
+    "latestBlock": 15,
+    "latestBlockNewTraces": 17,
+    "latestBlockNewSourceAnchors": 107,
+    "latestBlockTracePaths": [
+      "docs/nara/NARA_PRESENCE_OFFLINE_SOURCE_TRACES.json",
+      "docs/nara/NARA_OVERTIME_CORRECTION_SOURCE_TRACES.json",
+      "docs/nara/NARA_TIMEOFF_ACCOUNT_SOURCE_TRACES.json",
+      "docs/nara/NARA_EMPLOYEE_DOCUMENTS_SOURCE_TRACES.json",
+      "docs/nara/NARA_NOTICES_EXPORT_SUPPORT_SOURCE_TRACES.json"
+    ],
+    "latestBlockTraceTest": "tests/nara-block15-static-source-traces.test.mjs",
+    "remainingUntraced": [
+      651
+    ],
+    "semanticReviewPath": "docs/nara/NARA_651_PRACTICE_ASSESSMENT_REVIEW.json"
   },
   "abstentionQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
   "abstentionReviewLanes": {
@@ -110,6 +125,6 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 14,
-  "latestEvidenceCommitState": "New PR head after static trace changes; Node suite NOT RUN and independent review still missing"
+  "latestEvidenceBlock": 15,
+  "latestEvidenceCommitState": "Block 15 static references documented only; no live confirmation or certifications"
 }
