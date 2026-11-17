@@ -595,3 +595,13 @@ Aceptación, entrega y respuesta se muestran separadamente. Zoho sigue sin lecto
 Publicar el botón no constituye una orden de enviar a prospectos: la acción expresa del propietario en cada ficha autoriza ese destinatario.
 
 Migración del botón: `20261117051847_harkat_commercial_template.sql`, aplicada en producción con autorización expresa «Fusiona y despliegalo». Se usa el número asignado por Supabase; no se altera historial remoto. RLS y permisos de las RPC verificados, con cero campañas/trabajos al instalar. El despliegue no envía correos por sí solo. La recuperación de hilos sigue apagada y Zoho sin conexión; el trigger de envío confirmado no depende de esa bandera.
+
+## Corrección del acceso al envío · 17 noviembre 2026
+
+En desarrollo: el control «Enviar al siguiente prospecto» se muestra en la parte superior de Harkat para el propietario, incluso sin seleccionar una ficha. El POST `send_next` selecciona un único prospecto/contacto de la audiencia completa con permiso comercial e idioma español, excluye pausas y reservas de la versión/serie, y reutiliza el envío individual existente. No inicia un envío desde una visita GET ni crea una programación.
+
+Cada formulario lleva un identificador de solicitud y fecha UTC. El rate limit transaccional permite una ejecución de ese identificador por día y se rechazan formularios de días anteriores: repetir el POST no selecciona una segunda persona. Se conservan la reserva por versión/correo y la reclamación limitada a esa campaña. No hay SQL nuevo ni cambios de credenciales.
+
+Si no hay contacto o permiso, se muestra un resultado específico y accesos a contactos, permisos, idiomas e historial. El formulario de una ficha sin correo conserva sus botones visibles deshabilitados y dirige al control superior. Nunca se inventan correos, consentimiento o idiomas.
+
+Consulta de solo lectura al conector Apollo el 17 noviembre: cero contactos guardados, `total_entries=0`. Esto no prueba ausencia de contactos en todo Harkat; sí impide asumir que las fichas de empresas importadas desde Apollo aporten correos. No se hizo enriquecimiento, compra de créditos, sincronización externa ni envío. La publicación del cambio debe distinguirse de tener una audiencia habilitada con datos reales.
