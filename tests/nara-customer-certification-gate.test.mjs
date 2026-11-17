@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {evaluateCustomerCertification,REQUIRED_CHECKS}
+import {usageGuides} from '../lib/public-usage-guides.ts';
+import {evaluateCustomerCertification,REQUIRED_CHECKS,EXPECTED_PUBLIC_GUIDES}
  from '../scripts/lib/nara-customer-certification-gate.mjs';
 
 const bank=JSON.parse(readFileSync(
@@ -32,17 +33,18 @@ const reviews=()=>({entries:[{
  id:QUESTION_ID,decision:'answer_supported',sourceUrl:GUIDE,
  verbatimExcerpt:EXCERPT,reviewers:[reviewer('reviewer-a'),reviewer('reviewer-b')]
 }]});
+const expectedText=new Map(usageGuides.map(g=>[
+ 'https://garciloga.com/guias/'+g.slug,
+ [g.title,g.summary,...g.faqs.map(f=>f.q+' '+f.a)].join('\n')
+]));
 const live=()=>({
  siteOrigin:'https://garciloga.com',
  publicSitemapParsed:true,guideCount:61,
  crawlCompletedAt:'2026-11-16T21:30:00Z',
- pages:[{
-  url:GUIDE,text:EXCERPT,httpStatus:200,
-  inSitemap:true,publicNoAuth:true,fetchedAt:'2026-11-16T21:30:00Z'
- },...Array.from({length:60},(_,i)=>({
-  url:'https://garciloga.com/guias/fake-guide-'+i,text:'Sample',
+ pages:EXPECTED_PUBLIC_GUIDES.map(url=>({
+  url,text:url===GUIDE?EXCERPT+'\n'+expectedText.get(url):expectedText.get(url),
   httpStatus:200,inSitemap:true,publicNoAuth:true,fetchedAt:'2026-11-16T21:30:00Z'
- }))]
+ }))
 });
 const checks=()=>Object.fromEntries(REQUIRED_CHECKS.map(name=>[
  name,{status:'passed',commit:COMMIT,checkedAt:'2026-11-16T21:00:00Z',
@@ -90,6 +92,24 @@ test('a citation in local guide is not enough without matching fresh live public
   assert.equal(result.answerEvidencePassed,0);
   assert.equal(result.approvedDecisions,0);
  }
+});
+
+test('full guide crawl cannot be replaced with 61 made-up public URLs',()=>{
+ const fake=live();
+ fake.pages=fake.pages.map((p,i)=>i===4?
+  {...p,url:'https://garciloga.com/guias/fake-guide-4'}:p);
+ const result=run({live:fake});
+ assert.equal(result.freshLivePublicCrawl,false);
+ assert.equal(result.approvedDecisions,0);
+});
+
+test('all 61 pages need their actual FAQ anchor text, not an unrelated login screen',()=>{
+ const fake=live();
+ fake.pages=fake.pages.map((p,i)=>i===4?
+  {...p,text:'Inicio de sesión. Inicia sesión en tu cuenta para ver contenido privado. '+('Más información. ').repeat(8)}:p);
+ const result=run({live:fake});
+ assert.equal(result.freshLivePublicCrawl,false);
+ assert.equal(result.approvedDecisions,0);
 });
 
 test('two distinct, recent, human reviewers required; assistant cannot approve itself',()=>{
