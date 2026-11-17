@@ -1,0 +1,370 @@
+{
+  "version": "nara-query-conflicts-v1",
+  "corpusHash": "b764f6f68b32eca9ef700ca1d2808f6de3308dd084f31d776bf51a616f5dddb0",
+  "recipe": "public-faq-courtesy-v1",
+  "baseDatasetHash": "85c031934c177c0d5eb8c02830f5f5ab1213fffeb2f8f6c2cfe361e76ee2084b",
+  "expandedDatasetHash": "b8231e0dbdf75bd387ec6dea0886614749bd7570975009fafa902b0166bb7482",
+  "train": {
+    "version": "nara-conflict-origins-v1",
+    "baseRows": 5232,
+    "expandedRows": 10680,
+    "addedRows": 5448,
+    "exactReconstruction": true,
+    "contradictoryVectors": 6,
+    "minimumErrors": 13,
+    "conflicts": [
+      {
+        "featureHash": "2d97b2ab3bc8e19ec91933caf51ed618c9f8f856752eaa7a4d94d654995c4b91",
+        "labels": [
+          2,
+          9
+        ],
+        "minimumErrors": 2,
+        "origins": [
+          {
+            "recipe": "base",
+            "targetFaqGroup": "2ae1fbaa8ba137ed57dc5d3cb853cb59bbda092a9508a340088aa2536f9ac115",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "greeting",
+            "targetFaqGroup": "d5e5a083d7b807d19e14b9ab92f799f970e8d842050780dfcecd61351e1cd174",
+            "labels": [
+              0,
+              3
+            ]
+          },
+          {
+            "recipe": "help_request",
+            "targetFaqGroup": "2ae1fbaa8ba137ed57dc5d3cb853cb59bbda092a9508a340088aa2536f9ac115",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "courtesy",
+            "targetFaqGroup": "d5e5a083d7b807d19e14b9ab92f799f970e8d842050780dfcecd61351e1cd174",
+            "labels": [
+              0,
+              3
+            ]
+          },
+          {
+            "recipe": "thanks",
+            "targetFaqGroup": "d5e5a083d7b807d19e14b9ab92f799f970e8d842050780dfcecd61351e1cd174",
+            "labels": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "featureHash": "59239f9f499b66e60fd0a789e6896d04a7d95905f778e7fbf47476e38f05be8d",
+        "labels": [
+          2,
+          6
+        ],
+        "minimumErrors": 2,
+        "origins": [
+          {
+            "recipe": "base",
+            "targetFaqGroup": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "greeting",
+            "targetFaqGroup": "63733d79e040e3f941a59b2f7a11aa3bb06b219dea8319a6d4b1750030f7f03f",
+            "labels": [
+              0,
+              3
+            ]
+          },
+          {
+            "recipe": "help_request",
+            "targetFaqGroup": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "courtesy",
+            "targetFaqGroup": "63733d79e040e3f941a59b2f7a11aa3bb06b219dea8319a6d4b1750030f7f03f",
+            "labels": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "featureHash": "767776a42e57fcbe1e1c82e4f01482d575d5016eea9ee29c3e2c71476b190f7e",
+        "labels": [
+          2,
+          6
+        ],
+        "minimumErrors": 2,
+        "origins": [
+          {
+            "recipe": "base",
+            "targetFaqGroup": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "greeting",
+            "targetFaqGroup": "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a",
+            "labels": [
+              0,
+              3
+            ]
+          },
+          {
+            "recipe": "help_request",
+            "targetFaqGroup": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "courtesy",
+            "targetFaqGroup": "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a",
+            "labels": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "featureHash": "b44590e2c7e5d5252aa5e25a05724e62213f4928546322cb3fa05ec7b6c06870",
+        "labels": [
+          1,
+          3
+        ],
+        "minimumErrors": 1,
+        "origins": [
+          {
+            "recipe": "base",
+            "targetFaqGroup": "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "thanks",
+            "targetFaqGroup": "63733d79e040e3f941a59b2f7a11aa3bb06b219dea8319a6d4b1750030f7f03f",
+            "labels": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "featureHash": "c39b4746b01d07886387b7f0fb71241d357e7f3bddfc5a5a5ff8fa5d0e76acd8",
+        "labels": [
+          5,
+          9
+        ],
+        "minimumErrors": 5,
+        "origins": [
+          {
+            "recipe": "base",
+            "targetFaqGroup": "12be4bfa9f15ea8f33bb8dc80df73d2b001dcac2acda4728c57a81b983675951",
+            "labels": [
+              2,
+              0
+            ]
+          },
+          {
+            "recipe": "base",
+            "targetFaqGroup": "2ba140b47603433ca0986110d461696d489c8e6d1f93b198015db8aa96600c33",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "greeting",
+            "targetFaqGroup": "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2",
+            "labels": [
+              0,
+              3
+            ]
+          },
+          {
+            "recipe": "help_request",
+            "targetFaqGroup": "12be4bfa9f15ea8f33bb8dc80df73d2b001dcac2acda4728c57a81b983675951",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "help_request",
+            "targetFaqGroup": "2ba140b47603433ca0986110d461696d489c8e6d1f93b198015db8aa96600c33",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "courtesy",
+            "targetFaqGroup": "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2",
+            "labels": [
+              0,
+              3
+            ]
+          },
+          {
+            "recipe": "thanks",
+            "targetFaqGroup": "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2",
+            "labels": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "featureHash": "debf531c291b3c1c4e4a3937edd7a4157425108876d0834c74023dccb687cda1",
+        "labels": [
+          1,
+          3
+        ],
+        "minimumErrors": 1,
+        "origins": [
+          {
+            "recipe": "base",
+            "targetFaqGroup": "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef",
+            "labels": [
+              1,
+              0
+            ]
+          },
+          {
+            "recipe": "thanks",
+            "targetFaqGroup": "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a",
+            "labels": [
+              0,
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "rowsRemoved": 0,
+    "labelsChanged": false,
+    "trainingPerformed": false,
+    "limitation": "Origins identify query target FAQ groups, not the negative candidate FAQ. Exact representation collisions do not prove that either public answer is false."
+  },
+  "validation": {
+    "version": "nara-conflict-origins-v1",
+    "baseRows": 1416,
+    "expandedRows": 2856,
+    "addedRows": 1440,
+    "exactReconstruction": true,
+    "contradictoryVectors": 0,
+    "minimumErrors": 0,
+    "conflicts": [],
+    "rowsRemoved": 0,
+    "labelsChanged": false,
+    "trainingPerformed": false,
+    "limitation": "Origins identify query target FAQ groups, not the negative candidate FAQ. Exact representation collisions do not prove that either public answer is false."
+  },
+  "targetFaqs": {
+    "12be4bfa9f15ea8f33bb8dc80df73d2b001dcac2acda4728c57a81b983675951": [
+      {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 2,
+        "question": "¿Necesito comprar el complemento técnico?"
+      }
+    ],
+    "24f25bc8967508db8b0cbb1bbc391c95b3fc77d6367c0f80244438729d3c95ef": [
+      {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 2,
+        "question": "¿Cómo retiro mi solicitud de misión?"
+      }
+    ],
+    "2ae1fbaa8ba137ed57dc5d3cb853cb59bbda092a9508a340088aa2536f9ac115": [
+      {
+        "url": "https://garciloga.com/guias/casos-semanales",
+        "faqIndex": 0,
+        "question": "¿Dónde están los casos para practicar?"
+      }
+    ],
+    "2ba140b47603433ca0986110d461696d489c8e6d1f93b198015db8aa96600c33": [
+      {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 3,
+        "question": "¿Cómo empiezo con el complemento técnico?"
+      }
+    ],
+    "5931c4d964690df695d51b14839bd664049ec693d9591e6e00eefaddeff8dfb9": [
+      {
+        "url": "https://garciloga.com/guias/editar-perfil",
+        "faqIndex": 3,
+        "question": "¿Cómo descargo mis datos personales?"
+      }
+    ],
+    "63733d79e040e3f941a59b2f7a11aa3bb06b219dea8319a6d4b1750030f7f03f": [
+      {
+        "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+        "faqIndex": 1,
+        "question": "¿Cómo descargo mis datos?"
+      }
+    ],
+    "63fbd5fe4c44bf6439684f8350b13e3e9f98ff94efe4d3eede7cc6d90771760a": [
+      {
+        "url": "https://garciloga.com/guias/misiones-internas",
+        "faqIndex": 0,
+        "question": "¿Cómo solicito una misión?"
+      }
+    ],
+    "897a2aade500e75eb95b13ac87afa383274cc58bf1434466536f0460404276f2": [
+      {
+        "url": "https://garciloga.com/guias/complemento-tecnico",
+        "faqIndex": 0,
+        "question": "¿Qué es el complemento técnico?"
+      }
+    ],
+    "d5e5a083d7b807d19e14b9ab92f799f970e8d842050780dfcecd61351e1cd174": [
+      {
+        "url": "https://garciloga.com/guias/practica-guiada",
+        "faqIndex": 2,
+        "question": "¿Con qué casos puedo practicar?"
+      }
+    ]
+  },
+  "implementationHashes": {
+    "scripts/nara-query-conflicts.mjs": "7be9bac7dd9773be3df4164e0736a3475dc09595e271a0635bceedf2be808226",
+    "scripts/lib/nara-conflict-origins.mjs": "6d791360665a84cf9c26728d2c1e6d99587e61e791bbccefbb6403d491f09500",
+    "scripts/lib/nara-faq-pair-dataset.mjs": "7f7e36159507f508288438c078eb260e4181165d77fa939abadb5e4a295b9c7d",
+    "scripts/lib/nara-public-query-variants.mjs": "ffbb908b5b829705ad160a83c6e171fc9d9ac6f5c425f1f6a8f7ebfd355cae66",
+    "lib/nara/faq-pair-candidate-features.mjs": "4a0b1b113426210bcbf80d0f8a12cadaeb71f28abf2000659af99efb963057cd"
+  },
+  "runtimeIntegrated": false,
+  "productionApproved": false,
+  "checks": {
+    "relatedTests": "PASS 15 tests",
+    "typecheck": "PASS exit 0",
+    "command": "PASS exit 0",
+    "datasetHashes": "PASS match existing artifacts",
+    "artifactProvenance": "PASS unchanged implementation manifests",
+    "fullNeuralSuiteBrainTrainingAnswerEvaluationSiteAndProduction": "NOT RUN this block"
+  }
+}

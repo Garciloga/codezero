@@ -311,3 +311,7 @@ El adaptador del esquema de 338 parámetros ya ejecuta inferencia con los contro
 ## Variantes sintéticas de cortesía — candidata sin promover
 
 La opción `nara:neural:faq:candidate:train -- --question-variants` añade envolturas que conservan la pregunta pública completa. El modelo separado de 338 parámetros obtiene la FAQ anotada en 3/42 preguntas conocidas aisladas, frente a 1/42; no se promueve. Introduce seis vectores contradictorios de entrenamiento y mantiene 39 abstenciones de desarrollo. En modo suplemento conserva 176 salidas. Los modelos previos se reprodujeron con pesos/métricas/datos iguales tras actualizar procedencia local. Véase [receta, resultados y límites](NARA_QUERY_VARIANTS_20261117.md) y [evidencia](query-variants-evidence.json).
+
+## Atribución de conflictos de cortesía
+
+`npm run nara:neural:faq:conflicts` reconstruye exactamente la base y las cuatro aportaciones sintéticas. Los seis vectores conflictivos mezclan negativos de la base con positivos de variantes, con mínimo 13 errores; no se eliminan filas ni se cambian etiquetas. Los grupos identifican la FAQ objetivo, no la candidata negativa: no prueban etiquetas falsas. Véase [método y límites](NARA_QUERY_CONFLICTS_20261117.md) y [evidencia](query-conflicts-evidence.json). No hay reentrenamiento ni cambios de inferencia.
