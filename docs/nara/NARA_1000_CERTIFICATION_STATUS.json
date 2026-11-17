@@ -57,10 +57,10 @@
   "candidateQueue": "docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json",
   "certificationGateRejectsInventedGuideUrls": true,
   "staticCodeSourceInspection": {
-    "codeTraces": 31,
+    "codeTraces": 32,
     "independentCertifications": 0,
     "path": "docs/nara/NARA_7_STATIC_SOURCE_TRACES.json",
-    "verification": "31 of 32 unresolved response candidates have static code traces; #651 flagged separately for misleading assessment/accreditation ambiguity. No independent certifications, authenticated app QA, permission/tenant tests, public URL crawl, or Node suite.",
+    "verification": "32/32 response candidates now have static code traces, but source provenance and functional semantics are not independently certified. All 968 abstentions still need adjudication.",
     "checksRequired": [
       "authenticated_user_flow",
       "tenant_isolation",
@@ -99,10 +99,15 @@
       "docs/nara/NARA_NOTICES_EXPORT_SUPPORT_SOURCE_TRACES.json"
     ],
     "latestBlockTraceTest": "tests/nara-block15-static-source-traces.test.mjs",
-    "remainingUntraced": [
-      651
-    ],
-    "semanticReviewPath": "docs/nara/NARA_651_PRACTICE_ASSESSMENT_REVIEW.json"
+    "remainingUntraced": [],
+    "semanticReviewPath": "docs/nara/NARA_651_PRACTICE_ASSESSMENT_REVIEW.json",
+    "block16TracePath": "docs/nara/NARA_651_FORMAL_ASSESSMENT_SOURCE_TRACE.json",
+    "block16TraceTest": "tests/nara-all-32-static-source-traces.test.mjs",
+    "block16NewSourceAnchors": 31,
+    "block16TraceVerification": "31/31 anchors of #651 match 6 repository code blobs in isolated connector check, not Node/CI/QA",
+    "all32TraceSummary": "32 unique candidate IDs, 202 static code anchors in 9 JSON trace files. No candidate is independently certified, no Node suite run or real user flow verified.",
+    "case651Semantics": "Practice alone does not accredit skills; role-training has competency evaluations and human review but requires environment flags and authenticated permission controls. Production availability unknown.",
+    "semanticReviewState": "UNVERIFIED_BY_INDEPENDENT_REVIEWERS"
   },
   "abstentionQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
   "abstentionReviewLanes": {
@@ -125,8 +130,8 @@
     "result": "INACCESSIBLE_TO_WEB_TOOL",
     "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
   },
-  "latestEvidenceBlock": 15,
-  "latestEvidenceCommitState": "Block 15 static references documented only; no live confirmation or certifications",
+  "latestEvidenceBlock": 16,
+  "latestEvidenceCommitState": "Static trace coverage complete, certification 0/1000, branch draft; new commit invalidates any previous SHA-scoped approval.",
   "httpSpotCheckBlock15": {
     "requestedUrls": [
       "https://garciloga.com/sitemap.xml",
@@ -136,5 +141,14 @@
     "result": "UNAVAILABLE_VIA_WEB_ACCESS",
     "publicGuidesVerified": 0,
     "interpretation": "The web reader could not open these URLs; this is not evidence the live website is down. Do not mark guides verified or not published."
+  },
+  "httpSpotCheckBlock16": {
+    "urls": [
+      "https://garciloga.com/sitemap.xml",
+      "https://garciloga.com/guias/practica-guiada"
+    ],
+    "result": "WEB_TOOL_INACCESSIBLE",
+    "verified": 0,
+    "interpretation": "Cannot assert page publication or downtime"
   }
 }
