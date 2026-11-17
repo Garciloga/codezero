@@ -1,10 +1,10 @@
 'use client';
 import {useFormStatus} from 'react-dom';
-function Actions(){
+function Actions({disabled=false}:{disabled?:boolean}){
  const {pending}=useFormStatus();
  return <div className="crm-links">
-  <button className="btn secondary" name="action" value="preview" disabled={pending}>Ver presentación y dossier</button>
-  <button className="btn" name="action" value="send" disabled={pending}>{pending?'Procesando…':'Enviar presentación comercial con dossier'}</button>
+  <button className="btn secondary" name="action" value="preview" disabled={pending||disabled}>Ver presentación y dossier</button>
+  <button className="btn" name="action" value="send" disabled={pending||disabled}>{pending?'Procesando…':'Enviar presentación comercial con dossier'}</button>
  </div>;
 }
 export default function CommercialTemplateForm({accountId,contacts}:{accountId:string;contacts:{email:string|null;full_name:string|null}[]}){
@@ -16,7 +16,7 @@ export default function CommercialTemplateForm({accountId,contacts}:{accountId:s
   {emails.length?<><label>Enviar a<select required name="email" defaultValue={emails.length===1?emails[0]:''}>
    <option value="" disabled>Selecciona un contacto</option>
    {emails.map(email=><option key={email} value={email}>{email}</option>)}
-  </select></label><Actions/></>:<p role="status">Agrega un correo al contacto antes de enviar.</p>}
+  </select></label><Actions/></>:<><p role="status">Este prospecto no tiene correo. Usa «Enviar al siguiente prospecto» para que el sistema elija otro contacto habilitado.</p><Actions disabled/></>}
   <p className="crm-muted">Requiere consentimiento comercial e idioma registrados. Repetir el clic muestra el envío existente; no envía otra copia. Las respuestas todavía no cambian etapas automáticamente.</p>
  </form>;
 }

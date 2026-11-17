@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
 import {createAdminSupabase} from '../../../lib/admin';
@@ -12,6 +13,7 @@ import {operationsEnabled as talentOperationsEnabled} from '../../../lib/talent/
 import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp, BriefcaseBusiness, CircleX, ClipboardList, Funnel, Tag, ShieldCheck, ReceiptText, ArrowUpRight, CalendarDays} from 'lucide-react';
 import ProspectStageForm from './prospect-stage-form';
 import CommercialTemplateForm from './commercial-template-form';
+import CommercialNextForm from './commercial-next-form';
 import './crm-premium.css';
 import './crm-owner-premium.css';
 import './crm-pro.css';
@@ -122,9 +124,12 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     </details>
    </div>
   </header>
-  {result&&<p role="status" className={'crm-flash '+(['saved','archived','restored','existing'].includes(result)?'ok':'bad')}>
+  {result?.startsWith('commercial_')&&<p className="crm-card" role="status">{result==='commercial_no_contacts'?'No hay correos de contacto válidos en los prospectos activos. Añade o importa contactos reales antes de enviar; no se envió ningún correo.':result==='commercial_no_consent'?'Hay contactos, pero falta registrar su permiso comercial. Revisa los permisos antes de enviar; no se envió ningún correo.':result==='commercial_none'?'No hay un contacto habilitado para esta plantilla. Revisa correos, consentimiento, idioma español, pausas y envíos existentes.':result==='commercial_expired'?'La página caducó. Vuelve a pulsar el botón para iniciar una nueva solicitud.':result==='commercial_repeated'?'Esta solicitud ya se procesó. Revisa el Centro de comunicaciones antes de volver a enviar.':result==='commercial_selection_unavailable'?'No pudimos completar la selección. No se inició ningún envío.':result==='commercial_disabled'?'El envío está desactivado o incompleto. No se inició ningún envío.':'No se pudo preparar la presentación. Revisa contactos, consentimiento y envíos existentes.'} <Link href="/admin/nara-sales">Revisar contactos</Link> · <Link href="/admin/crm/comunicaciones/preferencias">Revisar permisos</Link> · <Link href="/admin/crm/comunicaciones/idiomas">Revisar idiomas</Link> · <Link href="/admin/crm/comunicaciones">Ver envíos</Link></p>}
+  {result&&!result.startsWith('commercial_')&&<p role="status" className={'crm-flash '+(['saved','archived','restored','existing'].includes(result)?'ok':'bad')}>
     {result==='saved'?'Cambios guardados.':result==='archived'?'Prospecto archivado. Conservamos su identidad para evitar registros duplicados.':result==='restored'?'Prospecto restaurado.':result==='existing'?'Ya existía este prospecto: abrimos su expediente sin crear otro.':result==='archived_match'?'Prospecto ya archivado: no se creó una copia ni se reactivó.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
   <nav className="crm-tabs" aria-label="Vistas de Harkat">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
+
+  {isOwner&&<CommercialNextForm requestId={randomUUID()} requestDay={new Date().toISOString().slice(0,10)}/>}
 
   {view==='resumen'&&<>
    <div className="crm-today-grid">
@@ -256,8 +261,6 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <h3>Actividad reciente</h3>{(activities??[]).filter(a=>a.account_id===selected.id).length?<ol className="crm-timeline">{(activities??[]).filter(a=>a.account_id===selected.id).map(a=><li key={a.id}><time>{date(a.created_at)}</time><b>{KIND[a.kind]??a.kind}</b>{a.body&&<span>{a.body}</span>}</li>)}</ol>:<p className="crm-muted">Sin actividad entre los 40 eventos más recientes. La ficha 360° muestra el historial completo.</p>}
     {isOwner&&!archivedIds.has(selected.id)&&!['won','lost','on_hold','nurture'].includes(selected.stage)&&
      <CommercialTemplateForm accountId={selected.id} contacts={selected.crm_contacts}/>}
-    {result==='commercial_unavailable'&&<p role="alert">No se pudo preparar el envío. Verifica consentimiento, bajas, idioma español, archivos y envíos existentes en el Centro de comunicaciones.</p>}
-    {result==='commercial_disabled'&&<p role="alert">El envío está desactivado o incompleto. No se ha encolado ningún correo.</p>}
     <div className="crm-cols">
      {selected.stage!=='won'&&<ProspectStageForm accountId={selected.id} currentStage={selected.stage} organizations={orgs}/>}
       {selected.stage!=='won'&&selected.stage!=='lost'&&<form action="/api/admin/crm" method="post" className="crm-form"><h3>Registrar seguimiento</h3><input type="hidden" name="action" value="note"/><input type="hidden" name="account_id" value={selected.id}/>

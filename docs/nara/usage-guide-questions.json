@@ -576,6 +576,10 @@
   {
    "question": "¿Cómo contrato Enterprise Base con cinco empleados?",
    "guide": "facturacion-y-planes"
+  },
+  {
+   "question": "¿Cómo envío al siguiente prospecto sin elegir manualmente empresa y contacto?",
+   "guide": "seguimiento-de-prospectos-por-correo"
   }
  ],
  "mustAbstain": [
