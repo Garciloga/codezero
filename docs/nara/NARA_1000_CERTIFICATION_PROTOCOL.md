@@ -178,3 +178,40 @@ revisión humana o disponibilidad en producción. Se intentó abrir
 las comprobaciones HTTP públicas continúan en **0/61**, no se interpreta como
 fallo confirmado del sitio. No se han tocado flags ni datos reales, y el PR
 permanece sin merge ni despliegue.
+
+## Bloque 14 — privacidad, mínimos de seats, historial y fuentes de Nara
+
+Evidencia del código registrado en
+`docs/nara/NARA_PRIVACY_BILLING_ACCESS_SOURCE_TRACES.json`
+para cuatro respuestas candidatas aún NO certificadas:
+
+- **#907 privacidad:** `app/privacy-requests/page.tsx` exige sesión, ofrece
+  «Rectificación de datos», usa categoría privacidad y envía al endpoint de
+  soporte. `app/api/support/tickets/route.ts` valida usuario y bloquea
+  adjuntos para privacidad antes de llamar a `mutate_support_ticket`.
+  No se verificó escritura de ticket en entorno real, identidad ni plazos.
+- **#927 mínimo empresarial:** `app/teams/seats/page.tsx` comunica 5
+  personas incluyendo al responsable; `app/teams/seats/purchase.tsx`
+  configura mínimo 5; `lib/seat-policy.ts` define `MINIMUM_TEAM_SEATS=5`,
+  y `app/api/stripe/seats/route.ts` exige `validSeatQuantity` también
+  en servidor. No hubo pagos ni validación de Stripe real.
+- **#175 roles y accesos:** `app/teams/[organizationId]/[section]/page.tsx`
+  contempla «Puestos y permisos» e «Historial de cambios», restringe
+  esas secciones a `owner/admin` y consulta `organization_audit_log`
+  por organización. No se ha probado cobertura de eventos ni RLS.
+- **#787 citas Nara:** `app/api/nara/conocimiento/route.ts` exige sesión,
+  obtiene registros de `nara_site_search` y devuelve `sources` con
+  `lastVerifiedAt`. No se comprobó presentación al usuario ni contenido
+  real de las fuentes.
+
+**35/35** extractos nuevos cotejados aisladamente con las líneas y SHA
+de blob de ocho archivos en la rama. Se añadió
+`tests/nara-privacy-billing-access-source-traces.test.mjs` para
+rechazar cambios inadvertidos, sin aprobación automática; **suite Node no
+ejecutada**. Total: **14/32 candidatas con trazas estáticas** (7 + 3 + 4),
+**32 candidatas, 968 abstenciones y 0/1000 decisiones certificadas**.
+
+Intento web de tres URL públicas (sitemap y dos guías) no accesibles por
+la herramienta: **0/61 verificadas**, lo que no confirma caída del sitio.
+No se realizaron merge, despliegue, SQL remoto, cobros ni cambios de
+modelo en producción. El PR permanece **draft/NO GO**.
