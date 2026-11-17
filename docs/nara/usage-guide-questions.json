@@ -552,6 +552,14 @@
     {
       "question": "¿Puede la empresa configurar permisos con o sin saldo?",
       "guide": "politicas-time-off"
+    },
+    {
+      "question": "¿Cuál es la diferencia entre propietario, administrador, gerente y empleado?",
+      "guide": "roles-y-permisos"
+    },
+    {
+      "question": "¿Dónde puedo consultar la política de privacidad?",
+      "guide": "privacidad-y-exportacion-de-datos"
     }
   ],
   "mustAbstain": [
