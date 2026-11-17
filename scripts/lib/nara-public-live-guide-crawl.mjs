@@ -39,8 +39,9 @@ async function boundedText(response,maxBytes){
  return new TextDecoder('utf-8').decode(aggregate);
 }
 async function readPublic(url,{fetchImpl,contentType,maxBytes,timeoutMs}){
- if(siteUrl(url)!==url||!url.startsWith(GUIDE_SITE+'/'))
-  throw Error('FORBIDDEN_FETCH_URL');
+ const isSitemap=contentType==='xml'&&url===GUIDE_SITE+'/sitemap.xml';
+ const isGuide=contentType==='html'&&exactlyExpected.includes(url)&&siteUrl(url)===url;
+ if(!isSitemap&&!isGuide)throw Error('FORBIDDEN_FETCH_URL');
  const response=await fetchImpl(url,{
   method:'GET',redirect:'manual',cache:'no-store',
   credentials:'omit',
