@@ -212,3 +212,29 @@ aprobada para despliegue.
 - **0/1000 certificaciones independientes**. Los **32/968** del tablero
   son el último snapshot ANTERIOR a las FAQ; re-ejecutar cobertura.
   Estado NO GO, sin merge ni despliegue.
+
+## Bloque 18 — contratos y privacidad del expediente
+
+- Revisión técnica de **20/20** abstenciones P0 de contratos laborales,
+  con **163/163** referencias de código comparadas con su SHA y línea.
+- **10** flujos sustentados en código, **8** con límites/flujos
+  distintos y **2** funciones sin confirmar (avisos de vencimiento
+  y plantillas de nuevos contratos).
+- Guía de borrador `administrar-contratos-laborales` con **6 FAQ** y
+  **3** nuevos casos en el corpus de regresión; Node **NOT RUN**,
+  sin publicar/verificar la página con HTTP.
+- La firma simple del archivero general no debe confundirse con
+  firma laboral avanzada ni automatización contractual.
+  Responsable/administrador y empleado tienen permisos distintos;
+  gerente/supervisor no recibe contratos privados de RR. HH.
+  por ser líder.
+- Auditoría: `NARA_P0_HR_CONTRACTS_SOURCE_AUDIT.json`;
+  prueba `tests/nara-p0-hr-contracts-source-audit.test.mjs` (NO RUN).
+- Distintos P0 con inspección estática inicial: **31/76 = 40.8%**;
+  los restantes **45** requieren revisión de fuentes. Ninguno
+  tiene aprobación independiente.
+- Las **968 abstenciones** y **32 candidatas** son conteos del
+  último snapshot anterior a las nuevas FAQ. Recalcular cobertura
+  del banco completo antes de reportar resultados actualizados.
+
+**Certificaciones formales: 0/1000. NO GO.** Sin merge ni despliegue.
