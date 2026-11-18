@@ -1,13 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {LISTED_SCENARIOS, scenarioById, scenarioErrors, optionCosts, optionBalance, startGame, choose, availableOptions,
   reachableCloses, debrief} from '../lib/prisma-engine-v2/index.ts';
 
 const cfg = (over = {}) => ({seed: 3, archetype: 'analitico', industry: 'saas', difficulty: 'senior', ...over});
 
-test('el simulador lista escenarios de Customer Success, Account Manager y Soporte', () => {
+test('cada puesto publicado en el catálogo tiene al menos un escenario, con el mismo nombre', () => {
+  const published = JSON.parse(readFileSync(new URL('../lib/position-curricula/published.json', import.meta.url), 'utf8'));
+  const titles = (Array.isArray(published) ? published : published.positions ?? Object.values(published)).map(p => p.title);
+  assert.ok(titles.length >= 9);
   const positions = new Set(LISTED_SCENARIOS.map(s => s.position));
-  for (const p of ['Customer Success Manager', 'Account Manager', 'Support Specialist']) assert.ok(positions.has(p), p);
+  for (const p of titles) assert.ok(positions.has(p), `sin escenario: ${p}`);
+  for (const p of positions) assert.ok(titles.includes(p), `puesto fuera del catálogo: ${p}`);
   assert.ok(!LISTED_SCENARIOS.some(s => s.id.startsWith('public-')));
 });
 

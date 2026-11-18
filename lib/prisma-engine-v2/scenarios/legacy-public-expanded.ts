@@ -57,7 +57,7 @@ export function migrateLegacyScenario(legacy: LegacyScenario, impacts: Record<st
         deferred: (c.later ?? []).map(l => ({atNode: l.at, effects: mapDelta(l.delta), text: t('Se activa una consecuencia de esta decisión.', 'A consequence of this decision kicks in.')})),
         competencies: comp.length ? [...new Set(comp)] : ['diagnosis']};
     })});
-  return {id: `${legacy.id}-v2`, version: 1, position: 'Customer Success Specialist',
+  return {id: `${legacy.id}-v2`, version: 1, position: 'Customer Success',
     title: t('Caso público: el cliente urgente', 'Public case: the urgent client'),
     brief: t('El escenario público de Prisma, migrado al motor v2.', 'The public Prisma scenario, migrated to engine v2.'),
     start: legacy.start, initial, world: CS_WORLD, investigateCost: INVESTIGATE_COST, nodes, closes: LEGACY_CLOSES};

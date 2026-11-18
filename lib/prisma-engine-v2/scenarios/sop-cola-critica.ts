@@ -5,7 +5,7 @@ import {CS_WORLD, INVESTIGATE_COST, t} from './shared.ts';
 export const SOP_COLA: Scenario = {
   id: 'sop-cola-critica',
   version: 1,
-  position: 'Support Specialist',
+  position: 'Customer Support',
   title: t('Lunes de cola crítica', 'Critical queue Monday'),
   brief: t('Lunes, 9:00. Hay 60 tickets en cola, tres urgentes, y {cliente} escribe en mayúsculas.',
     'Monday, 9:00. There are 60 tickets in the queue, three urgent, and {cliente} is writing in capitals.'),
