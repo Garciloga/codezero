@@ -9,10 +9,11 @@ const form=(changes={})=>new URLSearchParams({company:'Empresa Suite QA',name:'C
 const request=(body,origin='https://qa.local')=>new Request('https://qa.local/api/commercial/leads',{method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body});
 test('public lead HTTP → actual CRM SQL: exact retries and repeated contact update one account, owner notifications, consent and private receipts',async()=>{
  const qa=await commercialDb();try{
-  await qa.db.exec(`reset role;create table user_inbox_notifications(user_id uuid,dedupe_key text,category text,title text,href text,unique(user_id,dedupe_key));grant select,insert on user_inbox_notifications to service_role;`);
-  const communications=readFileSync('supabase/migrations/20261103125656_master_suite_communications.sql','utf8');
-  await qa.db.exec(communications.slice(communications.indexOf('create function codezero_private.notify_new_prospect'),communications.lastIndexOf('commit;')));
+  // The commercial fixture already provides user_inbox_notifications. Owner notices for
+  // new prospects now come from capture_suite_lead itself (20261118090000), not a trigger.
+  await qa.db.exec('reset role');
   await qa.db.exec(readFileSync('supabase/migrations/20261103130043_master_suite_lead_intake.sql','utf8'));
+  await qa.db.exec(readFileSync('supabase/migrations/20261118090000_suite_lead_owner_notice.sql','utf8'));
   await qa.db.exec('set role service_role');
   const deps={secret,origin:'https://qa.local',now,consume:async()=>true,save:async(lead,key)=>{await qa.db.query('select capture_suite_lead($1,$2,$3,$4,$5,$6,$7)',[ACTOR,key,lead.company,lead.name,lead.email,lead.solution,lead.origin]);}};
   const body=form();assert.equal((await suiteLeadIntake(request(body),deps)).status,201);assert.equal((await suiteLeadIntake(request(body),deps)).status,201);

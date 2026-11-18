@@ -9,8 +9,11 @@ import {siteAnswerTrained} from '../lib/nara/site-retrieval-v2.mjs';
 
 const {pages,sources,corpusHash}=publicNeuralCorpus();
 const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://garciloga.com/guias/'+g.slug,question:f.q,answer:f.a,faqIndex})));
-const target='https://garciloga.com/guias/registrar-asistencia';
-const question='¿Qué debo confirmar cuando registro mi salida?';
+// Block 22: the former probe («¿Qué debo confirmar cuando registro mi salida?») is now
+// answered by the baseline, so the rescue probe must be a question the baseline still abstains on.
+const target='https://garciloga.com/guias/carpetas-y-documentos-del-equipo';
+const question='¿Cómo pido a un colaborador firme o acuse un documento?';
+const rescuedFaqIndex=4;
 // Biased test double isolates evidence/security controls. The real trained
 // candidate is evaluated separately by nara:neural:rescue:evaluate.
 const vocabulary=buildSelectorVocabulary(pages.map(p=>p.text));
@@ -29,6 +32,7 @@ test('a rescue requires neural agreement and returns an actual FAQ answer and ci
   assert.equal(siteAnswerTrained(pages,question).status,'insufficient_evidence');
   const result=proposeFaqRescue(artifact,pages,records,question,index);
   assert.equal(result.mode,'rescue_proposal');
+  assert.equal(result.faqIndex,rescuedFaqIndex);
   const original=records.find(r=>r.url===target&&r.faqIndex===result.faqIndex);
   assert.equal(result.answer.answer,original.answer);
   assert.equal(result.answer.sources[0].url,target);
@@ -44,7 +48,7 @@ test('tampered weights and forged indexes cannot authorize a rescue',()=>{
   assert.equal(result.mode,'abstained');assert.equal(result.reason,'invalid_evidence_index');
 });
 test('invented FAQ text is excluded and a source changed after preparation is rejected',()=>{
-  const fakeRecords=records.map(r=>r.url===target&&r.faqIndex===1?{...r,answer:'Esta respuesta inventada no existe en la fuente verificada.'}:r);
+  const fakeRecords=records.map(r=>r.url===target&&r.faqIndex===rescuedFaqIndex?{...r,answer:'Esta respuesta inventada no existe en la fuente verificada.'}:r);
   const fakeIndex=buildFaqEvidence(artifact,pages,fakeRecords);
   assert.notEqual(proposeFaqRescue(artifact,pages,fakeRecords,question,fakeIndex).mode,'rescue_proposal');
   const changed=pages.map(p=>p.url===target?{...p,text:p.text+'\nActualización pública.'}:p);
