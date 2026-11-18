@@ -15,3 +15,10 @@ test('site learning is scheduled hourly and uses the planner maximum batch',()=>
  assert.match(route,/authenticatedSiteLearnCron/);
  assert.match(route,/approvedSiteLearningStorage\(\)/);
 });
+
+test('every site-learning run logs its outcome without secrets or page text',()=>{
+ const route=readFileSync('app/api/cron/nara-site-learn/route.ts','utf8');
+ assert.match(route,/type:'nara_site_learn'/);
+ assert.match(route,/secretLongEnough/);
+ assert.doesNotMatch(route,/console\.log\([^)]*(CRON_SECRET\)|authorization|page_text)/);
+});
