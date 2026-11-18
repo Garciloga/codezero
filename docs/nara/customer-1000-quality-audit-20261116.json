@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 6,
+  "observedAt": "2026-11-16",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "scope": "isolated local-source evaluation (not production, not independent human review)",
+  "corpus": {
+    "publicGuideSourceFiles": 5,
+    "guides": 61,
+    "customerQuestions": 1000,
+    "categories": 50
+  },
+  "evaluations": {
+    "customerBank": {
+      "questions": 1000,
+      "excerptCandidates": 32,
+      "abstentions": 968,
+      "priorToTopicGuard": {
+        "excerptCandidates": 133,
+        "abstentions": 867
+      },
+      "blockedUnrelatedExcerpts": 14,
+      "blockedQuestionIds": [
+        21,
+        22,
+        30,
+        36,
+        38,
+        62,
+        93,
+        101,
+        242,
+        243,
+        245,
+        281,
+        301,
+        314
+      ],
+      "verifiedCorrect": 0,
+      "independentlyReviewed": 0,
+      "citationIntegrityProblems": 0,
+      "routeRulesMatched": 9,
+      "ruleMatch": {
+        "id": 43,
+        "ruleId": "forgot-password-account-recovery"
+      },
+      "triageSummary": {
+        "answer_candidate_needs_semantic_review": 32,
+        "query_scope_blocked": 3,
+        "internal_or_commercial_workflow_review": 80,
+        "possible_related_public_guide_needs_review": 177,
+        "no_clear_public_guide_needs_product_validation": 708
+      },
+      "preliminarySemanticMismatchRejections": 87,
+      "preliminaryCuratedMismatchIds": [
+        10,
+        33,
+        41,
+        65,
+        69,
+        87,
+        121,
+        136,
+        149,
+        185,
+        188,
+        202,
+        203,
+        221,
+        269,
+        284,
+        298,
+        325,
+        329,
+        340,
+        386,
+        391,
+        399,
+        404,
+        421,
+        429,
+        449,
+        459,
+        478,
+        481,
+        599,
+        659,
+        674,
+        677,
+        769,
+        781,
+        782,
+        792,
+        794,
+        832,
+        876,
+        913,
+        956,
+        978,
+        988,
+        6,
+        124,
+        146,
+        313,
+        342,
+        348,
+        373,
+        388,
+        443,
+        452,
+        453,
+        467,
+        484,
+        485,
+        529,
+        531,
+        532,
+        547,
+        564,
+        568,
+        622,
+        629,
+        646,
+        648,
+        652,
+        690,
+        693,
+        812,
+        823,
+        827,
+        831,
+        842,
+        865,
+        882,
+        935,
+        945,
+        954,
+        259,
+        383,
+        523,
+        291,
+        828
+      ],
+      "totalKnownWrongRejectionsFromEarlierStages": 101,
+      "history": [
+        {
+          "stage": "original excerpt scan",
+          "candidates": 133,
+          "abstentions": 867
+        },
+        {
+          "stage": "general topic guard",
+          "candidates": 119,
+          "abstentions": 881
+        },
+        {
+          "stage": "45 source-specific mismatch curation",
+          "candidates": 74,
+          "abstentions": 926
+        },
+        {
+          "stage": "37 additional mismatch curation + 6 FAQ rescues",
+          "candidates": 37,
+          "abstentions": 963
+        },
+        {
+          "stage": "four extra unsupported source rejections plus exact paid-plan FAQ rescue",
+          "candidates": 33,
+          "abstentions": 967
+        },
+        {
+          "stage": "verified policy UI documentation + two unsupported candidate guards",
+          "candidates": 32,
+          "abstentions": 968
+        }
+      ],
+      "routeRuleQuestionIds": [
+        43,
+        44,
+        61,
+        241,
+        292,
+        381,
+        385,
+        511,
+        941
+      ],
+      "improvedFaqRetrievalWithoutNewSource": 8
+    },
+    "existingRegression": {
+      "cases": 134,
+      "sourceMatches": 134
+    },
+    "frozenChallenge": {
+      "cases": 24,
+      "expectedSourceMatches": 24,
+      "expectedFaqLiteralMatches": 24,
+      "wrongSources": 0,
+      "abstentions": 0
+    },
+    "negativeChallenge": {
+      "cases": 8,
+      "abstentionsWithoutSources": 8
+    },
+    "paraphraseShadow": {
+      "suite": "docs/nara/paraphrase-shadow-v1.json",
+      "cases": 29,
+      "authoredByAssistant": true,
+      "blind": false,
+      "baselineExactExpectedFaq": 2,
+      "baselineExpectedSource": 6,
+      "baselineWrongSource": 2,
+      "baselineAbstentions": 21,
+      "independentHumanReviewed": 0,
+      "notes": "This suite is separate from the bank/development challenge but authored by the assistant, not blind. The current retrieval's 24/24 development challenge does not generalize."
+    },
+    "abstentionIntake": {
+      "total": 968,
+      "byLane": {
+        "private_or_out_of_scope_needs_policy_audit": 3,
+        "observed_nonresponsive_citation_needs_source_audit": 87,
+        "internal_commercial_feature_needs_visibility_audit": 79,
+        "possible_existing_guide_needs_semantic_audit": 138,
+        "no_matching_public_guide_needs_product_audit": 661
+      },
+      "byPriority": {
+        "P0_PRIVACY": 76,
+        "P1_COMMERCIAL": 116,
+        "P2_WORKFORCE": 344,
+        "P3_NARA": 19,
+        "P4_GENERAL": 413
+      },
+      "independentlyReviewed": 0,
+      "certified": 0,
+      "source": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+      "scope": "triage for future human review, no verified policy outcomes"
+    }
+  },
+  "missingEntireCategories": [
+    {
+      "categoryId": 1,
+      "name": "Descubrimiento y propuesta de valor",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 2,
+      "name": "Registro y activación",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 5,
+      "name": "Navegación y espacios de trabajo",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 6,
+      "name": "Creación de organizaciones",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 7,
+      "name": "Configuración de empresa y sucursales",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 8,
+      "name": "Invitaciones y alta de empleados",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 10,
+      "name": "Directorio, departamentos y equipos",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 11,
+      "name": "Expediente del empleado",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 12,
+      "name": "Contratos laborales",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 14,
+      "name": "Experiencia Pocket",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 16,
+      "name": "Turnos, horarios y jornadas",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 21,
+      "name": "Alertas y seguimiento del tiempo",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 22,
+      "name": "Aprobaciones y responsables",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 25,
+      "name": "Saldos, acumulación y vencimientos",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 27,
+      "name": "Festivos y calendarios laborales",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 28,
+      "name": "Coordinación entre ausencias y asistencia",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 29,
+      "name": "Reportes de asistencia y control horario",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 30,
+      "name": "Formación y catálogo de cursos",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 31,
+      "name": "Formación por puesto y rutas de aprendizaje",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 32,
+      "name": "Habilidades y competencias",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 34,
+      "name": "Prisma y decisiones basadas en evidencia",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 35,
+      "name": "Garciloga Talent",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 36,
+      "name": "Harkat: prospectos y oportunidades",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 37,
+      "name": "Harkat: clientes y gestión comercial",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 38,
+      "name": "Centro de comunicaciones y campañas masivas",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 39,
+      "name": "Correos, plantillas y entregabilidad",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 41,
+      "name": "Paneles, indicadores y analítica",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 43,
+      "name": "Android, móvil y accesibilidad",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 44,
+      "name": "Idiomas, monedas y operación internacional",
+      "excerptCandidates": 0,
+      "total": 20
+    },
+    {
+      "categoryId": 50,
+      "name": "Implementación, migración y salida del servicio",
+      "excerptCandidates": 0,
+      "total": 20
+    }
+  ],
+  "interpretation": [
+    "Excerpt presence is not factual correctness.",
+    "The 24-case challenge informed rule development and is not an independent held-out test.",
+    "No individual customer-bank question has been independently human reviewed.",
+    "No private Harkat or tenant data was published to improve coverage.",
+    "14 unrelated excerpts were rejected by high-specificity topic/source guards, not replaced by guessed answers.",
+    "The 1000-question triage labels are preliminary lexical/scope work queues, not feature-availability judgments.",
+    "45 additional question/source pairs were preliminarily judged not responsive by the assistant, and now return insufficient evidence; not independent human review.",
+    "The curated rejection is exact question/source matching; paraphrases still need independent evaluation.",
+    "37 more assistant-reviewed question/source pairs were blocked, raising curated negatives from 45 to 82; 6 weak answers were replaced by exact already-existing cited FAQ paragraphs.",
+    "A separate 29-question assistant-authored shadow set yielded 2/29 exact FAQ matches, 6/29 source matches, 2 wrong sources and 21 abstentions, showing limited lexical paraphrase robustness.",
+    "Four further misleading citations were blocked; plan purchase question #941 now uses the actual upgrade FAQ, rather than invitation steps. This remains development-only, not independent certification.",
+    "The balance/no-balance Time Off option was found in actual configuration UI and documented with a new FAQ, but not independently certified; wrong-hour clock edit and Android push notifications remain unsupported and abstain.",
+    "968 abstentions were assigned to five NO-VERDICT review lanes; see NARA_ABSTENTION_REVIEW_QUEUE.json. Lanes are not certifications."
+  ],
+  "limitations": {
+    "javascriptHarness": "real guide, security scope and retrieval source evaluated with a simplified siteUrl adapter",
+    "source": "committed local public guide text, not a live HTTP snapshot",
+    "ciFullSuite": "NOT_RUN",
+    "nodeTests": "NOT_RUN",
+    "authenticatedQa": "NOT_RUN",
+    "production": "NOT_RUN",
+    "independentQualityCertification": false,
+    "productionApproved": false
+  },
+  "nextGate": [
+    "Execute Node tests on actual checkout, diagnose CI/security failures, then rerun evidence gates before any merge.",
+    "Independently review 37 remaining candidate answers and all 963 abstentions against actual product and published guide pages.",
+    "Implement a higher-precision, source-bound FAQ retrieval candidate as an offline experiment; do not integrate before cross-topic and paraphrase evaluation.",
+    "Test on NEW independently written, human-labeled real questions not seen during development.",
+    "No production activation, SQL, purchase, Stripe, public Harkat guide publication or merge without explicit release."
+  ]
+}
