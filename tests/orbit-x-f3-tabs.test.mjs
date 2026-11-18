@@ -8,13 +8,15 @@ test("F3 tabs fail closed without an explicit Teams permission",()=>{
  const html=renderMobileTabs({orgId:ORG,roleTrainingActive:true});
  assert.ok(!html.includes('href="/teams/'));
  assert.ok(!html.includes('aria-label="Equipo"'));
- assert.ok(html.includes('href="/positions?organization_id='+ORG+'"'));
- assert.equal((html.match(/<a /g)??[]).length,4);
+ // Rediseño móvil A: con empresa, el tercer lugar es «Mi trabajo»; Mi ruta sigue en «Más».
+ assert.ok(html.includes('href="/mi-trabajo"'));
+ assert.equal((html.match(/<a /g)??[]).length,3);
+ assert.ok(html.includes('class="gx-mobile-more"'));
 });
 
 test("F3 preserves personal route and shows scoped team navigation only in team context",()=>{
  const personal=renderMobileTabs({orgId:ORG,teamTabAllowed:true,roleTrainingActive:true,workspace:'personal',pathname:'/positions'});
- assert.ok(personal.includes('href="/positions?organization_id='+ORG+'"'));
+ assert.ok(personal.includes('href="/mi-trabajo"'));
  assert.ok(!personal.includes('href="/teams/'));
  const team=renderMobileTabs({orgId:ORG,teamTabAllowed:true,roleTrainingActive:true,workspace:'team',pathname:"/teams/"+ORG+"/people"});
  assert.ok(team.includes('href="/teams/'+ORG+'"'));
@@ -26,7 +28,7 @@ test("F3 preserves personal route and shows scoped team navigation only in team 
 test("F3 tabs immediately fall back to personal routes when authorization is revoked",()=>{
  const html=renderMobileTabs({orgId:ORG,teamTabAllowed:false,roleTrainingActive:true,workspace:'team',pathname:"/teams/"+ORG+"/people"});
  assert.ok(!html.includes('href="/teams/'));
- assert.ok(html.includes('href="/positions?organization_id='+ORG+'"'));
+ assert.ok(html.includes('href="/mi-trabajo"'));
  assert.ok(!html.includes('aria-current="page"'));
 });
 
@@ -47,10 +49,11 @@ test("F3 tabs do not expose disabled course destinations",()=>{
 test("F3 Prisma dock entry depends on the existing feature flag",()=>{
  const inactive=renderMobileTabs({prismaActive:false});
  const active=renderMobileTabs({prismaActive:true,pathname:"/detroid/experiencia"});
- assert.ok(inactive.includes('href="/community"'));
+ // Prisma y Comunidad viven en «Más» (menú del shell, con su propio flag); nunca como pestaña falsa.
  assert.ok(!inactive.includes('href="/detroid"'));
- assert.ok(active.includes('href="/detroid"'));
+ assert.ok(!active.includes('href="/detroid"'));
  assert.ok(!active.includes('href="/community"'));
+ assert.match(active,/aria-label="Aprender"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Aprender"/);
  assert.equal((active.match(/aria-current="page"/g)??[]).length,1);
 });
 
@@ -58,9 +61,8 @@ test("F3 mobile labels remain available across four locales in both workspaces",
  const teamLabel={es:'Equipo',en:'Team',pt:'Equipe',fr:'Équipe'};
  for(const locale of ["es","en","pt","fr"]){
   const personal=renderMobileTabs({locale,orgId:ORG,teamTabAllowed:true,prismaActive:true,workspace:'personal'});
-  assert.equal((personal.match(/<a /g)??[]).length,4,locale);
-  assert.ok(personal.includes('href="/detroid"'),locale);
-  assert.ok(personal.includes('aria-label="Prisma"'),locale);
+  assert.equal((personal.match(/<a /g)??[]).length,3,locale);
+  assert.ok(personal.includes('class="gx-mobile-more"'),locale);
   const team=renderMobileTabs({locale,orgId:ORG,teamTabAllowed:true,prismaActive:true,workspace:'team'});
   assert.equal((team.match(/<a /g)??[]).length,4,locale);
   assert.ok(team.includes('href="/teams/'+ORG+'"'),locale);

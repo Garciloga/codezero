@@ -270,7 +270,7 @@ export default function VivoShell({
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand compact/></span></Link>
           <div className="vivo-search-slot"><NavigationSearch groups={searchGroups}/></div>
-          <div className="vivo-mobile-header-actions"><NotificationBell userId={userId}/></div>
+          <div className="vivo-mobile-header-actions"><NotificationBell userId={userId}/><Link prefetch={false} className="gx-mobile-header-avatar" href="/profile" aria-label="Mi perfil"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/></Link></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
             title={desktopCompact ? "Expandir menú" : "Compactar menú"}

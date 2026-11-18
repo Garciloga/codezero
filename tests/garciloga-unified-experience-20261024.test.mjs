@@ -30,7 +30,7 @@ test('classic gates remain intact while Pocket also exposes an account tab',()=>
   assert.match(nav,/const links=\[/);
   assert.match(nav,/coursesEnabled\?"\/courses":"\/practicar"/);
   assert.match(nav,/roleTrainingActive\?"\/positions"/);
-  assert.match(nav,/href:"\/community"/);
+  assert.match(nav,/className="gx-mobile-more"/);
   assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
   assert.match(nav,/href:"\/profile"/);
   assert.match(nav,/href:"\/mobile\/modulos"/);

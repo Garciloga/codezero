@@ -32,10 +32,12 @@ test('language stays available in the disclosure menu with a distinct form contr
 test('five bottom slots (four tabs + docked Support) preserve accessible names, disabled-module fallbacks and native insets',()=>{
   const html=renderMobileTabs();
   // Orbit X (#297/#305): four navigation links; the fifth slot is owned by the docked SupportLauncher.
-  assert.equal((html.match(/<a /g)??[]).length,4);
+  // Rediseño móvil A: tres enlaces + botón «Más»; el último lugar sigue siendo del SupportLauncher.
+  assert.equal((html.match(/<a /g)??[]).length,3);
+  assert.match(html,/class="gx-mobile-more"/);
   assert.match(html,/class="gx-support-dock-slot"/);
-  for(const path of ['/inicio?vista=alumno','/practicar','/pasaporte','/community'])assert.ok(html.includes('href="'+path+'"'));
-  for(const label of ['Inicio','Practicar','Mi ruta','Comunidad'])assert.ok(html.includes('aria-label="'+label+'"'));
+  for(const path of ['/inicio?vista=alumno','/practicar','/pasaporte'])assert.ok(html.includes('href="'+path+'"'));
+  for(const label of ['Inicio','Aprender','Mi ruta'])assert.ok(html.includes('aria-label="'+label+'"'));
   const override=read('../app/inicio-legibility-20261024.css');
   assert.match(override,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.ok(layout.indexOf('inicio-legibility-20261024.css')>layout.indexOf('f6-mobile-shell-20261022.css'));
