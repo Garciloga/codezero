@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {BASELINE_STUB} from './fixtures/talent-foundation.mjs';
+import {buildTalentLiveSchemaBundle} from '../scripts/talent-live/schema-bundle-lib.mjs';
 test('complete adoption is atomic: rollback preserves baseline tables, functions, grants and storage',async()=>{
  const db=new PGlite();try{
  await db.exec(BASELINE_STUB);
@@ -15,7 +16,7 @@ test('complete adoption is atomic: rollback preserves baseline tables, functions
  await db.exec(crm.match(/alter table public\.crm_(?:accounts|contacts|activities) enable row level security;/g).join('\n'));
  const baseline=async()=>JSON.stringify((await db.query("select n.nspname,c.relname,c.relkind,c.relacl::text from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in('public','codezero_private','storage') order by 1,2,3")).rows);
  const before=await baseline();
- await db.exec('begin;'+readFileSync('/tmp/talent-live-schema.sql','utf8')+'\nrollback;');
+ await db.exec('begin;'+buildTalentLiveSchemaBundle().sql+'\nrollback;');
  assert.equal(await baseline(),before);
  assert.equal((await db.query("select to_regclass('public.talent_live_accounts') r")).rows[0].r,null);
  assert.equal((await db.query("select count(*)::int n from storage.buckets")).rows[0].n,0);
