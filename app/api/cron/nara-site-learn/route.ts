@@ -8,9 +8,19 @@ import {approvedSiteLearningStorage} from '../../../../lib/nara/site-storage-gua
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
-const respond=(body:unknown,status=200)=>Response.json(body,{status,headers:{
-  'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'
-}});
+const respond=(body:unknown,status=200)=>{
+  // One structured line per run so Vercel logs show why learning did or did not happen.
+  // Never logs secrets, headers, page text or URLs beyond counts.
+  const b=(body??{}) as Record<string,unknown>;
+  console.log(JSON.stringify({type:'nara_site_learn',status,error:b.error??null,
+    discovered:b.discovered??null,selected:b.selected??null,indexed:b.indexed??null,
+    added:b.added??null,updated:b.updated??null,failures:b.failures??null,
+    secretConfigured:typeof process.env.CRON_SECRET==='string'&&process.env.CRON_SECRET.length>0,
+    secretLongEnough:typeof process.env.CRON_SECRET==='string'&&process.env.CRON_SECRET.length>=32}));
+  return Response.json(body,{status,headers:{
+    'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'
+  }});
+};
 
 function authorized(request:Request){
   return authenticatedSiteLearnCron(
