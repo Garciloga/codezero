@@ -38,7 +38,9 @@ export async function GET(request:Request){
       .select('url,last_checked_at').order('url').limit(1001);
     if(result.error||!Array.isArray(result.data)||result.data.length>1000)
       return respond({error:'STORAGE_NOT_READY'},503);
-    const selected=planDailySiteSync(sitemap,result.data,4,new Date());
+    // 12 = the planner's maximum per run; hourly, a first ingestion of ~100 public pages
+    // completes in under 9 runs and every page is re-verified roughly every 8 hours.
+    const selected=planDailySiteSync(sitemap,result.data,12,new Date());
     if(selected.length===0)return respond({
       indexed:0,discovered:sitemap.length,complete:false,externalModelUsed:false
     });
