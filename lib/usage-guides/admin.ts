@@ -15,7 +15,8 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo personalizo una política existente?',a:'Pulsa «Copiar para personalizar». Se crea una política nueva y la anterior conserva su historial; asigna la nueva cuando esté lista.'},
    {q:'¿Cómo asigno una política a mis empleados?',a:'Los derechos y saldos solo se aplican al asignarla y contabilizarlos. Hazlo desde «Administración de Time Off»; la asignación queda registrada en auditoría.'},
    {q:'¿Qué reglas puedo configurar en una política?',a:'Medios días, permisos por horas, contar días calendario, excluir festivos, excluir días de descanso, antigüedad mínima y rangos de fechas bloqueadas, entre otras.'},
-   {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'}
+   {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'},
+   {q:'¿Puedo configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración abre el «Constructor de políticas Time Off» y elige el tipo de permiso. En «Cómo se acumula el beneficio» selecciona una frecuencia de acumulación para beneficios con saldo o «Sin saldo acumulable / sin límite anual» para permisos sin devengo. Pulsa «Crear política personalizada». Guardar las reglas no concede saldos; debes asignar la política y contabilizar los derechos que correspondan.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Time Off › Configuración y entra al constructor de políticas.','Elige una plantilla o crea la política y define sus reglas.','Guarda y asigna la política a las personas que correspondan.']},
@@ -91,6 +92,7 @@ export const adminGuides:UsageGuide[]=[
   keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],
   faqs:[
    {q:'¿Qué roles existen en la organización?',a:'Responsable de compañía, Administrador, Gerente, Supervisor y Colaborador.'},
+   {q:'¿Cuál es la diferencia entre propietario, administrador, gerente y empleado?',a:'Los permisos dependen del rol. El Responsable de compañía puede acceder a Facturación; el Responsable y el Administrador acceden a «Puestos y permisos» y «Historial de cambios»; Gerente y Supervisor tienen vistas y tareas de equipo según su alcance, y Colaborador consulta su propio avance. En la organización abre «Puestos y permisos» y revisa «Qué puede ver cada puesto». Otros módulos pueden tener controles específicos.'},
    {q:'¿Dónde cambio el rol o la jerarquía de una persona?',a:'En «Puestos y permisos»: ahí actualizas el puesto, el rol de acceso y la jefatura. Cada cambio queda en «Historial de cambios».'},
    {q:'¿Qué puede ver cada puesto?',a:'La tabla «Qué puede ver cada puesto» lo resume: su propio avance, el avance de sus reportes directos o de toda su rama, las fortalezas del equipo y quién puede asignar aprendizaje o invitar personas.'},
    {q:'¿Dónde veo el organigrama?',a:'En «Organigrama», dentro de tu organización.'},
@@ -123,11 +125,25 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo descargo mis datos?',a:'En tu Perfil pulsa «Descargar mis datos». Es una descarga de tu propia cuenta.'},
    {q:'¿Cómo exporto reportes de mi empresa?',a:'Hay exportaciones por módulo: «Exportar reporte» del resumen mensual, «Descargar CSV» del periodo de nómina o «Exportar evidencias (CSV privado)» de cada persona.'},
    {q:'¿Dónde veo el estado de mi solicitud de privacidad?',a:'En «Mis casos de soporte», donde también llegan las respuestas.'},
-   {q:'¿Dónde está el aviso de privacidad?',a:'En la página pública de Aviso de privacidad de Garciloga.'}
+   {q:'¿Dónde está el aviso de privacidad?',a:'En la página pública de Aviso de privacidad de Garciloga.'},
+   {q:'¿Dónde puedo consultar la política de privacidad?',a:'En el «Aviso de privacidad» público de Garciloga, en /privacy. Ahí se describen el tratamiento y las finalidades de los datos personales y cómo presentar una solicitud de acceso, rectificación, cancelación u oposición. Para iniciar una solicitud desde tu cuenta entra en «Mis solicitudes de privacidad».'}
   ],
   sections:[
    {heading:'Pasos para una solicitud',steps:['Abre «Mis solicitudes de privacidad».','Elige el tipo de solicitud y describe tu caso.','Pulsa «Enviar solicitud de privacidad» y da seguimiento en Soporte.']},
    {heading:'Importante',paragraphs:['No compartas contraseñas ni documentos de identidad en una solicitud. Las exportaciones incluyen solo lo que tu rol tiene permiso de ver.']}
+  ]},
+ {slug:'privacidad-y-seguridad',audience:'administrador',title:'Cómo consultar seguridad y privacidad de los datos',
+  summary:'Revisa las declaraciones públicas sobre conservación, proveedores y tratamiento, y reporta preocupaciones de seguridad sin promesas no verificadas.',
+  keywords:['seguridad','privacidad','conservación','retención','alojamiento de datos','proveedores','filtración','incidente','ISO','confianza'],
+  faqs:[
+   {q:'¿Puedo conocer cuánto tiempo se conserva un documento?',a:'Consulta «Aviso de privacidad» en /privacy, sección «Conservación y seguridad». La conservación depende de la categoría, la finalidad, la relación contractual y las obligaciones legales; no hay un plazo único confirmado para todos los documentos. El inventario y la ejecución efectiva de la retención y eliminación todavía están en verificación. Solicita detalles para tu caso por el contacto de privacidad publicado.'},
+   {q:'¿Qué hago si sospecho de una filtración de información?',a:'Consulta /privacy y utiliza el correo de contacto y privacidad publicado ahí para reportar lo ocurrido y solicitar revisión. Indica qué detectaste y cómo localizar el caso, sin enviar contraseñas, datos de tarjeta ni documentos de identidad. También puedes abrir un caso de soporte desde tu cuenta. El registro del reporte no garantiza un plazo de resolución ni confirma que se haya producido una filtración.'},
+   {q:'¿Puedo consultar dónde se alojan los datos de mi organización?',a:'En /privacy, lee «Proveedores» y «Transferencias y procesamiento técnico». Allí se indican proveedores de infraestructura y se advierte que parte del tratamiento puede realizarse fuera de México. No se confirma una región exacta para cada organización; solicita información específica mediante el contacto de privacidad publicado.'},
+   {q:'¿Qué información ofrece Garciloga para evaluar sus prácticas de seguridad?',a:'Consulta las páginas públicas /confianza y /privacy. Explican el enfoque de permisos, privacidad y referencias a normas, pero aclaran que no se anuncia una certificación ISO ni auditoría de seguridad independiente completada. Si necesitas evidencia verificable sobre un control particular, solicítala mediante el contacto del Aviso de privacidad.'},
+  ],
+  sections:[
+   {heading:'Dónde consultar información verificada',steps:['Abre /privacy para revisar conservación de datos, proveedores y el canal de contacto.','Abre /confianza para conocer los límites declarados de las prácticas de seguridad.','Si necesitas información específica o quieres reportar una preocupación, utiliza el contacto del Aviso de privacidad sin enviar contraseñas ni documentos de identidad.']},
+   {heading:'Límites de la información',paragraphs:['La página pública describe controles y compromisos, pero no acredita por sí misma pruebas de penetración, certificaciones técnicas, restauración de respaldos ni regiones exactas de almacenamiento por empresa.','Las solicitudes se revisan; enviar un reporte no demuestra automáticamente que exista un incidente ni asegura un tiempo de resolución.']}
   ]},
  {slug:'organizacion-gratuita',audience:'administrador',title:'Cómo administrar mi organización gratuita',
   summary:'Invita hasta 5 personas sin costo, revisa tus lugares y decide cuándo mejorar el plan.',
@@ -150,6 +166,21 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo filtro el tablero?',a:'Elige tus filtros y pulsa «Aplicar filtros». Los cortes desactualizados se marcan como tales.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Business Intelligence de tu organización.','Aplica filtros.','Revisa uso y adopción y los demás indicadores.']}]},
+ {slug:'administrar-contratos-laborales',audience:'administrador',title:'Cómo registrar contratos y condiciones laborales de empleados',
+  summary:'Registra contratos por empleado, fechas, tipos y documentos privados; consulta quién puede descargarlos.',
+  keywords:['contratos laborales','contrato empleado','contrato de trabajo','contrato por tiempo determinado','fecha de inicio del contrato','adjuntar contrato','expediente laboral','versiones de condiciones','documento contractual'],
+  faqs:[
+   {q:'¿Cómo cargo el contrato de un empleado?',a:'Con rol de Responsable de compañía o Administrador, abre el perfil del integrante y entra en «Contratos» › «Registrar nuevo contrato». Completa tipo, puesto y fechas, y pulsa «Crear contrato y primera versión». Luego abre «Adjuntar contrato firmado o anexo», selecciona el PDF o DOCX y pulsa «Guardar documento privado». La carga del archivo no crea ni valida una firma.'},
+   {q:'¿Puedo vincular distintos contratos a una misma persona?',a:'Sí, el expediente admite contratos consecutivos por empleado, pero no dos contratos con fechas superpuestas. Si ya existe un contrato vigente sin fecha de fin, usa «Promover o actualizar condiciones» para registrar cambios en una nueva versión, no otro contrato simultáneo.'},
+   {q:'¿Dónde establezco la fecha de inicio de un contrato?',a:'En el perfil del empleado abre «Contratos» y «Registrar nuevo contrato». En el formulario completa «Fecha de inicio» y, cuando corresponda, «Fecha de finalización». Si después necesitas corregir la fecha original, usa el flujo «Corregir fecha inicial de ingreso», que puede exigir conciliación de registros históricos.'},
+   {q:'¿Cómo registro un contrato por tiempo determinado?',a:'En el perfil del empleado entra a «Contratos» › «Registrar nuevo contrato». En «Tipo de contrato» elige «Plazo determinado», completa «Fecha de inicio» y «Fecha de finalización», y pulsa «Crear contrato y primera versión». El sistema rechaza fechas inválidas y periodos superpuestos con otros contratos de esa persona.'},
+   {q:'¿Quién está autorizado para descargar contratos laborales?',a:'Los documentos del expediente contractual de RR. HH. pueden consultarlos el propio empleado y el Responsable de compañía o Administrador de su organización. Un gerente o supervisor no obtiene acceso por ser responsable del equipo. La descarga comprueba la sesión y entrega un enlace temporal; no compartas ese enlace fuera del alcance autorizado.'},
+   {q:'¿Qué formatos de archivo admite el módulo de contratos?',a:'En «Adjuntar contrato firmado o anexo» se aceptan PDF y DOCX de hasta 10 MB por archivo. Pulsa «Guardar documento privado»; el sistema comprueba tipo y contenido. Los archivos del expediente de RR. HH. son de consulta y descarga desde el archivero, no de edición allí.'}
+  ],
+  sections:[
+   {heading:'Registrar el expediente',steps:['Abre la organización y el perfil de la persona.','Entra a «Contratos» y pulsa «Registrar nuevo contrato».','Elige puesto, tipo, fechas y condiciones, y pulsa «Crear contrato y primera versión».','En el contrato registrado abre «Adjuntar contrato firmado o anexo» para subir PDF o DOCX.']},
+   {heading:'Historial, privacidad y límites',paragraphs:['«Promover o actualizar condiciones» crea una nueva versión con fecha efectiva y conserva las anteriores; adjuntar un documento no lo firma digitalmente ni acredita cumplimiento laboral.','Los documentos de RR. HH. se descargan solo por el empleado o la administración autorizada. Para acuses y firmas simples de otros documentos existe un flujo distinto en el archivero general; no debe confundirse con e.firma o firma laboral certificada.','La fecha inicial de ingreso requiere revisión antes de modificar fichajes, saldos, turnos o documentos históricos; no se deben sobrescribir datos sin conciliación.']}
+  ]},
  {slug:'seguimiento-de-prospectos-por-correo',audience:'administrador',title:'Cómo avanza el pipeline de prospectos después de un correo',
   summary:'Distingue un envío confirmado de una respuesta humana y consulta el avance comercial sin confundir entrega con contacto.',
   keywords:['pipeline de prospectos','intentando contactar','contactado','correo enviado','respuesta humana','Harkat','Centro de comunicaciones','siguiente prospecto','presentación comercial con dossier','envío automático individual'],

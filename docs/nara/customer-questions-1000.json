@@ -1,0 +1,5318 @@
+{
+  "schemaVersion": 1,
+  "title": "Banco de 1,000 preguntas de clientes de Garciloga",
+  "sourceDocument": "Garciloga_1000_Preguntas_Clientes.docx",
+  "createdAt": "2026-11-16",
+  "language": "es",
+  "purpose": "offline_evaluation_and_human_labeling",
+  "answerPolicy": "question_only_unverified_no_factual_answers",
+  "counts": {
+    "questions": 1000,
+    "categories": 50,
+    "perCategory": 20
+  },
+  "categories": [
+    {
+      "id": 1,
+      "name": "Descubrimiento y propuesta de valor",
+      "audience": "Prospecto · Dirección · RR. HH.",
+      "questions": 20
+    },
+    {
+      "id": 2,
+      "name": "Registro y activación",
+      "audience": "Persona · Empleado · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 3,
+      "name": "Inicio de sesión y recuperación",
+      "audience": "Todos los usuarios",
+      "questions": 20
+    },
+    {
+      "id": 4,
+      "name": "Cuenta personal y perfil",
+      "audience": "Empleado · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 5,
+      "name": "Navegación y espacios de trabajo",
+      "audience": "Todos los usuarios",
+      "questions": 20
+    },
+    {
+      "id": 6,
+      "name": "Creación de organizaciones",
+      "audience": "Propietario · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 7,
+      "name": "Configuración de empresa y sucursales",
+      "audience": "Dirección · RR. HH. · Operaciones",
+      "questions": 20
+    },
+    {
+      "id": 8,
+      "name": "Invitaciones y alta de empleados",
+      "audience": "Administrador · RR. HH.",
+      "questions": 20
+    },
+    {
+      "id": 9,
+      "name": "Roles y permisos",
+      "audience": "Propietario · Administrador · Seguridad",
+      "questions": 20
+    },
+    {
+      "id": 10,
+      "name": "Directorio, departamentos y equipos",
+      "audience": "Administrador · Responsable · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 11,
+      "name": "Expediente del empleado",
+      "audience": "Empleado · RR. HH. · Gerencia",
+      "questions": 20
+    },
+    {
+      "id": 12,
+      "name": "Contratos laborales",
+      "audience": "RR. HH. · Empleado · Legal",
+      "questions": 20
+    },
+    {
+      "id": 13,
+      "name": "Documentos y archivos",
+      "audience": "Empleado · RR. HH. · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 14,
+      "name": "Experiencia Pocket",
+      "audience": "Empleado · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 15,
+      "name": "Registro de asistencia: Clock In y Clock Out",
+      "audience": "Empleado · Responsable",
+      "questions": 20
+    },
+    {
+      "id": 16,
+      "name": "Turnos, horarios y jornadas",
+      "audience": "Administrador · Responsable · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 17,
+      "name": "Pausas, comidas y descansos",
+      "audience": "Empleado · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 18,
+      "name": "Control de presencia: GPS y QR",
+      "audience": "Administrador · Seguridad · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 19,
+      "name": "Trabajo remoto y conectividad",
+      "audience": "Empleado · Responsable · TI",
+      "questions": 20
+    },
+    {
+      "id": 20,
+      "name": "Horas extra y solicitudes",
+      "audience": "Empleado · Responsable · RR. HH.",
+      "questions": 20
+    },
+    {
+      "id": 21,
+      "name": "Alertas y seguimiento del tiempo",
+      "audience": "Responsable · RR. HH. · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 22,
+      "name": "Aprobaciones y responsables",
+      "audience": "Administrador · Gerente · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 23,
+      "name": "Solicitudes de vacaciones",
+      "audience": "Empleado · Responsable · RR. HH.",
+      "questions": 20
+    },
+    {
+      "id": 24,
+      "name": "Políticas de vacaciones y beneficios",
+      "audience": "Administrador · RR. HH.",
+      "questions": 20
+    },
+    {
+      "id": 25,
+      "name": "Saldos, acumulación y vencimientos",
+      "audience": "Empleado · RR. HH. · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 26,
+      "name": "Incapacidades, permisos y ausencias especiales",
+      "audience": "Empleado · RR. HH. · Responsable",
+      "questions": 20
+    },
+    {
+      "id": 27,
+      "name": "Festivos y calendarios laborales",
+      "audience": "Administrador · RR. HH. · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 28,
+      "name": "Coordinación entre ausencias y asistencia",
+      "audience": "Administrador · Responsable · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 29,
+      "name": "Reportes de asistencia y control horario",
+      "audience": "Responsable · Auditoría · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 30,
+      "name": "Formación y catálogo de cursos",
+      "audience": "Empleado · Formación · RR. HH.",
+      "questions": 20
+    },
+    {
+      "id": 31,
+      "name": "Formación por puesto y rutas de aprendizaje",
+      "audience": "Formación · Gerencia · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 32,
+      "name": "Habilidades y competencias",
+      "audience": "RR. HH. · Gerencia · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 33,
+      "name": "Evaluaciones y evidencia de aprendizaje",
+      "audience": "Formación · Gerente · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 34,
+      "name": "Prisma y decisiones basadas en evidencia",
+      "audience": "Dirección · Gerencia · Analítica",
+      "questions": 20
+    },
+    {
+      "id": 35,
+      "name": "Garciloga Talent",
+      "audience": "Empresa cliente · Gerencia · Talento",
+      "questions": 20
+    },
+    {
+      "id": 36,
+      "name": "Harkat: prospectos y oportunidades",
+      "audience": "Comercial · Dirección · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 37,
+      "name": "Harkat: clientes y gestión comercial",
+      "audience": "Comercial · Atención al cliente · Dirección",
+      "questions": 20
+    },
+    {
+      "id": 38,
+      "name": "Centro de comunicaciones y campañas masivas",
+      "audience": "Comercial · Soporte · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 39,
+      "name": "Correos, plantillas y entregabilidad",
+      "audience": "Comercial · TI · Soporte",
+      "questions": 20
+    },
+    {
+      "id": 40,
+      "name": "Nara: asistente, conocimiento y límites",
+      "audience": "Empleado · Cliente · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 41,
+      "name": "Paneles, indicadores y analítica",
+      "audience": "Gerencia · RR. HH. · Dirección",
+      "questions": 20
+    },
+    {
+      "id": 42,
+      "name": "Notificaciones, solicitudes e inbox",
+      "audience": "Empleado · Responsable · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 43,
+      "name": "Android, móvil y accesibilidad",
+      "audience": "Empleado · Administrador · TI",
+      "questions": 20
+    },
+    {
+      "id": 44,
+      "name": "Idiomas, monedas y operación internacional",
+      "audience": "Dirección · RR. HH. · Cliente",
+      "questions": 20
+    },
+    {
+      "id": 45,
+      "name": "Integraciones, importaciones y exportaciones",
+      "audience": "Administrador · TI · Analítica",
+      "questions": 20
+    },
+    {
+      "id": 46,
+      "name": "Seguridad, privacidad y control de datos",
+      "audience": "Dirección · TI · Legal · Empleado",
+      "questions": 20
+    },
+    {
+      "id": 47,
+      "name": "Planes, precios y funciones incluidas",
+      "audience": "Prospecto · Propietario · Finanzas",
+      "questions": 20
+    },
+    {
+      "id": 48,
+      "name": "Pagos, facturación y suscripciones",
+      "audience": "Propietario · Finanzas · Administrador",
+      "questions": 20
+    },
+    {
+      "id": 49,
+      "name": "Soporte, errores y resolución de problemas",
+      "audience": "Todos los usuarios · TI",
+      "questions": 20
+    },
+    {
+      "id": 50,
+      "name": "Implementación, migración y salida del servicio",
+      "audience": "Dirección · Administrador · TI",
+      "questions": 20
+    }
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "categoryId": 1,
+      "question": "¿Qué es exactamente Garciloga y para qué tipo de empresas está pensado?"
+    },
+    {
+      "id": 2,
+      "categoryId": 1,
+      "question": "¿Qué problemas cotidianos puedo resolver con Garciloga?"
+    },
+    {
+      "id": 3,
+      "categoryId": 1,
+      "question": "¿En qué se diferencia Garciloga de un sistema de recursos humanos tradicional?"
+    },
+    {
+      "id": 4,
+      "categoryId": 1,
+      "question": "¿Puedo utilizar Garciloga si mi empresa tiene menos de cinco empleados?"
+    },
+    {
+      "id": 5,
+      "categoryId": 1,
+      "question": "¿Garciloga sirve para una empresa que está creciendo rápidamente?"
+    },
+    {
+      "id": 6,
+      "categoryId": 1,
+      "question": "¿Qué funciones puede usar un empleado sin ser administrador?"
+    },
+    {
+      "id": 7,
+      "categoryId": 1,
+      "question": "¿Qué módulos incluye la plataforma actualmente?"
+    },
+    {
+      "id": 8,
+      "categoryId": 1,
+      "question": "¿Puedo empezar por un módulo y activar otros más adelante?"
+    },
+    {
+      "id": 9,
+      "categoryId": 1,
+      "question": "¿Cómo sé si Garciloga es adecuado para mi sector?"
+    },
+    {
+      "id": 10,
+      "categoryId": 1,
+      "question": "¿Garciloga también sirve para una persona que no tiene empresa?"
+    },
+    {
+      "id": 11,
+      "categoryId": 1,
+      "question": "¿Qué beneficios obtiene mi equipo desde la primera semana de uso?"
+    },
+    {
+      "id": 12,
+      "categoryId": 1,
+      "question": "¿Qué tareas administrativas puedo dejar de hacer manualmente?"
+    },
+    {
+      "id": 13,
+      "categoryId": 1,
+      "question": "¿Puedo administrar empleados y formación desde una sola cuenta?"
+    },
+    {
+      "id": 14,
+      "categoryId": 1,
+      "question": "¿Existe una manera de explorar Garciloga antes de contratar?"
+    },
+    {
+      "id": 15,
+      "categoryId": 1,
+      "question": "¿Dónde puedo ver una explicación del funcionamiento de la plataforma?"
+    },
+    {
+      "id": 16,
+      "categoryId": 1,
+      "question": "¿Qué necesita mi empresa para comenzar a trabajar en Garciloga?"
+    },
+    {
+      "id": 17,
+      "categoryId": 1,
+      "question": "¿Puedo seguir utilizando mis herramientas actuales junto con Garciloga?"
+    },
+    {
+      "id": 18,
+      "categoryId": 1,
+      "question": "¿Cómo protege Garciloga la autonomía de cada empresa que lo utiliza?"
+    },
+    {
+      "id": 19,
+      "categoryId": 1,
+      "question": "¿Qué partes del servicio están disponibles para usuarios de México?"
+    },
+    {
+      "id": 20,
+      "categoryId": 1,
+      "question": "¿A quién puedo dirigirme si quiero evaluar Garciloga para toda mi organización?"
+    },
+    {
+      "id": 21,
+      "categoryId": 2,
+      "question": "¿Cómo creo una cuenta nueva en Garciloga?"
+    },
+    {
+      "id": 22,
+      "categoryId": 2,
+      "question": "¿Puedo registrarme con mi correo personal?"
+    },
+    {
+      "id": 23,
+      "categoryId": 2,
+      "question": "¿Necesito usar un correo corporativo para abrir una cuenta?"
+    },
+    {
+      "id": 24,
+      "categoryId": 2,
+      "question": "¿Qué ocurre después de completar el formulario de registro?"
+    },
+    {
+      "id": 25,
+      "categoryId": 2,
+      "question": "¿Por qué no recibí el correo para confirmar mi cuenta?"
+    },
+    {
+      "id": 26,
+      "categoryId": 2,
+      "question": "¿Cuánto tiempo es válido el enlace de activación?"
+    },
+    {
+      "id": 27,
+      "categoryId": 2,
+      "question": "¿Cómo solicito otro enlace si el anterior caducó?"
+    },
+    {
+      "id": 28,
+      "categoryId": 2,
+      "question": "¿Puedo registrarme si mi empresa todavía no está dada de alta?"
+    },
+    {
+      "id": 29,
+      "categoryId": 2,
+      "question": "¿Puedo aceptar una invitación antes de crear mi contraseña?"
+    },
+    {
+      "id": 30,
+      "categoryId": 2,
+      "question": "¿Qué hago si el sistema indica que mi correo ya está registrado?"
+    },
+    {
+      "id": 31,
+      "categoryId": 2,
+      "question": "¿Puedo crear dos cuentas con el mismo número de teléfono?"
+    },
+    {
+      "id": 32,
+      "categoryId": 2,
+      "question": "¿Cómo compruebo que mi registro se completó correctamente?"
+    },
+    {
+      "id": 33,
+      "categoryId": 2,
+      "question": "¿Puedo cambiar el correo con el que me registré?"
+    },
+    {
+      "id": 34,
+      "categoryId": 2,
+      "question": "¿Es necesario aceptar alguna política para utilizar Garciloga?"
+    },
+    {
+      "id": 35,
+      "categoryId": 2,
+      "question": "¿Qué información personal se solicita durante el registro?"
+    },
+    {
+      "id": 36,
+      "categoryId": 2,
+      "question": "¿Puedo registrarme desde mi celular Android?"
+    },
+    {
+      "id": 37,
+      "categoryId": 2,
+      "question": "¿Qué ocurre si cierro la ventana durante la activación?"
+    },
+    {
+      "id": 38,
+      "categoryId": 2,
+      "question": "¿Puedo activar mi cuenta desde otro dispositivo?"
+    },
+    {
+      "id": 39,
+      "categoryId": 2,
+      "question": "¿Existe alguna restricción de edad para registrarse?"
+    },
+    {
+      "id": 40,
+      "categoryId": 2,
+      "question": "¿Cómo elimino un registro incompleto y comienzo otra vez?"
+    },
+    {
+      "id": 41,
+      "categoryId": 3,
+      "question": "¿Dónde inicio sesión en Garciloga?"
+    },
+    {
+      "id": 42,
+      "categoryId": 3,
+      "question": "¿Por qué mi contraseña aparece como incorrecta si antes funcionaba?"
+    },
+    {
+      "id": 43,
+      "categoryId": 3,
+      "question": "¿Cómo recupero una contraseña olvidada?"
+    },
+    {
+      "id": 44,
+      "categoryId": 3,
+      "question": "¿Qué hago si el enlace de recuperación ya expiró?"
+    },
+    {
+      "id": 45,
+      "categoryId": 3,
+      "question": "¿Puedo ver los dispositivos donde tengo una sesión abierta?"
+    },
+    {
+      "id": 46,
+      "categoryId": 3,
+      "question": "¿Cómo cierro mi sesión en todos los dispositivos?"
+    },
+    {
+      "id": 47,
+      "categoryId": 3,
+      "question": "¿Por qué me pide iniciar sesión nuevamente al cambiar de sección?"
+    },
+    {
+      "id": 48,
+      "categoryId": 3,
+      "question": "¿Puedo utilizar la misma cuenta en computadora y celular?"
+    },
+    {
+      "id": 49,
+      "categoryId": 3,
+      "question": "¿Qué sucede si olvido el correo asociado a mi cuenta?"
+    },
+    {
+      "id": 50,
+      "categoryId": 3,
+      "question": "¿Cómo desbloqueo un acceso suspendido por demasiados intentos?"
+    },
+    {
+      "id": 51,
+      "categoryId": 3,
+      "question": "¿Puedo habilitar una segunda forma de verificación de identidad?"
+    },
+    {
+      "id": 52,
+      "categoryId": 3,
+      "question": "¿Qué hago si recibo un aviso de inicio de sesión que no reconozco?"
+    },
+    {
+      "id": 53,
+      "categoryId": 3,
+      "question": "¿Por qué me redirige a una página vacía después de entrar?"
+    },
+    {
+      "id": 54,
+      "categoryId": 3,
+      "question": "¿Cómo sé si estoy entrando a la cuenta correcta?"
+    },
+    {
+      "id": 55,
+      "categoryId": 3,
+      "question": "¿Puedo usar un administrador de contraseñas con Garciloga?"
+    },
+    {
+      "id": 56,
+      "categoryId": 3,
+      "question": "¿Qué requisitos debe cumplir una nueva contraseña?"
+    },
+    {
+      "id": 57,
+      "categoryId": 3,
+      "question": "¿Se pierde información si mi sesión expira mientras lleno un formulario?"
+    },
+    {
+      "id": 58,
+      "categoryId": 3,
+      "question": "¿Puedo evitar que el navegador mantenga abierta mi sesión?"
+    },
+    {
+      "id": 59,
+      "categoryId": 3,
+      "question": "¿Qué debo hacer si mi cuenta fue comprometida?"
+    },
+    {
+      "id": 60,
+      "categoryId": 3,
+      "question": "¿Cómo recupero el acceso si ya no tengo mi correo anterior?"
+    },
+    {
+      "id": 61,
+      "categoryId": 4,
+      "question": "¿Dónde encuentro mi perfil personal?"
+    },
+    {
+      "id": 62,
+      "categoryId": 4,
+      "question": "¿Cómo cambio mi nombre visible en Garciloga?"
+    },
+    {
+      "id": 63,
+      "categoryId": 4,
+      "question": "¿Puedo agregar o actualizar mi fotografía de perfil?"
+    },
+    {
+      "id": 64,
+      "categoryId": 4,
+      "question": "¿Cómo corrijo un dato personal que aparece mal?"
+    },
+    {
+      "id": 65,
+      "categoryId": 4,
+      "question": "¿Dónde consulto mi puesto actual dentro de la organización?"
+    },
+    {
+      "id": 66,
+      "categoryId": 4,
+      "question": "¿Puedo actualizar mi número telefónico sin ayuda de recursos humanos?"
+    },
+    {
+      "id": 67,
+      "categoryId": 4,
+      "question": "¿Qué información de mi perfil puede ver mi jefe?"
+    },
+    {
+      "id": 68,
+      "categoryId": 4,
+      "question": "¿Qué información personal puede editar directamente un empleado?"
+    },
+    {
+      "id": 69,
+      "categoryId": 4,
+      "question": "¿Dónde veo mi fecha de ingreso a la empresa?"
+    },
+    {
+      "id": 70,
+      "categoryId": 4,
+      "question": "¿Cómo cambio el idioma de mi cuenta?"
+    },
+    {
+      "id": 71,
+      "categoryId": 4,
+      "question": "¿Cómo elijo el modo claro u oscuro para mi perfil?"
+    },
+    {
+      "id": 72,
+      "categoryId": 4,
+      "question": "¿Puedo configurar notificaciones distintas de las de mis compañeros?"
+    },
+    {
+      "id": 73,
+      "categoryId": 4,
+      "question": "¿Dónde aparece el nombre de la empresa a la que pertenezco?"
+    },
+    {
+      "id": 74,
+      "categoryId": 4,
+      "question": "¿Qué hago si mi perfil muestra una organización equivocada?"
+    },
+    {
+      "id": 75,
+      "categoryId": 4,
+      "question": "¿Puedo tener datos de contacto diferentes para dos organizaciones?"
+    },
+    {
+      "id": 76,
+      "categoryId": 4,
+      "question": "¿Dónde consulto los documentos asociados con mi persona?"
+    },
+    {
+      "id": 77,
+      "categoryId": 4,
+      "question": "¿Puedo ocultar campos de mi perfil a otros empleados?"
+    },
+    {
+      "id": 78,
+      "categoryId": 4,
+      "question": "¿Cómo sé quién modificó mis datos personales?"
+    },
+    {
+      "id": 79,
+      "categoryId": 4,
+      "question": "¿Qué pasa con mi perfil cuando dejo de trabajar en la empresa?"
+    },
+    {
+      "id": 80,
+      "categoryId": 4,
+      "question": "¿Puedo descargar una copia de mis datos de perfil?"
+    },
+    {
+      "id": 81,
+      "categoryId": 5,
+      "question": "¿Cuál es la diferencia entre Mi espacio y el espacio de una empresa?"
+    },
+    {
+      "id": 82,
+      "categoryId": 5,
+      "question": "¿Cómo regreso a la pantalla de inicio desde cualquier módulo?"
+    },
+    {
+      "id": 83,
+      "categoryId": 5,
+      "question": "¿Por qué veo menús diferentes de los de mi compañero?"
+    },
+    {
+      "id": 84,
+      "categoryId": 5,
+      "question": "¿Dónde encuentro todos los módulos que tengo habilitados?"
+    },
+    {
+      "id": 85,
+      "categoryId": 5,
+      "question": "¿Cómo cambio entre vista de empleado y vista de administrador?"
+    },
+    {
+      "id": 86,
+      "categoryId": 5,
+      "question": "¿Dónde aparecen mis tareas pendientes al iniciar sesión?"
+    },
+    {
+      "id": 87,
+      "categoryId": 5,
+      "question": "¿Puedo personalizar los accesos directos de la pantalla principal?"
+    },
+    {
+      "id": 88,
+      "categoryId": 5,
+      "question": "¿Qué significa que una opción esté deshabilitada en el menú?"
+    },
+    {
+      "id": 89,
+      "categoryId": 5,
+      "question": "¿Dónde encuentro una solicitud que dejé a medias?"
+    },
+    {
+      "id": 90,
+      "categoryId": 5,
+      "question": "¿Cómo busco una función si no recuerdo su ubicación?"
+    },
+    {
+      "id": 91,
+      "categoryId": 5,
+      "question": "¿Por qué no aparece un módulo al cambiar de espacio de trabajo?"
+    },
+    {
+      "id": 92,
+      "categoryId": 5,
+      "question": "¿Puedo dejar una organización como espacio predeterminado?"
+    },
+    {
+      "id": 93,
+      "categoryId": 5,
+      "question": "¿Dónde está la opción para solicitar días libres?"
+    },
+    {
+      "id": 94,
+      "categoryId": 5,
+      "question": "¿Cómo vuelvo a una pantalla anterior sin perder lo que escribí?"
+    },
+    {
+      "id": 95,
+      "categoryId": 5,
+      "question": "¿Puedo abrir más de un módulo en pestañas diferentes?"
+    },
+    {
+      "id": 96,
+      "categoryId": 5,
+      "question": "¿Qué indica cada tarjeta de resumen en el inicio?"
+    },
+    {
+      "id": 97,
+      "categoryId": 5,
+      "question": "¿Cómo sé si estoy trabajando en un entorno de prueba?"
+    },
+    {
+      "id": 98,
+      "categoryId": 5,
+      "question": "¿Se mantiene mi selección de espacio cuando entro desde Android?"
+    },
+    {
+      "id": 99,
+      "categoryId": 5,
+      "question": "¿Por qué el mismo botón se ve diferente en móvil y computadora?"
+    },
+    {
+      "id": 100,
+      "categoryId": 5,
+      "question": "¿Cómo informo que una sección del menú no me lleva al lugar correcto?"
+    },
+    {
+      "id": 101,
+      "categoryId": 6,
+      "question": "¿Cómo doy de alta una empresa dentro de Garciloga?"
+    },
+    {
+      "id": 102,
+      "categoryId": 6,
+      "question": "¿Crear una organización tiene algún costo inicial?"
+    },
+    {
+      "id": 103,
+      "categoryId": 6,
+      "question": "¿Qué datos legales necesito para registrar mi empresa?"
+    },
+    {
+      "id": 104,
+      "categoryId": 6,
+      "question": "¿Puedo crear varias organizaciones con una sola cuenta?"
+    },
+    {
+      "id": 105,
+      "categoryId": 6,
+      "question": "¿Quién queda como propietario de una organización nueva?"
+    },
+    {
+      "id": 106,
+      "categoryId": 6,
+      "question": "¿Puedo cambiar el nombre de la organización después de crearla?"
+    },
+    {
+      "id": 107,
+      "categoryId": 6,
+      "question": "¿Por qué no encuentro la empresa que acabo de registrar?"
+    },
+    {
+      "id": 108,
+      "categoryId": 6,
+      "question": "¿Cómo verifico si una organización se guardó correctamente?"
+    },
+    {
+      "id": 109,
+      "categoryId": 6,
+      "question": "¿Puedo crear una organización de prueba antes de usar datos reales?"
+    },
+    {
+      "id": 110,
+      "categoryId": 6,
+      "question": "¿Puedo invitar empleados mientras termino de configurar la empresa?"
+    },
+    {
+      "id": 111,
+      "categoryId": 6,
+      "question": "¿Dónde consulto el identificador o datos generales de mi organización?"
+    },
+    {
+      "id": 112,
+      "categoryId": 6,
+      "question": "¿Es posible administrar dos marcas desde la misma empresa?"
+    },
+    {
+      "id": 113,
+      "categoryId": 6,
+      "question": "¿Qué pasa si escribí mal el país al crear la organización?"
+    },
+    {
+      "id": 114,
+      "categoryId": 6,
+      "question": "¿Puedo transferir la propiedad de una organización a otra persona?"
+    },
+    {
+      "id": 115,
+      "categoryId": 6,
+      "question": "¿Quién puede eliminar una organización y con qué consecuencias?"
+    },
+    {
+      "id": 116,
+      "categoryId": 6,
+      "question": "¿Cómo evito crear una organización duplicada accidentalmente?"
+    },
+    {
+      "id": 117,
+      "categoryId": 6,
+      "question": "¿Se pueden separar los datos de diferentes empresas que administro?"
+    },
+    {
+      "id": 118,
+      "categoryId": 6,
+      "question": "¿Puedo empezar con una empresa sin empleados y agregarlos después?"
+    },
+    {
+      "id": 119,
+      "categoryId": 6,
+      "question": "¿Qué hago si un correo está asociado con una organización que desconozco?"
+    },
+    {
+      "id": 120,
+      "categoryId": 6,
+      "question": "¿Cómo sé que mi organización ya está lista para operar?"
+    },
+    {
+      "id": 121,
+      "categoryId": 7,
+      "question": "¿Dónde se encuentran las configuraciones generales de la empresa?"
+    },
+    {
+      "id": 122,
+      "categoryId": 7,
+      "question": "¿Cómo agrego una nueva sucursal o centro de trabajo?"
+    },
+    {
+      "id": 123,
+      "categoryId": 7,
+      "question": "¿Puedo establecer horarios distintos para cada sucursal?"
+    },
+    {
+      "id": 124,
+      "categoryId": 7,
+      "question": "¿Cómo configuro el país y la zona horaria de una ubicación?"
+    },
+    {
+      "id": 125,
+      "categoryId": 7,
+      "question": "¿Puedo asignar un responsable diferente por centro de trabajo?"
+    },
+    {
+      "id": 126,
+      "categoryId": 7,
+      "question": "¿Cómo establezco días laborables específicos para una sucursal?"
+    },
+    {
+      "id": 127,
+      "categoryId": 7,
+      "question": "¿Dónde registro la dirección física de la oficina?"
+    },
+    {
+      "id": 128,
+      "categoryId": 7,
+      "question": "¿Puedo cambiar la dirección de una sucursal sin afectar registros anteriores?"
+    },
+    {
+      "id": 129,
+      "categoryId": 7,
+      "question": "¿Cómo asigno empleados a una sucursal determinada?"
+    },
+    {
+      "id": 130,
+      "categoryId": 7,
+      "question": "¿Una persona puede pertenecer a dos centros de trabajo?"
+    },
+    {
+      "id": 131,
+      "categoryId": 7,
+      "question": "¿Puedo configurar políticas distintas por país o sede?"
+    },
+    {
+      "id": 132,
+      "categoryId": 7,
+      "question": "¿Cómo defino el calendario laboral de cada establecimiento?"
+    },
+    {
+      "id": 133,
+      "categoryId": 7,
+      "question": "¿Qué sucede con el historial si cierro una sucursal?"
+    },
+    {
+      "id": 134,
+      "categoryId": 7,
+      "question": "¿Puedo limitar que un gerente consulte información de otras ubicaciones?"
+    },
+    {
+      "id": 135,
+      "categoryId": 7,
+      "question": "¿Dónde activo o desactivo los módulos permitidos a la organización?"
+    },
+    {
+      "id": 136,
+      "categoryId": 7,
+      "question": "¿Puedo guardar configuraciones como plantilla para nuevas sucursales?"
+    },
+    {
+      "id": 137,
+      "categoryId": 7,
+      "question": "¿Quién puede modificar las reglas globales de la empresa?"
+    },
+    {
+      "id": 138,
+      "categoryId": 7,
+      "question": "¿Cómo reviso qué parámetros se cambiaron recientemente?"
+    },
+    {
+      "id": 139,
+      "categoryId": 7,
+      "question": "¿Qué hago si las reglas de una sucursal contradicen las generales?"
+    },
+    {
+      "id": 140,
+      "categoryId": 7,
+      "question": "¿Puedo probar cambios de configuración antes de aplicarlos a todos?"
+    },
+    {
+      "id": 141,
+      "categoryId": 8,
+      "question": "¿Cómo invito a un nuevo empleado a Garciloga?"
+    },
+    {
+      "id": 142,
+      "categoryId": 8,
+      "question": "¿Puedo invitar varios empleados en una sola operación?"
+    },
+    {
+      "id": 143,
+      "categoryId": 8,
+      "question": "¿Qué información necesito para crear un empleado?"
+    },
+    {
+      "id": 144,
+      "categoryId": 8,
+      "question": "¿El empleado debe tener su cuenta antes de recibir la invitación?"
+    },
+    {
+      "id": 145,
+      "categoryId": 8,
+      "question": "¿Cómo reenvío una invitación que no fue aceptada?"
+    },
+    {
+      "id": 146,
+      "categoryId": 8,
+      "question": "¿Dónde veo las invitaciones pendientes?"
+    },
+    {
+      "id": 147,
+      "categoryId": 8,
+      "question": "¿Qué hago si invité a alguien con el correo equivocado?"
+    },
+    {
+      "id": 148,
+      "categoryId": 8,
+      "question": "¿Puedo cancelar una invitación antes de que la acepten?"
+    },
+    {
+      "id": 149,
+      "categoryId": 8,
+      "question": "¿Cómo sé cuándo un empleado terminó de activar su acceso?"
+    },
+    {
+      "id": 150,
+      "categoryId": 8,
+      "question": "¿Puedo dar de alta a alguien que todavía no ha empezado a trabajar?"
+    },
+    {
+      "id": 151,
+      "categoryId": 8,
+      "question": "¿Puedo programar el inicio del acceso para una fecha futura?"
+    },
+    {
+      "id": 152,
+      "categoryId": 8,
+      "question": "¿Qué sucede si una persona ya usa Garciloga en otra empresa?"
+    },
+    {
+      "id": 153,
+      "categoryId": 8,
+      "question": "¿Se puede importar una lista de empleados desde una hoja de cálculo?"
+    },
+    {
+      "id": 154,
+      "categoryId": 8,
+      "question": "¿Cómo asigno el jefe inmediato desde el alta?"
+    },
+    {
+      "id": 155,
+      "categoryId": 8,
+      "question": "¿Puedo establecer un rol inicial para todos los empleados nuevos?"
+    },
+    {
+      "id": 156,
+      "categoryId": 8,
+      "question": "¿Cómo evito enviar dos invitaciones a la misma persona?"
+    },
+    {
+      "id": 157,
+      "categoryId": 8,
+      "question": "¿Qué hago cuando el empleado no encuentra la invitación en su correo?"
+    },
+    {
+      "id": 158,
+      "categoryId": 8,
+      "question": "¿Puedo registrar colaboradores temporales o contratistas?"
+    },
+    {
+      "id": 159,
+      "categoryId": 8,
+      "question": "¿Cómo desactivo el acceso de alguien que nunca aceptó la invitación?"
+    },
+    {
+      "id": 160,
+      "categoryId": 8,
+      "question": "¿La invitación de un empleado afecta el número de plazas contratadas?"
+    },
+    {
+      "id": 161,
+      "categoryId": 9,
+      "question": "¿Cuál es la diferencia entre propietario, administrador, gerente y empleado?"
+    },
+    {
+      "id": 162,
+      "categoryId": 9,
+      "question": "¿Quién puede otorgar permisos de edición en Garciloga?"
+    },
+    {
+      "id": 163,
+      "categoryId": 9,
+      "question": "¿Cómo evito que un empleado cambie su saldo de vacaciones?"
+    },
+    {
+      "id": 164,
+      "categoryId": 9,
+      "question": "¿Puedo permitir consultar documentos sin autorizar su modificación?"
+    },
+    {
+      "id": 165,
+      "categoryId": 9,
+      "question": "¿Cómo concedo acceso únicamente al módulo de Time Tracking?"
+    },
+    {
+      "id": 166,
+      "categoryId": 9,
+      "question": "¿Puedo asignar permisos diferentes dentro de una misma área?"
+    },
+    {
+      "id": 167,
+      "categoryId": 9,
+      "question": "¿Quién puede aprobar las vacaciones de un compañero?"
+    },
+    {
+      "id": 168,
+      "categoryId": 9,
+      "question": "¿Cómo restringo la visualización de salarios o información sensible?"
+    },
+    {
+      "id": 169,
+      "categoryId": 9,
+      "question": "¿Puedo designar a alguien como responsable de ausencias sin hacerlo administrador?"
+    },
+    {
+      "id": 170,
+      "categoryId": 9,
+      "question": "¿Qué acciones están reservadas exclusivamente al propietario?"
+    },
+    {
+      "id": 171,
+      "categoryId": 9,
+      "question": "¿Cómo reviso los permisos efectivos de una persona?"
+    },
+    {
+      "id": 172,
+      "categoryId": 9,
+      "question": "¿Puedo copiar permisos de un rol a otro?"
+    },
+    {
+      "id": 173,
+      "categoryId": 9,
+      "question": "¿Qué sucede si retiro un permiso mientras la persona está conectada?"
+    },
+    {
+      "id": 174,
+      "categoryId": 9,
+      "question": "¿Puedo limitar quién crea nuevas políticas de asistencia?"
+    },
+    {
+      "id": 175,
+      "categoryId": 9,
+      "question": "¿Cómo se auditan los cambios de roles y accesos?"
+    },
+    {
+      "id": 176,
+      "categoryId": 9,
+      "question": "¿Existe un permiso específico para exportar información de empleados?"
+    },
+    {
+      "id": 177,
+      "categoryId": 9,
+      "question": "¿Puedo impedir que un gerente apruebe sus propias solicitudes?"
+    },
+    {
+      "id": 178,
+      "categoryId": 9,
+      "question": "¿Cómo recupero el control si el único administrador pierde acceso?"
+    },
+    {
+      "id": 179,
+      "categoryId": 9,
+      "question": "¿Los empleados de Pocket tienen permisos adicionales por defecto?"
+    },
+    {
+      "id": 180,
+      "categoryId": 9,
+      "question": "¿Cómo compruebo que nadie puede otorgarse privilegios a sí mismo?"
+    },
+    {
+      "id": 181,
+      "categoryId": 10,
+      "question": "¿Dónde encuentro el directorio de empleados de mi empresa?"
+    },
+    {
+      "id": 182,
+      "categoryId": 10,
+      "question": "¿Cómo busco a una persona por nombre, puesto o sucursal?"
+    },
+    {
+      "id": 183,
+      "categoryId": 10,
+      "question": "¿Puedo crear departamentos dentro de una organización?"
+    },
+    {
+      "id": 184,
+      "categoryId": 10,
+      "question": "¿Cómo asigno a un empleado a un equipo existente?"
+    },
+    {
+      "id": 185,
+      "categoryId": 10,
+      "question": "¿Una persona puede depender de dos responsables?"
+    },
+    {
+      "id": 186,
+      "categoryId": 10,
+      "question": "¿Cómo cambio de departamento a alguien sin borrar su historial?"
+    },
+    {
+      "id": 187,
+      "categoryId": 10,
+      "question": "¿Puedo ver cuántos empleados activos hay en cada área?"
+    },
+    {
+      "id": 188,
+      "categoryId": 10,
+      "question": "¿Dónde consulto el organigrama de mi empresa?"
+    },
+    {
+      "id": 189,
+      "categoryId": 10,
+      "question": "¿Cómo indico quién sustituye a un gerente durante sus vacaciones?"
+    },
+    {
+      "id": 190,
+      "categoryId": 10,
+      "question": "¿Puedo mostrar sólo los empleados que están activos?"
+    },
+    {
+      "id": 191,
+      "categoryId": 10,
+      "question": "¿Cómo identifico perfiles sin jefe asignado?"
+    },
+    {
+      "id": 192,
+      "categoryId": 10,
+      "question": "¿Puedo ordenar el directorio por fecha de ingreso?"
+    },
+    {
+      "id": 193,
+      "categoryId": 10,
+      "question": "¿Es posible exportar los datos de contacto del equipo?"
+    },
+    {
+      "id": 194,
+      "categoryId": 10,
+      "question": "¿Qué información del directorio está disponible para todos los empleados?"
+    },
+    {
+      "id": 195,
+      "categoryId": 10,
+      "question": "¿Cómo registro un cambio de puesto entre departamentos?"
+    },
+    {
+      "id": 196,
+      "categoryId": 10,
+      "question": "¿Puedo asociar empleados a proyectos o grupos temporales?"
+    },
+    {
+      "id": 197,
+      "categoryId": 10,
+      "question": "¿Qué sucede con los equipos cuando se elimina un departamento?"
+    },
+    {
+      "id": 198,
+      "categoryId": 10,
+      "question": "¿Cómo detecto fichas duplicadas de una misma persona?"
+    },
+    {
+      "id": 199,
+      "categoryId": 10,
+      "question": "¿Puedo consultar empleados de varias sedes sin cambiar de empresa?"
+    },
+    {
+      "id": 200,
+      "categoryId": 10,
+      "question": "¿Dónde veo quién administra un departamento específico?"
+    },
+    {
+      "id": 201,
+      "categoryId": 11,
+      "question": "¿Dónde está el expediente completo de cada empleado?"
+    },
+    {
+      "id": 202,
+      "categoryId": 11,
+      "question": "¿Qué datos laborales puedo registrar en una ficha de empleado?"
+    },
+    {
+      "id": 203,
+      "categoryId": 11,
+      "question": "¿Cómo actualizo la fecha de ingreso de una persona?"
+    },
+    {
+      "id": 204,
+      "categoryId": 11,
+      "question": "¿Puedo guardar la fecha prevista de terminación de un contrato?"
+    },
+    {
+      "id": 205,
+      "categoryId": 11,
+      "question": "¿Dónde aparece la posición actual del colaborador?"
+    },
+    {
+      "id": 206,
+      "categoryId": 11,
+      "question": "¿Es posible conservar un historial de puestos anteriores?"
+    },
+    {
+      "id": 207,
+      "categoryId": 11,
+      "question": "¿Puedo registrar el tipo de contratación de cada persona?"
+    },
+    {
+      "id": 208,
+      "categoryId": 11,
+      "question": "¿Cómo agrego un contacto de emergencia al expediente?"
+    },
+    {
+      "id": 209,
+      "categoryId": 11,
+      "question": "¿Quién puede consultar datos privados de un expediente?"
+    },
+    {
+      "id": 210,
+      "categoryId": 11,
+      "question": "¿Cómo corrijo una fecha laboral capturada por error?"
+    },
+    {
+      "id": 211,
+      "categoryId": 11,
+      "question": "¿Se puede adjuntar evidencia de cambios de puesto?"
+    },
+    {
+      "id": 212,
+      "categoryId": 11,
+      "question": "¿Cómo evito que el empleado edite campos reservados a RR. HH.?"
+    },
+    {
+      "id": 213,
+      "categoryId": 11,
+      "question": "¿Puedo registrar periodos de prueba o revisiones programadas?"
+    },
+    {
+      "id": 214,
+      "categoryId": 11,
+      "question": "¿Dónde consulto las modificaciones realizadas al expediente?"
+    },
+    {
+      "id": 215,
+      "categoryId": 11,
+      "question": "¿Puedo separar información laboral de información personal?"
+    },
+    {
+      "id": 216,
+      "categoryId": 11,
+      "question": "¿Cómo marco un expediente como incompleto?"
+    },
+    {
+      "id": 217,
+      "categoryId": 11,
+      "question": "¿El empleado recibe aviso cuando cambia un dato importante?"
+    },
+    {
+      "id": 218,
+      "categoryId": 11,
+      "question": "¿Puedo transferir un expediente entre organizaciones?"
+    },
+    {
+      "id": 219,
+      "categoryId": 11,
+      "question": "¿Qué pasa con el expediente cuando se da de baja a una persona?"
+    },
+    {
+      "id": 220,
+      "categoryId": 11,
+      "question": "¿Cómo genero un resumen del historial laboral para una auditoría?"
+    },
+    {
+      "id": 221,
+      "categoryId": 12,
+      "question": "¿Cómo cargo el contrato de un empleado?"
+    },
+    {
+      "id": 222,
+      "categoryId": 12,
+      "question": "¿Puedo vincular distintos contratos a una misma persona?"
+    },
+    {
+      "id": 223,
+      "categoryId": 12,
+      "question": "¿Dónde establezco la fecha de inicio de un contrato?"
+    },
+    {
+      "id": 224,
+      "categoryId": 12,
+      "question": "¿Cómo registro un contrato por tiempo determinado?"
+    },
+    {
+      "id": 225,
+      "categoryId": 12,
+      "question": "¿Puedo agregar una prórroga sin sobrescribir el contrato original?"
+    },
+    {
+      "id": 226,
+      "categoryId": 12,
+      "question": "¿Cómo indico que un contrato ya terminó?"
+    },
+    {
+      "id": 227,
+      "categoryId": 12,
+      "question": "¿Quién está autorizado para descargar contratos laborales?"
+    },
+    {
+      "id": 228,
+      "categoryId": 12,
+      "question": "¿Puedo solicitar la firma de un contrato desde la plataforma?"
+    },
+    {
+      "id": 229,
+      "categoryId": 12,
+      "question": "¿Cómo sé si el empleado revisó el documento contractual?"
+    },
+    {
+      "id": 230,
+      "categoryId": 12,
+      "question": "¿Existe un aviso cuando un contrato está próximo a vencer?"
+    },
+    {
+      "id": 231,
+      "categoryId": 12,
+      "question": "¿Puedo guardar anexos o convenios modificatorios?"
+    },
+    {
+      "id": 232,
+      "categoryId": 12,
+      "question": "¿Cómo relaciono el contrato con el puesto asignado?"
+    },
+    {
+      "id": 233,
+      "categoryId": 12,
+      "question": "¿Puedo ocultar información contractual a otros gerentes?"
+    },
+    {
+      "id": 234,
+      "categoryId": 12,
+      "question": "¿Dónde consulto contratos pendientes de validación?"
+    },
+    {
+      "id": 235,
+      "categoryId": 12,
+      "question": "¿Qué formatos de archivo admite el módulo de contratos?"
+    },
+    {
+      "id": 236,
+      "categoryId": 12,
+      "question": "¿Cómo reemplazo un contrato cargado por equivocación?"
+    },
+    {
+      "id": 237,
+      "categoryId": 12,
+      "question": "¿Se conserva evidencia de versiones anteriores del contrato?"
+    },
+    {
+      "id": 238,
+      "categoryId": 12,
+      "question": "¿Puedo usar una plantilla para preparar contratos de nuevos empleados?"
+    },
+    {
+      "id": 239,
+      "categoryId": 12,
+      "question": "¿Cómo descargo varios contratos ante una revisión legal?"
+    },
+    {
+      "id": 240,
+      "categoryId": 12,
+      "question": "¿Qué debo hacer si la fecha del contrato no coincide con el expediente?"
+    },
+    {
+      "id": 241,
+      "categoryId": 13,
+      "question": "¿Dónde subo documentos personales o laborales?"
+    },
+    {
+      "id": 242,
+      "categoryId": 13,
+      "question": "¿Qué tipos de documentos se pueden guardar en Garciloga?"
+    },
+    {
+      "id": 243,
+      "categoryId": 13,
+      "question": "¿Cuál es el tamaño máximo permitido por archivo?"
+    },
+    {
+      "id": 244,
+      "categoryId": 13,
+      "question": "¿Puedo cargar un PDF o una fotografía desde Android?"
+    },
+    {
+      "id": 245,
+      "categoryId": 13,
+      "question": "¿Cómo se organizan documentos por empleado?"
+    },
+    {
+      "id": 246,
+      "categoryId": 13,
+      "question": "¿Puedo crear categorías para contratos, identificaciones y constancias?"
+    },
+    {
+      "id": 247,
+      "categoryId": 13,
+      "question": "¿Quién puede ver un documento que acabo de subir?"
+    },
+    {
+      "id": 248,
+      "categoryId": 13,
+      "question": "¿Cómo comparto un archivo únicamente con mi responsable?"
+    },
+    {
+      "id": 249,
+      "categoryId": 13,
+      "question": "¿Puedo reemplazar un archivo sin perder su historial?"
+    },
+    {
+      "id": 250,
+      "categoryId": 13,
+      "question": "¿Cómo descargo un comprobante que subí anteriormente?"
+    },
+    {
+      "id": 251,
+      "categoryId": 13,
+      "question": "¿Puedo marcar documentos como pendientes de revisión?"
+    },
+    {
+      "id": 252,
+      "categoryId": 13,
+      "question": "¿Cómo sé si un archivo fue rechazado y por qué?"
+    },
+    {
+      "id": 253,
+      "categoryId": 13,
+      "question": "¿Es posible solicitar documentos faltantes a varios empleados?"
+    },
+    {
+      "id": 254,
+      "categoryId": 13,
+      "question": "¿Puedo configurar fechas de vencimiento de documentos?"
+    },
+    {
+      "id": 255,
+      "categoryId": 13,
+      "question": "¿Cómo recibo alertas de identificaciones próximas a vencer?"
+    },
+    {
+      "id": 256,
+      "categoryId": 13,
+      "question": "¿Qué hago si una carga se interrumpe a mitad del proceso?"
+    },
+    {
+      "id": 257,
+      "categoryId": 13,
+      "question": "¿Puedo borrar un documento que cargué por error?"
+    },
+    {
+      "id": 258,
+      "categoryId": 13,
+      "question": "¿Se pueden subir archivos en lote para todo un departamento?"
+    },
+    {
+      "id": 259,
+      "categoryId": 13,
+      "question": "¿Existe un registro de quién abrió o descargó un documento?"
+    },
+    {
+      "id": 260,
+      "categoryId": 13,
+      "question": "¿Cómo se protegen los documentos después de que un empleado se da de baja?"
+    },
+    {
+      "id": 261,
+      "categoryId": 14,
+      "question": "¿Qué es Pocket y para quién está pensado?"
+    },
+    {
+      "id": 262,
+      "categoryId": 14,
+      "question": "¿Cómo entra un empleado a la vista Pocket?"
+    },
+    {
+      "id": 263,
+      "categoryId": 14,
+      "question": "¿Quién decide si un empleado debe utilizar Pocket?"
+    },
+    {
+      "id": 264,
+      "categoryId": 14,
+      "question": "¿Puede un empleado cambiar de Pocket a la vista completa por su cuenta?"
+    },
+    {
+      "id": 265,
+      "categoryId": 14,
+      "question": "¿El administrador mantiene acceso a todos los módulos cuando asigna Pocket?"
+    },
+    {
+      "id": 266,
+      "categoryId": 14,
+      "question": "¿Qué funciones están disponibles en la pantalla principal de Pocket?"
+    },
+    {
+      "id": 267,
+      "categoryId": 14,
+      "question": "¿Cómo registro mi entrada sin salir de Pocket?"
+    },
+    {
+      "id": 268,
+      "categoryId": 14,
+      "question": "¿Dónde veo el contador de tiempo trabajado en Pocket?"
+    },
+    {
+      "id": 269,
+      "categoryId": 14,
+      "question": "¿Cómo solicito vacaciones desde Pocket?"
+    },
+    {
+      "id": 270,
+      "categoryId": 14,
+      "question": "¿Dónde encuentro mis documentos dentro de Pocket?"
+    },
+    {
+      "id": 271,
+      "categoryId": 14,
+      "question": "¿Puedo descargar un archivo desde Pocket en el celular?"
+    },
+    {
+      "id": 272,
+      "categoryId": 14,
+      "question": "¿Qué hago si Documentos no aparece en mi vista Pocket?"
+    },
+    {
+      "id": 273,
+      "categoryId": 14,
+      "question": "¿Cómo consulto el estado de una solicitud en Pocket?"
+    },
+    {
+      "id": 274,
+      "categoryId": 14,
+      "question": "¿Puedo abrir Pocket desde una computadora?"
+    },
+    {
+      "id": 275,
+      "categoryId": 14,
+      "question": "¿La pantalla Pocket respeta el idioma de mi cuenta?"
+    },
+    {
+      "id": 276,
+      "categoryId": 14,
+      "question": "¿Pocket tiene las mismas reglas de seguridad que la versión completa?"
+    },
+    {
+      "id": 277,
+      "categoryId": 14,
+      "question": "¿Qué sucede si cambian mis permisos mientras uso Pocket?"
+    },
+    {
+      "id": 278,
+      "categoryId": 14,
+      "question": "¿Cómo reporto una pantalla recortada en Pocket?"
+    },
+    {
+      "id": 279,
+      "categoryId": 14,
+      "question": "¿Puedo usar las funciones básicas de Pocket con conexión inestable?"
+    },
+    {
+      "id": 280,
+      "categoryId": 14,
+      "question": "¿Cómo sabe mi empresa qué empleados tienen asignada la experiencia Pocket?"
+    },
+    {
+      "id": 281,
+      "categoryId": 15,
+      "question": "¿Cómo registro el inicio de mi jornada?"
+    },
+    {
+      "id": 282,
+      "categoryId": 15,
+      "question": "¿Dónde está el botón de Clock In en el inicio?"
+    },
+    {
+      "id": 283,
+      "categoryId": 15,
+      "question": "¿Cómo finalizo mi jornada con Clock Out?"
+    },
+    {
+      "id": 284,
+      "categoryId": 15,
+      "question": "¿Cómo sé si mi entrada quedó registrada correctamente?"
+    },
+    {
+      "id": 285,
+      "categoryId": 15,
+      "question": "¿Puedo ver un contador en vivo de mi tiempo trabajado?"
+    },
+    {
+      "id": 286,
+      "categoryId": 15,
+      "question": "¿Qué hago si olvidé fichar al comenzar mi turno?"
+    },
+    {
+      "id": 287,
+      "categoryId": 15,
+      "question": "¿Es posible registrar una salida atrasada con autorización?"
+    },
+    {
+      "id": 288,
+      "categoryId": 15,
+      "question": "¿Por qué el botón de entrada no responde al primer toque?"
+    },
+    {
+      "id": 289,
+      "categoryId": 15,
+      "question": "¿Qué ocurre si intento fichar dos veces seguidas?"
+    },
+    {
+      "id": 290,
+      "categoryId": 15,
+      "question": "¿Puedo consultar mi último fichaje desde el celular?"
+    },
+    {
+      "id": 291,
+      "categoryId": 15,
+      "question": "¿Cómo corrijo un registro con hora incorrecta?"
+    },
+    {
+      "id": 292,
+      "categoryId": 15,
+      "question": "¿Quién puede aprobar una corrección de asistencia?"
+    },
+    {
+      "id": 293,
+      "categoryId": 15,
+      "question": "¿Puedo fichar fuera del horario asignado?"
+    },
+    {
+      "id": 294,
+      "categoryId": 15,
+      "question": "¿Qué sucede si hay una ausencia aprobada al intentar fichar?"
+    },
+    {
+      "id": 295,
+      "categoryId": 15,
+      "question": "¿Dónde puedo ver todas mis entradas y salidas de la semana?"
+    },
+    {
+      "id": 296,
+      "categoryId": 15,
+      "question": "¿Cómo se calcula el tiempo total de mi jornada?"
+    },
+    {
+      "id": 297,
+      "categoryId": 15,
+      "question": "¿Qué pasa si cierro la aplicación sin marcar salida?"
+    },
+    {
+      "id": 298,
+      "categoryId": 15,
+      "question": "¿Puedo fichar en días festivos o de descanso?"
+    },
+    {
+      "id": 299,
+      "categoryId": 15,
+      "question": "¿Una entrada queda registrada con la hora del servidor o del dispositivo?"
+    },
+    {
+      "id": 300,
+      "categoryId": 15,
+      "question": "¿Cómo reporto que un fichaje se perdió al cambiar de dispositivo?"
+    },
+    {
+      "id": 301,
+      "categoryId": 16,
+      "question": "¿Cómo creo un horario laboral para mi equipo?"
+    },
+    {
+      "id": 302,
+      "categoryId": 16,
+      "question": "¿Puedo configurar turnos distintos según el departamento?"
+    },
+    {
+      "id": 303,
+      "categoryId": 16,
+      "question": "¿Cómo asigno turnos rotativos a los empleados?"
+    },
+    {
+      "id": 304,
+      "categoryId": 16,
+      "question": "¿Se pueden programar jornadas que cruzan la medianoche?"
+    },
+    {
+      "id": 305,
+      "categoryId": 16,
+      "question": "¿Dónde ve el empleado su próximo turno?"
+    },
+    {
+      "id": 306,
+      "categoryId": 16,
+      "question": "¿Cómo modifico un turno sin afectar los anteriores?"
+    },
+    {
+      "id": 307,
+      "categoryId": 16,
+      "question": "¿Puedo establecer jornadas de medio tiempo?"
+    },
+    {
+      "id": 308,
+      "categoryId": 16,
+      "question": "¿Cómo registro días de descanso recurrentes?"
+    },
+    {
+      "id": 309,
+      "categoryId": 16,
+      "question": "¿Se pueden asignar horarios flexibles o de entrada variable?"
+    },
+    {
+      "id": 310,
+      "categoryId": 16,
+      "question": "¿Cómo gestiono cambios de turno entre dos empleados?"
+    },
+    {
+      "id": 311,
+      "categoryId": 16,
+      "question": "¿Puedo exigir aprobación antes de intercambiar turnos?"
+    },
+    {
+      "id": 312,
+      "categoryId": 16,
+      "question": "¿Qué pasa cuando un turno coincide con un día festivo?"
+    },
+    {
+      "id": 313,
+      "categoryId": 16,
+      "question": "¿Cómo se ajusta el horario de un empleado de otra zona horaria?"
+    },
+    {
+      "id": 314,
+      "categoryId": 16,
+      "question": "¿Puedo crear plantillas semanales de turnos?"
+    },
+    {
+      "id": 315,
+      "categoryId": 16,
+      "question": "¿Cómo identifico turnos sin persona asignada?"
+    },
+    {
+      "id": 316,
+      "categoryId": 16,
+      "question": "¿Se puede programar un turno adicional por necesidades del negocio?"
+    },
+    {
+      "id": 317,
+      "categoryId": 16,
+      "question": "¿Cómo reviso quién cambió un horario después de publicarlo?"
+    },
+    {
+      "id": 318,
+      "categoryId": 16,
+      "question": "¿Los empleados reciben aviso cuando se modifica su turno?"
+    },
+    {
+      "id": 319,
+      "categoryId": 16,
+      "question": "¿Cómo comparo horas programadas contra horas efectivamente trabajadas?"
+    },
+    {
+      "id": 320,
+      "categoryId": 16,
+      "question": "¿Puedo bloquear cambios de horario retroactivos sin autorización?"
+    },
+    {
+      "id": 321,
+      "categoryId": 17,
+      "question": "¿Cómo inicio una pausa dentro de mi jornada?"
+    },
+    {
+      "id": 322,
+      "categoryId": 17,
+      "question": "¿Dónde registro el regreso de mi descanso?"
+    },
+    {
+      "id": 323,
+      "categoryId": 17,
+      "question": "¿Puedo distinguir entre comida y otros descansos?"
+    },
+    {
+      "id": 324,
+      "categoryId": 17,
+      "question": "¿Las pausas se descuentan del tiempo trabajado?"
+    },
+    {
+      "id": 325,
+      "categoryId": 17,
+      "question": "¿Cómo configura mi empresa la duración de comida?"
+    },
+    {
+      "id": 326,
+      "categoryId": 17,
+      "question": "¿Puedo tener pausas pagadas y no pagadas?"
+    },
+    {
+      "id": 327,
+      "categoryId": 17,
+      "question": "¿Qué sucede si olvido terminar una pausa?"
+    },
+    {
+      "id": 328,
+      "categoryId": 17,
+      "question": "¿Se pueden permitir varias pausas en un mismo turno?"
+    },
+    {
+      "id": 329,
+      "categoryId": 17,
+      "question": "¿Cómo sé cuánto tiempo de descanso me queda?"
+    },
+    {
+      "id": 330,
+      "categoryId": 17,
+      "question": "¿Puedo registrar una pausa desde Pocket?"
+    },
+    {
+      "id": 331,
+      "categoryId": 17,
+      "question": "¿Qué ocurre si inicio una pausa cuando no tengo una entrada activa?"
+    },
+    {
+      "id": 332,
+      "categoryId": 17,
+      "question": "¿Quién puede corregir la duración de un descanso?"
+    },
+    {
+      "id": 333,
+      "categoryId": 17,
+      "question": "¿Cómo se reflejan las pausas en los reportes de asistencia?"
+    },
+    {
+      "id": 334,
+      "categoryId": 17,
+      "question": "¿Se pueden establecer alertas por descansos demasiado largos?"
+    },
+    {
+      "id": 335,
+      "categoryId": 17,
+      "question": "¿Los turnos nocturnos tienen reglas de pausa diferentes?"
+    },
+    {
+      "id": 336,
+      "categoryId": 17,
+      "question": "¿Puedo asignar descansos específicos a una sucursal?"
+    },
+    {
+      "id": 337,
+      "categoryId": 17,
+      "question": "¿Qué pasa si un empleado trabaja durante su comida?"
+    },
+    {
+      "id": 338,
+      "categoryId": 17,
+      "question": "¿Cómo se maneja el descanso entre dos jornadas consecutivas?"
+    },
+    {
+      "id": 339,
+      "categoryId": 17,
+      "question": "¿Se conserva evidencia de cambios en las pausas registradas?"
+    },
+    {
+      "id": 340,
+      "categoryId": 17,
+      "question": "¿Dónde puedo consultar las políticas de descansos de mi empresa?"
+    },
+    {
+      "id": 341,
+      "categoryId": 18,
+      "question": "¿Qué es Garciloga Presence Shield?"
+    },
+    {
+      "id": 342,
+      "categoryId": 18,
+      "question": "¿Cómo funciona la verificación de presencia por GPS?"
+    },
+    {
+      "id": 343,
+      "categoryId": 18,
+      "question": "¿Para qué sirve el código QR dinámico al fichar?"
+    },
+    {
+      "id": 344,
+      "categoryId": 18,
+      "question": "¿Se pueden exigir GPS y QR en el mismo registro?"
+    },
+    {
+      "id": 345,
+      "categoryId": 18,
+      "question": "¿Cómo configuro un radio de fichaje de 50 metros?"
+    },
+    {
+      "id": 346,
+      "categoryId": 18,
+      "question": "¿Puedo utilizar un radio diferente para otra sucursal?"
+    },
+    {
+      "id": 347,
+      "categoryId": 18,
+      "question": "¿Qué ocurre cuando el GPS del teléfono no está disponible?"
+    },
+    {
+      "id": 348,
+      "categoryId": 18,
+      "question": "¿Se puede fichar desde una ubicación no autorizada?"
+    },
+    {
+      "id": 349,
+      "categoryId": 18,
+      "question": "¿Cómo sabe el empleado que está dentro del área permitida?"
+    },
+    {
+      "id": 350,
+      "categoryId": 18,
+      "question": "¿Cada cuánto cambia el código QR dinámico?"
+    },
+    {
+      "id": 351,
+      "categoryId": 18,
+      "question": "¿Quién puede generar o mostrar el QR de una oficina?"
+    },
+    {
+      "id": 352,
+      "categoryId": 18,
+      "question": "¿Qué sucede si una persona fotografía y comparte el código QR?"
+    },
+    {
+      "id": 353,
+      "categoryId": 18,
+      "question": "¿Se guarda la ubicación exacta de cada fichaje?"
+    },
+    {
+      "id": 354,
+      "categoryId": 18,
+      "question": "¿Puedo desactivar la geolocalización para empleados autorizados?"
+    },
+    {
+      "id": 355,
+      "categoryId": 18,
+      "question": "¿Cómo se maneja el margen de error del GPS en interiores?"
+    },
+    {
+      "id": 356,
+      "categoryId": 18,
+      "question": "¿Qué ocurre si alguien usa un dispositivo con ubicación simulada?"
+    },
+    {
+      "id": 357,
+      "categoryId": 18,
+      "question": "¿Puedo consultar las alertas de fichajes fuera del perímetro?"
+    },
+    {
+      "id": 358,
+      "categoryId": 18,
+      "question": "¿Se puede usar Presence Shield en espacios de trabajo compartidos?"
+    },
+    {
+      "id": 359,
+      "categoryId": 18,
+      "question": "¿Cómo se protege la privacidad del empleado al verificar presencia?"
+    },
+    {
+      "id": 360,
+      "categoryId": 18,
+      "question": "¿Qué alternativa tiene un empleado sin cámara o GPS funcional?"
+    },
+    {
+      "id": 361,
+      "categoryId": 19,
+      "question": "¿Puedo registrar asistencia si trabajo desde casa?"
+    },
+    {
+      "id": 362,
+      "categoryId": 19,
+      "question": "¿Cómo autoriza mi empresa un lugar de trabajo remoto?"
+    },
+    {
+      "id": 363,
+      "categoryId": 19,
+      "question": "¿El control de presencia cambia en días de teletrabajo?"
+    },
+    {
+      "id": 364,
+      "categoryId": 19,
+      "question": "¿Qué ocurre si no tengo internet al intentar fichar?"
+    },
+    {
+      "id": 365,
+      "categoryId": 19,
+      "question": "¿Puedo guardar un registro provisional sin conexión?"
+    },
+    {
+      "id": 366,
+      "categoryId": 19,
+      "question": "¿Cómo sé si mi fichaje sin conexión está pendiente de revisión?"
+    },
+    {
+      "id": 367,
+      "categoryId": 19,
+      "question": "¿Quién valida los fichajes provisionales cuando vuelve internet?"
+    },
+    {
+      "id": 368,
+      "categoryId": 19,
+      "question": "¿Qué sucede si mi celular se apaga antes de sincronizar?"
+    },
+    {
+      "id": 369,
+      "categoryId": 19,
+      "question": "¿Puedo fichar desde una computadora si mi teléfono no funciona?"
+    },
+    {
+      "id": 370,
+      "categoryId": 19,
+      "question": "¿Cómo se determina mi zona horaria cuando viajo por trabajo?"
+    },
+    {
+      "id": 371,
+      "categoryId": 19,
+      "question": "¿Puedo registrar asistencia desde otro país por una comisión laboral?"
+    },
+    {
+      "id": 372,
+      "categoryId": 19,
+      "question": "¿Qué hago si estoy en una visita a clientes y no en la oficina?"
+    },
+    {
+      "id": 373,
+      "categoryId": 19,
+      "question": "¿Se pueden establecer ubicaciones temporales autorizadas?"
+    },
+    {
+      "id": 374,
+      "categoryId": 19,
+      "question": "¿Cómo se detectan intentos de fichar con una conexión inestable?"
+    },
+    {
+      "id": 375,
+      "categoryId": 19,
+      "question": "¿Puedo ver si un registro ya llegó al servidor?"
+    },
+    {
+      "id": 376,
+      "categoryId": 19,
+      "question": "¿Los registros sin conexión conservan la hora original de captura?"
+    },
+    {
+      "id": 377,
+      "categoryId": 19,
+      "question": "¿Qué pasa si dos dispositivos generan fichajes simultáneos?"
+    },
+    {
+      "id": 378,
+      "categoryId": 19,
+      "question": "¿Mi supervisor recibe aviso de un fichaje provisional?"
+    },
+    {
+      "id": 379,
+      "categoryId": 19,
+      "question": "¿Cómo se resuelven discrepancias entre la hora local y la registrada?"
+    },
+    {
+      "id": 380,
+      "categoryId": 19,
+      "question": "¿Qué información necesito enviar a soporte por un fallo de sincronización?"
+    },
+    {
+      "id": 381,
+      "categoryId": 20,
+      "question": "¿Cómo solicito autorización para trabajar tiempo extra?"
+    },
+    {
+      "id": 382,
+      "categoryId": 20,
+      "question": "¿Dónde revisa el responsable una solicitud de horas extra?"
+    },
+    {
+      "id": 383,
+      "categoryId": 20,
+      "question": "¿Puedo solicitar horas extra antes de que empiece mi turno?"
+    },
+    {
+      "id": 384,
+      "categoryId": 20,
+      "question": "¿Se pueden registrar horas extra que no estaban previstas?"
+    },
+    {
+      "id": 385,
+      "categoryId": 20,
+      "question": "¿Quién aprueba o rechaza una solicitud de tiempo extra?"
+    },
+    {
+      "id": 386,
+      "categoryId": 20,
+      "question": "¿Cómo sé si mi solicitud fue aprobada?"
+    },
+    {
+      "id": 387,
+      "categoryId": 20,
+      "question": "¿Puedo adjuntar un motivo o documento justificativo?"
+    },
+    {
+      "id": 388,
+      "categoryId": 20,
+      "question": "¿Qué pasa si trabajo más horas que las autorizadas?"
+    },
+    {
+      "id": 389,
+      "categoryId": 20,
+      "question": "¿Cómo configura la empresa el máximo de horas extra?"
+    },
+    {
+      "id": 390,
+      "categoryId": 20,
+      "question": "¿Los límites pueden cambiar según el puesto o la sucursal?"
+    },
+    {
+      "id": 391,
+      "categoryId": 20,
+      "question": "¿Cómo se calculan las horas extra al cruzar la medianoche?"
+    },
+    {
+      "id": 392,
+      "categoryId": 20,
+      "question": "¿Puedo cancelar una solicitud pendiente de autorización?"
+    },
+    {
+      "id": 393,
+      "categoryId": 20,
+      "question": "¿Qué ocurre si mi responsable no responde a tiempo?"
+    },
+    {
+      "id": 394,
+      "categoryId": 20,
+      "question": "¿Se pueden aprobar sólo algunas horas de las solicitadas?"
+    },
+    {
+      "id": 395,
+      "categoryId": 20,
+      "question": "¿Dónde veo el histórico de horas extra autorizadas?"
+    },
+    {
+      "id": 396,
+      "categoryId": 20,
+      "question": "¿Las horas extra aparecen separadas del tiempo ordinario?"
+    },
+    {
+      "id": 397,
+      "categoryId": 20,
+      "question": "¿Puedo solicitar compensación con descanso en lugar de pago?"
+    },
+    {
+      "id": 398,
+      "categoryId": 20,
+      "question": "¿Quién puede modificar las reglas de horas extraordinarias?"
+    },
+    {
+      "id": 399,
+      "categoryId": 20,
+      "question": "¿Cómo se tratan las horas extra en días festivos?"
+    },
+    {
+      "id": 400,
+      "categoryId": 20,
+      "question": "¿Es posible descargar un reporte de horas extra por empleado?"
+    },
+    {
+      "id": 401,
+      "categoryId": 21,
+      "question": "¿Cómo sé qué empleados están próximos a superar su jornada?"
+    },
+    {
+      "id": 402,
+      "categoryId": 21,
+      "question": "¿Puedo recibir una alerta antes de exceder el límite de horas extra?"
+    },
+    {
+      "id": 403,
+      "categoryId": 21,
+      "question": "¿Dónde consulto alertas de fichajes olvidados?"
+    },
+    {
+      "id": 404,
+      "categoryId": 21,
+      "question": "¿Cómo configuro avisos por entradas tardías?"
+    },
+    {
+      "id": 405,
+      "categoryId": 21,
+      "question": "¿Se pueden generar alertas por salidas anticipadas?"
+    },
+    {
+      "id": 406,
+      "categoryId": 21,
+      "question": "¿Cómo identifico jornadas excesivamente largas?"
+    },
+    {
+      "id": 407,
+      "categoryId": 21,
+      "question": "¿Puedo filtrar alertas por sucursal o departamento?"
+    },
+    {
+      "id": 408,
+      "categoryId": 21,
+      "question": "¿Las alertas muestran a qué empleado afecta cada evento?"
+    },
+    {
+      "id": 409,
+      "categoryId": 21,
+      "question": "¿Quién recibe los avisos cuando no hay responsable asignado?"
+    },
+    {
+      "id": 410,
+      "categoryId": 21,
+      "question": "¿Cómo evito recibir avisos repetidos por el mismo problema?"
+    },
+    {
+      "id": 411,
+      "categoryId": 21,
+      "question": "¿Puedo configurar niveles de gravedad para distintas incidencias?"
+    },
+    {
+      "id": 412,
+      "categoryId": 21,
+      "question": "¿Dónde veo las alertas que aún están sin resolver?"
+    },
+    {
+      "id": 413,
+      "categoryId": 21,
+      "question": "¿Cómo marco una alerta como revisada?"
+    },
+    {
+      "id": 414,
+      "categoryId": 21,
+      "question": "¿Puedo añadir una nota al cerrar una incidencia de asistencia?"
+    },
+    {
+      "id": 415,
+      "categoryId": 21,
+      "question": "¿Qué diferencia existe entre una alerta y una solicitud de aprobación?"
+    },
+    {
+      "id": 416,
+      "categoryId": 21,
+      "question": "¿Se puede notificar automáticamente al empleado antes de un exceso horario?"
+    },
+    {
+      "id": 417,
+      "categoryId": 21,
+      "question": "¿Cómo consulto el historial de alertas de un mes concreto?"
+    },
+    {
+      "id": 418,
+      "categoryId": 21,
+      "question": "¿Puedo desactivar una alerta para un tipo específico de turno?"
+    },
+    {
+      "id": 419,
+      "categoryId": 21,
+      "question": "¿Las alertas aparecen también en Pocket?"
+    },
+    {
+      "id": 420,
+      "categoryId": 21,
+      "question": "¿Cómo mido cuántas incidencias se resuelven cada semana?"
+    },
+    {
+      "id": 421,
+      "categoryId": 22,
+      "question": "¿Cómo configuro un flujo de aprobación para vacaciones?"
+    },
+    {
+      "id": 422,
+      "categoryId": 22,
+      "question": "¿Puedo definir hasta varios niveles de autorización?"
+    },
+    {
+      "id": 423,
+      "categoryId": 22,
+      "question": "¿Es posible asignar responsables diferentes según el departamento?"
+    },
+    {
+      "id": 424,
+      "categoryId": 22,
+      "question": "¿Quién recibe una solicitud cuando el jefe está ausente?"
+    },
+    {
+      "id": 425,
+      "categoryId": 22,
+      "question": "¿Cómo configuro un suplente temporal para aprobar solicitudes?"
+    },
+    {
+      "id": 426,
+      "categoryId": 22,
+      "question": "¿Puedo exigir aprobación de RR. HH. después de la del gerente?"
+    },
+    {
+      "id": 427,
+      "categoryId": 22,
+      "question": "¿Dónde se encuentra la bandeja de aprobaciones pendientes?"
+    },
+    {
+      "id": 428,
+      "categoryId": 22,
+      "question": "¿Puedo aprobar varias solicitudes al mismo tiempo?"
+    },
+    {
+      "id": 429,
+      "categoryId": 22,
+      "question": "¿Cómo rechazo una solicitud indicando el motivo?"
+    },
+    {
+      "id": 430,
+      "categoryId": 22,
+      "question": "¿Se pueden devolver solicitudes para que el empleado las corrija?"
+    },
+    {
+      "id": 431,
+      "categoryId": 22,
+      "question": "¿Quién puede cancelar una autorización ya concedida?"
+    },
+    {
+      "id": 432,
+      "categoryId": 22,
+      "question": "¿Se registra quién aprobó cada etapa y cuándo?"
+    },
+    {
+      "id": 433,
+      "categoryId": 22,
+      "question": "¿Cómo evito que una persona apruebe su propia petición?"
+    },
+    {
+      "id": 434,
+      "categoryId": 22,
+      "question": "¿Qué sucede si dos responsables intentan aprobar simultáneamente?"
+    },
+    {
+      "id": 435,
+      "categoryId": 22,
+      "question": "¿Puedo recibir avisos de solicitudes próximas a vencer?"
+    },
+    {
+      "id": 436,
+      "categoryId": 22,
+      "question": "¿Cómo se configuran plazos máximos de respuesta?"
+    },
+    {
+      "id": 437,
+      "categoryId": 22,
+      "question": "¿Se pueden establecer rutas distintas para horas extra y vacaciones?"
+    },
+    {
+      "id": 438,
+      "categoryId": 22,
+      "question": "¿Qué pasa si cambia el jefe mientras una solicitud está pendiente?"
+    },
+    {
+      "id": 439,
+      "categoryId": 22,
+      "question": "¿El empleado ve en qué etapa se encuentra su solicitud?"
+    },
+    {
+      "id": 440,
+      "categoryId": 22,
+      "question": "¿Cómo audito una aprobación cuestionada por el trabajador?"
+    },
+    {
+      "id": 441,
+      "categoryId": 23,
+      "question": "¿Dónde está la opción para pedir vacaciones?"
+    },
+    {
+      "id": 442,
+      "categoryId": 23,
+      "question": "¿Cómo selecciono las fechas de inicio y fin de mis vacaciones?"
+    },
+    {
+      "id": 443,
+      "categoryId": 23,
+      "question": "¿Puedo solicitar un solo día de vacaciones?"
+    },
+    {
+      "id": 444,
+      "categoryId": 23,
+      "question": "¿Es posible pedir medio día de vacaciones?"
+    },
+    {
+      "id": 445,
+      "categoryId": 23,
+      "question": "¿Puedo solicitar horas libres en lugar de días completos?"
+    },
+    {
+      "id": 446,
+      "categoryId": 23,
+      "question": "¿Cómo veo mis días disponibles antes de hacer la solicitud?"
+    },
+    {
+      "id": 447,
+      "categoryId": 23,
+      "question": "¿Qué sucede si pido más días de los que tengo acumulados?"
+    },
+    {
+      "id": 448,
+      "categoryId": 23,
+      "question": "¿Cómo compruebo si otro compañero estará ausente en esas fechas?"
+    },
+    {
+      "id": 449,
+      "categoryId": 23,
+      "question": "¿Puedo añadir un comentario a la solicitud?"
+    },
+    {
+      "id": 450,
+      "categoryId": 23,
+      "question": "¿Quién recibe mi petición de vacaciones?"
+    },
+    {
+      "id": 451,
+      "categoryId": 23,
+      "question": "¿Cómo sé si mi jefe autorizó los días solicitados?"
+    },
+    {
+      "id": 452,
+      "categoryId": 23,
+      "question": "¿Puedo editar fechas mientras la solicitud está pendiente?"
+    },
+    {
+      "id": 453,
+      "categoryId": 23,
+      "question": "¿Cómo cancelo vacaciones ya aprobadas?"
+    },
+    {
+      "id": 454,
+      "categoryId": 23,
+      "question": "¿Puedo pedir vacaciones para el próximo año?"
+    },
+    {
+      "id": 455,
+      "categoryId": 23,
+      "question": "¿Qué ocurre si uno de los días es festivo?"
+    },
+    {
+      "id": 456,
+      "categoryId": 23,
+      "question": "¿Los fines de semana cuentan dentro de las vacaciones?"
+    },
+    {
+      "id": 457,
+      "categoryId": 23,
+      "question": "¿Se pueden hacer solicitudes desde Pocket?"
+    },
+    {
+      "id": 458,
+      "categoryId": 23,
+      "question": "¿Dónde descargo una constancia de vacaciones autorizadas?"
+    },
+    {
+      "id": 459,
+      "categoryId": 23,
+      "question": "¿Por qué una solicitud aparece como rechazada?"
+    },
+    {
+      "id": 460,
+      "categoryId": 23,
+      "question": "¿Qué hago si una ausencia aprobada no aparece en mi calendario?"
+    },
+    {
+      "id": 461,
+      "categoryId": 24,
+      "question": "¿Cómo creo una política de vacaciones para mi empresa?"
+    },
+    {
+      "id": 462,
+      "categoryId": 24,
+      "question": "¿Puedo ofrecer más días de los establecidos por la ley?"
+    },
+    {
+      "id": 463,
+      "categoryId": 24,
+      "question": "¿Dónde cambio la política asignada a un empleado?"
+    },
+    {
+      "id": 464,
+      "categoryId": 24,
+      "question": "¿Se pueden crear políticas diferentes por antigüedad?"
+    },
+    {
+      "id": 465,
+      "categoryId": 24,
+      "question": "¿Puedo ofrecer beneficios distintos según el puesto?"
+    },
+    {
+      "id": 466,
+      "categoryId": 24,
+      "question": "¿Cómo establezco un periodo mínimo antes de pedir vacaciones?"
+    },
+    {
+      "id": 467,
+      "categoryId": 24,
+      "question": "¿Se permite configurar vacaciones adelantadas?"
+    },
+    {
+      "id": 468,
+      "categoryId": 24,
+      "question": "¿Cómo defino la cantidad máxima de días consecutivos?"
+    },
+    {
+      "id": 469,
+      "categoryId": 24,
+      "question": "¿Puedo restringir vacaciones durante temporadas de alta demanda?"
+    },
+    {
+      "id": 470,
+      "categoryId": 24,
+      "question": "¿Cómo se gestionan excepciones autorizadas por la empresa?"
+    },
+    {
+      "id": 471,
+      "categoryId": 24,
+      "question": "¿Las políticas pueden variar entre países?"
+    },
+    {
+      "id": 472,
+      "categoryId": 24,
+      "question": "¿Se pueden asignar políticas distintas a personal temporal?"
+    },
+    {
+      "id": 473,
+      "categoryId": 24,
+      "question": "¿Cómo defino si los días se cuentan como hábiles o naturales?"
+    },
+    {
+      "id": 474,
+      "categoryId": 24,
+      "question": "¿Puedo configurar el aviso mínimo para solicitar vacaciones?"
+    },
+    {
+      "id": 475,
+      "categoryId": 24,
+      "question": "¿Cómo establezco reglas de transferencia de saldo entre años?"
+    },
+    {
+      "id": 476,
+      "categoryId": 24,
+      "question": "¿Se pueden crear políticas nuevas sin alterar saldos históricos?"
+    },
+    {
+      "id": 477,
+      "categoryId": 24,
+      "question": "¿Cómo pruebo el efecto de una nueva política antes de publicarla?"
+    },
+    {
+      "id": 478,
+      "categoryId": 24,
+      "question": "¿Quién está autorizado para modificar las políticas de vacaciones?"
+    },
+    {
+      "id": 479,
+      "categoryId": 24,
+      "question": "¿Puedo comunicar a los empleados los cambios de beneficios?"
+    },
+    {
+      "id": 480,
+      "categoryId": 24,
+      "question": "¿Cómo verifico que una política personalizada respete las reglas legales aplicables?"
+    },
+    {
+      "id": 481,
+      "categoryId": 25,
+      "question": "¿Cómo calcula Garciloga mi saldo de vacaciones?"
+    },
+    {
+      "id": 482,
+      "categoryId": 25,
+      "question": "¿Por qué mi saldo disponible es distinto al que esperaba?"
+    },
+    {
+      "id": 483,
+      "categoryId": 25,
+      "question": "¿Dónde veo los días que ya utilicé durante el año?"
+    },
+    {
+      "id": 484,
+      "categoryId": 25,
+      "question": "¿Puedo consultar los días reservados para solicitudes futuras?"
+    },
+    {
+      "id": 485,
+      "categoryId": 25,
+      "question": "¿El saldo se actualiza al aprobar una solicitud?"
+    },
+    {
+      "id": 486,
+      "categoryId": 25,
+      "question": "¿Cómo se acumulan vacaciones mes a mes?"
+    },
+    {
+      "id": 487,
+      "categoryId": 25,
+      "question": "¿Puedo ver cuántos días tendré disponibles en una fecha futura?"
+    },
+    {
+      "id": 488,
+      "categoryId": 25,
+      "question": "¿Qué pasa con los días no utilizados al final del periodo?"
+    },
+    {
+      "id": 489,
+      "categoryId": 25,
+      "question": "¿Cómo sé si alguno de mis días está por vencer?"
+    },
+    {
+      "id": 490,
+      "categoryId": 25,
+      "question": "¿En qué orden se consumen días de diferentes periodos?"
+    },
+    {
+      "id": 491,
+      "categoryId": 25,
+      "question": "¿Se permiten ajustes manuales de saldo con autorización?"
+    },
+    {
+      "id": 492,
+      "categoryId": 25,
+      "question": "¿Cómo se justifica una corrección de días disponibles?"
+    },
+    {
+      "id": 493,
+      "categoryId": 25,
+      "question": "¿Puedo ver el historial completo de movimientos de mi saldo?"
+    },
+    {
+      "id": 494,
+      "categoryId": 25,
+      "question": "¿Qué ocurre si cancelan una ausencia aprobada?"
+    },
+    {
+      "id": 495,
+      "categoryId": 25,
+      "question": "¿El sistema devuelve automáticamente los días cancelados?"
+    },
+    {
+      "id": 496,
+      "categoryId": 25,
+      "question": "¿Cómo se calcula una proporción de vacaciones por ingreso a mitad de año?"
+    },
+    {
+      "id": 497,
+      "categoryId": 25,
+      "question": "¿Se pueden reservar días aunque todavía no se hayan generado?"
+    },
+    {
+      "id": 498,
+      "categoryId": 25,
+      "question": "¿Qué ocurre con el saldo cuando cambia mi política?"
+    },
+    {
+      "id": 499,
+      "categoryId": 25,
+      "question": "¿Cómo se evita contabilizar dos veces la misma solicitud?"
+    },
+    {
+      "id": 500,
+      "categoryId": 25,
+      "question": "¿Puedo descargar un estado de cuenta detallado de mis días libres?"
+    },
+    {
+      "id": 501,
+      "categoryId": 26,
+      "question": "¿Cómo registro una incapacidad médica en Garciloga?"
+    },
+    {
+      "id": 502,
+      "categoryId": 26,
+      "question": "¿Puedo adjuntar un comprobante de incapacidad?"
+    },
+    {
+      "id": 503,
+      "categoryId": 26,
+      "question": "¿Qué tipos de permisos distintos de vacaciones se pueden solicitar?"
+    },
+    {
+      "id": 504,
+      "categoryId": 26,
+      "question": "¿Cómo solicito un permiso personal sin goce de sueldo?"
+    },
+    {
+      "id": 505,
+      "categoryId": 26,
+      "question": "¿Dónde registro un permiso por maternidad o paternidad?"
+    },
+    {
+      "id": 506,
+      "categoryId": 26,
+      "question": "¿Es posible solicitar una licencia para cuidar a un familiar?"
+    },
+    {
+      "id": 507,
+      "categoryId": 26,
+      "question": "¿Cómo identifica el sistema una ausencia justificada?"
+    },
+    {
+      "id": 508,
+      "categoryId": 26,
+      "question": "¿Puedo registrar una incapacidad con fechas retroactivas?"
+    },
+    {
+      "id": 509,
+      "categoryId": 26,
+      "question": "¿Quién puede consultar el justificante médico adjunto?"
+    },
+    {
+      "id": 510,
+      "categoryId": 26,
+      "question": "¿Cómo evito compartir detalles médicos con mi supervisor?"
+    },
+    {
+      "id": 511,
+      "categoryId": 26,
+      "question": "¿Puede la empresa configurar permisos con o sin saldo?"
+    },
+    {
+      "id": 512,
+      "categoryId": 26,
+      "question": "¿Qué sucede si una incapacidad coincide con vacaciones aprobadas?"
+    },
+    {
+      "id": 513,
+      "categoryId": 26,
+      "question": "¿Cómo se amplía el periodo de una licencia existente?"
+    },
+    {
+      "id": 514,
+      "categoryId": 26,
+      "question": "¿Puedo solicitar permiso por una cita médica de unas horas?"
+    },
+    {
+      "id": 515,
+      "categoryId": 26,
+      "question": "¿Cómo se manejan las ausencias por duelo o emergencia familiar?"
+    },
+    {
+      "id": 516,
+      "categoryId": 26,
+      "question": "¿Quién revisa la validez de los documentos justificativos?"
+    },
+    {
+      "id": 517,
+      "categoryId": 26,
+      "question": "¿Una incapacidad aprobada impide hacer Clock In?"
+    },
+    {
+      "id": 518,
+      "categoryId": 26,
+      "question": "¿Puede un administrador autorizar una excepción para fichar?"
+    },
+    {
+      "id": 519,
+      "categoryId": 26,
+      "question": "¿Cómo se reflejan los permisos especiales en el calendario del equipo?"
+    },
+    {
+      "id": 520,
+      "categoryId": 26,
+      "question": "¿Dónde consulto el estado y la duración de una incapacidad registrada?"
+    },
+    {
+      "id": 521,
+      "categoryId": 27,
+      "question": "¿Dónde consulto el calendario laboral de mi empresa?"
+    },
+    {
+      "id": 522,
+      "categoryId": 27,
+      "question": "¿Cómo configuro los días festivos nacionales de México?"
+    },
+    {
+      "id": 523,
+      "categoryId": 27,
+      "question": "¿Puedo agregar festivos de otro país?"
+    },
+    {
+      "id": 524,
+      "categoryId": 27,
+      "question": "¿Se pueden crear días no laborables propios de la empresa?"
+    },
+    {
+      "id": 525,
+      "categoryId": 27,
+      "question": "¿Cómo asigno un calendario diferente a cada sucursal?"
+    },
+    {
+      "id": 526,
+      "categoryId": 27,
+      "question": "¿Qué sucede cuando un festivo cae en domingo?"
+    },
+    {
+      "id": 527,
+      "categoryId": 27,
+      "question": "¿Cómo se reflejan los días de descanso obligatorio en una solicitud?"
+    },
+    {
+      "id": 528,
+      "categoryId": 27,
+      "question": "¿Puedo modificar un festivo para un centro de trabajo específico?"
+    },
+    {
+      "id": 529,
+      "categoryId": 27,
+      "question": "¿El calendario muestra los turnos y ausencias del equipo?"
+    },
+    {
+      "id": 530,
+      "categoryId": 27,
+      "question": "¿Cómo veo quién estará disponible durante un puente?"
+    },
+    {
+      "id": 531,
+      "categoryId": 27,
+      "question": "¿Se pueden importar calendarios de días festivos?"
+    },
+    {
+      "id": 532,
+      "categoryId": 27,
+      "question": "¿Cómo sé qué versión de un calendario tiene asignado un empleado?"
+    },
+    {
+      "id": 533,
+      "categoryId": 27,
+      "question": "¿Qué pasa si un día festivo se publica después de planificar turnos?"
+    },
+    {
+      "id": 534,
+      "categoryId": 27,
+      "question": "¿Puedo configurar días compensatorios por trabajar en festivo?"
+    },
+    {
+      "id": 535,
+      "categoryId": 27,
+      "question": "¿Dónde reviso las excepciones para personal que sí debe trabajar?"
+    },
+    {
+      "id": 536,
+      "categoryId": 27,
+      "question": "¿Puedo descargar el calendario anual de la sucursal?"
+    },
+    {
+      "id": 537,
+      "categoryId": 27,
+      "question": "¿Cómo comunico un nuevo día no laborable a todos los trabajadores?"
+    },
+    {
+      "id": 538,
+      "categoryId": 27,
+      "question": "¿Qué ocurre si dos calendarios se aplican al mismo empleado?"
+    },
+    {
+      "id": 539,
+      "categoryId": 27,
+      "question": "¿Cómo evito que un festivo se descuente del saldo de vacaciones?"
+    },
+    {
+      "id": 540,
+      "categoryId": 27,
+      "question": "¿Puedo ver la disponibilidad de varias sucursales en un mismo calendario?"
+    },
+    {
+      "id": 541,
+      "categoryId": 28,
+      "question": "¿Qué ocurre con los turnos cuando aprueban mis vacaciones?"
+    },
+    {
+      "id": 542,
+      "categoryId": 28,
+      "question": "¿Se marca automáticamente como ausente un turno afectado?"
+    },
+    {
+      "id": 543,
+      "categoryId": 28,
+      "question": "¿Puedo fichar si tengo un permiso aprobado de medio día?"
+    },
+    {
+      "id": 544,
+      "categoryId": 28,
+      "question": "¿Cómo se controla el solapamiento de dos ausencias?"
+    },
+    {
+      "id": 545,
+      "categoryId": 28,
+      "question": "¿Qué sucede si registro una entrada antes de cancelar una ausencia?"
+    },
+    {
+      "id": 546,
+      "categoryId": 28,
+      "question": "¿Las horas de permiso afectan el total de tiempo trabajado?"
+    },
+    {
+      "id": 547,
+      "categoryId": 28,
+      "question": "¿Cómo se refleja una incapacidad dentro de un reporte de asistencia?"
+    },
+    {
+      "id": 548,
+      "categoryId": 28,
+      "question": "¿Se puede dividir un turno entre horas trabajadas y horas de permiso?"
+    },
+    {
+      "id": 549,
+      "categoryId": 28,
+      "question": "¿Qué ocurre si cambian el horario después de aprobar vacaciones?"
+    },
+    {
+      "id": 550,
+      "categoryId": 28,
+      "question": "¿Una ausencia aprobada elimina las alertas de inasistencia?"
+    },
+    {
+      "id": 551,
+      "categoryId": 28,
+      "question": "¿Cómo se gestionan los descansos semanales dentro de una licencia larga?"
+    },
+    {
+      "id": 552,
+      "categoryId": 28,
+      "question": "¿Puedo corregir una solicitud que afecta más turnos de los esperados?"
+    },
+    {
+      "id": 553,
+      "categoryId": 28,
+      "question": "¿Se informa al responsable cuando una ausencia deja un turno descubierto?"
+    },
+    {
+      "id": 554,
+      "categoryId": 28,
+      "question": "¿Cómo se recupera el turno al cancelar una licencia?"
+    },
+    {
+      "id": 555,
+      "categoryId": 28,
+      "question": "¿Se bloquea Clock In únicamente para determinados tipos de ausencia?"
+    },
+    {
+      "id": 556,
+      "categoryId": 28,
+      "question": "¿Qué sucede si la ausencia empieza cuando el empleado ya está trabajando?"
+    },
+    {
+      "id": 557,
+      "categoryId": 28,
+      "question": "¿Puede una persona tener vacaciones y capacitación el mismo día?"
+    },
+    {
+      "id": 558,
+      "categoryId": 28,
+      "question": "¿Cómo se evita descontar horas y días por duplicado?"
+    },
+    {
+      "id": 559,
+      "categoryId": 28,
+      "question": "¿Dónde veo el detalle de cómo se calculó una ausencia parcial?"
+    },
+    {
+      "id": 560,
+      "categoryId": 28,
+      "question": "¿Cómo verifico que todos los módulos muestran las mismas fechas de ausencia?"
+    },
+    {
+      "id": 561,
+      "categoryId": 29,
+      "question": "¿Cómo genero un reporte de asistencia semanal?"
+    },
+    {
+      "id": 562,
+      "categoryId": 29,
+      "question": "¿Puedo obtener un reporte mensual por empleado?"
+    },
+    {
+      "id": 563,
+      "categoryId": 29,
+      "question": "¿Dónde consulto entradas tardías y ausencias no justificadas?"
+    },
+    {
+      "id": 564,
+      "categoryId": 29,
+      "question": "¿Cómo comparo las horas programadas con las registradas?"
+    },
+    {
+      "id": 565,
+      "categoryId": 29,
+      "question": "¿Puedo filtrar registros por sucursal o departamento?"
+    },
+    {
+      "id": 566,
+      "categoryId": 29,
+      "question": "¿Se pueden separar horas ordinarias y extraordinarias?"
+    },
+    {
+      "id": 567,
+      "categoryId": 29,
+      "question": "¿Cómo exporto un historial de Clock In y Clock Out?"
+    },
+    {
+      "id": 568,
+      "categoryId": 29,
+      "question": "¿Los reportes incluyen pausas y descansos?"
+    },
+    {
+      "id": 569,
+      "categoryId": 29,
+      "question": "¿Puedo ver la causa de una corrección de fichaje?"
+    },
+    {
+      "id": 570,
+      "categoryId": 29,
+      "question": "¿Cómo identifico fichajes aún pendientes de validación?"
+    },
+    {
+      "id": 571,
+      "categoryId": 29,
+      "question": "¿Se puede consultar la evidencia del QR o GPS asociado a una entrada?"
+    },
+    {
+      "id": 572,
+      "categoryId": 29,
+      "question": "¿Quién puede descargar los datos de asistencia de toda la empresa?"
+    },
+    {
+      "id": 573,
+      "categoryId": 29,
+      "question": "¿Puedo programar el envío periódico de reportes?"
+    },
+    {
+      "id": 574,
+      "categoryId": 29,
+      "question": "¿Qué hago si un reporte muestra zonas horarias incorrectas?"
+    },
+    {
+      "id": 575,
+      "categoryId": 29,
+      "question": "¿Cómo se tratan los turnos que cruzan de mes?"
+    },
+    {
+      "id": 576,
+      "categoryId": 29,
+      "question": "¿Puedo revisar la asistencia de alguien que ya fue dado de baja?"
+    },
+    {
+      "id": 577,
+      "categoryId": 29,
+      "question": "¿Existe un registro de cambios para fines de auditoría?"
+    },
+    {
+      "id": 578,
+      "categoryId": 29,
+      "question": "¿Cómo se documentan las incidencias resueltas manualmente?"
+    },
+    {
+      "id": 579,
+      "categoryId": 29,
+      "question": "¿Se pueden generar estadísticas de puntualidad por equipo?"
+    },
+    {
+      "id": 580,
+      "categoryId": 29,
+      "question": "¿Cómo verifico que un reporte coincide con los registros originales?"
+    },
+    {
+      "id": 581,
+      "categoryId": 30,
+      "question": "¿Dónde encuentro los cursos disponibles en Garciloga?"
+    },
+    {
+      "id": 582,
+      "categoryId": 30,
+      "question": "¿Cómo me inscribo en una capacitación?"
+    },
+    {
+      "id": 583,
+      "categoryId": 30,
+      "question": "¿Puedo continuar un curso que dejé a la mitad?"
+    },
+    {
+      "id": 584,
+      "categoryId": 30,
+      "question": "¿Dónde veo el progreso de mis cursos?"
+    },
+    {
+      "id": 585,
+      "categoryId": 30,
+      "question": "¿Cómo sabe mi responsable que terminé una formación?"
+    },
+    {
+      "id": 586,
+      "categoryId": 30,
+      "question": "¿Se pueden asignar cursos obligatorios a ciertos empleados?"
+    },
+    {
+      "id": 587,
+      "categoryId": 30,
+      "question": "¿Puedo cargar contenido propio de la empresa?"
+    },
+    {
+      "id": 588,
+      "categoryId": 30,
+      "question": "¿Qué formatos de materiales acepta una capacitación?"
+    },
+    {
+      "id": 589,
+      "categoryId": 30,
+      "question": "¿Se pueden incluir videos y documentos dentro de un curso?"
+    },
+    {
+      "id": 590,
+      "categoryId": 30,
+      "question": "¿Cómo configuro una fecha límite para terminar una formación?"
+    },
+    {
+      "id": 591,
+      "categoryId": 30,
+      "question": "¿Puedo repetir un curso que ya aprobé?"
+    },
+    {
+      "id": 592,
+      "categoryId": 30,
+      "question": "¿Se emite algún comprobante al finalizar?"
+    },
+    {
+      "id": 593,
+      "categoryId": 30,
+      "question": "¿Cómo encuentro los cursos relacionados con mi puesto?"
+    },
+    {
+      "id": 594,
+      "categoryId": 30,
+      "question": "¿Puedo hacer una capacitación desde el celular?"
+    },
+    {
+      "id": 595,
+      "categoryId": 30,
+      "question": "¿Se pueden impartir cursos en varios idiomas?"
+    },
+    {
+      "id": 596,
+      "categoryId": 30,
+      "question": "¿Qué ocurre si cambio de puesto mientras curso un programa?"
+    },
+    {
+      "id": 597,
+      "categoryId": 30,
+      "question": "¿Cómo identifica el sistema capacitaciones vencidas?"
+    },
+    {
+      "id": 598,
+      "categoryId": 30,
+      "question": "¿Puede un gerente asignar formación a todo su equipo?"
+    },
+    {
+      "id": 599,
+      "categoryId": 30,
+      "question": "¿Cómo se consulta el historial de aprendizaje de una persona?"
+    },
+    {
+      "id": 600,
+      "categoryId": 30,
+      "question": "¿Puedo evaluar la utilidad de un curso que terminé?"
+    },
+    {
+      "id": 601,
+      "categoryId": 31,
+      "question": "¿Cómo define Garciloga la formación requerida para un puesto?"
+    },
+    {
+      "id": 602,
+      "categoryId": 31,
+      "question": "¿Puedo crear una ruta de aprendizaje para nuevos ingresos?"
+    },
+    {
+      "id": 603,
+      "categoryId": 31,
+      "question": "¿Cómo asigno competencias y cursos a una posición específica?"
+    },
+    {
+      "id": 604,
+      "categoryId": 31,
+      "question": "¿Se pueden reutilizar rutas entre departamentos similares?"
+    },
+    {
+      "id": 605,
+      "categoryId": 31,
+      "question": "¿Cómo identifico qué formación le falta a un empleado para su puesto?"
+    },
+    {
+      "id": 606,
+      "categoryId": 31,
+      "question": "¿Puedo crear programas distintos para niveles junior y senior?"
+    },
+    {
+      "id": 607,
+      "categoryId": 31,
+      "question": "¿Se puede establecer un orden obligatorio entre cursos?"
+    },
+    {
+      "id": 608,
+      "categoryId": 31,
+      "question": "¿Cómo se valida que alguien completó los prerrequisitos?"
+    },
+    {
+      "id": 609,
+      "categoryId": 31,
+      "question": "¿Puedo asignar una formación por promoción interna?"
+    },
+    {
+      "id": 610,
+      "categoryId": 31,
+      "question": "¿Cómo se actualiza una ruta cuando cambian los requisitos del puesto?"
+    },
+    {
+      "id": 611,
+      "categoryId": 31,
+      "question": "¿Se conservan las evidencias de cursos de un puesto anterior?"
+    },
+    {
+      "id": 612,
+      "categoryId": 31,
+      "question": "¿Cómo comparo dos rutas formativas de puestos diferentes?"
+    },
+    {
+      "id": 613,
+      "categoryId": 31,
+      "question": "¿Puedo establecer objetivos de aprendizaje con fechas?"
+    },
+    {
+      "id": 614,
+      "categoryId": 31,
+      "question": "¿Dónde consulta el gerente el avance de su equipo por puesto?"
+    },
+    {
+      "id": 615,
+      "categoryId": 31,
+      "question": "¿Se pueden asignar mentores o responsables de capacitación?"
+    },
+    {
+      "id": 616,
+      "categoryId": 31,
+      "question": "¿Cómo evito asignar un curso que el empleado ya completó?"
+    },
+    {
+      "id": 617,
+      "categoryId": 31,
+      "question": "¿Puedo adaptar la ruta de una persona según su nivel inicial?"
+    },
+    {
+      "id": 618,
+      "categoryId": 31,
+      "question": "¿Qué sucede si se elimina una formación de una ruta activa?"
+    },
+    {
+      "id": 619,
+      "categoryId": 31,
+      "question": "¿Cómo planifico el tiempo requerido para capacitar a un nuevo equipo?"
+    },
+    {
+      "id": 620,
+      "categoryId": 31,
+      "question": "¿Puedo detectar rutas formativas con tasas bajas de finalización?"
+    },
+    {
+      "id": 621,
+      "categoryId": 32,
+      "question": "¿Dónde veo las habilidades asociadas con mi perfil?"
+    },
+    {
+      "id": 622,
+      "categoryId": 32,
+      "question": "¿Cómo define la empresa una competencia?"
+    },
+    {
+      "id": 623,
+      "categoryId": 32,
+      "question": "¿Puedo registrar distintos niveles de dominio de una habilidad?"
+    },
+    {
+      "id": 624,
+      "categoryId": 32,
+      "question": "¿Quién puede validar las competencias declaradas por un empleado?"
+    },
+    {
+      "id": 625,
+      "categoryId": 32,
+      "question": "¿Cómo identifico brechas de habilidades en un departamento?"
+    },
+    {
+      "id": 626,
+      "categoryId": 32,
+      "question": "¿Puedo comparar competencias entre dos puestos?"
+    },
+    {
+      "id": 627,
+      "categoryId": 32,
+      "question": "¿Se pueden agregar habilidades técnicas y habilidades interpersonales?"
+    },
+    {
+      "id": 628,
+      "categoryId": 32,
+      "question": "¿Cómo actualizo una competencia después de terminar un curso?"
+    },
+    {
+      "id": 629,
+      "categoryId": 32,
+      "question": "¿Puedo adjuntar evidencia para demostrar una habilidad?"
+    },
+    {
+      "id": 630,
+      "categoryId": 32,
+      "question": "¿Cómo se establece el nivel mínimo requerido por un puesto?"
+    },
+    {
+      "id": 631,
+      "categoryId": 32,
+      "question": "¿Se pueden crear catálogos de competencias propios de la empresa?"
+    },
+    {
+      "id": 632,
+      "categoryId": 32,
+      "question": "¿Cómo se evita duplicar habilidades con nombres parecidos?"
+    },
+    {
+      "id": 633,
+      "categoryId": 32,
+      "question": "¿Puedo consultar la evolución de una habilidad en el tiempo?"
+    },
+    {
+      "id": 634,
+      "categoryId": 32,
+      "question": "¿Quién puede cambiar el nivel de una competencia validada?"
+    },
+    {
+      "id": 635,
+      "categoryId": 32,
+      "question": "¿Cómo localizo empleados preparados para un proyecto especial?"
+    },
+    {
+      "id": 636,
+      "categoryId": 32,
+      "question": "¿Se pueden identificar habilidades críticas sin cobertura suficiente?"
+    },
+    {
+      "id": 637,
+      "categoryId": 32,
+      "question": "¿Qué ocurre con las competencias cuando una persona cambia de área?"
+    },
+    {
+      "id": 638,
+      "categoryId": 32,
+      "question": "¿Puedo definir una fecha de renovación de certificaciones técnicas?"
+    },
+    {
+      "id": 639,
+      "categoryId": 32,
+      "question": "¿Cómo se visualizan las brechas de competencias por sucursal?"
+    },
+    {
+      "id": 640,
+      "categoryId": 32,
+      "question": "¿Puedo exportar una matriz de habilidades para planificación interna?"
+    },
+    {
+      "id": 641,
+      "categoryId": 33,
+      "question": "¿Cómo se evalúa el aprendizaje después de un curso?"
+    },
+    {
+      "id": 642,
+      "categoryId": 33,
+      "question": "¿Puedo crear una prueba de conocimientos para mi equipo?"
+    },
+    {
+      "id": 643,
+      "categoryId": 33,
+      "question": "¿Se pueden establecer calificaciones mínimas para aprobar?"
+    },
+    {
+      "id": 644,
+      "categoryId": 33,
+      "question": "¿Cómo recibe el empleado retroalimentación de una evaluación?"
+    },
+    {
+      "id": 645,
+      "categoryId": 33,
+      "question": "¿Puedo volver a presentar una evaluación reprobada?"
+    },
+    {
+      "id": 646,
+      "categoryId": 33,
+      "question": "¿Quién revisa una actividad que requiere validación humana?"
+    },
+    {
+      "id": 647,
+      "categoryId": 33,
+      "question": "¿Cómo se adjunta un proyecto como evidencia de aprendizaje?"
+    },
+    {
+      "id": 648,
+      "categoryId": 33,
+      "question": "¿Dónde consulto los resultados de mis evaluaciones anteriores?"
+    },
+    {
+      "id": 649,
+      "categoryId": 33,
+      "question": "¿Es posible comparar avances antes y después de una capacitación?"
+    },
+    {
+      "id": 650,
+      "categoryId": 33,
+      "question": "¿Cómo se protegen las respuestas individuales de un examen?"
+    },
+    {
+      "id": 651,
+      "categoryId": 33,
+      "question": "¿Puedo evaluar una habilidad mediante una actividad práctica?"
+    },
+    {
+      "id": 652,
+      "categoryId": 33,
+      "question": "¿Se pueden establecer rúbricas para evaluar evidencias?"
+    },
+    {
+      "id": 653,
+      "categoryId": 33,
+      "question": "¿Cómo sé quién validó una evidencia y con qué criterio?"
+    },
+    {
+      "id": 654,
+      "categoryId": 33,
+      "question": "¿Puedo solicitar una segunda revisión de mi evaluación?"
+    },
+    {
+      "id": 655,
+      "categoryId": 33,
+      "question": "¿Qué ocurre si se actualizan las preguntas de una prueba?"
+    },
+    {
+      "id": 656,
+      "categoryId": 33,
+      "question": "¿Cómo se documenta el avance de un empleado en distintas evaluaciones?"
+    },
+    {
+      "id": 657,
+      "categoryId": 33,
+      "question": "¿Puedo exportar constancias y resultados de un grupo?"
+    },
+    {
+      "id": 658,
+      "categoryId": 33,
+      "question": "¿Se pueden generar alertas por certificaciones próximas a vencer?"
+    },
+    {
+      "id": 659,
+      "categoryId": 33,
+      "question": "¿Quién puede modificar una calificación ya registrada?"
+    },
+    {
+      "id": 660,
+      "categoryId": 33,
+      "question": "¿Cómo se evita que un resultado sin evidencia se considere validado?"
+    },
+    {
+      "id": 661,
+      "categoryId": 34,
+      "question": "¿Qué es Prisma dentro de Garciloga?"
+    },
+    {
+      "id": 662,
+      "categoryId": 34,
+      "question": "¿Para qué decisiones puede ayudarme Prisma?"
+    },
+    {
+      "id": 663,
+      "categoryId": 34,
+      "question": "¿Qué datos necesita Prisma para mostrar información útil?"
+    },
+    {
+      "id": 664,
+      "categoryId": 34,
+      "question": "¿Cómo interpreto los indicadores que presenta Prisma?"
+    },
+    {
+      "id": 665,
+      "categoryId": 34,
+      "question": "¿Puedo comparar equipos mediante indicadores de formación?"
+    },
+    {
+      "id": 666,
+      "categoryId": 34,
+      "question": "¿Prisma permite identificar brechas de habilidades críticas?"
+    },
+    {
+      "id": 667,
+      "categoryId": 34,
+      "question": "¿Cómo distingue Prisma datos observados de estimaciones?"
+    },
+    {
+      "id": 668,
+      "categoryId": 34,
+      "question": "¿Puedo conocer la fuente de una recomendación o indicador?"
+    },
+    {
+      "id": 669,
+      "categoryId": 34,
+      "question": "¿Qué ocurre cuando faltan datos para sustentar una decisión?"
+    },
+    {
+      "id": 670,
+      "categoryId": 34,
+      "question": "¿Se pueden filtrar los análisis por puesto o departamento?"
+    },
+    {
+      "id": 671,
+      "categoryId": 34,
+      "question": "¿Cómo evito interpretar una correlación como una causa?"
+    },
+    {
+      "id": 672,
+      "categoryId": 34,
+      "question": "¿Puedo revisar la fecha de actualización de una métrica?"
+    },
+    {
+      "id": 673,
+      "categoryId": 34,
+      "question": "¿Prisma puede mostrar riesgos de cobertura de puestos?"
+    },
+    {
+      "id": 674,
+      "categoryId": 34,
+      "question": "¿Cómo puedo usar Prisma para priorizar capacitación?"
+    },
+    {
+      "id": 675,
+      "categoryId": 34,
+      "question": "¿Se permite descargar los resultados de un análisis?"
+    },
+    {
+      "id": 676,
+      "categoryId": 34,
+      "question": "¿Quién puede consultar reportes estratégicos de Prisma?"
+    },
+    {
+      "id": 677,
+      "categoryId": 34,
+      "question": "¿Se pueden configurar objetivos propios de la empresa?"
+    },
+    {
+      "id": 678,
+      "categoryId": 34,
+      "question": "¿Cómo comparo dos escenarios de desarrollo del equipo?"
+    },
+    {
+      "id": 679,
+      "categoryId": 34,
+      "question": "¿Qué límites debo considerar antes de tomar una decisión de personal?"
+    },
+    {
+      "id": 680,
+      "categoryId": 34,
+      "question": "¿Cómo reporto un indicador de Prisma que parece incorrecto?"
+    },
+    {
+      "id": 681,
+      "categoryId": 35,
+      "question": "¿Qué servicio ofrece Garciloga Talent a una empresa?"
+    },
+    {
+      "id": 682,
+      "categoryId": 35,
+      "question": "¿Cómo solicito ayuda para encontrar talento de un puesto definido?"
+    },
+    {
+      "id": 683,
+      "categoryId": 35,
+      "question": "¿Puedo elegir una posición existente del catálogo?"
+    },
+    {
+      "id": 684,
+      "categoryId": 35,
+      "question": "¿Qué información debo proporcionar para abrir una solicitud de talento?"
+    },
+    {
+      "id": 685,
+      "categoryId": 35,
+      "question": "¿Cómo describo habilidades indispensables para la posición?"
+    },
+    {
+      "id": 686,
+      "categoryId": 35,
+      "question": "¿Puedo especificar el país o la ubicación del puesto?"
+    },
+    {
+      "id": 687,
+      "categoryId": 35,
+      "question": "¿Cómo se definen las etapas de evaluación de candidatos?"
+    },
+    {
+      "id": 688,
+      "categoryId": 35,
+      "question": "¿Quién realiza los filtros iniciales de un proceso de búsqueda?"
+    },
+    {
+      "id": 689,
+      "categoryId": 35,
+      "question": "¿Cómo puedo conocer el estado de una solicitud de talento?"
+    },
+    {
+      "id": 690,
+      "categoryId": 35,
+      "question": "¿Se presentan perfiles con evidencias de competencias?"
+    },
+    {
+      "id": 691,
+      "categoryId": 35,
+      "question": "¿Puedo pedir que se evalúe a un candidato en una habilidad específica?"
+    },
+    {
+      "id": 692,
+      "categoryId": 35,
+      "question": "¿Cómo se protege el consentimiento del candidato antes de presentarlo?"
+    },
+    {
+      "id": 693,
+      "categoryId": 35,
+      "question": "¿Quién puede ver los datos de los candidatos presentados?"
+    },
+    {
+      "id": 694,
+      "categoryId": 35,
+      "question": "¿Puedo solicitar una aclaración sobre la experiencia de un perfil?"
+    },
+    {
+      "id": 695,
+      "categoryId": 35,
+      "question": "¿Cómo envío retroalimentación acerca de un candidato presentado?"
+    },
+    {
+      "id": 696,
+      "categoryId": 35,
+      "question": "¿Garciloga Talent sustituye mi sistema de seguimiento de postulantes?"
+    },
+    {
+      "id": 697,
+      "categoryId": 35,
+      "question": "¿Qué diferencia existe entre formación por puesto y búsqueda de talento?"
+    },
+    {
+      "id": 698,
+      "categoryId": 35,
+      "question": "¿Cómo modifico los requisitos del puesto durante la búsqueda?"
+    },
+    {
+      "id": 699,
+      "categoryId": 35,
+      "question": "¿Qué información recibo al concluir una evaluación de talento?"
+    },
+    {
+      "id": 700,
+      "categoryId": 35,
+      "question": "¿A quién contacto para conocer las condiciones comerciales del servicio Talent?"
+    },
+    {
+      "id": 701,
+      "categoryId": 36,
+      "question": "¿Qué es Harkat y para qué se utiliza dentro de Garciloga?"
+    },
+    {
+      "id": 702,
+      "categoryId": 36,
+      "question": "¿Cómo agrego un prospecto nuevo al CRM?"
+    },
+    {
+      "id": 703,
+      "categoryId": 36,
+      "question": "¿Puedo registrar empresas interesadas en diferentes países?"
+    },
+    {
+      "id": 704,
+      "categoryId": 36,
+      "question": "¿Cómo evito que un prospecto se duplique al importarlo?"
+    },
+    {
+      "id": 705,
+      "categoryId": 36,
+      "question": "¿Se puede asociar más de un contacto a una empresa prospecto?"
+    },
+    {
+      "id": 706,
+      "categoryId": 36,
+      "question": "¿Cómo registro teléfono, correo, cargo y país del contacto?"
+    },
+    {
+      "id": 707,
+      "categoryId": 36,
+      "question": "¿Qué etapas puede tener el ciclo de vida de un prospecto?"
+    },
+    {
+      "id": 708,
+      "categoryId": 36,
+      "question": "¿Cómo cambio un prospecto de etapa comercial?"
+    },
+    {
+      "id": 709,
+      "categoryId": 36,
+      "question": "¿Puedo añadir notas después de una llamada?"
+    },
+    {
+      "id": 710,
+      "categoryId": 36,
+      "question": "¿Dónde se programan seguimientos pendientes con un prospecto?"
+    },
+    {
+      "id": 711,
+      "categoryId": 36,
+      "question": "¿Cómo identifico quién es responsable de cada oportunidad?"
+    },
+    {
+      "id": 712,
+      "categoryId": 36,
+      "question": "¿Puedo filtrar prospectos por idioma de comunicación?"
+    },
+    {
+      "id": 713,
+      "categoryId": 36,
+      "question": "¿Cómo distingo un prospecto nuevo de uno ya contactado?"
+    },
+    {
+      "id": 714,
+      "categoryId": 36,
+      "question": "¿Puedo marcar un prospecto como perdido sin eliminar su historial?"
+    },
+    {
+      "id": 715,
+      "categoryId": 36,
+      "question": "¿Qué ocurre si vuelvo a importar una empresa archivada?"
+    },
+    {
+      "id": 716,
+      "categoryId": 36,
+      "question": "¿Se pueden integrar prospectos obtenidos desde Apollo?"
+    },
+    {
+      "id": 717,
+      "categoryId": 36,
+      "question": "¿Cómo decido qué datos incompletos debo completar primero?"
+    },
+    {
+      "id": 718,
+      "categoryId": 36,
+      "question": "¿Puedo ver las acciones comerciales realizadas con cada prospecto?"
+    },
+    {
+      "id": 719,
+      "categoryId": 36,
+      "question": "¿Cómo se pasa de prospecto a cliente sin perder el historial?"
+    },
+    {
+      "id": 720,
+      "categoryId": 36,
+      "question": "¿Cómo exporto una lista de oportunidades para revisión comercial?"
+    },
+    {
+      "id": 721,
+      "categoryId": 37,
+      "question": "¿Cómo convierto una oportunidad cerrada en una cuenta cliente?"
+    },
+    {
+      "id": 722,
+      "categoryId": 37,
+      "question": "¿Dónde consulto la ficha general de una empresa cliente?"
+    },
+    {
+      "id": 723,
+      "categoryId": 37,
+      "question": "¿Puedo guardar al contacto principal de cada cuenta?"
+    },
+    {
+      "id": 724,
+      "categoryId": 37,
+      "question": "¿Cómo registro a quien toma las decisiones de compra?"
+    },
+    {
+      "id": 725,
+      "categoryId": 37,
+      "question": "¿Se puede identificar a la persona promotora del proyecto dentro del cliente?"
+    },
+    {
+      "id": 726,
+      "categoryId": 37,
+      "question": "¿Dónde guardo el plan contratado por cada empresa?"
+    },
+    {
+      "id": 727,
+      "categoryId": 37,
+      "question": "¿Cómo reviso cuántos usuarios compró y cuántos están activos?"
+    },
+    {
+      "id": 728,
+      "categoryId": 37,
+      "question": "¿Puedo ver si un cliente usa la plataforma con frecuencia?"
+    },
+    {
+      "id": 729,
+      "categoryId": 37,
+      "question": "¿Cómo se visualiza el estado de salud de una cuenta?"
+    },
+    {
+      "id": 730,
+      "categoryId": 37,
+      "question": "¿Puedo registrar el motivo de un uso bajo del servicio?"
+    },
+    {
+      "id": 731,
+      "categoryId": 37,
+      "question": "¿Dónde agrego las reuniones y llamadas de seguimiento?"
+    },
+    {
+      "id": 732,
+      "categoryId": 37,
+      "question": "¿Puedo adjuntar contratos y cotizaciones a la ficha comercial?"
+    },
+    {
+      "id": 733,
+      "categoryId": 37,
+      "question": "¿Cómo identifico facturas pendientes relacionadas con un cliente?"
+    },
+    {
+      "id": 734,
+      "categoryId": 37,
+      "question": "¿Se pueden asignar acciones de seguimiento a un compañero?"
+    },
+    {
+      "id": 735,
+      "categoryId": 37,
+      "question": "¿Cómo se informa un cambio de contacto principal en una cuenta?"
+    },
+    {
+      "id": 736,
+      "categoryId": 37,
+      "question": "¿Puedo conservar el historial de la etapa de prospecto?"
+    },
+    {
+      "id": 737,
+      "categoryId": 37,
+      "question": "¿Dónde consulto la rentabilidad estimada de una cuenta?"
+    },
+    {
+      "id": 738,
+      "categoryId": 37,
+      "question": "¿Cómo configuro alertas de clientes sin actividad reciente?"
+    },
+    {
+      "id": 739,
+      "categoryId": 37,
+      "question": "¿Puedo segmentar clientes por país, industria o plan?"
+    },
+    {
+      "id": 740,
+      "categoryId": 37,
+      "question": "¿Cómo evito que una cuenta cliente vuelva a aparecer como prospecto nuevo?"
+    },
+    {
+      "id": 741,
+      "categoryId": 38,
+      "question": "¿Dónde encuentro el centro de comunicaciones de Garciloga?"
+    },
+    {
+      "id": 742,
+      "categoryId": 38,
+      "question": "¿Puedo enviar un aviso a todos mis clientes activos?"
+    },
+    {
+      "id": 743,
+      "categoryId": 38,
+      "question": "¿Cómo elijo entre contactar prospectos y contactar clientes?"
+    },
+    {
+      "id": 744,
+      "categoryId": 38,
+      "question": "¿Se pueden segmentar destinatarios por país?"
+    },
+    {
+      "id": 745,
+      "categoryId": 38,
+      "question": "¿Cómo filtro una campaña según el idioma del destinatario?"
+    },
+    {
+      "id": 746,
+      "categoryId": 38,
+      "question": "¿Puedo excluir automáticamente contactos sin consentimiento?"
+    },
+    {
+      "id": 747,
+      "categoryId": 38,
+      "question": "¿Cómo selecciono manualmente destinatarios antes de enviar?"
+    },
+    {
+      "id": 748,
+      "categoryId": 38,
+      "question": "¿Se pueden guardar segmentos para utilizarlos de nuevo?"
+    },
+    {
+      "id": 749,
+      "categoryId": 38,
+      "question": "¿Cómo envío comunicaciones urgentes a una cartera de clientes?"
+    },
+    {
+      "id": 750,
+      "categoryId": 38,
+      "question": "¿Puedo programar una campaña para una fecha específica?"
+    },
+    {
+      "id": 751,
+      "categoryId": 38,
+      "question": "¿Cómo reviso el número de destinatarios antes de confirmar un envío?"
+    },
+    {
+      "id": 752,
+      "categoryId": 38,
+      "question": "¿Se pueden pausar envíos pendientes si detecto un error?"
+    },
+    {
+      "id": 753,
+      "categoryId": 38,
+      "question": "¿Cómo evito mandar el mismo mensaje dos veces a una persona?"
+    },
+    {
+      "id": 754,
+      "categoryId": 38,
+      "question": "¿Puedo enviar campañas por lotes de cien destinatarios?"
+    },
+    {
+      "id": 755,
+      "categoryId": 38,
+      "question": "¿Qué ocurre cuando la cantidad de destinatarios excede el límite del proveedor?"
+    },
+    {
+      "id": 756,
+      "categoryId": 38,
+      "question": "¿Cómo veo qué contactos recibieron cada campaña?"
+    },
+    {
+      "id": 757,
+      "categoryId": 38,
+      "question": "¿Se actualiza la etapa del prospecto después de un envío exitoso?"
+    },
+    {
+      "id": 758,
+      "categoryId": 38,
+      "question": "¿Puedo separar campañas comerciales de avisos operativos?"
+    },
+    {
+      "id": 759,
+      "categoryId": 38,
+      "question": "¿Cómo gestiono las bajas voluntarias de correos promocionales?"
+    },
+    {
+      "id": 760,
+      "categoryId": 38,
+      "question": "¿Quién tiene autorización para realizar envíos masivos reales?"
+    },
+    {
+      "id": 761,
+      "categoryId": 39,
+      "question": "¿Puedo enviar correos usando el dominio de mi empresa?"
+    },
+    {
+      "id": 762,
+      "categoryId": 39,
+      "question": "¿Cómo configuro una dirección de remitente corporativa?"
+    },
+    {
+      "id": 763,
+      "categoryId": 39,
+      "question": "¿Puedo utilizar isaac.garciloga@garciloga.com como remitente autorizado?"
+    },
+    {
+      "id": 764,
+      "categoryId": 39,
+      "question": "¿Qué debo configurar para verificar un dominio de correo?"
+    },
+    {
+      "id": 765,
+      "categoryId": 39,
+      "question": "¿Cómo compruebo si SPF, DKIM y DMARC están bien configurados?"
+    },
+    {
+      "id": 766,
+      "categoryId": 39,
+      "question": "¿Se pueden guardar plantillas reutilizables para distintos idiomas?"
+    },
+    {
+      "id": 767,
+      "categoryId": 39,
+      "question": "¿Puedo insertar imágenes dentro del cuerpo del correo?"
+    },
+    {
+      "id": 768,
+      "categoryId": 39,
+      "question": "¿Qué tipos de archivos se pueden adjuntar a un mensaje?"
+    },
+    {
+      "id": 769,
+      "categoryId": 39,
+      "question": "¿Cuál es el tamaño máximo de los archivos adjuntos?"
+    },
+    {
+      "id": 770,
+      "categoryId": 39,
+      "question": "¿Se puede añadir una firma profesional a los mensajes?"
+    },
+    {
+      "id": 771,
+      "categoryId": 39,
+      "question": "¿Cómo envío un correo de prueba antes de una campaña?"
+    },
+    {
+      "id": 772,
+      "categoryId": 39,
+      "question": "¿Puedo personalizar el saludo con el nombre de cada contacto?"
+    },
+    {
+      "id": 773,
+      "categoryId": 39,
+      "question": "¿Cómo identifica el sistema los correos rebotados?"
+    },
+    {
+      "id": 774,
+      "categoryId": 39,
+      "question": "¿Dónde consulto la causa de un error de entrega?"
+    },
+    {
+      "id": 775,
+      "categoryId": 39,
+      "question": "¿Puedo volver a intentar envíos fallidos sin duplicar los entregados?"
+    },
+    {
+      "id": 776,
+      "categoryId": 39,
+      "question": "¿Qué diferencia hay entre un correo enviado y uno entregado?"
+    },
+    {
+      "id": 777,
+      "categoryId": 39,
+      "question": "¿Se pueden registrar respuestas de los destinatarios en Harkat?"
+    },
+    {
+      "id": 778,
+      "categoryId": 39,
+      "question": "¿Cómo sé qué proveedor limita mis envíos diarios?"
+    },
+    {
+      "id": 779,
+      "categoryId": 39,
+      "question": "¿El destinatario ve que el mensaje salió desde una plataforma?"
+    },
+    {
+      "id": 780,
+      "categoryId": 39,
+      "question": "¿Qué prácticas ayudan a evitar que mis mensajes lleguen a spam?"
+    },
+    {
+      "id": 781,
+      "categoryId": 40,
+      "question": "¿Quién es Nara dentro de Garciloga?"
+    },
+    {
+      "id": 782,
+      "categoryId": 40,
+      "question": "¿Qué tipo de preguntas puede responder Nara?"
+    },
+    {
+      "id": 783,
+      "categoryId": 40,
+      "question": "¿Puedo pedirle a Nara instrucciones para solicitar vacaciones?"
+    },
+    {
+      "id": 784,
+      "categoryId": 40,
+      "question": "¿Nara puede indicarme en qué pantalla se encuentra una función?"
+    },
+    {
+      "id": 785,
+      "categoryId": 40,
+      "question": "¿De dónde obtiene Nara la información de sus respuestas?"
+    },
+    {
+      "id": 786,
+      "categoryId": 40,
+      "question": "¿Nara conoce el contenido de páginas privadas de mi organización?"
+    },
+    {
+      "id": 787,
+      "categoryId": 40,
+      "question": "¿Cómo puedo verificar la fuente de una respuesta de Nara?"
+    },
+    {
+      "id": 788,
+      "categoryId": 40,
+      "question": "¿Qué sucede cuando Nara no encuentra evidencia suficiente?"
+    },
+    {
+      "id": 789,
+      "categoryId": 40,
+      "question": "¿Nara puede inventar pasos si no conoce una pantalla?"
+    },
+    {
+      "id": 790,
+      "categoryId": 40,
+      "question": "¿Cada cuánto se revisa la información que utiliza Nara?"
+    },
+    {
+      "id": 791,
+      "categoryId": 40,
+      "question": "¿Puede Nara ayudarme con un error de inicio de sesión?"
+    },
+    {
+      "id": 792,
+      "categoryId": 40,
+      "question": "¿Nara tiene permiso para aprobar vacaciones por mí?"
+    },
+    {
+      "id": 793,
+      "categoryId": 40,
+      "question": "¿Puede Nara modificar roles, pagos o información sensible?"
+    },
+    {
+      "id": 794,
+      "categoryId": 40,
+      "question": "¿Nara puede consultar datos de empleados sin autorización?"
+    },
+    {
+      "id": 795,
+      "categoryId": 40,
+      "question": "¿Puedo señalar que una respuesta de Nara es incorrecta?"
+    },
+    {
+      "id": 796,
+      "categoryId": 40,
+      "question": "¿Cómo envío una pregunta que todavía no está documentada?"
+    },
+    {
+      "id": 797,
+      "categoryId": 40,
+      "question": "¿Nara puede explicar las diferencias entre módulos?"
+    },
+    {
+      "id": 798,
+      "categoryId": 40,
+      "question": "¿Nara se conecta a servicios externos para generar respuestas?"
+    },
+    {
+      "id": 799,
+      "categoryId": 40,
+      "question": "¿Puedo utilizar Nara desde Pocket o Android?"
+    },
+    {
+      "id": 800,
+      "categoryId": 40,
+      "question": "¿Cómo sé si una respuesta corresponde a una función vigente?"
+    },
+    {
+      "id": 801,
+      "categoryId": 41,
+      "question": "¿Qué información aparece en el tablero principal de la empresa?"
+    },
+    {
+      "id": 802,
+      "categoryId": 41,
+      "question": "¿Puedo personalizar las métricas que veo al iniciar?"
+    },
+    {
+      "id": 803,
+      "categoryId": 41,
+      "question": "¿Cómo consulto la asistencia del día por equipo?"
+    },
+    {
+      "id": 804,
+      "categoryId": 41,
+      "question": "¿Dónde aparece el número de personas ausentes hoy?"
+    },
+    {
+      "id": 805,
+      "categoryId": 41,
+      "question": "¿Puedo visualizar indicadores de horas extra acumuladas?"
+    },
+    {
+      "id": 806,
+      "categoryId": 41,
+      "question": "¿Cómo identifico tendencias de retrasos a lo largo del mes?"
+    },
+    {
+      "id": 807,
+      "categoryId": 41,
+      "question": "¿Es posible comparar indicadores entre sucursales?"
+    },
+    {
+      "id": 808,
+      "categoryId": 41,
+      "question": "¿Puedo ver el porcentaje de empleados que completaron su formación?"
+    },
+    {
+      "id": 809,
+      "categoryId": 41,
+      "question": "¿Cómo se muestra la disponibilidad del equipo para la semana?"
+    },
+    {
+      "id": 810,
+      "categoryId": 41,
+      "question": "¿Los paneles distinguen datos en tiempo real de datos pendientes?"
+    },
+    {
+      "id": 811,
+      "categoryId": 41,
+      "question": "¿Puedo filtrar un gráfico por rango de fechas?"
+    },
+    {
+      "id": 812,
+      "categoryId": 41,
+      "question": "¿Cómo se define cada indicador del tablero?"
+    },
+    {
+      "id": 813,
+      "categoryId": 41,
+      "question": "¿Quién puede visualizar métricas de toda la organización?"
+    },
+    {
+      "id": 814,
+      "categoryId": 41,
+      "question": "¿Puedo descargar los resultados que aparecen en un gráfico?"
+    },
+    {
+      "id": 815,
+      "categoryId": 41,
+      "question": "¿Cómo investigo una cifra que no coincide con mi reporte?"
+    },
+    {
+      "id": 816,
+      "categoryId": 41,
+      "question": "¿Se pueden guardar vistas personalizadas del tablero?"
+    },
+    {
+      "id": 817,
+      "categoryId": 41,
+      "question": "¿Puedo comparar el periodo actual contra el anterior?"
+    },
+    {
+      "id": 818,
+      "categoryId": 41,
+      "question": "¿Cómo se indican los registros faltantes en una métrica?"
+    },
+    {
+      "id": 819,
+      "categoryId": 41,
+      "question": "¿Existe una vista resumida para directivos sin acceso a detalles personales?"
+    },
+    {
+      "id": 820,
+      "categoryId": 41,
+      "question": "¿Cómo sé cuándo se actualizó por última vez un indicador?"
+    },
+    {
+      "id": 821,
+      "categoryId": 42,
+      "question": "¿Dónde se encuentra mi bandeja de notificaciones?"
+    },
+    {
+      "id": 822,
+      "categoryId": 42,
+      "question": "¿Cómo recibo avisos de solicitudes pendientes de autorización?"
+    },
+    {
+      "id": 823,
+      "categoryId": 42,
+      "question": "¿Puedo recibir notificaciones cuando aprueben mis vacaciones?"
+    },
+    {
+      "id": 824,
+      "categoryId": 42,
+      "question": "¿Qué hago si no aparece una notificación que esperaba?"
+    },
+    {
+      "id": 825,
+      "categoryId": 42,
+      "question": "¿Cómo marco un aviso como leído?"
+    },
+    {
+      "id": 826,
+      "categoryId": 42,
+      "question": "¿Se pueden filtrar las notificaciones por tipo de evento?"
+    },
+    {
+      "id": 827,
+      "categoryId": 42,
+      "question": "¿Puedo configurar alertas por correo y dentro de la plataforma?"
+    },
+    {
+      "id": 828,
+      "categoryId": 42,
+      "question": "¿Las notificaciones llegan a Android?"
+    },
+    {
+      "id": 829,
+      "categoryId": 42,
+      "question": "¿Cómo evito recibir el mismo aviso varias veces?"
+    },
+    {
+      "id": 830,
+      "categoryId": 42,
+      "question": "¿Puedo silenciar notificaciones no urgentes?"
+    },
+    {
+      "id": 831,
+      "categoryId": 42,
+      "question": "¿Dónde encuentro los avisos de documentos pendientes?"
+    },
+    {
+      "id": 832,
+      "categoryId": 42,
+      "question": "¿Cómo sé si mi supervisor comentó una solicitud?"
+    },
+    {
+      "id": 833,
+      "categoryId": 42,
+      "question": "¿Puedo distinguir un mensaje informativo de una acción urgente?"
+    },
+    {
+      "id": 834,
+      "categoryId": 42,
+      "question": "¿Qué sucede con una notificación cuando resuelvo la solicitud?"
+    },
+    {
+      "id": 835,
+      "categoryId": 42,
+      "question": "¿Se puede dirigir cada aviso al responsable correspondiente?"
+    },
+    {
+      "id": 836,
+      "categoryId": 42,
+      "question": "¿Cómo consulto avisos antiguos que ya marqué como leídos?"
+    },
+    {
+      "id": 837,
+      "categoryId": 42,
+      "question": "¿Quién puede emitir notificaciones para todos los empleados?"
+    },
+    {
+      "id": 838,
+      "categoryId": 42,
+      "question": "¿Puedo recibir recordatorios de vencimiento de contrato?"
+    },
+    {
+      "id": 839,
+      "categoryId": 42,
+      "question": "¿Cómo se gestionan las notificaciones fuera del horario laboral?"
+    },
+    {
+      "id": 840,
+      "categoryId": 42,
+      "question": "¿Se conservan las notificaciones después de cambiar de dispositivo?"
+    },
+    {
+      "id": 841,
+      "categoryId": 43,
+      "question": "¿Puedo utilizar Garciloga directamente desde Android?"
+    },
+    {
+      "id": 842,
+      "categoryId": 43,
+      "question": "¿Necesito instalar una aplicación o puedo entrar desde el navegador?"
+    },
+    {
+      "id": 843,
+      "categoryId": 43,
+      "question": "¿Dónde compruebo qué versión de la aplicación tengo instalada?"
+    },
+    {
+      "id": 844,
+      "categoryId": 43,
+      "question": "¿Cómo sé si hay una actualización disponible?"
+    },
+    {
+      "id": 845,
+      "categoryId": 43,
+      "question": "¿Las funciones de Clock In se comportan igual en móvil y PC?"
+    },
+    {
+      "id": 846,
+      "categoryId": 43,
+      "question": "¿Qué hago si un botón requiere dos toques para responder?"
+    },
+    {
+      "id": 847,
+      "categoryId": 43,
+      "question": "¿Cómo reporto una barra inferior que tapa contenido?"
+    },
+    {
+      "id": 848,
+      "categoryId": 43,
+      "question": "¿Se puede usar la aplicación con el texto del sistema ampliado?"
+    },
+    {
+      "id": 849,
+      "categoryId": 43,
+      "question": "¿Los formularios funcionan al girar el teléfono?"
+    },
+    {
+      "id": 850,
+      "categoryId": 43,
+      "question": "¿Por qué una página se ve recortada en mi computadora?"
+    },
+    {
+      "id": 851,
+      "categoryId": 43,
+      "question": "¿Cómo activo el modo oscuro sin perder legibilidad?"
+    },
+    {
+      "id": 852,
+      "categoryId": 43,
+      "question": "¿Puedo usar Garciloga con lectores de pantalla?"
+    },
+    {
+      "id": 853,
+      "categoryId": 43,
+      "question": "¿Los controles principales se pueden manejar con teclado?"
+    },
+    {
+      "id": 854,
+      "categoryId": 43,
+      "question": "¿Cómo se muestran los mensajes de error en pantallas pequeñas?"
+    },
+    {
+      "id": 855,
+      "categoryId": 43,
+      "question": "¿Puedo descargar documentos directamente a mi teléfono?"
+    },
+    {
+      "id": 856,
+      "categoryId": 43,
+      "question": "¿Qué ocurre si Android restringe la actividad en segundo plano?"
+    },
+    {
+      "id": 857,
+      "categoryId": 43,
+      "question": "¿La aplicación permite regresar a la pantalla anterior sin perder datos?"
+    },
+    {
+      "id": 858,
+      "categoryId": 43,
+      "question": "¿Cómo notifico que un texto es ilegible por falta de contraste?"
+    },
+    {
+      "id": 859,
+      "categoryId": 43,
+      "question": "¿La experiencia conserva mis preferencias visuales entre dispositivos?"
+    },
+    {
+      "id": 860,
+      "categoryId": 43,
+      "question": "¿Dónde informo una función que aparece en web pero no en móvil?"
+    },
+    {
+      "id": 861,
+      "categoryId": 44,
+      "question": "¿En qué idiomas puedo utilizar Garciloga?"
+    },
+    {
+      "id": 862,
+      "categoryId": 44,
+      "question": "¿Cómo cambio el idioma de la interfaz?"
+    },
+    {
+      "id": 863,
+      "categoryId": 44,
+      "question": "¿Puedo administrar empleados de varios países desde una organización?"
+    },
+    {
+      "id": 864,
+      "categoryId": 44,
+      "question": "¿Se adapta el formato de fecha a cada país?"
+    },
+    {
+      "id": 865,
+      "categoryId": 44,
+      "question": "¿Cómo define Garciloga la zona horaria de cada usuario?"
+    },
+    {
+      "id": 866,
+      "categoryId": 44,
+      "question": "¿Puedo consultar los precios en mi moneda local?"
+    },
+    {
+      "id": 867,
+      "categoryId": 44,
+      "question": "¿Cómo se determina la moneda mostrada en una cotización?"
+    },
+    {
+      "id": 868,
+      "categoryId": 44,
+      "question": "¿Se pueden enviar comunicaciones comerciales en distintos idiomas?"
+    },
+    {
+      "id": 869,
+      "categoryId": 44,
+      "question": "¿Qué idioma se utiliza si el cliente habla uno no disponible?"
+    },
+    {
+      "id": 870,
+      "categoryId": 44,
+      "question": "¿Puedo tener sedes en México y Estados Unidos?"
+    },
+    {
+      "id": 871,
+      "categoryId": 44,
+      "question": "¿Cómo separo calendarios laborales de países diferentes?"
+    },
+    {
+      "id": 872,
+      "categoryId": 44,
+      "question": "¿Es posible configurar políticas de vacaciones según la legislación local?"
+    },
+    {
+      "id": 873,
+      "categoryId": 44,
+      "question": "¿Los reportes muestran la moneda original de cada operación?"
+    },
+    {
+      "id": 874,
+      "categoryId": 44,
+      "question": "¿Qué ocurre cuando un empleado cambia de país de trabajo?"
+    },
+    {
+      "id": 875,
+      "categoryId": 44,
+      "question": "¿Se pueden introducir nombres y direcciones con caracteres especiales?"
+    },
+    {
+      "id": 876,
+      "categoryId": 44,
+      "question": "¿La plataforma traduce documentos que sube mi empresa?"
+    },
+    {
+      "id": 877,
+      "categoryId": 44,
+      "question": "¿Cómo sé si un módulo está disponible en determinado país?"
+    },
+    {
+      "id": 878,
+      "categoryId": 44,
+      "question": "¿Puedo cambiar el país de facturación después de contratar?"
+    },
+    {
+      "id": 879,
+      "categoryId": 44,
+      "question": "¿Cómo se manejan feriados regionales dentro de un mismo país?"
+    },
+    {
+      "id": 880,
+      "categoryId": 44,
+      "question": "¿Qué información debo revisar antes de operar con personal internacional?"
+    },
+    {
+      "id": 881,
+      "categoryId": 45,
+      "question": "¿Con qué sistemas externos se puede integrar Garciloga?"
+    },
+    {
+      "id": 882,
+      "categoryId": 45,
+      "question": "¿Existe una API para conectar herramientas de mi empresa?"
+    },
+    {
+      "id": 883,
+      "categoryId": 45,
+      "question": "¿Cómo importo empleados desde una hoja de cálculo?"
+    },
+    {
+      "id": 884,
+      "categoryId": 45,
+      "question": "¿Se pueden importar calendarios laborales existentes?"
+    },
+    {
+      "id": 885,
+      "categoryId": 45,
+      "question": "¿Cómo valido los datos antes de una importación masiva?"
+    },
+    {
+      "id": 886,
+      "categoryId": 45,
+      "question": "¿Qué ocurre si el archivo incluye empleados duplicados?"
+    },
+    {
+      "id": 887,
+      "categoryId": 45,
+      "question": "¿Puedo exportar los registros de asistencia a CSV?"
+    },
+    {
+      "id": 888,
+      "categoryId": 45,
+      "question": "¿Se pueden descargar documentos en sus formatos originales?"
+    },
+    {
+      "id": 889,
+      "categoryId": 45,
+      "question": "¿Cómo conecto información comercial de Harkat con otras herramientas?"
+    },
+    {
+      "id": 890,
+      "categoryId": 45,
+      "question": "¿Puedo sincronizar datos de formación con un sistema de aprendizaje externo?"
+    },
+    {
+      "id": 891,
+      "categoryId": 45,
+      "question": "¿Se ofrecen webhooks para avisar de eventos importantes?"
+    },
+    {
+      "id": 892,
+      "categoryId": 45,
+      "question": "¿Cómo se autorizan las integraciones con sistemas externos?"
+    },
+    {
+      "id": 893,
+      "categoryId": 45,
+      "question": "¿Puedo revocar el acceso de una integración en cualquier momento?"
+    },
+    {
+      "id": 894,
+      "categoryId": 45,
+      "question": "¿Cómo detecto que una sincronización falló?"
+    },
+    {
+      "id": 895,
+      "categoryId": 45,
+      "question": "¿Se puede volver a ejecutar una importación sin repetir registros?"
+    },
+    {
+      "id": 896,
+      "categoryId": 45,
+      "question": "¿Qué límites existen para el número de solicitudes de una API?"
+    },
+    {
+      "id": 897,
+      "categoryId": 45,
+      "question": "¿Puedo seleccionar qué campos se comparten con una integración?"
+    },
+    {
+      "id": 898,
+      "categoryId": 45,
+      "question": "¿Cómo se registra quién ejecutó una exportación masiva?"
+    },
+    {
+      "id": 899,
+      "categoryId": 45,
+      "question": "¿Qué sucede si cambia la estructura de los datos importados?"
+    },
+    {
+      "id": 900,
+      "categoryId": 45,
+      "question": "¿Puedo probar una integración antes de habilitarla para datos reales?"
+    },
+    {
+      "id": 901,
+      "categoryId": 46,
+      "question": "¿Cómo protege Garciloga la información de mi empresa?"
+    },
+    {
+      "id": 902,
+      "categoryId": 46,
+      "question": "¿Quién puede acceder a los documentos de los empleados?"
+    },
+    {
+      "id": 903,
+      "categoryId": 46,
+      "question": "¿Cómo se aíslan los datos de una organización frente a otra?"
+    },
+    {
+      "id": 904,
+      "categoryId": 46,
+      "question": "¿Se cifran los datos durante su transmisión?"
+    },
+    {
+      "id": 905,
+      "categoryId": 46,
+      "question": "¿Dónde puedo consultar la política de privacidad?"
+    },
+    {
+      "id": 906,
+      "categoryId": 46,
+      "question": "¿Con qué fines se usan mis datos personales?"
+    },
+    {
+      "id": 907,
+      "categoryId": 46,
+      "question": "¿Cómo solicito acceso o rectificación de mis datos?"
+    },
+    {
+      "id": 908,
+      "categoryId": 46,
+      "question": "¿Puedo conocer cuánto tiempo se conserva un documento?"
+    },
+    {
+      "id": 909,
+      "categoryId": 46,
+      "question": "¿Qué ocurre con la información al cerrar una cuenta?"
+    },
+    {
+      "id": 910,
+      "categoryId": 46,
+      "question": "¿Existe un registro auditable de cambios sensibles?"
+    },
+    {
+      "id": 911,
+      "categoryId": 46,
+      "question": "¿Cómo se revoca el acceso de un empleado que ya no trabaja aquí?"
+    },
+    {
+      "id": 912,
+      "categoryId": 46,
+      "question": "¿Puedo limitar la descarga de información confidencial?"
+    },
+    {
+      "id": 913,
+      "categoryId": 46,
+      "question": "¿Quién puede autorizar el acceso de un tercero a los datos?"
+    },
+    {
+      "id": 914,
+      "categoryId": 46,
+      "question": "¿Cómo se gestionan los respaldos y la recuperación ante fallos?"
+    },
+    {
+      "id": 915,
+      "categoryId": 46,
+      "question": "¿Qué hago si sospecho de una filtración de información?"
+    },
+    {
+      "id": 916,
+      "categoryId": 46,
+      "question": "¿Garciloga comparte información de empleados para entrenar IA externa?"
+    },
+    {
+      "id": 917,
+      "categoryId": 46,
+      "question": "¿Puedo consultar dónde se alojan los datos de mi organización?"
+    },
+    {
+      "id": 918,
+      "categoryId": 46,
+      "question": "¿Qué controles impiden que un usuario eleve sus privilegios?"
+    },
+    {
+      "id": 919,
+      "categoryId": 46,
+      "question": "¿Cómo se protege un archivo médico o de identificación personal?"
+    },
+    {
+      "id": 920,
+      "categoryId": 46,
+      "question": "¿Qué información ofrece Garciloga para evaluar sus prácticas de seguridad?"
+    },
+    {
+      "id": 921,
+      "categoryId": 47,
+      "question": "¿Garciloga ofrece una opción gratuita para empresas pequeñas?"
+    },
+    {
+      "id": 922,
+      "categoryId": 47,
+      "question": "¿Cuántos empleados pueden utilizar el plan gratuito?"
+    },
+    {
+      "id": 923,
+      "categoryId": 47,
+      "question": "¿Qué funciones básicas incluye la modalidad sin costo?"
+    },
+    {
+      "id": 924,
+      "categoryId": 47,
+      "question": "¿El registro de asistencia funciona en el plan gratuito?"
+    },
+    {
+      "id": 925,
+      "categoryId": 47,
+      "question": "¿Puedo probar las funciones antes de pagar?"
+    },
+    {
+      "id": 926,
+      "categoryId": 47,
+      "question": "¿Cómo se cobra cuando una empresa añade empleados?"
+    },
+    {
+      "id": 927,
+      "categoryId": 47,
+      "question": "¿Existe un mínimo de usuarios para contratar un plan empresarial?"
+    },
+    {
+      "id": 928,
+      "categoryId": 47,
+      "question": "¿Qué diferencia hay entre pagar por asiento y pagar por módulo?"
+    },
+    {
+      "id": 929,
+      "categoryId": 47,
+      "question": "¿Puedo contratar solamente Time Tracking?"
+    },
+    {
+      "id": 930,
+      "categoryId": 47,
+      "question": "¿Qué módulos tienen un costo adicional?"
+    },
+    {
+      "id": 931,
+      "categoryId": 47,
+      "question": "¿El precio cambia si contrato por un año?"
+    },
+    {
+      "id": 932,
+      "categoryId": 47,
+      "question": "¿Se ofrecen precios distintos según el país?"
+    },
+    {
+      "id": 933,
+      "categoryId": 47,
+      "question": "¿Cómo veo una cotización antes de autorizar el pago?"
+    },
+    {
+      "id": 934,
+      "categoryId": 47,
+      "question": "¿Existe un simulador para comparar distintas combinaciones de módulos?"
+    },
+    {
+      "id": 935,
+      "categoryId": 47,
+      "question": "¿Puedo aumentar o reducir los usuarios contratados después?"
+    },
+    {
+      "id": 936,
+      "categoryId": 47,
+      "question": "¿Se aplican descuentos por volumen?"
+    },
+    {
+      "id": 937,
+      "categoryId": 47,
+      "question": "¿Cómo sé si un cupón o promoción está autorizado?"
+    },
+    {
+      "id": 938,
+      "categoryId": 47,
+      "question": "¿El importe final incluye los impuestos aplicables?"
+    },
+    {
+      "id": 939,
+      "categoryId": 47,
+      "question": "¿Qué pasa con mis datos si dejo de pagar un módulo?"
+    },
+    {
+      "id": 940,
+      "categoryId": 47,
+      "question": "¿Dónde consulto las condiciones vigentes de cada plan?"
+    },
+    {
+      "id": 941,
+      "categoryId": 48,
+      "question": "¿Cómo contrato un plan de pago en Garciloga?"
+    },
+    {
+      "id": 942,
+      "categoryId": 48,
+      "question": "¿Qué métodos de pago se aceptan en mi país?"
+    },
+    {
+      "id": 943,
+      "categoryId": 48,
+      "question": "¿Puedo pagar una suscripción en pesos mexicanos?"
+    },
+    {
+      "id": 944,
+      "categoryId": 48,
+      "question": "¿Cómo sé que mi pago fue procesado correctamente?"
+    },
+    {
+      "id": 945,
+      "categoryId": 48,
+      "question": "¿Dónde encuentro las facturas o comprobantes de pago?"
+    },
+    {
+      "id": 946,
+      "categoryId": 48,
+      "question": "¿Puedo cambiar la tarjeta asociada con mi suscripción?"
+    },
+    {
+      "id": 947,
+      "categoryId": 48,
+      "question": "¿Qué ocurre si mi pago es rechazado?"
+    },
+    {
+      "id": 948,
+      "categoryId": 48,
+      "question": "¿En qué fecha se renueva mi suscripción?"
+    },
+    {
+      "id": 949,
+      "categoryId": 48,
+      "question": "¿Puedo cambiar de un plan mensual a uno anual?"
+    },
+    {
+      "id": 950,
+      "categoryId": 48,
+      "question": "¿Cómo se cobra una ampliación de empleados a mitad del periodo?"
+    },
+    {
+      "id": 951,
+      "categoryId": 48,
+      "question": "¿Puedo ver un desglose de módulos contratados?"
+    },
+    {
+      "id": 952,
+      "categoryId": 48,
+      "question": "¿Qué hago si veo un cobro que no reconozco?"
+    },
+    {
+      "id": 953,
+      "categoryId": 48,
+      "question": "¿Puedo solicitar un reembolso y en qué condiciones?"
+    },
+    {
+      "id": 954,
+      "categoryId": 48,
+      "question": "¿Quién puede autorizar cambios en el plan de mi empresa?"
+    },
+    {
+      "id": 955,
+      "categoryId": 48,
+      "question": "¿Cómo se gestionan los impuestos y datos fiscales en la factura?"
+    },
+    {
+      "id": 956,
+      "categoryId": 48,
+      "question": "¿Puedo descargar el historial de pagos de mi organización?"
+    },
+    {
+      "id": 957,
+      "categoryId": 48,
+      "question": "¿Qué pasa si cancelo la renovación automática?"
+    },
+    {
+      "id": 958,
+      "categoryId": 48,
+      "question": "¿Hay un periodo de gracia después de un pago fallido?"
+    },
+    {
+      "id": 959,
+      "categoryId": 48,
+      "question": "¿Cómo verifico que la suscripción se activó realmente y no sólo se inició el pago?"
+    },
+    {
+      "id": 960,
+      "categoryId": 48,
+      "question": "¿A quién contacto si mi factura tiene información fiscal incorrecta?"
+    },
+    {
+      "id": 961,
+      "categoryId": 49,
+      "question": "¿Cómo contacto al equipo de soporte de Garciloga?"
+    },
+    {
+      "id": 962,
+      "categoryId": 49,
+      "question": "¿Qué información debo enviar para reportar un error?"
+    },
+    {
+      "id": 963,
+      "categoryId": 49,
+      "question": "¿Dónde consulto el estado de una incidencia que reporté?"
+    },
+    {
+      "id": 964,
+      "categoryId": 49,
+      "question": "¿Qué hago si una página se queda cargando indefinidamente?"
+    },
+    {
+      "id": 965,
+      "categoryId": 49,
+      "question": "¿Cómo informo un botón que no funciona?"
+    },
+    {
+      "id": 966,
+      "categoryId": 49,
+      "question": "¿Por qué una función muestra una pantalla en blanco?"
+    },
+    {
+      "id": 967,
+      "categoryId": 49,
+      "question": "¿Qué hago si no aparecen los cambios que debería ver?"
+    },
+    {
+      "id": 968,
+      "categoryId": 49,
+      "question": "¿Cómo identifico si un problema es del navegador o de mi cuenta?"
+    },
+    {
+      "id": 969,
+      "categoryId": 49,
+      "question": "¿Puedo adjuntar capturas de pantalla a un reporte de soporte?"
+    },
+    {
+      "id": 970,
+      "categoryId": 49,
+      "question": "¿Qué sucede si un error afecta el registro de asistencia de todo el equipo?"
+    },
+    {
+      "id": 971,
+      "categoryId": 49,
+      "question": "¿Cómo consulto si existe una interrupción general del servicio?"
+    },
+    {
+      "id": 972,
+      "categoryId": 49,
+      "question": "¿Puedo reportar problemas fuera del horario de oficina?"
+    },
+    {
+      "id": 973,
+      "categoryId": 49,
+      "question": "¿Qué hago si una solución no corrigió el problema?"
+    },
+    {
+      "id": 974,
+      "categoryId": 49,
+      "question": "¿Cómo comparto el identificador de un error sin exponer datos sensibles?"
+    },
+    {
+      "id": 975,
+      "categoryId": 49,
+      "question": "¿Existe una guía para borrar caché sin perder información importante?"
+    },
+    {
+      "id": 976,
+      "categoryId": 49,
+      "question": "¿Cómo reporto una diferencia entre el entorno de prueba y el de producción?"
+    },
+    {
+      "id": 977,
+      "categoryId": 49,
+      "question": "¿Qué debo revisar si una notificación no llega al celular?"
+    },
+    {
+      "id": 978,
+      "categoryId": 49,
+      "question": "¿Puedo solicitar ayuda para configurar una política compleja?"
+    },
+    {
+      "id": 979,
+      "categoryId": 49,
+      "question": "¿Cómo comunico una sugerencia de mejora de la plataforma?"
+    },
+    {
+      "id": 980,
+      "categoryId": 49,
+      "question": "¿Cómo sé que la incidencia fue resuelta y verificada?"
+    },
+    {
+      "id": 981,
+      "categoryId": 50,
+      "question": "¿Cómo planifico la implementación de Garciloga en mi empresa?"
+    },
+    {
+      "id": 982,
+      "categoryId": 50,
+      "question": "¿Puedo empezar con un solo departamento como proyecto piloto?"
+    },
+    {
+      "id": 983,
+      "categoryId": 50,
+      "question": "¿Qué información debo preparar antes de incorporar empleados?"
+    },
+    {
+      "id": 984,
+      "categoryId": 50,
+      "question": "¿Cómo migro mis datos desde un sistema anterior?"
+    },
+    {
+      "id": 985,
+      "categoryId": 50,
+      "question": "¿Es posible importar saldos históricos de vacaciones?"
+    },
+    {
+      "id": 986,
+      "categoryId": 50,
+      "question": "¿Cómo cargo el historial de asistencia de meses anteriores?"
+    },
+    {
+      "id": 987,
+      "categoryId": 50,
+      "question": "¿Qué debo revisar antes de activar el control horario para todos?"
+    },
+    {
+      "id": 988,
+      "categoryId": 50,
+      "question": "¿Puedo capacitar a los responsables antes que a los empleados?"
+    },
+    {
+      "id": 989,
+      "categoryId": 50,
+      "question": "¿Cómo compruebo que los permisos están correctamente configurados?"
+    },
+    {
+      "id": 990,
+      "categoryId": 50,
+      "question": "¿Se pueden validar las políticas de la empresa antes del lanzamiento?"
+    },
+    {
+      "id": 991,
+      "categoryId": 50,
+      "question": "¿Qué hago si encuentro diferencias entre los saldos migrados y los reales?"
+    },
+    {
+      "id": 992,
+      "categoryId": 50,
+      "question": "¿Cómo evito interrumpir la operación durante el cambio de sistema?"
+    },
+    {
+      "id": 993,
+      "categoryId": 50,
+      "question": "¿Puedo mantener ambos sistemas temporalmente durante la transición?"
+    },
+    {
+      "id": 994,
+      "categoryId": 50,
+      "question": "¿Cómo se organiza una implementación con varias sucursales?"
+    },
+    {
+      "id": 995,
+      "categoryId": 50,
+      "question": "¿Qué ocurre con la información de una organización que cancela el servicio?"
+    },
+    {
+      "id": 996,
+      "categoryId": 50,
+      "question": "¿Cómo exporto todos los datos permitidos antes de darme de baja?"
+    },
+    {
+      "id": 997,
+      "categoryId": 50,
+      "question": "¿Quién puede solicitar el cierre definitivo de la cuenta empresarial?"
+    },
+    {
+      "id": 998,
+      "categoryId": 50,
+      "question": "¿Puedo reactivar una organización después de suspender la suscripción?"
+    },
+    {
+      "id": 999,
+      "categoryId": 50,
+      "question": "¿Cómo informo a los empleados que cambiaremos de plataforma?"
+    },
+    {
+      "id": 1000,
+      "categoryId": 50,
+      "question": "¿Qué verificaciones finales conviene hacer antes de dar por terminada la migración?"
+    }
+  ]
+}

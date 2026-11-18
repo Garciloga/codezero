@@ -5,7 +5,9 @@ function checkout({price={},support=false,profile={},authError=false}={}){
  const {POST}=loadTs(checkoutFile,{'stripe':Stripe,'next/server':{NextResponse:{json:Response.json}},'../../../../lib/support-session':{supportSession:async()=>support?{}:null},'../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{getUser:async()=>({data:{user:{id:'user',email:'qa@example.invalid'}},error:authError?{}:null})},from:()=>({select:()=>({eq:()=>({single:async()=>({data:{status:'active',plan_name:'free',...profile},error:null})})})})})},'../../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});
  return {POST,created:()=>created};
 }
-const request=(data)=>new Request('https://garciloga.example/api/stripe/checkout',{method:'POST',headers:{origin:'https://garciloga.example','content-type':'application/json'},body:JSON.stringify(data)});
+const request=(data)=>new Request('https://garciloga.example/api/stripe/checkout',{method:'POST',headers:{origin:'https://garciloga.example','content-type':'application/json'},body:JSON.stringify({termsAccepted:true,...data})});
+// The route now requires explicit terms acceptance; fixtures send it unless a test overrides it.
+test('checkout without terms acceptance is rejected before Stripe is called',async()=>{const c=checkout();const r=await c.POST(request({plan:'starter',paymentAuthorization:true,termsAccepted:false}));assert.equal(r.status,400);assert.equal((await r.json()).error,'TERMS_ACCEPTANCE_REQUIRED');assert.equal(c.created(),0);});
 const saved={...process.env};process.env.STRIPE_SECRET_KEY='sk_test_local_fixture';process.env.NEXT_PUBLIC_APP_URL='https://garciloga.example';process.env.STRIPE_STARTER_PRICE_ID='price_starter';
 test.after(()=>{for(const k of ['STRIPE_SECRET_KEY','NEXT_PUBLIC_APP_URL','STRIPE_STARTER_PRICE_ID'])if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];});
 test('checkout checks server price before creating session',async()=>{const c=checkout();assert.equal((await c.POST(request({plan:'starter',paymentAuthorization:true}))).status,200);assert.equal(c.created(),1);});
