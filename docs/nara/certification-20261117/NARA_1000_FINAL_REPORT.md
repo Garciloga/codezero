@@ -43,18 +43,20 @@ Evidencia: `coverage-delta.json`, `triage-1000.csv`.
 | Suite completa del repositorio | **6,593/6,648**, 51 FAQ | `npm test` |
 | Fallos introducidos por el PR | **0** (mismos fallos que `main`, que tiene 52; el PR corrige 1) | comparación por nombre de prueba |
 | Anclas de evidencia estática (código y UI) | **819/819** coinciden; 2 de pagos reancladas con revisión manual | `scripts/nara-reanchor-static-evidence.mjs` |
-| Aislamiento entre organizaciones en base de datos real | **NOT RUN** | sin entorno Supabase de QA en esta ejecución |
+| Aislamiento entre organizaciones en base de datos real (RLS) | **PASS** (2026-11-18): A ve sus datos (1/1/1) y 0 de B en 5 tablas; escritura y auto-alta en B bloqueadas; transacción revertida, 0 datos persistidos | `tenant-isolation-qa.json` |
 | QA autenticado en navegador | **NOT RUN** | — |
 
 Fallos heredados de `main` que afectan áreas sensibles (deben resolverse en `main`, no en este PR):
-- `finance-routes-runtime` (7): el checkout ahora exige `termsAccepted` y el fixture no lo envía. La ruta **rechaza** (falla en cerrado), pero **la verificación del precio en servidor quedó sin cobertura de prueba**.
-- `talent-candidate-session` (verificación de sesiones y filtros por candidato), `admin-owner-discount-navigation`, `master-suite-leads` (consentimiento; falla por el estado de la base de pruebas), `talent-live-adoption-rollback` (requiere `/tmp/talent-live-schema.sql`), `data-contract` (tablas nuevas fuera del snapshot).
+- **Corregidos el 2026-11-18:** `finance-routes-runtime` (16/16, la verificación del precio en servidor vuelve a tener cobertura y se añadió una prueba que exige aceptar términos), `talent-candidate-session` y `admin-owner-discount-navigation` (confirmado: el enlace sigue detrás del bloque solo-propietario y la página llama a `requireOwner`). Suite completa: 6,608/6,654.
+- Siguen fallando: `master-suite-leads` (consentimiento; falla por el estado de la base de pruebas), `talent-live-adoption-rollback` (requiere `/tmp/talent-live-schema.sql`), `data-contract` (tablas nuevas fuera del snapshot).
 
 ## 3. Sitio público (primer crawl real)
 
 `garciloga.com`, de solo lectura, sin cookies y sin seguir redirecciones: sitemap HTTP 200 y **62/66** guías verificadas.
 
 Fallan 4, que son exactamente las guías que este PR crea o modifica y que aún no existen en producción: `administrar-contratos-laborales`, `privacidad-y-seguridad`, `privacidad-y-exportacion-de-datos` y `politicas-time-off`. Es lo esperado, no una falla del sitio. Evidencia: `public-crawl.json`.
+
+**Preview del PR (2026-11-18, `bd44107`, no producción):** el sitemap lista las 66 guías y las 4 que faltaban responden HTTP 200 con su primera y última FAQ. Cobertura combinada: 62 en producción + 4 en Preview = **66/66**. Las otras 62 no se volvieron a leer en el Preview.
 
 ## 4. Puerta de certificación (`--strict`)
 
@@ -65,9 +67,9 @@ Varios controles ya tienen evidencia técnica en este reporte (suite de Nara, pr
 ## 5. Qué falta para pasar a GO
 
 1. Dos revisores humanos distintos dictaminan las 96 candidatas (primero las 29 con señales de riesgo) y las abstenciones P0 y P1.
-2. Prueba de aislamiento entre organizaciones contra Supabase de QA, y QA autenticada de las rutas de Nara.
-3. Arreglar en `main` los fixtures de checkout para que la verificación del precio vuelva a tener cobertura.
-4. Desplegar el PR en Preview y repetir el crawl contra ese Preview: deben quedar 66/66.
+2. ~~Aislamiento entre organizaciones en QA~~ (hecho a nivel RLS). Falta la QA autenticada de las rutas y respuestas de Nara con roles reales.
+3. ~~Fixtures de checkout~~ (hecho).
+4. ~~Preview con 66/66~~ (hecho, combinado).
 5. Registrar la evidencia en la puerta y obtener la aprobación del propietario.
 
 ## Reproducir
