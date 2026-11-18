@@ -8,6 +8,7 @@ import {totalMinutes} from '../../lib/course-editorial';
 import {courseProgress,publishedCoursesEnabled} from '../../lib/published-courses';
 import {listPublishedCourses} from '../../lib/published-courses-server';
 import {courseAssignmentsEnabled} from '../../lib/course-assignments';
+import LearnSwitcher from '../components/learn-switcher';
 const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
 export const dynamic='force-dynamic';
 export async function generateMetadata(){return translatedMetadata({title:'Cursos publicados',robots:{index:false,follow:false}});}
@@ -22,7 +23,7 @@ export default async function PublishedCourses(){
  const assigned=courses?.length&&courseAssignmentsEnabled()?await session.supabase.from('organization_course_assignments').select('course_id,due_at').eq('user_id',session.user.id).is('revoked_at',null):null;
  const dueByCourse=new Map<string,string>();for(const a of assigned?.error?[]:assigned?.data??[]){const prev=dueByCourse.get(a.course_id);if(!prev||a.due_at<prev)dueByCourse.set(a.course_id,a.due_at);}
  const ordered=courses?[...courses].sort((a,b)=>Number(dueByCourse.has(b.courseId))-Number(dueByCourse.has(a.courseId))):null;
- return <LocalizedContent><main className="wrap published-courses">
+ return <LocalizedContent><main className="wrap published-courses"><LearnSwitcher current="courses"/>
   <header className="ox23-academy-hero" aria-label="Biblioteca de aprendizaje">
    <div className="ox23-academy-copy"><header className="gx-heading"><p className="gx-eyebrow">ACADEMIA · BIBLIOTECA PROFESIONAL</p><h1>Cursos publicados</h1></header>
     <p className="oxp-summary">Aprende a tu ritmo con contenido aprobado. Tu siguiente lección está a un clic.</p>

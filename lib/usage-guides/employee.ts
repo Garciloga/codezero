@@ -303,6 +303,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Dónde veo mis documentos y firmas en el celular?',a:'Toca «Mi trabajo» en la barra inferior. Ahí están Mis documentos, Firmas y acuses e Historial de asistencia. Solo aparece si perteneces a una empresa.'},
    {q:'¿Qué hay en Mi trabajo?',a:'Mi trabajo reúne tu jornada (si tu empresa tiene asistencia activa), Mis documentos, Firmas y acuses, Historial de asistencia y Time Off. Lo que ves depende de la política de tu empresa.'},
    {q:'¿Dónde están mis cursos en el celular?',a:'Toca «Aprender» en la barra inferior. Si tu cuenta no tiene cursos activos, te lleva a Practicar.'},
+   {q:'¿Cómo cambio entre Mi ruta, Cursos y Prácticas en el celular?',a:'Arriba de cada sección de Aprender hay un selector con «Mi ruta», «Cursos» y «Prácticas». Toca la que quieras abrir. En Mi ruta, los pasos completados aparecen con palomita y el paso en curso resaltado.'},
    {q:'¿Cómo abro mi perfil desde el celular?',a:'Toca tu foto de perfil arriba a la derecha, junto a las notificaciones. Si aún no subiste foto, verás tus iniciales.'}
   ],
   sections:[
