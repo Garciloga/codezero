@@ -91,6 +91,18 @@
   html[data-design="vivo"][data-appearance="dark"] body .garciloga-mobile-shortcuts>a{color:#eafff5!important}
   html[data-design="vivo"][data-appearance="dark"] body .garciloga-mobile-shortcuts>a>svg{background:#0b3a2e;color:#81f3bd}
 
+  /* Páginas de la app con la plantilla común (.gx-page.gds-app): Competencias, Certificados, Prisma, Pasaporte,
+     Practicar, vistas de equipo y más. Solo espaciado, tarjetas y botones; no cambia contenido ni orden. */
+  html[data-design="vivo"] body main.gx-page.gds-app{padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))!important;gap:20px}
+  html[data-design="vivo"] body main.gx-page.gds-app .gx-heading h1{font-size:1.85rem!important;letter-spacing:-.02em;line-height:1.15;margin:2px 0 6px}
+  html[data-design="vivo"] body main.gx-page.gds-app .gx-eyebrow{color:var(--gxa-green)!important;font-weight:700;letter-spacing:.06em}
+  html[data-design="vivo"] body main.gx-page.gds-app .card{border:0!important;border-radius:20px!important;padding:16px!important;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .btn{min-height:48px;border-radius:999px!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .btn:not(.secondary){background:var(--gxa-coral)!important;color:#35170e!important;border:0!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .btn.secondary{background:color-mix(in srgb,var(--gxa-ink) 7%,transparent)!important;border:0!important;color:var(--gxa-ink)!important}
+  html[data-design="vivo"][data-appearance="dark"] body main.gx-page.gds-app .btn.secondary{color:#eafff5!important;background:rgba(129,243,189,.1)!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .g26-certificates-grid{grid-template-columns:1fr!important;gap:12px!important}
+
   /* Aprender: selector de secciones y ruta como línea de pasos */
   html[data-design="vivo"] body .gx-learn-switcher{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--gxa-line);border-radius:999px;padding:4px;margin:0 0 18px}
   html[data-design="vivo"] body .gx-learn-switcher>a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:999px;font:600 13px var(--font-inter,Inter),system-ui,sans-serif;color:var(--gxa-muted);text-decoration:none}
