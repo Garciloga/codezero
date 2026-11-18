@@ -1,6 +1,7 @@
 import LocalizedContent from "../components/localization/server";
 import type { ReactNode } from "react";
 import "@fontsource/jetbrains-mono/latin-500.css";
+import "./public-mobile-a-20261118.css";
 import PublicHeader from "../components/public-header";
 import PublicFooter from "../components/public-footer";
 import { PublicSurface } from "../components/workspace-surface";
