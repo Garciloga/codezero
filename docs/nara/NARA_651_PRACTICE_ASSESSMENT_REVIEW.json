@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "questionId": 651,
+  "question": "¿Puedo evaluar una habilidad mediante una actividad práctica?",
+  "sourceGuideUrl": "https://garciloga.com/guias/practica-guiada",
+  "reviewState": "STATIC_CODE_TRACED_CONDITIONAL_FEATURE_PENDING_SEMANTIC_QA",
+  "isCandidate": true,
+  "staticTraceApproved": false,
+  "independentlyCertified": false,
+  "problem": "La guía menciona actividades evaluadas de la ruta, pero las pantallas de /practice no acreditan habilidades ni sustituyen evaluaciones del curso. Se necesita un enlace concreto a flujo de evaluación oficial y verificar sus permisos y efecto sobre perfil de competencias antes de responder que sí.",
+  "directObservations": [
+    {
+      "path": "app/practice/page.tsx",
+      "line": 26,
+      "meaning": "El progreso de práctica es privado y no sustituye evaluaciones del curso."
+    },
+    {
+      "path": "app/components/practice-evidence-review.tsx",
+      "line": 9,
+      "meaning": "El borrador de evidencia no se envía ni se califica."
+    },
+    {
+      "path": "app/components/role-case-practice.tsx",
+      "line": 14,
+      "meaning": "Los casos no modifican avance oficial."
+    },
+    {
+      "path": "app/components/browser-code-practice.tsx",
+      "line": 59,
+      "meaning": "Las ejecuciones no cuentan como examen, avance o diploma."
+    },
+    {
+      "path": "app/components/practice-learning-preview.tsx",
+      "line": 128,
+      "meaning": "Las prácticas no acreditan dominio por sí solas."
+    }
+  ],
+  "nextAction": "Auditar la ruta de evaluaciones oficiales con fuente UI/backend y verificar que una actividad práctica pueda constituir evidencia evaluada; si no, ajustar fuente/routing para abstenerse, sin inventar función.",
+  "prohibitedClaims": [
+    "La práctica guiada acredita competencias",
+    "Todas las prácticas generan evaluación oficial",
+    "Nara certifica esta respuesta"
+  ],
+  "certified": false,
+  "staticCodeObserved": true,
+  "sourceTracePath": "docs/nara/NARA_651_FORMAL_ASSESSMENT_SOURCE_TRACE.json",
+  "codeSourceFiles": [
+    "app/practice/page.tsx",
+    "app/role-training/page.tsx",
+    "app/role-training/review/page.tsx",
+    "app/api/role-training/route.ts",
+    "app/api/role-training/review/route.ts",
+    "lib/role-training-policy.ts"
+  ],
+  "featureFlagConditions": [
+    "CODEZERO_ROLE_TRAINING=1",
+    "workspaceSandboxEnabled OR (CODEZERO_ROLE_TRAINING_PRODUCTION=1 AND workspaceProductionEnabled)"
+  ],
+  "productCodeFindings": [
+    "La práctica autónoma de /practice no es una evaluación ni acredita competencias",
+    "La formación por puesto sí incluye actividades relacionadas con competencias, autoevaluación provisional y proyectos para revisión humana",
+    "El endpoint de revisión exige sesión y autorización; no permite que el alumno se revise a sí mismo",
+    "El flujo de revisión registra calificaciones por competencia y puede actualizar historial de evidencia",
+    "El acceso depende de flags de entorno y políticas; no se ha confirmado en producción"
+  ],
+  "proposedSafeAnswerForIndependentReview": "Las simulaciones de «Práctica y decisiones» sirven para practicar, pero no acreditan habilidades. Cuando tu organización tenga habilitada «Formación por puesto», las actividades y proyectos de esa ruta pueden enviarse para evaluación y revisión según sus reglas. Tu autoevaluación es provisional: la validación de habilidades requiere evidencia y una revisión autorizada.",
+  "pendingEvidence": [
+    "Habilitación del módulo en ambiente objetivo",
+    "Navegación real con alumno y revisor distintos",
+    "Autorización multiempresa y sin autorrevisión",
+    "Resultado de revisión reflejado en perfil de competencias",
+    "Publicación y vigencia de guía pública",
+    "Dos dictámenes humanos independientes",
+    "Suite Node y controles globales"
+  ]
+}
