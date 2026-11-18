@@ -294,5 +294,23 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo abro un recurso?',a:'Pulsa «Abrir recurso». Algunos requieren sesión, plan o habilitación; cada recurso indica su acceso.'},
    {q:'¿El buscador revisa mis documentos privados?',a:'No. Examina únicamente el catálogo editorial, nunca documentos privados, y cada recurso conserva sus permisos y límites de plan.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre el Centro de recursos profesionales.','Escribe tu búsqueda y elige la categoría.','Pulsa «Abrir recurso».']}]}
+  sections:[{heading:'Pasos',steps:['Abre el Centro de recursos profesionales.','Escribe tu búsqueda y elige la categoría.','Pulsa «Abrir recurso».']}]},
+ {slug:'navegar-en-el-celular',audience:'empleado',title:'Cómo moverme por Garciloga en el celular',
+  summary:'En el celular la barra inferior tiene Inicio, Aprender, Mi trabajo, Más y Soporte; tu foto de perfil está arriba a la derecha.',
+  keywords:['celular','móvil','barra inferior','menú','más','módulos','foto de perfil','mi trabajo','aprender','navegación'],
+  faqs:[
+   {q:'¿Dónde encuentro todos los módulos en el celular?',a:'Toca «Más» en la barra inferior. Se abre el menú de Garciloga con todos los módulos, tus ajustes y tu perfil.'},
+   {q:'¿Dónde veo mis documentos y firmas en el celular?',a:'Toca «Mi trabajo» en la barra inferior. Abre Documentos, donde están tus carpetas y los documentos pendientes de firma. Solo aparece si perteneces a una empresa.'},
+   {q:'¿Dónde están mis cursos en el celular?',a:'Toca «Aprender» en la barra inferior. Si tu cuenta no tiene cursos activos, te lleva a Practicar.'},
+   {q:'¿Cómo abro mi perfil desde el celular?',a:'Toca tu foto de perfil arriba a la derecha, junto a las notificaciones. Si aún no subiste foto, verás tus iniciales.'}
+  ],
+  sections:[
+   {heading:'La barra inferior',paragraphs:[
+    'Inicio te regresa a tu página principal. Aprender abre tus cursos (o Practicar si no tienes cursos activos). Mi trabajo abre Documentos cuando perteneces a una empresa; si no, verás Mi ruta. Más abre el menú con todos los módulos. Soporte sigue en su lugar de siempre.',
+    'Lo que ya no está en la barra, como Comunidad, Mi ruta o Prisma, sigue disponible desde «Más».'
+   ]},
+   {heading:'Tu foto de perfil',paragraphs:[
+    'Tu foto aparece arriba a la derecha en todas las pantallas. Tócala para abrir tu perfil, donde también puedes cambiarla. Si no tienes foto, se muestran tus iniciales.'
+   ]}
+  ]},
 ];

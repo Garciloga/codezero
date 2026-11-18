@@ -596,6 +596,14 @@
   {
    "question": "¿Por qué el botón Enviar al siguiente prospecto no envía y dónde veo el motivo?",
    "guide": "seguimiento-de-prospectos-por-correo"
+  },
+  {
+   "question": "¿Dónde están todos los módulos en el celular?",
+   "guide": "navegar-en-el-celular"
+  },
+  {
+   "question": "¿Cómo abro mi perfil desde el celular?",
+   "guide": "navegar-en-el-celular"
   }
  ],
  "mustAbstain": [

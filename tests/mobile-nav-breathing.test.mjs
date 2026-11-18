@@ -21,8 +21,9 @@ test('bottom nav keeps four distinct destinations with avatar access to profile'
   const nativeInsetsCss=fs.readFileSync(new URL('../app/enfoque-experience.css',import.meta.url),'utf8');
   assert.match(nativeInsetsCss,/data-native-insets="true"/);
   const html=renderMobileTabs({pathname:'/community'});
-  assert.equal((html.match(/<a /g)??[]).length,4);
-  assert.match(html,/href="\/community"[^>]*aria-current="page"/);
+  // Rediseño móvil A: tres destinos + «Más» (abre el menú con Comunidad y el resto) + Soporte.
+  assert.equal((html.match(/<a /g)??[]).length,3);
+  assert.match(html,/class="gx-mobile-more"/);
   assert.doesNotMatch(html,/href="\/profile"/);
   const premium=fs.readFileSync(new URL("../app/orbit-x-premium-all-modules-20261028.css",import.meta.url),"utf8");
   assert.match(premium,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);

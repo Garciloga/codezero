@@ -12,6 +12,15 @@ function softTap(){
   try{if(typeof navigator.vibrate==="function")navigator.vibrate(8);}catch{}
 }
 
+// "Más" opens the existing shell menu (all modules, profile, settings) instead of duplicating it.
+function openShellMenu(){
+  const menu=document.querySelector<HTMLDetailsElement>(".vivo-mobile-navigation");
+  if(!menu)return;
+  menu.open=true;
+  menu.scrollIntoView({block:"start"});
+  menu.querySelector<HTMLElement>("summary")?.focus();
+}
+
 const LABELS={
   es:["Inicio","Cursos","Mi ruta","Comunidad"],
   en:["Home","Courses","My path","Community"],
@@ -47,10 +56,12 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
     {href:"/mobile/modulos",label:({es:"Módulos",en:"Modules",pt:"Módulos",fr:"Modules"}[locale]??"Módulos"),icon:"modules",selected:is("/mobile/modulos")},
     {href:"/profile",label:({es:"Perfil",en:"Profile",pt:"Perfil",fr:"Profil"}[locale]??"Perfil"),icon:"person",selected:is("/profile")},
   ]:[
+    // Mobile structure (proposal A, nov 2026): Inicio · Aprender · Mi trabajo · Más.
+    // Every destination removed from the bar stays reachable from "Más" (the shell menu).
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
-    {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator"].some(is)},
-    {href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)},
-    prismaActive?{href:"/detroid",label:"Prisma",icon:"prisma",selected:is("/detroid")}:{href:"/community",label:labels[3],icon:"people",selected:is("/community")},
+    {href:courseHref,label:({es:"Aprender",en:"Learn",pt:"Aprender",fr:"Apprendre"}[locale]??"Aprender"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator","/detroid"].some(is)},
+    orgId?{href:"/documentos",label:({es:"Mi trabajo",en:"My work",pt:"Meu trabalho",fr:"Mon travail"}[locale]??"Mi trabajo"),icon:"task",selected:["/documentos","/asistencia","/time-off"].some(is)}
+      :{href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)},
   ];
   const links=[...(workspace==='platform'&&platformTabAllowed?[
     {href:'/inicio?vista=admin',label:t.home,icon:'dashboard',selected:pathname==='/inicio'},
@@ -73,6 +84,10 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
       aria-label={item.label} title={item.label} aria-current={item.selected?"page":undefined}>
       <LineIcon kind={item.icon}/><span>{item.label}</span>
     </Link>)}
+    <button type="button" className="gx-mobile-more" onClick={()=>{softTap();openShellMenu();}}
+      aria-label={({es:"Más: todos los módulos",en:"More: all modules",pt:"Mais: todos os módulos",fr:"Plus : tous les modules"}[locale]??"Más")}>
+      <LineIcon kind="modules"/><span>{({es:"Más",en:"More",pt:"Mais",fr:"Plus"}[locale]??"Más")}</span>
+    </button>
     {/* The SupportLauncher owns this dedicated slot. No floating overlay on mobile. */}
     <div className="gx-support-dock-slot" aria-hidden={false}/>
   </nav>;

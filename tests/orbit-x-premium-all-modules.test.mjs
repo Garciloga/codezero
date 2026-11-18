@@ -11,8 +11,8 @@ const nav=read('app/components/mobile-tabs.tsx');
 test('mobile bottom dock contains four functional destinations, no duplicate settings',()=>{
   for(const locale of ['es','en','pt','fr']){
     const html=renderMobileTabs({locale,prismaActive:true,coursesEnabled:true,roleTrainingActive:true});
-    assert.equal((html.match(/<a /g)??[]).length,4);
-    for(const path of ['/inicio?vista=alumno','/courses','/positions','/detroid'])
+    assert.equal((html.match(/<a /g)??[]).length,3);
+    for(const path of ['/inicio?vista=alumno','/courses','/positions'])
       assert.ok(html.includes('href="'+path+'"'),path);
     assert.ok(!html.includes('href="/profile"'));
   }
