@@ -9,14 +9,14 @@ test("F3 tabs fail closed without an explicit Teams permission",()=>{
  assert.ok(!html.includes('href="/teams/'));
  assert.ok(!html.includes('aria-label="Equipo"'));
  // Rediseño móvil A: con empresa, el tercer lugar es «Mi trabajo»; Mi ruta sigue en «Más».
- assert.ok(html.includes('href="/documentos"'));
+ assert.ok(html.includes('href="/mi-trabajo"'));
  assert.equal((html.match(/<a /g)??[]).length,3);
  assert.ok(html.includes('class="gx-mobile-more"'));
 });
 
 test("F3 preserves personal route and shows scoped team navigation only in team context",()=>{
  const personal=renderMobileTabs({orgId:ORG,teamTabAllowed:true,roleTrainingActive:true,workspace:'personal',pathname:'/positions'});
- assert.ok(personal.includes('href="/documentos"'));
+ assert.ok(personal.includes('href="/mi-trabajo"'));
  assert.ok(!personal.includes('href="/teams/'));
  const team=renderMobileTabs({orgId:ORG,teamTabAllowed:true,roleTrainingActive:true,workspace:'team',pathname:"/teams/"+ORG+"/people"});
  assert.ok(team.includes('href="/teams/'+ORG+'"'));
@@ -28,7 +28,7 @@ test("F3 preserves personal route and shows scoped team navigation only in team 
 test("F3 tabs immediately fall back to personal routes when authorization is revoked",()=>{
  const html=renderMobileTabs({orgId:ORG,teamTabAllowed:false,roleTrainingActive:true,workspace:'team',pathname:"/teams/"+ORG+"/people"});
  assert.ok(!html.includes('href="/teams/'));
- assert.ok(html.includes('href="/documentos"'));
+ assert.ok(html.includes('href="/mi-trabajo"'));
  assert.ok(!html.includes('aria-current="page"'));
 });
 

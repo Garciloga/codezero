@@ -1,6 +1,7 @@
 {
  "description": "Regla de AGENTS.md: ninguna pantalla nueva se integra sin su guía en lib/usage-guides. Cada ruta de primer nivel de app/ debe aparecer aquí como guía (guided), exención justificada (exempt) o pendiente (backlog). tests/nara-guide-coverage.test.mjs falla si aparece una ruta que no está en este archivo o si una guía referenciada no existe. Para cerrar un pendiente: escribe la guía, muévelo a guided.",
  "guided": {
+  "admin": "seguimiento-de-prospectos-por-correo",
   "ajustes": "notificaciones-y-avisos",
   "analytics": "analitica-orbit",
   "asistencia": "registrar-asistencia",
@@ -27,6 +28,7 @@
   "logros-compartibles": "certificados-de-programa",
   "mentoring": "mentorias",
   "mi-diagnostico": "diagnostico-punto-de-partida",
+  "mi-trabajo": "navegar-en-el-celular",
   "misiones": "misiones-internas",
   "modules": "modulos-de-la-empresa",
   "nara": "preguntarle-a-nara",
@@ -54,8 +56,7 @@
   "teams": "invitar-personas",
   "technical-addon": "complemento-tecnico",
   "time-off": "pedir-vacaciones",
-  "weekly-cases": "casos-semanales",
-  "admin": "seguimiento-de-prospectos-por-correo"
+  "weekly-cases": "casos-semanales"
  },
  "exempt": {
   "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",

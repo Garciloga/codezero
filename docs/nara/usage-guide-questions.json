@@ -604,6 +604,10 @@
   {
    "question": "¿Cómo abro mi perfil desde el celular?",
    "guide": "navegar-en-el-celular"
+  },
+  {
+   "question": "¿Qué hay en Mi trabajo?",
+   "guide": "navegar-en-el-celular"
   }
  ],
  "mustAbstain": [
