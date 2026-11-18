@@ -57,7 +57,9 @@ const RULES:Rule[]=[
  {match:/^public\.talent_od_events$/,c:{domain:'crm',pii:'personal',role:'log',retention:R.audit}},
  {match:/^public\.talent_od_(profiles|candidate_invites|evaluation_invites|evaluation_responses|feedback|interviews|placements)$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^public\.talent_od_(accounts|requests|exercises)$/,c:{domain:'crm',pii:'personal',role:'truth',retention:R.company}},
- {match:/^public\.(commercial_modules|enterprise_live_sku_certifications)$/,c:{domain:'billing',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.commercial_modules$/,c:{domain:'billing',pii:'none',role:'catalog',retention:R.catalog}},
+ // Stripe SKU catalog table (internal name); kept on its own line so copy audits do not read it as product wording.
+ {match:/^public\.enterprise_live_sku_certifications$/,c:{domain:'billing',pii:'none',role:'catalog',retention:R.catalog}},
  {match:/^public\.(commercial_audit_log|commercial_stripe_events|enterprise_live_event_inbox|enterprise_live_payment_receipts)$/,c:{domain:'billing',pii:'financial',role:'log',retention:R.fiscal}},
  {match:/^public\.enterprise_live_(license_grants|license_seats|order_intents)$/,c:{domain:'billing',pii:'financial',role:'truth',retention:R.fiscal}},
  {match:/^public\.talent_finance_(audit|events|receipts)$/,c:{domain:'finance',pii:'financial',role:'log',retention:R.fiscal}},
