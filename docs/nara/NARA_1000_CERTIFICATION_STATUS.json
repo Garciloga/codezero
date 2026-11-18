@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 5,
+  "asOf": "2026-11-16",
+  "source": "docs/nara/customer-1000-triage-20261116.json",
+  "repo": "Garciloga/codezero",
+  "pr": 722,
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "total": 1000,
+  "sourceCandidates": 32,
+  "abstentions": 968,
+  "independentlyCertified": 0,
+  "pendingIndependentReview": 1000,
+  "readyForProduction": false,
+  "merged": false,
+  "deployedFromPr": false,
+  "gitHubChecks": "FAILURE_UNDIAGNOSED",
+  "liveGuideHttpVerification": "NOT_AVAILABLE",
+  "guideSourceCount": 63,
+  "requiredChecks": [
+    "node_unit_suite",
+    "security",
+    "tenant_isolation",
+    "source_provenance",
+    "regression",
+    "fresh_sitemap",
+    "independent_review_protocol"
+  ],
+  "independentReviewerRequirement": 2,
+  "manualOwnerApprovalRequired": true,
+  "distinction": "Certification means independently reviewed answer OR justified abstention, not 1000 invented answers.",
+  "artifacts": [
+    "docs/nara/NARA_1000_CERTIFICATION_PROTOCOL.md",
+    "docs/nara/NARA_1000_CERTIFICATION_BOARD.md",
+    "scripts/nara-customer-certification-gate.mjs"
+  ],
+  "ciBaselineComparison": {
+    "mainCommit": "c3ee02211d8fddf1550ca3174cd567215ccdf70f",
+    "mainCI": "failure",
+    "mainSecurity": "failure",
+    "prCI": "failure",
+    "prSecurity": "failure",
+    "prReleaseEvidence": "failure",
+    "jobsObservedWithRunner": "",
+    "jobStepsObserved": 0,
+    "interpretation": "Both main and PR CI failed very rapidly without runnable step logs. Cause not established; does not prove code passed or failed."
+  },
+  "liveGuideCrawler": {
+    "implemented": true,
+    "executedAgainstPublicSite": false,
+    "exactGuideCount": 61,
+    "httpPubliclyVerified": 0,
+    "sitemapPubliclyVerified": false,
+    "redirectsRejected": true,
+    "faqAnchorsRequired": true,
+    "entrypoint": "scripts/nara-public-live-guide-crawl.mjs"
+  },
+  "candidateQueue": "docs/nara/NARA_CANDIDATE_EVIDENCE_QUEUE.json",
+  "certificationGateRejectsInventedGuideUrls": true,
+  "staticCodeSourceInspection": {
+    "codeTraces": 32,
+    "independentCertifications": 0,
+    "path": "docs/nara/NARA_7_STATIC_SOURCE_TRACES.json",
+    "verification": "32/32 response candidates now have static code traces, but source provenance and functional semantics are not independently certified. All 968 abstentions still need adjudication.",
+    "checksRequired": [
+      "authenticated_user_flow",
+      "tenant_isolation",
+      "real_internet_public_guide",
+      "independent_human_reviews"
+    ],
+    "originalTraceCount": 7,
+    "additionalTimeOffTraceCount": 3,
+    "supplementalPath": "docs/nara/NARA_TIME_OFF_STATIC_SOURCE_TRACES.json",
+    "supplementalTest": "tests/nara-timeoff-static-source-traces.test.mjs",
+    "supplementalIds": [
+      461,
+      476,
+      511
+    ],
+    "nodeSuiteStatus": "NOT_RUN",
+    "additionalPrivacyBillingAccessTraceCount": 4,
+    "additionalPrivacyBillingAccessIds": [
+      907,
+      927,
+      175,
+      787
+    ],
+    "additionalPrivacyBillingAccessPath": "docs/nara/NARA_PRIVACY_BILLING_ACCESS_SOURCE_TRACES.json",
+    "additionalPrivacyBillingAccessTest": "tests/nara-privacy-billing-access-source-traces.test.mjs",
+    "additionalPrivacyBillingAccessAnchors": 35,
+    "additionalPrivacyBillingAccessVerified": "35/35 exact lines and repository blob SHA match via connector-side isolated check, not Node/CI or live QA",
+    "latestBlock": 15,
+    "latestBlockNewTraces": 17,
+    "latestBlockNewSourceAnchors": 107,
+    "latestBlockTracePaths": [
+      "docs/nara/NARA_PRESENCE_OFFLINE_SOURCE_TRACES.json",
+      "docs/nara/NARA_OVERTIME_CORRECTION_SOURCE_TRACES.json",
+      "docs/nara/NARA_TIMEOFF_ACCOUNT_SOURCE_TRACES.json",
+      "docs/nara/NARA_EMPLOYEE_DOCUMENTS_SOURCE_TRACES.json",
+      "docs/nara/NARA_NOTICES_EXPORT_SUPPORT_SOURCE_TRACES.json"
+    ],
+    "latestBlockTraceTest": "tests/nara-block15-static-source-traces.test.mjs",
+    "remainingUntraced": [],
+    "semanticReviewPath": "docs/nara/NARA_651_PRACTICE_ASSESSMENT_REVIEW.json",
+    "block16TracePath": "docs/nara/NARA_651_FORMAL_ASSESSMENT_SOURCE_TRACE.json",
+    "block16TraceTest": "tests/nara-all-32-static-source-traces.test.mjs",
+    "block16NewSourceAnchors": 31,
+    "block16TraceVerification": "31/31 anchors of #651 match 6 repository code blobs in isolated connector check, not Node/CI/QA",
+    "all32TraceSummary": "32 unique candidate IDs, 202 static code anchors in 9 JSON trace files. No candidate is independently certified, no Node suite run or real user flow verified.",
+    "case651Semantics": "Practice alone does not accredit skills; role-training has competency evaluations and human review but requires environment flags and authenticated permission controls. Production availability unknown.",
+    "semanticReviewState": "UNVERIFIED_BY_INDEPENDENT_REVIEWERS"
+  },
+  "abstentionQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+  "abstentionReviewLanes": {
+    "private_or_out_of_scope_needs_policy_audit": 3,
+    "observed_nonresponsive_citation_needs_source_audit": 87,
+    "internal_commercial_feature_needs_visibility_audit": 79,
+    "possible_existing_guide_needs_semantic_audit": 138,
+    "no_matching_public_guide_needs_product_audit": 661
+  },
+  "abstentionQueueHumanReviewed": 0,
+  "knownIncorrectSourcePairs": 87,
+  "publicGuideFAQCount": 302,
+  "regressionCases": 146,
+  "publicSpotCheck": {
+    "urls": [
+      "https://garciloga.com/sitemap.xml",
+      "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+      "https://garciloga.com/guias/facturacion-y-planes"
+    ],
+    "result": "INACCESSIBLE_TO_WEB_TOOL",
+    "conclusion": "No HTTP 200/published-text assertion possible; publicly verified guides remain 0/61, not proof the site is down"
+  },
+  "latestEvidenceBlock": 22,
+  "latestEvidenceCommitState": "Block22 1000-question before/after retrieval delta runner prepared and 14 FAQ runtime regression + 3 P0 security embargo tests authored. No private checkout, no Node/HTTP/tenant QA or actual 1000 engine run. Historical 32/968 not updated. Formal certifications 0.",
+  "httpSpotCheckBlock15": {
+    "requestedUrls": [
+      "https://garciloga.com/sitemap.xml",
+      "https://garciloga.com/guias/practica-guiada",
+      "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi"
+    ],
+    "result": "UNAVAILABLE_VIA_WEB_ACCESS",
+    "publicGuidesVerified": 0,
+    "interpretation": "The web reader could not open these URLs; this is not evidence the live website is down. Do not mark guides verified or not published."
+  },
+  "httpSpotCheckBlock16": {
+    "urls": [
+      "https://garciloga.com/sitemap.xml",
+      "https://garciloga.com/guias/practica-guiada"
+    ],
+    "result": "WEB_TOOL_INACCESSIBLE",
+    "verified": 0,
+    "interpretation": "Cannot assert page publication or downtime"
+  },
+  "p0PrivacyAbstentionTriage": {
+    "sourceSnapshot": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+    "path": "docs/nara/NARA_P0_PRIVACY_ABSTENTION_TRIAGE.json",
+    "test": "tests/nara-p0-privacy-abstention-triage.test.mjs",
+    "total": 76,
+    "breakdown": {
+      "roles": 19,
+      "contracts": 20,
+      "documents": 18,
+      "securityAndPrivacy": 19
+    },
+    "originalLanes": {
+      "noGuide": 59,
+      "semanticAudit": 14,
+      "knownNonresponsiveCitation": 3
+    },
+    "codeInspectedCases": 12,
+    "codeAnchorsMatchedInConnectorCheck": 49,
+    "codeAnchorsTotal": 49,
+    "newGuideFaqDrafts": [
+      161,
+      905
+    ],
+    "independentlyCertified": 0,
+    "publicGuideVerified": 0,
+    "testInFullNodeSuite": "NOT_RUN",
+    "currentCoverageSnapshot": "STALE_AFTER_2_FAQ_DRAFTS",
+    "nextAction": "Re-run exact 1000-question coverage and baseline tests after guide edits; no success assumptions.",
+    "aggregateUniqueCodeInspectedAfterHrAudit": 31,
+    "aggregateP0StillWithoutSpecificCodeReview": 0,
+    "aggregateReason": "Conservatively count IDs in block17 12 code-supported, block18 20 contract, block19 18 document and 19 role reports: 63 unique P0 IDs. Other 13 security/privacidad P0 remain.",
+    "aggregateUniqueCodeInspectedAfterBlock19": 63,
+    "block19Anchors": 266,
+    "block19AllAnchorsMatched": true,
+    "aggregateUniqueCodeInspectedAfterBlock20": 76,
+    "aggregateSourceInspectionCoveragePct": 100,
+    "coverageInterpretation": "76/76 P0 have a code/public-policy source inspection or a documented lack of proof; 0/76 are independently approved, runtime-validated or security-certified.",
+    "block20SourceAnchors": 139,
+    "block20AllAnchorsMatched": true
+  },
+  "sourceCountsSnapshotAsOfPreviousEvaluation": {
+    "sourceCandidates": 32,
+    "abstentions": 968,
+    "mayChangeAfterFaqRerun": true,
+    "snapshotPrecedesGuideAdditions": [
+      161,
+      905,
+      221,
+      222,
+      223,
+      224,
+      227,
+      235,
+      243,
+      245,
+      908,
+      915,
+      917,
+      920
+    ],
+    "snapshotAt": "2026-11-16"
+  },
+  "p0HrContractsAudit": {
+    "path": "docs/nara/NARA_P0_HR_CONTRACTS_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-hr-contracts-source-audit.test.mjs",
+    "originalQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+    "total": 20,
+    "supportedCodePaths": 10,
+    "limitedOrDistinctFlows": 8,
+    "functionalityNotConfirmed": 2,
+    "newGuide": "administrar-contratos-laborales",
+    "newGuideFaqs": 6,
+    "newGuideRegressionCases": 3,
+    "sourceCodeAnchors": 163,
+    "sourceAnchorsVerifiedViaConnector": 163,
+    "independentCertifications": 0,
+    "nodeSuiteRun": "NOT_RUN",
+    "guidePubliclyVerified": false,
+    "guideAvailableOnlyInDraftBranch": true,
+    "caution": "Contract HR documents cannot be conflated with the generic employee archive's simple signature flow. Feature/legal outcomes not proven.",
+    "block18HumanReviews": 0
+  },
+  "p0DocumentAccessAudit": {
+    "path": "docs/nara/NARA_P0_DOCUMENT_ACCESS_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-document-access-source-audit.test.mjs",
+    "total": 18,
+    "documentedCodePaths": 5,
+    "limitedOrDistinctFlows": 9,
+    "notConfirmed": 4,
+    "sourceAnchors": 119,
+    "matchedSourceAnchors": 119,
+    "newFaqIds": [
+      243,
+      245
+    ],
+    "newRegressionCases": 2,
+    "nodeSuiteStatus": "NOT_RUN",
+    "publicGuideVerified": false,
+    "independentCertifications": 0
+  },
+  "p0RolesPermissionsAudit": {
+    "path": "docs/nara/NARA_P0_ROLES_PERMISSIONS_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-roles-permissions-source-audit.test.mjs",
+    "total": 19,
+    "documentedCodePaths": 5,
+    "limitedOrDistinctFlows": 9,
+    "notConfirmed": 5,
+    "sourceAnchors": 147,
+    "matchedSourceAnchors": 147,
+    "newFaqIds": [],
+    "nodeSuiteStatus": "NOT_RUN",
+    "publicGuideVerified": false,
+    "independentCertifications": 0
+  },
+  "p0SecurityRemaining13Audit": {
+    "path": "docs/nara/NARA_P0_SECURITY_REMAINING13_SOURCE_AUDIT.json",
+    "test": "tests/nara-p0-security-remaining13-source-audit.test.mjs",
+    "total": 13,
+    "documentedPaths": 3,
+    "limitedOrDistinct": 7,
+    "notConfirmed": 3,
+    "notConfirmedIds": [
+      904,
+      913,
+      914
+    ],
+    "sourceAnchors": 139,
+    "matchedSourceAnchors": 139,
+    "addedFaqIds": [
+      908,
+      915,
+      917,
+      920
+    ],
+    "newRegressionCases": 4,
+    "sourceInspection": "139/139 exact source line and Git blob SHA matches via connector, not tests or a runtime security assessment.",
+    "nodeSuiteStatus": "NOT_RUN",
+    "authenticatedBrowserTests": "NOT_RUN",
+    "dataResidencyAudit": "NOT_RUN",
+    "backupRestoreDrill": "NOT_RUN",
+    "tlsTransportAudit": "NOT_RUN",
+    "livePublicGuideVerified": false,
+    "independentCertifications": 0
+  },
+  "block21StaticAlignment": {
+    "path": "docs/nara/NARA_1000_BLOCK21_EXACT_FAQ_ALIGNMENT.json",
+    "test": "tests/nara-block21-faq-alignment.test.mjs",
+    "bankTotal": 1000,
+    "authoredGuideCount": 63,
+    "authoredFaqCount": 302,
+    "regressionQuestions": 146,
+    "exactQuestionFaqSourceMatches": 14,
+    "exactMatchedIds": [
+      161,
+      221,
+      222,
+      223,
+      224,
+      227,
+      235,
+      243,
+      245,
+      905,
+      908,
+      915,
+      917,
+      920
+    ],
+    "originalRejectedCitationOn221": "https://garciloga.com/guias/editar-perfil",
+    "newGuideFor221": "https://garciloga.com/guias/administrar-contratos-laborales",
+    "sourceLineInspection": "MATCHED_IN_GITHUB_CONNECTOR_ONLY",
+    "local1000RuntimeCoverage": "NOT_RUN",
+    "nodeTestSuite": "NOT_RUN",
+    "livePublishedGuideHttp": "NOT_VERIFIED",
+    "independentCertifications": 0,
+    "reasonNotPromoted": "Exact FAQ question text in a source file does not establish Nara retrieval success, relevance, live published guide, product feature behavior or human certification."
+  },
+  "block21GuideInventoryRepair": {
+    "guideCountPrevious": 61,
+    "guideCountCurrent": 63,
+    "added": "administrar-contratos-laborales",
+    "splitFromExisting": "privacidad-y-exportacion-de-datos",
+    "newSecurityGuide": "privacidad-y-seguridad",
+    "oldPrivacyFaqCount": 10,
+    "splitCounts": [
+      6,
+      4
+    ],
+    "updatedGate": "scripts/lib/nara-customer-certification-gate.mjs",
+    "updatedCrawler": "scripts/lib/nara-public-live-guide-crawl.mjs",
+    "wrongSourcePairGuardPreserved": true,
+    "testsForCountsUpdated": true
+  },
+  "block21CommitChecks": {
+    "currentHeadChecked": false,
+    "latestObservedAt": "2026-11-17",
+    "githubCombinedStatuses": 0,
+    "githubWorkflowRuns": 0,
+    "interpretation": "The observed PR head did not expose any reported workflow or commit statuses; this does not indicate CI passed."
+  },
+  "block22RuntimeCoverage": {
+    "state": "INSTRUMENTED_NOT_EXECUTED",
+    "sourceRunner": "scripts/nara-customer-question-coverage.mjs",
+    "newDeltaHelper": "scripts/lib/nara-customer-coverage-delta.mjs",
+    "outputOnExecution": ".cache/nara-customer-question-coverage-delta.json",
+    "outputPrivacy": "local 0600 only; never shipped to users or public pages",
+    "historicalBaseline": "docs/nara/customer-1000-triage-20261116.json",
+    "baselineCandidates": 32,
+    "baselineAbstentions": 968,
+    "liveEngineNewCandidates": null,
+    "liveEngineNewAbstentions": null,
+    "observedNewlyCited": null,
+    "observedLostCitations": null,
+    "observedExactFaqQuoted": null,
+    "sourceIntegrityViolations": null,
+    "knownIncorrectSourceViolations": null,
+    "whyNotRun": "Private repository checkout and Node workspace not available in this session; no reported workflow run for inspected PR head.",
+    "nodeSuiteRun": false,
+    "guideRuntimeCoverageRun": false,
+    "httpGuideCrawlRun": false,
+    "independentlyCertified": 0,
+    "meaningfulCategories": [
+      "newlyCited",
+      "lostCitations",
+      "retainedCitations",
+      "stillAbstained",
+      "wrongSource",
+      "missingExpectedFaqExcerpt",
+      "sourceIntegrityFailure",
+      "knownIncorrectCitationPair"
+    ],
+    "qualityGate": "If any of the 14 exact FAQ bank questions fails full quote/source integrity, the runner exits nonzero. All candidates require human review."
+  },
+  "block22UnverifiedSecurityClaims": {
+    "ids": [
+      904,
+      913,
+      914
+    ],
+    "classification": "source inspection found no independently verified TLS transport, third-party access approval or backup restore guarantee",
+    "file": "lib/nara/unverified-security-claims.mjs",
+    "retrievalFence": "lib/nara/site-retrieval-v2.mjs",
+    "test": "tests/nara-unverified-security-claims.test.mjs",
+    "narrowScope": true,
+    "reviewedByTwoHumans": false,
+    "environmentSecurityVerified": false,
+    "runtimeTestExecuted": false,
+    "productionCertified": false
+  },
+  "block22NewTests": [
+    "tests/nara-customer-coverage-delta.test.mjs",
+    "tests/nara-block22-real-faq-retrieval.test.mjs",
+    "tests/nara-unverified-security-claims.test.mjs"
+  ],
+  "block22KnownIncorrectSourcePolicy": "Reject the exact bad citation pair, e.g. question 221 / editar-perfil; do not blanket-reject a newly verified different guide.",
+  "block22SourceOnlyInspection": true
+}
