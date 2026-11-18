@@ -48,7 +48,11 @@ Evidencia: `coverage-delta.json`, `triage-1000.csv`.
 
 Fallos heredados de `main` que afectan áreas sensibles (deben resolverse en `main`, no en este PR):
 - **Corregidos el 2026-11-18:** `finance-routes-runtime` (16/16, la verificación del precio en servidor vuelve a tener cobertura y se añadió una prueba que exige aceptar términos), `talent-candidate-session` y `admin-owner-discount-navigation` (confirmado: el enlace sigue detrás del bloque solo-propietario y la página llama a `requireOwner`). Suite completa: 6,608/6,654.
-- Siguen fallando: `master-suite-leads` (consentimiento; falla por el estado de la base de pruebas), `talent-live-adoption-rollback` (requiere `/tmp/talent-live-schema.sql`), `data-contract` (tablas nuevas fuera del snapshot).
+- **Corregidos el 2026-11-18 (2.ª tanda):**
+  - `data-contract`: 157 tablas de migraciones posteriores a la instantánea de producción quedaron clasificadas (dominio, datos personales, rol y retención) en `lib/data-contract.ts`. Ninguna clasificación existente cambió. No se leyó producción.
+  - `talent-live-adoption-rollback`: la prueba arma el paquete de esquema en memoria (`scripts/talent-live/schema-bundle-lib.mjs`) en vez de depender de `/tmp`. La adopción completa se revierte sin dejar tablas, permisos ni *buckets*.
+  - `master-suite-leads`: **destapó un fallo real**. Un prospecto **nuevo** del formulario público no generaba aviso al propietario, porque el disparador `notify_new_prospect` se había eliminado. La migración aditiva `20261118090000_suite_lead_owner_notice.sql` lo corrige y la prueba pasa completa (aviso, reintentos sin duplicar, consentimiento y recibos privados). **No está aplicada en ninguna base.**
+- Suite completa: **6,611/6,654**. Los 39 fallos restantes son de interfaz (menú, traducciones, diseño, navegación móvil); ninguno es de seguridad, permisos, pagos o datos.
 
 ## 3. Sitio público (primer crawl real)
 
