@@ -60,3 +60,40 @@ Estado: diseño e implementación de cimientos en rama de trabajo; no está inte
 - Tras retirar consentimiento se cierran accesos y se suspende el tratamiento; el borrado legal es un flujo separado.
 - El admin puede conocer el estado de participación pero no identificar la puntuación de un invitado; los agregados requieren al menos tres respuestas.
 - Sin servicios de pago, sin recopilar pruebas personales automáticamente, sin autenticar organismos con credenciales de los usuarios.
+
+## Propuesta de comercialización (18 nov 2026; no aprobada ni activa)
+
+Enlaces oficiales de autoservicio para la persona candidata (no scraping, no API):
+- Constancia de antecedentes penales federales: https://constancias.oadprs.gob.mx/ — **sólo puestos y causas legalmente justificadas** conforme al artículo 27 de la Ley Nacional de Ejecución Penal; no exigir como regla general.
+- CURP: https://www.gob.mx/curp/
+- Semanas cotizadas IMSS: https://serviciosdigitales.imss.gob.mx/semanascotizadas-web/
+- SEP: https://siurp.sep.gob.mx/mvc/cedulaElectronica
+
+### SKUs propuestos
+- `people_evaluations`: licencia por **persona evaluada**; evaluadores peers/managers y externos no añaden seats sólo por contestar.
+- `screening_background`: licencia por **operador autorizado** (reclutador/RH); candidatos y verificadores externos por invitación no consumen seats.
+- El contrato de cada empresa lleva `included_seats`, `purchased_seats`, `granted_capabilities`, `valid_until`, `source` y `billing_interval`; un mismo sujeto no se factura dos veces por capacidades incluidas.
+- No existe acceso incluido en Free; para compra de módulos se requiere organización con plan pago válido.
+
+### Inclusión por plan (propuesta, no derechos activos)
+| Plan actual | People Evaluations | Screening Background |
+| --- | --- | --- |
+| Free | Excluido | Excluido |
+| Starter / Essential empresarial | 90° y reportes sencillos | Expediente + identidad/CURP y referencias aportadas |
+| Pro / Growth empresarial | 180° y feedback interno, ciclos | Checklist ampliado, documentos y seguimiento |
+| Enterprise Base | 360° interno, reportes y planes | Flujo completo de verificación manual |
+| Enterprise bundles People & Growth / Business 360 / Complete | 360° con externos + informes avanzados | Flujo completo con permisos, auditoría y conexiones oficiales de autoservicio |
+
+Starter/Pro individuales no adquieren gestión empresarial sin org y asiento empresarial habilitado.
+La inclusión de cada plan debe estar ligada a licencias de sujetos/revisores, nunca a un `entitlement` global e ilimitado.
+Módulos avanzados disponibles por separado para ampliar seats o funciones sin subir de plan; cotizar sólo el diferencial de capacidad no incluida.
+
+### Precio ilustrativo, no autorizado ni enviado a Stripe
+- Evaluaciones avanzadas: **$8 MXN/seat/mes**
+- Screening Background avanzado: **$12 MXN/seat/mes**
+- Paquete conjunto: **$18 MXN/seat/mes**
+- Contratación empresarial: mínimo 5 seats y anualidad prepago, según modelo Enterprise Modular.
+- El ejemplo de Enterprise Base $40 + ambos $18 = $58 MXN/seat/mes equivalente anual **no implica que se cobre**: si el contrato o bundle ya incluye las capacidades, el diferencial es **$0**.
+- Respetar tope comercial existente $80 MXN/seat/mes equivalente anual *solo* en alcance de catálogo de Enterprise Modular aprobado; servicios externos y trámites de gobierno no se fingen gratuitos.
+- No alterar contratos heredados, condiciones ni descuentos sin aprobación explícita del propietario.
+- Antes de activar Stripe: certificar funcionalidad, entitlements por seat, términos, límites de uso y coste de proveedores si se integran en el futuro.
