@@ -135,6 +135,8 @@ function reset() {
           id: "own-app",
           organization_id: org,
           candidate_id: f.profile.candidate_id,
+          // Vacancies are now scoped to the candidate's own applications.
+          vacancy_id: f.vacancies[0].vacancy_id,
         },
         { id: "other-app", organization_id: org, candidate_id: other },
       ],
@@ -199,6 +201,7 @@ test("verified sessions, flags and candidate-specific filtering guard page and A
       ["own-doc"],
     );
     assert.equal(data.vacancies.length, 1);
+    assert.ok(data.vacancies.every((v) => v.vacancy_id !== "draft"), "draft vacancy must stay hidden");
     // This client intentionally does NOT emulate RLS: explicit scoping protects even a candidate who also has staff permissions.
     const context = { params: Promise.resolve({ organizationId: org }) };
     reset();
