@@ -187,3 +187,20 @@
 /* The policy form is a column: its fields must fill the width. A shared rule aligned them to the end,
  * leaving "Tipo de política" and "Nombre visible" squeezed on the right with an empty left half. */
 .page .form.form{align-items:stretch}
+
+/* Rediseño móvil A (nov 2026): Time Off con encabezado compacto, tarjetas suaves y acción principal coral. */
+@media (max-width:900px),((pointer:coarse) and (hover:none) and (max-width:1250px)){
+  .page:not([data-pocket-origin="true"]){padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))}
+  .page:not([data-pocket-origin="true"]) .hero{background:none;border:0;border-radius:0;padding:0 0 4px;box-shadow:none}
+  .page:not([data-pocket-origin="true"]) .hero h1{font-size:1.85rem;letter-spacing:-.02em}
+  .eyebrow{color:#09634d;letter-spacing:.06em;font-weight:700}
+  .panel{border:0;border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)}
+  .panel h2{font-size:1.1rem;margin:.2rem 0 .9rem}
+  .primary{background:#e8693a;color:#35170e;border-radius:999px;min-height:48px;box-shadow:none}
+  .primary:focus-visible{outline:2px solid #e8693a;outline-offset:2px}
+  .moduleNav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,currentColor 8%,transparent);border-radius:999px;padding:4px}
+  .moduleNavItem{white-space:nowrap;min-height:40px;border-radius:999px}
+  .moduleNavActive{background:var(--vivo-surface,#fff);box-shadow:0 1px 3px rgba(0,54,41,.12)}
+}
+@media (prefers-reduced-motion:reduce){.page *{scroll-behavior:auto}}
+@media (forced-colors:active){.panel{border:1px solid CanvasText}}
