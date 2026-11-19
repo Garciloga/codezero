@@ -115,3 +115,22 @@ Precios antes de impuestos y sujetos a aprobación. No existe SKU para compra in
 - Contratación empresarial mínimo 5 seats cuando aplique al plan y anualidad de software; paquetes administrados son por ciclo.
 - No alterar contratos heredados, condiciones ni descuentos sin aprobación explícita del propietario.
 - Antes de activar Stripe: certificar funcionalidad, entitlements por seat, términos, límites de uso, proveedor humano y costes externos.
+
+## Ampliación de paquete completo · 19 noviembre 2026 (PROPUESTA, no activo)
+
+**Garciloga People & Operations Complete** debe incluir en el mismo contrato empresarial de pago:
+1. **Time Off**: políticas de vacaciones, permisos/ausencias, gestión de incapacidades, saldos y aprobaciones según políticas existentes (no altera derechos laborales ni módulos Gratis básicos).
+2. **Time Tracking**: Clock In/Out, horarios, horas extra, reglas y alertas, Presence Shield GPS + QR dinámico cuando está configurado y permitido.
+3. **Prisma**: escenarios, simulaciones, decisiones, evidencia y desarrollo de competencias conforme a las funciones realmente habilitadas.
+4. **People Intelligence 90/180/270/360**: campañas, rúbricas, invitados externos autorizados, reportes agregados y planes de desarrollo, con reserva de confidencialidad.
+5. **Screening Background**: expediente, consentimientos, comprobaciones manuales y referencias; verificaciones profesionalizadas por candidato facturadas como servicio aparte.
+
+### Precio y modelo comercial propuesto (NO APROBADO)
+- Nueva categoría de software empresarial `people_operations_complete`: **$149 MXN por seat al mes equivalente, con cobro anual**, mínimo **5 seats**, antes de impuestos. 5 seats = $8,940 MXN/año; 10 seats = $17,880 MXN/año.
+- Esta categoría supera expresamente la referencia anterior de $80 MXN/seat/mes del catálogo Enterprise Modular. **No** incorporar a los SKUs existentes ni eludir ese techo sin aprobación explícita del propietario y revisión de contratos.
+- Evitar facturación duplicada si el cliente ya paga módulos de Time Off, Time Tracking, Prisma o People/Screening. El nuevo paquete sustituye o acredita acceso ya contratado según las reglas aprobadas.
+- Licencias empresariales con separación por organización y aplicación de permisos por rol. Free **no** incluye el paquete avanzado; preservar cualquier Clock In/Time Off básico previamente concedido sin retirar derechos ni cobro retroactivo.
+- **Evaluaciones 360°:** el software habilita la creación de ciclos para grupos; la modalidad profesional administrada se comercializa **exclusivamente por paquete de ciclo completo** (Team 5, Business 15, Corporate 30, Enterprise 60), **nunca** evaluaciones individuales, ni por formulario de evaluador externo. Si un contrato dice que incluye ciclos administrados, especificar cantidad por año y colaboradores cubiertos.
+- **Screening profesional**: Esencial / Integral / Ejecutivo se factura por candidato sólo si se ejecutan servicios reales, con consentimiento y condiciones legales; nunca afirmar que la suscripción de software incluye verificaciones oficiales externas automáticas o gratuitas.
+- Integración analítica: competencias de Prisma → plan de desarrollo 360° cuando el empleado y empleador tienen permisos. Datos de Time Off/Time Tracking **no** se traducen automáticamente a una puntuación de desempeño ni se revelan a evaluadores externos.
+- Propuesta por aprobar: arquitectura y empaquetado, no precio Live, ni aplicación de SQL ni activación.
