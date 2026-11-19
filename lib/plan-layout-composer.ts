@@ -200,3 +200,11 @@ export function layoutRoleFor(orgRole: string | null | undefined, hasOrganizatio
   if (orgRole === 'guest') return 'guest';
   return 'employee';
 }
+
+/** Ordena/filtra accesos rápidos de Inicio con las mismas reglas del menú. Nunca añade enlaces. */
+export function orderHomeLinks<T extends { href: string; label: string }>(links: readonly T[], ctx: LayoutContext): T[] {
+  const layout = composeLayout([{ title: '', items: links.map(l => [l.label, l.href, '']) }], ctx);
+  // En 'unverified'/'expired' el layout ya quedó reducido a la superficie mínima segura.
+  const byHref = new Map(links.map(l => [l.href, l]));
+  return layout.search.map(i => byHref.get(i.href)!).filter(Boolean);
+}

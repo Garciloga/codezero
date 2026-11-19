@@ -181,3 +181,18 @@ test('layout reads plan context only when the flag is on and scopes it to the se
  assert.match(l,/adaptiveNavigation && user \? readPlanLayoutContext\(supabase, selectedPerfOrg, user\.id\) : null/);
  assert.match(s,/planContext&&org\?\.organization_id===selected/);
 });
+
+import {orderHomeLinks} from '../lib/plan-layout-composer.ts';
+const QL=[{href:T+'/people',label:'Personas',hint:''},{href:T+'/skills',label:'Fortalezas',hint:''},{href:T+'/modules',label:'Módulos',hint:'x'},{href:T+'/permissions',label:'Permisos',hint:''}];
+test('home quick links follow plan/role rules and never add links',()=>{
+ const owner=orderHomeLinks(QL,ctx({plan:null,role:'owner'}));
+ assert.deepEqual(owner.map(l=>l.label),['Personas','Fortalezas','Módulos','Permisos']);
+ assert.equal(owner[2].hint,'x');
+ const emp=orderHomeLinks(QL,ctx({plan:null,role:'employee'}));
+ assert.ok(!emp.some(l=>l.label==='Permisos'||l.label==='Módulos'));
+ assert.deepEqual(orderHomeLinks(QL,ctx({contract:'unverified'})).map(l=>l.label),['Módulos']);
+ assert.deepEqual(orderHomeLinks(QL,ctx({session:'loading'})),[]);
+ const home=src('app/inicio/company-home.tsx');
+ assert.match(home,/GARCILOGA_ADAPTIVE_NAV === '1' && !quickLinks \? <AdaptiveQuickLinks/);
+ assert.match(home,/quickLinks \?\? companyQuickLinks\(data\.base\)/);
+});
