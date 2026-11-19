@@ -115,3 +115,39 @@ Los importes son **hipótesis comerciales condicionadas a margen y capacidad**; 
 ### Alternativa: 360° administrado estándar (objetivo de precio, no contratación activa)
 Mismos tamaños obligatorios: **12 / 21 / 45 / 100**. Precio por paquete completo, no por persona o formulario.
 Para quienes buscan un **servicio completo** sin encargarse del lanzamiento: Team 12 = **$4,790**; Business 21 = **$6,290**; Corporate 45 = **$11,990**; Enterprise 100 = **$22,990** MXN por ciclo de equipo, antes de impuestos. Incluye un diseño base de la evaluación, invitaciones, recordatorios, control de avance, consolidación y una lectura grupal de resultados; **no** incluye coaching individual por persona, entrevistas ilimitadas ni elaboración de informes nuevos a medida. Servicios de psicología organizacional profunda se cotizan por proyecto con coste verificado. Estos precios son objetivos condicionados a la capacidad real y margen; no vender sin verificar tiempos de operación, soporte y proveedor. Tampoco hay contratación de evaluaciones sueltas.
+
+## I. Requisito nuevo: orden, distribución y navegación adaptativos por contrato
+**Decisión del propietario (19-nov-2026): la plataforma completa debe reordenar visualmente menús, dashboard, accesos y espacios según el plan realmente contratado por cada empresa, las capacidades certificadas, el rol de cada usuario y los derechos individuales vigentes.**
+
+### Política de composición
+- Fuente de verdad: contrato y suscripción verificados por servidor, `organization_module_entitlements`, asientos, roles/permisos y feature flags reales. NO derivar autorización del nombre mostrado del plan o de la navegación del cliente.
+- Cada empresa ve solo sus prestaciones habilitadas y un orden lógico por valor del plan; cada colaborador ve solo la parte de esas prestaciones que su rol y seat permiten. El menú es presentación: el backend/RLS conserva autorización en TODAS las rutas/API/RPC.
+- Un usuario con varias empresas ve una distribución distinta al cambiar de organización, sin fuga ni mezcla de datos. La experiencia personal es independiente.
+- Menús, sidebar, navegación móvil, inicio, tarjetas, accesos rápidos, buscador de módulos, breadcrumbs, widgets y CTA deben derivarse del **mismo manifiesto de capacidades y derechos**. Evitar duplicaciones, rutas muertas y flicker de módulos antes de resolver contrato.
+- Lo no contratado NO aparece como función utilizable en el menú operativo. El catálogo `Mi plan y mis módulos` sí muestra mejoras contratables con etiquetas claras de disponibilidad, precio propuesto/aprobado y requisitos; nunca fake entitlements.
+- Con contrato no verificado, error de BD, impago o estado desconocido: presentar vista de acceso limitado y opciones de soporte/estado sin inventar que el plan es Free ni conceder acceso Premium; preservar lo que una fuente verificada autorice, según contrato y periodo de gracia.
+- Mantener diseño Garciloga, claro/oscuro, español de México y traducciones EN/PT/FR, navegación accesible/teclado y paridad web PC/Android; orden estable sin saltos bruscos y buen rendimiento.
+- Preservar el acceso interno del propietario a `Administrar Garciloga` y herramientas Harkat/Finanzas sin exponerlas a clientes, con autorización separada y verificada.
+- Las funciones planificadas se señalan en catálogo/roadmap, NO como menú operacional; un cambio de plan, compra/cancelación/seat o expiración exige actualización inmediata en servidor y cliente sin re-login cuando sea viable.
+
+### Distribución propuesta (sujeta a capacidades efectivamente liberadas)
+| Contexto | Primera prioridad en inicio / menú | Otras áreas |
+|---|---|---|
+| Persona Free / Aprende / Profesional | Mi aprendizaje, Academia, Prisma personal, Skills/Growth según acceso | Mi perfil, ayuda Nara y cuenta |
+| Empresa Free | Inicio, equipo básico, Clock In/Time Off básicos cuando estén habilitados | Ayuda, Mi plan; nunca avances empresariales como incluidos |
+| Core | Inicio de equipo, Personas, Time Off y marcaje básico | 90°/expediente básico cuando certificado, Mi plan |
+| Workforce | Inicio operativo, Time Tracking, Time Off, equipo | 90°/180°, incidencias y ajustes autorizados |
+| Growth | Inicio de desarrollo, Prisma, Academia, Evaluaciones, People | Workforce, Screening, análisis y Talent cuando contratados |
+| Complete 360° | Centro 360, Workforce, People/Evaluaciones, Prisma, Academia | Screening, Analytics, Talent, reportes y ajustes según permisos |
+| Propietario interno | Inicio empresarial propio + `Administrar Garciloga` independiente | Harkat, Finanzas y QA internos solo por autorización |
+
+La lista es un **orden sugerido**, no una promesa de funcionalidades certificadas ni un sustituto de permisos. En Growth/Complete, ciclos 360° requieren al menos **12 empleados evaluados habilitados**, incluso si el acceso a evaluaciones aparece en el menú. Mostrar explicación y CTA de completar cobertura de grupo, sin crear evaluación con menos de 12.
+
+### Criterios de aceptación de la experiencia adaptativa
+1. Mismo contrato + mismos permisos => mismo menú ordenado en web y Android.
+2. Cambiar organización o plan recalcula composición y accesos sin mezclar datos; Free no muestra áreas pagadas como activas.
+3. Carga inicial no expone un destello de módulos restringidos; URL/API directas son rechazadas por guardas y RLS, no solo ocultas del sidebar.
+4. En todas las ofertas, **Mi plan y mis módulos** y ayuda permanecen accesibles para que se entienda lo contratado.
+5. Empleado no ve Ajustes empresariales, aprobación de licencias, evaluaciones privadas ni expedientes de Screening salvo permiso; managers ven solo su alcance.
+6. Los módulos no habilitados aparecen únicamente en catálogo de ampliación, con información verificada y sin botones de pago para funciones no entregables.
+7. Tests unitarios de proyección `plan×rol×seat×estado×organización×flags`; tests de rutas y seguridad entre empresas; no E2E obligatorio, pero reportar evidencias reales PASS/FAIL/NOT RUN.
