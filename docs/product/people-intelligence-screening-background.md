@@ -88,12 +88,30 @@ Starter/Pro individuales no adquieren gestión empresarial sin org y asiento emp
 La inclusión de cada plan debe estar ligada a licencias de sujetos/revisores, nunca a un `entitlement` global e ilimitado.
 Módulos avanzados disponibles por separado para ampliar seats o funciones sin subir de plan; cotizar sólo el diferencial de capacidad no incluida.
 
-### Precio ilustrativo, no autorizado ni enviado a Stripe
-- Evaluaciones avanzadas: **$8 MXN/seat/mes**
-- Screening Background avanzado: **$12 MXN/seat/mes**
-- Paquete conjunto: **$18 MXN/seat/mes**
-- Contratación empresarial: mínimo 5 seats y anualidad prepago, según modelo Enterprise Modular.
-- El ejemplo de Enterprise Base $40 + ambos $18 = $58 MXN/seat/mes equivalente anual **no implica que se cobre**: si el contrato o bundle ya incluye las capacidades, el diferencial es **$0**.
-- Respetar tope comercial existente $80 MXN/seat/mes equivalente anual *solo* en alcance de catálogo de Enterprise Modular aprobado; servicios externos y trámites de gobierno no se fingen gratuitos.
+### Estructura comercial revisada · 19 noviembre 2026 (borrador, sin aprobación ni cobros)
+**Distinguir entre licencias de software y servicio profesional administrado.**
+
+Licencias de software propuestas para empresas con plan pagado, sin duplicar derechos ya incluidos:
+- `people_evaluations` avanzado: $29 MXN / seat elegible / mes equivalente.
+- `screening_background` avanzado: $39 MXN / seat operador autorizado / mes equivalente.
+- `people_trust_bundle`: $59 MXN / seat elegible a ambos / mes equivalente.
+- Incluir funcionalidades según el plan pagado del cliente; sólo cobrar un diferencial por capacidad o seats no cubiertos. El límite comercial de $80 MXN/seat/mes equivalente anual del catálogo Enterprise Modular no aplica a servicios profesionales por evento.
+- En ningún caso crear o aumentar cobros, alterar catálogo Stripe, licencias, contratos, descuentos, ni precios Live sin aprobación y validación.
+
+**Evaluación 360° administrada: exclusivamente por paquetes de ciclo completo.**
+No vender evaluaciones individuales ni facturar por cuestionario o por evaluador. Un ciclo 360° es una sola evaluación integral por empleado (autoevaluación, líder, peers, reportes e invitados externos autorizados según configuración). Cada persona evaluadora responde por separado para conservar confidencialidad, pero el cliente recibe un resultado 360° consolidado con umbral mínimo de privacidad. El paquete incluye configuración, coordinación, seguimiento, informe y revisión humana, sujeto a capacidad de entrega profesional.
+
+| Paquete administrado | Colaboradores evaluados por un ciclo | Precio total propuesto MXN |
+| --- | ---: | ---: |
+| 360° Team | 5 | $4,900 |
+| 360° Business | 15 | $12,900 |
+| 360° Corporate | 30 | $23,900 |
+| 360° Enterprise | 60 | $39,900 |
+
+Precios antes de impuestos y sujetos a aprobación. No existe SKU para compra individual de 360° ni cargo por invitar evaluadores externos. Reportes de cohortes pequeñas no revelan valoraciones individuales, aplicando umbral de anonimato.
+
+**Screening Background profesional por candidato** (distinto del software): Esencial $1,490; Integral $2,490; Ejecutivo $3,990 MXN por candidato, antes de impuestos, sólo si existe capacidad real del servicio y fundamento legal y consentimiento para cada verificación. Screening puede venderse como servicio o volumen contractual separado; no confundir con seats del operador.
+
+- Contratación empresarial mínimo 5 seats cuando aplique al plan y anualidad de software; paquetes administrados son por ciclo.
 - No alterar contratos heredados, condiciones ni descuentos sin aprobación explícita del propietario.
-- Antes de activar Stripe: certificar funcionalidad, entitlements por seat, términos, límites de uso y coste de proveedores si se integran en el futuro.
+- Antes de activar Stripe: certificar funcionalidad, entitlements por seat, términos, límites de uso, proveedor humano y costes externos.
