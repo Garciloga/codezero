@@ -11,6 +11,7 @@ import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
 import {composeLayout,layoutRoleFor,toSuiteGroups} from "../../lib/plan-layout-composer";
+import type {PlanLayoutServerContext} from "../../lib/plan-layout-context";
 import PocketEmployeeShell from "./pocket-employee-shell";
 
 import {LATEST_RELEASE} from "../../lib/release-notes";
@@ -95,6 +96,7 @@ export default function VivoShell({
   userId,
   operatorRole,
   adaptiveNavigation=false,
+  planContext=null,
 }: {
   children: ReactNode;
   announcements?: ReactNode;
@@ -120,6 +122,8 @@ export default function VivoShell({
   operatorRole?:string;
   /** Server flag GARCILOGA_ADAPTIVE_NAV. Off by default: menu stays exactly as today. */
   adaptiveNavigation?:boolean;
+  /** Server-read (RLS) plan context for the selected organization; null = keep legacy rights. */
+  planContext?:PlanLayoutServerContext|null;
 }) {
   const path = usePathname();
   const {locale}=useLanguage();
@@ -253,11 +257,14 @@ export default function VivoShell({
   const workspaces=availableWorkspaces(config);
   const currentSpace=permittedWorkspace(preferredSpace,workspaces);
   // Adaptive layout only reorders/filters destinations the server already authorized.
-  // No verified 360° plan reaches the client yet, so plan=null keeps every legacy right.
+  // planContext is read server-side with RLS; legacy plans never lose destinations, only reorder.
   const adapt=(space:WorkspaceId,input:ReturnType<typeof navigationForWorkspace>)=>
    !adaptiveNavigation||space==='platform'?input:toSuiteGroups(composeLayout(input,{
-    session:'resolved',organizationId:org?.organization_id??null,plan:null,contract:'verified',
-    role:org?.can_view_teams&&layoutRoleFor(role,true)==='employee'?'manager':layoutRoleFor(role,Boolean(org)),entitlements:[],seats:{purchased:0,assigned:0,userHasSeat:true},flags:{},
+    session:'resolved',organizationId:org?.organization_id??null,
+    // Context only applies to the organization it was read for; any other org keeps legacy rights.
+    ...(planContext&&org?.organization_id===selected?{plan:planContext.plan,contract:planContext.contract,entitlements:planContext.entitlements,seats:planContext.seats}
+      :{plan:null,contract:'verified' as const,entitlements:[],seats:{purchased:0,assigned:0,userHasSeat:true}}),
+    role:org?.can_view_teams&&layoutRoleFor(role,true)==='employee'?'manager':layoutRoleFor(role,Boolean(org)),flags:{},
     locale:locale.startsWith('en')?'en':locale.startsWith('pt')?'pt':locale.startsWith('fr')?'fr':'es-MX',
     theme:'system',proposedPlansActive:false}));
   const groups=adapt(currentSpace,navigationForWorkspace(config,currentSpace));

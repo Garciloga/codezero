@@ -150,7 +150,34 @@ test('shell adapter keeps legacy destinations (plan=null) and maps roles',()=>{
  assert.equal(layoutRoleFor(null,false),'employee');assert.equal(layoutRoleFor('owner',true),'owner');
 });
 test('adaptive shell is off unless server env enables them',()=>{
- assert.match(src('app/layout.tsx'),/adaptiveNavigation=\{process\.env\.GARCILOGA_ADAPTIVE_NAV==='1'\}/);
+ assert.match(src('app/layout.tsx'),/const adaptiveNavigation=process\.env\.GARCILOGA_ADAPTIVE_NAV==='1'/);assert.match(src('app/layout.tsx'),/adaptiveNavigation=\{adaptiveNavigation\}/);
  const shell=src('app/components/vivo-shell.tsx');
  assert.match(shell,/adaptiveNavigation=false/);assert.match(shell,/space==='platform'\?input/);assert.match(shell,/proposedPlansActive:false/);
+});
+
+import {planContextFromRows} from '../lib/plan-layout-context.ts';
+const FUT='2999-01-01T00:00:00Z',PAST='2000-01-01T00:00:00Z';
+test('server context: read failure is unverified, never Free',()=>{
+ const c=planContextFromRows(null,null,'u',true);
+ assert.equal(c.contract,'unverified');assert.equal(c.plan,null);
+ assert.equal(composeLayout(AUTH,ctx({...c,plan:c.plan})).state,'unverified');
+});
+test('server context: only active, unexpired plan rows count',()=>{
+ const rows=[{entitlement_key:'plan_pro',seat_limit:0,valid_until:FUT,active:true},{entitlement_key:'plan_enterprise',seat_limit:0,valid_until:PAST,active:true},{entitlement_key:'time_tracking',seat_limit:0,valid_until:FUT,active:false}];
+ const c=planContextFromRows(rows,[],'u',false);
+ assert.equal(c.plan,'pro');assert.deepEqual(c.entitlements,['plan_pro']);assert.equal(c.contract,'verified');
+ assert.equal(planContextFromRows([],[],'u',false).plan,null);
+});
+test('server context: seat comes from the base plan row only',()=>{
+ const rows=[{entitlement_key:'plan_enterprise',seat_limit:10,valid_until:FUT,active:true},{entitlement_key:'technical_teams',seat_limit:5,valid_until:FUT,active:true}];
+ assert.equal(planContextFromRows(rows,[{entitlement_key:'plan_enterprise',user_id:'u'}],'u',false).seats.userHasSeat,true);
+ assert.equal(planContextFromRows(rows,[{entitlement_key:'technical_teams',user_id:'u'}],'u',false).seats.userHasSeat,false);
+ const addonOnly=[{entitlement_key:'plan_pro',seat_limit:0,valid_until:FUT,active:true},{entitlement_key:'technical_teams',seat_limit:5,valid_until:FUT,active:true}];
+ assert.equal(planContextFromRows(addonOnly,[],'u',false).seats.userHasSeat,true);
+ assert.equal(planContextFromRows(rows,[],'u',false).seats.purchased,10);
+});
+test('layout reads plan context only when the flag is on and scopes it to the selected org',()=>{
+ const l=src('app/layout.tsx'),s=src('app/components/vivo-shell.tsx');
+ assert.match(l,/adaptiveNavigation && user \? readPlanLayoutContext\(supabase, selectedPerfOrg, user\.id\) : null/);
+ assert.match(s,/planContext&&org\?\.organization_id===selected/);
 });
