@@ -40,9 +40,9 @@ Mínimo **5 seats** en todos los planes de pago; precios en MXN por seat/mes **e
 
 **Workforce $29**: todo Core; Time Off políticas/saldos/solicitudes avanzadas; Time Tracking turnos, horas extra, alertas y Presence Shield GPS+QR si se certifica; People 90°/180°; Screening consentimiento, referencia y documentos manuales; Prisma escenarios básicos disponibles.
 
-**Growth $45**: todo Workforce; Prisma empresarial por puesto, evidencias, habilidades, academia/asignaciones; People 90°/180° y 360° en grupo, 1 ciclo de autoservicio al año para plantilla licenciada (mín. 5 evaluados, confidencialidad); Screening checklist ampliado y seguimiento; analytics de equipo; portal Talent para solicitar y seguir servicios contratados, sin incluir búsquedas humanas.
+**Growth $45**: todo Workforce; Prisma empresarial por puesto, evidencias, habilidades, academia/asignaciones; People 90°/180° y 360° en grupo, 1 ciclo de autoservicio al año para plantilla licenciada, habilitado únicamente con **12 o más empleados evaluados con licencia** y conforme al paquete de capacidad (Team 12 / Business 21 / Corporate 45 / Enterprise 100); Screening checklist ampliado y seguimiento; analytics de equipo; portal Talent para solicitar y seguir servicios contratados, sin incluir búsquedas humanas.
 
-**Complete 360° $59**: todo Growth; Prisma y analítica avanzada conforme a catálogo certificado; Time Off y Time Tracking con políticas avanzadas, permisos y alertas; 2 ciclos de evaluación 360° de grupo por año para plantilla licenciada con invitación externa aprobada; Screening digital de ciclo completo, referencias, auditoría y enlaces oficiales; formación y planes 30/60/90, radar/impacto si certificados. No incluye nómina, realización automática de verificaciones oficiales, datos externos de pago, headhunting humano, asesoría individual ilimitada, Harkat/Finanzas internos ni Nara Copilot no certificado.
+**Complete 360° $59**: todo Growth; Prisma y analítica avanzada conforme a catálogo certificado; Time Off y Time Tracking con políticas avanzadas, permisos y alertas; 2 ciclos de evaluación 360° de grupo por año para plantilla licenciada (**mínimo 12 evaluados por ciclo**, paquetes 12/21/45/100) con invitación externa aprobada; Screening digital de ciclo completo, referencias, auditoría y enlaces oficiales; formación y planes 30/60/90, radar/impacto si certificados. No incluye nómina, realización automática de verificaciones oficiales, datos externos de pago, headhunting humano, asesoría individual ilimitada, Harkat/Finanzas internos ni Nara Copilot no certificado.
 
 **Reglas:** una misma capacidad incluida en el plan no se cobra otra vez; máximo comercial sugerido $59 anual o $79 mensual para esta línea, bajo el antiguo techo de $80 (anual equivalente); migraciones desde contratos previos requieren consentimiento, preservación de precio/derechos y versionamiento. No presuponer que todas las funciones indicadas están ya entregadas; publicar solo las certificadas y dejar explícito el roadmap.
 
@@ -53,22 +53,27 @@ Mínimo **5 seats** en todos los planes de pago; precios en MXN por seat/mes **e
 | Time Tracking Pro + Presence Shield | 12 | empleado que utiliza marcaje, no por evento |
 | Prisma Skills & Decisions | 15 | empleado con acceso a escenarios y evidencias |
 | Academia Empresarial | 12 | empleado inscrito |
-| 360° Team (software) | 15 | **mínimo 5 seats de evaluados**, ciclos de equipo únicamente; ninguna evaluación individual |
+| 360° Team (software) | 15 | **mínimo 12 seats de evaluados**, ciclos de equipo únicamente; ninguna evaluación individual |
 | Screening Background (software) | 12 | por responsable de casos autorizado, no por candidato |
 | Analytics & Talent Radar | 9 | seat de responsable autorizado |
 
 El checkout recomienda automáticamente Workforce/Growth/Complete si el total contratado excede el paquete con iguales o mayores derechos; nunca aplica ascenso sin confirmación del cliente. Los módulos pueden estar disponibles también como bundle predefinido; ningún addon de software habilita funciones futuras no certificadas.
 
 ## D. Evaluación 360° — solo ciclos completos empaquetados
+
+Actualización de capacidad del 19-nov-2026: se reemplazan los tamaños 5/15/30/60 por **12/21/45/100**. Aplican tanto al autoservicio como al paquete administrado; no crean precios en Stripe ni modifican contratos antiguos.
 No vender una evaluación individual. Un ciclo completo implica formularios para distintos participantes, consolidación por empleado, mínimo estadístico para preservar identidad y reportes de grupo. No contar a managers/peers/external guests como seats sólo por emitir respuestas.
+
+**Tamaños comerciales obligatorios:** Team **12**, Business **21**, Corporate **45**, Enterprise **100** personas por ciclo (capacidad máxima del paquete). Requisito global: **mínimo 12 colaboradores evaluados con seat habilitado**, incluso cuando el ciclo viene incluido en Growth o Complete. Una empresa de 5 a 11 seats puede contratar los planes, pero **no ejecutar 360°** hasta alcanzar 12 evaluados; debe informarse antes de la compra. Las licencias de 90°/180° continúan según su plan. De 13 a 21 evaluados se elige Business 21; 22 a 45 Corporate; 46 a 100 Enterprise; sobre 100, cotizar múltiples paquetes/ciclos, nunca seats individuales 360°. No consumir créditos de ciclo incluidos hasta que se cumpla el mínimo y el ciclo se inicie. Los precios suben respecto a la propuesta anterior para reflejar mayor cobertura; disminuye o se mantiene el costo por evaluado.
+
 
 **Paquetes autoservicio de ciclo adicional o compra empresarial independiente** (una sola vez, equipo de evaluados, sin consultoría humana):
 | Equipo cubierto por un ciclo | Total MXN | Equivalente por evaluado |
 |---|---:|---:|
-| Team 5 | $1,290 | $258 |
-| Business 15 | $3,490 | $232.67 |
-| Corporate 30 | $5,990 | $199.67 |
-| Enterprise 60 | $9,990 | $166.50 |
+| Team 12 | $2,990 | $249.17 |
+| Business 21 | $4,790 | $228.10 |
+| Corporate 45 | $8,990 | $199.78 |
+| Enterprise 100 | $15,990 | $159.90 |
 
 Un ciclo ya incluido en Growth/Complete no se factura otra vez. Soporte humano, interpretación especializada, diseño a medida o coordinación por Garciloga se cotizan por separado y solo si hay capacidad confirmada; no prometer servicio profesional dentro de estos precios autoservicio. Se cobra **por paquete de ciclo completo**, no por evaluador ni evaluación individual.
 
@@ -108,4 +113,5 @@ Los importes son **hipótesis comerciales condicionadas a margen y capacidad**; 
 6. Approval gates: propietario aprueba precios nuevos y transición; Stripe TEST, QA segura, confirmación final para Stripe LIVE/merge/despliegue. Este texto no autoriza cobros ni cambia contratos.
 
 ### Alternativa: 360° administrado estándar (objetivo de precio, no contratación activa)
-Para quienes buscan un **servicio completo** sin encargarse del lanzamiento: Team 5 = **$1,990**; Business 15 = **$4,490**; Corporate 30 = **$7,990**; Enterprise 60 = **$13,990** MXN por ciclo de equipo, antes de impuestos. Incluye un diseño base de la evaluación, invitaciones, recordatorios, control de avance, consolidación y una lectura grupal de resultados; **no** incluye coaching individual por persona, entrevistas ilimitadas ni elaboración de informes nuevos a medida. Servicios de psicología organizacional profunda se cotizan por proyecto con coste verificado. Estos precios son objetivos condicionados a la capacidad real y margen; no vender sin verificar tiempos de operación, soporte y proveedor. Tampoco hay contratación de evaluaciones sueltas.
+Mismos tamaños obligatorios: **12 / 21 / 45 / 100**. Precio por paquete completo, no por persona o formulario.
+Para quienes buscan un **servicio completo** sin encargarse del lanzamiento: Team 12 = **$4,790**; Business 21 = **$6,290**; Corporate 45 = **$11,990**; Enterprise 100 = **$22,990** MXN por ciclo de equipo, antes de impuestos. Incluye un diseño base de la evaluación, invitaciones, recordatorios, control de avance, consolidación y una lectura grupal de resultados; **no** incluye coaching individual por persona, entrevistas ilimitadas ni elaboración de informes nuevos a medida. Servicios de psicología organizacional profunda se cotizan por proyecto con coste verificado. Estos precios son objetivos condicionados a la capacidad real y margen; no vender sin verificar tiempos de operación, soporte y proveedor. Tampoco hay contratación de evaluaciones sueltas.
