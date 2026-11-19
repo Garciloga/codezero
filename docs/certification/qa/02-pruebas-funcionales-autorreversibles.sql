@@ -1,0 +1,132 @@
+-- PASO 2 · Pegar en el SQL Editor de garciloga-qa DESPUÉS del paso 1.
+-- Crea datos ficticios, prueba RLS/RPC como cada rol y TERMINA CON UN ERROR A PROPÓSITO:
+-- el error deshace todo (no queda ningún dato de prueba) y su mensaje contiene el resultado.
+-- Resultado esperado: "CERT_RESULT pass=N fail=0 | ...". Cualquier "fail>0" lista qué falló.
+create or replace function pg_temp.try(p_user uuid, p_role text, p_sql text) returns text
+language plpgsql as $f$
+declare r text;
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(p_user::text,''), true);
+  perform set_config('request.jwt.claims', json_build_object('sub',p_user,'role',p_role)::text, true);
+  perform set_config('role', p_role, true);
+  begin
+    execute p_sql into r;
+    perform set_config('role', 'postgres', true);
+    return 'OK:' || coalesce(r,'<null>');
+  exception when others then
+    perform set_config('role', 'postgres', true);
+    return 'ERR:' || sqlerrm;
+  end;
+end $f$;
+
+do $cert$
+declare
+  adminA uuid := gen_random_uuid(); empA uuid := gen_random_uuid(); subjA uuid := gen_random_uuid();
+  adminB uuid := gen_random_uuid(); empB uuid := gen_random_uuid();
+  orgA uuid := gen_random_uuid(); orgB uuid := gen_random_uuid();
+  cycleA uuid; r text; tok text; tok2 text; inv uuid; case1 jsonb; pass int := 0; fail int := 0; log text := '';
+  u uuid; i int;
+begin
+  -- ---------- Datos ficticios (dominio .invalid) ----------
+  foreach u in array array[adminA,empA,subjA,adminB,empB] loop
+    insert into auth.users(id,email,aud,role,email_confirmed_at) values(u, u||'@cert.invalid','authenticated','authenticated',now());
+    insert into public.profiles(id,email,role,status) values(u,u||'@cert.invalid','user','active')
+      on conflict (id) do update set status='active';
+  end loop;
+  insert into public.organizations(id,name) values(orgA,'CERT Org A'),(orgB,'CERT Org B');
+  insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by)
+    values(orgA,'CERT-'||orgA,50,'enterprise',now()+interval '1 year',true,adminA),
+          (orgB,'CERT-'||orgB,50,'enterprise',now()+interval '1 year',true,adminB)
+    on conflict (organization_id) do update set active=true, valid_until=excluded.valid_until;
+  insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values
+    (orgA,adminA,'Admin A','owner',true),(orgA,empA,'Empleado A','learner',true),(orgA,subjA,'Evaluado A','learner',true),
+    (orgB,adminB,'Admin B','owner',true),(orgB,empB,'Empleado B','learner',true);
+  perform public.rebuild_organization_access(orgA); perform public.rebuild_organization_access(orgB);
+  -- performance_reviews lo concede el trigger de 20261104112000 a cada organización nueva.
+  insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
+    values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'open',adminA,'360') returning id into cycleA;
+
+  -- ---------- Evaluaciones externas ----------
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_external_invite_create(%L,%L,'cliente1@cert.invalid','client',7)::text$q$,cycleA,subjA));
+  if r like 'OK:%' then pass:=pass+1; tok := (substr(r,4)::jsonb)->>'token'; inv := ((substr(r,4)::jsonb)->>'invitationId')::uuid;
+  else fail:=fail+1; log:=log||' [admin crea invitación] '||r; end if;
+
+  r := pg_temp.try(empA,'authenticated',format($q$select public.perf_external_invite_create(%L,%L,'x@cert.invalid','client',7)::text$q$,cycleA,subjA));
+  if r like 'ERR:%FEEDBACK_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [empleado no invita] '||r; end if;
+
+  r := pg_temp.try(adminB,'authenticated',format($q$select public.perf_external_invite_create(%L,%L,'y@cert.invalid','client',7)::text$q$,cycleA,subjA));
+  if r like 'ERR:%FEEDBACK_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [org B no invita en A] '||r; end if;
+
+  r := pg_temp.try(adminA,'authenticated',$q$select count(*)::text from public.perf_external_invitations where guest_email like '%@cert.invalid'$q$);
+  if r = 'OK:1' then pass:=pass+1; else fail:=fail+1; log:=log||' [RLS admin A ve invitación (D1)] '||r; end if;
+
+  r := pg_temp.try(adminB,'authenticated',$q$select count(*)::text from public.perf_external_invitations where guest_email like '%@cert.invalid'$q$);
+  if r = 'OK:0' then pass:=pass+1; else fail:=fail+1; log:=log||' [RLS admin B no ve A] '||r; end if;
+
+  r := pg_temp.try(adminA,'authenticated',$q$select count(*)::text from public.perf_external_submissions$q$);
+  if r like 'ERR:%permission denied%' then pass:=pass+1; else fail:=fail+1; log:=log||' [nadie lee respuestas individuales] '||r; end if;
+
+  r := pg_temp.try(null,'anon',$q$select count(*)::text from public.perf_external_invitations$q$);
+  if r like 'ERR:%permission denied%' then pass:=pass+1; else fail:=fail+1; log:=log||' [anon sin tablas] '||r; end if;
+
+  r := pg_temp.try(null,'anon',format($q$select public.perf_external_invitation_preview(%L)->>'subject'$q$,tok));
+  if r = 'OK:Evaluado A' then pass:=pass+1; else fail:=fail+1; log:=log||' [anon preview] '||r; end if;
+
+  r := pg_temp.try(null,'anon',format($q$select public.perf_external_submit(%L,'{"communication":4,"collaboration":5,"delivery":3,"professionalism":4}'::jsonb,null)::text$q$,tok));
+  if r = 'OK:true' then pass:=pass+1; else fail:=fail+1; log:=log||' [anon responde] '||r; end if;
+
+  r := pg_temp.try(null,'anon',format($q$select public.perf_external_submit(%L,'{"communication":4,"collaboration":5,"delivery":3,"professionalism":4}'::jsonb,null)::text$q$,tok));
+  if r like 'ERR:%FEEDBACK_INVITE_INVALID%' then pass:=pass+1; else fail:=fail+1; log:=log||' [token de un solo uso] '||r; end if;
+
+  -- dos respuestas más (3 en total) con el ciclo abierto: el resumen NO debe mostrar promedios (D7)
+  for i in 2..3 loop
+    r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_external_invite_create(%L,%L,%L,'vendor',7)::text$q$,cycleA,subjA,'c'||i||'@cert.invalid'));
+    tok2 := (substr(r,4)::jsonb)->>'token';
+    perform pg_temp.try(null,'anon',format($q$select public.perf_external_submit(%L,'{"communication":1,"collaboration":1,"delivery":1,"professionalism":1}'::jsonb,null)::text$q$,tok2));
+  end loop;
+  r := pg_temp.try(adminA,'authenticated',format($q$select (x->>'visible')||':'||coalesce(x->>'reason','')||':'||coalesce(x->>'averages','none') from public.perf_external_summary(%L,%L) x$q$,cycleA,subjA));
+  if r = 'OK:false:cycle_open:none' then pass:=pass+1; else fail:=fail+1; log:=log||' [sin promedios con ciclo abierto (D7)] '||r; end if;
+
+  update public.perf_review_cycles set state='closed' where id=cycleA;
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_external_summary(%L,%L)->>'responseCount'$q$,cycleA,subjA));
+  if r = 'OK:3' then pass:=pass+1; else fail:=fail+1; log:=log||' [promedios con ciclo cerrado y 3 respuestas] '||r; end if;
+  r := pg_temp.try(empA,'authenticated',format($q$select public.perf_external_summary(%L,%L)::text$q$,cycleA,subjA));
+  if r like 'ERR:%FEEDBACK_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [empleado no ve resumen] '||r; end if;
+  update public.perf_review_cycles set state='open' where id=cycleA;
+
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_external_invite_create(%L,%L,'c9@cert.invalid','other',7)::text$q$,cycleA,subjA));
+  inv := ((substr(r,4)::jsonb)->>'invitationId')::uuid; tok2 := (substr(r,4)::jsonb)->>'token';
+  r := pg_temp.try(adminB,'authenticated',format($q$select public.perf_external_invite_revoke(%L)::text$q$,inv));
+  if r like 'ERR:%FEEDBACK_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [org B no revoca] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_external_invite_revoke(%L)::text$q$,inv));
+  r := pg_temp.try(null,'anon',format($q$select coalesce(public.perf_external_invitation_preview(%L)::text,'null')$q$,tok2));
+  if r = 'OK:null' then pass:=pass+1; else fail:=fail+1; log:=log||' [token revocado inservible] '||r; end if;
+
+  -- ---------- Screening ----------
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.screening_case_create(%L,'Ana Cert','ana@cert.invalid','Analista')::text$q$,orgA));
+  if r like 'OK:%' then pass:=pass+1; case1 := substr(r,4)::jsonb; else fail:=fail+1; log:=log||' [admin crea caso] '||r; end if;
+
+  r := pg_temp.try(empA,'authenticated',format($q$select public.screening_case_create(%L,'X Cert','x@cert.invalid','Analista')::text$q$,orgA));
+  if r like 'ERR:%SCREENING_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [empleado no crea caso] '||r; end if;
+
+  r := pg_temp.try(adminB,'authenticated',format($q$select count(*)::text from public.screening_cases where id=%L$q$,case1->>'caseId'));
+  if r = 'OK:0' then pass:=pass+1; else fail:=fail+1; log:=log||' [RLS org B no ve caso] '||r; end if;
+
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.screening_check_update(%L,'identity','in_review',null,null)::text$q$,case1->>'caseId'));
+  if r like 'ERR:%SCREENING_CONSENT_REQUIRED%' then pass:=pass+1; else fail:=fail+1; log:=log||' [sin consentimiento no se verifica] '||r; end if;
+
+  r := pg_temp.try(null,'anon',format($q$select public.screening_candidate_consent(%L,'grant')::text$q$,case1->>'consentToken'));
+  if r = 'OK:true' then pass:=pass+1; else fail:=fail+1; log:=log||' [candidata otorga] '||r; end if;
+
+  r := pg_temp.try(adminA,'authenticated',$q$update public.screening_audit_events set summary='x' where false returning 1$q$);
+  if r like 'ERR:%permission denied%' then pass:=pass+1; else fail:=fail+1; log:=log||' [bitácora inmutable] '||r; end if;
+
+  update public.screening_cases set consent_link_expires_at=now()-interval '1 minute' where id=(case1->>'caseId')::uuid;
+  r := pg_temp.try(null,'anon',format($q$select public.screening_candidate_consent(%L,'withdraw')::text$q$,case1->>'consentToken'));
+  if r = 'OK:true' then pass:=pass+1; else fail:=fail+1; log:=log||' [retiro tras vencer enlace (D9)] '||r; end if;
+
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.screening_check_update(%L,'identity','in_review',null,null)::text$q$,case1->>'caseId'));
+  if r like 'ERR:%SCREENING_CONSENT_REQUIRED%' then pass:=pass+1; else fail:=fail+1; log:=log||' [tras retiro no se verifica] '||r; end if;
+
+  raise exception 'CERT_RESULT pass=% fail=% |%', pass, fail, coalesce(nullif(log,''),' todo OK; cambios revertidos');
+end $cert$;
