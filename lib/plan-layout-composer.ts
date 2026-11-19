@@ -65,6 +65,8 @@ const ICON: Record<ModuleKey | 'other', string> = {
 const NOT_SHIPPED = new Set<ModuleKey>(['screening']);
 /** Rutas de configuración que solo propietario/administrador ven aun si el servidor las enviara. */
 const ADMIN_ONLY = /^\/teams\/[^/]+\/(?:permissions|invite|billing|licenses|modules|capabilities|continuity|settings)(?:\/|$)|[?&]empresa|#asistencia/;
+/** La página de plan de empresa exige rol de líder (companyContext().manager); a un empleado le daría 404. */
+const LEADER_ONLY = /^\/teams\/[^/]+\/mi-plan(?:\/|$)/;
 /** Rol mínimo por módulo (defensa en profundidad de presentación). */
 const MIN_ROLE: Partial<Record<ModuleKey, readonly LayoutRole[]>> = {
   analytics: ['owner', 'admin', 'manager'],
@@ -128,6 +130,7 @@ export function composeLayout(authorized: readonly SuiteNavGroup[], ctx: LayoutC
       if (!seatOk && !['home', 'help', 'myplan', 'settings'].includes(m)) continue;
     } else if (ctx.role === 'guest' || safe) continue;
     if (!isAdmin && ADMIN_ONLY.test(href)) continue;
+    if (ctx.role !== 'manager' && !isAdmin && LEADER_ONLY.test(href)) continue;
     seen.add(href);
     const list = buckets.get(m) ?? [];
     list.push({ label, href, icon: icon ?? ICON[m], module: m });

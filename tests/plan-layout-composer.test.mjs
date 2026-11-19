@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {composeLayout,breadcrumbsFor,layoutCacheKey,classifyHref} from '../lib/plan-layout-composer.ts';
 import {PROPOSED_PLANS,proposedPlansActive,moduleForHref} from '../lib/plan-layout-catalog.ts';
@@ -210,4 +211,13 @@ test('mobile tabs: unchanged without adaptTabs; adaptTabs only drops, never adds
  assert.match(employee,/vista=empresa/);
  const sh=src('app/components/vivo-shell.tsx');
  assert.match(sh,/adaptiveNavigation&&currentSpace!=='platform'\?/);assert.match(sh,/adaptTabs=\{adaptTabs\}/);
+});
+
+test('company plan page link only for leaders (employees would get 404)',()=>{
+ for(const [role,shown] of [['owner',true],['admin',true],['manager',true],['employee',false]])
+  assert.equal(hrefs(composeLayout(AUTH,ctx({plan:'core',role}))).includes(T+'/mi-plan'),shown,role);
+});
+test('evidence document is up to date with the composer',()=>{
+ const out=execFileSync(process.execPath,['scripts/plan-layout-evidence.mjs'],{cwd:new URL('..',import.meta.url),encoding:'utf8',stdio:['ignore','pipe','ignore']});
+ assert.equal(src('docs/commercial/GARCILOGA_360_BLOQUE1_EVIDENCIA_DISTRIBUCION.md'),out);
 });
