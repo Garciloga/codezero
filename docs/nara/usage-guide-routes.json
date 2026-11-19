@@ -66,6 +66,7 @@
   "customer-success": "Revisión interna de proyectos Customer Success para administración, no es una pantalla de personas usuarias.",
   "demo-prisma": "Demostración comercial guiada por el equipo de Garciloga.",
   "desempeno": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_PERFORMANCE_REVIEWS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "feedback-externo": "Apagada en producción: devuelve 404 mientras GARCILOGA_PERFORMANCE_REVIEWS no sea 1. Página privada por invitación (noindex) para evaluadores externos de ciclos 360°; su guía se publica junto con la de desempeño.",
   "screening": "Apagada en producción: /screening devuelve 404 mientras GARCILOGA_SCREENING_BACKGROUND no sea 1 y el módulo screening_background está inactivo en el catálogo. Guía redactada en docs/nara/drafts/screening-background.md; publicarla y mover a guided al activarla.",
   "detroid": "Programa/ambiente de demostración dirigido por Garciloga.",
   "evolucion": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_SHARE no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",

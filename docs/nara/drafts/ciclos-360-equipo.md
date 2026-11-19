@@ -9,3 +9,11 @@
 - **¿Por qué no puedo abrir el ciclo?** Revisa el mensaje: el grupo guardado tiene menos de 12 personas, supera la capacidad del paquete o no hay un ciclo disponible del mismo año.
 
 Preguntas reales para el banco: «¿Cómo hago una evaluación 360 a mi equipo?», «¿Puedo evaluar 360 a una sola persona?», «¿Por qué no me deja abrir el ciclo 360?».
+
+## Evaluadores externos (agregar a la misma guía)
+- **¿Cómo invito a un cliente o proveedor a evaluar?** En un ciclo 360° abierto, en «Evaluadores externos», elige la persona evaluada, escribe el correo, el tipo y la vigencia (1 a 14 días) y pulsa «Crear invitación». Copia el enlace (solo se muestra esa vez) y compártelo por un canal seguro; Garciloga no lo envía automáticamente.
+- **¿Puede la persona externa ver información de mi empresa?** No. Responde cuatro preguntas del 1 al 5 y un comentario opcional, sin cuenta ni acceso al directorio.
+- **¿Cuándo veo lo que respondieron?** Al cerrar el ciclo, en «Resumen externo por persona», y solo si hay 3 o más respuestas; nunca se muestran respuestas individuales.
+- **¿Cómo doy seguimiento?** La lista muestra pendientes, vencidas y respondidas. Para recordar, vuelve a compartir el enlace; si lo perdiste, revoca la invitación.
+
+Preguntas reales: «¿Puedo pedir retroalimentación a un cliente?», «¿Cuándo veo la evaluación de los proveedores?».

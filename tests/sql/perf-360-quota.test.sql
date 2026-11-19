@@ -139,4 +139,40 @@ do $$ begin
  raise notice 'PASS group_report_k5'; end $$;
 set test.uid='20000000-0000-0000-0000-000000000000';
 select pg_temp.expect_error($$select * from public.perf_360_group_report('c0000000-0000-0000-0000-000000000001')$$,'PERF360_FORBIDDEN');
+-- T15 external feedback only in 360 group cycles; summary after close with >=3
+set test.uid='10000000-0000-0000-0000-000000000000';
+select pg_temp.expect_error($$select public.perf_external_invite_create('c0000000-0000-0000-0000-000000000003','11000000-0000-0000-0000-000000000001','cliente@example.com','client',7)$$,'FEEDBACK_ONLY_IN_360_GROUP_CYCLE');
+create temp table x360 as select public.perf_360_create_draft_cycle('00000000-0000-0000-0000-00000000000a','360 externo','2026-11-01','2026-12-31') id;
+select public.perf_360_set_roster((select id from x360), pg_temp.subjects(12));
+select public.perf_360_open_cycle((select id from x360),'cc000000-0000-0000-0000-000000000001');
+select pg_temp.expect_error($$select public.perf_external_invite_create((select id from x360),'11000000-0000-0000-0000-000000000020','cliente@example.com','client',7)$$,'FEEDBACK_ONLY_IN_360_GROUP_CYCLE');
+create temp table inv as select g, public.perf_external_invite_create((select id from x360),'11000000-0000-0000-0000-000000000001','cliente'||g||'@example.com','client',7) r from generate_series(1,4) g;
+do $$ declare l record; n int; begin
+ select count(*) into n from public.perf_external_invitations_list((select id from x360));
+ if n<>4 then raise exception 'list %',n; end if;
+ select * into l from public.perf_external_invitations_list((select id from x360)) limit 1;
+ if l.guest_email_masked not like 'cl…@example.com' then raise exception 'mask %', l.guest_email_masked; end if;
+ raise notice 'PASS invite_list_masked'; end $$;
+set test.uid='';
+do $$ declare t text; begin
+ for t in select r->>'token' from inv where g<=3 loop
+  if public.perf_external_invitation_preview(t) is null then raise exception 'preview null'; end if;
+  perform public.perf_external_submit(t,'{"communication":4,"collaboration":5,"delivery":3,"professionalism":4}'::jsonb,'Buen trabajo');
+ end loop; raise notice 'PASS three_guest_submissions'; end $$;
+select pg_temp.expect_error($$select public.perf_external_submit((select r->>'token' from inv where g=1),'{"communication":4,"collaboration":5,"delivery":3,"professionalism":4}'::jsonb)$$,'FEEDBACK_INVITE_INVALID');
+set test.uid='10000000-0000-0000-0000-000000000000';
+select pg_temp.expect_error($$select public.perf_external_invite_create((select id from x360),'11000000-0000-0000-0000-000000000001','cliente4@example.com','client',7)$$,'perf_external_invites_one_live_idx');
+select public.perf_external_invite_revoke(((select r from inv where g=4)->>'invitationId')::uuid);
+do $$ begin perform public.perf_external_invite_create((select id from x360),'11000000-0000-0000-0000-000000000001','cliente4@example.com','client',7);
+ raise notice 'PASS reinvite_after_revoke'; end $$;
+do $$ declare j jsonb; begin
+ j := public.perf_external_summary((select id from x360),'11000000-0000-0000-0000-000000000001');
+ if (j->>'visible')::boolean or j->>'reason'<>'CYCLE_OPEN' then raise exception 'open summary leaks %', j; end if;
+ update public.perf_review_cycles set state='closed' where id=(select id from x360);
+ j := public.perf_external_summary((select id from x360),'11000000-0000-0000-0000-000000000001');
+ if not (j->>'visible')::boolean or (j->>'responseCount')::int<>3 or (j#>>'{averages,collaboration}')::numeric<>5 then raise exception 'closed summary %', j; end if;
+ raise notice 'PASS external_summary_after_close'; end $$;
+set role authenticated;
+select pg_temp.expect_error($$select count(*) from public.perf_external_submissions$$,'permission denied');
+reset role;
 \echo ALL_PERF360_SQL_TESTS_PASSED
