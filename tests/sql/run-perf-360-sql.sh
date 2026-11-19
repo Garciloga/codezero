@@ -7,7 +7,7 @@ su postgres -c "$B/initdb -D $D/data -A trust >/dev/null && $B/pg_ctl -D $D/data
 trap 'su postgres -c "$B/pg_ctl -D $D/data -m fast stop >/dev/null"' EXIT
 P="psql -h $D -p 55432 -U postgres -q -v ON_ERROR_STOP=1 -d postgres"
 $P -f "$ROOT/tests/sql/perf-360-harness-stubs.sql" >/dev/null 2>&1
-for f in 20261118183000_perf_external_feedback_foundation 20261119120000_perf_360_group_cycle_quota 20261119130000_perf_review_kinds_by_mode; do
+for f in 20261118183000_perf_external_feedback_foundation 20261119120000_perf_360_group_cycle_quota 20261119130000_perf_review_kinds_by_mode 20261119140000_perf_360_admin_screen_rpcs; do
   $P -f "$ROOT/supabase/migrations/$f.sql" >/dev/null 2>&1
 done
 $P -f "$ROOT/tests/sql/perf-360-quota.test.sql" 2>&1 | grep -E "PASS|ERROR|ALL_"

@@ -188,6 +188,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
           <h2>{t("Administrar ciclos de evaluación")}</h2>
           <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
           <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
+          <p><Link className={s.link} href={`/desempeno/360?empresa=${encodeURIComponent(organizationId)}`}>Ciclos 360° de equipo (12 o más personas)</Link></p>
           {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
         </section>
       )}

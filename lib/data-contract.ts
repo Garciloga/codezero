@@ -4,7 +4,7 @@ export type Role='truth'|'derived'|'log'|'catalog'|'queue';
 export type Domain='identity'|'companies'|'learning'|'assessment'|'support'|'community'|'billing'|'finance'|'operations'|'analytics'|'crm'|'platform';
 export type Classification={domain:Domain;owner:string;pii:Pii;role:Role;retention:string};
 const OWNERS:Record<Domain,string>={identity:'Owner · Seguridad',companies:'Customer Success',learning:'Calidad académica',assessment:'Calidad académica',support:'Soporte',community:'Calidad académica',billing:'Finanzas',finance:'Finanzas',operations:'Ingeniería',analytics:'Ingeniería',crm:'Ventas',platform:'Ingeniería'};
-const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fiscal:'5 años (obligación fiscal MX); nunca se borra, se anula',log:'90 días salvo auditoría',audit:'Permanente (auditoría)',catalog:'Versionado; sin datos personales',queue:'30 días tras completarse',review:'400 días por evento (AC-02); baja con la cuenta',company:'Mientras el contrato esté vigente + 1 año'};
+const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fiscal:'5 años (obligación fiscal MX); nunca se borra, se anula',log:'90 días salvo auditoría',audit:'Permanente (auditoría)',catalog:'Versionado; sin datos personales',queue:'30 días tras completarse',review:'400 días por evento (AC-02); baja con la cuenta',company:'Mientras el contrato esté vigente + 1 año',screening:'Mínimo necesario por caso; baja al retirar consentimiento salvo obligación legal (dictamen legal MX pendiente)'};
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
@@ -51,6 +51,10 @@ const RULES:Rule[]=[
  {match:/^public\.owner_vendor_budgets$/,c:{domain:'finance',pii:'financial',role:'truth',retention:R.fiscal}},
  {match:/^public\.perf_(reviews|review_scores|development_plans|plan_key_results)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.perf_review_cycles$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.perf_external_(invitations|submissions)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.perf_360_cycle_(credits|roster)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.screening_(cases|checks)$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.screening}},
+ {match:/^public\.screening_audit_events$/,c:{domain:'assessment',pii:'sensitive',role:'log',retention:R.audit}},
  {match:/^public\.suite_lead_receipts$/,c:{domain:'crm',pii:'personal',role:'log',retention:R.audit}},
  {match:/^public\.welcome_preferences$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.talent_od_(payments|quotes)$/,c:{domain:'billing',pii:'financial',role:'truth',retention:R.fiscal}},

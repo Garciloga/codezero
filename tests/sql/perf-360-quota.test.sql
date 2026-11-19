@@ -70,4 +70,16 @@ select pg_temp.expect_error($$insert into public.perf_reviews(organization_id,cy
 select pg_temp.expect_error($$insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000002','11000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000003','self')$$,'PERF_KIND_NOT_ALLOWED_FOR_MODE');
 insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values
  ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000003','direct_report');
+-- T12 admin-screen RPCs: draft creation consumes nothing; candidates exclude seatless; other tenant refused
+do $$ declare v uuid; n int; begin
+ perform set_config('test.uid','10000000-0000-0000-0000-000000000000',true);
+ v := public.perf_360_create_draft_cycle('00000000-0000-0000-0000-00000000000a','Borrador 360','2026-11-01','2026-12-31');
+ if (select review_mode||state from public.perf_review_cycles where id=v)<>'360draft' then raise exception 'bad draft'; end if;
+ if (select count(*) from public.perf_360_cycle_credits where status='available')<>1 then raise exception 'credit consumed by draft'; end if;
+ select count(*) into n from public.perf_360_roster_candidates('00000000-0000-0000-0000-00000000000a');
+ if n<>25 then raise exception 'candidates % (expected 24 staff + admin)', n; end if;
+ raise notice 'PASS draft_and_candidates'; end $$;
+set test.uid='20000000-0000-0000-0000-000000000000';
+select pg_temp.expect_error($$select public.perf_360_create_draft_cycle('00000000-0000-0000-0000-00000000000a','x y','2026-11-01','2026-12-31')$$,'PERF360_FORBIDDEN');
+select pg_temp.expect_error($$select * from public.perf_360_roster_candidates('00000000-0000-0000-0000-00000000000a')$$,'PERF360_FORBIDDEN');
 \echo ALL_PERF360_SQL_TESTS_PASSED
