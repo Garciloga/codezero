@@ -6,6 +6,7 @@ import { externalFeedbackEnabled } from "../../../lib/perf/feature";
 import { createServerSupabase } from "../../../lib/supabase-server";
 import { GuestFeedbackForm } from "./feedback-form";
 import s from "../../desempeno/desempeno.module.css";
+import shell from "../public-shell.module.css";
 
 // Private bearer link: never indexed, never leaked through the Referer header.
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -24,6 +25,7 @@ export default async function GuestFeedbackPage({ params }: { params: Promise<{ 
   const preview = data as Preview;
 
   return (
+    <div className={shell.shell}>
     <main className={`${s.page} ${s.narrow}`}>
       <header className={s.hero}>
         <p className={s.eyebrow}>{t("Retroalimentación externa")}</p>
@@ -36,5 +38,6 @@ export default async function GuestFeedbackPage({ params }: { params: Promise<{ 
       </header>
       {preview && <section className={s.panel}><GuestFeedbackForm token={token} /></section>}
     </main>
+    </div>
   );
 }

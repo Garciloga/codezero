@@ -20,7 +20,8 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 | `npm test` completo en `6c5c581` | 6619 PASS / **41 FAIL** / 4 skipped | 39 fallos también ocurren en `main` (preexistentes: navegación, i18n en/pt/fr, menú móvil F3, índices FK, etc.). **2 los introduce el PR**: el test de documentos y `data-contract` (5 tablas sin clasificar). Ambos se corrigieron en esta rama → 21/21 PASS en los archivos afectados |
 | `npm test` completo en esta rama (con pantallas y correcciones) | 6627 PASS / **39 FAIL** / 4 skipped | Los 39 fallos son idénticos a los de `main`: **0 regresiones nuevas** |
 | TypeScript `tsc --noEmit` (`6c5c581` y esta rama con pantallas, heap de 8 GB) | **PASS** (0 errores) | Con el heap por defecto aborta por falta de memoria (exit 134) |
-| `next build` (directo, sin `prebuild`) | **Compila; termina en FAIL** | Las 5 rutas nuevas aparecen en el manifiesto de build. El build lo aborta Next.js con `SecurityFatalError`: **next 16.4.3 tiene una vulnerabilidad conocida** (ajeno a este trabajo; el PR de Dependabot #654 actualiza `next`). Antes hay que generar `scripts/localization-sections.mjs` (lo hace el `prebuild`) |
+| `next build` (directo, sin `prebuild`) | Con next 16.4.3: compila y termina en **FAIL** (`SecurityFatalError`). **Con el PR #654 (next 16.4.6) combinado en un worktree aislado: PASS (exit 0)** | Las 5 rutas nuevas aparecen en el manifiesto. Antes hay que generar `scripts/localization-sections.mjs` (lo hace el `prebuild`). #654 no se fusionó |
+| Revisión visual con el build de producción (`next start`, banderas activas, Supabase ficticio) | **PASS parcial** | `/retro/[token]` y `/consentimiento/[token]` a 1920×1080 y 360×780, en claro y oscuro: sin errores JS, sin desbordamiento horizontal, `noindex` y `no-referrer` presentes. Se corrigió que ocuparan todo el ancho en escritorio. Las rutas de admin redirigen al login sin sesión (307). Con datos reales: NOT RUN |
 | Reproducción de la cadena de migraciones (PGlite, desechable) | **405/410 aplicadas** | §4.1 |
 | Funcionales SQL de PR #742 (`scripts/certification/people-intelligence-screening-functional.mjs`) | `6c5c581`: 33 PASS / **1 FAIL** · con correcciones: **35/35 PASS** | §4.2 |
 | Checks de BD existentes (PGlite): workspace, people-development, academy-assignments, learning-ecosystem, time-tracking, commercial-modules, company-teams, talent-foundation, talent-candidate, business-ops | **PASS** (10/10) | `scripts/*-db-check.mjs` |
@@ -85,8 +86,8 @@ De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experie
 1. CI que no ejecuta jobs (causa sin confirmar; revisar Actions/billing de la cuenta).
 2. D5–D6: la base no se puede reconstruir desde cero (afecta a la recuperación ante desastres y a las bases de prueba).
 3. D8: retención y supresión de la evidencia de Screening tras el retiro del consentimiento (decisión legal).
-4. `next` 16.4.3 con vulnerabilidad conocida: el build de producción no termina hasta actualizarlo (PR #654).
-5. Revisión visual/manual de las pantallas nuevas con un Supabase de pruebas.
+4. `next` 16.4.3 con vulnerabilidad conocida: el build de producción no termina hasta actualizarlo. **Verificado que el PR #654 (next 16.4.6) lo resuelve** (build PASS); falta tu aprobación para fusionarlo.
+5. Revisión visual con datos reales (Supabase de pruebas): formularios, listas y resultados agregados.
 
 **Decisiones del propietario para comercializar:**
 1. Aprobar o ajustar el catálogo (Core/Workforce/Growth/Complete, Aprende/Profesional) y su modelo de datos, que hoy no existe (D10).

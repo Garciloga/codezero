@@ -6,6 +6,7 @@ import { screeningEnabled, TOKEN_RE } from "../../../lib/screening/feature";
 import { createServerSupabase } from "../../../lib/supabase-server";
 import { ConsentActions } from "./consent-actions";
 import s from "../../desempeno/desempeno.module.css";
+import shell from "../../retro/public-shell.module.css";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function ConsentPage({ params }: { params: Promise<{ token:
   const p = data as Preview;
 
   return (
+    <div className={shell.shell}>
     <main className={`${s.page} ${s.narrow}`}>
       <header className={s.hero}>
         <p className={s.eyebrow}>{t("Consentimiento")}</p>
@@ -45,5 +47,6 @@ export default async function ConsentPage({ params }: { params: Promise<{ token:
         <ConsentActions token={token} consentState={p?.consentState ?? null} />
       </section>
     </main>
+    </div>
   );
 }
