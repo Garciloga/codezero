@@ -103,4 +103,40 @@ do $$ declare r jsonb; begin
 set role authenticated;
 select pg_temp.expect_error($$select public.perf_360_issue_included_credits('00000000-0000-0000-0000-00000000000c',2028,'complete')$$,'permission denied');
 reset role;
+-- T14 re-identification guards
+create function pg_temp.rev(cyc uuid, subj int, rater int, k text, sc int) returns void language sql as $$
+ with r as (insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind)
+  values ('00000000-0000-0000-0000-00000000000a',cyc,('11000000-0000-0000-0000-'||lpad(subj::text,12,'0'))::uuid,
+          ('11000000-0000-0000-0000-'||lpad(rater::text,12,'0'))::uuid,k) returning id)
+ insert into public.perf_review_scores(review_id,competency_key,score) select id,'comunicacion',sc from r $$;
+set test.uid='10000000-0000-0000-0000-000000000000';
+select pg_temp.rev('c0000000-0000-0000-0000-000000000001',2,1,'manager',3);
+select pg_temp.rev('c0000000-0000-0000-0000-000000000001',2,3,'peer',5);
+select pg_temp.rev('c0000000-0000-0000-0000-000000000001',2,4,'peer',4);
+select pg_temp.rev('c0000000-0000-0000-0000-000000000001',2,5,'direct_report',3);
+do $$ declare g record; begin
+ select * into g from public.perf_skills_gap('c0000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000002');
+ if g.peer_score is not null or g.peer_count <> 0 or g.current_level <> 3 then raise exception 'open 360 leaks raters %', g; end if;
+ raise notice 'PASS open_360_hides_raters'; end $$;
+select pg_temp.expect_error($$select * from public.perf_360_group_report('c0000000-0000-0000-0000-000000000001')$$,'PERF360_REPORT_AFTER_CLOSE');
+update public.perf_review_cycles set state='closed' where id='c0000000-0000-0000-0000-000000000001';
+do $$ declare g record; begin
+ select * into g from public.perf_skills_gap('c0000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000002');
+ if g.peer_score <> 4 or g.peer_count <> 3 then raise exception 'closed 360 should show 3 raters %', g; end if;
+ raise notice 'PASS closed_360_shows_3_raters'; end $$;
+-- legacy cycle: subject 1 has 1 peer review from T11 + one more = 2 -> hidden
+select pg_temp.rev('c0000000-0000-0000-0000-000000000003',1,6,'peer',1);
+do $$ declare g record; begin
+ select * into g from public.perf_skills_gap('c0000000-0000-0000-0000-000000000003','11000000-0000-0000-0000-000000000001');
+ if g.peer_score is not null or g.peer_count <> 0 then raise exception 'two raters visible %', g; end if;
+ raise notice 'PASS two_raters_hidden'; end $$;
+-- group report: k>=5 evaluated per competency
+select pg_temp.rev('c0000000-0000-0000-0000-000000000001',s,1,'manager',4) from generate_series(3,5) s;
+do $$ begin
+ if exists(select 1 from public.perf_360_group_report('c0000000-0000-0000-0000-000000000001')) then raise exception 'report with 4 people'; end if;
+ perform pg_temp.rev('c0000000-0000-0000-0000-000000000001',6,1,'manager',2);
+ if (select evaluated from public.perf_360_group_report('c0000000-0000-0000-0000-000000000001'))<>5 then raise exception 'report missing at 5'; end if;
+ raise notice 'PASS group_report_k5'; end $$;
+set test.uid='20000000-0000-0000-0000-000000000000';
+select pg_temp.expect_error($$select * from public.perf_360_group_report('c0000000-0000-0000-0000-000000000001')$$,'PERF360_FORBIDDEN');
 \echo ALL_PERF360_SQL_TESTS_PASSED

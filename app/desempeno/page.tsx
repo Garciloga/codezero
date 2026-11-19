@@ -148,7 +148,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
       {cycle && (peerList.length > 0 || upwardId) && (
         <section className={s.panel}>
           <h2>{t("Evaluaciones 360° de mi organización")}</h2>
-          <p className={s.muted}>{t("Los resultados de pares se muestran agregados únicamente cuando existen dos o más evaluaciones enviadas. No se comparten las evaluaciones individuales con la persona evaluada.")}</p>
+          <p className={s.muted}>{t("Los resultados de pares y reportes directos se muestran agregados solo con tres o más evaluaciones enviadas y, en ciclos 360°, hasta que el ciclo se cierra. No se comparten las evaluaciones individuales con la persona evaluada.")}</p>
           <ul className={s.list}>
             {peerList.map(peer => {
               const existing = myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === peer.user_id && r.kind === "peer");

@@ -22,3 +22,8 @@ create table public.perf_review_cycles(id uuid primary key default gen_random_uu
 create table public.perf_reviews(id uuid primary key default gen_random_uuid(), organization_id uuid not null,
  cycle_id uuid not null references public.perf_review_cycles(id), subject_id uuid not null, reviewer_id uuid not null,
  kind text not null);
+alter table public.perf_reviews add column state text not null default 'submitted';
+create table public.perf_review_scores(review_id uuid references public.perf_reviews(id), competency_key text not null,
+ weight text not null default 'core', required_level numeric not null default 3, score int);
+create function codezero_private.perf_is_leader(p_org uuid, p_target uuid) returns boolean language sql stable as
+ $$ select codezero_private.perf_is_org_admin(p_org) $$;

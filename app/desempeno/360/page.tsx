@@ -35,10 +35,14 @@ export default async function Group360Page({ searchParams }: { searchParams: Pro
       .eq("organization_id", org).neq("status", "void").order("period_year", { ascending: false }),
     supabase.rpc("perf_360_roster_candidates", { p_org: org }),
   ]);
-  const selected = cycles?.find(c => c.id === ciclo) ?? cycles?.find(c => c.state === "draft") ?? null;
+  const selected = cycles?.find(c => c.id === ciclo) ?? cycles?.find(c => c.state === "draft") ?? cycles?.[0] ?? null;
   const { data: roster } = selected
     ? await supabase.from("perf_360_cycle_roster").select("subject_id").eq("cycle_id", selected.id)
     : { data: [] as { subject_id: string }[] };
+  const { data: report } = selected?.state === "closed"
+    ? await supabase.rpc("perf_360_group_report", { p_cycle: selected.id })
+    : { data: null };
+  const reportRows = (Array.isArray(report) ? report : []) as { competency_key: string; evaluated: number; avg_current: number | string; avg_required: number | string; avg_gap: number | string }[];
   const people = (Array.isArray(candidates) ? candidates : []) as { user_id: string; display_name: string }[];
   const available = (credits ?? []).filter(c => c.status === "available");
 
@@ -59,6 +63,17 @@ export default async function Group360Page({ searchParams }: { searchParams: Pro
             <span className={s.muted}>· hasta {c.capacity} personas · {SOURCE_LABEL[c.source] ?? c.source} · {c.period_year} · {c.status === "available" ? "Disponible" : "Usado"}</span>
           </li>)}</ul>}
     </section>
+
+    {selected?.state === "closed" && <section className={s.panel} aria-labelledby="report-h">
+      <h2 id="report-h">Informe de grupo · {selected.name}</h2>
+      <p className={s.muted}>Promedios del grupo por competencia. Solo aparecen competencias con 5 o más personas evaluadas y nunca respuestas individuales.</p>
+      {reportRows.length === 0
+        ? <p className={s.empty}>No hay suficientes personas evaluadas para mostrar un informe de grupo sin identificar respuestas.</p>
+        : <ul className={s.list}>{reportRows.map(r => <li key={r.competency_key}>
+            <span className={s.name}>{r.competency_key}</span>{" "}
+            <span className={s.muted}>· {r.evaluated} personas · actual {Number(r.avg_current).toFixed(2)} · requerido {Number(r.avg_required).toFixed(2)} · brecha {Number(r.avg_gap).toFixed(2)}</span>
+          </li>)}</ul>}
+    </section>}
 
     <Group360Manager
       organizationId={org}
