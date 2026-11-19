@@ -196,3 +196,18 @@ test('home quick links follow plan/role rules and never add links',()=>{
  assert.match(home,/GARCILOGA_ADAPTIVE_NAV === '1' && !quickLinks \? <AdaptiveQuickLinks/);
  assert.match(home,/quickLinks \?\? companyQuickLinks\(data\.base\)/);
 });
+
+import {renderMobileTabs} from './helpers/render-mobile-tabs.mjs';
+test('mobile tabs: unchanged without adaptTabs; adaptTabs only drops, never adds',()=>{
+ const org='11111111-1111-4111-8111-111111111111';
+ const props={orgId:org,workspace:'company',companyTabAllowed:true};
+ const plain=renderMobileTabs(props);
+ assert.equal(renderMobileTabs({...props,adaptTabs:undefined}),plain);
+ const employee=renderMobileTabs({...props,adaptTabs:tabs=>{const kept=new Set(orderHomeLinks(tabs,ctx({organizationId:org,plan:null,role:'employee'})).map(t=>t.href));return tabs.filter(t=>t.href.startsWith('/inicio')||kept.has(t.href));}});
+ const count=h=>(h.match(/<a /g)||[]).length;
+ assert.ok(count(employee)<=count(plain));
+ assert.ok(!/\/impact"/.test(employee),'analytics tab hidden for employee');
+ assert.match(employee,/vista=empresa/);
+ const sh=src('app/components/vivo-shell.tsx');
+ assert.match(sh,/adaptiveNavigation&&currentSpace!=='platform'\?/);assert.match(sh,/adaptTabs=\{adaptTabs\}/);
+});
