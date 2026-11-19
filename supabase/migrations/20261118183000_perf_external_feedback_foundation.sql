@@ -161,6 +161,9 @@ begin
  select count(*) into v_count from public.perf_external_invitations i
   join public.perf_external_submissions s on s.invitation_id=i.id
   where i.cycle_id=p_cycle and i.subject_id=p_subject and i.status='submitted';
+ -- Aggregates are released only after the cycle closes: no new responses can arrive,
+ -- so comparing successive summaries cannot isolate one guest's ratings.
+ if c.state<>'closed' then return jsonb_build_object('visible',false,'minimum',3,'reason','cycle_open'); end if;
  if v_count<3 then return jsonb_build_object('visible',false,'minimum',3); end if;
  select jsonb_build_object(
   'communication',round(avg((s.scores->>'communication')::numeric),2),

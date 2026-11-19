@@ -95,11 +95,16 @@ export default async function (db) {
     for (const e of ['c2@example.com']) { const r = await invite(adminA, cycleA, subjA, e); tokens.push(r.token); await submit(r.token, good); }
     const s = await summary(adminA); assert.equal(s.visible, false); assert.equal(s.minimum, 3);
   });
-  await T('summary visible with 3 responses, aggregates only', async () => {
+  const setCycle = st => su(`update public.perf_review_cycles set state=$2 where id=$1`, [cycleA, st]);
+  await T('summary withheld while cycle open even with 3 responses (D7 fix)', async () => {
     const r = await invite(adminA, cycleA, subjA, 'c3@example.com'); tokens.push(r.token);
     await submit(r.token, { communication: 1, collaboration: 1, delivery: 1, professionalism: 1 });
-    const s = await summary(adminA); assert.equal(s.visible, true); assert.equal(s.responseCount, 3);
-    assert.equal(Number(s.averages.communication), 3);
+    const s = await summary(adminA); assert.equal(s.visible, false); assert.equal(s.reason, 'cycle_open');
+  });
+  await T('summary visible after cycle closes with 3 responses, aggregates only', async () => {
+    await setCycle('closed');
+    try { const s = await summary(adminA); assert.equal(s.visible, true); assert.equal(s.responseCount, 3); assert.equal(Number(s.averages.communication), 3); }
+    finally { await setCycle('open'); }
   });
   await T('summary forbidden for employee and for org B admin', async () => {
     await rejects(summary(empA), /FEEDBACK_FORBIDDEN/); await rejects(summary(adminB), /FEEDBACK_FORBIDDEN/);
@@ -123,14 +128,10 @@ export default async function (db) {
     try { await rejects(submit(r.token, good), /FEEDBACK_CYCLE_CLOSED/); }
     finally { await su(`update public.perf_review_cycles set state='open' where id=$1`, [cycleA]); }
   });
-  await T('RISK probe: aggregate difference reveals 4th respondent (no k-anonymity on deltas)', async () => {
-    const before = await summary(adminA);
+  await T('no incremental aggregates: open-cycle summary never exposes averages (D7 fix)', async () => {
     const r = await invite(adminA, cycleA, subjA, 'c7@example.com');
     await submit(r.token, { communication: 5, collaboration: 5, delivery: 5, professionalism: 5 });
-    const after = await summary(adminA);
-    const inferred = Number(after.averages.communication) * after.responseCount - Number(before.averages.communication) * before.responseCount;
-    // Documents the risk: individual score is derivable from successive aggregates.
-    assert.equal(Math.round(inferred), 5);
+    const s = await summary(adminA); assert.equal(s.visible, false); assert.equal(s.averages, undefined);
   });
 
   // ---------------- Screening ----------------
@@ -182,10 +183,13 @@ export default async function (db) {
     const n = (await su(`select count(*)::int n from public.screening_checks where case_id=$1 and evidence_summary is not null`, [c1.caseId]))[0].n;
     assert.ok(n >= 1);
   });
-  await T('RISK probe: after link expiry candidate can no longer withdraw via token', async () => {
+  await T('withdrawal still possible after link expiry; grant/decline are not (D9 fix)', async () => {
     const c3 = await createCase(adminA); await consent(c3.consentToken, 'grant');
     await su(`update public.screening_cases set consent_link_expires_at=now()-interval '1 minute' where id=$1`, [c3.caseId]);
-    await rejects(consent(c3.consentToken, 'withdraw'), /SCREENING_LINK_EXPIRED/);
+    assert.equal((await consent(c3.consentToken, 'withdraw'))[0].ok, true);
+    const c5 = await createCase(adminA);
+    await su(`update public.screening_cases set consent_link_expires_at=now()-interval '1 minute' where id=$1`, [c5.caseId]);
+    await rejects(consent(c5.consentToken, 'grant'), /SCREENING_LINK_EXPIRED/);
   });
   await T('declined consent cancels case', async () => {
     const c4 = await createCase(adminA); assert.equal((await consent(c4.consentToken, 'decline'))[0].ok, true);

@@ -155,7 +155,9 @@ begin
  select * into c from public.screening_cases
   where token_sha256=encode(sha256(convert_to(p_token,'UTF8')),'hex')
   for update;
- if not found or c.consent_link_expires_at<=now() then
+ if not found then raise exception 'SCREENING_LINK_EXPIRED' using errcode='42501'; end if;
+ -- Expiry limits granting/declining only; withdrawal stays available while the case exists.
+ if p_action<>'withdraw' and c.consent_link_expires_at<=now() then
   raise exception 'SCREENING_LINK_EXPIRED' using errcode='42501'; end if;
  if p_action='grant' and c.consent_state='pending' and c.status='awaiting_consent' then
   update public.screening_cases

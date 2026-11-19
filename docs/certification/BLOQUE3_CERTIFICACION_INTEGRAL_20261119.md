@@ -21,7 +21,7 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 | TypeScript `tsc --noEmit` (`6c5c581`, heap de 8 GB) | **PASS** (0 errores) | Con el heap por defecto aborta por falta de memoria (exit 134) |
 | `next build` | **NOT RUN** | El `prebuild` encadena suites que ya fallan en `main`; un build no equivale a certificación |
 | Reproducción de la cadena de migraciones (PGlite, desechable) | **405/410 aplicadas** | §4.1 |
-| Funcionales SQL de PR #742 (`scripts/certification/people-intelligence-screening-functional.mjs`) | `6c5c581`: 33 PASS / **1 FAIL** · con corrección: **34/34 PASS** | §4.2 |
+| Funcionales SQL de PR #742 (`scripts/certification/people-intelligence-screening-functional.mjs`) | `6c5c581`: 33 PASS / **1 FAIL** · con correcciones: **35/35 PASS** | §4.2 |
 | Checks de BD existentes (PGlite): workspace, people-development, academy-assignments, learning-ecosystem, time-tracking, commercial-modules, company-teams, talent-foundation, talent-candidate, business-ops | **PASS** (10/10) | `scripts/*-db-check.mjs` |
 | `commercial-recompute-db-check`, `prisma-season-db-check` | **NOT RUN (BLOCKED)** | Requieren un Postgres local desechable (`REQUIRES_LOCAL_DISPOSABLE_DATABASE`) |
 | `tests/leave*.test.mjs` (Time Off) | **PASS 96/96** | Estático/unitario |
@@ -35,12 +35,12 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 | D1 | **Alta** | PR #742 | La política RLS `perf_external_invitations_admin_read` invoca `codezero_private.perf_is_org_admin`, que en `20261104090000` se revoca de PUBLIC y nunca se concede a `authenticated`. Cualquier `SELECT` (aun de un admin) falla con `permission denied`. | **Corregido** (grant explícito en la migración del PR) |
 | D2 | Media | PR #742 | 5 tablas nuevas sin clasificar en `lib/data-contract.ts` (rompe `npm test`) | **Corregido** (`assessment`/`sensitive`; auditoría = `log`/permanente) |
 | D3 | Baja | PR #742 | Doc de producto sin los nombres «Team 12…» (rompe el test del propio PR) | **Corregido** |
-| D4 | Alta (reproducibilidad) | `main` | `20261101110000_platform_presence_time.sql:139` cierra con `$);` en vez de `$$);`: no se puede aplicar en una base nueva | Abierto: solo se parcheó en memoria en el harness |
+| D4 | Alta (reproducibilidad) | `main` | `20261101110000_platform_presence_time.sql:139` cierra con `$);` en vez de `$$);`: no se puede aplicar en una base nueva | **Corregido** (`$$);`). La migración ya aplicada en producción no se vuelve a ejecutar; solo se arregla la reproducción desde cero |
 | D5 | Alta (reproducibilidad) | `main` | Orden de migraciones: al menos 13 migraciones dependen de objetos que se crean en migraciones con fecha posterior (p. ej. `20261104093000` → `talent_network_candidates` de `20261105120000`; `20261104101000` → `commercial_modules` de `20261107090000`) | Abierto |
 | D6 | Alta (reproducibilidad) | `main` | `20261108130000_platform_internal_owner_unrestricted.sql` exige un UUID de organización de producción (`INTERNAL_GARCILOGA_SOURCE_NOT_FOUND`); en cascada no aplican 4 más (`enterprise_live_license_delivery`, `…grant_member_visibility`, `…monthly_billing`, `commercial_recompute_preserve_manual_grants`) | Abierto |
-| D7 | Media (privacidad) | PR #742 | Riesgo comprobado: con el umbral de 3 respuestas, la diferencia entre agregados sucesivos revela la calificación individual de la 4.ª persona (la prueba la reconstruye exactamente) | Abierto: falta diseño (publicación por lotes/cierre, ruido o umbral sobre deltas) |
+| D7 | Media (privacidad) | PR #742 | Riesgo comprobado: con el umbral de 3 respuestas, la diferencia entre agregados sucesivos revela la calificación individual de la 4.ª persona (la prueba la reconstruye exactamente) | **Corregido**: `perf_external_summary` solo publica agregados con el ciclo cerrado (ya no entran respuestas), así que comparar resúmenes no aísla a nadie |
 | D8 | Media (legal) | PR #742 | Retirar el consentimiento después de `reviewed` se acepta, pero no purga ni oculta la evidencia | Abierto: falta política de retención y supresión |
-| D9 | Media (legal) | PR #742 | Al vencer el enlace (14 días), la persona candidata ya no puede retirar el consentimiento por token | Abierto: hace falta un canal alterno de privacidad (está documentado en el SQL, no implementado) |
+| D9 | Media (legal) | PR #742 | Al vencer el enlace (14 días), la persona candidata ya no puede retirar el consentimiento por token | **Corregido**: el vencimiento solo limita otorgar o rechazar; el retiro sigue disponible mientras exista el caso |
 | D10 | Alta (comercial) | `main` | `organization_contracts.plan_name` solo admite `starter|pro|enterprise`. **Los planes Free/Core/Workforce/Growth/Complete y Personal Aprende/Profesional no existen como contratos** en la BD ni como claves en `lib/` | Abierto: es una decisión de producto |
 
 ## 3. Reporte por módulo / paquete
@@ -49,9 +49,9 @@ Escala: COMPLETO = funcionalidad + evidencia ejecutada · PARCIAL = existe con e
 
 | Módulo | Estado | Implementado | Evidencia ejecutada | Pendiente |
 |---|---|---|---|---|
-| Evaluaciones externas 90/180/270/360 (BD) | **PARCIAL** | `review_mode`, invitaciones con token SHA-256, expiración, revocación, un solo envío, resumen con k≥3 | 20 pruebas SQL PASS (aislamiento entre organizaciones, fail-closed sin contrato, anon sin acceso a tablas, nadie lee respuestas individuales, revocación, expiración, ciclo cerrado) | UI, portal de invitado, envío de correo, guía Nara, D7 |
+| Evaluaciones externas 90/180/270/360 (BD) | **PARCIAL** | `review_mode`, invitaciones con token SHA-256, expiración, revocación, un solo envío, resumen con k≥3 | 20 pruebas SQL PASS (aislamiento entre organizaciones, fail-closed sin contrato, anon sin acceso a tablas, nadie lee respuestas individuales, revocación, expiración, ciclo cerrado) | UI, portal de invitado, envío de correo, guía Nara |
 | Evaluaciones 360 — precios (Cert. 3) | **PARCIAL** | `quote360GroupCycle` (borrador, `grantsEntitlements:false`) | 11→rechazado · 12→Team · 13/21→Business · 22/45→Corporate · 46/100→Enterprise · 101→varios ciclos · individual→rechazado (PASS) | Aprobación del catálogo; **«ciclo incluido en Growth/Complete sin doble cobro» NO implementado** (la función lo excluye de forma explícita) |
-| Screening Background (BD) | **PARCIAL** | Casos, 12 controles, consentimiento por token, rechazo/retiro, auditoría append-only, finalización humana | 14 pruebas SQL PASS (RLS, sin verificación sin consentimiento, `verified` exige fuente y resumen, auditoría de solo lectura, retiro de consentimiento) | UI, Storage privado/descargas (no existe), roles RH delegados, D8, D9, revisión legal MX |
+| Screening Background (BD) | **PARCIAL** | Casos, 12 controles, consentimiento por token, rechazo/retiro, auditoría append-only, finalización humana | 14 pruebas SQL PASS (RLS, sin verificación sin consentimiento, `verified` exige fuente y resumen, auditoría de solo lectura, retiro de consentimiento) | UI, Storage privado/descargas (no existe), roles RH delegados, D8, revisión legal MX |
 | Planes y navegación (Cert. 1) | **BLOQUEADO** | Matriz de capacidades existente (`lib/plan-capability-matrix.ts`) | Fail-closed de módulo por contrato (org C) PASS en SQL | Los 8 planes pedidos no existen (D10); la matriz de roles×orgs×seats×contratos no está certificada; 3 fallos preexistentes de navegación en `npm test` |
 | Time Off | **PARCIAL** | Existente en `main` (PR #604/#600 en draft) | `leave*` 96/96 PASS | BD/RLS de `leave_pto_*` dentro de la cadena completa sin pruebas funcionales específicas |
 | Time Tracking | **PARCIAL** | Existente en `main` | `time-tracking-db-check` PASS (RLS, append-only, periodo cerrado) | Geocerca/QR/offline sin evidencia ejecutada |
@@ -69,7 +69,7 @@ Escala: COMPLETO = funcionalidad + evidencia ejecutada · PARCIAL = existe con e
 - Las 2 migraciones del PR aplican limpias al final de la cadena. Solo están escritas: **no se ejecutaron en producción**.
 - Funciones SECURITY DEFINER del PR: todas con `search_path=''` y `revoke … from public,anon,authenticated` antes del grant explícito. PASS.
 
-### 4.2 Funcionales SQL (34/34 con corrección)
+### 4.2 Funcionales SQL (35/35 con correcciones D1, D7 y D9)
 Cubren: tokens caducados, usados y revocados; acceso cruzado entre organizaciones A y B; empleado frente a administrador; anon frente a authenticated; umbral mínimo de 3 respuestas; inmutabilidad de la auditoría; consentimiento (otorgar, rechazar, retirar) y sondas de riesgo (D7–D9).
 
 ## 5. Porcentaje global verificable
@@ -78,12 +78,12 @@ De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experie
 
 ## 6. Conclusión
 
-**Listo para integrarse (con aprobación del propietario):** las migraciones de PR #742 con las correcciones D1–D3 como *fundación de BD*, porque no exponen UI ni cobro. Requisito: que los checks de CI vuelvan a ejecutarse de verdad.
+**Listo para integrarse (con aprobación del propietario):** las migraciones de PR #742 con las correcciones D1–D3, D7 y D9 como *fundación de BD*, porque no exponen UI ni cobro. Requisito: que los checks de CI vuelvan a ejecutarse de verdad.
 
 **Bloquea producción:**
 1. CI que no ejecuta jobs (causa sin confirmar; revisar Actions/billing de la cuenta).
-2. D4–D6: la base no se puede reconstruir desde cero (afecta a la recuperación ante desastres y a las bases de prueba).
-3. D7–D9: privacidad del 360 y consentimiento de Screening.
+2. D5–D6: la base no se puede reconstruir desde cero (afecta a la recuperación ante desastres y a las bases de prueba).
+3. D8: retención y supresión de la evidencia de Screening tras el retiro del consentimiento (decisión legal).
 4. Las UI de Evaluaciones externas y Screening no existen.
 
 **Decisiones del propietario para comercializar:**
