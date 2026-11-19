@@ -61,4 +61,13 @@ select pg_temp.expect_error($$insert into public.perf_reviews(organization_id,cy
 set role authenticated;
 select pg_temp.expect_error($$insert into public.perf_360_cycle_credits(organization_id,source,package_key,capacity,period_year) values ('00000000-0000-0000-0000-00000000000a','purchase_self_service','team',12,2026)$$,'permission denied');
 reset role;
+-- T11 non-360 cycles cannot become a de-facto 360 (peer + direct_report)
+insert into public.perf_review_cycles(id,organization_id,name,starts_on,ends_on,review_mode,state,created_by) values
+ ('c0000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-00000000000a','legacy','2026-11-01','2026-12-31','custom','open','10000000-0000-0000-0000-000000000000');
+insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values
+ ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000003','11000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000002','peer');
+select pg_temp.expect_error($$insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000003','11000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000003','direct_report')$$,'PERF360_REQUIRES_GROUP_CYCLE_CREDIT');
+select pg_temp.expect_error($$insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000002','11000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000003','self')$$,'PERF_KIND_NOT_ALLOWED_FOR_MODE');
+insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values
+ ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000003','direct_report');
 \echo ALL_PERF360_SQL_TESTS_PASSED

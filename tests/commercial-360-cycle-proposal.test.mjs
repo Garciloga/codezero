@@ -59,3 +59,9 @@ test("360 quota migration is enforced in DB and covered by a real SQL test", () 
   for (const s of ["PERF360_GROUP_MIN_12", "PERF360_REQUIRES_GROUP_CYCLE_CREDIT", "PERF360_ROSTER_LOCKED", "perf_360_included_once_idx", "PERF360_SUBJECT_NOT_IN_GROUP"]) assert.ok(sql.includes(s), s);
   assert.ok(!/grant (insert|update|delete)[^;]*perf_360_cycle_credits/i.test(sql), "credits writable only by service role");
 });
+test("non-360 cycles cannot combine peer and direct_report reviews; UI no longer offers 360 as a checkbox", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261119130000_perf_review_kinds_by_mode.sql", import.meta.url), "utf8");
+  assert.ok(sql.includes("PERF_KIND_NOT_ALLOWED_FOR_MODE") && sql.includes("pg_advisory_xact_lock"));
+  const form = readFileSync(new URL("../app/desempeno/cycle-form.tsx", import.meta.url), "utf8");
+  assert.equal(form.includes("Permitir evaluación 360°"), false);
+});

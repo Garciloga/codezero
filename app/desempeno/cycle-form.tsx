@@ -33,7 +33,7 @@ export function CycleForm({ organizations }: { organizations: { id: string; labe
     <label>Nombre del período<input className={s.input} maxLength={120} required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Evaluación anual 2026" /></label>
     <label>Inicio<input className={s.input} type="date" required value={startsOn} onChange={e=>setStartsOn(e.target.value)}/></label>
     <label>Fin<input className={s.input} type="date" min={startsOn || undefined} required value={endsOn} onChange={e=>setEndsOn(e.target.value)}/></label>
-    <label className={s.cycleToggle}><input type="checkbox" checked={includesPeers} onChange={e=>setIncludesPeers(e.target.checked)} /> Permitir evaluación 360°</label>
+    <label className={s.cycleToggle}><input type="checkbox" checked={includesPeers} onChange={e=>setIncludesPeers(e.target.checked)} /> Incluir evaluación de pares o de reportes directos (una de las dos, hasta 270°). El 360° se abre por ciclo de equipo de 12 o más personas.</label>
     {error && <p role="alert" className={s.bad}>{error}</p>}
     <button className={s.btn} disabled={pending || !organizationId || !name.trim() || !startsOn || !endsOn} type="submit">{pending ? "Creando..." : "Abrir período"}</button>
   </form>;
