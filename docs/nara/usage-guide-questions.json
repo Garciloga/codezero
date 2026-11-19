@@ -660,6 +660,10 @@
     {
       "question": "¿Cómo cambio entre Mi ruta, Cursos y Prácticas en el celular?",
       "guide": "navegar-en-el-celular"
+    },
+    {
+      "question": "¿Dónde veo los planes Garciloga 360° propuestos?",
+      "guide": "facturacion-y-planes"
     }
   ],
   "mustAbstain": [

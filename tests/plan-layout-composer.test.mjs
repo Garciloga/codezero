@@ -213,11 +213,21 @@ test('mobile tabs: unchanged without adaptTabs; adaptTabs only drops, never adds
  assert.match(sh,/adaptiveNavigation&&currentSpace!=='platform'\?/);assert.match(sh,/adaptTabs=\{adaptTabs\}/);
 });
 
-test('company plan page link only for leaders (employees would get 404)',()=>{
- for(const [role,shown] of [['owner',true],['admin',true],['manager',true],['employee',false]])
+test('company plan page link only for owner/admin (others would get 404)',()=>{
+ for(const [role,shown] of [['owner',true],['admin',true],['manager',false],['employee',false]])
   assert.equal(hrefs(composeLayout(AUTH,ctx({plan:'core',role}))).includes(T+'/mi-plan'),shown,role);
 });
 test('evidence document is up to date with the composer',()=>{
  const out=execFileSync(process.execPath,['scripts/plan-layout-evidence.mjs'],{cwd:new URL('..',import.meta.url),encoding:'utf8',stdio:['ignore','pipe','ignore']});
  assert.equal(src('docs/commercial/GARCILOGA_360_BLOQUE1_EVIDENCIA_DISTRIBUCION.md'),out);
+});
+
+import {proposedPlansPreview} from '../lib/plan-layout-preview.ts';
+test('Mi plan: proposed 360 section is off by default, simulation-only and documented for Nara',()=>{
+ assert.equal(proposedPlansPreview({}),false);assert.equal(proposedPlansPreview({GARCILOGA_360_PROPOSAL_PREVIEW:'1'}),true);
+ const page=src('app/teams/[organizationId]/mi-plan/page.tsx');
+ assert.match(page,/proposedPlansPreview\(process\.env\)&&!internal/);
+ assert.match(page,/no disponibles para cobro/);assert.doesNotMatch(page,/checkout\.sessions|stripe\.prices/i);
+ assert.match(page,/Planes Garciloga 360° · propuesta/);
+ assert.match(src('lib/usage-guides/admin.ts'),/«Planes Garciloga 360° · propuesta»/);
 });

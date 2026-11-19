@@ -8,6 +8,9 @@ import {serverReadiness,commercialEnabled} from '../../../../lib/commercial-bill
 import {COMMERCIAL_MATRIX_ROWS,PLAN_ORDER,PLAN_CELL_LABELS,catalogPlanCell,matrixAudit,verifyCompanyPlan} from '../../../../lib/plan-capability-matrix.ts';
 import {type CatalogItem,type BaseKey} from '../../../../lib/commercial-catalog.ts';
 import styles from './mi-plan.module.css';
+import {PROPOSED_PLANS} from '../../../../lib/plan-layout-catalog.ts';
+import {quote} from '../../../../lib/plan-quote.ts';
+import {proposedPlansPreview} from '../../../../lib/plan-layout-preview.ts';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
 import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
 
@@ -71,6 +74,21 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     <p>{audit.exactLinks} vinculadas a un producto comercial de forma estricta; {audit.pendingReconciliation} pendientes de conciliación y {audit.planned} planificadas.</p>
    </article>
   </section>
+  {proposedPlansPreview(process.env)&&!internal&&(()=>{
+   const seats=Math.max(verified.seatLimit??5,5);
+   const mxn=(c:number)=>(c/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
+   return <section className="card" aria-labelledby="propuesta-360">
+    <h2 id="propuesta-360">Planes Garciloga 360° · propuesta</h2>
+    <p><strong>Precios propuestos, no disponibles para cobro.</strong> Tu contrato vigente conserva su precio y derechos; ningún cambio se aplica sin tu consentimiento. Precios en MXN por seat al mes, antes de IVA (16 %). Mínimo 5 seats de pago.</p>
+    <div className={styles.scroller} role="region" tabIndex={0} aria-label="Planes propuestos, desplazable horizontalmente">
+     <table className={styles.matrix}>
+      <caption>Simulación para {seats} seats con facturación anual</caption>
+      <thead><tr><th scope="col">Plan</th><th scope="col">Anual (equivalente mensual)</th><th scope="col">Mensual flexible</th><th scope="col">Total anual con IVA</th></tr></thead>
+      <tbody>{PROPOSED_PLANS.filter(p=>p.audience==='company').map(p=>
+       <tr key={p.key}><th scope="row">{p.name}</th><td>{mxn(p.annualMonthlyEquivalentCents)}</td><td>{mxn(p.monthlyCents)}</td><td>{p.monthlyCents?mxn(quote(p.key,seats,'annual').totalCents):'—'}</td></tr>)}</tbody>
+     </table>
+    </div>
+   </section>;})()}
   {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">
    <h2>¿Qué incluye cada plan?</h2>
