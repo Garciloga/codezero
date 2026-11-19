@@ -82,4 +82,25 @@ do $$ declare v uuid; n int; begin
 set test.uid='20000000-0000-0000-0000-000000000000';
 select pg_temp.expect_error($$select public.perf_360_create_draft_cycle('00000000-0000-0000-0000-00000000000a','x y','2026-11-01','2026-12-31')$$,'PERF360_FORBIDDEN');
 select pg_temp.expect_error($$select * from public.perf_360_roster_candidates('00000000-0000-0000-0000-00000000000a')$$,'PERF360_FORBIDDEN');
+-- T13 included-credit issuance (service role): mapping, idempotence, min 12, package by licensed staff
+reset role; set test.uid='';
+insert into public.organizations(id) values ('00000000-0000-0000-0000-00000000000c');
+insert into public.organization_memberships(organization_id,user_id)
+ select '00000000-0000-0000-0000-00000000000c', ('13000000-0000-0000-0000-'||lpad(g::text,12,'0'))::uuid from generate_series(1,11) g;
+do $$ declare r jsonb; begin
+ r := public.perf_360_issue_included_credits('00000000-0000-0000-0000-00000000000c',2026,'complete');
+ if r->>'reason' <> '360_GROUP_MIN_12' then raise exception 'issued under 12: %', r; end if;
+ insert into public.organization_memberships(organization_id,user_id) values ('00000000-0000-0000-0000-00000000000c','13000000-0000-0000-0000-000000000099'),('00000000-0000-0000-0000-00000000000c','13000000-0000-0000-0000-000000000098');
+ r := public.perf_360_issue_included_credits('00000000-0000-0000-0000-00000000000c',2026,'workforce');
+ if (r->>'issued')::int <> 0 then raise exception 'workforce got 360: %', r; end if;
+ r := public.perf_360_issue_included_credits('00000000-0000-0000-0000-00000000000c',2026,'complete');
+ if (r->>'issued')::int <> 2 or r->>'packageKey' <> 'business' then raise exception 'complete issuance %', r; end if;
+ r := public.perf_360_issue_included_credits('00000000-0000-0000-0000-00000000000c',2026,'complete');
+ if (r->>'issued')::int <> 0 then raise exception 'not idempotent %', r; end if;
+ r := public.perf_360_issue_included_credits('00000000-0000-0000-0000-00000000000c',2027,'people_growth');
+ if (r->>'issued')::int <> 1 then raise exception 'growth issuance %', r; end if;
+ raise notice 'PASS included_issuance'; end $$;
+set role authenticated;
+select pg_temp.expect_error($$select public.perf_360_issue_included_credits('00000000-0000-0000-0000-00000000000c',2028,'complete')$$,'permission denied');
+reset role;
 \echo ALL_PERF360_SQL_TESTS_PASSED

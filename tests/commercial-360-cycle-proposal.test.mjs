@@ -65,3 +65,10 @@ test("non-360 cycles cannot combine peer and direct_report reviews; UI no longer
   const form = readFileSync(new URL("../app/desempeno/cycle-form.tsx", import.meta.url), "utf8");
   assert.equal(form.includes("Permitir evaluación 360°"), false);
 });
+import { REVIEW_360_INCLUDED_BY_LIVE_BUNDLE } from "../lib/commercial-360-cycle-proposal.mjs";
+test("only Complete (2) and People & Growth (1) live bundles include 360 cycles; SQL mirrors it, service role only", () => {
+  assert.deepEqual({ ...REVIEW_360_INCLUDED_BY_LIVE_BUNDLE }, { complete: 2, people_growth: 1 });
+  const sql = readFileSync(new URL("../supabase/migrations/20261119150000_perf_360_included_credit_issuance.sql", import.meta.url), "utf8");
+  assert.ok(sql.includes("when 'complete' then 'complete_included' when 'people_growth' then 'growth_included'"));
+  assert.ok(!/grant execute on function public\.perf_360_issue_included_credits/i.test(sql));
+});

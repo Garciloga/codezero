@@ -13,3 +13,4 @@ export declare const REVIEW_360_INCLUDED_CYCLES_PER_YEAR: Readonly<Record<"free"
 export declare function can360GroupCycleStart(input: {
   evaluatedWithSeat: number; availableCreditCapacities?: number[];
 }): Readonly<{ allowed: boolean; reason: string | null; creditCapacity?: number }>;
+export declare const REVIEW_360_INCLUDED_BY_LIVE_BUNDLE: Readonly<{ complete: 2; people_growth: 1 }>;
