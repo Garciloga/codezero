@@ -27,7 +27,7 @@ Leyenda: **PASS** verificado con evidencia · **NOT RUN** no ejecutado · **PEND
 
 ## Verificación transversal (último commit)
 - `npm test`: 39 fallos, **idénticos a `origin/main`** (0 nuevos). Para lograrlo: tablas nuevas de #742 y 4.1 clasificadas en `lib/data-contract.ts`; conteos/hashes de FAQ actualizados; modelo Nara `ranker-v1` reentrenado offline con el script oficial (27/27 tests neurales, `productionApproved:false`).
-- `tsc --noEmit`: PASS. Build: ver commit.
+- `tsc --noEmit`: PASS. `next build`: PASS (incluye `ƒ /desempeno/360`; secciones de localización generadas con `scripts/localization-sections.mjs` como en `prebuild`). `npm run test:performance`: 5/5 PASS.
 
 ## Decisión pendiente del owner
 Mapeo de planes comerciales ↔ claves internas (`free/starter/pro/enterprise`) para 4.3 (emisión automática de ciclos incluidos Growth 1 / Complete 2).
