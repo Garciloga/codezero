@@ -27,3 +27,12 @@ create table public.perf_review_scores(review_id uuid references public.perf_rev
  weight text not null default 'core', required_level numeric not null default 3, score int);
 create function codezero_private.perf_is_leader(p_org uuid, p_target uuid) returns boolean language sql stable as
  $$ select codezero_private.perf_is_org_admin(p_org) $$;
+-- Screening extras
+alter table public.organizations add column name text default 'Empresa QA';
+alter table public.organization_memberships add column role text default 'member', add column has_screening_seat boolean default false;
+create table public.commercial_modules(key text primary key, product text, kind text, flow text, seat_based boolean,
+ entitlement_keys text[], active boolean default true, catalog_version text);
+create function codezero_private.departure_access_allowed(p_org uuid) returns boolean language sql stable as $$ select true $$;
+create or replace function codezero_private.org_module_access(p_org uuid,p_user uuid,p_mod text) returns boolean language sql stable as
+ $$ select exists(select 1 from public.organization_memberships where organization_id=p_org and user_id=p_user and active
+    and case p_mod when 'screening_background' then has_screening_seat else has_perf_seat end) $$;
