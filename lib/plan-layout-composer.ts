@@ -186,3 +186,17 @@ export function layoutCacheKey(ctx: LayoutContext) {
 }
 export type { LegacyPlanKey };
 export { isLegacyPlanKey };
+
+/** Adaptador al formato del shell actual (SuiteNavGroup). Solo destinos ya presentes en la entrada. */
+export function toSuiteGroups(layout: Layout): SuiteNavGroup[] {
+  return layout.sidebar.map(s => ({ title: s.title.toLocaleUpperCase(layout.locale), items: s.items.map(i => [i.label, i.href, i.icon]) }));
+}
+
+/** Rol de organización (organization_members.role) → rol de distribución. Desconocido ⇒ empleado. */
+export function layoutRoleFor(orgRole: string | null | undefined, hasOrganization: boolean): LayoutRole {
+  if (!hasOrganization) return 'employee';
+  if (orgRole === 'owner' || orgRole === 'admin') return orgRole;
+  if (orgRole === 'manager' || orgRole === 'supervisor') return 'manager';
+  if (orgRole === 'guest') return 'guest';
+  return 'employee';
+}

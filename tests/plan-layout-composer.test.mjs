@@ -137,3 +137,20 @@ test('duplicate charge prevention',()=>{
  assert.deepEqual(duplicateChargeCheck(null,{plan:'growth',billing:'monthly',seats:5,idempotencyKey:'k'},new Set()),{ok:true,change:'new'});
  assert.equal(duplicateChargeCheck(cur,{plan:'growth',billing:'annual',seats:5,idempotencyKey:''},new Set()).ok,false);
 });
+
+import {toSuiteGroups,layoutRoleFor} from '../lib/plan-layout-composer.ts';
+import {readFileSync} from 'node:fs';
+const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('shell adapter keeps legacy destinations (plan=null) and maps roles',()=>{
+ const l=composeLayout(AUTH,ctx({plan:null,role:'owner',proposedPlansActive:false}));
+ const g=toSuiteGroups(l);
+ assert.equal(g[0].title,'INICIO');
+ for(const h of ['/courses','/analytics','/time-off'])assert.ok(g.flatMap(x=>x.items.map(i=>i[1])).includes(h));
+ assert.equal(layoutRoleFor('supervisor',true),'manager');assert.equal(layoutRoleFor('learner',true),'employee');
+ assert.equal(layoutRoleFor(null,false),'employee');assert.equal(layoutRoleFor('owner',true),'owner');
+});
+test('adaptive shell is off unless server env enables them',()=>{
+ assert.match(src('app/layout.tsx'),/adaptiveNavigation=\{process\.env\.GARCILOGA_ADAPTIVE_NAV==='1'\}/);
+ const shell=src('app/components/vivo-shell.tsx');
+ assert.match(shell,/adaptiveNavigation=false/);assert.match(shell,/space==='platform'\?input/);assert.match(shell,/proposedPlansActive:false/);
+});
