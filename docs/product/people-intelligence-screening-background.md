@@ -61,78 +61,40 @@ Estado: diseño e implementación de cimientos en rama de trabajo; no está inte
 - El admin puede conocer el estado de participación pero no identificar la puntuación de un invitado; los agregados requieren al menos tres respuestas.
 - Sin servicios de pago, sin recopilar pruebas personales automáticamente, sin autenticar organismos con credenciales de los usuarios.
 
-## Propuesta de comercialización (18 nov 2026; no aprobada ni activa)
+## Política comercial vigente en BORRADOR · 19 noviembre 2026
 
-Enlaces oficiales de autoservicio para la persona candidata (no scraping, no API):
-- Constancia de antecedentes penales federales: https://constancias.oadprs.gob.mx/ — **sólo puestos y causas legalmente justificadas** conforme al artículo 27 de la Ley Nacional de Ejecución Penal; no exigir como regla general.
+La fuente de verdad de **esta propuesta no aprobada** es [Garciloga 360° — Planes Integrales](../commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md); no otorga entitlements, no crea precios de Stripe ni realiza cambios de contratos.
+
+### Servicios de evaluaciones 360°: paquetes de ciclo completo, mínimo 12
+
+| Paquete | Evaluados por ciclo | Autoservicio (MXN) | Administrado estándar (MXN) |
+| --- | ---: | ---: | ---: |
+| Team | 12 | $2,990 | $4,790 |
+| Business | 21 | $4,790 | $6,290 |
+| Corporate | 45 | $8,990 | $11,990 |
+| Enterprise | 100 | $15,990 | $22,990 |
+
+- **12 evaluados es el mínimo obligatorio para cualquier ciclo 360°**, incluido uno otorgado por Growth/Complete.
+- El tamaño del paquete es un máximo de cobertura y se selecciona según el número de colaboradores a evaluar: 12 → Team; 13–21 → Business; 22–45 → Corporate; 46–100 → Enterprise; más de 100 → paquetes/ciclos múltiples o cotización grupal, nunca compra suelta.
+- Aunque otros módulos empresariales se ofrezcan desde cinco seats, no se podrá iniciar un 360° con menos de 12. Mostrar esa condición antes de contratar; no consumir ciclo incluido si no puede ejecutarse.
+- Los evaluadores internos y los invitados externos **no pagan seats adicionales por contestar**. Se venden **ciclos completos de equipo**, sin SKU de evaluación individual ni cargo por cuestionario.
+- Autoservicio: configuración digital, cuestionarios y reportes agrupados; Administrado: coordinación y lectura grupal estándar sujeto a capacidad operativa. No atribuir consultoría humana ilimitada ni coaching individual.
+- Resultado privado y agregado sin revelar puntuaciones individuales de compañeros/invitados; respetar umbral estadístico y separar organizaciones.
+
+### Cinco módulos conectados y planes
+El paquete empresarial integral contempla Time Off, Time Tracking, Prisma, Evaluaciones 90/180/270/360 y Screening Background, con Academia y analítica según el plan. Free no incluye el conjunto avanzado. Planes de pago Core/Workforce/Growth/Complete con derechos crecientes según la propuesta citada; el precio de **$149/seat** de la hipótesis anterior se retira a favor del borrador de **Complete $59/seat/mes equivalente anual** (mínimo cinco seats empresariales, pero 12 para abrir ciclos 360°). No revocar derechos de contratos anteriores automáticamente.
+
+### Screening Background: software vs servicios profesionales
+Los operadores autorizados usan licencias, los candidatos no consumen seats por dar consentimientos o cargar archivos. Los paquetes profesionales de verificación se cotizan aparte, condicionados a capacidad real y fundamentos legales; no equivalen a búsquedas automáticas de antecedentes.
+
+Enlaces oficiales de autoservicio, sin scraping ni credenciales compartidas:
 - CURP: https://www.gob.mx/curp/
 - Semanas cotizadas IMSS: https://serviciosdigitales.imss.gob.mx/semanascotizadas-web/
-- SEP: https://siurp.sep.gob.mx/mvc/cedulaElectronica
+- Cédula profesional SEP: https://siurp.sep.gob.mx/mvc/cedulaElectronica
+- Constancia de antecedentes penales federales (solo en supuestos legalmente justificados): https://constancias.oadprs.gob.mx/
+- Domicilio declarado: acceso a enlace de Google Maps generado a partir de ubicación facilitada voluntariamente; no usar cartografía para inferir confiabilidad del candidato.
 
-### SKUs propuestos
-- `people_evaluations`: licencia por **persona evaluada**; evaluadores peers/managers y externos no añaden seats sólo por contestar.
-- `screening_background`: licencia por **operador autorizado** (reclutador/RH); candidatos y verificadores externos por invitación no consumen seats.
-- El contrato de cada empresa lleva `included_seats`, `purchased_seats`, `granted_capabilities`, `valid_until`, `source` y `billing_interval`; un mismo sujeto no se factura dos veces por capacidades incluidas.
-- No existe acceso incluido en Free; para compra de módulos se requiere organización con plan pago válido.
-
-### Inclusión por plan (propuesta, no derechos activos)
-| Plan actual | People Evaluations | Screening Background |
-| --- | --- | --- |
-| Free | Excluido | Excluido |
-| Starter / Essential empresarial | 90° y reportes sencillos | Expediente + identidad/CURP y referencias aportadas |
-| Pro / Growth empresarial | 180° y feedback interno, ciclos | Checklist ampliado, documentos y seguimiento |
-| Enterprise Base | 360° interno, reportes y planes | Flujo completo de verificación manual |
-| Enterprise bundles People & Growth / Business 360 / Complete | 360° con externos + informes avanzados | Flujo completo con permisos, auditoría y conexiones oficiales de autoservicio |
-
-Starter/Pro individuales no adquieren gestión empresarial sin org y asiento empresarial habilitado.
-La inclusión de cada plan debe estar ligada a licencias de sujetos/revisores, nunca a un `entitlement` global e ilimitado.
-Módulos avanzados disponibles por separado para ampliar seats o funciones sin subir de plan; cotizar sólo el diferencial de capacidad no incluida.
-
-### Estructura comercial revisada · 19 noviembre 2026 (borrador, sin aprobación ni cobros)
-**Distinguir entre licencias de software y servicio profesional administrado.**
-
-Licencias de software propuestas para empresas con plan pagado, sin duplicar derechos ya incluidos:
-- `people_evaluations` avanzado: $29 MXN / seat elegible / mes equivalente.
-- `screening_background` avanzado: $39 MXN / seat operador autorizado / mes equivalente.
-- `people_trust_bundle`: $59 MXN / seat elegible a ambos / mes equivalente.
-- Incluir funcionalidades según el plan pagado del cliente; sólo cobrar un diferencial por capacidad o seats no cubiertos. El límite comercial de $80 MXN/seat/mes equivalente anual del catálogo Enterprise Modular no aplica a servicios profesionales por evento.
-- En ningún caso crear o aumentar cobros, alterar catálogo Stripe, licencias, contratos, descuentos, ni precios Live sin aprobación y validación.
-
-**Evaluación 360° administrada: exclusivamente por paquetes de ciclo completo.**
-No vender evaluaciones individuales ni facturar por cuestionario o por evaluador. Un ciclo 360° es una sola evaluación integral por empleado (autoevaluación, líder, peers, reportes e invitados externos autorizados según configuración). Cada persona evaluadora responde por separado para conservar confidencialidad, pero el cliente recibe un resultado 360° consolidado con umbral mínimo de privacidad. El paquete incluye configuración, coordinación, seguimiento, informe y revisión humana, sujeto a capacidad de entrega profesional.
-
-| Paquete administrado | Colaboradores evaluados por un ciclo | Precio total propuesto MXN |
-| --- | ---: | ---: |
-| 360° Team | 5 | $4,900 |
-| 360° Business | 15 | $12,900 |
-| 360° Corporate | 30 | $23,900 |
-| 360° Enterprise | 60 | $39,900 |
-
-Precios antes de impuestos y sujetos a aprobación. No existe SKU para compra individual de 360° ni cargo por invitar evaluadores externos. Reportes de cohortes pequeñas no revelan valoraciones individuales, aplicando umbral de anonimato.
-
-**Screening Background profesional por candidato** (distinto del software): Esencial $1,490; Integral $2,490; Ejecutivo $3,990 MXN por candidato, antes de impuestos, sólo si existe capacidad real del servicio y fundamento legal y consentimiento para cada verificación. Screening puede venderse como servicio o volumen contractual separado; no confundir con seats del operador.
-
-- Contratación empresarial mínimo 5 seats cuando aplique al plan y anualidad de software; paquetes administrados son por ciclo.
-- No alterar contratos heredados, condiciones ni descuentos sin aprobación explícita del propietario.
-- Antes de activar Stripe: certificar funcionalidad, entitlements por seat, términos, límites de uso, proveedor humano y costes externos.
-
-## Ampliación de paquete completo · 19 noviembre 2026 (PROPUESTA, no activo)
-
-**Garciloga People & Operations Complete** debe incluir en el mismo contrato empresarial de pago:
-1. **Time Off**: políticas de vacaciones, permisos/ausencias, gestión de incapacidades, saldos y aprobaciones según políticas existentes (no altera derechos laborales ni módulos Gratis básicos).
-2. **Time Tracking**: Clock In/Out, horarios, horas extra, reglas y alertas, Presence Shield GPS + QR dinámico cuando está configurado y permitido.
-3. **Prisma**: escenarios, simulaciones, decisiones, evidencia y desarrollo de competencias conforme a las funciones realmente habilitadas.
-4. **People Intelligence 90/180/270/360**: campañas, rúbricas, invitados externos autorizados, reportes agregados y planes de desarrollo, con reserva de confidencialidad.
-5. **Screening Background**: expediente, consentimientos, comprobaciones manuales y referencias; verificaciones profesionalizadas por candidato facturadas como servicio aparte.
-
-### Precio y modelo comercial propuesto (NO APROBADO)
-- Nueva categoría de software empresarial `people_operations_complete`: **$149 MXN por seat al mes equivalente, con cobro anual**, mínimo **5 seats**, antes de impuestos. 5 seats = $8,940 MXN/año; 10 seats = $17,880 MXN/año.
-- Esta categoría supera expresamente la referencia anterior de $80 MXN/seat/mes del catálogo Enterprise Modular. **No** incorporar a los SKUs existentes ni eludir ese techo sin aprobación explícita del propietario y revisión de contratos.
-- Evitar facturación duplicada si el cliente ya paga módulos de Time Off, Time Tracking, Prisma o People/Screening. El nuevo paquete sustituye o acredita acceso ya contratado según las reglas aprobadas.
-- Licencias empresariales con separación por organización y aplicación de permisos por rol. Free **no** incluye el paquete avanzado; preservar cualquier Clock In/Time Off básico previamente concedido sin retirar derechos ni cobro retroactivo.
-- **Evaluaciones 360°:** el software habilita la creación de ciclos para grupos; la modalidad profesional administrada se comercializa **exclusivamente por paquete de ciclo completo** (Team 5, Business 15, Corporate 30, Enterprise 60), **nunca** evaluaciones individuales, ni por formulario de evaluador externo. Si un contrato dice que incluye ciclos administrados, especificar cantidad por año y colaboradores cubiertos.
-- **Screening profesional**: Esencial / Integral / Ejecutivo se factura por candidato sólo si se ejecutan servicios reales, con consentimiento y condiciones legales; nunca afirmar que la suscripción de software incluye verificaciones oficiales externas automáticas o gratuitas.
-- Integración analítica: competencias de Prisma → plan de desarrollo 360° cuando el empleado y empleador tienen permisos. Datos de Time Off/Time Tracking **no** se traducen automáticamente a una puntuación de desempeño ni se revelan a evaluadores externos.
-- Propuesta por aprobar: arquitectura y empaquetado, no precio Live, ni aplicación de SQL ni activación.
-
-> **Actualización comercial 19-nov-2026:** las propuestas previas de $149/seat de People & Operations, $29/$39/$59 de módulos y las tarifas anteriores de ciclos 360° quedan **superadas** por el rediseño de toda la suite en [docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md](../commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md). Este enlace es solo un borrador comercial, no altera precios Live, entitlements ni clientes. La política permanente es: 360° nunca individual, solo ciclo de equipo en paquete; servicios externos profesionales se cobran aparte y se habilitan solo cuando sea posible entregarlos.
+### Reglas operativas de comercialización
+- Propuesta aún no certificada: no cambiar Stripe Live/Test, precios, descuentos, entitlements, SQL remoto ni contratos por modificar esta documentación.
+- No duplicar cobros por funcionalidades ya incluidas en plan o por ciclos completos ya contemplados en un contrato.
+- Revisar costos y capacidad humana antes de publicar servicios profesionales; requerir aprobación explícita del propietario para venta.
