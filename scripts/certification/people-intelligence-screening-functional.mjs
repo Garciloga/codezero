@@ -26,15 +26,16 @@ export default async function (db) {
   const [orgA, orgB, orgC] = [11, 22, 33].map(U);
   for (const u of [adminA, empA, subjA, adminB, empB, adminC]) {
     await su(`insert into auth.users(id,email) values($1,$2)`, [u, u.slice(-3) + '@test.invalid']);
-    await su(`insert into public.profiles(id,email,role) values($1,$2,'user') on conflict (id) do nothing`, [u, u.slice(-3) + '@test.invalid']);
+    await su(`insert into public.profiles(id,email,role,status) values($1,$2,'user','active') on conflict (id) do update set status='active'`, [u, u.slice(-3) + '@test.invalid']);
   }
   for (const [o, n] of [[orgA, 'Org A'], [orgB, 'Org B'], [orgC, 'Org C']])
     await su(`insert into public.organizations(id,name) values($1,$2)`, [o, n]);
   for (const [o, plan, u] of [[orgA, 'enterprise', adminA], [orgB, 'enterprise', adminB], [orgC, 'starter', adminC]])
     await su(`insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by) values($1::uuid,'TEST-'||$1::text,50,$2,now()+interval '1 year',true,$3) on conflict (organization_id) do update set active=true`, [o, plan, u]);
-  const mem = [[orgA, adminA, 'admin'], [orgA, empA, 'learner'], [orgA, subjA, 'learner'], [orgB, adminB, 'admin'], [orgB, empB, 'learner'], [orgC, adminC, 'admin']];
+  const mem = [[orgA, adminA, 'owner'], [orgA, empA, 'learner'], [orgA, subjA, 'learner'], [orgB, adminB, 'owner'], [orgB, empB, 'learner'], [orgC, adminC, 'owner']];
   for (const [o, u, r] of mem)
     await su(`insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,$3,$4,true)`, [o, u, 'Persona ' + u.slice(-3), r]);
+  for (const o of [orgA, orgB, orgC]) await su(`select public.rebuild_organization_access($1)`, [o]);
   // Org C: performance module not contracted (fail-closed check).
   await su(`update public.organization_module_entitlements set active=false where organization_id=$1 and entitlement_key='performance_reviews'`, [orgC]);
 
@@ -195,6 +196,21 @@ export default async function (db) {
     const c4 = await createCase(adminA); assert.equal((await consent(c4.consentToken, 'decline'))[0].ok, true);
     assert.equal((await su(`select status from public.screening_cases where id=$1`, [c4.caseId]))[0].status, 'cancelled');
   });
+
+  // Direct reads issued by the new screens (app/desempeno/externos, app/screening) under RLS.
+  const reads = {
+    members: [`select user_id from public.organization_memberships where organization_id=$1 and active`, [orgA]],
+    organizations: [`select id from public.organizations where id=$1`, [orgA]],
+    cycles: [`select id from public.perf_review_cycles where organization_id=$1`, [orgA]],
+    invitations: [`select id from public.perf_external_invitations where cycle_id=$1`, [cycleA]],
+    cases: [`select id from public.screening_cases where organization_id=$1`, [orgA]],
+    audit: [`select id from public.screening_audit_events where organization_id=$1`, [orgA]],
+  };
+  for (const [k, [sql, a]] of Object.entries(reads))
+    await T(`screen read ${k}: admin A sees rows, admin B (other org) sees none`, async () => {
+      assert.ok((await as('authenticated', adminA, sql, a)).length > 0);
+      assert.equal((await as('authenticated', adminB, sql, a)).length, 0);
+    });
 
   for (const [s, n] of results) console.log(s, n);
   console.log(`FUNCTIONAL pass=${pass} fail=${fail}`);

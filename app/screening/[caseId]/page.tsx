@@ -1,0 +1,76 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { localeContext } from "../../../lib/localization/server";
+import { peopleText } from "../../../lib/people-intelligence/i18n";
+import { SCREENING_CHECK_TYPES, UUID_RE } from "../../../lib/screening/feature";
+import { CASE_STATUS_LABEL, CHECK_LABEL, CONSENT_LABEL, SOURCE_LABEL, STATE_LABEL } from "../../../lib/screening/labels";
+import { createServerSupabase } from "../../../lib/supabase-server";
+import { CheckEditor } from "./check-editor";
+import { FinalizeButton } from "./finalize-button";
+import s from "../../desempeno/desempeno.module.css";
+
+export default async function ScreeningCasePage({ params }: { params: Promise<{ caseId: string }> }) {
+  const { caseId } = await params;
+  if (!UUID_RE.test(caseId ?? "")) notFound();
+  const { locale } = await localeContext();
+  const t = (v: string) => peopleText(locale, v);
+  const supabase = await createServerSupabase();
+  // RLS returns nothing for other organizations or non-admins: same 404 either way.
+  const { data: c } = await supabase.from("screening_cases")
+    .select("id,candidate_name,candidate_email,role_name,status,consent_state,consent_granted_at,consent_withdrawn_at,consent_link_expires_at,reviewed_at")
+    .eq("id", caseId).maybeSingle();
+  if (!c) notFound();
+  const [{ data: checks }, { data: events }] = await Promise.all([
+    supabase.from("screening_checks").select("check_type,state,evidence_source,evidence_summary,checked_at").eq("case_id", caseId),
+    supabase.from("screening_audit_events").select("id,event_kind,actor_kind,check_type,summary,occurred_at").eq("case_id", caseId).order("occurred_at", { ascending: false }).limit(50),
+  ]);
+  const editable = c.consent_state === "granted" && (c.status === "in_review" || c.status === "needs_clarification");
+  const fmt = (d: string) => new Date(d).toLocaleString(locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : locale === "fr" ? "fr-FR" : "es-MX", { dateStyle: "medium", timeStyle: "short" });
+  const ordered = SCREENING_CHECK_TYPES.map(type => checks?.find(k => k.check_type === type)).filter(Boolean) as NonNullable<typeof checks>;
+  const EVENT: Record<string, string> = { case_created: "Caso creado", consent_granted: "Consentimiento otorgado", consent_declined: "Consentimiento rechazado", consent_withdrawn: "Consentimiento retirado", check_updated: "Control actualizado", review_finalized: "Revisión cerrada" };
+
+  return (
+    <main className={s.page}>
+      <header className={s.hero}>
+        <p className={s.eyebrow}>{t("Verificación de antecedentes")}</p>
+        <header className="gx-heading"><h1>{c.candidate_name}</h1></header>
+        <p className={s.lead}>{c.role_name} · {c.candidate_email}</p>
+        <p className={s.rowActions}>
+          <span className={s.badge}>{t(CASE_STATUS_LABEL[c.status] ?? c.status)}</span>
+          <span className={s.muted}>{t("Consentimiento")}: {t(CONSENT_LABEL[c.consent_state] ?? c.consent_state)}</span>
+        </p>
+        <p><Link className={s.link} href="/screening">{t("← Volver a casos")}</Link></p>
+      </header>
+
+      {c.consent_state === "pending" && <p className={s.callout}>{t("Esperando el consentimiento de la persona candidata. No inicies ninguna verificación antes de recibirlo.")}</p>}
+      {(c.consent_state === "withdrawn" || c.consent_state === "declined") && <p className={s.callout} role="status">{t("La persona candidata no autorizó o retiró su consentimiento: el caso está cancelado y no admite más verificaciones.")}</p>}
+
+      <section className={s.panel}>
+        <h2>{t("Controles")}</h2>
+        <ul className={s.list}>
+          {ordered.map(k => (
+            <li key={k.check_type}>
+              <div>
+                <p className={s.name}>{t(CHECK_LABEL[k.check_type] ?? k.check_type)}</p>
+                <p className={s.muted}>{t(STATE_LABEL[k.state] ?? k.state)}{k.evidence_source ? ` · ${t(SOURCE_LABEL[k.evidence_source] ?? k.evidence_source)}` : ""}{k.evidence_summary ? ` · ${k.evidence_summary}` : ""}</p>
+              </div>
+              {editable && <CheckEditor caseId={c.id} type={k.check_type} state={k.state} source={k.evidence_source ?? ""} summary={k.evidence_summary ?? ""} />}
+            </li>
+          ))}
+        </ul>
+        {editable && <div className={s.actions}><FinalizeButton caseId={c.id} /></div>}
+      </section>
+
+      <section className={s.panel}>
+        <h2>{t("Bitácora")}</h2>
+        <p className={s.muted}>{t("Registro permanente; nadie puede editarlo ni borrarlo.")}</p>
+        <ul className={s.list}>
+          {(events ?? []).map(e => (
+            <li key={e.id}><span>{t(EVENT[e.event_kind] ?? e.event_kind)}{e.check_type ? ` · ${t(CHECK_LABEL[e.check_type] ?? e.check_type)}` : ""}{e.summary ? ` → ${t(STATE_LABEL[e.summary] ?? e.summary)}` : ""}</span>
+              <span className={s.muted}>{e.actor_kind === "candidate" ? t("Persona candidata") : t("Revisor")} · {fmt(e.occurred_at)}</span></li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
+}

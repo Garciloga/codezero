@@ -10,7 +10,7 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 | PR #742 es draft | Sigue en draft; `mergeable_state: unstable` (sin conflictos, checks en rojo) | GitHub API |
 | CI / Security / Release Certification en failure | **La causa no se puede determinar a partir de los logs**: cada job termina en 2–4 s, `output` está vacío y la descarga de logs devuelve HTTP 404. Lo mismo ocurre en `main` (`c647e53`, runs 44411914058/44411914044) y en el `Production smoke` programado. Los runs de Dependabot sí completan. **Confirmado vía API:** el job `build` (135419983559) tiene `runner_id: 0`, `runner_name` vacío y no tiene pasos; el uso del run 44483138285 es de **0 ms facturables** en sus 4 jobs. GitHub nunca asignó un runner, así que el código no se ejecutó. La causa probable es el límite de gasto o la facturación de Actions de la cuenta (lo revisa el propietario en Settings → Billing); el código no la explica. | check runs 135419983559, 135419983009, … |
 | Migraciones sin validación funcional | **Validadas en una base desechable** (PGlite, cadena completa de 410 migraciones + 34 pruebas funcionales). Se encontró y corrigió 1 defecto bloqueante. | §4 |
-| Pantallas de Evaluaciones externas y Screening incompletas | **Siguen sin existir.** El PR no agrega rutas `app/`, menú, UI, portal de invitado, correo ni Storage. | `git diff --stat main...6c5c581` (7 archivos: 2 SQL, 1 lib, 2 tests, 2 docs) |
+| Pantallas de Evaluaciones externas y Screening incompletas | **Construidas en esta rama** detrás de banderas apagadas por defecto (`GARCILOGA_PERF_EXTERNAL_FEEDBACK`, `GARCILOGA_SCREENING_BACKGROUND`): `/desempeno/externos`, `/retro/[token]`, `/screening`, `/screening/[caseId]`, `/consentimiento/[token]`. Sin envío de correo (el admin copia el enlace de un solo uso), sin Storage y sin cobro | §3, §4.2 |
 
 ## 1. Pruebas ejecutadas
 
@@ -18,8 +18,9 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 |---|---|---|
 | Tests del PR (`commercial-360-cycle-proposal`, `people-intelligence-screening-foundation`) en `6c5c581` | **FAIL 1/8** | Los documentos no contenían los nombres «Team 12…Enterprise 100». Corregido → PASS |
 | `npm test` completo en `6c5c581` | 6619 PASS / **41 FAIL** / 4 skipped | 39 fallos también ocurren en `main` (preexistentes: navegación, i18n en/pt/fr, menú móvil F3, índices FK, etc.). **2 los introduce el PR**: el test de documentos y `data-contract` (5 tablas sin clasificar). Ambos se corrigieron en esta rama → 21/21 PASS en los archivos afectados |
-| TypeScript `tsc --noEmit` (`6c5c581`, heap de 8 GB) | **PASS** (0 errores) | Con el heap por defecto aborta por falta de memoria (exit 134) |
-| `next build` | **NOT RUN** | El `prebuild` encadena suites que ya fallan en `main`; un build no equivale a certificación |
+| `npm test` completo en esta rama (con pantallas y correcciones) | 6627 PASS / **39 FAIL** / 4 skipped | Los 39 fallos son idénticos a los de `main`: **0 regresiones nuevas** |
+| TypeScript `tsc --noEmit` (`6c5c581` y esta rama con pantallas, heap de 8 GB) | **PASS** (0 errores) | Con el heap por defecto aborta por falta de memoria (exit 134) |
+| `next build` (directo, sin `prebuild`) | **Compila; termina en FAIL** | Las 5 rutas nuevas aparecen en el manifiesto de build. El build lo aborta Next.js con `SecurityFatalError`: **next 16.4.3 tiene una vulnerabilidad conocida** (ajeno a este trabajo; el PR de Dependabot #654 actualiza `next`). Antes hay que generar `scripts/localization-sections.mjs` (lo hace el `prebuild`) |
 | Reproducción de la cadena de migraciones (PGlite, desechable) | **405/410 aplicadas** | §4.1 |
 | Funcionales SQL de PR #742 (`scripts/certification/people-intelligence-screening-functional.mjs`) | `6c5c581`: 33 PASS / **1 FAIL** · con correcciones: **35/35 PASS** | §4.2 |
 | Checks de BD existentes (PGlite): workspace, people-development, academy-assignments, learning-ecosystem, time-tracking, commercial-modules, company-teams, talent-foundation, talent-candidate, business-ops | **PASS** (10/10) | `scripts/*-db-check.mjs` |
@@ -49,9 +50,9 @@ Escala: COMPLETO = funcionalidad + evidencia ejecutada · PARCIAL = existe con e
 
 | Módulo | Estado | Implementado | Evidencia ejecutada | Pendiente |
 |---|---|---|---|---|
-| Evaluaciones externas 90/180/270/360 (BD) | **PARCIAL** | `review_mode`, invitaciones con token SHA-256, expiración, revocación, un solo envío, resumen con k≥3 | 20 pruebas SQL PASS (aislamiento entre organizaciones, fail-closed sin contrato, anon sin acceso a tablas, nadie lee respuestas individuales, revocación, expiración, ciclo cerrado) | UI, portal de invitado, envío de correo, guía Nara |
+| Evaluaciones externas 90/180/270/360 | **PARCIAL** | BD: `review_mode`, invitaciones con token SHA-256, expiración, revocación, un solo envío, resumen con k≥3 solo con el ciclo cerrado. UI: panel de administración e invitado público (noindex, sin Referer) | 20 pruebas SQL + 6 lecturas de pantalla bajo RLS PASS; test de UI (traducciones, banderas, RPC↔firma SQL, doble clic) PASS; TypeScript PASS | Revisión visual/manual NOT RUN (no hay Supabase de pruebas en el entorno); correo; guía Nara al activarlo |
 | Evaluaciones 360 — precios (Cert. 3) | **PARCIAL** | `quote360GroupCycle` (borrador, `grantsEntitlements:false`) | 11→rechazado · 12→Team · 13/21→Business · 22/45→Corporate · 46/100→Enterprise · 101→varios ciclos · individual→rechazado (PASS) | Aprobación del catálogo; **«ciclo incluido en Growth/Complete sin doble cobro» NO implementado** (la función lo excluye de forma explícita) |
-| Screening Background (BD) | **PARCIAL** | Casos, 12 controles, consentimiento por token, rechazo/retiro, auditoría append-only, finalización humana | 14 pruebas SQL PASS (RLS, sin verificación sin consentimiento, `verified` exige fuente y resumen, auditoría de solo lectura, retiro de consentimiento) | UI, Storage privado/descargas (no existe), roles RH delegados, D8, revisión legal MX |
+| Screening Background | **PARCIAL** | BD: casos, 12 controles, consentimiento por token, rechazo/retiro (también tras vencer el enlace), auditoría append-only, finalización humana. UI: casos, detalle con controles y bitácora, consentimiento público | 15 pruebas SQL + lecturas de pantalla bajo RLS PASS; test de UI PASS | Storage privado/descargas (no existe), roles RH delegados, D8, revisión legal MX, revisión visual NOT RUN |
 | Planes y navegación (Cert. 1) | **BLOQUEADO** | Matriz de capacidades existente (`lib/plan-capability-matrix.ts`) | Fail-closed de módulo por contrato (org C) PASS en SQL | Los 8 planes pedidos no existen (D10); la matriz de roles×orgs×seats×contratos no está certificada; 3 fallos preexistentes de navegación en `npm test` |
 | Time Off | **PARCIAL** | Existente en `main` (PR #604/#600 en draft) | `leave*` 96/96 PASS | BD/RLS de `leave_pto_*` dentro de la cadena completa sin pruebas funcionales específicas |
 | Time Tracking | **PARCIAL** | Existente en `main` | `time-tracking-db-check` PASS (RLS, append-only, periodo cerrado) | Geocerca/QR/offline sin evidencia ejecutada |
@@ -60,7 +61,7 @@ Escala: COMPLETO = funcionalidad + evidencia ejecutada · PARCIAL = existe con e
 | Talent y separación de servicios | **PARCIAL** | Existente | `talent-foundation`, `talent-candidate` PASS | La separación SaaS/servicio humano en cobro no está verificada con Stripe Test |
 | Harkat / Nara | **PARCIAL** | Existente | Las pruebas de guías Nara pasan; el PR no agrega rutas, así que no requiere guía nueva | Cuando se agreguen pantallas de Evaluaciones externas y Screening, cada una necesita su guía en `lib/usage-guides/` (AGENTS.md) |
 | Precios y Stripe (Cert. 5) | **BLOQUEADO** | Solo borradores | Ninguna | Aprobación expresa del catálogo; catálogo Stripe Test; checkout, webhook, seats, prorrateo, idempotencia: todo NOT RUN. **Stripe Live: sin cambios** |
-| Experiencia (Cert. 6) | **BLOQUEADO para PR #742** | No hay pantallas nuevas | — | Full HD, Android, claro/oscuro, accesibilidad y 4 idiomas: NOT RUN. `main` tiene fallos i18n preexistentes en en/pt/fr |
+| Experiencia (Cert. 6) | **PARCIAL** | Pantallas nuevas en ES/EN/PT/FR (178 cadenas traducidas, verificadas por test), botones de una sola interacción, estados vacíos, de error y de enlace vencido, reutilizando el CSS existente con tokens claro/oscuro | Tests estáticos PASS | Full HD/Android/contraste/accesibilidad con lector de pantalla: NOT RUN (no hay revisión visual ni E2E, por instrucción). `main` tiene fallos i18n preexistentes en en/pt/fr |
 
 ## 4. Base de datos
 
@@ -69,12 +70,12 @@ Escala: COMPLETO = funcionalidad + evidencia ejecutada · PARCIAL = existe con e
 - Las 2 migraciones del PR aplican limpias al final de la cadena. Solo están escritas: **no se ejecutaron en producción**.
 - Funciones SECURITY DEFINER del PR: todas con `search_path=''` y `revoke … from public,anon,authenticated` antes del grant explícito. PASS.
 
-### 4.2 Funcionales SQL (35/35 con correcciones D1, D7 y D9)
+### 4.2 Funcionales SQL (41/41: correcciones D1, D7, D9 + lecturas de las pantallas)
 Cubren: tokens caducados, usados y revocados; acceso cruzado entre organizaciones A y B; empleado frente a administrador; anon frente a authenticated; umbral mínimo de 3 respuestas; inmutabilidad de la auditoría; consentimiento (otorgar, rechazar, retirar) y sondas de riesgo (D7–D9).
 
 ## 5. Porcentaje global verificable
 
-De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experiencia): **0 COMPLETAS, 9 PARCIALES, 3 BLOQUEADAS**. Cobertura verificable aproximada: **~35 %**. No es certificación integral. Que el build o el typecheck pasen no equivale a certificar.
+De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experiencia): **0 COMPLETAS, 10 PARCIALES, 2 BLOQUEADAS** (planes y Stripe). Cobertura verificable aproximada: **~40 %**. No es certificación integral. Que el build o el typecheck pasen no equivale a certificar.
 
 ## 6. Conclusión
 
@@ -84,7 +85,8 @@ De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experie
 1. CI que no ejecuta jobs (causa sin confirmar; revisar Actions/billing de la cuenta).
 2. D5–D6: la base no se puede reconstruir desde cero (afecta a la recuperación ante desastres y a las bases de prueba).
 3. D8: retención y supresión de la evidencia de Screening tras el retiro del consentimiento (decisión legal).
-4. Las UI de Evaluaciones externas y Screening no existen.
+4. `next` 16.4.3 con vulnerabilidad conocida: el build de producción no termina hasta actualizarlo (PR #654).
+5. Revisión visual/manual de las pantallas nuevas con un Supabase de pruebas.
 
 **Decisiones del propietario para comercializar:**
 1. Aprobar o ajustar el catálogo (Core/Workforce/Growth/Complete, Aprende/Profesional) y su modelo de datos, que hoy no existe (D10).
