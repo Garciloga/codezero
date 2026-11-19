@@ -27,7 +27,7 @@ Leyenda: **PASS** verificado con evidencia · **NOT RUN** no ejecutado · **PEND
 
 ## Verificación transversal (último commit)
 - `npm test`: 39 fallos, **idénticos a `origin/main`** (0 nuevos). Para lograrlo: tablas nuevas de #742 y 4.1 clasificadas en `lib/data-contract.ts`; conteos/hashes de FAQ actualizados; modelo Nara `ranker-v1` reentrenado offline con el script oficial (27/27 tests neurales, `productionApproved:false`).
-- `tsc --noEmit`: PASS (commit 4.4). `next build` en 4.4: compila y genera todas las rutas (incluye `ƒ /desempeno/360`) pero sale con código 1 por `SecurityFatalError`: Next.js 16.4.3 tiene un aviso de seguridad publicado; actualizar Next queda fuera de este bloque. En 4.2 el build salió con 0 (incluye `ƒ /desempeno/360`; secciones de localización generadas con `scripts/localization-sections.mjs` como en `prebuild`). `npm run test:performance`: 5/5 PASS.
+- `tsc --noEmit`: PASS (commit 4.4). `next build` en 4.4: compila y genera todas las rutas (incluye `ƒ /desempeno/360`) y salía con código 1 por `SecurityFatalError` (Next.js 16.4.3, GHSA-mfr8-8qww-v76h y GHSA-vc7v-qv4w-wrv8). Actualizado a 16.4.6: build PASS (código 0), `npm audit` sin vulnerabilidad en `next`, tsc PASS, `npm test` sin fallos nuevos. En 4.2 el build salió con 0 (incluye `ƒ /desempeno/360`; secciones de localización generadas con `scripts/localization-sections.mjs` como en `prebuild`). `npm run test:performance`: 5/5 PASS.
 
 ## Decisión de mapeo (delegada por el owner el 2026-11-19)
 El catálogo vivo no tiene Core/Workforce/Growth/Complete (eso es la propuesta 19/29/45/59, aún sin código). Se mapean los bundles vivos:
