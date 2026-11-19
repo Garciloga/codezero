@@ -1,0 +1,197 @@
+// Functional SQL certification for PR #742 migrations, run after the full migration chain
+// on a disposable PGlite database. Never touches production.
+import assert from 'node:assert/strict';
+let pass = 0, fail = 0; const results = [];
+const U = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+export default async function (db) {
+  const T = async (name, fn) => {
+    try { await fn(); pass++; results.push(['PASS', name]); }
+    catch (e) { fail++; results.push(['FAIL', name + ' :: ' + String(e.message).slice(0, 200)]); }
+  };
+  const as = async (role, uid, sql, args = []) => {
+    await db.exec('begin');
+    try {
+      await db.query(`select set_config('request.jwt.claim.sub',$1,true)`, [uid ?? '']);
+      await db.exec(`set local role ${role}`);
+      const r = await db.query(sql, args); await db.exec('commit'); return r.rows;
+    } catch (e) { await db.exec('rollback'); throw e; }
+  };
+  const rejects = async (p, re) => {
+    let err; try { await p; } catch (e) { err = e; }
+    assert.ok(err, 'expected failure'); if (re) assert.match(String(err.message), re);
+  };
+  const su = (sql, args = []) => db.query(sql, args).then(r => r.rows);
+
+  const [adminA, empA, subjA, adminB, empB, adminC] = [101, 102, 103, 201, 202, 301].map(U);
+  const [orgA, orgB, orgC] = [11, 22, 33].map(U);
+  for (const u of [adminA, empA, subjA, adminB, empB, adminC]) {
+    await su(`insert into auth.users(id,email) values($1,$2)`, [u, u.slice(-3) + '@test.invalid']);
+    await su(`insert into public.profiles(id,email,role) values($1,$2,'user') on conflict (id) do nothing`, [u, u.slice(-3) + '@test.invalid']);
+  }
+  for (const [o, n] of [[orgA, 'Org A'], [orgB, 'Org B'], [orgC, 'Org C']])
+    await su(`insert into public.organizations(id,name) values($1,$2)`, [o, n]);
+  for (const [o, plan, u] of [[orgA, 'enterprise', adminA], [orgB, 'enterprise', adminB], [orgC, 'starter', adminC]])
+    await su(`insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by) values($1::uuid,'TEST-'||$1::text,50,$2,now()+interval '1 year',true,$3) on conflict (organization_id) do update set active=true`, [o, plan, u]);
+  const mem = [[orgA, adminA, 'admin'], [orgA, empA, 'learner'], [orgA, subjA, 'learner'], [orgB, adminB, 'admin'], [orgB, empB, 'learner'], [orgC, adminC, 'admin']];
+  for (const [o, u, r] of mem)
+    await su(`insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,$3,$4,true)`, [o, u, 'Persona ' + u.slice(-3), r]);
+  // Org C: performance module not contracted (fail-closed check).
+  await su(`update public.organization_module_entitlements set active=false where organization_id=$1 and entitlement_key='performance_reviews'`, [orgC]);
+
+  const [{ id: cycleA }] = await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,'Ciclo 360 A',current_date-1,current_date+10,'open',$2,'360') returning id`, [orgA, adminA]);
+  const [{ id: cycleC }] = await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by) values($1,'Ciclo C',current_date-1,current_date+10,'open',$2) returning id`, [orgC, adminC]);
+
+  await T('perf access: admin A has performance_reviews; org C fails closed', async () => {
+    assert.equal((await as('authenticated', adminA, `select public.has_module_access($1,'performance_reviews') ok`, [orgA]))[0].ok, true);
+    assert.equal((await as('authenticated', adminC, `select public.has_module_access($1,'performance_reviews') ok`, [orgC]))[0].ok, false);
+  });
+  await T('review_mode default custom and rejects unknown mode', async () => {
+    assert.equal((await su(`select review_mode from public.perf_review_cycles where id=$1`, [cycleC]))[0].review_mode, 'custom');
+    await rejects(su(`update public.perf_review_cycles set review_mode='45' where id=$1`, [cycleC]), /check/i);
+  });
+
+  const invite = (uid, cycle, subject, email) => as('authenticated', uid, `select public.perf_external_invite_create($1,$2,$3,'client',7) r`, [cycle, subject, email]).then(r => r[0].r);
+  const tokens = [];
+  await T('admin A creates guest invitation; DB stores only SHA-256', async () => {
+    const r = await invite(adminA, cycleA, subjA, 'Cliente1@Example.com');
+    assert.match(r.token, /^[a-f0-9]{64}$/); tokens.push(r.token);
+    const [row] = await su(`select token_sha256,guest_email from public.perf_external_invitations where id=$1`, [r.invitationId]);
+    assert.notEqual(row.token_sha256, r.token); assert.equal(row.guest_email, 'cliente1@example.com');
+  });
+  await T('employee cannot create invitation (FEEDBACK_FORBIDDEN)', () => rejects(invite(empA, cycleA, subjA, 'x@example.com'), /FEEDBACK_FORBIDDEN/));
+  await T('org B admin cannot invite on org A cycle (cross-tenant)', () => rejects(invite(adminB, cycleA, subjA, 'y@example.com'), /FEEDBACK_FORBIDDEN/));
+  await T('org C without contract cannot invite (fail-closed)', () => rejects(invite(adminC, cycleC, adminC, 'z@example.com'), /FEEDBACK_FORBIDDEN/));
+  await T('cannot invite about a subject from another org', () => rejects(invite(adminA, cycleA, empB, 'w@example.com'), /FEEDBACK_FORBIDDEN/));
+  await T('duplicate guest for same subject rejected', () => rejects(invite(adminA, cycleA, subjA, 'cliente1@example.com'), /unique|duplicate/i));
+  await T('anon preview with valid token returns minimal data; bad token returns null', async () => {
+    const p = (await as('anon', null, `select public.perf_external_invitation_preview($1) p`, [tokens[0]]))[0].p;
+    assert.equal(p.subject, 'Persona 103'); assert.equal(p.guest_email, undefined);
+    assert.equal((await as('anon', null, `select public.perf_external_invitation_preview($1) p`, ['0'.repeat(64)]))[0].p, null);
+  });
+  const submit = (tok, scores) => as('anon', null, `select public.perf_external_submit($1,$2::jsonb,null) ok`, [tok, JSON.stringify(scores)]);
+  const good = { communication: 4, collaboration: 5, delivery: 3, professionalism: 4 };
+  await T('malformed scores rejected (6, missing key, extra key)', async () => {
+    await rejects(submit(tokens[0], { ...good, delivery: 6 }), /FEEDBACK_BAD_RESPONSE/);
+    await rejects(submit(tokens[0], { communication: 4, collaboration: 5, delivery: 3 }), /FEEDBACK_BAD_RESPONSE/);
+    await rejects(submit(tokens[0], { ...good, extra: 1 }), /FEEDBACK_BAD_RESPONSE/);
+  });
+  await T('anon submits once; reuse of token rejected', async () => {
+    assert.equal((await submit(tokens[0], good))[0].ok, true);
+    await rejects(submit(tokens[0], good), /FEEDBACK_INVITE_INVALID/);
+  });
+  await T('anon has no direct table access to invitations/submissions', async () => {
+    await rejects(as('anon', null, `select * from public.perf_external_invitations`), /permission denied/);
+    await rejects(as('anon', null, `select * from public.perf_external_submissions`), /permission denied/);
+  });
+  await T('no authenticated user can read individual submissions (incl. admin)', () =>
+    rejects(as('authenticated', adminA, `select * from public.perf_external_submissions`), /permission denied/));
+  await T('RLS: admin A sees own invitations; admin B and employee A see none', async () => {
+    assert.ok((await as('authenticated', adminA, `select id from public.perf_external_invitations`)).length >= 1);
+    assert.equal((await as('authenticated', adminB, `select id from public.perf_external_invitations`)).length, 0);
+    assert.equal((await as('authenticated', empA, `select id from public.perf_external_invitations`)).length, 0);
+  });
+  const summary = uid => as('authenticated', uid, `select public.perf_external_summary($1,$2) s`, [cycleA, subjA]).then(r => r[0].s);
+  await T('summary hidden below 3 responses', async () => {
+    for (const e of ['c2@example.com']) { const r = await invite(adminA, cycleA, subjA, e); tokens.push(r.token); await submit(r.token, good); }
+    const s = await summary(adminA); assert.equal(s.visible, false); assert.equal(s.minimum, 3);
+  });
+  await T('summary visible with 3 responses, aggregates only', async () => {
+    const r = await invite(adminA, cycleA, subjA, 'c3@example.com'); tokens.push(r.token);
+    await submit(r.token, { communication: 1, collaboration: 1, delivery: 1, professionalism: 1 });
+    const s = await summary(adminA); assert.equal(s.visible, true); assert.equal(s.responseCount, 3);
+    assert.equal(Number(s.averages.communication), 3);
+  });
+  await T('summary forbidden for employee and for org B admin', async () => {
+    await rejects(summary(empA), /FEEDBACK_FORBIDDEN/); await rejects(summary(adminB), /FEEDBACK_FORBIDDEN/);
+  });
+  await T('revocation: org B cannot revoke; admin A revokes; revoked token unusable', async () => {
+    const r = await invite(adminA, cycleA, subjA, 'c4@example.com');
+    await rejects(as('authenticated', adminB, `select public.perf_external_invite_revoke($1)`, [r.invitationId]), /FEEDBACK_FORBIDDEN/);
+    assert.equal((await as('authenticated', adminA, `select public.perf_external_invite_revoke($1) ok`, [r.invitationId]))[0].ok, true);
+    assert.equal((await as('anon', null, `select public.perf_external_invitation_preview($1) p`, [r.token]))[0].p, null);
+    await rejects(submit(r.token, good), /FEEDBACK_INVITE_INVALID/);
+  });
+  await T('expired token: preview null, submit rejected', async () => {
+    const r = await invite(adminA, cycleA, subjA, 'c5@example.com');
+    await su(`update public.perf_external_invitations set expires_at=now()-interval '1 minute' where id=$1`, [r.invitationId]);
+    assert.equal((await as('anon', null, `select public.perf_external_invitation_preview($1) p`, [r.token]))[0].p, null);
+    await rejects(submit(r.token, good), /FEEDBACK_INVITE_INVALID/);
+  });
+  await T('closed cycle blocks new submissions', async () => {
+    const r = await invite(adminA, cycleA, subjA, 'c6@example.com');
+    await su(`update public.perf_review_cycles set state='closed' where id=$1`, [cycleA]);
+    try { await rejects(submit(r.token, good), /FEEDBACK_CYCLE_CLOSED/); }
+    finally { await su(`update public.perf_review_cycles set state='open' where id=$1`, [cycleA]); }
+  });
+  await T('RISK probe: aggregate difference reveals 4th respondent (no k-anonymity on deltas)', async () => {
+    const before = await summary(adminA);
+    const r = await invite(adminA, cycleA, subjA, 'c7@example.com');
+    await submit(r.token, { communication: 5, collaboration: 5, delivery: 5, professionalism: 5 });
+    const after = await summary(adminA);
+    const inferred = Number(after.averages.communication) * after.responseCount - Number(before.averages.communication) * before.responseCount;
+    // Documents the risk: individual score is derivable from successive aggregates.
+    assert.equal(Math.round(inferred), 5);
+  });
+
+  // ---------------- Screening ----------------
+  const createCase = uid => as('authenticated', uid, `select public.screening_case_create($1,'Ana Candidata','ana@example.com','Analista') r`, [orgA]).then(r => r[0].r);
+  let c1;
+  await T('admin A creates screening case with 12 checks and audit event', async () => {
+    c1 = await createCase(adminA);
+    assert.equal((await su(`select count(*)::int n from public.screening_checks where case_id=$1`, [c1.caseId]))[0].n, 12);
+    assert.equal((await su(`select count(*)::int n from public.screening_audit_events where case_id=$1 and event_kind='case_created'`, [c1.caseId]))[0].n, 1);
+  });
+  await T('employee A and admin B cannot create case in org A', async () => {
+    await rejects(createCase(empA), /SCREENING_FORBIDDEN/); await rejects(createCase(adminB), /SCREENING_FORBIDDEN/);
+  });
+  await T('RLS screening: admin A sees case; admin B / employee A see none; anon denied', async () => {
+    assert.equal((await as('authenticated', adminA, `select id from public.screening_cases`)).length, 1);
+    assert.equal((await as('authenticated', adminB, `select id from public.screening_cases`)).length, 0);
+    assert.equal((await as('authenticated', empA, `select id from public.screening_checks`)).length, 0);
+    await rejects(as('anon', null, `select * from public.screening_cases`), /permission denied/);
+  });
+  const upd = (uid, c, t, s, src = null, sum = null) => as('authenticated', uid, `select public.screening_check_update($1,$2,$3,$4,$5) ok`, [c, t, s, src, sum]);
+  await T('no verification before consent (SCREENING_CONSENT_REQUIRED)', () => rejects(upd(adminA, c1.caseId, 'identity', 'in_review'), /SCREENING_CONSENT_REQUIRED/));
+  const consent = (tok, a) => as('anon', null, `select public.screening_candidate_consent($1,$2) ok`, [tok, a]);
+  await T('candidate grants consent once; second grant denied', async () => {
+    assert.equal((await consent(c1.consentToken, 'grant'))[0].ok, true);
+    await rejects(consent(c1.consentToken, 'grant'), /TRANSITION_DENIED/);
+  });
+  await T('verified requires source + summary >= 10 chars', () => rejects(upd(adminA, c1.caseId, 'identity', 'verified', 'candidate_document', 'ok'), /SCREENING_INVALID_CHECK/));
+  await T('org B admin cannot update org A checks', () => rejects(upd(adminB, c1.caseId, 'identity', 'in_review'), /SCREENING_FORBIDDEN/));
+  await T('finalize blocked while checks unresolved; succeeds once resolved', async () => {
+    await rejects(as('authenticated', adminA, `select public.screening_case_finalize($1)`, [c1.caseId]), /SCREENING_CHECKS_UNRESOLVED/);
+    await upd(adminA, c1.caseId, 'identity', 'verified', 'candidate_document', 'INE revisada en entrevista');
+    for (const t of ['curp', 'nss', 'imss_weeks', 'employment', 'references', 'education', 'professional_license', 'certifications', 'work_authorization', 'declared_address', 'clarifications'])
+      await upd(adminA, c1.caseId, t, 'not_applicable');
+    assert.equal((await as('authenticated', adminA, `select public.screening_case_finalize($1) ok`, [c1.caseId]))[0].ok, true);
+  });
+  await T('audit table is read-only for admins (no update/delete)', async () => {
+    await rejects(as('authenticated', adminA, `update public.screening_audit_events set summary='x'`), /permission denied/);
+    await rejects(as('authenticated', adminA, `delete from public.screening_audit_events`), /permission denied/);
+  });
+  await T('consent withdrawal cancels case and blocks further checks', async () => {
+    const c2 = await createCase(adminA); await consent(c2.consentToken, 'grant');
+    assert.equal((await consent(c2.consentToken, 'withdraw'))[0].ok, true);
+    const [row] = await su(`select status,consent_state from public.screening_cases where id=$1`, [c2.caseId]);
+    assert.deepEqual([row.status, row.consent_state], ['cancelled', 'withdrawn']);
+    await rejects(upd(adminA, c2.caseId, 'identity', 'in_review'), /SCREENING_CONSENT_REQUIRED/);
+  });
+  await T('RISK probe: withdrawal after reviewed is accepted but reviewed data is not purged', async () => {
+    assert.equal((await consent(c1.consentToken, 'withdraw'))[0].ok, true);
+    const n = (await su(`select count(*)::int n from public.screening_checks where case_id=$1 and evidence_summary is not null`, [c1.caseId]))[0].n;
+    assert.ok(n >= 1);
+  });
+  await T('RISK probe: after link expiry candidate can no longer withdraw via token', async () => {
+    const c3 = await createCase(adminA); await consent(c3.consentToken, 'grant');
+    await su(`update public.screening_cases set consent_link_expires_at=now()-interval '1 minute' where id=$1`, [c3.caseId]);
+    await rejects(consent(c3.consentToken, 'withdraw'), /SCREENING_LINK_EXPIRED/);
+  });
+  await T('declined consent cancels case', async () => {
+    const c4 = await createCase(adminA); assert.equal((await consent(c4.consentToken, 'decline'))[0].ok, true);
+    assert.equal((await su(`select status from public.screening_cases where id=$1`, [c4.caseId]))[0].status, 'cancelled');
+  });
+
+  for (const [s, n] of results) console.log(s, n);
+  console.log(`FUNCTIONAL pass=${pass} fail=${fail}`);
+}

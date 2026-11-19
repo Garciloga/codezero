@@ -42,6 +42,10 @@ alter table public.perf_external_invitations enable row level security;
 alter table public.perf_external_submissions enable row level security;
 revoke all on public.perf_external_invitations, public.perf_external_submissions from public,anon,authenticated;
 grant select on public.perf_external_invitations to authenticated;
+-- The read policy below evaluates this helper as the caller; it was revoked from PUBLIC in
+-- 20261104090000 and never granted, so without this every SELECT failed with permission denied.
+-- It only reveals whether the caller is an active owner/admin of the given organization.
+grant execute on function codezero_private.perf_is_org_admin(uuid) to authenticated;
 -- No direct SELECT grant on submissions: nobody can join guest identities to individual ratings.
 drop policy if exists perf_external_invitations_admin_read on public.perf_external_invitations;
 create policy perf_external_invitations_admin_read on public.perf_external_invitations
