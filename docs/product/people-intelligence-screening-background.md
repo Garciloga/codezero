@@ -69,10 +69,10 @@ La fuente de verdad de **esta propuesta no aprobada** es [Garciloga 360° — Pl
 
 | Paquete | Evaluados por ciclo | Autoservicio (MXN) | Administrado estándar (MXN) |
 | --- | ---: | ---: | ---: |
-| Team | 12 | $2,990 | $4,790 |
-| Business | 21 | $4,790 | $6,290 |
-| Corporate | 45 | $8,990 | $11,990 |
-| Enterprise | 100 | $15,990 | $22,990 |
+| Team 12 | 12 | $2,990 | $4,790 |
+| Business 21 | 21 | $4,790 | $6,290 |
+| Corporate 45 | 45 | $8,990 | $11,990 |
+| Enterprise 100 | 100 | $15,990 | $22,990 |
 
 - **12 evaluados es el mínimo obligatorio para cualquier ciclo 360°**, incluido uno otorgado por Growth/Complete.
 - El tamaño del paquete es un máximo de cobertura y se selecciona según el número de colaboradores a evaluar: 12 → Team; 13–21 → Business; 22–45 → Corporate; 46–100 → Enterprise; más de 100 → paquetes/ciclos múltiples o cotización grupal, nunca compra suelta.

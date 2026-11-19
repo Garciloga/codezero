@@ -43,3 +43,19 @@ test("commercial and product proposal documents agree on team size and price", (
     assert.equal(product.includes(legacy), false, "stale product " + legacy);
   }
 });
+
+import { REVIEW_360_INCLUDED_CYCLES_PER_YEAR, can360GroupCycleStart } from "../lib/commercial-360-cycle-proposal.mjs";
+test("Growth includes 1 and Complete 2 group cycles; lower plans none", () => {
+  assert.deepEqual({ ...REVIEW_360_INCLUDED_CYCLES_PER_YEAR }, { free: 0, core: 0, workforce: 0, growth: 1, complete: 2 });
+});
+test("360 start gate: 12 minimum, credit must cover the whole group, smallest fitting credit", () => {
+  assert.equal(can360GroupCycleStart({ evaluatedWithSeat: 11, availableCreditCapacities: [100] }).reason, "360_GROUP_MIN_12");
+  assert.equal(can360GroupCycleStart({ evaluatedWithSeat: 13, availableCreditCapacities: [12] }).reason, "360_GROUP_CREDIT_REQUIRED");
+  assert.equal(can360GroupCycleStart({ evaluatedWithSeat: 101, availableCreditCapacities: [100] }).reason, "360_GROUP_OVER_100_REQUIRES_MULTIPLE_CYCLES");
+  assert.deepEqual(can360GroupCycleStart({ evaluatedWithSeat: 13, availableCreditCapacities: [45, 21, 12] }), { allowed: true, reason: null, creditCapacity: 21 });
+});
+test("360 quota migration is enforced in DB and covered by a real SQL test", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261119120000_perf_360_group_cycle_quota.sql", import.meta.url), "utf8");
+  for (const s of ["PERF360_GROUP_MIN_12", "PERF360_REQUIRES_GROUP_CYCLE_CREDIT", "PERF360_ROSTER_LOCKED", "perf_360_included_once_idx", "PERF360_SUBJECT_NOT_IN_GROUP"]) assert.ok(sql.includes(s), s);
+  assert.ok(!/grant (insert|update|delete)[^;]*perf_360_cycle_credits/i.test(sql), "credits writable only by service role");
+});

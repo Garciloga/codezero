@@ -1,0 +1,28 @@
+# Garciloga 360° — Bloque 2: progreso y dependencias
+
+Estado al 2026-11-19. Rama `ccr-3e5be5e2-wh9qeg` (basada en `main` + PR #742 draft). Sin merge, sin deploy, sin SQL remoto, sin Stripe.
+
+Leyenda: **PASS** verificado con evidencia · **NOT RUN** no ejecutado · **PENDIENTE** sin construir.
+
+| # | Módulo / entrega | Estado | Evidencia | Depende de |
+|---|---|---|---|---|
+| 4.1 | 360° solo por ciclo de grupo (12/21/45/100), mínimo 12 evaluados con seat, créditos incluidos Growth 1/año y Complete 2/año sin doble cobro, roster congelado, reseñas solo a evaluados del grupo | **Hecho (backend)** | `supabase/migrations/20261119120000_perf_360_group_cycle_quota.sql`; SQL en Postgres 16 desechable 19/19 PASS (`tests/sql/perf-360-quota.test.sql`); unit 22/22 PASS; tsc/build NOT RUN (sin node_modules, bloque sin TS) | #742 (`review_mode`) |
+| 4.0 | Feedback externo por invitación segura (fundación #742) | SQL aplicado en entorno desechable sin error; RLS cruzado de submissions NOT RUN | migración #742 | — |
+| 4.2 | UI de configuración de ciclo 360, selección de roster, consumo de crédito | PENDIENTE | — | 4.1, compositor de navegación, guía Nara `leaders`/`admin` |
+| 4.3 | Emisión de créditos desde suscripción Growth/Complete (job interno service role) | PENDIENTE | — | 4.1, entitlements por plan comercial (Core/Workforce/Growth/Complete ↔ claves internas) |
+| 4.4 | Consolidación, informes individual/grupal, umbral anti-reidentificación por tipo de evaluador | PENDIENTE | — | 4.1 |
+| 1 | Time Off (políticas, saldos, 3 aprobadores, delegación, bloqueo Clock In) | Auditoría pendiente sobre `lib/leave` | — | — |
+| 2 | Time Tracking (horas extra 3 niveles, topes, offline, Presence Shield GPS+QR 50 m) | Auditoría pendiente sobre `lib/time-tracking`, `docs/TIME_TRACKING_MODULE.md` | — | 1 (bloqueo por ausencia) |
+| 3 | Prisma y Academia ↔ brechas de desempeño | PENDIENTE | — | 4.4 |
+| 5 | Screening Background (UI, consentimiento, almacenamiento privado) | Fundación SQL en #742; UI PENDIENTE; venta de servicios **desactivada** | migración #742 | revisión legal MX |
+| 6 | Garciloga Talent (brief → shortlist → onboarding 30/60/90) | Auditoría pendiente sobre `lib/talent` | — | 5 |
+| 7 | Harkat y Nara (guías por flujo, 1000 preguntas reales) | PENDIENTE; cada pantalla nueva llevará su guía | — | todas las UIs |
+
+## Reglas que el backend ya impone (4.1)
+- Un ciclo `review_mode='360'` no puede quedar `open` sin un crédito consumido (`PERF360_REQUIRES_GROUP_CYCLE_CREDIT`), tampoco cambiando un ciclo 90/180 a 360.
+- Apertura solo por `perf_360_open_cycle`: 12 ≤ evaluados con seat ≤ capacidad del paquete; >100 exige ciclos múltiples.
+- Créditos: solo los crea service role; capacidad atada al paquete; índice único impide más de 1 (Growth) o 2 (Complete) ciclos incluidos por año.
+- No existe precio ni cobro por persona o formulario.
+
+## Siguiente entrega propuesta
+4.2 + 4.3 (UI y emisión de créditos) con su guía Nara en el mismo PR, o auditar Time Off (Módulo 1) si se prioriza Workforce.

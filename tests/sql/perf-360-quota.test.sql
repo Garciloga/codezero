@@ -1,0 +1,64 @@
+\set ON_ERROR_STOP on
+-- Scenario: org A admin + 20 seated staff; org B separate.
+insert into public.organizations(id) values ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-00000000000b');
+insert into public.organization_memberships(organization_id,user_id,is_admin)
+ values ('00000000-0000-0000-0000-00000000000a','10000000-0000-0000-0000-000000000000',true),
+        ('00000000-0000-0000-0000-00000000000b','20000000-0000-0000-0000-000000000000',true);
+insert into public.organization_memberships(organization_id,user_id)
+ select '00000000-0000-0000-0000-00000000000a', ('11000000-0000-0000-0000-'||lpad(g::text,12,'0'))::uuid from generate_series(1,25) g;
+update public.organization_memberships set has_perf_seat=false where user_id='11000000-0000-0000-0000-000000000025';
+create function pg_temp.expect_error(sql text, code text) returns void language plpgsql as $$
+begin execute sql; raise exception 'EXPECTED % BUT SUCCEEDED: %', code, sql;
+exception when others then if sqlerrm not like '%'||code||'%' then raise exception 'EXPECTED % GOT %', code, sqlerrm; end if;
+ raise notice 'PASS %', code; end $$;
+create function pg_temp.subjects(n int) returns uuid[] language sql as
+ $$ select array_agg(('11000000-0000-0000-0000-'||lpad(g::text,12,'0'))::uuid) from generate_series(1,n) g $$;
+insert into public.perf_review_cycles(id,organization_id,name,starts_on,ends_on,review_mode,created_by) values
+ ('c0000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-00000000000a','360 Q4','2026-11-01','2026-12-31','360','10000000-0000-0000-0000-000000000000'),
+ ('c0000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000000000a','90 Q4','2026-11-01','2026-12-31','90','10000000-0000-0000-0000-000000000000');
+-- T1 a 360 cycle cannot be opened directly (per-person / no credit bypass)
+select pg_temp.expect_error($$update public.perf_review_cycles set state='open' where id='c0000000-0000-0000-0000-000000000001'$$,'PERF360_REQUIRES_GROUP_CYCLE_CREDIT');
+select pg_temp.expect_error($$insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,review_mode,state,created_by) values ('00000000-0000-0000-0000-00000000000a','x','2026-11-01','2026-11-30','360','open','10000000-0000-0000-0000-000000000000')$$,'PERF360_REQUIRES_GROUP_CYCLE_CREDIT');
+-- T2 switching an open 90 cycle to 360 also requires credit
+update public.perf_review_cycles set state='open' where id='c0000000-0000-0000-0000-000000000002';
+select pg_temp.expect_error($$update public.perf_review_cycles set review_mode='360' where id='c0000000-0000-0000-0000-000000000002'$$,'PERF360_REQUIRES_GROUP_CYCLE_CREDIT');
+-- T3 included-cycle limits: Growth 1/yr, Complete 2/yr, capacity must match package
+insert into public.perf_360_cycle_credits(id,organization_id,source,package_key,capacity,period_year,included_slot) values
+ ('cc000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-00000000000a','complete_included','team',12,2026,1),
+ ('cc000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000000000a','complete_included','business',21,2026,2);
+select pg_temp.expect_error($$insert into public.perf_360_cycle_credits(organization_id,source,package_key,capacity,period_year,included_slot) values ('00000000-0000-0000-0000-00000000000a','complete_included','team',12,2026,1)$$,'perf_360_included_once_idx');
+select pg_temp.expect_error($$insert into public.perf_360_cycle_credits(organization_id,source,package_key,capacity,period_year,included_slot) values ('00000000-0000-0000-0000-00000000000a','growth_included','team',12,2027,2)$$,'check');
+select pg_temp.expect_error($$insert into public.perf_360_cycle_credits(organization_id,source,package_key,capacity,period_year) values ('00000000-0000-0000-0000-00000000000a','purchase_self_service','team',1,2026)$$,'check');
+-- T4 RPC authorization: anonymous and other-tenant admin are refused
+select pg_temp.expect_error($$select public.perf_360_set_roster('c0000000-0000-0000-0000-000000000001', pg_temp.subjects(12))$$,'PERF360_FORBIDDEN');
+set test.uid='20000000-0000-0000-0000-000000000000';
+select pg_temp.expect_error($$select public.perf_360_set_roster('c0000000-0000-0000-0000-000000000001', pg_temp.subjects(12))$$,'PERF360_FORBIDDEN');
+select pg_temp.expect_error($$select public.perf_360_open_cycle('c0000000-0000-0000-0000-000000000001','cc000000-0000-0000-0000-000000000001')$$,'PERF360_FORBIDDEN');
+set test.uid='10000000-0000-0000-0000-000000000000';
+-- T5 roster validation: seatless person rejected; fewer than 12 cannot open
+select pg_temp.expect_error($$select public.perf_360_set_roster('c0000000-0000-0000-0000-000000000001', pg_temp.subjects(25))$$,'PERF360_SUBJECT_WITHOUT_SEAT');
+select public.perf_360_set_roster('c0000000-0000-0000-0000-000000000001', pg_temp.subjects(11));
+select pg_temp.expect_error($$select public.perf_360_open_cycle('c0000000-0000-0000-0000-000000000001','cc000000-0000-0000-0000-000000000001')$$,'PERF360_GROUP_MIN_12');
+-- T6 capacity: 13 evaluated cannot consume a Team 12 credit
+select public.perf_360_set_roster('c0000000-0000-0000-0000-000000000001', pg_temp.subjects(13));
+select pg_temp.expect_error($$select public.perf_360_open_cycle('c0000000-0000-0000-0000-000000000001','cc000000-0000-0000-0000-000000000001')$$,'PERF360_CREDIT_CAPACITY_EXCEEDED');
+-- T7 happy path: 13 evaluated on Business 21 included credit
+select public.perf_360_open_cycle('c0000000-0000-0000-0000-000000000001','cc000000-0000-0000-0000-000000000002');
+do $$ begin
+ if (select state from public.perf_review_cycles where id='c0000000-0000-0000-0000-000000000001')<>'open' then raise exception 'not open'; end if;
+ if (select status from public.perf_360_cycle_credits where id='cc000000-0000-0000-0000-000000000002')<>'consumed' then raise exception 'not consumed'; end if;
+ raise notice 'PASS open_consumes_credit'; end $$;
+-- T8 no double consumption, roster frozen, mode frozen
+select pg_temp.expect_error($$select public.perf_360_open_cycle('c0000000-0000-0000-0000-000000000001','cc000000-0000-0000-0000-000000000001')$$,'PERF360_CYCLE_NOT_DRAFT_360');
+select pg_temp.expect_error($$insert into public.perf_360_cycle_roster(organization_id,cycle_id,subject_id,added_by) values ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000020','10000000-0000-0000-0000-000000000000')$$,'PERF360_ROSTER_LOCKED');
+select pg_temp.expect_error($$delete from public.perf_360_cycle_roster where cycle_id='c0000000-0000-0000-0000-000000000001'$$,'PERF360_ROSTER_LOCKED');
+select pg_temp.expect_error($$update public.perf_review_cycles set review_mode='custom' where id='c0000000-0000-0000-0000-000000000001'$$,'PERF360_MODE_LOCKED');
+-- T9 reviews only on rostered subjects
+insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values
+ ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000002','peer');
+select pg_temp.expect_error($$insert into public.perf_reviews(organization_id,cycle_id,subject_id,reviewer_id,kind) values ('00000000-0000-0000-0000-00000000000a','c0000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000020','11000000-0000-0000-0000-000000000002','peer')$$,'PERF360_SUBJECT_NOT_IN_GROUP');
+-- T10 authenticated cannot write credits/roster directly
+set role authenticated;
+select pg_temp.expect_error($$insert into public.perf_360_cycle_credits(organization_id,source,package_key,capacity,period_year) values ('00000000-0000-0000-0000-00000000000a','purchase_self_service','team',12,2026)$$,'permission denied');
+reset role;
+\echo ALL_PERF360_SQL_TESTS_PASSED
