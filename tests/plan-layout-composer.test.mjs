@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {composeLayout,breadcrumbsFor,layoutCacheKey,classifyHref} from '../lib/plan-layout-composer.ts';
+import {PROPOSED_PLANS,proposedPlansActive,moduleForHref} from '../lib/plan-layout-catalog.ts';
+import {LAYOUT_LOCALES,LAYOUT_I18N_KEYS,layoutDictionary} from '../lib/plan-layout-i18n.ts';
+import {quote,recommendPlan,duplicateChargeCheck} from '../lib/plan-quote.ts';
+
+const T='/teams/11111111-1111-4111-8111-111111111111';
+const AUTH=[{title:'x',items:[
+ ['Inicio','/inicio','home'],['Personas',T+'/people','team'],['Asistencia','/asistencia','clock'],
+ ['Time Off','/time-off','approval'],['Desempeño','/desempeno','competency'],['Prisma','/detroid','prisma'],
+ ['Cursos','/courses','academy'],['Analytics','/analytics','analytics'],['Talent','/talent/buscar','person'],
+ ['Screening','/screening','shield'],['Permisos',T+'/permissions','settings'],['Mi plan',T+'/mi-plan','settings'],
+ ['Ayuda','/help','compass'],['Admin','/admin','administration'],['Finanzas','/talent/finance','x'],['Harkat','/harkat','x'],
+ ['Inicio dup','/inicio','home']
+]}];
+const ctx=(o={})=>({session:'resolved',organizationId:'org1',plan:'core',contract:'verified',role:'admin',entitlements:[],
+ seats:{purchased:5,assigned:3,userHasSeat:true},flags:{},locale:'es-MX',theme:'system',proposedPlansActive:true,...o});
+const hrefs=l=>l.sidebar.flatMap(s=>s.items.map(i=>i.href));
+const mods=l=>l.sidebar.map(s=>s.module);
+
+test('never adds destinations absent from server-authorized input',()=>{
+ for(const p of PROPOSED_PLANS)for(const role of ['owner','admin','manager','employee','guest']){
+  const l=composeLayout([{title:'x',items:[['Inicio','/inicio','home']]}],ctx({plan:p.key,role}));
+  assert.deepEqual(hrefs(l),['/inicio'],`${p.key}/${role}`);
+ }
+});
+test('loading session or contract shows no restricted sections',()=>{
+ assert.equal(composeLayout(AUTH,ctx({session:'loading'})).sidebar.length,0);
+ assert.equal(composeLayout(AUTH,ctx({contract:'loading'})).state,'loading');
+});
+test('unverified contract does not degrade to Free; safe minimal surface',()=>{
+ const l=composeLayout(AUTH,ctx({contract:'unverified'}));
+ assert.equal(l.state,'unverified');assert.equal(l.plan,null);assert.notEqual(l.plan,'company_free');
+ assert.deepEqual(new Set(mods(l)),new Set(['home','myplan','help']));assert.ok(l.notice);
+ assert.equal(composeLayout(AUTH,ctx({contract:'expired'})).state,'expired');
+});
+test('operator, Harkat and internal finance never enter the operational menu',()=>{
+ for(const p of PROPOSED_PLANS){const h=hrefs(composeLayout(AUTH,ctx({plan:p.key,role:'owner'})));
+  for(const x of ['/admin','/harkat','/talent/finance'])assert.ok(!h.includes(x));}
+});
+test('base order per proposed plan',()=>{
+ assert.deepEqual(mods(composeLayout(AUTH,ctx({plan:'company_free'}))),['home','people','clockin','timeoff','help','myplan','settings']);
+ assert.deepEqual(mods(composeLayout(AUTH,ctx({plan:'core'}))),['home','people','timeoff','clockin','evaluations','prisma','help','myplan','settings']);
+ assert.deepEqual(mods(composeLayout(AUTH,ctx({plan:'workforce'}))).slice(0,4),['home','clockin','timeoff','people']);
+ assert.deepEqual(mods(composeLayout(AUTH,ctx({plan:'growth'}))).slice(0,4),['home','prisma','academy','evaluations']);
+ assert.deepEqual(mods(composeLayout(AUTH,ctx({plan:'complete_360'}))).slice(0,4),['home','clockin','timeoff','evaluations']);
+});
+test('non-contracted modules disappear from menu and appear in Mi plan',()=>{
+ const l=composeLayout(AUTH,ctx({plan:'core'}));
+ assert.ok(!mods(l).includes('academy'));
+ assert.equal(l.myPlan.find(m=>m.module==='academy').status,'not_contracted');
+ assert.ok(l.upgrades.some(u=>u.plan==='growth'&&u.adds.includes('academy')));
+});
+test('screening has no shipped UI and is never shown as available',()=>{
+ const l=composeLayout(AUTH,ctx({plan:'complete_360',role:'owner'}));
+ assert.ok(!hrefs(l).includes('/screening'));
+ assert.equal(l.myPlan.find(m=>m.module==='screening').status,'not_available_yet');
+});
+test('employee: no admin config, analytics or talent; manager sees analytics',()=>{
+ const e=composeLayout(AUTH,ctx({plan:'complete_360',role:'employee'}));
+ assert.ok(!hrefs(e).includes(T+'/permissions'));assert.ok(!mods(e).includes('analytics'));assert.ok(!mods(e).includes('talent'));
+ assert.deepEqual(e.settingsSections,['profile','appearance','language']);assert.equal(e.upgrades.length,0);
+ const m=composeLayout(AUTH,ctx({plan:'complete_360',role:'manager'}));
+ assert.ok(mods(m).includes('analytics'));assert.ok(!hrefs(m).includes(T+'/permissions'));
+ const a=composeLayout(AUTH,ctx({plan:'complete_360',role:'admin'}));
+ assert.ok(hrefs(a).includes(T+'/permissions'));assert.ok(a.settingsSections.includes('seats'));
+});
+test('guest only sees home and help',()=>{
+ assert.deepEqual(new Set(mods(composeLayout(AUTH,ctx({plan:'complete_360',role:'guest'})))),new Set(['home','help']));
+});
+test('employee without assigned seat loses operational modules',()=>{
+ const l=composeLayout(AUTH,ctx({plan:'workforce',role:'employee',seats:{purchased:5,assigned:5,userHasSeat:false}}));
+ assert.ok(!mods(l).includes('clockin'));
+ assert.equal(l.myPlan.find(m=>m.module==='clockin').status,'requires_seat');
+});
+test('server flag off hides an included module',()=>{
+ const l=composeLayout(AUTH,ctx({plan:'workforce',flags:{clockin:false}}));
+ assert.ok(!mods(l).includes('clockin'));
+ assert.equal(l.myPlan.find(m=>m.module==='clockin').status,'included_disabled');
+});
+test('legacy contracts and inactive proposal keep every authorized destination',()=>{
+ for(const plan of ['free','starter','pro','enterprise']){
+  const l=composeLayout(AUTH,ctx({plan,role:'owner'}));
+  assert.equal(l.homeVariant,'legacy');assert.ok(hrefs(l).includes('/courses'));assert.ok(hrefs(l).includes('/analytics'));
+ }
+ const off=composeLayout(AUTH,ctx({plan:'core',proposedPlansActive:false}));
+ assert.ok(hrefs(off).includes('/courses'));
+});
+test('switching organization/plan/seats/role changes the cache key',()=>{
+ const base=layoutCacheKey(ctx());
+ for(const o of [{organizationId:'org2'},{plan:'growth'},{role:'employee'},{seats:{purchased:6,assigned:3,userHasSeat:true}},{entitlements:['x']}])
+  assert.notEqual(layoutCacheKey(ctx(o)),base);
+});
+test('dedupes hrefs, derives mobile tabs, search and breadcrumbs',()=>{
+ const l=composeLayout(AUTH,ctx({plan:'workforce'}));
+ assert.equal(hrefs(l).filter(h=>h==='/inicio').length,1);
+ assert.ok(l.mobileTabs.length<=4);assert.equal(l.search.length,hrefs(l).length);
+ assert.deepEqual(breadcrumbsFor(l,'/time-off').map(b=>b.label),['Time Off','Time Off']);
+ assert.deepEqual(breadcrumbsFor(l,'/courses'),[]);
+});
+test('classification',()=>{
+ assert.equal(moduleForHref('/admin/x'),null);assert.equal(classifyHref('/courses/a'),'academy');
+ assert.equal(classifyHref(T+'/one-on-ones'),'evaluations');assert.equal(classifyHref('/unknown-x'),'other');
+});
+test('i18n complete in es-MX, en, pt, fr',()=>{
+ assert.deepEqual(LAYOUT_LOCALES.sort(),['en','es-MX','fr','pt']);
+ for(const l of LAYOUT_LOCALES)for(const k of LAYOUT_I18N_KEYS)assert.ok(layoutDictionary(l)[k],`${l}.${k}`);
+ assert.equal(composeLayout(AUTH,ctx({locale:'fr'})).sidebar[0].title,'Accueil');
+});
+test('catalog: proposed, never chargeable, prices and minimums',()=>{
+ const price=Object.fromEntries(PROPOSED_PLANS.map(p=>[p.key,[p.annualMonthlyEquivalentCents,p.monthlyCents]]));
+ assert.deepEqual(price,{personal_free:[0,0],personal_aprende:[2900,3900],personal_profesional:[5900,7900],company_free:[0,0],core:[1900,2500],workforce:[2900,3900],growth:[4500,5900],complete_360:[5900,7900]});
+ for(const p of PROPOSED_PLANS){assert.equal(p.authorizedForCharge,false);assert.equal(p.status,'proposed');
+  if(p.audience==='company'&&p.monthlyCents>0)assert.equal(p.minPaidSeats,5);}
+ assert.equal(proposedPlansActive({}),false);
+ assert.equal(proposedPlansActive({GARCILOGA_360_PLANS_APPROVED:'1'}),false);
+});
+test('quote: minimum seats, IVA, annual savings, simulation only',()=>{
+ const q=quote('core',3,'annual');
+ assert.equal(q.billableSeats,5);assert.equal(q.subtotalCents,1900*5*12);assert.equal(q.taxCents,Math.round(114000*0.16));
+ assert.equal(q.annualSavingsCents,600*5*12);assert.equal(q.chargeable,false);assert.equal(q.mode,'simulation');
+ assert.equal(quote('company_free',6,'monthly').errors[0],'SEATS_ABOVE_PLAN_MAX');
+ assert.equal(quote('personal_aprende',1,'monthly').totalCents,3900+Math.round(3900*0.16));
+});
+test('recommendation picks cheapest covering plan',()=>{
+ assert.equal(recommendPlan(['clockin','timeoff'],4,'annual').plan,'company_free');
+ assert.equal(recommendPlan(['clockin','timeoff'],10,'annual').plan,'core');
+ assert.equal(recommendPlan(['academy','analytics'],10,'annual').plan,'growth');
+ assert.equal(recommendPlan(['academy'],1,'monthly','individual').plan,'personal_free');
+});
+test('duplicate charge prevention',()=>{
+ const cur={plan:'core',billing:'annual',seats:5,status:'active'};
+ assert.deepEqual(duplicateChargeCheck(cur,{plan:'core',billing:'annual',seats:5,idempotencyKey:'k'},new Set()),{ok:false,reason:'ALREADY_ACTIVE'});
+ assert.deepEqual(duplicateChargeCheck(cur,{plan:'core',billing:'annual',seats:8,idempotencyKey:'k'},new Set(['k'])),{ok:false,reason:'DUPLICATE_REQUEST'});
+ assert.deepEqual(duplicateChargeCheck(cur,{plan:'core',billing:'annual',seats:8,idempotencyKey:'k2'},new Set()),{ok:true,change:'seats_up'});
+ assert.deepEqual(duplicateChargeCheck(null,{plan:'growth',billing:'monthly',seats:5,idempotencyKey:'k'},new Set()),{ok:true,change:'new'});
+ assert.equal(duplicateChargeCheck(cur,{plan:'growth',billing:'annual',seats:5,idempotencyKey:''},new Set()).ok,false);
+});
