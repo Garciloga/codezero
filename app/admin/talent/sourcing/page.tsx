@@ -96,12 +96,12 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
    <p className="muted">Cada partner solo ve identificador y skills permitidas de personas que aceptaron compartirse, mientras su acuerdo esté vigente.</p>
    <ul>{(partners.data??[]).map(p=><li key={p.id}><strong translate="no">{p.name}</strong> · {(p.scopes as string[]).map(s=>PURPOSE_LABELS[s as keyof typeof PURPOSE_LABELS]??s).join(', ')} · skills: <span style={{overflowWrap:'anywhere'}}>{(p.allowed_skills as string[]).join(', ')}</span> · vence {String(p.expires_at).slice(0,10)} · <span className="pill">{p.active&&Date.parse(p.expires_at)>Date.now()?'Activo':'Inactivo'}</span>
     {p.active&&<form action="/api/admin/talent/sourcing" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="deactivate_partner"/><input type="hidden" name="partner_id" value={p.id}/> <button className="btn secondary" aria-label={`Desactivar partner ${p.name}`}>Desactivar</button></form>}</li>)}</ul>
-   <form action="/api/admin/talent/sourcing" method="post" style={grid}><input type="hidden" name="action" value="create_partner"/>
+   <form action="/api/admin/talent/sourcing" method="post" className="talent-partner-form" style={grid}><input type="hidden" name="action" value="create_partner"/>
     <label>Nombre<input name="name" required minLength={2} maxLength={160}/></label>
     <label>Skills permitidas (coma)<input name="allowed_skills" required maxLength={600}/></label>
     <label>Vigencia hasta (máx. 2 años)<input type="date" name="expires_at" required/></label>
-    <fieldset><legend>Finalidades</legend>{PURPOSES.map(p=><label key={p} style={{display:'block'}}><input type="checkbox" name="scopes" value={p} defaultChecked={p==='share_with_partner'}/> {PURPOSE_LABELS[p]}</label>)}</fieldset>
-    <button className="btn">Alta de partner</button>
+    <fieldset className="talent-partner-scopes"><legend>Finalidades</legend>{PURPOSES.map(p=><label key={p} className="talent-partner-scope"><input type="checkbox" name="scopes" value={p} defaultChecked={p==='share_with_partner'}/><span>{PURPOSE_LABELS[p]}</span></label>)}</fieldset>
+    <button type="submit" className="btn">Alta de partner</button>
    </form>
   </section>
   <section className="card" aria-labelledby="imp-h"><h2 id="imp-h">Importación verificada</h2>
