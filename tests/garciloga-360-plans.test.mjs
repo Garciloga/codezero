@@ -141,3 +141,42 @@ test('retention cron is secret-protected, flag-gated, service-role only and logs
   assert.match(mig, /grant execute on function public\.screening_retention_sweep\(integer,integer\) to service_role/);
   assert.doesNotMatch(mig, /screening_retention_sweep\(integer,integer\) to (anon|authenticated)/);
 });
+
+test('Stripe TEST plan checkout: test keys only, admin first, legacy audit, prorated upgrades, idempotent', () => {
+  const lib = readFileSync(new URL('../lib/commercial/plan-test-checkout-server.ts', import.meta.url), 'utf8');
+  assert.match(lib, /GARCILOGA_PLAN_STRIPE_TEST_CHECKOUT === "1"/);
+  assert.match(lib, /STRIPE_TEST_SECRET_KEY\.startsWith\("sk_test_"\)/);
+  assert.match(lib, /assertStripeTestOnly\(key\)/);
+  assert.doesNotMatch(lib, /STRIPE_SECRET_KEY\b/, 'never the live key variable');
+  assert.ok(lib.indexOf('["owner", "admin"].includes(me.role)') < lib.indexOf('createAdminSupabase()'), 'authorize before service client');
+  assert.match(lib, /requireEnterpriseNoLegacyDoubleCharge/);
+  assert.match(lib, /proration_behavior: "create_prorations"/);
+  assert.match(lib, /idempotencyKey: `plan-checkout-\$\{args\.requestKey\}`/);
+  assert.match(lib, /price\.livemode \|\| price\.currency !== "mxn" \|\| price\.unit_amount !== unitAmountCents/);
+  assert.match(lib, /session\.livemode \|\| !session\.url/);
+});
+
+test('Stripe TEST plan webhook: signature required, live events refused, unreconciled events retried; live webhook untouched', () => {
+  const wh = readFileSync(new URL('../app/api/commercial/plan-test-webhook/route.ts', import.meta.url), 'utf8');
+  assert.match(wh, /constructEvent\(raw, signature, secret\)/);
+  assert.match(wh, /event\.livemode\) return reject\(400, "LIVE_EVENT_FORBIDDEN"\)/);
+  assert.match(wh, /GARCILOGA_PLAN_STRIPE_TEST_WEBHOOK_SECRET/);
+  assert.match(wh, /status: 503/);
+  assert.match(wh, /commercial_plan_test_apply/);
+  const live = readFileSync(new URL('../app/api/stripe/webhook/route.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(live, /garciloga_plan|commercial_plan_test/);
+  const mig = readFileSync(new URL('../supabase/migrations/20261120120000_plan_stripe_test_checkout.sql', import.meta.url), 'utf8');
+  assert.match(mig, /commercial_plan_test_apply\(text,text,uuid,text,text,timestamptz\) to service_role/);
+  assert.doesNotMatch(mig, /commercial_plan_test_apply\(text,text,uuid,text,text,timestamptz\) to (anon|authenticated)/);
+  assert.match(mig, /'\^cs_test_\[A-Za-z0-9\]\+\$'/);
+});
+
+test('recompute migration keeps 20261114140000 intact except the plan block', () => {
+  const prev = readFileSync(new URL('../supabase/migrations/20261114140000_commercial_recompute_preserve_manual_grants.sql', import.meta.url), 'utf8');
+  const next = readFileSync(new URL('../supabase/migrations/20261120110000_commercial_recompute_plan_entitlements.sql', import.meta.url), 'utf8');
+  const fn = t => t.slice(t.indexOf('CREATE OR REPLACE FUNCTION public.commercial_recompute_entitlements'), t.indexOf('end $function$;', t.indexOf('CREATE OR REPLACE FUNCTION public.commercial_recompute_entitlements')));
+  const a = fn(prev), b = fn(next);
+  const start = b.indexOf(' -- Plan del contrato vigente'), end = b.indexOf(' for r in select e.* from public.organization_module_entitlements e');
+  assert.ok(start > 0 && end > start);
+  assert.equal(b.slice(0, start) + b.slice(end), a, 'only the plan block differs');
+});

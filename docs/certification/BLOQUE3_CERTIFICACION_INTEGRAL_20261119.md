@@ -19,6 +19,13 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 | Tests del PR (`commercial-360-cycle-proposal`, `people-intelligence-screening-foundation`) en `6c5c581` | **FAIL 1/8** | Los documentos no contenían los nombres «Team 12…Enterprise 100». Corregido → PASS |
 | `npm test` completo en `6c5c581` | 6619 PASS / **41 FAIL** / 4 skipped | 39 fallos también ocurren en `main` (preexistentes: navegación, i18n en/pt/fr, menú móvil F3, índices FK, etc.). **2 los introduce el PR**: el test de documentos y `data-contract` (5 tablas sin clasificar). Ambos se corrigieron en esta rama → 21/21 PASS en los archivos afectados |
 | `npm test` completo en esta rama (con pantallas y correcciones) | 6627 PASS / **39 FAIL** / 4 skipped | Los 39 fallos son idénticos a los de `main`: **0 regresiones nuevas** |
+| **Fase de pruebas 3 (2026-11-20: D6, derechos por plan, checkout Stripe Test)** | | |
+| Reproducción completa + funcionales SQL | **415/415 migraciones · 72/72 PASS** | D6 resuelto; 11 migraciones con orden fuera de lugar (D5) se recuperan al reintentarlas |
+| Script QA paso 2 (ensayo) | **39/39 PASS**, 0 residuos | Pendiente en `garciloga-qa` |
+| Estáticas (checkout de prueba, webhook, recompute idéntico salvo el bloque de plan) | **PASS** | |
+| `npm test` | 6644 PASS / 39 FAIL | **0 fallos nuevos** |
+| TypeScript | **PASS** | Detectó y se corrigió un parámetro sin tipo en `/planes-empresa` |
+| `next build` + prueba de rutas | **PASS** | Bandera apagada o clave live → 404; webhook sin firma o con firma falsa → 400; página sin sesión → 307 |
 | **Fase de pruebas 2 (2026-11-20: retención, catálogo en BD y ciclos incluidos)** | | |
 | Cadena completa + funcionales SQL | **58/58 PASS** | Las 2 migraciones nuevas aplican en orden; las mismas 5 sin resolver (D6) |
 | Script QA paso 2 (ensayo) | **35/35 PASS**, 0 residuos | Pendiente en `garciloga-qa` |
@@ -52,12 +59,12 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 | D2 | Media | PR #742 | 5 tablas nuevas sin clasificar en `lib/data-contract.ts` (rompe `npm test`) | **Corregido** (`assessment`/`sensitive`; auditoría = `log`/permanente) |
 | D3 | Baja | PR #742 | Doc de producto sin los nombres «Team 12…» (rompe el test del propio PR) | **Corregido** |
 | D4 | Alta (reproducibilidad) | `main` | `20261101110000_platform_presence_time.sql:139` cierra con `$);` en vez de `$$);`: no se puede aplicar en una base nueva | **Corregido** (`$$);`). La migración ya aplicada en producción no se vuelve a ejecutar; solo se arregla la reproducción desde cero |
-| D5 | Alta (reproducibilidad) | `main` | Orden de migraciones: al menos 13 migraciones dependen de objetos que se crean en migraciones con fecha posterior (p. ej. `20261104093000` → `talent_network_candidates` de `20261105120000`; `20261104101000` → `commercial_modules` de `20261107090000`) | Abierto |
-| D6 | Alta (reproducibilidad) | `main` | `20261108130000_platform_internal_owner_unrestricted.sql` exige un UUID de organización de producción (`INTERNAL_GARCILOGA_SOURCE_NOT_FOUND`); en cascada no aplican 4 más (`enterprise_live_license_delivery`, `…grant_member_visibility`, `…monthly_billing`, `commercial_recompute_preserve_manual_grants`) | Abierto |
+| D5 | Alta (reproducibilidad) | `main` | Orden de migraciones: al menos 13 migraciones dependen de objetos que se crean en migraciones con fecha posterior (p. ej. `20261104093000` → `talent_network_candidates` de `20261105120000`; `20261104101000` → `commercial_modules` de `20261107090000`) | Abierto · Hoy: 11 migraciones requieren reintento por orden; todas se aplican al reintentarlas. Corregirlo exige renombrar migraciones ya aplicadas en producción: no se hizo |
+| D6 | Alta (reproducibilidad) | `main` | `20261108130000` exigía un UUID de producción y en cascada fallaban 4 más | **Resuelto**: la conversión de datos se omite si esa organización no existe (bases nuevas o QA); producción ya la ejecutó. Reproducción completa: **415/415 migraciones aplicadas** |
 | D7 | Media (privacidad) | PR #742 | Riesgo comprobado: con el umbral de 3 respuestas, la diferencia entre agregados sucesivos revela la calificación individual de la 4.ª persona (la prueba la reconstruye exactamente) | **Corregido**: `perf_external_summary` solo publica agregados con el ciclo cerrado (ya no entran respuestas), así que comparar resúmenes no aísla a nadie |
 | D8 | Media (legal) | PR #742 | Retirar el consentimiento no purgaba la evidencia | **Resuelto técnicamente**: supresión manual del admin + barrido diario automático a los **30 días** del rechazo o retiro (decisión del propietario, 2026-11-20). Falta la validación legal MX |
 | D9 | Media (legal) | PR #742 | Al vencer el enlace (14 días), la persona candidata ya no puede retirar el consentimiento por token | **Corregido**: el vencimiento solo limita otorgar o rechazar; el retiro sigue disponible mientras exista el caso |
-| D10 | Alta (comercial) | `main` | `plan_name` solo admitía `starter|pro|enterprise` | **Resuelto en BD** (20261120101000): contratos aceptan Free/Core/Workforce/Growth/Complete; catálogo y derechos sembrados con los precios aprobados (`approved_not_billable`). **Pendiente**: conectar los derechos del plan a `commercial_recompute` y al checkout de Stripe Test |
+| D10 | Alta (comercial) | `main` | `plan_name` solo admitía `starter|pro|enterprise` | **Resuelto**: contratos con Free/Core/Workforce/Growth/Complete; catálogo con los precios aprobados; derechos del plan conectados a `commercial_recompute` como fuente `plan:<clave>` (se revocan al vencer o suspenderse el contrato; las concesiones manuales se conservan) |
 
 ## 3. Reporte por módulo / paquete
 
@@ -75,7 +82,7 @@ Escala: COMPLETO = funcionalidad + evidencia ejecutada · PARCIAL = existe con e
 | Academia y planes de desarrollo | **PARCIAL** | Existente | `academy-assignments`, `learning-ecosystem`, `people-development` PASS | UI sin revisión |
 | Talent y separación de servicios | **PARCIAL** | Existente | `talent-foundation`, `talent-candidate` PASS | La separación SaaS/servicio humano en cobro no está verificada con Stripe Test |
 | Harkat / Nara | **PARCIAL** | Existente | Las pruebas de guías Nara pasan; el PR no agrega rutas, así que no requiere guía nueva | Cuando se agreguen pantallas de Evaluaciones externas y Screening, cada una necesita su guía en `lib/usage-guides/` (AGENTS.md) |
-| Precios y Stripe (Cert. 5) | **BLOQUEADO** | Solo borradores | Ninguna | Aprobación expresa del catálogo; catálogo Stripe Test; checkout, webhook, seats, prorrateo, idempotencia: todo NOT RUN. **Stripe Live: sin cambios** |
+| Precios y Stripe (Cert. 5) | **PARCIAL** | Checkout de planes en **Stripe Test** (`/planes-empresa`, bandera `GARCILOGA_PLAN_STRIPE_TEST_CHECKOUT`): solo `sk_test_`, órdenes idempotentes, auditoría de doble cobro frente a contratos previos, precio por `lookup_key` validado contra el catálogo, ampliación o cambio de plan con prorrateo sobre la misma suscripción, webhook firmado dedicado que rechaza eventos live y aplica cada evento una vez (pago → contrato y derechos; fallo de pago o cancelación → contrato inactivo y derechos revocados; contratos legados intactos) | 12 pruebas SQL del flujo + estáticas + prueba de rutas en el build de producción PASS | **Prueba real contra Stripe Test NOT RUN**: falta `STRIPE_TEST_SECRET_KEY` y el secreto del webhook. Facturas/CFDI no incluidos. **Stripe Live: sin cambios** |
 | Experiencia (Cert. 6) | **PARCIAL** | Pantallas nuevas en ES/EN/PT/FR (178 cadenas traducidas, verificadas por test), botones de una sola interacción, estados vacíos, de error y de enlace vencido, reutilizando el CSS existente con tokens claro/oscuro | Tests estáticos PASS | Full HD/Android/contraste/accesibilidad con lector de pantalla: NOT RUN (no hay revisión visual ni E2E, por instrucción). `main` tiene fallos i18n preexistentes en en/pt/fr |
 
 ## 4. Base de datos
@@ -90,7 +97,7 @@ Cubren: tokens caducados, usados y revocados; acceso cruzado entre organizacione
 
 ## 5. Porcentaje global verificable
 
-De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experiencia): **0 COMPLETAS, 11 PARCIALES, 1 BLOQUEADA** (Stripe). Cobertura verificable aproximada: **~50 %**. No es certificación integral. Que el build o el typecheck pasen no equivale a certificar.
+De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experiencia): **0 COMPLETAS, 12 PARCIALES, 0 BLOQUEADAS**. Cobertura verificable aproximada: **~60 %** (faltan QA real, Stripe Test real, revisión visual con datos y validación legal). No es certificación integral. Que el build o el typecheck pasen no equivale a certificar.
 
 ## 6. Conclusión
 

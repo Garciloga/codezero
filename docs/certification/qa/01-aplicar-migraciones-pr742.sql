@@ -1,5 +1,5 @@
 -- PASO 1 · Pegar en el SQL Editor de garciloga-qa (NO en codezero/producción).
--- Migraciones de PR #742 (corregidas), evidencias/supresión, retención 30 días y catálogo de planes. Aditivas.
+-- PR #742 (corregido), evidencias/supresión, retención 30 días, catálogo de planes, derechos por plan y checkout de prueba.
 
 -- People Intelligence: guest feedback is a separate, private channel on existing performance cycles.
 -- No live billing, mail transport, public route, or deployment is activated here.
@@ -762,5 +762,228 @@ begin
 end $$;
 revoke all on function public.perf_360_claim_included_cycle(uuid,integer) from public,anon,authenticated;
 grant execute on function public.perf_360_claim_included_cycle(uuid,integer) to authenticated;
+commit;
+
+-- Conecta el catálogo de planes (20261120101000) con commercial_recompute_entitlements.
+-- Autorizado por el propietario el 2026-11-20 («sí a todo»: catálogo y precios aprobados).
+-- La función es idéntica a 20261114140000 salvo el bloque marcado «Plan del contrato vigente».
+-- Además, cambiar un contrato (alta, plan, vigencia o activo) recalcula los derechos de esa empresa.
+-- No hay cobro: el plan solo concede derechos ya contratados en organization_contracts.
+begin;
+
+do $guard$
+begin
+ if to_regprocedure('public.commercial_plan_effective_entitlements(text)') is null
+  or to_regprocedure('codezero_private.platform_internal_org(uuid)') is null
+ then raise exception 'PLAN_CATALOG_OR_OWNER_MIGRATION_NOT_INSTALLED'; end if;
+end $guard$;
+
+CREATE OR REPLACE FUNCTION public.commercial_recompute_entitlements(p_org uuid, p_actor text)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare r record; n integer:=0; before_row jsonb;
+begin
+ if codezero_private.platform_internal_org(p_org) then return 0;end if;
+ perform 1 from public.organizations where id=p_org for update;
+ create temporary table if not exists _cm_next(entitlement_key text primary key,seat_limit int,valid_until timestamptz,sources text[]) on commit drop;
+ delete from _cm_next;
+ insert into _cm_next
+ select e.k, max(case when m.seat_based then s.quantity else 0 end),
+        max(greatest(s.current_period_end,coalesce(s.grace_until,s.current_period_end))),
+        array_agg(distinct s.module_key||':'||s.source)
+ from public.organization_module_subscriptions s
+ join public.commercial_modules m on m.key=s.module_key
+ cross join lateral unnest(m.entitlement_keys) e(k)
+ where s.organization_id=p_org and (
+   (s.status in ('active','trialing') and s.current_period_end>now())
+   or (s.status='past_due' and s.grace_until>now()))
+ group by e.k;
+ -- Si alguna fuente no es por asiento, el derecho aplica a toda la empresa (0).
+ update _cm_next x set seat_limit=0 where exists(select 1 from public.organization_module_subscriptions s join public.commercial_modules m on m.key=s.module_key
+   where s.organization_id=p_org and not m.seat_based and x.entitlement_key=any(m.entitlement_keys)
+   and ((s.status in ('active','trialing') and s.current_period_end>now()) or (s.status='past_due' and s.grace_until>now())));
+ -- Plan del contrato vigente (Core/Workforce/Growth/Complete, 20261120101000): derechos a toda la empresa
+ -- con fuente derivada 'plan:<clave>'. Al vencer o suspenderse el contrato, la fuente desaparece y el
+ -- derecho se revoca como cualquier otro derivado; los contratos legados no aportan nada aquí.
+ insert into _cm_next(entitlement_key,seat_limit,valid_until,sources)
+ select e.k,0,k.valid_until,array['plan:'||k.plan_name]
+ from public.organization_contracts k
+ cross join lateral unnest(public.commercial_plan_effective_entitlements(k.plan_name)) e(k)
+ where k.organization_id=p_org and k.active and k.valid_until>now()
+ on conflict (entitlement_key) do update set seat_limit=0,
+   valid_until=greatest(_cm_next.valid_until,excluded.valid_until),
+   sources=_cm_next.sources||excluded.sources;
+ for r in select e.* from public.organization_module_entitlements e where e.organization_id=p_org and e.active
+   and not exists(select 1 from _cm_next x where x.entitlement_key=e.entitlement_key)
+   -- Solo se revocan derechos DERIVADOS de suscripciones (origen 'modulo:fuente'). Los concedidos a mano
+   -- (origen sin ':', p. ej. lanzamientos sin cobro) no los administra esta función y no se tocan.
+   and not exists(select 1 from unnest(e.sources) src where position(':' in src)=0) loop
+  update public.organization_module_entitlements set active=false,updated_at=now() where organization_id=p_org and entitlement_key=r.entitlement_key;
+  delete from public.organization_module_seats where organization_id=p_org and entitlement_key=r.entitlement_key;
+  insert into public.commercial_audit_log(organization_id,actor,action,subject,before,after) values(p_org,p_actor,'entitlement_revoked',r.entitlement_key,to_jsonb(r),null);
+  n:=n+1;
+ end loop;
+ for r in select * from _cm_next loop
+  select to_jsonb(e) into before_row from public.organization_module_entitlements e where organization_id=p_org and entitlement_key=r.entitlement_key;
+  insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources,updated_at)
+   values(p_org,r.entitlement_key,r.seat_limit,r.valid_until,true,r.sources,now())
+   on conflict(organization_id,entitlement_key) do update set seat_limit=excluded.seat_limit,valid_until=excluded.valid_until,active=true,
+     -- Se conservan las marcas de concesión manual (sin ':') junto a las derivadas.
+     sources=excluded.sources||array(select s from unnest(public.organization_module_entitlements.sources) s where position(':' in s)=0),updated_at=now();
+  if before_row is null or not (before_row->>'active')::boolean or (before_row->>'seat_limit')::int<>r.seat_limit or (before_row->>'valid_until')::timestamptz<>r.valid_until then
+   insert into public.commercial_audit_log(organization_id,actor,action,subject,before,after)
+    values(p_org,p_actor,case when before_row is null or not (before_row->>'active')::boolean then 'entitlement_granted' else 'entitlement_adjusted' end,r.entitlement_key,before_row,to_jsonb(r));
+   n:=n+1;
+  end if;
+  -- Reducción de asientos: se retiran las asignaciones más recientes que excedan el límite.
+  if r.seat_limit>0 then
+   with excess as (select user_id from public.organization_module_seats where organization_id=p_org and entitlement_key=r.entitlement_key
+     order by assigned_at asc,user_id offset r.seat_limit)
+   delete from public.organization_module_seats s using excess where s.organization_id=p_org and s.entitlement_key=r.entitlement_key and s.user_id=excess.user_id;
+  end if;
+ end loop;
+ return n;
+end $function$;
+
+create or replace function codezero_private.recompute_on_contract_change()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if tg_op='INSERT' or new.plan_name is distinct from old.plan_name or new.active is distinct from old.active
+    or new.valid_until is distinct from old.valid_until then
+  perform public.commercial_recompute_entitlements(new.organization_id,'contract_change');
+ end if;
+ return null;
+end $$;
+revoke all on function codezero_private.recompute_on_contract_change() from public,anon,authenticated;
+drop trigger if exists recompute_on_contract_change on public.organization_contracts;
+create trigger recompute_on_contract_change after insert or update of plan_name,active,valid_until
+ on public.organization_contracts for each row execute function codezero_private.recompute_on_contract_change();
+commit;
+
+-- Stripe TEST checkout for Garciloga plans (owner authorized Stripe Test, 2026-11-20). Stripe Live is
+-- untouched. Orders are idempotent by request key; every Stripe event is applied at most once. A paid
+-- subscription writes the plan into organization_contracts (reference 'stripe-test:<subscription>'),
+-- and the contract trigger (20261120110000) recomputes entitlements. Legacy contracts are never
+-- overwritten: an organization with an active non-test contract must migrate with consent first.
+begin;
+
+create table if not exists public.commercial_plan_test_orders (
+ id uuid primary key default gen_random_uuid(),
+ organization_id uuid not null references public.organizations(id) on delete cascade,
+ plan_key text not null references public.commercial_plan_catalog(plan_key),
+ seats integer not null check (seats between 5 and 100000),
+ unit_amount_cents integer not null check (unit_amount_cents > 0),
+ currency text not null default 'mxn' check (currency='mxn'),
+ request_key uuid not null unique,
+ actor_id uuid not null,
+ stripe_session_id text unique,
+ stripe_subscription_id text,
+ status text not null default 'created' check (status in ('created','paid','canceled','payment_failed')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ foreign key (organization_id,actor_id) references public.organization_memberships(organization_id,user_id)
+);
+create table if not exists public.commercial_plan_test_events (
+ event_id text primary key check (event_id ~ '^evt_[A-Za-z0-9]+$'),
+ event_type text not null,
+ order_id uuid references public.commercial_plan_test_orders(id) on delete set null,
+ outcome text not null,
+ processed_at timestamptz not null default now()
+);
+create index if not exists plan_test_orders_subscription_idx on public.commercial_plan_test_orders(stripe_subscription_id);
+alter table public.commercial_plan_test_orders enable row level security;
+alter table public.commercial_plan_test_events enable row level security;
+revoke all on public.commercial_plan_test_orders,public.commercial_plan_test_events from public,anon,authenticated;
+grant select on public.commercial_plan_test_orders to authenticated;
+drop policy if exists plan_test_orders_admin_read on public.commercial_plan_test_orders;
+create policy plan_test_orders_admin_read on public.commercial_plan_test_orders for select to authenticated
+ using (codezero_private.screening_is_admin(organization_id));
+
+-- Admin creates (or re-reads, same request key) an order. Paid company plans only, min 5 seats.
+create or replace function public.commercial_plan_test_order_create(p_org uuid,p_plan text,p_seats integer,p_request uuid)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare p public.commercial_plan_catalog; o public.commercial_plan_test_orders; k public.organization_contracts;
+begin
+ if p_org is null or not codezero_private.screening_is_admin(p_org) then raise exception 'PLAN_FORBIDDEN' using errcode='42501'; end if;
+ select * into o from public.commercial_plan_test_orders where request_key=p_request;
+ if found then
+  if o.organization_id<>p_org or o.plan_key<>p_plan or o.seats<>p_seats then raise exception 'PLAN_REQUEST_KEY_REUSED' using errcode='22023'; end if;
+  return jsonb_build_object('orderId',o.id,'unitAmountCents',o.unit_amount_cents,'existing',true,'sessionId',o.stripe_session_id);
+ end if;
+ select * into p from public.commercial_plan_catalog where plan_key=p_plan;
+ if not found or p.audience<>'company' or p.proposed_annual_monthly_mxn<=0 or p.status='retired'
+ then raise exception 'PLAN_NOT_PURCHASABLE' using errcode='22023'; end if;
+ if p_seats is null or p_seats < greatest(p.min_seats,5) or p_seats > 100000 then raise exception 'PLAN_MIN_SEATS' using errcode='22023'; end if;
+ select * into k from public.organization_contracts where organization_id=p_org;
+ if found and k.active and k.valid_until>now() and k.reference not like 'stripe-test:%'
+ then raise exception 'LEGACY_CONTRACT_MIGRATION_REQUIRED' using errcode='22023'; end if;
+ if found and k.active and k.valid_until>now() and k.plan_name=p_plan and k.seat_limit>=p_seats
+ then raise exception 'PLAN_ALREADY_ACTIVE' using errcode='22023'; end if;
+ if found and k.active and k.valid_until>now() and p_seats < k.seat_limit
+ then raise exception 'PLAN_SEAT_REDUCTION_AT_RENEWAL' using errcode='22023'; end if;
+ insert into public.commercial_plan_test_orders(organization_id,plan_key,seats,unit_amount_cents,request_key,actor_id)
+ values(p_org,p_plan,p_seats,(p.proposed_annual_monthly_mxn*12*100)::integer,p_request,auth.uid()) returning * into o;
+ -- Upgrades/seat expansions modify the existing TEST subscription (Stripe prorates); never a second one.
+ return jsonb_build_object('orderId',o.id,'unitAmountCents',o.unit_amount_cents,'existing',false,'sessionId',null,
+  'existingSubscription',case when found and k.active and k.valid_until>now() and k.reference like 'stripe-test:sub_%'
+    then substr(k.reference,13) end);
+end $$;
+
+create or replace function public.commercial_plan_test_order_bind(p_order uuid,p_session text)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare o public.commercial_plan_test_orders;
+begin
+ select * into o from public.commercial_plan_test_orders where id=p_order for update;
+ if not found or o.actor_id<>auth.uid() or not codezero_private.screening_is_admin(o.organization_id) then raise exception 'PLAN_FORBIDDEN' using errcode='42501'; end if;
+ if p_session is null or p_session !~ '^cs_test_[A-Za-z0-9]+$' then raise exception 'PLAN_TEST_SESSION_REQUIRED' using errcode='22023'; end if;
+ if o.stripe_session_id is not null and o.stripe_session_id<>p_session then raise exception 'PLAN_SESSION_ALREADY_BOUND' using errcode='22023'; end if;
+ update public.commercial_plan_test_orders set stripe_session_id=p_session,updated_at=now() where id=p_order;
+ return true;
+end $$;
+
+-- Service role only (verified webhook). p_status: 'paid' | 'canceled' | 'payment_failed'.
+create or replace function public.commercial_plan_test_apply(
+ p_event text,p_type text,p_order uuid,p_subscription text,p_status text,p_period_end timestamptz)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare o public.commercial_plan_test_orders; k public.organization_contracts; v_ref text;
+begin
+ if p_event is null or p_event !~ '^evt_[A-Za-z0-9]+$' or p_status not in ('paid','canceled','payment_failed')
+ then raise exception 'PLAN_EVENT_INVALID' using errcode='22023'; end if;
+ insert into public.commercial_plan_test_events(event_id,event_type,order_id,outcome) values(p_event,p_type,p_order,'processing')
+ on conflict (event_id) do nothing;
+ if not found then return jsonb_build_object('duplicate',true); end if;
+ select * into o from public.commercial_plan_test_orders where id=p_order for update;
+ if not found then update public.commercial_plan_test_events set outcome='unknown_order' where event_id=p_event; return jsonb_build_object('applied',false,'reason','unknown_order'); end if;
+ if p_subscription is null or p_subscription !~ '^sub_[A-Za-z0-9]+$' then raise exception 'PLAN_EVENT_INVALID' using errcode='22023'; end if;
+ if o.stripe_subscription_id is not null and o.stripe_subscription_id<>p_subscription then raise exception 'PLAN_SUBSCRIPTION_MISMATCH' using errcode='22023'; end if;
+ v_ref := 'stripe-test:'||p_subscription;
+ select * into k from public.organization_contracts where organization_id=o.organization_id for update;
+ if found and k.active and k.valid_until>now() and k.reference not like 'stripe-test:%' then
+  update public.commercial_plan_test_events set outcome='legacy_contract_preserved' where event_id=p_event;
+  return jsonb_build_object('applied',false,'reason','legacy_contract_preserved');
+ end if;
+ if p_status='paid' then
+  if p_period_end is null or p_period_end<=now() then raise exception 'PLAN_PERIOD_END_REQUIRED' using errcode='22023'; end if;
+  insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by)
+  values(o.organization_id,v_ref,o.seats,o.plan_key,p_period_end,true,o.actor_id)
+  on conflict (organization_id) do update set reference=excluded.reference,seat_limit=excluded.seat_limit,plan_name=excluded.plan_name,
+   valid_until=excluded.valid_until,active=true,recorded_by=excluded.recorded_by,updated_at=now();
+ elsif found and k.reference=v_ref then
+  update public.organization_contracts set active=false,updated_at=now() where organization_id=o.organization_id;
+ end if;
+ update public.commercial_plan_test_orders set status=p_status,stripe_subscription_id=p_subscription,updated_at=now() where id=o.id;
+ update public.commercial_plan_test_events set outcome=p_status where event_id=p_event;
+ return jsonb_build_object('applied',true,'status',p_status,'organizationId',o.organization_id);
+end $$;
+
+revoke all on function public.commercial_plan_test_order_create(uuid,text,integer,uuid) from public,anon,authenticated;
+revoke all on function public.commercial_plan_test_order_bind(uuid,text) from public,anon,authenticated;
+revoke all on function public.commercial_plan_test_apply(text,text,uuid,text,text,timestamptz) from public,anon,authenticated;
+grant execute on function public.commercial_plan_test_order_create(uuid,text,integer,uuid) to authenticated;
+grant execute on function public.commercial_plan_test_order_bind(uuid,text) to authenticated;
+grant execute on function public.commercial_plan_test_apply(text,text,uuid,text,text,timestamptz) to service_role;
 commit;
 

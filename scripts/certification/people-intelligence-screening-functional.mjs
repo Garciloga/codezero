@@ -334,6 +334,106 @@ export default async function (db) {
     await rejects(as('authenticated', adminA, `delete from public.perf_360_included_cycle_claims`), /permission denied/);
   });
 
+  // ---------------- Plan rights in recompute (20261120110000) ----------------
+  const ent = async (org, k) => (await su(`select active, sources from public.organization_module_entitlements where organization_id=$1 and entitlement_key=$2`, [org, k]))[0];
+  await T('recompute: active Growth contract grants plan rights as derived source plan:growth', async () => {
+    await su(`update public.organization_contracts set plan_name='growth', active=true, valid_until=now()+interval '1 year' where organization_id=$1`, [orgA]);
+    for (const k of ['time_off', 'time_tracking', 'screening', 'academy', 'talent']) {
+      const e = await ent(orgA, k); assert.ok(e?.active, k); assert.ok(e.sources.includes('plan:growth'), k);
+    }
+  });
+  await T('recompute: plan change re-derives rights; Core drops Growth-only modules', async () => {
+    await su(`update public.organization_contracts set plan_name='core' where organization_id=$1`, [orgA]);
+    assert.equal((await ent(orgA, 'talent')).active, false, 'talent revoked on downgrade');
+    assert.ok((await ent(orgA, 'time_off')).sources.includes('plan:core'));
+  });
+  await T('recompute: suspended contract revokes plan rights (fail-closed) but keeps manual launch grant', async () => {
+    await su(`update public.organization_contracts set active=false where organization_id=$1`, [orgA]);
+    assert.equal((await ent(orgA, 'time_off')).active, false);
+    const perf = await ent(orgA, 'performance_reviews');
+    assert.equal(perf.active, true, 'manual performance_reviews launch grant preserved');
+    await su(`update public.organization_contracts set active=true, plan_name='growth' where organization_id=$1`, [orgA]);
+    assert.equal((await ent(orgA, 'time_off')).active, true);
+  });
+  await T('recompute: legacy plan contributes nothing new', async () => {
+    await su(`update public.organization_contracts set plan_name='enterprise' where organization_id=$1`, [orgA]);
+    assert.equal((await ent(orgA, 'talent'))?.active ?? false, false);
+    await su(`update public.organization_contracts set plan_name='growth' where organization_id=$1`, [orgA]);
+  });
+
+  // ---------------- Stripe TEST plan checkout ledger (20261120120000) ----------------
+  const order = (uid, org, plan, seats, key) => as('authenticated', uid, `select public.commercial_plan_test_order_create($1,$2,$3,$4) r`, [org, plan, seats, key]).then(r => r[0].r);
+  const apply = (evt, type, ord, sub, status, end = `now()+interval '1 year'`) => as('service_role', null, `select public.commercial_plan_test_apply($1,$2,$3,$4,$5,${end}) r`, [evt, type, ord, sub, status]).then(r => r[0].r);
+  const k1 = '11111111-1111-4111-8111-111111111111', k2 = '22222222-2222-4222-8222-222222222222', k3 = '33333333-3333-4333-8333-333333333333';
+  await T('plan order: legacy active contract blocks checkout (no double charge)', () => rejects(order(adminC, orgC, 'core', 10, k1), /LEGACY_CONTRACT_MIGRATION_REQUIRED/));
+  await T('plan order: only owner/admin, min 5 seats, company paid plans only', async () => {
+    await su(`update public.organization_contracts set active=false where organization_id=$1`, [orgC]);
+    await rejects(order(adminB, orgC, 'core', 10, k1), /PLAN_FORBIDDEN/);
+    await rejects(order(adminC, orgC, 'core', 4, k1), /PLAN_MIN_SEATS/);
+    await rejects(order(adminC, orgC, 'personal_aprende', 10, k1), /PLAN_NOT_PURCHASABLE/);
+    await rejects(order(adminC, orgC, 'empresa_free', 10, k1), /PLAN_NOT_PURCHASABLE/);
+  });
+  let ord1;
+  await T('plan order: idempotent by request key; price = annual monthly x 12 per seat', async () => {
+    ord1 = await order(adminC, orgC, 'core', 10, k1);
+    assert.equal(ord1.unitAmountCents, 19 * 12 * 100); assert.equal(ord1.existing, false); assert.equal(ord1.existingSubscription, null);
+    const again = await order(adminC, orgC, 'core', 10, k1); assert.equal(again.orderId, ord1.orderId); assert.equal(again.existing, true);
+    await rejects(order(adminC, orgC, 'growth', 10, k1), /PLAN_REQUEST_KEY_REUSED/);
+  });
+  await T('plan order bind: only cs_test sessions, only the ordering admin', async () => {
+    await rejects(as('authenticated', adminC, `select public.commercial_plan_test_order_bind($1,'cs_live_abc')`, [ord1.orderId]), /PLAN_TEST_SESSION_REQUIRED/);
+    await rejects(as('authenticated', adminB, `select public.commercial_plan_test_order_bind($1,'cs_test_abc')`, [ord1.orderId]), /PLAN_FORBIDDEN/);
+    assert.equal((await as('authenticated', adminC, `select public.commercial_plan_test_order_bind($1,'cs_test_abc') ok`, [ord1.orderId]))[0].ok, true);
+  });
+  await T('plan apply: service_role only', () =>
+    rejects(as('authenticated', adminC, `select public.commercial_plan_test_apply('evt_x','t',$1,'sub_x','paid',now()+interval '1 year')`, [ord1.orderId]), /permission denied/));
+  await T('plan apply: paid event activates contract and plan rights; replayed event is a no-op', async () => {
+    const r = await apply('evt_paid1', 'checkout.session.completed', ord1.orderId, 'sub_test1', 'paid');
+    assert.equal(r.applied, true);
+    const [k] = await su(`select plan_name, seat_limit, active, reference from public.organization_contracts where organization_id=$1`, [orgC]);
+    assert.deepEqual([k.plan_name, k.seat_limit, k.active, k.reference], ['core', 10, true, 'stripe-test:sub_test1']);
+    assert.ok((await ent(orgC, 'time_off')).active);
+    assert.equal((await apply('evt_paid1', 'checkout.session.completed', ord1.orderId, 'sub_test1', 'paid')).duplicate, true);
+    assert.equal((await su(`select count(*)::int n from public.commercial_plan_test_events where event_id='evt_paid1'`))[0].n, 1);
+  });
+  await T('plan upgrade: new order on active plan contract returns the existing subscription (no second subscription)', async () => {
+    await rejects(order(adminC, orgC, 'core', 10, k2), /PLAN_ALREADY_ACTIVE/);
+    await rejects(order(adminC, orgC, 'core', 8, k2), /PLAN_ALREADY_ACTIVE|PLAN_SEAT_REDUCTION_AT_RENEWAL/);
+    const up = await order(adminC, orgC, 'growth', 12, k2);
+    assert.equal(up.existingSubscription, 'sub_test1');
+    const r = await apply('evt_up1', 'customer.subscription.updated', up.orderId, 'sub_test1', 'paid');
+    assert.equal(r.applied, true);
+    const [k] = await su(`select plan_name, seat_limit from public.organization_contracts where organization_id=$1`, [orgC]);
+    assert.deepEqual([k.plan_name, k.seat_limit], ['growth', 12]);
+    assert.ok((await ent(orgC, 'talent')).active, 'growth rights after upgrade');
+  });
+  await T('plan apply: payment failure and cancellation deactivate the contract; rights revoked', async () => {
+    const [{ id: upId }] = await su(`select id from public.commercial_plan_test_orders where request_key=$1`, [k2]);
+    await apply('evt_fail1', 'invoice.payment_failed', upId, 'sub_test1', 'payment_failed');
+    assert.equal((await su(`select active from public.organization_contracts where organization_id=$1`, [orgC]))[0].active, false);
+    assert.equal((await ent(orgC, 'talent')).active, false);
+    await apply('evt_ok2', 'customer.subscription.updated', upId, 'sub_test1', 'paid');
+    assert.equal((await su(`select active from public.organization_contracts where organization_id=$1`, [orgC]))[0].active, true);
+    await apply('evt_cancel1', 'customer.subscription.deleted', upId, 'sub_test1', 'canceled');
+    assert.equal((await su(`select active from public.organization_contracts where organization_id=$1`, [orgC]))[0].active, false);
+  });
+  await T('plan apply: never overwrites a legacy contract; rejects mismatched subscription and bad events', async () => {
+    const legacyOrder = await order(adminC, orgC, 'core', 6, k3);
+    await su(`update public.organization_contracts set reference='LEGACY-'||organization_id, active=true, plan_name='starter', valid_until=now()+interval '1 year' where organization_id=$1`, [orgC]);
+    const r = await apply('evt_legacy1', 'checkout.session.completed', legacyOrder.orderId, 'sub_test9', 'paid');
+    assert.equal(r.reason, 'legacy_contract_preserved');
+    assert.equal((await su(`select plan_name from public.organization_contracts where organization_id=$1`, [orgC]))[0].plan_name, 'starter');
+    await su(`update public.commercial_plan_test_orders set stripe_subscription_id='sub_test9' where id=$1`, [legacyOrder.orderId]);
+    await rejects(apply('evt_mis1', 'customer.subscription.updated', legacyOrder.orderId, 'sub_other', 'paid'), /PLAN_SUBSCRIPTION_MISMATCH/);
+    await rejects(apply('bad_event', 't', legacyOrder.orderId, 'sub_test9', 'paid'), /PLAN_EVENT_INVALID/);
+    assert.equal((await su(`select count(*)::int n from public.commercial_plan_test_events where event_id='evt_mis1'`))[0].n, 0, 'failed event not recorded: Stripe can retry');
+  });
+  await T('plan orders RLS: admin of the org reads its orders; others read none', async () => {
+    assert.ok((await as('authenticated', adminC, `select id from public.commercial_plan_test_orders`)).length >= 1);
+    assert.equal((await as('authenticated', adminB, `select id from public.commercial_plan_test_orders where organization_id=$1`, [orgC])).length, 0);
+    await rejects(as('authenticated', adminC, `select * from public.commercial_plan_test_events`), /permission denied/);
+  });
+
   // Direct reads issued by the new screens (app/desempeno/externos, app/screening) under RLS.
   const reads = {
     members: [`select user_id from public.organization_memberships where organization_id=$1 and active`, [orgA]],

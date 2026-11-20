@@ -162,5 +162,19 @@ begin
   r := pg_temp.try(adminA,'authenticated',$q$select public.screening_retention_sweep(30,50)::text$q$);
   if r like 'ERR:%permission denied%' then pass:=pass+1; else fail:=fail+1; log:=log||' [barrido solo service_role] '||r; end if;
 
+  -- ---------- Derechos por plan y checkout de prueba (20261120110000/120000) ----------
+  update public.organization_contracts set plan_name='growth', active=true, valid_until=now()+interval '1 year' where organization_id=orgA;
+  r := (select coalesce(bool_and(active)::text,'none') from public.organization_module_entitlements
+        where organization_id=orgA and entitlement_key in ('time_off','talent') and 'plan:growth'=any(sources));
+  if r = 'true' then pass:=pass+1; else fail:=fail+1; log:=log||' [Growth concede derechos plan:growth] '||r; end if;
+  update public.organization_contracts set active=false where organization_id=orgA;
+  r := (select coalesce(bool_or(active)::text,'none') from public.organization_module_entitlements where organization_id=orgA and entitlement_key='talent');
+  if r = 'false' then pass:=pass+1; else fail:=fail+1; log:=log||' [contrato suspendido revoca derechos] '||r; end if;
+  update public.organization_contracts set active=true where organization_id=orgB;
+  r := pg_temp.try(adminB,'authenticated',format($q$select public.commercial_plan_test_order_create(%L,'core',10,gen_random_uuid())::text$q$,orgB));
+  if r like 'ERR:%LEGACY_CONTRACT_MIGRATION_REQUIRED%' then pass:=pass+1; else fail:=fail+1; log:=log||' [contrato legado bloquea checkout] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',$q$select public.commercial_plan_test_apply('evt_x','t',gen_random_uuid(),'sub_x','paid',now()+interval '1 year')::text$q$);
+  if r like 'ERR:%permission denied%' then pass:=pass+1; else fail:=fail+1; log:=log||' [aplicar evento solo service_role] '||r; end if;
+
   raise exception 'CERT_RESULT pass=% fail=% |%', pass, fail, coalesce(nullif(log,''),' todo OK; cambios revertidos');
 end $cert$;

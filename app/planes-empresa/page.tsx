@@ -59,7 +59,7 @@ export default async function CompanyPlansPage({ searchParams }: { searchParams:
             <h2>{p.label}</h2>
             <p className={s.num}>{money(Number(p.proposed_annual_monthly_mxn))} {t("por licencia al mes, facturado anual, más IVA")}</p>
             {own(p.plan_key).length > 0 && <p className={s.muted}>{t("Agrega")}: {own(p.plan_key).join(", ")}</p>}
-            <p className={s.muted}>{t("Evaluaciones")}: {(p.review_modes ?? []).map(m => m + "°").join(" · ")}{p.included_360_cycles_per_year > 0 ? ` · ${p.included_360_cycles_per_year} ${t("ciclo(s) 360° de grupo incluidos al año (mínimo 12 personas)")}` : ""}</p>
+            <p className={s.muted}>{t("Evaluaciones")}: {((p.review_modes ?? []) as string[]).map((m: string) => m + "°").join(" · ")}{p.included_360_cycles_per_year > 0 ? ` · ${p.included_360_cycles_per_year} ${t("ciclo(s) 360° de grupo incluidos al año (mínimo 12 personas)")}` : ""}</p>
             <PlanCheckoutForm organizationId={organizationId} plan={p.plan_key} minSeats={Math.max(5, p.min_seats)} current={active && contract!.plan_name === p.plan_key} />
           </div>
         ))}
