@@ -44,3 +44,6 @@ Documentos privados de Screening (Storage) y domicilio con enlace a Maps, tras e
 - **Idioma:** las páginas que ven personas externas (`/feedback-externo`, `/screening/consentimiento`) usan `lib/external-pages-i18n.ts` con es/en/pt/fr. La plataforma solo publica es/en (`RELEASED_LOCALES`): pt/fr quedan listos y hoy recaen en español, igual que el resto del sitio. Verificado en navegador con la cookie de idioma (en → inglés). Las pantallas internas de administración siguen en español.
 - **Android/móvil:** Android muestra la web en WebView (`mobile/SHARED-VIEWPORT.md`). Con flags activos y build local, a 360 px de ancho no hay desborde horizontal en las páginas públicas; las de administración redirigen a inicio de sesión sin sesión. Estados con datos reales: NOT RUN (sin Supabase).
 - **Tema:** las pantallas usan los módulos CSS existentes con variables del tema; sin verificación visual en modo oscuro.
+
+## Validación contra esquema real (2026-11-20)
+Ver `docs/product/VALIDACION_ESQUEMA_REAL_20261120.md`: 420/420 migraciones reproducidas localmente, 16/16 pruebas funcionales PASS, 1 bug del bloque corregido (RLS de admin) y 3 defectos previos documentados que impedirían arrancar una rama de Supabase limpia.
