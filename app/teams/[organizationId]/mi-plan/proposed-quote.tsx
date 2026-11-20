@@ -32,7 +32,7 @@ export default function ProposedQuote({ initialSeats }: { initialSeats: number }
   return (
     <section className="card" aria-labelledby={ids + "t"}>
       <h2 id={ids + "t"}>Simulador de plan recomendado</h2>
-      <p className="muted">Simulación con precios propuestos, no disponibles para cobro. No modifica tu contrato.</p>
+      <p className="muted">Simulación con precios aprobados, aún no disponibles para cobro. No modifica tu contrato.</p>
       <div className={styles.summary}>
         <label>
           Seats
@@ -65,7 +65,7 @@ export default function ProposedQuote({ initialSeats }: { initialSeats: number }
             {q.annualSavingsCents > 0 && <><dt>Ahorro anual frente a mensual</dt><dd>{mxn(q.annualSavingsCents)}</dd></>}
           </dl>
         ) : (
-          <p role="status">Ningún plan propuesto cubre esa combinación para {seats} seats.</p>
+          <p role="status">Ningún plan nuevo cubre esa combinación para {seats} seats.</p>
         )}
         {q && <ul>{q.terms.map(t => <li key={t}>{t}</li>)}</ul>}
       </div>

@@ -112,7 +112,7 @@ test('i18n complete in es-MX, en, pt, fr',()=>{
 test('catalog: proposed, never chargeable, prices and minimums',()=>{
  const price=Object.fromEntries(PROPOSED_PLANS.map(p=>[p.key,[p.annualMonthlyEquivalentCents,p.monthlyCents]]));
  assert.deepEqual(price,{personal_free:[0,0],personal_aprende:[2900,3900],personal_profesional:[5900,7900],company_free:[0,0],core:[1900,2500],workforce:[2900,3900],growth:[4500,5900],complete_360:[5900,7900]});
- for(const p of PROPOSED_PLANS){assert.equal(p.authorizedForCharge,false);assert.equal(p.status,'proposed');
+ for(const p of PROPOSED_PLANS){assert.equal(p.authorizedForCharge,false);assert.equal(p.status,'approved_pending_certification');assert.equal(p.approval.ref,'OWNER-APPROVAL-2026-11-20');
   if(p.audience==='company'&&p.monthlyCents>0)assert.equal(p.minPaidSeats,5);}
  assert.equal(proposedPlansActive({}),false);
  assert.equal(proposedPlansActive({GARCILOGA_360_PLANS_APPROVED:'1'}),false);
@@ -227,9 +227,9 @@ test('Mi plan: proposed 360 section is off by default, simulation-only and docum
  assert.equal(proposedPlansPreview({}),false);assert.equal(proposedPlansPreview({GARCILOGA_360_PROPOSAL_PREVIEW:'1'}),true);
  const page=src('app/teams/[organizationId]/mi-plan/page.tsx');
  assert.match(page,/proposedPlansPreview\(process\.env\)&&!internal/);
- assert.match(page,/no disponibles para cobro/);assert.doesNotMatch(page,/checkout\.sessions|stripe\.prices/i);
- assert.match(page,/Planes Garciloga 360° · propuesta/);
- assert.match(src('lib/usage-guides/admin.ts'),/«Planes Garciloga 360° · propuesta»/);
+ assert.match(page,/aún no disponibles para cobro/);assert.doesNotMatch(page,/checkout\.sessions|stripe\.prices/i);
+ assert.match(page,/Nuevos planes Garciloga 360°/);
+ assert.match(src('lib/usage-guides/admin.ts'),/«Nuevos planes Garciloga 360°»/);
 });
 
 test('360 cycles require >=12 licensed evaluated seats; only Growth/Complete admins see the gate',()=>{
@@ -251,14 +251,6 @@ test('member Mi plan view is read-only and RLS-scoped',()=>{
  assert.doesNotMatch(view,/EnterpriseCheckoutPicker|organization_contracts|quote\(|PROPOSED_PLANS/);
 });
 
-test('Desempeño: 360 coverage notice is informational, flag-gated and RLS-read',()=>{
- const page=src('app/desempeno/page.tsx'),form=src('app/desempeno/cycle-form.tsx');
- assert.match(page,/GARCILOGA_ADAPTIVE_NAV === "1" \? Object\.fromEntries/);
- assert.match(page,/<CycleForm peerCoverage=\{peerCoverage\}/);
- assert.match(form,/role="note"/);assert.match(form,/REVIEW_360_MIN/);
- // It never blocks submission: the button's disabled condition is unchanged.
- assert.match(form,/disabled=\{pending \|\| !organizationId \|\| !name\.trim\(\) \|\| !startsOn \|\| !endsOn\}/);
-});
 
 test('Screening appears only with its server flag and an authorized link',()=>{
  const off=composeLayout(AUTH,ctx({plan:'complete_360',role:'owner'}));

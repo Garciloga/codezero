@@ -1,7 +1,8 @@
 /**
  * Garciloga 360° — catálogo comercial PROPUESTO v2 (2026-11-19).
  *
- * ESTADO: PROPUESTA NO APROBADA. Ningún precio de este archivo es cobrable:
+ * ESTADO: PRECIOS APROBADOS por el propietario el 2026-11-20 (OWNER-APPROVAL-2026-11-20),
+ * PENDIENTES DE CERTIFICACIÓN. Ningún precio de este archivo es cobrable todavía:
  * `authorizedForCharge` es literal `false` y el cotizador lo marca como simulación.
  * Los contratos y precios vigentes siguen en lib/commercial-catalog.ts.
  * Fuente: docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md (PR #742).
@@ -34,12 +35,16 @@ export type ProposedPlan = {
   /** Orden propuesto del menú operativo y del Inicio. */
   order: readonly ModuleKey[];
   homeVariant: 'basic' | 'operational' | 'development' | 'center360' | 'learner';
-  status: 'proposed'; authorizedForCharge: false;
+  /** Aprobado comercialmente por el propietario; el cobro sigue cerrado hasta certificación y precios en Stripe. */
+  status: 'approved_pending_certification'; authorizedForCharge: false;
+  approval: typeof APPROVAL;
 };
 
+/** Aprobación del propietario (20-nov-2026). No activa cobros ni planes: ver proposedPlansActive. */
+const APPROVAL = Object.freeze({ ref: 'OWNER-APPROVAL-2026-11-20', date: '2026-11-20', scope: 'commercial_prices' } as const);
 const ALWAYS: readonly ModuleKey[] = ['home', 'help', 'myplan', 'settings'];
-const p = (x: Omit<ProposedPlan, 'status' | 'authorizedForCharge'>): ProposedPlan =>
-  Object.freeze({ ...x, modules: Object.freeze([...new Set([...ALWAYS, ...x.modules])]), order: Object.freeze(x.order), status: 'proposed', authorizedForCharge: false });
+const p = (x: Omit<ProposedPlan, 'status' | 'authorizedForCharge' | 'approval'>): ProposedPlan =>
+  Object.freeze({ ...x, modules: Object.freeze([...new Set([...ALWAYS, ...x.modules])]), order: Object.freeze(x.order), status: 'approved_pending_certification', authorizedForCharge: false, approval: APPROVAL });
 
 const CORE_M: ModuleKey[] = ['people', 'timeoff', 'clockin', 'evaluations', 'prisma'];
 const GROWTH_M: ModuleKey[] = [...CORE_M, 'academy', 'growth', 'skills', 'screening', 'analytics', 'talent'];

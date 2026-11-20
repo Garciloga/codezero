@@ -84,9 +84,9 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
    const seats=Math.max(verified.seatLimit??5,5);
    const mxn=(c:number)=>(c/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
    return <section className="card" aria-labelledby="propuesta-360">
-    <h2 id="propuesta-360">Planes Garciloga 360° · propuesta</h2>
-    <p><strong>Precios propuestos, no disponibles para cobro.</strong> Tu contrato vigente conserva su precio y derechos; ningún cambio se aplica sin tu consentimiento. Precios en MXN por seat al mes, antes de IVA (16 %). Mínimo 5 seats de pago.</p>
-    <div className={styles.scroller} role="region" tabIndex={0} aria-label="Planes propuestos, desplazable horizontalmente">
+    <h2 id="propuesta-360">Nuevos planes Garciloga 360°</h2>
+    <p><strong>Precios aprobados, aún no disponibles para cobro:</strong> se habilitarán después de la certificación. Tu contrato vigente conserva su precio y derechos; ningún cambio se aplica sin tu consentimiento. Precios en MXN por seat al mes, antes de IVA (16 %). Mínimo 5 seats de pago.</p>
+    <div className={styles.scroller} role="region" tabIndex={0} aria-label="Nuevos planes, desplazable horizontalmente">
      <table className={styles.matrix}>
       <caption>Simulación para {seats} seats con facturación anual</caption>
       <thead><tr><th scope="col">Plan</th><th scope="col">Anual (equivalente mensual)</th><th scope="col">Mensual flexible</th><th scope="col">Total anual con IVA</th></tr></thead>

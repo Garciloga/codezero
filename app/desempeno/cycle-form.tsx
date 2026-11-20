@@ -6,10 +6,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createReviewCycle } from "./actions";
 import s from "./desempeno.module.css";
-import { REVIEW_360_MIN } from "../../lib/plan-layout-composer";
-import { layoutLabel } from "../../lib/plan-layout-i18n";
 
-export function CycleForm({ organizations, peerCoverage }: { organizations: { id: string; label: string }[]; peerCoverage?: Record<string, number | null> }) {
+export function CycleForm({ organizations }: { organizations: { id: string; label: string }[] }) {
   const {locale}=useLanguage();
   const t=(value:string)=>performanceText(locale,value);
   const router = useRouter();
@@ -36,8 +34,6 @@ export function CycleForm({ organizations, peerCoverage }: { organizations: { id
     <label>Inicio<input className={s.input} type="date" required value={startsOn} onChange={e=>setStartsOn(e.target.value)}/></label>
     <label>Fin<input className={s.input} type="date" min={startsOn || undefined} required value={endsOn} onChange={e=>setEndsOn(e.target.value)}/></label>
     <label className={s.cycleToggle}><input type="checkbox" checked={includesPeers} onChange={e=>setIncludesPeers(e.target.checked)} /> Permitir evaluación 360°</label>
-    {includesPeers && typeof peerCoverage?.[organizationId] === "number" && peerCoverage[organizationId]! < REVIEW_360_MIN &&
-      <p role="note" className={s.muted}>{layoutLabel(locale.startsWith("en") ? "en" : locale.startsWith("pt") ? "pt" : locale.startsWith("fr") ? "fr" : "es-MX", "review360_blocked")} ({peerCoverage[organizationId]}/{REVIEW_360_MIN})</p>}
     {error && <p role="alert" className={s.bad}>{error}</p>}
     <button className={s.btn} disabled={pending || !organizationId || !name.trim() || !startsOn || !endsOn} type="submit">{pending ? "Creando..." : "Abrir período"}</button>
   </form>;

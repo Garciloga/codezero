@@ -35,12 +35,6 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
   const { data: organizations } = await supabase.from("organizations").select("id,name")
     .in("id", licensedOrgs.map(m=>m.organization_id));
   const orgLabel = (id:string) => organizations?.find(o=>o.id===id)?.name ?? "Empresa";
-  // GARCILOGA_ADAPTIVE_NAV only: informational 360° coverage (≥12 evaluated) per admin org, read with RLS.
-  const peerCoverage = process.env.GARCILOGA_ADAPTIVE_NAV === "1" ? Object.fromEntries(await Promise.all(adminOrgs.map(async m => {
-    const { count, error } = await supabase.from("organization_memberships").select("user_id", { count: "exact", head: true })
-      .eq("organization_id", m.organization_id).eq("active", true);
-    return [m.organization_id, error ? null : count ?? 0] as const;
-  }))) : undefined;
   const { data: cycles } = await supabase
     .from("perf_review_cycles")
     .select("id, organization_id, name, starts_on, ends_on, state, includes_peers")
@@ -193,7 +187,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         <section className={s.panel}>
           <h2>{t("Administrar ciclos de evaluación")}</h2>
           <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
-          <CycleForm peerCoverage={peerCoverage} organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
+          <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
           {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
         </section>
       )}

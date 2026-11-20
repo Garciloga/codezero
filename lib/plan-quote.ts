@@ -26,7 +26,7 @@ export function quote(planKey: ProposedPlanKey, seats: number, billing: Billing)
   const months = billing === 'annual' ? 12 : 1;
   const subtotal = unit * billable * months;
   const tax = Math.round(subtotal * IVA_MX);
-  const terms = ['Precio propuesto, no autorizado para cobro.', 'Los contratos vigentes conservan su precio y derechos.'];
+  const terms = ['Precio aprobado, aún no disponible para cobro (pendiente de certificación).', 'Los contratos vigentes conservan su precio y derechos.'];
   if (p.audience === 'company' && paid) terms.push(`Mínimo ${p.minPaidSeats} seats de pago.`);
   if (billable > seats && seats >= 1) terms.push(`Se cotizan ${billable} seats por mínimo contractual.`);
   return {

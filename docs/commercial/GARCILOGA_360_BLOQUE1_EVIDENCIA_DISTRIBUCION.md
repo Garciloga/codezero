@@ -1,6 +1,6 @@
 # Evidencia de distribución — Bloque 1
 
-Generado por `scripts/plan-layout-evidence.mjs` con destinos de ejemplo. Determinista; no usa red ni datos reales. **Precios propuestos, no cobrables.**
+Generado por `scripts/plan-layout-evidence.mjs` con destinos de ejemplo. Determinista; no usa red ni datos reales. **Precios aprobados (OWNER-APPROVAL-2026-11-20), aún no cobrables.**
 
 ## Plan × rol (planes propuestos activados en simulación)
 

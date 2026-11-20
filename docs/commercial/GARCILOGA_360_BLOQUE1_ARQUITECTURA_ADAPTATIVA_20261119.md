@@ -59,7 +59,7 @@ Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` 
 | 6 | No contratado solo en catálogo de ampliación, sin botones de pago | Cumplido | `myPlan`/`upgrades`; vista previa «Mi plan» sin checkout |
 | 7 | Tests `plan×rol×seat×estado×organización×flags` | Cumplido | `tests/plan-layout-composer.test.mjs` + evidencia generada |
 
-**Mínimo 360°:** el layout expone `review360` (≥12 evaluados con seat) para admins de Growth/Complete, con texto en 4 idiomas. En Desempeño, al marcar «Permitir evaluación 360°», se muestra un aviso informativo con la cobertura (miembros activos/12), con `GARCILOGA_ADAPTIVE_NAV=1`. No bloquea: la regla obligatoria debe aplicarse en servidor al iniciar el ciclo 360° (trabajo del PR de 360°).
+**Mínimo 360°:** el layout expone `review360` (≥12 evaluados con seat) para admins de Growth/Complete, con texto en 4 idiomas. La regla obligatoria se aplica en base de datos en la rama de 360° (ver sección 8).
 
 ## 7. Cierre del desarrollo (20-nov-2026)
 | Superficie | Qué hace | Activación |
@@ -70,5 +70,11 @@ Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` 
 | Ajustes | Quita configuraciones de módulos fuera del plan verificado; el rol lo sigue resolviendo `settingsCatalog`; con contrato no verificado no se oculta nada | `GARCILOGA_ADAPTIVE_NAV=1` |
 | Mi plan (owner/admin) | Tabla de planes propuestos + simulador: seats, anual/mensual, módulos requeridos, plan recomendado, IVA, ahorro y términos. Sin checkout | `GARCILOGA_360_PROPOSAL_PREVIEW=1` |
 | Mi plan (colaboradores) | Solo lectura: plan, seat y módulos activos (RLS) | Siempre |
-| Desempeño | Aviso de cobertura 360° (≥12) | `GARCILOGA_ADAPTIVE_NAV=1` |
+| Desempeño | Regla ≥12 en base de datos (rama `ccr-3e5be5e2`); aviso retirado de este PR | — |
 | Screening | Aparece solo si el servidor envía el enlace **y** `GARCILOGA_SCREENING_BACKGROUND=1`; pantallas en la rama de la otra sesión (commit `f2ab92b`) | Ambas variables |
+
+## 8. Decisiones del propietario (20-nov-2026)
+- **Precios aprobados** (`OWNER-APPROVAL-2026-11-20`): Free/Aprende $39·$29/Profesional $79·$59 individual; Free Empresa, Core $25·$19, Workforce $39·$29, Growth $59·$45, Complete 360° $79·$59 por seat (mensual·anual equivalente), mínimo 5 seats de pago. Estado en catálogo: `approved_pending_certification`; `authorizedForCharge` sigue en `false`.
+  - **Para cobrar falta:** certificación funcional, crear los precios en Stripe (Test y luego Live con aprobación explícita: `GARCILOGA_COMMERCIAL_LIVE_APPROVED`), conectar el checkout y configurar `GARCILOGA_360_PLANS_APPROVED=1`, `GARCILOGA_360_PLANS_APPROVAL_REF`, `GARCILOGA_360_PLANS_CERTIFIED=1`. Ninguno de estos pasos se hizo en este PR.
+  - Contratos vigentes: conservan precio y derechos; la migración requiere consentimiento.
+- **Regla de 12 evaluados en servidor: aprobada.** Ya está implementada a nivel base de datos en la rama `ccr-3e5be5e2-wh9qeg` (migración `20261119120000_perf_360_group_cycle_quota.sql`: `perf_360_open_cycle` lanza `PERF360_GROUP_MIN_12`, roster cerrado y créditos de ciclo). Esa rama redefine la casilla de Desempeño como hasta 270° y abre el 360° en `/desempeno/360`; por eso este PR **retira** su aviso informativo del formulario para no chocar ni dar un significado erróneo. El compositor conserva `review360` para la UI.
