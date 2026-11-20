@@ -660,6 +660,46 @@
     {
       "question": "¿Cómo cambio entre Mi ruta, Cursos y Prácticas en el celular?",
       "guide": "navegar-en-el-celular"
+    },
+    {
+      "question": "¿Cómo invito a un cliente a evaluar a un empleado?",
+      "guide": "retroalimentacion-externa"
+    },
+    {
+      "question": "¿Dónde veo los promedios de la retroalimentación externa?",
+      "guide": "retroalimentacion-externa"
+    },
+    {
+      "question": "¿Cómo revoco una invitación de evaluación externa?",
+      "guide": "retroalimentacion-externa"
+    },
+    {
+      "question": "¿Cómo hago una verificación de antecedentes a un candidato?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Garciloga consulta el IMSS por mí en el screening?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Cómo suprimo los datos de un candidato que retiró su consentimiento?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Me invitaron a evaluar a alguien, cómo respondo?",
+      "guide": "responder-retroalimentacion-externa"
+    },
+    {
+      "question": "¿Es anónima mi respuesta de evaluación externa?",
+      "guide": "responder-retroalimentacion-externa"
+    },
+    {
+      "question": "¿Cómo cancelo la verificación de antecedentes que ya autoricé?",
+      "guide": "consentimiento-verificacion-antecedentes"
+    },
+    {
+      "question": "¿Qué revisa la empresa cuando autorizo la verificación de antecedentes?",
+      "guide": "consentimiento-verificacion-antecedentes"
     }
   ],
   "mustAbstain": [

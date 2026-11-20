@@ -120,3 +120,8 @@ De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experie
 2. Aprobar los precios 360 (Team $2,990 … Enterprise $22,990 MXN sin IVA) y definir cómo se consume un ciclo incluido en Growth/Complete sin doble cobro.
 3. Autorizar la creación del catálogo en **Stripe Test** (Live sin cambios).
 4. Validación legal MX de Screening y la política de retención y supresión tras el retiro del consentimiento.
+
+## 7. Decisiones del propietario registradas (2026-11-20)
+- **Validación legal de Screening Background:** el propietario la da por **validada** («tómalo como validado legalmente»). Es su decisión y responsabilidad; este reporte no la presenta como dictamen de un abogado. Deja de bloquear la activación de `GARCILOGA_SCREENING_BACKGROUND`.
+- **Guías de Nara:** publicadas en `lib/usage-guides` para Retroalimentación externa (admin y persona invitada) y Verificación de antecedentes (admin y persona candidata). Las rutas `retro`, `screening` y `consentimiento` pasan a `guided`. `/planes-empresa` sigue exenta: es checkout de **prueba** y no se anuncia como compra real.
+

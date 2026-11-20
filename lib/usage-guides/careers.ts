@@ -57,5 +57,25 @@ export const careerGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Cómo empezar',steps:['Abre la página de Garciloga Talent.','Pulsa «Solicitar Talent empresarial» o consulta los planes.','Habla con el equipo de Garciloga Talent para definir el alcance.']}
-  ]}
+  ]},
+ {slug:'responder-retroalimentacion-externa',audience:'carreras',title:'Cómo responder una retroalimentación externa',
+  summary:'Si una empresa te invitó a evaluar a alguien de su equipo, responde cuatro preguntas desde el enlace que te enviaron.',
+  keywords:['responder evaluación','me invitaron a evaluar','enlace de evaluación','retroalimentación externa','opinión sobre','evaluador externo'],
+  faqs:[
+   {q:'¿Cómo respondo la evaluación a la que me invitaron?',a:'Abre el enlace que te enviaron. Califica del 1 al 5 comunicación, colaboración, entrega y profesionalismo; si quieres, agrega un comentario sin datos personales, y pulsa «Enviar respuesta».'},
+   {q:'¿Mi respuesta de evaluación externa es anónima?',a:'Tus respuestas son confidenciales: la empresa solo ve promedios de 3 o más personas al cerrar el periodo, nunca tu respuesta individual.'},
+   {q:'¿Por qué dice que el enlace de evaluación no está disponible?',a:'El enlace es de un solo uso: ya se usó, venció o fue revocado. Si crees que es un error, pide una nueva invitación a quien te escribió.'},
+   {q:'¿Necesito una cuenta para responder la evaluación externa?',a:'No. Solo necesitas el enlace que te enviaron; no hace falta crear cuenta.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el enlace de la invitación.','Califica las cuatro preguntas del 1 al 5.','Pulsa «Enviar respuesta». Después puedes cerrar la página.']}]},
+ {slug:'consentimiento-verificacion-antecedentes',audience:'carreras',title:'Cómo responder una solicitud de verificación de antecedentes',
+  summary:'Autoriza, rechaza o cancela en cualquier momento la verificación de antecedentes que una empresa te pidió en un proceso de selección.',
+  keywords:['consentimiento de verificación de antecedentes','verificación de antecedentes','background check','autorizo la verificación','no autorizo la verificación'],
+  faqs:[
+   {q:'¿Cómo autorizo la verificación de antecedentes que me pidió una empresa?',a:'Abre el enlace que te envió la empresa, revisa «Qué autorizas» y pulsa «Autorizo». Si no estás de acuerdo, pulsa «No autorizo» y el proceso se cancela.'},
+   {q:'¿Cómo cancelo una verificación de antecedentes que ya autoricé?',a:'Abre el mismo enlace y pulsa «Retirar mi consentimiento». Funciona aunque el enlace haya vencido. La empresa ya no podrá continuar la verificación y tus datos se suprimen a más tardar 30 días después.'},
+   {q:'¿Qué revisa la empresa en la verificación de antecedentes?',a:'Solo la información y los documentos que tú le entregues para ese proceso y las referencias que tú indiques. La empresa no hace consultas automáticas a autoridades ni usa una calificación automática; cada control lo revisa una persona.'},
+   {q:'¿Debo enviar mis documentos por correo para la verificación?',a:'No. No envíes documentos personales por correo ni por formularios sin protección.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el enlace de consentimiento que te envió la empresa.','Revisa qué autorizas.','Pulsa «Autorizo» o «No autorizo». Puedes retirar tu consentimiento en cualquier momento desde el mismo enlace.']}]},
 ];

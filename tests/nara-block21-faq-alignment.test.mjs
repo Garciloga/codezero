@@ -13,11 +13,11 @@ const regression=load('usage-guide-questions.json');
 test('local 1000-question bank has exactly 14 explicitly matched FAQ texts, not 14 certifications',()=>{
  assert.equal(bank.cases.length,1000);
  assert.equal(audit.totalBank,1000);
- assert.equal(usageGuides.length,67); // rediseño móvil A: +1 guía (navegar-en-el-celular); block 23: +3 guides merged from main
+ assert.equal(usageGuides.length,71); // bloque 3: +4 guías (retroalimentación externa, verificación de antecedentes y sus guías para personas externas); rediseño móvil A: +1 guía (navegar-en-el-celular); block 23: +3 guides merged from main
  assert.equal(audit.guideCount,63);
- assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),326); // rediseño móvil A: +6 FAQ; block 23: 302 + 18 FAQ merged from main
+ assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),346); // bloque 3: +20 FAQ; rediseño móvil A: +6 FAQ; block 23: 302 + 18 FAQ merged from main
  assert.equal(audit.faqCount,302);
- assert.equal(regression.cases.length,162); // rediseño móvil A: +4; block 23: +12 regression cases merged from main
+ assert.equal(regression.cases.length,172); // bloque 3: +10; rediseño móvil A: +4; block 23: +12 regression cases merged from main
  assert.equal(audit.regressionCaseCount,146);
  assert.equal(audit.bankQuestionsWithExactFaq,14);
  assert.equal(audit.otherBankQuestionsNotExactFaq,986);
