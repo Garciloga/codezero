@@ -207,4 +207,21 @@ do $$ begin
 set role authenticated;
 select pg_temp.expect_error($$select public.perf_360_reconcile_included_credits('00000000-0000-0000-0000-00000000000d')$$,'permission denied');
 reset role;
+-- T17 history across closed 360 cycles only, same access as skills gap
+create or replace function public.perf_360_issue_included_credits(p_org uuid, p_year int, p_bundle text) returns jsonb language sql as $$ select '{}'::jsonb $$;
+set test.uid='10000000-0000-0000-0000-000000000000';
+create temp table h_open as select public.perf_360_create_draft_cycle('00000000-0000-0000-0000-00000000000a','360 abierto','2026-11-01','2026-12-31') id;
+insert into public.perf_360_cycle_credits(id,organization_id,source,package_key,capacity,period_year) values ('cc000000-0000-0000-0000-000000000009','00000000-0000-0000-0000-00000000000a','purchase_self_service','team',12,2026);
+select public.perf_360_set_roster((select id from h_open), pg_temp.subjects(12));
+select public.perf_360_open_cycle((select id from h_open),'cc000000-0000-0000-0000-000000000009');
+select pg_temp.rev((select id from h_open),2,1,'manager',5);
+do $$ declare n int; o int; begin
+ select count(*), count(*) filter (where cycle_id=(select id from h_open)) into n,o
+  from public.perf_360_history('00000000-0000-0000-0000-00000000000a','11000000-0000-0000-0000-000000000002');
+ if o<>0 then raise exception 'open cycle in history'; end if;
+ if n<1 then raise exception 'closed cycle missing'; end if;
+ if (select rater_count from public.perf_360_history('00000000-0000-0000-0000-00000000000a','11000000-0000-0000-0000-000000000002') where cycle_id='c0000000-0000-0000-0000-000000000001')<>3 then raise exception 'rater count'; end if;
+ raise notice 'PASS history_closed_only'; end $$;
+set test.uid='20000000-0000-0000-0000-000000000000';
+select pg_temp.expect_error($$select * from public.perf_360_history('00000000-0000-0000-0000-00000000000a','11000000-0000-0000-0000-000000000002')$$,'sin acceso');
 \echo ALL_PERF360_SQL_TESTS_PASSED
