@@ -275,3 +275,15 @@ test('Ajustes narrows by plan only when the contract is verified',()=>{
  assert.match(p,/planContext\?\.contract==='verified'\?catalogGroups\.map/);
  assert.match(p,/:catalogGroups;/);
 });
+
+import {garciloga360PriceSpecs,garciloga360LookupKey} from '../lib/plan-360-stripe.ts';
+test('Stripe Test price specs match approved prices; script refuses live accounts',()=>{
+ const s=garciloga360PriceSpecs(PROPOSED_PLANS);
+ const by=Object.fromEntries(s.map(x=>[garciloga360LookupKey(x.plan,x.interval),x.unitAmount]));
+ assert.deepEqual(by,{gc360_personal_aprende_month:3900,gc360_personal_aprende_year:34800,gc360_personal_profesional_month:7900,gc360_personal_profesional_year:70800,
+  gc360_core_month:2500,gc360_core_year:22800,gc360_workforce_month:3900,gc360_workforce_year:34800,gc360_growth_month:5900,gc360_growth_year:54000,gc360_complete_360_month:7900,gc360_complete_360_year:70800});
+ assert.ok(s.filter(x=>x.plan==='core').every(x=>x.minSeats===5&&x.approvalRef==='OWNER-APPROVAL-2026-11-20'));
+ const sc=src('scripts/garciloga-360-stripe-test-prices.mjs');
+ assert.match(sc,/balance\.livemode !== false/);assert.match(sc,/\^\(sk\|rk\)_test_/);assert.match(sc,/PRICE_MISMATCH/);
+ assert.doesNotMatch(sc,/checkout\.sessions|subscriptions\.create/);
+});
