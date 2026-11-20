@@ -250,3 +250,12 @@ test('member Mi plan view is read-only and RLS-scoped',()=>{
  const view=page.slice(page.indexOf('function MemberPlanView'));
  assert.doesNotMatch(view,/EnterpriseCheckoutPicker|organization_contracts|quote\(|PROPOSED_PLANS/);
 });
+
+test('Desempeño: 360 coverage notice is informational, flag-gated and RLS-read',()=>{
+ const page=src('app/desempeno/page.tsx'),form=src('app/desempeno/cycle-form.tsx');
+ assert.match(page,/GARCILOGA_ADAPTIVE_NAV === "1" \? Object\.fromEntries/);
+ assert.match(page,/<CycleForm peerCoverage=\{peerCoverage\}/);
+ assert.match(form,/role="note"/);assert.match(form,/REVIEW_360_MIN/);
+ // It never blocks submission: the button's disabled condition is unchanged.
+ assert.match(form,/disabled=\{pending \|\| !organizationId \|\| !name\.trim\(\) \|\| !startsOn \|\| !endsOn\}/);
+});

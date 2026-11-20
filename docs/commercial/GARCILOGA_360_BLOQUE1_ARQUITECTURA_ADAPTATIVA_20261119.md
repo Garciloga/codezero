@@ -53,10 +53,10 @@ Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` 
 |---|---|---|---|
 | 1 | Mismo contrato + permisos ⇒ mismo menú en web y Android | Cumplido en lógica; visual NOT RUN | Un solo `composeLayout` alimenta menú, búsqueda, Inicio y pestañas móviles |
 | 2 | Cambiar organización/plan recalcula sin mezclar datos | Cumplido en lógica | `layoutCacheKey`; el contexto RLS se aplica solo a la organización para la que se leyó |
-| 3 | Sin destello de módulos restringidos; URL/API rechazadas por guardas/RLS | Parcial | Estado `loading` vacío; guardas/RLS existentes sin cambios. Rutas y seguridad entre empresas: NOT RUN |
+| 3 | Sin destello de módulos restringidos; URL/API rechazadas por guardas/RLS | Cumplido en lógica y RLS | Estado `loading` vacío. `tests/plan-layout-rls-postgres.test.mjs` ejecuta el SQL real de la migración 20261107090000 en PGlite: sin fuga entre empresas, empleado solo ve su seat, membresía/perfil/empresa inactivos no leen nada y `authenticated` no puede escribir derechos ni seats. Rutas en navegador: NOT RUN |
 | 4 | «Mi plan» y Ayuda accesibles en todas las ofertas | Cumplido | Owner/admin ven la matriz; colaboradores, una vista de solo lectura (plan, seat y módulos activos leídos con RLS), sin contrato, precios ni compras. Guía Nara `panel-principal` |
 | 5 | Empleado sin Ajustes empresariales, licencias, evaluaciones privadas ni Screening | Cumplido en menú | `ADMIN_ONLY`, `MIN_ROLE`; Screening oculto (sin UI) |
 | 6 | No contratado solo en catálogo de ampliación, sin botones de pago | Cumplido | `myPlan`/`upgrades`; vista previa «Mi plan» sin checkout |
 | 7 | Tests `plan×rol×seat×estado×organización×flags` | Cumplido | `tests/plan-layout-composer.test.mjs` + evidencia generada |
 
-**Mínimo 360°:** el layout expone `review360` (≥12 evaluados con seat) para admins de Growth/Complete, con texto en 4 idiomas. Pendiente mostrarlo en la UI de Evaluaciones cuando se integre el ciclo 360°.
+**Mínimo 360°:** el layout expone `review360` (≥12 evaluados con seat) para admins de Growth/Complete, con texto en 4 idiomas. En Desempeño, al marcar «Permitir evaluación 360°», se muestra un aviso informativo con la cobertura (miembros activos/12), con `GARCILOGA_ADAPTIVE_NAV=1`. No bloquea: la regla obligatoria debe aplicarse en servidor al iniciar el ciclo 360° (trabajo del PR de 360°).
