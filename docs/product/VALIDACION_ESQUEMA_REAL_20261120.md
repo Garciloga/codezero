@@ -22,3 +22,14 @@ Reproducir: `KEEP_DB=1 tests/sql/full/replay.sh && psql -h /var/tmp/pgfull -p 55
 - Ninguna migración del Bloque 2 (#742 ni posteriores) está aplicada en producción.
 - **Impacto:** una rama de Supabase creada desde producción reproduce el historial de producción, así que los defectos 2–3 no la afectan; solo afectan reconstrucciones desde los archivos (`supabase db reset`, este replay). No se renombran archivos ya aplicados para no divergir más.
 - Para desplegar el Bloque 2 basta aplicar, en orden, `20261118183000` … `20261119210000`; sus dependencias (`perf_*`, `organization_memberships`, `commercial_modules`, `enterprise_live_*`, `departure_access_allowed`) figuran en el registro de producción.
+
+## Validación en el proyecto QA `garciloga-qa` (2026-11-20)
+Ejecutada por ChatGPT siguiendo las instrucciones; verificada después por lectura directa:
+- Registradas en QA las 10 migraciones del bloque (`bloque2_20261119120000` … `bloque2_20261119210000`). Las bases de #742 ya estaban como `cert_qa_20261120_01/02`.
+- 8/8 funciones clave contienen la lógica del bloque (licencia de operador en Screening, purga al retirar, umbral 3 en `perf_skills_gap`, resumen externo oculto con ciclo abierto, apertura 360°, historial, reconciliación, lista de invitaciones) y los 6 disparadores existen. Las 3 políticas corregidas no usan el helper privado.
+- ChatGPT informa la prueba funcional como superada; no entregó la lista de `PASS`.
+- **Advisors de seguridad:** solo hallazgos esperados por diseño: RPC `SECURITY DEFINER` invocables por `authenticated`/`anon` (validan permisos dentro; las anónimas son las de token para evaluador externo y candidato) y dos tablas con RLS sin políticas (`perf_external_submissions`, `perf_360_issuance_log`), que equivale a denegar todo a clientes.
+- **Advisors de rendimiento:** claves foráneas sin índice → corregido en `20261119220000_bloque2_fk_indexes.sql` (pendiente aplicar en QA).
+
+## Trabajo paralelo detectado en QA (no está en esta rama)
+`cert_qa_20261120_03…07` (redacción y retención de evidencia de Screening, catálogo de planes Garciloga, recálculo comercial, checkout Stripe de prueba) y objetos `perf_360_included_cycle_claims` / `perf_360_claim_included_cycle`, `screening_case_redact`, `screening_evidence_*`. Hay **dos mecanismos para los ciclos 360° incluidos** (mis créditos vs. *claims*); y `20261119170000` redefine `screening_candidate_consent` encima de `cert_qa_03`, que pudo cambiarla. Hay que unificarlos antes de producción.
