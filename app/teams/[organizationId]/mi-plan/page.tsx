@@ -15,6 +15,8 @@ import {readPlanLayoutContext} from '../../../../lib/plan-layout-server.ts';
 import {catalogItem} from '../../../../lib/commercial-catalog.ts';
 import type {PlanLayoutServerContext} from '../../../../lib/plan-layout-context.ts';
 import ProposedQuote from './proposed-quote';
+import Garciloga360TestCheckout from './garciloga360-test-checkout';
+import {garciloga360TestCheckoutEnabled} from '../../../../lib/plan-360-checkout.ts';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
 import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
 
@@ -95,6 +97,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
      </table>
     </div>
     <ProposedQuote initialSeats={seats}/>
+    {garciloga360TestCheckoutEnabled(process.env)&&<Garciloga360TestCheckout organizationId={org} initialSeats={seats}/>}
    </section>;})()}
   {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">
