@@ -70,3 +70,26 @@ export async function finalizeScreeningCase(caseId: string): Promise<Result> {
   revalidatePath("/screening");
   return { ok: true, data: undefined };
 }
+
+// D8 mechanism: allowed by the RPC only once the candidate declined or withdrew consent.
+// The RPC redacts identity/evidence in the database and returns the private objects to remove.
+export async function redactScreeningCase(caseId: string): Promise<Result<{ removedFiles: number }>> {
+  if (!screeningEnabled()) return { ok: false, error: "Función no habilitada" };
+  if (!UUID_RE.test(caseId ?? "")) return { ok: false, error: "Caso inválido" };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("screening_case_redact", { p_case: caseId });
+  if (error) {
+    if (error.message?.includes("SCREENING_REDACTION_NOT_ALLOWED"))
+      return { ok: false, error: "Solo se pueden suprimir datos cuando la persona candidata rechazó o retiró su consentimiento." };
+    return fail(error);
+  }
+  const paths = ((data as { objectPaths?: string[] } | null)?.objectPaths ?? []).filter(p => typeof p === "string");
+  if (paths.length) {
+    const { createAdminSupabase } = await import("../../lib/admin");
+    const { error: removeError } = await createAdminSupabase().storage.from("screening-evidence").remove(paths);
+    if (removeError) return { ok: false, error: "Los datos se suprimieron, pero no se pudieron borrar los archivos. Intenta de nuevo." };
+  }
+  revalidatePath(`/screening/${caseId}`);
+  revalidatePath("/screening");
+  return { ok: true, data: { removedFiles: paths.length } };
+}
