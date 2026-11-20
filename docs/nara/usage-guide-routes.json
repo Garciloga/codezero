@@ -81,6 +81,7 @@
   "oportunidades": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_OPPORTUNITIES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "p": "Enlaces cortos/compartidos de contenido; sin flujo propio que explicar.",
   "p0": "Pantallas de pruebas y QA internas.",
+  "planes-empresa": "Contratación de planes en modo prueba de Stripe; apagada en producción mientras GARCILOGA_PLAN_STRIPE_TEST_CHECKOUT no sea 1 (Stripe Live sin cambios). Escribir su guía al habilitar el cobro real y mover a guided.",
   "prisma-evolution": "Laboratorio QA de Prisma Evolution: acceso exclusivo de QA, no es una pantalla de personas usuarias.",
   "retos": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_CHALLENGES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "retro": "Enlace privado de un solo uso para evaluadores externos; apagado en producción mientras GARCILOGA_PERF_EXTERNAL_FEEDBACK no sea 1. No se indexa (robots noindex). Escribir la guía de administración en lib/usage-guides al activarlo y moverla a guided.",
