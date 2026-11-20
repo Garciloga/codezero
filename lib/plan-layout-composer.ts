@@ -48,9 +48,13 @@ export type Layout = {
   dashboardWidgets: ModuleKey[]; search: LayoutItem[]; settingsSections: string[];
   myPlan: { module: ModuleKey; status: ModuleStatus }[];
   upgrades: { plan: string; name: string; adds: ModuleKey[] }[];
+  /** Ciclos 360° de grupo: requieren ≥12 evaluados con seat (propuesta 2026-11-19, sección D). null = no aplica. */
+  review360: { eligible: boolean; licensedSeats: number; minimum: number; missing: number } | null;
   theme: LayoutContext['theme']; locale: LayoutLocale; notice: string | null;
 };
 
+/** Mínimo global de evaluados con seat para ejecutar un ciclo 360° (nunca evaluaciones individuales). */
+export const REVIEW_360_MIN = 12;
 const ADMIN_ROLES = new Set<LayoutRole>(['owner', 'admin']);
 const SUITE_TO_MODULE: Record<string, ModuleKey | null> = {
   home: 'home', academy: 'academy', prisma: 'prisma', skills: 'skills', growth: 'growth', people: 'people',
@@ -103,7 +107,7 @@ function planModules(plan: PlanKey | null, ctx: LayoutContext): { modules: Set<M
 
 const empty = (ctx: LayoutContext, state: Layout['state'], notice: string | null): Layout => ({
   state, catalogVersion: 'garciloga-360-proposal-2026-11-19', plan: null, homeVariant: 'safe', sidebar: [], mobileTabs: [], quickActions: [],
-  dashboardWidgets: [], search: [], settingsSections: [], myPlan: [], upgrades: [], theme: ctx.theme, locale: ctx.locale, notice,
+  dashboardWidgets: [], search: [], settingsSections: [], myPlan: [], upgrades: [], review360: null, theme: ctx.theme, locale: ctx.locale, notice,
 });
 
 export function composeLayout(authorized: readonly SuiteNavGroup[], ctx: LayoutContext): Layout {
@@ -159,6 +163,8 @@ export function composeLayout(authorized: readonly SuiteNavGroup[], ctx: LayoutC
     search: sidebar.flatMap(s => s.items),
     settingsSections: isAdmin && !safe ? ['organization', 'roles_permissions', 'seats', 'billing', 'modules', 'appearance', 'language'] : ['profile', 'appearance', 'language'],
     myPlan, upgrades, theme: ctx.theme, locale: ctx.locale,
+    review360: safe || !spec || !['growth', 'complete_360'].includes(spec.key) || !isAdmin ? null
+      : { eligible: ctx.seats.assigned >= REVIEW_360_MIN, licensedSeats: ctx.seats.assigned, minimum: REVIEW_360_MIN, missing: Math.max(0, REVIEW_360_MIN - ctx.seats.assigned) },
     notice: safe ? layoutLabel(ctx.locale, ctx.contract === 'expired' ? 'notice_expired' : 'notice_unverified') : null,
   };
 }

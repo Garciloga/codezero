@@ -231,3 +231,14 @@ test('Mi plan: proposed 360 section is off by default, simulation-only and docum
  assert.match(page,/Planes Garciloga 360° · propuesta/);
  assert.match(src('lib/usage-guides/admin.ts'),/«Planes Garciloga 360° · propuesta»/);
 });
+
+test('360 cycles require >=12 licensed evaluated seats; only Growth/Complete admins see the gate',()=>{
+ const g=n=>composeLayout(AUTH,ctx({plan:'growth',role:'owner',seats:{purchased:20,assigned:n,userHasSeat:true}})).review360;
+ assert.deepEqual(g(11),{eligible:false,licensedSeats:11,minimum:12,missing:1});
+ assert.equal(g(12).eligible,true);assert.equal(g(5).missing,7);
+ assert.equal(composeLayout(AUTH,ctx({plan:'complete_360',role:'owner',seats:{purchased:5,assigned:5,userHasSeat:true}})).review360.eligible,false);
+ assert.equal(composeLayout(AUTH,ctx({plan:'workforce',role:'owner'})).review360,null);
+ assert.equal(composeLayout(AUTH,ctx({plan:'growth',role:'employee'})).review360,null);
+ assert.equal(composeLayout(AUTH,ctx({plan:'growth',contract:'unverified'})).review360,null);
+ for(const l of LAYOUT_LOCALES)assert.match(layoutDictionary(l).review360_blocked,/12/);
+});

@@ -45,3 +45,18 @@ Una sola salida `Layout` alimenta sidebar, tabs móviles (≤4), accesos rápido
 - Conectar `composeLayout` en `app/components/vivo-shell.tsx` e Inicio, y la página «Mi plan» (requiere guías Nara por AGENTS.md).
 - Screening sin UI (PR #742 en borrador).
 - Tema claro/oscuro y WCAG AA: verificación visual pendiente (NOT RUN).
+
+## 6. Cotejo con la sección I del documento de requisitos (criterios de aceptación)
+Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` (PR #742), sección I.
+
+| # | Criterio | Estado | Evidencia |
+|---|---|---|---|
+| 1 | Mismo contrato + permisos ⇒ mismo menú en web y Android | Cumplido en lógica; visual NOT RUN | Un solo `composeLayout` alimenta menú, búsqueda, Inicio y pestañas móviles |
+| 2 | Cambiar organización/plan recalcula sin mezclar datos | Cumplido en lógica | `layoutCacheKey`; el contexto RLS se aplica solo a la organización para la que se leyó |
+| 3 | Sin destello de módulos restringidos; URL/API rechazadas por guardas/RLS | Parcial | Estado `loading` vacío; guardas/RLS existentes sin cambios. Rutas y seguridad entre empresas: NOT RUN |
+| 4 | «Mi plan» y Ayuda accesibles en todas las ofertas | **Pendiente para empleados** | La página de plan de empresa solo admite owner/admin (`companyContext().manager`); requiere una vista de solo lectura para colaboradores |
+| 5 | Empleado sin Ajustes empresariales, licencias, evaluaciones privadas ni Screening | Cumplido en menú | `ADMIN_ONLY`, `MIN_ROLE`; Screening oculto (sin UI) |
+| 6 | No contratado solo en catálogo de ampliación, sin botones de pago | Cumplido | `myPlan`/`upgrades`; vista previa «Mi plan» sin checkout |
+| 7 | Tests `plan×rol×seat×estado×organización×flags` | Cumplido | `tests/plan-layout-composer.test.mjs` + evidencia generada |
+
+**Mínimo 360°:** el layout expone `review360` (≥12 evaluados con seat) para admins de Growth/Complete, con texto en 4 idiomas. Pendiente mostrarlo en la UI de Evaluaciones cuando se integre el ciclo 360°.
