@@ -72,3 +72,9 @@ test("only Complete (2) and People & Growth (1) live bundles include 360 cycles;
   assert.ok(sql.includes("when 'complete' then 'complete_included' when 'people_growth' then 'growth_included'"));
   assert.ok(!/grant execute on function public\.perf_360_issue_included_credits/i.test(sql));
 });
+test("paid-license trigger reconciles 360 credits without modifying payment functions and never blocks delivery", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261119190000_perf_360_credits_from_paid_licenses.sql", import.meta.url), "utf8");
+  assert.ok(!/create or replace function public\.enterprise_live_(apply_paid_license|revoke_license)/i.test(sql));
+  assert.ok(sql.includes("exception when others then null; -- never block license delivery"));
+  assert.ok(sql.includes("_enterprise_complete_%") && sql.includes("_enterprise_people_growth_%"));
+});

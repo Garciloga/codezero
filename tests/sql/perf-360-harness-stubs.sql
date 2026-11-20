@@ -36,3 +36,7 @@ create function codezero_private.departure_access_allowed(p_org uuid) returns bo
 create or replace function codezero_private.org_module_access(p_org uuid,p_user uuid,p_mod text) returns boolean language sql stable as
  $$ select exists(select 1 from public.organization_memberships where organization_id=p_org and user_id=p_user and active
     and case p_mod when 'screening_background' then has_screening_seat else has_perf_seat end) $$;
+-- Enterprise live license stubs (only columns used by the 360 reconcile trigger)
+create table public.enterprise_live_order_intents(id uuid primary key default gen_random_uuid(), organization_id uuid not null, sku_key text not null);
+create table public.enterprise_live_license_grants(organization_id uuid not null, order_id uuid not null references public.enterprise_live_order_intents(id),
+ entitlement_key text not null, status text not null, paid_until timestamptz not null, primary key(order_id,entitlement_key));

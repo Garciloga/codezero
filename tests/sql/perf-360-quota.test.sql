@@ -175,4 +175,36 @@ do $$ declare j jsonb; begin
 set role authenticated;
 select pg_temp.expect_error($$select count(*) from public.perf_external_submissions$$,'permission denied');
 reset role;
+-- T16 credits from paid licenses: issue, idempotent, void on cancel, never block license delivery
+reset role; set test.uid='';
+insert into public.organizations(id) values ('00000000-0000-0000-0000-00000000000d');
+insert into public.organization_memberships(organization_id,user_id)
+ select '00000000-0000-0000-0000-00000000000d', ('14000000-0000-0000-0000-'||lpad(g::text,12,'0'))::uuid from generate_series(1,13) g;
+insert into public.enterprise_live_order_intents(id,organization_id,sku_key) values
+ ('e0000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-00000000000d','gc_enterprise_modular_v1_enterprise_complete_finance_pro_harkat_commercial_nara_copilot_prisma_intelligence_talent_development_workforce_pro_year'),
+ ('e0000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000000000d','gc_enterprise_modular_v1_enterprise_workforce_workforce_pro_year');
+insert into public.enterprise_live_license_grants values
+ ('00000000-0000-0000-0000-00000000000d','e0000000-0000-0000-0000-000000000002','workforce_pro','active',now()+interval '300 days');
+do $$ begin if exists(select 1 from public.perf_360_cycle_credits where organization_id='00000000-0000-0000-0000-00000000000d') then raise exception 'workforce issued 360'; end if;
+ raise notice 'PASS workforce_license_no_360'; end $$;
+insert into public.enterprise_live_license_grants values
+ ('00000000-0000-0000-0000-00000000000d','e0000000-0000-0000-0000-000000000001','prisma_intelligence','active',now()+interval '300 days'),
+ ('00000000-0000-0000-0000-00000000000d','e0000000-0000-0000-0000-000000000001','workforce_pro','active',now()+interval '300 days');
+do $$ begin
+ if (select count(*) from public.perf_360_cycle_credits where organization_id='00000000-0000-0000-0000-00000000000d' and status='available' and source='complete_included')<>2 then raise exception 'complete not issued 2'; end if;
+ raise notice 'PASS complete_license_issues_2_once'; end $$;
+update public.enterprise_live_license_grants set status='revoked' where order_id='e0000000-0000-0000-0000-000000000001';
+do $$ begin
+ if exists(select 1 from public.perf_360_cycle_credits where organization_id='00000000-0000-0000-0000-00000000000d' and status='available') then raise exception 'not voided on cancel'; end if;
+ raise notice 'PASS cancel_voids_unused_included'; end $$;
+-- failure inside reconcile must not block license delivery
+create or replace function public.perf_360_issue_included_credits(p_org uuid, p_year int, p_bundle text) returns jsonb language plpgsql as $$ begin raise exception 'SIMULATED_FAILURE'; end $$;
+update public.enterprise_live_license_grants set status='active' where order_id='e0000000-0000-0000-0000-000000000001';
+do $$ begin
+ if (select count(*) from public.enterprise_live_license_grants where order_id='e0000000-0000-0000-0000-000000000001' and status='active')<>2 then raise exception 'license blocked'; end if;
+ if not exists(select 1 from public.perf_360_issuance_log where error_code like '%SIMULATED_FAILURE%') then raise exception 'error not logged'; end if;
+ raise notice 'PASS failure_logged_license_still_active'; end $$;
+set role authenticated;
+select pg_temp.expect_error($$select public.perf_360_reconcile_included_credits('00000000-0000-0000-0000-00000000000d')$$,'permission denied');
+reset role;
 \echo ALL_PERF360_SQL_TESTS_PASSED
