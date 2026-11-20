@@ -147,5 +147,20 @@ begin
   r := pg_temp.try(adminA,'authenticated',format($q$select candidate_name from public.screening_cases where id=%L$q$,case1->>'caseId'));
   if r = 'OK:Datos retirados' then pass:=pass+1; else fail:=fail+1; log:=log||' [identidad suprimida] '||r; end if;
 
+  -- ---------- Ciclos 360 incluidos en el plan (20261120101000) ----------
+  update public.organization_contracts set plan_name='growth', seat_limit=50 where organization_id=orgA;
+  r := pg_temp.try(adminA,'authenticated',format($q$select (public.perf_360_claim_included_cycle(%L,30))->>'charge'$q$,cycleA));
+  if r = 'OK:false' then pass:=pass+1; else fail:=fail+1; log:=log||' [Growth incluye ciclo sin cobro] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select (public.perf_360_claim_included_cycle(%L,30))->>'reason'$q$,cycleA));
+  if r = 'OK:already_claimed' then pass:=pass+1; else fail:=fail+1; log:=log||' [sin doble consumo] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_360_claim_included_cycle(%L,11)::text$q$,cycleA));
+  if r like 'ERR:%360_GROUP_MIN_12%' then pass:=pass+1; else fail:=fail+1; log:=log||' [mínimo 12] '||r; end if;
+  r := pg_temp.try(adminB,'authenticated',format($q$select public.perf_360_claim_included_cycle(%L,30)::text$q$,cycleA));
+  if r like 'ERR:%FEEDBACK_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [org B no reclama ciclo de A] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',$q$select array_length(public.commercial_plan_effective_entitlements('complete'),1)::text$q$);
+  if r = 'OK:7' then pass:=pass+1; else fail:=fail+1; log:=log||' [Complete hereda 7 derechos] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',$q$select public.screening_retention_sweep(30,50)::text$q$);
+  if r like 'ERR:%permission denied%' then pass:=pass+1; else fail:=fail+1; log:=log||' [barrido solo service_role] '||r; end if;
+
   raise exception 'CERT_RESULT pass=% fail=% |%', pass, fail, coalesce(nullif(log,''),' todo OK; cambios revertidos');
 end $cert$;

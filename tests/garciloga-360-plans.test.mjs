@@ -104,3 +104,40 @@ test('included cycle requires the evaluated people to be licensed; managed (huma
   assert.equal(managed.charge, true); assert.equal(managed.quote.variant, 'managed_standard');
   assert.equal(decide360Cycle({ planKey: 'core', evaluatedPeople: 12, licensedSeats: 20 }).charge, true);
 });
+
+import { readFileSync } from 'node:fs';
+const sql = readFileSync(new URL('../supabase/migrations/20261120101000_garciloga_plan_catalog.sql', import.meta.url), 'utf8');
+
+test('DB catalog seed matches the plan module (prices, inheritance, cycles, entitlements)', () => {
+  const rows = [...sql.matchAll(/\('([a-z_]+)','(personal|company)','[^']+',(null|'[a-z_]+'),'\{([0-9,]*)\}',(\d+),(\d+),(\d+),(\d+)\)/g)];
+  assert.equal(rows.length, Object.keys(PLANS).length);
+  for (const [, key, audience, inherits, modes, cycles, annual, monthly] of rows) {
+    const plan = PLANS[key]; assert.ok(plan, key);
+    assert.equal(audience, plan.audience, key);
+    assert.equal(inherits === 'null' ? null : inherits.slice(1, -1), plan.inherits, key);
+    assert.deepEqual(modes ? modes.split(',') : [], [...plan.reviewModes], key);
+    assert.equal(Number(cycles), plan.included360CyclesPerYear ?? 0, key);
+    assert.equal(Number(annual), PROPOSED_PRICES_MXN[key].annualMonthly, key);
+    assert.equal(Number(monthly), PROPOSED_PRICES_MXN[key].monthly, key);
+  }
+  const entBlock = sql.slice(sql.indexOf('insert into public.commercial_plan_entitlements'), sql.indexOf('on conflict do nothing'));
+  const seeded = [...entBlock.matchAll(/\('([a-z_]+)','([a-z_]+)'\)/g)].map(m => `${m[1]}:${m[2]}`).sort();
+  const lib = Object.entries(PLANS).flatMap(([k, p]) => p.entitlements.map(e => `${k}:${e}`)).sort();
+  assert.deepEqual(seeded, lib);
+  assert.match(sql, /'starter','pro','enterprise','empresa_free','core','workforce','growth','complete'/, 'legacy plans stay valid');
+  assert.doesNotMatch(sql, /create or replace function public\.commercial_recompute/i, 'recompute untouched');
+});
+
+test('retention cron is secret-protected, flag-gated, service-role only and logs no candidate data', () => {
+  const src = readFileSync(new URL('../app/api/cron/screening-retention/route.ts', import.meta.url), 'utf8');
+  assert.match(src, /timingSafeEqual/); assert.match(src, /secret\.length<16|secret\.length < 16/);
+  assert.match(src, /screeningEnabled\(\)\) return reply\(\{ enabled: false \}/);
+  assert.match(src, /SCREENING_RETENTION_DAYS = 30/);
+  assert.doesNotMatch(src, /console\.(log|info|error)/);
+  assert.doesNotMatch(src, /candidate_(name|email)/);
+  const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.ok(vercel.crons.some(c => c.path === '/api/cron/screening-retention'));
+  const mig = readFileSync(new URL('../supabase/migrations/20261120100000_screening_retention_sweep.sql', import.meta.url), 'utf8');
+  assert.match(mig, /grant execute on function public\.screening_retention_sweep\(integer,integer\) to service_role/);
+  assert.doesNotMatch(mig, /screening_retention_sweep\(integer,integer\) to (anon|authenticated)/);
+});

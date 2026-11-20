@@ -256,6 +256,84 @@ export default async function (db) {
     assert.equal(again.alreadyRedacted, true); assert.deepEqual(again.objectPaths, [f1.objectPath]);
   });
 
+  // ---------------- Retention sweep (20261120100000) ----------------
+  await T('retention: only service_role may run the sweep', () =>
+    rejects(as('authenticated', adminA, `select public.screening_retention_sweep(30,50)`), /permission denied/));
+  await T('retention: redacts only declined/withdrawn cases older than 30 days, audits as system', async () => {
+    const old = await createCase(adminA); await consent(old.consentToken, 'grant'); await consent(old.consentToken, 'withdraw');
+    const recent = await createCase(adminA); await consent(recent.consentToken, 'decline');
+    const active = await createCase(adminA); await consent(active.consentToken, 'grant');
+    await su(`update public.screening_cases set consent_withdrawn_at=now()-interval '31 days', updated_at=now()-interval '31 days' where id=$1`, [old.caseId]);
+    await su(`update public.screening_cases set updated_at=now()-interval '31 days' where id=$1`, [active.caseId]);
+    const r = (await as('service_role', null, `select public.screening_retention_sweep(30,50) r`))[0].r;
+    assert.ok(r.redactedCases >= 1);
+    const st = async id => (await su(`select redacted_at is not null red, candidate_name from public.screening_cases where id=$1`, [id]))[0];
+    assert.equal((await st(old.caseId)).red, true); assert.equal((await st(old.caseId)).candidate_name, 'Datos retirados');
+    assert.equal((await st(recent.caseId)).red, false, 'declined 0 days ago stays');
+    assert.equal((await st(active.caseId)).red, false, 'active consent never swept');
+    assert.equal((await su(`select count(*)::int n from public.screening_audit_events where case_id=$1 and event_kind='evidence_redacted' and actor_kind='system'`, [old.caseId]))[0].n, 1);
+    const again = (await as('service_role', null, `select public.screening_retention_sweep(30,50) r`))[0].r;
+    assert.equal(again.redactedCases, 0, 'idempotent');
+  });
+  await T('retention: admin redaction still works through the shared core', async () => {
+    const c = await createCase(adminA); await consent(c.consentToken, 'decline');
+    const r = (await as('authenticated', adminA, `select public.screening_case_redact($1) r`, [c.caseId]))[0].r;
+    assert.equal(r.alreadyRedacted, false);
+    await rejects(as('authenticated', adminB, `select public.screening_case_redact($1)`, [c.caseId]), /SCREENING_FORBIDDEN/);
+  });
+
+  // ---------------- Plan catalog + included 360 claims (20261120101000) ----------------
+  await T('catalog: contracts accept the new plans; legacy plans still valid; unknown rejected', async () => {
+    for (const pl of ['core', 'workforce', 'growth', 'complete', 'empresa_free', 'enterprise'])
+      await su(`update public.organization_contracts set plan_name=$2 where organization_id=$1`, [orgB, pl]);
+    await rejects(su(`update public.organization_contracts set plan_name='platinum' where organization_id=$1`, [orgB]), /check/i);
+    const ents = (await as('authenticated', adminA, `select public.commercial_plan_effective_entitlements('complete') e`))[0].e;
+    for (const e of ['time_off', 'time_tracking', 'performance_reviews', 'screening', 'learning', 'academy', 'talent']) assert.ok(ents.includes(e), e);
+    assert.deepEqual((await as('authenticated', adminA, `select public.commercial_plan_effective_entitlements('empresa_free') e`))[0].e, []);
+  });
+  const claim = (uid, cyc, n) => as('authenticated', uid, `select public.perf_360_claim_included_cycle($1,$2) r`, [cyc, n]).then(r => r[0].r);
+  const newCycle = async (name, mode = '360') => (await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,$2,current_date-1,current_date+10,'open',$3,$4) returning id`, [orgA, name, adminA, mode]))[0].id;
+  await T('360 claims: Growth includes 1/year without charge; no double consumption; beyond allowance not included', async () => {
+    await su(`update public.organization_contracts set plan_name='growth', seat_limit=50, active=true, valid_until=now()+interval '1 year' where organization_id=$1`, [orgA]);
+    const c1 = await newCycle('360 G1'), c2 = await newCycle('360 G2');
+    const r1 = await claim(adminA, c1, 30); assert.equal(r1.included, true); assert.equal(r1.charge, false); assert.equal(r1.remaining, 0);
+    const again = await claim(adminA, c1, 30); assert.equal(again.reason, 'already_claimed'); assert.equal(again.charge, false);
+    assert.equal((await su(`select count(*)::int n from public.perf_360_included_cycle_claims where cycle_id=$1`, [c1]))[0].n, 1);
+    const r2 = await claim(adminA, c2, 30); assert.equal(r2.included, false); assert.equal(r2.reason, 'yearly_allowance_used');
+  });
+  await T('360 claims: Complete includes 2/year', async () => {
+    await su(`delete from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]);
+    await su(`update public.organization_contracts set plan_name='complete' where organization_id=$1`, [orgA]);
+    const a = await newCycle('360 C1'), b = await newCycle('360 C2'), c = await newCycle('360 C3');
+    assert.equal((await claim(adminA, a, 12)).included, true);
+    assert.equal((await claim(adminA, b, 45)).included, true);
+    assert.equal((await claim(adminA, c, 12)).reason, 'yearly_allowance_used');
+  });
+  await T('360 claims: thresholds, seats, plan, contract, role and tenant are enforced (fail-closed)', async () => {
+    await su(`delete from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]);
+    const cyc = await newCycle('360 T');
+    await rejects(claim(adminA, cyc, 11), /360_GROUP_MIN_12/);
+    assert.equal((await claim(adminA, cyc, 101)).reason, 'over_100_multiple_cycles');
+    assert.equal((await claim(adminA, cyc, 60)).reason, 'evaluated_exceed_licensed_seats');
+    assert.equal((await claim(adminA, await newCycle('90 T', '90'), 20)).reason, 'not_360');
+    await rejects(claim(empA, cyc, 20), /FEEDBACK_FORBIDDEN/);
+    await rejects(claim(adminB, cyc, 20), /FEEDBACK_FORBIDDEN/);
+    await su(`update public.organization_contracts set plan_name='core' where organization_id=$1`, [orgA]);
+    assert.equal((await claim(adminA, cyc, 20)).reason, 'plan_without_included_cycles');
+    await su(`update public.organization_contracts set plan_name='growth', active=false where organization_id=$1`, [orgA]);
+    assert.equal((await claim(adminA, cyc, 20)).reason, 'no_active_contract');
+    await su(`update public.organization_contracts set plan_name='enterprise', active=true where organization_id=$1`, [orgA]);
+    assert.equal((await claim(adminA, cyc, 20)).reason, 'plan_without_included_cycles', 'legacy plan has no included cycles');
+  });
+  await T('360 claims: admin A reads own claims; admin B and employees read none; no direct writes', async () => {
+    await su(`update public.organization_contracts set plan_name='growth' where organization_id=$1`, [orgA]);
+    await claim(adminA, await newCycle('360 R'), 20);
+    assert.ok((await as('authenticated', adminA, `select id from public.perf_360_included_cycle_claims`)).length >= 1);
+    assert.equal((await as('authenticated', adminB, `select id from public.perf_360_included_cycle_claims`)).length, 0);
+    assert.equal((await as('authenticated', empA, `select id from public.perf_360_included_cycle_claims`)).length, 0);
+    await rejects(as('authenticated', adminA, `delete from public.perf_360_included_cycle_claims`), /permission denied/);
+  });
+
   // Direct reads issued by the new screens (app/desempeno/externos, app/screening) under RLS.
   const reads = {
     members: [`select user_id from public.organization_memberships where organization_id=$1 and active`, [orgA]],
