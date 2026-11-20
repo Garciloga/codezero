@@ -99,3 +99,18 @@ test('company capability inventory is read only, tenant-scoped and fails safely'
  assert.ok(company.includes("'/capabilities'"));
  assert.ok(personal.includes("'/capabilities'"));
 });
+
+test('360 group cycles and Screening appear only for owner/admin with the module active',()=>{
+ const base={organizationId:org,role:'owner',canViewTeams:true,operatorRole:null,talent:false,
+  courses:false,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,
+  roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false,performance:true,timeTracking:false,screening:true};
+ const links=c=>navigationForWorkspace(c,'company').flatMap(g=>g.items.map(i=>i[1]));
+ assert.ok(links(base).includes('/desempeno/360?empresa='+org));
+ assert.ok(links(base).includes('/screening?empresa='+org));
+ assert.ok(!links({...base,performance:false}).some(u=>u.startsWith('/desempeno/360')));
+ assert.ok(!links({...base,screening:false}).some(u=>u.startsWith('/screening')));
+ const manager=navigationForWorkspace({...base,role:'manager'},'company').flatMap(g=>g.items.map(i=>i[1]));
+ assert.ok(!manager.some(u=>u.startsWith('/desempeno/360')||u.startsWith('/screening')));
+ assert.equal(suiteForHref('/screening/abc'),'people');
+ assert.equal(suiteForHref('/desempeno/360?empresa='+org),'people');
+});

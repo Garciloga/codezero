@@ -38,3 +38,9 @@ Cuando la propuesta nueva tenga SKUs, añadir sus claves a la función y a `REVI
 
 ## Siguiente entrega propuesta
 Documentos privados de Screening (Storage) y domicilio con enlace a Maps, tras el dictamen legal; o Prisma/Academia ↔ brechas (Módulo 3).
+
+## Integración transversal de las pantallas nuevas (2026-11-20)
+- **Navegación:** `lib/navigation-workspaces.ts` añade «Ciclos 360° de equipo» y «Screening Background» en *Inteligencia y talento*, solo para owner/admin y solo con el módulo activo (`performance_reviews` / `screening_background` vía `has_module_access` en `app/layout.tsx`). `/desempeno/*` y `/screening/*` se clasifican en la suite *people*. Test en `tests/feature-catalog-navigation.test.mjs`. El menú existente no está traducido (salvo Talent); las etiquetas nuevas siguen esa convención.
+- **Idioma:** las páginas que ven personas externas (`/feedback-externo`, `/screening/consentimiento`) usan `lib/external-pages-i18n.ts` con es/en/pt/fr. La plataforma solo publica es/en (`RELEASED_LOCALES`): pt/fr quedan listos y hoy recaen en español, igual que el resto del sitio. Verificado en navegador con la cookie de idioma (en → inglés). Las pantallas internas de administración siguen en español.
+- **Android/móvil:** Android muestra la web en WebView (`mobile/SHARED-VIEWPORT.md`). Con flags activos y build local, a 360 px de ancho no hay desborde horizontal en las páginas públicas; las de administración redirigen a inicio de sesión sin sesión. Estados con datos reales: NOT RUN (sin Supabase).
+- **Tema:** las pantallas usan los módulos CSS existentes con variables del tema; sin verificación visual en modo oscuro.

@@ -60,6 +60,7 @@ export function suiteForHref(href: string): SuiteId {
 
   if (path === '/organizations/free' || path.startsWith('/organizations/free/')) return 'people';
   if (path === '/one-on-one' || path === '/desempeno' || path === '/community') return 'people';
+  if (path.startsWith('/desempeno/') || path === '/screening' || path.startsWith('/screening/')) return 'people';
   if (path === '/detroid' || path.startsWith('/detroid/')) return 'prisma';
 
   if (path === '/role-training/career-map' || path.startsWith('/role-training/career-map/'))
