@@ -67,6 +67,8 @@ const ICON: Record<ModuleKey | 'other', string> = {
 };
 /** Módulos sin pantallas publicadas hoy: nunca se muestran como disponibles. */
 const NOT_SHIPPED = new Set<ModuleKey>(['screening']);
+/** Screening se libera solo con su flag de servidor (GARCILOGA_SCREENING_BACKGROUND); sin él, nunca aparece. */
+const notShipped = (m: ModuleKey, ctx: LayoutContext) => NOT_SHIPPED.has(m) && !(m === 'screening' && ctx.flags.screening === true);
 /** Rutas de configuración que solo propietario/administrador ven aun si el servidor las enviara. */
 // mi-plan es visible para todo miembro: owner/admin ven la matriz; colaboradores, una vista de solo lectura.
 const ADMIN_ONLY = /^\/teams\/[^/]+\/(?:permissions|invite|billing|licenses|modules|capabilities|continuity|settings)(?:\/|$)|[?&]empresa|#asistencia/;
@@ -128,7 +130,7 @@ export function composeLayout(authorized: readonly SuiteNavGroup[], ctx: LayoutC
     if (m !== 'other') {
       if (modules !== 'all' && !modules.has(m)) continue;
       if (!roleAllows(m, ctx.role)) continue;
-      if (NOT_SHIPPED.has(m)) continue;
+      if (notShipped(m, ctx)) continue;
       if (ctx.flags[m] === false) continue;
       if (!seatOk && !['home', 'help', 'myplan', 'settings'].includes(m)) continue;
     } else if (ctx.role === 'guest' || safe) continue;
@@ -148,7 +150,7 @@ export function composeLayout(authorized: readonly SuiteNavGroup[], ctx: LayoutC
   const myPlan = ALL_MODULES.filter(m => m !== 'settings').map(m => ({ module: m, status: moduleStatus(m, modules, ctx, seatOk) }));
   const upgrades = !spec || !isAdmin ? [] : PROPOSED_PLANS
     .filter(p => p.audience === spec.audience && p.rank > spec.rank)
-    .map(p => ({ plan: p.key, name: p.name, adds: p.modules.filter(m => !spec.modules.includes(m) && !NOT_SHIPPED.has(m)) }))
+    .map(p => ({ plan: p.key, name: p.name, adds: p.modules.filter(m => !spec.modules.includes(m) && !notShipped(m, ctx)) }))
     .filter(u => u.adds.length > 0);
 
   return {
@@ -170,7 +172,7 @@ export function composeLayout(authorized: readonly SuiteNavGroup[], ctx: LayoutC
 }
 
 function moduleStatus(m: ModuleKey, modules: Set<ModuleKey> | 'all', ctx: LayoutContext, seatOk: boolean): ModuleStatus {
-  if (NOT_SHIPPED.has(m)) return 'not_available_yet';
+  if (notShipped(m, ctx)) return 'not_available_yet';
   if (modules !== 'all' && !modules.has(m)) return 'not_contracted';
   if (!roleAllows(m, ctx.role)) return 'requires_role';
   if (!seatOk && !['home', 'help', 'myplan'].includes(m)) return 'requires_seat';

@@ -14,6 +14,7 @@ import {proposedPlansPreview} from '../../../../lib/plan-layout-preview.ts';
 import {readPlanLayoutContext} from '../../../../lib/plan-layout-server.ts';
 import {catalogItem} from '../../../../lib/commercial-catalog.ts';
 import type {PlanLayoutServerContext} from '../../../../lib/plan-layout-context.ts';
+import ProposedQuote from './proposed-quote';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
 import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
 
@@ -93,6 +94,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
        <tr key={p.key}><th scope="row">{p.name}</th><td>{mxn(p.annualMonthlyEquivalentCents)}</td><td>{mxn(p.monthlyCents)}</td><td>{p.monthlyCents?mxn(quote(p.key,seats,'annual').totalCents):'—'}</td></tr>)}</tbody>
      </table>
     </div>
+    <ProposedQuote initialSeats={seats}/>
    </section>;})()}
   {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">

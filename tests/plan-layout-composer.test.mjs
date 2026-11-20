@@ -259,3 +259,27 @@ test('Desempeño: 360 coverage notice is informational, flag-gated and RLS-read'
  // It never blocks submission: the button's disabled condition is unchanged.
  assert.match(form,/disabled=\{pending \|\| !organizationId \|\| !name\.trim\(\) \|\| !startsOn \|\| !endsOn\}/);
 });
+
+test('Screening appears only with its server flag and an authorized link',()=>{
+ const off=composeLayout(AUTH,ctx({plan:'complete_360',role:'owner'}));
+ assert.ok(!hrefs(off).includes('/screening'));
+ const on=composeLayout(AUTH,ctx({plan:'complete_360',role:'owner',flags:{screening:true}}));
+ assert.ok(hrefs(on).includes('/screening'));
+ assert.equal(on.myPlan.find(m=>m.module==='screening').status,'included_active');
+ assert.ok(!hrefs(composeLayout(AUTH,ctx({plan:'complete_360',role:'employee',flags:{screening:true}}))).includes('/screening'),'admin only');
+ assert.ok(!hrefs(composeLayout(AUTH,ctx({plan:'core',role:'owner',flags:{screening:true}}))).includes('/screening'),'not in Core');
+ assert.ok(!hrefs(composeLayout([{title:'x',items:[['Inicio','/inicio','']]}],ctx({plan:'complete_360',role:'owner',flags:{screening:true}}))).includes('/screening'),'never added');
+ assert.match(src('app/layout.tsx'),/screeningActive=\{process\.env\.GARCILOGA_SCREENING_BACKGROUND==='1'\}/);
+});
+test('Mi plan simulator is local-only: no fetch, checkout or Stripe',()=>{
+ const c=src('app/teams/[organizationId]/mi-plan/proposed-quote.tsx');
+ assert.match(c,/recommendPlan\(/);assert.match(c,/IVA \(16 %\)/);assert.match(c,/aria-live="polite"/);
+ assert.doesNotMatch(c,/fetch\(|checkout|stripe|actions'|"use server"/i);
+ assert.match(src('app/teams/[organizationId]/mi-plan/page.tsx'),/<ProposedQuote initialSeats=\{seats\}\/>/);
+});
+test('Ajustes narrows by plan only when the contract is verified',()=>{
+ const p=src('app/ajustes/page.tsx');
+ assert.match(p,/process\.env\.GARCILOGA_ADAPTIVE_NAV==='1'\?await readPlanLayoutContext/);
+ assert.match(p,/planContext\?\.contract==='verified'\?catalogGroups\.map/);
+ assert.match(p,/:catalogGroups;/);
+});

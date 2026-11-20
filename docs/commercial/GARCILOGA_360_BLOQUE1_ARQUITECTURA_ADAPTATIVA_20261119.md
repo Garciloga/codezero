@@ -60,3 +60,15 @@ Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` 
 | 7 | Tests `plan×rol×seat×estado×organización×flags` | Cumplido | `tests/plan-layout-composer.test.mjs` + evidencia generada |
 
 **Mínimo 360°:** el layout expone `review360` (≥12 evaluados con seat) para admins de Growth/Complete, con texto en 4 idiomas. En Desempeño, al marcar «Permitir evaluación 360°», se muestra un aviso informativo con la cobertura (miembros activos/12), con `GARCILOGA_ADAPTIVE_NAV=1`. No bloquea: la regla obligatoria debe aplicarse en servidor al iniciar el ciclo 360° (trabajo del PR de 360°).
+
+## 7. Cierre del desarrollo (20-nov-2026)
+| Superficie | Qué hace | Activación |
+|---|---|---|
+| Menú y búsqueda de escritorio | Ordena/filtra por plan, rol, seat, organización y flags | `GARCILOGA_ADAPTIVE_NAV=1` |
+| Pestañas móviles | Solo quita pestañas fuera del plan/rol | `GARCILOGA_ADAPTIVE_NAV=1` |
+| Inicio de empresa | Accesos rápidos con las mismas reglas | `GARCILOGA_ADAPTIVE_NAV=1` |
+| Ajustes | Quita configuraciones de módulos fuera del plan verificado; el rol lo sigue resolviendo `settingsCatalog`; con contrato no verificado no se oculta nada | `GARCILOGA_ADAPTIVE_NAV=1` |
+| Mi plan (owner/admin) | Tabla de planes propuestos + simulador: seats, anual/mensual, módulos requeridos, plan recomendado, IVA, ahorro y términos. Sin checkout | `GARCILOGA_360_PROPOSAL_PREVIEW=1` |
+| Mi plan (colaboradores) | Solo lectura: plan, seat y módulos activos (RLS) | Siempre |
+| Desempeño | Aviso de cobertura 360° (≥12) | `GARCILOGA_ADAPTIVE_NAV=1` |
+| Screening | Aparece solo si el servidor envía el enlace **y** `GARCILOGA_SCREENING_BACKGROUND=1`; pantallas en la rama de la otra sesión (commit `f2ab92b`) | Ambas variables |
