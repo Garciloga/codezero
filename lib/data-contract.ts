@@ -53,6 +53,8 @@ const RULES:Rule[]=[
  {match:/^public\.perf_review_cycles$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.perf_external_(invitations|submissions)$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.screening_(cases|checks|evidence_files)$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.commercial_plan_(catalog|entitlements)$/,c:{domain:'billing',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.perf_360_included_cycle_claims$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.fiscal}},
  {match:/^public\.screening_audit_events$/,c:{domain:'assessment',pii:'sensitive',role:'log',retention:R.audit}},
  {match:/^public\.suite_lead_receipts$/,c:{domain:'crm',pii:'personal',role:'log',retention:R.audit}},
  {match:/^public\.welcome_preferences$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},

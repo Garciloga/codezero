@@ -194,6 +194,23 @@ const translations: Record<string, { en: string; pt: string; fr: string }> = {
   "Evidencia agregada": { en: "Evidence added", pt: "Evidência adicionada", fr: "Preuve ajoutée" },
   "Evidencia descargada": { en: "Evidence downloaded", pt: "Evidência baixada", fr: "Preuve téléchargée" },
   "Datos suprimidos": { en: "Data deleted", pt: "Dados suprimidos", fr: "Données supprimées" },
+  "Este ciclo no es 360°.": { en: "This cycle is not 360°.", pt: "Este ciclo não é 360°.", fr: "Ce cycle n'est pas à 360°." },
+  "Más de 100 personas requieren varios ciclos o una cotización grupal.": { en: "More than 100 people require several cycles or a group quote.", pt: "Mais de 100 pessoas exigem vários ciclos ou uma cotação em grupo.", fr: "Plus de 100 personnes nécessitent plusieurs cycles ou un devis de groupe." },
+  "La empresa no tiene un contrato activo.": { en: "The company has no active contract.", pt: "A empresa não tem contrato ativo.", fr: "L'entreprise n'a pas de contrat actif." },
+  "Tu plan no incluye ciclos 360°; puedes contratar un paquete de grupo.": { en: "Your plan does not include 360° cycles; you can contract a group package.", pt: "Seu plano não inclui ciclos 360°; você pode contratar um pacote de grupo.", fr: "Votre offre n'inclut pas de cycles à 360° ; vous pouvez souscrire un forfait de groupe." },
+  "Las personas evaluadas superan las licencias del contrato.": { en: "The people reviewed exceed the contract's seats.", pt: "As pessoas avaliadas excedem as licenças do contrato.", fr: "Les personnes évaluées dépassent les licences du contrat." },
+  "Ya usaste los ciclos 360° incluidos este año.": { en: "You already used this year's included 360° cycles.", pt: "Você já usou os ciclos 360° incluídos neste ano.", fr: "Vous avez déjà utilisé les cycles à 360° inclus cette année." },
+  "No incluido en tu plan.": { en: "Not included in your plan.", pt: "Não incluído no seu plano.", fr: "Non inclus dans votre offre." },
+  "Revisa el número de personas evaluadas.": { en: "Check the number of people reviewed.", pt: "Revise o número de pessoas avaliadas.", fr: "Vérifiez le nombre de personnes évaluées." },
+  "Un ciclo 360° requiere al menos 12 personas evaluadas.": { en: "A 360° cycle requires at least 12 people reviewed.", pt: "Um ciclo 360° exige pelo menos 12 pessoas avaliadas.", fr: "Un cycle à 360° exige au moins 12 personnes évaluées." },
+  "Este ciclo usa un ciclo 360° incluido en tu plan: no genera cobro.": { en: "This cycle uses a 360° cycle included in your plan: no charge.", pt: "Este ciclo usa um ciclo 360° incluído no seu plano: sem cobrança.", fr: "Ce cycle utilise un cycle à 360° inclus dans votre offre : aucun frais." },
+  "Personas evaluadas en este ciclo": { en: "People reviewed in this cycle", pt: "Pessoas avaliadas neste ciclo", fr: "Personnes évaluées dans ce cycle" },
+  "Verificando…": { en: "Checking…", pt: "Verificando…", fr: "Vérification…" },
+  "Usar ciclo incluido en mi plan": { en: "Use cycle included in my plan", pt: "Usar ciclo incluído no meu plano", fr: "Utiliser le cycle inclus dans mon offre" },
+  "Paquete de grupo sugerido": { en: "Suggested group package", pt: "Pacote de grupo sugerido", fr: "Forfait de groupe suggéré" },
+  "por ciclo, más IVA. No se cobra nada desde aquí.": { en: "per cycle, plus VAT. Nothing is charged here.", pt: "por ciclo, mais impostos. Nada é cobrado aqui.", fr: "par cycle, hors TVA. Rien n'est facturé ici." },
+  "Ciclo 360° de grupo": { en: "Group 360° cycle", pt: "Ciclo 360° em grupo", fr: "Cycle à 360° de groupe" },
+  "Un ciclo 360° se contrata por grupo completo, mínimo 12 personas. Si tu plan incluye ciclos, aquí se registra sin cobro adicional.": { en: "A 360° cycle is contracted for a whole group, minimum 12 people. If your plan includes cycles, it is recorded here at no extra charge.", pt: "Um ciclo 360° é contratado para o grupo inteiro, mínimo 12 pessoas. Se seu plano inclui ciclos, ele é registrado aqui sem cobrança adicional.", fr: "Un cycle à 360° se souscrit pour un groupe complet, 12 personnes minimum. Si votre offre inclut des cycles, il est enregistré ici sans frais supplémentaires." },
 };
 
 export function peopleText(locale: string, spanish: string): string {

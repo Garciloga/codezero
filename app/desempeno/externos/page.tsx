@@ -6,6 +6,7 @@ import { externalFeedbackEnabled } from "../../../lib/perf/feature";
 import { createServerSupabase } from "../../../lib/supabase-server";
 import { GuestInviteForm } from "./invite-form";
 import { RevokeInvitationButton } from "./revoke-button";
+import { Claim360Cycle } from "./claim-360";
 import s from "../desempeno.module.css";
 
 type Summary = { visible: boolean; minimum?: number; reason?: string; responseCount?: number;
@@ -49,6 +50,8 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
     const { data } = await supabase.rpc("perf_external_summary", { p_cycle: cycle.id, p_subject: subject });
     if (data) summaries.set(subject, data as Summary);
   }
+  const { data: claim } = cycle ? await supabase.from("perf_360_included_cycle_claims").select("id").eq("cycle_id", cycle.id).maybeSingle() : { data: null };
+  const claimed = Boolean(claim);
   const fmt = (d: string) => new Date(d).toLocaleDateString(locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : locale === "fr" ? "fr-FR" : "es-MX", { day: "numeric", month: "short" });
   const statusLabel = (status: string, expires: string) =>
     status === "pending" && new Date(expires) <= new Date() ? t("Vencida") :
@@ -81,6 +84,13 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
         <section className={s.panel}><p className={s.empty}>{t("Primero abre un ciclo de evaluación en Evaluación de desempeño.")}</p></section>
       ) : (
         <>
+          {cycle.review_mode === "360" && (
+            <section className={s.panel}>
+              <h2>{t("Ciclo 360° de grupo")}</h2>
+              <p className={s.muted}>{t("Un ciclo 360° se contrata por grupo completo, mínimo 12 personas. Si tu plan incluye ciclos, aquí se registra sin cobro adicional.")}</p>
+              <Claim360Cycle cycleId={cycle.id} claimed={claimed} />
+            </section>
+          )}
           <section className={s.panel}>
             <h2>{t("Invitar a una persona externa")}</h2>
             <p className={s.muted}>{cycle.name} · {cycle.state === "open" ? t("abierto") : t("cerrado")}</p>

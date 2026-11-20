@@ -57,3 +57,33 @@ export async function revokeGuestInvitation(invitationId: string): Promise<Resul
   revalidatePath("/desempeno/externos");
   return { ok: true, data: undefined };
 }
+
+const CLAIM_REASON: Record<string, string> = {
+  not_360: "Este ciclo no es 360°.",
+  over_100_multiple_cycles: "Más de 100 personas requieren varios ciclos o una cotización grupal.",
+  no_active_contract: "La empresa no tiene un contrato activo.",
+  plan_without_included_cycles: "Tu plan no incluye ciclos 360°; puedes contratar un paquete de grupo.",
+  evaluated_exceed_licensed_seats: "Las personas evaluadas superan las licencias del contrato.",
+  yearly_allowance_used: "Ya usaste los ciclos 360° incluidos este año.",
+};
+export type ClaimResult = { included: true; alreadyClaimed: boolean; remaining?: number } |
+  { included: false; reason: string; quote?: { packageName: string; priceCents: number } };
+
+// Never charges: claims an included cycle or returns the group package quote to contract separately.
+export async function claimIncluded360Cycle(cycleId: string, evaluated: number): Promise<Result<ClaimResult>> {
+  if (!externalFeedbackEnabled()) return { ok: false, error: "Función no habilitada" };
+  if (!UUID.test(cycleId ?? "") || !Number.isInteger(evaluated)) return { ok: false, error: "Revisa el número de personas evaluadas." };
+  if (evaluated < 12) return { ok: false, error: "Un ciclo 360° requiere al menos 12 personas evaluadas." };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("perf_360_claim_included_cycle", { p_cycle: cycleId, p_evaluated: evaluated });
+  if (error) return fail(error);
+  const r = data as { included: boolean; reason?: string; remaining?: number };
+  if (r.included) { revalidatePath("/desempeno/externos"); return { ok: true, data: { included: true, alreadyClaimed: r.reason === "already_claimed", remaining: r.remaining } }; }
+  let quote: { packageName: string; priceCents: number } | undefined;
+  if (evaluated <= 100 && r.reason !== "not_360") {
+    const { quote360GroupCycle } = await import("../../../lib/commercial-360-cycle-proposal.mjs");
+    const q = quote360GroupCycle(evaluated, "self_service");
+    quote = { packageName: q.packageName, priceCents: q.priceCents };
+  }
+  return { ok: true, data: { included: false, reason: CLAIM_REASON[r.reason ?? ""] ?? "No incluido en tu plan.", quote } };
+}
