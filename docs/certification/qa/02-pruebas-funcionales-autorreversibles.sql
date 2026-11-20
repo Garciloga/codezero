@@ -128,5 +128,24 @@ begin
   r := pg_temp.try(adminA,'authenticated',format($q$select public.screening_check_update(%L,'identity','in_review',null,null)::text$q$,case1->>'caseId'));
   if r like 'ERR:%SCREENING_CONSENT_REQUIRED%' then pass:=pass+1; else fail:=fail+1; log:=log||' [tras retiro no se verifica] '||r; end if;
 
+  -- ---------- Evidencias privadas y supresión (20261120090000) ----------
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.screening_case_create(%L,'Eva Cert','eva@cert.invalid','Analista')::text$q$,orgA));
+  case1 := substr(r,4)::jsonb;
+  perform pg_temp.try(null,'anon',format($q$select public.screening_candidate_consent(%L,'grant')::text$q$,case1->>'consentToken'));
+  r := pg_temp.try(adminB,'authenticated',format($q$select public.screening_evidence_register(%L,'identity','ine.pdf','application/pdf',2048)::text$q$,case1->>'caseId'));
+  if r like 'ERR:%SCREENING_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [org B no sube evidencia] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.screening_evidence_register(%L,'identity','ine.pdf','application/pdf',2048)::text$q$,case1->>'caseId'));
+  if r like 'OK:%objectPath%' then pass:=pass+1; inv := ((substr(r,4)::jsonb)->>'fileId')::uuid; else fail:=fail+1; log:=log||' [admin reserva evidencia] '||r; end if;
+  perform pg_temp.try(adminA,'authenticated',format($q$select public.screening_evidence_confirm(%L,true)::text$q$,inv));
+  r := pg_temp.try(adminB,'authenticated',format($q$select public.screening_evidence_download(%L)::text$q$,inv));
+  if r like 'ERR:%SCREENING_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [org B no descarga] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.screening_case_redact(%L)::text$q$,case1->>'caseId'));
+  if r like 'ERR:%SCREENING_REDACTION_NOT_ALLOWED%' then pass:=pass+1; else fail:=fail+1; log:=log||' [no se suprime con consentimiento vigente] '||r; end if;
+  perform pg_temp.try(null,'anon',format($q$select public.screening_candidate_consent(%L,'withdraw')::text$q$,case1->>'consentToken'));
+  r := pg_temp.try(adminA,'authenticated',format($q$select jsonb_array_length(public.screening_case_redact(%L)->'objectPaths')::text$q$,case1->>'caseId'));
+  if r = 'OK:1' then pass:=pass+1; else fail:=fail+1; log:=log||' [supresión tras retiro devuelve archivos] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select candidate_name from public.screening_cases where id=%L$q$,case1->>'caseId'));
+  if r = 'OK:Datos retirados' then pass:=pass+1; else fail:=fail+1; log:=log||' [identidad suprimida] '||r; end if;
+
   raise exception 'CERT_RESULT pass=% fail=% |%', pass, fail, coalesce(nullif(log,''),' todo OK; cambios revertidos');
 end $cert$;

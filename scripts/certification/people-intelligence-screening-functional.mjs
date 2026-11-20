@@ -197,6 +197,65 @@ export default async function (db) {
     assert.equal((await su(`select status from public.screening_cases where id=$1`, [c4.caseId]))[0].status, 'cancelled');
   });
 
+  // ---------------- Screening evidence + redaction (20261120090000) ----------------
+  const reg = (uid, c, type = 'identity', mime = 'application/pdf', size = 2048) => as('authenticated', uid,
+    `select public.screening_evidence_register($1,$2,'ine.pdf',$3,$4) r`, [c, type, mime, size]).then(r => r[0].r);
+  const ev = await createCase(adminA);
+  await T('evidence: cannot attach files before consent', () => rejects(reg(adminA, ev.caseId), /SCREENING_CONSENT_REQUIRED/));
+  await consent(ev.consentToken, 'grant');
+  let f1;
+  await T('evidence: admin reserves path org/case/file; employee and org B are rejected', async () => {
+    f1 = await reg(adminA, ev.caseId);
+    assert.equal(f1.objectPath, `${orgA}/${ev.caseId}/${f1.fileId}`);
+    await rejects(reg(empA, ev.caseId), /SCREENING_FORBIDDEN/);
+    await rejects(reg(adminB, ev.caseId), /SCREENING_FORBIDDEN/);
+  });
+  await T('evidence: invalid type, size or check rejected', async () => {
+    await rejects(reg(adminA, ev.caseId, 'identity', 'application/zip'), /SCREENING_INVALID_EVIDENCE/);
+    await rejects(reg(adminA, ev.caseId, 'identity', 'application/pdf', 20 * 1024 * 1024), /SCREENING_INVALID_EVIDENCE/);
+    await rejects(reg(adminA, ev.caseId, 'not_a_check'), /SCREENING_INVALID_EVIDENCE/);
+  });
+  await T('evidence: unconfirmed file is invisible and not downloadable', async () => {
+    await rejects(as('authenticated', adminA, `select public.screening_evidence_download($1)`, [f1.fileId]), /SCREENING_EVIDENCE_UNAVAILABLE/);
+  });
+  await T('evidence: only the uploader confirms; failed upload removes the reservation', async () => {
+    await rejects(as('authenticated', adminB, `select public.screening_evidence_confirm($1,true)`, [f1.fileId]), /SCREENING_FORBIDDEN/);
+    assert.equal((await as('authenticated', adminA, `select public.screening_evidence_confirm($1,true) ok`, [f1.fileId]))[0].ok, true);
+    const f2 = await reg(adminA, ev.caseId, 'curp');
+    assert.equal((await as('authenticated', adminA, `select public.screening_evidence_confirm($1,false) ok`, [f2.fileId]))[0].ok, false);
+    assert.equal((await su(`select count(*)::int n from public.screening_evidence_files where id=$1`, [f2.fileId]))[0].n, 0);
+  });
+  await T('evidence: download is authorized per org and audited', async () => {
+    const d = (await as('authenticated', adminA, `select public.screening_evidence_download($1) d`, [f1.fileId]))[0].d;
+    assert.equal(d.objectPath, f1.objectPath);
+    await rejects(as('authenticated', adminB, `select public.screening_evidence_download($1)`, [f1.fileId]), /SCREENING_FORBIDDEN/);
+    await rejects(as('authenticated', empA, `select public.screening_evidence_download($1)`, [f1.fileId]), /SCREENING_FORBIDDEN/);
+    assert.equal((await su(`select count(*)::int n from public.screening_audit_events where case_id=$1 and event_kind='evidence_downloaded'`, [ev.caseId]))[0].n, 1);
+  });
+  await T('evidence RLS: admin A lists files; admin B and employee see none; no direct writes', async () => {
+    assert.equal((await as('authenticated', adminA, `select id from public.screening_evidence_files where case_id=$1`, [ev.caseId])).length, 1);
+    assert.equal((await as('authenticated', adminB, `select id from public.screening_evidence_files`)).length, 0);
+    assert.equal((await as('authenticated', empA, `select id from public.screening_evidence_files`)).length, 0);
+    await rejects(as('authenticated', adminA, `update public.screening_evidence_files set file_name='x'`), /permission denied/);
+  });
+  await T('redaction refused while consent is granted', () =>
+    rejects(as('authenticated', adminA, `select public.screening_case_redact($1)`, [ev.caseId]), /SCREENING_REDACTION_NOT_ALLOWED/));
+  await T('redaction after withdrawal: identity and evidence removed, paths returned, audit kept, retry-safe', async () => {
+    await upd(adminA, ev.caseId, 'identity', 'verified', 'candidate_document', 'INE revisada en entrevista');
+    await consent(ev.consentToken, 'withdraw');
+    await rejects(as('authenticated', adminB, `select public.screening_case_redact($1)`, [ev.caseId]), /SCREENING_FORBIDDEN/);
+    const r = (await as('authenticated', adminA, `select public.screening_case_redact($1) r`, [ev.caseId]))[0].r;
+    assert.equal(r.alreadyRedacted, false); assert.deepEqual(r.objectPaths, [f1.objectPath]);
+    const [row] = await su(`select candidate_name,candidate_email,redacted_at from public.screening_cases where id=$1`, [ev.caseId]);
+    assert.equal(row.candidate_name, 'Datos retirados'); assert.ok(row.redacted_at);
+    assert.equal((await su(`select count(*)::int n from public.screening_checks where case_id=$1 and evidence_summary is not null`, [ev.caseId]))[0].n, 0);
+    await rejects(as('authenticated', adminA, `select public.screening_evidence_download($1)`, [f1.fileId]), /SCREENING_EVIDENCE_UNAVAILABLE/);
+    assert.ok((await su(`select count(*)::int n from public.screening_audit_events where case_id=$1`, [ev.caseId]))[0].n >= 5);
+    assert.equal((await su(`select count(*)::int n from public.screening_audit_events where case_id=$1 and event_kind in ('evidence_added','evidence_downloaded') and summary is not null`, [ev.caseId]))[0].n, 0);
+    const again = (await as('authenticated', adminA, `select public.screening_case_redact($1) r`, [ev.caseId]))[0].r;
+    assert.equal(again.alreadyRedacted, true); assert.deepEqual(again.objectPaths, [f1.objectPath]);
+  });
+
   // Direct reads issued by the new screens (app/desempeno/externos, app/screening) under RLS.
   const reads = {
     members: [`select user_id from public.organization_memberships where organization_id=$1 and active`, [orgA]],

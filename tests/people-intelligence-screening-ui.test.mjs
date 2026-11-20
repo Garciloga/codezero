@@ -9,7 +9,7 @@ const read = p => readFileSync(join(root, p), 'utf8');
 const walk = dir => readdirSync(join(root, dir)).flatMap(n => {
   const p = join(dir, n); return statSync(join(root, p)).isDirectory() ? walk(p) : [p];
 });
-const DIRS = ['app/desempeno/externos', 'app/retro', 'app/screening', 'app/consentimiento'];
+const DIRS = ['app/desempeno/externos', 'app/retro', 'app/screening', 'app/consentimiento', 'app/api/screening'];
 const files = DIRS.flatMap(walk).filter(f => /\.tsx?$/.test(f));
 const i18n = loadTs('lib/people-intelligence/i18n.ts');
 const keys = new Set(i18n.PEOPLE_TEXT_KEYS);
@@ -21,12 +21,13 @@ test('every user-facing string on the new screens has en/pt/fr copy', () => {
   for (const f of files) {
     const src = read(f);
     for (const m of src.matchAll(/\bt\("([^"]+)"\)/g)) if (!keys.has(m[1])) missing.push(f + ': ' + m[1]);
-    for (const m of src.matchAll(/error: "([^"]+)"/g)) if (!keys.has(m[1])) missing.push(f + ': ' + m[1]);
+    for (const m of src.matchAll(/error: "([^"]+)"/g)) if (!/^[A-Z_]+$/.test(m[1]) && !keys.has(m[1])) missing.push(f + ': ' + m[1]);
     for (const m of src.matchAll(/run\("[a-z]+", "[a-z]+", "([^"]+)"\)/g)) if (!keys.has(m[1])) missing.push(f + ': ' + m[1]);
   }
   for (const m of read('app/retro/[token]/feedback-form.tsx').matchAll(/\["[a-z]+", "([^"]+)"\]/g)) if (!keys.has(m[1])) missing.push('questions: ' + m[1]);
   for (const m of read('app/desempeno/externos/actions.ts').matchAll(/: "([A-ZÁÉÍÓÚ¿¡][^"]+)"/g)) if (!keys.has(m[1])) missing.push('perf actions: ' + m[1]);
   for (const m of read('app/screening/actions.ts').matchAll(/: "([A-ZÁÉÍÓÚ¿¡][^"]+)"/g)) if (!keys.has(m[1])) missing.push('screening actions: ' + m[1]);
+  for (const m of read('app/screening/[caseId]/evidence-upload.tsx').matchAll(/SCREENING_[A-Z_]+: "([^"]+)"/g)) if (!keys.has(m[1])) missing.push('evidence errors: ' + m[1]);
   assert.deepEqual(missing, []);
   for (const loc of ['en', 'pt', 'fr']) assert.notEqual(i18n.peopleText(loc, 'Retroalimentación externa'), 'Retroalimentación externa');
 });
@@ -57,13 +58,14 @@ test('screens never read individual guest answers and only call guarded RPCs for
     const src = read(f);
     assert.doesNotMatch(src, /perf_external_submissions/, f + ' must not query individual answers');
     assert.doesNotMatch(src, /\.(insert|update|upsert|delete)\(/, f + ' must write through SECURITY DEFINER RPCs only');
+    assert.doesNotMatch(src, /from\("screening_evidence_files"\)[^;]*\.(insert|update)/, f);
   }
 });
 
 test('mutating buttons ignore repeated clicks while pending (single interaction)', () => {
   for (const f of files.filter(f => f.endsWith('.tsx') && /useTransition/.test(read(f)))) {
     const src = read(f);
-    assert.match(src, /if \(pending/, f);
+    assert.match(src, /if \([^)]*pending/, f);
     assert.match(src, /disabled=\{pending/, f);
   }
 });
@@ -83,4 +85,18 @@ test('every RPC call on the new screens matches the SQL function name and parame
     }
   }
   assert.deepEqual(problems, []);
+});
+
+test('evidence route authorizes with the user session before touching storage with the service client', () => {
+  const src = read('app/api/screening/evidence/route.ts');
+  const post = src.slice(src.indexOf('export async function POST'), src.indexOf('export async function GET'));
+  const get = src.slice(src.indexOf('export async function GET'));
+  assert.ok(post.indexOf('screening_evidence_register') < post.indexOf('createAdminSupabase()'), 'POST: RPC before service client');
+  assert.ok(get.indexOf('screening_evidence_download') < get.indexOf('createAdminSupabase()'), 'GET: RPC before service client');
+  assert.match(src, /createSignedUrl\(objectPath, 60/);
+  assert.match(src, /Referrer-Policy", "no-referrer"/);
+  assert.match(src, /screeningEnabled\(\)\) return json\(\{ error: "NOT_FOUND" \}, 404\)/);
+  const sql = read('supabase/migrations/20261120090000_screening_evidence_and_redaction.sql');
+  assert.match(sql, /'screening-evidence','screening-evidence',false/);
+  assert.doesNotMatch(sql, /create policy [^;]* on storage\.objects/i, 'no client storage policies on the private bucket');
 });
