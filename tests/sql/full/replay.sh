@@ -13,10 +13,8 @@ $P -f "$ROOT/tests/sql/full/supabase-platform-stubs.sql" >/dev/null || { echo "S
 apply() { # $1 = migration path
   local f=$1 pre="$ROOT/tests/sql/full/pre/$(basename "$1")"
   if [ -f "$pre" ]; then $P -f "$pre" >/var/tmp/replay-last.log 2>&1 || return 3; fi
-  # pg_cron/pg_net come from stubs. Known pre-existing defect (reported, file untouched):
-  # 20261101110000 closes a dollar quote with "$);".
-  sed -E -e '/create extension if not exists (pg_cron|pg_net)/Id' \
-    -e '/^ \$\$delete from public\.platform_presence_daily/s/;\$\);$/;$$);/' "$f" | $P -1 -f - >/var/tmp/replay-last.log 2>&1
+  # pg_cron/pg_net come from stubs.
+  sed -E -e '/create extension if not exists (pg_cron|pg_net)/Id' "$f" | $P -1 -f - >/var/tmp/replay-last.log 2>&1
 }
 applied=0; deferred=()
 for f in "$ROOT"/supabase/migrations/*.sql; do
