@@ -213,8 +213,8 @@ test('mobile tabs: unchanged without adaptTabs; adaptTabs only drops, never adds
  assert.match(sh,/adaptiveNavigation&&currentSpace!=='platform'\?/);assert.match(sh,/adaptTabs=\{adaptTabs\}/);
 });
 
-test('company plan page link only for owner/admin (others would get 404)',()=>{
- for(const [role,shown] of [['owner',true],['admin',true],['manager',false],['employee',false]])
+test('Mi plan stays reachable for every member role (criterion 4), not for guests',()=>{
+ for(const [role,shown] of [['owner',true],['admin',true],['manager',true],['employee',true],['guest',false]])
   assert.equal(hrefs(composeLayout(AUTH,ctx({plan:'core',role}))).includes(T+'/mi-plan'),shown,role);
 });
 test('evidence document is up to date with the composer',()=>{
@@ -241,4 +241,12 @@ test('360 cycles require >=12 licensed evaluated seats; only Growth/Complete adm
  assert.equal(composeLayout(AUTH,ctx({plan:'growth',role:'employee'})).review360,null);
  assert.equal(composeLayout(AUTH,ctx({plan:'growth',contract:'unverified'})).review360,null);
  for(const l of LAYOUT_LOCALES)assert.match(layoutDictionary(l).review360_blocked,/12/);
+});
+
+test('member Mi plan view is read-only and RLS-scoped',()=>{
+ const page=src('app/teams/[organizationId]/mi-plan/page.tsx');
+ assert.match(page,/if\(!ctx\.manager\)return <MemberPlanView/);
+ assert.match(page,/readPlanLayoutContext\(ctx\.supabase,org,ctx\.user\.id\)/);
+ const view=page.slice(page.indexOf('function MemberPlanView'));
+ assert.doesNotMatch(view,/EnterpriseCheckoutPicker|organization_contracts|quote\(|PROPOSED_PLANS/);
 });

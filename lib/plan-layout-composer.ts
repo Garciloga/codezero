@@ -68,8 +68,8 @@ const ICON: Record<ModuleKey | 'other', string> = {
 /** Módulos sin pantallas publicadas hoy: nunca se muestran como disponibles. */
 const NOT_SHIPPED = new Set<ModuleKey>(['screening']);
 /** Rutas de configuración que solo propietario/administrador ven aun si el servidor las enviara. */
-// mi-plan: companyContext().manager = owner/admin; cualquier otro rol recibiría 404.
-const ADMIN_ONLY = /^\/teams\/[^/]+\/(?:mi-plan|permissions|invite|billing|licenses|modules|capabilities|continuity|settings)(?:\/|$)|[?&]empresa|#asistencia/;
+// mi-plan es visible para todo miembro: owner/admin ven la matriz; colaboradores, una vista de solo lectura.
+const ADMIN_ONLY = /^\/teams\/[^/]+\/(?:permissions|invite|billing|licenses|modules|capabilities|continuity|settings)(?:\/|$)|[?&]empresa|#asistencia/;
 /** Rol mínimo por módulo (defensa en profundidad de presentación). */
 const MIN_ROLE: Partial<Record<ModuleKey, readonly LayoutRole[]>> = {
   analytics: ['owner', 'admin', 'manager'],

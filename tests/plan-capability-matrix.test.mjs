@@ -77,10 +77,13 @@ test('company plan is unknown unless a valid RLS-visible contract is verified',(
  assert.equal(verifyCompanyPlan({...valid,valid_until:null},true).status,'expired');
 });
 
-test('read-only company plan is manager-scoped and never includes checkout mutations',()=>{
+test('company plan: full matrix for owner/admin, read-only view for members, never checkout mutations',()=>{
  const page=load('app/teams/[organizationId]/mi-plan/page.tsx');
  assert.match(page,/companyContext\(org\)/);
- assert.match(page,/if\(!ctx\|\|!ctx\.manager\)notFound\(\)/);
+ assert.match(page,/if\(!ctx\)notFound\(\)/);
+ // Criterion 4 (Bloque 1): collaborators get a read-only view, returned before any contract read.
+ const memberGate=page.indexOf('if(!ctx.manager)return <MemberPlanView');
+ assert.ok(memberGate>0&&memberGate<page.indexOf("from('organization_contracts')"));
  assert.match(page,/ctx\.supabase\.from\('organization_contracts'\)/);
  assert.match(page,/\.eq\('organization_id',org\)/);
  assert.match(page,/verifyCompanyPlan\(/);

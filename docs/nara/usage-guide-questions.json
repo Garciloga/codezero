@@ -664,6 +664,10 @@
     {
       "question": "¿Dónde veo los planes Garciloga 360° propuestos?",
       "guide": "facturacion-y-planes"
+    },
+    {
+      "question": "¿Dónde veo qué incluye el plan de mi empresa?",
+      "guide": "panel-principal"
     }
   ],
   "mustAbstain": [
