@@ -19,6 +19,11 @@ No hubo merge, despliegue, SQL en producción ni cambios en Stripe (Test o Live)
 | Tests del PR (`commercial-360-cycle-proposal`, `people-intelligence-screening-foundation`) en `6c5c581` | **FAIL 1/8** | Los documentos no contenían los nombres «Team 12…Enterprise 100». Corregido → PASS |
 | `npm test` completo en `6c5c581` | 6619 PASS / **41 FAIL** / 4 skipped | 39 fallos también ocurren en `main` (preexistentes: navegación, i18n en/pt/fr, menú móvil F3, índices FK, etc.). **2 los introduce el PR**: el test de documentos y `data-contract` (5 tablas sin clasificar). Ambos se corrigieron en esta rama → 21/21 PASS en los archivos afectados |
 | `npm test` completo en esta rama (con pantallas y correcciones) | 6627 PASS / **39 FAIL** / 4 skipped | Los 39 fallos son idénticos a los de `main`: **0 regresiones nuevas** |
+| **QA real · `garciloga-qa` (Supabase, Postgres 17) · 2026-11-20** | | |
+| Migraciones aplicadas por el propietario (7 partes) | **PASS** | Sin errores |
+| Script funcional autorreversible en QA | **39/39 PASS** | `CERT_RESULT pass=39 fail=0 \| todo OK; cambios revertidos` |
+| Verificación independiente (solo lectura) | **PASS** | 11/11 tablas con RLS, 11/11 funciones, grant D1, barrido solo `service_role`, `commercial_plan_test_apply` sin `anon`, bucket privado, 8 planes con precios aprobados, trigger de contratos, recompute con fuente `plan:`; 0 usuarios u organizaciones de prueba restantes, 0 filas en tablas nuevas |
+| Avisos de seguridad de Supabase | **0 ERROR** | Lo nuestro es por diseño: 4 RPC con token para `anon` (consentimiento e invitado), RPC `SECURITY DEFINER` con autorización interna, 2 tablas sin políticas (lectura denegada a propósito: respuestas individuales y bitácora de eventos) |
 | **Fase de pruebas 3 (2026-11-20: D6, derechos por plan, checkout Stripe Test)** | | |
 | Reproducción completa + funcionales SQL | **415/415 migraciones · 72/72 PASS** | D6 resuelto; 11 migraciones con orden fuera de lugar (D5) se recuperan al reintentarlas |
 | Script QA paso 2 (ensayo) | **39/39 PASS**, 0 residuos | Pendiente en `garciloga-qa` |
@@ -97,7 +102,7 @@ Cubren: tokens caducados, usados y revocados; acceso cruzado entre organizacione
 
 ## 5. Porcentaje global verificable
 
-De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experiencia): **0 COMPLETAS, 12 PARCIALES, 0 BLOQUEADAS**. Cobertura verificable aproximada: **~60 %** (faltan QA real, Stripe Test real, revisión visual con datos y validación legal). No es certificación integral. Que el build o el typecheck pasen no equivale a certificar.
+De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experiencia): **0 COMPLETAS, 12 PARCIALES, 0 BLOQUEADAS**. Cobertura verificable aproximada: **~70 %** (QA real PASS; faltan Stripe Test real, revisión visual con datos, CI y validación legal). No es certificación integral. Que el build o el typecheck pasen no equivale a certificar.
 
 ## 6. Conclusión
 
