@@ -18,8 +18,7 @@ import ProposedQuote from './proposed-quote';
 import {composeLayout} from '../../../../lib/plan-layout-composer.ts';
 import {layoutLabel} from '../../../../lib/plan-layout-i18n.ts';
 import {isProposedPlanKey} from '../../../../lib/plan-layout-catalog.ts';
-import Garciloga360TestCheckout from './garciloga360-test-checkout';
-import {garciloga360TestCheckoutEnabled} from '../../../../lib/plan-360-checkout.ts';
+import {planTestCheckoutEnabled} from '../../../../lib/commercial/plan-test-checkout-server';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
 import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
 
@@ -112,7 +111,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
      </table>
     </div>
     <ProposedQuote initialSeats={seats}/>
-    {garciloga360TestCheckoutEnabled(process.env)&&<Garciloga360TestCheckout organizationId={org} initialSeats={seats}/>}
+    {planTestCheckoutEnabled()&&<p><Link className="btn secondary" href={'/planes-empresa?empresa='+encodeURIComponent(org)}>Probar la compra (modo prueba)</Link></p>}
    </section>;})()}
   {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">

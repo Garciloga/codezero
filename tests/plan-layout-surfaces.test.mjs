@@ -52,8 +52,8 @@ test('Mi plan upgrades: verified 360 plan only, composer-derived, no purchase ac
 });
 test('new Mi plan strings are translated in en, pt and fr and registered as sources',()=>{
  const source=new Set(JSON.parse(src('lib/localization/complete-source.json')));
- const strings=['Mi plan y mis módulos','Plan de tu empresa','Módulos activos de tu empresa','Nuevos planes Garciloga 360°','Ampliar tu plan','Simulador de plan recomendado','Probar la compra (modo prueba)','Ir a pagar en modo prueba','IVA (16 %)'];
+ const strings=['Mi plan y mis módulos','Plan de tu empresa','Módulos activos de tu empresa','Nuevos planes Garciloga 360°','Ampliar tu plan','Simulador de plan recomendado','IVA (16 %)'];
  for(const l of ['en','pt','fr']){const d=JSON.parse(src(`lib/localization/${l}-complete.json`));for(const s of strings){assert.ok(d[s]&&d[s]!==s||s==='Total',`${l}: ${s}`);}}
  for(const s of strings)assert.ok(source.has(s),'source: '+s);
- for(const f of ['proposed-quote.tsx','garciloga360-test-checkout.tsx'])assert.match(src('app/teams/[organizationId]/mi-plan/'+f),/<LocalizedContent><section/);
+ for(const f of ['proposed-quote.tsx'])assert.match(src('app/teams/[organizationId]/mi-plan/'+f),/<LocalizedContent><section/);
 });

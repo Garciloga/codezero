@@ -1,4 +1,5 @@
 import test from 'node:test';
+import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {composeLayout,breadcrumbsFor,layoutCacheKey,classifyHref} from '../lib/plan-layout-composer.ts';
@@ -276,14 +277,20 @@ test('Ajustes narrows by plan only when the contract is verified',()=>{
  assert.match(p,/:catalogGroups;/);
 });
 
-import {garciloga360PriceSpecs,garciloga360LookupKey} from '../lib/plan-360-stripe.ts';
-test('Stripe Test price specs match approved prices; script refuses live accounts',()=>{
- const s=garciloga360PriceSpecs(PROPOSED_PLANS);
- const by=Object.fromEntries(s.map(x=>[garciloga360LookupKey(x.plan,x.interval),x.unitAmount]));
- assert.deepEqual(by,{gc360_personal_aprende_month:3900,gc360_personal_aprende_year:34800,gc360_personal_profesional_month:7900,gc360_personal_profesional_year:70800,
-  gc360_core_month:2500,gc360_core_year:22800,gc360_workforce_month:3900,gc360_workforce_year:34800,gc360_growth_month:5900,gc360_growth_year:54000,gc360_complete_360_month:7900,gc360_complete_360_year:70800});
- assert.ok(s.filter(x=>x.plan==='core').every(x=>x.minSeats===5&&x.approvalRef==='OWNER-APPROVAL-2026-11-20'));
- const sc=src('scripts/garciloga-360-stripe-test-prices.mjs');
- assert.match(sc,/balance\.livemode !== false/);assert.match(sc,/\^\(sk\|rk\)_test_/);assert.match(sc,/PRICE_MISMATCH/);
- assert.doesNotMatch(sc,/checkout\.sessions|subscriptions\.create/);
+
+test('plan comes from the DB catalog (PR #747): plan:<plan_name> sources, whole-company seats',()=>{
+ const FUT='2999-01-01T00:00:00Z';
+ const rows=[{entitlement_key:'time_tracking',seat_limit:0,valid_until:FUT,active:true,sources:['plan:workforce']},
+  {entitlement_key:'time_off',seat_limit:0,valid_until:FUT,active:true,sources:['plan:workforce','stripe:evt']}];
+ const c=planContextFromRows(rows,[],'u',false);
+ assert.equal(c.plan,'workforce');assert.equal(c.seats.userHasSeat,true);
+ assert.equal(planContextFromRows([{entitlement_key:'x',seat_limit:0,valid_until:FUT,active:true,sources:['plan:complete']}],[],'u',false).plan,'complete_360');
+ assert.equal(planContextFromRows([{entitlement_key:'x',seat_limit:0,valid_until:FUT,active:true,sources:['plan:starter']}],[],'u',false).plan,null);
+ assert.equal(planContextFromRows([{entitlement_key:'x',seat_limit:0,valid_until:'2000-01-01T00:00:00Z',active:true,sources:['plan:growth']}],[],'u',false).plan,null,'expired rows never decide the plan');
+ assert.match(src('lib/plan-layout-server.ts'),/entitlement_key,seat_limit,valid_until,active,sources/);
+});
+test('Mi plan links to the official /planes-empresa test checkout (no duplicate checkout)',()=>{
+ const p=src('app/teams/[organizationId]/mi-plan/page.tsx');
+ assert.match(p,/planTestCheckoutEnabled\(\)&&<p><Link className="btn secondary" href=\{'\/planes-empresa\?empresa='/);
+ for(const f of ['lib/plan-360-checkout.ts','lib/plan-360-webhook.ts','app/api/garciloga-360/test-webhook/route.ts'])assert.ok(!fs.existsSync(f),'removed duplicate: '+f);
 });

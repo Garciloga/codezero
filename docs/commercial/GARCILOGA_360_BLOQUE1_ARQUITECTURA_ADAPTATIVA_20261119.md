@@ -79,27 +79,11 @@ Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` 
   - Contratos vigentes: conservan precio y derechos; la migración requiere consentimiento.
 - **Regla de 12 evaluados en servidor: aprobada.** Ya está implementada a nivel base de datos en la rama `ccr-3e5be5e2-wh9qeg` (migración `20261119120000_perf_360_group_cycle_quota.sql`: `perf_360_open_cycle` lanza `PERF360_GROUP_MIN_12`, roster cerrado y créditos de ciclo). Esa rama redefine la casilla de Desempeño como hasta 270° y abre el 360° en `/desempeno/360`; por eso este PR **retira** su aviso informativo del formulario para no chocar ni dar un significado erróneo. El compositor conserva `review360` para la UI.
 
-## 9. Cobro en modo prueba (Stripe Test)
-- Precios: `scripts/garciloga-360-stripe-test-prices.mjs` (idempotente, `gc360_<plan>_month|year`, aborta con `livemode=true`). **NOT RUN:** no hay llave de prueba en esta sesión.
-- Checkout de prueba: `lib/plan-360-checkout.ts` (validación pura) y `lib/plan-360-checkout-server.ts`. Solo owner/admin, mínimo 5 seats, bloquea duplicados (`ALREADY_ACTIVE`, `USE_PLAN_CHANGE_FLOW`), idempotencia por solicitud, aborta si Stripe responde en modo real. UI «Probar la compra (modo prueba)» en «Mi plan» con `GARCILOGA_360_TEST_CHECKOUT=1` + `STRIPE_TEST_SECRET_KEY=sk_test_…`.
-- Activación tras el pago (Stripe Test):
-  - SQL **borrador** `docs/commercial/sql/DRAFT_20261121_garciloga_360_test_modules.sql` (fuera de `supabase/migrations/`, no se aplica solo): registra `plan360_core|workforce|growth|complete_360` en `commercial_modules` (`commercial-v1`, por seat).
-  - Webhook exclusivo de prueba `/api/garciloga-360/test-webhook`: apagado salvo `GARCILOGA_360_TEST_CHECKOUT=1`, `GARCILOGA_360_TEST_WEBHOOK=1` y `STRIPE_TEST_WEBHOOK_SECRET_GARCILOGA_360`; firma verificada; rechaza eventos y suscripciones en modo real.
-  - `lib/plan-360-webhook.ts` registra cada artículo con `commercial_apply_stripe_item` (idempotente) → `commercial_recompute_entitlements` deriva `plan360_<plan>` con el límite de seats comprado. Factura no pagada ⇒ `incomplete`; cancelación ⇒ `canceled`.
-  - El menú reconoce `plan360_<plan>` como plan 360°, y solo filtra por él si los planes nuevos están activados (`GARCILOGA_360_PLANS_*`).
-  - **Para encenderlo:** aplicar el borrador en QA, crear precios Test, registrar el endpoint en Stripe Test con su secreto y encender las variables. **NOT RUN** en esta sesión.
-
-## 10. Evidencia en QA (21-nov-2026)
-Proyecto Supabase `garciloga-qa` (`lfbviwinvgcydgcpfezp`). Producción (`codezero`) **no se tocó**.
-1. Dependencias verificadas: 4 tablas comerciales y `commercial_apply_stripe_item` / `commercial_recompute_entitlements` presentes; 0 filas `plan360_*` previas.
-2. **Aplicado** el borrador `DRAFT_20261121_garciloga_360_test_modules.sql` (aprobado por el propietario): 4 filas `plan360_core|workforce|growth|complete_360` en `commercial_modules`.
-3. Prueba de punta a punta con evento sintético dentro de una transacción revertida a propósito:
-   - `commercial_apply_stripe_item` → `applied`; derecho `plan360_growth` con 12 seats, activo y vigente. **PASS**
-   - Cancelación → derecho inactivo. **PASS**
-   - Mismo evento repetido → `duplicate` (idempotente). **PASS**
-4. Verificación posterior: 0 eventos, 0 suscripciones y 0 derechos de la prueba en QA; solo permanecen los 4 módulos.
-
-Pendiente para el flujo completo con Stripe Test: llave `sk_test_`, crear precios, registrar el webhook de prueba y encender las variables en un entorno con esta base de QA.
+## 9–10. Cobro en modo prueba: reconciliado con `main` (PR #747)
+El cobro de prueba oficial es el de `main`: catálogo `commercial_plan_catalog`, `organization_contracts.plan_name` (`core|workforce|growth|complete`), recálculo de derechos con origen `plan:<plan>`, compra en `/planes-empresa` y webhook `/api/commercial/plan-test-webhook`. Por eso este PR **retira** su implementación paralela (checkout, webhook, script de precios y SQL `plan360_*`) para no tener dos flujos de cobro.
+- El menú adaptativo detecta el plan por el origen `plan:<plan_name>` de `organization_module_entitlements` (legible por miembros con RLS); los planes 360° se contratan por empresa, sin seat por persona.
+- «Mi plan» enlaza a `/planes-empresa` cuando `GARCILOGA_PLAN_STRIPE_TEST_CHECKOUT=1`.
+- QA: las 4 filas `plan360_*` que se insertaron el 21-nov en `commercial_modules` (sin suscripciones ni derechos que las usen) **deben retirarse**; el borrado quedó pendiente de confirmación en Supabase.
 
 ## 11. Inicio por rol, breadcrumbs, ampliaciones y traducciones (21-nov-2026)
 - **Inicio para todos los roles:** con `GARCILOGA_ADAPTIVE_NAV=1` el shell pinta en `/inicio` la franja «Tus módulos» con los accesos rápidos del layout compuesto (mismo origen que el menú). Así se adapta igual para propietario, administrador, manager, empleado y espacio personal sin tocar los Inicios existentes, que están fijados por pruebas visuales y por evidencia de Nara.
