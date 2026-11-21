@@ -33,3 +33,6 @@ Ejecutada por ChatGPT siguiendo las instrucciones; verificada después por lectu
 
 ## Trabajo paralelo detectado en QA (no está en esta rama)
 `cert_qa_20261120_03…07` (redacción y retención de evidencia de Screening, catálogo de planes Garciloga, recálculo comercial, checkout Stripe de prueba) y objetos `perf_360_included_cycle_claims` / `perf_360_claim_included_cycle`, `screening_case_redact`, `screening_evidence_*`. Hay **dos mecanismos para los ciclos 360° incluidos** (mis créditos vs. *claims*); y `20261119170000` redefine `screening_candidate_consent` encima de `cert_qa_03`, que pudo cambiarla. Hay que unificarlos antes de producción.
+
+## QA tras integrar PR #747 (2026-11-21)
+Aplicadas en `garciloga-qa` (por ChatGPT): `20261119180000` (re-aplicada), `20261120130000`, `20261120140000`. Verificación por lectura directa: disparador y emisión de créditos retirados, bitácora eliminada, `screening_is_admin` sin licencia (owner/admin puro), 4 políticas restrictivas de licencia Screening y 3 disparadores de escritura, resumen externo con `cycle_open`, *claim* que cuenta el grupo real, candado que acepta *claim*, 0 créditos incluidos disponibles. Pruebas funcionales en QA tras esta actualización: NOT RUN (sí PASS en el historial local y en la certificación de #747, 72/72).
