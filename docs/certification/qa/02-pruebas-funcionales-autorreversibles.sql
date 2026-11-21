@@ -48,7 +48,7 @@ begin
       xu := gen_random_uuid();
       insert into auth.users(id,email,aud,role,email_confirmed_at)
         values(xu,xu||'@cert.invalid','authenticated','authenticated',now());
-      insert into public.profiles(id,email,role,status) values(xu,xu||'@cert.invalid','user','active');
+      insert into public.profiles(id,email,role,status) values(xu,xu||'@cert.invalid','user','active') on conflict (id) do update set status='active';
       insert into public.organization_memberships(organization_id,user_id,display_name,role,active)
         values(orgA,xu,'Fixture legado '||i,'learner',true);
       legacy_roster := array_append(legacy_roster,xu);
