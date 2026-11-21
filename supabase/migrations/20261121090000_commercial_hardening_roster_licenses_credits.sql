@@ -80,7 +80,7 @@ grant execute on function public.perf_360_credit_grant(uuid,text,text,text,times
 
 -- Reclamo de ciclo: roster real; primero el cupo del plan, luego un crédito comprado. Nunca cobra.
 -- p_evaluated se conserva por compatibilidad de firma y se ignora.
-create or replace function public.perf_360_claim_included_cycle(p_cycle uuid,p_evaluated integer)
+create or replace function public.perf_360_claim_included_cycle(p_cycle uuid,p_evaluated integer default null)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c public.perf_review_cycles; k public.organization_contracts; p public.commercial_plan_catalog;
  v_year smallint := extract(year from now())::smallint; v_used int; v_id uuid; v_roster int; cr public.perf_360_purchased_cycle_credits;
