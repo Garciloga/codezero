@@ -242,6 +242,10 @@ const translations: Record<string, { en: string; pt: string; fr: string }> = {
   "Abriendo Stripe…": { en: "Opening Stripe…", pt: "Abrindo o Stripe…", fr: "Ouverture de Stripe…" },
   "Ampliar licencias (prueba)": { en: "Add seats (test)", pt: "Ampliar licenças (teste)", fr: "Ajouter des licences (test)" },
   "Contratar en modo prueba": { en: "Contract in test mode", pt: "Contratar em modo de teste", fr: "Souscrire en mode test" },
+  "El número de personas evaluadas se calcula con las personas activas que tienen licencia de evaluaciones.": { en: "The number of people reviewed is calculated from active people who hold a reviews seat.", pt: "O número de pessoas avaliadas é calculado com as pessoas ativas que têm licença de avaliações.", fr: "Le nombre de personnes évaluées est calculé à partir des personnes actives disposant d'une licence d'évaluations." },
+  "Se usó un paquete 360° comprado: no genera cobro adicional.": { en: "A purchased 360° package was used: no additional charge.", pt: "Foi usado um pacote 360° comprado: sem cobrança adicional.", fr: "Un forfait à 360° acheté a été utilisé : aucuns frais supplémentaires." },
+  "personas evaluadas": { en: "people reviewed", pt: "pessoas avaliadas", fr: "personnes évaluées" },
+  "Ciclo inválido": { en: "Invalid cycle", pt: "Ciclo inválido", fr: "Cycle invalide" },
 };
 
 export function peopleText(locale: string, spanish: string): string {

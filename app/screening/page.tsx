@@ -16,7 +16,8 @@ export default async function ScreeningPage({ searchParams }: { searchParams: Pr
   if (!user) redirect("/login");
   const { data: memberships } = await supabase.from("organization_memberships").select("organization_id")
     .eq("user_id", user.id).eq("active", true).in("role", ["owner", "admin"]);
-  const orgIds = (memberships ?? []).map(m => m.organization_id);
+  const licensed = await Promise.all((memberships ?? []).map(m => supabase.rpc("has_module_access", { p_org: m.organization_id, p_entitlement: "screening" })));
+  const orgIds = (memberships ?? []).filter((_, i) => licensed[i]?.data === true).map(m => m.organization_id);
   const organizationId = orgIds.find(id => id === empresa) ?? orgIds[0];
   const { data: organizations } = await supabase.from("organizations").select("id,name").in("id", orgIds);
   const orgLabel = (id: string) => organizations?.find(o => o.id === id)?.name ?? t("Empresa");

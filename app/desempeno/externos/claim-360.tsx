@@ -18,22 +18,22 @@ export function Claim360Cycle({ cycleId, claimed }: { cycleId: string; claimed: 
   return (
     <form className={s.cycleForm} onSubmit={e => {
       e.preventDefault(); if (pending) return;
-      const n = Number(new FormData(e.currentTarget).get("evaluated"));
       start(async () => {
         setError(""); setResult(null);
-        const r = await claimIncluded360Cycle(cycleId, n);
+        const r = await claimIncluded360Cycle(cycleId);
         if (!r.ok) { setError(t(r.error)); return; }
         setResult(r.data); if (r.data.included) router.refresh();
       });
     }}>
-      <label className={s.label}>{t("Personas evaluadas en este ciclo")}
-        <input className={s.input} name="evaluated" type="number" min={12} max={1000} defaultValue={12} required />
-      </label>
+      <p className={s.muted}>{t("El número de personas evaluadas se calcula con las personas activas que tienen licencia de evaluaciones.")}</p>
       <div className={s.actions}><button type="submit" className={s.btn} disabled={pending}>{pending ? t("Verificando…") : t("Usar ciclo incluido en mi plan")}</button></div>
       {error && <p role="alert" className={s.bad}>{error}</p>}
+      {result && result.included && (
+        <p className={s.ok} role="status">{result.source === "purchased_credit" ? t("Se usó un paquete 360° comprado: no genera cobro adicional.") : t("Este ciclo usa un ciclo 360° incluido en tu plan: no genera cobro.")}{result.evaluated ? ` · ${result.evaluated} ${t("personas evaluadas")}` : ""}</p>
+      )}
       {result && !result.included && (
         <div className={s.callout} role="status">
-          <p>{t(result.reason)}</p>
+          <p>{t(result.reason)}{result.evaluated ? ` · ${result.evaluated} ${t("personas evaluadas")}` : ""}</p>
           {result.quote && <p>{t("Paquete de grupo sugerido")}: <strong>{result.quote.packageName}</strong> · {money(result.quote.priceCents)} MXN {t("por ciclo, más IVA. No se cobra nada desde aquí.")}</p>}
         </div>
       )}
