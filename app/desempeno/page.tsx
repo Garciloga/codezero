@@ -5,7 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerSupabase } from "../../lib/supabase-server";
 import { KIND_LABEL } from "../../lib/perf/competencies";
-import { performanceReviewsEnabled } from "../../lib/perf/feature";
+import { externalFeedbackEnabled, performanceReviewsEnabled } from "../../lib/perf/feature";
+import { peopleText } from "../../lib/people-intelligence/i18n";
 import { CycleForm } from "./cycle-form";
 import { CycleStatusButton } from "./cycle-status-button";
 import { StartReviewButton } from "./start-review-button";
@@ -189,6 +190,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
           <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
           <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
           {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
+          {externalFeedbackEnabled() && <p><Link className={s.link} href={"/desempeno/externos?empresa=" + encodeURIComponent(organizationId)}>{peopleText(locale,"Retroalimentación externa")} →</Link></p>}
         </section>
       )}
     </main>
