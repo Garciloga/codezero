@@ -291,3 +291,54 @@ html[data-design="vivo"] .public-site .public-login-orbit .public-field-help:las
 }
 @media (prefers-reduced-motion:reduce){.public-login-orbit *{scroll-behavior:auto}}
 @media (forced-colors:active){.public-login-orbit{border:1px solid CanvasText}}
+
+
+/* Rescate táctil 20/11: "Mostrar" debe ocupar sólo su botón,
+   nunca el ancho de todo el campo de contraseña. */
+@media (max-width:900px),((pointer:coarse) and (hover:none) and (max-width:1250px)){
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit {
+    box-sizing:border-box;max-width:min(100%,520px);
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit .public-login-tabs {
+    min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit .public-login-tabs > button.btn {
+    width:100% !important;min-width:0 !important;max-width:100% !important;
+    white-space:normal !important;overflow-wrap:normal !important;
+    padding-inline:8px !important;font-size:clamp(13px,3.6vw,16px) !important;
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit form.grid > div {
+    width:100%;min-width:0;max-width:100%;
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit :is(#email,#confirm_password) {
+    width:100% !important;min-width:0 !important;box-sizing:border-box;
+    font-size:16px !important;
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit .public-password {
+    position:relative !important;display:flex !important;
+    flex-wrap:nowrap !important;align-items:stretch !important;
+    width:100% !important;max-width:100% !important;min-width:0 !important;gap:0 !important;
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit .public-password > input {
+    width:100% !important;min-width:0 !important;max-width:100% !important;
+    flex:1 1 auto !important;box-sizing:border-box !important;
+    padding-inline:15px 110px !important;font-size:16px !important;
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit .public-password > button.btn {
+    box-sizing:border-box !important;display:flex !important;
+    position:absolute !important;right:5px !important;left:auto !important;
+    top:5px !important;bottom:5px !important;
+    width:98px !important;min-width:0 !important;max-width:98px !important;
+    min-height:42px !important;height:auto !important;
+    margin:0 !important;padding:0 9px !important;
+    flex:none !important;align-items:center !important;justify-content:center !important;
+    color:var(--access-primary) !important;
+    background:transparent !important;border:0 !important;
+    border-left:1px solid var(--access-border) !important;
+    border-radius:0 12px 12px 0 !important;box-shadow:none !important;
+    white-space:nowrap !important;font-size:14px !important;
+  }
+  html[data-design="vivo"] .public-site main.wrap .public-login-orbit :is(input,button) {
+    transform:none;letter-spacing:normal;
+  }
+}
