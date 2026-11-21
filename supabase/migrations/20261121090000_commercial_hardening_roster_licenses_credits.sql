@@ -5,6 +5,7 @@
 --     derecho `performance_reviews`), nunca del número que escribe el admin.
 --  3. Créditos 360 comprados: paquetes Team 12 / Business 21 / Corporate 45 / Enterprise 100 que
 --     se consumen una sola vez cuando el plan no cubre el ciclo. Alta solo por service_role.
+--  4. Corrige que el checkout de planes exigiera licencia de Screening (commercial_org_admin).
 -- Aditiva. No cambia datos existentes ni la función de derechos.
 begin;
 
@@ -118,5 +119,62 @@ begin
        when p.plan_key is null or p.included_360_cycles_per_year=0 then 'plan_without_included_cycles'
        when v_roster>k.seat_limit then 'evaluated_exceed_licensed_seats'
        else 'yearly_allowance_used' end);
+end $$;
+-- 4 · Corrección: el checkout de planes (20261120120000) reutilizaba screening_is_admin. Con la
+--     licencia por operador de arriba, un admin sin licencia de Screening no podría comprar el plan
+--     que se la da. La compra solo exige ser owner/admin activo de la empresa.
+create or replace function codezero_private.commercial_org_admin(p_org uuid)
+returns boolean language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.organization_memberships m
+   where m.organization_id=p_org and m.user_id=(select auth.uid())
+   and m.active and m.role in ('owner','admin'))
+   and codezero_private.departure_access_allowed(p_org)
+$$;
+revoke all on function codezero_private.commercial_org_admin(uuid) from public,anon;
+grant execute on function codezero_private.commercial_org_admin(uuid) to authenticated;
+
+drop policy if exists plan_test_orders_admin_read on public.commercial_plan_test_orders;
+create policy plan_test_orders_admin_read on public.commercial_plan_test_orders for select to authenticated
+ using (codezero_private.commercial_org_admin(organization_id));
+
+create or replace function public.commercial_plan_test_order_create(p_org uuid,p_plan text,p_seats integer,p_request uuid)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare p public.commercial_plan_catalog; o public.commercial_plan_test_orders; k public.organization_contracts;
+begin
+ if p_org is null or not codezero_private.commercial_org_admin(p_org) then raise exception 'PLAN_FORBIDDEN' using errcode='42501'; end if;
+ select * into o from public.commercial_plan_test_orders where request_key=p_request;
+ if found then
+  if o.organization_id<>p_org or o.plan_key<>p_plan or o.seats<>p_seats then raise exception 'PLAN_REQUEST_KEY_REUSED' using errcode='22023'; end if;
+  return jsonb_build_object('orderId',o.id,'unitAmountCents',o.unit_amount_cents,'existing',true,'sessionId',o.stripe_session_id);
+ end if;
+ select * into p from public.commercial_plan_catalog where plan_key=p_plan;
+ if not found or p.audience<>'company' or p.proposed_annual_monthly_mxn<=0 or p.status='retired'
+ then raise exception 'PLAN_NOT_PURCHASABLE' using errcode='22023'; end if;
+ if p_seats is null or p_seats < greatest(p.min_seats,5) or p_seats > 100000 then raise exception 'PLAN_MIN_SEATS' using errcode='22023'; end if;
+ select * into k from public.organization_contracts where organization_id=p_org;
+ if found and k.active and k.valid_until>now() and k.reference not like 'stripe-test:%'
+ then raise exception 'LEGACY_CONTRACT_MIGRATION_REQUIRED' using errcode='22023'; end if;
+ if found and k.active and k.valid_until>now() and k.plan_name=p_plan and k.seat_limit>=p_seats
+ then raise exception 'PLAN_ALREADY_ACTIVE' using errcode='22023'; end if;
+ if found and k.active and k.valid_until>now() and p_seats < k.seat_limit
+ then raise exception 'PLAN_SEAT_REDUCTION_AT_RENEWAL' using errcode='22023'; end if;
+ insert into public.commercial_plan_test_orders(organization_id,plan_key,seats,unit_amount_cents,request_key,actor_id)
+ values(p_org,p_plan,p_seats,(p.proposed_annual_monthly_mxn*12*100)::integer,p_request,auth.uid()) returning * into o;
+ -- Upgrades/seat expansions modify the existing TEST subscription (Stripe prorates); never a second one.
+ return jsonb_build_object('orderId',o.id,'unitAmountCents',o.unit_amount_cents,'existing',false,'sessionId',null,
+  'existingSubscription',case when found and k.active and k.valid_until>now() and k.reference like 'stripe-test:sub_%'
+    then substr(k.reference,13) end);
+end $$;
+
+create or replace function public.commercial_plan_test_order_bind(p_order uuid,p_session text)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare o public.commercial_plan_test_orders;
+begin
+ select * into o from public.commercial_plan_test_orders where id=p_order for update;
+ if not found or o.actor_id<>auth.uid() or not codezero_private.commercial_org_admin(o.organization_id) then raise exception 'PLAN_FORBIDDEN' using errcode='42501'; end if;
+ if p_session is null or p_session !~ '^cs_test_[A-Za-z0-9]+$' then raise exception 'PLAN_TEST_SESSION_REQUIRED' using errcode='22023'; end if;
+ if o.stripe_session_id is not null and o.stripe_session_id<>p_session then raise exception 'PLAN_SESSION_ALREADY_BOUND' using errcode='22023'; end if;
+ update public.commercial_plan_test_orders set stripe_session_id=p_session,updated_at=now() where id=p_order;
+ return true;
 end $$;
 commit;
