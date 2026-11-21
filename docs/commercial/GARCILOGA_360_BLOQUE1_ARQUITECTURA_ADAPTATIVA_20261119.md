@@ -88,3 +88,15 @@ Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` 
   - `lib/plan-360-webhook.ts` registra cada artículo con `commercial_apply_stripe_item` (idempotente) → `commercial_recompute_entitlements` deriva `plan360_<plan>` con el límite de seats comprado. Factura no pagada ⇒ `incomplete`; cancelación ⇒ `canceled`.
   - El menú reconoce `plan360_<plan>` como plan 360°, y solo filtra por él si los planes nuevos están activados (`GARCILOGA_360_PLANS_*`).
   - **Para encenderlo:** aplicar el borrador en QA, crear precios Test, registrar el endpoint en Stripe Test con su secreto y encender las variables. **NOT RUN** en esta sesión.
+
+## 10. Evidencia en QA (21-nov-2026)
+Proyecto Supabase `garciloga-qa` (`lfbviwinvgcydgcpfezp`). Producción (`codezero`) **no se tocó**.
+1. Dependencias verificadas: 4 tablas comerciales y `commercial_apply_stripe_item` / `commercial_recompute_entitlements` presentes; 0 filas `plan360_*` previas.
+2. **Aplicado** el borrador `DRAFT_20261121_garciloga_360_test_modules.sql` (aprobado por el propietario): 4 filas `plan360_core|workforce|growth|complete_360` en `commercial_modules`.
+3. Prueba de punta a punta con evento sintético dentro de una transacción revertida a propósito:
+   - `commercial_apply_stripe_item` → `applied`; derecho `plan360_growth` con 12 seats, activo y vigente. **PASS**
+   - Cancelación → derecho inactivo. **PASS**
+   - Mismo evento repetido → `duplicate` (idempotente). **PASS**
+4. Verificación posterior: 0 eventos, 0 suscripciones y 0 derechos de la prueba en QA; solo permanecen los 4 módulos.
+
+Pendiente para el flujo completo con Stripe Test: llave `sk_test_`, crear precios, registrar el webhook de prueba y encender las variables en un entorno con esta base de QA.
