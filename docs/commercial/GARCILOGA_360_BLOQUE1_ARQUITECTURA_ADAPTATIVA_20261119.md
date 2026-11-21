@@ -100,3 +100,9 @@ Proyecto Supabase `garciloga-qa` (`lfbviwinvgcydgcpfezp`). Producción (`codezer
 4. Verificación posterior: 0 eventos, 0 suscripciones y 0 derechos de la prueba en QA; solo permanecen los 4 módulos.
 
 Pendiente para el flujo completo con Stripe Test: llave `sk_test_`, crear precios, registrar el webhook de prueba y encender las variables en un entorno con esta base de QA.
+
+## 11. Inicio por rol, breadcrumbs, ampliaciones y traducciones (21-nov-2026)
+- **Inicio para todos los roles:** con `GARCILOGA_ADAPTIVE_NAV=1` el shell pinta en `/inicio` la franja «Tus módulos» con los accesos rápidos del layout compuesto (mismo origen que el menú). Así se adapta igual para propietario, administrador, manager, empleado y espacio personal sin tocar los Inicios existentes, que están fijados por pruebas visuales y por evidencia de Nara.
+- **Breadcrumbs:** en las demás páginas, la misma franja muestra la ruta derivada del layout; solo para destinos presentes en él.
+- **Ampliaciones:** en «Mi plan» (owner/admin, vista previa), con un plan 360° verificado se lista qué agrega cada plan superior (`upgrades` del compositor). Sin botón de compra.
+- **Traducciones:** 38 textos nuevos de «Mi plan», simulador, compra de prueba y franja traducidos a EN/PT/FR en `*-complete.json` y registrados en `complete-source.json`; los componentes de cliente usan el traductor de cliente.

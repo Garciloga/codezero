@@ -11,6 +11,7 @@ import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
 import {composeLayout,layoutRoleFor,orderHomeLinks,toSuiteGroups,type LayoutContext} from "../../lib/plan-layout-composer";
+import AdaptiveContextBar from "./adaptive-context-bar";
 import type {PlanLayoutServerContext} from "../../lib/plan-layout-context";
 import PocketEmployeeShell from "./pocket-employee-shell";
 
@@ -276,6 +277,8 @@ export default function VivoShell({
    const kept=new Set(orderHomeLinks(tabs,layoutCtx).map(t=>t.href));
    return tabs.filter(t=>t.href.startsWith('/inicio')||kept.has(t.href));
   }:undefined;
+  // Same composed layout feeds the Inicio shortcuts and breadcrumbs (never the platform workspace).
+  const adaptiveLayout=adaptiveNavigation&&currentSpace!=='platform'?composeLayout(navigationForWorkspace(config,currentSpace),layoutCtx):null;
   const groups=adapt(currentSpace,navigationForWorkspace(config,currentSpace));
   const searchGroups=workspaces.flatMap(space=>adapt(space.id,navigationForWorkspace(config,space.id))
     .map(g=>({title:space.id.toUpperCase()+' · '+g.title,items:g.items})));
@@ -431,6 +434,7 @@ export default function VivoShell({
       <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
         <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         <div className="vivo-announcement-region">{announcements}</div>
+        {adaptiveLayout&&<AdaptiveContextBar layout={adaptiveLayout} path={path}/>}
         <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
       </div>
       <MobileTabs mobileCenterEnabled={mobileCenterEnabled} workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={workspaces.some(w=>w.id==='platform')} adaptTabs={adaptTabs} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />

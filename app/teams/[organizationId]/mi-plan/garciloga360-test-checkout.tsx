@@ -1,4 +1,5 @@
 "use client";
+import LocalizedContent from "../../../components/localization/client";
 import { useId, useState, useTransition } from "react";
 import { PROPOSED_PLANS, type ProposedPlanKey } from "../../../../lib/plan-layout-catalog";
 import type { Billing } from "../../../../lib/plan-quote";
@@ -23,7 +24,7 @@ export default function Garciloga360TestCheckout({ organizationId, initialSeats 
   const [requestKey] = useState(() => crypto.randomUUID());
   const [pending, start] = useTransition();
   return (
-    <section className="card" aria-labelledby={ids + "t"}>
+    <LocalizedContent><section className="card" aria-labelledby={ids + "t"}>
       <h2 id={ids + "t"}>Probar la compra (modo prueba)</h2>
       <p className="muted">Usa Stripe en modo prueba: no se cobra dinero real y no se activan módulos.</p>
       <form onSubmit={e => { e.preventDefault(); setError(""); start(async () => {
@@ -36,6 +37,6 @@ export default function Garciloga360TestCheckout({ organizationId, initialSeats 
         <button className="btn" type="submit" disabled={pending}>{pending ? "Abriendo Stripe…" : "Ir a pagar en modo prueba"}</button>
         {error && <p role="alert">{error}</p>}
       </form>
-    </section>
+    </section></LocalizedContent>
   );
 }

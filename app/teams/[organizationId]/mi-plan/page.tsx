@@ -15,6 +15,9 @@ import {readPlanLayoutContext} from '../../../../lib/plan-layout-server.ts';
 import {catalogItem} from '../../../../lib/commercial-catalog.ts';
 import type {PlanLayoutServerContext} from '../../../../lib/plan-layout-context.ts';
 import ProposedQuote from './proposed-quote';
+import {composeLayout} from '../../../../lib/plan-layout-composer.ts';
+import {layoutLabel} from '../../../../lib/plan-layout-i18n.ts';
+import {isProposedPlanKey} from '../../../../lib/plan-layout-catalog.ts';
 import Garciloga360TestCheckout from './garciloga360-test-checkout';
 import {garciloga360TestCheckoutEnabled} from '../../../../lib/plan-360-checkout.ts';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
@@ -82,6 +85,18 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     <p>{audit.exactLinks} vinculadas a un producto comercial de forma estricta; {audit.pendingReconciliation} pendientes de conciliación y {audit.planned} planificadas.</p>
    </article>
   </section>
+  {proposedPlansPreview(process.env)&&!internal&&await (async()=>{
+   // Ampliaciones: solo para un plan 360° verificado (RLS); mismo compositor que el menú. Nunca concede nada.
+   const owned=await readPlanLayoutContext(ctx.supabase,org,ctx.user.id);
+   if(!owned||owned.contract!=='verified'||!owned.plan||!isProposedPlanKey(owned.plan))return null;
+   const ups=composeLayout([],{session:'resolved',organizationId:org,...owned,role:'owner',flags:{},locale:'es-MX',theme:'system',proposedPlansActive:true}).upgrades;
+   if(!ups.length)return null;
+   return <section className="card" aria-labelledby="ampliar-360">
+    <h2 id="ampliar-360">Ampliar tu plan</h2>
+    <p className="muted">Lo que agregaría cada plan superior. Cualquier cambio requiere tu confirmación y conserva tu contrato hasta entonces.</p>
+    <ul>{ups.map(u=><li key={u.plan}><strong>{u.name}</strong>: {u.adds.map(m=>layoutLabel('es-MX',m)).join(', ')}</li>)}</ul>
+   </section>;
+  })()}
   {proposedPlansPreview(process.env)&&!internal&&(()=>{
    const seats=Math.max(verified.seatLimit??5,5);
    const mxn=(c:number)=>(c/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'});

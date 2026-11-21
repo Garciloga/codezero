@@ -1,4 +1,5 @@
 "use client";
+import LocalizedContent from "../../../components/localization/client";
 import { useId, useMemo, useState } from "react";
 import { PROPOSED_PLANS, type ModuleKey } from "../../../../lib/plan-layout-catalog";
 import { recommendPlan, type Billing } from "../../../../lib/plan-quote";
@@ -30,7 +31,7 @@ export default function ProposedQuote({ initialSeats }: { initialSeats: number }
   const toggle = (k: ModuleKey) => setNeeds(n => (n.includes(k) ? n.filter(x => x !== k) : [...n, k]));
 
   return (
-    <section className="card" aria-labelledby={ids + "t"}>
+    <LocalizedContent><section className="card" aria-labelledby={ids + "t"}>
       <h2 id={ids + "t"}>Simulador de plan recomendado</h2>
       <p className="muted">Simulación con precios aprobados, aún no disponibles para cobro. No modifica tu contrato.</p>
       <div className={styles.summary}>
@@ -69,6 +70,6 @@ export default function ProposedQuote({ initialSeats }: { initialSeats: number }
         )}
         {q && <ul>{q.terms.map(t => <li key={t}>{t}</li>)}</ul>}
       </div>
-    </section>
+    </section></LocalizedContent>
   );
 }
