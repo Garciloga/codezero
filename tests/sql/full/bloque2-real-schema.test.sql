@@ -25,10 +25,10 @@ select public.rebuild_organization_access('b2a00000-0000-4000-8000-00000000000a'
 insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources) values
  ('b2a00000-0000-4000-8000-00000000000a','performance_reviews',0,now()+interval '1 year',array['qa']),
  ('b2b00000-0000-4000-8000-00000000000b','performance_reviews',0,now()+interval '1 year',array['qa']),
- ('b2a00000-0000-4000-8000-00000000000a','screening_background',2,now()+interval '1 year',array['qa'])
+ ('b2a00000-0000-4000-8000-00000000000a','screening',2,now()+interval '1 year',array['qa'])
  on conflict (organization_id,entitlement_key) do update set seat_limit=excluded.seat_limit, valid_until=excluded.valid_until, active=true;
 insert into public.organization_module_seats(organization_id,entitlement_key,user_id,assigned_by) values
- ('b2a00000-0000-4000-8000-00000000000a','screening_background',pg_temp.uid(100),pg_temp.uid(100));
+ ('b2a00000-0000-4000-8000-00000000000a','screening',pg_temp.uid(100),pg_temp.uid(100));
 insert into public.perf_360_cycle_credits(id,organization_id,source,package_key,capacity,period_year,note) values
  ('b2c00000-0000-4000-8000-000000000001','b2a00000-0000-4000-8000-00000000000a','purchase_self_service','team',12,2026,'QA'),
  ('b2c00000-0000-4000-8000-000000000002','b2a00000-0000-4000-8000-00000000000a','purchase_self_service','business',21,2026,'QA');
@@ -83,8 +83,45 @@ select public.screening_candidate_consent((select r->>'consentToken' from sc),'w
 reset role;
 do $$ begin if exists(select 1 from public.screening_checks where evidence_summary is not null) then raise exception 'not purged'; end if; raise notice 'PASS real_withdraw_purge'; end $$;
 
+-- R3b owner of an org WITHOUT the 'screening' license cannot operate Screening in its own org
+reset role; set role authenticated; select pg_temp.as_user(pg_temp.uid(200));
+select pg_temp.expect_error($$select public.screening_case_create('b2b00000-0000-4000-8000-00000000000b','Sin Licencia','sl@example.invalid','Analista')$$,'SCREENING_FORBIDDEN');
+reset role;
 -- R4 History requires self or leader
 set role authenticated; select pg_temp.as_user(pg_temp.uid(2));
 select pg_temp.expect_error($$select * from public.perf_360_history('b2a00000-0000-4000-8000-00000000000a',pg_temp.uid(1))$$,'sin acceso');
 reset role;
+-- R5 included cycles from the #747 plan catalog, unified with #746 roster enforcement
+reset role;
+insert into auth.users(id,email,email_confirmed_at) select pg_temp.uid(300+g),'c'||g||'@example.invalid',now() from generate_series(0,13) g;
+update public.profiles set status='active' where id in (select pg_temp.uid(300+g) from generate_series(0,13) g);
+insert into public.organizations(id,name) values ('b2c00000-0000-4000-8000-00000000000c','QA Org C');
+insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by) values
+ ('b2c00000-0000-4000-8000-00000000000c','QA-C',50,'complete',now()+interval '1 year',true,pg_temp.uid(300));
+insert into public.organization_memberships(organization_id,user_id,display_name,role)
+ select 'b2c00000-0000-4000-8000-00000000000c',pg_temp.uid(300+g),'Persona C'||g,case when g=0 then 'owner' else 'learner' end from generate_series(0,13) g;
+select public.rebuild_organization_access('b2c00000-0000-4000-8000-00000000000c');
+insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources) values
+ ('b2c00000-0000-4000-8000-00000000000c','performance_reviews',0,now()+interval '1 year',array['qa'])
+ on conflict (organization_id,entitlement_key) do update set seat_limit=0, valid_until=excluded.valid_until, active=true;
+select pg_temp.expect_error($$insert into public.perf_360_cycle_credits(organization_id,source,package_key,capacity,period_year,included_slot) values ('b2c00000-0000-4000-8000-00000000000c','complete_included','team',12,2026,1)$$,'perf_360_credits_purchase_only');
+set role authenticated; select pg_temp.as_user(pg_temp.uid(300));
+create temp table cc as select g, public.perf_360_create_draft_cycle('b2c00000-0000-4000-8000-00000000000c','360 C'||g,'2026-11-01','2026-12-31') id from generate_series(1,4) g;
+do $$ declare r jsonb; begin
+ perform public.perf_360_set_roster((select id from cc where g=4), (select array_agg(pg_temp.uid(300+x)) from generate_series(1,11) x));
+ begin perform public.perf_360_claim_included_cycle((select id from cc where g=4), 50); raise exception 'claim with 11 allowed';
+ exception when others then if sqlerrm not like '%360_GROUP_MIN_12%' then raise; end if; end;
+ perform public.perf_360_set_roster((select id from cc where g=1), (select array_agg(pg_temp.uid(300+x)) from generate_series(1,13) x));
+ r := public.perf_360_claim_included_cycle((select id from cc where g=1), 99);
+ if not (r->>'included')::boolean or (r->>'evaluated')::int <> 13 then raise exception 'claim1 %', r; end if;
+ if (select state from public.perf_review_cycles where id=(select id from cc where g=1))<>'open' then raise exception 'not opened'; end if;
+ perform public.perf_360_set_roster((select id from cc where g=2), (select array_agg(pg_temp.uid(300+x)) from generate_series(1,12) x));
+ r := public.perf_360_claim_included_cycle((select id from cc where g=2), null);
+ if not (r->>'included')::boolean then raise exception 'claim2 %', r; end if;
+ perform public.perf_360_set_roster((select id from cc where g=3), (select array_agg(pg_temp.uid(300+x)) from generate_series(1,12) x));
+ r := public.perf_360_claim_included_cycle((select id from cc where g=3), null);
+ if (r->>'reason') <> 'yearly_allowance_used' then raise exception 'claim3 %', r; end if;
+ raise notice 'PASS real_included_claims_use_roster_and_allowance'; end $$;
+reset role;
+select pg_temp.expect_error($$update public.perf_review_cycles set state='open' where id=(select id from cc where g=3)$$,'PERF360_REQUIRES_GROUP_CYCLE_CREDIT');
 \echo ALL_REAL_SCHEMA_TESTS_PASSED

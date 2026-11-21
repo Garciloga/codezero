@@ -203,7 +203,10 @@ declare o public.free_organizations%rowtype;
 begin
  select * into o from public.free_organizations
   where id='028b4041-8f7b-4065-bce1-8522df021fba'::uuid for update;
- if o.id is null then raise exception 'INTERNAL_GARCILOGA_SOURCE_NOT_FOUND';end if;
+ -- Fresh/non-production databases (disposable replays, QA) do not contain Garciloga's own
+ -- organization: skip the data conversion only; schema objects above still apply. Production
+ -- already ran this migration with the row present.
+ if o.id is null then raise notice 'INTERNAL_GARCILOGA_SOURCE_NOT_FOUND: conversion skipped'; return; end if;
  select p.status='active' and p.role='owner' and u.email_confirmed_at is not null,
     left(coalesce(nullif(btrim(p.full_name),''),'Propietario'),120)
  into owner_verified,owner_name from public.profiles p

@@ -5,7 +5,6 @@ import { performanceReviewsEnabled } from "../../../lib/perf/feature";
 import { createServerSupabase } from "../../../lib/supabase-server";
 import { REVIEW_360_MIN_EVALUATED } from "../../../lib/commercial-360-cycle-proposal.mjs";
 import { Group360Manager } from "./group-360-manager";
-import { ExternalInvites } from "./external-invites";
 import s from "../desempeno.module.css";
 
 const PACKAGE_LABEL: Record<string, string> = { team: "Team 12", business: "Business 21", corporate: "Corporate 45", enterprise: "Enterprise 100" };
@@ -45,9 +44,6 @@ export default async function Group360Page({ searchParams }: { searchParams: Pro
     : { data: null };
   const reportRows = (Array.isArray(report) ? report : []) as { competency_key: string; evaluated: number; avg_current: number | string; avg_required: number | string; avg_gap: number | string }[];
   const active = selected && selected.state !== "draft" ? selected : null;
-  const { data: invites } = active
-    ? await supabase.rpc("perf_external_invitations_list", { p_cycle: active.id })
-    : { data: null };
   const rosterIds = new Set((roster ?? []).map(r => r.subject_id));
   const extSubject = active?.state === "closed" && persona && rosterIds.has(persona) ? persona : null;
   const { data: extSummary } = extSubject
@@ -66,9 +62,9 @@ export default async function Group360Page({ searchParams }: { searchParams: Pro
     </header>
 
     <section className={s.panel} aria-labelledby="credits-h">
-      <h2 id="credits-h">Ciclos 360° disponibles</h2>
+      <h2 id="credits-h">Paquetes de grupo contratados</h2>
       {(credits ?? []).length === 0
-        ? <p className={s.empty}>Tu empresa no tiene ciclos 360° disponibles. Los planes que los incluyen o los paquetes contratados aparecen aquí cuando están activos.</p>
+        ? <p className={s.empty}>No hay paquetes de grupo contratados. Si tu plan incluye ciclos 360° (Growth o Complete), úsalos al abrir el ciclo.</p>
         : <ul className={s.list}>{(credits ?? []).map(c => <li key={c.id}>
             <span className={s.name}>{PACKAGE_LABEL[c.package_key] ?? c.package_key}</span>{" "}
             <span className={s.muted}>· hasta {c.capacity} personas · {SOURCE_LABEL[c.source] ?? c.source} · {c.period_year} · {c.status === "available" ? "Disponible" : "Usado"}</span>
@@ -85,11 +81,6 @@ export default async function Group360Page({ searchParams }: { searchParams: Pro
             <span className={s.muted}>· {r.evaluated} personas · actual {Number(r.avg_current).toFixed(2)} · requerido {Number(r.avg_required).toFixed(2)} · brecha {Number(r.avg_gap).toFixed(2)}</span>
           </li>)}</ul>}
     </section>}
-
-    {active && <ExternalInvites cycleId={active.id} open={active.state === "open"}
-      people={people.filter(p => rosterIds.has(p.user_id)).map(p => ({ id: p.user_id, name: p.display_name }))}
-      invites={((Array.isArray(invites) ? invites : []) as { id: string; subject_id: string; guest_email_masked: string; guest_type: string; status: string; expires_at: string; expired: boolean }[])
-        .map(i => ({ id: i.id, subjectId: i.subject_id, email: i.guest_email_masked, type: i.guest_type, status: i.status, expiresAt: i.expires_at, expired: i.expired }))} />}
 
     {active?.state === "closed" && <section className={s.panel} aria-labelledby="ext-sum-h">
       <h2 id="ext-sum-h">Resumen externo por persona</h2>

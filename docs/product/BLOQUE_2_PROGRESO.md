@@ -47,3 +47,12 @@ Documentos privados de Screening (Storage) y domicilio con enlace a Maps, tras e
 
 ## Validación contra esquema real (2026-11-20)
 Ver `docs/product/VALIDACION_ESQUEMA_REAL_20261120.md`: 420/420 migraciones reproducidas localmente, 16/16 pruebas funcionales PASS, 1 bug del bloque corregido (RLS de admin) y 3 defectos previos documentados que impedirían arrancar una rama de Supabase limpia.
+
+## Integración con PR #747 (ya en `main`), 2026-11-21
+`main` recibió en paralelo Screening con evidencia privada, redacción y retención, evaluadores externos (`/desempeno/externos`, `/retro/[token]`), consentimiento (`/consentimiento/[token]`), catálogo de planes (Core/Workforce/Growth/Complete) y checkout Stripe Test. Se fusionó `main` en esta rama y se unificó:
+- **Pantallas duplicadas retiradas de #746:** `/feedback-externo`, `/screening/consentimiento`, panel de invitaciones en `/desempeno/360` y los controles de caso propios; se conservan las de #747.
+- **Ciclos 360° incluidos:** fuente única = catálogo de planes de #747 (`perf_360_included_cycle_claims`). Se retiró la emisión por licencia pagada de #746 (`20261119150000`, `20261119190000`). `20261120130000_perf_360_unify_included_cycles.sql`: el *claim* cuenta el grupo real con licencia (ignora el número escrito), exige borrador y abre el ciclo; el candado acepta crédito comprado **o** *claim*; los créditos solo pueden ser compras.
+- **Evaluadores externos:** solo en ciclos 360° de equipo y para su grupo (requisito comercial); `/desempeno/externos` adaptado.
+- **Screening por operador:** `20261120140000_screening_operator_license.sql` exige el derecho `screening` del catálogo mediante RLS restrictiva y disparadores, sin alterar `screening_is_admin` (que #747 usa también para comprar planes; la versión anterior la habría bloqueado). Retiro de consentimiento borra resúmenes de evidencia (cierra el «RISK probe» de #747).
+- **Verificación:** certificación funcional de #747 sobre la rama fusionada 72/72 PASS (igual que `main`); historial local 426/426; pruebas sobre esquema real y rápidas PASS.
+- **QA (`garciloga-qa`) necesita** aplicar `20261120130000` y `20261120140000`, que también limpian lo que quedó de la versión anterior.

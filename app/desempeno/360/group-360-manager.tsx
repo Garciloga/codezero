@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { can360GroupCycleStart } from "../../../lib/commercial-360-cycle-proposal.mjs";
-import { create360DraftCycle, open360Cycle, save360Roster } from "./actions";
+import { claimIncluded360, create360DraftCycle, open360Cycle, save360Roster } from "./actions";
 import s from "../desempeno.module.css";
 
 type Cycle = { id: string; name: string; startsOn: string; endsOn: string; state: string };
@@ -78,14 +78,19 @@ export function Group360Manager(props: {
               onClick={() => run(() => save360Roster(cycle.id, [...roster]), "Grupo guardado.")}>Guardar grupo</button>
           </div>
           <h3>Abrir ciclo</h3>
+          <p className={s.muted}>Usa un ciclo incluido en tu plan (Growth: 1 al año; Complete: 2) o un paquete de grupo contratado.</p>
           {gateText && <p className={s.muted}>{gateText}</p>}
           <div className={s.actions}>
-            <label>Ciclo disponible<select className={s.input} value={creditId} onChange={e => setCreditId(e.target.value)}>
+            <label>Paquete contratado<select className={s.input} value={creditId} onChange={e => setCreditId(e.target.value)}>
               <option value="">Elige uno</option>
               {usableCredits.filter(c => c.capacity >= savedCount).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select></label>
             <button className={s.btn} type="button" disabled={pending || !gate.allowed || !creditId || roster.size !== savedCount}
               onClick={() => run(() => open360Cycle(cycle.id, creditId), "Ciclo abierto. El grupo quedó fijo.")}>Abrir ciclo 360°</button>
+          </div>
+          <div className={s.actions}>
+            <button className={s.btnGhost} type="button" disabled={pending || savedCount < props.minimum || roster.size !== savedCount}
+              onClick={() => run(() => claimIncluded360(cycle.id), "Ciclo abierto con un ciclo 360° incluido en tu plan. El grupo quedó fijo.")}>Usar ciclo incluido en mi plan</button>
           </div>
           {roster.size !== savedCount && <p className={s.muted}>Guarda el grupo antes de abrir el ciclo.</p>}
         </>}

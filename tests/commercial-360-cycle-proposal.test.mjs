@@ -44,10 +44,7 @@ test("commercial and product proposal documents agree on team size and price", (
   }
 });
 
-import { REVIEW_360_INCLUDED_CYCLES_PER_YEAR, can360GroupCycleStart } from "../lib/commercial-360-cycle-proposal.mjs";
-test("Growth includes 1 and Complete 2 group cycles; lower plans none", () => {
-  assert.deepEqual({ ...REVIEW_360_INCLUDED_CYCLES_PER_YEAR }, { free: 0, core: 0, workforce: 0, growth: 1, complete: 2 });
-});
+import { can360GroupCycleStart } from "../lib/commercial-360-cycle-proposal.mjs";
 test("360 start gate: 12 minimum, credit must cover the whole group, smallest fitting credit", () => {
   assert.equal(can360GroupCycleStart({ evaluatedWithSeat: 11, availableCreditCapacities: [100] }).reason, "360_GROUP_MIN_12");
   assert.equal(can360GroupCycleStart({ evaluatedWithSeat: 13, availableCreditCapacities: [12] }).reason, "360_GROUP_CREDIT_REQUIRED");
@@ -64,17 +61,4 @@ test("non-360 cycles cannot combine peer and direct_report reviews; UI no longer
   assert.ok(sql.includes("PERF_KIND_NOT_ALLOWED_FOR_MODE") && sql.includes("pg_advisory_xact_lock"));
   const form = readFileSync(new URL("../app/desempeno/cycle-form.tsx", import.meta.url), "utf8");
   assert.equal(form.includes("Permitir evaluación 360°"), false);
-});
-import { REVIEW_360_INCLUDED_BY_LIVE_BUNDLE } from "../lib/commercial-360-cycle-proposal.mjs";
-test("only Complete (2) and People & Growth (1) live bundles include 360 cycles; SQL mirrors it, service role only", () => {
-  assert.deepEqual({ ...REVIEW_360_INCLUDED_BY_LIVE_BUNDLE }, { complete: 2, people_growth: 1 });
-  const sql = readFileSync(new URL("../supabase/migrations/20261119150000_perf_360_included_credit_issuance.sql", import.meta.url), "utf8");
-  assert.ok(sql.includes("when 'complete' then 'complete_included' when 'people_growth' then 'growth_included'"));
-  assert.ok(!/grant execute on function public\.perf_360_issue_included_credits/i.test(sql));
-});
-test("paid-license trigger reconciles 360 credits without modifying payment functions and never blocks delivery", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/20261119190000_perf_360_credits_from_paid_licenses.sql", import.meta.url), "utf8");
-  assert.ok(!/create or replace function public\.enterprise_live_(apply_paid_license|revoke_license)/i.test(sql));
-  assert.ok(sql.includes("exception when others then null; -- never block license delivery"));
-  assert.ok(sql.includes("_enterprise_complete_%") && sql.includes("_enterprise_people_growth_%"));
 });

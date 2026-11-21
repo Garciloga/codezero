@@ -1,23 +1,12 @@
 -- Screening Background hardening before any screen is exposed.
--- 1) Software is licensed PER AUTHORIZED OPERATOR (seat), never per candidate: owner/admin must also
---    hold a 'screening_background' seat. Module is inserted INACTIVE: nobody gets it until granted.
+-- 1) Operator licensing ('screening' entitlement, per seat) is enforced in 20261120140000 without
+--    changing screening_is_admin, which other modules (#747 plan checkout) use as a plain owner/admin check.
 -- 2) Candidates can WITHDRAW consent even after the 14-day link expired (expiry only limits grant/decline).
 -- 3) On withdrawal or decline, captured evidence summaries are purged; the audit trail keeps only
 --    event kinds and check states (no evidence text), pending legal retention review (MX).
 begin;
 
-insert into public.commercial_modules(key,product,kind,flow,seat_based,entitlement_keys,active,catalog_version)
-values ('screening_background','company','module','commercial-v1',true,array['screening_background']::text[],false,'screening-20261119')
-on conflict (key) do nothing;
 
-create or replace function codezero_private.screening_is_admin(p_org uuid)
-returns boolean language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.organization_memberships m
-   where m.organization_id=p_org and m.user_id=(select auth.uid())
-   and m.active and m.role in ('owner','admin'))
-   and codezero_private.departure_access_allowed(p_org)
-   and codezero_private.org_module_access(p_org,(select auth.uid()),'screening_background')
-$$;
 
 create or replace function public.screening_candidate_consent(p_token text,p_action text)
 returns boolean language plpgsql security definer set search_path='' as $$

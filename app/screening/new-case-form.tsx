@@ -1,33 +1,44 @@
 "use client";
-
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "../components/localization/provider";
+import { peopleText } from "../../lib/people-intelligence/i18n";
 import { createScreeningCase } from "./actions";
-import s from "./screening.module.css";
+import s from "../desempeno/desempeno.module.css";
 
 export function NewCaseForm({ organizationId }: { organizationId: string }) {
+  const { locale } = useLanguage();
+  const t = (v: string) => peopleText(locale, v);
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [role, setRole] = useState("");
-  const [error, setError] = useState(""); const [link, setLink] = useState("");
-  return <>
-    <form className={s.form} onSubmit={e => { e.preventDefault(); setError(""); setLink("");
+  const [error, setError] = useState("");
+  const [link, setLink] = useState("");
+  const [copied, setCopied] = useState(false);
+  return (
+    <form className={s.cycleForm} onSubmit={e => {
+      e.preventDefault();
+      if (pending) return;
+      const f = new FormData(e.currentTarget); const form = e.currentTarget;
       start(async () => {
-        const r = await createScreeningCase({ organizationId, candidateName: name, candidateEmail: email, roleName: role });
-        if (!r.ok) { setError(r.error); return; }
-        setLink(`${window.location.origin}/screening/consentimiento?token=${r.data.consentToken}`);
-        setName(""); setEmail(""); setRole(""); router.refresh();
-      }); }}>
-      <label>Nombre de la persona candidata<input className={s.input} required minLength={2} maxLength={160} value={name} onChange={e => setName(e.target.value)} /></label>
-      <label>Correo<input className={s.input} type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} /></label>
-      <label>Puesto<input className={s.input} required minLength={2} maxLength={160} value={role} onChange={e => setRole(e.target.value)} /></label>
-      <button className={s.btn} type="submit" disabled={pending}>Crear caso</button>
+        setError(""); setLink(""); setCopied(false);
+        const r = await createScreeningCase({ organizationId, name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), role: String(f.get("role") ?? "") });
+        if (!r.ok) { setError(t(r.error)); return; }
+        setLink(`${window.location.origin}/consentimiento/${r.data.token}`);
+        form.reset(); router.refresh();
+      });
+    }}>
+      <label className={s.label}>{t("Nombre de la persona candidata")}<input className={s.input} name="name" required minLength={2} maxLength={160} autoComplete="off" /></label>
+      <label className={s.label}>{t("Correo")}<input className={s.input} name="email" type="email" required maxLength={254} autoComplete="off" /></label>
+      <label className={s.label}>{t("Puesto")}<input className={s.input} name="role" required minLength={2} maxLength={160} /></label>
+      <div className={s.actions}><button type="submit" className={s.btn} disabled={pending}>{pending ? t("Creando…") : t("Crear caso")}</button></div>
+      {error && <p role="alert" className={s.bad}>{error}</p>}
+      {link && (
+        <div className={s.callout} role="status">
+          <p><strong>{t("Enlace de consentimiento (válido 14 días).")}</strong> {t("Cópialo ahora y envíalo tú a la persona candidata: por seguridad no se vuelve a mostrar. No pidas documentos por correo.")}</p>
+          <p className={s.num} style={{ wordBreak: "break-all" }}>{link}</p>
+          <button type="button" className={s.btnGhost} onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setCopied(false); } }}>{copied ? t("Copiado") : t("Copiar enlace")}</button>
+        </div>
+      )}
     </form>
-    {error && <p role="alert" className={s.err}>{error}</p>}
-    {link && <div role="status">
-      <p className={s.ok}>Caso creado. Copia este enlace privado y envíalo a la persona candidata por un canal seguro. Solo se muestra esta vez y vence en 14 días.</p>
-      <p className={s.code}>{link}</p>
-      <p className={s.muted}>Garciloga no envía este enlace por correo automáticamente.</p>
-    </div>}
-  </>;
+  );
 }

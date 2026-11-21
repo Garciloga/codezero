@@ -31,11 +31,11 @@ begin
  if not found or not codezero_private.perf_is_org_admin(c.organization_id)
   or not codezero_private.perf_active_member(c.organization_id)
  then raise exception 'FEEDBACK_FORBIDDEN' using errcode='42501'; end if;
- if c.state <> 'closed' then return jsonb_build_object('visible',false,'reason','CYCLE_OPEN','minimum',3); end if;
+ if c.state <> 'closed' then return jsonb_build_object('visible',false,'reason','cycle_open','minimum',3); end if;
  select count(*) into v_count from public.perf_external_invitations i
   join public.perf_external_submissions s on s.invitation_id=i.id
   where i.cycle_id=p_cycle and i.subject_id=p_subject and i.status='submitted';
- if v_count<3 then return jsonb_build_object('visible',false,'reason','BELOW_MINIMUM','minimum',3); end if;
+ if v_count<3 then return jsonb_build_object('visible',false,'reason','below_minimum','minimum',3); end if;
  select jsonb_build_object(
   'communication',round(avg((s.scores->>'communication')::numeric),2),
   'collaboration',round(avg((s.scores->>'collaboration')::numeric),2),

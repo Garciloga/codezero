@@ -9,8 +9,6 @@ insert into public.organization_memberships(organization_id,user_id,role,has_scr
  ('5a000000-0000-0000-0000-00000000000a','5a100000-0000-0000-0000-000000000002','admin',false),
  ('5a000000-0000-0000-0000-00000000000a','5a100000-0000-0000-0000-000000000003','member',true),
  ('5b000000-0000-0000-0000-00000000000b','5b100000-0000-0000-0000-000000000001','admin',true);
-do $$ begin if (select active from public.commercial_modules where key='screening_background') then raise exception 'module active'; end if;
- raise notice 'PASS module_inserted_inactive'; end $$;
 -- S1 operator licensing: admin without seat, member with seat, other tenant -> forbidden
 set test.uid='5a100000-0000-0000-0000-000000000002';
 select pg_temp.expect_error($$select public.screening_case_create('5a000000-0000-0000-0000-00000000000a','Ana López','ana@example.com','Analista')$$,'SCREENING_FORBIDDEN');

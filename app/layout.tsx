@@ -1,4 +1,4 @@
-import { screeningBackgroundEnabled } from "../lib/screening/feature";
+import { screeningEnabled } from "../lib/screening/feature";
 import {prismaAcademyEnabled} from "../lib/detroid/learning-server";
 import {detroidEnabled,prismaExperienceEnabled} from "../lib/detroid/server";
 import { translatedMetadata } from '../lib/localization/metadata';
@@ -190,8 +190,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "performance_reviews" }).then(result=>result.data === true) : false,
     selectedPerfOrg
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "time_tracking" }).then(result=>result.data === true) : false,
-    screeningBackgroundEnabled() && selectedPerfOrg
-      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "screening_background" }).then(result=>result.data === true) : false,
+    screeningEnabled() && selectedPerfOrg
+      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "screening" }).then(result=>result.data === true) : false,
   ]);
   const pocketEnabled=!mobileToolboxPaused()&&mobileExperience==='pocket';
   const pocketEmployeeOnly=employeePocketRequired({
