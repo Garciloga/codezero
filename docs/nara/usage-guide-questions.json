@@ -700,6 +700,18 @@
     {
       "question": "¿Qué revisa la empresa cuando autorizo la verificación de antecedentes?",
       "guide": "consentimiento-verificacion-antecedentes"
+    },
+    {
+      "question": "¿Cómo hago mi autoevaluación de desempeño?",
+      "guide": "evaluacion-de-desempeno"
+    },
+    {
+      "question": "¿Cómo evalúo a mi equipo en el ciclo de desempeño?",
+      "guide": "evaluacion-de-desempeno"
+    },
+    {
+      "question": "¿Dónde veo mi skills gap?",
+      "guide": "evaluacion-de-desempeno"
     }
   ],
   "mustAbstain": [
