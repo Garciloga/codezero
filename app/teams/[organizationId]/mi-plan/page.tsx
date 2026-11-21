@@ -8,7 +8,7 @@ import {serverReadiness,commercialEnabled} from '../../../../lib/commercial-bill
 import {COMMERCIAL_MATRIX_ROWS,PLAN_ORDER,PLAN_CELL_LABELS,catalogPlanCell,matrixAudit,verifyCompanyPlan} from '../../../../lib/plan-capability-matrix.ts';
 import {type CatalogItem,type BaseKey} from '../../../../lib/commercial-catalog.ts';
 import styles from './mi-plan.module.css';
-import {PROPOSED_PLANS} from '../../../../lib/plan-layout-catalog.ts';
+import {PROPOSED_PLANS,proposedPlan} from '../../../../lib/plan-layout-catalog.ts';
 import {quote} from '../../../../lib/plan-quote.ts';
 import {proposedPlansPreview} from '../../../../lib/plan-layout-preview.ts';
 import {readPlanLayoutContext} from '../../../../lib/plan-layout-server.ts';
@@ -158,7 +158,7 @@ function MemberPlanView({org,company,member}:{org:string;company:string;member:P
   <section className={styles.summary} aria-label="Resumen del plan de tu empresa">
    <article className="card">
     <p className="muted">Plan de tu empresa</p>
-    <h2>{verified?(member!.plan?memberPlanName[member!.plan]:'Plan administrado por tu empresa'):'Plan por verificar'}</h2>
+    <h2>{verified?(member!.plan?(memberPlanName[member!.plan]??proposedPlan(member!.plan)?.name??'Plan administrado por tu empresa'):'Plan administrado por tu empresa'):'Plan por verificar'}</h2>
     <p>{verified?'Lo administra tu empresa. Para cambios, habla con tu administrador.':'No pudimos verificar el plan desde esta sesión; no significa que hayas perdido acceso.'}</p>
    </article>
    <article className="card">

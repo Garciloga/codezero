@@ -5,12 +5,12 @@
  * que conserva todos los destinos autorizados (derechos vigentes).
  */
 import type { ContractVerification } from './plan-layout-composer.ts';
-import type { LegacyPlanKey } from './plan-layout-catalog.ts';
+import { isProposedPlanKey, type LegacyPlanKey, type ProposedPlanKey } from './plan-layout-catalog.ts';
 
 export type EntitlementRow = { entitlement_key: string; seat_limit: number; valid_until: string; active: boolean };
 export type SeatRow = { entitlement_key: string; user_id: string };
 export type PlanLayoutServerContext = {
-  plan: LegacyPlanKey | null; contract: ContractVerification; entitlements: string[];
+  plan: LegacyPlanKey | ProposedPlanKey | null; contract: ContractVerification; entitlements: string[];
   seats: { purchased: number; assigned: number; userHasSeat: boolean };
 };
 const PLAN_PRIORITY: [string, LegacyPlanKey][] = [['plan_enterprise', 'enterprise'], ['plan_pro', 'pro'], ['plan_starter', 'starter']];
@@ -21,9 +21,12 @@ export function planContextFromRows(
   if (failed || !rows) return { plan: null, contract: 'unverified', entitlements: [], seats: { purchased: 0, assigned: 0, userHasSeat: true } };
   const live = rows.filter(r => r.active && Number.isFinite(Date.parse(r.valid_until)) && Date.parse(r.valid_until) > now);
   const keys = new Set(live.map(r => r.entitlement_key));
-  const plan = PLAN_PRIORITY.find(([k]) => keys.has(k))?.[1] ?? null;
+  // Un derecho plan360_<plan> (Garciloga 360°) prevalece sobre los planes vigentes; el compositor
+  // solo lo usa para filtrar si los planes nuevos están activados (proposedPlansActive).
+  const plan360 = [...keys].map(k => k.match(/^plan360_([a-z0-9_]+)$/)?.[1]).find((k): k is ProposedPlanKey => !!k && isProposedPlanKey(k));
+  const plan = plan360 ?? PLAN_PRIORITY.find(([k]) => keys.has(k))?.[1] ?? null;
   const seatLimited = live.filter(r => r.seat_limit > 0);
-  const planRow = plan ? live.find(r => r.entitlement_key === `plan_${plan}`) : undefined;
+  const planRow = plan ? live.find(r => r.entitlement_key === (plan360 ? `plan360_${plan}` : `plan_${plan}`)) : undefined;
   const mine = new Set((seatRows ?? []).filter(s => s.user_id === userId).map(s => s.entitlement_key));
   return {
     plan, contract: 'verified', entitlements: [...keys].sort(),

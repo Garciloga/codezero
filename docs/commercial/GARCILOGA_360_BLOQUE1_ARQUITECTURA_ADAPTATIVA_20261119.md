@@ -82,4 +82,9 @@ Fuente: `docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md` 
 ## 9. Cobro en modo prueba (Stripe Test)
 - Precios: `scripts/garciloga-360-stripe-test-prices.mjs` (idempotente, `gc360_<plan>_month|year`, aborta con `livemode=true`). **NOT RUN:** no hay llave de prueba en esta sesión.
 - Checkout de prueba: `lib/plan-360-checkout.ts` (validación pura) y `lib/plan-360-checkout-server.ts`. Solo owner/admin, mínimo 5 seats, bloquea duplicados (`ALREADY_ACTIVE`, `USE_PLAN_CHANGE_FLOW`), idempotencia por solicitud, aborta si Stripe responde en modo real. UI «Probar la compra (modo prueba)» en «Mi plan» con `GARCILOGA_360_TEST_CHECKOUT=1` + `STRIPE_TEST_SECRET_KEY=sk_test_…`.
-- Activación tras el pago: `entitlementsForGarciloga360` define qué concedería una suscripción de prueba pagada (`plan360_<plan>`, seats, módulos, vigencia). **No está conectada al webhook** ni escribe en la base de datos: requiere una migración (fila en `commercial_modules`) y certificación antes de habilitarla.
+- Activación tras el pago (Stripe Test):
+  - SQL **borrador** `docs/commercial/sql/DRAFT_20261121_garciloga_360_test_modules.sql` (fuera de `supabase/migrations/`, no se aplica solo): registra `plan360_core|workforce|growth|complete_360` en `commercial_modules` (`commercial-v1`, por seat).
+  - Webhook exclusivo de prueba `/api/garciloga-360/test-webhook`: apagado salvo `GARCILOGA_360_TEST_CHECKOUT=1`, `GARCILOGA_360_TEST_WEBHOOK=1` y `STRIPE_TEST_WEBHOOK_SECRET_GARCILOGA_360`; firma verificada; rechaza eventos y suscripciones en modo real.
+  - `lib/plan-360-webhook.ts` registra cada artículo con `commercial_apply_stripe_item` (idempotente) → `commercial_recompute_entitlements` deriva `plan360_<plan>` con el límite de seats comprado. Factura no pagada ⇒ `incomplete`; cancelación ⇒ `canceled`.
+  - El menú reconoce `plan360_<plan>` como plan 360°, y solo filtra por él si los planes nuevos están activados (`GARCILOGA_360_PLANS_*`).
+  - **Para encenderlo:** aplicar el borrador en QA, crear precios Test, registrar el endpoint en Stripe Test con su secreto y encender las variables. **NOT RUN** en esta sesión.
