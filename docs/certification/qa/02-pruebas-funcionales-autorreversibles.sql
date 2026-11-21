@@ -47,8 +47,23 @@ begin
    select o,'screening',0,'infinity'::timestamptz,true,array['manual_cert'] from unnest(array[orgA,orgB]) o
    on conflict (organization_id,entitlement_key) do update set active=true,valid_until='infinity',sources=array['manual_cert'];
   -- performance_reviews lo concede el trigger de 20261104112000 a cada organización nueva.
-  insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
-    values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'open',adminA,'360') returning id into cycleA;
+  -- En QA puede existir el guard anterior: exige un crédito LEGADO consumido
+  -- antes de abrir el ciclo 360. Solo se crea como fixture ficticia y se revierte
+  -- con la excepción CERT_RESULT. En producción sin guard se usa la ruta original.
+  if to_regprocedure('codezero_private.perf_360_cycle_guard()') is not null
+     and to_regclass('public.perf_360_cycle_credits') is not null then
+    insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
+      values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'draft',adminA,'360') returning id into cycleA;
+    execute format($legacy$
+      insert into public.perf_360_cycle_credits
+        (organization_id,source,package_key,capacity,period_year,status,consumed_by_cycle,consumed_at)
+      values (%L,'purchase_managed','team',12,extract(year from now())::integer,'consumed',%L,now())
+    $legacy$, orgA, cycleA);
+    update public.perf_review_cycles set state='open' where id=cycleA;
+  else
+    insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
+      values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'open',adminA,'360') returning id into cycleA;
+  end if;
 
   -- ---------- Evaluaciones externas ----------
   r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_external_invite_create(%L,%L,'cliente1@cert.invalid','client',7)::text$q$,cycleA,subjA));
