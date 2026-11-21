@@ -28,8 +28,12 @@ returns integer language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function codezero_private.perf_360_roster_count(uuid) from public,anon,authenticated;
 
+-- Compatibilidad con bases preexistentes: perf_360_cycle_credits ya representa
+-- cupos growth_included/complete_included y compras de otra versión.
+-- Nunca añadir columnas ni modificar sus checks/políticas: los créditos comerciales
+-- nuevos residen en perf_360_purchased_cycle_credits.
 -- 3 · Créditos comprados ----------------------------------------------------------------------
-create table if not exists public.perf_360_cycle_credits (
+create table if not exists public.perf_360_purchased_cycle_credits (
  id uuid primary key default gen_random_uuid(),
  organization_id uuid not null references public.organizations(id) on delete cascade,
  package_key text not null check (package_key in ('team','business','corporate','enterprise')),
@@ -45,29 +49,29 @@ create table if not exists public.perf_360_cycle_credits (
  check ((consumed_cycle_id is null) = (consumed_at is null)),
  foreign key (organization_id,consumed_cycle_id) references public.perf_review_cycles(organization_id,id)
 );
-create index if not exists perf_360_credits_available_idx on public.perf_360_cycle_credits(organization_id,capacity) where consumed_cycle_id is null;
-alter table public.perf_360_cycle_credits enable row level security;
-revoke all on public.perf_360_cycle_credits from public,anon,authenticated;
-grant select on public.perf_360_cycle_credits to authenticated;
-drop policy if exists perf_360_credits_admin_read on public.perf_360_cycle_credits;
-create policy perf_360_credits_admin_read on public.perf_360_cycle_credits for select to authenticated
+create index if not exists perf_360_purchased_credits_available_idx on public.perf_360_purchased_cycle_credits(organization_id,capacity) where consumed_cycle_id is null;
+alter table public.perf_360_purchased_cycle_credits enable row level security;
+revoke all on public.perf_360_purchased_cycle_credits from public,anon,authenticated;
+grant select on public.perf_360_purchased_cycle_credits to authenticated;
+drop policy if exists perf_360_purchased_credits_admin_read on public.perf_360_purchased_cycle_credits;
+create policy perf_360_purchased_credits_admin_read on public.perf_360_purchased_cycle_credits for select to authenticated
  using (codezero_private.perf_is_org_admin(organization_id));
 
 -- Alta de un crédito (webhook de pago verificado o el propietario). Idempotente por referencia.
 create or replace function public.perf_360_credit_grant(p_org uuid,p_package text,p_source text,p_reference text,p_expires timestamptz default null)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare v_cap smallint; v_id uuid; c public.perf_360_cycle_credits;
+declare v_cap smallint; v_id uuid; c public.perf_360_purchased_cycle_credits;
 begin
  v_cap := case p_package when 'team' then 12 when 'business' then 21 when 'corporate' then 45 when 'enterprise' then 100 end;
  if p_org is null or v_cap is null or p_source not in ('stripe_test','stripe','manual_owner')
   or p_reference is null or char_length(p_reference) not between 3 and 200 or (p_expires is not null and p_expires<=now())
  then raise exception 'CREDIT_BAD_INPUT' using errcode='22023'; end if;
- select * into c from public.perf_360_cycle_credits where external_reference=p_reference;
+ select * into c from public.perf_360_purchased_cycle_credits where external_reference=p_reference;
  if found then
   if c.organization_id<>p_org or c.package_key<>p_package then raise exception 'CREDIT_REFERENCE_REUSED' using errcode='22023'; end if;
   return jsonb_build_object('creditId',c.id,'duplicate',true);
  end if;
- insert into public.perf_360_cycle_credits(organization_id,package_key,capacity,source,external_reference,expires_at)
+ insert into public.perf_360_purchased_cycle_credits(organization_id,package_key,capacity,source,external_reference,expires_at)
  values(p_org,p_package,v_cap,p_source,p_reference,p_expires) returning id into v_id;
  return jsonb_build_object('creditId',v_id,'duplicate',false);
 end $$;
@@ -79,7 +83,7 @@ grant execute on function public.perf_360_credit_grant(uuid,text,text,text,times
 create or replace function public.perf_360_claim_included_cycle(p_cycle uuid,p_evaluated integer)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c public.perf_review_cycles; k public.organization_contracts; p public.commercial_plan_catalog;
- v_year smallint := extract(year from now())::smallint; v_used int; v_id uuid; v_roster int; cr public.perf_360_cycle_credits;
+ v_year smallint := extract(year from now())::smallint; v_used int; v_id uuid; v_roster int; cr public.perf_360_purchased_cycle_credits;
 begin
  select * into c from public.perf_review_cycles where id=p_cycle for update;
  if not found or not codezero_private.perf_is_org_admin(c.organization_id) or not codezero_private.perf_active_member(c.organization_id)
@@ -87,7 +91,7 @@ begin
  if c.review_mode<>'360' then return jsonb_build_object('included',false,'reason','not_360'); end if;
  if exists(select 1 from public.perf_360_included_cycle_claims where cycle_id=p_cycle)
  then return jsonb_build_object('included',true,'charge',false,'reason','already_claimed','source','plan'); end if;
- if exists(select 1 from public.perf_360_cycle_credits where consumed_cycle_id=p_cycle)
+ if exists(select 1 from public.perf_360_purchased_cycle_credits where consumed_cycle_id=p_cycle)
  then return jsonb_build_object('included',true,'charge',false,'reason','already_claimed','source','purchased_credit'); end if;
  perform 1 from public.organizations where id=c.organization_id for update;
  v_roster := codezero_private.perf_360_roster_count(c.organization_id);
@@ -106,12 +110,12 @@ begin
   end if;
  end if;
  -- b) crédito comprado vigente más pequeño que cubra al roster
- select * into cr from public.perf_360_cycle_credits
+ select * into cr from public.perf_360_purchased_cycle_credits
   where organization_id=c.organization_id and consumed_cycle_id is null and capacity>=v_roster
     and (expires_at is null or expires_at>now())
   order by capacity, granted_at limit 1 for update skip locked;
  if found then
-  update public.perf_360_cycle_credits set consumed_cycle_id=p_cycle,consumed_by=auth.uid(),consumed_at=now() where id=cr.id;
+  update public.perf_360_purchased_cycle_credits set consumed_cycle_id=p_cycle,consumed_by=auth.uid(),consumed_at=now() where id=cr.id;
   return jsonb_build_object('included',true,'charge',false,'source','purchased_credit','creditId',cr.id,'package',cr.package_key,'evaluated',v_roster);
  end if;
  return jsonb_build_object('included',false,'evaluated',v_roster,'reason',
