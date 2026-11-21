@@ -118,7 +118,7 @@ const precision=[
  {url:G+'/productos',title:'Productos · Garciloga',
   text:'Productos\nProductos que se conectan según tu acceso\n'+
    'Empieza con uno y suma los demás cuando tu organización lo necesite. Todos comparten identidad, permisos y datos de cada empresa.\n'+
-   'Garciloga Workforce\nAsistencia, horarios, ausencias, documentos, acuse y firma simple, incorporación y salida según acceso.\nConocer más\n'+
+   'Operación de personas Garciloga Workforce\nAsistencia, horarios, ausencias, documentos, acuse y firma simple, incorporación y salida según acceso.\nConocer más\n'+
    'Garciloga Academy\nProgramas por puesto, práctica, evaluaciones, proyectos y certificados.\nConocer más\n'+
    'Garciloga Prisma\nÁrboles de decisiones, simulador de situaciones y evolución por temporadas.\nConocer más\n'+
    'Skills Intelligence\nCompetencias, evidencias, Radar profesional, pasaporte y SkillProof.\nConocer más\n'+
@@ -324,6 +324,60 @@ test('anchor does not block plan-04 when no multi-term passage holds the questio
  assert.equal(answer.sources[0].url,G+'/planes');
  assert.match(answer.answer,/5 usuarios/);
  assert.ok(everyLineIsVerbatim(answer));
+});
+
+test('Workforce card builds a name+detail compound, so the product question answers from /productos',()=>{
+ // The card renders as "Operación de personas Garciloga Workforce" (41 chars):
+ // too long for the short-label run, so without "workforce" in namedLabel
+ // no passage of /productos contains the term and /companies wins instead.
+ const answer=siteAnswerTrained(precision,'¿Qué es Garciloga Workforce?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,G+'/productos');
+ assert.match(answer.answer,/Asistencia, horarios/);
+ assert.ok(everyLineIsVerbatim(answer));
+});
+
+test('plan-04: body coverage, not title hits, decides the seats minimum',()=>{
+ // The billing guide repeats the question terms in its FAQ and carries two
+ // of them in its title; its "contra" hit exists only in the title.
+ // The canonical answer is the /planes passage with "5 usuarios".
+ const guide={url:G+'/guias/facturacion-y-planes',title:'Cómo contratar usuarios y revisar facturación y planes · Garciloga',
+  text:'Cómo contratar usuarios y revisar facturación y planes\n'+
+   '¿Cuál es el mínimo de usuarios? El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía.'};
+ const answer=siteAnswerTrained([...precision,guide],'¿Cuántos usuarios mínimo se necesitan para contratar por seats?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,G+'/planes');
+ assert.match(answer.answer,/5 usuarios/);
+ assert.ok(everyLineIsVerbatim(answer));
+});
+
+test('plan-06: naming the add-on "Programación esencial" lets the no-published-price mode answer from /pricing',()=>{
+ const pricing={url:G+'/pricing',title:'Precios · Garciloga',
+  text:'Precios\nComplemento técnico actualmente incluido: niveles 1 a 15\n'+
+   'Programación esencial (complemento técnico, acceso actual) Nivel 1 15 niveles e integraciones 15 niveles e integraciones\n'+
+   'Compara los planes y elige el que se ajuste a tu organización.'};
+ const corpus=[...precision,pricing];
+ const answer=siteAnswerTrained(corpus,'¿Cuánto cuesta el complemento de Programación esencial?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'no_published_price');
+ assert.ok(answer.answer.startsWith(NO_PUBLISHED_PRICE+'\n'));
+ assert.equal(answer.sources[0].url,G+'/pricing');
+ assert.doesNotMatch(answer.answer,/\$\s?\d/);
+ assert.ok(answer.answer.split('\n').filter(line=>line!==NO_PUBLISHED_PRICE)
+   .every(line=>corpus.some(page=>page.text.split('\n').includes(line))));
+});
+
+test('fallback anchor is dropped when its rarest term is absent from the corpus',()=>{
+ // "esencial" exists nowhere in this corpus: the ranking vetoes, and the
+ // fallback must still rescue the question from the titled guide instead
+ // of abstaining. (With /pricing present the ranking answers directly;
+ // this test isolates the fallback path.)
+ const guide={url:G+'/guias/complemento-tecnico',title:'Qué es el complemento técnico de programación · Garciloga',
+  text:'Qué es el complemento técnico de programación\nEl complemento técnico de programación da acceso a los niveles 1 a 15 y a las integraciones.'};
+ const answer=siteAnswerTrained([...precision,guide],'¿Cuánto cuesta el complemento de Programación esencial?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'no_published_price');
+ assert.equal(answer.sources[0].url,G+'/guias/complemento-tecnico');
 });
 
 test('confidence drops when a list question is answered without its elements',()=>{
