@@ -25,7 +25,7 @@ declare
   adminB uuid := gen_random_uuid(); empB uuid := gen_random_uuid();
   orgA uuid := gen_random_uuid(); orgB uuid := gen_random_uuid();
   cycleA uuid; r text; tok text; tok2 text; inv uuid; case1 jsonb; pass int := 0; fail int := 0; log text := '';
-  u uuid; i int; xu uuid;
+  u uuid; i int; xu uuid; legacy_roster uuid[] := '{}'::uuid[]; legacy_credit uuid;
 begin
   -- ---------- Datos ficticios (dominio .invalid) ----------
   foreach u in array array[adminA,empA,subjA,adminB,empB] loop
@@ -41,6 +41,19 @@ begin
   insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values
     (orgA,adminA,'Admin A','owner',true),(orgA,empA,'Empleado A','learner',true),(orgA,subjA,'Evaluado A','learner',true),
     (orgB,adminB,'Admin B','owner',true),(orgB,empB,'Empleado B','learner',true);
+  -- El guard de QA anterior exige un roster real de 12 antes de abrir el ciclo.
+  if to_regprocedure('codezero_private.perf_360_cycle_guard()') is not null
+     and to_regclass('public.perf_360_cycle_credits') is not null then
+    for i in 1..9 loop
+      xu := gen_random_uuid();
+      insert into auth.users(id,email,aud,role,email_confirmed_at)
+        values(xu,xu||'@cert.invalid','authenticated','authenticated',now());
+      insert into public.profiles(id,email,role,status) values(xu,xu||'@cert.invalid','user','active');
+      insert into public.organization_memberships(organization_id,user_id,display_name,role,active)
+        values(orgA,xu,'Fixture legado '||i,'learner',true);
+      legacy_roster := array_append(legacy_roster,xu);
+    end loop;
+  end if;
   perform public.rebuild_organization_access(orgA); perform public.rebuild_organization_access(orgB);
   -- Licencia de operador de Screening (20261121090000) para A y B.
   insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources)
@@ -54,12 +67,23 @@ begin
      and to_regclass('public.perf_360_cycle_credits') is not null then
     insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
       values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'draft',adminA,'360') returning id into cycleA;
+    r := pg_temp.try(adminA,'authenticated',
+      format('select public.perf_360_set_roster(%L,%L::uuid[])::text',
+        cycleA,array[adminA,empA,subjA]||legacy_roster));
+    if r <> 'OK:12' then raise exception 'CERT_FIXTURE_ROSTER: %', r; end if;
     execute format($legacy$
       insert into public.perf_360_cycle_credits
-        (organization_id,source,package_key,capacity,period_year,status,consumed_by_cycle,consumed_at)
-      values (%L,'purchase_managed','team',12,extract(year from now())::integer,'consumed',%L,now())
-    $legacy$, orgA, cycleA);
-    update public.perf_review_cycles set state='open' where id=cycleA;
+        (organization_id,source,package_key,capacity,period_year,status)
+      values (%L,'purchase_managed','team',12,extract(year from now())::integer,'available')
+      returning id
+    $legacy$, orgA) into legacy_credit;
+    r := pg_temp.try(adminA,'authenticated',
+      format('select public.perf_360_open_cycle(%L,%L)::text', cycleA,legacy_credit));
+    if r not like 'OK:%' then raise exception 'CERT_FIXTURE_OPEN: %', r; end if;
+    -- Volvemos a 3 miembros activos para probar que no se puede fingir un roster de 30.
+    update public.organization_memberships set active=false
+      where organization_id=orgA and user_id=any(legacy_roster);
+    perform public.rebuild_organization_access(orgA);
   else
     insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
       values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'open',adminA,'360') returning id into cycleA;
