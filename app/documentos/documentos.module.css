@@ -302,7 +302,9 @@
 .drawerTools{justify-content:flex-start;gap:10px;flex-wrap:wrap}
 .crumbs{color:var(--muted);line-height:1.5}
 .crumbNow{color:var(--ink);font-weight:750}
+/* Los contratos y las vistas personales no tienen casilla de selección: no reservar una columna vacía. */
 .file{gap:12px;min-width:0}
+.file:not(:has(> .check)){grid-template-columns:auto minmax(0,1fr) auto auto}
 .fileIcon{background:var(--soft);color:#087e5e}
 .fileMain{gap:3px}
 .fileTools{gap:8px;flex-wrap:wrap}
