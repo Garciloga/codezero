@@ -2,14 +2,13 @@
  {
   "id": "prod-01",
   "module": "productos",
-  "question": "¿Cuántos productos tiene Garciloga?",
+  "question": "¿Qué es Garciloga Workforce?",
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/productos",
   "publicOnly": true,
-  "reviewed": true,
-  "expectedAnswerContains": "seis productos",
-  "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewed": false,
+  "expectedAnswerContains": "Asistencia, horarios",
+  "provisionalReason": "Redefinido por Danielo en fix/nara-medicion-37-49: la página ya no afirma ningún número de productos tras PR #718 (ahora son 7); el caso cubre el producto nuevo, Garciloga Workforce, con su frase real en /productos. Pendiente de revisión del owner."
  },
  {
   "id": "prod-02",
@@ -153,10 +152,10 @@
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/pricing",
   "publicOnly": true,
-  "reviewed": true,
-  "expectedAnswerContains": "149",
-  "reviewedBy": "owner",
-  "reviewedAt": "2026-11-13"
+  "reviewed": false,
+  "expectedAnswerContains": "No hay un precio publicado",
+  "expectedNoPublishedPrice": true,
+  "provisionalReason": "Redefinido por Danielo en fix/nara-medicion-37-49: el precio $149 ya no se publica en /pricing tras PR #718; el caso ahora espera el modo sin precio publicado, como plan-08. Pendiente de revisión del owner."
  },
  {
   "id": "form-01",
@@ -548,19 +547,18 @@
  {
   "id": "prod-07",
   "module": "productos",
-  "question": "¿Qué incluye Workforce: Clock In, Time Off y Documentos?",
+  "question": "¿Cuáles son los módulos de Asistencia, Ausencias y Documentos?",
   "publicOnly": true,
-  "reviewed": true,
-  "reviewedBy": "owner",
-  "reviewedAt": "2026-11-15",
+  "reviewed": false,
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/roadmap",
   "expectedAnswerContains": "entradas, salidas y pausas",
   "expectedAnswerContainsAll": [
-   "Entradas, salidas y pausas",
-   "Solicitudes de vacaciones, permisos y ausencias",
-   "Documentos del colaborador"
-  ]
+   "Registra entradas, salidas y pausas",
+   "Solicita días, consulta saldos",
+   "Organiza documentos privados"
+  ],
+  "provisionalReason": "Redefinido por Danielo en fix/nara-medicion-37-49: pregunta y cadenas actualizadas a la redacción vigente de WORKFORCE_AVAILABLE tras PR #718 (los nombres Clock In/Time Off/Documentos ya no existen en /roadmap). Pendiente de revisión del owner."
  },
  {
   "id": "plan-08",
@@ -593,13 +591,12 @@
   "module": "productos",
   "question": "¿Garciloga calcula la nómina automáticamente?",
   "publicOnly": true,
-  "reviewed": true,
-  "reviewedBy": "owner",
-  "reviewedAt": "2026-11-15",
+  "reviewed": false,
   "expectedStatus": "grounded_excerpt",
   "expectedUrl": "https://garciloga.com/roadmap",
   "expectedAnswerContains": "Sin solicitudes reales ni cálculo automático de nómina",
-  "questionWording": "proposed"
+  "questionWording": "proposed",
+  "provisionalReason": "Aparcado por Danielo en fix/nara-medicion-37-49: la frase esperada ya no está publicada en ninguna página pública tras PR #718. Requiere decisión del owner: restaurar una frase equivalente en el sitio o retirar el caso."
  },
  {
   "id": "off-07",
@@ -617,11 +614,12 @@
   "module": "fuera_de_cobertura",
   "question": "¿Qué es Presence Shield?",
   "publicOnly": true,
-  "reviewed": true,
-  "reviewedBy": "owner",
-  "reviewedAt": "2026-11-15",
-  "expectedStatus": "insufficient_evidence",
-  "questionWording": "proposed"
+  "reviewed": false,
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+  "expectedAnswerContains": "Activa Garciloga Presence Shield por sucursal",
+  "questionWording": "proposed",
+  "provisionalReason": "Redefinido por Danielo en fix/nara-medicion-37-49: Presence Shield ganó documentación pública (guía reglas-de-asistencia-qr-ubicacion-wifi); el caso pasa de abstención a grounded con la frase real de la guía. Pendiente de revisión del owner."
  },
  {
   "id": "off-09",

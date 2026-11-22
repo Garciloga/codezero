@@ -23,7 +23,7 @@ async function getCurrentPlan() {
 export default async function Pricing({ searchParams }: PageProps) {
   const [{ checkout }, plans, currentPlan, annual] = await Promise.all([searchParams, getPublicPlans(), getCurrentPlan(), getAnnualPrices()]);
   return <LocalizedContent><main className="wrap gds-page public-pricing">
-    <section className="gds-block gds-page-intro public-section public-pricing-intro"><h1>Empieza gratis. Paga cuando quieras avanzar.</h1><p className="muted">Compara los planes y sus límites. Los importes se muestran en MXN; revisa el precio final, impuestos y condiciones antes de confirmar el pago. Consulta los plazos de cancelación aplicables.</p></section>
+    <section className="gds-block gds-page-intro public-section public-pricing-intro"><h1>Empieza gratis. Paga cuando quieras avanzar.</h1><p className="muted">Compara los planes y sus límites. Los importes se muestran en MXN; revisa el precio final, impuestos y condiciones antes de confirmar el pago. Consulta los plazos de cancelación aplicables.</p><p className="muted">Programación esencial (complemento técnico, acceso actual): incluido en los 15 niveles.</p></section>
     {checkout === "cancelled" && <div className="notice" role="status"><b>Pago cancelado.</b><p>No se realizó ningún cargo. Puedes elegir un plan cuando quieras.</p></div>}
     {plans ? <PricingPlans plans={plans} currentPlan={currentPlan} annual={annual} /> : <section className="notice">
       <p role="alert">No pudimos cargar los planes. Intenta de nuevo o contacta a soporte.</p>
