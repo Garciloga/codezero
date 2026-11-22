@@ -19,6 +19,11 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
   if ("error" in actor) notFound();
   const overview = await signaturesOverview(actor);
   const org = encodeURIComponent(ctx.organizationId);
+  // Solo contamos solicitudes ya autorizadas para este actor; no ampliamos alcance ni permisos.
+  const visibleRows = "error" in overview ? [] : overview.canManage ? overview.team : overview.mine;
+  const pendingCount = visibleRows.filter(r => r.status === "PENDING" && !r.overdue).length;
+  const doneCount = visibleRows.filter(r => r.status === "COMPLETED").length;
+  const overdueCount = visibleRows.filter(r => r.status === "PENDING" && r.overdue).length;
   const row = (r: SignatureRow, mine: boolean) => <li key={r.id} className={s.sigItem} data-pending={mine && r.status === "PENDING" ? "true" : "false"}>
     <div className={s.sigHead}>
       <span className={s.sigTitle}>{r.title}<small>{KIND[r.kind]} · {r.fileName}{mine ? " · pedido por " + r.requestedByName : " · para " + r.signerName}</small></span>
@@ -43,6 +48,11 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
       <div className={s.heroActions}><Link className={s.ghostOnDark} href={"/documentos?empresa=" + org}>Mi archivero</Link>
         {ctx.isAdmin || ctx.isLeader ? <Link className={s.ghostOnDark} href={"/documentos/equipo?empresa=" + org}>Archiveros del equipo</Link> : null}</div>
     </section>
+    {!("error" in overview) && <div className={s.stats} aria-label="Resumen de solicitudes">
+      <div className={`${s.stat} ${s.statPending}`}><span className={s.statNumber}>{pendingCount}</span><span className={s.statLabel}>Pendientes</span></div>
+      <div className={`${s.stat} ${s.statDone}`}><span className={s.statNumber}>{doneCount}</span><span className={s.statLabel}>Completadas</span></div>
+      <div className={`${s.stat} ${s.statOverdue}`}><span className={s.statNumber}>{overdueCount}</span><span className={s.statLabel}>Vencidas</span></div>
+    </div>}
     {"error" in overview
       ? <section className={s.panel} role="alert"><h2>No pudimos cargar las firmas</h2><p className={s.muted}>Inténtalo de nuevo en unos minutos. No se muestra nada incompleto.</p></section>
       : <>
