@@ -38,7 +38,7 @@ test('Prisma: my own point of no return stays in simulator guide; team results s
  const own=ask('¿Dónde veo el punto de no retorno de mi simulación en Prisma?');
  assert.equal(own.status,'grounded_excerpt');
  assert.equal(own.sources[0]?.url,guideUrl('simulador-prisma'));
- assert.match(own.text,/punto de no retorno/i);
+ assert.match(own.answer,/punto de no retorno/i);
 
  const team=ask('¿Dónde veo los resultados del simulador de las personas de mi equipo?');
  assert.equal(team.status,'grounded_excerpt');
