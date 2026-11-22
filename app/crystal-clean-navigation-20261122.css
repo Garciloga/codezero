@@ -5,7 +5,8 @@
  * a sus hijos. No altera jerarquía del menú, posiciones, Pocket ni navegación
  * móvil. Las paletas personalizadas mantienen su apariencia propia.
  */
-@media screen and (min-width: 901px) {
+@media screen and (min-width: 1251px),
+       screen and (min-width: 901px) and (pointer: fine) {
   html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell {
     --crystal-nav-fill: color-mix(in srgb, var(--vivo-surface) 72%, transparent);
     --crystal-nav-scrolled: color-mix(in srgb, var(--vivo-surface) 89%, transparent);
@@ -145,7 +146,8 @@
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media screen and (min-width: 901px) {
+  @media screen and (min-width: 1251px),
+       screen and (min-width: 901px) and (pointer: fine) {
     html[data-design="vivo"] .vivo-shell > .vivo-sidebar,
     html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
       background: var(--vivo-surface) !important;
