@@ -341,7 +341,9 @@
 .statDone{border-top:3px solid #138263}
 .statOverdue{border-top:3px solid #b95743}
 @media (max-width:720px){
-  .page{gap:14px;padding:16px 12px calc(195px + env(safe-area-inset-bottom,0px));font-size:16px}
+  .page{gap:14px;padding:16px 12px calc(110px + env(safe-area-inset-bottom,0px));font-size:16px}
+  /* Solo reservar espacio extra cuando existe el panel fijo de subida. */
+  .page:has(.uploadBar){padding-bottom:calc(260px + env(safe-area-inset-bottom,0px))}
   .hero{padding:20px 18px;border-radius:20px}
   .hero h1{font-size:clamp(1.65rem,6vw,2.1rem)!important;line-height:1.16}
   .hero .lead{font-size:.97rem!important;max-width:none}
