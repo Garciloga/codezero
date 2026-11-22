@@ -49,7 +49,7 @@ export default async function PricingPlans({ plans, currentPlan, annual = null }
             <tr><th colSpan={4} scope="colgroup">Demostrar</th></tr>
             <tr><th scope="row">Portafolio público voluntario</th>{plans.map(p=><td key={p.name}>Evidencia personal aprobada</td>)}</tr>
             <tr><th scope="row">Revisión humana de proyectos</th>{plans.map(p=><td key={p.name}>{p.project_limit===0?'Sin entregas técnicas; casos semanales disponibles':'Según entregas y acceso del plan'}</td>)}</tr>
-            <tr><th scope="row">Programación (complemento técnico, acceso actual)</th>{plans.map(p => <td key={p.name}>{p.name === "free" ? "Nivel 1" : "15 niveles e integraciones"}</td>)}</tr>
+            <tr><th scope="row">Programación esencial (complemento técnico, acceso actual)</th>{plans.map(p => <td key={p.name}>{p.name === "free" ? "Nivel 1" : "15 niveles e integraciones"}</td>)}</tr>
             <tr><th scope="row">Ejercicios al mes</th>{plans.map(p => <td key={p.name}>{planLimit(p.exercise_limit, LANGUAGE_TAGS[locale])}</td>)}</tr>
             <tr><th scope="row">Exámenes al mes</th>{plans.map(p => <td key={p.name}>{planLimit(p.exam_limit, LANGUAGE_TAGS[locale])}</td>)}</tr>
             <tr><th scope="row">Entregas de proyectos al mes</th>{plans.map(p => <td key={p.name}>{planLimit(p.project_limit, LANGUAGE_TAGS[locale])}</td>)}</tr>
