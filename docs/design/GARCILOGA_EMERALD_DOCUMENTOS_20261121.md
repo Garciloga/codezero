@@ -47,3 +47,13 @@ node --test tests/nara-usage-guides.test.mjs tests/nara-usage-guides-questions.t
 npm run build
 ```
 Inspeccionar luego visualmente ancho 320, 360, 390, 412, 768 y 1440 con roles SELF/MANAGER/ADMIN en ambos temas, comprobar firma y acuse reales en QA y dejar constancia de los resultados. **No desplegar sin nueva instrucción expresa del propietario.**
+
+
+## Corte de QA en rama · 21 noviembre 2026 (sin release)
+- Se reprodujeron **las cinco aserciones de** `tests/employee-documents-emerald-premium.test.mjs` sobre las fuentes reales recién obtenidas de GitHub mediante un harness JavaScript aislado: **5/5 PASS**. Es una **ejecución de aserciones de fuente**, no sustituye `node --test`, Playwright ni la compilación Next.js.
+- Comprobaciones adicionales sobre fuentes: **6/6 PASS** (pregunta de Nara en corpus y guía, ruta de documentos guiada, balance de llaves CSS, ausencia de nuevas llamadas fetch en páginas server, y contadores sin exceder las solicitudes autorizadas).
+- Ajustado el contador de gestión para incluir `overview.mine` y `overview.team` (sin duplicar la persona propia, pues la consulta de equipo la excluye).
+- Ajustado el espacio de desplazamiento móvil: solo las páginas que contienen barra de subida fija reservan espacio extra para que la última tarjeta no quede tapada por barra y navegación inferior.
+- Se verificó con GitHub que esta rama sigue **16 commits por delante de main, 0 detrás** y no se han encontrado checks ni ejecuciones de GitHub Actions para el último commit verificado. Vercel devolvió **0 despliegues** al consultar esta rama.
+- **Estado de certificación: NO CERTIFICADO**. Sin copia ejecutable completa del repositorio privado ni runner conectado no se puede afirmar PASS de `npm ci`, `npm run typecheck`, `npm run build`, `npm run test:employee-documents`, pruebas de Nara ni validación real de navegador/Android.
+- Restricción vigente: no hacer merge ni desplegar producción/preview sin autorización explícita.
