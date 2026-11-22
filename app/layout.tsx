@@ -114,6 +114,8 @@ const orbitHeading=localFont({src:[
 ],variable:"--font-orbit-heading",display:"swap",preload:false,adjustFontFallback:"Arial"});
 const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",preload:false,adjustFontFallback:"Times New Roman"});
 import VivoShell from "./components/vivo-shell";
+import {readPlanLayoutContext} from "../lib/plan-layout-server";
+import {screeningEnabled} from "../lib/screening/feature";
 import {talentGloballyEnabled,globallyDisabled} from "../lib/talent/core/flags";
 import {accountNavigation} from "../lib/organization-server";
 import {VIVO_CSS_VARIABLES, VIVO_THEME_CSS} from "../lib/vivo-design";
@@ -135,6 +137,7 @@ import {employeePocketRequired} from '../lib/pocket/employee-experience';
 import './pocket-employee-shell.css';
 import './mobile-readable-spacing-20261111.css';
 import './mobile-redesign-a-20261118.css';
+import './adaptive-context-bar-20261121.css';
 import './mobile-layout-stability-20261120.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
@@ -182,7 +185,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   ]);
   const selectedPerfOrg = navigation?.organization?.organization_id ?? null;
   // These depend on the selected company, so they run together once navigation is known.
-  const [mobileExperience, performanceActive, timeTrackingActive] = await Promise.all([
+  const adaptiveNavigation=process.env.GARCILOGA_ADAPTIVE_NAV==='1';
+  const [mobileExperience, performanceActive, timeTrackingActive, planContext, screeningActive] = await Promise.all([
     // Server-selected per-company mobile presentation, not a browser preference.
     // A company defaults to the original mobile experience until its owner/admin opts in.
     user ? readCompanyMobileExperience(supabase,selectedPerfOrg) : 'classic',
@@ -190,6 +194,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "performance_reviews" }).then(result=>result.data === true) : false,
     selectedPerfOrg
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "time_tracking" }).then(result=>result.data === true) : false,
+    // Verified (RLS) plan/seat context for the adaptive menu; skipped entirely while the flag is off.
+    adaptiveNavigation && user ? readPlanLayoutContext(supabase, selectedPerfOrg, user.id) : null,
+    screeningEnabled() && selectedPerfOrg
+      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "screening" }).then(result=>result.data === true) : false,
   ]);
   const pocketEnabled=!mobileToolboxPaused()&&mobileExperience==='pocket';
   const pocketEmployeeOnly=employeePocketRequired({
@@ -217,7 +225,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {support&&<SupportSessionBanner expires={support.expires}/>}
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
-        <VivoShell pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
+        <VivoShell adaptiveNavigation={adaptiveNavigation} planContext={planContext} screeningActive={screeningActive} pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
         <GlassEffects/>
         <MobileViewport/>
         <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} naraKnowledge={process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>

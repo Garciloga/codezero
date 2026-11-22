@@ -672,6 +672,14 @@
     {
       "question": "¿Qué significan los indicadores de Firmas y acuses?",
       "guide": "firmar-documentos"
+    },
+    {
+      "question": "¿Dónde veo los nuevos planes Garciloga 360°?",
+      "guide": "facturacion-y-planes"
+    },
+    {
+      "question": "¿Dónde veo qué incluye el plan de mi empresa?",
+      "guide": "panel-principal"
     }
   ],
   "mustAbstain": [

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import {readPlanLayoutContext} from '../../lib/plan-layout-server';
+import {orderHomeLinks} from '../../lib/plan-layout-composer';
 import {notFound,redirect} from 'next/navigation';
 import {getServerUser,createServerSupabase} from '../../lib/supabase-server';
 import {accountNavigation} from '../../lib/organization-server';
@@ -63,12 +65,21 @@ export default async function SettingsHome({searchParams}:{searchParams:Promise<
    m.organization_id===f.id&&m.role==='owner'))??null;
  const notices=cloud,emails=cloud&&notificationEmailEnabled();
  const push=mobilePushEnabled(),widget=mobileWidgetEnabled();
- const groups=settingsCatalog({
+ const catalogGroups=settingsCatalog({
   orgId:ctx?.company.id??null,orgRole,timeTracking:timeAccess,
   academy360:canManageOrg&&ecosystemEnabled(),freeOrgId:freeOrg?.id??null,
   platformOwner:ownerResult,discounts:workspaceProductionEnabled()||workspaceSandboxEnabled(),
   notices,emails,mobilePush:push,mobileWidget:widget
  });
+ // GARCILOGA_ADAPTIVE_NAV only: drop settings of modules outside the verified plan/seat (RLS read).
+ // Role filtering stays in settingsCatalog, so the composer is asked as owner and can only narrow.
+ const planContext=ctx&&process.env.GARCILOGA_ADAPTIVE_NAV==='1'?await readPlanLayoutContext(ctx.supabase,org!,user.id):null;
+ // Unverified/expired contracts never hide settings: the safe state applies to the operational menu only.
+ const groups=planContext?.contract==='verified'?catalogGroups.map(g=>{
+  const kept=new Set(orderHomeLinks(g.links.map(l=>({href:l.href,label:l.title})),{session:'resolved',organizationId:org!,...planContext,
+   role:'owner',flags:{},locale:'es-MX',theme:'system',proposedPlansActive:false}).map(l=>l.href));
+  return {...g,links:g.links.filter(l=>kept.has(l.href))};
+ }).filter(g=>g.links.length>0):catalogGroups;
  const organizationName=ctx?.company.name??null;
  return <LocalizedContent><main className="wrap settings-hub">
   <header className="settings-hub-hero">
