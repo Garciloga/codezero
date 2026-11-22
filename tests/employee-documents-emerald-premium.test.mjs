@@ -28,7 +28,7 @@ test("responsive layout keeps signatures, folder controls and document selection
 });
 
 test("signature counters only count server-authorized rows, never a cross-tenant lookup", () => {
-  assert.match(firmas, /const visibleRows = "error" in overview \? \[\] : overview\.canManage \? overview\.team : overview\.mine/);
+  assert.match(firmas, /const visibleRows = "error" in overview \? \[\] : overview\.canManage \? \[\.\.\.overview\.mine, \.\.\.overview\.team\] : overview\.mine/);
   assert.match(firmas, /const pendingCount = visibleRows\.filter/);
   assert.match(firmas, /const overdueCount = visibleRows\.filter/);
   assert.match(firmas, /aria-label="Resumen de solicitudes"/);
