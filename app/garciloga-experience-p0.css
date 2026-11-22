@@ -76,8 +76,8 @@
 .mobile-lab-page .mobile-lab-card :is(a,button,summary){min-height:44px;touch-action:manipulation}
 .mobile-lab-page :is(.mobile-lab-card,.mobile-lab-status) :focus-visible{outline:3px solid var(--ge-accent);outline-offset:3px}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .gx-home .gx-function-card{transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease}
-  .gx-home .gx-function-card:hover{box-shadow:0 18px 42px rgb(10 38 29 / 11%);transform:translateY(-2px)}
+  .gx-home .gx-function-card{transition:box-shadow .18s ease,border-color .18s ease}
+  .gx-home .gx-function-card:hover{box-shadow:0 18px 42px rgb(10 38 29 / 11%)}
   .gx-home .gx-function-card-link{transition:filter .16s ease,transform .16s ease}
   .gx-home .gx-function-card-link:hover{filter:brightness(.97)}
   .gx-home .gx-function-card-link:active{transform:scale(.99)}

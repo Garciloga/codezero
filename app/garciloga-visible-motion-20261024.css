@@ -66,11 +66,7 @@
   /* Make real controls respond visibly; only when hover is actually available. */
   @media (hover:hover) and (pointer:fine) {
     html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-kpi,.gx-mission,.gx-panel,.gx-dashboard-widget):hover {
-      transform:perspective(1050px) translate3d(0,-5px,0) rotateX(1.3deg);
       box-shadow:var(--g-live-elevation-raised,0 16px 35px -22px #0005);
-    }
-    html[data-design="vivo"] .vivo-sidebar nav a:not([aria-current="page"]):hover {
-      transform:translateX(3px);
     }
     html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-button,.gx-text-link):hover {
       transform:translateY(-2px);
