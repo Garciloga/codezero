@@ -118,7 +118,6 @@ html[data-design="vivo"] .public-example {
   border: 0;
   border-radius: var(--radio-bloque);
   padding: clamp(20px, 3vw, 32px);
-  transform: rotate(1.2deg);
 }
 html[data-design="vivo"] .public-example h2 { font-size: 1.375rem; line-height: 1.25; margin: 14px 0 0; }
 html[data-design="vivo"] .public-example .public-eyebrow { color: var(--vivo-muted); letter-spacing: 0; margin-bottom: 10px; }

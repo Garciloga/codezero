@@ -49,7 +49,7 @@
  .codeWindow{
    position:absolute;inset:18% 14% 12% 16%;
    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-   transform:perspective(800px) rotateY(-9deg) rotateX(4deg);
+   transform:none;
    border:1px solid color-mix(in srgb,var(--vivo-primary) 57%,transparent);
    border-radius:23px;
    background:linear-gradient(155deg,color-mix(in srgb,var(--vivo-primary) 14%,var(--vivo-sidebar)),

@@ -1,0 +1,316 @@
+/*
+ * Garciloga Refresh 2026 — capa visual final (se importa al último en app/layout.tsx).
+ *
+ * Reglas: NO introduce colores nuevos. Todo tono (hover, borde, fondo suave) se deriva con
+ * color-mix() de la paleta de marca (--vivo-* de lib/vivo-design.ts, claro y oscuro).
+ * Tipografía y logos se heredan sin cambios. Solo capa visual: sin lógica ni navegación.
+ * Breakpoints (mobile-first): 640 · 768 · 1024 · 1280.
+ */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* Color: roles sobre la paleta de marca */
+  --g-bg: var(--vivo-bg, #F6F5F0);
+  --g-surface: var(--vivo-surface, #FFFEFB);
+  --g-surface-2: color-mix(in srgb, var(--g-ink) 3%, var(--g-surface));
+  --g-surface-3: color-mix(in srgb, var(--g-ink) 6%, var(--g-surface));
+  --g-ink: var(--vivo-text, #142B24);
+  --g-muted: var(--vivo-muted, #52665D);
+  --g-primary: var(--vivo-primary, #09634D);
+  --g-primary-hover: var(--vivo-hover, #074F3D);
+  --g-primary-active: color-mix(in srgb, var(--g-primary) 78%, #000);
+  --g-primary-soft: color-mix(in srgb, var(--g-primary) 10%, var(--g-surface));
+  --g-on-primary: #FFFEFB;
+  --g-accent: var(--vivo-accent, #FF8A5B);
+  --g-danger: var(--ds-error, #a52b24);
+  --g-danger-soft: color-mix(in srgb, var(--g-danger) 10%, var(--g-surface));
+  --g-success: var(--ds-success, #09634d);
+  --g-border: color-mix(in srgb, var(--g-ink) 12%, transparent);
+  --g-border-strong: color-mix(in srgb, var(--g-ink) 34%, transparent); /* ≥3:1 para inputs (AA no-texto) */
+  --g-focus: var(--ds-focus, #BF481F);
+  --g-ring: 0 0 0 3px color-mix(in srgb, var(--g-primary) 32%, transparent);
+  --g-overlay: color-mix(in srgb, var(--vivo-sidebar, #073A2D) 55%, transparent);
+
+  /* Radios 8–12 */
+  --g-radius-sm: 8px;
+  --g-radius-md: 10px;
+  --g-radius-lg: 12px;
+  --g-radius-pill: 999px;
+
+  /* Espaciado 4/8 */
+  --g-space-1: 4px;  --g-space-2: 8px;  --g-space-3: 12px; --g-space-4: 16px;
+  --g-space-5: 24px; --g-space-6: 32px; --g-space-7: 48px; --g-space-8: 64px;
+
+  /* Sombras suaves */
+  --g-shadow-ink: var(--ds-shadow-ink, #073a2d);
+  --g-shadow-1: 0 1px 2px color-mix(in srgb, var(--g-shadow-ink) 7%, transparent);
+  --g-shadow-2: 0 1px 2px color-mix(in srgb, var(--g-shadow-ink) 6%, transparent), 0 6px 18px -8px color-mix(in srgb, var(--g-shadow-ink) 16%, transparent);
+  --g-shadow-3: 0 2px 6px color-mix(in srgb, var(--g-shadow-ink) 8%, transparent), 0 18px 40px -16px color-mix(in srgb, var(--g-shadow-ink) 24%, transparent);
+
+  /* Movimiento: 150–250ms ease-out */
+  --g-ease: cubic-bezier(.16, 1, .3, 1);
+  --g-fast: 150ms; --g-base: 200ms; --g-slow: 250ms;
+
+  /* Controles */
+  --g-control-h: 44px;
+  --g-icon: 20px;
+
+  /* Alinear los sistemas de tokens previos con la nueva escala */
+  --ds-radius-sm: var(--g-radius-sm); --ds-radius-md: var(--g-radius-md); --ds-radius-lg: var(--g-radius-lg);
+  --gds-radius-sm: var(--g-radius-sm); --gds-radius-md: var(--g-radius-md); --gds-radius-lg: var(--g-radius-lg);
+  --ds-fast: var(--g-fast); --ds-normal: var(--g-base); --ds-slow: var(--g-slow); --ds-ease: var(--g-ease);
+}
+
+/* Oscuro: mismos tokens, grises profundos de marca con capas diferenciadas (nunca negro puro). */
+html[data-appearance="dark"] {
+  --g-surface-2: color-mix(in srgb, var(--g-ink) 5%, var(--g-surface));
+  --g-surface-3: color-mix(in srgb, var(--g-ink) 9%, var(--g-surface));
+  --g-primary-soft: color-mix(in srgb, var(--vivo-positive, #73D5BF) 14%, var(--g-surface));
+  --g-on-primary: #FFFEFB;
+  --g-border: color-mix(in srgb, var(--g-ink) 14%, transparent);
+  --g-border-strong: color-mix(in srgb, var(--g-ink) 42%, transparent);
+  --g-ring: 0 0 0 3px color-mix(in srgb, var(--vivo-positive, #73D5BF) 40%, transparent);
+  --g-overlay: color-mix(in srgb, var(--vivo-bg, #0B1512) 72%, transparent);
+  --g-shadow-1: 0 1px 2px rgb(0 0 0 / .35);
+  --g-shadow-2: 0 1px 2px rgb(0 0 0 / .3), 0 8px 22px -10px rgb(0 0 0 / .55);
+  --g-shadow-3: 0 2px 6px rgb(0 0 0 / .35), 0 20px 44px -18px rgb(0 0 0 / .65);
+}
+
+html[data-design="vivo"] body { background: var(--g-bg); color: var(--g-ink); }
+
+/* ---------- 2. Sin inclinación 3D en ningún elemento interactivo ---------- */
+/* Red de seguridad: hover/focus jamás rota ni deforma. Las vistas 3D explícitas de mapas
+   (modo "3d" elegido por la persona) se conservan porque son contenido, no un efecto hover. */
+html[data-design="vivo"] :is(.card, .gx-kpi, .inicio-kpi, .inicio-card, .gx-panel, .gx-dashboard-widget,
+  .gx-mission, .published-course-card, .g26-certificate-card, .orbit-panel, .gx-destinations > a,
+  .gx-executive-links > a, .gx-route-node, .g26-team-list a, .garciloga-3d-card, .public-example,
+  [class*="card"], [class*="Card"], [class*="tile"], [class*="Tile"]):is(:hover, :focus-visible, :focus-within) {
+  rotate: none;
+}
+
+/* ---------- 3. Botones ---------- */
+html[data-design="vivo"] :is(.btn, .gx-button, .g-btn) {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--g-space-2);
+  min-height: var(--g-control-h);
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--g-radius-md);
+  background: var(--g-primary); color: var(--g-on-primary);
+  font-weight: 600; line-height: 1.25; text-decoration: none;
+  box-shadow: var(--g-shadow-1);
+  cursor: pointer;
+  transition: background-color var(--g-fast) var(--g-ease), border-color var(--g-fast) var(--g-ease),
+    color var(--g-fast) var(--g-ease), box-shadow var(--g-fast) var(--g-ease), transform var(--g-fast) var(--g-ease), opacity var(--g-fast) var(--g-ease);
+}
+html[data-design="vivo"] :is(.btn, .gx-button, .g-btn):hover:not(:disabled, [aria-disabled="true"]) { background: var(--g-primary-hover); }
+html[data-design="vivo"] :is(.btn, .gx-button, .g-btn):active:not(:disabled, [aria-disabled="true"]) { background: var(--g-primary-active); transform: translateY(1px); box-shadow: none; }
+html[data-design="vivo"] :is(.btn, .gx-button, .g-btn, button, [role="button"], a):focus-visible {
+  outline: 2px solid var(--g-focus); outline-offset: 2px; box-shadow: var(--g-ring);
+}
+/* Secundario */
+html[data-design="vivo"] :is(.btn.secondary, .btn[data-variant="secondary"], .gx-button.secondary, .g-btn--secondary) {
+  background: var(--g-surface); color: var(--g-ink); border-color: var(--g-border-strong); box-shadow: var(--g-shadow-1);
+}
+html[data-design="vivo"] :is(.btn.secondary, .btn[data-variant="secondary"], .gx-button.secondary, .g-btn--secondary):hover:not(:disabled) {
+  background: var(--g-surface-3); color: var(--g-ink);
+}
+/* Acento de marca (coral): texto oscuro para AA */
+html[data-design="vivo"] .btn.accent { background: var(--g-accent); color: var(--ds-on-coral, #35170e); }
+html[data-design="vivo"] .btn.accent:hover:not(:disabled) { background: color-mix(in srgb, var(--g-accent) 88%, #000); color: var(--ds-on-coral, #35170e); }
+/* Fantasma */
+html[data-design="vivo"] :is(.btn.ghost, .btn[data-variant="ghost"], .g-btn--ghost) {
+  background: transparent; color: var(--g-ink); border-color: transparent; box-shadow: none;
+}
+html[data-design="vivo"] :is(.btn.ghost, .btn[data-variant="ghost"], .g-btn--ghost):hover:not(:disabled) { background: var(--g-surface-3); }
+/* Peligro */
+html[data-design="vivo"] :is(.btn.destructive, .btn.danger, .btn[data-variant="danger"], .g-btn--danger) {
+  background: var(--g-danger); color: var(--g-surface); border-color: transparent;
+}
+html[data-design="vivo"] :is(.btn.destructive, .btn.danger, .btn[data-variant="danger"], .g-btn--danger):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--g-danger) 86%, #000);
+}
+/* Disabled */
+html[data-design="vivo"] :is(.btn, .gx-button, .g-btn, button):is(:disabled, [aria-disabled="true"]) {
+  opacity: .5; cursor: not-allowed; transform: none; box-shadow: none;
+}
+/* Loading (aria-busy en el botón o en el form que lo envía) */
+html[data-design="vivo"] :is(.btn, .gx-button, .g-btn, button)[aria-busy="true"] { cursor: progress; }
+html[data-design="vivo"] :is(.btn, .gx-button, .g-btn):is([aria-busy="true"], form[aria-busy="true"] [type="submit"])::before {
+  content: ""; width: 16px; height: 16px; flex: none;
+  border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%;
+  animation: g-spin .7s linear infinite;
+}
+@keyframes g-spin { to { transform: rotate(1turn); } }
+
+/* ---------- 4. Formularios ---------- */
+html[data-design="vivo"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"]), select, textarea) {
+  min-height: var(--g-control-h);
+  padding: 10px 12px;
+  border: 1px solid var(--g-border-strong);
+  border-radius: var(--g-radius-md);
+  background-color: var(--g-surface);
+  color: var(--g-ink);
+  font: inherit; line-height: 1.4;
+  transition: border-color var(--g-fast) var(--g-ease), box-shadow var(--g-fast) var(--g-ease), background-color var(--g-fast) var(--g-ease);
+}
+html[data-design="vivo"] textarea { min-height: 96px; resize: vertical; }
+html[data-design="vivo"] :is(input, select, textarea):hover:not(:disabled, :focus) { border-color: color-mix(in srgb, var(--g-ink) 50%, transparent); }
+html[data-design="vivo"] :is(input, select, textarea):focus-visible {
+  outline: none; border-color: var(--g-primary); box-shadow: var(--g-ring);
+}
+html[data-appearance="dark"][data-design="vivo"] :is(input, select, textarea):focus-visible { border-color: var(--vivo-positive, #73D5BF); }
+html[data-design="vivo"] :is(input, textarea)::placeholder { color: var(--g-muted); opacity: .9; }
+html[data-design="vivo"] :is(input, select, textarea):disabled { background: var(--g-surface-2); opacity: .7; cursor: not-allowed; }
+html[data-design="vivo"] :is(input, select, textarea):is([aria-invalid="true"], .is-error) {
+  border-color: var(--g-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-danger) 20%, transparent);
+}
+html[data-design="vivo"] :is(input, select, textarea).is-success { border-color: var(--g-success); }
+html[data-design="vivo"] :is(input[type="checkbox"], input[type="radio"]) { border-color: var(--g-border-strong); }
+html[data-design="vivo"] :is(input[type="checkbox"], input[type="radio"]):checked { background: var(--g-primary); border-color: var(--g-primary); color: var(--g-on-primary); }
+html[data-design="vivo"] input[type="checkbox"][role="switch"]:checked { background: var(--g-primary); }
+html[data-design="vivo"] :is(input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; box-shadow: none; }
+html[data-design="vivo"] input[type="range"] { accent-color: var(--g-primary); }
+/* Label arriba, ayuda y mensajes */
+html[data-design="vivo"] .g-field, html[data-design="vivo"] :is(form, fieldset) > label:has(> :is(input:not([type="checkbox"], [type="radio"]), select, textarea)) {
+  display: grid; gap: 6px; font-weight: 600; font-size: .9375rem; min-width: 0;
+}
+html[data-design="vivo"] :is(.g-help, .public-field-help, .field-help, [id$="-help"]) { font-size: .875rem; font-weight: 400; color: var(--g-muted); }
+html[data-design="vivo"] :is(.g-error, .public-field-error, .field-error, [id$="-error"]) { font-size: .875rem; font-weight: 500; color: var(--g-danger); }
+html[data-design="vivo"] fieldset { border: 1px solid var(--g-border); border-radius: var(--g-radius-lg); padding: var(--g-space-4); min-width: 0; }
+
+/* ---------- 5. Tarjetas ---------- */
+html[data-design="vivo"] :is(.card, .gx-panel, .gx-kpi, .inicio-card, .inicio-kpi, .gx-dashboard-widget, .orbit-panel) {
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  box-shadow: var(--g-shadow-1);
+  transition: box-shadow var(--g-base) var(--g-ease), transform var(--g-base) var(--g-ease), border-color var(--g-base) var(--g-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-design="vivo"] :is(a.card, .card:has(> a:only-child), .gx-destinations > a, .gx-executive-links > a,
+    .published-course-card, .g26-certificate-card, .gx-dashboard-widget, .gx-kpi, .inicio-kpi, .inicio-card, .gx-panel, .gx-mission, .orbit-panel):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--g-shadow-2);
+    border-color: color-mix(in srgb, var(--g-ink) 20%, transparent);
+  }
+}
+
+/* ---------- 6. Iconografía: un solo tamaño base ---------- */
+html[data-design="vivo"] :is(.vivo-content, .vivo-sidebar, .public-site) svg.lucide { width: var(--g-icon); height: var(--g-icon); stroke-width: 1.75; flex: none; }
+html[data-design="vivo"] :is(.btn, button) svg.lucide { width: 18px; height: 18px; }
+
+/* ---------- 7. Sidebar ---------- */
+html[data-design="vivo"] .vivo-sidebar :is(nav a, summary) {
+  position: relative;
+  min-height: var(--g-control-h);
+  border-radius: var(--g-radius-md);
+  transition: background-color var(--g-fast) var(--g-ease), color var(--g-fast) var(--g-ease);
+}
+html[data-design="vivo"] .vivo-sidebar nav a:not([aria-current="page"]):hover,
+html[data-design="vivo"] .vivo-sidebar summary:hover {
+  background: color-mix(in srgb, var(--vivo-sidebar-muted, #C7DDD4) 12%, transparent);
+  transform: none;
+}
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"],
+html[data-design="vivo"] .vivo-sidebar summary[data-active="true"] {
+  background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+  font-weight: 600;
+}
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"]::before {
+  content: ""; position: absolute; inset-block: 8px; inset-inline-start: 0;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--g-accent);
+}
+/* Tooltips en modo colapsado (usa el aria-label ya existente) */
+@media (min-width: 1024px) and (hover: hover) {
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar :is(summary, nav a)[aria-label]:hover::after,
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar :is(summary, nav a)[aria-label]:focus-visible::after {
+    content: attr(aria-label);
+    position: absolute; inset-inline-start: calc(100% + 10px); top: 50%; translate: 0 -50%;
+    z-index: 60; white-space: nowrap; pointer-events: none;
+    padding: 6px 10px; border-radius: var(--g-radius-sm);
+    background: var(--vivo-sidebar, #073A2D); color: #FFFEFB; font-size: .8125rem; font-weight: 500;
+    box-shadow: var(--g-shadow-3);
+    animation: g-fade-in var(--g-fast) var(--g-ease);
+  }
+}
+/* Header fijo y compacto en móvil */
+@media (max-width: 767px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar { position: sticky; top: 0; z-index: 40; box-shadow: var(--g-shadow-2); }
+  html[data-design="vivo"] .garciloga-mobile-tabs a { min-height: var(--g-control-h); }
+}
+
+/* ---------- 8. Menús desplegables y popovers ---------- */
+html[data-design="vivo"] :is([role="menu"], [role="listbox"], .notification-popover, .suite-mega-panel, .dropdown-menu, .g-menu, details[open] > .menu, .vivo-account-menu) {
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface);
+  color: var(--g-ink);
+  box-shadow: var(--g-shadow-3);
+  padding: var(--g-space-2);
+  animation: g-pop-in var(--g-base) var(--g-ease);
+}
+html[data-design="vivo"] :is([role="menu"], [role="listbox"]) > :is(a, button, li, [role="menuitem"], [role="option"]) {
+  min-height: var(--g-control-h); border-radius: var(--g-radius-sm);
+}
+html[data-design="vivo"] :is([role="menuitem"], [role="option"]):is(:hover, [aria-selected="true"]) { background: var(--g-surface-3); }
+
+/* ---------- 9. Modales ---------- */
+html[data-design="vivo"] :is(dialog, [role="dialog"], [aria-modal="true"]):not(.competency-drawer) {
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface);
+  color: var(--g-ink);
+  box-shadow: var(--g-shadow-3);
+}
+html[data-design="vivo"] dialog[open], html[data-design="vivo"] [aria-modal="true"] { animation: g-pop-in var(--g-slow) var(--g-ease); }
+html[data-design="vivo"] dialog::backdrop { background: var(--g-overlay); animation: g-fade-in var(--g-slow) var(--g-ease); }
+@media (max-width: 639px) {
+  html[data-design="vivo"] dialog[open]:not(.competency-drawer) {
+    inset: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none;
+    border: 0; border-radius: 0;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+  }
+}
+
+/* ---------- 10. Feedback, skeletons, estados ---------- */
+html[data-design="vivo"] :is([role="status"], [role="alert"], .g-toast):not(:empty) { animation: g-fade-in var(--g-base) var(--g-ease); }
+html[data-design="vivo"] .g-skeleton, html[data-design="vivo"] [aria-busy="true"]:not(button, .btn, form) > .g-skeleton-line {
+  display: block; min-height: 14px; border-radius: var(--g-radius-sm);
+  background: linear-gradient(90deg, var(--g-surface-3) 25%, var(--g-surface-2) 50%, var(--g-surface-3) 75%);
+  background-size: 200% 100%; animation: g-shimmer 1.2s linear infinite;
+}
+html[data-design="vivo"] .ds-skeleton span { background: linear-gradient(90deg, var(--g-surface-3) 25%, var(--g-surface-2) 50%, var(--g-surface-3) 75%); background-size: 200% 100%; }
+html[data-design="vivo"] :is(.pill, .inicio-pill) { border-radius: var(--g-radius-pill); }
+
+@keyframes g-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes g-pop-in { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes g-shimmer { to { background-position: -200% 0; } }
+
+/* ---------- 11. Tablas y responsive ---------- */
+html[data-design="vivo"] :is(.vivo-content, .public-site) table { border-collapse: collapse; width: 100%; }
+html[data-design="vivo"] :is(.vivo-content, .public-site) :is(th, td) { border-bottom: 1px solid var(--g-border); padding: 10px 12px; text-align: start; }
+html[data-design="vivo"] :is(.vivo-content, .public-site) thead th { background: var(--g-surface-2); color: var(--g-ink); font-weight: 600; font-size: .875rem; }
+@media (max-width: 767px) {
+  /* Tabla sin contenedor propio: scroll horizontal dentro de su caja, nunca de la página */
+  html[data-design="vivo"] .vivo-content table:not(.vivo-table-scroll table) { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html[data-design="vivo"] .vivo-content :is(.grid2, .grid4, .form-grid, .g-form-grid) { grid-template-columns: 1fr; }
+  html[data-design="vivo"] .vivo-content :is(form, fieldset) :is(input, select, textarea) { width: 100%; }
+  html[data-design="vivo"] :is(.btn, .gx-button, button, summary, [role="menuitem"]) { min-height: var(--g-control-h); }
+}
+html[data-design="vivo"] :is(.vivo-content, .public-site) { overflow-wrap: break-word; }
+html[data-design="vivo"] :is(.vivo-content, .public-site) :is(img, video, svg, canvas, iframe) { max-width: 100%; }
+@media (min-width: 640px) { :root { --g-gutter: 20px; } }
+@media (min-width: 768px) { :root { --g-gutter: 24px; } }
+@media (min-width: 1024px) { :root { --g-gutter: 32px; } }
+@media (min-width: 1280px) { :root { --g-gutter: 40px; } }
+
+/* ---------- 12. Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html *, html *::before, html *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+  html[data-design="vivo"] :is(.card, .gx-panel, .gx-kpi, .inicio-card, .inicio-kpi, a.card, .btn):hover { transform: none; }
+}

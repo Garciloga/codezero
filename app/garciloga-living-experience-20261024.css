@@ -63,13 +63,13 @@ html[data-design="vivo"] .vivo-logo.g-brand-interactive .vivo-compact-mark > .br
 @media (hover:hover) and (pointer:fine) {
   html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive:hover > .brand-logo > svg,
   html[data-design="vivo"] .vivo-logo.g-brand-interactive:hover .vivo-compact-mark > .brand-mark {
-    transform:perspective(340px) rotateY(-9deg) rotateZ(-4deg) translateY(-2px) scale(1.11);
+    transform:translateY(-1px) scale(1.02);
     filter:drop-shadow(0 4px 6px rgba(62,220,156,.42)) saturate(1.15);
   }
 }
 html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive:focus-visible > .brand-logo > svg,
 html[data-design="vivo"] .vivo-logo.g-brand-interactive:focus-visible .vivo-compact-mark > .brand-mark {
-  transform:perspective(340px) rotateY(-9deg) rotateZ(-4deg) translateY(-2px) scale(1.11);
+  transform:translateY(-1px) scale(1.02);
   filter:drop-shadow(0 4px 6px rgba(62,220,156,.42));
 }
 html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive:focus-visible {
@@ -211,7 +211,7 @@ html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4) {an
     .published-course-card,.g26-certificate-card,.orbit-panel,.gx-destinations > a,
     .gx-executive-links > a,.gx-route-node,.g26-team-list a
   ):hover {
-    transform:perspective(1050px) translate3d(0,-4px,0) rotateX(1.6deg) rotateY(-1.5deg);
+    transform:translateY(-2px);
     border-color:var(--g-live-stroke-active);
     box-shadow:var(--g-live-elevation-raised);
   }

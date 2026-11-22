@@ -154,8 +154,8 @@ test("F1 removes only the shadow/border duplicate from Executive legacy layer", 
 test("F1 reuses the canonical card radius without changing the Garciloga mark", () => {
   const css = read("app/orbit-x-design-system.css");
   const tokens = read("lib/vivo-design.ts");
-  assert.match(tokens, /"--radio-tarjeta":\s*"20px"/);
-  assert.match(css, /--ox-radius-card:\s*var\(--radio-tarjeta,\s*20px\)/);
+  assert.match(tokens, /"--radio-tarjeta":\s*"12px"/);
+  assert.match(css, /--ox-radius-card:\s*var\(--radio-tarjeta,\s*12px\)/);
   assert.doesNotMatch(css, /\.vivo-logo|\.g-brand-motion|\.brand-logo/);
 });
 
