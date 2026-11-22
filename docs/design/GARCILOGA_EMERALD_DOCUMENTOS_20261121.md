@@ -57,3 +57,11 @@ Inspeccionar luego visualmente ancho 320, 360, 390, 412, 768 y 1440 con roles SE
 - Se verificó con GitHub que esta rama sigue **16 commits por delante de main, 0 detrás** y no se han encontrado checks ni ejecuciones de GitHub Actions para el último commit verificado. Vercel devolvió **0 despliegues** al consultar esta rama.
 - **Estado de certificación: NO CERTIFICADO**. Sin copia ejecutable completa del repositorio privado ni runner conectado no se puede afirmar PASS de `npm ci`, `npm run typecheck`, `npm run build`, `npm run test:employee-documents`, pruebas de Nara ni validación real de navegador/Android.
 - Restricción vigente: no hacer merge ni desplegar producción/preview sin autorización explícita.
+
+
+## Ejecutor de QA añadido
+- Se añadió `scripts/qa-emerald-documentos.mjs` en esta rama, sin programación de despliegues ni automatizaciones de producción.
+- El ejecutor verifica primero que la rama sea `feat/emerald-premium-documentos-20261121`, y luego ejecuta typecheck, test Emerald, tests de documentos/firmas, guías Nara y build Next.js en orden; aborta tras el primer FAIL y deja el reporte JSON en un directorio temporal.
+- Se comprobó **la sintaxis del ejecutor con Node.js v22.16.0** (`node --check`: PASS). Su protección de rama se comprobó en un directorio externo sin Git: abortó sin ejecutar comandos de compilación.
+- **Bloqueo comprobado:** el entorno de trabajo no tiene checkout de `Garciloga/codezero`; `git ls-remote` hacia GitHub falló por resolución DNS. No se ejecutó una compilación de Garciloga: **no afirmar certificación**.
+- Ejecución pendiente, desde un checkout auténtico de la rama: `node scripts/qa-emerald-documentos.mjs --install`.
