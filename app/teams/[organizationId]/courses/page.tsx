@@ -10,23 +10,27 @@ const ERRORS:Record<string,string>={INVALID_ASSIGNMENT:'Revisa el curso, la comp
 const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
 
 /** Asignar cursos publicados completos por competencia, intensidad y equipo, con seguimiento de lectura. */
-export default async function TeamCourses({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{error?:string;done?:string;n?:string}>}){
+export default async function TeamCourses({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{error?:string;done?:string;n?:string;competencia?:string;intensidad?:string;persona?:string}>}){
  const {organizationId:org}=await params;if(!isUuid(org)||!courseAssignmentsEnabled())notFound();
  const c=await courseAssignmentContext(org);if(!c)redirect('/dashboard');
  const q=await searchParams,today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+ // Optional prefill from a performance gap; only whitelisted values and people this manager can already see.
+ const preCompetency=(ASSIGNABLE_COMPETENCIES as readonly string[]).includes(q.competencia??'')?q.competencia!:'';
+ const preEmphasis=q.intensidad&&q.intensidad in EMPHASIS_LABELS?q.intensidad:'focused';
+ const prePerson=c.people.some(p=>p.user_id===q.persona)?q.persona!:'';
  return <LocalizedContent><main className="wrap team-courses"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Cursos asignados</h1></header>
   <p>Asigna cursos publicados completos a personas o equipos, con una competencia prioritaria, una intensidad y una fecha objetivo. El avance muestra lecciones leídas: no evalúa desempeño, no certifica y no decide ascensos.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
-  {q.done==='assign'&&<p role="status">Curso asignado a {q.n??'0'} personas.</p>}{q.done==='revoke'&&<p role="status">Asignación retirada. Se conserva el historial.</p>}
+  {q.done==='assign'&&<p role="status">Curso asignado a {q.n??'0'} personas.</p>}{preCompetency&&<p role="status">Sugerencia desde una brecha de desempeño: competencia y persona ya seleccionadas. Elige el curso y la fecha; la asignación no evalúa ni certifica.</p>}{q.done==='revoke'&&<p role="status">Asignación retirada. Se conserva el historial.</p>}
   {c.courses.length?<form className="card team-courses-form" method="post" action="/api/teams/course-assignments">
    <h2>Nueva asignación</h2><input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/>
    <label>Curso<select name="course_id" required defaultValue=""><option value="" disabled>Selecciona un curso</option>{c.courses.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
-   <label>Competencia prioritaria<select name="competency" required defaultValue=""><option value="" disabled>Elige competencia</option>{ASSIGNABLE_COMPETENCIES.map(k=><option key={k} value={k}>{COMPETENCIES[k]}</option>)}</select></label>
-   <label>Intensidad<select name="emphasis" required defaultValue="focused">{Object.entries(EMPHASIS_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+   <label>Competencia prioritaria<select name="competency" required defaultValue={preCompetency}><option value="" disabled>Elige competencia</option>{ASSIGNABLE_COMPETENCIES.map(k=><option key={k} value={k}>{COMPETENCIES[k]}</option>)}</select></label>
+   <label>Intensidad<select name="emphasis" required defaultValue={preEmphasis}>{Object.entries(EMPHASIS_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
    <label>Fecha objetivo<input type="date" name="due_date" required min={today}/></label>
    <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{c.teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
    <fieldset className="team-courses-people"><legend>Personas (opcional si eliges un equipo)</legend>
-    {c.people.length?c.people.map(p=><label key={p.user_id}><input type="checkbox" name="target" value={p.user_id}/> <span translate="no">{p.name}</span></label>):<p className="gds-empty-inline">No hay personas que puedas gestionar.</p>}</fieldset>
+    {c.people.length?c.people.map(p=><label key={p.user_id}><input type="checkbox" name="target" value={p.user_id} defaultChecked={p.user_id===prePerson}/> <span translate="no">{p.name}</span></label>):<p className="gds-empty-inline">No hay personas que puedas gestionar.</p>}</fieldset>
    <p className="muted">Solo se asigna a personas activas que puedes gestionar; con un equipo se incluyen sus integrantes. Repetir una asignación no la duplica y conserva el plazo más cercano.</p>
    <button className="btn">Asignar curso</button>
   </form>:<section className="card"><p>Todavía no hay cursos publicados para asignar.</p></section>}

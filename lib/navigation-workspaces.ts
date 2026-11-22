@@ -9,7 +9,7 @@ export type WorkspaceConfig={
  organizationId:string|null;role:string|null;canViewTeams:boolean;operatorRole:string|null;
  talent?:boolean;locale?:string;
  courses:boolean;workshops:boolean;courseAssignments:boolean;playbooks:boolean;league:boolean;ecosystem:boolean;
- roleTraining:boolean;prisma:boolean;prismaExperience:boolean;prismaAcademy:boolean;advanced:boolean;performance?:boolean;timeTracking?:boolean;
+ roleTraining:boolean;prisma:boolean;prismaExperience:boolean;prismaAcademy:boolean;advanced:boolean;performance?:boolean;timeTracking?:boolean;screening?:boolean;
 };
 const leaders=new Set(['owner','admin','manager','supervisor']);
 const owners=new Set(['owner','admin']);
@@ -137,6 +137,9 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Learning ROI',base+'/impact','analytics'),
     item('Radar de talento',base+'/radar','analytics'),
     ...(c.performance?[item('Desempeño y carrera','/desempeno','competency')]:[]),
+    // Whole-team 360 cycles and Screening are owner/admin tools; each requires its own active module.
+    ...(c.performance&&org&&c.role&&owners.has(c.role)?[item('Ciclos 360° de equipo','/desempeno/360?empresa='+encodeURIComponent(org),'review')]:[]),
+    ...(c.screening&&org&&c.role&&owners.has(c.role)?[item('Screening Background','/screening?empresa='+encodeURIComponent(org),'review')]:[]),
     item('Preparación organizacional',base+'/readiness','analytics'),
     item('Sucesión y movilidad',base+'/succession','hierarchy'),
     item('Reporte mensual',base+'/monthly','analytics')

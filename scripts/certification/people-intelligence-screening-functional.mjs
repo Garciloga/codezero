@@ -35,11 +35,25 @@ export default async function (db) {
   const mem = [[orgA, adminA, 'owner'], [orgA, empA, 'learner'], [orgA, subjA, 'learner'], [orgB, adminB, 'owner'], [orgB, empB, 'learner'], [orgC, adminC, 'owner']];
   for (const [o, u, r] of mem)
     await su(`insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,$3,$4,true)`, [o, u, 'Persona ' + u.slice(-3), r]);
+  // #746: 360 cycles need a real group of 12..100 seated people; org A gets 13 more staff.
+  const staffA = Array.from({ length: 13 }, (_, i) => U(110 + i));
+  for (const u of staffA) {
+    await su(`insert into auth.users(id,email) values($1,$2)`, [u, u.slice(-3) + '@test.invalid']);
+    await su(`insert into public.profiles(id,email,role,status) values($1,$2,'user','active') on conflict (id) do update set status='active'`, [u, u.slice(-3) + '@test.invalid']);
+    await su(`insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,$3,'learner',true)`, [orgA, u, 'Persona ' + u.slice(-3)]);
+  }
   for (const o of [orgA, orgB, orgC]) await su(`select public.rebuild_organization_access($1)`, [o]);
+  // #746: Screening is licensed per operator through the plan entitlement 'screening'.
+  for (const o of [orgA, orgB]) await su(`insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources) values($1,'screening',0,now()+interval '1 year',array['qa']) on conflict (organization_id,entitlement_key) do update set active=true, seat_limit=0, valid_until=excluded.valid_until`, [o]);
   // Org C: performance module not contracted (fail-closed check).
   await su(`update public.organization_module_entitlements set active=false where organization_id=$1 and entitlement_key='performance_reviews'`, [orgC]);
 
-  const [{ id: cycleA }] = await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,'Ciclo 360 A',current_date-1,current_date+10,'open',$2,'360') returning id`, [orgA, adminA]);
+  // A 360 cycle can only be open when backed (#746 guard): fixture = draft + group + consumed purchased credit, then open.
+  const [{ id: cycleA }] = await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,'Ciclo 360 A',current_date-1,current_date+10,'draft',$2,'360') returning id`, [orgA, adminA]);
+  for (const u of [subjA, empA, ...staffA.slice(0, 10)])
+    await su(`insert into public.perf_360_cycle_roster(organization_id,cycle_id,subject_id,added_by) values($1,$2,$3,$4)`, [orgA, cycleA, u, adminA]);
+  await su(`insert into public.perf_360_cycle_credits(organization_id,source,package_key,capacity,period_year,status,consumed_by_cycle,consumed_at) values($1,'purchase_self_service','team',12,extract(year from current_date)::int,'consumed',$2,now())`, [orgA, cycleA]);
+  await su(`update public.perf_review_cycles set state='open' where id=$1`, [cycleA]);
   const [{ id: cycleC }] = await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by) values($1,'Ciclo C',current_date-1,current_date+10,'open',$2) returning id`, [orgC, adminC]);
 
   await T('perf access: admin A has performance_reviews; org C fails closed', async () => {
@@ -179,10 +193,10 @@ export default async function (db) {
     assert.deepEqual([row.status, row.consent_state], ['cancelled', 'withdrawn']);
     await rejects(upd(adminA, c2.caseId, 'identity', 'in_review'), /SCREENING_CONSENT_REQUIRED/);
   });
-  await T('RISK probe: withdrawal after reviewed is accepted but reviewed data is not purged', async () => {
+  await T('withdrawal after reviewed is accepted and purges evidence summaries (#746 closes the RISK probe)', async () => {
     assert.equal((await consent(c1.consentToken, 'withdraw'))[0].ok, true);
     const n = (await su(`select count(*)::int n from public.screening_checks where case_id=$1 and evidence_summary is not null`, [c1.caseId]))[0].n;
-    assert.ok(n >= 1);
+    assert.equal(n, 0);
   });
   await T('withdrawal still possible after link expiry; grant/decline are not (D9 fix)', async () => {
     const c3 = await createCase(adminA); await consent(c3.consentToken, 'grant');
@@ -291,43 +305,52 @@ export default async function (db) {
     for (const e of ['time_off', 'time_tracking', 'performance_reviews', 'screening', 'learning', 'academy', 'talent']) assert.ok(ents.includes(e), e);
     assert.deepEqual((await as('authenticated', adminA, `select public.commercial_plan_effective_entitlements('empresa_free') e`))[0].e, []);
   });
-  const claim = (uid, cyc, n) => as('authenticated', uid, `select public.perf_360_claim_included_cycle($1,$2) r`, [cyc, n]).then(r => r[0].r);
-  const newCycle = async (name, mode = '360') => (await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,$2,current_date-1,current_date+10,'open',$3,$4) returning id`, [orgA, name, adminA, mode]))[0].id;
+  // #746 unification: the claim ignores any typed count, requires a DRAFT 360 cycle and counts its real seated group.
+  const claim = (uid, cyc) => as('authenticated', uid, `select public.perf_360_claim_included_cycle($1) r`, [cyc]).then(r => r[0].r);
+  const newCycle = async (name, mode = '360', group = 13) => {
+    const [{ id }] = await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,$2,current_date-1,current_date+10,'draft',$3,$4) returning id`, [orgA, name, adminA, mode]);
+    if (mode === '360') for (const u of staffA.slice(0, group))
+      await su(`insert into public.perf_360_cycle_roster(organization_id,cycle_id,subject_id,added_by) values($1,$2,$3,$4)`, [orgA, id, u, adminA]);
+    return id;
+  };
   await T('360 claims: Growth includes 1/year without charge; no double consumption; beyond allowance not included', async () => {
     await su(`update public.organization_contracts set plan_name='growth', seat_limit=50, active=true, valid_until=now()+interval '1 year' where organization_id=$1`, [orgA]);
     const c1 = await newCycle('360 G1'), c2 = await newCycle('360 G2');
-    const r1 = await claim(adminA, c1, 30); assert.equal(r1.included, true); assert.equal(r1.charge, false); assert.equal(r1.remaining, 0);
-    const again = await claim(adminA, c1, 30); assert.equal(again.reason, 'already_claimed'); assert.equal(again.charge, false);
+    const r1 = await claim(adminA, c1); assert.equal(r1.included, true); assert.equal(r1.charge, false); assert.equal(r1.remaining, 0); assert.equal(r1.evaluated, 13);
+    assert.equal((await su(`select state from public.perf_review_cycles where id=$1`, [c1]))[0].state, 'open', 'claim opens the cycle');
+    const again = await claim(adminA, c1); assert.equal(again.reason, 'already_claimed'); assert.equal(again.charge, false);
     assert.equal((await su(`select count(*)::int n from public.perf_360_included_cycle_claims where cycle_id=$1`, [c1]))[0].n, 1);
-    const r2 = await claim(adminA, c2, 30); assert.equal(r2.included, false); assert.equal(r2.reason, 'yearly_allowance_used');
+    const r2 = await claim(adminA, c2); assert.equal(r2.included, false); assert.equal(r2.reason, 'yearly_allowance_used');
   });
   await T('360 claims: Complete includes 2/year', async () => {
     await su(`delete from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]);
     await su(`update public.organization_contracts set plan_name='complete' where organization_id=$1`, [orgA]);
-    const a = await newCycle('360 C1'), b = await newCycle('360 C2'), c = await newCycle('360 C3');
-    assert.equal((await claim(adminA, a, 12)).included, true);
-    assert.equal((await claim(adminA, b, 45)).included, true);
-    assert.equal((await claim(adminA, c, 12)).reason, 'yearly_allowance_used');
+    const a = await newCycle('360 C1', '360', 12), b = await newCycle('360 C2'), c = await newCycle('360 C3', '360', 12);
+    assert.equal((await claim(adminA, a)).included, true);
+    assert.equal((await claim(adminA, b)).included, true);
+    assert.equal((await claim(adminA, c)).reason, 'yearly_allowance_used');
   });
   await T('360 claims: thresholds, seats, plan, contract, role and tenant are enforced (fail-closed)', async () => {
     await su(`delete from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]);
+    await rejects(claim(adminA, await newCycle('360 T11', '360', 11)), /360_GROUP_MIN_12/);
     const cyc = await newCycle('360 T');
-    await rejects(claim(adminA, cyc, 11), /360_GROUP_MIN_12/);
-    assert.equal((await claim(adminA, cyc, 101)).reason, 'over_100_multiple_cycles');
-    assert.equal((await claim(adminA, cyc, 60)).reason, 'evaluated_exceed_licensed_seats');
-    assert.equal((await claim(adminA, await newCycle('90 T', '90'), 20)).reason, 'not_360');
-    await rejects(claim(empA, cyc, 20), /FEEDBACK_FORBIDDEN/);
-    await rejects(claim(adminB, cyc, 20), /FEEDBACK_FORBIDDEN/);
+    await su(`update public.organization_contracts set seat_limit=12 where organization_id=$1`, [orgA]);
+    assert.equal((await claim(adminA, cyc)).reason, 'evaluated_exceed_licensed_seats');
+    await su(`update public.organization_contracts set seat_limit=50 where organization_id=$1`, [orgA]);
+    assert.equal((await claim(adminA, await newCycle('90 T', '90'))).reason, 'not_360');
+    await rejects(claim(empA, cyc), /FEEDBACK_FORBIDDEN/);
+    await rejects(claim(adminB, cyc), /FEEDBACK_FORBIDDEN/);
     await su(`update public.organization_contracts set plan_name='core' where organization_id=$1`, [orgA]);
-    assert.equal((await claim(adminA, cyc, 20)).reason, 'plan_without_included_cycles');
+    assert.equal((await claim(adminA, cyc)).reason, 'plan_without_included_cycles');
     await su(`update public.organization_contracts set plan_name='growth', active=false where organization_id=$1`, [orgA]);
-    assert.equal((await claim(adminA, cyc, 20)).reason, 'no_active_contract');
+    assert.equal((await claim(adminA, cyc)).reason, 'no_active_contract');
     await su(`update public.organization_contracts set plan_name='enterprise', active=true where organization_id=$1`, [orgA]);
-    assert.equal((await claim(adminA, cyc, 20)).reason, 'plan_without_included_cycles', 'legacy plan has no included cycles');
+    assert.equal((await claim(adminA, cyc)).reason, 'plan_without_included_cycles', 'legacy plan has no included cycles');
+    await rejects(su(`update public.perf_review_cycles set state='open' where id=$1`, [cyc]), /PERF360_REQUIRES_GROUP_CYCLE_CREDIT/);
   });
   await T('360 claims: admin A reads own claims; admin B and employees read none; no direct writes', async () => {
     await su(`update public.organization_contracts set plan_name='growth' where organization_id=$1`, [orgA]);
-    await claim(adminA, await newCycle('360 R'), 20);
+    await claim(adminA, await newCycle('360 R'));
     assert.ok((await as('authenticated', adminA, `select id from public.perf_360_included_cycle_claims`)).length >= 1);
     assert.equal((await as('authenticated', adminB, `select id from public.perf_360_included_cycle_claims`)).length, 0);
     assert.equal((await as('authenticated', empA, `select id from public.perf_360_included_cycle_claims`)).length, 0);

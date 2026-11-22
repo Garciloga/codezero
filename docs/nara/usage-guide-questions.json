@@ -672,6 +672,10 @@
     {
       "question": "¿Qué significan los indicadores de Firmas y acuses?",
       "guide": "firmar-documentos"
+    },
+    {
+      "question": "¿El GPS y el QR garantizan que el empleado está en la oficina?",
+      "guide": "reglas-de-asistencia-qr-ubicacion-wifi"
     }
   ],
   "mustAbstain": [

@@ -15,9 +15,9 @@ test('local 1000-question bank has exactly 14 explicitly matched FAQ texts, not 
  assert.equal(audit.totalBank,1000);
  assert.equal(usageGuides.length,67); // rediseño móvil A: +1 guía (navegar-en-el-celular); block 23: +3 guides merged from main
  assert.equal(audit.guideCount,63);
- assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),326); // rediseño móvil A: +6 FAQ; block 23: 302 + 18 FAQ merged from main
+ assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),327); // rediseño móvil A: +6 FAQ; block 23: 302 + 18 FAQ merged from main; bloque 2: +1 límites Presence Shield
  assert.equal(audit.faqCount,302);
- assert.equal(regression.cases.length,162); // rediseño móvil A: +4; block 23: +12 regression cases merged from main
+ assert.equal(regression.cases.length,163); // rediseño móvil A: +4; block 23: +12 regression cases merged from main; bloque 2: +1 Presence Shield
  assert.equal(audit.regressionCaseCount,146);
  assert.equal(audit.bankQuestionsWithExactFaq,14);
  assert.equal(audit.otherBankQuestionsNotExactFaq,986);

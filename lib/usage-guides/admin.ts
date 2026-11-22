@@ -43,6 +43,7 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo autorizo una red Wi‑Fi?',a:'Al agregar la geocerca escribe el BSSID de la red en «Wi-Fi autorizadas (BSSID, opcional)». También puedes indicar rangos de IP pública.'},
    {q:'¿Dónde muestro el QR de la oficina?',a:'Con la validación activa aparece el botón «Pantalla QR» en la sucursal; ábrelo en una pantalla de la oficina. El QR es temporal.'},
    {q:'¿Qué radio puedo configurar?',a:'En Presence Shield el radio permitido va de 25 a 300 metros (inicia en 50). Cada geocerca también define su propio radio.'},
+   {q:'¿GPS y QR garantizan que la persona está en la oficina?',a:'No. Presence Shield reduce marcaciones a distancia combinando GPS y un QR temporal, pero ninguna verificación es infalible: la precisión del GPS varía y un dispositivo puede manipularse. Las marcas que no cumplen quedan para revisión de RH.'},
    {q:'¿Qué pasa si alguien registra su entrada sin presencia validada?',a:'La marca queda para revisión y, si la conexión falló, se conserva como provisional. Activa «Avisar a RH de marcaciones sin presencia validada» para recibir el aviso.'}
   ],
   sections:[

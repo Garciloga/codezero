@@ -40,6 +40,11 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
   const { data: members } = await supabase.from("organization_memberships")
     .select("user_id,display_name").eq("organization_id", organizationId).eq("active", true).order("display_name");
   const name = (id: string) => members?.find(m => m.user_id === id)?.display_name ?? t("Persona del equipo");
+  // External reviewers only inside a 360 group cycle and only for people in its group (DB-enforced).
+  const { data: roster } = cycle?.review_mode === "360"
+    ? await supabase.from("perf_360_cycle_roster").select("subject_id").eq("cycle_id", cycle.id)
+    : { data: [] as { subject_id: string }[] };
+  const rosterIds = new Set((roster ?? []).map(r => r.subject_id));
 
   const { data: invitations } = cycle ? await supabase.from("perf_external_invitations")
     .select("id,subject_id,guest_email,guest_type,status,expires_at,created_at")
@@ -94,8 +99,10 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
           <section className={s.panel}>
             <h2>{t("Invitar a una persona externa")}</h2>
             <p className={s.muted}>{cycle.name} · {cycle.state === "open" ? t("abierto") : t("cerrado")}</p>
-            {cycle.state === "open" ? (
-              <GuestInviteForm cycleId={cycle.id} members={(members ?? []).map(m => ({ id: m.user_id, label: m.display_name ?? t("Persona del equipo") }))} />
+            {cycle.state === "open" && cycle.review_mode === "360" && rosterIds.size > 0 ? (
+              <GuestInviteForm cycleId={cycle.id} members={(members ?? []).filter(m => rosterIds.has(m.user_id)).map(m => ({ id: m.user_id, label: m.display_name ?? t("Persona del equipo") }))} />
+            ) : cycle.state === "open" ? (
+              <p className={s.muted}>{t("Las invitaciones externas solo están disponibles en ciclos 360° de equipo abiertos y para las personas de su grupo.")}</p>
             ) : (
               <p className={s.muted}>{t("El ciclo está cerrado: ya no se pueden enviar invitaciones.")}</p>
             )}
