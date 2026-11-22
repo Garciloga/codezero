@@ -188,6 +188,14 @@
       "guide": "modo-sin-conexion"
     },
     {
+      "question": "¿Cómo le pregunto algo a Nara?",
+      "guide": "preguntarle-a-nara"
+    },
+    {
+      "question": "¿Cómo califico una respuesta de Nara?",
+      "guide": "preguntarle-a-nara"
+    },
+    {
       "question": "¿Cómo hablo con soporte?",
       "guide": "contactar-soporte"
     },
