@@ -1,11 +1,11 @@
 .panel {
   margin: 24px 0; padding: clamp(16px, 3vw, 26px);
   border: 1px solid color-mix(in srgb, var(--vivo-primary,#13a875) 28%, transparent);
-  border-radius: 24px; background: var(--vivo-surface,#fff); color: var(--vivo-text,#142c26);
+  border-radius: 12px; background: var(--vivo-surface,#fff); color: var(--vivo-text,#142c26);
   box-shadow: 0 16px 46px #06291d12; min-width: 0;
 }
 .hero {display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.brand {width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:18px;
+.brand {width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:12px;
  background:linear-gradient(140deg,#064f3e,#16a87e);color:white;font-size:26px;font-weight:800;box-shadow:0 0 24px #13b98942}
 .eyebrow {font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--vivo-muted,#607267)}
 .title {font-size:clamp(21px,3vw,27px);margin:3px 0 2px;font-weight:750;line-height:1.25}
@@ -14,8 +14,8 @@
 .conversation {display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:18px;
  background:color-mix(in srgb,var(--vivo-text,#142c26) 3%,var(--vivo-surface,#fff));
  border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 9%,transparent);
- border-radius:19px;min-height:130px;max-height:500px;overflow-y:auto;overflow-wrap:anywhere}
-.assistantMessage,.userMessage {font-size:14px;line-height:1.55;max-width:min(100%,680px);padding:14px 16px;border-radius:17px}
+ border-radius:12px;min-height:130px;max-height:500px;overflow-y:auto;overflow-wrap:anywhere}
+.assistantMessage,.userMessage {font-size:14px;line-height:1.55;max-width:min(100%,680px);padding:14px 16px;border-radius:12px}
 .assistantMessage {background:var(--vivo-surface,#fff);border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 10%,transparent)}
 .userMessage {margin-left:auto;background:color-mix(in srgb,var(--vivo-primary,#087d60) 15%,var(--vivo-surface,#fff))}
 .assistantMessage p {margin:7px 0 0}
@@ -35,7 +35,7 @@
  margin-top:12px;font-size:11px;line-height:1.5;color:var(--vivo-muted,#607267)}
 .bottom span {max-width:690px}.bottom a {color:var(--vivo-primary,#087d60);font-weight:700}
 .panel :is(a,button,input):focus-visible {outline:3px solid #21b98d;outline-offset:3px}
-@media(max-width:600px){.panel{border-radius:18px;padding:15px;margin:16px 0}.hero{align-items:flex-start}
+@media(max-width:600px){.panel{border-radius:12px;padding:15px;margin:16px 0}.hero{align-items:flex-start}
 .status{display:block;margin-top:3px}.conversation{padding:10px;max-height:55dvh}
 .inputRow{flex-direction:column}.submit{min-height:44px;width:100%}}
 @media(prefers-reduced-motion:reduce){.brand{box-shadow:none}}
@@ -46,7 +46,7 @@
 .restart {border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 26%,transparent);background:transparent;color:var(--vivo-text,#142c26);padding:11px 15px;border-radius:12px;font:inherit;font-size:13px;cursor:pointer;font-weight:700}
 .panel :is(a,button,input,select,textarea):focus-visible {outline:3px solid #21b98d;outline-offset:3px}
 
-.summary {margin-top:16px;padding:16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 22%,transparent);
+.summary {margin-top:16px;padding:16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 22%,transparent);
   background:color-mix(in srgb,var(--vivo-primary,#087d60) 4%,var(--vivo-surface,#fff));min-width:0;overflow-wrap:anywhere}
 .summaryHead {display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .summaryHead p {font-size:12px;line-height:1.55;color:var(--vivo-muted,#607267);margin:5px 0 8px}
@@ -72,7 +72,7 @@
   color:var(--vivo-text,#142c26);font:inherit;font-size:12px;font-weight:700;padding:9px 12px;cursor:pointer}
 .progressInfo{margin-top:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--vivo-muted,#607267)}
 .progressInfo progress{appearance:auto;flex:1;min-width:80px;max-width:340px;accent-color:var(--vivo-primary,#087d60);height:12px}
-.privacyNotice{margin-top:13px;padding:14px 16px;border-radius:14px;border:1px solid #ca8941;
+.privacyNotice{margin-top:13px;padding:14px 16px;border-radius:12px;border:1px solid #ca8941;
   color:var(--vivo-text,#142c26);background:color-mix(in srgb,#edc88a 17%,var(--vivo-surface,#fff));
   font-size:13px;line-height:1.55}
 .privacyNotice p{margin:5px 0}.privacyNotice ul{padding-left:21px;margin:8px 0}
@@ -80,7 +80,7 @@
 @media(max-width:600px){.starter{min-height:42px}.progressInfo progress{width:100%;max-width:none}.privacyNotice{padding:11px 12px}}
 
 .ticketTracking{margin:16px 0;padding:14px 16px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 25%,transparent);
-  background:var(--vivo-surface,#fff);border-radius:16px;color:var(--vivo-text,#142c26);font-size:13px}
+  background:var(--vivo-surface,#fff);border-radius:12px;color:var(--vivo-text,#142c26);font-size:13px}
 .ticketTracking summary{cursor:pointer;font-weight:750;padding:4px 0}
 .ticketTracking p{font-size:12px;color:var(--vivo-muted,#607267);line-height:1.6;margin:9px 0}
 .ticketTracking a{font-weight:750;color:var(--vivo-primary,#087d60)}
@@ -117,7 +117,7 @@
 .caseStatus p{margin:0!important;max-width:44ch;font-size:12px;line-height:1.45;color:var(--vivo-muted,#607267)}
 @media(max-width:600px){.caseStatus{flex-basis:100%;order:3}}
 
-.supportPreparation{margin-top:14px;padding:15px 16px;border-radius:16px;
+.supportPreparation{margin-top:14px;padding:15px 16px;border-radius:12px;
   background:color-mix(in srgb,var(--vivo-primary,#087d60) 5%,var(--vivo-surface,#fff));
   border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 24%,transparent);min-width:0}
 .supportPreparation h3{font-size:14px;font-weight:750;margin:0 0 6px;color:var(--vivo-text,#142c26)}
@@ -198,6 +198,6 @@
 .panel :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
 .panel :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
 
-@media(max-width:700px){.panel :is(.conversation,.assistantMessage){border-radius:17px}.panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(max-width:700px){.panel :is(.conversation,.assistantMessage){border-radius:12px}.panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.panel :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.panel :is(.conversation,.assistantMessage){border:1px solid CanvasText;box-shadow:none}}

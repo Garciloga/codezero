@@ -15,11 +15,11 @@ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-hero h1{
 }
 .harkat-headhunter .hh-hero nav a:hover,.harkat-headhunter .hh-case nav a:hover{border-color:var(--vivo-primary);background:var(--vivo-soft)}
 .harkat-headhunter .hh-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.harkat-headhunter .hh-kpis article{display:grid;gap:8px;border:1px solid var(--vivo-border);background:var(--vivo-surface);padding:19px;border-radius:17px;min-width:0}
+.harkat-headhunter .hh-kpis article{display:grid;gap:8px;border:1px solid var(--vivo-border);background:var(--vivo-surface);padding:19px;border-radius:12px;min-width:0}
 .harkat-headhunter .hh-kpis article svg{color:var(--vivo-primary)}
 .harkat-headhunter .hh-kpis strong{color:var(--vivo-text);font-size:clamp(1.8rem,2.6vw,2.6rem);font-variant-numeric:tabular-nums}
 .harkat-headhunter .hh-kpis span{color:var(--vivo-muted);font-size:.86rem;line-height:1.4}
-.harkat-headhunter .hh-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--vivo-text);padding:15px;border:1px solid var(--vivo-border);background:var(--vivo-surface);border-radius:15px}
+.harkat-headhunter .hh-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--vivo-text);padding:15px;border:1px solid var(--vivo-border);background:var(--vivo-surface);border-radius:12px}
 .harkat-headhunter .hh-filter label{font-weight:750}
 .harkat-headhunter .hh-filter select{flex:1 1 250px;min-height:44px;min-width:0;border-radius:11px;border:1px solid var(--vivo-border);background:var(--vivo-surface);color:var(--vivo-text);padding:8px}
 .harkat-headhunter .hh-filter button{border:0;border-radius:11px;padding:10px 17px;min-height:44px;background:var(--vivo-primary);color:var(--vivo-on-primary,#fff);font-weight:750;cursor:pointer}
@@ -40,7 +40,7 @@ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-company-head h2{ma
 .harkat-headhunter .hh-profit,.harkat-headhunter .hh-next{margin:0;padding:12px 14px;border-radius:12px;background:var(--vivo-soft);color:var(--vivo-text);line-height:1.5}
 .harkat-headhunter .hh-next svg{display:inline;vertical-align:middle;margin-right:5px;color:var(--vivo-primary)}
 .harkat-headhunter .hh-cases{display:grid;gap:10px}
-.harkat-headhunter .hh-case{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:15px;border:1px solid var(--vivo-border);border-radius:13px;background:var(--vivo-surface);min-width:0}
+.harkat-headhunter .hh-case{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:15px;border:1px solid var(--vivo-border);border-radius:12px;background:var(--vivo-surface);min-width:0}
 .harkat-headhunter .hh-case>div{display:grid;justify-items:start;gap:6px;min-width:0;overflow-wrap:anywhere}
 .harkat-headhunter .hh-case strong{color:var(--vivo-text)}
 .harkat-headhunter .hh-case p,.harkat-headhunter .hh-case small{margin:0;color:var(--vivo-muted);line-height:1.45}
@@ -69,7 +69,7 @@ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis{
 }
 html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis article{
  border-color:color-mix(in srgb,var(--vivo-text) 15%,var(--vivo-surface));
- border-radius:18px;
+ border-radius:12px;
  box-shadow:0 2px 4px -3px color-mix(in srgb,var(--vivo-text) 13%,transparent),
    0 17px 35px -29px color-mix(in srgb,var(--vivo-text) 27%,transparent)
 }
@@ -78,7 +78,7 @@ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis article stron
 }
 @media(max-width:600px){
  html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis article{
-  border-radius:16px;padding:16px
+  border-radius:12px;padding:16px
  }
 }
 @media(forced-colors:active){
@@ -104,6 +104,6 @@ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-hero h1{
 html[data-design="vivo"] .vivo-content .harkat-headhunter :is(a,button,select):focus-visible{
  outline:3px solid var(--v3all-accent);outline-offset:3px;
 }
-@media(max-width:700px){html[data-design="vivo"] .vivo-content .harkat-headhunter :is(.hh-company,.hh-case,.hh-kpis article){border-radius:17px}}
+@media(max-width:700px){html[data-design="vivo"] .vivo-content .harkat-headhunter :is(.hh-company,.hh-case,.hh-kpis article){border-radius:12px}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-content .harkat-headhunter :is(a,button){transition:none}}
 @media(forced-colors:active){html[data-design="vivo"] .vivo-content .harkat-headhunter :is(.hh-company,.hh-case,.hh-kpis article){border:1px solid CanvasText;box-shadow:none}}

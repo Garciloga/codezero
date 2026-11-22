@@ -37,7 +37,7 @@ html[data-design="vivo"] .opp-card h3 { font-family: var(--fuente-cuerpo); font-
 .opp-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .opp-actions .btn { padding: 8px 12px; font-size: .85rem; }
 .opp-actions select { min-height: 36px; border-radius: 10px; border: 1px solid var(--gx-line, var(--vivo-soft)); background: var(--vivo-surface); color: var(--vivo-text); max-width: 100%; }
-.opp-empty { padding: 20px; border: 1px dashed var(--gx-line, var(--vivo-soft)); border-radius: 14px; color: var(--vivo-muted); }
+.opp-empty { padding: 20px; border: 1px dashed var(--gx-line, var(--vivo-soft)); border-radius: 12px; color: var(--vivo-muted); }
 .opp-take { font-size: .9rem; }
 .opp-take strong { display: block; font-family: var(--exec-serif, serif); font-size: 1.7rem; font-weight: 400; color: var(--vivo-text); }
 .opp-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .85rem; margin: 0; }
@@ -52,7 +52,7 @@ html[data-design="vivo"] .opp-card h3 { font-family: var(--fuente-cuerpo); font-
 .opp-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .opp-table :is(th, td) { padding: 8px; border-bottom: 1px solid var(--gx-line, var(--vivo-soft)); text-align: left; }
 .opp-pipeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-.opp-column { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--vivo-soft) 55%, transparent); min-height: 120px; }
+.opp-column { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--vivo-soft) 55%, transparent); min-height: 120px; }
 .opp-chip { display: grid; gap: 2px; padding: 10px; border-radius: 10px; background: var(--vivo-surface); border: 1px solid var(--gx-line, var(--vivo-soft)); font-size: .85rem; }
 .opp-chip span { color: var(--vivo-muted); }
 @media (max-width: 600px) {

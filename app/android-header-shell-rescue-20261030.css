@@ -35,7 +35,7 @@
  html[data-design="vivo"] .public-site:has(.g26-mobile-home) .public-header-inner>.language-selector select{
   box-sizing:border-box!important;min-width:0!important;width:100%!important;
   max-width:92px!important;min-height:44px!important;padding:5px 4px!important;
-  font-size:.78rem!important;border-radius:13px!important;
+  font-size:.78rem!important;border-radius:12px!important;
  }
  html[data-design="vivo"] .public-site:has(.g26-mobile-home) .public-header-inner>.public-mobile-menu{
   grid-area:menu!important;display:block!important;min-width:44px!important;width:44px!important;
@@ -126,7 +126,7 @@
   max-width:calc(100vw - 24px)!important;max-height:min(68dvh,580px)!important;
   overflow-x:hidden!important;overflow-y:auto!important;
   padding:12px!important;margin:0!important;
-  background:var(--vivo-sidebar)!important;border-radius:15px!important;
+  background:var(--vivo-sidebar)!important;border-radius:12px!important;
   border:1px solid #ffffff33!important;box-shadow:0 15px 30px #0005!important;
  }
  html[data-design="vivo"] .vivo-shell .vivo-mobile-menu-account{

@@ -83,7 +83,7 @@ html[data-design="vivo"] textarea {
   min-height: 44px;
 }
 html[data-design="vivo"] textarea {
-  border-radius: 18px !important;
+  border-radius: 12px !important;
 }
 html[data-design="vivo"] :focus-visible {
   outline: 3px solid var(--vivo-primary);
@@ -300,7 +300,7 @@ html[data-design="vivo"] .vivo-kpis .positive {
   gap: 8px;
 }
 .vivo-organigram li {
-  border-radius: 18px;
+  border-radius: 12px;
   padding: 12px;
   background: var(--vivo-soft);
 }

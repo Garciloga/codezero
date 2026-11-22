@@ -5,14 +5,14 @@
   color: #ecf4ff;
   background: #101c30;
   line-height: 1.6;
-  border-radius: 20px;
+  border-radius: 12px;
   overflow-wrap: anywhere;
 }
 .studio section {
   margin: 24px 0;
   padding: clamp(12px, 3vw, 28px);
   border: 1px solid #64748b;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #17263e;
 }
 .studio h1 {

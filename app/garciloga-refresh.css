@@ -40,8 +40,8 @@ html[data-design="vivo"] :is(input, select, textarea) {
 }
 /* Multi-line fields and option rows stay softly rounded; a full pill would clip text. */
 html[data-design="vivo"] textarea,
-html[data-design="vivo"] select[multiple] { border-radius: 18px !important; }
-html[data-design="vivo"] .example-options li { border-radius: 16px; }
+html[data-design="vivo"] select[multiple] { border-radius: 12px !important; }
+html[data-design="vivo"] .example-options li { border-radius: 12px; }
 html[data-design="vivo"] :is(input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"], input[type="file"]) {
   border: 0;
   border-radius: 0 !important;
@@ -84,7 +84,7 @@ html[data-design="vivo"] .public-header-inner .language-selector select { min-wi
   html[data-design="vivo"] .public-mobile-menu { position: relative; }
   html[data-design="vivo"] .public-mobile-menu[open] .public-nav {
     position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 240px;
-    background: var(--vivo-surface); border: 1px solid var(--linea); border-radius: 16px;
+    background: var(--vivo-surface); border: 1px solid var(--linea); border-radius: 12px;
   }
 }
 
@@ -226,7 +226,7 @@ html[data-design="vivo"] .vivo-position { border-radius: var(--radio-tarjeta); }
 html[data-design="vivo"] .bar { height: 8px; }
 
 /* Wide tables scroll inside their own frame instead of widening the page. */
-html[data-design="vivo"] .vivo-table-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--linea); border-radius: 16px; }
+html[data-design="vivo"] .vivo-table-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--linea); border-radius: 12px; }
 html[data-design="vivo"] .card { min-width: 0; }
 
 /* Phone header: brand and account actions on one row, menu and language on the next. */
@@ -243,7 +243,7 @@ html[data-design="vivo"] .card { min-width: 0; }
   html[data-design="vivo"] .public-header-inner .language-selector { grid-column: 3; grid-row: 2; margin: 0; padding: 0; }
   html[data-design="vivo"] .public-header-inner:has(.public-mobile-menu[open]) .language-selector { grid-row: 3; grid-column: 1 / -1; justify-content: flex-start; }
   html[data-design="vivo"] .public-mobile-menu summary { padding: 8px 16px; border: 1.5px solid var(--linea-fuerte); border-radius: var(--radio-control); white-space: nowrap; }
-  html[data-design="vivo"] .public-mobile-menu[open] summary { border-radius: 16px; }
+  html[data-design="vivo"] .public-mobile-menu[open] summary { border-radius: 12px; }
 }
 
 /* Three-up utility used by view switches and summaries. */

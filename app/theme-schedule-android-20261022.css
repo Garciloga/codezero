@@ -30,7 +30,7 @@ html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearan
   min-height:82px;
   padding:14px;
   overflow-wrap:anywhere;
-  border-radius:16px;
+  border-radius:12px;
 }
 html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice > input {
   align-self:center;

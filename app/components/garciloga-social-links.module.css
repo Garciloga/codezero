@@ -6,7 +6,7 @@
  border:1px solid var(--vivo-border,rgba(64,109,87,.25));
  background:var(--vivo-surface,rgba(246,251,248,.85));
  color:var(--vivo-text,#193d32);
- text-decoration:none;border-radius:15px;padding:9px 13px;
+ text-decoration:none;border-radius:12px;padding:9px 13px;
  font-size:.9rem;font-weight:700;line-height:1.35;
  transition:border-color .15s ease,transform .15s ease,background-color .15s ease;
 }

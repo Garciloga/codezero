@@ -177,7 +177,7 @@ html[data-design="vivo"] input[type="file"]::file-selector-button {
   margin-inline-end: 12px;
   padding: 8px 14px;
   border: 1.5px solid var(--linea-fuerte);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--vivo-surface);
   color: var(--vivo-text);
   font: inherit;

@@ -4,17 +4,17 @@ html[data-design="vivo"] .public-home .public-hero h1 {font-size:clamp(2.6rem,5v
 html[data-design="vivo"] .public-home .garciloga-3d-card {position:relative;isolation:isolate;transform:none;background-color:var(--vivo-surface);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;}
 html[data-design="vivo"] .public-home .garciloga-3d-card::before {content:"";position:absolute;inset:14px -13px -13px 14px;transform:translateZ(-18px);border-radius:inherit;border:1px solid color-mix(in srgb,var(--vivo-accent) 28%,transparent);z-index:-1;}
 html[data-design="vivo"] .public-value-section>.grid {gap:clamp(18px,2vw,28px);margin-top:25px;}
-html[data-design="vivo"] .public-value-section .card {padding:clamp(24px,3vw,36px);border-radius:24px;background-color:var(--vivo-surface);}
+html[data-design="vivo"] .public-value-section .card {padding:clamp(24px,3vw,36px);border-radius:12px;background-color:var(--vivo-surface);}
 .program-catalog-header{padding:clamp(45px,6vw,86px) 0 28px;max-width:840px;}
 .program-catalog-header h1{font-size:clamp(2.5rem,5vw,4.6rem);letter-spacing:-.035em;line-height:1.08;}
 .program-catalog-header p{font-size:1.1rem;line-height:1.66;}
 .program-catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;}
-.program-catalog-grid .card{display:flex;flex-direction:column;gap:12px;min-width:0;background:linear-gradient(135deg,var(--vivo-surface),color-mix(in srgb,var(--vivo-surface) 95%,var(--vivo-accent)));border-radius:24px;}
+.program-catalog-grid .card{display:flex;flex-direction:column;gap:12px;min-width:0;background:linear-gradient(135deg,var(--vivo-surface),color-mix(in srgb,var(--vivo-surface) 95%,var(--vivo-accent)));border-radius:12px;}
 .program-catalog-grid .card :is(h2,p){margin:0;}.program-catalog-grid .card .btn{margin-top:auto;align-self:start;}
 .program-quick-facts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0;}
-.program-quick-facts span{padding:10px 14px;border:1px solid var(--linea);border-radius:30px;font-weight:600;}
+.program-quick-facts span{padding:10px 14px;border:1px solid var(--linea);border-radius:12px;font-weight:600;}
 .program-syllabus{margin-block:30px 55px;}.program-syllabus>.grid{margin-top:22px;gap:20px;}
-.program-syllabus .card{border-radius:22px;margin:0!important;}
+.program-syllabus .card{border-radius:12px;margin:0!important;}
 .program-syllabus .card h3{margin:12px 0 18px;}.program-syllabus .card li{line-height:1.6;margin-top:6px;}
 .program-level{font-weight:700;color:var(--vivo-primary);}
 .program-project-label{padding-top:14px;border-top:1px solid var(--linea);font-weight:600;}
@@ -37,7 +37,7 @@ html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid,.progra
 .diagnostic-topics{margin:12px 0 0;padding-left:1.15em;line-height:1.6;}
 .diagnostic-question{margin:18px 0 10px;font-weight:600;}
 .diagnostic-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
-.diagnostic-options label{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--linea);border-radius:14px;cursor:pointer;}
+.diagnostic-options label{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--linea);border-radius:12px;cursor:pointer;}
 .diagnostic-options label:has(input:checked){border-color:var(--vivo-primary);box-shadow:inset 0 0 0 1px var(--vivo-primary);}
 .diagnostic-options label:has(input:focus-visible){outline:3px solid var(--vivo-primary);outline-offset:2px;}
 .diagnostic-options input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--vivo-primary);}

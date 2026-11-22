@@ -33,13 +33,13 @@ html[data-design="vivo"] .editorial-heading h2{margin:0;font-size:clamp(1.65rem,
 html[data-design="vivo"] .editorial-heading p{margin:0;line-height:1.65}
 html[data-design="vivo"] .editorial-step-grid,html[data-design="vivo"] .editorial-program-grid,html[data-design="vivo"] .editorial-feature-grid,html[data-design="vivo"] .editorial-news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
 html[data-design="vivo"] .editorial-program-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-html[data-design="vivo"] .editorial-page .card{border-radius:22px;min-width:0;margin:0;display:grid;align-content:start;gap:11px;padding:clamp(18px,2.4vw,28px)}
+html[data-design="vivo"] .editorial-page .card{border-radius:12px;min-width:0;margin:0;display:grid;align-content:start;gap:11px;padding:clamp(18px,2.4vw,28px)}
 html[data-design="vivo"] .editorial-page .card :is(h2,h3,h4,p,ul,ol){margin-block:0}
 html[data-design="vivo"] .editorial-page .card p{line-height:1.62}
 html[data-design="vivo"] .editorial-page .card :is(ul,ol){padding-inline-start:20px;line-height:1.7}
 html[data-design="vivo"] .editorial-index{font-weight:800;font-size:1.65rem;color:var(--vivo-primary);font-variant-numeric:tabular-nums}
 html[data-design="vivo"] .editorial-step h3,html[data-design="vivo"] .editorial-program h3{font-size:clamp(1.3rem,2vw,1.65rem);line-height:1.2}
-html[data-design="vivo"] .editorial-scenario{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:25px;align-items:center;padding:clamp(18px,3vw,34px);border-radius:28px;background:var(--ed-soft)}
+html[data-design="vivo"] .editorial-scenario{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:25px;align-items:center;padding:clamp(18px,3vw,34px);border-radius:12px;background:var(--ed-soft)}
 html[data-design="vivo"] .editorial-scenario>div{display:grid;gap:14px}
 html[data-design="vivo"] .editorial-scenario>div h2{margin:0}
 html[data-design="vivo"] .editorial-scenario>div p{margin:0;line-height:1.7}
@@ -68,7 +68,7 @@ html[data-design="vivo"] .editorial-home-bridge>.btn{justify-self:start}
 html[data-design="vivo"] .editorial-home-bridge>.pill{justify-self:start}
 html[data-design="vivo"] .public-news .editorial-news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:850px){html[data-design="vivo"] .editorial-step-grid,html[data-design="vivo"] .editorial-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-design="vivo"] .editorial-scenario{grid-template-columns:1fr}}
-@media(max-width:600px){html[data-design="vivo"] .editorial-page{gap:28px}html[data-design="vivo"] .editorial-program-grid,html[data-design="vivo"] .editorial-step-grid,html[data-design="vivo"] .editorial-feature-grid,html[data-design="vivo"] .public-news .editorial-news-grid{grid-template-columns:minmax(0,1fr)}html[data-design="vivo"] .editorial-hero{border-radius:22px;padding:22px 18px}html[data-design="vivo"] .editorial-hero h1{font-size:clamp(1.95rem,8vw,2.7rem)}html[data-design="vivo"] .editorial-page .editorial-detail-preview ul{grid-template-columns:minmax(0,1fr)}html[data-design="vivo"] .editorial-page .public-actions .btn{width:100%}html[data-design="vivo"] .editorial-home-bridge>.btn{width:100%}html[data-design="vivo"] .editorial-scenario{padding:18px}}
+@media(max-width:600px){html[data-design="vivo"] .editorial-page{gap:28px}html[data-design="vivo"] .editorial-program-grid,html[data-design="vivo"] .editorial-step-grid,html[data-design="vivo"] .editorial-feature-grid,html[data-design="vivo"] .public-news .editorial-news-grid{grid-template-columns:minmax(0,1fr)}html[data-design="vivo"] .editorial-hero{border-radius:12px;padding:22px 18px}html[data-design="vivo"] .editorial-hero h1{font-size:clamp(1.95rem,8vw,2.7rem)}html[data-design="vivo"] .editorial-page .editorial-detail-preview ul{grid-template-columns:minmax(0,1fr)}html[data-design="vivo"] .editorial-page .public-actions .btn{width:100%}html[data-design="vivo"] .editorial-home-bridge>.btn{width:100%}html[data-design="vivo"] .editorial-scenario{padding:18px}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .editorial-page *{scroll-behavior:auto!important}}
 
 

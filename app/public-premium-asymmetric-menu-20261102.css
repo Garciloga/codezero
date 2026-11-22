@@ -18,7 +18,7 @@
     list-style:none;
     cursor:pointer;
     border:1px solid color-mix(in srgb,var(--vivo-text,#103c2d) 25%,transparent);
-    border-radius:16px;
+    border-radius:12px;
     background:color-mix(in srgb,var(--vivo-surface,#fff) 86%,transparent);
     color:var(--vivo-text,#103c2d);
     box-shadow:0 6px 16px -13px rgba(4,55,39,.55),inset 0 1px 0 color-mix(in srgb,var(--vivo-surface,#fff) 90%,transparent);
@@ -111,7 +111,7 @@
     display:grid;grid-template-columns:1fr;gap:3px;
     padding:10px;
     border:1px solid color-mix(in srgb,var(--vivo-text,#103c2d) 20%,transparent);
-    border-radius:18px;
+    border-radius:12px;
     background:var(--vivo-surface,#fff);
     color:var(--vivo-text,#103c2d);
     box-shadow:0 20px 46px -24px rgba(2,39,28,.55);

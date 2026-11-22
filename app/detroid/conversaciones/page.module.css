@@ -4,7 +4,7 @@
 .eyebrow{letter-spacing:.12em;font-size:.75rem;font-weight:700;color:var(--gds-primary)!important}
 .setup{display:grid;gap:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card,.option{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:16px;padding:16px;display:grid;gap:6px;cursor:pointer}
+.card,.option{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:16px;display:grid;gap:6px;cursor:pointer}
 .card[data-selected=true],.option[data-selected=true]{border-color:var(--ev-accent);box-shadow:0 0 0 1px var(--ev-accent)}
 .card input,.option input{position:absolute;opacity:0;pointer-events:none}
 .card:focus-within,.option:focus-within{outline:2px solid var(--ev-accent);outline-offset:2px}
@@ -14,7 +14,7 @@
 .stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px;align-items:start}
 .chat{display:grid;gap:10px;min-width:0}
 .exchange{display:grid;gap:6px}
-.them,.me{margin:0;padding:12px 14px;border-radius:16px;display:grid;gap:4px;max-width:85%;overflow-wrap:anywhere}
+.them,.me{margin:0;padding:12px 14px;border-radius:12px;display:grid;gap:4px;max-width:85%;overflow-wrap:anywhere}
 .them{background:var(--ev-card);border:1px solid var(--ev-line);justify-self:start;border-bottom-left-radius:4px}
 .me{background:var(--gds-primary-soft);justify-self:end;border-bottom-right-radius:4px}
 .them b,.me b{font-size:.75rem;color:var(--ev-muted)}
@@ -22,14 +22,14 @@
 .effect,.delayed{margin:0;font-size:.8rem;color:var(--ev-muted);justify-self:center;text-align:center}
 .delayed{color:var(--gds-accent)}
 .hint{border-left:3px solid var(--ev-accent);padding:8px 12px;margin:0}
-.replyForm{display:grid;gap:12px;background:var(--ev-card);border:1px solid var(--ev-line);border-radius:16px;padding:14px}
+.replyForm{display:grid;gap:12px;background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:14px}
 .replyForm fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 .replyForm label{display:grid;gap:4px}
 .replyForm textarea{min-height:64px;border-radius:10px;padding:8px;font:inherit}
 .replyForm small{color:var(--ev-muted)}
 .option{min-height:44px;position:relative}
 .alert{border:1px solid var(--gds-accent);border-radius:10px;padding:8px 12px}
-.side{position:sticky;top:16px;background:var(--ev-card);border:1px solid var(--ev-line);border-radius:16px;padding:16px;display:grid;gap:8px}
+.side{position:sticky;top:16px;background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:16px;display:grid;gap:8px}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
 .metrics div{border:1px solid var(--ev-line);border-radius:10px;padding:8px}
 .metrics dt{font-size:.75rem;color:var(--ev-muted)}.metrics dd{margin:0;font-family:Outfit,sans-serif;font-size:1.3rem;font-weight:700}

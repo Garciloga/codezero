@@ -82,7 +82,7 @@
     align-self:stretch !important;width:100% !important;max-width:100% !important;
     overflow-x:auto !important;overflow-y:hidden !important;
     overscroll-behavior-inline:contain;scroll-snap-type:x proximity;
-    gap:5px !important;padding:5px !important;border-radius:18px !important;
+    gap:5px !important;padding:5px !important;border-radius:12px !important;
     -webkit-overflow-scrolling:touch;
   }
   html[data-design="vivo"] body .vivo-content .inicio-page .inicio-tabs > a {
@@ -119,7 +119,7 @@
   html[data-design="vivo"] body .vivo-content .talent-partner-scopes {
     box-sizing:border-box;display:grid;min-inline-size:0;margin:0;
     width:100%;padding:12px 14px;border:1px solid var(--vivo-border,#b4c7bc);
-    border-radius:16px;background:var(--vivo-surface,#fff);
+    border-radius:12px;background:var(--vivo-surface,#fff);
   }
   html[data-design="vivo"] body .vivo-content .talent-partner-scopes legend {
     padding:0 7px;max-width:100%;font-size:16px !important;

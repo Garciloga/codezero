@@ -9,7 +9,7 @@
 .metrics span{display:grid;gap:4px;padding:13px;border:1px solid var(--net-border);border-radius:11px;background:var(--net-soft);font-size:.78rem;color:var(--net-text)}
 .metrics b{font-size:1.4rem;font-variant-numeric:tabular-nums}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,285px);gap:12px;min-width:0}
-.graphArea{display:grid;gap:8px;min-width:0;border:1px solid var(--net-border);border-radius:15px;overflow:hidden;background:var(--net-surface)}
+.graphArea{display:grid;gap:8px;min-width:0;border:1px solid var(--net-border);border-radius:12px;overflow:hidden;background:var(--net-surface)}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;background:var(--net-soft);border-bottom:1px solid var(--net-border)}
 .controls,.legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .controls button{min-height:34px;border:1px solid var(--net-border);border-radius:8px;background:var(--net-surface);color:var(--net-text);font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 8px;font-size:.75rem;font-weight:800}
@@ -29,7 +29,7 @@
 .structureEdge{stroke:#82a1bd}
 .hint{display:flex;align-items:flex-start;gap:6px;color:var(--net-text);opacity:.78;font-size:.76rem;padding:0 12px 12px;line-height:1.6;margin:0}
 .hint svg{flex:none;margin-top:2px;color:var(--net-accent)}
-.inspector{display:grid;align-content:start;gap:12px;background:var(--net-soft);border:1px solid var(--net-border);border-radius:15px;padding:16px;max-height:680px;overflow:auto;min-width:0}
+.inspector{display:grid;align-content:start;gap:12px;background:var(--net-soft);border:1px solid var(--net-border);border-radius:12px;padding:16px;max-height:680px;overflow:auto;min-width:0}
 .inspector h4{font-size:1.15rem;margin:0;color:var(--net-text);overflow-wrap:anywhere}
 .inspector h5{font-size:.88rem;margin:4px 0 0;color:var(--net-text)}
 .inspector p{font-size:.81rem;line-height:1.6;margin:0;color:var(--net-text);opacity:.84}

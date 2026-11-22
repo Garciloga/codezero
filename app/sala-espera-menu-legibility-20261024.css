@@ -60,13 +60,13 @@
     padding: 14px;
     background: var(--vivo-sidebar);
     color: var(--vivo-sidebar-text, #fff);
-    border-radius: 17px;
+    border-radius: 12px;
     overscroll-behavior: contain;
   }
   html[data-design="vivo"] .vivo-shell .vivo-navigation-group {
     min-width: 0;
     padding: 5px 6px;
-    border-radius: 13px;
+    border-radius: 12px;
     background: color-mix(in srgb, #fff 5%, var(--vivo-sidebar));
   }
   html[data-design="vivo"] .vivo-shell .vivo-navigation-group > summary {

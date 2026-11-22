@@ -169,7 +169,7 @@ html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi) :is(strong,.inic
   font-feature-settings:"tnum";
 }
 html[data-design="vivo"] .vivo-content :is(.gx-kpi-icon,.gx-icon,.g26-certificate-icon) {
-  border-radius:13px;
+  border-radius:12px;
 }
 html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi,.gx-dashboard-widget) :is(progress,meter) {
   max-width:100%;
@@ -308,7 +308,7 @@ html[data-design="vivo"] .vivo-content main.wrap.inicio-page {min-width:0;}
   html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
     .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
     .published-course-card,.g26-certificate-card,.orbit-panel
-  ) {border-radius:16px;}
+  ) {border-radius:12px;}
   html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn,button) {min-height:44px;}
   html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
     .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget

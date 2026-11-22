@@ -30,7 +30,7 @@ html[data-design="vivo"] .vivo-content .harkat-circuit .harkat-hero h1{
 .harkat-circuit .harkat-overview{
  display:flex;gap:14px;align-items:center;padding:17px 20px;
  background:color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface));
- color:var(--vivo-text);border:1px solid var(--vivo-border);border-radius:16px;
+ color:var(--vivo-text);border:1px solid var(--vivo-border);border-radius:12px;
 }
 .harkat-circuit .harkat-overview svg{flex:none;color:var(--vivo-primary)}
 .harkat-circuit .harkat-overview p{margin:0;line-height:1.55}
@@ -38,7 +38,7 @@ html[data-design="vivo"] .vivo-content .harkat-circuit .harkat-hero h1{
 .harkat-circuit .harkat-section-header{display:flex;align-items:flex-start;gap:14px}
 .harkat-circuit .harkat-section-icon{
  display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;
- border-radius:13px;color:var(--vivo-text);background:var(--vivo-soft)
+ border-radius:12px;color:var(--vivo-text);background:var(--vivo-soft)
 }
 .harkat-circuit .harkat-section-header h2{
  color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;
@@ -52,7 +52,7 @@ html[data-design="vivo"] .vivo-content .harkat-circuit .harkat-hero h1{
 .harkat-circuit .harkat-metric{
  display:grid;gap:10px;align-content:space-between;
  background:color-mix(in srgb,var(--vivo-primary) 3%,var(--vivo-surface));
- border:1px solid var(--vivo-border);border-radius:14px;
+ border:1px solid var(--vivo-border);border-radius:12px;
  padding:clamp(14px,1.45vw,20px);min-width:0;
 }
 .harkat-circuit .harkat-metric-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}

@@ -3,7 +3,7 @@ html[data-design="vivo"] .gx-search-trigger{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
   min-height:44px;max-width:100%;padding:8px 12px;
   border:1px solid var(--vivo-border, color-mix(in srgb,var(--vivo-text) 18%,transparent));
-  border-radius:14px;background:var(--vivo-surface);color:var(--vivo-text);
+  border-radius:12px;background:var(--vivo-surface);color:var(--vivo-text);
   font:inherit;font-weight:650;cursor:pointer;
 }
 html[data-design="vivo"] .gx-search-trigger:hover{background:var(--vivo-soft)}
@@ -33,11 +33,11 @@ html[data-design="vivo"] .gx-search-modal h2{margin:0;font-family:var(--fuente-c
 html[data-design="vivo"] .gx-search-close{
   flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;
   padding:0;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 18%,transparent));
-  border-radius:13px;background:var(--vivo-soft);color:var(--vivo-text);font-size:1.55rem;cursor:pointer;
+  border-radius:12px;background:var(--vivo-soft);color:var(--vivo-text);font-size:1.55rem;cursor:pointer;
 }
 html[data-design="vivo"] .gx-search-modal input[type="search"]{
   width:100%;min-height:52px;padding:13px 16px;
-  border-radius:14px!important;border:1px solid var(--vivo-border-strong,var(--vivo-text));
+  border-radius:12px!important;border:1px solid var(--vivo-border-strong,var(--vivo-text));
   background:var(--vivo-bg);color:var(--vivo-text);
   font:inherit;outline-offset:3px;
 }

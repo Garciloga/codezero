@@ -7,10 +7,10 @@
   html[data-design="vivo"] .public-site main.wrap :is(h1){font-size:clamp(1.9rem,8vw,2.4rem)!important;line-height:1.12!important;letter-spacing:-.025em}
   html[data-design="vivo"] .public-site main.wrap .public-section :is(h2){font-size:1.45rem!important;line-height:1.2;letter-spacing:-.015em}
   html[data-design="vivo"] .public-site main.wrap .public-eyebrow{color:#09634d;letter-spacing:.06em;font-weight:700}
-  html[data-design="vivo"] .public-site main.wrap .card{border:0!important;border-radius:20px!important;padding:18px!important;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important}
+  html[data-design="vivo"] .public-site main.wrap .card{border:0!important;border-radius:12px!important;padding:18px!important;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important}
   html[data-design="vivo"] .public-site main.wrap :is(.grid,.grid2,.grid3,.editorial-feature-grid,.suite-card-grid){grid-template-columns:1fr!important;gap:12px!important}
   html[data-design="vivo"] .public-site main.wrap .public-actions{display:grid!important;grid-template-columns:1fr;gap:10px!important}
-  html[data-design="vivo"] .public-site main.wrap .btn{min-height:50px;border-radius:999px!important;justify-content:center;width:100%}
+  html[data-design="vivo"] .public-site main.wrap .btn{min-height:50px;border-radius:10px!important;justify-content:center;width:100%}
   html[data-design="vivo"] .public-site main.wrap .btn.accent,
   html[data-design="vivo"] .public-site .gds-page .gds-block .btn.accent{background:#e8693a!important;color:#35170e!important;-webkit-text-fill-color:#35170e;border:0!important}
   html[data-design="vivo"] .public-site main.wrap .btn.secondary{border:0!important;background:color-mix(in srgb,currentColor 7%,transparent)!important}
