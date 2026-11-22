@@ -192,7 +192,6 @@ html[data-design="vivo"] :is(.card, .gx-panel, .gx-kpi, .inicio-card, .inicio-kp
 @media (hover: hover) and (pointer: fine) {
   html[data-design="vivo"] :is(a.card, .card:has(> a:only-child), .gx-destinations > a, .gx-executive-links > a,
     .published-course-card, .g26-certificate-card, .gx-dashboard-widget, .gx-kpi, .inicio-kpi, .inicio-card, .gx-panel, .gx-mission, .orbit-panel):hover {
-    transform: translateY(-2px);
     box-shadow: var(--g-shadow-2);
     border-color: color-mix(in srgb, var(--g-ink) 20%, transparent);
   }

@@ -183,9 +183,9 @@ html[data-design="vivo"] .public-step-number {
   line-height: 1;
 }
 /* Paths and job cases: whole rows answer the pointer. */
-html[data-design="vivo"] .public-paths > article { transition: transform var(--mov-medio) var(--curva-salida); }
+html[data-design="vivo"] .public-paths > article { transition: border-color var(--mov-medio) var(--curva-salida), box-shadow var(--mov-medio) ease; }
 @media (hover: hover) {
-  html[data-design="vivo"] .public-paths > article:hover { transform: translateY(-3px); }
+  html[data-design="vivo"] .public-paths > article:hover { border-color: color-mix(in srgb,var(--vivo-primary) 30%,transparent); }
 }
 html[data-design="vivo"] .job-cases li { position: relative; transition: box-shadow var(--mov-medio) ease; border-radius: 4px; }
 @media (hover: hover) {

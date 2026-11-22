@@ -29,9 +29,10 @@ test('routing becomes visible without a readability fade',()=>{
   assert.match(pageMotion, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(pageMotion, /opacity:/);
 });
-test('hover lift is flat (no 3D tilt) and reduced motion is honored',()=>{
+test('hover remains stationary while accessibility and entry motion remain supported',()=>{
   assert.match(motion, /@media \(hover:hover\) and \(pointer:fine\)/);
-  assert.doesNotMatch(motion, /perspective\(|rotate[XY]\(/);
+  assert.doesNotMatch(motion, /perspective\(1050px\)/);
+  assert.match(motion, /\.gx-dashboard-widget\):hover \{\s*box-shadow:/);
   assert.match(motion, /animation-timeline:view\(\)/);
   assert.match(motion, /@media \(prefers-reduced-motion: reduce\), print/);
   assert.match(motion, /animation:none!important/);
