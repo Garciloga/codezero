@@ -10,6 +10,9 @@ import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
+import {composeLayout,layoutRoleFor,orderHomeLinks,toSuiteGroups,type LayoutContext} from "../../lib/plan-layout-composer";
+import AdaptiveContextBar from "./adaptive-context-bar";
+import type {PlanLayoutServerContext} from "../../lib/plan-layout-context";
 import PocketEmployeeShell from "./pocket-employee-shell";
 
 import {LATEST_RELEASE} from "../../lib/release-notes";
@@ -93,6 +96,9 @@ export default function VivoShell({
   avatarVersion,
   userId,
   operatorRole,
+  adaptiveNavigation=false,
+  planContext=null,
+  screeningActive=false,
 }: {
   children: ReactNode;
   announcements?: ReactNode;
@@ -116,6 +122,12 @@ export default function VivoShell({
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
+  /** Server flag GARCILOGA_ADAPTIVE_NAV. Off by default: menu stays exactly as today. */
+  adaptiveNavigation?:boolean;
+  /** Server-read (RLS) plan context for the selected organization; null = keep legacy rights. */
+  planContext?:PlanLayoutServerContext|null;
+  /** Verified Screening entitlement and release flag; navigation is only presentation. */
+  screeningActive?:boolean;
 }) {
   const path = usePathname();
   const {locale}=useLanguage();
@@ -244,12 +256,31 @@ export default function VivoShell({
     league:Boolean(academyLinks.league),ecosystem:Boolean(academyLinks.ecosystem),
     roleTraining:roleTrainingActive,prisma:prismaActive,
     prismaExperience:prismaExperienceActive,prismaAcademy:prismaAcademyActive,
-    advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,locale
+    advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,screening:screeningActive,locale
   };
   const workspaces=availableWorkspaces(config);
   const currentSpace=permittedWorkspace(preferredSpace,workspaces);
-  const groups=navigationForWorkspace(config,currentSpace);
-  const searchGroups=workspaces.flatMap(space=>navigationForWorkspace(config,space.id)
+  // Adaptive layout only reorders/filters destinations the server already authorized.
+  // planContext is read server-side with RLS; legacy plans never lose destinations, only reorder.
+  const layoutCtx:LayoutContext={
+    session:'resolved',organizationId:org?.organization_id??null,
+    // Context only applies to the organization it was read for; any other org keeps legacy rights.
+    ...(planContext&&org?.organization_id===selected?{plan:planContext.plan,contract:planContext.contract,entitlements:planContext.entitlements,seats:planContext.seats}
+      :{plan:null,contract:'verified' as const,entitlements:[],seats:{purchased:0,assigned:0,userHasSeat:true}}),
+    role:org?.can_view_teams&&layoutRoleFor(role,true)==='employee'?'manager':layoutRoleFor(role,Boolean(org)),flags:{screening:screeningActive},
+    locale:locale.startsWith('en')?'en':locale.startsWith('pt')?'pt':locale.startsWith('fr')?'fr':'es-MX',
+    theme:'system',proposedPlansActive:false};
+  const adapt=(space:WorkspaceId,input:ReturnType<typeof navigationForWorkspace>)=>
+   !adaptiveNavigation||space==='platform'?input:toSuiteGroups(composeLayout(input,layoutCtx));
+  // Mobile tabs keep their fixed positions; the composer may only drop a tab, never add one.
+  const adaptTabs=adaptiveNavigation&&currentSpace!=='platform'?<T extends {href:string;label:string}>(tabs:T[])=>{
+   const kept=new Set(orderHomeLinks(tabs,layoutCtx).map(t=>t.href));
+   return tabs.filter(t=>t.href.startsWith('/inicio')||kept.has(t.href));
+  }:undefined;
+  // Same composed layout feeds the Inicio shortcuts and breadcrumbs (never the platform workspace).
+  const adaptiveLayout=adaptiveNavigation&&currentSpace!=='platform'?composeLayout(navigationForWorkspace(config,currentSpace),layoutCtx):null;
+  const groups=adapt(currentSpace,navigationForWorkspace(config,currentSpace));
+  const searchGroups=workspaces.flatMap(space=>adapt(space.id,navigationForWorkspace(config,space.id))
     .map(g=>({title:space.id.toUpperCase()+' · '+g.title,items:g.items})));
   const switchSpace=(space:WorkspaceId)=>{
     if(!workspaces.some(option=>option.id===space))return;
@@ -403,9 +434,10 @@ export default function VivoShell({
       <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
         <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         <div className="vivo-announcement-region">{announcements}</div>
+        {adaptiveLayout&&<AdaptiveContextBar layout={adaptiveLayout} path={path}/>}
         <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
       </div>
-      <MobileTabs mobileCenterEnabled={mobileCenterEnabled} workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={workspaces.some(w=>w.id==='platform')} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
+      <MobileTabs mobileCenterEnabled={mobileCenterEnabled} workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={workspaces.some(w=>w.id==='platform')} adaptTabs={adaptTabs} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
     </div>
   );
 }

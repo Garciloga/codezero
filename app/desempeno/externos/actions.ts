@@ -66,24 +66,30 @@ const CLAIM_REASON: Record<string, string> = {
   evaluated_exceed_licensed_seats: "Las personas evaluadas superan las licencias del contrato.",
   yearly_allowance_used: "Ya usaste los ciclos 360° incluidos este año.",
 };
-export type ClaimResult = { included: true; alreadyClaimed: boolean; remaining?: number } |
-  { included: false; reason: string; quote?: { packageName: string; priceCents: number } };
+export type ClaimResult = { included: true; alreadyClaimed: boolean; source: "plan" | "purchased_credit"; evaluated?: number; remaining?: number; packageKey?: string } |
+  { included: false; reason: string; evaluated?: number; quote?: { packageName: string; priceCents: number } };
 
-// Never charges: claims an included cycle or returns the group package quote to contract separately.
-export async function claimIncluded360Cycle(cycleId: string, evaluated: number): Promise<Result<ClaimResult>> {
+// Never charges. The number of evaluated people comes from the real roster in the database
+// (active members with performance_reviews); the plan allowance is used first, then a purchased credit.
+export async function claimIncluded360Cycle(cycleId: string): Promise<Result<ClaimResult>> {
   if (!externalFeedbackEnabled()) return { ok: false, error: "Función no habilitada" };
-  if (!UUID.test(cycleId ?? "") || !Number.isInteger(evaluated)) return { ok: false, error: "Revisa el número de personas evaluadas." };
-  if (evaluated < 12) return { ok: false, error: "Un ciclo 360° requiere al menos 12 personas evaluadas." };
+  if (!UUID.test(cycleId ?? "")) return { ok: false, error: "Ciclo inválido" };
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.rpc("perf_360_claim_included_cycle", { p_cycle: cycleId, p_evaluated: evaluated });
-  if (error) return fail(error);
-  const r = data as { included: boolean; reason?: string; remaining?: number };
-  if (r.included) { revalidatePath("/desempeno/externos"); return { ok: true, data: { included: true, alreadyClaimed: r.reason === "already_claimed", remaining: r.remaining } }; }
+  const { data, error } = await supabase.rpc("perf_360_claim_included_cycle", { p_cycle: cycleId, p_evaluated: null });
+  if (error) {
+    if (error.message?.includes("360_GROUP_MIN_12")) return { ok: false, error: "Un ciclo 360° requiere al menos 12 personas evaluadas." };
+    return fail(error);
+  }
+  const r = data as { included: boolean; reason?: string; remaining?: number; evaluated?: number; source?: "plan" | "purchased_credit"; package?: string };
+  if (r.included) {
+    revalidatePath("/desempeno/externos");
+    return { ok: true, data: { included: true, alreadyClaimed: r.reason === "already_claimed", source: r.source ?? "plan", evaluated: r.evaluated, remaining: r.remaining, packageKey: r.package } };
+  }
   let quote: { packageName: string; priceCents: number } | undefined;
-  if (evaluated <= 100 && r.reason !== "not_360") {
+  if (r.evaluated && r.evaluated >= 12 && r.evaluated <= 100 && r.reason !== "not_360") {
     const { quote360GroupCycle } = await import("../../../lib/commercial-360-cycle-proposal.mjs");
-    const q = quote360GroupCycle(evaluated, "self_service");
+    const q = quote360GroupCycle(r.evaluated, "self_service");
     quote = { packageName: q.packageName, priceCents: q.priceCents };
   }
-  return { ok: true, data: { included: false, reason: CLAIM_REASON[r.reason ?? ""] ?? "No incluido en tu plan.", quote } };
+  return { ok: true, data: { included: false, evaluated: r.evaluated, reason: CLAIM_REASON[r.reason ?? ""] ?? "No incluido en tu plan.", quote } };
 }

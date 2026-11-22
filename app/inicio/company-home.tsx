@@ -3,6 +3,19 @@ import LocalizedContent from '../components/localization/server';
 import EnterpriseHomePersonalizer from '../components/enterprise-home-personalizer';
 import {progressByGroup, returnSummary} from '../../lib/home-dashboard';
 import type {TeamPerson} from './manager-home';
+import {getServerUser, createServerSupabase} from '../../lib/supabase-server';
+import {readPlanLayoutContext} from '../../lib/plan-layout-server';
+import {orderHomeLinks, layoutRoleFor} from '../../lib/plan-layout-composer';
+
+export type HomeQuickLink = {href: string; label: string; hint: string};
+/** Accesos rápidos de empresa. Con GARCILOGA_ADAPTIVE_NAV=1 la página los ordena/filtra por plan y rol. */
+export const companyQuickLinks = (base: string): HomeQuickLink[] => [
+  {href: base + '/people', label: 'Personas', hint: 'Directorio y avance individual'},
+  {href: base + '/skills', label: 'Fortalezas y áreas de mejora', hint: 'Competencias del equipo'},
+  {href: base + '/organization', label: 'Inteligencia empresarial', hint: 'Fortalezas verificadas, desarrollo y evidencia'},
+  {href: base + '/modules', label: 'Módulos', hint: 'Lo que incluye su plan'},
+  {href: base + '/permissions', label: 'Puestos y permisos', hint: 'Quién ve y asigna qué'},
+];
 
 export type CompanyHomeData = {
   greeting: string;
@@ -22,7 +35,7 @@ function dateLabel(iso: string | null) {
   return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat('es-MX', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City'}).format(d);
 }
 
-export default function CompanyHome({data,evidence,management,unavailable=false,translate=(s:string)=>s}: {data: CompanyHomeData;evidence?:React.ReactNode;management?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string}) {
+export default function CompanyHome({data,evidence,management,unavailable=false,translate=(s:string)=>s,quickLinks}: {data: CompanyHomeData;evidence?:React.ReactNode;management?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string;quickLinks?:HomeQuickLink[]}) {
   if(unavailable)return <LocalizedContent><section className="inicio-hero"><h1>Empresa</h1><p>No pudimos cargar todas las métricas de la empresa.</p></section>{evidence}</LocalizedContent>;
   const report = returnSummary(data.people.map(p=>({...p,competencies:p.competencies.map(c=>({...c,name:translate(c.name)}))})));
   const groups = progressByGroup(data.people);
@@ -95,11 +108,7 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
         <section className="inicio-card gx-enterprise-quick-links" aria-labelledby="atajos-title">
           <h2 id="atajos-title">Accesos rápidos</h2>
           <ul className="inicio-list">
-            <li><Link prefetch={false} className="inicio-stack" href={data.base + '/people'}><span style={{fontWeight: 600}}>Personas</span><small>Directorio y avance individual</small></Link></li>
-            <li><Link prefetch={false} className="inicio-stack" href={data.base + '/skills'}><span style={{fontWeight: 600}}>Fortalezas y áreas de mejora</span><small>Competencias del equipo</small></Link></li>
-            <li><Link prefetch={false} className="inicio-stack" href={data.base + '/organization'}><span style={{fontWeight: 600}}>Inteligencia empresarial</span><small>Fortalezas verificadas, desarrollo y evidencia</small></Link></li>
-            <li><Link prefetch={false} className="inicio-stack" href={data.base + '/modules'}><span style={{fontWeight: 600}}>Módulos</span><small>Lo que incluye su plan</small></Link></li>
-            <li><Link prefetch={false} className="inicio-stack" href={data.base + '/permissions'}><span style={{fontWeight: 600}}>Puestos y permisos</span><small>Quién ve y asigna qué</small></Link></li>
+            {process.env.GARCILOGA_ADAPTIVE_NAV === '1' && !quickLinks ? <AdaptiveQuickLinks base={data.base}/> : <QuickLinkItems links={quickLinks ?? companyQuickLinks(data.base)}/>}
           </ul>
         </section>
       </div>
@@ -137,3 +146,24 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
   );
 }
 
+
+function QuickLinkItems({links}: {links: HomeQuickLink[]}) {
+  return <>{links.map(link => <li key={link.href}><Link prefetch={false} className="inicio-stack" href={link.href}><span style={{fontWeight: 600}}>{link.label}</span><small>{link.hint}</small></Link></li>)}</>;
+}
+
+/** Only with GARCILOGA_ADAPTIVE_NAV=1: same plan/role rules as the menu, read with the user's RLS session. */
+async function AdaptiveQuickLinks({base}: {base: string}) {
+  const links = companyQuickLinks(base);
+  const orgId = base.match(/^\/teams\/([0-9a-f-]{36})$/i)?.[1] ?? null;
+  const user = orgId ? (await getServerUser()).data.user : null;
+  if (!orgId || !user) return <QuickLinkItems links={links}/>;
+  const supabase = await createServerSupabase();
+  const [planContext, membership] = await Promise.all([
+    readPlanLayoutContext(supabase, orgId, user.id),
+    supabase.from('organization_memberships').select('role').eq('organization_id', orgId).eq('user_id', user.id).eq('active', true).maybeSingle(),
+  ]);
+  if (!planContext) return <QuickLinkItems links={links}/>;
+  // An unreadable membership is treated as employee: links can only be narrowed, never widened.
+  const role = layoutRoleFor(membership.error ? null : membership.data?.role, true);
+  return <QuickLinkItems links={orderHomeLinks(links, {session: 'resolved', organizationId: orgId, ...planContext, role, flags: {}, locale: 'es-MX', theme: 'system', proposedPlansActive: false})}/>;
+}

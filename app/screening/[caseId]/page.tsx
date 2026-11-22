@@ -57,6 +57,20 @@ export default async function ScreeningCasePage({ params }: { params: Promise<{ 
       )}
       {c.redacted_at && <p className={s.callout} role="status">{t("Los datos personales y las evidencias de este caso fueron suprimidos.")}</p>}
 
+      {c.consent_state === "granted" && !c.redacted_at && (
+        <section className={s.panel} aria-labelledby="screening-official-sources">
+          <h2 id="screening-official-sources">{t("Fuentes oficiales de consulta")}</h2>
+          <p className={s.muted}>{t("Abre estos sitios oficiales y documenta manualmente la fuente y la evidencia autorizada. Garciloga no consulta ni verifica datos automáticamente. Nunca compartas credenciales de autoridades.")}</p>
+          <nav className={s.rowActions} aria-label={t("Fuentes oficiales de consulta")}>
+            <a className={s.link} href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t("Consultar CURP")}</a>
+            <a className={s.link} href="https://serviciosdigitales.imss.gob.mx/semanascotizadas-web/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t("Semanas cotizadas IMSS")}</a>
+            <a className={s.link} href="https://siurp.sep.gob.mx/mvc/cedulaElectronica" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t("Cédula profesional SEP")}</a>
+            <a className={s.link} href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t("Google Maps (búsqueda manual)")}</a>
+          </nav>
+          <p className={s.muted}>{t("La dirección debe ser proporcionada voluntariamente; visualizarla en un mapa no demuestra residencia ni confiabilidad. La constancia de antecedentes penales no es una comprobación general: exige fundamento legal específico.")}</p>
+        </section>
+      )}
+
       <section className={s.panel}>
         <h2>{t("Controles")}</h2>
         <ul className={s.list}>
