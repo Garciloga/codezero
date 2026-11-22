@@ -260,7 +260,7 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
           </button>
         </form>
         {!authenticated&&<p className={styles.login}><a className={styles.loginLink} href={loginHref}>Inicia sesión para preguntar</a> Nara responde a cuentas de Garciloga.</p>}
-        <p className={styles.privacyLine} data-nara-disclosure><ShieldCheck size={15} aria-hidden="true"/> Nara es un asistente automático. Solo responde con contenido público verificado; no ve información de tu cuenta.</p>
+        <p className={styles.privacyLine} data-nara-disclosure><ShieldCheck size={15} aria-hidden="true"/> Nara es un asistente automático de Garciloga y responde con páginas públicas verificadas; no ve información de tu cuenta.</p>
       </div>
 
       <aside className={styles.sourcesPanel} aria-label="Guías y recursos de soporte">
