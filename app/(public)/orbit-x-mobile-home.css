@@ -58,7 +58,7 @@
   }
   html[data-design="vivo"] .g26-mobile-hero-halo{
     position:absolute;right:-90px;top:50px;width:225px;height:255px;
-    border-radius:42%;transform:rotate(-24deg);
+    border-radius:42%;transform:none;
     background:linear-gradient(155deg,rgba(140,255,208,.6),rgba(9,125,89,.23));
     box-shadow:0 0 65px rgba(83,222,166,.22);
   }
@@ -72,7 +72,7 @@
     display:flex;align-items:flex-end;gap:5px;
     padding:10px 8px;border:1px solid rgba(255,255,255,.55);
     border-radius:12px;background:rgba(205,255,229,.18);
-    color:#d8ffe9;transform:rotate(8deg);
+    color:#d8ffe9;transform:none;
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   }
   html[data-design="vivo"] .g26-mobile-data-card i{

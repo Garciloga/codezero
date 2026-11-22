@@ -229,10 +229,10 @@ html[data-design="vivo"] .vivo-content .published-course-card:nth-child(3n+3) .g
 html[data-design="vivo"] .vivo-content .garciloga-course-art:before,
 html[data-design="vivo"] .vivo-content .garciloga-course-art:after {
   content:"";position:absolute;border:2px solid currentColor;opacity:.12;border-radius:12px;
-  width:120px;height:80px;transform:rotate(-14deg) translate(-65px,-20px);
+  width:120px;height:80px;transform:translate(-65px,-20px);
 }
 html[data-design="vivo"] .vivo-content .garciloga-course-art:after {
-  transform:rotate(12deg) translate(74px,20px);width:92px;height:115px;
+  transform:translate(74px,20px);width:92px;height:115px;
 }
 html[data-design="vivo"] .vivo-content .garciloga-course-art svg {
   position:relative;z-index:1;width:68px;height:68px;

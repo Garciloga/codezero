@@ -9,8 +9,8 @@
   to   { transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes g26-aurora-drift {
-  0%,100% { transform: translate3d(0, 0, 0) rotate(-3deg) scale(.98); }
-  50%     { transform: translate3d(-16px, 9px, 0) rotate(2deg) scale(1.07); }
+  0%,100% { transform: translate3d(0, 0, 0) scale(.98); }
+  50%     { transform: translate3d(-16px, 9px, 0) scale(1.02); }
 }
 @keyframes g26-icon-float {
   0%,100% { transform: translate3d(0, 0, 0); }

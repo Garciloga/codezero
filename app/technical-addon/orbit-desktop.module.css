@@ -38,7 +38,7 @@
  .halo{
    position:absolute;inset:14% 4% 0;
    background:radial-gradient(ellipse at 50% 72%,color-mix(in srgb,var(--vivo-primary) 18%,transparent),transparent 62%);
-   transform:rotate(-10deg);
+   transform:none;
  }
  .visualGrid{
    position:absolute;inset:0;opacity:.35;
@@ -75,9 +75,9 @@
    border:1px solid color-mix(in srgb,var(--vivo-primary) 55%,transparent);
    box-shadow:0 9px 27px -14px color-mix(in srgb,var(--vivo-primary) 60%,transparent);
  }
- .cloudBadge{right:2%;top:5%;transform:rotate(6deg)}
- .databaseBadge{left:1%;bottom:8%;transform:rotate(-6deg)}
- .workflowBadge{right:1%;bottom:5%;transform:rotate(6deg)}
+ .cloudBadge{right:2%;top:5%;transform:none}
+ .databaseBadge{left:1%;bottom:8%;transform:none}
+ .workflowBadge{right:1%;bottom:5%;transform:none}
  .access{
    display:flex;gap:22px;align-items:center;
    padding:25px 27px;

@@ -5,7 +5,7 @@
 .surface h1{font-size:clamp(2rem,4.6vw,3.7rem);max-width:22ch;margin:12px 0}
 .surface h2{font-size:clamp(1.2rem,2vw,1.7rem);margin:0 0 12px}
 .hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,4vw,48px);border:1px solid var(--orbit-border);border-radius:12px;background:radial-gradient(ellipse at 100% 20%,color-mix(in srgb,var(--orbit-accent) 16%,transparent),transparent 60%),var(--orbit-paper)}
-.hero::after{content:'';position:absolute;z-index:-1;width:280px;height:280px;right:-90px;top:-120px;border:1px solid color-mix(in srgb,var(--orbit-accent) 35%,transparent);border-radius:50%;box-shadow:0 0 0 42px color-mix(in srgb,var(--orbit-accent) 5%,transparent),0 0 0 84px color-mix(in srgb,var(--orbit-accent) 3%,transparent);transform:rotate(-25deg)}
+.hero::after{content:'';position:absolute;z-index:-1;width:280px;height:280px;right:-90px;top:-120px;border:1px solid color-mix(in srgb,var(--orbit-accent) 35%,transparent);border-radius:50%;box-shadow:0 0 0 42px color-mix(in srgb,var(--orbit-accent) 5%,transparent),0 0 0 84px color-mix(in srgb,var(--orbit-accent) 3%,transparent);transform:none}
 .eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--vivo-muted)}
 .muted{color:var(--user-muted,var(--vivo-muted));line-height:1.65}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}

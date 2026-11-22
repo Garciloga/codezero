@@ -96,9 +96,9 @@ html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page::before {
    "backwards" applies the entrance pose before motion but releases the final
    transform afterward, so hover and keyboard-focus feedback can take over. */
 @keyframes garciloga-g-arrive {
-  0% {opacity:0;transform:translateY(8px) rotate(-8deg) scale(.88);}
-  65% {opacity:1;transform:translateY(-2px) rotate(2deg) scale(1.045);}
-  100% {opacity:1;transform:translateY(0) rotate(0) scale(1);}
+  0% {opacity:0;transform:translateY(8px) scale(.88);}
+  65% {opacity:1;transform:translateY(-2px) scale(1);}
+  100% {opacity:1;transform:translateY(0) scale(1);}
 }
 @keyframes garciloga-word-arrive {
   0% {opacity:0;transform:translateX(7px);}
@@ -119,14 +119,14 @@ html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > path {
 @media (hover:hover) and (pointer:fine) {
   html[data-design="vivo"] :is(.vivo-logo,.public-brand):hover .brand-logo > svg,
   html[data-design="vivo"] .vivo-logo:hover .vivo-compact-mark .brand-mark {
-    transform:translateY(-2px) rotate(-5deg) scale(1.05);
+    transform:translateY(-1px) scale(1.02);
     filter:drop-shadow(0 4px 7px rgba(69,217,155,.32));
   }
 }
 /* Keyboard users receive the same visual affordance without an endless pulse. */
 html[data-design="vivo"] :is(.vivo-logo,.public-brand):focus-visible .brand-logo > svg,
 html[data-design="vivo"] .vivo-logo:focus-visible .vivo-compact-mark .brand-mark {
-  transform:translateY(-2px) rotate(-5deg) scale(1.05);
+  transform:translateY(-1px) scale(1.02);
   filter:drop-shadow(0 4px 7px rgba(69,217,155,.32));
 }
 @media (prefers-reduced-motion:reduce) {
