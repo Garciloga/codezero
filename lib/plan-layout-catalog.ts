@@ -35,7 +35,7 @@ export type ProposedPlan = {
   /** Orden propuesto del menú operativo y del Inicio. */
   order: readonly ModuleKey[];
   homeVariant: 'basic' | 'operational' | 'development' | 'center360' | 'learner';
-  /** Aprobado comercialmente por el propietario; el cobro sigue cerrado hasta certificación y precios en Stripe. */
+  /** El propietario aprobó la propuesta de precios; los cobros siguen deshabilitados hasta completar las pruebas y la configuración de Stripe. */
   status: 'approved_pending_certification'; authorizedForCharge: false;
   approval: typeof APPROVAL;
 };
