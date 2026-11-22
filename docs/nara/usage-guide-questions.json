@@ -674,6 +674,10 @@
       "guide": "retroalimentacion-externa"
     },
     {
+      "question": "¿Dónde consulto CURP, IMSS, cédula profesional y Maps para un screening?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
       "question": "¿Cómo hago una verificación de antecedentes a un candidato?",
       "guide": "verificacion-de-antecedentes"
     },
