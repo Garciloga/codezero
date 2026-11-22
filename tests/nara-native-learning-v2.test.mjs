@@ -499,3 +499,39 @@ test('program questions answer with the page lead, not a navigation label',()=>{
    assert.equal(answer.answer,'Temario consultable · Proyectos Project Manager\nPlanear alcance, cronograma, riesgos y rescate de iniciativas en riesgo.',question);
  }
 });
+
+test('Talent guarantee question answers from /garciloga-talent, not the guide that quotes the question',()=>{
+ // The empresas guide FAQ repeats the question verbatim ("¿Garciloga Talent
+ // garantiza contrataciones? No. ..."), so without routing it outranks the
+ // canonical page (27.245 vs 22.725 in simulation on the real corpus).
+ const talent={url:G+'/garciloga-talent',title:'Garciloga Talent · Garciloga',
+  text:precision.find(p=>p.url===G+'/garciloga-talent').text+'\n'+
+   'Las recomendaciones son revisadas por personas. Garciloga Talent no garantiza contrataciones ni retención y trata los datos de candidatos con consentimiento.'};
+ const guide={url:G+'/guias/garciloga-talent-empresas',title:'Qué es Garciloga Talent para empresas · Garciloga',
+  text:'GUÍA DE USO Qué es Garciloga Talent para empresas\nTodas las guías Búsqueda especializada, evaluaciones y talento conectados con la formación por puesto.\nPreguntas frecuentes\n¿Qué es Garciloga Talent? Es una oferta de búsqueda especializada, assessment, scorecards e inteligencia de talento conectados con la formación por puesto.\n¿Cómo contrato Garciloga Talent para mi empresa? En la página de Garciloga Talent pulsa «Solicitar Talent empresarial» o revisa los «Planes de Talent». También puedes hablar con el equipo de Garciloga Talent.\n¿Qué es HeadHunting On Demand? Además de Talent empresarial recurrente, puedes contratar HeadHunting por éxito o evaluaciones por uso con consentimiento individual.\n¿Garciloga Talent garantiza contrataciones? No. Garciloga Talent no garantiza contrataciones ni retención; las recomendaciones son revisadas por personas y se evalúa con criterios visibles.\nCómo empezar\nAbre la página de Garciloga Talent.\nPulsa «Solicitar Talent empresarial» o consulta los planes.\nHabla con el equipo de Garciloga Talent para definir el alcance.'};
+ const corpus=precision.map(p=>p.url===G+'/garciloga-talent'?talent:p).concat(guide);
+ const answer=siteAnswerTrained(corpus,'¿Garciloga Talent garantiza contrataciones?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,G+'/garciloga-talent');
+ assert.match(answer.answer,/no garantiza/);
+ assert.ok(answer.answer.split('\n').every(line=>corpus.some(page=>page.text.split('\n').includes(line))));
+ assert.equal(preferredPublicSource('¿Garciloga Talent garantiza contrataciones?'),G+'/garciloga-talent');
+});
+
+test('support contact question answers from /contact, not the guide that quotes the question',()=>{
+ // The contactar-soporte guide FAQ repeats the question verbatim and adds
+ // title/slug/head plus procedural bonuses (33.630 vs 20.264 in simulation).
+ const contact={url:G+'/contact',title:'Contacto · Garciloga',
+  text:'CONTACTO Contacta a Garciloga\nNuestro equipo puede atenderte por correo, WhatsApp Business o mediante un ticket de soporte.\nInicio\nCorreo electrónico\nsoporte@garciloga.com\nEnviar correo\nWhatsApp Business\nEscríbenos por WhatsApp para consultas sobre Garciloga.\nAbrir WhatsApp\nTicket de soporte\nReporta incidencias o solicita ayuda y consulta el seguimiento de tu caso.\nCrear ticket\nSíguenos en redes sociales\nConoce nuestros contenidos, novedades y recursos de desarrollo profesional.\nPara crear y consultar tickets necesitas iniciar sesión en Garciloga. Incluye el apartado afectado, tu versión de la app y los pasos para reproducir el problema; evita enviar contraseñas o datos de pago.'};
+ const guide={url:G+'/guias/contactar-soporte',title:'Cómo contactar a soporte · Garciloga',
+  text:'GUÍA DE USO Cómo contactar a soporte\nTodas las guías Qué hacer cuando Nara no encuentra la respuesta.\nPreguntas frecuentes\n¿Cómo contacto a soporte? Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema.\n¿Cómo hablo con una persona o necesito hablar con alguien? Crea un ticket en Soporte. Para políticas de tu empresa (saldos, aprobadores, horarios) contacta a Recursos Humanos de tu empresa.\n¿Cómo abro o levanto un ticket? Abre Soporte y crea un ticket describiendo el problema.\n¿Dónde veo el estado de mi ticket? En «Mis tickets», dentro del Centro de ayuda o desde tu Perfil.\nOpciones\nAbre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema.\nPara dudas sobre políticas de tu empresa (saldos de vacaciones, aprobadores, horarios), contacta a Recursos Humanos de tu empresa: Garciloga no define esas reglas.'};
+ const help={url:G+'/help',title:'Centro de ayuda · Garciloga',
+  text:'¿Cómo contacto a soporte? Usa el Centro de ayuda de Garciloga y los canales que muestra. Si necesitas atención sobre tu cuenta, abre un ticket; puede requerir iniciar sesión. Para privacidad utiliza el contacto publicado y evita compartir credenciales.'};
+ const corpus=[...precision,contact,guide,help];
+ const answer=siteAnswerTrained(corpus,'¿Cómo contacto a soporte?');
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.sources[0].url,G+'/contact');
+ assert.match(answer.answer,/correo, WhatsApp Business/);
+ assert.ok(answer.answer.split('\n').every(line=>corpus.some(page=>page.text.split('\n').includes(line))));
+ assert.equal(preferredPublicSource('¿Cómo contacto a soporte?'),G+'/contact');
+});
