@@ -20,7 +20,7 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
   const overview = await signaturesOverview(actor);
   const org = encodeURIComponent(ctx.organizationId);
   // Solo contamos solicitudes ya autorizadas para este actor; no ampliamos alcance ni permisos.
-  const visibleRows = "error" in overview ? [] : overview.canManage ? overview.team : overview.mine;
+  const visibleRows = "error" in overview ? [] : overview.canManage ? [...overview.mine, ...overview.team] : overview.mine;
   const pendingCount = visibleRows.filter(r => r.status === "PENDING" && !r.overdue).length;
   const doneCount = visibleRows.filter(r => r.status === "COMPLETED").length;
   const overdueCount = visibleRows.filter(r => r.status === "PENDING" && r.overdue).length;
