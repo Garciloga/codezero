@@ -367,6 +367,50 @@ test('plan-06: naming the add-on "Programación esencial" lets the no-published-
    .every(line=>corpus.some(page=>page.text.split('\n').includes(line))));
 });
 
+test('plan-06: the copy line inside <main> lets the case pass against the real extracted /pricing text',()=>{
+ // Real extraction of /pricing (extractPage on the live HTML, hash cf3317080d):
+ // 1,829 chars, 0 "esencial" — the comparison table lives in hidden segment
+ // S:2 outside <main> and the extractor never sees it. The P0 line is a <p>
+ // in the intro (inside <main>), so it IS in the extracted text.
+ const extracted='Empieza gratis. Paga cuando quieras avanzar.\n'+
+  'Compara los planes y sus límites. Los importes se muestran en MXN; revisa el precio final, impuestos y condiciones antes de confirmar el pago. Consulta los plazos de cancelación aplicables.\n'+
+  'Pago mensual o anual\n'+
+  'El plan anual sigue vigente. Consulta el importe anual de Starter o Pro en su tarjeta; los límites de uso continúan siendo mensuales. Revisa impuestos y condiciones antes de confirmar.\n'+
+  'Consultar Próximamente\nEquipos y empresas\n'+
+  'Organigrama, puestos y visibilidad de avance, competencias, fortalezas y áreas de mejora según el alcance de cada persona.\n'+
+  'Contrata Starter o Pro por persona, con un mínimo de 5 usuarios: tu cuenta y cuatro seats adicionales. Al confirmarse el pago se crea tu organización. Debes asignar roles y configurar permisos de visibilidad.\n'+
+  'Para empresas Contratar por seats Propuesta Enterprise\n'+
+  'Solicitudes disponibles Mentoría de puestos y procesos\n'+
+  '$ 699 MXN por 45 minutos para trabajar decisiones, procesos y desarrollo en tu puesto. Sesiones sujetas a disponibilidad y confirmación; no se cobra por abrir una solicitud.\n'+
+  'Consultar disponibilidad\nElige formación individual o para tu equipo\n'+
+  'Revisa los nueve programas por puesto, sus actividades y los límites de cada plan. Descargar Android no tiene costo y no sustituye una suscripción. Las funciones de Próximamente no se incluyen como prestaciones activas.\n'+
+  'Comparar programas Descargar Android\nSobre los pagos\n'+
+  '¿Qué pasa si cancelo? Consulta el procedimiento y los plazos de cancelación en Cancelaciones y reembolsos . El acceso al periodo ya pagado se respeta conforme a las condiciones aplicables.\n'+
+  '¿Hay reembolsos? Consulta las condiciones y los casos que se revisan en Cancelaciones y reembolsos .\n'+
+  '¿Dónde puedo revisar un cobro? Consulta el contacto de facturación en Cancelaciones y reembolsos .';
+ const line='Programación esencial (complemento técnico, acceso actual): incluido en los 15 niveles.';
+ const guide={url:G+'/guias/complemento-tecnico',title:'Qué es el complemento técnico de programación · Garciloga',
+  text:'Qué es el complemento técnico de programación\nEl complemento técnico de programación da acceso a los niveles 1 a 15 y a las integraciones.'};
+ const question='¿Cuánto cuesta el complemento de Programación esencial?';
+ // Without the line: the ranking vetoes (esenci df=0) and the fallback rescues
+ // from the guide — the live failure (wrong_source).
+ const without={url:G+'/pricing',title:'Precios · Garciloga',text:extracted};
+ const rescued=siteAnswerTrained([...precision,without,guide],question);
+ assert.equal(rescued.status,'grounded_excerpt');
+ assert.equal(rescued.answerMode,'no_published_price');
+ assert.equal(rescued.sources[0].url,G+'/guias/complemento-tecnico');
+ // With the line: /pricing answers directly in no_published_price mode.
+ const withLine={url:G+'/pricing',title:'Precios · Garciloga',text:extracted+'\n'+line};
+ const answer=siteAnswerTrained([...precision,withLine,guide],question);
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.equal(answer.answerMode,'no_published_price');
+ assert.ok(answer.answer.startsWith(NO_PUBLISHED_PRICE+'\n'));
+ assert.equal(answer.sources[0].url,G+'/pricing');
+ assert.doesNotMatch(answer.answer,/\$\s?\d/);
+ assert.ok(answer.answer.split('\n').filter(l=>l!==NO_PUBLISHED_PRICE)
+   .every(l=>withLine.text.split('\n').includes(l)));
+});
+
 test('fallback anchor is dropped when its rarest term is absent from the corpus',()=>{
  // "esencial" exists nowhere in this corpus: the ranking vetoes, and the
  // fallback must still rescue the question from the titled guide instead
