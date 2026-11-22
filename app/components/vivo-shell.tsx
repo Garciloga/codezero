@@ -126,7 +126,7 @@ export default function VivoShell({
   adaptiveNavigation?:boolean;
   /** Server-read (RLS) plan context for the selected organization; null = keep legacy rights. */
   planContext?:PlanLayoutServerContext|null;
-  /** Server flag GARCILOGA_SCREENING_BACKGROUND; the composer still needs an authorized /screening link. */
+  /** Verified Screening entitlement and release flag; navigation is only presentation. */
   screeningActive?:boolean;
 }) {
   const path = usePathname();
@@ -256,7 +256,7 @@ export default function VivoShell({
     league:Boolean(academyLinks.league),ecosystem:Boolean(academyLinks.ecosystem),
     roleTraining:roleTrainingActive,prisma:prismaActive,
     prismaExperience:prismaExperienceActive,prismaAcademy:prismaAcademyActive,
-    advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,locale
+    advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,screening:screeningActive,locale
   };
   const workspaces=availableWorkspaces(config);
   const currentSpace=permittedWorkspace(preferredSpace,workspaces);
