@@ -131,7 +131,8 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo firmo un documento que me mandó mi empresa?',a:'Abre Documentos, entra a «Firmas y acuses», abre el documento, léelo y pulsa «Firmar documento». Acepta la declaración y confirma.'},
    {q:'¿Cómo doy acuse de recibo?',a:'En Documentos › «Firmas y acuses», abre el documento y pulsa «Confirmar recibo».'},
    {q:'¿Dónde veo los documentos que me piden firmar?',a:'En Documentos, en la sección «Firmas y acuses», dentro de «Mis pendientes» están los documentos por firmar.'},
-   {q:'¿Qué hago si no tengo documentos pendientes?',a:'Si ves «No tienes firmas ni acuses pendientes», no hay nada que firmar. Tu equipo te avisará cuando pida uno nuevo.'}
+   {q:'¿Qué hago si no tengo documentos pendientes?',a:'Si ves «No tienes firmas ni acuses pendientes», no hay nada que firmar. Tu equipo te avisará cuando pida uno nuevo.'},
+   {q:'¿Qué significan los indicadores de Firmas y acuses?',a:'En «Firmas y acuses» verás Pendientes, Completadas y Vencidas. Si administras solicitudes, el resumen corresponde a las solicitudes de tu empresa o equipo que tienes permiso de consultar; para las demás personas corresponde a sus propios documentos.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Documentos y entra a «Firmas y acuses» o «Documentos por firmar».','Abre el documento y léelo.','Pulsa «Firmar documento» o «Confirmar recibo», acepta la declaración y confirma.']}

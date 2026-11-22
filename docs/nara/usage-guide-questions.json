@@ -668,6 +668,10 @@
     {
       "question": "¿Cómo cambio entre Mi ruta, Cursos y Prácticas en el celular?",
       "guide": "navegar-en-el-celular"
+    },
+    {
+      "question": "¿Qué significan los indicadores de Firmas y acuses?",
+      "guide": "firmar-documentos"
     }
   ],
   "mustAbstain": [
