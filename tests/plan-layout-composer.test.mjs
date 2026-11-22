@@ -262,7 +262,11 @@ test('Screening appears only with its server flag and an authorized link',()=>{
  assert.ok(!hrefs(composeLayout(AUTH,ctx({plan:'complete_360',role:'employee',flags:{screening:true}}))).includes('/screening'),'admin only');
  assert.ok(!hrefs(composeLayout(AUTH,ctx({plan:'core',role:'owner',flags:{screening:true}}))).includes('/screening'),'not in Core');
  assert.ok(!hrefs(composeLayout([{title:'x',items:[['Inicio','/inicio','']]}],ctx({plan:'complete_360',role:'owner',flags:{screening:true}}))).includes('/screening'),'never added');
- assert.match(src('app/layout.tsx'),/screeningActive=\{process\.env\.GARCILOGA_SCREENING_BACKGROUND==='1'\}/);
+  const serverLayout=src('app/layout.tsx');
+  assert.match(serverLayout,/screeningEnabled\(\) && selectedPerfOrg/,'release flag is required');
+  assert.match(serverLayout,/p_entitlement: "screening"/,'server verifies an authorized module seat');
+  assert.match(serverLayout,/screeningActive=\{screeningActive\}/,'verified state reaches the shell');
+  assert.doesNotMatch(serverLayout,/screeningActive=\{process\.env\.GARCILOGA_SCREENING_BACKGROUND/,'flag alone cannot reveal the module');
 });
 test('Mi plan simulator is local-only: no fetch, checkout or Stripe',()=>{
  const c=src('app/teams/[organizationId]/mi-plan/proposed-quote.tsx');
