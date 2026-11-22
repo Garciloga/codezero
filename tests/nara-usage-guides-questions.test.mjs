@@ -34,6 +34,17 @@ test('every question is still answered from its expected guide (fails if one sto
  assert.deepEqual(failures,[]);
 });
 
+test('Prisma: my own point of no return stays in simulator guide; team results stay shared',()=>{
+ const own=ask('¿Dónde veo el punto de no retorno de mi simulación en Prisma?');
+ assert.equal(own.status,'grounded_excerpt');
+ assert.equal(own.sources[0]?.url,guideUrl('simulador-prisma'));
+ assert.match(own.text,/punto de no retorno/i);
+
+ const team=ask('¿Dónde veo los resultados del simulador de las personas de mi equipo?');
+ assert.equal(team.status,'grounded_excerpt');
+ assert.equal(team.sources[0]?.url,guideUrl('simulaciones-compartidas-prisma'));
+});
+
 test('out-of-scope and private questions still abstain',()=>{
  for(const q of data.mustAbstain){
   const a=ask(q);
