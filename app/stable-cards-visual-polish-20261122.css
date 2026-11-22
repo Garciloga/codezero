@@ -49,7 +49,8 @@ html[data-design="vivo"] .public-home .garciloga-3d-card {
 /* Do not move in-content cards during press or selection.
  * Their affordance is a border/shadow, not a position change. */
 html[data-design="vivo"] :is(.vivo-content,.public-site)
-  :is(.card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-dashboard-widget):active {
+  :is(.card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-dashboard-widget)
+  :not([draggable="true"]):not([data-dragging="true"]):not([data-sortable="true"]):active {
   transform:none !important;
 }
 
@@ -197,6 +198,18 @@ html[data-design="vivo"] .gx-talent-map .gx-talent-label {
     background:Canvas;
     color:CanvasText;
     border-color:CanvasText;
+    box-shadow:none;
+  }
+}
+
+/* Custom appearance and assistive contrast are never replaced by a gradient. */
+html[data-design="vivo"]:is([data-custom-palette="true"],[data-glass-effects="opaque"])
+  .vivo-content .gx-org-command.gx-talent-map {
+  background:var(--vivo-surface);
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), print {
+  html[data-design="vivo"] .vivo-content .gx-org-command.gx-talent-map {
+    background:var(--vivo-surface);
     box-shadow:none;
   }
 }
