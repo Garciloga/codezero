@@ -188,6 +188,14 @@
       "guide": "modo-sin-conexion"
     },
     {
+      "question": "¿Cómo le pregunto algo a Nara?",
+      "guide": "preguntarle-a-nara"
+    },
+    {
+      "question": "¿Cómo califico una respuesta de Nara?",
+      "guide": "preguntarle-a-nara"
+    },
+    {
       "question": "¿Cómo hablo con soporte?",
       "guide": "contactar-soporte"
     },
@@ -660,6 +668,10 @@
     {
       "question": "¿Cómo cambio entre Mi ruta, Cursos y Prácticas en el celular?",
       "guide": "navegar-en-el-celular"
+    },
+    {
+      "question": "¿Qué significan los indicadores de Firmas y acuses?",
+      "guide": "firmar-documentos"
     },
     {
       "question": "¿Cómo invito a un cliente a evaluar a un empleado?",
