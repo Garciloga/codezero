@@ -12,7 +12,9 @@ html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
   .inicio-card,.gx-mission,.orbit-panel,.published-course-card,
   .g26-certificate-card,.gx-function-card
 ) {
-  border-color:color-mix(in srgb,var(--vivo-text) 12%,var(--vivo-surface));
+  /* Preserve per-module top border accents and alert/state semantics. */
+  border-inline-color:color-mix(in srgb,var(--vivo-text) 12%,var(--vivo-surface));
+  border-bottom-color:color-mix(in srgb,var(--vivo-text) 12%,var(--vivo-surface));
   box-shadow:0 2px 5px -4px color-mix(in srgb,var(--vivo-text) 12%,transparent),
     0 14px 32px -26px color-mix(in srgb,var(--vivo-text) 26%,transparent);
 }
