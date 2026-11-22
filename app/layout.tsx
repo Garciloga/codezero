@@ -137,6 +137,7 @@ import './mobile-readable-spacing-20261111.css';
 import './mobile-redesign-a-20261118.css';
 import './mobile-layout-stability-20261120.css';
 import './crystal-clean-navigation-20261122.css';
+import './stable-cards-visual-polish-20261122.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
