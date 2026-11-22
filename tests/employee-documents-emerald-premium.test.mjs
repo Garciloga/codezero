@@ -37,6 +37,10 @@ test("employee has a direct link to an already authorized signatures page", () =
   assert.match(mine, /<div className=\{s\.heroActions\}>[\s\S]*?Firmas y acuses<\/Link>/);
   assert.match(mine, /\(ctx\.isAdmin \|\| ctx\.isLeader\) && <Link[\s\S]*?Archiveros del equipo/);
   assert.match(firmas, /await documentsPageContext\(empresa\)/);
+  assert.match(mine, /Array\.isArray\(signatures\) && <SignaturesPanel/);
+  assert.match(mine, /ownerUserId=\{ctx\.userId\}/);
+  assert.match(mine, /scope="SELF"/);
+  assert.match(mine, /rows=\{signatures\}/);
 });
 
 test("redesign leaves server access checks and existing signature controls in place", () => {
