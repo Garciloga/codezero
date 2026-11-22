@@ -57,3 +57,13 @@ test('new Mi plan strings are translated in en, pt and fr and registered as sour
  for(const s of strings)assert.ok(source.has(s),'source: '+s);
  for(const f of ['proposed-quote.tsx'])assert.match(src('app/teams/[organizationId]/mi-plan/'+f),/<LocalizedContent><section/);
 });
+
+test('Screening only appears after verifying release flag and seat entitlement',()=>{
+ const layout=src('app/layout.tsx');
+ const shell=src('app/components/vivo-shell.tsx');
+ assert.match(layout,/screeningEnabled\(\) && selectedPerfOrg/);
+ assert.match(layout,/p_entitlement: "screening"/);
+ assert.match(layout,/screeningActive=\{screeningActive\}/);
+ assert.doesNotMatch(layout,/screeningActive=\{process\.env\.GARCILOGA_SCREENING_BACKGROUND/);
+ assert.match(shell,/screening:screeningActive,locale/);
+});
