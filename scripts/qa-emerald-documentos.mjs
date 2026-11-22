@@ -44,7 +44,12 @@ for (const [name, command, args] of steps) {
   const run=spawnSync(command,args,{cwd:process.cwd(),env:{...process.env,CI:"1",NEXT_TELEMETRY_DISABLED:"1"},stdio:"inherit",shell:process.platform==="win32"});
   const ok=run.status===0;
   results.push({name,pass:ok,exitCode:run.status,seconds:Math.round((Date.now()-started)/1000)});
-  if (!ok) { console.error("FAIL: "+name); break; }
+  if (!ok) {
+    console.error("FAIL: "+name);
+    // Nara tiene una regresión independiente documentada; aun así compilamos
+    // para obtener el resultado de Next.js. El estado global permanece FAIL.
+    if (name !== "Guías y cobertura Nara") break;
+  }
 }
 const complete=results.length===steps.length&&results.every(r=>r.pass);
 const report={branch,commit,status:complete?"PASS":"FAIL",completed:results.length===steps.length,checks:results,productionUntouched:true};
