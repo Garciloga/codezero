@@ -23,6 +23,7 @@ test("responsive layout keeps signatures, folder controls and document selection
   assert.match(css, /\.check\{display:block;grid-area:check\}/);
   assert.match(css, /\.file:not\(:has\(> \.check\)\)/);
   assert.match(css, /env\(safe-area-inset-bottom/);
+  assert.match(css, /\.file:not\(:has\(> \.check\)\)\{grid-template-columns:auto minmax\(0,1fr\) auto auto\}/);
 });
 
 test("signature counters only count server-authorized rows, never a cross-tenant lookup", () => {
