@@ -214,7 +214,7 @@ export default async function TeamSection({
       : null;
   return (
     <LocalizedContent>
-      <main className="wrap">
+      <main className={section==="organization"?"wrap gx-organization-page":"wrap"}>
         <header className="gx-heading"><h1>
           {section === "people" ? (
             <>
