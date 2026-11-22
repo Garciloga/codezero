@@ -31,6 +31,17 @@ export default async function MiArchiveroPage({searchParams}: {searchParams: Pro
     </section>
     {"error" in archive
       ? <section className={s.panel} role="alert"><h2>No pudimos cargar tu archivero</h2><p className={s.muted}>Inténtalo de nuevo en unos minutos. No se muestra nada incompleto.</p></section>
-      : <ArchiveClient org={ctx.organizationId} archive={archive}/>}
+      : <>
+          {Array.isArray(signatures) && <SignaturesPanel
+            org={ctx.organizationId}
+            ownerUserId={ctx.userId}
+            ownerName={access.target.displayName}
+            rows={signatures}
+            files={[]}
+            scope="SELF"
+            empresa={ctx.organizationId}
+          />}
+          <ArchiveClient org={ctx.organizationId} archive={archive}/>
+        </>}
   </main>;
 }
