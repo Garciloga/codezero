@@ -247,11 +247,12 @@ begin
       values(u,u||'@roles.example.invalid','user','active')
       on conflict(id) do update set status='active';
   end loop;
+  -- El guard de capacidad exige contrato vigente antes de incorporar los roles.
+  update public.organization_contracts set active=true,plan_name='enterprise',valid_until=now()+interval '1 year'
+    where organization_id=orgA;
   insert into public.organization_memberships(organization_id,user_id,display_name,role,active)
   values(orgA,qaAdmin,'QA Admin temporal','admin',true),
         (orgA,qaManager,'QA Gerente temporal','manager',true);
-  update public.organization_contracts set active=true,plan_name='enterprise',valid_until=now()+interval '1 year'
-    where organization_id=orgA;
   update public.organization_memberships set active=true
     where organization_id=orgA and user_id=any(legacy_roster);
   perform public.rebuild_organization_access(orgA);
