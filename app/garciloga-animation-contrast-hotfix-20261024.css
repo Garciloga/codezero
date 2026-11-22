@@ -34,7 +34,7 @@ html[data-design="vivo"] .g-brand-motion::before {
   content:"";position:absolute;left:-8px;top:-18%;width:min(40%,120px);
   height:135%;border-radius:999px;pointer-events:none;opacity:0;
   background:radial-gradient(ellipse at center,rgba(111,255,179,.43),rgba(40,192,137,.06) 55%,transparent 70%);
-  filter:blur(10px);transition:opacity 350ms ease;z-index:-1;
+  filter:blur(10px);transition:opacity 250ms ease;z-index:-1;
 }
 @keyframes g-visibility-enter {
   0% {opacity:.66;transform:translateY(6px) scale(.98);filter:brightness(1.26);}
@@ -44,7 +44,7 @@ html[data-design="vivo"] .g-brand-motion::before {
 }
 @keyframes g-visibility-ribbon {
   0% {opacity:.35;transform:translateX(-12px) scale(.91);filter:brightness(1.55);}
-  65% {opacity:1;transform:translateX(2px) scale(1.04);}
+  65% {opacity:1;transform:translateX(2px) scale(1.02);}
   100% {opacity:1;transform:none;filter:none;}
 }
 html[data-design="vivo"] .g-brand-motion .brand-logo > svg,
@@ -52,7 +52,7 @@ html[data-design="vivo"] .g-brand-motion .brand-logo > path,
 html[data-design="vivo"] .g-brand-motion .brand-logo > svg > path,
 html[data-design="vivo"] .g-brand-motion .brand-mark {
   animation:none;
-  transition:transform 350ms cubic-bezier(.2,.75,.2,1),filter 350ms ease;
+  transition:transform 250ms cubic-bezier(.2,.75,.2,1),filter 250ms ease;
 }
 html[data-design="vivo"] .g-brand-motion[data-g-motion="play"] {
   animation:g-visibility-enter 1250ms cubic-bezier(.2,.75,.15,1) backwards;

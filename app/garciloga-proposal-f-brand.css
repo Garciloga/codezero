@@ -109,7 +109,7 @@ html[data-design="vivo"] .vivo-logo .vivo-compact-mark .brand-mark {
   transform-box:fill-box;
   transform-origin:center center;
   animation:garciloga-g-arrive 700ms cubic-bezier(.19,.82,.29,1) backwards;
-  transition:transform 260ms cubic-bezier(.2,.8,.2,1),filter 260ms ease;
+  transition:transform 250ms cubic-bezier(.2,.8,.2,1),filter 250ms ease;
   will-change:auto;
 }
 html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > path {

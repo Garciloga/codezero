@@ -36,7 +36,7 @@
 .sticky{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .progress{display:flex;align-items:center;gap:12px;margin-top:12px}
 .track{position:relative;flex:1;height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:visible}
-.fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--accent);transition:width .3s var(--ox-motion-ease,ease)}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--accent);transition:width 250ms var(--ox-motion-ease,ease)}
 .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.88rem}
 .compHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .compHead h2{margin:0}

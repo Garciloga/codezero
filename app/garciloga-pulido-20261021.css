@@ -122,7 +122,7 @@ html[data-design="vivo"] :is(.btn, button.btn):not(.secondary)::after {
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html[data-design="vivo"] :is(.btn, button.btn):not(.secondary, :disabled, [aria-disabled="true"], [style*="not-allowed"]):hover::after {
     transform: translateX(120%);
-    transition: transform 700ms var(--curva-suave);
+    transition: transform 250ms var(--curva-suave);
   }
 }
 /* Arrows inside a key lean towards where it goes. */

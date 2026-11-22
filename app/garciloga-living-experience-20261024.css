@@ -50,7 +50,7 @@ html[data-design="vivo"] .vivo-logo.g-brand-interactive .vivo-compact-mark > .br
 html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg {
   transform-box:fill-box;
   transform-origin:50% 50%;
-  transition:transform 330ms var(--g-live-ease),filter 330ms ease;
+  transition:transform 250ms var(--g-live-ease),filter 250ms ease;
 }
 html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg > path:nth-of-type(2) {
   animation:g-live-mint-reveal 900ms var(--g-live-ease) 150ms backwards;
@@ -58,7 +58,7 @@ html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .br
   transform-origin:center;
 }
 html[data-design="vivo"] .vivo-logo.g-brand-interactive .vivo-compact-mark > .brand-mark {
-  transition:transform 330ms var(--g-live-ease),filter 330ms ease;
+  transition:transform 250ms var(--g-live-ease),filter 250ms ease;
 }
 @media (hover:hover) and (pointer:fine) {
   html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive:hover > .brand-logo > svg,
@@ -197,8 +197,8 @@ html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
   .published-course-card,.g26-certificate-card,.orbit-panel,.gx-destinations > a,
   .gx-executive-links > a,.gx-route-node,.g26-team-list a
 ) {
-  transition:transform 340ms var(--g-live-ease),border-color 270ms ease,
-    box-shadow 340ms var(--g-live-ease),background-color 270ms ease;
+  transition:transform 250ms var(--g-live-ease),border-color 250ms ease,
+    box-shadow 250ms var(--g-live-ease),background-color 250ms ease;
   backface-visibility:hidden;
 }
 html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(1) {animation:g-live-card-enter 460ms var(--g-live-ease) backwards;}

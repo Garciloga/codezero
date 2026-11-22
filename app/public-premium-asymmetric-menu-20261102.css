@@ -54,7 +54,7 @@
     height:3px;border-radius:999px;
     background:currentColor;
     transform-origin:center;
-    transition:width .3s cubic-bezier(.2,.8,.2,1),top .3s cubic-bezier(.2,.8,.2,1),transform .3s cubic-bezier(.2,.8,.2,1),opacity .18s ease;
+    transition:width 250ms cubic-bezier(.2,.8,.2,1),top 250ms cubic-bezier(.2,.8,.2,1),transform 250ms cubic-bezier(.2,.8,.2,1),opacity .18s ease;
   }
   .public-mobile-menu--premium .public-menu-toggle-line:nth-child(1) {top:4px;width:24px}
   .public-mobile-menu--premium .public-menu-toggle-line:nth-child(2) {top:11px;width:17px}
