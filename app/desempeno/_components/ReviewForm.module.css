@@ -316,3 +316,67 @@
   .scaleOptionSelected { border: 3px solid Highlight; }
   .scaleOptionSelected .optionMark { background: Highlight; }
 }
+
+
+/* Hotfix de legibilidad · 22 noviembre 2026
+   Las reglas globales del shell pueden aplicar rellenos de texto/gradientes a h1.
+   Esta prioridad acotada a ReviewForm mantiene blanco el nombre sobre el hero verde. */
+.review.review .hero .personName {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-image: none !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  font-weight: 800;
+  letter-spacing: -.027em;
+  line-height: 1.18;
+  text-shadow: 0 1px 1px rgba(0, 24, 17, .18);
+}
+.review.review .hero .breadcrumb {
+  color: #e5f7ec !important;
+  -webkit-text-fill-color: #e5f7ec !important;
+}
+.review.review .hero .breadcrumb a {
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+}
+.review.review .hero :is(.kind, .heroDescription, .progressLabels, .completionBox, .completionBox > span) {
+  color: #eefbf3 !important;
+  -webkit-text-fill-color: #eefbf3 !important;
+}
+.review.review .hero .completionBox strong {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+.review.review .hero .completionBox strong span {
+  color: #d4eddd !important;
+  -webkit-text-fill-color: #d4eddd !important;
+}
+
+/* Los títulos fuera del hero respetan el color de texto del tema, sin relleno transparente. */
+.review.review :is(.sectionHeading h2, .cardTitleGroup h3, .summaryHeading h2) {
+  color: var(--review-ink) !important;
+  -webkit-text-fill-color: var(--review-ink) !important;
+  background-image: none !important;
+  line-height: 1.3;
+}
+.review.review .cardTags :is(.criticalTag, .requiredTag),
+.review.review :is(.ratingState, .scale legend, .evidence label, .summaryLabel) {
+  font-size: .8rem;
+  line-height: 1.4;
+}
+@media (max-width: 560px) {
+  .review.review .hero .personName {
+    font-size: clamp(1.75rem, 7vw, 2.15rem);
+    line-height: 1.18;
+  }
+}
+@media (forced-colors: active) {
+  .review.review .hero .personName,
+  .review.review .hero .breadcrumb,
+  .review.review .hero :is(.kind, .heroDescription, .progressLabels, .completionBox, .completionBox strong, .completionBox strong span, .completionBox > span) {
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+    text-shadow: none !important;
+  }
+}
