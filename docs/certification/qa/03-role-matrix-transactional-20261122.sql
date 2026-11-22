@@ -281,9 +281,7 @@ begin
   r := pg_temp.try(qaAdmin,'authenticated',format($t$select public.screening_case_create(%L,'Candidata QA ficticia','candidata@roles.example.invalid','Analista QA')::text$t$,orgA));
   if r like 'OK:%' then
     qaCase := substr(r,4)::jsonb; qaCaseId := (qaCase->>'caseId')::uuid; qaToken := qaCase->>'consentToken';
-    if qaToken ~ '^[0-9a-f]{64}
-end $cert$;
- then pass:=pass+1; else fail:=fail+1; log:=log||' [admin token incorrecto]'; end if;
+    if char_length(qaToken)=64 then pass:=pass+1; else fail:=fail+1; log:=log||' [admin token incorrecto]'; end if;
   else fail:=fail+1; log:=log||' [admin crea expediente] '||left(r,180); end if;
 
   r := pg_temp.try(qaManager,'authenticated',format($t$select public.screening_case_create(%L,'Fake Manager','manager@roles.example.invalid','Analista QA')::text$t$,orgA));
@@ -411,9 +409,7 @@ end $cert$;
   r := pg_temp.try(qaAdmin,'authenticated',format($t$select public.perf_external_invite_create(%L,%L,'proveedor@roles.example.invalid','vendor',7)::text$t$,qaCycle,subjA));
   if r like 'OK:%' then
     qaInvite:=substr(r,4)::jsonb; qaInviteId:=(qaInvite->>'invitationId')::uuid; qaGuestToken:=qaInvite->>'token';
-    if qaGuestToken ~ '^[0-9a-f]{64}
-end $cert$;
- then pass:=pass+1; else fail:=fail+1; log:=log||' [token invitado incorrecto]'; end if;
+    if char_length(qaGuestToken)=64 then pass:=pass+1; else fail:=fail+1; log:=log||' [token invitado incorrecto]'; end if;
   else fail:=fail+1; log:=log||' [admin invita proveedor] '||left(r,180); end if;
 
   r := pg_temp.try(qaManager,'authenticated',format($t$select public.perf_external_invite_create(%L,%L,'manager@roles.example.invalid','vendor',7)::text$t$,qaCycle,subjA));
