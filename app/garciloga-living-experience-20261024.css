@@ -197,8 +197,7 @@ html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
   .published-course-card,.g26-certificate-card,.orbit-panel,.gx-destinations > a,
   .gx-executive-links > a,.gx-route-node,.g26-team-list a
 ) {
-  transition:transform 340ms var(--g-live-ease),border-color 270ms ease,
-    box-shadow 340ms var(--g-live-ease),background-color 270ms ease;
+  transition:border-color 270ms ease,box-shadow 270ms ease,background-color 270ms ease;
   backface-visibility:hidden;
 }
 html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(1) {animation:g-live-card-enter 460ms var(--g-live-ease) backwards;}
@@ -211,7 +210,6 @@ html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4) {an
     .published-course-card,.g26-certificate-card,.orbit-panel,.gx-destinations > a,
     .gx-executive-links > a,.gx-route-node,.g26-team-list a
   ):hover {
-    transform:perspective(1050px) translate3d(0,-4px,0) rotateX(1.6deg) rotateY(-1.5deg);
     border-color:var(--g-live-stroke-active);
     box-shadow:var(--g-live-elevation-raised);
   }
