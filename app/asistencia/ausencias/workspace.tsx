@@ -4,7 +4,7 @@ import s from "./leave.module.css";
 import {LeaveManagerDelegations} from "./manager-delegations";
 
 type Policy={id:string;name:string;category:string;jurisdiction_code:string;is_paid:boolean;
- policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean}}};
+ policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean};absence_type?:{key?:string;name?:string}}};
 type RequestRow={id:string;start_date:string;end_date:string;status:string;net_deductible_units:number;
  employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string;
  approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN";team_concurrency_warning_triggered?:boolean};
@@ -21,6 +21,8 @@ const CATEGORIES:Record<string,string>={
  BEREAVEMENT:"Duelo",UNPAID_LEAVE:"Permiso sin goce",COMP_TIME_USED:"Tiempo compensatorio",
  JURY_DUTY_CIVIC:"Deber cívico"
 };
+// New tenant-authored absence labels take precedence over the legacy category.
+const absenceLabel=(p:Policy)=>p.policy_config?.absence_type?.name?.trim() || CATEGORIES[p.category] || p.name;
 const STATUS:Record<string,string>={PENDING_APPROVAL:"Pendiente",APPROVED:"Aprobada",REJECTED:"Rechazada",
  CANCELLED:"Cancelada",INTERRUPTED_BY_SICK_LEAVE:"Interrumpida por incapacidad"};
 const PARTIAL_BLOCKER_LABELS:Record<string,string>={
@@ -184,7 +186,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
      <div className={s.balanceGrid}>{policies.map(p=>{
       const b=balances[p.id],count=b?.availableUnits??0,unit=p.policy_config?.unit_settings?.tracking_unit??"DAYS";
       return <div key={p.id} className={s.balance}>
-       <span>{CATEGORIES[p.category]??p.name}</span>
+       <span>{absenceLabel(p)}</span>
        <strong>{pretty(count,unit)}</strong>
        <small>{p.name} · {p.jurisdiction_code}</small>
       </div>;
@@ -195,7 +197,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
     <p className={s.eyebrow}>02 · PLANEA TU TIEMPO</p><h2 id="leave-new-title">Nueva solicitud</h2>
     <div className={s.form}>
      <label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview(null);}}>
-      {policies.map(p=><option key={p.id} value={p.id}>{CATEGORIES[p.category]??p.name} · {p.name}</option>)}
+      {policies.map(p=><option key={p.id} value={p.id}>{absenceLabel(p)===p.name?p.name:absenceLabel(p)+" · "+p.name}</option>)}
      </select></label>
      <div className={s.two}>
       <label>Desde<input type="date" value={start} onChange={e=>{setStart(e.target.value);setPreview(null);}} /></label>
