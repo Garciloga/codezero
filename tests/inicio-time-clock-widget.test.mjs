@@ -46,3 +46,25 @@ test('Free widget only loads active memberships and never bypasses the Free serv
  assert.match(route,/trustedWorkspaceMutation/);
  for(const action of ['clock_in','break_start','break_end','clock_out'])assert.ok(free.includes("'"+action+"'"));
 });
+
+
+test('Emerald Command presents paid and Free attendance with the same responsive glass layout',()=>{
+ const icon=read('app/components/line-icon.tsx');
+ assert.match(paid,/className=\{s\.jornadaPulseHero\}/);
+ assert.match(free,/className=\{s\.jornadaPulseHero\}/);
+ assert.match(css,/\.jornadaPulseHero\{[\s\S]*?grid-template-areas:"intro status action" "intro timer action"/);
+ assert.match(css,/@media\(max-width:1299px\)/);
+ assert.match(css,/@media\(max-width:700px\)/);
+ assert.match(css,/\.jornadaPulse \.homeClockFooter\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(css,/@media\(forced-colors:active\)/);
+ assert.match(css,/prefers-reduced-transparency:reduce/);
+ for(const key of ['checkin','checkout','break','resume']){
+  assert.ok(icon.includes(key+':'),'missing '+key+' icon');
+ }
+ // The existing state-machine and session-derived timers remain the only time sources.
+ assert.match(paid,/open \? hms\(seconds\) : "00:00:00"/);
+ assert.match(free,/elapsed\(session,now\)/);
+ assert.match(paid,/disabled=\{busy \|\| !status\}/);
+ assert.match(paid,/attest && st === "WORKING"/);
+ assert.match(free,/disabled=\{busy\}/);
+});

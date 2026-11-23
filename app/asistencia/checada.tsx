@@ -114,6 +114,7 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
   if (compact) return (
     <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
+      <div className={s.jornadaPulseHero}>
       <header className={s.homeClockHead}>
         <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>OPERACIÓN · MI JORNADA</p>
           <h2>Control de jornada</h2>
@@ -131,18 +132,19 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
             Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":"Escanea el QR de la oficina y activa la ubicación."}
           </p>}
           {!open && <button type="button" className={s.btn} disabled={busy || !status}
-            onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
+            onClick={() => punch("CLOCK_IN")}><LineIcon kind="checkin" size={20}/>Registrar entrada</button>}
           {st === "WORKING" && <>
             {meal && <button type="button" className={s.btnGhost} disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Pausa / descanso</button>}
+              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}><LineIcon kind="break" size={20}/>Pausa / descanso</button>}
             {rest && <button type="button" className={s.btnGhost} disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso</button>}
-            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}>Registrar salida</button>
+              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}><LineIcon kind="break" size={20}/>Descanso</button>}
+            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}><LineIcon kind="checkout" size={20}/>Registrar salida</button>
             {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
           </>}
           {(st === "ON_BREAK" || st === "ON_MEAL") && <button type="button" className={s.btn}
-            disabled={busy} onClick={() => punch("BREAK_END")}>Finalizar pausa · Reanudar</button>}
+            disabled={busy} onClick={() => punch("BREAK_END")}><LineIcon kind="resume" size={20}/>Finalizar pausa · Reanudar</button>}
         </div>
+      </div>
       </div>
       {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
         <legend>Confirmar Clock Out</legend>
@@ -166,8 +168,8 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>
-        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mi asistencia</span></Link>
-        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team" size={20}/></span><span>Mi equipo</span></Link>}
+        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mi asistencia</span><LineIcon kind="navigate" size={16}/></Link>
+        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team" size={20}/></span><span>Mi equipo</span><LineIcon kind="navigate" size={16}/></Link>}
       </footer>
     </section>
   );

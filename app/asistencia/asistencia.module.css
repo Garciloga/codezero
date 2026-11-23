@@ -550,3 +550,263 @@
 }
 @media (prefers-reduced-motion:reduce){.page *{scroll-behavior:auto}}
 @media (forced-colors:active){.panel{border:1px solid CanvasText}}
+
+
+/* Emerald Command · propuesta 1 aprobada para Mi jornada.
+   Solo presentación: los registros, permisos, horarios y fuentes de tiempo
+   siguen siendo los de Checada/FreeHomeClock; nunca se muestran datos ficticios. */
+.jornadaPulse{
+ --jp-mint:#8cf4c9;
+ --jp-ink:#f3fff9;
+ --jp-muted:#c3ded2;
+ --jp-outline:rgba(136,246,203,.32);
+ --jp-focus:#a4ffdd;
+ --jp-glass:rgba(10,76,57,.30);
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ width:100%;max-width:100%;min-width:0;
+ gap:clamp(16px,2.1vw,26px);
+ padding:clamp(20px,2.8vw,36px);
+ color:var(--jp-ink);
+ background:
+  radial-gradient(ellipse at 46% 95%,rgba(15,203,140,.15),transparent 57%),
+  radial-gradient(ellipse at 96% -10%,rgba(38,189,137,.19),transparent 44%),
+  linear-gradient(112deg,rgba(7,54,42,.94),rgba(5,31,24,.92) 57%,rgba(5,45,34,.90));
+ border:1px solid var(--jp-outline);
+ border-radius:clamp(20px,2.5vw,28px);
+ box-shadow:0 22px 48px -38px rgba(0,37,27,.8),
+  0 0 0 1px rgba(89,247,183,.06),inset 0 1px 0 rgba(221,255,242,.13);
+ -webkit-backdrop-filter:blur(22px) saturate(133%);
+ backdrop-filter:blur(22px) saturate(133%);
+}
+.jornadaPulse::before{
+ content:"";position:absolute;left:3%;top:0;width:40%;height:1px;
+ border-radius:0;background:linear-gradient(90deg,transparent,var(--jp-mint),transparent);
+ box-shadow:0 0 13px 1px rgba(90,242,182,.38);
+}
+.jornadaPulseHero{
+ display:grid;
+ grid-template-columns:minmax(0,1.18fr) minmax(0,.86fr) minmax(0,.95fr);
+ grid-template-areas:"intro status action" "intro timer action";
+ gap:clamp(8px,1vw,14px) clamp(12px,1.8vw,24px);
+ align-items:center;
+ min-width:0;
+}
+.jornadaPulseHero>.homeClockHead,
+.jornadaPulseHero>.homeClockMain{display:contents}
+.jornadaPulseHero .jornadaPulseIntro{grid-area:intro;min-width:0;align-self:center;padding-right:clamp(0px,1.2vw,16px)}
+.jornadaPulseHero .homeClockEyebrow{
+ color:var(--jp-mint);
+ font-size:.72rem;letter-spacing:.11em;line-height:1.4;font-weight:780;
+}
+.jornadaPulseHero .homeClockHead h2{
+ margin:clamp(12px,1.6vw,24px) 0 8px;
+ color:var(--jp-ink);
+ font-size:clamp(1.5rem,2.6vw,2.45rem);
+ line-height:1.08;letter-spacing:-.042em;
+ text-wrap:balance;
+}
+.jornadaPulseHero .homeClockHead .muted{
+ color:var(--jp-muted);
+ font-size:clamp(.8rem,.85vw,.96rem);
+ line-height:1.5;
+ overflow-wrap:normal;word-break:normal;
+}
+.jornadaPulseHero .state{
+ grid-area:status;justify-self:center;align-self:end;
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ max-width:100%;min-height:38px;padding:8px 13px;
+ color:var(--jp-ink);
+ background:rgba(195,234,217,.095);
+ border:1px solid rgba(214,255,238,.36);
+ border-radius:999px;
+ font-size:.78rem;font-weight:700;white-space:normal;text-align:center;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.jornadaPulseHero .state::before{
+ content:"";display:block;flex:none;
+ width:8px;height:8px;border-radius:50%;
+ background:#c8e1d6;
+ box-shadow:0 0 0 3px rgba(213,240,227,.1);
+}
+.jornadaPulse[data-jornada-state="WORKING"] .state{
+ color:#d6ffeb;
+ background:rgba(36,196,129,.14);
+ border-color:rgba(132,242,191,.55);
+}
+.jornadaPulse[data-jornada-state="WORKING"] .state::before{
+ background:#58f2a6;box-shadow:0 0 0 3px rgba(88,242,166,.13);
+}
+.jornadaPulseHero .jornadaPulseTime{
+ grid-area:timer;min-width:0;
+ align-self:start;text-align:center;
+ padding:2px 0 6px;
+}
+.jornadaPulseHero .jornadaPulseTimeLabel{
+ display:block;color:var(--jp-muted);
+ font-size:.7rem;letter-spacing:.105em;font-weight:750;
+ line-height:1.4;
+}
+.jornadaPulseHero .homeClockTimer{
+ margin:10px 0 0;
+ color:var(--jp-ink);
+ font-size:clamp(2rem,3.9vw,3.6rem);
+ line-height:1.12;letter-spacing:-.045em;
+ font-family:var(--font-orbit-heading,var(--font-ui,inherit));
+ font-weight:750;font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+ text-shadow:0 0 25px rgba(83,243,181,.26);
+}
+.jornadaPulseHero .jornadaPulseTime .muted{
+ display:block;margin:7px 0 0;color:var(--jp-muted);
+ font-size:.74rem;line-height:1.4;
+}
+.jornadaPulseHero .homeClockActions{
+ grid-area:action;display:flex;flex-direction:column;flex-wrap:nowrap;
+ justify-content:center;align-items:stretch;gap:9px;
+ min-width:0;max-width:100%;
+ padding:0 0 0 clamp(0px,1vw,12px);
+}
+.jornadaPulseHero .homeClockActions :is(button,a){
+ display:inline-flex;justify-content:center;align-items:center;gap:10px;
+ flex:0 0 auto;width:100%;min-width:0;min-height:58px;
+ padding:12px 16px;border-radius:15px;
+ font-size:clamp(.81rem,1vw,1rem);font-weight:760;line-height:1.3;
+ text-align:center;white-space:normal;
+ border:1px solid rgba(210,255,235,.34);
+ transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+ transform:none;
+}
+.jornadaPulseHero .homeClockActions .btn{
+ background:linear-gradient(125deg,#a3ffe1 0%,#70eec0 52%,#40daa7 100%);
+ color:#06382c;
+ border-color:#b8ffe5;
+ box-shadow:0 0 24px rgba(91,237,179,.17),inset 0 1px 0 rgba(255,255,255,.46);
+}
+.jornadaPulseHero .homeClockActions .btnGhost{
+ background:rgba(119,229,183,.10);
+ border-color:rgba(156,248,211,.26);
+ color:var(--jp-ink);box-shadow:none;
+}
+.jornadaPulseHero .homeClockActions svg{
+ flex:0 0 20px;width:20px;height:20px;
+ color:inherit;
+}
+.jornadaPulseHero .homeClockActions .muted{
+ color:var(--jp-muted);margin:2px 0 0;
+ font-size:.73rem;line-height:1.45;max-width:100%;
+}
+.jornadaPulseHero .homeClockActions :is(button,a):hover:not(:disabled){
+ transform:none;
+ border-color:#c8ffe9;
+ box-shadow:0 0 26px rgba(109,245,192,.23);
+}
+.jornadaPulse .homeClockFooter{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:clamp(10px,1.6vw,16px);
+ margin:0;padding:clamp(12px,1.7vw,20px) 0 0;
+ border-top:1px solid rgba(194,255,223,.19);
+}
+.jornadaPulse .homeClockFooter a{
+ display:flex;align-items:center;justify-content:flex-start;
+ gap:clamp(10px,1.25vw,15px);
+ min-width:0;min-height:66px;padding:12px clamp(12px,1.45vw,18px);
+ border-radius:16px;
+ border:1px solid rgba(159,246,209,.30);
+ background:var(--jp-glass);color:var(--jp-ink);
+ font-size:clamp(.85rem,1vw,1.02rem);font-weight:680;line-height:1.4;
+ text-decoration:none;
+}
+.jornadaPulse .homeClockFooter a>span:nth-child(2){
+ min-width:0;flex:1 1 auto;
+ overflow-wrap:normal;word-break:normal;hyphens:none;
+}
+.jornadaPulse .homeClockFooter a>svg{
+ flex:0 0 17px;width:17px;height:17px;color:var(--jp-mint);
+}
+.jornadaPulse .jornadaPulseLinkIcon{
+ flex:0 0 43px;display:grid;place-items:center;
+ width:43px;height:43px;padding:0;
+ border-radius:12px;
+ background:rgba(52,216,154,.13);color:var(--jp-mint);
+ border:1px solid rgba(113,249,192,.14);
+}
+.jornadaPulse .jornadaPulseLinkIcon svg{
+ display:block;width:21px;height:21px;stroke-width:1.8;
+}
+.jornadaPulse :is(.homeClockAttest,.alerts,.ok,.bad){
+ min-width:0;
+}
+.jornadaPulse .homeClockAttest{
+ border-color:rgba(197,252,225,.31);background:rgba(8,54,41,.42);
+ color:var(--jp-ink);
+}
+.jornadaPulse .homeClockAttest :is(legend,label){
+ color:var(--jp-ink);
+}
+.jornadaPulse .homeClockAttest textarea{
+ background:rgba(7,44,35,.85);color:var(--jp-ink);
+ border-color:rgba(179,255,222,.38);
+}
+.jornadaPulse .ok{color:#a1ffd3}
+.jornadaPulse .bad{color:#ffc9be}
+.jornadaPulse .alert{color:var(--jp-ink);background:rgba(196,255,222,.1)}
+.jornadaPulse :is(button,a):focus-visible{
+ outline:3px solid var(--jp-focus);outline-offset:3px;
+}
+@media(max-width:1299px){
+ .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"intro status" "intro timer" "action action";
+ }
+ .jornadaPulseHero .homeClockActions{
+  padding:0;flex-direction:row;flex-wrap:wrap;
+ }
+ .jornadaPulseHero .homeClockActions :is(button,a){
+  flex:1 1 170px;width:auto;min-height:54px;
+ }
+}
+@media(max-width:700px){
+ .jornadaPulse{padding:clamp(17px,4.4vw,24px);gap:16px;border-radius:20px}
+ .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"intro" "status" "timer" "action";
+  gap:13px;
+ }
+ .jornadaPulseHero .jornadaPulseIntro{padding:0}
+ .jornadaPulseHero .homeClockHead h2{font-size:clamp(1.5rem,5.8vw,2rem);margin:7px 0}
+ .jornadaPulseHero .state{justify-self:start;align-self:center}
+ .jornadaPulseHero .jornadaPulseTime{padding:4px 0 0;text-align:left}
+ .jornadaPulseHero .homeClockTimer{font-size:clamp(2.1rem,9vw,3.3rem)}
+ .jornadaPulseHero .homeClockActions{flex-direction:column}
+ .jornadaPulseHero .homeClockActions :is(button,a){width:100%;min-height:52px}
+ .jornadaPulse .homeClockFooter{gap:9px}
+ .jornadaPulse .homeClockFooter a{min-height:58px;padding:9px 11px;font-size:.83rem}
+ .jornadaPulse .jornadaPulseLinkIcon{flex-basis:35px;width:35px;height:35px}
+}
+@media(max-width:510px){
+ .jornadaPulse .homeClockFooter{grid-template-columns:minmax(0,1fr)}
+ .jornadaPulseHero .homeClockTimer{font-size:clamp(2rem,9vw,2.9rem)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .jornadaPulse{
+  background:#073329;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ .jornadaPulse .homeClockFooter a{background:#154a3c}
+}
+@media(prefers-reduced-motion:reduce){
+ .jornadaPulse :is(button,a){transition:none;transform:none}
+}
+@media(forced-colors:active){
+ .jornadaPulse,.jornadaPulse .homeClockFooter a,.jornadaPulse .state,
+ .jornadaPulseHero .homeClockActions :is(button,a){
+  color:CanvasText;background:Canvas;
+  border:1px solid CanvasText;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,
+ .homeClockHead .muted,.jornadaPulseTimeLabel,.homeClockFooter a>svg){color:CanvasText}
+ .jornadaPulse :is(button,a):focus-visible{outline:3px solid Highlight}
+}
