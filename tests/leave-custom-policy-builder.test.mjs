@@ -109,7 +109,7 @@ test("fifteen curated absence types have unique identifiers, supported categorie
 });
 
 test("preset identity is validated by the same server-side policy builder as custom leave",()=>{
- const p=fixture({category:"SICK_LEAVE_COMPANY"});
+ const p=fixture({category:"PERSONAL_PTO"});
  p.policyConfig.accrual_and_tenure.frequency="NONE_UNLIMITED";
  p.policyConfig.accrual_and_tenure.tenure_tiers=[];
  p.policyConfig.absence_type={key:"cita_medica",origin:"PRESET",name:"Cita médica"};
