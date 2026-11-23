@@ -810,3 +810,77 @@
  .homeClockHead .muted,.jornadaPulseTimeLabel,.homeClockFooter a>svg){color:CanvasText}
  .jornadaPulse :is(button,a):focus-visible{outline:3px solid Highlight}
 }
+
+
+/* Emerald Command · móvil compacto y cristal translúcido · 2026-11-23.
+   La tarjeta no debe cubrir el branding del fondo ni estirar el CTA como
+   una celda de cuadrícula. No cambia ninguna operación de fichaje. */
+.jornadaPulse{
+ background:
+  radial-gradient(ellipse at 6% 6%,rgba(37,178,128,.12),transparent 52%),
+  radial-gradient(ellipse at 96% 94%,rgba(40,201,141,.10),transparent 58%),
+  linear-gradient(112deg,rgba(5,54,40,.69),rgba(5,30,24,.67) 53%,rgba(6,55,42,.64));
+ -webkit-backdrop-filter:blur(9px) saturate(117%);
+ backdrop-filter:blur(9px) saturate(117%);
+ box-shadow:0 16px 38px -34px rgba(0,29,21,.64),inset 0 1px 0 rgba(220,255,242,.17);
+}
+.jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){
+ box-sizing:border-box;
+ height:auto;
+}
+@media(max-width:700px){
+ .jornadaPulse{padding:clamp(15px,3.8vw,20px);gap:14px;border-radius:18px}
+ .jornadaPulse .jornadaPulseHero{gap:11px;align-content:start;align-items:start}
+ .jornadaPulse .jornadaPulseHero .jornadaPulseIntro{align-self:start}
+ .jornadaPulse .jornadaPulseHero .homeClockHead h2{
+  font-size:clamp(1.37rem,5.3vw,1.78rem);
+  line-height:1.13;letter-spacing:-.03em;
+  margin:7px 0 5px;text-wrap:pretty;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockHead .muted{
+  font-size:clamp(.79rem,3.35vw,.94rem);line-height:1.42;
+ }
+ .jornadaPulse .jornadaPulseHero .state{
+  min-height:34px;padding:6px 11px;
+  font-size:.77rem;justify-self:start;
+ }
+ .jornadaPulse .jornadaPulseHero .jornadaPulseTime{align-self:start;padding:0}
+ .jornadaPulse .jornadaPulseHero .jornadaPulseTimeLabel{
+  font-size:.66rem;letter-spacing:.075em;line-height:1.35;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockTimer{
+  margin-top:7px;font-size:clamp(1.95rem,8.3vw,2.8rem);
+  line-height:1.13;letter-spacing:-.04em;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockActions{
+  display:flex;flex-direction:column;flex-wrap:nowrap;
+  grid-area:action;align-self:start;justify-self:stretch;
+  justify-content:flex-start;align-items:stretch;
+  gap:8px;min-height:0;height:auto;max-height:none;padding:0;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){
+  display:inline-flex;box-sizing:border-box;
+  flex:0 0 52px;align-self:stretch;
+  min-width:0;width:100%;height:52px;min-height:52px;max-height:52px;
+  margin:0;padding:10px 14px;border-radius:13px;
+  font-size:.89rem;line-height:1.25;
+ }
+ .jornadaPulse .homeClockFooter{padding-top:12px}
+ .jornadaPulse .homeClockFooter a{min-height:54px}
+}
+@media(max-width:380px){
+ .jornadaPulse .jornadaPulseHero .homeClockHead h2{font-size:1.32rem}
+ .jornadaPulse .jornadaPulseHero .homeClockTimer{font-size:clamp(1.8rem,8.4vw,2.25rem)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .jornadaPulse{
+  background:#073329;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+}
+@media(forced-colors:active){
+ .jornadaPulse{background:Canvas;color:CanvasText;box-shadow:none}
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){
+  background:ButtonFace;color:ButtonText;border:1px solid ButtonText;
+ }
+}
