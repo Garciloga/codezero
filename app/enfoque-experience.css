@@ -10,7 +10,7 @@ html[data-design="vivo"] .gx-heading h1{font-size:clamp(2rem,4.4vw,3.6rem);font-
 .gx-eyebrow{font-size:.72rem;letter-spacing:.12em;font-weight:650;text-transform:uppercase;color:var(--vivo-muted)}
 .gx-role{display:inline-flex;align-items:center;gap:9px;background:var(--vivo-soft);padding:9px 14px;border-radius:999px;font-size:.9rem}
 .gx-home-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
-html[data-design="vivo"] .gx-mission{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:clamp(24px,4vw,42px);border-radius:12px;background:linear-gradient(125deg,#103d30,#08241d);color:#f2faf5;border:1px solid #285843;min-width:0}
+html[data-design="vivo"] .gx-mission{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:clamp(24px,4vw,42px);border-radius:12px;background:linear-gradient(125deg,#103d30,#08241d);color:#f2faf5;border:1px solid var(--vivo-primary);min-width:0}
 .gx-mission::after{content:"";position:absolute;z-index:-1;width:320px;height:320px;border:1px solid #ffffff12;border-radius:50%;right:-130px;top:-80px;box-shadow:0 0 0 45px #ffffff03,0 0 0 90px #ffffff03;pointer-events:none}
 html[data-design="vivo"] .gx-mission h2{font-size:clamp(1.65rem,3vw,2.6rem);max-width:650px;font-weight:700}
 .gx-mission p:not(.gx-eyebrow){color:#d1e2d8;max-width:62ch}
@@ -63,8 +63,8 @@ html[data-design="vivo"] .gx-details>summary{cursor:pointer;min-height:48px;alig
 .gx-skill-detail ul{padding-left:20px;overflow-wrap:anywhere}
 .gx-projects>li{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--gx-line);overflow-wrap:anywhere}
 .gx-projects p{color:var(--vivo-muted);font-size:.85rem}
-html[data-design="vivo"] :is(.gx-home,.gx-page) :is(a,button,summary):focus-visible{outline:3px solid var(--vivo-primary);outline-offset:4px}
-.gx-mission :is(a,button):focus-visible{outline-color:#c5f1da!important}
+html[data-design="vivo"] :is(.gx-home,.gx-page) :is(a,button,summary):focus-visible{outline:3px solid var(--g-focus);outline-offset:4px}
+.gx-mission :is(a,button):focus-visible{outline-color:var(--g-focus)!important}
 .gx-simulator{max-width:960px;margin-inline:auto;width:100%}
 .gx-case-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .gx-case-picker .gx-panel{align-items:flex-start;justify-content:space-between}

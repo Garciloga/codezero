@@ -2,7 +2,7 @@
 /* Green editorial heroes keep a readable foreground in both appearance modes. */
 html[data-design="vivo"] .public-site .editorial-hero .public-actions .btn.secondary{
  color:#f5fff9;-webkit-text-fill-color:#f5fff9;
- border-color:#c9f0dc;background:rgba(255,255,255,.08);
+ border-color:color-mix(in srgb,var(--vivo-primary) 35%,transparent);background:rgba(255,255,255,.08);
  min-height:48px;line-height:1.4;text-align:center;
 }
 html[data-design="vivo"] .public-site .editorial-hero .public-actions .btn.secondary:hover{

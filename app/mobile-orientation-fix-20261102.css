@@ -23,8 +23,8 @@ html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .pill {
 .garciloga-orientation-page .public-actions{display:flex;gap:10px;flex-wrap:wrap;max-width:100%}
 .garciloga-orientation-page .public-actions .btn {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
 html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-actions .btn.secondary{
- background:#f8fffa!important;color:#113b2d!important;-webkit-text-fill-color:#113b2d!important;
- border:1px solid #d5e9df!important;
+ background:var(--vivo-soft)!important;color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;
+ border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent)!important;
 }
 html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-actions .btn.secondary:focus-visible{
  outline:3px solid #f4d59e;outline-offset:3px;
@@ -78,21 +78,21 @@ html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-act
  .gx-onboarding-menu{
   padding:10px!important;gap:4px!important;max-width:100%;
   border:1px solid rgba(14,93,69,.16)!important;
-  border-radius:12px!important;background:#fbfdfb!important;
+  border-radius:12px!important;background:var(--vivo-surface)!important;
   box-shadow:0 13px 26px -22px rgba(3,52,35,.42);
  }
- .gx-onboarding-menu-heading{color:#527467!important;font-size:.72rem!important;}
+ .gx-onboarding-menu-heading{color:var(--vivo-muted)!important;font-size:.72rem!important;}
  .gx-onboarding-menu a{
   display:grid!important;grid-template-columns:24px minmax(0,1fr) auto!important;
   justify-content:initial!important;gap:10px!important;
   padding:11px 12px!important;border-radius:12px!important;
-  background:#fbfdfb!important;color:#173f30!important;-webkit-text-fill-color:#173f30!important;
+  background:var(--vivo-surface)!important;color:var(--g-primary-text)!important;-webkit-text-fill-color:var(--g-primary-text)!important;
   font-size:.91rem!important;font-weight:760!important;text-align:left;
  }
- .gx-onboarding-menu a svg{stroke:#0c6549;flex-shrink:0}
+ .gx-onboarding-menu a svg{stroke:var(--vivo-primary);flex-shrink:0}
  .gx-onboarding-menu a>span{min-width:0;overflow-wrap:anywhere}
  .gx-onboarding-menu .gx-onboarding-menu-pending{
-  background:#dcf5e9!important;color:#0a513b!important;-webkit-text-fill-color:#0a513b!important;
+  background:var(--g-surface-3)!important;color:var(--g-primary-text)!important;-webkit-text-fill-color:var(--g-primary-text)!important;
  }
  .gx-onboarding-menu .gx-onboarding-pending-pill{
   display:inline-flex;align-items:center;justify-content:center;

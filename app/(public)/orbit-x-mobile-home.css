@@ -20,7 +20,7 @@
   }
   html[data-design="vivo"] .g26-mobile-home :is(h1,h2,p){margin:0}
   html[data-design="vivo"] .g26-mobile-home :is(a,button):focus-visible{
-    outline:3px solid #16b48a;outline-offset:3px;
+    outline:3px solid var(--g-focus);outline-offset:3px;
   }
   html[data-design="vivo"] .g26-mobile-hero {
     position:relative;isolation:isolate;overflow:hidden;
@@ -77,7 +77,7 @@
   }
   html[data-design="vivo"] .g26-mobile-data-card i{
     display:block;width:6px;border-radius:4px;
-    background:#4cf5b3;height:13px;
+    background:var(--vivo-primary);height:13px;
   }
   html[data-design="vivo"] .g26-mobile-data-card i:nth-of-type(2){height:24px}
   html[data-design="vivo"] .g26-mobile-data-card i:nth-of-type(3){height:33px}
@@ -148,7 +148,7 @@
   }
   html[data-design="vivo"] .g26-mobile-feature-icon{
     display:grid;place-items:center;width:41px;height:41px;border-radius:12px;
-    color:#087957;background:#d9f5e4;
+    color:var(--g-primary-text);background:var(--g-surface-3);
   }
   html[data-design="vivo"] .g26-feature-peach .g26-mobile-feature-icon{background:#ffe6d9;color:#b4471f}
   html[data-design="vivo"] .g26-feature-violet .g26-mobile-feature-icon{background:#e7dfff;color:#6746b8}
@@ -268,7 +268,7 @@
   }
   html[data-design="vivo"] .public-header--orbit-home .public-mobile-menu[open] summary:before{content:"×"}
   html[data-design="vivo"][data-appearance="dark"] .g26-mobile-metric-icon{color:#7bf2be}
-  html[data-design="vivo"][data-appearance="dark"] .g26-mobile-feature-icon{background:#075f47;color:#a0f5d0}
+  html[data-design="vivo"][data-appearance="dark"] .g26-mobile-feature-icon{background:var(--vivo-hover);color:#a0f5d0}
   html[data-design="vivo"][data-appearance="dark"] .g26-feature-peach .g26-mobile-feature-icon{background:#703f2b;color:#ffd2b8}
   html[data-design="vivo"][data-appearance="dark"] .g26-feature-violet .g26-mobile-feature-icon{background:#37306b;color:#c9baff}
   html[data-design="vivo"][data-appearance="dark"] .g26-feature-blue .g26-mobile-feature-icon{background:#123c65;color:#9bd9ff}

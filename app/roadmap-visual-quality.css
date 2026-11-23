@@ -16,7 +16,7 @@
   font-family: var(--fuente-cuerpo);
   line-height: 1.6;
 }
-:root[data-design="vivo"] :is(button, input, select, textarea) { font-family: inherit; }
+:root[data-design="vivo"] :is(button, input, select, textarea) { font-family:var(--fuente-cuerpo); }
 :root[data-design="vivo"] :is(h1, h2, h3) {
   font-family: var(--fuente-titulo);
   line-height: 1.2;

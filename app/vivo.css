@@ -86,7 +86,7 @@ html[data-design="vivo"] textarea {
   border-radius: 12px !important;
 }
 html[data-design="vivo"] :focus-visible {
-  outline: 3px solid var(--vivo-primary);
+  outline: 3px solid var(--g-focus);
 }
 /* Retain the dark surface; its accessible foreground belongs to the later
  * --vivo-sidebar-text custom-appearance layer. */
@@ -486,7 +486,7 @@ html[data-design="vivo"] :where(textarea) {
 }
 
 html[data-design="vivo"][data-appearance="dark"] .vivo-kpis .positive {
-  color: #101828;
+  color: var(--vivo-text);
 }
 .vivo-toolbar {
   max-width: 1260px;

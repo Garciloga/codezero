@@ -9,7 +9,7 @@ html[data-design="vivo"] .gx-search-trigger{
 html[data-design="vivo"] .gx-search-trigger:hover{background:var(--vivo-soft)}
 .gx-search-trigger .gx-search-icon{font-size:1.4rem;line-height:1}
 .gx-search-trigger kbd{
-  margin-left:8px;padding:3px 6px;font-size:.72rem;font-family:inherit;
+  margin-left:8px;padding:3px 6px;font-size:.72rem;font-family:var(--fuente-cuerpo);
   background:var(--vivo-soft);color:var(--vivo-muted);border-radius:7px;
 }
 .gx-search-overlay{

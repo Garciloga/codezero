@@ -339,7 +339,7 @@ html[data-design="vivo"] .vivo-content .public-site h1 { font-size: 2rem; line-h
 html[data-design="vivo"] .vivo-content .public-site h2 { font-size: 1.5rem; line-height: 1.2; }
 html[data-design="vivo"] .vivo-content .public-site { font-size: 1rem; }
 /* Native buttons do not inherit type; every action reads at the same size and weight. */
-html[data-design="vivo"] :is(button, input, select, textarea) { font-family: inherit; }
+html[data-design="vivo"] :is(button, input, select, textarea) { font-family:var(--fuente-cuerpo); }
 html[data-design="vivo"] .vivo-content :is(.btn, button.btn) { font-size: 1rem; font-weight: 600; line-height: 1.25; }
 /* Body copy: comfortable measure and leading for long reading, tighter leading for headings. */
 html[data-design="vivo"] .vivo-content :where(p, li, dd) { line-height: 1.6; }

@@ -14,7 +14,7 @@ html[data-design="vivo"]:not([data-custom-palette="true"]) {
   --vivo-theme-soft: #EEEDE7;
   --vivo-theme-positive: #09634D;
   --gx-line: #DCE4DD;
-  --vivo-border: #DCE4DD;
+  --vivo-border: var(--g-border);
   --exec-canvas-end: #EEEDE7;
   --exec-on-action: #FFFFFF;
 }
@@ -29,7 +29,7 @@ html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"
   --vivo-theme-soft: #12211C;
   --vivo-theme-positive: #73D5BF;
   --gx-line: #32483D;
-  --vivo-border: #32483D;
+  --vivo-border: var(--vivo-primary);
   --exec-canvas-end: #12211C;
   --exec-on-action: #0E2A22;
 }

@@ -147,8 +147,8 @@ html[data-design="vivo"] .vivo-content .gx-kpi-icon,
 html[data-design="vivo"] .vivo-content .gx-icon {
   border:0;
   border-radius:12px;
-  color:#07543f;
-  background:#bdf2dd;
+  color:var(--g-primary-text);
+  background:var(--vivo-soft);
 }
 html[data-design="vivo"] .vivo-content .gx-kpi:nth-child(4n+2) .gx-kpi-icon,
 html[data-design="vivo"] .vivo-content .gx-destinations > a:nth-child(4n+2) .gx-icon {color:#155db4;background:#d4e8ff;}
@@ -285,7 +285,7 @@ html[data-design="vivo"] .public-site :is(.card,.public-feature-card,.public-pla
   border-radius:12px;border-color:var(--g26-card-border);
 }
 html[data-design="vivo"] :is(.vivo-content,.public-site) :is(a,button,summary,input,select,textarea):focus-visible {
-  outline:3px solid var(--vivo-primary);outline-offset:3px;
+  outline:3px solid var(--g-focus);outline-offset:3px;
 }
 
 /* Tablet: 2-up cards and responsive learning panes. */
