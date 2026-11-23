@@ -379,6 +379,11 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         </div>
         <span className={s.tag}>{ABSENCE_PRESETS.length} predeterminados</span>
       </div>
+      <label className={s.presetJurisdiction}>País o marco de referencia para los tipos que agregues
+        <select value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}>
+          {JURISDICTIONS.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}
+        </select>
+      </label>
       {ABSENCE_PRESET_GROUPS.map(group=><div className={s.absencePresetGroup} key={group}>
         <h4>{group}</h4>
         <div className={s.absencePresetGrid}>
