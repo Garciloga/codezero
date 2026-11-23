@@ -168,8 +168,8 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>
-        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mi asistencia</span><LineIcon kind="navigate" size={16}/></Link>
-        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team" size={20}/></span><span>Mi equipo</span><LineIcon kind="navigate" size={16}/></Link>}
+        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="attendance-overview" size={20}/></span><span>Mi asistencia</span><LineIcon kind="navigate" size={16}/></Link>
+        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team-connection" size={20}/></span><span>Mi equipo</span><LineIcon kind="navigate" size={16}/></Link>}
       </footer>
     </section>
   );
