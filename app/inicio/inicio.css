@@ -45,7 +45,7 @@
 .inicio-next{flex:1 1 320px;background:var(--i-surface);color:var(--i-text);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .inicio-next-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i-bad)}
 .inicio-next h2{font-size:24px;line-height:1.12}
-.inicio-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--i-coral);color:#0E2A22!important;font-weight:700;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:700}
+.inicio-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--i-coral);color:var(--vivo-text)!important;font-weight:700;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:700}
 .inicio-btn:hover{filter:brightness(.96)}
 .inicio-btn.ghost{background:transparent;border:1px solid var(--i-line);color:var(--i-text)!important}
 .inicio-hero .inicio-btn.ghost{border-color:rgba(234,242,236,.3);color:#fff!important}
@@ -124,11 +124,11 @@
 .inicio-script>div{border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--i-soft)}
 .inicio-script>div:first-child{background:color-mix(in srgb,var(--i-good) 10%,var(--i-surface))}
 .inicio-script>div:last-child{background:var(--i-alert-bg);color:var(--i-alert-text)}
-.inicio-script h3{font-size:12px;font-family:inherit;letter-spacing:.06em;text-transform:uppercase}
+.inicio-script h3{font-size:12px;font-family:var(--fuente-cuerpo);letter-spacing:.06em;text-transform:uppercase}
 .inicio-script ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .inicio-people-pick{display:flex;flex-wrap:wrap;gap:8px}
 .inicio-people-pick a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(234,242,236,.25);text-decoration:none;font-size:14px;color:#fff}
-.inicio-people-pick a[aria-current="true"]{background:#fff;color:var(--i-board)}
+.inicio-people-pick a[aria-current="true"]{background:var(--vivo-surface);color:var(--i-board)}
 .inicio-share{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 6px 6px 18px;border-radius:999px;background:var(--i-soft);flex-wrap:wrap}
 .inicio-share code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .inicio-empty{padding:18px;border-radius:12px;border:1px dashed var(--i-line);color:var(--i-muted);font-size:14px}
@@ -286,7 +286,7 @@
 
 /* Orbit Pro · la portada privada no debe conservar la cuadrícula de prototipo. */
 html[data-design="vivo"] .inicio-page .inicio-hero {
-  background-color: #0B3025;
+  background-color: var(--vivo-sidebar);
   background-image:
     radial-gradient(ellipse at 95% 2%, color-mix(in srgb, var(--vivo-primary) 20%, transparent), transparent 62%),
     linear-gradient(130deg, #09291F, #154033);

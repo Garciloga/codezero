@@ -12,7 +12,7 @@
 .topline>span{color:var(--vivo-muted);font-size:.85rem}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .filters a{padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--user-border,var(--vivo-border));border-radius:12px;color:var(--vivo-text);text-decoration:none}
-.filters a[aria-current=page]{border-color:var(--vivo-primary);outline:1px solid var(--vivo-primary);font-weight:700}
+.filters a[aria-current=page]{border-color:var(--vivo-primary);outline:1px solid var(--g-focus);font-weight:700}
 .scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--user-border,var(--vivo-border));border-radius:12px}
 .table{border-collapse:collapse;min-width:740px;width:100%;color:var(--vivo-text);font-size:.91rem}
 .table th,.table td{padding:16px 14px;text-align:left;border-bottom:1px solid var(--user-border,var(--vivo-border));vertical-align:top}
@@ -27,7 +27,7 @@
 .timeline{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .timeline li{border-left:3px solid var(--vivo-primary);padding:12px 18px;background:var(--vivo-soft);border-radius:0 12px 12px 0;display:grid;gap:6px}
 .timeline span{font-size:.86rem;color:var(--vivo-muted)}
-.filters a:focus-visible,.breadcrumbs a:focus-visible,.scroll:focus-visible,.table a:focus-visible{outline:3px solid var(--vivo-primary);outline-offset:3px}
+.filters a:focus-visible,.breadcrumbs a:focus-visible,.scroll:focus-visible,.table a:focus-visible{outline:3px solid var(--g-focus);outline-offset:3px}
 @media(max-width:850px){.details{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.page{padding:16px}.hero,.card{border-radius:12px}.filters a{flex:1 1 auto;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.page *{scroll-behavior:auto!important;animation:none!important}}
@@ -42,7 +42,7 @@
 .decisionButtons button{border:1px solid var(--vivo-primary);border-radius:12px;min-height:46px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer;background:var(--vivo-primary);color:var(--vivo-on-primary,#fff)}
 .decisionButtons button:last-child{background:var(--vivo-card,var(--vivo-soft));color:var(--vivo-text);border-color:var(--user-border,var(--vivo-border))}
 .decisionButtons button:disabled{opacity:.55;cursor:not-allowed}
-.decisionButtons button:focus-visible,.reason textarea:focus-visible,.confirm:focus-within{outline:3px solid var(--vivo-primary);outline-offset:3px}
+.decisionButtons button:focus-visible,.reason textarea:focus-visible,.confirm:focus-within{outline:3px solid var(--g-focus);outline-offset:3px}
 @media(max-width:620px){.decisionButtons{display:grid;grid-template-columns:minmax(0,1fr)}.decisionButtons button{width:100%}}
 
 /* Rediseño móvil A (nov 2026): cotizaciones con encabezado limpio, tarjetas suaves y decisión clara. */

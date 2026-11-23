@@ -42,7 +42,11 @@ def token(prop, h):
         if neutral:
             return 'var(--vivo-text)' if l < 0.3 else 'var(--vivo-muted)'
         return 'var(--g-primary-text)' if l < 0.45 else None
-    if prop.startswith('border') or prop.startswith('outline') or prop == 'stroke':
+    if prop.startswith('outline'):
+        return 'var(--g-focus)' if green else None
+    if h.lower() in ('#09634d',):
+        return None  # literal brand green fill/border is intentional (same in both themes)
+    if prop.startswith('border') or prop == 'stroke':
         if neutral:
             return 'var(--g-border-strong)' if l < 0.62 else 'var(--g-border)'
         return 'var(--vivo-primary)' if l < 0.5 else 'color-mix(in srgb,var(--vivo-primary) 35%,transparent)'
