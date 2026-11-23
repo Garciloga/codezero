@@ -484,3 +484,12 @@ html[data-design="vivo"] body {
   --border: var(--g-border);
   --accent: var(--g-primary-text);
 }
+
+/* 17. Portada de la empresa en el sidebar: solo en escritorio (en móvil el sidebar es el header). */
+html[data-design="vivo"] .vivo-sidebar > img[src*="kind=cover"] {
+  display: block; width: 100%; height: auto; aspect-ratio: 11 / 4; object-fit: cover;
+  border-radius: var(--g-radius-md);
+}
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-sidebar > img[src*="kind=cover"] { display: none; }
+}
