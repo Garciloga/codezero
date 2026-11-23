@@ -36,7 +36,7 @@
  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
 }
 .option svg{flex:0 0 19px;width:19px;height:19px;color:inherit;display:block}
-.optionLabel{min-width:0;flex:1 1 auto;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;line-height:1.35;text-wrap:pretty}
+.optionLabel{min-width:0;flex:1 1 auto;overflow-wrap:break-word;word-break:normal;hyphens:none;white-space:normal;line-height:1.35;text-wrap:pretty}
 .optionLabelFull{display:inline}
 .optionLabelCompact{display:none}
 .selectedMark{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:50%;
