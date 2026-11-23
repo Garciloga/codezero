@@ -534,3 +534,23 @@ html[data-design="vivo"] .vivo-sidebar > img[src*="kind=cover"] {
   html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi) strong { font-size: 1.875rem; }
   html[data-design="vivo"] .vivo-content :is(.btn, .gx-button) { min-height: 48px; }
 }
+
+/* 19. Transparencias en móvil: header y barra inferior en cristal verde de marca. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media screen and (max-width: 900px) and (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+      background: color-mix(in srgb, #073A2D 82%, transparent) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+      backdrop-filter: blur(18px) saturate(140%) !important;
+      border-bottom: 1px solid color-mix(in srgb, #C7DDD4 14%, transparent) !important;
+    }
+    html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+      background: color-mix(in srgb, #0E1C17 80%, transparent) !important;
+    }
+    html[data-design="vivo"] .garciloga-mobile-tabs {
+      background: color-mix(in srgb, var(--g-surface) 78%, transparent) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+      backdrop-filter: blur(18px) saturate(140%) !important;
+    }
+  }
+}
