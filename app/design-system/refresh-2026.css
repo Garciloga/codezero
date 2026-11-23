@@ -564,3 +564,182 @@ html[data-design="vivo"] .vivo-sidebar > img[src*="kind=cover"] {
     padding-bottom: max(4px, calc(env(safe-area-inset-bottom, 0px) - 8px)) !important;
   }
 }
+
+
+/* =====================================================================
+ * 20. Navigation & icon refinement · 2026-11-23
+ * Readable icons, labels that fit, and real glass in the private shell.
+ * Keeps routes, permissions, Pocket, custom palettes and touch targets.
+ * Deliberately after section 15: it previously forced an opaque sidebar.
+ * ===================================================================== */
+html[data-design="vivo"] .vivo-shell svg.lucide {
+  display: block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav :is(a, summary) > svg.lucide,
+html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav [class*="groupIcon"] > svg.lucide {
+  width: 20px;
+  height: 20px;
+}
+html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav :is(a, summary) {
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav a > span:not(.news-dot),
+html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav [class*="groupLabel"] {
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+html[data-design="vivo"] .vivo-shell .vivo-content :is(
+  .gx-icon, .gx-kpi-icon, .gx-mission-icon,
+  [class*="jornadaPulseLinkIcon"]
+) {
+  display: inline-grid;
+  place-items: center;
+  text-align: center;
+}
+html[data-design="vivo"] .vivo-shell .vivo-content [class*="jornadaPulseLinkIcon"] {
+  box-sizing: border-box;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 11px;
+}
+html[data-design="vivo"] .vivo-shell .vivo-content [class*="jornadaPulseLinkIcon"] > svg.lucide {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+@media screen and (min-width: 901px) {
+  html[data-design="vivo"] .vivo-shell[data-menu-density="expanded"] {
+    grid-template-columns: clamp(248px, 20vw, 284px) minmax(0, 1fr);
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar .vivo-navigation-group > summary {
+    font-size: .79rem;
+    font-weight: 650;
+    letter-spacing: .025em;
+    line-height: 1.35;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav a {
+    font-size: .84rem;
+    font-weight: 570;
+    line-height: 1.36;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav [data-workspace-switcher="true"] a {
+    font-size: .81rem;
+    letter-spacing: -.01em;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-tabs {
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    flex-flow: row nowrap;
+    align-self: flex-start;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    background: color-mix(in srgb, var(--vivo-surface) 66%, transparent);
+    border: 1px solid color-mix(in srgb, var(--vivo-text) 11%, transparent);
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-tabs > a {
+    flex: 0 0 auto;
+    min-width: max-content;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: clamp(.81rem, .82vw, .9rem);
+    padding: 9px clamp(10px, 1.1vw, 16px);
+    border-radius: 10px;
+    line-height: 1.3;
+  }
+}
+
+/* Apply translucent material only when it is supported and requested. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media screen and (min-width: 901px) and (forced-colors: none) {
+    html[data-design="vivo"]:not([data-custom-palette="true"]):not([data-glass-effects="opaque"]) .vivo-shell > .vivo-sidebar {
+      --g-side-card: color-mix(in srgb, #164d3c 70%, transparent);
+      --g-side-line: color-mix(in srgb, #d8fff1 17%, transparent);
+      background: color-mix(in srgb, #073A2D 64%, transparent) !important;
+      border: 1px solid var(--g-side-line) !important;
+      border-inline-start: 0 !important;
+      border-radius: 0 18px 18px 0 !important;
+      box-shadow: 12px 0 36px -27px #00160f9c, inset -1px 0 0 #ffffff12 !important;
+      -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+      backdrop-filter: blur(24px) saturate(145%) !important;
+    }
+    html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]):not([data-glass-effects="opaque"]) .vivo-shell > .vivo-sidebar {
+      --g-side-card: color-mix(in srgb, #173d31 69%, transparent);
+      background: color-mix(in srgb, #0E1C17 63%, transparent) !important;
+      border-inline-end: 1px solid var(--g-side-line) !important;
+    }
+    html[data-design="vivo"]:not([data-custom-palette="true"]):not([data-glass-effects="opaque"]) .vivo-shell > .vivo-sidebar :is(.vivo-menu-toggle, .vivo-position, .vivo-account, .vivo-suite-explore) {
+      background: var(--g-side-card);
+      border-color: var(--g-side-line);
+    }
+    html[data-design="vivo"]:not([data-custom-palette="true"]):not([data-glass-effects="opaque"]) .vivo-shell > .vivo-content > .vivo-toolbar {
+      box-sizing: border-box;
+      width: calc(100% - 24px);
+      margin: 10px 12px 0;
+      min-width: 0;
+      min-height: 60px;
+      padding: 10px clamp(12px, 1.5vw, 22px);
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background: color-mix(in srgb, var(--vivo-surface) 55%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--vivo-text) 14%, transparent) !important;
+      border-radius: 16px;
+      box-shadow: 0 16px 35px -29px #00190e99, inset 0 1px 0 #ffffff1a !important;
+      -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+      backdrop-filter: blur(24px) saturate(145%) !important;
+    }
+    html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]):not([data-glass-effects="opaque"]) .vivo-shell > .vivo-content > .vivo-toolbar {
+      background: color-mix(in srgb, var(--vivo-surface) 53%, transparent) !important;
+      border-color: color-mix(in srgb, #eefdf7 19%, transparent) !important;
+    }
+    html[data-design="vivo"]:not([data-custom-palette="true"]):not([data-glass-effects="opaque"]) .vivo-shell[data-mobile-compact="true"] > .vivo-content > .vivo-toolbar {
+      background: color-mix(in srgb, var(--vivo-surface) 78%, transparent) !important;
+    }
+    html[data-design="vivo"][data-glass-effects="subtle"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+      background: color-mix(in srgb, #073A2D 86%, transparent) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    html[data-design="vivo"][data-glass-effects="subtle"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-content > .vivo-toolbar {
+      background: color-mix(in srgb, var(--vivo-surface) 87%, transparent) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+}
+
+@media screen and (min-width: 901px) and (prefers-reduced-transparency: reduce),
+       screen and (min-width: 901px) and (prefers-contrast: more) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    background: var(--vivo-sidebar) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+    background: var(--vivo-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
