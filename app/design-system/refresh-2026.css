@@ -468,3 +468,19 @@ html[data-design="vivo"] .vivo-content progress::-webkit-progress-value { backgr
 html[data-design="vivo"] .vivo-content progress::-moz-progress-bar { background: var(--vivo-primary); border-radius: 999px; }
 html[data-design="vivo"][data-appearance="dark"] .vivo-content progress::-webkit-progress-value { background: var(--vivo-positive, #73D5BF); }
 html[data-design="vivo"][data-appearance="dark"] .vivo-content progress::-moz-progress-bar { background: var(--vivo-positive, #73D5BF); }
+
+/* =====================================================================
+ * 16. Variables genéricas de componentes (--surface, --text, --card…).
+ * 27+ hojas las usan sin definirlas y caían en #fff fijo: tarjetas blancas
+ * con texto claro en modo oscuro. Se definen aquí con los tokens de marca;
+ * un módulo que declara las suyas (p. ej. el demo de cliente) las conserva.
+ * ===================================================================== */
+html[data-design="vivo"] body {
+  --surface: var(--vivo-surface);
+  --card: var(--vivo-surface);
+  --surface-soft: var(--g-surface-2);
+  --text: var(--vivo-text);
+  --muted: var(--vivo-muted);
+  --border: var(--g-border);
+  --accent: var(--g-primary-text);
+}
