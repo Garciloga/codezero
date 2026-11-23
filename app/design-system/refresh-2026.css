@@ -331,9 +331,15 @@ html[data-design="vivo"] :is(.vivo-content, .public-site) :is(img, video, svg, c
     border-radius: var(--g-radius-md); color: var(--g-muted);
     transition: color var(--g-fast) var(--g-ease), background-color var(--g-fast) var(--g-ease);
   }
-  html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"] {
-    color: var(--g-primary-text); background: var(--g-primary-soft); font-weight: 600;
+  html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"],
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a[aria-current="page"] {
+    color: #09634D !important; background: color-mix(in srgb, #09634D 12%, var(--g-surface)) !important; font-weight: 600;
   }
+  html[data-design="vivo"][data-appearance="dark"] .garciloga-mobile-tabs a[aria-current="page"],
+  html[data-design="vivo"][data-appearance="dark"] .vivo-shell .garciloga-mobile-tabs a[aria-current="page"] {
+    color: #73D5BF !important; background: color-mix(in srgb, #73D5BF 14%, transparent) !important;
+  }
+  html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"] :is(svg, span) { color: inherit !important; }
   html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"]::before {
     content: ""; position: absolute; top: 2px; left: 50%; translate: -50% 0;
     width: 20px; height: 3px; border-radius: 3px; background: var(--g-accent);
@@ -366,10 +372,10 @@ html[data-design="vivo"] :is(.vivo-content, .public-site) :is(img, video, svg, c
  * Misma paleta (--vivo-*), logo y tipografía (Outfit títulos, Inter texto).
  * ===================================================================== */
 
-/* 15.1 Sidebar verde profundo (escritorio). Las paletas personalizadas conservan la suya. */
+/* 15.1 Sidebar verde profundo (escritorio) y header móvil del mismo verde. Las paletas personalizadas conservan la suya. */
 /* Crystal Clean reasignaba --vivo-sidebar a la superficie clara: se restaura el verde de marca. */
 html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell { --vivo-sidebar: #073A2D; }
-@media screen and (min-width: 901px) {
+@media screen and (forced-colors: none) {
   html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
     --vivo-sidebar: #073A2D;
     --vivo-sidebar-card: #0F4A3A;
@@ -492,4 +498,39 @@ html[data-design="vivo"] .vivo-sidebar > img[src*="kind=cover"] {
 }
 @media (max-width: 900px) {
   html[data-design="vivo"] .vivo-sidebar > img[src*="kind=cover"] { display: none; }
+}
+
+
+/* =====================================================================
+ * 18. Móvil (maqueta "Inicio · móvil"): header compacto verde, botones
+ *     táctiles claros, contenido con jerarquía y tarjetas de la maqueta.
+ * ===================================================================== */
+@media screen and (max-width: 900px) and (forced-colors: none) {
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+    padding: 10px 16px !important;
+    box-shadow: 0 6px 18px -12px rgba(0,0,0,.45) !important;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(button, .vivo-menu-toggle, .vivo-search-slot button, .vivo-mobile-header-actions > :not(.gx-mobile-header-avatar)) {
+    min-height: 44px; min-width: 44px; border-radius: 10px;
+    background: color-mix(in srgb, #FFFEFB 7%, transparent);
+    border: 1px solid color-mix(in srgb, #C7DDD4 20%, transparent);
+    color: #FFFEFB;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(.gx-mobile-header-avatar, .vivo-mobile-menu-avatar) {
+    border-radius: 50%; box-shadow: 0 0 0 2px #073A2D, 0 0 0 4px color-mix(in srgb, #C7DDD4 45%, transparent);
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar .vivo-mobile-navigation {
+    background: transparent; color: var(--g-side-ink);
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar .vivo-mobile-navigation :is(a, summary) { min-height: 48px; }
+
+  /* Contenido */
+  html[data-design="vivo"] .vivo-content > :is(main.wrap, .wrap) { padding: 20px 16px 96px; }
+  html[data-design="vivo"] .vivo-content :is(.gx-heading, .inicio-hero, .gds-app-heading-row) h1,
+  html[data-design="vivo"] .vivo-content main > h1:first-child { font-size: 2rem; }
+  html[data-design="vivo"] .vivo-content :is(.card, .gx-panel, .inicio-card, .gx-dashboard-widget, .gx-kpi, .inicio-kpi) {
+    border-radius: var(--g-radius-lg); padding: 16px;
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi) strong { font-size: 1.875rem; }
+  html[data-design="vivo"] .vivo-content :is(.btn, .gx-button) { min-height: 48px; }
 }
