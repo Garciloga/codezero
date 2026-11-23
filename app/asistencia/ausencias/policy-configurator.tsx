@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { validateCustomLeavePolicy } from "../../../lib/leave/policy-customization";
+import {ABSENCE_PRESETS,ABSENCE_PRESET_GROUPS,type AbsencePreset} from "../../../lib/leave/absence-presets";
 import s from "./leave.module.css";
 
 type Tier = { min_years: number; max_years: number; annual_entitlement: number };
 type PolicyConfig = {
+  absence_type?: {key:string;origin:"PRESET"|"CUSTOM";name:string};
   unit_settings?: Record<string, any>;
   accrual_and_tenure?: Record<string, any>;
   carryover_and_expiration?: Record<string, any>;
@@ -78,6 +80,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
   const [templateConfig, setTemplateConfig] = useState<PolicyConfig | null>(null);
   const [name, setName] = useState("Vacaciones ampliadas · México");
   const [category, setCategory] = useState("VACATION_STATUTORY");
+  const [presetId, setPresetId] = useState("");
   const [jurisdiction, setJurisdiction] = useState("MX_LFT");
   const [paid, setPaid] = useState(true);
   const [unit, setUnit] = useState<"DAYS" | "HOURS">("DAYS");
@@ -130,7 +133,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
   useEffect(() => { void load(); }, [load]);
 
   const selectCategory = (value: string) => {
-    setSourceId(""); setTemplateConfig(null); setCategory(value);
+    setSourceId(""); setTemplateConfig(null); setCategory(value); setPresetId("");
     const statutory = value === "VACATION_STATUTORY";
     setName(OPTIONS.find(x => x.value === value)?.label ?? "Política personalizada");
     setPaid(value !== "UNPAID_LEAVE");
@@ -143,6 +146,25 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     setProrationMethod("DAYS");
   };
 
+  const applyAbsencePreset = (preset:AbsencePreset) => {
+    selectCategory(preset.category);
+    setPresetId(preset.id);
+    setName(preset.label);
+    setPaid(preset.paidByDefault);
+    setAttachment(preset.requireAttachment);
+    setHourly(preset.allowHourly);
+    setHalfDay(preset.allowHourly || preset.category === "VACATION_STATUTORY");
+    setFrequency(preset.frequency);
+    const caVested=jurisdiction==="US_CA" && preset.paidByDefault &&
+      ["VACATION_STATUTORY","PERSONAL_PTO"].includes(preset.category);
+    setNeverExpire(caVested);
+    setExpiryMonths(caVested?"0":"18");
+    setNotice(["enfermedad","incapacidad","cita_medica","duelo","cuidado_familiar"].includes(preset.id)?"0":"7");
+    setLongNotice("15");
+    setApproval("DIRECT_MANAGER,HR_ADMIN_IF_LONG_LEAVE");
+    setFeedback("Plantilla cargada. Ajusta las reglas y guarda para crear el tipo en una política asignable; todavía no se concede ningún día.");
+  };
+
   const useTemplate = () => {
     const p = policies.find(p => p.id === sourceId);
     if (!p) return;
@@ -151,7 +173,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       return;
     }
     const cfg = p.policy_config ?? {}, u = cfg.unit_settings ?? {}, a = cfg.accrual_and_tenure ?? {};
-    setTemplateConfig(cfg);
+    setTemplateConfig(cfg); setPresetId("");
     const cycle=cfg.allowance_cycle??{};
     setCycleBasis(cycle.basis==="CALENDAR"?"CALENDAR":"CONTRACT");
     setCycleStartMonth(String(cycle.startMonth??1));
@@ -208,6 +230,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     const policyConfig = {
       ...(templateConfig ?? {}),
       editor_version: 2,
+      absence_type:{key:presetId || "custom",origin:presetId?"PRESET":"CUSTOM",name:name.trim()},
       allowance_cycle:{
         basis:legal?"CONTRACT":cycleBasis,
         startMonth:num(cycleStartMonth),
@@ -277,6 +300,39 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       </div>
       <span className={s.tag}>{policies.length} políticas</span>
     </div>
+    <section className={s.absencePresetSection} aria-labelledby="absence-types-heading">
+      <div className={s.sectionHeading}>
+        <div>
+          <p className={s.eyebrow}>CATÁLOGO DE AUSENCIAS · PLANTILLAS INICIALES</p>
+          <h3 id="absence-types-heading">Tipos de ausencia disponibles</h3>
+          <p className={s.muted}>Elige una plantilla habitual y adapta sus días, justificantes, remuneración y aprobadores a la política de tu empresa. Cada tipo se guarda como una política asignable con historial independiente.</p>
+        </div>
+        <span className={s.tag}>{ABSENCE_PRESETS.length} predeterminados</span>
+      </div>
+      {ABSENCE_PRESET_GROUPS.map(group=><div className={s.absencePresetGroup} key={group}>
+        <h4>{group}</h4>
+        <div className={s.absencePresetGrid}>
+          {ABSENCE_PRESETS.filter(p=>p.group===group).map(p=>{
+            const configured=policies.some(policy=>policy.policy_config?.absence_type?.key===p.id);
+            return <button key={p.id} type="button" className={s.absencePresetCard}
+              aria-pressed={presetId===p.id} disabled={saving}
+              onClick={()=>applyAbsencePreset(p)}>
+              <span className={s.absencePresetCardTop}><strong>{p.label}</strong>
+                <span className={s.absencePresetPill}>{configured?"Configurado":"Predeterminado"}</span></span>
+              <span className={s.absencePresetDescription}>{p.description}</span>
+              <span className={s.absencePresetAction}>{presetId===p.id?"Plantilla seleccionada":"Personalizar tipo"} →</span>
+            </button>;
+          })}
+        </div>
+      </div>)}
+      <button type="button" className={s.secondaryButton} disabled={saving}
+        onClick={()=>{selectCategory("PERSONAL_PTO");setName("Permiso personalizado");
+          setFrequency("NONE_UNLIMITED");setPaid(false);setAttachment(false);
+          setNotice("0");setFeedback("Tipo personalizado listo para configurar; no genera saldo ni aprobación automática.");}}>
+        + Crear un tipo completamente personalizado
+      </button>
+      <p className={s.muted}>Los ejemplos no representan derechos obligatorios universales. Solo RR. HH. puede crear y asignar las políticas; todas las solicitudes siguen el flujo de aprobación y el libro mayor existentes.</p>
+    </section>
     <div className={s.policyCatalog} aria-live="polite">
       {loading ? <p className={s.muted}>Consultando políticas…</p> :
         policies.length === 0 ? <p className={s.catalogEmpty}>Aún no hay políticas.</p> :
