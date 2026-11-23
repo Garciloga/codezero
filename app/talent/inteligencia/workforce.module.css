@@ -3,9 +3,9 @@
   margin: auto;
   padding: clamp(16px, 4vw, 56px);
   color: #e9eefb;
-  background: #10182a;
+  background: var(--vivo-sidebar);
   line-height: 1.6;
-  font-family: system-ui, sans-serif;
+  font-family:var(--fuente-cuerpo);
   min-height: 100vh;
 }
 .hero {
@@ -52,7 +52,7 @@
   margin: 20px 0;
 }
 .grid article {
-  background: #101b2e;
+  background: var(--vivo-sidebar);
   border-radius: 12px;
   padding: 18px;
 }
@@ -73,7 +73,7 @@
 .page select {
   font: inherit;
   color: #f3f6fc;
-  background: #0d1628;
+  background: var(--vivo-sidebar);
   border: 1px solid #6a7b99;
   border-radius: 8px;
   padding: 12px;
@@ -91,10 +91,10 @@
   font-weight: 700;
   padding: 12px 18px;
   min-height: 46px;
-  border: 1px solid #8bcfc3;
+  border: 1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);
   border-radius: 10px;
-  background: #b8f4e5;
-  color: #102c2d;
+  background: var(--vivo-soft);
+  color: var(--vivo-text);
   cursor: pointer;
 }
 .page button:disabled {

@@ -18,6 +18,7 @@
   --g-muted: var(--vivo-muted, #52665D);
   --g-primary: var(--vivo-primary, #09634D);
   --g-primary-hover: var(--vivo-hover, #074F3D);
+  --g-primary-text: var(--g-primary);   /* texto/enlaces en verde de marca */
   --g-primary-active: color-mix(in srgb, var(--g-primary) 78%, #000);
   --g-primary-soft: color-mix(in srgb, var(--g-primary) 10%, var(--g-surface));
   --g-on-primary: #FFFEFB;
@@ -63,6 +64,7 @@
 
 /* Oscuro: mismos tokens, grises profundos de marca con capas diferenciadas (nunca negro puro). */
 html[data-appearance="dark"] {
+  --g-primary-text: var(--vivo-positive, #73D5BF);
   --g-surface-2: color-mix(in srgb, var(--g-ink) 5%, var(--g-surface));
   --g-surface-3: color-mix(in srgb, var(--g-ink) 9%, var(--g-surface));
   --g-primary-soft: color-mix(in srgb, var(--vivo-positive, #73D5BF) 14%, var(--g-surface));

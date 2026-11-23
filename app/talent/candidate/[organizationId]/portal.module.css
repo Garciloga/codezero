@@ -189,7 +189,7 @@
 }
 .badge {
   display: inline-block;
-  border: 1px solid #80c3ae;
+  border: 1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);
   padding: 5px 12px;
   border-radius: 12px;
   color: var(--accent) !important;
@@ -199,7 +199,7 @@
 }
 .status {
   min-height: 28px;
-  background: #10263b;
+  background: var(--vivo-sidebar);
   border-radius: 10px;
   padding: 4px 12px;
 }
@@ -210,7 +210,7 @@
 .skip:focus {
   left: 20px;
   z-index: 10;
-  background: #10263b;
+  background: var(--vivo-sidebar);
 }
 .portal details {
   padding: 16px 0;

@@ -50,11 +50,11 @@
   .page{padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))}
   .hero{background:none;border:0;border-radius:0;padding:0;margin-bottom:20px}
   .hero h1{font-size:1.85rem;letter-spacing:-.02em;margin:4px 0 8px}
-  .eyebrow{color:#09634d;letter-spacing:.06em;font-weight:700}
+  .eyebrow{color:var(--g-primary-text);letter-spacing:.06em;font-weight:700}
   .card{border:0;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)}
   .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px}
   .filters a{white-space:nowrap;border-radius:999px}
-  .filters a[aria-current=page]{background:#d9f9ea;border-color:transparent;outline:0;color:#003629}
+  .filters a[aria-current=page]{background:var(--vivo-soft);border-color:transparent;outline:0;color:var(--g-primary-text)}
   .scroll{border:0;border-radius:12px}
   .decisionButtons{display:grid;grid-template-columns:1fr;gap:8px}
   .decisionButtons button{border-radius:10px;min-height:48px}

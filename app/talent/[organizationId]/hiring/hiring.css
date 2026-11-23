@@ -57,7 +57,7 @@
 .hiring-workbench select {
   width: 100%;
   padding: 0.5rem;
-  border: 1px solid #718399;
+  border: 1px solid var(--g-border-strong);
   border-radius: 0.25rem;
 }
 .hiring-workbench input[type="checkbox"] {

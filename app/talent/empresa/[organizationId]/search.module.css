@@ -14,21 +14,21 @@
 .card fieldset:disabled{opacity:.64}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:18px 0}
 .roles button{border:1px solid rgba(138,155,174,.34);border-radius:12px;padding:13px;text-align:left;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.roles button.active{border-color:#54bd95;background:rgba(48,136,102,.18);box-shadow:inset 3px 0 #54bd95}
-.primary{border:0;border-radius:12px;padding:14px 18px;background:#238763;color:#fff;font-weight:750;cursor:pointer;width:100%}
+.roles button.active{border-color:color-mix(in srgb,var(--vivo-primary) 35%,transparent);background:rgba(48,136,102,.18);box-shadow:inset 3px 0 #54bd95}
+.primary{border:0;border-radius:12px;padding:14px 18px;background:var(--vivo-primary);color:#fff;font-weight:750;cursor:pointer;width:100%}
 .primary:disabled{opacity:.5;cursor:not-allowed}
 .muted{font-size:.92rem;line-height:1.6;opacity:.78}
 .error{color:#e48a85;font-weight:650}
-.confirm{border:1px solid #389c75;background:rgba(49,154,105,.12);padding:18px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+.confirm{border:1px solid var(--vivo-primary);background:rgba(49,154,105,.12);padding:18px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
 .confirm a,.links a{color:inherit;text-decoration:underline;text-decoration-color:#54bd95;text-underline-offset:4px}
 .footer ol{display:grid;gap:12px;padding-left:24px;max-width:75ch}
 .links{display:flex;flex-wrap:wrap;gap:24px;margin-top:18px}
 @media(max-width:840px){.layout{grid-template-columns:1fr}.page{padding:16px}.hero{border-radius:12px}}
-@media(prefers-color-scheme:light){.page{color:var(--text,#1f2e35)}.card :is(input,select,textarea){background:#fff;color:#1f2e35}.eyebrow{color:#1b7855}.hero{background:linear-gradient(120deg,#ebf8f0,#edf5fa)}}
+@media(prefers-color-scheme:light){.page{color:var(--text,#1f2e35)}.card :is(input,select,textarea){background:#fff;color:#1f2e35}.eyebrow{color:var(--g-primary-text)}.hero{background:linear-gradient(120deg,#ebf8f0,#edf5fa)}}
 
 .footer form{margin-top:12px;padding:14px;border:1px solid rgba(90,154,136,.25);border-radius:12px;max-width:560px}
 .footer form label{display:flex;align-items:flex-start;gap:8px;line-height:1.5}
-.footer form input[type=checkbox]{width:20px;min-width:20px;height:20px;margin-top:2px;accent-color:#238763}
+.footer form input[type=checkbox]{width:20px;min-width:20px;height:20px;margin-top:2px;accent-color:var(--g-primary-text)}
 /* Garciloga Vision 3.0 · platform-wide / app/talent/empresa/[organizationId]/search.module.css */
 .page{--v3m-ink:var(--user-text,var(--vivo-text,#16281e));--v3m-paper:var(--user-surface,var(--vivo-surface,#fff));--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));min-width:0}
 .page :is(.card,.footer){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
