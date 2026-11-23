@@ -87,7 +87,7 @@
 .deferredLine[data-defused=true]{stroke:var(--gds-muted);opacity:.6}
 .node_visited rect{fill:var(--gds-primary-soft);stroke:var(--gds-primary);stroke-width:1.5}
 .node_current rect{fill:var(--gds-primary);stroke:var(--gds-primary-strong);stroke-width:2}
-.node_current text{fill:#fff;font-weight:700}
+.node_current text{fill:var(--vivo-surface);font-weight:700}
 .node_unvisited{opacity:.45}
 .node_unvisited rect{fill:var(--gds-surface);stroke:var(--gds-line-strong);stroke-width:1}
 .mapNode[data-kind=dilemma] rect{stroke:var(--gds-accent)}

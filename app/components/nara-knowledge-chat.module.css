@@ -15,7 +15,7 @@
 .search:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--nk-primary) 22%,transparent),0 18px 44px color-mix(in srgb,var(--nk-primary) 16%,transparent)}
 .avatar{position:relative;width:48px;height:48px;flex:none;overflow:hidden;border-radius:12px;background:var(--nk-primary);color:#fff;
   display:grid;place-items:center;font-weight:800;font-size:22px}
-.avatar i{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:#3ddc97;border:3px solid var(--nk-surface)}
+.avatar i{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:var(--vivo-primary);border:3px solid var(--nk-surface)}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:18px;color:inherit;padding:12px 4px}
 .search input::placeholder{color:var(--nk-muted)}
@@ -210,7 +210,7 @@
 .sessionTag{font-size:11px;color:var(--nk-muted);border:1px solid var(--nk-line);border-radius:100px;padding:5px 9px}
 .privacyLine{display:flex;align-items:center;gap:7px;margin:0;font-size:11px;line-height:1.5;color:var(--nk-muted)}
 .privacyLine svg{flex-shrink:0;color:var(--nk-primary)}
-.root .login{color:var(--nk-muted)}.root .loginLink{background:#138a5e}
+.root .login{color:var(--nk-muted)}.root .loginLink{background:var(--vivo-hover)}
 .sourceLinks{display:flex;flex-direction:column;gap:9px}
 .sourceLinks a{display:flex;gap:10px;align-items:center;padding:12px 9px;border:1px solid var(--nk-line);
   background:var(--nk-soft);border-radius:12px;color:var(--nk-text);text-decoration:none;font-size:13px;font-weight:730}

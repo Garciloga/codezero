@@ -28,9 +28,9 @@
 .hiddenNode{stroke:var(--vivo-muted);stroke-dasharray:4 4;fill:color-mix(in srgb,var(--vivo-muted) 10%,var(--user-surface,var(--vivo-surface)));opacity:.66}
 .hiddenMark{fill:var(--vivo-muted);font-size:15px;font-weight:700}
 .realNode,.activeNode{cursor:pointer;outline:none}
-.realNode rect,.activeNode rect{fill:#126e59;stroke:#54d4ad;stroke-width:2}
-.activeNode rect{fill:#095741;stroke:#92ebc9;stroke-width:3}
-.realNode:focus-visible rect,.activeNode:focus-visible rect{stroke:#fff;stroke-width:4}
+.realNode rect,.activeNode rect{fill:var(--vivo-hover);stroke:color-mix(in srgb,var(--vivo-primary) 35%,transparent);stroke-width:2}
+.activeNode rect{fill:var(--vivo-sidebar);stroke:color-mix(in srgb,var(--vivo-primary) 35%,transparent);stroke-width:3}
+.realNode:focus-visible rect,.activeNode:focus-visible rect{stroke:var(--g-border);stroke-width:4}
 .nodeHeading,.nodeTitle{fill:white;font-size:11px;pointer-events:none}
 .nodeHeading{font-weight:800}
 .nodeTitle{font-size:10px}

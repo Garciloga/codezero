@@ -2,7 +2,7 @@
 @media (prefers-color-scheme:dark){.page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}}
 :global(html[data-theme="dark"]) .page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}
 :global(html[data-theme="light"]) .page{--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14)}
-.hero h1,.card h2{font-family:Outfit,Inter,system-ui,sans-serif}
+.hero h1,.card h2{font-family:var(--fuente-cuerpo)}
 .hero h1{margin:4px 0}.hero p,.muted{color:var(--ev-muted)}
 .card h2{font-size:1.1rem;margin:0}
 .eyebrow{letter-spacing:.12em;font-size:.75rem;font-weight:700;color:var(--ev-accent)!important}
@@ -21,7 +21,7 @@
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
 .compare div{border:1px solid var(--ev-line);border-radius:12px;padding:10px}
 .compare dt{font-size:.8rem;color:var(--ev-muted)}.compare dd{margin:2px 0}
-.compare strong{font-family:Outfit,sans-serif;font-size:1.2rem}
+.compare strong{font-family:var(--fuente-cuerpo);font-size:1.2rem}
 .tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table,.heat{border-collapse:collapse;width:100%;font-size:.85rem}
 .table th,.table td,.heat th,.heat td{border-bottom:1px solid var(--ev-line);padding:6px 8px;text-align:left;white-space:nowrap}

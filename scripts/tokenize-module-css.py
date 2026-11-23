@@ -44,7 +44,7 @@ def token(prop, h):
         return 'var(--g-primary-text)' if l < 0.45 else None
     if prop.startswith('outline'):
         return 'var(--g-focus)' if green else None
-    if h.lower() in ('#09634d',):
+    if h.lower() in ('#09634d', '#074f3d'):
         return None  # literal brand green fill/border is intentional (same in both themes)
     if prop.startswith('border') or prop == 'stroke':
         if neutral:

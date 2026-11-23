@@ -3,7 +3,7 @@
 .warning{border:2px solid currentColor;border-radius:12px;padding:14px 18px;margin:18px 0}
 .filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:18px;border:1px solid #85858566;border-radius:12px;margin-block:20px}
 .root label{display:grid;gap:6px;font-weight:600}
-.root input,.root select{background:transparent;border:1px solid #888;border-radius:8px;color:inherit;min-height:42px;padding:8px;max-width:240px}
+.root input,.root select{background:transparent;border:1px solid var(--g-border-strong);border-radius:8px;color:inherit;min-height:42px;padding:8px;max-width:240px}
 .root option{color:var(--vivo-text);background:var(--vivo-surface)}
 .action{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:10px 14px;text-decoration:none;color:inherit;background:transparent;cursor:pointer;font:inherit}
 .action:hover,.action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -116,7 +116,7 @@
 /* Rediseño móvil A (nov 2026): BI con indicadores en dos columnas, tarjetas suaves y filtros en hoja. */
 @media (max-width:900px),((pointer:coarse) and (hover:none) and (max-width:1250px)){
   .root{padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))}
-  .eyebrow{color:#09634d;letter-spacing:.06em;font-weight:700}
+  .eyebrow{color:var(--g-primary-text);letter-spacing:.06em;font-weight:700}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .tile{min-height:0;padding:14px}
   .root :is(.tile,.panel,.filters){border:0;border-radius:12px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)}

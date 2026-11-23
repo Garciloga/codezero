@@ -9,7 +9,7 @@
 .nav{display:flex;gap:6px;overflow-x:auto;padding:6px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);scrollbar-width:thin}
 .nav a{white-space:nowrap;padding:8px 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem;transition:background .18s ease,color .18s ease}
 .nav a:hover{background:var(--mint-soft)}
-.nav a[aria-current="page"]{background:var(--mint);color:#04261a}
+.nav a[aria-current="page"]{background:var(--mint);color:var(--g-primary-text)}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .two{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}
 @media (max-width:900px){.two{grid-template-columns:1fr}}
@@ -35,9 +35,9 @@
 .input,.form input:not([type=checkbox]):not([type=file]),.form select,.form textarea{width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.6);color:var(--ink);font:inherit;min-height:40px}
 :global(html[data-appearance="dark"]) .form input:not([type=checkbox]):not([type=file]),:global(html[data-appearance="dark"]) .form select,:global(html[data-appearance="dark"]) .form textarea{background:rgba(0,0,0,.25)}
 .form textarea{min-height:96px;resize:vertical}
-.btn{appearance:none;border:0;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--mint);color:#04261a;min-height:40px;font:inherit;font-weight:700}
-.btn:hover{background:#45d3a2}
-.btn:focus-visible,.nav a:focus-visible,.form :focus-visible{outline:3px solid #0b7a55;outline-offset:2px}
+.btn{appearance:none;border:0;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--mint);color:var(--g-primary-text);min-height:40px;font:inherit;font-weight:700}
+.btn:hover{background:var(--vivo-primary)}
+.btn:focus-visible,.nav a:focus-visible,.form :focus-visible{outline:3px solid var(--g-focus);outline-offset:2px}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .ghost:hover{background:var(--mint-soft)}
 .danger{background:rgba(240,68,56,.14);color:var(--danger)}

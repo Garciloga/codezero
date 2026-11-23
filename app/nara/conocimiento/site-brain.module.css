@@ -7,7 +7,7 @@
 .form{display:grid;gap:12px}
 .form label{font-weight:700}
 .form textarea{display:block;width:100%;box-sizing:border-box;min-height:94px;resize:vertical;padding:14px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;font:inherit;line-height:1.5}
-.form textarea:focus-visible{outline:2px solid #208b78;outline-offset:2px}
+.form textarea:focus-visible{outline:2px solid var(--g-focus);outline-offset:2px}
 .actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .actions span{font-size:.84rem;opacity:.7;flex:1 1 300px}
 .actions button{min-width:154px}

@@ -50,7 +50,7 @@
  border-color:color-mix(in srgb,#9dfbce 46%,transparent);
 }
 :global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option:focus-visible{
- outline:3px solid #aaf9d7;outline-offset:2px;
+ outline:3px solid var(--g-focus);outline-offset:2px;
 }
 .organizations{border-top:1px solid color-mix(in srgb,var(--glass-ink) 22%,transparent);padding-top:.6rem}
 .organizations summary{cursor:pointer;font-size:.78rem;font-weight:650;line-height:1.45;color:var(--glass-ink)}
@@ -58,7 +58,7 @@
 .organizationList a{display:block;font-size:.8rem;line-height:1.4;padding:.6rem .65rem;min-height:44px;
  text-decoration:none;border-radius:11px;color:var(--glass-ink);
  background:color-mix(in srgb,var(--glass-ink) 8%,transparent)}
-.organizationList a:focus-visible,.organizations summary:focus-visible{outline:3px solid #aaf9d7;outline-offset:2px}
+.organizationList a:focus-visible,.organizations summary:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px}
 @media(max-width:900px){
  .wrapper{margin:.5rem 0 .95rem;padding:.8rem}
  .heading strong{font-size:.89rem}
