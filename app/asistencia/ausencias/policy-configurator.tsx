@@ -436,6 +436,11 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista. Las transferencias de saldo requieren conciliación.</p>
       </div>
     </div>}
+    <div className={s.policyEditorIntro} id="policy-editor">
+      <p className={s.eyebrow}>02 · PERSONALIZAR UNA POLÍTICA</p>
+      <h3>Configura solo lo que necesitas</h3>
+      <p>Los ajustes principales están a la vista. Abre las secciones opcionales para cambiar saldos, plazos o aprobaciones. Al guardar no se otorgan días automáticamente.</p>
+    </div>
     <form className={s.form} onSubmit={e => void submit(e)}>
       <div className={s.two}>
         <label>Tipo de política
@@ -481,6 +486,8 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <label><input type="checkbox" checked={holidays} onChange={e => setHolidays(e.target.checked)} /> Excluir festivos</label>
         <label><input type="checkbox" checked={restDays} onChange={e => setRestDays(e.target.checked)} /> Excluir días de descanso</label>
       </div>
+      <details className={s.policyDetails}>
+        <summary><strong>Derechos y acumulación</strong><span>Jornada, antigüedad y días por año</span></summary>
       <div className={s.two}>
         <label>Horas de jornada estándar <input type="number" min="1" max="24" step="0.25" value={hoursPerDay} onChange={e => setHoursPerDay(e.target.value)} /></label>
         <label>Cómo se acumula el beneficio
@@ -514,6 +521,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           Agregar tramo
         </button>
       </fieldset>}
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Ciclos y prorrateos</strong><span>Cuándo comienza el período de referencia</span></summary>
       <fieldset className={s.panel}>
         <legend>Ciclos y prorrateos del historial</legend>
         <p className={s.muted}>Agrupa el historial por año calendario o fecha de contrato. Estas opciones por sí solas no acreditan días: los derechos reales permanecen en el libro mayor auditable.</p>
@@ -550,6 +560,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           </label>
         </div>
       </fieldset>
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Transferencia y vencimientos</strong><span>Cómo se conserva el saldo acumulado</span></summary>
       <fieldset className={s.panel}>
         <legend>Acumulación, saldos y vencimiento</legend>
         {legal && <p className={s.infoNote}>Las vacaciones legales mexicanas no se eliminan automáticamente por vencimiento; esa acción requiere revisión de RR. HH. y del marco laboral aplicable.</p>}
@@ -564,6 +577,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           {negative && <label>Saldo negativo máximo<input type="number" min="0" max="365" value={maxNegative} onChange={e => setMaxNegative(e.target.value)} /></label>}
         </div>
       </fieldset>
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Solicitudes y comprobantes</strong><span>Avisos, límites y documentos requeridos</span></summary>
       <fieldset className={s.panel}>
         <legend>Solicitudes, fechas restringidas y evidencia</legend>
         <div className={s.two}>
@@ -579,6 +595,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
             placeholder={"2026-12-15,2027-01-05,Cierre anual"} />
         </label>
       </fieldset>
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Aprobaciones y equipo</strong><span>Responsables, cobertura y control de fichajes</span></summary>
       <fieldset className={s.panel}>
         <legend>Flujo de aprobación y cobertura del equipo</legend>
         <div className={s.two}>
@@ -599,9 +618,10 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           <label><input type="checkbox" checked={blockClockIn} onChange={e => setBlockClockIn(e.target.checked)} /> Bloquear fichaje durante una ausencia aprobada</label>
         </div>
       </fieldset>
+      </details>
       <div className={s.formFooter}>
         <p className={s.muted}>Guardar registra las reglas por empresa, pero no concede saldos ni activa nómina. La aplicación efectiva de ajustes depende de las operaciones del libro mayor. Los cambios posteriores usan una nueva política que debe asignarse con vigencia futura.</p>
-        <button className={s.primary} disabled={saving || loading} type="submit">{saving ? "Guardando…" : "Crear política personalizada"}</button>
+        <button className={s.primary} disabled={saving || loading} type="submit">{saving ? "Guardando…" : "Guardar y agregar a políticas"}</button>
       </div>
     </form>
     {feedback && <p className={s.notice} role="status">{feedback}</p>}
