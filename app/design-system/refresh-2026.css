@@ -360,3 +360,111 @@ html[data-design="vivo"] :is(.vivo-content, .public-site) :is(img, video, svg, c
   }
   html[data-design="vivo"] table[data-cards="on"] td:not([data-label]) { grid-template-columns: 1fr; }
 }
+
+/* =====================================================================
+ * 15. Rediseño visible — maqueta aprobada (artifact "Garciloga rediseño visible").
+ * Misma paleta (--vivo-*), logo y tipografía (Outfit títulos, Inter texto).
+ * ===================================================================== */
+
+/* 15.1 Sidebar verde profundo (escritorio). Las paletas personalizadas conservan la suya. */
+/* Crystal Clean reasignaba --vivo-sidebar a la superficie clara: se restaura el verde de marca. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell { --vivo-sidebar: #073A2D; }
+@media screen and (min-width: 901px) {
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+    --vivo-sidebar: #073A2D;
+    --vivo-sidebar-card: #0F4A3A;
+    --vivo-sidebar-muted: #C7DDD4;
+    --vivo-sidebar-text: #FFFEFB;
+    --g-side-ink: #E3EEE9;
+    --g-side-muted: #C7DDD4;
+    --g-side-card: #0F4A3A;
+    --g-side-line: color-mix(in srgb, #C7DDD4 18%, transparent);
+    background: #073A2D !important; /* VIVO_COLORS.sidebar: algunas capas reasignan --vivo-sidebar */
+    color: var(--g-side-ink);
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+    --g-side-card: #17291F;
+    background: #0E1C17 !important;
+    border-inline-end: 1px solid color-mix(in srgb, var(--vivo-text) 8%, transparent) !important;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(.vivo-logo, .vivo-menu-toggle, .vivo-position, .vivo-account) { color: #FFFEFB; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(nav a, summary) {
+    color: var(--g-side-ink); background: transparent; border-color: transparent; box-shadow: none;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(nav a:not([aria-current="page"]), summary):hover {
+    color: #FFFEFB; background: color-mix(in srgb, var(--g-side-muted) 12%, transparent);
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(nav a[aria-current="page"], summary[data-active="true"]) {
+    color: #FFFEFB; background: color-mix(in srgb, var(--vivo-accent, #FF8A5B) 16%, transparent); font-weight: 600;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(small, .vivo-position, [class*="groupLabel"], [class*="context"], .vivo-suite-explore-chevron) { color: var(--g-side-muted); }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(.vivo-menu-toggle, .vivo-account, .vivo-position, .vivo-suite-explore) {
+    background: var(--g-side-card); border-color: var(--g-side-line); color: #FFFEFB;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :is(input, select) {
+    background: color-mix(in srgb, #FFFEFB 6%, transparent); border-color: var(--g-side-line); color: #FFFEFB;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar input::placeholder { color: var(--g-side-muted); }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar :focus-visible { outline-color: var(--vivo-accent, #FF8A5B); }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar svg { color: inherit; }
+}
+
+/* 15.2 Encabezados de módulo: jerarquía marcada en Outfit, etiqueta superior en verde de marca. */
+html[data-design="vivo"] .vivo-content :is(.gx-heading, .inicio-hero, .gds-app-heading-row) h1,
+html[data-design="vivo"] .vivo-content main > h1:first-child {
+  font-family: var(--fuente-titulo); font-weight: 600;
+  font-size: clamp(2rem, 1.35rem + 1.7vw, 2.75rem); line-height: 1.06; letter-spacing: -.025em;
+  margin-block: 0;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-eyebrow, .inicio-eyebrow, .crm-eyebrow) {
+  font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--g-primary-text);
+}
+html[data-design="vivo"] .vivo-content .gx-heading + p { font-size: 1rem; color: var(--g-muted); }
+html[data-design="vivo"] .vivo-content :is(h2, h3) { font-family: var(--fuente-titulo); letter-spacing: -.01em; }
+
+/* 15.3 Espaciado de página: más aire entre secciones. */
+@media (min-width: 1024px) {
+  html[data-design="vivo"] .vivo-content > main.wrap,
+  html[data-design="vivo"] .vivo-content > .wrap { padding-block: 36px 56px; }
+}
+
+/* 15.4 KPIs: cifra grande en Outfit, etiqueta discreta. */
+html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi) {
+  border-radius: var(--g-radius-lg); padding: 18px 20px;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi) strong,
+html[data-design="vivo"] .vivo-content .stat {
+  font-family: var(--fuente-titulo); font-weight: 600; font-size: clamp(2rem, 1.6rem + 1vw, 2.5rem);
+  line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi) :is(span, small, p):first-child { font-size: .8125rem; font-weight: 500; color: var(--g-muted); }
+
+/* 15.5 Tarjetas y paneles: sombra suave de profundidad, títulos en Outfit. */
+html[data-design="vivo"] .vivo-content :is(.card, .gx-panel, .inicio-card, .gx-dashboard-widget) { box-shadow: var(--g-shadow-2); }
+html[data-design="vivo"] .vivo-content :is(.card, .gx-panel, .inicio-card) > :is(h2, h3):first-child { font-size: 1.25rem; font-weight: 600; margin-block: 0 12px; }
+
+/* 15.6 Tablas: encabezado en versalitas discretas, filas amplias. */
+html[data-design="vivo"] .vivo-content thead th {
+  font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--g-muted);
+  background: var(--g-surface-2); padding: 12px 16px;
+}
+html[data-design="vivo"] .vivo-content tbody td { padding: 12px 16px; }
+html[data-design="vivo"] .vivo-content tbody tr { transition: background-color var(--g-fast) var(--g-ease); }
+@media (hover: hover) { html[data-design="vivo"] .vivo-content tbody tr:hover { background: var(--g-surface-2); } }
+
+/* 15.7 Insignias de estado: forma de píldora con punto. */
+html[data-design="vivo"] .vivo-content :is(.pill, .status-pill, .badge, [class*="statusPill"], [class*="status-chip"]) {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600;
+}
+
+/* 15.8 Progreso: barras redondeadas de marca. */
+html[data-design="vivo"] .vivo-content progress { appearance: none; -webkit-appearance: none; height: 8px; border: 0; border-radius: 999px; background: var(--g-surface-3); overflow: hidden; }
+html[data-design="vivo"] .vivo-content progress::-webkit-progress-bar { background: var(--g-surface-3); border-radius: 999px; }
+html[data-design="vivo"] .vivo-content progress::-webkit-progress-value { background: var(--vivo-primary); border-radius: 999px; }
+html[data-design="vivo"] .vivo-content progress::-moz-progress-bar { background: var(--vivo-primary); border-radius: 999px; }
+html[data-design="vivo"][data-appearance="dark"] .vivo-content progress::-webkit-progress-value { background: var(--vivo-positive, #73D5BF); }
+html[data-design="vivo"][data-appearance="dark"] .vivo-content progress::-moz-progress-bar { background: var(--vivo-positive, #73D5BF); }
