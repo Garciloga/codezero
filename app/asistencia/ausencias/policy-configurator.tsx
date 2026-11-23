@@ -193,7 +193,8 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
             count_calendar_days_instead_of_workdays: false,
             exclude_public_holidays: true, exclude_weekly_rest_days: true },
           accrual_and_tenure: { frequency: preset.frequency,
-            tenure_tiers: preset.frequency === "NONE_UNLIMITED" ? [] : MX_TIERS.map(t => ({ ...t })),
+            tenure_tiers: preset.frequency === "NONE_UNLIMITED" ? [] :
+              (jurisdiction === "MX_LFT" ? MX_TIERS : CUSTOM_TIERS).map(t => ({ ...t })),
             prorate_first_year: true, waiting_period_days_from_hire: 0,
             accrue_during_waiting_period: true },
           carryover_and_expiration: { allow_carryover: statutory,
