@@ -37,6 +37,8 @@
 }
 .option svg{flex:0 0 19px;width:19px;height:19px;color:inherit;display:block}
 .optionLabel{min-width:0;flex:1 1 auto;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;line-height:1.35;text-wrap:pretty}
+.optionLabelFull{display:inline}
+.optionLabelCompact{display:none}
 .selectedMark{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:50%;
  background:color-mix(in srgb,#82ffd0 88%,transparent);color:#053b2d;font-size:.7rem;font-weight:800;line-height:1}
 :global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option[data-active="true"]{
@@ -72,6 +74,8 @@
 }
 @media(min-width:901px){
  :global(.vivo-shell[data-menu-density="expanded"]) .selectedMark{display:none}
+ :global(.vivo-shell[data-menu-density="expanded"]) .optionLabelFull{display:none}
+ :global(.vivo-shell[data-menu-density="expanded"]) .optionLabelCompact{display:inline}
  :global(.vivo-shell[data-menu-density="compact"]) .wrapper{padding:.3rem;margin:.25rem 0;gap:.3rem;border-radius:12px}
  :global(.vivo-shell[data-menu-density="compact"]) .heading{display:none}
  :global(.vivo-shell[data-menu-density="compact"]) .options{grid-template-columns:1fr;padding:0;gap:.25rem;background:transparent;border:0}
