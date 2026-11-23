@@ -15,7 +15,7 @@
  border:1px solid #09634d;border-radius:12px;
  text-decoration:none;font-weight:750;box-shadow:0 7px 19px -16px #073d2e;
 }
-.root .action:where(:hover,:active){background:var(--vivo-sidebar);color:#fff;-webkit-text-fill-color:#fff}
+.root .action:where(:hover,:active){background:#074f3d;color:#fff;-webkit-text-fill-color:#fff}
 .root .action>span{color:inherit;-webkit-text-fill-color:inherit}
 @media screen and (max-width:620px){.root{min-width:0;max-width:100%;box-sizing:border-box}.copy{flex-basis:100%;min-width:0}.root .action{width:100%}}
 @media (forced-colors:active){.root .action{background:ButtonFace;color:ButtonText;-webkit-text-fill-color:ButtonText;border-color:ButtonText}}

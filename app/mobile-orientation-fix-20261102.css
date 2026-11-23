@@ -23,7 +23,7 @@ html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .pill {
 .garciloga-orientation-page .public-actions{display:flex;gap:10px;flex-wrap:wrap;max-width:100%}
 .garciloga-orientation-page .public-actions .btn {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
 html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-actions .btn.secondary{
- background:var(--vivo-soft)!important;color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;
+ background:var(--vivo-soft)!important;color:var(--vivo-text)!important;-webkit-text-fill-color:#113b2d!important;
  border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent)!important;
 }
 html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-actions .btn.secondary:focus-visible{
@@ -86,13 +86,13 @@ html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-act
   display:grid!important;grid-template-columns:24px minmax(0,1fr) auto!important;
   justify-content:initial!important;gap:10px!important;
   padding:11px 12px!important;border-radius:12px!important;
-  background:var(--vivo-surface)!important;color:var(--g-primary-text)!important;-webkit-text-fill-color:var(--g-primary-text)!important;
+  background:var(--vivo-surface)!important;color:var(--g-primary-text)!important;-webkit-text-fill-color:#173f30!important;
   font-size:.91rem!important;font-weight:760!important;text-align:left;
  }
  .gx-onboarding-menu a svg{stroke:var(--vivo-primary);flex-shrink:0}
  .gx-onboarding-menu a>span{min-width:0;overflow-wrap:anywhere}
  .gx-onboarding-menu .gx-onboarding-menu-pending{
-  background:var(--g-surface-3)!important;color:var(--g-primary-text)!important;-webkit-text-fill-color:var(--g-primary-text)!important;
+  background:var(--g-surface-3)!important;color:var(--g-primary-text)!important;-webkit-text-fill-color:#0a513b!important;
  }
  .gx-onboarding-menu .gx-onboarding-pending-pill{
   display:inline-flex;align-items:center;justify-content:center;

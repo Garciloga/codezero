@@ -91,7 +91,7 @@
 .welcomeProgress span{height:8px;min-width:0;border-radius:99px;background:var(--vivo-soft);}
 .welcomeProgress .welcomeProgressActive{background:linear-gradient(90deg,#087553,#11a16d);}
 .welcomeStep{font-size:clamp(.87rem,2.5vw,1.04rem)!important;
- color:var(--g-primary-text)!important;-webkit-text-fill-color:var(--g-primary-text)!important;line-height:1.4!important;
+ color:var(--g-primary-text)!important;-webkit-text-fill-color:#3f6256!important;line-height:1.4!important;
  overflow-wrap:anywhere;margin:0!important;}
 .welcomeStart{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:14px;
  max-width:100%;min-height:48px;padding:12px 24px;border:1px solid rgba(6,79,56,.4);

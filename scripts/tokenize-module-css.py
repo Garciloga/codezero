@@ -13,7 +13,7 @@ Context-aware and conservative:
 import colorsys, re, sys, pathlib
 
 HEX = re.compile(r'#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b')
-DECL = re.compile(r'(?P<prop>(?:background(?:-color)?|color|border(?:-(?:top|right|bottom|left|block|inline)(?:-start|-end)?)?(?:-color)?|outline(?:-color)?|fill|stroke))\s*:\s*(?P<val>[^;{}]*)')
+DECL = re.compile(r'(?<![\w-])(?P<prop>(?:background(?:-color)?|color|border(?:-(?:top|right|bottom|left|block|inline)(?:-start|-end)?)?(?:-color)?|outline(?:-color)?|fill|stroke))\s*:\s*(?P<val>[^;{}]*)')
 
 
 def rgb(h):
@@ -216,6 +216,8 @@ def main(paths):
         files = [p] if p.is_file() else sorted(p.rglob('*.css'))
         for f in files:
             src = f.read_text()
+            if re.search(r'--(surface|bg|text|accent)\s*:', src) and re.search(r'\.dark\b|data-theme|prefers-color-scheme', src):
+                continue  # module owns its own light/dark theme
             out, n = migrate(src)
             if n:
                 f.write_text(out)

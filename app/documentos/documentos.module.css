@@ -323,8 +323,8 @@
 .uploadInner{max-width:1180px}
 .uploadBtn{cursor:pointer;padding:12px 20px}
 .switch{color:var(--ink)}
-.check{accent-color:var(--g-primary-text)}
-.sigConsent input,.switch input{accent-color:var(--g-primary-text)}
+.check{accent-color:#087e5e}
+.sigConsent input,.switch input{accent-color:#087e5e}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stat{
   border:1px solid var(--line);

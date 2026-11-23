@@ -28,7 +28,7 @@
 
 .footer form{margin-top:12px;padding:14px;border:1px solid rgba(90,154,136,.25);border-radius:12px;max-width:560px}
 .footer form label{display:flex;align-items:flex-start;gap:8px;line-height:1.5}
-.footer form input[type=checkbox]{width:20px;min-width:20px;height:20px;margin-top:2px;accent-color:var(--g-primary-text)}
+.footer form input[type=checkbox]{width:20px;min-width:20px;height:20px;margin-top:2px;accent-color:#238763}
 /* Garciloga Vision 3.0 · platform-wide / app/talent/empresa/[organizationId]/search.module.css */
 .page{--v3m-ink:var(--user-text,var(--vivo-text,#16281e));--v3m-paper:var(--user-surface,var(--vivo-surface,#fff));--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));min-width:0}
 .page :is(.card,.footer){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}

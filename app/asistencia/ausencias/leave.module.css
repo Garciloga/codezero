@@ -166,7 +166,7 @@
  background:color-mix(in srgb,#13aa8d 4%,var(--leave-surface))}
 .page .checkGrid label{display:flex;flex-direction:row;align-items:center;gap:10px;
  line-height:1.45;font-size:.88rem;font-weight:600}
-.checkGrid input[type="checkbox"]{flex:none;width:18px;height:18px;accent-color:var(--g-primary-text)}
+.checkGrid input[type="checkbox"]{flex:none;width:18px;height:18px;accent-color:#078974}
 .formHelp{font-size:.83rem;line-height:1.6;color:var(--leave-muted);align-self:end}
 .infoNote{padding:13px 16px;border-left:3px solid var(--vivo-primary);
  border-radius:9px;background:color-mix(in srgb,#0aa98a 8%,var(--leave-surface));
