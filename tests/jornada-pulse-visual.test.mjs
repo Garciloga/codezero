@@ -39,3 +39,17 @@ test('rendering contract is part of automatic build and visual gates',()=>{
  for(const key of ['prebuild','test:visual'])assert.ok(pkg.scripts[key].includes('jornada-pulse-visual.test.mjs'));
  assert.equal(pkg.scripts['test:jornada:pulse'],'node --test tests/jornada-pulse-visual.test.mjs');
 });
+
+
+test('Emerald Command is translucent over brand art and mobile attendance action cannot stretch vertically',()=>{
+ const mobile=css.slice(css.lastIndexOf('Emerald Command · móvil compacto'));
+ assert.match(mobile,/linear-gradient\(112deg,rgba\(5,54,40,\.69\)/);
+ assert.match(mobile,/backdrop-filter:blur\(9px\)/);
+ assert.match(mobile,/@media\(max-width:700px\)/);
+ assert.match(mobile,/\.jornadaPulse \.jornadaPulseHero \.homeClockActions\{[\s\S]*?display:flex;flex-direction:column/);
+ assert.match(mobile,/height:52px;min-height:52px;max-height:52px/);
+ assert.match(mobile,/prefers-reduced-transparency:reduce/);
+ assert.match(mobile,/forced-colors:active/);
+ assert.doesNotMatch(mobile,/!important|position:\s*fixed|transform:\s*scale\(/);
+ for(const action of ['CLOCK_IN','BREAK_START','BREAK_END','CLOCK_OUT'])assert.ok(paid.includes('punch("'+action+'"'));
+});

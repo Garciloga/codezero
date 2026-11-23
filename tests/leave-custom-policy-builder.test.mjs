@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateCustomLeavePolicy } from "../lib/leave/policy-customization.ts";
+import {ABSENCE_PRESETS,ABSENCE_PRESET_GROUPS,findAbsencePreset} from "../lib/leave/absence-presets.ts";
 import { MX_LFT_POLICY } from "../lib/time-tracking/policy.ts";
 import { formDefaults, policyFromForm } from "../lib/time-tracking/policy-form.ts";
 
@@ -87,4 +88,38 @@ test("Time Tracking keeps presets but permits custom overtime thresholds and ben
   assert.equal(result.policy?.workSchedule.maxDailyMinutes.DAY,450);
   assert.equal(result.policy?.gracePeriod.earlyDepartureGraceMins,12);
   assert.equal(result.policy?.punchWindow.lateClockOutLimitMins,60);
+});
+
+
+test("fifteen curated absence types have unique identifiers, supported categories and safe starting rules",()=>{
+ const validCategories=new Set([
+  "VACATION_STATUTORY","PERSONAL_PTO","SICK_LEAVE_COMPANY","SICK_LEAVE_SOCIAL_SECURITY",
+  "MATERNITY_PATERNITY","BEREAVEMENT","UNPAID_LEAVE","JURY_DUTY_CIVIC"
+ ]);
+ assert.equal(ABSENCE_PRESETS.length,15);
+ assert.equal(new Set(ABSENCE_PRESETS.map(p=>p.id)).size,ABSENCE_PRESETS.length);
+ assert.deepEqual([...new Set(ABSENCE_PRESETS.map(p=>p.group))],ABSENCE_PRESET_GROUPS);
+ for(const type of ABSENCE_PRESETS){
+  assert.ok(validCategories.has(type.category),type.id);
+  assert.equal(type.frequency==="NONE_UNLIMITED"||type.frequency==="ANNUAL_ANNIVERSARY",true);
+  assert.equal(findAbsencePreset(type.id),type);
+  if(type.category==="UNPAID_LEAVE")assert.equal(type.paidByDefault,false);
+ }
+ assert.equal(findAbsencePreset("unknown"),undefined);
+});
+
+test("preset identity is validated by the same server-side policy builder as custom leave",()=>{
+ const p=fixture({category:"PERSONAL_PTO"});
+ p.policyConfig.accrual_and_tenure.frequency="NONE_UNLIMITED";
+ p.policyConfig.accrual_and_tenure.tenure_tiers=[];
+ p.policyConfig.absence_type={key:"cita_medica",origin:"PRESET",name:"Cita médica"};
+ assert.deepEqual(validateCustomLeavePolicy(p),[]);
+ p.policyConfig.absence_type.key="vacaciones";
+ assert.match(validateCustomLeavePolicy(p).join(" "),/PRESET_CATEGORY_MISMATCH/);
+ p.policyConfig.absence_type={key:"personal",origin:"CUSTOM",name:"Permiso específico"};
+ assert.match(validateCustomLeavePolicy(p).join(" "),/INVALID_CUSTOM_KEY/);
+ p.policyConfig.absence_type={key:"custom",origin:"CUSTOM",name:"Permiso específico"};
+ assert.deepEqual(validateCustomLeavePolicy(p),[]);
+ p.policyConfig.absence_type.name="  ";
+ assert.match(validateCustomLeavePolicy(p).join(" "),/absence_type.name:INVALID/);
 });

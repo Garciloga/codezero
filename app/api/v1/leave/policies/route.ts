@@ -38,6 +38,9 @@ export async function POST(req:Request) {
    if (b.jurisdictionCode==="US_CA"&&b.isPaid!==false&&["VACATION_STATUTORY","PERSONAL_PTO"].includes(String(b.category))
        &&(cfg.carryover_and_expiration as Record<string,unknown>).never_expire_accrued_balance!==true)
       return json({error:"CALIFORNIA_VESTED_PTO_CANNOT_EXPIRE"},400);
+   // Preset metadata must never bypass strict v2 validation.
+   if (cfg.absence_type!==undefined&&cfg.editor_version!==2)
+     return json({error:"INVALID_ABSENCE_TYPE_VERSION"},400);
    // Version 2 policies are authored in the visual tenant policy builder. Validate
    // the entire rule set server-side, including Mexican statutory minima.
    if (cfg.editor_version===2) {
