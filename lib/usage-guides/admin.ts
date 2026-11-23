@@ -11,15 +11,15 @@ export const adminGuides:UsageGuide[]=[
   summary:'Crea políticas de vacaciones y ausencias propias de tu empresa y asígnalas a las personas.',
   keywords:['política de vacaciones','políticas time off','constructor de políticas','saldo','asignar política','antigüedad','días personales'],
   faqs:[
-   {q:'¿Cómo creo una política de vacaciones?',a:'En Time Off abre el «Constructor de políticas Time Off», elige «Seleccionar plantilla existente» o crea una nueva, define el nombre (de 3 a 150 caracteres) y las reglas, y guárdala.'},
+   {q:'¿Cómo creo una política de vacaciones?',a:'En Time Off › Configuración selecciona «Vacaciones» en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas», o elige «Personalizar sus reglas» y después «Guardar y agregar a políticas». La creación no asigna empleados ni concede saldos.'},
    {q:'¿Cómo personalizo una política existente?',a:'Pulsa «Copiar para personalizar». Se crea una política nueva y la anterior conserva su historial; asigna la nueva cuando esté lista.'},
    {q:'¿Cómo asigno una política a mis empleados?',a:'Los derechos y saldos solo se aplican al asignarla y contabilizarlos. Hazlo desde «Administración de Time Off»; la asignación queda registrada en auditoría.'},
-   {q:'¿Qué reglas puedo configurar en una política?',a:'Medios días, permisos por horas, contar días calendario, excluir festivos, excluir días de descanso, antigüedad mínima y rangos de fechas bloqueadas, entre otras.'},
+   {q:'¿Qué reglas puedo configurar en una política?',a:'Configura medios días, permisos por horas y calendario directamente. Abre «Derechos y acumulación», «Ciclos y prorrateos», «Transferencia y vencimientos», «Solicitudes y comprobantes» o «Aprobaciones y equipo» solo si necesitas cambiar esas reglas.'},
    {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'},
-   {q:'¿Puedo configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración abre el «Constructor de políticas Time Off» y elige el tipo de permiso. En «Cómo se acumula el beneficio» selecciona una frecuencia de acumulación para beneficios con saldo o «Sin saldo acumulable / sin límite anual» para permisos sin devengo. Pulsa «Crear política personalizada». Guardar las reglas no concede saldos; debes asignar la política y contabilizar los derechos que correspondan.'}
+   {q:'¿Puedo agregar varias ausencias y configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración marca varias casillas en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas»: cada tipo se crea como una política independiente y asignable. Para definir un saldo, entra en «Personalizar sus reglas», abre «Derechos y acumulación» y elige cómo se acumula; «Sin saldo acumulable / sin límite anual» no devenga automáticamente días. Asigna los derechos que correspondan desde administración.'}
   ],
   sections:[
-   {heading:'Pasos',steps:['Abre Time Off › Configuración y entra al constructor de políticas.','Elige una plantilla o crea la política y define sus reglas.','Guarda y asigna la política a las personas que correspondan.']},
+   {heading:'Pasos',steps:['Abre Time Off › Configuración y selecciona los tipos de ausencia que tu organización necesita.','Pulsa «Agregar seleccionadas a políticas» o personaliza uno mediante «Personalizar sus reglas».','Guarda y asigna cada política a las personas que correspondan; guardar no concede saldos.']},
    {heading:'Importante',paragraphs:['Los saldos, aprobadores y plazos dependen de la política que configures. Garciloga no define esos valores por tu empresa.']}
   ]},
  {slug:'calendarios-festivos',audience:'administrador',title:'Cómo configurar calendarios de festivos',
@@ -57,7 +57,8 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo agrego una sucursal?',a:'En Configuración de asistencia pulsa «Agregar sucursal» y define su zona horaria.'},
    {q:'¿Cómo configuro quién aprueba las horas extra?',a:'En «Horas extra · Alertas y flujos de aprobación» elige los niveles (responsable directo, responsable de ausencias o RH, o sin aprobaciones) y pulsa «Guardar alertas y aprobadores». Solo aplica a solicitudes nuevas.'},
    {q:'¿La aprobación de horas extra tiene varios niveles?',a:'Sí, es secuencial: pasa al siguiente nivel solo cuando el anterior aprueba, y un rechazo termina el flujo.'},
-   {q:'¿Cómo defino la frecuencia de nómina y la zona horaria?',a:'En los ajustes generales de asistencia: «Zona horaria (IANA)», «La semana inicia» y «Frecuencia de nómina»; luego «Guardar ajustes».'}
+   {q:'¿Cómo defino la frecuencia de nómina y la zona horaria?',a:'En los ajustes generales de asistencia: «Zona horaria (IANA)», «La semana inicia» y «Frecuencia de nómina»; luego «Guardar ajustes».'},
+   {q:'¿Dónde configuro la política de entrada, descansos y horas extra?',a:'En Asistencia › Configuración baja a «Políticas de asistencia». Crea la política indicando el nombre y «País y plantilla de referencia», luego abre «Entrada, salida y retardos», «Comida y descansos», «Horas extra y banco de tiempo» o «Verificación y controles» para ajustar las reglas. Después guarda y asigna la política a empresa, sucursal o empleado.'}
   ],
   sections:[
    {heading:'Quién puede configurar',paragraphs:['Como supervisor puedes programar turnos; el resto lo configura un administrador. Las reglas laborales dependen de la política y la jurisdicción de tu empresa, y su revisión legal es responsabilidad de cada empresa.']}

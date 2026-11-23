@@ -61,9 +61,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
     <main className={s.page}>
       <section className={s.hero}>
         <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
-        <h1>Configuración</h1>
+        <h1>Configura tu jornada</h1>
         {limitNotice && <p className={s.lead} role="status"><strong>Acción requerida:</strong> {limitNotice.message}</p>}
-        <p className={s.lead}>{isAdmin ? "Sucursales, empleados, geocercas, festivos, reglas laborales y turnos." : "Como supervisor puedes programar turnos. El resto lo configura un administrador."}</p>
+        <p className={s.lead}>{isAdmin ? "Configura horarios, descansos y horas extra por pasos. Los controles técnicos están separados para no complicar las reglas diarias." : "Como supervisor puedes programar turnos. El resto lo configura un administrador."}</p>
         <nav aria-label="Secciones" className={s.row} style={{ marginTop: 12 }}>
           <Link className={s.btnGhost} href={`/ajustes?empresa=${encodeURIComponent(org)}#asistencia`}>← Ajustes</Link>
           <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}`}>Equipo</Link>
@@ -157,26 +157,39 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
           </section>
         </div>
 
-        <section id="politicas" className={s.panel}><h2>Políticas de asistencia</h2>
+        <section id="politicas" className={s.panel}>
+          <div className={s.policySimpleHeading}>
+            <div><p className={s.eyebrow}>REGLAS DE TIME TRACKING</p><h2>Políticas de asistencia</h2>
+              <p className={s.muted}>Una política define cómo se registra la jornada: entrada, descansos, horas extra y verificaciones.</p></div>
+            <span className={s.badge}>{(policies ?? []).filter(p => p.active).length} activas</span>
+          </div>
+          <div className={s.policyHowTo} aria-label="Pasos para configurar una política">
+            <div><b>1</b><span><strong>Elige una plantilla</strong><small>Parte de una normativa de referencia.</small></span></div>
+            <div><b>2</b><span><strong>Ajusta las reglas</strong><small>Abre solo el grupo que necesites.</small></span></div>
+            <div><b>3</b><span><strong>Asigna la política</strong><small>Elige empresa, sucursal o empleado.</small></span></div>
+          </div>
           <ul className={s.list}>{(policies ?? []).map(p => <li key={p.id}><span><span className={s.name}>{p.name}</span> <span className={s.muted}>{PRESET[p.base_preset] ?? "Personalizada"} · v{p.version}{p.active ? "" : " · inactiva"}</span></span>
             <span className={s.row}><Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}&politica=${p.id}#editor`}>Editar</Link><ToggleActive table="tt_attendance_policies" organizationId={org} id={p.id} active={p.active} /></span></li>)}
             {!policies?.length && <li className={s.muted}>Sin políticas: se aplica el preset LFT México por defecto.</li>}</ul>
 
           <p className={s.muted}>Las plantillas sirven como punto de partida: horarios, tolerancias, descansos, umbrales de horas extra y beneficios empresariales se pueden personalizar. No sustituyen la revisión de las obligaciones legales.</p>
           <h3 id="editor" style={{ marginTop: 18 }}>{editing ? `Editar “${editing.name}” (se guardará como versión ${editing.version + 1})` : "Nueva política"}</h3>
+          <p className={s.muted}>Empieza con el nombre y el horario habitual. Las demás reglas ya tienen valores iniciales y puedes abrirlas por separado.</p>
           <ActionForm key={editing?.id ?? "new"} action={savePolicy} organizationId={org} submit={editing ? "Guardar cambios" : "Crear política"}>
             {editing && <input type="hidden" name="policyId" value={editing.id} />}
             <div className={s.grid2}>
               <Field label="Nombre"><input name="name" className={s.input} required defaultValue={editing?.name ?? ""} /></Field>
-              <Field label="Plantilla de inicio (todos los valores son editables)"><select name="preset" className={s.input} defaultValue={editing?.base_preset ?? "MX_LFT"}>{Object.entries(PRESET).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+              <Field label="País y plantilla de referencia"><select name="preset" className={s.input} defaultValue={editing?.base_preset ?? "MX_LFT"}>{Object.entries(PRESET).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
               <Field label="Calendario de festivos"><select name="calendarId" className={s.input} defaultValue={editing?.holiday_calendar_id ?? ""}><option value="">Ninguno</option>{(calendars ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-              <Field label="Días laborales (0=dom … 6=sáb)"><input name="workDays" className={s.input} defaultValue={d.workDays} pattern="[0-6](,[0-6])*" /></Field>
+              <Field label="Días laborales (1=lun … 0=dom, separados por coma)"><input name="workDays" className={s.input} defaultValue={d.workDays} pattern="[0-6](,[0-6])*" /></Field>
               <Field label="Minutos de jornada por día"><input name="targetDailyMinutes" type="number" min={0} max={1440} className={s.input} defaultValue={d.targetDailyMinutes} /></Field>
               <Field label="Meta semanal de trabajo (min)"><input name="targetWeeklyMinutes" type="number" min={0} max={10080} className={s.input} defaultValue={d.targetWeeklyMinutes} /></Field>
               <Field label="Máximo diario diurno (min)"><input name="maxDayMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxDayMins} /></Field>
               <Field label="Máximo diario nocturno (min)"><input name="maxNightMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxNightMins} /></Field>
               <Field label="Máximo diario mixto (min)"><input name="maxMixedMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxMixedMins} /></Field>
             </div>
+            <details className={s.policyAccordion} open>
+              <summary><strong>Entrada, salida y retardos</strong><small>Tolerancias, faltas y redondeos</small></summary>
             <fieldset className={s.panel}><legend className={s.name}>Entrada y retardos</legend><div className={s.grid2}>
               <Field label="Entrada anticipada permitida (min)"><input name="earlyClockInLimitMins" type="number" min={0} max={720} className={s.input} defaultValue={d.earlyClockInLimitMins} /></Field>
               <Field label="Salida tardía permitida (min)"><input name="lateClockOutLimitMins" type="number" min={0} max={720} className={s.input} defaultValue={d.lateClockOutLimitMins} /></Field>
@@ -190,6 +203,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
               <Field label="Redondeo"><select name="roundingInterval" className={s.input} defaultValue={d.roundingInterval}><option value="NONE">Sin redondeo</option><option value="5_MIN">5 min</option><option value="6_MIN_TENTH_HOUR">6 min (décimas)</option><option value="10_MIN">10 min</option><option value="15_MIN">15 min</option><option value="30_MIN">30 min</option></select></Field>
               <Field label="Dirección del redondeo"><select name="roundingDirection" className={s.input} defaultValue={d.roundingDirection}><option value="NEAREST_SYMMETRIC">Al más cercano</option><option value="ALWAYS_FAVOR_EMPLOYEE">A favor del empleado</option><option value="ALWAYS_FAVOR_EMPLOYER">A favor de la empresa</option></select></Field>
             </div></fieldset>
+            </details>
+            <details className={s.policyAccordion}>
+              <summary><strong>Comida y descansos</strong><small>Duración, pago y registros</small></summary>
             <fieldset className={s.panel}><legend className={s.name}>Descansos</legend><div className={s.grid2}>
               <Check name="mealEnabled" label="Comida no pagada obligatoria" on={!!d.mealEnabled} />
               <Field label="Exigible si la jornada supera (min)"><input name="mealRequiredAfter" type="number" min={0} max={1440} className={s.input} defaultValue={d.mealRequiredAfter} /></Field>
@@ -200,6 +216,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
               <Check name="restEnabled" label="Descanso pagado" on={!!d.restEnabled} />
               <Field label="Descanso pagado mín./máx. (min)"><span className={s.row}><input name="restMin" type="number" min={0} max={120} className={s.input} defaultValue={d.restMin} style={{ width: 90 }} /><input name="restMax" type="number" min={1} max={120} className={s.input} defaultValue={d.restMax} style={{ width: 90 }} /></span></Field>
             </div></fieldset>
+            </details>
+            <details className={s.policyAccordion}>
+              <summary><strong>Horas extra y banco de tiempo</strong><small>Topes, solicitudes y revisión</small></summary>
             <fieldset className={s.panel}><legend className={s.name}>Tiempo extra, primas y banco de horas</legend>
             <p className={s.muted}>La empresa puede ofrecer reglas superiores a la plantilla. El modo personalizado permite umbrales propios, sujeto a revisión de mínimos legales según el país y la jornada.</p>
             <div className={s.grid2}>
@@ -221,6 +240,9 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
               <Check name="compEnabled" label="Banco de horas (tiempo por tiempo)" on={!!d.compEnabled} />
               <Field label="Factor · saldo máx. (min) · vigencia (días)"><span className={s.row}><input name="compFactor" type="number" step="0.1" min={0} max={5} className={s.input} defaultValue={d.compFactor} style={{ width: 80 }} /><input name="compMaxMinutes" type="number" min={0} className={s.input} defaultValue={d.compMaxMinutes} style={{ width: 100 }} /><input name="compExpiryDays" type="number" min={0} className={s.input} defaultValue={d.compExpiryDays} style={{ width: 90 }} /></span></Field>
             </div></fieldset>
+            </details>
+            <details className={s.policyAccordion}>
+              <summary><strong>Verificación y controles</strong><small>GPS, biometría, cierres y correcciones</small></summary>
             <fieldset className={s.panel}><legend className={s.name}>Verificación, descanso entre jornadas y cierres</legend><div className={s.grid2}>
               <Field label="GPS / geocerca"><select name="gps" className={s.input} defaultValue={d.gps}><option value="SOFT_WARN_AND_FLAG">Avisar y marcar</option><option value="REQUIRED_STRICT_BLOCK">Obligatorio (bloquea)</option><option value="DISABLED">Desactivado</option></select></Field>
               <Field label="Biometría facial"><select name="biometric" className={s.input} defaultValue={d.biometric}><option value="DISABLED">Desactivada</option><option value="SOFT_WARN_AND_FLAG">Avisar y marcar</option><option value="REQUIRED_STRICT_BLOCK">Obligatoria (bloquea)</option></select></Field>
@@ -231,13 +253,14 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
               <Field label="Cerrar turno automáticamente tras (h)"><input name="autoClockOutAfterHours" type="number" min={1} max={48} className={s.input} defaultValue={d.autoClockOutAfterHours} /></Field>
               <Field label="Correcciones por empleado al mes"><input name="maxMonthlyCorrectionRequests" type="number" min={0} max={100} className={s.input} defaultValue={d.maxMonthlyCorrectionRequests} /></Field>
             </div></fieldset>
-            <details><summary className={s.muted}>Ajustes avanzados (JSON por grupo)</summary>
+            </details>
+            <details className={s.policyAccordion}><summary><strong>Opciones técnicas</strong><small>Solo para administradores avanzados</small></summary>
               <textarea name="advanced" className={s.input} rows={6} style={{ width: "100%", fontFamily: "monospace" }} placeholder={'{"overtime":{"dailyTiers":[{"afterMinutes":480,"bucket":"OVERTIME_150"}]}}'} />
               <p className={s.muted}>Se combina sobre lo anterior y se valida completo antes de guardar.</p></details>
           </ActionForm>
 
-          <h3 style={{ marginTop: 18 }}>Asignaciones</h3>
-          <p className={s.muted}>La más específica gana: Empresa → Sucursal → Empleado.</p>
+          <h3 style={{ marginTop: 18 }}>¿A quién se aplica esta política?</h3>
+          <p className={s.muted}>Selecciona una política existente y a quién se aplica. Si hay varias, prevalece la más específica: empleado, después sucursal y finalmente empresa. Los cambios se aplican desde la fecha indicada.</p>
           <ul className={s.list}>{(assignments ?? []).map(a => <li key={a.id}><span><span className={s.name}>{(policies ?? []).find(p => p.id === a.policy_id)?.name}</span> <span className={s.muted}>· {LEVEL[a.level]}{a.branch_id ? `: ${branchName.get(a.branch_id)}` : ""}{a.employee_id ? `: ${empName.get(a.employee_id)}` : ""} · desde {a.effective_from}</span></span><RemoveAssignment organizationId={org} id={a.id} /></li>)}
             {!assignments?.length && <li className={s.muted}>Sin asignaciones.</li>}</ul>
           {!!policies?.length && <ActionForm action={assignPolicy} organizationId={org} submit="Asignar" className={s.row}>

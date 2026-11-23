@@ -75,6 +75,8 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
   const [policies, setPolicies] = useState<LeavePolicy[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [addingPresets, setAddingPresets] = useState(false);
+  const [selectedPresets, setSelectedPresets] = useState<string[]>([]);
   const [feedback, setFeedback] = useState("");
   const [sourceId, setSourceId] = useState("");
   const [templateConfig, setTemplateConfig] = useState<PolicyConfig | null>(null);
@@ -163,6 +165,75 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     setLongNotice("15");
     setApproval("DIRECT_MANAGER,HR_ADMIN_IF_LONG_LEAVE");
     setFeedback("Plantilla cargada. Ajusta las reglas y guarda para crear el tipo en una política asignable; todavía no se concede ningún día.");
+  };
+
+
+  /** Each selected type is an independent policy, never an employee grant. */
+  const addSelectedPresets = async () => {
+    const choices = ABSENCE_PRESETS.filter(p => selectedPresets.includes(p.id) &&
+      !policies.some(existing => existing.policy_config?.absence_type?.key === p.id));
+    if (!choices.length) { setFeedback("Selecciona tipos que todavía no estén configurados."); return; }
+    setAddingPresets(true);
+    setFeedback("");
+    let added = 0;
+    let error = "";
+    try {
+      for (const preset of choices) {
+        const statutory = preset.category === "VACATION_STATUTORY";
+        const caVested = jurisdiction === "US_CA" && preset.paidByDefault &&
+          ["VACATION_STATUTORY", "PERSONAL_PTO"].includes(preset.category);
+        const immediate = ["enfermedad", "incapacidad", "cita_medica", "duelo", "cuidado_familiar"].includes(preset.id);
+        const policyConfig = {
+          editor_version: 2,
+          absence_type: { key: preset.id, origin: "PRESET", name: preset.label },
+          allowance_cycle: { basis: statutory ? "CONTRACT" : "CALENDAR",
+            startMonth: 1, durationMonths: 12, prorationMethod: "DAYS" },
+          unit_settings: { tracking_unit: "DAYS", standard_hours_per_day: 8,
+            allow_half_days: statutory || preset.allowHourly, allow_hourly_requests: preset.allowHourly,
+            count_calendar_days_instead_of_workdays: false,
+            exclude_public_holidays: true, exclude_weekly_rest_days: true },
+          accrual_and_tenure: { frequency: preset.frequency,
+            tenure_tiers: preset.frequency === "NONE_UNLIMITED" ? [] :
+              (jurisdiction === "MX_LFT" ? MX_TIERS : CUSTOM_TIERS).map(t => ({ ...t })),
+            prorate_first_year: true, waiting_period_days_from_hire: 0,
+            accrue_during_waiting_period: true },
+          carryover_and_expiration: { allow_carryover: statutory,
+            max_carryover_units: statutory ? 30 : 0, never_expire_accrued_balance: caVested || !statutory,
+            expire_statutory_after_months: caVested || !statutory ? 0 : 18,
+            allow_negative_balance: false, max_negative_units: 0 },
+          request_constraints: { min_advance_notice_days: immediate ? 0 : 7,
+            min_advance_notice_for_long_leave_days: 15, long_leave_threshold_days: 5,
+            min_consecutive_days_per_request: 1, max_consecutive_days_per_request: 30,
+            require_attachment: preset.requireAttachment, blackout_periods: [] },
+          team_coverage_and_approvals: { max_concurrent_absent_pct_in_dept: 20,
+            max_concurrent_absent_same_role: 2, require_delegate_assignment_for_managers: false,
+            approval_chain: ["DIRECT_MANAGER", "HR_ADMIN_IF_LONG_LEAVE"], auto_escalate_after_hours: 48 },
+          payroll_and_compliance: { block_clock_in_during_leave: true },
+        };
+        const issues = validateCustomLeavePolicy({ category: preset.category,
+          jurisdictionCode: jurisdiction, isPaid: preset.paidByDefault, policyConfig });
+        if (issues.length) { error = preset.label + ": revisa la plantilla y la jurisdicción (" + issues[0] + ")."; break; }
+        try {
+          await request("/api/v1/leave/policies", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ organizationId, name: preset.label, category: preset.category,
+              jurisdictionCode: jurisdiction, isPaid: preset.paidByDefault, policyConfig }),
+          });
+          added++;
+        } catch (e) { error = preset.label + ": " + (e as Error).message; break; }
+      }
+      if (added) {
+        await load();
+        window.dispatchEvent(new Event("leave:policies-updated"));
+        const createdIds = choices.slice(0, added).map(p => p.id);
+        setSelectedPresets(current => current.filter(id => !createdIds.includes(id)));
+      }
+      setFeedback(added + (added === 1 ? " tipo agregado" : " tipos agregados") +
+        " a tus políticas. No se asignaron empleados ni se concedieron saldos." +
+        (error ? " Pendiente: " + error : ""));
+    } catch (e) {
+      setFeedback("Se agregaron " + added + " tipos. No se pudo actualizar el catálogo: " + (e as Error).message);
+    } finally { setAddingPresets(false); }
   };
 
   const useTemplate = () => {
@@ -305,27 +376,45 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <div>
           <p className={s.eyebrow}>CATÁLOGO DE AUSENCIAS · PLANTILLAS INICIALES</p>
           <h3 id="absence-types-heading">Tipos de ausencia disponibles</h3>
-          <p className={s.muted}>Elige una plantilla habitual y adapta sus días, justificantes, remuneración y aprobadores a la política de tu empresa. Cada tipo se guarda como una política asignable con historial independiente.</p>
+          <p className={s.muted}>Marca los tipos que tu empresa necesita y pulsa «Agregar a políticas». También puedes personalizar cada uno antes de guardarlo.</p>
         </div>
         <span className={s.tag}>{ABSENCE_PRESETS.length} predeterminados</span>
       </div>
+      <label className={s.presetJurisdiction}>País o marco de referencia para los tipos que agregues
+        <select value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}>
+          {JURISDICTIONS.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}
+        </select>
+      </label>
       {ABSENCE_PRESET_GROUPS.map(group=><div className={s.absencePresetGroup} key={group}>
         <h4>{group}</h4>
         <div className={s.absencePresetGrid}>
           {ABSENCE_PRESETS.filter(p=>p.group===group).map(p=>{
             const configured=policies.some(policy=>policy.policy_config?.absence_type?.key===p.id);
-            return <button key={p.id} type="button" className={s.absencePresetCard}
-              aria-pressed={presetId===p.id} disabled={saving}
-              onClick={()=>applyAbsencePreset(p)}>
-              <span className={s.absencePresetCardTop}><strong>{p.label}</strong>
-                <span className={s.absencePresetPill}>{configured?"Configurado":"Predeterminado"}</span></span>
+            const selected = selectedPresets.includes(p.id);
+            return <article key={p.id} className={s.absencePresetCard} data-selected={selected}>
+              <label className={s.absencePresetPick}>
+                <input type="checkbox" checked={selected} disabled={configured || addingPresets || saving}
+                  onChange={e=>setSelectedPresets(current => e.target.checked
+                    ? [...current, p.id] : current.filter(id => id !== p.id))}/>
+                <span className={s.absencePresetCardTop}><strong>{p.label}</strong>
+                  <span className={s.absencePresetPill}>{configured?"Ya en políticas":"Disponible"}</span></span>
+              </label>
               <span className={s.absencePresetDescription}>{p.description}</span>
-              <span className={s.absencePresetAction}>{presetId===p.id?"Plantilla seleccionada":"Personalizar tipo"} →</span>
-            </button>;
+              <button type="button" className={s.absencePresetAction} disabled={saving || addingPresets}
+                onClick={()=>{applyAbsencePreset(p);document.getElementById("policy-editor")?.scrollIntoView({block:"start"});}}>
+                {presetId===p.id?"Editando este tipo":"Personalizar sus reglas"} →
+              </button>
+            </article>;
           })}
         </div>
       </div>)}
-      <button type="button" className={s.secondaryButton} disabled={saving}
+      <div className={s.presetSelectionBar} role="group" aria-label="Agregar tipos a políticas">
+        <div><strong>{selectedPresets.length} {selectedPresets.length===1?"tipo seleccionado":"tipos seleccionados"}</strong>
+          <span>Se guardan como políticas separadas; podrás asignarlas después.</span></div>
+        <button type="button" className={s.primary} disabled={!selectedPresets.length || saving || addingPresets || loading}
+          onClick={()=>void addSelectedPresets()}>{addingPresets?"Agregando tipos…":"Agregar seleccionadas a políticas"}</button>
+      </div>
+      <button type="button" className={s.secondaryButton} disabled={saving || addingPresets}
         onClick={()=>{selectCategory("PERSONAL_PTO");setName("Permiso personalizado");
           setFrequency("NONE_UNLIMITED");setPaid(false);setAttachment(false);
           setNotice("0");setFeedback("Tipo personalizado listo para configurar; no genera saldo ni aprobación automática.");}}>
@@ -353,6 +442,11 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista. Las transferencias de saldo requieren conciliación.</p>
       </div>
     </div>}
+    <div className={s.policyEditorIntro} id="policy-editor">
+      <p className={s.eyebrow}>02 · PERSONALIZAR UNA POLÍTICA</p>
+      <h3>Configura solo lo que necesitas</h3>
+      <p>Los ajustes principales están a la vista. Abre las secciones opcionales para cambiar saldos, plazos o aprobaciones. Al guardar no se otorgan días automáticamente.</p>
+    </div>
     <form className={s.form} onSubmit={e => void submit(e)}>
       <div className={s.two}>
         <label>Tipo de política
@@ -398,6 +492,8 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <label><input type="checkbox" checked={holidays} onChange={e => setHolidays(e.target.checked)} /> Excluir festivos</label>
         <label><input type="checkbox" checked={restDays} onChange={e => setRestDays(e.target.checked)} /> Excluir días de descanso</label>
       </div>
+      <details className={s.policyDetails}>
+        <summary><strong>Derechos y acumulación</strong><span>Jornada, antigüedad y días por año</span></summary>
       <div className={s.two}>
         <label>Horas de jornada estándar <input type="number" min="1" max="24" step="0.25" value={hoursPerDay} onChange={e => setHoursPerDay(e.target.value)} /></label>
         <label>Cómo se acumula el beneficio
@@ -431,6 +527,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           Agregar tramo
         </button>
       </fieldset>}
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Ciclos y prorrateos</strong><span>Cuándo comienza el período de referencia</span></summary>
       <fieldset className={s.panel}>
         <legend>Ciclos y prorrateos del historial</legend>
         <p className={s.muted}>Agrupa el historial por año calendario o fecha de contrato. Estas opciones por sí solas no acreditan días: los derechos reales permanecen en el libro mayor auditable.</p>
@@ -467,6 +566,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           </label>
         </div>
       </fieldset>
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Transferencia y vencimientos</strong><span>Cómo se conserva el saldo acumulado</span></summary>
       <fieldset className={s.panel}>
         <legend>Acumulación, saldos y vencimiento</legend>
         {legal && <p className={s.infoNote}>Las vacaciones legales mexicanas no se eliminan automáticamente por vencimiento; esa acción requiere revisión de RR. HH. y del marco laboral aplicable.</p>}
@@ -481,6 +583,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           {negative && <label>Saldo negativo máximo<input type="number" min="0" max="365" value={maxNegative} onChange={e => setMaxNegative(e.target.value)} /></label>}
         </div>
       </fieldset>
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Solicitudes y comprobantes</strong><span>Avisos, límites y documentos requeridos</span></summary>
       <fieldset className={s.panel}>
         <legend>Solicitudes, fechas restringidas y evidencia</legend>
         <div className={s.two}>
@@ -496,6 +601,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
             placeholder={"2026-12-15,2027-01-05,Cierre anual"} />
         </label>
       </fieldset>
+      </details>
+      <details className={s.policyDetails}>
+        <summary><strong>Aprobaciones y equipo</strong><span>Responsables, cobertura y control de fichajes</span></summary>
       <fieldset className={s.panel}>
         <legend>Flujo de aprobación y cobertura del equipo</legend>
         <div className={s.two}>
@@ -516,9 +624,10 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           <label><input type="checkbox" checked={blockClockIn} onChange={e => setBlockClockIn(e.target.checked)} /> Bloquear fichaje durante una ausencia aprobada</label>
         </div>
       </fieldset>
+      </details>
       <div className={s.formFooter}>
         <p className={s.muted}>Guardar registra las reglas por empresa, pero no concede saldos ni activa nómina. La aplicación efectiva de ajustes depende de las operaciones del libro mayor. Los cambios posteriores usan una nueva política que debe asignarse con vigencia futura.</p>
-        <button className={s.primary} disabled={saving || loading} type="submit">{saving ? "Guardando…" : "Crear política personalizada"}</button>
+        <button className={s.primary} disabled={saving || loading} type="submit">{saving ? "Guardando…" : "Guardar y agregar a políticas"}</button>
       </div>
     </form>
     {feedback && <p className={s.notice} role="status">{feedback}</p>}

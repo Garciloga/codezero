@@ -311,3 +311,66 @@
  }
  .absencePresetCard[aria-pressed="true"]{outline:2px solid Highlight}
 }
+
+
+/* Políticas claras: selección múltiple, edición progresiva y soporte móvil. */
+.presetJurisdiction{display:grid;gap:9px;max-width:460px;color:var(--leave-ink);font-size:.86rem;font-weight:700}
+.presetJurisdiction select{width:100%;min-height:46px;padding:10px 13px;border:1px solid var(--leave-edge);
+ border-radius:12px;background:var(--leave-control);color:var(--leave-ink);font:inherit}
+.absencePresetCard{cursor:default}
+.absencePresetPick{display:flex;align-items:flex-start;gap:11px;cursor:pointer;min-width:0}
+.absencePresetPick input{width:19px;height:19px;flex:none;accent-color:#0b9776;margin:2px 0 0}
+.absencePresetPick input:disabled{cursor:not-allowed}
+.absencePresetPick .absencePresetCardTop{flex:1;min-width:0}
+.absencePresetCard[data-selected="true"]{background:color-mix(in srgb,#12af84 14%,var(--leave-control));
+ border-color:color-mix(in srgb,#12a77d 70%,var(--leave-edge));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,#12a77d 35%,transparent)}
+.absencePresetCard .absencePresetAction{align-self:flex-start;min-height:38px;display:inline-flex;align-items:center;
+ border:0;border-radius:8px;padding:6px 10px;margin:-4px -10px;color:var(--leave-ink);
+ background:transparent;font:inherit;font-size:.79rem;font-weight:740;cursor:pointer}
+.absencePresetCard .absencePresetAction:hover{background:color-mix(in srgb,#139e80 12%,transparent)}
+.absencePresetCard .absencePresetAction:disabled{opacity:.55;cursor:wait}
+.absencePresetCard :is(input,button):focus-visible,.presetJurisdiction select:focus-visible,
+.presetSelectionBar button:focus-visible,.policyDetails summary:focus-visible{
+ outline:3px solid var(--vivo-primary,#0b9877);outline-offset:3px}
+.presetSelectionBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+ padding:16px 18px;border:1px solid var(--leave-edge);border-radius:14px;
+ background:color-mix(in srgb,#139d7b 8%,var(--leave-surface))}
+.presetSelectionBar>div{display:grid;gap:5px;min-width:0;flex:1 1 240px}
+.presetSelectionBar strong{font-size:1rem;color:var(--leave-ink)}
+.presetSelectionBar span{color:var(--leave-muted);font-size:.83rem;line-height:1.45}
+.presetSelectionBar button{flex:none;min-height:46px}
+.policyEditorIntro{scroll-margin-top:110px;margin:15px 0;padding:19px 21px;border:1px solid var(--leave-edge);
+ border-radius:15px;background:linear-gradient(125deg,color-mix(in srgb,#138a71 10%,var(--leave-surface)),var(--leave-surface))}
+.policyEditorIntro h3{font-size:clamp(1.18rem,2vw,1.5rem);margin:5px 0 8px;letter-spacing:-.02em;color:var(--leave-ink)}
+.policyEditorIntro p:last-child{margin:0;color:var(--leave-muted);font-size:.9rem;line-height:1.55}
+.policyDetails{border:1px solid var(--leave-edge);border-radius:14px;background:var(--leave-surface);
+ min-width:0;overflow:clip}
+.policyDetails>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;
+ cursor:pointer;list-style:none;padding:18px 19px;min-height:64px;color:var(--leave-ink)}
+.policyDetails>summary::-webkit-details-marker{display:none}
+.policyDetails>summary strong{font-size:.96rem}
+.policyDetails>summary span{font-size:.82rem;color:var(--leave-muted);line-height:1.35;text-align:right}
+.policyDetails>summary:after{content:"+";font-size:1.35rem;font-weight:500;color:var(--leave-muted);margin-left:8px}
+.policyDetails[open]>summary:after{content:"−"}
+.policyDetails[open]>summary{border-bottom:1px solid var(--leave-edge);
+ background:color-mix(in srgb,#12a785 6%,var(--leave-surface))}
+.policyDetails>.panel,.policyDetails>.two,.policyDetails>.checkGrid{margin:14px}
+.policyDetails>.panel{box-shadow:none;padding:15px;min-width:0}
+.policyDetails>.panel .two{min-width:0}
+@media(max-width:650px){
+ .absencePresetGrid{grid-template-columns:1fr}
+ .absencePresetCard{min-height:0;padding:14px;gap:8px}
+ .presetSelectionBar{align-items:stretch;padding:14px}
+ .presetSelectionBar button{width:100%}
+ .policyDetails>summary{align-items:flex-start;flex-wrap:wrap;padding:15px}
+ .policyDetails>summary span{text-align:left}
+ .policyDetails>.panel,.policyDetails>.two,.policyDetails>.checkGrid{margin:11px}
+ .policyEditorIntro{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.absencePresetCard{transition:none}}
+@media(forced-colors:active){
+ .presetSelectionBar,.policyEditorIntro,.policyDetails,.absencePresetCard[data-selected="true"]{
+  background:Canvas;color:CanvasText;border:1px solid CanvasText}
+ .absencePresetCard[data-selected="true"]{outline:2px solid Highlight}
+}
