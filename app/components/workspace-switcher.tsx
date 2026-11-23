@@ -12,6 +12,8 @@ const COPY={
  fr:{heading:'Espaces de travail',caption:'Changez de contexte sans perdre votre progression',personal:'Mon espace',team:'Mon équipe',company:'Mon entreprise',platform:'Administrer Garciloga',organizations:'Mes organisations'}
 } as const;
 
+const SHORT_PLATFORM_LABEL:Record<string,string>={es:'Administrar',en:'Manage',pt:'Administrar',fr:'Administrer'};
+
 const ICONS:Record<WorkspaceId,string>={
  personal:'person',team:'team',company:'company',platform:'settings'
 };
@@ -31,9 +33,13 @@ export default function WorkspaceSwitcher({options,selected,onSelect,organizatio
     return <Link prefetch={false} className={styles.option} key={option.id}
      data-active={active?'true':'false'}
      href={option.href} aria-current={active?'true':undefined}
+     aria-label={copy[option.id]} title={copy[option.id]}
      onClick={()=>onSelect(option.id)}>
       <LineIcon kind={ICONS[option.id]} size={20}/>
-      <span className={styles.optionLabel}>{copy[option.id]}</span>
+      <span className={styles.optionLabel}>{option.id==='platform'?<>
+       <span className={styles.optionLabelFull}>{copy[option.id]}</span>
+       <span className={styles.optionLabelCompact} aria-hidden="true">{SHORT_PLATFORM_LABEL[locale]??SHORT_PLATFORM_LABEL.es}</span>
+      </>:copy[option.id]}</span>
       {active&&<span className={styles.selectedMark} aria-hidden="true">✓</span>}
      </Link>;
    })}
