@@ -584,7 +584,6 @@
  content:"";position:absolute;left:3%;top:0;width:40%;height:1px;
  border-radius:0;background:linear-gradient(90deg,transparent,var(--jp-mint),transparent);
  box-shadow:0 0 13px 1px rgba(90,242,182,.38);
- pointer-events:none;
 }
 .jornadaPulseHero{
  display:grid;
