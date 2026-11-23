@@ -56,31 +56,31 @@ html[data-design="vivo"] .public-home .public-hero .public-actions {
 }
 html[data-design="vivo"] .public-home .public-hero .public-actions .btn.secondary {
   color: #F5FBF7;
-  border-color: #658A7A;
-  background: #193C30;
+  border-color: var(--g-border-strong);
+  background: var(--vivo-sidebar);
 }
 html[data-design="vivo"] .public-home .public-hero .public-actions .btn.secondary:hover {
-  background: #275542;
+  background: var(--vivo-hover);
   color: #fff;
 }
 html[data-design="vivo"] .public-home .public-hero .public-example {
-  background: #12392D;
+  background: var(--vivo-sidebar);
   color: #F5FBF7;
-  border: 1px solid #326B55 !important;
+  border: 1px solid var(--vivo-primary) !important;
   box-shadow: 0 22px 56px -34px rgba(0, 0, 0, .66);
-  border-radius: 24px;
+  border-radius: 12px;
   min-width: 0;
 }
 html[data-design="vivo"] .public-home .public-hero .public-example :is(h2,p,li) {
   color: inherit;
 }
 html[data-design="vivo"] .public-home .public-hero .example-options .example-correct {
-  border-color: #4FAE83;
-  background: #1E4839;
+  border-color: var(--vivo-primary);
+  background: var(--vivo-hover);
   box-shadow: inset 3px 0 0 #4FAE83;
 }
 html[data-design="vivo"] .public-home .public-hero .example-options .example-correct b {
-  background: #216F52;
+  background: var(--vivo-hover);
   color: #fff;
 }
 html[data-design="vivo"] .public-home .public-section {
@@ -94,14 +94,14 @@ html[data-design="vivo"] .public-home .public-value-section .card {
   min-width: 0;
   background: var(--vivo-surface);
   border: 1px solid color-mix(in srgb, var(--vivo-text) 11%, transparent) !important;
-  border-radius: 22px;
+  border-radius: 12px;
   box-shadow: 0 12px 34px -28px rgba(0, 22, 12, .44);
   padding: clamp(18px, 2.2vw, 26px);
 }
 html[data-design="vivo"] .public-home .public-value-section .public-step-number {
   min-inline-size: 44px;
   block-size: 44px;
-  border-radius: 13px;
+  border-radius: 12px;
   background: var(--vivo-soft);
   color: var(--vivo-primary);
 }
@@ -162,7 +162,7 @@ html[data-design="vivo"] .public-header-inner {
   }
   html[data-design="vivo"] .public-home .public-hero {
     padding: 22px 16px;
-    border-radius: 22px;
+    border-radius: 12px;
     margin-block: 8px 0;
   }
   html[data-design="vivo"] .public-home .public-hero h1 {
@@ -171,7 +171,7 @@ html[data-design="vivo"] .public-header-inner {
     margin-bottom: 16px;
   }
   html[data-design="vivo"] .public-home .public-hero .public-example {
-    border-radius: 18px;
+    border-radius: 12px;
     padding: 18px 16px;
   }
   html[data-design="vivo"] .public-home .public-value-section > .grid,

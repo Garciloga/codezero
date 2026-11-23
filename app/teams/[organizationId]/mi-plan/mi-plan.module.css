@@ -3,7 +3,7 @@
 .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.75rem,1.6vw,1.25rem);margin-block:1.25rem 1.75rem;min-width:0}
 .summary>article{min-width:0;overflow-wrap:anywhere;padding:clamp(1rem,2vw,1.75rem)}
 .summary h2{font-size:clamp(1.3rem,2vw,1.7rem);line-height:1.2;overflow-wrap:anywhere;margin-block:.45rem .75rem}
-.scroller{max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scrollbar-width:thin;margin-block:1rem 1.3rem;border:1px solid var(--user-border,var(--vivo-border,#aaa));border-radius:16px}
+.scroller{max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scrollbar-width:thin;margin-block:1rem 1.3rem;border:1px solid var(--user-border,var(--vivo-border,#aaa));border-radius:12px}
 .scroller:focus-visible{outline:3px solid var(--vivo-primary);outline-offset:3px}
 .matrix{border-collapse:collapse;width:100%;min-width:790px;table-layout:fixed;font-size:.86rem;color:var(--vivo-text)}
 .matrix caption{text-align:start;padding:14px 18px;font-weight:700;color:var(--vivo-text)}
@@ -16,7 +16,7 @@
 .matrix tbody th small{display:block;font-size:.77rem;margin-top:.25rem;color:var(--vivo-muted)}
 .matrix tbody tr:hover{background:var(--vivo-soft)}
 .external{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;margin-top:1rem}
-.externalItem{min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--user-border,var(--vivo-border,#aaa));border-radius:14px;overflow-wrap:anywhere;background:var(--vivo-soft)}
+.externalItem{min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--user-border,var(--vivo-border,#aaa));border-radius:12px;overflow-wrap:anywhere;background:var(--vivo-soft)}
 .externalItem small{color:var(--vivo-muted);line-height:1.5}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:1rem 0}
 .actions a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}

@@ -1,6 +1,6 @@
 .root{display:grid;gap:16px;margin-block:18px;color:var(--text);min-width:0}
 .root :is(a,button):focus-visible{outline:3px solid var(--accent,#278f73);outline-offset:3px}
-.hero,.card,.notice{border:1px solid color-mix(in srgb,var(--text) 14%,transparent);border-radius:17px;padding:clamp(14px,2vw,20px);background:var(--surface,#fff)}
+.hero,.card,.notice{border:1px solid color-mix(in srgb,var(--text) 14%,transparent);border-radius:12px;padding:clamp(14px,2vw,20px);background:var(--surface,#fff)}
 .hero{display:flex;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(110deg,color-mix(in srgb,var(--accent,#278f73) 10%,var(--surface,#fff)),var(--surface,#fff))}
 .hero h2{margin:0 0 8px;font-size:1.32rem}.hero p{margin:0;line-height:1.5;font-size:.86rem}
 .hero a,.card a{color:var(--text);font-weight:750;text-decoration:underline;text-underline-offset:3px}
@@ -22,6 +22,6 @@
 .root :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
 .root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
 
-@media(max-width:700px){.root :is(.card){border-radius:17px}.root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(max-width:700px){.root :is(.card){border-radius:12px}.root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.root :is(.card){border:1px solid CanvasText;box-shadow:none}}

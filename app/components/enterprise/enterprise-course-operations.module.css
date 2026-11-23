@@ -1,6 +1,6 @@
 .root{display:grid;gap:17px;min-width:0;color:var(--text)}
 .root *{box-sizing:border-box}
-.section{display:grid;gap:12px;border:1px solid var(--user-border,var(--suite-line,color-mix(in srgb,var(--text) 12%,transparent)));background:var(--user-surface,var(--surface,#fff));border-radius:16px;padding:clamp(12px,2vw,20px)}
+.section{display:grid;gap:12px;border:1px solid var(--user-border,var(--suite-line,color-mix(in srgb,var(--text) 12%,transparent)));background:var(--user-surface,var(--surface,#fff));border-radius:12px;padding:clamp(12px,2vw,20px)}
 .heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .heading h3{margin:0;font-size:1.15rem}.heading p,.note{margin:0;font-size:.85rem;opacity:.85;line-height:1.5}
 .heading a,.form button,.row a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid var(--accent,#278f73);border-radius:11px;background:color-mix(in srgb,var(--accent,#278f73) 12%,var(--surface,#fff));color:var(--text);font-weight:750;text-decoration:none}
@@ -38,7 +38,7 @@
 @media screen and (min-width:1100px){.root{max-width:100%; }}
 @media screen and (max-width:700px){
  .root{min-width:0}
- .root :is(.section){border-radius:17px}
+ .root :is(.section){border-radius:12px}
  .root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;max-width:100%}
  .root :is(.tableScroll){-webkit-overflow-scrolling:touch}
 }

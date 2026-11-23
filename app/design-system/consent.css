@@ -14,7 +14,7 @@ html[data-design="vivo"] .card.consent-banner {
   margin: 0 auto;
   padding: 1rem 1.25rem;
   border: 1px solid color-mix(in srgb, var(--vivo-text, #142B24) 14%, transparent);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--vivo-surface, #FFFEFB);
   box-shadow: 0 2px 4px color-mix(in srgb, var(--vivo-text, #142B24) 6%, transparent), 0 24px 48px -24px color-mix(in srgb, var(--vivo-text, #142B24) 35%, transparent);
   animation: consent-in 320ms cubic-bezier(.22, 1, .36, 1) both;

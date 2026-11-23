@@ -96,7 +96,7 @@ html[data-design="vivo"] :is(.learning-navigation a, .garciloga-mobile-shortcuts
 html[data-design="vivo"] .learning-navigation a > :first-child { transition: transform var(--mov-medio) var(--curva-resorte); }
 @media (hover: hover) {
   html[data-design="vivo"] .learning-navigation a:hover { transform: translateY(-2px); box-shadow: var(--brillo), var(--relieve-2); }
-  html[data-design="vivo"] .learning-navigation a:hover > :first-child { transform: scale(1.12) rotate(-4deg); }
+  html[data-design="vivo"] .learning-navigation a:hover > :first-child { transform: scale(1.02); }
 }
 html[data-design="vivo"] :is(.learning-navigation a, .garciloga-mobile-shortcuts a, .garciloga-mobile-share):active {
   transform: translateY(1px) scale(.985);
@@ -177,7 +177,7 @@ html[data-design="vivo"] input[type="file"]::file-selector-button {
   margin-inline-end: 12px;
   padding: 8px 14px;
   border: 1.5px solid var(--linea-fuerte);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--vivo-surface);
   color: var(--vivo-text);
   font: inherit;

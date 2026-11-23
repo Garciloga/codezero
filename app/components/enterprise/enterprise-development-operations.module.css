@@ -1,6 +1,6 @@
 .root{display:grid;gap:15px;min-width:0;color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{min-width:0;display:grid;align-content:start;gap:13px;border:1px solid color-mix(in srgb,var(--text) 15%,transparent);border-radius:17px;padding:clamp(12px,2vw,19px);background:var(--surface,#fff)}
+.card{min-width:0;display:grid;align-content:start;gap:13px;border:1px solid color-mix(in srgb,var(--text) 15%,transparent);border-radius:12px;padding:clamp(12px,2vw,19px);background:var(--surface,#fff)}
 .card h3,.card p{margin:0}.card h3{font-size:1.12rem}.card p{font-size:.84rem;line-height:1.5;color:var(--text)}
 .card form{display:grid;gap:10px;min-width:0}
 .card label{display:grid;gap:6px;font-size:.85rem;font-weight:700}

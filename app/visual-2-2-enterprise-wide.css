@@ -166,7 +166,7 @@ html[data-design="vivo"] .vivo-content :is(
   max-width:100%;
   overscroll-behavior-inline:contain;
   scrollbar-width:thin;
-  border-radius:15px;
+  border-radius:12px;
 }
 html[data-design="vivo"] .vivo-content :is(
   .vivo-table-scroll,.usage-table,.inicio-table,.crm-table-wrap

@@ -15,7 +15,7 @@ test('real brand G preserves identity across workspace navigation without blocki
   includesAll(shell,['className="vivo-logo g-brand-interactive"','<AnimatedBrand/>','<AnimatedBrand compact/>']);
   assert.ok(!shell.includes('<AnimatedBrand key={path}/>'), 'Navigation must not remount brand on every route');
   includesAll(header,['className="public-brand g-brand-interactive"','<AnimatedBrand key={pathname}/>']);
-  includesAll(css,['@keyframes g-live-logo-enter','@keyframes g-live-mint-reveal','.g-brand-interactive > .brand-logo','animation:g-live-logo-enter','animation:g-live-mint-reveal','rotateY(-9deg)','hover:hover','pointer:fine',':focus-visible']);
+  includesAll(css,['@keyframes g-live-logo-enter','@keyframes g-live-mint-reveal','.g-brand-interactive > .brand-logo','animation:g-live-logo-enter','animation:g-live-mint-reveal','hover:hover','pointer:fine',':focus-visible']);
   assert.ok(!css.includes('animation:g-live-logo-enter 1050ms var(--g-live-ease) both;'), 'Entrance must release transforms to hover');
 });
 test('large G watermark respects light/dark, reading contrast and mobile', () => {

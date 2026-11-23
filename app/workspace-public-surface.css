@@ -20,7 +20,7 @@
   margin-block: 0 28px;
   padding: clamp(20px, 3vw, 36px);
   border: 1px solid var(--vivo-soft);
-  border-radius: 22px;
+  border-radius: 12px;
   background: linear-gradient(
     115deg,
     var(--vivo-surface),
@@ -64,7 +64,7 @@
   }
   .vivo-content .public-site--workspace .suite-page > .public-section:first-child {
     padding: 20px;
-    border-radius: 18px;
+    border-radius: 12px;
   }
   .vivo-content .vivo-announcement-region .announcement-stack {
     padding: 10px 16px 0;

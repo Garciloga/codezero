@@ -1,9 +1,9 @@
 .panel{max-width:1200px;margin:auto;padding:20px;overflow-wrap:anywhere}
 .nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.section{border:1px solid #677888;border-radius:14px;padding:18px;margin:20px 0;min-width:0}
+.section{border:1px solid var(--g-border-strong);border-radius:12px;padding:18px;margin:20px 0;min-width:0}
 .panel label{display:flex;flex-direction:column;gap:6px;margin:12px 0;min-width:0}
-.panel input,.panel select,.panel textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;padding:10px;font:inherit;color:inherit;background:transparent;border:1px solid #677888;border-radius:6px}
+.panel input,.panel select,.panel textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;padding:10px;font:inherit;color:inherit;background:transparent;border:1px solid var(--g-border-strong);border-radius:6px}
 .panel textarea{min-height:100px;resize:vertical}
 .panel button,.nav a{min-height:44px;padding:10px 14px;white-space:normal;font:inherit;cursor:pointer}
 .panel :focus-visible{outline:3px solid #1577d2;outline-offset:3px}
@@ -22,7 +22,7 @@
 }
 .section{
   border-color:var(--talent22-line);
-  border-radius:20px;
+  border-radius:12px;
   padding:clamp(17px,1.7vw,29px);
   box-shadow:0 2px 4px -3px color-mix(in srgb,var(--talent22-ink) 14%,transparent),
     0 18px 40px -30px color-mix(in srgb,var(--talent22-ink) 27%,transparent)
@@ -44,7 +44,7 @@
 .panel button,.nav a{border-radius:12px;min-height:44px}
 @media(max-width:700px){
  .panel{padding:15px 12px 72px}
- .section{padding:17px 15px;border-radius:17px}
+ .section{padding:17px 15px;border-radius:12px}
  .grid{grid-template-columns:minmax(0,1fr)}
  .panel :is(input,select,textarea){font-size:16px}
 }
@@ -54,6 +54,6 @@
 .panel :is(.section){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
 .panel :is(.section) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
 .panel :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
-@media(max-width:700px){.panel :is(.section){border-radius:17px}.panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(max-width:700px){.panel :is(.section){border-radius:12px}.panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.panel :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.panel :is(.section){border:1px solid CanvasText;box-shadow:none}}

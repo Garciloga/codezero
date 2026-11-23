@@ -3,16 +3,16 @@
   margin: auto;
   padding: clamp(16px, 4vw, 48px);
   color: #ecf4ff;
-  background: #101c30;
+  background: var(--vivo-sidebar);
   line-height: 1.6;
-  border-radius: 20px;
+  border-radius: 12px;
   overflow-wrap: anywhere;
 }
 .studio section {
   margin: 24px 0;
   padding: clamp(12px, 3vw, 28px);
-  border: 1px solid #64748b;
-  border-radius: 16px;
+  border: 1px solid var(--g-border-strong);
+  border-radius: 12px;
   background: #17263e;
 }
 .studio h1 {
@@ -43,7 +43,7 @@
   width: 100%;
   min-width: 0;
   padding: 12px;
-  background: #0c1729;
+  background: var(--vivo-sidebar);
   color: #f8fafc;
   border: 1px solid #94a3b8;
   border-radius: 8px;
@@ -56,8 +56,8 @@
   min-height: 48px;
   padding: 12px 20px;
   margin: 12px 8px 4px 0;
-  background: #ade8dc;
-  color: #102b29;
+  background: var(--vivo-primary);
+  color: var(--vivo-text);
   border: 0;
   border-radius: 10px;
   font: inherit;

@@ -13,7 +13,7 @@ html[data-design="vivo"] .vivo-shell {
   }
   html[data-design="vivo"] .vivo-sidebar .vivo-position {
     border:1px solid var(--gv2-side-line);
-    border-radius:18px;
+    border-radius:12px;
     box-shadow:0 10px 28px -24px color-mix(in srgb,var(--vivo-sidebar-text,#fff) 26%,transparent);
   }
   html[data-design="vivo"] .vivo-sidebar .vivo-position strong {

@@ -1,4 +1,4 @@
-.root{border:1px solid var(--tree-border);border-top:3px solid var(--tree-accent);border-radius:16px;background:var(--tree-paper);color:var(--tree-ink);padding:.75rem clamp(.75rem,2vw,1.25rem);min-width:0;max-height:640px;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+.root{border:1px solid var(--tree-border);border-top:3px solid var(--tree-accent);border-radius:12px;background:var(--tree-paper);color:var(--tree-ink);padding:.75rem clamp(.75rem,2vw,1.25rem);min-width:0;max-height:640px;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
 .root h3,.root h4{margin:.75rem 0;font-size:1rem}
 .root p,.root li{line-height:1.55}
 .root ul{padding-inline-start:1.4rem}

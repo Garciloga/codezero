@@ -29,16 +29,16 @@
    color:var(--vivo-text);
  }
  .heroActions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
- .heroActions a{min-height:47px;display:inline-flex;align-items:center;gap:14px;border-radius:13px}
+ .heroActions a{min-height:47px;display:inline-flex;align-items:center;gap:14px;border-radius:12px}
  .heroGraphic{
    display:block;position:relative;min-width:0;
    width:100%;height:330px;isolation:isolate;
-   border-radius:26px;overflow:hidden;
+   border-radius:12px;overflow:hidden;
  }
  .halo{
    position:absolute;inset:14% 4% 0;
    background:radial-gradient(ellipse at 50% 72%,color-mix(in srgb,var(--vivo-primary) 18%,transparent),transparent 62%);
-   transform:rotate(-10deg);
+   transform:none;
  }
  .visualGrid{
    position:absolute;inset:0;opacity:.35;
@@ -49,9 +49,9 @@
  .codeWindow{
    position:absolute;inset:18% 14% 12% 16%;
    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-   transform:perspective(800px) rotateY(-9deg) rotateX(4deg);
+   transform:none;
    border:1px solid color-mix(in srgb,var(--vivo-primary) 57%,transparent);
-   border-radius:23px;
+   border-radius:12px;
    background:linear-gradient(155deg,color-mix(in srgb,var(--vivo-primary) 14%,var(--vivo-sidebar)),
      color-mix(in srgb,#000 26%,var(--vivo-sidebar)));
    box-shadow:0 0 52px -29px var(--vivo-primary),
@@ -69,25 +69,25 @@
  .codeLines span:nth-child(3){width:80%}
  .cloudBadge,.databaseBadge,.workflowBadge{
    position:absolute;z-index:2;width:74px;height:70px;
-   display:grid;place-items:center;border-radius:20px;
+   display:grid;place-items:center;border-radius:12px;
    background:linear-gradient(145deg,color-mix(in srgb,var(--vivo-primary) 19%,var(--vivo-sidebar)),var(--vivo-sidebar));
    color:color-mix(in srgb,var(--vivo-primary) 68%,white);
    border:1px solid color-mix(in srgb,var(--vivo-primary) 55%,transparent);
    box-shadow:0 9px 27px -14px color-mix(in srgb,var(--vivo-primary) 60%,transparent);
  }
- .cloudBadge{right:2%;top:5%;transform:rotate(6deg)}
- .databaseBadge{left:1%;bottom:8%;transform:rotate(-6deg)}
- .workflowBadge{right:1%;bottom:5%;transform:rotate(6deg)}
+ .cloudBadge{right:2%;top:5%;transform:none}
+ .databaseBadge{left:1%;bottom:8%;transform:none}
+ .workflowBadge{right:1%;bottom:5%;transform:none}
  .access{
    display:flex;gap:22px;align-items:center;
    padding:25px 27px;
    margin:10px 0 30px;
-   border-radius:20px;
+   border-radius:12px;
    border:1px solid var(--technical-line);
    background:linear-gradient(105deg,color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface)),var(--vivo-surface));
  }
  .accessMark{width:60px;height:60px;flex:none;display:grid;place-items:center;
-   border-radius:16px;
+   border-radius:12px;
    background:color-mix(in srgb,var(--vivo-primary) 17%,var(--vivo-surface));
    border:1px solid color-mix(in srgb,var(--vivo-primary) 30%,transparent);
    color:var(--vivo-primary)}
@@ -101,11 +101,11 @@
  .benefitGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
  .benefit{
    min-width:0;min-height:210px;padding:23px 20px;
-   border-radius:18px;border:1px solid var(--technical-line);
+   border-radius:12px;border:1px solid var(--technical-line);
    background:linear-gradient(135deg,var(--vivo-surface),color-mix(in srgb,var(--vivo-primary) 4%,var(--vivo-surface)));
    box-shadow:0 14px 25px -25px var(--vivo-text);
  }
- .benefitIcon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;margin-bottom:18px;
+ .benefitIcon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;margin-bottom:18px;
    border:1px solid color-mix(in srgb,var(--vivo-primary) 33%,transparent);
    background:color-mix(in srgb,var(--vivo-primary) 11%,var(--vivo-surface));color:var(--vivo-primary)}
  .benefitIcon svg{width:24px;height:24px}

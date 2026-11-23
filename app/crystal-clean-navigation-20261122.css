@@ -41,7 +41,7 @@
       transparent 62%
     ), var(--crystal-nav-fill);
     border: 1px solid var(--crystal-nav-line);
-    border-radius: 22px;
+    border-radius: 12px;
     box-shadow: var(--crystal-nav-shadow);
     -webkit-backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);
     backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);
@@ -60,7 +60,7 @@
       transparent 65%
     ), var(--crystal-nav-fill);
     border: 1px solid var(--crystal-nav-line);
-    border-radius: 18px;
+    border-radius: 12px;
     box-shadow: var(--crystal-nav-shadow);
     -webkit-backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);
     backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);

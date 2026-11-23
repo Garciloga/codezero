@@ -50,7 +50,7 @@
   align-items:stretch;
   padding:clamp(18px,2.2vw,28px);
   border:1px solid var(--v3-admin-line);
-  border-radius:24px;
+  border-radius:12px;
   background:var(--v3-admin-paper);
   box-shadow:var(--v3-admin-shadow);
   margin-block-end:20px;
@@ -80,7 +80,7 @@
   min-height:127px;
   padding:16px;
   border:1px solid var(--v3-admin-line);
-  border-radius:17px;
+  border-radius:12px;
   background:var(--v3-admin-soft);
   color:var(--v3-admin-ink);
   text-decoration:none;
@@ -98,7 +98,7 @@
   padding:clamp(14px,1.5vw,22px);
   margin-block-end:20px;
   border:1px solid var(--v3-admin-line);
-  border-radius:20px;
+  border-radius:12px;
   background:var(--v3-admin-paper);
   box-shadow:var(--v3-admin-shadow);
 }
@@ -132,7 +132,7 @@
   min-height:145px;
   overflow:hidden;
   border:1px solid var(--v3-admin-line);
-  border-radius:20px;
+  border-radius:12px;
   padding:clamp(16px,1.5vw,24px);
   background:var(--v3-admin-paper);
   box-shadow:var(--v3-admin-shadow);

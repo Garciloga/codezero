@@ -41,7 +41,7 @@
 
 /* Resumen de impacto: mantiene colores y superficies configurados de Garciloga. */
 .impactPanel{display:grid;gap:10px;border:1px solid var(--ep-border,rgba(0,0,0,.2));
-  border-radius:13px;padding:16px;background:var(--ep-soft,var(--surface-soft,transparent));
+  border-radius:12px;padding:16px;background:var(--ep-soft,var(--surface-soft,transparent));
   min-width:0;overflow-wrap:anywhere}
 .impactPanel h4{margin:0;font-size:1rem;color:var(--ep-text,var(--text,inherit))}
 .impactPanel p{margin:0}

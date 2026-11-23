@@ -27,7 +27,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 12px;
   border: 1px solid rgba(232, 255, 243, .18);
   padding: clamp(22px, 3.5vw, 40px);
   background: linear-gradient(120deg, #063d33 0%, #075c46 58%, #087357 100%);
@@ -83,7 +83,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #91edbf;
+  background: var(--vivo-primary);
   box-shadow: 0 0 0 3px rgba(145, 237, 191, .17);
 }
 .personName {
@@ -112,7 +112,7 @@
   min-height: 122px;
   padding: 18px;
   border: 1px solid rgba(237, 255, 244, .27);
-  border-radius: 22px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, .10);
   text-align: center;
   backdrop-filter: blur(8px);
@@ -142,7 +142,7 @@
   gap: 22px;
   padding: clamp(20px, 2.5vw, 28px);
   border: 1px solid var(--review-line);
-  border-radius: 24px;
+  border-radius: 12px;
   min-width: 0;
   background: var(--review-surface);
   box-shadow: 0 10px 35px -30px rgba(0, 46, 34, .40), 0 1px 2px rgba(0, 46, 34, .045);
@@ -153,7 +153,7 @@
   place-items: center;
   flex: 0 0 40px;
   height: 40px;
-  border-radius: 13px;
+  border-radius: 12px;
   background: var(--review-tint);
   color: var(--review-accent);
   font-size: .85rem;
@@ -191,7 +191,7 @@
   min-height: 143px;
   padding: 15px 13px 13px;
   border: 1px solid var(--review-line);
-  border-radius: 15px;
+  border-radius: 12px;
   background: var(--review-surface);
   color: var(--review-ink);
   cursor: pointer;
@@ -222,7 +222,7 @@
 .scaleOptionSelected .optionTop strong { color: var(--review-accent); }
 .optionMark { position: relative; flex: 0 0 18px; height: 18px; border: 1.5px solid color-mix(in srgb, var(--review-muted) 56%, transparent); border-radius: 50%; background: var(--review-surface); }
 .scaleOptionSelected .optionMark { background: var(--review-accent); border-color: var(--review-accent); }
-.scaleOptionSelected .optionMark::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff; }
+.scaleOptionSelected .optionMark::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--vivo-surface); }
 .optionName { font-size: .84rem; font-weight: 770; line-height: 1.28; overflow-wrap: anywhere; }
 .optionHint { color: var(--review-muted); font-size: .69rem; line-height: 1.37; overflow-wrap: anywhere; }
 .readOnly .scaleOption { cursor: default; }
@@ -237,7 +237,7 @@
   max-width: 100%;
   padding: 13px 15px;
   border: 1px solid var(--review-line);
-  border-radius: 13px;
+  border-radius: 12px;
   font: inherit;
   font-size: .89rem;
   line-height: 1.5;
@@ -255,16 +255,16 @@
   gap: 12px;
   padding: clamp(22px, 3vw, 30px);
   border: 1px solid var(--review-line);
-  border-radius: 24px;
+  border-radius: 12px;
   background: var(--review-surface);
 }
 .summaryHeading { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-.summaryIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--review-tint); color: var(--review-accent); font-size: 1.3rem; }
+.summaryIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--review-tint); color: var(--review-accent); font-size: 1.3rem; }
 .summaryHeading p { margin: 0 0 3px; color: var(--review-accent); text-transform: uppercase; font-size: .69rem; font-weight: 780; letter-spacing: .09em; }
 .summaryHeading h2 { margin: 0; font-size: 1.24rem; letter-spacing: -.025em; }
-.feedback { margin: 0; padding: 12px 16px; border-radius: 13px; font-weight: 650; font-size: .86rem; }
+.feedback { margin: 0; padding: 12px 16px; border-radius: 12px; font-weight: 650; font-size: .86rem; }
 .feedbackError { background: #fff0eb; color: #9d3821; }
-.feedbackSuccess { background: #e7f7ed; color: #165c3c; }
+.feedbackSuccess { background: var(--g-surface-3); color: var(--g-primary-text); }
 .actionBar {
   display: flex;
   align-items: center;
@@ -293,13 +293,13 @@
 }
 @media (max-width: 560px) {
   .review.review { padding: 14px 12px calc(90px + env(safe-area-inset-bottom, 0px)); gap: 19px; }
-  .hero { border-radius: 21px; padding: 22px 19px; }
+  .hero { border-radius: 12px; padding: 22px 19px; }
   .heroMain { align-items: stretch; flex-direction: column; gap: 18px; }
   .completionBox { min-height: 0; display: flex; align-items: center; justify-content: space-between; text-align: right; padding: 13px 16px; }
   .completionBox strong { font-size: 1.6rem; }
   .completionBox > span { max-width: 110px; }
   .progressArea { margin-top: 20px; }
-  .competencyCard,.summary { border-radius: 19px; padding: 18px 15px; gap: 18px; }
+  .competencyCard,.summary { border-radius: 12px; padding: 18px 15px; gap: 18px; }
   .cardIndex { flex-basis: 36px; height: 36px; border-radius: 11px; }
   .cardTags { padding-left: 0; }
   .scaleGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }

@@ -124,7 +124,7 @@ html[data-design="vivo"] .gx-talent-map .gx-talent-header h2 {
   color:var(--vivo-text);
 }
 html[data-design="vivo"] .gx-talent-map .gx-talent-mark {
-  border-radius:14px;
+  border-radius:12px;
   box-shadow:0 8px 20px -15px color-mix(in srgb,var(--vivo-primary) 60%,transparent);
 }
 html[data-design="vivo"] .gx-talent-map .gx-talent-stats {
@@ -136,7 +136,7 @@ html[data-design="vivo"] .gx-talent-map .gx-talent-stats article {
   padding:clamp(15px,1.45vw,21px);
   background:var(--vivo-surface);
   border:1px solid color-mix(in srgb,var(--vivo-text) 12%,var(--vivo-surface));
-  border-radius:17px;
+  border-radius:12px;
   box-shadow:0 9px 25px -24px color-mix(in srgb,var(--vivo-text) 33%,transparent);
   align-content:center;
 }
@@ -149,7 +149,7 @@ html[data-design="vivo"] .gx-talent-map .gx-talent-stats strong {
 }
 html[data-design="vivo"] .gx-talent-map :is(.gx-talent-main,.gx-talent-detail,.gx-talent-toolbar) {
   border-color:color-mix(in srgb,var(--vivo-text) 14%,var(--vivo-surface));
-  border-radius:18px;
+  border-radius:12px;
   box-shadow:0 9px 26px -27px color-mix(in srgb,var(--vivo-text) 34%,transparent);
 }
 html[data-design="vivo"] .gx-talent-map .gx-talent-label {
@@ -174,7 +174,7 @@ html[data-design="vivo"] .gx-talent-map .gx-talent-label {
     --garciloga-global-g-glow:color-mix(in srgb,var(--vivo-primary) 8%,transparent);
   }
   html[data-design="vivo"] .vivo-shell > .vivo-sidebar .vivo-position {
-    border-radius:16px;
+    border-radius:12px;
     box-shadow:none;
   }
   html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav a {

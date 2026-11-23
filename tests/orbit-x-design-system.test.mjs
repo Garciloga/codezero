@@ -154,8 +154,8 @@ test("F1 removes only the shadow/border duplicate from Executive legacy layer", 
 test("F1 reuses the canonical card radius without changing the Garciloga mark", () => {
   const css = read("app/orbit-x-design-system.css");
   const tokens = read("lib/vivo-design.ts");
-  assert.match(tokens, /"--radio-tarjeta":\s*"20px"/);
-  assert.match(css, /--ox-radius-card:\s*var\(--radio-tarjeta,\s*20px\)/);
+  assert.match(tokens, /"--radio-tarjeta":\s*"12px"/);
+  assert.match(css, /--ox-radius-card:\s*var\(--radio-tarjeta,\s*12px\)/);
   assert.doesNotMatch(css, /\.vivo-logo|\.g-brand-motion|\.brand-logo/);
 });
 
@@ -418,8 +418,8 @@ test("F1 consolidates shadowed Executive radii without changing logo or the fina
   &&d.property==="border-radius"&&d.context==="");
  assert.equal(same(a,".gx-kpi").length,0,"old KPI radius should not conflict with the later rule");
  assert.equal(same(a,".gx-mission").length,0,"old mission radius should not conflict with the later rule");
- assert.deepEqual(same(b,".gx-kpi").map(d=>d.value),["14px"]);
- assert.deepEqual(same(b,".gx-mission").map(d=>d.value),["16px"]);
+ assert.deepEqual(same(b,".gx-kpi").map(d=>d.value),["12px"]);
+ assert.deepEqual(same(b,".gx-mission").map(d=>d.value),["12px"]);
  const order=["executive-structure-20261022.css","executive-refinement.css",
   "garciloga-unified-experience-20261024.css","orbit-x-design-system.css"].map(x=>layout.indexOf(x));
  assert.ok(order.every(x=>x>=0),"all cascade owners must be imported");

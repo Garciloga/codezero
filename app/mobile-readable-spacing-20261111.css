@@ -37,7 +37,7 @@ html[data-design="vivo"] .vivo-content table[data-compact] :is(td,th){white-spac
   html[data-design="vivo"] .vivo-content .crm-col>header{
     padding-bottom:8px;border-bottom:1px solid var(--crm-line,var(--vivo-border));
   }
-  html[data-design="vivo"] .vivo-content .crm-deal{padding:14px 16px;gap:4px;border-radius:14px}
+  html[data-design="vivo"] .vivo-content .crm-deal{padding:14px 16px;gap:4px;border-radius:12px}
   html[data-design="vivo"] .vivo-content .crm-deal b{overflow-wrap:break-word;line-height:1.3}
 }
 

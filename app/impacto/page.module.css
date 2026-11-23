@@ -2,13 +2,13 @@
 @media (prefers-color-scheme:dark){.page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}}
 :global(html[data-theme="dark"]) .page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}
 :global(html[data-theme="light"]) .page{--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14)}
-.hero h1,.card h2{font-family:Outfit,Inter,system-ui,sans-serif}
+.hero h1,.card h2{font-family:var(--fuente-cuerpo)}
 .hero h1{margin:4px 0}.hero p,.muted{color:var(--ev-muted)}
 .card h2{font-size:1.1rem;margin:0}
 .eyebrow{letter-spacing:.12em;font-size:.75rem;font-weight:700;color:var(--ev-accent)!important}
 .badge{justify-self:start;font-size:.8rem;padding:4px 12px;border-radius:999px;border:1px solid var(--ev-line);margin:0}
 .notice{padding:12px 16px;border-radius:12px;border:1px solid #d9534f}
-.card{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:16px;padding:16px;display:grid;gap:10px;min-width:0}
+.card{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:16px;display:grid;gap:10px;min-width:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .export,.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ev-line);color:var(--ev-ink);text-decoration:none}
 .links{display:flex;flex-wrap:wrap;gap:10px}
@@ -21,7 +21,7 @@
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
 .compare div{border:1px solid var(--ev-line);border-radius:12px;padding:10px}
 .compare dt{font-size:.8rem;color:var(--ev-muted)}.compare dd{margin:2px 0}
-.compare strong{font-family:Outfit,sans-serif;font-size:1.2rem}
+.compare strong{font-family:var(--fuente-cuerpo);font-size:1.2rem}
 .tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table,.heat{border-collapse:collapse;width:100%;font-size:.85rem}
 .table th,.table td,.heat th,.heat td{border-bottom:1px solid var(--ev-line);padding:6px 8px;text-align:left;white-space:nowrap}

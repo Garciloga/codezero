@@ -1,10 +1,10 @@
 /* UX-10 · First visit: inline, dismissible, account-scoped guidance. */
 html[data-design="vivo"] .gx-personalize-toolbar{flex-wrap:wrap;gap:10px}
 html[data-design="vivo"] .gx-enterprise-layout-toolbar{flex-wrap:wrap;gap:10px}
-html[data-design="vivo"] .gx-tour-launch{order:0;min-height:44px;padding:9px 16px;border-radius:14px;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));background:var(--vivo-surface);color:var(--vivo-text);font:inherit;font-size:.84rem;font-weight:650;cursor:pointer}
+html[data-design="vivo"] .gx-tour-launch{order:0;min-height:44px;padding:9px 16px;border-radius:12px;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));background:var(--vivo-surface);color:var(--vivo-text);font:inherit;font-size:.84rem;font-weight:650;cursor:pointer}
 html[data-design="vivo"] .gx-tour-launch:disabled{opacity:.5;cursor:default}
 html[data-design="vivo"] .gx-personalize-settings{order:1}
-html[data-design="vivo"] .gx-tour-panel{order:2;flex-basis:100%;width:100%;min-width:0;display:grid;gap:16px;margin:8px 0 12px;padding:clamp(18px,3vw,28px);border-radius:22px;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));background:var(--vivo-surface);color:var(--vivo-text);box-shadow:0 12px 36px rgba(0,0,0,.07)}
+html[data-design="vivo"] .gx-tour-panel{order:2;flex-basis:100%;width:100%;min-width:0;display:grid;gap:16px;margin:8px 0 12px;padding:clamp(18px,3vw,28px);border-radius:12px;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));background:var(--vivo-surface);color:var(--vivo-text);box-shadow:0 12px 36px rgba(0,0,0,.07)}
 html[data-design="vivo"] .gx-tour-heading,html[data-design="vivo"] .gx-tour-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 html[data-design="vivo"] .gx-tour-panel :is(h2,h3,p){margin:0;overflow-wrap:anywhere;color:inherit}
 html[data-design="vivo"] .gx-tour-heading h2{font-size:clamp(1.1rem,2vw,1.4rem);line-height:1.25}
@@ -17,6 +17,6 @@ html[data-design="vivo"] .gx-tour-panel button{min-height:44px;padding:9px 16px;
 html[data-design="vivo"] .gx-tour-skip,html[data-design="vivo"] .gx-tour-previous{background:var(--vivo-soft);color:var(--vivo-text)}
 html[data-design="vivo"] .gx-tour-next{background:var(--vivo-primary);color:var(--user-accent-foreground,#fff);border-color:transparent}
 html[data-design="vivo"] .gx-personalize-toolbar :is(.gx-tour-launch,.gx-tour-panel button,.gx-tour-body h3):focus-visible{outline:3px solid var(--vivo-primary);outline-offset:3px}
-@media(max-width:420px){html[data-design="vivo"] .gx-tour-panel{padding:16px;border-radius:16px}html[data-design="vivo"] .gx-tour-footer{flex-direction:column}html[data-design="vivo"] .gx-tour-controls{width:100%;justify-content:flex-end}}
+@media(max-width:420px){html[data-design="vivo"] .gx-tour-panel{padding:16px;border-radius:12px}html[data-design="vivo"] .gx-tour-footer{flex-direction:column}html[data-design="vivo"] .gx-tour-controls{width:100%;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .gx-tour-panel,html[data-design="vivo"] .gx-tour-panel *{animation:none!important;transition:none!important}}
 @media print{.gx-tour-launch,.gx-tour-panel{display:none!important}}

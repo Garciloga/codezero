@@ -75,7 +75,7 @@ html[data-design="vivo"] .vivo-content {
 }
 html[data-design="vivo"] .vivo-navigation-group > summary {font-size:.71rem;letter-spacing:.055em;}
 html[data-design="vivo"] .vivo-toolbar select {
-  border-radius:13px;
+  border-radius:12px;
   border:1px solid var(--g26-card-border);
 }
 html[data-design="vivo"] .vivo-content :is(h1,h2,h3) {
@@ -110,7 +110,7 @@ html[data-design="vivo"] .vivo-content :is(.card,.gx-kpi,.inicio-kpi,.gx-panel,.
 html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero {
   background:radial-gradient(ellipse at 93% 15%,color-mix(in srgb,var(--vivo-primary) 13%,transparent),transparent 72%),var(--vivo-surface);
   border:1px solid var(--g26-card-border);
-  border-radius:20px;
+  border-radius:12px;
   box-shadow:var(--g26-shadow);
   min-height:0;
   padding:clamp(20px,2.2vw,34px);
@@ -147,8 +147,8 @@ html[data-design="vivo"] .vivo-content .gx-kpi-icon,
 html[data-design="vivo"] .vivo-content .gx-icon {
   border:0;
   border-radius:12px;
-  color:#07543f;
-  background:#bdf2dd;
+  color:var(--g-primary-text);
+  background:var(--vivo-soft);
 }
 html[data-design="vivo"] .vivo-content .gx-kpi:nth-child(4n+2) .gx-kpi-icon,
 html[data-design="vivo"] .vivo-content .gx-destinations > a:nth-child(4n+2) .gx-icon {color:#155db4;background:#d4e8ff;}
@@ -228,11 +228,11 @@ html[data-design="vivo"] .vivo-content .published-course-card:nth-child(3n+3) .g
 }
 html[data-design="vivo"] .vivo-content .garciloga-course-art:before,
 html[data-design="vivo"] .vivo-content .garciloga-course-art:after {
-  content:"";position:absolute;border:2px solid currentColor;opacity:.12;border-radius:20px;
-  width:120px;height:80px;transform:rotate(-14deg) translate(-65px,-20px);
+  content:"";position:absolute;border:2px solid currentColor;opacity:.12;border-radius:12px;
+  width:120px;height:80px;transform:translate(-65px,-20px);
 }
 html[data-design="vivo"] .vivo-content .garciloga-course-art:after {
-  transform:rotate(12deg) translate(74px,20px);width:92px;height:115px;
+  transform:translate(74px,20px);width:92px;height:115px;
 }
 html[data-design="vivo"] .vivo-content .garciloga-course-art svg {
   position:relative;z-index:1;width:68px;height:68px;
@@ -261,7 +261,7 @@ html[data-design="vivo"] .vivo-content .g26-skills-page :is(.card,.gx-universe-v
   min-width:0;
 }
 html[data-design="vivo"] .vivo-content .g26-skills-page .gx-universe-nodes button {
-  background:var(--vivo-surface);border:1px solid var(--g26-card-border);border-radius:16px;
+  background:var(--vivo-surface);border:1px solid var(--g26-card-border);border-radius:12px;
 }
 html[data-design="vivo"] .vivo-content .g26-team-list {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
@@ -269,7 +269,7 @@ html[data-design="vivo"] .vivo-content .g26-team-list {
 }
 html[data-design="vivo"] .vivo-content .g26-team-list a {
   display:flex;align-items:center;gap:13px;min-height:72px;
-  border:1px solid var(--g26-card-border);border-radius:16px;
+  border:1px solid var(--g26-card-border);border-radius:12px;
   background:var(--vivo-surface);padding:16px;
   text-decoration:none;font-weight:650;box-shadow:var(--g26-shadow);
 }
@@ -282,10 +282,10 @@ html[data-design="vivo"] .vivo-content .g26-team-list a:before {
 /* Desktop reference uses calm surfaces. Public marketing shares palette and
    radii without changing its layout or navigation behavior. */
 html[data-design="vivo"] .public-site :is(.card,.public-feature-card,.public-plan-card) {
-  border-radius:18px;border-color:var(--g26-card-border);
+  border-radius:12px;border-color:var(--g26-card-border);
 }
 html[data-design="vivo"] :is(.vivo-content,.public-site) :is(a,button,summary,input,select,textarea):focus-visible {
-  outline:3px solid var(--vivo-primary);outline-offset:3px;
+  outline:3px solid var(--g-focus);outline-offset:3px;
 }
 
 /* Tablet: 2-up cards and responsive learning panes. */
@@ -297,7 +297,7 @@ html[data-design="vivo"] :is(.vivo-content,.public-site) :is(a,button,summary,in
   html[data-design="vivo"] .vivo-content main.wrap > h1 {font-size:clamp(1.45rem,5.5vw,1.9rem);}
   html[data-design="vivo"] .vivo-content .gx-home {gap:14px;}
   html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero {
-    padding:19px 17px;min-height:0;border-radius:18px;
+    padding:19px 17px;min-height:0;border-radius:12px;
   }
   html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero h1 {font-size:clamp(1.6rem,6vw,2rem);}
   html[data-design="vivo"] .vivo-content .gx-kpi {min-height:100px;padding:13px;}

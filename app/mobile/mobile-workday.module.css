@@ -33,7 +33,7 @@
 
 /* ---------- Live clock: the one strong element ---------- */
 /* Fixed brand green: keeps the clock the strongest element in light and dark (white text, 9:1). */
-.clockSurface{--accent:#bcf7d4;--on-accent:#063d2d;--ink:#fff;--muted:#d3ebdf;--surface:#07513e;--line:color-mix(in srgb,#fff 22%,transparent);--good:#c8f3d8;min-height:118px;border-radius:var(--gds-radius-md);overflow:hidden;background:#07513e;color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
+.clockSurface{--accent:#bcf7d4;--on-accent:#063d2d;--ink:#fff;--muted:#d3ebdf;--surface:#07513e;--line:color-mix(in srgb,#fff 22%,transparent);--good:#c8f3d8;min-height:118px;border-radius:var(--gds-radius-md);overflow:hidden;background:var(--vivo-sidebar);color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
 .clockPending{margin:0;padding:var(--gds-space-6) var(--gds-space-4);text-align:center;color:#fff;font-weight:650}
 .clockSurface :global(section[data-jornada-state]){background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;margin:0!important}
 .clockSurface :global(section[data-jornada-state] h2),

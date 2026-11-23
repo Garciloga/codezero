@@ -5,7 +5,7 @@
 .eyebrow{font-size:.74rem;letter-spacing:.14em;font-weight:800;opacity:.75}
 .workspace{display:grid;gap:20px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.metric,.panel{border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:18px;background:color-mix(in srgb,currentColor 3%,transparent);padding:clamp(16px,2vw,25px)}
+.metric,.panel{border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 3%,transparent);padding:clamp(16px,2vw,25px)}
 .metric{display:grid;gap:10px}
 .metric span{opacity:.72;font-size:.87rem}
 .metric strong{font-size:clamp(1.6rem,3vw,2.4rem);font-variant-numeric:tabular-nums}

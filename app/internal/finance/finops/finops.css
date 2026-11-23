@@ -30,7 +30,7 @@ html[data-design="vivo"] .vivo-content .finops-page :is(input,textarea,select,a,
  outline:3px solid var(--v3all-accent);outline-offset:3px;
 }
 @media(max-width:700px){
- html[data-design="vivo"] .vivo-content .finops-page .card{border-radius:17px}
+ html[data-design="vivo"] .vivo-content .finops-page .card{border-radius:12px}
  html[data-design="vivo"] .vivo-content .finops-page :is(input,textarea,select){font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-content .finops-page :is(a,button){transition:none}}

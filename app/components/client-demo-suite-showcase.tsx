@@ -20,7 +20,7 @@ const suite:Capability[] = [
   ...SUITE_SOLUTIONS.map((solution,index)=>({
     id:solution.id,title:solution.title,audience:solution.audience,benefit:solution.benefit,
     modules:solution.modules.map(item=>({name:item.name,detail:item.detail})),
-    dest:destinations[index],Icon:Icons[index],tag:["FORMACIÓN","SIMULACIÓN","EVIDENCIA","DESARROLLO","INTELIGENCIA","CARRERA","ASISTENCIA"][index],
+    dest:destinations[index],Icon:Icons[index]??Layers3,tag:["FORMACIÓN","SIMULACIÓN","EVIDENCIA","DESARROLLO","INTELIGENCIA","CARRERA","ASISTENCIA"][index],
   })),
   {id:"talent",title:"Garciloga Talent",audience:"Empresas · búsqueda gestionada por Garciloga",
     benefit:"Un servicio empresarial especializado: Garciloga identifica prospectos, realiza filtros y presenta únicamente candidatos autorizados.",

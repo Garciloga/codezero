@@ -111,7 +111,7 @@
 
 /* Mobile stage view includes only the current, server-authorized choice labels. */
 .stageStack{display:grid;gap:12px;min-width:0}
-.stageChoices{border:1px solid var(--tree-border);border-radius:14px;padding:clamp(12px,2vw,18px);background:var(--tree-paper);min-width:0}
+.stageChoices{border:1px solid var(--tree-border);border-radius:12px;padding:clamp(12px,2vw,18px);background:var(--tree-paper);min-width:0}
 .stageChoices header{margin-bottom:12px}
 .stageChoices h3{font-size:1rem;margin:0 0 4px;line-height:1.4}
 .stageChoices header p{font-size:.82rem;color:var(--tree-muted);margin:0;line-height:1.5}
@@ -181,7 +181,7 @@
 @media screen and (min-width:1100px){.root{max-width:100%; }}
 @media screen and (max-width:700px){
  .root{min-width:0}
- .root :is(.overview,.textAlternative){border-radius:17px}
+ .root :is(.overview,.textAlternative){border-radius:12px}
  .root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;max-width:100%}
  
 }

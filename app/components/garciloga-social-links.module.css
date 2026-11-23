@@ -6,12 +6,12 @@
  border:1px solid var(--vivo-border,rgba(64,109,87,.25));
  background:var(--vivo-surface,rgba(246,251,248,.85));
  color:var(--vivo-text,#193d32);
- text-decoration:none;border-radius:15px;padding:9px 13px;
+ text-decoration:none;border-radius:12px;padding:9px 13px;
  font-size:.9rem;font-weight:700;line-height:1.35;
  transition:border-color .15s ease,transform .15s ease,background-color .15s ease;
 }
-.link:hover{border-color:#20ac81;background:color-mix(in srgb,var(--vivo-primary,#0b8968) 9%,var(--vivo-surface,#fff));transform:translateY(-1px)}
-.link:focus-visible{outline:3px solid #36d9a5;outline-offset:3px}
+.link:hover{border-color:var(--vivo-primary);background:color-mix(in srgb,var(--vivo-primary,#0b8968) 9%,var(--vivo-surface,#fff));transform:translateY(-1px)}
+.link:focus-visible{outline:3px solid var(--g-focus);outline-offset:3px}
 .iconBadge{
  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
  border-radius:12px;background:color-mix(in srgb,var(--vivo-primary,#08845f) 12%,var(--vivo-surface,#fff));
