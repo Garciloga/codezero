@@ -339,3 +339,24 @@ html[data-design="vivo"] :is(.vivo-content, .public-site) :is(img, video, svg, c
     width: 20px; height: 3px; border-radius: 3px; background: var(--g-accent);
   }
 }
+
+/* ---------- 14. Tablas como tarjetas en móvil (ver components/responsive-tables.tsx) ---------- */
+@media (max-width: 639px) {
+  html[data-design="vivo"] table[data-cards="on"] { display: block; overflow: visible; border: 0; }
+  html[data-design="vivo"] table[data-cards="on"] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html[data-design="vivo"] table[data-cards="on"] :is(tbody, tr, td) { display: block; width: 100%; }
+  html[data-design="vivo"] table[data-cards="on"] tr {
+    margin-block-end: var(--g-space-3); padding: var(--g-space-3) var(--g-space-4);
+    border: 1px solid var(--g-border); border-radius: var(--g-radius-lg);
+    background: var(--g-surface); box-shadow: var(--g-shadow-1);
+  }
+  html[data-design="vivo"] table[data-cards="on"] td {
+    display: grid; grid-template-columns: minmax(96px, 38%) 1fr; gap: var(--g-space-3);
+    padding: 8px 0; border: 0; border-bottom: 1px solid var(--g-border); text-align: start; overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] table[data-cards="on"] td:last-child { border-bottom: 0; }
+  html[data-design="vivo"] table[data-cards="on"] td[data-label]::before {
+    content: attr(data-label); font-size: .8125rem; font-weight: 600; color: var(--g-muted);
+  }
+  html[data-design="vivo"] table[data-cards="on"] td:not([data-label]) { grid-template-columns: 1fr; }
+}

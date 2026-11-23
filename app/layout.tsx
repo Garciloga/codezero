@@ -34,6 +34,7 @@ import "./dashboard-360.css";
 import "./organization-command.css";
 import "./orbit-x-mobile-finish-20261028.css";
 import GlassEffects from './components/glass-effects';
+import ResponsiveTables from './components/responsive-tables';
 import "./glass-enterprise.css";
 import MobileViewport from './components/mobile-viewport';
 import NavigationFeedback from './components/navigation-feedback';
@@ -221,7 +222,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
         <VivoShell pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
-        <GlassEffects/>
+        <GlassEffects/><ResponsiveTables/>
         <MobileViewport/>
         <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} naraKnowledge={process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>
       </LanguageProvider>
