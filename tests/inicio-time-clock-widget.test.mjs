@@ -68,3 +68,14 @@ test('Emerald Command presents paid and Free attendance with the same responsive
  assert.match(paid,/attest && st === "WORKING"/);
  assert.match(free,/disabled=\{busy\}/);
 });
+
+
+test('Emerald Command shortcuts have distinct modern icons and unchanged authorized routes',()=>{
+ const icons=read('app/components/line-icon.tsx');
+ assert.match(icons,/["']attendance-overview["']:CalendarCheck2/);
+ assert.match(icons,/["']team-connection["']:Network/);
+ assert.match(paid,/<LineIcon kind="attendance-overview" size=\{20\}\/><\/span><span>Mi asistencia<\/span>/);
+ assert.match(paid,/<LineIcon kind="team-connection" size=\{20\}\/><\/span><span>Mi equipo<\/span>/);
+ assert.match(paid,/\/asistencia\?empresa=/);
+ assert.match(paid,/showTeam && <Link href=\{'\/asistencia\/equipo\?empresa='/);
+});
