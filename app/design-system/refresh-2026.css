@@ -317,3 +317,25 @@ html[data-design="vivo"] :is(.vivo-content, .public-site) :is(img, video, svg, c
   }
   html[data-design="vivo"] :is(.card, .gx-panel, .gx-kpi, .inicio-card, .inicio-kpi, a.card, .btn):hover { transform: none; }
 }
+
+/* ---------- 13. Barra inferior móvil ---------- */
+@media (max-width: 767px) {
+  html[data-design="vivo"] .garciloga-mobile-tabs {
+    background: color-mix(in srgb, var(--g-surface) 94%, transparent);
+    border-top: 1px solid var(--g-border);
+    box-shadow: 0 -6px 18px -12px color-mix(in srgb, var(--g-shadow-ink) 30%, transparent);
+    -webkit-backdrop-filter: saturate(1.2) blur(10px); backdrop-filter: saturate(1.2) blur(10px);
+  }
+  html[data-design="vivo"] .garciloga-mobile-tabs :is(a, button) {
+    position: relative; min-height: var(--g-control-h); min-width: 44px;
+    border-radius: var(--g-radius-md); color: var(--g-muted);
+    transition: color var(--g-fast) var(--g-ease), background-color var(--g-fast) var(--g-ease);
+  }
+  html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"] {
+    color: var(--g-primary-text); background: var(--g-primary-soft); font-weight: 600;
+  }
+  html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"]::before {
+    content: ""; position: absolute; top: 2px; left: 50%; translate: -50% 0;
+    width: 20px; height: 3px; border-radius: 3px; background: var(--g-accent);
+  }
+}
