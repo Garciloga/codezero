@@ -919,6 +919,10 @@
     {
       "question": "¿Puedo devolver yo mismo un equipo de la empresa?",
       "guide": "mis-activos"
+    },
+    {
+      "question": "¿Cómo registro un producto con lote y fecha de caducidad?",
+      "guide": "inventario-360"
     }
   ],
   "mustAbstain": [

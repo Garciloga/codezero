@@ -17,11 +17,11 @@ test("real adapter loads dashboard and filters lot products",async()=>{
   if(n==="inventory_workspace")return {data:access};
   if(n==="inventory_dashboard")return {data:[row]};
   if(n==="inventory_insights")return {data:insights};
-  if(n==="inventory_lookup")return {data:p.p_kind==="product"?[{id:org,label:"Paper",details:{tracks_lots:false}},{id:branch,label:"Milk",details:{tracks_lots:true}}]:[]};
+  if(n==="inventory_lookup")return {data:p.p_kind==="product"?[{id:org,label:"Paper",details:{tracks_lots:false,unit_scale:0}},{id:branch,label:"Milk",details:{tracks_lots:true,unit_scale:3}}]:[]};
   throw Error("unexpected RPC");
  };
  const m=await createInventoryWorkspace(rpc,org).load("operations",loc);
- eq(m.model.totals.product_count,1);eq(m.choices.product.length,1);eq(m.allowedCommands.join(","),"stock");
+ eq(m.model.totals.product_count,1);eq(m.choices.product.length,2);eq(m.products.find(x=>x.tracksLots).unitScale,3);eq(m.allowedCommands.join(","),"stock");
 });
 test("revoked location rejects load",async()=>{const rpc=async()=>({data:{organization_id:org,scopes:[]}});await fails(()=>createInventoryWorkspace(rpc,org).load("operations",loc))});
 test("wrong location is rejected before command RPC",async()=>{let called=0;const rpc=async()=>{called++;return {data:access}};const result=await createInventoryWorkspace(rpc,org).submit("operations",loc,{kind:"stock",fields:{location_id:branch}},org);eq(result.ok,false);eq(called,1)});

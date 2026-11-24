@@ -1,5 +1,5 @@
 "use client";
-import {useRef,useState,type FormEvent} from "react";
+import {useRef,useState,type FormEvent,type ReactNode} from "react";
 import {specs,validateCommand,type InventoryCommandKind,type InventoryFieldType,type InventoryCommand} from "../../lib/inventory/commands.mjs";
 type Choice = {value:string;label:string};
 type Result = {ok:true}|{ok:false;message:string};
@@ -7,6 +7,8 @@ type Props = {
  allowedCommands: readonly InventoryCommandKind[];
  choices: Partial<Record<InventoryFieldType,readonly Choice[]>>;
  submitCommand: (command:InventoryCommand,requestId:string)=>Promise<Result>;
+ /** Optional specialised form for a command (e.g. lot-aware stock movements). */
+ renderCommand?: (kind:InventoryCommandKind)=>ReactNode|null;
 };
 const fixed: Partial<Record<InventoryFieldType,readonly Choice[]>>={
  boolean:[{value:"false",label:"No"},{value:"true",label:"Sí"}],
@@ -55,13 +57,13 @@ function InventoryForm({kind,choices,submitCommand}:{kind:InventoryCommandKind;c
   <button disabled={busy} type="submit" className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy?"Confirmando…":"Guardar"}</button>
  </form>;
 }
-export function InventoryOperationsForms({allowedCommands,choices,submitCommand}:Props){
+export function InventoryOperationsForms({allowedCommands,choices,submitCommand,renderCommand}:Props){
  const [selected,setSelected]=useState<InventoryCommandKind|null>(null);
  const [submitting,setSubmitting]=useState(false);
  const current=selected&&allowedCommands.includes(selected)?selected:null;
  if(!allowedCommands.length)return <p className="text-sm">No tienes operaciones autorizadas.</p>;
  return <section className="min-w-0 space-y-4" aria-label="Operaciones de inventario">
   <div className="flex flex-wrap gap-2">{allowedCommands.map(kind=><button key={kind} type="button" disabled={submitting} aria-pressed={current===kind} onClick={()=>setSelected(kind)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{specs[kind].label}</button>)}</div>
-  {current?<InventoryForm key={current} kind={current} choices={choices} submitCommand={async(command,requestId)=>{setSubmitting(true);try{return await submitCommand(command,requestId)}finally{setSubmitting(false)}}}/>:<p className="text-sm">Selecciona una operación.</p>}
+  {current&&renderCommand?.(current)?renderCommand(current):current?<InventoryForm key={current} kind={current} choices={choices} submitCommand={async(command,requestId)=>{setSubmitting(true);try{return await submitCommand(command,requestId)}finally{setSubmitting(false)}}}/>:<p className="text-sm">Selecciona una operación.</p>}
  </section>;
 }
