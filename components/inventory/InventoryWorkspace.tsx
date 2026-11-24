@@ -41,7 +41,7 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
   }).catch(()=>{if(active){setLoaded(null);setError("No se pudo cargar la ubicación. Comprueba el acceso y vuelve a intentar.")}});
   return()=>{active=false};
  },[workspace,selection,key]);
- const snapshot=loaded?.key===key&&access?.scopes.some(s=>s.scope===selection?.scope&&s.locations.some(l=>l.id===selection.location))?loaded.data:null;
+ const snapshot=loaded?.key===key&&selection&&access?.scopes.some(s=>s.scope===selection.scope&&s.locations.some(l=>l.id===selection.location))?loaded.data:null;
  const scope=access?.scopes.find(s=>s.scope===selection?.scope);
  return <section className="min-w-0 space-y-5" aria-label="Garciloga Inventory 360">
   <header><p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">GARCILOGA · INVENTORY 360°</p><h1 className="text-2xl font-semibold">Inventario</h1><p className="text-sm opacity-80">Consulta recursos, existencias y recomendaciones según tus permisos.</p></header>
