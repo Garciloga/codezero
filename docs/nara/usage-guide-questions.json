@@ -923,6 +923,14 @@
     {
       "question": "¿Cómo registro un producto con lote y fecha de caducidad?",
       "guide": "inventario-360"
+    },
+    {
+      "question": "¿Cómo doy de baja una laptop de la empresa?",
+      "guide": "inventario-seguimiento-de-activos"
+    },
+    {
+      "question": "¿Dónde veo el historial de un equipo?",
+      "guide": "inventario-seguimiento-de-activos"
     }
   ],
   "mustAbstain": [
