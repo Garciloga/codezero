@@ -209,4 +209,15 @@ export const adminGuides:UsageGuide[]=[
    {heading:'Primeros pasos',steps:['Abre Inventory 360° desde el menú lateral.','Elige «Inventario de oficina» o «Inventario comercial».','Selecciona la «Ubicación activa».','Recorre «Resumen», «Activos» o «Existencias», «Operaciones», «Transferencias», «Auditorías» y «Nara Intelligence».']},
    {heading:'Permisos',paragraphs:['El acceso depende de los módulos contratados, de tu asiento de licencia y de los permisos por ubicación que defina tu empresa. El servidor comprueba los permisos en cada consulta y operación, aunque la pantalla muestre un botón.']}
   ]},
+ {slug:'inventario-seguimiento-de-activos',audience:'administrador',title:'Cómo dar seguimiento a equipos: ficha, mantenimiento, préstamos y bajas',
+  summary:'Consulta la ficha completa de un equipo y atiende mantenimientos, préstamos, garantías, bajas y reservas desde Inventory 360°.',
+  keywords:['ficha del activo','historial de custodia','mantenimiento de equipo','baja de equipo','dar de baja','dar de baja una laptop','baja de laptop','garantía','préstamo vencido','reservas','accesorios vinculados'],
+  faqs:[
+   {q:'¿Dónde veo la ficha completa y el historial de un equipo?',a:'En «Activos» pulsa «Ver ficha». La «Ficha del activo» muestra estado, condición, fabricante, modelo, número de serie, «Accesorios vinculados» e «Historial de custodia». El costo solo aparece si tu permiso lo incluye. El historial no se edita.'},
+   {q:'¿Cómo programo el mantenimiento de un equipo?',a:'Con el equipo en resguardo, abre «Ver ficha» y pulsa «Programar mantenimiento». Elige tipo, responsable y fecha. Después lo inicias o lo terminas desde «Seguimiento» › «Mantenimiento» con «Iniciar» y «Terminar».'},
+   {q:'¿Cómo doy de baja un equipo o una laptop de la empresa?',a:'En la ficha pulsa «Solicitar baja» e indica el destino y el motivo. La solicitud aparece en «Seguimiento» › «Bajas». Otra persona con permiso de aprobación usa «Aprobar baja» o «Rechazar baja»; quien la solicita no puede aprobarla.'},
+   {q:'¿Dónde veo los préstamos vencidos y las garantías por vencer?',a:'En «Seguimiento» abre «Préstamos»: los vencidos muestran «Vencido». En «Garantías» ves si cada garantía está vigente, por vencer o vencida, y cuántos días le quedan.'},
+   {q:'¿Cómo libero o surto una reserva de producto?',a:'En «Seguimiento» › «Reservas» pulsa «Surtir» o «Liberar», escribe la cantidad y el motivo y pulsa «Confirmar». La reserva cambia a parcial o cerrada según lo que quede.'}
+  ],
+  sections:[{heading:'Seguimiento diario',steps:['Abre Inventory 360° y elige la ubicación activa.','Entra a «Seguimiento».','Revisa «Mantenimiento», «Préstamos», «Garantías», «Bajas» y «Reservas».','Atiende cada pendiente con su botón; el servidor confirma o explica el rechazo.']}]},
 ];
