@@ -1008,3 +1008,41 @@
 @media(forced-colors:active){
  :global(html[data-appearance]) .jornadaPulse{background:Canvas;--jp-ink:CanvasText;--jp-muted:CanvasText;--jp-mint:LinkText;--jp-tile:Canvas;--jp-glass:Canvas;--jp-outline:CanvasText}
 }
+
+/* Clear Glass · preserve the actual Garciloga artwork beneath Mi jornada.
+   One very light tint, no full-card blur: nested surfaces must not compound
+   opacity. Text and interactive controls retain their own full contrast. */
+@media (forced-colors:none){
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:rgba(9,58,43,.12);
+  --jp-glass:rgba(9,58,43,.14);
+  background:linear-gradient(112deg,rgba(5,54,40,.19),rgba(5,30,24,.12));
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 12px 36px -30px rgba(0,29,21,.42),inset 0 1px 0 rgba(220,255,242,.15);
+ }
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse .jornadaPulseHero,
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse .commandTile{
+  background:var(--jp-tile);-webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ :global(html[data-appearance="light"]:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:rgba(255,255,255,.16);--jp-glass:rgba(255,255,255,.18);
+  background:linear-gradient(115deg,rgba(221,246,236,.20),rgba(251,255,252,.12));
+ }
+ :global(html:not([data-appearance="light"]):not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){
+  text-shadow:0 1px 4px rgba(0,20,15,.85);
+ }
+ :global(html[data-appearance="light"]:not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){
+  text-shadow:0 1px 3px rgba(255,255,255,.88);
+ }
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse .homeClockFooter a{background:var(--jp-glass)}
+}
+
+@media (prefers-reduced-transparency:reduce){
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:#124637;--jp-glass:#154a3c;background:#073329;
+ }
+ :global(html[data-appearance="light"]:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:#fff;--jp-glass:#fff;background:#eff8f2;
+ }
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){text-shadow:none}
+}

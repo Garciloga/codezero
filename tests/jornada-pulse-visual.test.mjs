@@ -53,3 +53,21 @@ test('Emerald Command is translucent over brand art and mobile attendance action
  assert.doesNotMatch(mobile,/!important|position:\s*fixed|transform:\s*scale\(/);
  for(const action of ['CLOCK_IN','BREAK_START','BREAK_END','CLOCK_OUT'])assert.ok(paid.includes('punch("'+action+'"'));
 });
+
+test('Clear Glass exposes Garciloga artwork without hiding attendance content',()=>{
+ const clear=css.slice(css.lastIndexOf('/* Clear Glass'));
+ const pocket=read('app/mobile/mobile-workday.module.css');
+ const wrapper=pocket.slice(pocket.lastIndexOf('/* Jornada Clear Glass'));
+ assert.match(clear,/rgba\(5,54,40,\.19\),rgba\(5,30,24,\.12\)/);
+ assert.match(clear,/--jp-tile:rgba\(9,58,43,\.12\)/);
+ assert.match(clear,/backdrop-filter:none/);
+ assert.match(clear,/data-appearance="light"/);
+ assert.match(clear,/data-glass-effects="opaque"/);
+ assert.match(clear,/prefers-reduced-transparency:reduce/);
+ assert.match(clear,/forced-colors:none/);
+ assert.match(wrapper,/\.attendance\{\s*background:transparent/);
+ assert.match(wrapper,/\.clockSurface\{\s*background:transparent/);
+ assert.doesNotMatch(pocket,/color:#fff!important|background:transparent!important/);
+ assert.doesNotMatch(clear,/\bopacity\s*:/);
+ assert.equal((pocket.match(/\{/g)||[]).length,(pocket.match(/\}/g)||[]).length);
+});
