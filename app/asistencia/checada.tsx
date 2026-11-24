@@ -126,7 +126,7 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
         <span className={s.state} role="status">{status ? STATE_LABEL[st] ?? st : "Consultando…"}</span>
       </header>
       <div className={s.homeClockMain}>
-        <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO REGISTRADO HOY</span>
+        <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO DEL SEGMENTO ACTIVO</span>
           <p className={s.homeClockTimer} aria-live="off">{open ? hms(seconds) : "00:00:00"}</p>
           {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
         </div>
