@@ -692,6 +692,22 @@
     {
       "question": "¿Qué significan los indicadores de Firmas y acuses?",
       "guide": "firmar-documentos"
+    },
+    {
+      "question": "¿Cómo creo la primera ubicación del inventario de mi empresa?",
+      "guide": "inventario-360"
+    },
+    {
+      "question": "¿Dónde veo las existencias de productos por almacén?",
+      "guide": "inventario-360"
+    },
+    {
+      "question": "¿Dónde veo la laptop y el cargador que me asignaron?",
+      "guide": "mis-activos"
+    },
+    {
+      "question": "¿Puedo devolver yo mismo un equipo de la empresa?",
+      "guide": "mis-activos"
     }
   ],
   "mustAbstain": [
