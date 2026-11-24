@@ -7,6 +7,20 @@ import type {UsageGuide} from './types.ts';
  * de la configuración de su empresa.
  */
 export const leaderGuides:UsageGuide[]=[
+ {slug:'turnos-rotativos',audience:'lider',title:'Cómo crear una rotación de turnos rotativos',
+  summary:'Crea una rotación de patrones que avanza cada semana o cada mes y publica los turnos de tu equipo.',
+  keywords:['turnos rotativos','rotación de turnos','crear rotación','rotación','rotaciones','rotar turnos','patrones de turno','cobertura','fines de semana','publicar turnos'],
+  faqs:[
+   {q:'¿Cómo creo una rotación de turnos?',a:'En Asistencia › Configuración › Turnos programados pulsa «Turnos rotativos» y luego «+ Nueva rotación». Define los patrones (días y horario), marca quién rota y en qué patrón arranca cada persona, y pulsa «Crear rotación».'},
+   {q:'¿Cada cuánto cambian de turno las personas en una rotación?',a:'Lo eliges en «Avanzan de patrón cada»: semana o mes. En cada cambio todas las personas pasan al siguiente patrón, así los fines de semana se reparten parejo.'},
+   {q:'¿Cómo sé si un día se queda sin cobertura?',a:'En «Vista previa» del mes, los días por debajo del «Mínimo de personas en turno por día» aparecen marcados y listados en un aviso. Los días de descanso obligatorio aparecen como «Cerrado».'},
+   {q:'¿Cómo publico los turnos de la rotación?',a:'En «Publicar turnos» elige «Desde» y «Hasta» (máximo 92 días) y pulsa «Publicar turnos». Los turnos aparecen en la jornada de cada persona. Si vuelves a publicar el mismo rango, se reemplazan solo los turnos aún programados de esa rotación.'},
+   {q:'¿Cómo pauso una rotación?',a:'Pulsa «Pausar» en la rotación. Los turnos ya publicados se conservan; para volver a publicar pulsa «Reactivar».'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Asistencia › Configuración › Turnos programados › «Turnos rotativos».','Crea la rotación con sus patrones y personas.','Revisa la «Vista previa» del mes.','Publica los turnos.']},
+   {heading:'Quién puede usarlo',paragraphs:['Supervisores y administradores con el módulo de asistencia. Las coberturas e intercambios se gestionan con los turnos abiertos y la revisión de cambios de turno, según la política de tu empresa.']}
+  ]},
  {slug:'aprobar-ausencias-del-equipo',audience:'lider',title:'Cómo aprobar o rechazar las ausencias de mi equipo',
   summary:'Revisa las solicitudes de Time Off de tu equipo y delega tu aprobación durante una ausencia.',
   keywords:['aprobar ausencias','aprobar vacaciones','rechazar solicitud','aprobaciones','delegar aprobación','time off equipo','responsable directo'],
