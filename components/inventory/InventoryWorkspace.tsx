@@ -14,6 +14,8 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
  const [selection,setSelection]=useState<Selection|null>(null);
  const [loaded,setLoaded]=useState<Loaded|null>(null);
  const [refresh,setRefresh]=useState(0);
+ const [contextRetry,setContextRetry]=useState(0);
+ const [submitting,setSubmitting]=useState(false);
  const [error,setError]=useState<string|null>(null);
  const [panel,setPanel]=useState<"overview"|"operations"|"intelligence">("overview");
  useEffect(()=>{
@@ -27,7 +29,7 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
    });
   }).catch(()=>{if(active)setError("No se pudo consultar el acceso al inventario.")});
   return()=>{active=false};
- },[workspace]);
+ },[workspace,contextRetry]);
  const key=selection?selection.scope+":"+selection.location+":"+refresh:"";
  useEffect(()=>{
   let active=true;setError(null);
@@ -41,16 +43,16 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
  const scope=access?.scopes.find(s=>s.scope===selection?.scope);
  return <section className="min-w-0 space-y-5" aria-label="Garciloga Inventory 360">
   <header><p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">GARCILOGA · INVENTORY 360°</p><h1 className="text-2xl font-semibold">Inventario</h1><p className="text-sm opacity-80">Consulta recursos, existencias y recomendaciones según tus permisos.</p></header>
-  {error?<div role="alert" className="rounded-xl border border-slate-300 p-4 dark:border-slate-700">{error} <button type="button" className="underline" onClick={()=>setRefresh(v=>v+1)}>Actualizar ubicación</button></div>:null}
+  {error?<div role="alert" className="rounded-xl border border-slate-300 p-4 dark:border-slate-700">{error} <button type="button" className="underline" disabled={submitting} onClick={()=>access?setRefresh(v=>v+1):setContextRetry(v=>v+1)}>Reintentar</button></div>:null}
   {!access&&!error?<p role="status">Consultando permisos…</p>:null}
   {access?.scopes.length===0?<p>No tienes acceso a ubicaciones de inventario.</p>:null}
-  {access&&access.scopes.length>0?<div className="flex flex-wrap gap-2">{access.scopes.map(s=><button key={s.scope} type="button" aria-pressed={s.scope===selection?.scope} onClick={()=>{setSelection({scope:s.scope,location:s.locations[0]?.id??""});setPanel("overview")}} className="rounded-xl border border-slate-300 px-4 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{scopeLabels[s.scope]}</button>)}</div>:null}
+  {access&&access.scopes.length>0?<div className="flex flex-wrap gap-2">{access.scopes.map(s=><button key={s.scope} type="button" disabled={submitting} aria-pressed={s.scope===selection?.scope} onClick={()=>{setSelection({scope:s.scope,location:s.locations[0]?.id??""});setPanel("overview")}} className="rounded-xl border border-slate-300 px-4 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{scopeLabels[s.scope]}</button>)}</div>:null}
   {scope?.locations.length===0?<p>No hay ubicaciones configuradas. {scope.can_setup?"El administrador debe crear la primera ubicación.":""}</p>:null}
-  {scope&&scope.locations.length>0?<label className="block text-sm font-medium">Ubicación activa<select className="mt-1 block w-full max-w-md rounded-xl border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-900" value={selection?.location??""} onChange={e=>setSelection({scope:scope.scope,location:e.target.value})}>{scope.locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>:null}
+  {scope&&scope.locations.length>0?<label className="block text-sm font-medium">Ubicación activa<select className="mt-1 block w-full max-w-md rounded-xl border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-900" disabled={submitting} value={selection?.location??""} onChange={e=>setSelection({scope:scope.scope,location:e.target.value})}>{scope.locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>:null}
   {selection?.location&&!snapshot&&!error?<p role="status">Cargando ubicación…</p>:null}
-  {snapshot?<><nav aria-label="Secciones del inventario" className="flex flex-wrap gap-2">{([{id:"overview",label:"Resumen"},{id:"operations",label:"Operaciones"},{id:"intelligence",label:"Nara Intelligence"}] as const).map(p=><button key={p.id} type="button" aria-pressed={panel===p.id} onClick={()=>setPanel(p.id)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 dark:border-slate-700">{p.label}</button>)}</nav>
+  {snapshot?<><nav aria-label="Secciones del inventario" className="flex flex-wrap gap-2">{([{id:"overview",label:"Resumen"},{id:"operations",label:"Operaciones"},{id:"intelligence",label:"Nara Intelligence"}] as const).map(p=><button key={p.id} type="button" disabled={submitting} aria-pressed={panel===p.id} onClick={()=>setPanel(p.id)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 dark:border-slate-700">{p.label}</button>)}</nav>
    {panel==="overview"?<InventoryDashboard model={snapshot.model}/>:null}
-   {panel==="operations"?<><p className="text-sm opacity-80">Los movimientos iniciales admiten productos sin lotes. Las opciones de catálogo se limitan a la primera página.</p>{snapshot.limitedCatalogs?<p role="status">Hay más registros disponibles; la búsqueda paginada todavía no está integrada.</p>:null}<InventoryOperationsForms key={snapshot.scope.scope+":"+snapshot.location.id} allowedCommands={snapshot.allowedCommands} choices={snapshot.choices} submitCommand={async(command,requestId)=>{const result=await workspace.submit(snapshot.scope.scope,snapshot.location.id,command,requestId);return result}}/><button type="button" className="rounded-xl border px-3 py-2 text-sm" onClick={()=>setRefresh(v=>v+1)}>Actualizar datos</button></>:null}
+   {panel==="operations"?<><p className="text-sm opacity-80">Los movimientos iniciales admiten productos sin lotes. Las opciones de catálogo se limitan a la primera página.</p>{snapshot.limitedCatalogs?<p role="status">Hay más registros disponibles; la búsqueda paginada todavía no está integrada.</p>:null}<InventoryOperationsForms key={snapshot.scope.scope+":"+snapshot.location.id} allowedCommands={snapshot.allowedCommands} choices={snapshot.choices} submitCommand={async(command,requestId)=>{setSubmitting(true);try{return await workspace.submit(snapshot.scope.scope,snapshot.location.id,command,requestId)}finally{setSubmitting(false)}}}/><button type="button" className="rounded-xl border px-3 py-2 text-sm" disabled={submitting} onClick={()=>setRefresh(v=>v+1)}>Actualizar datos</button></>:null}
    {panel==="intelligence"?<InventoryIntelligencePanel model={snapshot.intelligence}/>:null}
   </>:null}
  </section>;
