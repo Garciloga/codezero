@@ -981,3 +981,30 @@
  .commandProgress{background:Canvas;border:1px solid CanvasText}
  .commandProgress span{background:Highlight;forced-color-adjust:none}
 }
+
+/* Respect the actual application appearance setting, including the explicit opaque option. */
+:global(html[data-appearance="light"]) .jornadaPulse{
+ --jp-ink:var(--vivo-text,#142b24);--jp-muted:var(--vivo-muted,#52665d);
+ --jp-mint:var(--vivo-primary,#09634d);--jp-focus:var(--g-focus,#09634d);
+ --jp-outline:color-mix(in srgb,var(--jp-mint) 28%,transparent);
+ --jp-tile:color-mix(in srgb,var(--vivo-surface,#fffefb) 72%,transparent);
+ --jp-glass:color-mix(in srgb,var(--vivo-surface,#fffefb) 62%,transparent);
+ background:linear-gradient(115deg,rgba(221,246,236,.82),rgba(251,255,252,.79));
+ color:var(--jp-ink);
+}
+:global(html[data-appearance="light"]) .jornadaPulse[data-jornada-state="WORKING"] .state{color:#12563e;background:rgba(23,128,83,.10);border-color:rgba(23,128,83,.4)}
+:global(html[data-appearance="light"]) .jornadaPulse .homeClockTimer{text-shadow:none}
+:global(html[data-appearance="light"]) .jornadaPulse .homeClockAttest{background:rgba(255,255,255,.7)}
+:global(html[data-appearance="light"]) .jornadaPulse .homeClockAttest textarea{background:#fff;color:var(--jp-ink);border-color:var(--jp-outline)}
+:global(html[data-appearance="light"]) .jornadaPulse .ok{color:#146244}
+:global(html[data-appearance="light"]) .jornadaPulse .bad{color:#a12e20}
+:global(html[data-appearance="light"]) .commandProgress{background:rgba(10,95,72,.16)}
+:global(html[data-appearance="light"]) .commandProgress span{background:#147b56}
+:global(html[data-glass-effects="opaque"]) .jornadaPulse{background:#103d30;backdrop-filter:none;-webkit-backdrop-filter:none;--jp-tile:#164b3b}
+:global(html[data-appearance="light"][data-glass-effects="opaque"]) .jornadaPulse{background:#eff8f2;--jp-tile:#fff}
+@media(prefers-reduced-transparency:reduce){
+ :global(html[data-appearance="light"]) .jornadaPulse{background:#eff8f2;--jp-tile:#fff;--jp-glass:#fff}
+}
+@media(forced-colors:active){
+ :global(html[data-appearance]) .jornadaPulse{background:Canvas;--jp-ink:CanvasText;--jp-muted:CanvasText;--jp-mint:LinkText;--jp-tile:Canvas;--jp-glass:Canvas;--jp-outline:CanvasText}
+}
