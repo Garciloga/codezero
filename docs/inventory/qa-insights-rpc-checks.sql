@@ -37,6 +37,15 @@ begin
  if not exists(select 1 from jsonb_array_elements(d->'alerts') j where j->>'kind'='excess_stock') then raise exception 'excess missing';end if;n:=n+1;
  d:=public.inventory_insights(o,a,'assets');
  if not exists(select 1 from jsonb_array_elements(d->'alerts') j where j->>'kind'='overdue_loan') or not exists(select 1 from jsonb_array_elements(d->'alerts') j where j->>'kind'='maintenance_due') then raise exception 'asset alerts missing';end if;n:=n+1;
+ execute 'reset role';
+ update public.inventory_purchase_orders set expected_on=current_date-5 where organization_id=o and id=po;
+ update public.inventory_lots set expires_on=current_date+5 where organization_id=o and id=lt;
+ execute 'set local role authenticated';
+ d:=public.inventory_insights(o,a,'operations',30);
+ if not exists(select 1 from jsonb_array_elements(d->'alerts') j where j->>'kind'='supplier_order_overdue' and j->>'entity_id'=po::text and j->'facts'->>'remaining_units'='6') then raise exception 'overdue order missing';end if;n:=n+1;
+ if not exists(select 1 from jsonb_array_elements(d->'alerts') j where j->>'kind'='expiring_lot' and j->>'entity_id'=lt::text) then raise exception 'expiring lot missing';end if;n:=n+1;
+ d:=public.inventory_insights(o,a,'operations',1);
+ if exists(select 1 from jsonb_array_elements(d->'alerts') j where j->>'kind'='expiring_lot') then raise exception 'expiry horizon ignored';end if;n:=n+1;
  perform set_config('request.jwt.claim.sub',v::text,true);
  d:=public.inventory_insights(o,a,'operations');
  if jsonb_array_length(d->'transfer_candidates')<>0 then raise exception 'source location leakage';end if;n:=n+1;
@@ -45,6 +54,6 @@ begin
  begin perform public.inventory_insights(gen_random_uuid(),a,'operations');raise exception 'tenant leakage';exception when insufficient_privilege then n:=n+1;end;
  begin perform public.inventory_insights(o,a,'operations',91);raise exception 'invalid horizon accepted';exception when invalid_parameter_value then n:=n+1;end;
  execute 'reset role';
- if n<>13 then raise exception 'unexpected count %',n;end if;
+ if n<>16 then raise exception 'unexpected count %',n;end if;
 end $$;
 rollback;
