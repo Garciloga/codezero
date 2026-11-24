@@ -103,3 +103,16 @@ test('Command Center shares real timeline and bento without fabricated attendanc
  assert.ok(pocket.includes('<InicioTimeClock'));
  assert.ok(read('app/asistencia/overtime-request.tsx').includes('id="solicitudes-horas-extra"'));
 });
+
+test('Command Center uses the authorized status response for week and recent accepted marks',()=>{
+ const api=read('app/api/v1/employees/[id]/shift-status/route.ts');
+ const command=read('app/asistencia/jornada-command.tsx');
+ assert.ok(api.includes('canAccessEmployeeAttendance(a, employeeId)'));
+ assert.ok(api.includes('.eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", open.id).eq("verdict", "ACCEPTED")'));
+ assert.ok(api.includes('map(r=>({type:r.type,at:r.recordedAtUtc}))'));
+ assert.ok(api.includes('targetMinutes: p.workSchedule.targetWeeklyMinutes'));
+ assert.ok(paid.includes('<JornadaWeek {...status.week}/>'));
+ assert.ok(command.includes('sin sumar la jornada de hoy'));
+ assert.ok(paid.includes('TIEMPO DEL SEGMENTO ACTIVO'));
+ assert.ok(css.includes('html[data-appearance="light"]'));
+});
