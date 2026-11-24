@@ -4,9 +4,10 @@ import Link from "next/link";
 import LineIcon from "../components/line-icon";
 import { explain } from "./api";
 import s from "./asistencia.module.css";
+import { JornadaTimeline, JornadaBento, JornadaTile, JornadaEvents, JornadaWeek } from "./jornada-command";
 
 type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string };
-type Status = { state: string; timerSeconds: number; workedMinutesSoFar: number; alerts: Alert[]; shift: { startUtc: string; endUtc: string } | null; rules: { breaks: { code: string; kind: string }[] } };
+type Status = { timezone?: string; recentActivity?: {type:string;at:string}[] | null; week?: {workedMinutes:number;overtimeMinutes:number;targetMinutes?:number}; state: string; timerSeconds: number; workedMinutesSoFar: number; alerts: Alert[]; shift: { startUtc: string; endUtc: string } | null; rules: { breaks: { code: string; kind: string }[] } };
 type Punch = Record<string, unknown> & { clientPunchId: string; type: string };
 
 const STATE_LABEL: Record<string, string> = { OUT_OF_SHIFT: "Fuera de turno", WORKING: "Trabajando", ON_BREAK: "En descanso", ON_MEAL: "En comida", COMPLETED: "Jornada terminada", AUTO_CLOSED_ANOMALY: "Cerrada automáticamente" };
@@ -112,21 +113,24 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   const st = status?.state ?? "OUT_OF_SHIFT";
   const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
+  const activityLabels: Record<string,string> = {CLOCK_IN:"Entrada registrada",BREAK_START:"Inicio de pausa",BREAK_END:"Jornada reanudada",CLOCK_OUT:"Salida registrada"};
+  const activity = (status?.recentActivity ?? []).map(a=>({at:a.at,label:activityLabels[a.type] ?? a.type}));
   if (compact) return (
     <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
       <div className={s.jornadaPulseHero}>
       <header className={s.homeClockHead}>
         <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>OPERACIÓN · MI JORNADA</p>
-          <h2>Control de jornada</h2>
+          <h2>Mi jornada</h2>
           <p className={s.muted}>Entrada, pausas y salida en un solo lugar.</p>
         </div>
         <span className={s.state} role="status">{status ? STATE_LABEL[st] ?? st : "Consultando…"}</span>
       </header>
       <div className={s.homeClockMain}>
-        <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO REGISTRADO HOY</span>
+        <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO DEL SEGMENTO ACTIVO</span>
           <p className={s.homeClockTimer} aria-live="off">{open ? hms(seconds) : "00:00:00"}</p>
           {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
         </div>
+        <JornadaTimeline shift={status?.shift} timezone={status?.timezone}/>
         <div className={s.homeClockActions}>
           {!open && presenceEnabled && <p className={s.muted}>
             Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":"Escanea el QR de la oficina y activa la ubicación."}
@@ -163,8 +167,37 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
         </div>
         {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
       </fieldset>}
-      {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li
-        key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
+      <JornadaBento>
+        <JornadaTile title="Mi tiempo" icon="clock">
+          <p className={s.commandValue}>{status ? hms(Math.max(0, Math.floor(status.workedMinutesSoFar * 60))) : "—"}</p>
+          <p className={s.commandMuted}>Tiempo pagable aproximado según el último cálculo del servidor.</p>
+          <Link href={'/asistencia/historial?empresa=' + encodeURIComponent(organizationId)}>Consultar mi historial</Link>
+        </JornadaTile>
+        <JornadaTile title="Mi semana" icon="attendance-overview">
+          {status?.week ? <JornadaWeek {...status.week}/> : <p className={s.commandMuted}>Resumen semanal no disponible todavía.</p>}
+        </JornadaTile>
+        <JornadaTile title="Actividad de hoy" icon="history">
+          <p className={s.commandValue}>{status ? STATE_LABEL[st] ?? st : "Consultando…"}</p>
+          <p className={s.commandMuted}>Último estado conocido{queued > 0 ? " · marcas pendientes de sincronización" : ""}.</p>
+          {activity.length > 0 ? <JornadaEvents events={activity.slice(-6)} timezone={status?.timezone}/> : <p className={s.commandMuted}>Sin marcas de sesión activa para mostrar.</p>}
+          <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}>Ver registros de asistencia</Link>
+        </JornadaTile>
+        <JornadaTile title="Alertas de jornada" icon="bell">
+          {status ? status.alerts.length ? <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul> : <p className={s.commandMuted}>Sin alertas en el último estado recibido.</p> : <p className={s.commandMuted}>Consultando avisos…</p>}
+        </JornadaTile>
+        {presenceEnabled && <JornadaTile title="Presence Shield" icon="administration">
+          <p className={s.commandValue}>Protección habilitada</p>
+          <p className={s.commandMuted}>{presenceQr ? "QR leído; la validación se realiza al registrar la entrada." : "La entrada requiere las comprobaciones configuradas por tu empresa."}</p>
+        </JornadaTile>}
+        <JornadaTile title="Solicitudes" icon="approval">
+          <p className={s.commandMuted}>Consulta el flujo de autorización y solicita tiempo extra antes de trabajarlo.</p>
+          <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId) + '#solicitudes-horas-extra'}>Gestionar horas extra</Link>
+        </JornadaTile>
+        <JornadaTile title="Nara · orientación" icon="help">
+          <p className={s.commandMuted}>{status?.alerts.length ? "Revisa los avisos de tu jornada y consulta a tu responsable si necesitas aclararlos." : queued > 0 ? "Al recuperar la conexión, tus marcas pendientes se sincronizarán." : "Consulta las reglas de descanso y horario asignadas por tu empresa."}</p>
+          <Link href="/guias/registrar-asistencia">Guía de asistencia</Link>
+        </JornadaTile>
+      </JornadaBento>
       {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>

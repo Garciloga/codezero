@@ -281,8 +281,9 @@ export const employeeGuides:UsageGuide[]=[
   keywords:['inicio','panel','home','clock in','resumen del equipo','resumen de la empresa','mis rutas'],
   faqs:[
    {q:'¿Qué veo en Inicio?',a:'Tus herramientas de desarrollo según tu rol y lo que tu empresa tenga activo: por ejemplo «Mis rutas», «Mis evidencias», «Desarrollo integral» y el «Radar de futuro profesional».'},
-   {q:'¿Cómo registro mi entrada desde Inicio?',a:'Con el widget «Clock In · Time Tracking», si tu empresa activó el registro de jornada y tienes una ficha de empleado activa.'},
+   {q:'¿Cómo registro mi entrada desde Inicio?',a:'En «Mi jornada», pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, abre Jornada para usar el mismo control.'},
    {q:'¿Por qué no aparece mi contador de horas en Inicio?',a:'El contador aparece al habilitar el registro de jornada para tu cuenta y empresa; no se muestran horas simuladas. Si ves «Solo consulta», tu administrador desactivó el registro y las modificaciones.'},
+   {q:'¿Qué significa el avance del turno en Mi jornada?',a:'La tarjeta «Turno asignado» muestra el horario previsto y cuánto ha avanzado en el reloj del dispositivo. No equivale a las horas trabajadas; para estas consulta «Mi tiempo». Si no tienes turno asignado, se muestran las marcas disponibles.'},
    {q:'¿Qué ve un manager en Inicio?',a:'Un «Resumen del equipo»: avance promedio, actividades pendientes, «Semáforo del equipo», «Mapa de calor de brechas» y los botones «Asignar aprendizaje» y «Reporte mensual».'},
    {q:'¿Qué ve el administrador de la empresa en Inicio?',a:'Un «Resumen de la empresa»: avance promedio, competencias medidas, «Avance por puesto», «Accesos rápidos» y botones como «Invitar personas» y «Exportar reporte».'}
   ],

@@ -79,3 +79,40 @@ test('Emerald Command shortcuts have distinct modern icons and unchanged authori
  assert.match(paid,/\/asistencia\?empresa=/);
  assert.match(paid,/showTeam && <Link href=\{'\/asistencia\/equipo\?empresa='/);
 });
+
+test('Command Center shares real timeline and bento without fabricated attendance',()=>{
+ const command=read('app/asistencia/jornada-command.tsx');
+ const pocket=read('app/mobile/mobile-workday.tsx');
+ for(const source of [paid,free]){
+  assert.ok(source.includes('<JornadaTimeline'));
+  assert.ok(source.includes('<JornadaBento>'));
+ }
+ assert.ok(paid.includes('shift={status?.shift}'));
+ assert.ok(paid.includes('status.workedMinutesSoFar'));
+ assert.ok(paid.includes('status.alerts.map'));
+ assert.ok(paid.includes('presenceEnabled &&'));
+ assert.ok(!paid.includes('>Presencia verificada<'));
+ assert.ok(free.includes('session.clock_in_at'));
+ assert.ok(free.includes('session.break_started_at'));
+ assert.ok(free.includes('session.clock_out_at'));
+ assert.ok(command.includes('El avance del turno no equivale a horas trabajadas.'));
+ assert.ok(command.includes('end>start'));
+ assert.ok(command.includes('Math.min(100,Math.max(0,'));
+ assert.ok(css.includes('grid-template-areas:"intro status" "timer timeline" "action action"'));
+ assert.ok(css.includes('@container (max-width:480px)'));
+ assert.ok(pocket.includes('<InicioTimeClock'));
+ assert.ok(read('app/asistencia/overtime-request.tsx').includes('id="solicitudes-horas-extra"'));
+});
+
+test('Command Center uses the authorized status response for week and recent accepted marks',()=>{
+ const api=read('app/api/v1/employees/[id]/shift-status/route.ts');
+ const command=read('app/asistencia/jornada-command.tsx');
+ assert.ok(api.includes('canAccessEmployeeAttendance(a, employeeId)'));
+ assert.ok(api.includes('.eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", open.id).eq("verdict", "ACCEPTED")'));
+ assert.ok(api.includes('map(r=>({type:r.type,at:r.recordedAtUtc}))'));
+ assert.ok(api.includes('targetMinutes: p.workSchedule.targetWeeklyMinutes'));
+ assert.ok(paid.includes('<JornadaWeek {...status.week}/>'));
+ assert.ok(command.includes('sin sumar la jornada de hoy'));
+ assert.ok(paid.includes('TIEMPO DEL SEGMENTO ACTIVO'));
+ assert.ok(css.includes('html[data-appearance="light"]'));
+});

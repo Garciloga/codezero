@@ -33,7 +33,7 @@ export function OvertimeRequest({organizationId}:{organizationId:string}){
   setReason("");setNotice(r.data.status==="APPROVED"?"Solicitud autorizada según el flujo configurado.":"Solicitud enviada al inbox del responsable.");
   void refresh();
  }
- return <section className={s.panel} aria-label="Solicitudes de horas extra">
+ return <section id="solicitudes-horas-extra" className={s.panel} aria-label="Solicitudes de horas extra">
   <h2>Solicitar horas extra</h2>
   <p className={s.muted}>Solicita la autorización antes de trabajar tiempo adicional. La aprobación no sustituye el registro real de asistencia.</p>
   <form onSubmit={submit} className={s.form}>
