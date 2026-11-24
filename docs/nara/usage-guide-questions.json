@@ -931,6 +931,14 @@
     {
       "question": "¿Dónde veo el historial de un equipo?",
       "guide": "inventario-seguimiento-de-activos"
+    },
+    {
+      "question": "¿Cómo hago una orden de compra con varios productos?",
+      "guide": "compras-de-inventario"
+    },
+    {
+      "question": "¿Cómo recibo parcialmente una orden de compra?",
+      "guide": "compras-de-inventario"
     }
   ],
   "mustAbstain": [
