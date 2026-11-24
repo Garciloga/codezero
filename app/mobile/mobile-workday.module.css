@@ -35,13 +35,9 @@
 /* Fixed brand green: keeps the clock the strongest element in light and dark (white text, 9:1). */
 .clockSurface{--accent:#bcf7d4;--on-accent:#063d2d;--ink:#fff;--muted:#d3ebdf;--surface:#07513e;--line:color-mix(in srgb,#fff 22%,transparent);--good:#c8f3d8;min-height:118px;border-radius:var(--gds-radius-md);overflow:hidden;background:var(--vivo-sidebar);color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
 .clockPending{margin:0;padding:var(--gds-space-6) var(--gds-space-4);text-align:center;color:#fff;font-weight:650}
-.clockSurface :global(section[data-jornada-state]){background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;margin:0!important}
-.clockSurface :global(section[data-jornada-state] h2),
-.clockSurface :global(section[data-jornada-state] p),
-.clockSurface :global(section[data-jornada-state] span){color:inherit}
-.clockSurface :global(section[data-jornada-state] p[aria-live="off"]){font-size:clamp(2.25rem,11vw,3.5rem);font-weight:700;letter-spacing:-.03em;color:#fff!important;font-variant-numeric:tabular-nums;line-height:1.1}
+.clockSurface :global(section[data-jornada-state]){margin:0}
+.clockSurface :global(section[data-jornada-state] p[aria-live="off"]){font-size:clamp(2.25rem,11vw,3.5rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
 .clockSurface :global(section[data-jornada-state] :is(button,a)){min-height:44px}
-.clockSurface :global(section[data-jornada-state] :is(span[role="status"],[class$="_state"])){border-color:color-mix(in srgb,#fff 32%,transparent);background:color-mix(in srgb,#fff 14%,transparent);color:#fff}
 
 /* ---------- Time Off entry ---------- */
 .absenceSection{min-width:0;scroll-margin-top:88px}
@@ -148,4 +144,19 @@
  .clockSurface,.absenceAction,.absenceActionUnavailable{border:1px solid CanvasText;background:Canvas;color:CanvasText}
  .moduleIcon,.absenceIcon,.quickGrid a>span{background:Canvas;color:CanvasText;border:1px solid CanvasText}
  .moduleFilters button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-3px}
+}
+
+/* Jornada Clear Glass: the shared widget owns its appearance. The Pocket
+   wrapper must not paint an opaque green panel behind the brand artwork. */
+@media (forced-colors:none){
+ :global(html:not([data-glass-effects="opaque"])) .attendance{
+  background:transparent;box-shadow:none;
+ }
+ :global(html:not([data-glass-effects="opaque"])) .clockSurface{
+  background:transparent;box-shadow:none;color:var(--gds-ink);
+ }
+ :global(html:not([data-glass-effects="opaque"])) .clockSurface .clockPending{color:var(--gds-ink)}
+}
+@media (prefers-reduced-transparency:reduce){
+ :global(html:not([data-glass-effects="opaque"])) .attendance{background:var(--gds-surface)}
 }
