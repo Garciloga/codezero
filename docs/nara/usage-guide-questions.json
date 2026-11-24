@@ -2,6 +2,14 @@
   "description": "Preguntas con el vocabulario de personas usuarias y la guía de lib/usage-guides que debe responderlas. Las consulta tests/nara-usage-guides-questions.test.mjs (corre en npm test / CI). Agrega aquí cada pregunta real que Nara no pudo responder, junto con la guía que la cubre. \"mustAbstain\" son preguntas fuera de alcance o privadas que Nara debe seguir sin responder.",
   "cases": [
     {
+      "question": "¿Cómo hago que mi equipo rote turnos cada mes?",
+      "guide": "turnos-rotativos"
+    },
+    {
+      "question": "¿Cómo creo una rotación de turnos?",
+      "guide": "turnos-rotativos"
+    },
+    {
       "question": "¿Qué significa el avance del turno en Mi jornada?",
       "guide": "panel-principal"
     },
