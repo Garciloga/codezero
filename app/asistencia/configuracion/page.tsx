@@ -275,6 +275,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
         members={(members??[]).map(m=>({user_id:m.user_id,display_name:m.display_name,role:m.role}))}
         initial={approvalSettings}/>}
       <section id="turnos" className={s.panel}><h2>Turnos programados</h2>
+        <p className={s.row}><Link className={s.btnGhost} href={`/asistencia/rotaciones?empresa=${org}`}>Turnos rotativos</Link><span className={s.muted}>Programa rotaciones que avanzan cada semana o mes.</span></p>
         <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Inicio</th><th>Fin</th><th>Puesto</th><th></th></tr></thead><tbody>
           {(shifts ?? []).map(t => <tr key={t.id}><td>{empName.get(t.employee_id)}{t.is_critical ? <span className={`${s.badge} ${s.sevHIGH}`}> crítico</span> : null}</td><td>{fmt(t.start_utc)}</td><td>{fmt(t.end_utc)}</td><td>{t.role ?? "—"}</td><td>{t.status === "SCHEDULED" ? <CancelShift organizationId={org} id={t.id} /> : <span className={s.badge}>{t.status === "OPEN_FOR_COVERAGE" ? "En cobertura" : t.status}</span>}</td></tr>)}
           {!shifts?.length && <tr><td colSpan={5} className={s.muted}>No hay turnos próximos.</td></tr>}</tbody></table></div>
