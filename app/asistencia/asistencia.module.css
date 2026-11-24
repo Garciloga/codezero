@@ -1012,7 +1012,7 @@
 /* Clear Glass · preserve the actual Garciloga artwork beneath Mi jornada.
    One very light tint, no full-card blur: nested surfaces must not compound
    opacity. Text and interactive controls retain their own full contrast. */
-@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+@media (forced-colors:none){
  :global(html:not([data-glass-effects="opaque"])) .jornadaPulse{
   --jp-tile:rgba(9,58,43,.12);
   --jp-glass:rgba(9,58,43,.14);
@@ -1035,4 +1035,14 @@
   text-shadow:0 1px 3px rgba(255,255,255,.88);
  }
  :global(html:not([data-glass-effects="opaque"])) .jornadaPulse .homeClockFooter a{background:var(--jp-glass)}
+}
+
+@media (prefers-reduced-transparency:reduce){
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:#124637;--jp-glass:#154a3c;background:#073329;
+ }
+ :global(html[data-appearance="light"]:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:#fff;--jp-glass:#fff;background:#eff8f2;
+ }
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){text-shadow:none}
 }
