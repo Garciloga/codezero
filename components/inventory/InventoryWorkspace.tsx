@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {createInventoryWorkspace,type InventoryRpc,type InventoryScopeId,type WorkspaceAccess,type WorkspaceSnapshot} from "../../lib/inventory/workspace.mjs";
+import {InventorySetupPanel} from "./InventorySetupPanel";
 import {InventoryRegister} from "./InventoryRegister";
 import {InventoryDashboard} from "./InventoryDashboard";
 import {InventoryOperationsForms} from "./InventoryOperationsForms";
@@ -18,9 +19,9 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
  const [contextRetry,setContextRetry]=useState(0);
  const [submitting,setSubmitting]=useState(false);
  const [error,setError]=useState<string|null>(null);
- const [panel,setPanel]=useState<"overview"|"register"|"stock"|"operations"|"intelligence">("overview");
+ const [panel,setPanel]=useState<"overview"|"register"|"stock"|"operations"|"intelligence"|"setup">("overview");
  useEffect(()=>{
-  let active=true;setAccess(null);setError(null);
+  let active=true;setError(null);
   workspace.context().then(next=>{
    if(!active)return;setAccess(next);
    setSelection(prev=>{
@@ -28,7 +29,7 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
     if(!s)return null;
     return {scope:s.scope,location:s.locations.find(x=>x.id===prev?.location)?.id??s.locations[0]?.id??""};
    });
-  }).catch(()=>{if(active)setError("No se pudo consultar el acceso al inventario.")});
+  }).catch(()=>{if(active){setAccess(null);setSelection(null);setLoaded(null);setError("No se pudo consultar el acceso al inventario.")}});
   return()=>{active=false};
  },[workspace,contextRetry]);
  const key=selection?selection.scope+":"+selection.location+":"+refresh:"";
@@ -40,7 +41,7 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
   }).catch(()=>{if(active){setLoaded(null);setError("No se pudo cargar la ubicación. Comprueba el acceso y vuelve a intentar.")}});
   return()=>{active=false};
  },[workspace,selection,key]);
- const snapshot=loaded?.key===key?loaded.data:null;
+ const snapshot=loaded?.key===key&&access?.scopes.some(s=>s.scope===selection?.scope&&s.locations.some(l=>l.id===selection.location))?loaded.data:null;
  const scope=access?.scopes.find(s=>s.scope===selection?.scope);
  return <section className="min-w-0 space-y-5" aria-label="Garciloga Inventory 360">
   <header><p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">GARCILOGA · INVENTORY 360°</p><h1 className="text-2xl font-semibold">Inventario</h1><p className="text-sm opacity-80">Consulta recursos, existencias y recomendaciones según tus permisos.</p></header>
@@ -48,10 +49,12 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
   {!access&&!error?<p role="status">Consultando permisos…</p>:null}
   {access?.scopes.length===0?<p>No tienes acceso a ubicaciones de inventario.</p>:null}
   {access&&access.scopes.length>0?<div className="flex flex-wrap gap-2">{access.scopes.map(s=><button key={s.scope} type="button" disabled={submitting} aria-pressed={s.scope===selection?.scope} onClick={()=>{setSelection({scope:s.scope,location:s.locations[0]?.id??""});setPanel("overview")}} className="rounded-xl border border-slate-300 px-4 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{scopeLabels[s.scope]}</button>)}</div>:null}
-  {scope?.locations.length===0?<p>No hay ubicaciones configuradas. {scope.can_setup?"El administrador debe crear la primera ubicación.":""}</p>:null}
+  {scope?.locations.length===0?<p>No hay ubicaciones configuradas. {scope.can_setup?"Crea la primera ubicación en Ajustes de inventario.":""}</p>:null}
+  {scope?.can_setup?<button type="button" disabled={submitting} aria-pressed={panel==="setup"} onClick={()=>setPanel(v=>v==="setup"?"overview":"setup")} className="rounded-xl border border-emerald-600 px-4 py-2 text-sm font-semibold">{panel==="setup"?"Volver al inventario":"Ajustes de inventario"}</button>:null}
+  {scope?.can_setup&&panel==="setup"?<InventorySetupPanel rpc={rpc} organizationId={organizationId} scope={scope.scope} onBusy={setSubmitting} onSaved={()=>{setContextRetry(v=>v+1);setRefresh(v=>v+1)}}/>:null}
   {scope&&scope.locations.length>0?<label className="block text-sm font-medium">Ubicación activa<select className="mt-1 block w-full max-w-md rounded-xl border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-900" disabled={submitting} value={selection?.location??""} onChange={e=>setSelection({scope:scope.scope,location:e.target.value})}>{scope.locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>:null}
-  {selection?.location&&!snapshot&&!error?<p role="status">Cargando ubicación…</p>:null}
-  {snapshot?<><nav aria-label="Secciones del inventario" className="flex flex-wrap gap-2">{([{id:"overview",label:"Resumen"},{id:"register",label:snapshot.scope.scope==="assets"?"Activos":"Existencias"},{id:"stock",label:"Consumibles"},{id:"operations",label:"Operaciones"},{id:"intelligence",label:"Nara Intelligence"}] as const).filter(p=>p.id!=="stock"||snapshot.scope.scope==="assets").map(p=><button key={p.id} type="button" disabled={submitting} aria-pressed={panel===p.id} onClick={()=>setPanel(p.id)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 dark:border-slate-700">{p.label}</button>)}</nav>
+  {panel!=="setup"&&selection?.location&&!snapshot&&!error?<p role="status">Cargando ubicación…</p>:null}
+  {snapshot&&panel!=="setup"?<><nav aria-label="Secciones del inventario" className="flex flex-wrap gap-2">{([{id:"overview",label:"Resumen"},{id:"register",label:snapshot.scope.scope==="assets"?"Activos":"Existencias"},{id:"stock",label:"Consumibles"},{id:"operations",label:"Operaciones"},{id:"intelligence",label:"Nara Intelligence"}] as const).filter(p=>p.id!=="stock"||snapshot.scope.scope==="assets").map(p=><button key={p.id} type="button" disabled={submitting} aria-pressed={panel===p.id} onClick={()=>setPanel(p.id)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 dark:border-slate-700">{p.label}</button>)}</nav>
    {panel==="overview"?<InventoryDashboard model={snapshot.model}/>:null}
    {panel==="register"||panel==="stock"?<InventoryRegister rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope} kind={panel==="register"&&snapshot.scope.scope==="assets"?"assets":"stock"}/>:null}
    {panel==="operations"?<><p className="text-sm opacity-80">Los movimientos iniciales admiten productos sin lotes. Las opciones de catálogo se limitan a la primera página.</p>{snapshot.limitedCatalogs?<p role="status">Hay más registros disponibles; la búsqueda paginada todavía no está integrada.</p>:null}<InventoryOperationsForms key={snapshot.scope.scope+":"+snapshot.location.id} allowedCommands={snapshot.allowedCommands} choices={snapshot.choices} submitCommand={async(command,requestId)=>{setSubmitting(true);try{return await workspace.submit(snapshot.scope.scope,snapshot.location.id,command,requestId)}finally{setSubmitting(false)}}}/><button type="button" className="rounded-xl border px-3 py-2 text-sm" disabled={submitting} onClick={()=>setRefresh(v=>v+1)}>Actualizar datos</button></>:null}
