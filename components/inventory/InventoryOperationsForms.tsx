@@ -57,10 +57,11 @@ function InventoryForm({kind,choices,submitCommand}:{kind:InventoryCommandKind;c
 }
 export function InventoryOperationsForms({allowedCommands,choices,submitCommand}:Props){
  const [selected,setSelected]=useState<InventoryCommandKind|null>(null);
+ const [submitting,setSubmitting]=useState(false);
  const current=selected&&allowedCommands.includes(selected)?selected:null;
  if(!allowedCommands.length)return <p className="text-sm">No tienes operaciones autorizadas.</p>;
  return <section className="min-w-0 space-y-4" aria-label="Operaciones de inventario">
-  <div className="flex flex-wrap gap-2">{allowedCommands.map(kind=><button key={kind} type="button" aria-pressed={current===kind} onClick={()=>setSelected(kind)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{specs[kind].label}</button>)}</div>
-  {current?<InventoryForm key={current} kind={current} choices={choices} submitCommand={submitCommand}/>:<p className="text-sm">Selecciona una operación.</p>}
+  <div className="flex flex-wrap gap-2">{allowedCommands.map(kind=><button key={kind} type="button" disabled={submitting} aria-pressed={current===kind} onClick={()=>setSelected(kind)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{specs[kind].label}</button>)}</div>
+  {current?<InventoryForm key={current} kind={current} choices={choices} submitCommand={async(command,requestId)=>{setSubmitting(true);try{return await submitCommand(command,requestId)}finally{setSubmitting(false)}}}/>:<p className="text-sm">Selecciona una operación.</p>}
  </section>;
 }
