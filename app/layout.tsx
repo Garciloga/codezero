@@ -189,7 +189,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   ]);
   const selectedPerfOrg = navigation?.organization?.organization_id ?? null;
   // These depend on the selected company, so they run together once navigation is known.
-  const [mobileExperience, performanceActive, timeTrackingActive] = await Promise.all([
+  const [mobileExperience, performanceActive, timeTrackingActive, inventoryAssetsActive, inventoryOperationsActive] = await Promise.all([
     // Server-selected per-company mobile presentation, not a browser preference.
     // A company defaults to the original mobile experience until its owner/admin opts in.
     user ? readCompanyMobileExperience(supabase,selectedPerfOrg) : 'classic',
@@ -197,6 +197,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "performance_reviews" }).then(result=>result.data === true) : false,
     selectedPerfOrg
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "time_tracking" }).then(result=>result.data === true) : false,
+    // Inventory 360°: menu visibility only; every inventory RPC re-checks entitlement, seat and location.
+    selectedPerfOrg
+      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "inventory_assets" }).then(result=>result.data === true) : false,
+    selectedPerfOrg
+      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "inventory_operations" }).then(result=>result.data === true) : false,
   ]);
   const pocketEnabled=!mobileToolboxPaused()&&mobileExperience==='pocket';
   const pocketEmployeeOnly=employeePocketRequired({
@@ -224,7 +229,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {support&&<SupportSessionBanner expires={support.expires}/>}
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
-        <VivoShell pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
+        <VivoShell pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} inventoryAssetsActive={inventoryAssetsActive} inventoryOperationsActive={inventoryOperationsActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
         <GlassEffects/><ResponsiveTables/>
         <MobileViewport/>
         <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} naraKnowledge={process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>

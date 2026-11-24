@@ -50,6 +50,8 @@ export function suiteForHref(href: string): SuiteId {
   if (path === '/asistencia' || path.startsWith('/asistencia/') || path === '/time-off' || path.startsWith('/time-off/')) return 'workforce';
   // Attendance settings are reached through an anchor in the shared settings page.
   if (path === '/ajustes' && href.includes('#asistencia')) return 'workforce';
+  // Inventory 360° (Assets y Operations) vive junto a la operación de la fuerza laboral.
+  if (path === '/inventario' || path.startsWith('/inventario/')) return 'workforce';
   // Archivero de documentos: incluido en todos los planes, vive junto a las personas.
   if (path === '/documentos' || path.startsWith('/documentos/')) return 'people';
   if (path === '/offboarding' || path.startsWith('/offboarding/')) return 'people';

@@ -305,4 +305,19 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]},
 
+ {slug:'inventario-360',audience:'administrador',title:'Cómo usar Inventory 360°: activos, existencias y ubicaciones',
+  summary:'Consulta y opera el inventario de oficina (Inventory Assets) y el inventario comercial (Inventory Operations) según la licencia y los permisos por ubicación de tu empresa.',
+  keywords:['inventario','inventory 360','activos','existencias','ubicación activa','ajustes de inventario','transferencias','auditorías de inventario','consumibles','inventario comercial','inventario de oficina','almacén','productos por almacén','existencias de productos'],
+  faqs:[
+   {q:'¿Cómo entro al inventario de mi empresa?',a:'Abre Inventory 360° en el menú lateral. Elige «Inventario de oficina» o «Inventario comercial» según los módulos contratados y después la «Ubicación activa». Si no aparece ninguna, la pantalla dice «No tienes acceso a ubicaciones de inventario»: depende de la licencia y de los permisos que te asigne tu empresa.'},
+   {q:'¿Cómo creo la primera ubicación del inventario?',a:'Si tienes permiso de configuración verás el botón «Ajustes de inventario». Ahí se crean ubicaciones y categorías y se asignan permisos por ubicación. Al terminar pulsa «Volver al inventario».'},
+   {q:'¿Dónde veo los activos o las existencias de productos por almacén o ubicación?',a:'Con el almacén o la ubicación seleccionada abre la sección «Activos» (inventario de oficina) o «Existencias» (inventario comercial). «Consumibles» muestra los materiales de oficina por cantidad. «Resumen» muestra los indicadores de la ubicación.'},
+   {q:'¿Cómo registro una entrada, salida u otra operación de inventario?',a:'Abre «Operaciones» y elige el formulario. El servidor confirma o rechaza cada operación y comprueba tus permisos; si no ves un formulario es porque tu permiso en esa ubicación no lo incluye. Usa «Actualizar datos» para ver el resultado.'},
+   {q:'¿Dónde reviso transferencias y auditorías de inventario?',a:'En las secciones «Transferencias» y «Auditorías» de la ubicación activa. Los permisos de aprobación dependen de la configuración de tu empresa.'},
+   {q:'¿Qué muestra Nara Intelligence en el inventario?',a:'La sección «Nara Intelligence» resume alertas calculadas con los datos de tu inventario, como existencias bajas o próximas a caducar. Nara recomienda y alerta; no compra ni modifica el inventario.'}
+  ],
+  sections:[
+   {heading:'Primeros pasos',steps:['Abre Inventory 360° desde el menú lateral.','Elige «Inventario de oficina» o «Inventario comercial».','Selecciona la «Ubicación activa».','Recorre «Resumen», «Activos» o «Existencias», «Operaciones», «Transferencias», «Auditorías» y «Nara Intelligence».']},
+   {heading:'Permisos',paragraphs:['El acceso depende de los módulos contratados, de tu asiento de licencia y de los permisos por ubicación que defina tu empresa. El servidor comprueba los permisos en cada consulta y operación, aunque la pantalla muestre un botón.']}
+  ]},
 ];
