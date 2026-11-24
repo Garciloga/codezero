@@ -928,3 +928,56 @@
  .policyHowTo>div,.policyAccordion,.policyAccordion[open]>summary{
   background:Canvas;color:CanvasText;border:1px solid CanvasText}
 }
+
+/* Command Center · Bento + Horizon. Keep the existing attendance actions intact. */
+.jornadaPulse{container-type:inline-size;gap:16px;--jp-tile:rgba(9,58,43,.28)}
+.jornadaPulse .jornadaPulseHero{
+ grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);
+ grid-template-areas:"intro status" "timer timeline" "action action";
+ align-items:center;gap:14px 24px;
+ border:1px solid var(--jp-outline);border-radius:20px;
+ background:var(--jp-tile);padding:clamp(14px,2.3vw,24px);
+}
+.jornadaPulse .jornadaPulseHero .jornadaPulseTime{text-align:left;padding:0;align-self:center}
+.jornadaPulse .jornadaPulseHero .state{justify-self:end;align-self:center}
+.jornadaPulse .jornadaPulseHero .homeClockHead h2{margin:5px 0 4px}
+.jornadaPulse .jornadaPulseHero .homeClockActions{padding:0;flex-direction:row;flex-wrap:wrap;gap:10px}
+.jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){flex:1 1 155px;width:auto;min-height:48px;height:auto;max-height:none}
+.commandTimeline{grid-area:timeline;min-width:0;display:grid;gap:10px;padding:12px 0}
+.commandCardHeading{display:flex;align-items:center;gap:9px;margin:0;color:var(--jp-ink);font-size:.9rem;font-weight:750;line-height:1.35}
+.commandCardHeading svg{flex:none;color:var(--jp-mint)}
+.commandValue{margin:0;color:var(--jp-ink);font-size:clamp(1.04rem,2.1cqi,1.45rem);line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.commandMuted{margin:0;color:var(--jp-muted);font-size:.78rem;line-height:1.55;overflow-wrap:anywhere}
+.commandProgress{width:100%;height:10px;border-radius:999px;background:rgba(183,226,205,.23);overflow:hidden}
+.commandProgress span{display:block;height:100%;background:#56eab0;border-radius:inherit}
+.commandScale{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;margin:0;color:var(--jp-muted);font-size:.72rem}
+.commandEvents{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.commandEvents li{display:flex;gap:9px;align-items:center;font-size:.83rem;color:var(--jp-ink)}
+.commandEvents li span{font-variant-numeric:tabular-nums;color:var(--jp-mint)}
+.commandBento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.commandTile{display:grid;align-content:start;gap:10px;min-width:0;padding:16px;border:1px solid var(--jp-outline);border-radius:17px;background:var(--jp-tile);transform:none;overflow-wrap:anywhere}
+.commandTile a{color:var(--jp-mint);font-weight:700;font-size:.8rem;text-decoration:underline;text-underline-offset:3px}
+.commandTile .alert{font-size:.78rem;line-height:1.45;padding:8px 10px}
+@container (max-width:750px){.commandBento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:480px){
+ .jornadaPulse .jornadaPulseHero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "status" "timer" "timeline" "action";padding:14px;gap:12px}
+ .jornadaPulse .jornadaPulseHero .state{justify-self:start}
+ .jornadaPulse .jornadaPulseHero .homeClockActions{flex-direction:column;flex-wrap:nowrap}
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){flex:0 0 auto;width:100%;min-height:52px;height:auto;max-height:none}
+ .commandBento{grid-template-columns:minmax(0,1fr)}
+ .commandTile{padding:13px}
+}
+@media(max-width:700px){
+ .jornadaPulse .jornadaPulseHero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "status" "timer" "timeline" "action";padding:14px;gap:12px}
+ .jornadaPulse .jornadaPulseHero .state{justify-self:start}
+ .jornadaPulse .jornadaPulseHero .homeClockActions{flex-direction:column;flex-wrap:nowrap}
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){flex:0 0 auto;width:100%;min-height:52px;height:auto;max-height:none}
+ .commandBento{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-transparency:reduce){.jornadaPulse{--jp-tile:#124637}}
+@media(forced-colors:active){
+ .jornadaPulse .jornadaPulseHero,.commandTile{background:Canvas;color:CanvasText;border-color:CanvasText}
+ .commandCardHeading,.commandCardHeading svg,.commandValue,.commandMuted,.commandScale,.commandEvents li,.commandEvents li span,.commandTile a{color:CanvasText}
+ .commandProgress{background:Canvas;border:1px solid CanvasText}
+ .commandProgress span{background:Highlight;forced-color-adjust:none}
+}
