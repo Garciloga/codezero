@@ -752,6 +752,14 @@
     {
       "question": "¿Dónde veo el equipo que debe devolver una persona que sale de la empresa?",
       "guide": "equipo-en-incorporacion-y-salida"
+    },
+    {
+      "question": "¿Cómo sé qué productos tengo que volver a comprar?",
+      "guide": "nara-inventory-intelligence"
+    },
+    {
+      "question": "¿Nara puede comprar mercancía automáticamente?",
+      "guide": "nara-inventory-intelligence"
     }
   ],
   "mustAbstain": [

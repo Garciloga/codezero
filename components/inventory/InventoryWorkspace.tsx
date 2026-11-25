@@ -15,6 +15,7 @@ import {InventoryPurchasing} from "./InventoryPurchasing";
 import {InventoryLabels} from "./InventoryLabels";
 import {InventoryScanner} from "./InventoryScanner";
 import {InventoryPeoplePanel} from "./InventoryPeoplePanel";
+import {InventoryReplenishment} from "./InventoryReplenishment";
 type Props={organizationId:string;rpc:InventoryRpc};
 type Selection={scope:InventoryScopeId;location:string};
 type Loaded={key:string;data:WorkspaceSnapshot};
@@ -80,7 +81,7 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
    {panel==="scan"?<InventoryScanner organizationId={organizationId} onAsset={id=>{if(snapshot.scope.scope==="assets"){setPanel("register");setOpenAsset(id)}else{setPanel("register");setScanSearch("")}}} onSearch={term=>{setScanSearch(term);setPanel("register")}}/>:null}
    {panel==="purchasing"?<InventoryPurchasing key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} scope={snapshot.scope.scope} location={snapshot.location} products={snapshot.products} suppliers={snapshot.choices.supplier??[]} canSetup={snapshot.scope.can_setup} onBusy={setSubmitting}/>:null}
    {panel==="followup"?<InventoryFollowUp key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope} onBusy={setSubmitting} onOpenAsset={snapshot.scope.scope==="assets"?id=>{setPanel("register");setOpenAsset(id)}:undefined}/>:null}
-   {panel==="intelligence"?<InventoryIntelligencePanel model={snapshot.intelligence}/>:null}
+   {panel==="intelligence"?<><InventoryIntelligencePanel model={snapshot.intelligence}/><InventoryReplenishment key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope}/></>:null}
   </>:null}
  </section>;
 }
