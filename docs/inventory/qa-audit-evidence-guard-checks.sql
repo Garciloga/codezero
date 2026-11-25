@@ -1,7 +1,7 @@
 begin;
 -- Simulate the narrowly scoped server grant from the pending private bucket migration.
 grant insert on public.inventory_asset_evidence to service_role;
-do $
+do $$
 declare o uuid:=gen_random_uuid(); o2 uuid:=gen_random_uuid(); u uuid:=gen_random_uuid(); v uuid:=gen_random_uuid(); e uuid:=gen_random_uuid(); x uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); lap uuid:=gen_random_uuid(); ch uuid:=gen_random_uuid(); f uuid:=gen_random_uuid(); r uuid:=gen_random_uuid(); src jsonb; res jsonb; rr uuid; ev uuid:=gen_random_uuid(); n int:=0; failed boolean;
 begin
  insert into auth.users(id,email) values(u,u::text||'@example.invalid'),(v,v::text||'@example.invalid'),(e,e::text||'@example.invalid'),(x,x::text||'@example.invalid');
