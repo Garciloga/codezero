@@ -84,6 +84,13 @@ function build(): CatalogItem[] {
   // `internal_missions` se deriva del contrato Enterprise vigente mediante una fila source='included'
   // (migración 20261114130000, BORRADOR). El acceso real sigue detrás de CODEZERO_INTERNAL_MISSIONS.
   out.push(item({ key: "internal_missions", product: "company", kind: "module", name: "Mercado interno de misiones", billing: "contract", priceCents: null, priceSource: "Incluido en el asiento base Enterprise (decisión de Isaac 2026-11-15); sin precio propio", sellable: false, entitlements: ["internal_missions"], includedIn: ["enterprise"], flow: "included:enterprise-base" }));
+  for (const [key, name] of [["inventory_assets", "Inventory Assets"], ["inventory_operations", "Inventory Operations"]]) {
+    out.push(item({
+      key, name, product: "company", kind: "module", billing: "contract",
+      priceCents: null, priceSource: "Sin precio aprobado", sellable: false,
+      seatBased: true, maxSeats: 100000, requiresBase: ["enterprise"],
+    }));
+  }
   out.push(item({ key: "opportunities", product: "opportunities", kind: "addon", name: "Oportunidades", billing: "monthly", priceCents: OPPORTUNITY_MONTHLY_CENTS, priceSource: "lib/opportunity-pricing.ts", flow: "legacy:opportunities-v1" }));
   for (const [plan, p] of Object.entries(TALENT_PLANS)) {
     out.push(item({ key: `talent_${plan}`, product: "talent", kind: "bundle", name: p.name, billing: "monthly", priceCents: subscriptionPrice(plan as keyof typeof TALENT_PLANS, "enterprise", "month"), priceSource: "lib/talent/finance/catalog.ts#PLANS.enterprise", seatBased: true, minSeats: 1, maxSeats: p.users, requiresBase: [], excludes: Object.keys(TALENT_PLANS).filter(k => k !== plan).map(k => `talent_${k}`), flow: "legacy:talent-finance", entitlements: ["talent_search", "talent_assessment", "talent_intelligence", `talent_tier_${plan}`] }));

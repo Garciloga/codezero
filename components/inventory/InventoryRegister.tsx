@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {InventoryMovementHistory} from "./InventoryMovementHistory";
 import type {InventoryRpc,InventoryScopeId} from "../../lib/inventory/workspace.mjs";
 type Row=Record<string,unknown>&{id:string;name:string;status:string};
 type Props={rpc:InventoryRpc;organizationId:string;locationId:string;scope:InventoryScopeId;kind:"assets"|"stock";onManageAsset?:(id:string)=>void;onOpenAsset?:(id:string)=>void;initialSearch?:string};
@@ -19,11 +20,13 @@ function readRows(value:unknown,kind:Props["kind"]):Row[]{
 }
 function InventoryRegisterBody({rpc,organizationId,locationId,scope,kind,onManageAsset,onOpenAsset,initialSearch=""}:Props){
  const [draft,setDraft]=useState(initialSearch);const [term,setTerm]=useState(initialSearch);const [cursors,setCursors]=useState<(string|null)[]>([null]);const [rows,setRows]=useState<Row[]>([]);const [busy,setBusy]=useState(true);const [error,setError]=useState(false);const [retry,setRetry]=useState(0);
+ const [history,setHistory]=useState<Row|null>(null);
  const cursor=cursors[cursors.length-1];
  useEffect(()=>{let active=true;setBusy(true);setError(false);setRows([]);
   Promise.resolve(rpc("inventory_register_read",{p_org:organizationId,p_location:locationId,p_scope:scope,p_kind:kind,p_after:cursor,p_limit:50,p_search:term})).then(({data,error})=>{if(error)throw Error("Consulta rechazada");return readRows(data,kind)}).then(next=>{if(active)setRows(next)}).catch(()=>{if(active)setError(true)}).finally(()=>{if(active)setBusy(false)});
   return()=>{active=false};
  },[rpc,organizationId,locationId,scope,kind,cursor,term,retry]);
+ if(history)return <InventoryMovementHistory rpc={rpc} organizationId={organizationId} locationId={locationId} scope={scope} product={history} onClose={()=>setHistory(null)}/>;
  return <section className="min-w-0 space-y-4" aria-label={kind==="assets"?"Registro de activos":"Existencias"}>
   <header><h2 className="text-lg font-semibold">{kind==="assets"?"Registro de activos":"Existencias por producto"}</h2><p className="text-sm opacity-80">{kind==="assets"?"Consulta la custodia, serie y condición de los equipos.":"Cantidades físicas menos reservas; pueden incluir lotes vencidos. Consulta Nara Intelligence para revisar caducidades."}</p></header>
   <form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();setCursors([null]);setTerm(draft.trim());setRetry(v=>v+1)}}>
@@ -34,6 +37,7 @@ function InventoryRegisterBody({rpc,organizationId,locationId,scope,kind,onManag
    <p className="break-words text-xs opacity-70">{display(kind==="assets"?r.tag:r.sku)}</p><h3 className="break-words font-semibold">{r.name}</h3><p className="mt-1 text-sm">{statusLabel(r.status)}</p>
    {kind==="assets"?<dl className="mt-3 space-y-1 text-sm"><div>Serie: {display(r.serial)}</div><div>Responsable: {display(r.custodian_name)}</div><div>Condición: {statusLabel(r.condition)}</div><div>Accesorios visibles: {display(String(r.accessory_count??0))}</div></dl>:<dl className="mt-3 grid grid-cols-3 gap-2 text-sm">{[["Físicas",r.physical],["Reservadas",r.reserved],["Disponibles",r.available]].map(([label,n])=><div key={String(label)}><dt className="text-xs opacity-70">{String(label)}</dt><dd className="font-semibold tabular-nums">{qty(n,r.unit_scale)}</dd></div>)}</dl>}
    {kind==="assets"&&onOpenAsset?<button type="button" className="mt-3 mr-2 rounded-xl border px-3 py-2 text-sm font-medium" onClick={()=>onOpenAsset(r.id)}>Ver ficha</button>:null}{kind==="assets"&&onManageAsset&&r.status!=="retired"?<button type="button" className="mt-3 rounded-xl border border-emerald-600 px-3 py-2 text-sm font-medium" onClick={()=>onManageAsset(r.id)}>Gestionar custodia</button>:null}
+   {kind==="stock"?<button type="button" className="mt-3 rounded-xl border px-3 py-2 text-sm" onClick={()=>setHistory(r)}>Historial de movimientos</button>:null}
   </article>)}</div>}
   <div className="flex flex-wrap items-center gap-3 text-sm"><button type="button" disabled={busy||cursors.length===1} onClick={()=>setCursors(v=>v.slice(0,-1))} className="rounded-xl border px-3 py-2 disabled:opacity-40">Anterior</button><span>Página {cursors.length}</span><button type="button" disabled={busy||error||rows.length!==50} onClick={()=>setCursors(v=>[...v,rows[rows.length-1].id])} className="rounded-xl border px-3 py-2 disabled:opacity-40">Siguiente</button></div>
  </section>;

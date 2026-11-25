@@ -6,6 +6,8 @@ import { useInventoryRpc } from "../inventory-client";
 import { MyInventoryDocuments } from "../../../components/inventory/InventoryAssetDocuments";
 import { MyInventoryIncidents } from "../../../components/inventory/MyInventoryIncidents";
 
+import styles from "../../../components/inventory/inventory.module.css";
+
 type Items = Parameters<typeof MyInventoryAssets>[0]["items"];
 
 export function MyAssetsClient({ organizationId }: { organizationId: string }) {
@@ -28,7 +30,7 @@ export function MyAssetsClient({ organizationId }: { organizationId: string }) {
     return () => { active = false; };
   }, [reader, after, retry]);
   return (
-    <div className="space-y-3">
+    <div className={`min-w-0 space-y-4 ${styles.surface}`} aria-busy={state === "loading"}>
       {state === "error" ? <p role="alert" className="rounded-xl border border-slate-300 p-4 text-sm dark:border-slate-700">No se pudieron consultar tus activos. <button type="button" className="underline" onClick={() => setRetry(v => v + 1)}>Reintentar</button></p> : null}
       {state === "loading" && pages.length === 0 ? <p role="status">Consultando tus activos…</p> : <MyInventoryAssets items={pages} />}
       {cursor && state === "ready" ? <button type="button" className="rounded-xl border border-emerald-600 px-4 py-2 text-sm font-semibold" onClick={() => setAfter(cursor)}>Cargar más</button> : null}

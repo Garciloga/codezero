@@ -17,6 +17,7 @@ function parseAsset(data:unknown,id:string):CustodyAsset{
 export function InventoryCustodyPanel({rpc,organizationId,locationId,assetId,onBusy,onSaved,onClose}:Props){
  const [asset,setAsset]=useState<CustodyAsset|null>(null);const [mode,setMode]=useState<CustodyMode|null>(null);
  const [fields,setFields]=useState<Record<string,string>>({});const [busy,setBusy]=useState(false);const [error,setError]=useState<string|null>(null);
+ const [includeAccessories,setIncludeAccessories]=useState(true);
  const [loading,setLoading]=useState(true);const [retry,setRetry]=useState(0);
  const [draft,setDraft]=useState("");const [search,setSearch]=useState("");const [members,setMembers]=useState<Choice[]>([]);const [memberLoading,setMemberLoading]=useState(false);const [memberError,setMemberError]=useState(false);const [memberRetry,setMemberRetry]=useState(0);const [limited,setLimited]=useState(false);
  const lock=useRef(false);const request=useRef<{fingerprint:string;id:string}|null>(null);
@@ -30,8 +31,8 @@ export function InventoryCustodyPanel({rpc,organizationId,locationId,assetId,onB
  setError(null);let command:ReturnType<typeof buildCustodyCommand>;
  try{if(mode!=="return"&&!members.some(m=>m.id===fields.member))throw Error("Selecciona un colaborador de la lista actual.");command=buildCustodyCommand(asset,locationId,mode,fields)}catch(e){setError(e instanceof Error?e.message:"Revisa la información.");return}
  lock.current=true;setBusy(true);onBusy(true);
- try{const fingerprint=JSON.stringify(command);if(request.current?.fingerprint!==fingerprint)request.current={fingerprint,id:crypto.randomUUID()};
- const {data,error}=await rpc("inventory_submit",{p_org:organizationId,p_request:request.current.id,p_kind:command.kind,p_fields:command.fields});
+ try{const fingerprint=JSON.stringify([command,includeAccessories]);if(request.current?.fingerprint!==fingerprint)request.current={fingerprint,id:crypto.randomUUID()};
+ const {data,error}=await rpc(includeAccessories?"inventory_group_custody":"inventory_submit",{p_org:organizationId,p_request:request.current.id,p_kind:command.kind,p_fields:command.fields});
  if(error){setError(error.code==="23514"||error.code==="40001"?"La custodia cambió o la operación no está permitida. Revisa el equipo antes de reintentar.":error.code==="42501"?"No tienes permiso para esta acción.":"No se pudo confirmar el movimiento. Reintenta con los mismos datos.");return}
  const result=data as {ok?:unknown;event_id?:unknown}|null;if(result?.ok!==true||!isId(result.event_id)){setError("El servidor no confirmó el movimiento.");return}
  request.current=null;onSaved();
@@ -40,7 +41,7 @@ export function InventoryCustodyPanel({rpc,organizationId,locationId,assetId,onB
  return <section className="min-w-0 space-y-4 rounded-2xl border border-slate-300 p-4 dark:border-slate-700" aria-label="Gestionar custodia">
  <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Gestionar custodia</h2><button type="button" disabled={busy} onClick={onClose} className="rounded-xl border px-3 py-2 text-sm">Cerrar</button></div>
  {loading?<p role="status">Consultando equipo…</p>:null}
- {asset?<><p className="break-words font-medium">{asset.name} · {asset.tag}</p><p className="text-sm">Responsable actual: {asset.custodian_name??"Sin asignación"}</p><p className="text-sm opacity-80">Los accesorios se gestionan individualmente.</p>
+ {asset?<><p className="break-words font-medium">{asset.name} · {asset.tag}</p><p className="text-sm">Responsable actual: {asset.custodian_name??"Sin asignación"}</p><p className="text-sm opacity-80">Verifica los accesorios físicamente antes de confirmar.</p>
  <div className="flex flex-wrap gap-2">{(asset.can_assign?["assign","loan"]:asset.can_return?["return"]:[]).map(m=><button key={m} type="button" disabled={busy} aria-pressed={mode===m} onClick={()=>{setMode(m as CustodyMode);setFields({});setError(null)}} className="rounded-xl border px-3 py-2 text-sm aria-pressed:border-emerald-600">{modes[m as CustodyMode]}</button>)}</div>
  {!mode?<p>El estado del equipo no permite asignarlo, prestarlo o devolverlo.</p>:<form onSubmit={submit} className="space-y-3"><fieldset disabled={busy} className="space-y-3">
  {mode!=="return"?<><div className="flex flex-wrap gap-2"><input aria-label="Buscar colaborador" maxLength={100} value={draft} onChange={e=>setDraft(e.target.value)} className={fieldClass} placeholder="Buscar colaborador"/><button type="button" onClick={()=>{setSearch(draft.trim());setMemberRetry(v=>v+1);change("member","")}} className="rounded-xl border px-3 py-2 text-sm">Buscar</button></div>
@@ -48,6 +49,8 @@ export function InventoryCustodyPanel({rpc,organizationId,locationId,assetId,onB
  {memberLoading?<p role="status">Buscando…</p>:memberError?<p role="alert">No se pudo cargar el directorio. Vuelve a buscar.</p>:limited?<p className="text-xs">Refina la búsqueda para encontrar más colaboradores.</p>:null}</>:null}
  {mode==="loan"?<label className="block text-sm">Fecha límite de devolución (hora local del dispositivo)<input required type="datetime-local" className={fieldClass} value={fields.due_at??""} onChange={e=>change("due_at",e.target.value)}/></label>:null}
  {mode==="return"?<label className="block text-sm">Condición de devolución<select required className={fieldClass} value={fields.condition??""} onChange={e=>change("condition",e.target.value)}><option value="">Seleccionar</option>{conditions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>:null}
+ <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={includeAccessories} onChange={e=>setIncludeAccessories(e.target.checked)}/>Incluir accesorios vinculados</label>
+ {includeAccessories?<p className="text-xs opacity-80">El equipo y sus accesorios se guardan juntos. Si un accesorio no puede completar la operación, no se registra ningún cambio.{mode==="return"?" Cada accesorio conserva su condición registrada.":null}</p>:null}
  <label className="block text-sm">Motivo<textarea required maxLength={500} className={fieldClass} value={fields.reason??""} onChange={e=>change("reason",e.target.value)}/></label>
  </fieldset><button type="submit" disabled={busy||(mode!=="return"&&(memberLoading||memberError))} className="rounded-xl bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy?"Confirmando…":modes[mode]}</button></form>}</>:null}
  {error?<p role="alert" className="text-sm">{error}</p>:null}

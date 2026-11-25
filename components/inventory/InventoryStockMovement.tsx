@@ -2,11 +2,12 @@
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {createLotClient,fromBaseUnits,lotProblem,suggestLot,toBaseUnits,type InventoryLot} from "../../lib/inventory/lots.mjs";
 import {validateCommand,type InventoryCommand} from "../../lib/inventory/commands.mjs";
+import {buildLifecycleCommand,submitLifecycle} from "../../lib/inventory/lifecycle.mjs";
 import type {InventoryRpc,InventoryScopeId} from "../../lib/inventory/workspace.mjs";
 type Product={value:string;label:string;tracksLots:boolean;unitScale:number};
 type Result={ok:true}|{ok:false;message:string};
 type Props={rpc:InventoryRpc;organizationId:string;scope:InventoryScopeId;locationId:string;products:readonly Product[];submitCommand:(command:InventoryCommand,requestId:string)=>Promise<Result>};
-const movements=[["receive","Entrada"],["sale","Venta"],["consume","Consumo interno"],["waste","Merma"],["customer_return","Devolución de cliente"],["supplier_return","Devolución a proveedor"]] as const;
+const movements=[["receive","Entrada"],["reserve","Reserva"],["sale","Venta"],["consume","Consumo interno"],["waste","Merma"],["customer_return","Devolución de cliente"],["supplier_return","Devolución a proveedor"]] as const;
 const field="w-full min-w-0 rounded-xl border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900";
 export function InventoryStockMovement({rpc,organizationId,scope,locationId,products,submitCommand}:Props){
  const lots=useMemo(()=>createLotClient(rpc,organizationId),[rpc,organizationId]);
@@ -26,7 +27,7 @@ export function InventoryStockMovement({rpc,organizationId,scope,locationId,prod
  let qty:number|null=null,qtyError:string|null=null;
  if(product&&amount.trim()){try{qty=toBaseUnits(amount,product.unitScale)}catch(e){qtyError=e instanceof Error?e.message:"Cantidad inválida."}}
  const lot=lotList?.find(l=>l.id===lotId);
- const problem=product?.tracksLots?lotProblem(lot,movement,qty):null;
+ const problem=product?.tracksLots?lotProblem(lot,movement==="reserve"?"sale":movement,qty):null;
  async function createLot(){
   if(!product||creating)return;setCreating(true);setStatus(null);
   const fingerprint=JSON.stringify([product.value,newCode.trim(),newExpiry]);
@@ -41,11 +42,11 @@ export function InventoryStockMovement({rpc,organizationId,scope,locationId,prod
   if(qty===null){setStatus({kind:"error",message:qtyError??"Escribe la cantidad."});return}
   if(product.tracksLots&&!lotId){setStatus({kind:"error",message:"Este producto se controla por lotes: selecciona o registra un lote."});return}
   if(problem){setStatus({kind:"error",message:problem});return}
-  let command:InventoryCommand;
-  try{command=validateCommand("stock",{product_id:product.value,location_id:locationId,lot_id:product.tracksLots?lotId:"",kind:movement,quantity:String(qty),reason})}catch(err){setStatus({kind:"error",message:err instanceof Error?err.message:"Revisa los campos."});return}
+  let command:InventoryCommand|ReturnType<typeof buildLifecycleCommand>;
+  try{command=movement==="reserve"?buildLifecycleCommand("reserve",{product_id:product.value,location_id:locationId,lot_id:lotId,quantity:qty,reason}):validateCommand("stock",{product_id:product.value,location_id:locationId,lot_id:product.tracksLots?lotId:"",kind:movement,quantity:String(qty),reason})}catch(err){setStatus({kind:"error",message:err instanceof Error?err.message:"Revisa los campos."});return}
   const fingerprint=JSON.stringify(command);if(request.current?.fingerprint!==fingerprint)request.current={fingerprint,id:crypto.randomUUID()};
   setBusy(true);
-  try{const r=await submitCommand(command,request.current.id);
+  try{const r=command.kind==="reserve"?await submitLifecycle(rpc,organizationId,command,request.current.id):await submitCommand(command as InventoryCommand,request.current.id);
    if(r.ok){setStatus({kind:"success",message:"Movimiento confirmado por el servidor."});setAmount("");setReason("");request.current=null;setReloadLots(v=>v+1)}else setStatus({kind:"error",message:r.message});
   }catch{setStatus({kind:"error",message:"No se pudo confirmar la operación. Reintenta sin cambiar los datos para conservar el identificador."})}finally{setBusy(false)}
  }
