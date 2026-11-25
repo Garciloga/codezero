@@ -341,12 +341,13 @@ export const employeeGuides:UsageGuide[]=[
   ]},
  {slug:'mis-activos',audience:'empleado',title:'Cómo consultar mis activos asignados',
   summary:'Consulta los equipos, accesorios y números de serie que tu empresa te asignó o prestó.',
-  keywords:['mis activos','equipo asignado','laptop asignada','laptop y cargador asignados','cargador','número de serie','préstamo de equipo','accesorios'],
+  keywords:['mis activos','equipo asignado','laptop asignada','laptop y cargador asignados','cargador','número de serie','préstamo de equipo','accesorios','responsiva','firmar responsiva'],
   faqs:[
    {q:'¿Dónde veo los equipos, como la laptop y el cargador, que me asignaron?',a:'Abre «Mis activos» en el menú. Cada tarjeta muestra el nombre, el código, la serie si existe, la condición y si es «Asignado» o «Préstamo». Aparece solo si tu empresa usa Inventory Assets.'},
    {q:'¿Dónde veo los cargadores y accesorios de mi equipo?',a:'Dentro de la tarjeta del equipo, en «Accesorios bajo tu custodia», con su código y número de serie cuando exista.'},
    {q:'¿Cuándo tengo que devolver un equipo prestado?',a:'Si el equipo es un préstamo, la tarjeta muestra «Vence» con la fecha. Las reglas de devolución dependen de la política de tu empresa.'},
    {q:'¿Puedo asignarme o devolver un equipo yo mismo?',a:'No. En «Mis activos» solo consultas tu custodia. Las asignaciones y devoluciones las registra el responsable de inventario de tu empresa.'},
+   {q:'¿Dónde firmo la responsiva de mi equipo?',a:'En «Mis activos», la sección «Mis responsivas» muestra tus cartas y si están pendientes. Pulsa «Firmar en Mis firmas y acuses» para revisarla y firmarla. Hasta que la confirmes, el documento no se considera firmado.'},
    {q:'¿Qué hago si no aparecen todos mis equipos?',a:'Pulsa «Cargar más» si aparece al final de la lista. Si falta algún equipo, avisa al responsable de inventario de tu empresa.'}
   ],
   sections:[{heading:'Consultar tu custodia',steps:['Abre «Mis activos» en el menú.','Revisa cada tarjeta y sus «Accesorios bajo tu custodia».','Pulsa «Cargar más» si hay más equipos.']}]},
