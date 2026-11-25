@@ -955,6 +955,14 @@
     {
       "question": "¿Cómo escaneo un equipo con el celular?",
       "guide": "etiquetas-qr-y-escaneo"
+    },
+    {
+      "question": "¿Cómo reporto que se descompuso mi laptop de la empresa?",
+      "guide": "reportar-incidencia-de-equipo"
+    },
+    {
+      "question": "¿Dónde veo el equipo que debe devolver una persona que sale de la empresa?",
+      "guide": "equipo-en-incorporacion-y-salida"
     }
   ],
   "mustAbstain": [

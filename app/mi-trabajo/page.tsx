@@ -7,6 +7,7 @@ import InicioTimeClock from "../inicio/time-clock-widget";
 import InicioTimeOff from "../inicio/time-off-entry";
 import LineIcon from "../components/line-icon";
 import s from "./mi-trabajo.module.css";
+import {createServerSupabase} from "../../lib/supabase-server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {title: "Mi trabajo", robots: {index: false, follow: false}};
@@ -19,9 +20,12 @@ export default async function MiTrabajoPage({searchParams}: {searchParams: Promi
   const ctx = await documentsPageContext(empresa);
   if (!ctx) notFound();
   const q = "?empresa=" + encodeURIComponent(ctx.organizationId);
+  const supabase = await createServerSupabase();
+  const inventoryAssets = (await supabase.rpc("has_module_access", {p_org: ctx.organizationId, p_entitlement: "inventory_assets"})).data === true;
   const links = [
     {href: "/documentos" + q, icon: "library", title: "Mis documentos", text: "Tus carpetas y archivos de trabajo"},
     {href: "/documentos/firmas" + q, icon: "approval", title: "Firmas y acuses", text: "Documentos que te piden firmar o confirmar"},
+    ...(inventoryAssets ? [{href: "/inventario/mis-activos" + q, icon: "passport", title: "Mis activos", text: "Equipos, accesorios, responsivas e incidencias"}] : []),
     {href: "/asistencia/historial" + q, icon: "history", title: "Historial de asistencia", text: "Tus entradas, salidas y horas"},
     ...((ctx.isAdmin || ctx.isLeader) ? [{href: "/documentos/equipo" + q, icon: "team", title: "Archiveros del equipo", text: "Documentos de las personas a tu cargo"}] : []),
   ];

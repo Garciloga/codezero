@@ -351,4 +351,14 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Qué hago si no aparecen todos mis equipos?',a:'Pulsa «Cargar más» si aparece al final de la lista. Si falta algún equipo, avisa al responsable de inventario de tu empresa.'}
   ],
   sections:[{heading:'Consultar tu custodia',steps:['Abre «Mis activos» en el menú.','Revisa cada tarjeta y sus «Accesorios bajo tu custodia».','Pulsa «Cargar más» si hay más equipos.']}]},
+ {slug:'reportar-incidencia-de-equipo',audience:'empleado',title:'Cómo reportar un daño, pérdida o falla de tu equipo',
+  summary:'Avisa al responsable de inventario cuando un equipo asignado se daña, se pierde o falla.',
+  keywords:['reportar daño','equipo dañado','laptop dañada','perdí mi equipo','robo de equipo','falla de equipo','incidencia de equipo'],
+  faqs:[
+   {q:'¿Cómo reporto que mi laptop o mi equipo se dañó?',a:'Abre «Mis activos», ve a «Reportar incidencia», elige el equipo y el tipo, describe lo que pasó y pulsa «Enviar incidencia». El responsable de inventario de tu empresa la recibe.'},
+   {q:'¿Qué hago si perdí o me robaron un equipo de la empresa?',a:'Repórtalo en «Mis activos» › «Reportar incidencia» con el tipo «Pérdida o robo». Sigue además lo que indique la política de tu empresa.'},
+   {q:'¿Puedo reportar un equipo que no tengo asignado?',a:'No. Solo puedes reportar equipos bajo tu custodia. Reportar una incidencia no cambia tu custodia ni registra una devolución.'},
+   {q:'¿Dónde veo si ya atendieron mi incidencia?',a:'En «Mis activos», debajo de «Reportar incidencia», cada incidencia aparece como «Abierta» o «Atendida», con la nota del responsable.'}
+  ],
+  sections:[{heading:'Reportar',steps:['Abre «Mis activos» desde el menú o desde «Mi trabajo».','En «Reportar incidencia» elige el equipo y el tipo.','Describe lo ocurrido y pulsa «Enviar incidencia».']}]},
 ];

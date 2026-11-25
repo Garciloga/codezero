@@ -3,6 +3,8 @@ import {notFound} from "next/navigation";
 import {offboardingActor, loadRun} from "../../../lib/offboarding/server";
 import {documentsPageContext} from "../../../lib/employee-documents/page-context";
 import {RunClient} from "./run-client";
+import {createServerSupabase} from "../../../lib/supabase-server";
+import {EmployeeChecklistClient} from "../../inventario/employee-checklist-client";
 import s from "../../documentos/documentos.module.css";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +20,9 @@ export default async function SalidaPage({params, searchParams}: {params: Promis
   const run = await loadRun(actor, runId);
   if (run === null) notFound();
   const org = encodeURIComponent(ctx.organizationId);
+  // Inventory Assets: only for company admins with the module; the RPC re-checks role, licence and location.
+  const inventoryAssets = !("error" in run) && run.mode === "MANAGE" && ctx.isAdmin
+    ? (await (await createServerSupabase()).rpc("has_module_access", {p_org: ctx.organizationId, p_entitlement: "inventory_assets"})).data === true : false;
   return <main className={s.page}>
     <section className={s.hero}>
       <p className={s.eyebrow}>GARCILOGA · PERSONAS</p>
@@ -32,5 +37,6 @@ export default async function SalidaPage({params, searchParams}: {params: Promis
     {"error" in run
       ? <section className={s.panel} role="alert"><h2>No pudimos cargar esta salida</h2><p className={s.muted}>Inténtalo de nuevo en unos minutos. No se muestra nada incompleto.</p></section>
       : <RunClient org={ctx.organizationId} run={run}/>}
+    {!("error" in run) && inventoryAssets && <section className={s.panel}><EmployeeChecklistClient organizationId={ctx.organizationId} employeeId={run.subjectId} mode="offboarding"/><p className={s.muted}><Link href={"/inventario?empresa=" + org}>Abrir Inventory 360° para registrar devoluciones</Link></p></section>}
   </main>;
 }

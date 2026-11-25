@@ -4,6 +4,7 @@ import { createAssetReader } from "../../../lib/inventory/asset-reader.mjs";
 import { MyInventoryAssets } from "../../../components/inventory/MyInventoryAssets";
 import { useInventoryRpc } from "../inventory-client";
 import { MyInventoryDocuments } from "../../../components/inventory/InventoryAssetDocuments";
+import { MyInventoryIncidents } from "../../../components/inventory/MyInventoryIncidents";
 
 type Items = Parameters<typeof MyInventoryAssets>[0]["items"];
 
@@ -32,6 +33,7 @@ export function MyAssetsClient({ organizationId }: { organizationId: string }) {
       {state === "loading" && pages.length === 0 ? <p role="status">Consultando tus activos…</p> : <MyInventoryAssets items={pages} />}
       {cursor && state === "ready" ? <button type="button" className="rounded-xl border border-emerald-600 px-4 py-2 text-sm font-semibold" onClick={() => setAfter(cursor)}>Cargar más</button> : null}
       <MyInventoryDocuments rpc={rpc} organizationId={organizationId} />
+      <MyInventoryIncidents rpc={rpc} organizationId={organizationId} assets={pages.map(a => ({ id: a.id, name: a.name, tag: a.tag }))} />
       <p className="text-xs opacity-70">Solo puedes consultar tu custodia. Las asignaciones y devoluciones las registra el responsable de inventario de tu empresa.</p>
     </div>
   );
