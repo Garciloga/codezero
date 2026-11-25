@@ -41,18 +41,19 @@ begin
  -- group call must leave the parent in its original state regardless of ID order.
  perform public.inventory_submit(o,gen_random_uuid(),'assign',fields||jsonb_build_object('asset_id',b));
  begin
-   perform public.inventory_group_custody(o,request_id,'assign',fields);
+   perform public.inventory_group_custody(o,request_id,'assign',fields||jsonb_build_object('reviewed_members',public.inventory_group_snapshot(o,loc,a)));
    raise exception 'group failure expected';
  exception when check_violation then null;
  end;
  result := public.inventory_custody_options(o,loc,'asset',a);
  if result->>'status'<>'stored' or (result->>'version')::int<>1 then raise exception 'group partially committed'; end if;
  perform public.inventory_submit(o,gen_random_uuid(),'return',fields||jsonb_build_object('asset_id',b,'expected_version',2,'condition','good'));
+ fields := fields||jsonb_build_object('reviewed_members',public.inventory_group_snapshot(o,loc,a));
  result := public.inventory_group_custody(o,request_id,'assign',fields);
  if result->>'assets_changed'<>'2'
      or result<>public.inventory_group_custody(o,request_id,'assign',fields) then raise exception 'group assign/retry'; end if;
  if public.inventory_custody_options(o,loc,'asset',b)->>'status'<>'assigned' then raise exception 'child not assigned'; end if;
- result := public.inventory_group_custody(o,gen_random_uuid(),'return',fields||jsonb_build_object('expected_version',2,'condition','fair'));
+ result := public.inventory_group_custody(o,gen_random_uuid(),'return',fields||jsonb_build_object('expected_version',2,'condition','fair','reviewed_members',public.inventory_group_snapshot(o,loc,a)));
  if result->>'assets_changed'<>'2' or public.inventory_custody_options(o,loc,'asset',b)->>'status'<>'stored' then raise exception 'group return'; end if;
 
  perform public.inventory_warranty_set(o,gen_random_uuid(),a,current_date - 1,current_date + 10);
