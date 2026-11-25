@@ -67,6 +67,18 @@ export async function POST(req: Request) {
   const admin = createAdminSupabase();
   const storage = admin.storage.from(bucket);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const readRecord = () => supabase.rpc("inventory_evidence_access", {
+    p_org: org, p_asset: asset, p_kind: "download", p_file: id,
+  });
+  const replay = (record: { object_key?: string; sha256?: string; kind?: string; filename?: string; recorded_by?: string }) =>
+    record.object_key === path && record.sha256 === sha256 && record.kind === kind
+      && record.filename === name && record.recorded_by === user.id;
+  const { data: previous, error: readError } = await readRecord();
+  if (readError) return json({ error: "EVIDENCE_RECORD_UNAVAILABLE" }, 503);
+  if (previous) {
+    return replay(previous) ? json({ id }, 200) : json({ error: "EVIDENCE_REQUEST_CONFLICT" }, 409);
+  }
+
   const { error: uploadError } = await storage.upload(path, bytes, { contentType, upsert: false });
   if (uploadError) {
     const { data: existing } = await storage.download(path);
@@ -81,11 +93,8 @@ export async function POST(req: Request) {
     mime_type: contentType, byte_size: bytes.length, sha256, recorded_by: user.id,
   });
   if (recordError?.code === "23505") {
-    const { data: existing } = await supabase.rpc("inventory_evidence_access", {
-      p_org: org, p_asset: asset, p_kind: "download", p_file: id,
-    });
-    if (existing?.object_key === path && existing?.sha256 === sha256
-        && existing?.kind === kind && existing?.filename === name && existing?.recorded_by === user.id) {
+    const { data: existing } = await readRecord();
+    if (existing && replay(existing)) {
       return json({ id }, 200);
     }
     return json({ error: "EVIDENCE_REQUEST_CONFLICT" }, 409);
