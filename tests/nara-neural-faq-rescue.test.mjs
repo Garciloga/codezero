@@ -12,7 +12,7 @@ const records=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>({url:'https://gar
 // Block 22: the former probe («¿Qué debo confirmar cuando registro mi salida?») is now
 // answered by the baseline, so the rescue probe must be a question the baseline still abstains on.
 const target='https://garciloga.com/guias/carpetas-y-documentos-del-equipo';
-const question='¿Cómo pido a un colaborador firme o acuse un documento?';
+const question='¿Cómo pido la firma o el acuse de un documento de un colaborador?';
 const rescuedFaqIndex=4;
 // Biased test double isolates evidence/security controls. The real trained
 // candidate is evaluated separately by nara:neural:rescue:evaluate.
