@@ -146,3 +146,17 @@ El laboratorio usó GoTrue y PostgREST con las migraciones originales de Onboard
 - Pasaron el build completo de Next.js con 400 páginas estáticas, las 23 suites de Inventory, las 37 suites SQL vigentes y el replay limpio de las 45 migraciones. La validación dirigida de Nara pasó 26/26 preguntas de Inventory y 57/57 FAQ. Su suite general conserva tres fallas conocidas. Las 64 fallas contrastadas con `main` coinciden por archivo y nombre.
 - Chromium verificó la tercera página y la búsqueda en Seguimiento y Mis incidencias, además de la tercera página del Historial de cambios. La interfaz cargó y guardó un responsable y una ubicación fuera de las primeras 100 opciones.
 - Los commits de implementación de este corte son `9a198cde` para QR y `bfa63e49` para paginación. La migración nueva queda preparada en la rama. La QA compartida, producción y Stripe Live permanecieron intactas.
+
+## Preverificación de QA y CI — 2026-11-25
+
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| Catálogo de QA compartida con acceso de solo lectura | PASS | PostgreSQL 17.11, 33/33 tablas de Inventory con RLS, cero permisos directos para `anon` o `authenticated` y 36 entradas de Inventory en el historial. |
+| Prerrequisitos de esquema para el candidato `1ffc237d` | Pendientes | Las dos RPC de paginación del paso 45 todavía no existen en QA compartida. El vínculo legado todavía concede ejecución a `authenticated` y su revocación sigue el paso 44. Se conservaron el esquema y el historial. |
+| Certificación autenticada y escaneo físico | NOT RUN | Supabase enumera únicamente la rama principal del proyecto QA. El entorno de ejecución carece de sesiones o secretos configurados para los siete perfiles y de una cámara física conectada. |
+| GitHub Actions del candidato | NOT RUN | Los seis jobs de build, seguridad, evidencia y navegadores figuran como fallidos en GitHub, con cero pasos ejecutados. GitHub informó un problema de facturación de la cuenta o límite de gasto. El job de build de la línea base en `main` muestra el mismo bloqueo. |
+| Revisión independiente de Nara | Pendiente | El PR permanece en borrador. La revisión formal queda después de reunir la evidencia autenticada de QA. |
+
+Ejecuciones consultadas. [Build y navegadores del PR](https://github.com/Garciloga/codezero/actions/runs/45707560412) · [Seguridad del PR](https://github.com/Garciloga/codezero/actions/runs/45707559968) · [Evidencia del PR](https://github.com/Garciloga/codezero/actions/runs/45707560414) · [CI de main](https://github.com/Garciloga/codezero/actions/runs/45405284732)
+
+La matriz conserva 22/23 circuitos con evidencia local y 0/23 certificados en QA compartida. No se lanzaron jobs adicionales ni se cambiaron límites de gasto.
