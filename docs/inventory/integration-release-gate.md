@@ -45,5 +45,6 @@ All paths relative to docs/inventory. Apply only to a clean QA environment, not 
 24. qa-lot-rpc.sql (lot FEFO read and idempotent lot registration; installed in QA 2026-11-24, qa-lot-rpc-checks.sql 11/11 PASS)
 25. qa-purchase-multiline-rpc.sql (multi-line orders, draft line edits, order read with receipt history, supplier terms; installed in QA 2026-11-24, qa-purchase-multiline-rpc-checks.sql 15/15 PASS)
 26. qa-asset-document-rpc.sql (asset documents linked to employee archive and simple signatures; installed in QA 2026-11-25, qa-asset-document-rpc-checks.sql 12/12 PASS)
+27. qa-employee-assets-rpc.sql (employee incident reports, incident resolution, per-person equipment dossier for onboarding/offboarding; installed in QA 2026-11-25, qa-employee-assets-rpc-checks.sql 12/12 PASS)
 
 The candidates are not production migrations and have not been replay-certified together against a clean database. Each companion *-checks.sql is an independent rollback test; several later tests extend earlier fixtures, so avoid adding their repeated assertions to unique test counts.
