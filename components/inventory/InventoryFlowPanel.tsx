@@ -18,7 +18,7 @@ function FlowBody({rpc,organizationId,scope,location,locations,kind,onBusy}:Prop
  const [loading,setLoading]=useState(true);const [error,setError]=useState<string|null>(null);const [notice,setNotice]=useState<string|null>(null);
  const [action,setAction]=useState<{mode:FlowMode;row?:FlowRow}|null>(null);const [raw,setRaw]=useState<Record<string,string>>({});const [busy,setBusy]=useState(false);
  const [products,setProducts]=useState<FlowProduct[]>([]);const [productBusy,setProductBusy]=useState(false);const [nextProduct,setNextProduct]=useState<string|null>(null);
- const [lotList,setLotList]=useState<InventoryLot[]|null>(null);
+ const [lotSearch,setLotSearch]=useState("");const [lotList,setLotList]=useState<InventoryLot[]|null>(null);
  const [lotError,setLotError]=useState(false);
  const [lotRetry,setLotRetry]=useState(0);
  const lock=useRef(false);const request=useRef<{fingerprint:string;id:string}|null>(null);
@@ -57,10 +57,10 @@ function FlowBody({rpc,organizationId,scope,location,locations,kind,onBusy}:Prop
   let active=true;
   setLotList(null);setLotError(false);
   if(!creating||!product?.tracks_lots)return;
-  lots.read(location.id,scope,product.id).then(list=>{if(active)setLotList(list)})
+  lots.read(location.id,scope,product.id,lotSearch).then(list=>{if(active)setLotList(list)})
    .catch(()=>{if(active)setLotError(true)});
   return()=>{active=false};
- },[lots,location.id,scope,creating,product,lotRetry]);
+ },[lots,location.id,scope,creating,product,lotRetry,lotSearch]);
  const destinations=locations.filter(l=>l.id!==location.id);
  const change=(key:string,value:string)=>setRaw(v=>({...v,[key]:value}));
  function begin(mode:FlowMode,row?:FlowRow){if(lock.current)return;setAction({mode,row});setRaw({});setError(null);setNotice(null)}
@@ -77,9 +77,9 @@ function FlowBody({rpc,organizationId,scope,location,locations,kind,onBusy}:Prop
  {location.can_operate&&!action?<button type="button" onClick={()=>begin(kind==="transfers"?"dispatch":"count_open")} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">{kind==="transfers"?"Nueva transferencia":"Nuevo conteo"}</button>:null}
  {action?<form onSubmit={submit} className="space-y-3 rounded-2xl border border-slate-300 p-4 dark:border-slate-700"><h3 className="font-semibold">{labels[action.mode]}</h3>{action.row?<p className="text-sm">{action.row.product_name}</p>:null}
  <fieldset disabled={busy||productBusy} className="space-y-3">
- {creating?<><label className="block text-sm">Producto<select required className={fieldClass} value={raw.product??""} onChange={e=>setRaw(v=>({...v,product:e.target.value,lot:""}))}><option value="">Seleccionar</option>{products.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+ {creating?<><label className="block text-sm">Producto<select required className={fieldClass} value={raw.product??""} onChange={e=>{setLotSearch("");setRaw(v=>({...v,product:e.target.value,lot:""}))}}><option value="">Seleccionar</option>{products.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
  {nextProduct||(!products.length&&error)?<button type="button" className="rounded-xl border px-3 py-2 text-sm" onClick={loadMoreProducts}>{nextProduct?"Cargar más productos":"Reintentar catálogo"}</button>:null}
- {product?.tracks_lots?<label className="block text-sm">Lote<select required className={fieldClass} value={raw.lot??""} onChange={e=>change("lot",e.target.value)}><option value="">{lotError?"Consulta fallida":lotList===null?"Consultando lotes…":lotList.length?"Seleccionar":"Sin lotes registrados"}</option>{(lotList??[]).map(l=><option key={l.id} value={l.id}>{l.lot_code}{l.expired?" · Caducado":""}</option>)}</select></label>:null}
+ {product?.tracks_lots?<><label className="block text-sm">Buscar lote<input className={fieldClass} maxLength={100} value={lotSearch} onChange={e=>{setLotSearch(e.target.value);change("lot","")}}/></label><label className="block text-sm">Lote<select required className={fieldClass} value={raw.lot??""} onChange={e=>change("lot",e.target.value)}><option value="">{lotError?"Consulta fallida":lotList===null?"Consultando lotes…":lotList.length?"Seleccionar":"Sin lotes registrados"}</option>{(lotList??[]).map(l=><option key={l.id} value={l.id}>{l.lot_code}{l.expired?" · Caducado":""}</option>)}</select></label></>:null}
  {lotError?<button type="button" className="rounded-xl border px-3 py-2 text-sm" onClick={()=>setLotRetry(n=>n+1)}>Reintentar lotes</button>:null}</>:null}
  {action.mode==="dispatch"?<label className="block text-sm">Destino<select required className={fieldClass} value={raw.destination??""} onChange={e=>change("destination",e.target.value)}><option value="">Seleccionar</option>{destinations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>:null}
  {["dispatch","transfer_receive","count_submit"].includes(action.mode)?<label className="block text-sm">Cantidad<input required inputMode="decimal" className={fieldClass} value={raw.quantity??""} onChange={e=>change("quantity",e.target.value)}/></label>:null}

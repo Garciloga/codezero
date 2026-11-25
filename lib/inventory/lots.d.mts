@@ -6,6 +6,6 @@ export function parseLots(data:unknown):InventoryLot[];
 export function suggestLot(lots:readonly InventoryLot[],movement:string):string|null;
 export function lotProblem(lot:InventoryLot|undefined|null,movement:string,qty:number|null):string|null;
 export function createLotClient(rpc:Rpc,org:string):{
- read(location:string,scope:"assets"|"operations",product:string):Promise<InventoryLot[]>;
+ read(location:string,scope:"assets"|"operations",product:string,search?:string):Promise<InventoryLot[]>;
  create(location:string,fields:{product_id:string;lot_code:string;expires_on?:string|null},requestId:string):Promise<{ok:true;lotId:string}|{ok:false;message:string}>;
 };

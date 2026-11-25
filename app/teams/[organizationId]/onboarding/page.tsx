@@ -25,7 +25,7 @@ export default async function TeamOnboarding({params,searchParams}:{params:Promi
  const supabase=await createServerSupabase();
  const {data:membership}=await supabase.from("organization_memberships").select("role").eq("organization_id",org).eq("user_id",session.user.id).eq("active",true).maybeSingle();
  const inventoryAssets=(membership?.role==="owner"||membership?.role==="admin")
-  && (await supabase.rpc("has_module_access",{p_org:org,p_entitlement:"inventory_assets"})).data===true;
+  && (await supabase.rpc("inventory_module_access",{p_org:org,p_scope:"assets"})).data===true;
  const c=Object.fromEntries(Object.entries(PEOPLE_COPY).map(([k,v])=>[k,t(v)])) as {[K in keyof typeof PEOPLE_COPY]:string};
  const people=((data??[]) as Row[]).map(r=>({...r,eval:evaluateOnboarding(r,r.position_key)})).sort((a,b)=>(a.display_name??'').localeCompare(b.display_name??''));
  const position=(k:string|null)=>k&&Object.hasOwn(ROLE_WORKFLOWS,k)?t(ROLE_WORKFLOWS[k as keyof typeof ROLE_WORKFLOWS].title):'—';
@@ -42,9 +42,7 @@ export default async function TeamOnboarding({params,searchParams}:{params:Promi
     {i.kind==='manual'&&p.can_manage&&<form action="/api/onboarding/milestone" method="post" style={{display:'inline'}}><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="user_id" value={p.user_id}/><input type="hidden" name="milestone" value={i.key}/><input type="hidden" name="action" value={i.done?'revoke':'confirm'}/>
      {!i.done&&<label> {c.note} <input name="note" maxLength={500}/></label>} <button className="btn secondary">{i.done?c.revoke:c.confirm}</button></form>}
    </li>)}</ul></div>)}</div>
-   {inventoryAssets&&p.can_manage&&<details className="card gds-kit"><summary>Equipo de incorporación</summary>
-    <EmployeeChecklistClient organizationId={org} employeeId={p.user_id} mode="onboarding"/>
-   </details>}
+   {inventoryAssets&&p.can_manage&&<EmployeeChecklistClient organizationId={org} employeeId={p.user_id} mode="onboarding" collapsed/>}
   </section>):<LocalizedContent><p>No hay personas visibles para ti en esta compañía.</p></LocalizedContent>}
   <details className="card gds-kit"><summary>{c.managerKit}</summary>  
    {Object.values(MANAGER_KIT).map(s=><div key={s.title}><h3>{t(s.title)}</h3><ul>{s.items.map(i=><li key={i}>{t(i)}</li>)}</ul></div>)}</details>

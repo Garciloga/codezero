@@ -12,8 +12,8 @@ export async function inventoryContext(requestedOrg?: string) {
   const rows = memberships ?? [];
   const checks = await Promise.all(rows.map(async m => {
     const [a, o] = await Promise.all([
-      supabase.rpc("has_module_access", { p_org: m.organization_id, p_entitlement: "inventory_assets" }),
-      supabase.rpc("has_module_access", { p_org: m.organization_id, p_entitlement: "inventory_operations" }),
+      supabase.rpc("inventory_module_access", { p_org: m.organization_id, p_scope: "assets" }),
+      supabase.rpc("inventory_module_access", { p_org: m.organization_id, p_scope: "operations" }),
     ]);
     return { assets: a.data === true, operations: o.data === true };
   }));
