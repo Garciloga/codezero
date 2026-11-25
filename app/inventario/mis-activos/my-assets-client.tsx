@@ -32,7 +32,8 @@ export function MyAssetsClient({ organizationId }: { organizationId: string }) {
   return (
     <div className={`min-w-0 space-y-4 ${styles.surface}`} aria-busy={state === "loading"}>
       {state === "error" ? <p role="alert" className="rounded-xl border border-slate-300 p-4 text-sm dark:border-slate-700">No se pudieron consultar tus activos. <button type="button" className="underline" onClick={() => setRetry(v => v + 1)}>Reintentar</button></p> : null}
-      {state === "loading" && pages.length === 0 ? <p role="status">Consultando tus activos…</p> : <MyInventoryAssets items={pages} />}
+      {pages.length > 0 || state === "ready" ? <MyInventoryAssets items={pages} /> : null}
+      {state === "loading" ? <p role="status">Consultando tus activos…</p> : null}
       {cursor && state === "ready" ? <button type="button" className="rounded-xl border border-emerald-600 px-4 py-2 text-sm font-semibold" onClick={() => setAfter(cursor)}>Cargar más</button> : null}
       <MyInventoryDocuments rpc={rpc} organizationId={organizationId} />
       <MyInventoryIncidents rpc={rpc} organizationId={organizationId} assets={pages.map(a => ({ id: a.id, name: a.name, tag: a.tag }))} />

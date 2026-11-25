@@ -21,7 +21,7 @@ export default async function MiTrabajoPage({searchParams}: {searchParams: Promi
   if (!ctx) notFound();
   const q = "?empresa=" + encodeURIComponent(ctx.organizationId);
   const supabase = await createServerSupabase();
-  const inventoryAssets = (await supabase.rpc("has_module_access", {p_org: ctx.organizationId, p_entitlement: "inventory_assets"})).data === true;
+  const inventoryAssets = (await supabase.rpc("inventory_module_access", {p_org: ctx.organizationId, p_scope: "assets"})).data === true;
   const links = [
     {href: "/documentos" + q, icon: "library", title: "Mis documentos", text: "Tus carpetas y archivos de trabajo"},
     {href: "/documentos/firmas" + q, icon: "approval", title: "Firmas y acuses", text: "Documentos que te piden firmar o confirmar"},

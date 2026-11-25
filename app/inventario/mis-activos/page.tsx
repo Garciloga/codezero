@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import styles from "../../../components/inventory/inventory.module.css";
 import { inventoryContext } from "../../../lib/inventory/page-context";
 import { MyAssetsClient } from "./my-assets-client";
 
@@ -9,9 +10,9 @@ export default async function MisActivosPage({ searchParams }: { searchParams: P
   const ctx = await inventoryContext(empresa);
   if (!ctx || !ctx.assets) notFound();
   return (
-    <main className="mx-auto w-full max-w-4xl min-w-0 space-y-4 px-4 py-6">
+    <main className={`${styles.shell} ${styles.personal}`}>
       <p className="text-xs opacity-70">{ctx.organizationName} · Inventory Assets</p>
-      <MyAssetsClient organizationId={ctx.organizationId} />
+      <MyAssetsClient key={ctx.organizationId} organizationId={ctx.organizationId} />
     </main>
   );
 }

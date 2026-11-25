@@ -199,9 +199,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "time_tracking" }).then(result=>result.data === true) : false,
     // Inventory 360°: menu visibility only; every inventory RPC re-checks entitlement, seat and location.
     selectedPerfOrg
-      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "inventory_assets" }).then(result=>result.data === true) : false,
+      ? supabase.rpc("inventory_module_access", { p_org: selectedPerfOrg, p_scope: "assets" }).then(result=>result.data === true) : false,
     selectedPerfOrg
-      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "inventory_operations" }).then(result=>result.data === true) : false,
+      ? supabase.rpc("inventory_module_access", { p_org: selectedPerfOrg, p_scope: "operations" }).then(result=>result.data === true) : false,
   ]);
   const pocketEnabled=!mobileToolboxPaused()&&mobileExperience==='pocket';
   const pocketEmployeeOnly=employeePocketRequired({

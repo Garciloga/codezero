@@ -22,7 +22,7 @@ export default async function SalidaPage({params, searchParams}: {params: Promis
   const org = encodeURIComponent(ctx.organizationId);
   // Inventory Assets: only for company admins with the module; the RPC re-checks role, licence and location.
   const inventoryAssets = !("error" in run) && run.mode === "MANAGE" && ctx.isAdmin
-    ? (await (await createServerSupabase()).rpc("has_module_access", {p_org: ctx.organizationId, p_entitlement: "inventory_assets"})).data === true : false;
+    ? (await (await createServerSupabase()).rpc("inventory_module_access", {p_org: ctx.organizationId, p_scope: "assets"})).data === true : false;
   return <main className={s.page}>
     <section className={s.hero}>
       <p className={s.eyebrow}>GARCILOGA · PERSONAS</p>
