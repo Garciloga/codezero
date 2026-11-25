@@ -7,7 +7,7 @@ declare
  br uuid := gen_random_uuid(); loc uuid := gen_random_uuid(); cat uuid := gen_random_uuid();
  prod_cat uuid := gen_random_uuid(); prod uuid := gen_random_uuid(); supplier uuid := gen_random_uuid();
  lot_product uuid := gen_random_uuid(); lot_id uuid;
- order_id uuid; request_id uuid := gen_random_uuid(); fields jsonb; result jsonb; history jsonb;
+ job_id uuid; order_id uuid; request_id uuid := gen_random_uuid(); fields jsonb; result jsonb; history jsonb;
 begin
  insert into auth.users(id,email) values (u,u||'@example.invalid'),(employee,employee||'@example.invalid'),
    (outsider,outsider||'@example.invalid');
@@ -66,6 +66,18 @@ begin
    raise exception 'configured warranty alerts missing';
  end if;
 
+ job_id := (public.inventory_submit(o,gen_random_uuid(),'maintenance_schedule',jsonb_build_object(
+   'asset_id',a,'kind','preventive','responsible_id',u,'scheduled_at',now()+interval '3 days','description','Local test'))->>'reference_id')::uuid;
+ if job_id is null or not exists (select 1 from jsonb_array_elements(public.inventory_lifecycle_read(o,loc,'assets','maintenance')) e
+     where e->>'id'=job_id::text and e->>'maintenance_alert' is null) then
+   raise exception 'maintenance alert outside window';
+ end if;
+ perform public.inventory_settings_update(o,gen_random_uuid(),'assets','parameters',jsonb_build_object('maintenance_lead_days',5));
+ if not exists (select 1 from jsonb_array_elements(public.inventory_lifecycle_read(o,loc,'assets','maintenance')) e
+     where e->>'id'=job_id::text and e->>'maintenance_alert'='upcoming') then
+   raise exception 'maintenance alert inside configured window';
+ end if;
+
  order_id := (public.inventory_purchase_create(o,gen_random_uuid(),jsonb_build_object(
    'supplier_id',supplier,'location_id',loc,'currency','MXN','lines',jsonb_build_array(jsonb_build_object('product_id',prod,'quantity',2))))->>'order_id')::uuid;
  perform public.inventory_submit(o,gen_random_uuid(),'purchase_cancel',jsonb_build_object('order_id',order_id));
@@ -109,7 +121,7 @@ begin
  lot_id := (public.inventory_lot_create(o,gen_random_uuid(),loc,jsonb_build_object('product_id',lot_product,'lot_code','Cierre-2026'))->>'lot_id')::uuid;
  if public.inventory_lot_search(o,loc,'operations',lot_product,100,'CIERRE')->0->>'id'<>lot_id::text
     or public.inventory_lot_search(o,loc,'operations',lot_product,100,'NO MATCH')<>'[]'::jsonb then raise exception 'lot search'; end if;
- raise notice 'PASS group atomicity and retry, warranty thresholds, purchase history, stock history, seat and tenant boundaries';
+ raise notice 'PASS group custody, thresholds, purchase and stock history, private evidence, lot search, seat and tenant boundaries';
 end $$;
 
 rollback;
