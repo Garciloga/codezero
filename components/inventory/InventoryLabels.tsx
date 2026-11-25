@@ -5,10 +5,13 @@ import {createAssetLabel} from "../../lib/inventory/asset-label.mjs";
 import type {InventoryRpc,InventoryScopeId} from "../../lib/inventory/workspace.mjs";
 type Row={id:string;name:string;code:string;payload:string};
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
-function svg(payload:string,px:number){const {d,size}=qrSvgPath(encodeQr(payload));return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="Código QR"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+// Keep each module on a whole number of CSS pixels in previews and print layout.
+const moduleAlignedSize=(minimum:number,modules:number)=>Math.ceil(minimum/modules)*modules;
+function svg(payload:string,px:number){const {d,size}=qrSvgPath(encodeQr(payload));const width=moduleAlignedSize(px,size);return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${width}" height="${width}" shape-rendering="crispEdges" role="img" aria-label="Código QR"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
 export function QrImage({payload,size=112,label}:{payload:string;size?:number;label:string}){
  const {d,size:s}=qrSvgPath(encodeQr(payload));
- return <svg viewBox={`0 0 ${s} ${s}`} width={size} height={size} shapeRendering="crispEdges" role="img" aria-label={label} className="rounded bg-white"><rect width={s} height={s} fill="#fff"/><path d={d} fill="#000"/></svg>;
+ const width=moduleAlignedSize(size,s);
+ return <svg viewBox={`0 0 ${s} ${s}`} width={width} height={width} shapeRendering="crispEdges" role="img" aria-label={label} className="shrink-0 rounded bg-white"><rect width={s} height={s} fill="#fff"/><path d={d} fill="#000"/></svg>;
 }
 export function InventoryLabels({rpc,organizationId,locationId,scope}:{rpc:InventoryRpc;organizationId:string;locationId:string;scope:InventoryScopeId}){
  const kind=scope==="assets"?"assets":"stock";
