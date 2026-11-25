@@ -243,4 +243,14 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Por qué al escanear una etiqueta dice que pertenece a otra organización?',a:'Cada etiqueta solo se reconoce dentro de la empresa que la creó. Escanear una etiqueta ajena no muestra información.'}
   ],
   sections:[{heading:'Etiquetar y escanear',steps:['Abre «Etiquetas», selecciona los registros y pulsa «Imprimir etiquetas».','Pega cada etiqueta en su equipo.','Para encontrarlo después, abre «Escanear» y pulsa «Usar cámara».']}]},
+ {slug:'equipo-en-incorporacion-y-salida',audience:'administrador',title:'Cómo revisar el equipo de una persona al incorporarse o salir',
+  summary:'Consulta qué equipo, accesorios y responsivas tiene una persona y qué falta entregar o devolver.',
+  keywords:['equipo de nuevo ingreso','entrega de equipo onboarding','devolución de equipo','offboarding equipo','checklist de salida equipo','incidencias de equipo'],
+  faqs:[
+   {q:'¿Cómo reviso el equipo que debo entregar a una persona nueva?',a:'En Inventory 360° abre «Personas», elige «Incorporación» y busca al colaborador. Verás los equipos y accesorios entregados y si cada responsiva está firmada. Solo lo ve la administración de la empresa.'},
+   {q:'¿Dónde veo el equipo pendiente de devolución cuando alguien sale de la empresa?',a:'En «Personas» elige «Salida», o abre su checklist de salida: el recuadro «Equipo pendiente de devolución» lista equipos y accesorios por verificar físicamente. Usa «Abrir Inventory 360° para registrar devoluciones».'},
+   {q:'¿El checklist de equipo impide cerrar la salida o descuenta de la nómina?',a:'No. Solo informa lo pendiente. No bloquea la salida ni genera descuentos; cualquier seguimiento depende de la política de tu empresa.'},
+   {q:'¿Cómo atiendo una incidencia que reportó un colaborador?',a:'En «Seguimiento» abre «Incidencias», revisa la descripción y pulsa «Marcar como atendida» con una nota. Quien la reportó no puede cerrarla.'}
+  ],
+  sections:[{heading:'Incorporación y salida',steps:['Abre «Personas» en Inventory 360°.','Elige «Incorporación» o «Salida» y busca al colaborador.','Registra entregas o devoluciones en «Activos» y genera la responsiva o el acuse desde la ficha.']}]},
 ];
