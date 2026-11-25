@@ -23,25 +23,31 @@
 | 13. Seguridad y migraciones | Validación parcial | 29 candidatos versionados, 8 migraciones incrementales, replay de PostgreSQL local y comparación estructural con QA. Falta réplica Supabase QA del esquema completo y certificar los cambios nuevos con Auth y Storage reales. |
 | 14. Certificación funcional | Pendiente | El resultado de cada circuito figura abajo. Falta certificar usuarios reales, responsivas, cámara física y todos los recorridos completos. |
 
-Cambios de código en `b6ad4b11` y `ff992322`. Las entradas `inventory_assets` e `inventory_operations` del catálogo persistente se prepararon desactivadas y el catálogo de aplicación las declara sin precio ni checkout.
+Cambios de código en `b6ad4b11`, `ff992322`, `a90ba92a`, `6a4b0879` y `cc7f5f45`. Informe inicial en `cb7a925b`. Las entradas `inventory_assets` e `inventory_operations` del catálogo persistente se prepararon desactivadas y el catálogo de aplicación las declara sin precio ni checkout.
 
 ## Pruebas ejecutadas
 
 | Prueba | Resultado | Alcance |
 |---|---|---|
 | `npm ci` | PASS | Rama y `main`, con caché local en directorio temporal. |
-| `npm run typecheck`, `npm run lint` | Ejecución inicial FAIL | Límite de heap de Node. En este repositorio lint ejecuta typecheck. |
+| `npm run typecheck`, `npm run lint` | PASS | Lint ejecuta typecheck en este repositorio. El reintento pasó con 4608 MB de heap después de que el límite predeterminado se agotara. |
 | `node --test tests/inventory-*.test.mjs` | PASS 23/23 | Suites de Inventory. |
 | Integración dirigida | PASS 4/4 | Catálogo comercial, documentos de empleado, firmas y offboarding. |
+| Regresión dirigida de navegación | PASS 4/4 | Navegación de espacios, experiencia de empresa, Pocket y excepción de propietario interno. |
 | `node --test tests/nara-usage-guides.test.mjs tests/nara-usage-guides-questions.test.mjs tests/nara-guide-coverage.test.mjs` | FAIL global | Cobertura de rutas pasó. Se reprodujeron duplicados previos en el corpus y respuestas faltantes de turnos rotativos y Time Off. |
-| Preguntas de Inventory con el motor local de Nara | PASS | Consulta dirigida de los casos del corpus, con verificación de fuente y `grounded_excerpt`. |
-| `npm test` en rama y `main` | Comparación en curso | Se inició el runner real en dos checkouts. El conteo anterior de 64 fallas requiere contraste con el resumen final de ambos. |
-| `npm run build` | FAIL en prebuild | Se detuvo en `qa-prisma-cs-am-showcase.test.mjs`. La misma suite falló al ejecutarla en `main`. |
-| `next build` | Ejecución inicial FAIL | Se generaron las secciones de localización con el paso del repositorio. Turbopack compiló. TypeScript agotó el heap de la ejecución inicial. |
+| Preguntas de Inventory con el motor local de Nara | PASS 24/24 del corpus y 57/57 FAQ | Cada respuesta devolvió `grounded_excerpt` y la fuente esperada. |
+| `npm run test:nara` | PASS 19/19 | Suites generales de Nara que incluye ese script. |
+| `npm test` en `main` | FAIL, línea base verificada | 6721 pruebas, 6653 PASS, 64 FAIL, 4 SKIP. |
+| Contraste de las 64 fallas de `main` | 64/64 reproducidas en rama | Se repitieron los 47 archivos afectados con 325 pruebas. Coinciden el archivo y el nombre de las 64 aserciones fallidas. |
+| `npm test` en rama | FAIL global | 1063 suites reportadas por archivo, 1003 PASS y 60 FAIL en la primera corrida completa. Incluyó 13 archivos adicionales frente a la línea base con un nivel de detalle distinto del runner. |
+| Repetición de los 60 archivos fallidos en la rama final | 414 pruebas, 350 PASS, 64 FAIL | Con el entorno de la línea base se corrigieron la clasificación de las 32 tablas y tres aserciones de rescate FAQ afectadas por el vocabulario. Las 64 aserciones restantes coinciden por archivo y nombre con `main`. Las demás diferencias de la primera corrida no reaparecieron. |
+| `npm run build` | FAIL en prebuild | Se detuvo en `qa-prisma-cs-am-showcase.test.mjs`. Las mismas tres aserciones se reprodujeron al ejecutar esa suite en `main`. |
+| `next build` | PASS | Tras generar las secciones de localización, compiló Next.js 16.4.6 con TypeScript y 400 páginas estáticas. Se usaron valores de entorno de compilación y 4608 MB de heap. El build del candidato final terminó con código 0. |
 | Replay limpio PostgreSQL 17.12 | PASS 37/37 migraciones y 30/30 scripts | Base local desechable, con dependencias mínimas de Auth, catálogo, archivero y metadatos de Storage. |
 | Checks SQL de QA | PASS 3/3 | Autorización, contexto de trabajo y vínculo de documentos. Fixtures e identidades simuladas dentro de transacciones revertidas. |
 | Concurrencia PostgreSQL 17.12 | PASS 3/3 | Dos consumos simultáneos dejaron saldo 3, una sola asignación conjunta se confirmó y una solicitud idéntica concurrente produjo un solo movimiento. |
 | Chromium a 1440, 768 y 360 px | PASS 3/3 | Datos simulados. Activos, tabla de movimientos, foco por teclado, desbordamiento y búsqueda manual. |
+| Rutas locales sin sesión | PASS 3/3 | `/inventario` y `/inventario/mis-activos` redirigieron a `/login`. La ruta de evidencia devolvió 404 para una solicitud sin parámetros autorizables. |
 | E2E autenticadas en QA | NOT RUN | Sin sesiones de los siete perfiles ni entorno QA desechable completo con Auth, aplicación y Storage listos. |
 | Escaneo en Android físico y recorrido Pocket/Clásico autenticados | NOT RUN | Sin dispositivo físico ni sesiones reales de QA. |
 
@@ -83,7 +89,7 @@ Se consultó QA `lfbviwinvgcydgcpfezp`. Coincidieron las columnas y sus valores 
 
 | Hallazgo del asesor de seguridad de QA | Resultado y alcance |
 |---|---|
-| RLS sin política directa, 332 avisos INFO en todo QA | Los 32 de Inventory se verificaron individualmente. RLS habilitado, 0 políticas directas y sin privilegios de lectura o escritura de tabla para `anon` o `authenticated`. Se comprobó también la falta de privilegios de columna para `authenticated`. Los demás avisos pertenecen a otros módulos. [Regla 0008](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) |
+| RLS sin política directa, 332 avisos INFO en todo QA | Los 32 de Inventory se verificaron individualmente. RLS habilitado, 0 políticas directas y sin privilegios de lectura o escritura de tabla para `anon` o `authenticated`. Se comprobó también la falta de privilegios directos de columna para ambos roles. Los demás avisos pertenecen a otros módulos. [Regla 0008](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) |
 | `search_path` mutable, 1 WARN | Afecta `public.perf_required_level`. Las 84 entradas comprobadas de funciones de Inventory tenían `search_path` fijado cuando eran `SECURITY DEFINER`. [Regla 0011](https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable) |
 | `SECURITY DEFINER` ejecutable por anónimos, 4 WARN | `perf_external_invitation_preview`, `perf_external_submit`, `screening_candidate_consent` y `screening_consent_preview`. Las funciones de Inventory comprobadas carecen de ejecución para `anon`. [Regla 0028](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable) |
 | `SECURITY DEFINER` ejecutable por usuarios autenticados, 59 WARN | El resultado no incluyó RPC públicas de Inventory. Sus wrappers públicos comprobados eran `SECURITY INVOKER`; la autorización de negocio se evalúa en las funciones privadas. [Regla 0029](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) |
@@ -95,6 +101,7 @@ Los checks locales cubren aislamiento por organización, membresía, licencia, a
 
 - Hace falta una copia limpia de Supabase QA con el esquema base completo. PostgreSQL local reproduce el lote de Inventory desde dependencias mínimas y no incluye los servicios reales de Auth ni Storage.
 - La especificación original menciona importación CSV con simulación, exportación auditada, auditoría patrimonial avanzada, borradores sin conexión y kits/recetas. Esos frentes requieren alcance y evidencia propios. La comparación actual cubre los circuitos de esta entrega y no los acredita.
+- La aprobación de compras y conciliaciones conserva la comprobación existente de propietario o administrador en los triggers. El rol de operación por sí solo no lo habilita.
 - La devolución atómica conserva la condición registrada de cada accesorio. Puede registrarse un accesorio por separado cuando su condición o devolución difiere. Adjuntar evidencia, generar el PDF y firmar son pasos con confirmaciones distintas.
 - Las capturas de escritorio, tablet y móvil corresponden a la prueba local con datos simulados. El modo oscuro se verificó en el viewport móvil.
 
