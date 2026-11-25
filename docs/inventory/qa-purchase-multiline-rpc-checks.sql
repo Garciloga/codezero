@@ -29,6 +29,9 @@ begin
  perform public.inventory_purchase_line_set(o,gen_random_uuid(),jsonb_build_object('order_id',ord,'product_id',p2,'quantity',5,'unit_cost_minor',89900));
  res:=public.inventory_purchase_read(o,ord);
  if jsonb_array_length(res->'lines')<>2 or (select (e->>'ordered')::bigint from jsonb_array_elements(res->'lines') e where (e->>'product_id')::uuid=p2)<>5 or (res->>'can_edit')::boolean is not true then raise exception 'draft edit mismatch %',res;end if;n:=n+1;
+ perform set_config('request.jwt.claim.sub',w::text,true);
+ if public.inventory_lookup(o,a,'operations','order_receiving',null,50)<>'[]'::jsonb then raise exception 'draft visible in receiving queue';end if;
+ perform set_config('request.jwt.claim.sub',u::text,true);
  perform public.inventory_submit(o,gen_random_uuid(),'purchase_submit',jsonb_build_object('order_id',ord));
  failed:=false;begin perform public.inventory_purchase_line_set(o,gen_random_uuid(),jsonb_build_object('order_id',ord,'product_id',p2,'quantity',9,'unit_cost_minor',1));exception when check_violation then failed:=true;end;
  if not failed then raise exception 'submitted order edited';end if;n:=n+1;
@@ -38,6 +41,10 @@ begin
  if (public.inventory_purchase_read(o,ord)->>'can_approve')::boolean is not true then raise exception 'approver flag missing';end if;
  perform public.inventory_submit(o,gen_random_uuid(),'purchase_approve',jsonb_build_object('order_id',ord));n:=n+1;
  perform set_config('request.jwt.claim.sub',w::text,true);
+ res:=public.inventory_lookup(o,a,'operations','order_receiving',null,50);
+ if jsonb_array_length(res)<>1 or res->0->>'id' is distinct from ord::text or res->0->'details'->>'status' is distinct from 'approved' or res->0->'details'->'lines'->0?'unit_cost_minor' then raise exception 'receiving queue contains unexpected data';end if;
+ failed:=false;begin perform public.inventory_lookup(o,a,'operations','order_history',null,50);exception when insufficient_privilege then failed:=true;end;
+ if not failed then raise exception 'clerk could list purchase history';end if;
  res:=public.inventory_purchase_read(o,ord);
  if (res->'lines'->0->'unit_cost_minor')<>'null'::jsonb or (res->>'can_receive')::boolean is not true then raise exception 'clerk cost leak or no receive %',res;end if;n:=n+1;
  select (e->>'id')::uuid into l1 from jsonb_array_elements(res->'lines') e where (e->>'product_id')::uuid=p1;
@@ -50,6 +57,12 @@ begin
  perform public.inventory_submit(o,gen_random_uuid(),'purchase_receive',jsonb_build_object('order_id',ord,'line_id',l1,'quantity',20,'delivery_reference','REM-2'));
  perform public.inventory_submit(o,gen_random_uuid(),'purchase_receive',jsonb_build_object('order_id',ord,'line_id',l2,'quantity',5,'delivery_reference','REM-2'));
  if public.inventory_purchase_read(o,ord)->>'status'<>'received' then raise exception 'order not closed';end if;n:=n+1;
+ if public.inventory_lookup(o,a,'operations','order_receiving',null,50)<>'[]'::jsonb then raise exception 'closed order visible in receiving queue';end if;
+ execute 'reset role';
+ update public.inventory_location_grants set can_operate=false where organization_id=o and user_id=w and location_id=a and scope='operations';
+ execute 'set local role authenticated';
+ failed:=false;begin perform public.inventory_lookup(o,a,'operations','order_receiving',null,50);exception when insufficient_privilege then failed:=true;end;
+ if not failed then raise exception 'view-only member could list receiving queue';end if;
  execute 'reset role';
  if (select physical from public.inventory_stock_balances where organization_id=o and product_id=p1 and location_id=a and lot_id is null)<>30 then raise exception 'stock not updated';end if;n:=n+1;
  execute 'set local role authenticated';

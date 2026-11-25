@@ -734,6 +734,10 @@
       "guide": "compras-de-inventario"
     },
     {
+      "question": "¿Cómo registro una recepción de compra si no puedo ver costos?",
+      "guide": "compras-de-inventario"
+    },
+    {
       "question": "¿Cómo hago la carta responsiva de una laptop?",
       "guide": "inventario-seguimiento-de-activos"
     },
