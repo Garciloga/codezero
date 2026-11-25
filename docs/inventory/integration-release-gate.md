@@ -98,6 +98,7 @@ The versioned files are the release input. The candidate files remain as the QA 
 | 36 | Cierre | [`20261125030018_inventory_360_asset_detail_followups.sql`](../../supabase/migrations/20261125030018_inventory_360_asset_detail_followups.sql) |
 | 37 | Cierre | [`20261125030256_inventory_360_lot_search.sql`](../../supabase/migrations/20261125030256_inventory_360_lot_search.sql) |
 | 38 | Independent audit: usable inbound and blind-count visibility | [`20261125033229_inventory_360_audit_replenishment.sql`](../../supabase/migrations/20261125033229_inventory_360_audit_replenishment.sql) |
+| 39 | Independent audit: event and signature link integrity | [`20261125033733_inventory_360_audit_responsiva_link.sql`](../../supabase/migrations/20261125033733_inventory_360_audit_responsiva_link.sql) |
 
 ## Reversión
 
@@ -105,3 +106,7 @@ The versioned files are the release input. The candidate files remain as the QA 
 2. Si el despliegue de la aplicación falla tras una instalación válida, revertir la aplicación al último SHA operativo. Conservar las tablas, los movimientos, los documentos y las evidencias privadas. La reversión del código deja de llamar a las RPC nuevas y no requiere deshacer escrituras válidas.
 3. Si una RPC modificada debe revertirse, restaurar su definición y sus permisos desde el archivo de migración anterior, mediante una migración correctiva aprobada. Para un problema en evidencia, volver a la aplicación anterior y retirar el acceso al endpoint afectado. Conservar el bucket privado y reconciliar los objetos huérfanos mediante un procedimiento aprobado y verificable.
 4. Evitar borrados masivos, cambios ficticios de historial y restauraciones in situ. Si fuera indispensable recuperar datos, validar la copia primero en otro entorno y conciliar las escrituras posteriores en el procedimiento de recuperación.
+
+## Auditoría independiente: responsivas
+
+QA: corrección del vínculo aplicada y registrada como 20261125033733. `qa-audit-responsiva-link-checks.sql` reemplaza la expectativa anterior de vincular archivos no bloqueados; 19 comprobaciones con rollback, incluyendo los 12 casos previos adaptados. No asignar eventos inventados a vínculos históricos. La unicidad por evento y tipo bloquea duplicados de vínculo; para actas de daños múltiples se requiere un identificador de incidencia propio. Todavía falta que la ruta de servidor conserve el identificador del evento desde la generación del PDF, registre la intención antes de subir bytes y reanude la misma carga/solicitud tras fallos. El RPC legado aún admite archivos con metadatos compatibles sin demostrar que su contenido provenga del generador. No certificar integridad extremo a extremo ni abrir el acceso hasta completar ese contrato y pruebas Auth/Storage reales.
