@@ -11,16 +11,16 @@
 | 1. Auditoría y compilación | Verificación parcial | Instalación limpia y suites dirigidas ejecutadas. Ver tabla de pruebas. |
 | 2. Integración con Garciloga | Implementada | Inventario, Mis activos, Clásico, Pocket y catálogo modular en código. El acceso de Inventory comprueba membresía, licencia y asiento, con la excepción de propietario interno. E2E pendiente. |
 | 3. Interfaces operativas | Implementadas en alcance base | Altas, ficha, historial paginado de existencias y custodia, vínculo y custodia de equipo con accesorios. |
-| 4. Compras | Validación SQL | Partidas múltiples, recepciones parciales e historial paginado de recibidas y canceladas. |
-| 5. Lotes y unidades | Validación SQL | Registro de lote, conversiones, FEFO y búsqueda por código. Selectores en movimientos, reservas, compras, transferencias y auditorías. |
+| 4. Compras | Verificación autenticada local | Compras con varias partidas, autorización separada, recepciones parciales con lote e historial paginado. Incluye una vista de Recepciones para operadores sin permiso de costos. |
+| 5. Lotes y unidades | Verificación autenticada local | Registro de lotes, movimientos, reservas y recepción de compra con selector de lote. Las suites SQL cubren conversiones, FEFO y los demás selectores. |
 | 6. Responsivas | Validación Auth/Storage local | PDF guardado en bucket privado, descargado mediante URL firmada y firmado por la sesión de empleado. Pendiente QA compartida. |
 | 7. QR, etiquetas y escaneo | Validación parcial | Alternativa manual en Chromium. Cámara e impresión física pendientes. |
 | 8. Pocket, Onboarding y Offboarding | Verificación autenticada local | Pocket abrió «Mis activos». Los checklists reflejaron la asignación y devolución conjunta. Onboarding mantuvo su bandera y Offboarding su control de acceso. QA compartida pendiente. |
-| 9. Nara Inventory Intelligence | Validación SQL | Recomendaciones determinísticas, alertas configurables de garantía y aviso de mantenimiento en Seguimiento. |
+| 9. Nara Inventory Intelligence | Verificación autenticada local y SQL | Recomendaciones determinísticas consultadas con una sesión de operador. Las suites SQL cubren alertas configurables de garantía y aviso de mantenimiento en Seguimiento. |
 | 10. Ajustes y permisos | Validación SQL | Configuración, vigencia de permisos, ámbitos y alertas. |
 | 11. UX/UI | Validación parcial | Emerald claro/oscuro, foco, formularios, navegación y tablas con CSS propio. Pruebas dirigidas en escritorio, tablet y móvil emulados. La revisión autenticada de todas las pantallas, Android nativo y hardware está pendiente. |
 | 12. Guías y conocimiento | Guías de Inventory validadas | Guías públicas genéricas, preguntas y manifiesto. Cobertura dirigida de Inventory correcta. Fallas generales de Nara en la tabla de pruebas. |
-| 13. Seguridad y migraciones | Validación parcial | 29 candidatos versionados y 16 incrementales. Replay local limpio de 45 archivos con los esquemas base de Auth y Storage y comparación parcial de esquema con QA. Falta conciliación del historial y réplica QA del esquema completo. |
+| 13. Seguridad y migraciones | Validación parcial | 29 candidatos versionados y 18 incrementales. Replay local limpio de 47 archivos con los esquemas base de Auth y Storage y comparación parcial de esquema con QA. Falta conciliación del historial y réplica QA del esquema completo. |
 | 14. Certificación funcional | Pendiente | El resultado de cada circuito figura abajo. Faltan sesiones reales de QA, cámara física y recorridos completos en QA. |
 
 Cambios de código en `b6ad4b11`, `ff992322`, `a90ba92a`, `6a4b0879` y `cc7f5f45`. Informe inicial en `cb7a925b`. Las entradas `inventory_assets` e `inventory_operations` del catálogo persistente se prepararon desactivadas y el catálogo de aplicación las declara sin precio ni checkout.
@@ -57,7 +57,7 @@ La columna local cubre pruebas de la lógica o el SQL del circuito. La certifica
 
 | Circuito | Local | Certificación QA | Evidencia local |
 |---|---|---|---|
-| Creación de una ubicación | PASS | NOT RUN | Setup SQL |
+| Creación de una ubicación | PASS | NOT RUN | Configuración por RPC con sesión administrativa local |
 | Registro de un activo | PASS | NOT RUN | RPC de catálogo y custodia |
 | Registro y vínculo de cargador | PASS | NOT RUN | Catálogo y vínculo SQL |
 | Asignación conjunta de equipo | PASS | NOT RUN | Transacción, validación, reintento y carrera local |
@@ -65,19 +65,19 @@ La columna local cubre pruebas de la lógica o el SQL del circuito. La certifica
 | Subida real del PDF a Storage privado | PASS | NOT RUN | Storage API local guardó bytes verificados por tamaño y SHA-256. Descarga firmada para el empleado. |
 | Firma real de responsiva | PASS | NOT RUN | Sesión GoTrue de empleado y archivero local confirmaron la firma. Reintento con los mismos IDs y estado COMPLETED. |
 | Consulta desde Pocket | PASS | NOT RUN | Sesión GoTrue de empleado en Chromium a 390 px con Pocket activo. «Módulos» abrió «Mis activos» y mostró el equipo asignado. El enlace se ocultó sin asiento. |
-| Préstamo y devolución | PASS | NOT RUN | Estado, fecha y devolución en SQL |
-| Mantenimiento | PASS | NOT RUN | Agenda y transición de estado SQL |
-| Garantía | PASS | NOT RUN | Fechas y umbrales de vencimiento SQL |
-| Baja autorizada | PASS | NOT RUN | Cambio con aprobación independiente |
-| Registro de mercancía | PASS | NOT RUN | Alta de catálogo SQL |
-| Creación de lotes | PASS | NOT RUN | Alta, existencia y caducidad en SQL |
-| Entradas y salidas | PASS | NOT RUN | Libro mayor, saldo y concurrencia SQL |
-| Reservas | PASS | NOT RUN | Reserva, surtido y liberación SQL |
-| Transferencias parciales | PASS | NOT RUN | Despacho, recepción parcial y saldo |
-| Orden con múltiples productos | PASS | NOT RUN | Checks de partidas y aprobación |
-| Recepciones parciales | PASS | NOT RUN | Diferencias y recepciones acumuladas |
-| Auditorías y conciliaciones | PASS | NOT RUN | Conteo, control de versión y segregación |
-| Recomendaciones de abastecimiento | PASS | NOT RUN | Fórmula, permisos y alertas SQL |
+| Préstamo y devolución | PASS | NOT RUN | Préstamo y devolución con sesión de administrador. Se rechazó una fecha de vencimiento pasada. |
+| Mantenimiento | PASS | NOT RUN | Sesión autenticada verificó agenda, rechazo al iniciar con equipo prestado y cierre anticipado con hora real. |
+| Garantía | PASS | NOT RUN | Sesión autenticada guardó una garantía y consultó su aviso de vencimiento. Los umbrales configurables se verificaron en SQL. |
+| Baja autorizada | PASS | NOT RUN | El propietario aprobó desde otra sesión. Se rechazó la autoaprobación y se verificaron el estado de baja y el retiro del aviso de garantía. |
+| Registro de mercancía | PASS | NOT RUN | Alta de catálogo con sesión administrativa local |
+| Creación de lotes | PASS | NOT RUN | Alta y bloqueo de salida por caducidad con sesión local |
+| Entradas y salidas | PASS | NOT RUN | Movimientos con sesión local, saldo persistido y concurrencia SQL |
+| Reservas | PASS | NOT RUN | Reserva, surtido y liberación por RPC con sesión local |
+| Transferencias parciales | PASS | NOT RUN | Despacho y recepción parcial autenticados. Dos reintentos simultáneos registraron una sola recepción. |
+| Orden con múltiples productos | PASS | NOT RUN | El administrador creó y envió dos partidas en Chromium. El propietario autorizó en otra sesión. |
+| Recepciones parciales | PASS | NOT RUN | El operador registró una recepción parcial con lote en Chromium móvil. El historial mostró las tres recepciones al administrador. |
+| Auditorías y conciliaciones | PASS | NOT RUN | Conteo ciego y conciliación por otra sesión autenticada. El operador no pudo autoaprobar. |
+| Recomendaciones de abastecimiento | PASS | NOT RUN | Una sesión de operador recibió la recomendación y el origen no autorizado quedó oculto. Suites SQL para fórmula y alertas. |
 | Onboarding y Offboarding | PASS | NOT RUN | Chromium con Auth local, hitos de incorporación y alta de salida por HTTP. La devolución conjunta quitó ambos pendientes sin cerrar la salida. |
 | Escaneo QR en dispositivo compatible | NOT RUN | NOT RUN | La etiqueta impresa se decodificó con ZBar y una cámara virtual abrió la ficha en Chromium. Falta leerla con la cámara de un dispositivo físico. |
 
@@ -85,7 +85,7 @@ Perfiles reales en QA, todos **NOT RUN**. Propietario, administrador, responsabl
 
 ## Seguridad y esquema
 
-Se consultó QA `lfbviwinvgcydgcpfezp`. Coincidieron las columnas y sus valores predeterminados, 58 índices, 247 restricciones y RLS de las 32 tablas de Inventory frente al replay local. Los primeros 23 candidatos coinciden byte a byte con el historial de migraciones de QA. Los otros seis tienen 36 definiciones de función coincidentes en el catálogo de QA y carecen de entrada en ese historial. Las 16 migraciones incrementales se probaron en PostgreSQL local.
+Se consultó QA `lfbviwinvgcydgcpfezp`. Coincidieron las columnas y sus valores predeterminados, 58 índices, 247 restricciones y RLS de las 32 tablas de Inventory frente al replay local. Los primeros 23 candidatos coinciden byte a byte con el historial de migraciones de QA. Los otros seis tienen 36 definiciones de función coincidentes en el catálogo de QA y carecen de entrada en ese historial. Las 18 migraciones incrementales se probaron en PostgreSQL local.
 
 | Hallazgo del asesor de seguridad de QA | Resultado y alcance |
 |---|---|
@@ -166,3 +166,23 @@ La matriz conserva 22/23 circuitos con evidencia local y 0/23 certificados en QA
 Se crearon siete cuentas sintéticas independientes con la API administrativa de GoTrue en el laboratorio aislado. Los siete inicios de sesión y las 14 comprobaciones de acceso a Assets y Operations pasaron. El responsable de almacén recibió acceso de ubicación con aprobación y costos. El operador pudo operar con esos dos permisos desactivados. El empleado, la cuenta sin asiento y la cuenta de otra organización quedaron fuera de la administración de la ubicación. Las credenciales de prueba se conservaron en el entorno local, fuera del repositorio.
 
 El conector del proyecto compartido de QA carece de una operación administrativa de Auth y el entorno carece de una credencial de administración vinculada para ese proyecto. La organización solo tiene conectados QA compartida y producción. Una rama alojada de Supabase puede generar cargos. Se mantuvo el requisito de cero gasto adicional y los 23 circuitos de QA compartida siguen como NOT RUN.
+
+## Recepciones, mantenimiento y pruebas autenticadas — 2026-11-25
+
+El commit `ecb790e6` agrega «Recepciones» para quien puede operar en la ubicación sin permiso para ver costos. El paso 46 limita la cola a órdenes autorizadas y parcialmente recibidas de esa organización, ubicación y ámbito. La pantalla omite costos, moneda, condiciones de pago y acciones de compra. La consulta requiere permiso de operación y el registro mantiene la autorización de cada recepción en el servidor. La guía de Compras y el corpus de Nara incluyen la nueva pantalla.
+
+El commit `0bde2438` corrige el cierre cuando un mantenimiento termina antes de la hora programada. El paso 47 conserva la hora prevista, registra la hora real y mantiene obligatorios la fecha de cierre y el resultado. Los permisos y las transiciones auditadas de custodia se conservan.
+
+| Verificación adicional en el laboratorio | Resultado | Evidencia |
+|---|---|---|
+| Operaciones de mercancía con sesiones GoTrue | PASS | Ubicaciones, productos, lotes, movimientos, reservas, transferencias parciales con reintentos concurrentes, conteo ciego, conciliación y recomendación de compra sin revelar orígenes ajenos. |
+| Circuito de compra en Chromium | PASS | El administrador registró dos partidas y envió la orden. El propietario autorizó en otra sesión de escritorio. El operador registró una recepción parcial de lote a 390 px y completó el resto por RPC autenticada. La orden salió de la cola y el historial administrativo mostró las tres recepciones. |
+| Ciclo de vida de activos con sesiones GoTrue | PASS | Préstamo y devolución, mantenimiento anticipado, garantía y baja con autorización de otra sesión. Se verificaron los estados persistidos y las alertas de garantía. |
+| Next.js 16.4.6, TypeScript y lint | PASS | Build con 400 páginas estáticas y `npm run lint` completo. El build sirvió la prueba autenticada de Chromium. |
+| Consultas de recepción y permisos | PASS | SQL con rollback verificó la exclusión de borradores y órdenes cerradas, la ausencia de costos en la cola y el rechazo a un usuario de solo lectura. |
+| Suite de Inventory y suites de integración | PASS | 23 archivos de Inventory y 4 archivos de integración de archivero y Offboarding. |
+| Migraciones y regresión SQL | PASS | 47 migraciones aplicadas en orden en una base local vacía con los prerrequisitos de laboratorio y 37 suites vigentes en el laboratorio. Las pruebas de compras y mantenimiento pasaron también en la base del replay. |
+| Nara | PASS dirigido · FAIL general | Pasaron 27/27 preguntas de Inventory y 57/57 FAQ. La suite general detallada pasó 14/17 aserciones y reprodujo las tres fallas generales de la línea base. |
+| Regresión contra `main` | Sin nuevas fallas | Los 47 archivos dirigidos ejecutaron 325 pruebas. Las 64 fallas coinciden con `480e78aa` por archivo y nombre. |
+
+El orden de implementación y reversión se mantiene en la [guía de liberación](integration-release-gate.md). Una consulta de solo lectura en QA compartida confirmó que la cola del paso 46 todavía no existe y que mantenimiento conserva la restricción original que sustituye el paso 47. Ambos pasos quedan preparados para QA autorizada, junto con el cotejo del esquema completo previo a la revisión de Nara. La cobertura local conserva 22/23 circuitos y la certificación en QA compartida sigue en 0/23. Queda pendiente el escaneo con cámara física. La evidencia del PDF y la firma corresponde al corte anterior con Storage local disponible. Un reintento en este corte devolvió 503 en la subida porque el servicio local de Storage estaba detenido. En este corte la QA compartida, producción y Stripe Live permanecieron intactas. No hubo merge, despliegue ni gasto adicional.
