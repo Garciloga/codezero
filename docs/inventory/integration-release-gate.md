@@ -2,19 +2,18 @@
 
 Status: release candidate pending authenticated QA and independent review. This runbook records the order for an authorized release.
 
-## Verified in QA
-- Search and cursor pagination for asset and stock registers, including custody, serial, physical/reserved/available quantities, permission checks.
-- Existing RPCs for operational workflows and workspace access; SQL checks run with rollback fixtures and simulated authenticated claims.
-- Direct table access intentionally closed. Recheck security advisors before release.
+## Evidencia disponible
 
-## Required before release
-1. Obtain a real checkout of the branch and reconcile main without replacing newer changes. Install the locked dependencies with npm ci. Read the relevant installed Next.js documentation in node_modules/next/dist/docs/ as required by AGENTS.md.
-2. Wire InventoryWorkspace to the existing authenticated browser client and organization context. Do not pass a server function across a React server/client boundary. Do not use a service-role client. Gate access on plan, membership and location; use the existing navigation and commercial capability catalog, not duplicate subscription logic.
-3. Connect initial setup, all remaining operation queues and forms, personal Pocket assets and offboarding, evidence storage and document signatures, printable QR and camera scan. Register and test lot creation, lot selection and decimal-unit conversion. The initial stock register includes physical quantities from expired lots; its availability is not a promise of sellable stock.
-4. Add the route's public guide using the final actual screen labels, map it in docs/nara/usage-guide-routes.json and add grounded questions. Do not publish a guide for a route that does not exist.
-5. Convert the QA SQL candidates to correctly generated versioned migrations using the project's Supabase CLI workflow. Keep checks separate. Apply in dependency order to a disposable QA database and compare with the currently installed QA schema. Never run the rollback fixture scripts against production.
-6. Run the inventory logic tests using node --test tests/inventory-*.test.mjs, the Nara guide tests required by AGENTS.md, the repo typecheck and build. Run real authenticated browser/API tests and concurrent stock/transfer/count tests. Document actual PASS/FAIL/NOT RUN. The isolated JS callbacks already executed are not a substitute for the Node runner or Next build.
-7. Obtain explicit owner approval before merging/deploying or enabling customer plans. No production credentials in tests or logs.
+- El lote de base se cotejó con QA por historial de migraciones, columnas, RLS, índices, restricciones y cuerpos de funciones. Las tres comprobaciones SQL ejecutadas en QA se revirtieron.
+- El lote de cierre se reprodujo en PostgreSQL 17 local. La réplica contiene las dependencias mínimas necesarias para probar Inventory. La matriz de [progress-report.md](progress-report.md) identifica los recorridos que requieren Auth, Storage o hardware reales.
+- El entorno de aplicación usa sesión autenticada y valida los permisos de inventario por módulo y ubicación. La evidencia usa un bucket privado y las responsivas reusan el archivero y el mecanismo de firma existentes.
+
+## Puertas pendientes para certificar
+
+1. Reproducir el lote sobre una copia limpia y autorizada del esquema completo de QA. Cotejar objetos preexistentes con las huellas registradas.
+2. Ejecutar los circuitos de la matriz de certificación con los siete perfiles de QA, incluido el recorrido de evidencia privada y firma. Repetir asesores tras la instalación en esa copia.
+3. Validar los dispositivos Android y Pocket, cámara, impresión y alternativa manual. Registrar cada resultado en el informe de avance.
+4. Obtener la revisión independiente de Nara y esperar la autorización explícita antes de un merge, despliegue o activación comercial.
 
 ## SQL candidate dependency order
 All paths relative to docs/inventory. Apply only to a clean QA environment, not a database where they are already installed.
@@ -54,7 +53,7 @@ The versioned files are the release input. The candidate files remain as the QA 
 
 ## Orden para una futura instalación autorizada
 
-1. Congelar el SHA que revisó Nara. Verificar el proyecto de destino y reconciliar el inventario de objetos y su historial con el esquema base de Garciloga. Comprobar las dependencias `auth`, organizaciones, membresías, sucursales, licencias, asientos, archivero, firmas, catálogo comercial y Storage. Tomar una copia recuperable y ensayar su restauración en una instancia aislada.
+1. Congelar el SHA que revisó Nara. Verificar que el destino autorizado sea `kwfzhpapvpdatdfwhouf` y reconciliar el inventario de objetos y su historial con el esquema base de Garciloga. Comprobar las dependencias `auth`, organizaciones, membresías, sucursales, licencias, asientos, archivero, firmas, catálogo comercial y Storage. Tomar una copia recuperable y ensayar su restauración en una instancia aislada.
 2. Ensayar el lote y la reversión sobre una copia limpia autorizada de **QA** con el esquema base completo, incluido Storage. Ejecutar los checks SQL y los circuitos autenticados de [progress-report.md](progress-report.md) con el mismo SHA.
 3. Tras la aprobación explícita de merge y despliegue, aplicar los archivos de la tabla en orden ascendente, con transacciones y verificación de errores. En un destino con objetos preexistentes, cotejar versión, firma y huella antes de decidir por cada archivo. QA ya tiene 23 versiones registradas y otros seis candidatos materializados. La migración de historial, las alertas y los restantes cambios de cierre siguen pendientes en QA y producción. Conservar `db.migrations.enabled=false` del repositorio para la ejecución masiva. Registrar la versión y el resultado real del mecanismo de ejecución.
 4. Verificar en el destino los objetos, grants, bucket privado y lectura autorizada. Mantener las dos entradas del catálogo desactivadas y conservar los derechos de acceso previos. Publicar el SHA exacto aprobado solo después de la verificación de esquema. La comprobación de producción usa exclusivamente registros autorizados existentes y consultas no destructivas.
@@ -103,5 +102,5 @@ The versioned files are the release input. The candidate files remain as the QA 
 
 1. Si falla una migración, preservar los logs y abortar su transacción. Verificar que la versión fallida quedó sin aplicar y cotejar las versiones anteriores antes de reintentar.
 2. Si el despliegue de la aplicación falla tras una instalación válida, revertir la aplicación al último SHA operativo. Conservar las tablas, los movimientos, los documentos y las evidencias privadas. La reversión del código deja de llamar a las RPC nuevas y no requiere deshacer escrituras válidas.
-3. Si una RPC modificada debe revertirse, restaurar su definición y sus permisos desde la versión versionada anterior, mediante una migración correctiva aprobada. Para un problema en evidencia, volver a la aplicación anterior y retirar el acceso al endpoint afectado. Conservar el bucket privado y reconciliar los objetos huérfanos mediante un procedimiento aprobado y verificable.
+3. Si una RPC modificada debe revertirse, restaurar su definición y sus permisos desde el archivo de migración anterior, mediante una migración correctiva aprobada. Para un problema en evidencia, volver a la aplicación anterior y retirar el acceso al endpoint afectado. Conservar el bucket privado y reconciliar los objetos huérfanos mediante un procedimiento aprobado y verificable.
 4. Evitar borrados masivos, cambios ficticios de historial y restauraciones in situ. Si fuera indispensable recuperar datos, validar la copia primero en otro entorno y conciliar las escrituras posteriores en el procedimiento de recuperación.
