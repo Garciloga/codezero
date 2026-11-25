@@ -160,3 +160,9 @@ El laboratorio usó GoTrue y PostgREST con las migraciones originales de Onboard
 Ejecuciones consultadas. [Build y navegadores del PR](https://github.com/Garciloga/codezero/actions/runs/45707560412) · [Seguridad del PR](https://github.com/Garciloga/codezero/actions/runs/45707559968) · [Evidencia del PR](https://github.com/Garciloga/codezero/actions/runs/45707560414) · [CI de main](https://github.com/Garciloga/codezero/actions/runs/45405284732)
 
 La matriz conserva 22/23 circuitos con evidencia local y 0/23 certificados en QA compartida. No se lanzaron jobs adicionales ni se cambiaron límites de gasto.
+
+### Aprovisionamiento de perfiles de prueba
+
+Se crearon siete cuentas sintéticas independientes con la API administrativa de GoTrue en el laboratorio aislado. Los siete inicios de sesión y las 14 comprobaciones de acceso a Assets y Operations pasaron. El responsable de almacén recibió acceso de ubicación con aprobación y costos. El operador pudo operar con esos dos permisos desactivados. El empleado, la cuenta sin asiento y la cuenta de otra organización quedaron fuera de la administración de la ubicación. Las credenciales de prueba se conservaron en el entorno local, fuera del repositorio.
+
+El conector del proyecto compartido de QA carece de una operación administrativa de Auth y el entorno carece de una credencial de administración vinculada para ese proyecto. La organización solo tiene conectados QA compartida y producción. Una rama alojada de Supabase puede generar cargos. Se mantuvo el requisito de cero gasto adicional y los 23 circuitos de QA compartida siguen como NOT RUN.
