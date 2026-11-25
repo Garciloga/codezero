@@ -364,4 +364,15 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo atiendo una incidencia que reportó un colaborador?',a:'En «Seguimiento» abre «Incidencias», revisa la descripción y pulsa «Marcar como atendida» con una nota. Quien la reportó no puede cerrarla.'}
   ],
   sections:[{heading:'Incorporación y salida',steps:['Abre «Personas» en Inventory 360°.','Elige «Incorporación» o «Salida» y busca al colaborador.','Registra entregas o devoluciones en «Activos» y genera la responsiva o el acuse desde la ficha.']}]},
+ {slug:'nara-inventory-intelligence',audience:'administrador',title:'Cómo leer las recomendaciones de Nara en el inventario',
+  summary:'Entiende las alertas de abastecimiento, riesgo de desabasto, excedentes, baja rotación y diferencias que calcula Inventory 360°.',
+  keywords:['recomendaciones de inventario','abastecimiento','riesgo de desabasto','punto de reorden','baja rotación','exceso de inventario','productos más consumidos','cuánto comprar','nara inventario'],
+  faqs:[
+   {q:'¿Dónde veo qué productos debo reabastecer?',a:'En Inventory 360° abre «Nara Intelligence». La sección «Abastecimiento inteligente» muestra por producto «Transferir antes de comprar», «Considerar compra», exceso o «Baja rotación». Pulsa «Ver cálculo» para ver los datos usados.'},
+   {q:'¿Cómo calcula Nara cuánto comprar?',a:'Usa el consumo real de la ubicación (venta, consumo y surtido, sin ajustes ni traslados), el tiempo de entrega y el stock de seguridad de la política, lo que viene en camino por compras o transferencias, y redondea al mínimo y al empaque del proveedor. Sin historial suficiente lo indica y no inventa demanda.'},
+   {q:'¿Por qué Nara recomienda transferir antes de comprar?',a:'Si otra ubicación que puedes ver tiene existencias sobre su objetivo que cubren la necesidad, aparece «Transferir antes de comprar» con la ubicación y la cantidad. La transferencia la solicitas tú en «Transferencias».'},
+   {q:'¿Nara compra o mueve inventario por su cuenta?',a:'No. Nara recomienda, explica y alerta. Las compras y transferencias solo ocurren cuando una persona con permiso las registra. No usa modelos generativos externos ni usa datos de tu empresa para su conocimiento público.'},
+   {q:'¿Qué significa «Posibles inconsistencias» o «Diferencias de conteo por aprobar»?',a:'Inconsistencia: el saldo no coincide con la suma de movimientos o la reserva supera lo físico. Diferencia de conteo: un conteo enviado que no coincide con el sistema y espera aprobación. Revísalo con un conteo; nada se corrige automáticamente.'}
+  ],
+  sections:[{heading:'Leer las recomendaciones',steps:['Abre «Nara Intelligence» en la ubicación activa.','Usa «Solo recomendaciones» o «Todos los productos».','Pulsa «Ver cálculo» para ver la fórmula y los datos.','Actúa desde «Transferencias» o «Compras» si procede.'],paragraphs:['Los productos más consumidos se agrupan por unidad de medida; no se comparan unidades distintas.']}]},
 ];
