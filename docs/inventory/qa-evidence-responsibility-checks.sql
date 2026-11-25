@@ -5,6 +5,8 @@ begin
  insert into auth.users(id,email) values(u,u::text||'@example.invalid'),(v,v::text||'@example.invalid');
  insert into public.organizations(id,name,active) values(o,'Inventory evidence QA rollback',true);
  insert into public.organization_memberships(organization_id,user_id,display_name,role) values(o,u,'QA admin','admin'),(o,v,'QA employee','learner');
+ insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources) values(o,'inventory_assets',1,now()+interval '1 day',array['qa']);
+ insert into public.organization_module_seats(organization_id,entitlement_key,user_id,assigned_by) values(o,'inventory_assets',u,u);
  insert into public.tt_branches(id,organization_id,code,name,timezone,currency) values(b,o,'QA','QA branch','America/Mexico_City','MXN');
  insert into public.inventory_locations(organization_id,id,branch_id,code,name,kind) values(o,a,b,'A','Warehouse A','warehouse');
  insert into public.inventory_categories(organization_id,id,scope,name) values(o,c,'assets','QA assets');
