@@ -25,7 +25,7 @@ begin
  cmd:=jsonb_build_object('asset_id',x,'location_id',a,'custodian_id',v,'expected_version',1,'due_at',now()+interval '1 day','reason','QA loan');
  begin perform public.inventory_submit(o,gen_random_uuid(),'loan',cmd||jsonb_build_object('due_at',now()-interval '1 day'));raise exception 'past deadline accepted';exception when check_violation then n:=n+1;end;
  perform public.inventory_submit(o,gen_random_uuid(),'loan',cmd);n:=n+1;
- job:=(public.inventory_submit(o,gen_random_uuid(),'maintenance_schedule',jsonb_build_object('asset_id',x,'responsible_id',u,'kind','preventive','scheduled_at',now()-interval '1 hour','description','QA service'))->>'reference_id')::uuid;
+ job:=(public.inventory_submit(o,gen_random_uuid(),'maintenance_schedule',jsonb_build_object('asset_id',x,'responsible_id',u,'kind','preventive','scheduled_at',now()+interval '1 day','description','QA service'))->>'reference_id')::uuid;
  begin perform public.inventory_submit(o,gen_random_uuid(),'maintenance_start',jsonb_build_object('job_id',job,'reason','QA'));raise exception 'loaned asset maintenance accepted';exception when check_violation then n:=n+1;end;
  perform public.inventory_submit(o,gen_random_uuid(),'return',jsonb_build_object('asset_id',x,'location_id',a,'custodian_id',v,'expected_version',2,'condition','good','reason','QA'));
  perform public.inventory_submit(o,gen_random_uuid(),'maintenance_start',jsonb_build_object('job_id',job,'reason','QA'));n:=n+1;
@@ -37,7 +37,7 @@ begin
  begin perform public.inventory_submit(o,gen_random_uuid(),'maintenance_schedule',jsonb_build_object('asset_id',x,'responsible_id',v,'kind','inspection','scheduled_at',now(),'description','QA'));raise exception 'unlicensed access accepted';exception when insufficient_privilege then n:=n+1;end;
  execute 'reset role';
  if not exists(select 1 from public.inventory_stock_balances where organization_id=o and product_id=p and physical=90 and reserved=0) or not exists(select 1 from public.inventory_reservations where organization_id=o and id=res and remaining=0) then raise exception 'reservation projection mismatch';end if;n:=n+1;
- if not exists(select 1 from public.inventory_maintenance_jobs where organization_id=o and id=job and status='completed' and outcome='Service completed') or not exists(select 1 from public.inventory_asset_custody where organization_id=o and asset_id=x and status='assigned' and version=6 and condition='good') then raise exception 'maintenance projection mismatch';end if;n:=n+1;
+ if not exists(select 1 from public.inventory_maintenance_jobs where organization_id=o and id=job and status='completed' and completed_at<scheduled_at and outcome='Service completed') or not exists(select 1 from public.inventory_asset_custody where organization_id=o and asset_id=x and status='assigned' and version=6 and condition='good') then raise exception 'maintenance projection mismatch';end if;n:=n+1;
  if n<>16 then raise exception 'unexpected count %',n;end if;
 end $$;
 rollback;
