@@ -4,6 +4,8 @@ import {createAssetReader} from "../../lib/inventory/asset-reader.mjs";
 import {buildLifecycleCommand,submitLifecycle,MAINTENANCE,DISPOSITIONS,type LifecycleKind} from "../../lib/inventory/lifecycle.mjs";
 import type {InventoryRpc} from "../../lib/inventory/workspace.mjs";
 import {InventoryAssetDocuments} from "./InventoryAssetDocuments";
+import {QrImage} from "./InventoryLabels";
+import {createAssetLabel} from "../../lib/inventory/asset-label.mjs";
 type Props={rpc:InventoryRpc;organizationId:string;locationId:string;assetId:string;canOperate:boolean;onCustody?:()=>void;onClose:()=>void};
 type Detail=Record<string,unknown>&{id:string;tag:string;name:string;status:string;condition:string;accessories:Record<string,unknown>[];history:Record<string,unknown>[]};
 const labels:Record<string,string>={stored:"En resguardo",assigned:"Asignado",loaned:"Prestado",retired:"Baja",new:"Nuevo",good:"Bueno",fair:"Regular",damaged:"Dañado",lost:"Extraviado",maintenance:"Mantenimiento",assign:"Asignación",return:"Devolución",loan:"Préstamo",register:"Alta",relocate:"Traslado",condition:"Cambio de condición",retire:"Baja",preventive:"Preventivo",corrective:"Correctivo",warranty:"Garantía",inspection:"Inspección",recycle:"Reciclaje",dispose:"Desecho",donate:"Donación",sell:"Venta",other:"Otro"};
@@ -34,7 +36,7 @@ export function InventoryAssetDetail({rpc,organizationId,locationId,assetId,canO
  return <section aria-label="Ficha del activo" className="min-w-0 space-y-4 rounded-2xl border border-slate-300 p-4 dark:border-slate-700">
   <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Ficha del activo</h2><button type="button" disabled={busy} onClick={onClose} className="rounded-xl border px-3 py-2 text-sm">Cerrar</button></div>
   {error?<p role="alert">{error} <button type="button" className="underline" onClick={()=>setRetry(v=>v+1)}>Reintentar</button></p>:!asset?<p role="status">Consultando ficha…</p>:<>
-   <div><p className="break-words text-xs opacity-70">{asset.tag}</p><p className="break-words text-xl font-semibold">{asset.name}</p></div>
+   <div className="flex flex-wrap items-center gap-4"><QrImage payload={createAssetLabel(organizationId,asset.id)} size={88} label={`Etiqueta QR de ${asset.tag}`}/><div className="min-w-0"><p className="break-words text-xs opacity-70">{asset.tag}</p><p className="break-words text-xl font-semibold">{asset.name}</p><p className="text-xs opacity-70">Para imprimir varias etiquetas usa «Etiquetas».</p></div></div>
    <dl className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
     {[["Estado",l(asset.status)],["Condición",l(asset.condition)],["Fabricante",s(asset.manufacturer)],["Modelo",s(asset.model)],["Número de serie",s(asset.serial)],["Devolución pactada",typeof asset.due_at==="string"?asset.due_at.slice(0,10):"—"],...(cost?[["Costo",cost]]:[])].map(([k,v])=><div key={k} className="min-w-0 rounded-xl bg-slate-500/5 p-2"><dt className="text-xs opacity-70">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}
    </dl>
