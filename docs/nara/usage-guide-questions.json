@@ -754,6 +754,10 @@
       "guide": "reportar-incidencia-de-equipo"
     },
     {
+      "question": "¿Dónde veo si ya atendieron mi incidencia?",
+      "guide": "reportar-incidencia-de-equipo"
+    },
+    {
       "question": "¿Dónde veo el equipo que debe devolver una persona que sale de la empresa?",
       "guide": "equipo-en-incorporacion-y-salida"
     },

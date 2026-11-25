@@ -337,7 +337,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo reporto que mi laptop o mi equipo se dañó?',a:'Abre «Mis activos», ve a «Reportar incidencia», elige el equipo y el tipo, describe lo que pasó y pulsa «Enviar incidencia». El responsable de inventario de tu empresa la recibe.'},
    {q:'¿Qué hago si perdí o me robaron un equipo de la empresa?',a:'Repórtalo en «Mis activos» › «Reportar incidencia» con el tipo «Pérdida o robo». Sigue además lo que indique la política de tu empresa.'},
    {q:'¿Puedo reportar un equipo que no tengo asignado?',a:'No. Solo puedes reportar equipos bajo tu custodia. Reportar una incidencia no cambia tu custodia ni registra una devolución.'},
-   {q:'¿Dónde veo si ya atendieron mi incidencia?',a:'En «Mis activos», debajo de «Reportar incidencia», cada incidencia aparece como «Abierta» o «Atendida», con la nota del responsable.'}
+   {q:'¿Dónde veo si ya atendieron mi incidencia?',a:'En «Mis activos» abre «Mis incidencias». Cada reporte aparece como «Abierta» o «Atendida», con la nota del responsable. Escribe el código o nombre del equipo y pulsa «Buscar incidencias». Usa «Anterior» y «Siguiente» para cambiar de página.'}
   ],
   sections:[{heading:'Reportar',steps:['Abre «Mis activos» desde «Módulos» en Pocket o desde «Mi trabajo» en Clásico.','En «Reportar incidencia» elige el equipo y el tipo.','Describe lo ocurrido y pulsa «Enviar incidencia».']}]},
 ];
