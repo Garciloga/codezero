@@ -768,6 +768,26 @@
     {
       "question": "¿Cómo cambio el responsable de un almacén?",
       "guide": "ajustes-de-inventario"
+    },
+    {
+      "question": "¿Cómo vinculo un cargador a una computadora?",
+      "guide": "inventario-custodia-y-accesorios"
+    },
+    {
+      "question": "¿Cómo registro la devolución conjunta de un equipo y sus accesorios?",
+      "guide": "inventario-custodia-y-accesorios"
+    },
+    {
+      "question": "¿Cómo recibo parcialmente una transferencia?",
+      "guide": "transferencias-y-auditorias-de-inventario"
+    },
+    {
+      "question": "¿Cómo abro una auditoría de existencias y registro el conteo?",
+      "guide": "transferencias-y-auditorias-de-inventario"
+    },
+    {
+      "question": "¿Dónde veo el historial de órdenes recibidas o canceladas?",
+      "guide": "compras-de-inventario"
     }
   ],
   "mustAbstain": [

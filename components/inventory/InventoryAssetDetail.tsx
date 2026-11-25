@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {createAssetReader} from "../../lib/inventory/asset-reader.mjs";
 import {buildLifecycleCommand,submitLifecycle,MAINTENANCE,DISPOSITIONS,type LifecycleKind} from "../../lib/inventory/lifecycle.mjs";
 import type {InventoryRpc} from "../../lib/inventory/workspace.mjs";
+import {InventoryAssetEvidence} from "./InventoryAssetEvidence";
 import {InventoryAssetDocuments} from "./InventoryAssetDocuments";
 import {QrImage} from "./InventoryLabels";
 import {createAssetLabel} from "../../lib/inventory/asset-label.mjs";
@@ -59,6 +60,7 @@ export function InventoryAssetDetail({rpc,organizationId,locationId,assetId,canO
    </fieldset><button type="submit" disabled={busy} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy?"Confirmando…":action==="maintenance"?"Programar":"Enviar solicitud"}</button></form>:null}
    {status?<p role={status.ok?"status":"alert"} className="text-sm">{status.message}</p>:null}
    <div><h3 className="font-semibold">Accesorios vinculados</h3>{asset.accessories.length===0?<p className="text-sm opacity-80">Sin accesorios vinculados visibles para ti.</p>:<ul className="mt-2 grid gap-2 sm:grid-cols-2">{asset.accessories.map(a=><li key={String(a.id)} className="min-w-0 break-words rounded-xl border border-slate-300/60 p-2 text-sm dark:border-slate-700">{s(a.name)} · {s(a.tag)}{a.serial?" · Serie "+s(a.serial):""}<span className="block text-xs opacity-70">{l(a.status)} · {l(a.condition)}</span></li>)}</ul>}<p className="mt-1 text-xs opacity-70">Para vincular o desvincular un cargador u otro accesorio usa «Vincular accesorio» o «Desvincular accesorio» en Operaciones.</p></div>
+   {asset.location_id?<InventoryAssetEvidence rpc={rpc} organizationId={organizationId} assetId={assetId}/>:null}
    <InventoryAssetDocuments rpc={rpc} organizationId={organizationId} assetId={assetId} status={asset.status} canOperate={canOperate}/>
    <div><h3 className="font-semibold">Historial de custodia</h3>{asset.history.length===0?<p className="text-sm opacity-80">Sin movimientos visibles.</p>:<ol className="mt-2 space-y-1 text-sm">{asset.history.map((h,i)=><li key={i} className="flex flex-wrap gap-x-3 border-b border-slate-300/40 py-1 dark:border-slate-700"><span className="font-medium">{l(h.kind)}</span><span className="opacity-80">{typeof h.recorded_at==="string"?new Date(h.recorded_at).toLocaleString("es-MX"):"—"}</span>{h.condition?<span className="opacity-80">Condición: {l(h.condition)}</span>:null}</li>)}</ol>}<p className="mt-1 text-xs opacity-70">El historial no se edita; las correcciones quedan como movimientos nuevos.</p></div>
   </>}

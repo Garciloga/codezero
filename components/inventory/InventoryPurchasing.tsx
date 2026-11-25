@@ -1,4 +1,5 @@
 "use client";
+import styles from "./inventory.module.css";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {buildOrder,createPurchasing,moneyToMinor,roundToTerms,type PurchaseLineDraft,type PurchaseOrder,type PurchaseProduct} from "../../lib/inventory/purchasing.mjs";
 import {createLotClient,fromBaseUnits,toBaseUnits,type InventoryLot} from "../../lib/inventory/lots.mjs";
@@ -55,9 +56,9 @@ function OrderDetail({purchasing,lots,orderId,location,products,onChanged,onBusy
  if(!order)return <p role="status">Consultando orden…</p>;
  const stage=(kind:"purchase_submit"|"purchase_approve"|"purchase_cancel",label:string)=>run(label,()=>{const f={order_id:order.id};return purchasing.stage(kind,f,req.id([kind,f]))});
  function saveLine(remove?:string){
-  const p=products.find(x=>x.value===(remove??edit.product_id));if(!p){setNotice({ok:false,message:"Selecciona un producto."});return}
+  const p=products.find(x=>x.value===edit.product_id);if(!remove&&!p){setNotice({ok:false,message:"Selecciona un producto."});return}
   let fields:Record<string,unknown>;
-  try{fields=remove?{order_id:order!.id,product_id:remove,quantity:0}:{order_id:order!.id,product_id:p.value,quantity:toBaseUnits(edit.quantity,p.unitScale),...(moneyToMinor(edit.unit_cost)!==null?{unit_cost_minor:moneyToMinor(edit.unit_cost)}:{})}}catch(e){setNotice({ok:false,message:e instanceof Error?e.message:"Revisa la partida."});return}
+  try{fields=remove?{order_id:order!.id,product_id:remove,quantity:0}:{order_id:order!.id,product_id:p!.value,quantity:toBaseUnits(edit.quantity,p!.unitScale),...(moneyToMinor(edit.unit_cost)!==null?{unit_cost_minor:moneyToMinor(edit.unit_cost)}:{})}}catch(e){setNotice({ok:false,message:e instanceof Error?e.message:"Revisa la partida."});return}
   run(remove?"Partida quitada":"Partida guardada",async()=>{const r=await purchasing.setLine(fields,req.id(fields));if(r.ok)setEdit({product_id:"",quantity:"",unit_cost:""});return r});
  }
  function saveReceipt(){
@@ -76,7 +77,7 @@ function OrderDetail({purchasing,lots,orderId,location,products,onChanged,onBusy
    <div className="flex flex-wrap gap-2">{order.can_submit?<button type="button" disabled={busy} className={primary} onClick={()=>stage("purchase_submit","Enviada a revisión")}>Enviar a revisión</button>:null}{order.can_approve?<button type="button" disabled={busy} className={primary} onClick={()=>stage("purchase_approve","Orden autorizada")}>Autorizar orden</button>:null}{order.can_cancel?<button type="button" disabled={busy} className={btn} onClick={()=>stage("purchase_cancel","Orden cancelada")}>Cancelar orden</button>:null}</div></div>
   {order.status==="submitted"&&!order.can_approve?<p className="text-xs opacity-80">Debe autorizarla otra persona con permiso de aprobación y acceso a costos.</p>:null}
   {notice?<p role={notice.ok?"status":"alert"} className="text-sm">{notice.message}</p>:null}
-  <div className="overflow-x-auto"><table className="w-full min-w-[34rem] text-sm"><thead><tr className="text-left text-xs opacity-70"><th className="py-1">Producto</th><th>Pedido</th><th>Recibido</th><th>Pendiente</th><th>Costo unitario</th><th>Condiciones</th>{order.can_edit?<th></th>:null}</tr></thead>
+  <div className={styles.table} tabIndex={0} role="region" aria-label="Partidas de la orden"><table className="w-full min-w-[34rem] text-sm"><thead><tr className="text-left text-xs opacity-70"><th scope="col" className="py-1">Producto</th><th scope="col">Pedido</th><th scope="col">Recibido</th><th scope="col">Pendiente</th><th scope="col">Costo unitario</th><th scope="col">Condiciones</th>{order.can_edit?<th scope="col">Acciones</th>:null}</tr></thead>
    <tbody>{order.lines.map(l=><tr key={l.id} className="border-t border-slate-300/40 dark:border-slate-700"><td className="py-2 pr-2">{l.product_name}<span className="block text-xs opacity-70">{l.sku} · {l.unit}</span></td><td className="tabular-nums">{fromBaseUnits(l.ordered,l.unit_scale)}</td><td className="tabular-nums">{fromBaseUnits(l.received,l.unit_scale)}</td><td className="tabular-nums">{fromBaseUnits(l.ordered-l.received,l.unit_scale)}</td><td>{money(l.unit_cost_minor,order.currency)}</td>
     <td className="text-xs">{l.terms?`Mín. ${fromBaseUnits(l.terms.minimum_units,l.unit_scale)} · Empaque ${fromBaseUnits(l.terms.pack_units,l.unit_scale)}${roundToTerms(l.ordered,l.terms)!==l.ordered?" · No cumple":""}`:"—"}</td>
     {order.can_edit?<td><button type="button" disabled={busy||order.lines.length===1} className="text-xs underline" onClick={()=>saveLine(l.product_id)}>Quitar</button></td>:null}</tr>)}</tbody></table></div>
@@ -115,16 +116,42 @@ export function InventoryPurchasing({rpc,organizationId,scope,location,products,
  const lots=useMemo(()=>createLotClient(rpc,organizationId),[rpc,organizationId]);
  const transport=useMemo(()=>createInventoryTransport(rpc,organizationId),[rpc,organizationId]);
  const [orders,setOrders]=useState<{value:string;label:string;details:Record<string,unknown>}[]|null>(null);const [error,setError]=useState<string|null>(null);
- const [selected,setSelected]=useState<string|null>(null);const [creating,setCreating]=useState(false);const [reload,setReload]=useState(0);
- useEffect(()=>{let a=true;setError(null);transport.lookup(location.id,scope,"order",{limit:100}).then(r=>{if(a)setOrders(r.items)}).catch(()=>{if(a)setError("No se pudieron cargar las órdenes.")});return()=>{a=false}},[transport,location.id,scope,reload]);
+ const [selected,setSelected]=useState<string|null>(null);
+ const [creating,setCreating]=useState(false);
+ const [reload,setReload]=useState(0);
+ const [history,setHistory]=useState(false);
+ const [cursors,setCursors]=useState<(string|null)[]>([null]);
+ const [next,setNext]=useState<string|null>(null);
+ const cursor=cursors[cursors.length-1];
+ useEffect(()=>{
+  let active=true;
+  setOrders(null);
+  setError(null);
+  setNext(null);
+  if(!location.can_view_cost)return;
+  transport.lookup(location.id,scope,history?"order_history":"order",{after:cursor,limit:50})
+   .then(r=>{if(active){setOrders(r.items);setNext(r.nextCursor)}})
+   .catch(()=>{if(active)setError("No se pudieron cargar las órdenes.")});
+  return()=>{active=false};
+ },[transport,location.id,location.can_view_cost,scope,history,cursor,reload]);
  if(!location.can_view_cost)return <p className="rounded-2xl border border-slate-300/60 p-4 text-sm dark:border-slate-700">Las compras requieren permiso para ver costos en esta ubicación.</p>;
  return <section aria-label="Compras" className="min-w-0 space-y-4">
   <header className="flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-lg font-semibold">Compras</h2><p className="text-sm opacity-80">Borrador → revisión → autorización por otra persona → recepción parcial o completa.</p></div>
-   {location.can_operate?<button type="button" className={primary} aria-pressed={creating} onClick={()=>{setCreating(v=>!v);setSelected(null)}}>{creating?"Cerrar":"Nueva orden"}</button>:null}</header>
+   {location.can_operate?<button type="button" className={primary} aria-pressed={creating} onClick={()=>{setCreating(v=>!v);setSelected(null);setHistory(false);setCursors([null])}}>{creating?"Cerrar":"Nueva orden"}</button>:null}</header>
+  <div className="flex flex-wrap gap-2" aria-label="Estado de las órdenes" role="group">
+   {[false,true].map(value=><button type="button" key={String(value)} className={btn} aria-pressed={history===value} onClick={()=>{
+    if(history===value)return;
+    setHistory(value);setCursors([null]);setSelected(null);setCreating(false);
+   }}>{value?"Historial de órdenes":"Órdenes abiertas"}</button>)}
+  </div>
   {creating?<NewOrder purchasing={purchasing} location={location} products={products} suppliers={suppliers} onBusy={onBusy} onCreated={id=>{setCreating(false);setSelected(id);setReload(v=>v+1)}}/>:null}
-  {error?<p role="alert">{error} <button type="button" className="underline" onClick={()=>setReload(v=>v+1)}>Reintentar</button></p>:orders===null?<p role="status">Consultando órdenes…</p>:orders.length===0?<p className="rounded-2xl border border-slate-300/60 p-4 text-sm dark:border-slate-700">No hay órdenes abiertas en esta ubicación. Crea una con «Nueva orden».</p>:
-   <ul className="grid gap-2 md:grid-cols-2">{orders.map(o=><li key={o.value}><button type="button" aria-pressed={selected===o.value} onClick={()=>{setSelected(s=>s===o.value?null:o.value);setCreating(false)}} className="w-full min-w-0 rounded-2xl border border-slate-300/60 p-3 text-left text-sm aria-pressed:border-emerald-600 dark:border-slate-700"><span className="block break-words font-medium">{o.label.split(" · ")[0]}</span><span className="text-xs opacity-80">{statusLabel[String(o.details.status)]??String(o.details.status)} · {Array.isArray(o.details.lines)?o.details.lines.length:0} partidas</span></button></li>)}</ul>}
-  <p className="text-xs opacity-70">La lista muestra órdenes abiertas (borrador, revisión, autorizadas y parciales). El historial de recepciones aparece en el detalle de cada orden.</p>
+  {error?<p role="alert">{error} <button type="button" className="underline" onClick={()=>setReload(v=>v+1)}>Reintentar</button></p>:orders===null?<p role="status">Consultando órdenes…</p>:orders.length===0?<p className="rounded-2xl border border-slate-300/60 p-4 text-sm dark:border-slate-700">{history?"No hay órdenes recibidas o canceladas en esta página.":"No hay órdenes abiertas en esta página."}</p>:
+   <ul className="grid gap-2 md:grid-cols-2">{orders.map(o=><li key={o.value}><button type="button" aria-pressed={selected===o.value} onClick={()=>{setSelected(s=>s===o.value?null:o.value);setCreating(false)}} className="w-full min-w-0 rounded-2xl border border-slate-300/60 p-3 text-left text-sm aria-pressed:border-emerald-600 dark:border-slate-700"><span className="block break-words font-medium">{o.label.slice(0,o.label.lastIndexOf(" · "))}</span><span className="text-xs opacity-80">{statusLabel[String(o.details.status)]??String(o.details.status)} · {Array.isArray(o.details.lines)?o.details.lines.length:0} partidas{typeof o.details.created_at==="string"?` · ${new Date(o.details.created_at).toLocaleDateString("es-MX")}`:""}</span></button></li>)}</ul>}
+  <div className="flex flex-wrap items-center gap-2 text-sm" aria-label="Paginación de órdenes" role="group">
+   <button type="button" className={btn} disabled={orders===null||cursors.length===1} onClick={()=>setCursors(v=>v.slice(0,-1))}>Anterior</button>
+   <span>Página {cursors.length}</span>
+   <button type="button" className={btn} disabled={orders===null||!next} onClick={()=>{if(next)setCursors(v=>[...v,next])}}>Siguiente</button>
+  </div>
   {selected?<OrderDetail key={selected} purchasing={purchasing} lots={lots} orderId={selected} location={location} products={products} onBusy={onBusy} onChanged={()=>setReload(v=>v+1)}/>:null}
   {canSetup?<SupplierTerms purchasing={purchasing} products={products} suppliers={suppliers} onBusy={onBusy}/>:null}
  </section>;

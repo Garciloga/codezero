@@ -1,0 +1,72 @@
+.surface {
+  --inventory-accent: #047857;
+  --inventory-tint: #ecfdf5;
+  --inventory-border: #b8dbc9;
+  overflow-wrap: anywhere;
+}
+
+:global(.dark) .surface {
+  --inventory-accent: #6ee7b7;
+  --inventory-tint: #102c25;
+  --inventory-border: #34574a;
+}
+
+.surface :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--inventory-accent);
+  outline-offset: 3px;
+}
+
+.surface :where(button, input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: 2.75rem;
+}
+
+.surface :where(button, select, label, fieldset, article, li, td, th, dd) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.surface :where(select, input, textarea) {
+  max-width: 100%;
+}
+
+.surface button[aria-pressed="true"] {
+  border-color: var(--inventory-accent);
+  background-color: var(--inventory-tint);
+}
+
+.surface :where([role="status"], [role="alert"]):empty {
+  display: none;
+}
+
+.hero {
+  border: 1px solid var(--inventory-border);
+  background: linear-gradient(125deg, var(--inventory-tint), transparent 90%);
+}
+
+.navigation {
+  border: 1px solid var(--inventory-border);
+  background: color-mix(in srgb, var(--inventory-tint) 48%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--inventory-border);
+  border-radius: 0.75rem;
+}
+
+.table :where(th, td) {
+  padding: 0.625rem;
+}
+
+.table thead {
+  background: var(--inventory-tint);
+}
+
+@media (forced-colors: active) {
+  .surface button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
