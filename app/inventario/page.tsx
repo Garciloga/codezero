@@ -6,15 +6,16 @@ import { InventoryClient } from "./inventory-client";
 
 export const dynamic = "force-dynamic";
 
-export default async function InventarioPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
-  const { empresa } = await searchParams;
+export default async function InventarioPage({ searchParams }: { searchParams: Promise<{ empresa?: string; escanear?: string; alcance?: string; ubicacion?: string }> }) {
+  const { empresa, escanear, alcance, ubicacion } = await searchParams;
   const ctx = await inventoryContext(empresa);
   if (!ctx) notFound();
+  const scanner = escanear === "1" ? { scope: alcance, location: ubicacion } : undefined;
   return (
     <main className={styles.shell}>
       <p className="text-xs opacity-70">{ctx.organizationName}</p>
       {ctx.assets ? <Link className="inline-block rounded-xl border border-emerald-600/60 px-3 py-2 text-sm" href={`/inventario/mis-activos?empresa=${ctx.organizationId}`}>Mis activos</Link> : null}
-      <InventoryClient organizationId={ctx.organizationId} />
+      <InventoryClient organizationId={ctx.organizationId} scanner={scanner} />
     </main>
   );
 }

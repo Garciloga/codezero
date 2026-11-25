@@ -12,7 +12,7 @@ export function useInventoryRpc(): InventoryRpc {
   }, []);
 }
 
-export function InventoryClient({ organizationId }: { organizationId: string }) {
+export function InventoryClient({ organizationId, scanner }: { organizationId: string; scanner?: { scope?: string; location?: string } }) {
   const rpc = useInventoryRpc();
-  return <InventoryWorkspace organizationId={organizationId} rpc={rpc} />;
+  return <InventoryWorkspace organizationId={organizationId} rpc={rpc} scanner={scanner} />;
 }

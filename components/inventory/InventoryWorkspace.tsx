@@ -19,11 +19,11 @@ import {InventoryScanner} from "./InventoryScanner";
 import {InventoryPeoplePanel} from "./InventoryPeoplePanel";
 import {InventoryReplenishment} from "./InventoryReplenishment";
 import {InventorySettingsAdmin} from "./InventorySettingsAdmin";
-type Props={organizationId:string;rpc:InventoryRpc};
+type Props={organizationId:string;rpc:InventoryRpc;scanner?:{scope?:string;location?:string}};
 type Selection={scope:InventoryScopeId;location:string};
 type Loaded={key:string;data:WorkspaceSnapshot};
 const scopeLabels={assets:"Inventario de oficina",operations:"Inventario comercial"};
-function InventoryWorkspaceBody({organizationId,rpc}:Props){
+function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
  const workspace=useMemo(()=>createInventoryWorkspace(rpc,organizationId),[rpc,organizationId]);
  const [access,setAccess]=useState<WorkspaceAccess|null>(null);
  const [selection,setSelection]=useState<Selection|null>(null);
@@ -38,19 +38,19 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
  const [catalogBusy,setCatalogBusy]=useState(false);
  const [catalogError,setCatalogError]=useState(false);
  const [error,setError]=useState<string|null>(null);
- const [panel,setPanel]=useState<"overview"|"register"|"stock"|"operations"|"followup"|"purchasing"|"labels"|"scan"|"people"|"intelligence"|"setup"|"transfers"|"counts">("overview");
+ const [panel,setPanel]=useState<"overview"|"register"|"stock"|"operations"|"followup"|"purchasing"|"labels"|"scan"|"people"|"intelligence"|"setup"|"transfers"|"counts">(scanner?"scan":"overview");
  useEffect(()=>{
   let active=true;setError(null);
   workspace.context().then(next=>{
    if(!active)return;setAccess(next);
    setSelection(prev=>{
-    const s=next.scopes.find(x=>x.scope===prev?.scope)??next.scopes[0];
+    const s=next.scopes.find(x=>x.scope===(prev?.scope??scanner?.scope))??next.scopes[0];
     if(!s)return null;
-    return {scope:s.scope,location:s.locations.find(x=>x.id===prev?.location)?.id??s.locations[0]?.id??""};
+    return {scope:s.scope,location:s.locations.find(x=>x.id===(prev?.location??scanner?.location))?.id??s.locations[0]?.id??""};
    });
   }).catch(()=>{if(active){setAccess(null);setSelection(null);setLoaded(null);setError("No se pudo consultar el acceso al inventario.")}});
   return()=>{active=false};
- },[workspace,contextRetry]);
+ },[workspace,contextRetry,scanner]);
  const key=selection?selection.scope+":"+selection.location+":"+refresh:"";
  useEffect(()=>{
   let active=true;setError(null);
@@ -102,7 +102,7 @@ function InventoryWorkspaceBody({organizationId,rpc}:Props){
    {panel==="transfers"||panel==="counts"?<InventoryFlowPanel rpc={rpc} organizationId={organizationId} scope={snapshot.scope.scope} location={snapshot.location} locations={snapshot.scope.locations} kind={panel} onBusy={setSubmitting}/>:null}
    {panel==="people"&&snapshot.scope.scope==="assets"?<InventoryPeoplePanel key={snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id}/>:null}
    {panel==="labels"?<InventoryLabels key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope}/>:null}
-   {panel==="scan"?<InventoryScanner organizationId={organizationId} allowAsset={snapshot.scope.scope==="assets"} onAsset={id=>{setPanel("register");setOpenAsset(id)}} onSearch={term=>{setScanSearch(term);setPanel("register")}}/>:null}
+   {panel==="scan"?<InventoryScanner organizationId={organizationId} allowAsset={snapshot.scope.scope==="assets"} cameraHref={"/inventario?"+new URLSearchParams({empresa:organizationId,escanear:"1",alcance:snapshot.scope.scope,ubicacion:snapshot.location.id}).toString()} onAsset={id=>{setPanel("register");setOpenAsset(id)}} onSearch={term=>{setScanSearch(term);setPanel("register")}}/>:null}
    {panel==="purchasing"?<InventoryPurchasing key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} scope={snapshot.scope.scope} location={snapshot.location} products={snapshot.products} suppliers={snapshot.choices.supplier??[]} canSetup={snapshot.scope.can_setup} onBusy={setSubmitting}/>:null}
    {panel==="followup"?<InventoryFollowUp key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope} onBusy={setSubmitting} onOpenAsset={snapshot.scope.scope==="assets"?id=>{setPanel("register");setOpenAsset(id)}:undefined}/>:null}
    {panel==="intelligence"?<><InventoryIntelligencePanel model={snapshot.intelligence}/><InventoryReplenishment key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope}/></>:null}
