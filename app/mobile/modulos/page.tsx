@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {accountNavigation} from "../../../lib/organization-server";
 import {readPocketWorkforceAccess} from "../../../lib/pocket/workforce-access";
 import {mobileToolboxPaused} from "../../../lib/mobile-release";
-import {getServerUser} from "../../../lib/supabase-server";
+import {createServerSupabase,getServerUser} from "../../../lib/supabase-server";
 import PocketModules from "../pocket-modules";
 import s from "../mobile-workday.module.css";
 import "../mobile.css";
@@ -18,7 +18,13 @@ export default async function PocketModulos(){
  const account=await accountNavigation();
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
- const {paidTimeTracking,canViewTimeTracking,canEditTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,teamRole}=await readPocketWorkforceAccess(organizationId);
+ const [workforce,inventoryAssets]=await Promise.all([
+  readPocketWorkforceAccess(organizationId),
+  organizationId?createServerSupabase().then(async supabase=>{
+   const {data}=await supabase.rpc("inventory_module_access",{p_org:organizationId,p_scope:"assets"});
+   return data===true;
+  }):false,
+ ]);
  return <main className="wrap mobile-lab-page">
   <div className={s.workday}>
    <header className={s.heading}>
@@ -28,7 +34,7 @@ export default async function PocketModulos(){
     <p>Encuentra las herramientas que necesitas. Los accesos empresariales respetan el plan, tu organización y tus permisos.</p>
    </header>
    <section className={s.modulesSection} aria-label="Explorar módulos de Garciloga">
-    <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} canEditTimeTracking={canEditTimeTracking} teamRole={teamRole} searchable/>
+    <PocketModules organizationId={organizationId} {...workforce} inventoryAssets={inventoryAssets} searchable/>
    </section>
   </div>
  </main>;
