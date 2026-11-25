@@ -736,6 +736,14 @@
     {
       "question": "¿Dónde firmo la responsiva de mi equipo?",
       "guide": "mis-activos"
+    },
+    {
+      "question": "¿Cómo imprimo etiquetas QR para los equipos?",
+      "guide": "etiquetas-qr-y-escaneo"
+    },
+    {
+      "question": "¿Cómo escaneo un equipo con el celular?",
+      "guide": "etiquetas-qr-y-escaneo"
     }
   ],
   "mustAbstain": [

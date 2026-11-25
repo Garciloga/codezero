@@ -1,6 +1,6 @@
 # Inventory 360° — informe de avance para verificación
 
-Fecha de corte: 2026-11-25. Rama: `nara/inventory-360-design` (PR #778), espejo en `claude/inventory-360-completion-das5ri`.
+Fecha de corte: 2026-11-25 (actualizado con Bloque 7). Rama: `nara/inventory-360-design` (PR #778), espejo en `claude/inventory-360-completion-das5ri`.
 Estado: **no certificado**. Sin merge, sin despliegue, sin SQL en producción, sin cambios en Stripe.
 
 ## Estado de la rama
@@ -15,6 +15,7 @@ Estado: **no certificado**. Sin merge, sin despliegue, sin SQL en producción, s
 | 5. Lotes y unidades | `bc5a5b8` | Productos con lotes en «Registrar movimiento», sugerencia FEFO, bloqueo de lote caducado y de sobregiro, alta de lote en línea, conversión decimal exacta. |
 | 3. Interfaces operativas | `71db25d` | «Ficha del activo» (accesorios, historial inmutable, costo solo con permiso); «Seguimiento»: mantenimiento, préstamos vencidos, garantías, bajas (el solicitante no aprueba), reservas. |
 | 4. Compras | `7b93e73` | Órdenes con 1–50 partidas, borrador editable, revisión, autorización por otra persona, recepción parcial por partida con lote, historial, condiciones de proveedor (mínimo, empaque, entrega). Sin envío a proveedores ni pagos. |
+| 7. QR y escaneo | ver último commit | Codificador QR propio (sin servicios externos), etiquetas individuales e impresión masiva, QR en la ficha, escaneo con cámara (BarcodeDetector) o lector/teclado, búsqueda por serie y código de barras; la etiqueta no da permisos y se rechaza la de otra organización. |
 | 6. Responsivas | `ca9f67e`, `5e69242` | PDF propio (entrega, préstamo, devolución, daños, baja) guardado en el archivero privado; solicitud de firma con el módulo existente de Documentos y Firmas; nunca se declara firmado sin confirmación; «Mis responsivas» para el empleado. |
 
 ## Candidatos SQL nuevos (instalados solo en QA `lfbviwinvgcydgcpfezp`)
@@ -34,6 +35,8 @@ Orden completo en `docs/inventory/integration-release-gate.md`. Siguen siendo ca
 | Pruebas de guías de Nara | Sin regresiones; las 3 fallas que quedan ya existen en `main` (turnos rotativos y Time Off) |
 | SQL QA autorización (`qa-authorization-dashboard-checks.sql`) | PASS 11/11 |
 | SQL QA bajas (`qa-retirement-rpc-checks.sql`) | PASS 12/12 |
+| QR: decodificación con OpenCV (1–213 caracteres, versiones 1–10, 8 máscaras) y QR renderizado en Chromium | PASS (60/60 aleatorios; etiqueta real decodificada exacta) |
+| Escaneo con cámara en dispositivo real | **NOT RUN** (iOS Safari no tiene BarcodeDetector: usa el campo manual) |
 | Navegador con usuarios autenticados por perfil | **NOT RUN** |
 | Generación de responsiva con subida real a Storage y firma real | **NOT RUN** |
 | Concurrencia E2E y pruebas móviles | **NOT RUN** |
@@ -42,11 +45,10 @@ Orden completo en `docs/inventory/integration-release-gate.md`. Siguen siendo ca
 `inventario-360`, `inventario-seguimiento-de-activos`, `compras-de-inventario` (administración) y `mis-activos` (empleado). Ruta `inventario` registrada en `docs/nara/usage-guide-routes.json`; preguntas en `docs/nara/usage-guide-questions.json`.
 
 ## Pendiente
-- Bloque 7: QR, etiquetas, impresión masiva y escaneo.
 - Bloque 8: «Mis activos» en Pocket, Onboarding y Offboarding.
 - Bloques 9 y 10: mejoras de Nara Intelligence y de Ajustes/permisos.
 - Migraciones versionadas de los 26 candidatos y reproducción en QA limpio.
 - Pruebas en navegador con propietario, administrador, responsable de almacén, operador, empleado, usuario sin licencia y usuario de otra organización.
 - Limitación conocida: «Compras» lista solo órdenes abiertas.
 
-Avance estimado: ~70 %.
+Avance estimado: ~76 %.

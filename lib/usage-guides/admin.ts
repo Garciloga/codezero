@@ -232,4 +232,15 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Dónde configuro la cantidad mínima y el tamaño de empaque de un proveedor?',a:'En «Compras» abre «Condiciones del proveedor», elige producto y proveedor, escribe código del proveedor, tamaño de empaque, cantidad mínima de pedido y tiempo de entrega, y pulsa «Guardar condiciones». Requiere permiso de configuración.'}
   ],
   sections:[{heading:'Ciclo de compra',steps:['«Nueva orden» y «Guardar borrador».','«Enviar a revisión».','Otra persona pulsa «Autorizar orden».','«Registrar recepción» por cada entrega, parcial o completa.'],paragraphs:['La pestaña «Compras» aparece solo si tu permiso en la ubicación incluye ver costos.']}]},
+ {slug:'etiquetas-qr-y-escaneo',audience:'administrador',title:'Cómo imprimir etiquetas QR y escanear equipos o productos',
+  summary:'Genera etiquetas QR para activos y productos, imprímelas en lote y encuentra registros escaneando con la cámara o un lector.',
+  keywords:['etiqueta qr','código qr','imprimir etiquetas','escanear','código de barras','lector de código','número de serie','escanear equipo'],
+  faqs:[
+   {q:'¿Cómo imprimo etiquetas QR para mis equipos?',a:'En Inventory 360° abre «Etiquetas», marca los registros o usa «Seleccionar todos» y pulsa «Imprimir etiquetas». Se abre una hoja lista para imprimir. El QR se genera en tu dispositivo, sin servicios externos.'},
+   {q:'¿Qué información guarda el QR de un equipo?',a:'Solo un identificador de Garciloga. No incluye nombres, datos personales ni costos, y no da acceso a nadie que no haya iniciado sesión con permiso para esa ubicación.'},
+   {q:'¿Cómo escaneo un equipo con el celular?',a:'Abre «Escanear» y pulsa «Usar cámara». Al leer la etiqueta se abre la ficha del equipo si tienes permiso. Si tu navegador no permite usar la cámara, escribe el código y pulsa «Buscar código».'},
+   {q:'¿Puedo buscar un producto por su código de barras o un equipo por su número de serie?',a:'Sí. En «Escanear» lee el código de barras o escribe el número de serie y pulsa «Buscar código». Se abre la lista de la ubicación filtrada por ese código. También funciona con un lector de códigos conectado.'},
+   {q:'¿Por qué al escanear una etiqueta dice que pertenece a otra organización?',a:'Cada etiqueta solo se reconoce dentro de la empresa que la creó. Escanear una etiqueta ajena no muestra información.'}
+  ],
+  sections:[{heading:'Etiquetar y escanear',steps:['Abre «Etiquetas», selecciona los registros y pulsa «Imprimir etiquetas».','Pega cada etiqueta en su equipo.','Para encontrarlo después, abre «Escanear» y pulsa «Usar cámara».']}]},
 ];
