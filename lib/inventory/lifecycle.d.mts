@@ -5,4 +5,6 @@ export type QueueKind="maintenance"|"loans"|"reservations"|"warranties"|"retirem
 export const MAINTENANCE:readonly string[];export const OUTCOME_CONDITIONS:readonly string[];export const DISPOSITIONS:readonly string[];
 export function buildLifecycleCommand(kind:LifecycleKind,input:Record<string,unknown>):LifecycleCommand;
 export function submitLifecycle(rpc:Rpc,org:string,command:LifecycleCommand,requestId:string):Promise<{ok:true;eventId:string;referenceId:string|null}|{ok:false;message:string}>;
-export function readQueue(rpc:Rpc,org:string,location:string,scope:"assets"|"operations",kind:QueueKind,after?:string|null):Promise<{items:(Record<string,unknown>&{id:string})[];nextCursor:string|null}>;
+type Incident = {id:string;asset_name:string;asset_tag:string;kind:string;status:string;created_at:string;resolution:string|null};
+export function readIncidents(rpc:Rpc,org:string,location:string|null,after?:string|null,search?:string):Promise<{items:Incident[];nextCursor:string|null}>;
+export function readQueue(rpc:Rpc,org:string,location:string,scope:"assets"|"operations",kind:QueueKind,after?:string|null,search?:string):Promise<{items:(Record<string,unknown>&{id:string})[];nextCursor:string|null}>;
