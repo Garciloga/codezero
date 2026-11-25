@@ -64,6 +64,10 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      { source: "/inventario", headers: [
+        ...privateHeaders,
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+      ] },
       // Talent uses same-origin POST forms followed by a 303 to the hosted Stripe UI.
       // Override only these billing paths; keep the global form-action restricted to self.
       ...["/talent/planes", "/api/talent/billing/checkout"].map(source => ({ source, headers: [{

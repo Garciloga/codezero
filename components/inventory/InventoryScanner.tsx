@@ -6,7 +6,8 @@ type DetectorCtor={
  new(options:{formats:string[]}):Detector;
  getSupportedFormats?:()=>Promise<string[]>;
 };
-export function InventoryScanner({organizationId,allowAsset=true,onAsset,onSearch}:{organizationId:string;allowAsset?:boolean;onAsset:(id:string)=>void;onSearch:(term:string)=>void}){
+type CameraPolicy={allowsFeature:(feature:string)=>boolean};
+export function InventoryScanner({organizationId,allowAsset=true,cameraHref,onAsset,onSearch}:{organizationId:string;allowAsset?:boolean;cameraHref:string;onAsset:(id:string)=>void;onSearch:(term:string)=>void}){
  const video=useRef<HTMLVideoElement|null>(null);const stream=useRef<MediaStream|null>(null);
  const [active,setActive]=useState(false);const [starting,setStarting]=useState(false);
  const [supported,setSupported]=useState(false);
@@ -33,6 +34,12 @@ export function InventoryScanner({organizationId,allowAsset=true,onAsset,onSearc
   else onSearch(result.term);
  }
  async function start(){
+  const {permissionsPolicy,featurePolicy}=document as Document & {permissionsPolicy?:CameraPolicy;featurePolicy?:CameraPolicy};
+  if((permissionsPolicy??featurePolicy)?.allowsFeature("camera")===false){
+   if(!new URLSearchParams(window.location.search).has("escanear"))window.location.assign(cameraHref);
+   else setMessage("La cámara está bloqueada en este dispositivo. Puedes escribir el código.");
+   return;
+  }
   const current=++generation.current;
   setStarting(true);setMessage(null);
   try{
