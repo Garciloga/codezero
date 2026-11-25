@@ -16,7 +16,7 @@ begin
  perform public.inventory_submit(o,gen_random_uuid(),'attach',jsonb_build_object('parent_id',lap,'child_id',ch,'reason','QA'));
  
  snapshot:=public.inventory_group_snapshot(o,a,lap);
- if jsonb_array_length(snapshot)<>2 or not exists(select 1 from jsonb_array_elements(snapshot) x where x->>'id'=ch::text and x->>'parent_id'=lap::text and x->>'version'='1') then raise exception 'snapshot incorrect %',snapshot;end if;n:=n+1;
+ if jsonb_array_length(snapshot)<>2 or not exists(select 1 from jsonb_array_elements(snapshot) as reviewed(item) where item->>'id'=ch::text and item->>'parent_id'=lap::text and item->>'version'='1') then raise exception 'snapshot incorrect %',snapshot;end if;n:=n+1;
  cmd:=jsonb_build_object('asset_id',lap,'location_id',a,'custodian_id',e,'expected_version',1,'reason','QA group');
  begin perform public.inventory_group_custody(o,req,'assign',cmd);raise exception 'missing snapshot accepted';exception when invalid_parameter_value then n:=n+1;end;
  perform public.inventory_submit(o,gen_random_uuid(),'assign',jsonb_build_object('asset_id',ch,'location_id',a,'custodian_id',e,'expected_version',1,'reason','QA independent charger'));
