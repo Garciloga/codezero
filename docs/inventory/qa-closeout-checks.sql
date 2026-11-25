@@ -6,6 +6,7 @@ declare
  u uuid := gen_random_uuid(); employee uuid := gen_random_uuid(); outsider uuid := gen_random_uuid();
  br uuid := gen_random_uuid(); loc uuid := gen_random_uuid(); cat uuid := gen_random_uuid();
  prod_cat uuid := gen_random_uuid(); prod uuid := gen_random_uuid(); supplier uuid := gen_random_uuid();
+ lot_product uuid := gen_random_uuid(); lot_id uuid;
  order_id uuid; request_id uuid := gen_random_uuid(); fields jsonb; result jsonb; history jsonb;
 begin
  insert into auth.users(id,email) values (u,u||'@example.invalid'),(employee,employee||'@example.invalid'),
@@ -83,10 +84,31 @@ begin
  perform set_config('request.jwt.claim.sub',outsider::text,true);
  if public.inventory_module_access(o,'operations') is distinct from false then raise exception 'outsider access'; end if;
  begin
+   perform public.inventory_evidence_access(o,a,'list');
+   raise exception 'outsider read evidence';
+ exception when insufficient_privilege then null;
+ end;
+ begin
    perform public.inventory_movement_history(o,loc,'operations',prod);
    raise exception 'outsider read history';
  exception when insufficient_privilege then null;
  end;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ if public.inventory_evidence_access(o,a,'upload')->>'allowed'<>'true'
+    or public.inventory_evidence_access(o,a,'list')<>'[]'::jsonb then
+   raise exception 'authorized evidence list or upload';
+ end if;
+ execute 'reset role';
+ if not exists(select 1 from storage.buckets where id='inventory-asset-evidence' and public=false)
+    or has_table_privilege('authenticated','public.inventory_asset_evidence','SELECT, INSERT, UPDATE, DELETE') then
+   raise exception 'private evidence boundary';
+ end if;
+ insert into public.inventory_products(organization_id,id,scope,sku,name,category_id,unit,tracks_lots)
+   values(o,lot_product,'operations','LOT-P','Stock con lotes',prod_cat,'unit',true);
+ execute 'set local role authenticated';
+ lot_id := (public.inventory_lot_create(o,gen_random_uuid(),loc,jsonb_build_object('product_id',lot_product,'lot_code','Cierre-2026'))->>'lot_id')::uuid;
+ if public.inventory_lot_search(o,loc,'operations',lot_product,100,'CIERRE')->0->>'id'<>lot_id::text
+    or public.inventory_lot_search(o,loc,'operations',lot_product,100,'NO MATCH')<>'[]'::jsonb then raise exception 'lot search'; end if;
  raise notice 'PASS group atomicity and retry, warranty thresholds, purchase history, stock history, seat and tenant boundaries';
 end $$;
 
