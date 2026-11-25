@@ -1,60 +1,101 @@
-# Inventory 360° — informe de avance para verificación
+# Inventory 360° — estado de cierre y certificación
 
-Fecha de corte: 2026-11-25 (actualizado con Bloques 7 a 10). Rama: `nara/inventory-360-design` (PR #778), espejo en `claude/inventory-360-completion-das5ri`.
-Estado: **no certificado**. Sin merge, sin despliegue, sin SQL en producción, sin cambios en Stripe.
+**Corte 2026-11-25. Certificación pendiente.** PR [#778](https://github.com/Garciloga/codezero/pull/778), rama `nara/inventory-360-design`. Punto de partida `d1b8fd51db7b34670cddfc9e1fd74f4f7a158e6e` (122 commits, 167 archivos). Línea base de `main` `480e78aa582d26eb829458fc0c7308e84423ac3b`. Los cambios se prepararon sin merge, despliegue, SQL de producción, cambios en Stripe Live ni contratación de servicios.
 
-## Estado de la rama
-- 114 commits por delante de `main`, 134 archivos (5 923 inserciones). `main` reconciliado sin conflictos (merge `b8584d0`).
-- Dependencias: `npm ci` funciona; el bloqueo de DNS/npm que tuvo Nara quedó resuelto.
+**Cobertura funcional local 78,3 % (18 de 23 circuitos con evidencia de pruebas). Certificación autenticada 0 % (0 de 23 circuitos completos en QA con usuarios reales).** Los porcentajes miden las filas de la matriz, no el volumen de código ni el porcentaje histórico estimado. Los checks SQL de QA con identidades simuladas se contabilizan por separado.
 
-## Bloques completados en esta etapa
-| Bloque | Commit | Qué incluye |
+## Estado de los 14 bloques
+
+| Bloque | Estado de este corte | Evidencia o condición pendiente |
 |---|---|---|
-| 1. Auditoría y compilación | `5a5cd02` | `npm ci`, typecheck y `next build` en PASS; esquema QA verificado (28 tablas con RLS, RPC instaladas). |
-| 2. Integración con Garciloga | `5a5cd02` | Rutas `/inventario` y `/inventario/mis-activos`; menú lateral (empresa, equipo, personal) visible solo con `inventory_assets` / `inventory_operations`; sesión del navegador, nunca service role; cada RPC vuelve a validar membresía, licencia, asiento y ubicación. |
-| 5. Lotes y unidades | `bc5a5b8` | Productos con lotes en «Registrar movimiento», sugerencia FEFO, bloqueo de lote caducado y de sobregiro, alta de lote en línea, conversión decimal exacta. |
-| 3. Interfaces operativas | `71db25d` | «Ficha del activo» (accesorios, historial inmutable, costo solo con permiso); «Seguimiento»: mantenimiento, préstamos vencidos, garantías, bajas (el solicitante no aprueba), reservas. |
-| 4. Compras | `7b93e73` | Órdenes con 1–50 partidas, borrador editable, revisión, autorización por otra persona, recepción parcial por partida con lote, historial, condiciones de proveedor (mínimo, empaque, entrega). Sin envío a proveedores ni pagos. |
-| 7. QR y escaneo | `7c6d322` | Codificador QR propio (sin servicios externos), etiquetas individuales e impresión masiva, QR en la ficha, escaneo con cámara (BarcodeDetector) o lector/teclado, búsqueda por serie y código de barras; la etiqueta no da permisos y se rechaza la de otra organización. |
-| 8. Pocket, Onboarding y Offboarding | `4fb9b8b`, `fa24100` | «Mis activos» en «Mi trabajo» (Pocket) y en el menú Clásico; «Reportar incidencia» solo sobre equipo propio, sin poder cambiar la custodia; panel «Personas» (Incorporación/Salida) con checklist de equipo, accesorios y responsivas; recuadro «Equipo pendiente de devolución» en el checklist de salida existente; «Incidencias» en Seguimiento. No bloquea salidas ni genera descuentos. |
-| 9. Nara Inventory Intelligence | `745fbd3`, `fce6010` | «Abastecimiento inteligente»: demanda real 30/90 días, tendencia, cobertura vs. tiempo de entrega, punto de reorden con stock de seguridad, inventario en tránsito y órdenes pendientes, redondeo a mínimo y empaque, transferencia antes de compra (solo ubicaciones visibles), exceso, baja rotación, garantías por vencer, transferencias pendientes, diferencias de conteo e inconsistencias del ledger; rankings agrupados por unidad; «Ver cálculo» explica la fórmula. Solo lectura. |
-| 10. Ajustes y permisos | `e729d2f` y último commit | «Administración» dentro de Ajustes: «Permisos vigentes» por ubicación (consultar antes de modificar, edición por casilla), «Responsables y ubicación» (responsable/suplente distintos, contacto, desactivar solo sin existencias/equipos/sububicaciones/transferencias), «Políticas de reposición», «Alertas y parámetros» (días de aviso de caducidad usados por Nara Intelligence) e «Historial de cambios» inmutable por trigger con antes/después. Sin escalamiento: no se otorgan permisos a owner/admin ni sin asiento. |
-| 6. Responsivas | `ca9f67e`, `5e69242` | PDF propio (entrega, préstamo, devolución, daños, baja) guardado en el archivero privado; solicitud de firma con el módulo existente de Documentos y Firmas; nunca se declara firmado sin confirmación; «Mis responsivas» para el empleado. |
+| 1. Auditoría y compilación | Verificación parcial | Instalación limpia y suites dirigidas ejecutadas. Ver tabla de pruebas. |
+| 2. Integración con Garciloga | Implementada | Inventario, Mis activos, Clásico, Pocket y catálogo modular en código. El acceso de Inventory comprueba membresía, licencia y asiento, con la excepción de propietario interno. E2E pendiente. |
+| 3. Interfaces operativas | Implementadas en alcance base | Altas, ficha, historial paginado de existencias y custodia, vínculo y custodia de equipo con accesorios. |
+| 4. Compras | Validación SQL | Partidas múltiples, recepciones parciales e historial paginado de recibidas y canceladas. |
+| 5. Lotes y unidades | Validación SQL | Registro de lote, conversiones, FEFO y búsqueda por código. Selectores en movimientos, reservas, compras, transferencias y auditorías. |
+| 6. Responsivas | Validación parcial | Generación local y contratos de datos verificados. Subida y firma reales pendientes. |
+| 7. QR, etiquetas y escaneo | Validación parcial | Alternativa manual en Chromium. Cámara e impresión física pendientes. |
+| 8. Pocket, Onboarding y Offboarding | Implementado en código | Checklist de incorporación bajo la bandera existente y checklist de salida integrado. Recorridos autenticados en dispositivos pendientes. |
+| 9. Nara Inventory Intelligence | Validación SQL | Recomendaciones determinísticas, alertas configurables de garantía y aviso de mantenimiento en Seguimiento. |
+| 10. Ajustes y permisos | Validación SQL | Configuración, vigencia de permisos, ámbitos y alertas. |
+| 11. UX/UI | Validación parcial | Emerald claro/oscuro, foco, formularios, navegación y tablas con CSS propio. Pruebas dirigidas en escritorio, tablet y móvil emulados. La revisión autenticada de todas las pantallas, Android nativo y hardware está pendiente. |
+| 12. Guías y conocimiento | Guías de Inventory validadas | Guías públicas genéricas, preguntas y manifiesto. Cobertura dirigida de Inventory correcta. Fallas generales de Nara en la tabla de pruebas. |
+| 13. Seguridad y migraciones | Validación parcial | 29 candidatos versionados, 8 migraciones incrementales, replay de PostgreSQL local y comparación estructural con QA. Falta réplica Supabase QA del esquema completo y certificar los cambios nuevos con Auth y Storage reales. |
+| 14. Certificación funcional | Pendiente | El resultado de cada circuito figura abajo. Falta certificar usuarios reales, responsivas, cámara física y todos los recorridos completos. |
 
-## Candidatos SQL nuevos (instalados solo en QA `lfbviwinvgcydgcpfezp`)
-24. `qa-lot-rpc.sql` — checks 11/11 PASS
-25. `qa-purchase-multiline-rpc.sql` — checks 15/15 PASS
-26. `qa-asset-document-rpc.sql` — checks 12/12 PASS
-27. `qa-employee-assets-rpc.sql` — checks 12/12 PASS
-28. `qa-replenishment-rpc.sql` — checks 10/10 PASS
-29. `qa-settings-rpc.sql` — checks 11/11 PASS
+Cambios de código en `b6ad4b11` y `ff992322`. Las entradas `inventory_assets` e `inventory_operations` del catálogo persistente se prepararon desactivadas y el catálogo de aplicación las declara sin precio ni checkout.
 
-Orden completo en `docs/inventory/integration-release-gate.md`. Siguen siendo candidatos: falta convertirlos en migraciones versionadas y reproducirlos en una base QA limpia.
+## Pruebas ejecutadas
 
-## Pruebas (resultados reales)
-| Prueba | Resultado |
+| Prueba | Resultado | Alcance |
+|---|---|---|
+| `npm ci` | PASS | Rama y `main`, con caché local en directorio temporal. |
+| `npm run typecheck`, `npm run lint` | Ejecución inicial FAIL | Límite de heap de Node. En este repositorio lint ejecuta typecheck. |
+| `node --test tests/inventory-*.test.mjs` | PASS 23/23 | Suites de Inventory. |
+| Integración dirigida | PASS 4/4 | Catálogo comercial, documentos de empleado, firmas y offboarding. |
+| `node --test tests/nara-usage-guides.test.mjs tests/nara-usage-guides-questions.test.mjs tests/nara-guide-coverage.test.mjs` | FAIL global | Cobertura de rutas pasó. Se reprodujeron duplicados previos en el corpus y respuestas faltantes de turnos rotativos y Time Off. |
+| Preguntas de Inventory con el motor local de Nara | PASS | Consulta dirigida de los casos del corpus, con verificación de fuente y `grounded_excerpt`. |
+| `npm test` en rama y `main` | Comparación en curso | Se inició el runner real en dos checkouts. El conteo anterior de 64 fallas requiere contraste con el resumen final de ambos. |
+| `npm run build` | FAIL en prebuild | Se detuvo en `qa-prisma-cs-am-showcase.test.mjs`. La misma suite falló al ejecutarla en `main`. |
+| `next build` | Ejecución inicial FAIL | Se generaron las secciones de localización con el paso del repositorio. Turbopack compiló. TypeScript agotó el heap de la ejecución inicial. |
+| Replay limpio PostgreSQL 17.12 | PASS 37/37 migraciones y 30/30 scripts | Base local desechable, con dependencias mínimas de Auth, catálogo, archivero y metadatos de Storage. |
+| Checks SQL de QA | PASS 3/3 | Autorización, contexto de trabajo y vínculo de documentos. Fixtures e identidades simuladas dentro de transacciones revertidas. |
+| Concurrencia PostgreSQL 17.12 | PASS 3/3 | Dos consumos simultáneos dejaron saldo 3, una sola asignación conjunta se confirmó y una solicitud idéntica concurrente produjo un solo movimiento. |
+| Chromium a 1440, 768 y 360 px | PASS 3/3 | Datos simulados. Activos, tabla de movimientos, foco por teclado, desbordamiento y búsqueda manual. |
+| E2E autenticadas en QA | NOT RUN | Sin sesiones de los siete perfiles ni entorno QA desechable completo con Auth, aplicación y Storage listos. |
+| Escaneo en Android físico y recorrido Pocket/Clásico autenticados | NOT RUN | Sin dispositivo físico ni sesiones reales de QA. |
+
+## Circuitos
+
+La columna local cubre pruebas de la lógica o el SQL del circuito. La certificación exige atravesar el flujo completo con el usuario y servicio reales.
+
+| Circuito | Local | Certificación QA | Evidencia local |
+|---|---|---|---|
+| Creación de una ubicación | PASS | NOT RUN | Setup SQL |
+| Registro de un activo | PASS | NOT RUN | RPC de catálogo y custodia |
+| Registro y vínculo de cargador | PASS | NOT RUN | Catálogo y vínculo SQL |
+| Asignación conjunta de equipo | PASS | NOT RUN | Transacción, validación, reintento y carrera local |
+| Generación de responsiva | PASS | NOT RUN | Formato y generación de PDF en las pruebas unitarias |
+| Subida real del PDF a Storage privado | NOT RUN | NOT RUN | Depende de Storage y aplicación autenticada |
+| Firma real de responsiva | NOT RUN | NOT RUN | Depende de sesión de firmante y del archivero real |
+| Consulta desde Pocket | NOT RUN | NOT RUN | Disponible en código, pendiente recorrido autenticado |
+| Préstamo y devolución | PASS | NOT RUN | Estado, fecha y devolución en SQL |
+| Mantenimiento | PASS | NOT RUN | Agenda y transición de estado SQL |
+| Garantía | PASS | NOT RUN | Fechas y umbrales de vencimiento SQL |
+| Baja autorizada | PASS | NOT RUN | Cambio con aprobación independiente |
+| Registro de mercancía | PASS | NOT RUN | Alta de catálogo SQL |
+| Creación de lotes | PASS | NOT RUN | Alta, existencia y caducidad en SQL |
+| Entradas y salidas | PASS | NOT RUN | Libro mayor, saldo y concurrencia SQL |
+| Reservas | PASS | NOT RUN | Reserva, surtido y liberación SQL |
+| Transferencias parciales | PASS | NOT RUN | Despacho, recepción parcial y saldo |
+| Orden con múltiples productos | PASS | NOT RUN | Checks de partidas y aprobación |
+| Recepciones parciales | PASS | NOT RUN | Diferencias y recepciones acumuladas |
+| Auditorías y conciliaciones | PASS | NOT RUN | Conteo, control de versión y segregación |
+| Recomendaciones de abastecimiento | PASS | NOT RUN | Fórmula, permisos y alertas SQL |
+| Onboarding y Offboarding | NOT RUN | NOT RUN | Checklists leídos en SQL. Recorrido de aplicación pendiente |
+| Escaneo QR en dispositivo compatible | NOT RUN | NOT RUN | Alternativa manual verificada en Chromium. Cámara física pendiente |
+
+Perfiles reales en QA, todos **NOT RUN**. Propietario, administrador, responsable de almacén, operador, empleado, usuario sin licencia y usuario de otra organización. Los checks con rol Postgres y reclamaciones simuladas dan evidencia de autorización SQL, pero no acreditan un inicio de sesión real.
+
+## Seguridad y esquema
+
+Se consultó QA `lfbviwinvgcydgcpfezp`. Coincidieron las columnas y sus valores predeterminados, 58 índices, 247 restricciones y RLS de las 32 tablas de Inventory frente al replay local. Los primeros 23 candidatos coinciden byte a byte con el historial de migraciones de QA. Los otros seis tienen 36 definiciones de función coincidentes en el catálogo de QA y carecen de entrada en ese historial. Las ocho migraciones incrementales de este cierre se probaron en PostgreSQL local.
+
+| Hallazgo del asesor de seguridad de QA | Resultado y alcance |
 |---|---|
-| `npx tsc --noEmit` | PASS |
-| `next build` | PASS |
-| `node --test tests/inventory-*.test.mjs` | PASS |
-| `npm test` completo | 64 fallas, **todas preexistentes en `main`**; 0 nuevas (comparado contra línea base de `origin/main`) |
-| Pruebas de guías de Nara | Sin regresiones; las 3 fallas que quedan ya existen en `main` (turnos rotativos y Time Off) |
-| SQL QA autorización (`qa-authorization-dashboard-checks.sql`) | PASS 11/11 |
-| SQL QA bajas (`qa-retirement-rpc-checks.sql`) | PASS 12/12 |
-| QR: decodificación con OpenCV (1–213 caracteres, versiones 1–10, 8 máscaras) y QR renderizado en Chromium | PASS (60/60 aleatorios; etiqueta real decodificada exacta) |
-| Escaneo con cámara en dispositivo real | **NOT RUN** (iOS Safari no tiene BarcodeDetector: usa el campo manual) |
-| Navegador con usuarios autenticados por perfil | **NOT RUN** |
-| Generación de responsiva con subida real a Storage y firma real | **NOT RUN** |
-| Concurrencia E2E y pruebas móviles | **NOT RUN** |
+| RLS sin política directa, 332 avisos INFO en todo QA | Los 32 de Inventory se verificaron individualmente. RLS habilitado, 0 políticas directas y sin privilegios de lectura o escritura de tabla para `anon` o `authenticated`. Se comprobó también la falta de privilegios de columna para `authenticated`. Los demás avisos pertenecen a otros módulos. [Regla 0008](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) |
+| `search_path` mutable, 1 WARN | Afecta `public.perf_required_level`. Las 84 entradas comprobadas de funciones de Inventory tenían `search_path` fijado cuando eran `SECURITY DEFINER`. [Regla 0011](https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable) |
+| `SECURITY DEFINER` ejecutable por anónimos, 4 WARN | `perf_external_invitation_preview`, `perf_external_submit`, `screening_candidate_consent` y `screening_consent_preview`. Las funciones de Inventory comprobadas carecen de ejecución para `anon`. [Regla 0028](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable) |
+| `SECURITY DEFINER` ejecutable por usuarios autenticados, 59 WARN | El resultado no incluyó RPC públicas de Inventory. Sus wrappers públicos comprobados eran `SECURITY INVOKER`; la autorización de negocio se evalúa en las funciones privadas. [Regla 0029](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) |
+| Protección de contraseñas filtradas desactivada, 1 WARN | Ajuste global de Auth de QA. Se documenta para revisión de la administración de la plataforma. [Protección de contraseñas](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) |
 
-## Guías de Nara (AGENTS.md)
-`inventario-360`, `inventario-seguimiento-de-activos`, `compras-de-inventario` (administración) y `mis-activos` (empleado). Ruta `inventario` registrada en `docs/nara/usage-guide-routes.json`; preguntas en `docs/nara/usage-guide-questions.json`.
+Los checks locales cubren aislamiento por organización, membresía, licencia, asiento, permisos por ubicación, costos, aprobación independiente, inmutabilidad, validación de entradas, idempotencia, caducidad de lotes y carreras contra el mismo saldo y activo. Se conservaron los controles de historial y la excepción de propietario en su organización interna. La carga de fotografías valida tamaño, firma de archivo y extensión, registra SHA-256 y publica una URL de descarga de 60 segundos tras comprobar acceso. Las facturas requieren permiso de costos. Falta comprobar bytes y políticas con el servicio Storage realmente configurado, además de revocación de permisos a través de la aplicación, firma real y roles E2E.
 
-## Pendiente
-- Onboarding de equipo (`/teams/.../onboarding`) está apagado en producción (GARCILOGA_TOOL_LABS); la incorporación se atiende desde «Personas» en Inventory 360°.
-- Parámetros de aviso de garantía y anticipación de mantenimiento: columnas creadas pero aún no conectadas a los cálculos (no se muestran en la UI).
-- Migraciones versionadas de los 29 candidatos y reproducción en QA limpio.
-- Pruebas en navegador con propietario, administrador, responsable de almacén, operador, empleado, usuario sin licencia y usuario de otra organización.
-- Limitación conocida: «Compras» lista solo órdenes abiertas.
+## Límites antes de la revisión independiente
 
-Avance estimado: ~90 % de funcionalidad; certificación pendiente de migraciones y pruebas E2E.
+- Hace falta una copia limpia de Supabase QA con el esquema base completo. PostgreSQL local reproduce el lote de Inventory desde dependencias mínimas y no incluye los servicios reales de Auth ni Storage.
+- La especificación original menciona importación CSV con simulación, exportación auditada, auditoría patrimonial avanzada, borradores sin conexión y kits/recetas. Esos frentes requieren alcance y evidencia propios. La comparación actual cubre los circuitos de esta entrega y no los acredita.
+- La devolución atómica conserva la condición registrada de cada accesorio. Puede registrarse un accesorio por separado cuando su condición o devolución difiere. Adjuntar evidencia, generar el PDF y firmar son pasos con confirmaciones distintas.
+- Las capturas de escritorio, tablet y móvil corresponden a la prueba local con datos simulados. El modo oscuro se verificó en el viewport móvil.
+
+El [orden exacto de migraciones y la reversión](integration-release-gate.md#orden-para-una-futura-instalación-autorizada) quedan preparados para revisión. **Producción y Stripe Live permanecieron intactos.**
