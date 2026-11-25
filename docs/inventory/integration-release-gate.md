@@ -55,7 +55,7 @@ The versioned files are the release input. The candidate files remain as the QA 
 
 1. Congelar el SHA que revisó Nara. Verificar que el destino autorizado sea `kwfzhpapvpdatdfwhouf` y reconciliar el inventario de objetos y su historial con el esquema base de Garciloga. Comprobar las dependencias `auth`, organizaciones, membresías, sucursales, licencias, asientos, archivero, firmas, catálogo comercial y Storage. Tomar una copia recuperable y ensayar su restauración en una instancia aislada.
 2. Ensayar el lote y la reversión sobre una copia limpia autorizada de **QA** con el esquema base completo, incluido Storage. Ejecutar los checks SQL y los circuitos autenticados de [progress-report.md](progress-report.md) con el mismo SHA.
-3. Tras la aprobación explícita, aplicar los pasos 1–43 en orden ascendente y luego el paso 45, que agrega consultas compatibles con el código anterior. El paso 44 se ejecuta después de sustituir la ruta anterior, según el punto siguiente. Ante objetos preexistentes, cotejar cada archivo con el historial y el esquema antes de ejecutar. En QA compartida, usar la conciliación documentada más abajo y conservar la definición final de reposición de 20261125033229. Mantener desactivada la aplicación masiva de migraciones.
+3. Tras la aprobación explícita, aplicar los pasos 1–43 en orden ascendente y luego los pasos 45 y 46, que agregan consultas compatibles con el código anterior. El paso 44 se ejecuta después de sustituir la ruta anterior, según el punto siguiente. Ante objetos preexistentes, cotejar cada archivo con el historial y el esquema antes de ejecutar. En QA compartida, usar la conciliación documentada más abajo y conservar la definición final de reposición de 20261125033229. Mantener desactivada la aplicación masiva de migraciones.
 4. Verificar esquema, grants, buckets privados y acceso. Mantener las entradas comerciales desactivadas. Publicar el SHA aprobado y verificar en el entorno autorizado que la ruta usa reserva, acreditación y finalización. Aplicar el paso 44 tras confirmar que ninguna instancia sirve la ruta anterior. Repetir las comprobaciones de firma y de revocación. En producción, usar exclusivamente registros autorizados existentes y comprobaciones no destructivas.
 
 | Orden | Candidato QA o cambio | Archivo |
@@ -105,6 +105,7 @@ The versioned files are the release input. The candidate files remain as the QA 
 | 43 | Independent audit: restrictive Storage boundary | [`20261125172510_inventory_360_audit_storage_boundary.sql`](../../supabase/migrations/20261125172510_inventory_360_audit_storage_boundary.sql) |
 | 44 | Revocación del vínculo legado y firma reservada al servidor | [`20261125195427_inventory_360_responsiva_disable_legacy_link.sql`](../../supabase/migrations/20261125195427_inventory_360_responsiva_disable_legacy_link.sql) |
 | 45 | Paginación de incidencias e historial de ajustes | [`20261125213602_inventory_360_incident_and_settings_pagination.sql`](../../supabase/migrations/20261125213602_inventory_360_incident_and_settings_pagination.sql) |
+| 46 | Cola de recepciones para operadores sin acceso a costos | [`20261125231400_inventory_360_receiving_without_costs.sql`](../../supabase/migrations/20261125231400_inventory_360_receiving_without_costs.sql) |
 
 ## Reversión
 
