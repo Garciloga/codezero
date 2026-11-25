@@ -760,6 +760,14 @@
     {
       "question": "¿Nara puede comprar mercancía automáticamente?",
       "guide": "nara-inventory-intelligence"
+    },
+    {
+      "question": "¿Cómo veo quién tiene permisos en un almacén?",
+      "guide": "ajustes-de-inventario"
+    },
+    {
+      "question": "¿Cómo cambio el responsable de un almacén?",
+      "guide": "ajustes-de-inventario"
     }
   ],
   "mustAbstain": [

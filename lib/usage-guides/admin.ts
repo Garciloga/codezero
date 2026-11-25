@@ -264,4 +264,15 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Qué significa «Posibles inconsistencias» o «Diferencias de conteo por aprobar»?',a:'Inconsistencia: el saldo no coincide con la suma de movimientos o la reserva supera lo físico. Diferencia de conteo: un conteo enviado que no coincide con el sistema y espera aprobación. Revísalo con un conteo; nada se corrige automáticamente.'}
   ],
   sections:[{heading:'Leer las recomendaciones',steps:['Abre «Nara Intelligence» en la ubicación activa.','Usa «Solo recomendaciones» o «Todos los productos».','Pulsa «Ver cálculo» para ver la fórmula y los datos.','Actúa desde «Transferencias» o «Compras» si procede.'],paragraphs:['Los productos más consumidos se agrupan por unidad de medida; no se comparan unidades distintas.']}]},
+ {slug:'ajustes-de-inventario',audience:'administrador',title:'Cómo configurar ubicaciones, responsables y permisos del inventario',
+  summary:'Crea y edita ubicaciones, asigna responsables y suplentes, revisa y cambia permisos por ubicación y consulta el historial de cambios.',
+  keywords:['ajustes de inventario','permisos de inventario','responsable de almacén','suplente','desactivar ubicación','historial de cambios inventario','política de reposición','permisos por ubicación'],
+  faqs:[
+   {q:'¿Cómo veo quién tiene permisos en una ubicación antes de cambiarlos?',a:'En «Ajustes de inventario» › «Administración» abre «Permisos vigentes» y elige la ubicación. Verás a cada persona con Consultar, Operar, Aprobar y Ver costos. Propietario y administración tienen acceso completo por su rol y no se modifican ahí.'},
+   {q:'¿Cómo cambio el responsable o el suplente de un almacén?',a:'En «Responsables y ubicación» elige la ubicación, selecciona responsable y suplente y pulsa «Guardar ubicación». El suplente debe ser una persona distinta del responsable.'},
+   {q:'¿Puedo desactivar una ubicación?',a:'Sí, con «Desactivar ubicación», siempre que no tenga existencias, equipos, sububicaciones ni transferencias abiertas. Si las tiene, el sistema lo rechaza y explica el motivo.'},
+   {q:'¿Dónde veo quién cambió un permiso o una política?',a:'En «Historial de cambios» aparece cada alta, cambio o eliminación de permisos, ubicaciones, políticas de reposición y parámetros, con la persona, la fecha y los valores anteriores y nuevos. El historial no se puede editar.'},
+   {q:'¿Cómo configuro con cuántos días se avisa la caducidad de un lote?',a:'En «Alertas y parámetros» escribe los días de aviso de caducidad y pulsa «Guardar parámetros». Nara Intelligence usará ese valor en la empresa.'}
+  ],
+  sections:[{heading:'Configurar',steps:['Abre «Ajustes de inventario».','Crea ubicaciones, categorías, permisos o reposición con el formulario superior.','En «Administración» revisa «Permisos vigentes», «Responsables y ubicación», «Políticas de reposición» e «Historial de cambios».'],paragraphs:['Solo propietario y administración con licencia del módulo configuran. Los permisos solo se otorgan a personas con asiento y nunca a otra persona administradora.']}]},
 ];
