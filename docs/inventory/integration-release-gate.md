@@ -55,7 +55,7 @@ The versioned files are the release input. The candidate files remain as the QA 
 
 1. Congelar el SHA que revisó Nara. Verificar que el destino autorizado sea `kwfzhpapvpdatdfwhouf` y reconciliar el inventario de objetos y su historial con el esquema base de Garciloga. Comprobar las dependencias `auth`, organizaciones, membresías, sucursales, licencias, asientos, archivero, firmas, catálogo comercial y Storage. Tomar una copia recuperable y ensayar su restauración en una instancia aislada.
 2. Ensayar el lote y la reversión sobre una copia limpia autorizada de **QA** con el esquema base completo, incluido Storage. Ejecutar los checks SQL y los circuitos autenticados de [progress-report.md](progress-report.md) con el mismo SHA.
-3. Tras la aprobación explícita, aplicar los pasos 1–43 en orden ascendente y luego los pasos 45 y 46, que agregan consultas compatibles con el código anterior. El paso 44 se ejecuta después de sustituir la ruta anterior, según el punto siguiente. Ante objetos preexistentes, cotejar cada archivo con el historial y el esquema antes de ejecutar. En QA compartida, usar la conciliación documentada más abajo y conservar la definición final de reposición de 20261125033229. Mantener desactivada la aplicación masiva de migraciones.
+3. Tras la aprobación explícita, aplicar los pasos 1–43 en orden ascendente y luego los pasos 45–47, que agregan consultas y corrigen el cierre de mantenimiento compatible con el código anterior. El paso 44 se ejecuta después de sustituir la ruta anterior, según el punto siguiente. Ante objetos preexistentes, cotejar cada archivo con el historial y el esquema antes de ejecutar. En QA compartida, usar la conciliación documentada más abajo y conservar la definición final de reposición de 20261125033229. Mantener desactivada la aplicación masiva de migraciones.
 4. Verificar esquema, grants, buckets privados y acceso. Mantener las entradas comerciales desactivadas. Publicar el SHA aprobado y verificar en el entorno autorizado que la ruta usa reserva, acreditación y finalización. Aplicar el paso 44 tras confirmar que ninguna instancia sirve la ruta anterior. Repetir las comprobaciones de firma y de revocación. En producción, usar exclusivamente registros autorizados existentes y comprobaciones no destructivas.
 
 | Orden | Candidato QA o cambio | Archivo |
@@ -106,13 +106,15 @@ The versioned files are the release input. The candidate files remain as the QA 
 | 44 | Revocación del vínculo legado y firma reservada al servidor | [`20261125195427_inventory_360_responsiva_disable_legacy_link.sql`](../../supabase/migrations/20261125195427_inventory_360_responsiva_disable_legacy_link.sql) |
 | 45 | Paginación de incidencias e historial de ajustes | [`20261125213602_inventory_360_incident_and_settings_pagination.sql`](../../supabase/migrations/20261125213602_inventory_360_incident_and_settings_pagination.sql) |
 | 46 | Cola de recepciones para operadores sin acceso a costos | [`20261125231400_inventory_360_receiving_without_costs.sql`](../../supabase/migrations/20261125231400_inventory_360_receiving_without_costs.sql) |
+| 47 | Registro de la hora real al finalizar mantenimiento anticipado | [`20261125232100_inventory_360_early_maintenance_completion.sql`](../../supabase/migrations/20261125232100_inventory_360_early_maintenance_completion.sql) |
 
 ## Reversión
 
 1. Si falla una migración, preservar los logs y abortar su transacción. Verificar que la versión fallida quedó sin aplicar y cotejar las versiones anteriores antes de reintentar.
 2. Si el despliegue de la aplicación falla tras una instalación válida, revertir la aplicación al último SHA operativo. Conservar las tablas, los movimientos, los documentos y las evidencias privadas. Si ya se ejecutó el paso 44, usar un SHA que conserve la ruta de reserva y finalización. Cuando el único SHA de respaldo todavía llama al vínculo legado, mantener indisponible esa operación hasta corregirlo y conservar restringido el RPC. No se requiere deshacer escrituras válidas.
 3. Si una RPC modificada debe revertirse, restaurar su definición y sus permisos desde el archivo de migración anterior, mediante una migración correctiva aprobada. Para un problema en evidencia, volver a la aplicación anterior y retirar el acceso al endpoint afectado. Conservar el bucket privado y reconciliar los objetos huérfanos mediante un procedimiento aprobado y verificable.
-4. Evitar borrados masivos, cambios ficticios de historial y restauraciones in situ. Si fuera indispensable recuperar datos, validar la copia primero en otro entorno y conciliar las escrituras posteriores en el procedimiento de recuperación.
+4. Conservar la restricción de resultado del paso 47 al regresar a un SHA anterior. Recrear la comparación con la fecha programada rechazaría mantenimientos anticipados ya registrados.
+5. Evitar borrados masivos, cambios ficticios de historial y restauraciones in situ. Si fuera indispensable recuperar datos, validar la copia primero en otro entorno y conciliar las escrituras posteriores en el procedimiento de recuperación.
 
 ## Auditoría independiente: responsivas
 
