@@ -728,6 +728,14 @@
     {
       "question": "¿Cómo recibo parcialmente una orden de compra?",
       "guide": "compras-de-inventario"
+    },
+    {
+      "question": "¿Cómo hago la carta responsiva de una laptop?",
+      "guide": "inventario-seguimiento-de-activos"
+    },
+    {
+      "question": "¿Dónde firmo la responsiva de mi equipo?",
+      "guide": "mis-activos"
     }
   ],
   "mustAbstain": [

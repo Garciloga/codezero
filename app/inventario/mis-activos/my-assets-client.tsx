@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createAssetReader } from "../../../lib/inventory/asset-reader.mjs";
 import { MyInventoryAssets } from "../../../components/inventory/MyInventoryAssets";
 import { useInventoryRpc } from "../inventory-client";
+import { MyInventoryDocuments } from "../../../components/inventory/InventoryAssetDocuments";
 
 type Items = Parameters<typeof MyInventoryAssets>[0]["items"];
 
@@ -30,6 +31,7 @@ export function MyAssetsClient({ organizationId }: { organizationId: string }) {
       {state === "error" ? <p role="alert" className="rounded-xl border border-slate-300 p-4 text-sm dark:border-slate-700">No se pudieron consultar tus activos. <button type="button" className="underline" onClick={() => setRetry(v => v + 1)}>Reintentar</button></p> : null}
       {state === "loading" && pages.length === 0 ? <p role="status">Consultando tus activos…</p> : <MyInventoryAssets items={pages} />}
       {cursor && state === "ready" ? <button type="button" className="rounded-xl border border-emerald-600 px-4 py-2 text-sm font-semibold" onClick={() => setAfter(cursor)}>Cargar más</button> : null}
+      <MyInventoryDocuments rpc={rpc} organizationId={organizationId} />
       <p className="text-xs opacity-70">Solo puedes consultar tu custodia. Las asignaciones y devoluciones las registra el responsable de inventario de tu empresa.</p>
     </div>
   );
