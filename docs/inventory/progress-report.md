@@ -2,7 +2,7 @@
 
 **Corte 2026-11-25. Certificación pendiente.** PR [#778](https://github.com/Garciloga/codezero/pull/778), rama `nara/inventory-360-design`. Punto de partida `d1b8fd51db7b34670cddfc9e1fd74f4f7a158e6e` (122 commits, 167 archivos). Línea base de `main` `480e78aa582d26eb829458fc0c7308e84423ac3b`. Los cambios se prepararon sin merge, despliegue, SQL de producción, cambios en Stripe Live ni contratación de servicios.
 
-**Cobertura funcional local 78,3 % (18 de 23 circuitos con evidencia de pruebas). Certificación autenticada 0 % (0 de 23 circuitos completos en QA con usuarios reales).** Los porcentajes miden las filas de la matriz, no el volumen de código ni el porcentaje histórico estimado. Los checks SQL de QA con identidades simuladas se contabilizan por separado.
+**Cobertura funcional local 91,3 % (21 de 23 circuitos con evidencia de pruebas). Certificación autenticada 0 % (0 de 23 circuitos completos en QA con usuarios reales).** Los porcentajes miden las filas de la matriz, no el volumen de código ni el porcentaje histórico estimado. Los checks SQL de QA con identidades simuladas se contabilizan por separado.
 
 ## Estado de los 14 bloques
 
@@ -13,15 +13,15 @@
 | 3. Interfaces operativas | Implementadas en alcance base | Altas, ficha, historial paginado de existencias y custodia, vínculo y custodia de equipo con accesorios. |
 | 4. Compras | Validación SQL | Partidas múltiples, recepciones parciales e historial paginado de recibidas y canceladas. |
 | 5. Lotes y unidades | Validación SQL | Registro de lote, conversiones, FEFO y búsqueda por código. Selectores en movimientos, reservas, compras, transferencias y auditorías. |
-| 6. Responsivas | Validación parcial | Generación local y contratos de datos verificados. Subida y firma reales pendientes. |
+| 6. Responsivas | Validación Auth/Storage local | PDF guardado en bucket privado, descargado mediante URL firmada y firmado por la sesión de empleado. Pendiente QA compartida. |
 | 7. QR, etiquetas y escaneo | Validación parcial | Alternativa manual en Chromium. Cámara e impresión física pendientes. |
-| 8. Pocket, Onboarding y Offboarding | Implementado en código | Checklist de incorporación bajo la bandera existente y checklist de salida integrado. Recorridos autenticados en dispositivos pendientes. |
+| 8. Pocket, Onboarding y Offboarding | Pocket verificado localmente | «Módulos» abre «Mis activos» con licencia y asiento. Los checklists de incorporación y salida conservan la integración y sus banderas. Quedan pendientes sus recorridos autenticados en QA. |
 | 9. Nara Inventory Intelligence | Validación SQL | Recomendaciones determinísticas, alertas configurables de garantía y aviso de mantenimiento en Seguimiento. |
 | 10. Ajustes y permisos | Validación SQL | Configuración, vigencia de permisos, ámbitos y alertas. |
 | 11. UX/UI | Validación parcial | Emerald claro/oscuro, foco, formularios, navegación y tablas con CSS propio. Pruebas dirigidas en escritorio, tablet y móvil emulados. La revisión autenticada de todas las pantallas, Android nativo y hardware está pendiente. |
 | 12. Guías y conocimiento | Guías de Inventory validadas | Guías públicas genéricas, preguntas y manifiesto. Cobertura dirigida de Inventory correcta. Fallas generales de Nara en la tabla de pruebas. |
-| 13. Seguridad y migraciones | Validación parcial | 29 candidatos versionados, 8 migraciones incrementales, replay de PostgreSQL local y comparación estructural con QA. Falta réplica Supabase QA del esquema completo y certificar los cambios nuevos con Auth y Storage reales. |
-| 14. Certificación funcional | Pendiente | El resultado de cada circuito figura abajo. Falta certificar usuarios reales, responsivas, cámara física y todos los recorridos completos. |
+| 13. Seguridad y migraciones | Validación parcial | 29 candidatos versionados y 15 incrementales. Replay local de 44 archivos con Auth y Storage y comparación parcial de esquema con QA. Falta conciliación del historial y réplica QA del esquema completo. |
+| 14. Certificación funcional | Pendiente | El resultado de cada circuito figura abajo. Faltan sesiones reales de QA, cámara física y recorridos completos en QA. |
 
 Cambios de código en `b6ad4b11`, `ff992322`, `a90ba92a`, `6a4b0879` y `cc7f5f45`. Informe inicial en `cb7a925b`. Las entradas `inventory_assets` e `inventory_operations` del catálogo persistente se prepararon desactivadas y el catálogo de aplicación las declara sin precio ni checkout.
 
@@ -62,9 +62,9 @@ La columna local cubre pruebas de la lógica o el SQL del circuito. La certifica
 | Registro y vínculo de cargador | PASS | NOT RUN | Catálogo y vínculo SQL |
 | Asignación conjunta de equipo | PASS | NOT RUN | Transacción, validación, reintento y carrera local |
 | Generación de responsiva | PASS | NOT RUN | Formato y generación de PDF en las pruebas unitarias |
-| Subida real del PDF a Storage privado | NOT RUN | NOT RUN | Depende de Storage y aplicación autenticada |
-| Firma real de responsiva | NOT RUN | NOT RUN | Depende de sesión de firmante y del archivero real |
-| Consulta desde Pocket | NOT RUN | NOT RUN | Disponible en código, pendiente recorrido autenticado |
+| Subida real del PDF a Storage privado | PASS | NOT RUN | Storage API local guardó bytes verificados por tamaño y SHA-256. Descarga firmada para el empleado. |
+| Firma real de responsiva | PASS | NOT RUN | Sesión GoTrue de empleado y archivero local confirmaron la firma. Reintento con los mismos IDs y estado COMPLETED. |
+| Consulta desde Pocket | PASS | NOT RUN | Sesión GoTrue de empleado en Chromium a 390 px con Pocket activo. «Módulos» abrió «Mis activos» y mostró el equipo asignado. El enlace se ocultó sin asiento. |
 | Préstamo y devolución | PASS | NOT RUN | Estado, fecha y devolución en SQL |
 | Mantenimiento | PASS | NOT RUN | Agenda y transición de estado SQL |
 | Garantía | PASS | NOT RUN | Fechas y umbrales de vencimiento SQL |
@@ -85,24 +85,44 @@ Perfiles reales en QA, todos **NOT RUN**. Propietario, administrador, responsabl
 
 ## Seguridad y esquema
 
-Se consultó QA `lfbviwinvgcydgcpfezp`. Coincidieron las columnas y sus valores predeterminados, 58 índices, 247 restricciones y RLS de las 32 tablas de Inventory frente al replay local. Los primeros 23 candidatos coinciden byte a byte con el historial de migraciones de QA. Los otros seis tienen 36 definiciones de función coincidentes en el catálogo de QA y carecen de entrada en ese historial. Las ocho migraciones incrementales de este cierre se probaron en PostgreSQL local.
+Se consultó QA `lfbviwinvgcydgcpfezp`. Coincidieron las columnas y sus valores predeterminados, 58 índices, 247 restricciones y RLS de las 32 tablas de Inventory frente al replay local. Los primeros 23 candidatos coinciden byte a byte con el historial de migraciones de QA. Los otros seis tienen 36 definiciones de función coincidentes en el catálogo de QA y carecen de entrada en ese historial. Las 15 migraciones incrementales se probaron en PostgreSQL local.
 
 | Hallazgo del asesor de seguridad de QA | Resultado y alcance |
 |---|---|
-| RLS sin política directa, 332 avisos INFO en todo QA | Los 32 de Inventory se verificaron individualmente. RLS habilitado, 0 políticas directas y sin privilegios de lectura o escritura de tabla para `anon` o `authenticated`. Se comprobó también la falta de privilegios directos de columna para ambos roles. Los demás avisos pertenecen a otros módulos. [Regla 0008](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) |
+| RLS sin política directa, 333 avisos INFO en todo QA | Los 33 de Inventory se verificaron individualmente. RLS habilitado, 0 políticas directas y sin privilegios de lectura o escritura de tabla para `anon` o `authenticated`. Se comprobó también la falta de privilegios directos de columna para ambos roles. Los demás avisos pertenecen a otros módulos. [Regla 0008](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) |
 | `search_path` mutable, 1 WARN | Afecta `public.perf_required_level`. Las 84 entradas comprobadas de funciones de Inventory tenían `search_path` fijado cuando eran `SECURITY DEFINER`. [Regla 0011](https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable) |
 | `SECURITY DEFINER` ejecutable por anónimos, 4 WARN | `perf_external_invitation_preview`, `perf_external_submit`, `screening_candidate_consent` y `screening_consent_preview`. Las funciones de Inventory comprobadas carecen de ejecución para `anon`. [Regla 0028](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable) |
 | `SECURITY DEFINER` ejecutable por usuarios autenticados, 59 WARN | El resultado no incluyó RPC públicas de Inventory. Sus wrappers públicos comprobados eran `SECURITY INVOKER`; la autorización de negocio se evalúa en las funciones privadas. [Regla 0029](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) |
 | Protección de contraseñas filtradas desactivada, 1 WARN | Ajuste global de Auth de QA. Se documenta para revisión de la administración de la plataforma. [Protección de contraseñas](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) |
 
-Los checks locales cubren aislamiento por organización, membresía, licencia, asiento, permisos por ubicación, costos, aprobación independiente, inmutabilidad, validación de entradas, idempotencia, caducidad de lotes y carreras contra el mismo saldo y activo. Se conservaron los controles de historial y la excepción de propietario en su organización interna. La carga de fotografías valida tamaño, firma de archivo y extensión, registra SHA-256 y publica una URL de descarga de 60 segundos tras comprobar acceso. Las facturas requieren permiso de costos. Falta comprobar bytes y políticas con el servicio Storage realmente configurado, además de revocación de permisos a través de la aplicación, firma real y roles E2E.
+Los checks locales cubren aislamiento por organización, membresía, licencia, asiento, permisos por ubicación, costos, aprobación independiente, inmutabilidad, validación de entradas, idempotencia, caducidad de lotes y carreras contra el mismo saldo y activo. Se conservaron los controles de historial y la excepción de propietario en su organización interna. La carga de fotografías valida tamaño, firma de archivo y extensión, registra SHA-256 y publica una URL de descarga de 60 segundos tras comprobar acceso. Las facturas requieren permiso de costos. El PDF de responsiva pasó verificación de bytes y firma en Storage local. Quedan por certificar en QA compartida la carga de fotos, revocación de permisos a través de la aplicación y recorridos completos por perfil.
 
 ## Límites antes de la revisión independiente
 
-- Hace falta una copia limpia de Supabase QA con el esquema base completo. PostgreSQL local reproduce el lote de Inventory desde dependencias mínimas y no incluye los servicios reales de Auth ni Storage.
+- Hace falta una copia limpia y autorizada de Supabase QA con el esquema base completo. El laboratorio ejecutó GoTrue, PostgREST y Storage sobre PostgreSQL con dependencias mínimas.
 - La especificación original menciona importación CSV con simulación, exportación auditada, auditoría patrimonial avanzada, borradores sin conexión y kits/recetas. Esos frentes requieren alcance y evidencia propios. La comparación actual cubre los circuitos de esta entrega y no los acredita.
 - La aprobación de compras y conciliaciones conserva la comprobación existente de propietario o administrador en los triggers. El rol de operación por sí solo no lo habilita.
 - La devolución atómica conserva la condición registrada de cada accesorio. Puede registrarse un accesorio por separado cuando su condición o devolución difiere. Adjuntar evidencia, generar el PDF y firmar son pasos con confirmaciones distintas.
 - Las capturas de escritorio, tablet y móvil corresponden a la prueba local con datos simulados. El modo oscuro se verificó en el viewport móvil.
 
 El [orden exacto de migraciones y la reversión](integration-release-gate.md#orden-para-una-futura-instalación-autorizada) quedan preparados para revisión. **Producción y Stripe Live permanecieron intactos.**
+
+
+## Verificación posterior al SHA `11f00a66` — 2026-11-25
+
+- Se integró la revisión explícita de accesorios. La asignación, el reintento y la devolución conjunta quedaron verificados por RPC con sesiones reales de Auth local.
+- Se verificaron siete sesiones locales de GoTrue con los perfiles propietario, administrador, responsable de almacén, operador, empleado, sin licencia y de otra organización. Los cuatro perfiles habilitados consultaron el snapshot de prueba. Empleado, usuario sin licencia y otra organización recibieron denegación para esa consulta administrativa.
+- El replay desechable ejecutó las 44 migraciones de Inventory con PostgreSQL 17.12, GoTrue v2.187.0, PostgREST v14.5 y Storage API v1.11.11. QA compartida conserva sus 36 suites SQL documentadas y su historial existente. La nueva migración queda en la rama.
+- La responsiva pasó por HTTP en Next.js 16.4.6. El empleado descargó el PDF con URL firmada y completó su firma. Se comprobó SHA-256 y el rechazo de una sesión de otra organización. El aviso de firma conserva la clave de deduplicación del archivero. Su entrega no se probó en el esquema reducido. En QA compartida se confirmó el permiso de firma exclusivo del servidor mediante una consulta de catálogo.
+- Typecheck/lint, 23 archivos de pruebas de Inventory y cuatro archivos de integración pasaron. La prueba ampliada de Nara ejecutó 17 aserciones, con 14 PASS y las tres fallas generales ya reproducidas. La validación dirigida de Nara pasó 25/25 preguntas del corpus y 57/57 FAQ.
+
+- La política HTTP permite solicitar cámara solamente desde `/inventario`. Si la navegación interna heredó una política que la bloquea, «Usar cámara» vuelve a abrir el escáner conservando el ámbito y la ubicación autorizados. El permiso del dispositivo y la entrada manual se mantienen. La lectura con cámara física sigue pendiente.
+- En el replay local pasaron 36 suites SQL vigentes, incluida la nueva verificación del vínculo legado y de firma. La suite comercial y de Storage pasó tras agregar una organización interna sintética que reproduce el prerrequisito existente en QA compartida. Las suites históricas del vínculo directo corresponden al esquema anterior al paso 44.
+- En el candidato actualizado se repitieron los 47 archivos de la línea base de `main` (`480e78aa`). Se ejecutaron 325 pruebas. Las 64 fallas coinciden por archivo y nombre, sin aserciones nuevas en ese conjunto.
+- El asesor de seguridad de QA volvió a reportar las cinco categorías detalladas arriba. Inventory aparece únicamente en los 33 avisos INFO por tablas con RLS y acceso directo cerrado.
+- El build directo de Next.js 16.4.6 del candidato actualizado pasó compilación, TypeScript y generación de 400 páginas estáticas. El comando con el prebuild del repositorio falló en Prisma en el corte anterior, con las tres mismas aserciones en `main`.
+- Los commits de implementación de este corte son `1e447813` (custodia, responsivas y permisos de firma), `79944df8` (política de cámara y reapertura del escáner) y `012c2f57` (acceso de Pocket y guías de Nara).
+- «Módulos» de Pocket incorpora «Mis activos» para la organización seleccionada cuando el servidor confirma acceso a Inventory Assets. La ficha de activos mantiene su autorización a nivel de ruta y RPC. La configuración de Pocket se conserva.
+- El build del SHA de código `012c2f57` pasó y sirvió la prueba de navegador. Se verificó también «Mi trabajo» en Clásico a 1440 px. En el laboratorio reducido faltaban algunas dependencias de presencia y notificaciones ajenas al circuito, que devolvieron 503.
+- El retiro del vínculo legado queda sin aplicar en QA compartida. Se coordina como el paso 44 para mantener el flujo existente hasta que el entorno autorizado sirva la ruta revisada. No hubo merge, despliegue, SQL de producción ni cambios en Stripe Live.
+- Chromium comprobó la búsqueda por código en pantalla móvil, el encabezado de cámara limitado a `/inventario` y el bloqueo del botón de custodia hasta confirmar la revisión de accesorios. Dos solicitudes simultáneas con la misma clave devolvieron el mismo resultado y registraron una sola asignación conjunta.
