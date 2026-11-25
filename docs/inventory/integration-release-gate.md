@@ -101,6 +101,7 @@ The versioned files are the release input. The candidate files remain as the QA 
 | 39 | Independent audit: event and signature link integrity | [`20261125033733_inventory_360_audit_responsiva_link.sql`](../../supabase/migrations/20261125033733_inventory_360_audit_responsiva_link.sql) |
 | 40 | Independent audit: durable responsiva intent and atomic finalize | [`20261125034146_inventory_360_audit_responsiva_intents.sql`](../../supabase/migrations/20261125034146_inventory_360_audit_responsiva_intents.sql) |
 | 41 | Independent audit: reviewed group custody | [`20261125034620_inventory_360_audit_group_custody.sql`](../../supabase/migrations/20261125034620_inventory_360_audit_group_custody.sql) |
+| 42 | Independent audit: evidence authorization at commit | [`20261125153703_inventory_360_audit_evidence_guard.sql`](../../supabase/migrations/20261125153703_inventory_360_audit_evidence_guard.sql) |
 
 ## Reversión
 
@@ -120,3 +121,7 @@ Migración 20261125034146 aplicada en QA. `qa-audit-responsiva-intents-checks.sq
 ### Custodia conjunta revisada
 
 QA: 20261125034620 instalada; `qa-audit-group-custody-checks.sql` 11/11 PASS. Esta migración ya crea o sustituye ambas funciones `inventory_group_custody`; en QA no ejecutar la versión base 20261125024718 de forma ciega, pues aún no estaba instalada y queda supersedida funcionalmente. Conciliar historial y verificar huellas sin revertir la protección. En replay limpio ejecutar ambas en orden normal. La UI debe consultar `inventory_group_snapshot` y mostrar todos sus miembros para confirmación física; enviar el JSON exacto como `reviewed_members` con la versión raíz. Ante conflicto, recargar y solicitar nueva revisión, no refrescar automáticamente al enviar. El RPC rechaza grupos mayores a 100 miembros, cambios de versión y composición, accesos fuera de ubicación y ausencia de revisión. La UI anterior todavía no envía el snapshot, por lo que la custodia conjunta falla de forma segura hasta conectar la interfaz. No abrir acceso ni declarar cierre integral antes de ello.
+
+### Registro seguro de evidencias
+
+QA: 20261125153703 instalado. `qa-audit-evidence-guard-checks.sql` 10/10 PASS bajo roles SQL y rollback; se simula temporalmente el grant INSERT de service_role que concederá la migración 20261125024922. El trigger bloquea las filas de custodia, organización, membresía, ubicación, sucursal, licencia/asiento y permiso aplicables hasta terminar la inserción; valida costos para facturas y máximo 4 MiB. No concede acceso a usuarios del navegador. No hay todavía bucket de evidencias ni RPC de descarga instalados en QA; verificar Storage real y concurrencia con sesiones simultáneas al completar la conciliación. Los checks históricos de evidencia que insertan directamente sin licencias deben adaptar sus fixtures, no omitir el nuevo trigger. El archivo privado que quede sin metadatos tras una revocación necesita conciliación segura; no se certifica esa limpieza. No se modificó la ruta HTTP ni producción.
