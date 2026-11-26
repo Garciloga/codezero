@@ -1,3 +1,4 @@
+import {ownsV21Metadata,processSignedV21Initial} from '../../../../lib/commercial/pricing-360-v21-live-initial.mjs';
 import {ownsTalentEvent} from '../../../../lib/talent/finance/live-routing';
 import {talentWebhook} from '../../../../lib/talent/finance/webhook-handler';
 import {commercialEnabled,syncCommercialEvent} from '../../../../lib/commercial-billing-server';
@@ -60,6 +61,16 @@ async function handlePOST(req: Request) {
   }
 
   const admin = createAdminSupabase();
+  // v2.1 events never fall through to legacy billing, even while disabled.
+  if(ownsV21Metadata(event)){
+    try{
+      await processSignedV21Initial({event,env:process.env,stripe,
+        loadOrder:async(order,org)=>{const {data,error}=await admin.rpc('pricing_v21_live_payment_order',{p_order:order,p_org:org});if(error)throw Error('V21_ORDER_UNAVAILABLE');return data},
+        accept:async receipt=>{const {data,error}=await admin.rpc('pricing_v21_live_accept_initial',{p_receipt:receipt});if(error)throw Error('V21_COMMIT_FAILED');return data}
+      });
+      return Response.json({received:true,flow:'pricing-v21-live'});
+    }catch{return new Response('Pricing v2.1 reconciliation unavailable',{status:503,headers:{'Retry-After':'30'}});}
+  }
   // Talent uses the existing signed endpoint, isolated mappings and a separate durable lease namespace.
   if(process.env.TALENT_LIVE_SCHEMA_APPROVED==='1.0.0'){
     try{
