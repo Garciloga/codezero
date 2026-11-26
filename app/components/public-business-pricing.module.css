@@ -1,0 +1,107 @@
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-block: 1.5rem;
+}
+
+.planCard {
+  min-width: 0;
+}
+
+.planCard[data-featured] {
+  border-color: var(--gds-primary);
+  background: linear-gradient(160deg, var(--gds-tint), var(--gds-surface) 12rem);
+  box-shadow: var(--gds-shadow-2);
+}
+
+.moduleHeading {
+  margin-block: 1.25rem .65rem;
+  font-size: var(--gds-text-sm);
+  color: var(--gds-muted);
+}
+
+.moduleList {
+  display: grid;
+  gap: .45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.moduleDetail {
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+}
+
+.moduleDetail[open] {
+  border-color: var(--gds-line-strong);
+  background: var(--gds-tint);
+}
+
+.disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 2.75rem;
+  padding: .65rem .8rem;
+  border-radius: var(--gds-radius-sm);
+  cursor: pointer;
+  list-style: none;
+  color: var(--gds-ink);
+  font-size: var(--gds-text-sm);
+  font-weight: 600;
+}
+
+.disclosure::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure:hover {
+  background: var(--gds-tint);
+}
+
+.disclosure:focus-visible {
+  outline: 2px solid var(--gds-primary);
+  outline-offset: 2px;
+}
+
+.chevron {
+  box-sizing: border-box;
+  width: .5rem;
+  height: .5rem;
+  flex: 0 0 .5rem;
+  margin-inline-end: .2rem;
+  border-right: 2px solid var(--gds-primary);
+  border-bottom: 2px solid var(--gds-primary);
+  transform: rotate(45deg);
+}
+
+.moduleDetail[open] > .disclosure .chevron,
+.inherited[open] > .disclosure .chevron {
+  transform: rotate(225deg);
+}
+
+.moduleDetail > p {
+  margin: 0;
+  padding: 0 .8rem .8rem;
+  color: var(--gds-muted);
+  font-size: var(--gds-text-sm);
+  line-height: 1.5;
+}
+
+.inherited {
+  margin-top: .6rem;
+  border-top: 1px solid var(--gds-line);
+}
+
+.inherited > .disclosure {
+  color: var(--gds-primary);
+}
+
+.inherited > .moduleList {
+  margin-top: .35rem;
+}
