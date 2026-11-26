@@ -394,12 +394,20 @@ await db.query(`update public.tt_work_sessions session set scheduled_shift_id=sc
    and scheduled.organization_id=session.organization_id and scheduled.employee_id=session.employee_id
    and scheduled.start_utc='2026-11-01T11:00Z'`,[orgA,eA]);
 const coverageSql=`select shifts_started_today::integer,shifts_with_entry_today::integer,
- shifts_without_entry_today::integer,shifts_upcoming_today::integer
+ shifts_without_entry_today::integer,shifts_upcoming_today::integer,
+ shifts_in_progress_without_entry::integer,shifts_ended_without_entry::integer
  from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;
 await db.exec('begin; set local role service_role;');
 assert.deepEqual((await db.query(coverageSql,dailyScopeArgs)).rows,[
- {shifts_started_today:3,shifts_with_entry_today:1,shifts_without_entry_today:2,shifts_upcoming_today:1},
+ {shifts_started_today:3,shifts_with_entry_today:1,shifts_without_entry_today:2,shifts_upcoming_today:1,
+  shifts_in_progress_without_entry:0,shifts_ended_without_entry:2},
 ]);
+const [duringShift]=(await db.query(coverageSql,[orgA,adminA,'2026-11-01T11:30Z',branchA,dailyDept,teamA,supA])).rows;
+assert.equal(duringShift.shifts_in_progress_without_entry,1);
+assert.equal(duringShift.shifts_ended_without_entry,0);
+const [atEnd]=(await db.query(coverageSql,[orgA,adminA,'2026-11-01T12:00Z',branchA,dailyDept,teamA,supA])).rows;
+assert.equal(atEnd.shifts_in_progress_without_entry,0);
+assert.equal(atEnd.shifts_ended_without_entry,1);
 assert.ok(Object.values((await db.query(coverageSql,[...dailyArgs,branchA,dailyDept,teamB,supA])).rows[0]).every(value=>value===0));
 await db.exec('commit;');
 

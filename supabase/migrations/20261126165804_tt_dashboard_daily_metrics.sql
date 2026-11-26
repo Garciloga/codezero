@@ -23,7 +23,8 @@ returns table(
   local_day date,time_zone text,late_people bigint,absence_coverage_people bigint,
   active_people bigint,open_sessions bigint,people_on_break bigint,pending_provisional bigint,
   pending_exceptions bigint,pending_corrections bigint,open_shifts bigint,
-  shifts_started_today bigint,shifts_with_entry_today bigint,shifts_without_entry_today bigint,shifts_upcoming_today bigint
+  shifts_started_today bigint,shifts_with_entry_today bigint,shifts_without_entry_today bigint,shifts_upcoming_today bigint,
+  shifts_in_progress_without_entry bigint,shifts_ended_without_entry bigint
 )
 language plpgsql stable security invoker set search_path = '' as $$
 declare
@@ -67,7 +68,7 @@ begin
           ))
       ))
   ), day_shifts as (
-    select scheduled.start_utc <= p_at as started,
+    select scheduled.start_utc <= p_at as started, scheduled.end_utc <= p_at as ended,
       scheduled.start_utc <= p_at and exists (
         select 1 from public.tt_work_sessions session
         join public.tt_time_punches_raw punch
@@ -88,7 +89,9 @@ begin
     select count(*) filter (where started) as started,
       count(*) filter (where has_entry) as with_entry,
       count(*) filter (where started and not has_entry) as without_entry,
-      count(*) filter (where not started) as upcoming
+      count(*) filter (where not started) as upcoming,
+      count(*) filter (where started and not ended and not has_entry) as in_progress_without_entry,
+      count(*) filter (where ended and not has_entry) as ended_without_entry
     from day_shifts
   )
   select v_day,v_zone,
@@ -126,7 +129,8 @@ begin
          where scheduled.organization_id = coverage.organization_id and scheduled.id = coverage.origin_shift_id
            and scheduled.employee_id in (select id from cohort)
        ))),
-    coverage_counts.started,coverage_counts.with_entry,coverage_counts.without_entry,coverage_counts.upcoming
+    coverage_counts.started,coverage_counts.with_entry,coverage_counts.without_entry,coverage_counts.upcoming,
+    coverage_counts.in_progress_without_entry,coverage_counts.ended_without_entry
   from (
     select count(*) as open_count,count(*) filter (where session.state in ('ON_BREAK','ON_MEAL')) as break_count
     from public.tt_work_sessions session

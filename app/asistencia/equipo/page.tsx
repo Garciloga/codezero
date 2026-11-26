@@ -75,6 +75,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     active_people: number; open_sessions: number; people_on_break: number; pending_provisional: number;
     pending_exceptions: number; pending_corrections: number; open_shifts: number;
     shifts_started_today: number; shifts_with_entry_today: number; shifts_without_entry_today: number; shifts_upcoming_today: number;
+    shifts_in_progress_without_entry: number; shifts_ended_without_entry: number;
   } | null | undefined;
   const allowUnfilteredFallback = validDailyFilters && Object.values(dailyFilters).every(value => value === null);
   const total = (filtered: number | undefined, unfiltered: number | null | undefined) =>
@@ -123,7 +124,8 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
           {([
             ["Turnos iniciados según horario",daily?.shifts_started_today],
             ["Iniciados con entrada registrada",daily?.shifts_with_entry_today],
-            ["Iniciados sin entrada vinculada",daily?.shifts_without_entry_today],
+            ["En curso sin entrada vinculada",daily?.shifts_in_progress_without_entry],
+            ["Terminados sin entrada vinculada",daily?.shifts_ended_without_entry],
             ["Turnos por iniciar",daily?.shifts_upcoming_today],
           ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
         </dl>
