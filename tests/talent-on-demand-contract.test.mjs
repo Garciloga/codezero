@@ -58,7 +58,7 @@ test('Talent-only registration never enrolls a recruiter into the learning posit
  const portal=read('app/talent/on-demand/portal/portal.tsx');
  assert.match(login,/talentOnly = searchParams\.get\("next"\)==="\/talent\/on-demand\/portal"/);
  assert.match(login,/talentOnly\|\|privateTalentInvitation/);
- assert.match(login,/!talentOnly&&!privateTalentInvitation&&<div><label htmlFor="learning_position_key"/);
+ assert.match(login,/!talentOnly&&!privateTalentInvitation&&<Select name="learning_position_key"/);
  assert.match(api,/CONTACT_EMAIL_MUST_MATCH_VERIFIED_ACCOUNT/);
  assert.match(api,/user\.email\?\.toLowerCase\(\)/);
  assert.match(portal,/Correo de cuenta verificado/);

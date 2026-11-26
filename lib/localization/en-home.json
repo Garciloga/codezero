@@ -273,5 +273,7 @@
   "El archivo supera el límite de": "The file exceeds the limit of",
   "Ese tipo de archivo no se acepta aquí.": "That file type isn't accepted here.",
   "Arrastra o toca para subir": "Drag or tap to upload",
-  "Selecciona una opción": "Select an option"
+  "Selecciona una opción": "Select an option",
+  "Al menos 8 caracteres": "At least 8 characters",
+  "Edad en años": "Age in years"
 }
