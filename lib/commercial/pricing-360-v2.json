@@ -1,0 +1,56 @@
+{
+  "version": "2026-11-26-v2",
+  "currency": "MXN",
+  "status": "approved_direction_not_sellable",
+  "taxIncluded": false,
+  "checkoutEnabled": false,
+  "grantsEntitlements": false,
+  "annualDiscountPercent": 20,
+  "plans": [
+    {
+      "key": "free",
+      "label": "Garciloga Free",
+      "annualMonthlyCents": 0,
+      "monthlyCents": 0,
+      "minSeats": 1,
+      "maxSeats": 5,
+      "customQuote": false
+    },
+    {
+      "key": "essential",
+      "label": "Garciloga Essential",
+      "annualMonthlyCents": 5900,
+      "monthlyCents": 7375,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "professional",
+      "label": "Garciloga Professional",
+      "annualMonthlyCents": 9900,
+      "monthlyCents": 12375,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "360",
+      "label": "Garciloga 360°",
+      "annualMonthlyCents": 14900,
+      "monthlyCents": 18625,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "enterprise",
+      "label": "Garciloga Enterprise",
+      "annualMonthlyCents": 19900,
+      "monthlyCents": 24875,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": true
+    }
+  ]
+}

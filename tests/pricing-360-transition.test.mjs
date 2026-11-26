@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const catalog=JSON.parse(read('lib/commercial/pricing-360-v2.json'));
+test('new enterprise direction is separate from billing and correctly priced',()=>{
+ assert.equal(catalog.checkoutEnabled,false);
+ assert.equal(catalog.grantsEntitlements,false);
+ assert.equal(catalog.taxIncluded,false);
+ assert.deepEqual(catalog.plans.map(p=>p.annualMonthlyCents),[0,5900,9900,14900,19900]);
+ assert.equal(catalog.plans[0].maxSeats,5);
+ for(const p of catalog.plans.slice(1)){
+  assert.equal(p.minSeats,5);
+  assert.equal(p.annualMonthlyCents*5,p.monthlyCents*4);
+ }
+ assert.equal(catalog.plans[4].customQuote,true);
+});
+test('public enterprise acquisition does not promote the superseded seat offer',()=>{
+ for(const path of ['app/(public)/planes/page.tsx','app/(public)/pricing/page.tsx','app/(public)/companies/page.tsx']){
+  const source=read(path);
+  assert.doesNotMatch(source,/href="\/teams\/seats"|Enterprise Base desde \$40/);
+  assert.match(source,/Solicitar una propuesta comercial/);
+ }
+ const guide=read('lib/usage-guides/admin.ts');
+ assert.doesNotMatch(guide,/entra en «Contratar Enterprise Base»/);
+});
