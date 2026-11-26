@@ -19,7 +19,29 @@ const result = await build({
           server: `
             export const json=(body,status)=>Response.json(body,{status});
             export const ttActor=async(req,org)=>org==="qa"
-              ? {org,admin:{from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{default_timezone:"UTC"}})})})})}}
+              ? {org,isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{from:(table)=>({
+                  select:(columns,options)=>{
+                    if(table==="tt_organization_settings")return {eq:()=>({maybeSingle:async()=>({data:{default_timezone:"UTC"}})})};
+                    const checks={}; const order=[];
+                    const q={
+                      eq:(key,value)=>(checks[key]=value,q),
+                      gte:(key,value)=>(checks[key]=value,q),
+                      lte:(key,value)=>(checks[key+"_max"]=value,q),
+                      order:(key)=>(order.push(key),q),
+                      limit:async limit=>{
+                        if(table!=="tt_calculated_timecards"||options?.count!=="exact"||checks.organization_id!==org||
+                           checks.work_date_local!=="2026-11-01"||checks.work_date_local_max!=="2026-11-30"||
+                           order.join()!=="work_date_local,id")return {error:true};
+                        if(checks.status==="NEEDS_REVIEW")return {data:[],count:limit+1};
+                        if(checks.status==="CALCULATED")return {data:[],count:1};
+                        return {count:1,data:[{work_date_local:"2026-11-15",status:"APPROVED",
+                          worked_minutes:500,regular_minutes:480,overtime_minutes:20,
+                          tt_employees:{display_name:"Prueba",employee_number:"0001"}}]};
+                      },
+                    };
+                    return q;
+                  },
+                })}}
               : {error:json({error:"FORBIDDEN"},403)};
           `,
           "attendance-history-server": `
@@ -35,9 +57,12 @@ const result = await build({
   }],
 });
 const { GET } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
-function request({ org = "qa", employee = "self", format, from = "2026-11-01" } = {}) {
+function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
+  if (scope !== undefined) q.set("scope", scope);
+  if (status !== undefined) q.set("status", status);
+  if (role !== undefined) q.set("fixtureRole", role);
   return GET(new Request("https://example.test/api/v1/timecards/history/export?" + q));
 }
 
@@ -74,5 +99,29 @@ test("denies unauthorized scope and returns explicit errors without attachments"
     const response = await request(options);
     assert.equal(response.status, status);
     assert.equal(response.headers.get("content-disposition"), null);
+  }
+});
+
+
+test("organization export queries filtered stable results and renders CSV, Excel and PDF",async()=>{
+  const options={scope:"organization",role:"admin",status:"APPROVED"};
+  const csv=await request(options);
+  assert.equal(csv.status,200);
+  assert.match(await csv.text(),/"Prueba","0001","2026-11-15".*"500","480","20","Aprobada"/);
+  for(const format of ["xlsx","pdf"]){
+    const download=await request({...options,format});
+    assert.equal(download.status,200);
+    assert.ok(download.headers.get("x-content-sha256"));
+  }
+});
+
+test("organization export denies non-admins and rejects oversized or short results",async()=>{
+  for(const [options,code] of [
+    [{},403], [{role:"admin",status:"unknown"},400],
+    [{role:"admin",status:"NEEDS_REVIEW"},413], [{role:"admin",status:"CALCULATED"},413],
+  ]){
+    const response=await request({scope:"organization",...options});
+    assert.equal(response.status,code);
+    assert.equal(response.headers.get("content-disposition"),null);
   }
 });

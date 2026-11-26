@@ -48,6 +48,7 @@ export const leaderGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Qué encuentras',paragraphs:['El tablero muestra quién está en turno, turnos abiertos, anomalías, alertas de tope de horas extra y los periodos de nómina con las firmas de cada persona. Si no ves una persona, no está dentro de tus reportes directos o tu rol es solo de consulta.']},
+   {heading:'Reporte de tarjetas de asistencia',paragraphs:['Si administras la empresa, en Asistencia del equipo abre «Reporte de tarjetas de asistencia», selecciona «Desde», «Hasta» y «Estado» y pulsa «Exportar CSV», «Exportar Excel» o «Exportar PDF». El reporte muestra horarios efectivos y minutos calculados. Si supera el límite de tarjetas, acorta el periodo.']},
    {heading:'Aprobar horas de un periodo',paragraphs:['Cuando la persona firmó sus horas, aprueba la hoja con «Aprobar». Si hay que corregir algo, usa «Reabrir con motivo» y la persona deberá volver a firmar.']}
   ]},
  {slug:'horas-extra-y-correcciones-del-equipo',audience:'lider',title:'Cómo autorizar horas extra y correcciones de mi equipo',

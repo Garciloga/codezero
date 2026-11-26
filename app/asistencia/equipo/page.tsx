@@ -20,7 +20,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const admin=createAdminSupabase();
   const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics]=await Promise.all([
     admin.rpc("tt_overtime_inbox",{t:org,a:ctx.userId,max_rows:150}),
-    loadOvertimeMetrics(admin,org,ctx.timeZone).catch(()=>null),
+    loadOvertimeMetrics({admin,org,isAdmin:ctx.isAdmin,userId:ctx.userId},ctx.timeZone).catch(()=>null),
   ]);
   const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
     supabase.from("tt_employees").select("id,user_id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
@@ -54,6 +54,27 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <p className={s.lead}>Quién está en turno, anomalías por resolver, correcciones pendientes y cierre de nómina.</p>
         <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>}</p>
       </section>
+
+      {ctx.isAdmin && <section className={s.panel} aria-labelledby="reporte-tarjetas">
+        <h2 id="reporte-tarjetas">Reporte de tarjetas de asistencia</h2>
+        <p>Descarga los horarios efectivos y minutos calculados de la empresa por periodo y estado.
+          Hasta 62 días y 1.000 tarjetas por CSV o Excel, o 200 por PDF. Acorta el periodo si supera el límite.</p>
+        <form method="get" action="/api/v1/timecards/history/export" className={s.row}>
+          <input type="hidden" name="organizationId" value={org}/>
+          <input type="hidden" name="scope" value="organization"/>
+          <label>Desde <input type="date" name="desde" required/></label>
+          <label>Hasta <input type="date" name="hasta" required/></label>
+          <label>Estado <select name="status" defaultValue="">
+            <option value="">Todos</option>
+            <option value="CALCULATED">Calculada</option>
+            <option value="NEEDS_REVIEW">Requiere revisión</option>
+            <option value="APPROVED">Aprobada</option>
+          </select></label>
+          <button className={s.btnGhost} name="format" value="csv">Exportar CSV</button>
+          <button className={s.btnGhost} name="format" value="xlsx">Exportar Excel</button>
+          <button className={s.btnGhost} name="format" value="pdf">Exportar PDF</button>
+        </form>
+      </section>}
 
       {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
         <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}

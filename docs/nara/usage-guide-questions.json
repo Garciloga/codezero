@@ -347,6 +347,10 @@
       "guide": "aprobar-ausencias-del-equipo"
     },
     {
+      "question": "¿Cómo descargo el reporte de tarjetas de asistencia de mi empresa?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Dónde veo la asistencia de mi equipo?",
       "guide": "asistencia-del-equipo"
     },

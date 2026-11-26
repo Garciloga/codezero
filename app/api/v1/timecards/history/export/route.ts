@@ -1,4 +1,4 @@
-import {ttActor,json} from "../../../../../../lib/time-tracking/server";
+import {ttActor,json,type TtActor} from "../../../../../../lib/time-tracking/server";
 import {loadAttendanceHistory} from "../../../../../../lib/time-tracking/attendance-history-server";
 import {historyCsvRows,parseRange} from "../../../../../../lib/time-tracking/attendance-history";
 import {EXCEPTION_LABEL,PUNCH_LABEL,TT_DEFAULT_TIMEZONE} from "../../../../../../lib/time-tracking/page-context";
@@ -8,7 +8,59 @@ export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const MAX_DOWNLOAD_BYTES=4*1024*1024;
 
-/** Exportación de solo lectura del historial de UN trabajador, con los mismos permisos que la pantalla. */
+const CARD_STATUS = {
+  CALCULATED: "Calculada",
+  NEEDS_REVIEW: "Requiere revisión",
+  APPROVED: "Aprobada",
+} as const;
+type Format = "csv" | "xlsx" | "pdf";
+type Range = { from: string; to: string };
+
+function download(rows: unknown[][], stem: string, format: Format, dateColumn: number, title: string, details: string[]) {
+  if(format==="csv")return csvResponse(rows,stem+".csv");
+  const bytes=format==="xlsx"
+    ? attendanceXlsx(rows,{dateColumns:[dateColumn]})
+    : attendanceDetailPdf(rows,title,details);
+  if(bytes.length>MAX_DOWNLOAD_BYTES)return json({error:"EXPORT_SIZE_LIMIT"},413);
+  return new Response(Uint8Array.from(bytes),{headers:{
+    "Content-Type":format==="xlsx"
+      ?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/pdf",
+    "Content-Disposition":'attachment; filename="'+stem+"."+format+'"',
+    "Cache-Control":"private, no-store",
+    "X-Content-Type-Options":"nosniff",
+    "X-Content-SHA256":attendanceExportDigest(bytes),
+  }});
+}
+
+async function exportOrganization(a: TtActor, range: Range, format: Format, status: string | null) {
+  if (!a.isAdmin) return json({error:"FORBIDDEN"},403);
+  if (status && !Object.hasOwn(CARD_STATUS,status)) return json({error:"INVALID_STATUS"},400);
+  const limit = format==="pdf" ? 200 : 1000;
+  let query = a.admin.from("tt_calculated_timecards").select(
+    "id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,tt_employees!tt_calculated_timecards_organization_id_employee_id_fkey!inner(employee_number,display_name)", {count:"exact"},
+  ).eq("organization_id",a.org).gte("work_date_local",range.from).lte("work_date_local",range.to);
+  if (status) query=query.eq("status",status);
+  const {data,count,error} = await query.order("work_date_local").order("id").limit(limit);
+  if (error || !data || count===null) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
+  if (count>limit || count!==data.length) return json({error:"EXPORT_ROW_LIMIT"},413);
+  const rows: unknown[][] = [["Empleado","Número de empleado","Fecha local","Entrada efectiva UTC","Salida efectiva UTC",
+    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta"]];
+  for (const card of data) {
+    const employee = Array.isArray(card.tt_employees) ? card.tt_employees[0] : card.tt_employees;
+    if (!employee) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
+    rows.push([employee.display_name,employee.employee_number,card.work_date_local,card.effective_start_utc,
+      card.effective_end_utc,card.worked_minutes,card.regular_minutes,card.overtime_minutes,
+      CARD_STATUS[card.status as keyof typeof CARD_STATUS] ?? card.status]);
+  }
+  return download(rows,"tarjetas-asistencia-"+range.from+"-"+range.to,format,2,
+    "Garciloga | Tarjetas de asistencia",[
+      "Periodo: "+range.from+" a "+range.to,
+      "Estado: "+(status ? CARD_STATUS[status as keyof typeof CARD_STATUS] : "Todos"),
+      "Generado (UTC): "+new Date().toISOString(),
+    ]);
+}
+
+/** Exportación de solo lectura del historial individual o de tarjetas calculadas de la organización. */
 export async function GET(req:Request){
   const q=new URL(req.url).searchParams;
   const a=await ttActor(req,q.get("organizationId"),{mutating:false,need:"member",rate:["attendance-history-csv",30]});
@@ -17,40 +69,35 @@ export async function GET(req:Request){
   if(format!=="csv" && format!=="xlsx" && format!=="pdf")return json({error:"INVALID_FORMAT"},400);
   const range=parseRange(q.get("desde"),q.get("hasta"));
   if(!range)return json({error:"INVALID_RANGE"},400);
-  const {data:settings,error:settingsError}=await a.admin.from("tt_organization_settings").select("default_timezone")
-    .eq("organization_id",a.org).maybeSingle();
-  if(settingsError && format!=="csv")return json({error:"ATTENDANCE_SETTINGS_UNAVAILABLE"},503);
-  const result=await loadAttendanceHistory(a,q.get("employeeId"),range,
-    (settings?.default_timezone as string|undefined)??TT_DEFAULT_TIMEZONE);
-  // Misma respuesta para "no existe" y "sin acceso".
-  if(result.status==="forbidden")return json({error:"NOT_FOUND"},404);
-  if(result.status==="error")return json({error:result.code},
-    format!=="csv"&&result.code==="HISTORY_TOO_LARGE"?413:503);
-  const rows=historyCsvRows(result.history,result.timeZone,{punch:PUNCH_LABEL,exception:EXCEPTION_LABEL});
-  const filename="historial-asistencia-"+range.from+"-"+range.to+"."+format;
-  if(format==="csv")return csvResponse(rows,filename);
+  const scope=q.get("scope");
+  if(scope!==null && scope!=="organization")return json({error:"INVALID_SCOPE"},400);
   try {
+    if(scope==="organization")return await exportOrganization(a,range,format,q.get("status"));
+    const {data:settings,error:settingsError}=await a.admin.from("tt_organization_settings").select("default_timezone")
+      .eq("organization_id",a.org).maybeSingle();
+    if(settingsError && format!=="csv")return json({error:"ATTENDANCE_SETTINGS_UNAVAILABLE"},503);
+    const result=await loadAttendanceHistory(a,q.get("employeeId"),range,
+      (settings?.default_timezone as string|undefined)??TT_DEFAULT_TIMEZONE);
+    // Misma respuesta para "no existe" y "sin acceso".
+    if(result.status==="forbidden")return json({error:"NOT_FOUND"},404);
+    if(result.status==="error")return json({error:result.code},
+      format!=="csv"&&result.code==="HISTORY_TOO_LARGE"?413:503);
+    const rows=historyCsvRows(result.history,result.timeZone,{punch:PUNCH_LABEL,exception:EXCEPTION_LABEL});
+    const stem="historial-asistencia-"+range.from+"-"+range.to;
+    if(format==="csv")return csvResponse(rows,stem+".csv");
     const {displayName,employeeNumber}=result.employee;
     const {workedMinutes,expectedMinutes,overtimeMinutes}=result.history.summary;
-    const bytes=format==="xlsx"
-      ? attendanceXlsx(rows.map((row,index)=>index===0?["Empleado","Número de empleado","Zona horaria",...row]:
-        [displayName,employeeNumber,result.timeZone,...row]),{dateColumns:[3]})
-      : attendanceDetailPdf(rows,"Garciloga | Historial de asistencia",[
-        "Empleado: "+displayName+" ("+employeeNumber+")",
-        "Periodo: "+range.from+" a "+range.to,
-        "Zona horaria: "+result.timeZone,
-        "Generado (UTC): "+new Date().toISOString(),
-        "Totales en minutos: "+workedMinutes+" trabajados | "+expectedMinutes+" previstos | "+overtimeMinutes+" extra calculados",
-      ]);
-    if(bytes.length>MAX_DOWNLOAD_BYTES)return json({error:"EXPORT_SIZE_LIMIT"},413);
-    return new Response(Uint8Array.from(bytes),{headers:{
-      "Content-Type":format==="xlsx"
-        ?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/pdf",
-      "Content-Disposition":'attachment; filename="'+filename+'"',
-      "Cache-Control":"private, no-store",
-      "X-Content-Type-Options":"nosniff",
-      "X-Content-SHA256":attendanceExportDigest(bytes),
-    }});
+    const reportRows=format==="xlsx"
+      ? rows.map((row,index)=>index===0?["Empleado","Número de empleado","Zona horaria",...row]:
+        [displayName,employeeNumber,result.timeZone,...row])
+      : rows;
+    return download(reportRows,stem,format,3,"Garciloga | Historial de asistencia",[
+      "Empleado: "+displayName+" ("+employeeNumber+")",
+      "Periodo: "+range.from+" a "+range.to,
+      "Zona horaria: "+result.timeZone,
+      "Generado (UTC): "+new Date().toISOString(),
+      "Totales en minutos: "+workedMinutes+" trabajados | "+expectedMinutes+" previstos | "+overtimeMinutes+" extra calculados",
+    ]);
   } catch (error) {
     const code=error instanceof Error?error.message:"";
     if(code==="EXPORT_PDF_UNSUPPORTED_TEXT")return json({error:code},422);
