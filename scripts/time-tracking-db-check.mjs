@@ -176,6 +176,13 @@ await db.exec(`create table public.ops_jobs(id uuid primary key,kind text,state 
  alter role service_role bypassrls;
  grant select on public.tt_calculated_timecards, public.tt_employees, public.tt_departments, public.tt_work_sessions,
    public.tt_shifts_scheduled, public.tt_branches, public.tt_time_punches_raw, public.tt_presence_shield_evidence to service_role;`);
+// Set up the common completion routine and the columns it needs in this isolated fixture.
+await db.exec(`alter table public.ops_jobs add column attempts integer default 1, add column max_attempts integer default 5,
+ add column last_error text, add column result jsonb, add column run_after timestamptz, add column finished_at timestamptz;
+ create table public.ops_job_attempts(job_id uuid,attempt integer,ok boolean,error text,duration_ms integer);
+ grant insert on public.ops_job_attempts to service_role;`);
+const opsSql=fs.readFileSync(new URL('../supabase/migrations/20261022120000_integrations_notifications.sql',import.meta.url),'utf8');
+await db.exec(opsSql.slice(opsSql.indexOf('create function public.ops_finish('),opsSql.indexOf('create function public.ops_staff_allowed(')));
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261126103000_attendance_report_snapshots.sql',import.meta.url),'utf8'));
 const job=U(), lease=U();
 const payload={organizationId:orgA,from:"2026-11-01",to:"2026-11-30",verifiedBranchId:branchA};
@@ -232,4 +239,14 @@ await db.exec('commit;');
 assert.equal(manifest.rowCount,2);
 assert.match(exportedFiles.get('asistencia-001.csv').toString(),/"Ana".*"2026-11-11".*"480"/);
 assert.equal(exportedFiles.has('manifest.json'),true);
+const finishReport=`select public.tt_finish_report_job($1,$2,true,null,true,'{}'::jsonb,1) as state`;
+await fails(as(adminA,finishReport,[job,nextLease]),/permission denied/);
+assert.equal((await db.query(finishReport,[job,lease])).rows[0].state,'lease_lost');
+await db.query(`update public.ops_jobs set lease_until=clock_timestamp()-interval '1 second' where id=$1`,[job]);
+assert.equal((await db.query(finishReport,[job,nextLease])).rows[0].state,'lease_lost');
+await db.query(`update public.ops_jobs set lease_until=clock_timestamp()+interval '1 minute' where id=$1`,[job]);
+await db.exec('begin; set local role service_role;');
+assert.equal((await db.query(finishReport,[job,nextLease])).rows[0].state,'succeeded');
+await db.exec('commit;');
+assert.equal((await db.query('select count(*)::integer as n from public.ops_job_attempts where job_id=$1',[job])).rows[0].n,1);
 console.log('time-tracking-db-check: OK');

@@ -162,3 +162,50 @@ test("exports snapshot parts in every format and withholds the manifest on ordin
     assert.equal(stored.has("asistencia-001.pdf"),true);
   }
 });
+
+test("attendance worker publishes a verified manifest and respects the job budget", async () => {
+  const {runAttendanceReportJob}=await import("../lib/time-tracking/attendance-report-job.mjs");
+  const organizationId="00000000-0000-0000-0000-000000000001";
+  const id="00000000-0000-0000-0000-000000000002";
+  const lease="00000000-0000-0000-0000-000000000003";
+  const objectPath=organizationId+"/"+id+"/"+lease+"/manifest.json";
+  const job={id,lease,payload:{organizationId,format:"csv",from:"2026-11-01",to:"2026-11-30"}};
+  let object;
+  let now=0;
+  const admin={
+    rpc:async(name,args)=>{
+      assert.equal(name,"tt_capture_report_snapshot");
+      assert.deepEqual(args,{p_job:id,p_lease:lease});
+      return {data:0,error:null};
+    },
+    from(name){
+      assert.equal(name,"tt_report_snapshot_rows");
+      return {
+        select(){return this;},
+        eq(field,value){assert.deepEqual([field,value],["job_id",id]);return this;},
+        gt(field,value){assert.deepEqual([field,value],["ordinal",0]);return this;},
+        order(){return this;},
+        async limit(){return {data:[],error:null};},
+      };
+    },
+    storage:{
+      async getBucket(){return {data:{public:false,file_size_limit:8388608},error:null};},
+      from(){
+        return {
+          async upload(path,bytes){assert.equal(path,objectPath);object=bytes;},
+          async download(path){assert.equal(path,objectPath);return {data:new Blob([object]),error:null};},
+        };
+      },
+    },
+  };
+  const ok=await runAttendanceReportJob(admin,job,100,()=>now);
+  assert.equal(ok.ok,true);
+  assert.equal(ok.result.manifestSha256,attendanceExportDigest(object));
+  assert.equal(ok.result.rowCount,0);
+  assert.equal(ok.result.leaseId,lease);
+  now=100;
+  object=undefined;
+  const expired=await runAttendanceReportJob(admin,job,100,()=>now);
+  assert.deepEqual(expired,{ok:false,error:"ATTENDANCE_REPORT_BUDGET_EXHAUSTED",retryable:true});
+  assert.equal(object,undefined);
+});

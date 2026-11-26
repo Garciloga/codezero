@@ -132,3 +132,20 @@ end $$;
 
 revoke all on function public.tt_capture_report_snapshot(uuid,uuid) from public, anon, authenticated;
 grant execute on function public.tt_capture_report_snapshot(uuid,uuid) to service_role;
+
+-- Reuse the common retry and audit logic after fencing completion by kind and lease expiry.
+create function public.tt_finish_report_job(
+  p_job uuid, p_lease uuid, p_ok boolean, p_error text, p_retryable boolean,
+  p_result jsonb, p_duration_ms integer
+)
+returns text language plpgsql security invoker set search_path = '' as $$
+declare v_until timestamptz;
+begin
+  select lease_until into v_until from public.ops_jobs
+  where id = p_job and lease = p_lease and kind = 'attendance.report' and state = 'running'
+  for update;
+  if not found or v_until is null or v_until <= clock_timestamp() then return 'lease_lost'; end if;
+  return public.ops_finish(p_job,p_lease,p_ok,p_error,p_retryable,p_result,p_duration_ms);
+end $$;
+revoke all on function public.tt_finish_report_job(uuid,uuid,boolean,text,boolean,jsonb,integer) from public,anon,authenticated;
+grant execute on function public.tt_finish_report_job(uuid,uuid,boolean,text,boolean,jsonb,integer) to service_role;
