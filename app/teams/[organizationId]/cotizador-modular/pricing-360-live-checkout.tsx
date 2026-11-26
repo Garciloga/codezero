@@ -27,6 +27,12 @@ export default function Pricing360LiveCheckout({org,plan,interval,seats,baseCent
         body:JSON.stringify({organizationId:org,requestKey,plan,interval,seats,consentVersion:catalog.checkoutConsentVersion}),
       });
       const result=await response.json();
+      if (response.status===410 && result.error==='V21_ORDER_EXPIRED') {
+        sessionStorage.removeItem(storageKey);
+        setAccepted(false);
+        setMessage('La sesión venció. Confirma las condiciones para iniciar una nueva.');
+        return;
+      }
       if (!response.ok||result.grantsEntitlements!==false||typeof result.url!=='string'
         || !/^https:\/\/checkout\.stripe\.com\/(?:c|g)\/pay\/cs_live_[A-Za-z0-9]+(?:[?#].*)?$/.test(result.url)) {
         setMessage(response.status===409?'Ya existe una orden. Contacta a soporte para revisar su estado.':'No se pudo preparar la sesión. Puedes reintentar con la misma selección.');

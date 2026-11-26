@@ -47,7 +47,7 @@ export async function POST(request:Request) {
             p_org:actor.org,p_actor:actor.user.id,p_request:x.requestKey,p_plan:x.plan,
             p_interval:x.interval,p_seats:x.seats,p_consent:x.consentVersion,
           });
-          if (error) throw Error(error.message==='V21_ORDER_REVIEW_REQUIRED'?error.message:'V21_RESERVE_UNAVAILABLE');
+          if (error) throw Error(['V21_ORDER_REVIEW_REQUIRED','V21_ORDER_EXPIRED'].includes(error.message)?error.message:'V21_RESERVE_UNAVAILABLE');
           return data;
         },
         bind:async x=>{
@@ -62,6 +62,7 @@ export async function POST(request:Request) {
     return reply(200,result);
   } catch(error) {
     if (error instanceof Error && error.message==='V21_INVALID_SELECTION') return reply(400,{error:'INVALID_SELECTION'});
+    if (error instanceof Error && error.message==='V21_ORDER_EXPIRED') return reply(410,{error:error.message});
     if (error instanceof Error && error.message==='V21_ORDER_REVIEW_REQUIRED') return reply(409,{error:error.message});
     return reply(503,{error:'V21_CHECKOUT_UNAVAILABLE'});
   }

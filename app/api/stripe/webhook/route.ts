@@ -1,3 +1,4 @@
+import {expireSignedV21Checkout} from '../../../../lib/commercial/pricing-360-v21-live-expiration.mjs';
 import {processSignedV21Risk} from '../../../../lib/commercial/pricing-360-v21-live-risk.mjs';
 import {ownsV21Metadata,processSignedV21Initial} from '../../../../lib/commercial/pricing-360-v21-live-initial.mjs';
 import {ownsTalentEvent} from '../../../../lib/talent/finance/live-routing';
@@ -83,6 +84,20 @@ async function handlePOST(req: Request) {
   // v2.1 events never fall through to legacy billing, even while disabled.
   if(ownsV21Metadata(event)){
     try{
+      if (event.type === 'checkout.session.expired') {
+        await expireSignedV21Checkout({
+          event,env:process.env,stripe,
+          expire:async reference => {
+            const {data,error}=await admin.rpc('pricing_v21_live_checkout_expire',{
+              p_order:reference.orderId,p_org:reference.organizationId,p_session:reference.sessionId,
+              p_customer:reference.customerId,p_plan:reference.plan,p_deadline:reference.expiresAt,
+            });
+            if (error) throw Error('V21_EXPIRATION_UNAVAILABLE');
+            return data;
+          },
+        });
+        return Response.json({received:true,flow:'pricing-v21-live-expiration'});
+      }
       await processSignedV21Initial({event,env:process.env,stripe,
         loadOrder:async(order,org)=>{const {data,error}=await admin.rpc('pricing_v21_live_payment_order',{p_order:order,p_org:org});if(error)throw Error('V21_ORDER_UNAVAILABLE');return data},
         accept:async receipt=>{const {data,error}=await admin.rpc('pricing_v21_live_accept_initial',{p_receipt:receipt});if(error)throw Error('V21_COMMIT_FAILED');return data}

@@ -47,6 +47,9 @@ begin
   if p_request is null or p_seats is null or p_seats not between 5 and 999
     or p_consent is distinct from 'pricing-v21-mxn-recurring-2026-11-26'
   then raise exception 'V21_SELECTION_INVALID' using errcode='22023';end if;
+  if exists(select 1 from codezero_private.pricing_v21_live_orders
+    where request_key=p_request and organization_id=p_org and actor_id=p_actor and status='expired')
+  then raise exception 'V21_ORDER_EXPIRED' using errcode='22023';end if;
   select stripe_customer_id into strict customer from codezero_private.pricing_v21_live_customer_bindings where organization_id=p_org for share;
   select * into strict s from codezero_private.pricing_v21_live_prices where plan_key=p_plan and billing_interval=p_interval and enabled for share;
   select * into o from codezero_private.pricing_v21_live_orders where organization_id=p_org and status in ('reserved','session_bound') for update;
@@ -96,7 +99,7 @@ $$;
 revoke all on function codezero_private.pricing_v21_live_checkout_bind(uuid,uuid,uuid,text),public.pricing_v21_live_checkout_bind(uuid,uuid,uuid,text) from public,anon,authenticated,service_role,authenticator;
 grant execute on function codezero_private.pricing_v21_live_checkout_bind(uuid,uuid,uuid,text),public.pricing_v21_live_checkout_bind(uuid,uuid,uuid,text) to service_role;
 create function codezero_private.pricing_v21_live_checkout_ready(p_org uuid,p_actor uuid)
-returns boolean language plpgsql stable security definer set search_path='' as $
+returns boolean language plpgsql stable security definer set search_path='' as $$
 begin
   if auth.role() is distinct from 'service_role' then raise exception 'V21_SERVICE_REQUIRED' using errcode='42501';end if;
   return p_org is not null and p_actor is not null
@@ -112,11 +115,11 @@ begin
     and (select count(*) from codezero_private.pricing_v21_live_module_rules where certified)=35
     and not exists(select 1 from codezero_private.pricing_v21_live_module_rules where not certified)
     and (select count(*) from codezero_private.pricing_v21_live_prices where enabled)=6;
-end $;
+end $$;
 create function public.pricing_v21_live_checkout_ready(p_org uuid,p_actor uuid)
-returns boolean language sql stable security invoker set search_path='' as $
+returns boolean language sql stable security invoker set search_path='' as $$
   select codezero_private.pricing_v21_live_checkout_ready(p_org,p_actor);
-$;
+$$;
 revoke all on function codezero_private.pricing_v21_live_checkout_ready(uuid,uuid),public.pricing_v21_live_checkout_ready(uuid,uuid)
   from public,anon,authenticated,service_role,authenticator;
 grant execute on function codezero_private.pricing_v21_live_checkout_ready(uuid,uuid),public.pricing_v21_live_checkout_ready(uuid,uuid) to service_role;
