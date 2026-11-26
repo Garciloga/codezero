@@ -379,3 +379,23 @@ test("report file retrieval rechecks access and never reads unowned or unfinishe
     kind:"attendance.report",created_by:"fixture-admin","payload->>organizationId":"qa",id:"10000000-0000-4000-8000-000000000001",
   });
 });
+
+test("history exposes the published part count without the storage reference", async () => {
+  const url="https://fixture.test/api/v1/timecards/history/export?organizationId=qa&fixtureRole=admin&action=requests";
+  globalThis.attendanceJobRows=[{
+    id:"ready",state:"succeeded",payload:{format:"xlsx",from:"2026-11-01",to:"2026-11-30"},
+    result:{partCount:3,leaseId:"private",manifestSha256:"private"},
+  },{
+    id:"pending",state:"running",payload:{format:"pdf"},
+    result:{partCount:10},
+  }];
+  try {
+    const response=await GET(new Request(url));
+    assert.equal(response.status,200);
+    const {reports}=await response.json();
+    assert.deepEqual(reports.map(report=>report.partCount),[3,null]);
+    assert.doesNotMatch(JSON.stringify(reports),/private/);
+  } finally {
+    delete globalThis.attendanceJobRows;
+  }
+});

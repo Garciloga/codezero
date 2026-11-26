@@ -58,7 +58,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>}</p>
       </section>
 
-      {ctx.isAdmin && <AttendanceReport key={org} organizationId={org}
+      {ctx.isAdmin && <AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
         branches={branches && !branches.error && branches.count === branches.data?.length ? branches.data : null}
         departments={departments && !departments.error && departments.count === departments.data?.length ? departments.data : null}/>}
 

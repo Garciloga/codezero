@@ -142,12 +142,13 @@ async function reportRequests(req: Request, q: URLSearchParams) {
   if ("error" in actor) return actor.error;
   const reportId = q.get("reportId");
   if (reportId !== null && !isUuid(reportId)) return json({error:"INVALID_REPORT_ID"},400);
-  let query = ownReportJobs(actor,"id,state,created_at,finished_at,payload");
+  let query = ownReportJobs(actor,"id,state,created_at,finished_at,payload,result");
   if (reportId !== null) query = query.eq("id",reportId);
   const {data,error} = await query.order("created_at",{ascending:false}).order("id",{ascending:false}).limit(reportId ? 1 : 25);
   if (error || !Array.isArray(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
-  const reports = data.map(({id,state,created_at,finished_at,payload}) => ({
+  const reports = data.map(({id,state,created_at,finished_at,payload,result}) => ({
     id,state,createdAt:created_at,finishedAt:finished_at,from:payload.from,to:payload.to,format:payload.format,
+    partCount:state === "succeeded" && Number.isSafeInteger(result?.partCount) ? result.partCount : null,
   }));
   if (reportId !== null) return reports[0] ? json(reports[0]) : json({error:"NOT_FOUND"},404);
   return json({reports});

@@ -347,6 +347,10 @@
       "guide": "aprobar-ausencias-del-equipo"
     },
     {
+      "question": "¿Cómo solicito y recupero un reporte de asistencia en cola?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Dónde veo la hora original y la recepción de la entrada en el reporte de asistencia?",
       "guide": "asistencia-del-equipo"
     },

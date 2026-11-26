@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import s from "../asistencia.module.css";
 
 const endpoint = "/api/v1/timecards/history/export";
@@ -21,9 +21,27 @@ const messages: Record<number, string> = {
   429: "Se alcanzó el límite de solicitudes. Espera antes de volver a intentar.",
 };
 
+type Report = { id: string; state: string; from: string; to: string; format: Format; partCount: number | null };
+const reportStates: Record<string, string> = {
+  queued:"En cola", running:"En generación", succeeded:"Listo", failed:"En espera de reintento",
+  dead:"Falló", cancelled:"Cancelado",
+};
+
+function saveFile(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 type Option = { id: string; name: string };
-export function AttendanceReport({ organizationId, branches, departments }: {
+export function AttendanceReport({ organizationId, branches, departments, queueEnabled }: {
   organizationId: string;
+  queueEnabled: boolean;
   branches: Option[] | null;
   departments: Option[] | null;
 }) {
@@ -31,6 +49,54 @@ export function AttendanceReport({ organizationId, branches, departments }: {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [queued, setQueued] = useState(false);
+  const [reports, setReports] = useState<Report[] | null>(null);
+  const [historyBusy, setHistoryBusy] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const retryRequest = useRef<{body: string; key: string} | null>(null);
+  const organizationQuery = new URLSearchParams({organizationId}).toString();
+
+  async function refreshReports() {
+    setHistoryBusy(true);
+    setHistoryError("");
+    try {
+      const response = await fetch(endpoint+"?"+organizationQuery+"&action=requests",{cache:"no-store"});
+      if (!response.ok) {
+        setHistoryError(messages[response.status] ?? "No se pudo actualizar el historial de reportes.");
+        return;
+      }
+      const payload = await response.json() as {reports: Report[]};
+      setReports(payload.reports);
+    } catch {
+      setHistoryError("No se pudo actualizar el historial. Comprueba tu conexión.");
+    } finally {
+      setHistoryBusy(false);
+    }
+  }
+
+  async function downloadReport(event: FormEvent<HTMLFormElement>, report: Report) {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const manifest = submitter instanceof HTMLButtonElement && submitter.value === "manifest";
+    const part = manifest ? "" : String(new FormData(event.currentTarget).get("part") ?? "");
+    const query = new URLSearchParams({organizationId, action:"download", reportId:report.id});
+    if (part) query.set("part",part);
+    setHistoryError("");
+    setHistoryBusy(true);
+    try {
+      const response = await fetch(endpoint+"?"+query,{cache:"no-store"});
+      if (!response.ok || !response.headers.get("content-disposition")?.startsWith("attachment;")) {
+        setHistoryError(messages[response.status] ?? "No se pudo descargar el archivo. Actualiza el historial y vuelve a intentar.");
+        return;
+      }
+      saveFile(await response.blob(),part ? `asistencia-${part.padStart(3,"0")}.${report.format}` : "manifest.json");
+    } catch {
+      setHistoryError("La descarga se interrumpió. Comprueba tu conexión y vuelve a intentar.");
+    } finally {
+      setHistoryBusy(false);
+    }
+  }
+
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +110,23 @@ export function AttendanceReport({ organizationId, branches, departments }: {
     setNotice("");
     if (format === "preview") setPreview(null);
     try {
+      if (queueEnabled && queued && format !== "preview") {
+        const body = JSON.stringify({from:params.get("desde"),to:params.get("hasta"),format,
+          status:params.get("status") || null,branchId:params.get("branchId") || null,
+          departmentId:params.get("departmentId") || null,verifiedBranchId:params.get("verifiedBranchId") || null});
+        if (retryRequest.current?.body !== body) retryRequest.current = {body,key:crypto.randomUUID()};
+        const response = await fetch(endpoint+"?"+organizationQuery,{
+          method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":retryRequest.current.key},body,
+        });
+        if (response.status !== 202) {
+          setError(messages[response.status] ?? "No se pudo solicitar el reporte. Vuelve a intentar.");
+          return;
+        }
+        retryRequest.current = null;
+        setNotice("Reporte solicitado. Consulta el avance en Historial de exportaciones.");
+        await refreshReports();
+        return;
+      }
       const response = await fetch(endpoint + "?" + params, { cache: "no-store" });
       if (!response.ok) {
         setError(messages[response.status] ?? "No se pudo consultar el reporte. Vuelve a intentar.");
@@ -61,14 +144,7 @@ export function AttendanceReport({ organizationId, branches, departments }: {
         setError("No se recibió el archivo esperado. Actualiza la página y vuelve a intentar.");
         return;
       }
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "tarjetas-asistencia-" + params.get("desde") + "-" + params.get("hasta") + "." + format;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveFile(await response.blob(),"tarjetas-asistencia-" + params.get("desde") + "-" + params.get("hasta") + "." + format);
       setNotice("Se inició la descarga.");
     } catch {
       setError("No se pudo consultar el reporte. Comprueba tu conexión y vuelve a intentar.");
@@ -83,7 +159,7 @@ export function AttendanceReport({ organizationId, branches, departments }: {
     <p className={s.muted}>La sucursal se toma del turno programado. El departamento corresponde a la asignación actual.</p>
     {(branches === null || departments === null) && <p role="alert">Hay filtros de organización que no se pudieron cargar.</p>}
     <form method="get" action={endpoint} onSubmit={submit} onChange={() => { setPreview(null); setError(""); setNotice(""); }}>
-      <fieldset disabled={pending} className={s.row + " " + s.reportFilters}>
+      <fieldset disabled={pending || historyBusy} className={s.row + " " + s.reportFilters}>
         <input type="hidden" name="organizationId" value={organizationId}/>
         <input type="hidden" name="scope" value="organization"/>
         <label>Desde <input type="date" name="desde" required/></label>
@@ -106,9 +182,10 @@ export function AttendanceReport({ organizationId, branches, departments }: {
           <option value="">Todos</option>
           {departments?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
         </select></label>
+        {queueEnabled && <label><input type="checkbox" checked={queued} onChange={event => setQueued(event.currentTarget.checked)}/> Generar en cola</label>}
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>
         {(Object.keys(formats) as Format[]).map(format =>
-          <button className={s.btnGhost} name="format" key={format} value={format}>Exportar {formats[format]}</button>)}
+          <button className={s.btnGhost} name="format" key={format} value={format}>{queueEnabled && queued ? "Solicitar" : "Exportar"} {formats[format]}</button>)}
       </fieldset>
     </form>
     {pending && <p role="status">Consultando tarjetas de asistencia…</p>}
@@ -117,7 +194,8 @@ export function AttendanceReport({ organizationId, branches, departments }: {
     {preview && <>
       <p role="status">{preview.total === 0 ? "No hay tarjetas para los filtros seleccionados." :
         "Vista previa de " + preview.rows.length + " de " + preview.total + " tarjetas."}</p>
-      {preview.total > preview.limits.pdf && <p className={s.muted}>
+      {queueEnabled && preview.total > preview.limits.pdf && <p className={s.muted}>Si la descarga directa supera el límite, activa «Generar en cola».</p>}
+      {!queueEnabled && preview.total > preview.limits.pdf && <p className={s.muted}>
         {preview.total > preview.limits.csv
           ? "Acorta el periodo o filtra por estado para exportar hasta " + preview.limits.csv + " tarjetas."
           : "PDF admite hasta " + preview.limits.pdf + " tarjetas. Para este resultado usa CSV o Excel."}
@@ -130,5 +208,30 @@ export function AttendanceReport({ organizationId, branches, departments }: {
         </tr>)}</tbody>
       </table></div>}
     </>}
+    <section aria-labelledby="historial-exportaciones">
+      <h3 id="historial-exportaciones">Historial de exportaciones</h3>
+      <button type="button" className={s.btnGhost} disabled={historyBusy || pending} onClick={refreshReports}>
+        {reports === null ? "Consultar historial" : "Actualizar historial"}
+      </button>
+      {historyBusy && <p role="status">Procesando solicitud…</p>}
+      {historyError && <p role="alert">{historyError}</p>}
+      {reports?.length === 0 && <p>No hay exportaciones solicitadas.</p>}
+      {reports && reports.length > 0 && <div className={s.tableWrap}><table className={s.table}>
+        <caption>Últimas 25 solicitudes de tu cuenta</caption>
+        <thead><tr><th scope="col">Periodo</th><th scope="col">Formato</th><th scope="col">Estado</th><th scope="col">Archivos</th></tr></thead>
+        <tbody>{reports.map(report => <tr key={report.id}>
+          <td>{report.from} a {report.to}</td><td>{formats[report.format]}</td><td>{reportStates[report.state] ?? report.state}</td>
+          <td>{report.state === "succeeded" && report.partCount !== null && <form onSubmit={event => downloadReport(event,report)}>
+            <fieldset className={s.row + " " + s.reportFilters} disabled={historyBusy || pending}>
+              <button className={s.btnGhost} type="submit" value="manifest" formNoValidate>Descargar manifiesto</button>
+              {report.partCount > 0 && <>
+                <label>Parte (de {report.partCount}) <input name="part" type="number" min={1} max={report.partCount} defaultValue={1} required/></label>
+                <button className={s.btnGhost} type="submit" value="part">Descargar parte</button>
+              </>}
+            </fieldset>
+          </form>}</td>
+        </tr>)}</tbody>
+      </table></div>}
+    </section>
   </section>;
 }
