@@ -20,6 +20,7 @@ begin
   (o,p,lb,'receive',100,u,'QA',now()-interval '20 days'),(o,q,la,'receive',5,u,'QA',now()-interval '70 days');
  perform set_config('request.jwt.claim.sub',u::text,true);execute 'set local role authenticated';
  res:=public.inventory_replenishment_page(o,la,'operations');
+ if (res->>'organization_id')::uuid is distinct from o then raise exception 'organization binding mismatch';end if;
  if res->>'read_only'<>'true' or jsonb_array_length(res->'products')<>3 then raise exception 'shape %',res;end if;n:=n+1;
  select e into it from jsonb_array_elements(res->'products') e where (e->>'id')::uuid=p;
  if (it->>'demand_90')::bigint<>90 or (it->>'demand_30')::bigint<>30 or (it->>'usable')::bigint<>10 or (it->>'reorder_point')::bigint<>13 or (it->>'need_units')::bigint<>40 then raise exception 'paper plan %',it;end if;n:=n+1;
@@ -32,6 +33,7 @@ begin
  if jsonb_array_length(res->'inconsistencies')<>0 then raise exception 'false inconsistency %',res->'inconsistencies';end if;n:=n+1;
  perform set_config('request.jwt.claim.sub',w::text,true);
  res:=public.inventory_replenishment_page(o,la,'operations');
+ if (res->>'organization_id')::uuid is distinct from o then raise exception 'organization binding mismatch';end if;
  select e into it from jsonb_array_elements(res->'products') e where (e->>'id')::uuid=p;
  if it->>'recommendation'<>'purchase' or it->'best_source'<>'null'::jsonb then raise exception 'clerk saw invisible location %',it;end if;n:=n+1;
  failed:=false;begin perform public.inventory_replenishment_page(o,lb,'operations');exception when insufficient_privilege then failed:=true;end;
@@ -52,6 +54,7 @@ begin
   page_no:=page_no+1;
   if page_no>11 then raise exception 'nonterminating pagination';end if;
   res:=public.inventory_replenishment_page(o,la,'operations',cursor_id,100);
+ if (res->>'organization_id')::uuid is distinct from o then raise exception 'organization binding mismatch';end if;
   select array_agg((e->>'id')::uuid) into page_ids from jsonb_array_elements(res->'products') e;
   if (res->>'product_count')::int is distinct from 1003 or cardinality(page_ids) is distinct from (case when page_no<11 then 100 else 3 end) or seen && page_ids then raise exception 'page coverage mismatch';end if;
   if (res->>'has_more_products')::boolean is distinct from (page_no<11) then raise exception 'has_more mismatch';end if;
@@ -73,14 +76,17 @@ begin
  insert into public.inventory_asset_events(organization_id,asset_id,kind,expected_version,actor_id,location_id,reason) values(o,asset,'register',0,u,la,'QA');
  execute 'set local role authenticated';
  res:=public.inventory_replenishment_page(o,la,'assets');
+ if (res->>'organization_id')::uuid is distinct from o then raise exception 'organization binding mismatch';end if;
  if (res->>'warranty_alert_days')::int is distinct from 30 or jsonb_array_length(res->'warranties_expiring')<>0 then raise exception 'default horizon';end if;n:=n+1;
  perform public.inventory_settings_update(o,gen_random_uuid(),'assets','parameters',jsonb_build_object('warranty_alert_days',45));
  res:=public.inventory_replenishment_page(o,la,'assets');
+ if (res->>'organization_id')::uuid is distinct from o then raise exception 'organization binding mismatch';end if;
  if (res->>'warranty_alert_days')::int is distinct from 45 or not exists(select 1 from jsonb_array_elements(res->'warranties_expiring') e where (e->>'id')::uuid=asset) then raise exception 'configured horizon';end if;n:=n+1;
  execute 'reset role';
  if n<>16 then raise exception 'unexpected count %',n;end if;
  perform set_config('request.jwt.claim.sub',w::text,true);execute 'set local role authenticated';
  res:=public.inventory_replenishment_page(o,la,'operations',null,1);
+ if (res->>'organization_id')::uuid is distinct from o then raise exception 'organization binding mismatch';end if;
  cursor_id:=(res->>'next_cursor')::uuid;
  if cursor_id is null or jsonb_array_length(res->'products')<>1 then raise exception 'one-item page mismatch';end if;n:=n+1;
  execute 'reset role';
@@ -95,6 +101,7 @@ begin
  failed:=false;begin perform public.inventory_replenishment_page(o,la,'operations',cursor_id,100);exception when invalid_parameter_value then failed:=true;end;
  if not failed then raise exception 'retired cursor accepted';end if;n:=n+1;
  res:=public.inventory_replenishment_page(o,la,'assets');
+ if (res->>'organization_id')::uuid is distinct from o then raise exception 'organization binding mismatch';end if;
  if jsonb_array_length(res->'products')<>0 or (res->>'product_count')::int is distinct from 0 or (res->>'has_more_products')::boolean is distinct from false or (res->>'next_cursor') is not null then raise exception 'empty scope pagination mismatch';end if;n:=n+1;
  execute 'reset role';
  if n<>20 then raise exception 'unexpected extended count %',n;end if;
