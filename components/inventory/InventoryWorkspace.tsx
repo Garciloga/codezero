@@ -1,6 +1,6 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
-import {Archive, ArrowLeftRight, Barcode, Boxes, ClipboardCheck, LayoutGrid, Package, ScanLine, Settings, ShieldCheck, ShoppingCart, Sparkles, Users, Wrench} from "lucide-react";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {Archive, ArrowLeftRight, Barcode, Boxes, ClipboardCheck, Layers, LayoutGrid, Package, ScanLine, Settings, ShieldCheck, ShoppingCart, Sparkles, Users, WifiOff, Wrench} from "lucide-react";
 import styles from "./inventory.module.css";
 import {createInventoryWorkspace,type InventoryRpc,type InventoryScopeId,type WorkspaceAccess,type WorkspaceSnapshot} from "../../lib/inventory/workspace.mjs";
 import {InventorySetupPanel} from "./InventorySetupPanel";
@@ -23,6 +23,11 @@ import {InventoryReplenishment} from "./InventoryReplenishment";
 import {InventorySettingsAdmin} from "./InventorySettingsAdmin";
 import {InventoryPatrimonialAudit} from "./InventoryPatrimonialAudit";
 import {InventoryCommandFailures} from "./InventoryCommandFailures";
+import {createLotClient} from "../../lib/inventory/lots.mjs";
+import {createOutbox,createIndexedDbOutboxStore,summarizeOutbox,type InventoryDraft,type InventoryDraftKind,type OutboxSummary} from "../../lib/inventory/offline-outbox.mjs";
+import type {BalanceLine} from "../../lib/inventory/kits.mjs";
+import {InventoryOfflineStatus} from "./InventoryOfflineStatus";
+import {InventoryKits,type KitSummary,type ProductionSummary} from "./InventoryKits";
 type Props={organizationId:string;rpc:InventoryRpc;scanner?:{scope?:string;location?:string}};
 type Selection={scope:InventoryScopeId;location:string};
 type Loaded={key:string;data:WorkspaceSnapshot};
@@ -42,7 +47,20 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
  const [catalogBusy,setCatalogBusy]=useState(false);
  const [catalogError,setCatalogError]=useState(false);
  const [error,setError]=useState<string|null>(null);
- const [panel,setPanel]=useState<"overview"|"register"|"stock"|"operations"|"followup"|"purchasing"|"labels"|"scan"|"people"|"intelligence"|"setup"|"transfers"|"counts"|"patrimonial">(scanner?"scan":"overview");
+ const [panel,setPanel]=useState<"overview"|"register"|"stock"|"operations"|"followup"|"purchasing"|"labels"|"scan"|"people"|"intelligence"|"setup"|"transfers"|"counts"|"patrimonial"|"offline"|"kits">(scanner?"scan":"overview");
+ const outbox=useMemo(()=>createOutbox(createIndexedDbOutboxStore()),[]);
+ const lotClient=useMemo(()=>createLotClient(rpc,organizationId),[rpc,organizationId]);
+ const [drafts,setDrafts]=useState<InventoryDraft[]>([]);
+ const [offlineSummary,setOfflineSummary]=useState<OutboxSummary>(()=>summarizeOutbox([]));
+ const [online,setOnline]=useState(()=>typeof navigator!=="undefined"?navigator.onLine:true);
+ const [syncingDrafts,setSyncingDrafts]=useState(false);
+ const [offlineNotice,setOfflineNotice]=useState<string|null>(null);
+ const [kits,setKits]=useState<KitSummary[]>([]);
+ const [productions,setProductions]=useState<ProductionSummary[]>([]);
+ const [kitBalances,setKitBalances]=useState<BalanceLine[]>([]);
+ const [kitBusy,setKitBusy]=useState(false);
+ const syncingDraftsRef=useRef(false);
+ const prevOnlineRef=useRef(online);
  useEffect(()=>{
   let active=true;setError(null);
   workspace.context().then(next=>{
@@ -66,6 +84,16 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
  },[workspace,selection,key]);
  const snapshot=loaded?.key===key&&selection&&access?.scopes.some(s=>s.scope===selection.scope&&s.locations.some(l=>l.id===selection.location))?loaded.data:null;
  const scope=access?.scopes.find(s=>s.scope===selection?.scope);
+ useEffect(()=>{
+  const onUp=()=>setOnline(true);
+  const onDown=()=>setOnline(false);
+  window.addEventListener("online",onUp);
+  window.addEventListener("offline",onDown);
+  return()=>{window.removeEventListener("online",onUp);window.removeEventListener("offline",onDown)};
+ },[]);
+ useEffect(()=>{if(panel==="offline")void refreshDrafts();},[panel,selection?.location]);
+ useEffect(()=>{if(panel==="kits"&&snapshot)void refreshKitBalances();},[panel,snapshot?.location.id]);
+ useEffect(()=>{if(online&&!prevOnlineRef.current)void syncDrafts();prevOnlineRef.current=online;},[online]);
  async function moreCatalogs(){
   if(!snapshot||catalogBusy)return;
   setCatalogBusy(true);
@@ -74,6 +102,113 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
    const data=await workspace.moreCatalogs(snapshot);
    setLoaded(current=>current?.key===key?{key,data}:current);
   }catch{setCatalogError(true)}finally{setCatalogBusy(false)}
+ }
+ async function refreshDrafts(){
+  try{const rows=await outbox.listDrafts();setDrafts(rows);setOfflineSummary(summarizeOutbox(rows));}
+  catch{setOfflineNotice("No se pudieron leer los borradores sin conexión de este dispositivo.");}
+ }
+ // inventory_submit directo (patrón de flow-transport): workspace.submit/transport
+ // no aceptan count_submit ni purchase_receive (fuera de availableCommands).
+ async function submitDraft(kind:InventoryDraftKind,fields:Record<string,unknown>,requestId:string){
+  const {data,error}=await rpc("inventory_submit",{p_org:organizationId,p_request:requestId,p_kind:kind,p_fields:fields});
+  if(error)return {ok:false as const,code:error.code,message:error.code==="42501"?"No tienes autorización para esta operación.":error.code==="23514"?"La operación no cumple las reglas de inventario.":error.code==="22023"?"Solicitud inválida o en conflicto.":"No se pudo confirmar el borrador."};
+  const d=data as {ok?:unknown;event_id?:unknown;reference_id?:unknown}|null;
+  if(d?.ok!==true)return {ok:false as const,message:"El servidor no confirmó el borrador."};
+  return {ok:true as const,eventId:typeof d.event_id==="string"?d.event_id:typeof d.reference_id==="string"?d.reference_id:null};
+ }
+ // Foto de existencias del servidor para la detección de conflictos del outbox.
+ // Con lote: inventory_lot_read (dato real). Sin lote no existe RPC de saldos en
+ // el repo: se usa la foto del borrador y el servidor revalida al enviar
+ // (un 23514 se convierte en conflicto explícito). Sin foto ni lote, [] bloquea
+ // el envío como conflicto "missing" en vez de inventar un saldo.
+ async function readDraftBalances(draft:InventoryDraft){
+  const productId=typeof draft.fields.product_id==="string"?draft.fields.product_id:null;
+  const lotId=typeof draft.fields.lot_id==="string"?draft.fields.lot_id:null;
+  if(!productId)return [];
+  if(lotId){
+   try{
+    const lots=await lotClient.read(draft.locationId,snapshot?.scope.scope??"operations",productId);
+    const lot=lots.find(l=>l.id===lotId);
+    return lot?[{productId,locationId:draft.locationId,lotId,physical:lot.physical,available:lot.available}]:[];
+   }catch{return [];}
+  }
+  return draft.snapshot?.balances??[];
+ }
+ async function syncDrafts(){
+  if(syncingDraftsRef.current)return;
+  syncingDraftsRef.current=true;setSyncingDrafts(true);setOfflineNotice(null);
+  try{await outbox.sync({submit:submitDraft,readBalances:readDraftBalances,online});await refreshDrafts();setRefresh(v=>v+1);}
+  catch{setOfflineNotice("No se pudo sincronizar. Vuelve a intentar con conexión.");}
+  finally{syncingDraftsRef.current=false;setSyncingDrafts(false);}
+ }
+ async function resolveDraft(draftId:string,choice:"discard"|"retry"){
+  setOfflineNotice(null);
+  try{
+   if(choice==="discard"){await outbox.resolveConflict(draftId,"discard");}
+   else{
+    const all=await outbox.listDrafts();
+    const draft=all.find(d=>d.id===draftId);
+    if(!draft){setOfflineNotice("Borrador no encontrado.");return;}
+    const balances=await readDraftBalances(draft);
+    if(balances.length===0){setOfflineNotice("No se pudo leer la foto actual de existencias del servidor. Descarta el borrador o vuelve a intentar con conexión.");return;}
+    await outbox.resolveConflict(draftId,"retry",{takenAt:new Date().toISOString(),balances});
+   }
+   await refreshDrafts();
+  }catch(e){setOfflineNotice(e instanceof Error?e.message:"No se pudo resolver el conflicto.");}
+ }
+ async function deleteDraft(draftId:string){await outbox.deleteDraft(draftId);await refreshDrafts();}
+ // Sin formulario de edición de borradores en este grupo: el outbox sí soporta
+ // updateDraft, pero ningún formulario lo usa todavía.
+ function editDraft(_draftId:string){setOfflineNotice("Editar un borrador aún no está disponible en esta pantalla: aquí se revisan, sincronizan y resuelven los borradores; su edición llegará con los formularios sin conexión.");}
+ // Saldos para la comprobación de disponibilidad de kits: solo hay dato real
+ // para productos con lotes (inventory_lot_read). Sin RPC de saldos para
+ // productos sin lote, esos componentes no aportan línea y el servidor decide
+ // al producir (inventory_kit_produce rechaza todo o nada si falta algo).
+ async function refreshKitBalances(){
+  if(!snapshot)return;
+  const locationId=snapshot.location.id;
+  const scope=snapshot.scope.scope;
+  const settled=await Promise.allSettled(snapshot.products.filter(p=>p.tracksLots).map(async p=>{
+   const lots=await lotClient.read(locationId,scope,p.value);
+   return lots.map(l=>({productId:p.value,locationId,lotId:l.id,available:l.available}));
+  }));
+  setKitBalances(settled.flatMap(s=>s.status==="fulfilled"?s.value:[]));
+ }
+ async function produceKit(args:{kitId:string;version:number;quantity:number;reason:string}){
+  if(!snapshot)return {ok:false as const,message:"Selecciona una ubicación activa."};
+  setKitBusy(true);
+  try{
+   const kit=kits.find(k=>k.id===args.kitId);
+   const lots:Record<string,string>={};
+   for(const line of kit?.lines??[]){if(line.lotId)lots[line.productId]=line.lotId;}
+   const {data,error}=await rpc("inventory_kit_produce",{p_org:organizationId,p_request:crypto.randomUUID(),p_kit:args.kitId,p_version:args.version,p_location:snapshot.location.id,p_quantity:args.quantity,p_reason:args.reason,p_lots:lots});
+   if(error)return {ok:false as const,message:error.code==="42501"?"No tienes autorización para producir kits en esta ubicación.":error.code==="23514"?"Faltan existencias o falta el lote de un componente. Revisa la lista antes de producir.":error.code==="22023"?"La versión del kit ya no está activa o los datos son inválidos.":"No se pudo confirmar la producción."};
+   const d=data as {ok?:unknown;production_id?:unknown}|null;
+   if(d?.ok!==true)return {ok:false as const,message:"El servidor no confirmó la producción."};
+   const productionId=d.production_id;
+   if(typeof productionId!=="string")return {ok:false as const,message:"El servidor no confirmó la producción."};
+   setProductions(prev=>[...prev,{id:productionId,kitId:args.kitId,kitName:kit?.name??args.kitId,version:args.version,quantity:args.quantity,status:"produced",createdAt:new Date().toISOString()}]);
+   setRefresh(v=>v+1);
+   return {ok:true as const};
+  }finally{setKitBusy(false);}
+ }
+ async function reverseKitProduction(productionId:string,reason:string){
+  if(!snapshot)return {ok:false as const,message:"Selecciona una ubicación activa."};
+  setKitBusy(true);
+  try{
+   const {data,error}=await rpc("inventory_kit_reverse",{p_org:organizationId,p_request:crypto.randomUUID(),p_production:productionId,p_reason:reason});
+   if(error)return {ok:false as const,message:error.code==="42501"?"No tienes autorización para revertir producciones.":error.code==="23514"?"La producción ya no se puede revertir o faltan existencias del producto resultante.":error.code==="22023"?"Producción desconocida o ya revertida.":"No se pudo confirmar la reversión."};
+   const d=data as {ok?:unknown}|null;
+   if(d?.ok!==true)return {ok:false as const,message:"El servidor no confirmó la reversión."};
+   setProductions(prev=>prev.map(p=>p.id===productionId?{...p,status:"reversed"}:p));
+   setRefresh(v=>v+1);
+   return {ok:true as const};
+  }finally{setKitBusy(false);}
+ }
+ // Sin RPC de creación ni lectura de kits en el SQL de G3: guardar un kit no
+ // tiene endpoint de servidor (las tablas tienen RLS cerrado, sin grants).
+ async function createKit(){
+  return {ok:false as const,message:"Guardar kits en el servidor aún no tiene endpoint: este grupo entregó producir y revertir, pero falta el RPC de creación y lectura de kits."};
  }
  return <section className={`min-w-0 space-y-5 ${styles.surface}`} aria-label="Garciloga Inventory 360">
   <header className={`rounded-3xl p-5 sm:p-7 ${styles.hero}`}>
@@ -92,7 +227,7 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
   {scope?.can_setup&&panel==="setup"?<><InventorySetupPanel rpc={rpc} organizationId={organizationId} scope={scope.scope} onBusy={setSubmitting} onSaved={()=>{setContextRetry(v=>v+1);setRefresh(v=>v+1)}}/>{scope.locations.length>0?<InventorySettingsAdmin key={scope.scope+":"+refresh} rpc={rpc} organizationId={organizationId} scope={scope.scope} onBusy={setSubmitting}/>:null}<InventoryCommandFailures key={"failures:"+scope.scope+":"+refresh} rpc={rpc} organizationId={organizationId} locationId={null} onBusy={setSubmitting}/></>:null}
   {scope&&scope.locations.length>0?<label className="block text-sm font-medium">Ubicación activa<select className="mt-1 block w-full max-w-md rounded-xl border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-900" disabled={submitting} value={selection?.location??""} onChange={e=>{setSelection({scope:scope.scope,location:e.target.value});setManagedAsset(null);setOpenAsset(null);setScanSearch("");setCustodyNotice(false)}}>{scope.locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>:null}
   {panel!=="setup"&&selection?.location&&!snapshot&&!error?<p role="status">Cargando ubicación…</p>:null}
-  {snapshot&&panel!=="setup"?<><nav aria-label="Secciones del inventario" className={`flex flex-wrap gap-2 rounded-2xl p-2 sm:p-3 ${styles.navigation}`}>{([{id:"overview",icon:LayoutGrid,label:"Resumen"},{id:"register",icon:Archive,label:snapshot.scope.scope==="assets"?"Activos":"Existencias"},{id:"stock",icon:Package,label:"Consumibles"},{id:"operations",icon:Boxes,label:"Operaciones"},{id:"followup",icon:Wrench,label:"Seguimiento"},{id:"purchasing",icon:ShoppingCart,label:snapshot.location.can_view_cost?"Compras":"Recepciones"},{id:"scan",icon:ScanLine,label:"Escanear"},{id:"labels",icon:Barcode,label:"Etiquetas"},{id:"people",icon:Users,label:"Personas"},{id:"transfers",icon:ArrowLeftRight,label:"Transferencias"},{id:"counts",icon:ClipboardCheck,label:"Auditorías"},{id:"patrimonial",icon:ShieldCheck,label:"Auditoría patrimonial"},{id:"intelligence",icon:Sparkles,label:"Nara Intelligence"}] as const).filter(p=>(p.id!=="stock"||snapshot.scope.scope==="assets")&&(p.id!=="purchasing"||snapshot.location.can_view_cost||snapshot.location.can_operate)&&(p.id!=="people"||(snapshot.scope.scope==="assets"&&snapshot.scope.can_setup))).map(p=><button key={p.id} type="button" disabled={submitting} aria-pressed={panel===p.id} onClick={()=>{setPanel(p.id);setManagedAsset(null);setOpenAsset(null);setScanSearch("");setCustodyNotice(false)}} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium dark:border-slate-600"><p.icon aria-hidden="true" className="size-4 shrink-0"/>{p.label}</button>)}</nav>
+  {snapshot&&panel!=="setup"?<><nav aria-label="Secciones del inventario" className={`flex flex-wrap gap-2 rounded-2xl p-2 sm:p-3 ${styles.navigation}`}>{([{id:"overview",icon:LayoutGrid,label:"Resumen"},{id:"register",icon:Archive,label:snapshot.scope.scope==="assets"?"Activos":"Existencias"},{id:"stock",icon:Package,label:"Consumibles"},{id:"operations",icon:Boxes,label:"Operaciones"},{id:"followup",icon:Wrench,label:"Seguimiento"},{id:"purchasing",icon:ShoppingCart,label:snapshot.location.can_view_cost?"Compras":"Recepciones"},{id:"scan",icon:ScanLine,label:"Escanear"},{id:"labels",icon:Barcode,label:"Etiquetas"},{id:"people",icon:Users,label:"Personas"},{id:"transfers",icon:ArrowLeftRight,label:"Transferencias"},{id:"counts",icon:ClipboardCheck,label:"Auditorías"},{id:"patrimonial",icon:ShieldCheck,label:"Auditoría patrimonial"},{id:"intelligence",icon:Sparkles,label:"Nara Intelligence"},{id:"offline",icon:WifiOff,label:"Borradores sin conexión"},{id:"kits",icon:Layers,label:"Kits y recetas"}] as const).filter(p=>(p.id!=="stock"||snapshot.scope.scope==="assets")&&(p.id!=="purchasing"||snapshot.location.can_view_cost||snapshot.location.can_operate)&&(p.id!=="people"||(snapshot.scope.scope==="assets"&&snapshot.scope.can_setup))&&(p.id!=="offline"||(snapshot.scope.scope==="operations"&&snapshot.location.can_operate))&&(p.id!=="kits"||(snapshot.scope.scope==="operations"&&snapshot.location.can_operate))).map(p=><button key={p.id} type="button" disabled={submitting} aria-pressed={panel===p.id} onClick={()=>{setPanel(p.id);setManagedAsset(null);setOpenAsset(null);setScanSearch("");setCustodyNotice(false)}} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium dark:border-slate-600"><p.icon aria-hidden="true" className="size-4 shrink-0"/>{p.label}</button>)}</nav>
    {(panel==="operations"||panel==="purchasing")&&snapshot.limitedCatalogs?<div className="flex flex-wrap items-center gap-2">
     <button type="button" disabled={catalogBusy||submitting} className="rounded-xl border px-3 py-2 text-sm" onClick={moreCatalogs}>{catalogBusy?"Consultando catálogos…":"Cargar más opciones"}</button>
     {catalogError?<p role="alert" className="text-sm">No se pudieron cargar más opciones. Vuelve a intentar.</p>:null}
@@ -110,6 +245,8 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
    {panel==="purchasing"?<InventoryPurchasing key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} scope={snapshot.scope.scope} location={snapshot.location} products={snapshot.products} suppliers={snapshot.choices.supplier??[]} canSetup={snapshot.scope.can_setup} onBusy={setSubmitting}/>:null}
    {panel==="followup"?<InventoryFollowUp key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope} onBusy={setSubmitting} onOpenAsset={snapshot.scope.scope==="assets"?id=>{setPanel("register");setOpenAsset(id)}:undefined}/>:null}
    {panel==="patrimonial"?<InventoryPatrimonialAudit key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} onBusy={setSubmitting}/>:null}
+   {panel==="offline"?<><InventoryOfflineStatus drafts={drafts} summary={offlineSummary} online={online} syncing={syncingDrafts} onSync={()=>void syncDrafts()} onResolve={(id,choice)=>void resolveDraft(id,choice)} onDelete={id=>void deleteDraft(id)} onEdit={editDraft}/>{offlineNotice?<p role="status" className="text-sm">{offlineNotice}</p>:null}</>:null}
+   {panel==="kits"?<InventoryKits kits={kits} productions={productions} products={snapshot.products.map(p=>({value:p.value,label:p.label,unitScale:p.unitScale,tracksLots:p.tracksLots}))} balances={kitBalances} locationId={snapshot.location.id} busy={kitBusy} onCreateKit={createKit} onProduce={produceKit} onReverse={reverseKitProduction}/>:null}
    {panel==="intelligence"?<><InventoryIntelligencePanel model={snapshot.intelligence}/><InventoryReplenishment key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope}/></>:null}
   </>:null}
  </section>;

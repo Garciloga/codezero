@@ -320,6 +320,37 @@ export const adminGuides:UsageGuide[]=[
    {heading:'Primeros pasos',steps:['Abre Inventory 360° desde el menú lateral.','Elige «Inventario de oficina» o «Inventario comercial».','Selecciona la «Ubicación activa».','Recorre «Resumen», «Activos» o «Existencias», «Operaciones», «Transferencias», «Auditorías» y «Nara Intelligence».']},
    {heading:'Permisos',paragraphs:['El acceso depende de los módulos contratados, de tu asiento de licencia y de los permisos por ubicación que defina tu empresa. El servidor comprueba los permisos en cada consulta y operación, aunque la pantalla muestre un botón.']}
   ]},
+
+  {slug:'inventario-borradores-sin-conexion',audience:'administrador',title:'Cómo guardar borradores de inventario sin conexión y sincronizarlos',
+   summary:'Guarda movimientos, conteos y recepciones como borradores cuando no tienes conexión y sincronízalos al recuperarla; nada se descuenta hasta que el servidor lo confirma.',
+   keywords:['borrador sin conexión','offline inventario','sincronizar inventario','sin conexión','pendiente de sincronizar','conflicto de inventario','sincronizar ahora'],
+   faqs:[
+    {q:'¿Cómo guardo un movimiento de inventario sin conexión?',a:'Registra el movimiento como siempre en «Operaciones». Sin conexión, la pantalla lo guarda como borrador en este dispositivo y muestra «Pendiente de sincronizar». El borrador no descuenta existencias hasta que el servidor lo confirma.'},
+    {q:'¿Dónde veo mis borradores pendientes de sincronizar?',a:'En Inventory 360° abre «Borradores sin conexión». Ahí ves cuántos hay pendientes, en conflicto o fallidos, con la fecha en que se guardó cada uno y sus intentos.'},
+    {q:'¿Cómo sincronizo los borradores cuando vuelve la conexión?',a:'Con conexión, pulsa «Sincronizar ahora» en «Borradores sin conexión». Cada borrador se envía con su identificador y el servidor lo confirma una sola vez, aunque el envío se repita.'},
+    {q:'¿Qué hago si un borrador entra en conflicto?',a:'Si las existencias cambiaron en el servidor desde que guardaste el borrador, verás «Conflicto: revisa antes de sincronizar» con el saldo anterior y el actual. Pulsa «Reintentar con saldo actual» para aceptar el saldo del servidor, o «Descartar borrador» para eliminarlo. Nada se aplica sin que elijas.'},
+    {q:'¿Puedo editar o eliminar un borrador sin conexión?',a:'Sí, mientras no esté sincronizado: usa «Editar borrador» o «Eliminar borrador» en la lista. Al editarlo cambia su identificador de envío y vuelve a quedar pendiente. Un borrador sincronizado ya no se edita: el historial no se borra.'},
+    {q:'¿Qué pasa si la sincronización falla a medias?',a:'El borrador queda como «Falló: reintenta sin cambiar los datos» con el motivo. Vuelve a pulsar «Sincronizar ahora»: el mismo identificador evita que el servidor lo aplique dos veces.'}
+   ],
+   sections:[
+    {heading:'Pasos',steps:['Sin conexión, registra el movimiento, conteo o recepción: queda guardado como borrador en este dispositivo.','Abre «Borradores sin conexión» y revisa los pendientes.','Con conexión, pulsa «Sincronizar ahora».','Si aparece un conflicto, elige «Reintentar con saldo actual» o «Descartar borrador».']},
+    {heading:'Importante',paragraphs:['Los borradores no contabilizan: las existencias solo cambian cuando el servidor confirma la sincronización.','Los borradores viven en este dispositivo y no se comparten con otros dispositivos.']}
+   ]},
+  {slug:'inventario-kits-recetas',audience:'administrador',title:'Cómo definir kits y producir con consumo de componentes',
+   summary:'Define kits con sus componentes y cantidades, produce varios kits en una sola operación transaccional y revierte una producción si hace falta.',
+   keywords:['kit inventario','receta inventario','producir kit','componentes kit','revertir producción','versión de kit','consumo de componentes'],
+   faqs:[
+    {q:'¿Cómo defino un kit o receta de inventario?',a:'En Inventory 360° abre «Kits y recetas» y usa «Definir kit»: escribe el «Nombre del kit», añade cada componente con «Agregar componente» y su «Cantidad por kit», y pulsa «Guardar kit». El kit se guarda como borrador (versión 1).'},
+    {q:'¿Puedo cambiar un kit después de crearlo?',a:'No se edita una versión guardada: cada cambio crea una versión nueva del kit y la anterior conserva su historial. Produce siempre con la versión activa que muestra la pantalla.'},
+    {q:'¿Cómo ejecuto una producción con un kit?',a:'En «Ejecutar producción» elige el kit activo, escribe la «Cantidad de kits» y el «Motivo» y pulsa «Producir». La pantalla muestra cuánto se consume de cada componente y si alcanza; si falta un componente, no se descuenta ninguno.'},
+    {q:'¿Qué pasa si no hay existencias suficientes para producir?',a:'La producción se rechaza entera antes de descontar nada: verás qué componente falta y cuánto hay. Es todo o nada; ningún componente queda descontado a medias.'},
+    {q:'¿Cómo revierto una producción?',a:'En «Producciones» busca la producción y pulsa «Revertir» indicando el motivo. Los componentes vuelven a existencias y la producción queda marcada como «Revertida»; el historial conserva la producción y su reversión.'},
+    {q:'¿Los kits tienen precios?',a:'No. Un kit solo define componentes y cantidades; no lleva precios ni costos. Los precios comerciales los define tu empresa aparte.'}
+   ],
+   sections:[
+    {heading:'Pasos',steps:['Define el kit en «Kits y recetas» con «Guardar kit».','Activa la versión desde Ajustes de inventario.','En «Ejecutar producción» elige el kit, la cantidad y el motivo, y pulsa «Producir».','Para deshacerla, usa «Revertir» en «Producciones» con su motivo.']},
+    {heading:'Importante',paragraphs:['La producción es transaccional: si un componente no alcanza, no se descuenta ninguno.','La reversión no borra historial: añade los movimientos compensatorios y deja constancia.']}
+   ]},
  {slug:'inventario-importacion-exportacion-csv',audience:'administrador',title:'Cómo importar y exportar el inventario con CSV',
   summary:'Importa productos y movimientos con un archivo CSV (con simulación y errores por fila) y exporta el inventario con registro de auditoría.',
   keywords:['importar csv','importación csv','exportar inventario','exportación auditada','exportar csv','plantilla csv','simulación csv'],
