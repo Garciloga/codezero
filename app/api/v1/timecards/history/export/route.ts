@@ -66,7 +66,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (department) query=query.eq("tt_employees.department_id",department);
   if (branch) query=query.eq("session.shift.branch_id",branch);
   const {data,count,error} = await query.order("work_date_local").order("id").limit(limit);
-  if (error || !data || count===null) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
+  if (error || !Array.isArray(data) || count===null) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
   if (data.length!==Math.min(count,limit)) return json({error:"EXPORT_ROW_LIMIT"},413);
   if (format!=="preview" && count>limit) return json({error:"EXPORT_ROW_LIMIT"},413);
   const presence = await loadReportPresence(a,data);
