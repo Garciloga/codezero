@@ -5,6 +5,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import LocalizedContent from '../../../components/localization/server';
 import '../../../design-system/app-components.css';
+import styles from '../free-organizations.module.css';
 
 export const metadata={title:'Aceptar invitación gratuita · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -18,7 +19,7 @@ export default async function FreeInvitationJoin({searchParams}:{searchParams:Pr
  const {id,result}=await searchParams;
  if(!isUuid(id))notFound();
  const session=await workspaceUser();
- if(!session)return <LocalizedContent><main className="wrap gx-page gds-app">
+ if(!session)return <LocalizedContent><main className={`wrap gx-page gds-app ${styles.page} ${styles.narrow}`}>
   <header className="gx-heading"><p className="gx-eyebrow">Organizaciones gratis · Invitación</p><h1>Invitación a una organización de Garciloga</h1></header>
   <section className="card gds-narrow-card"><p>Inicia sesión con el correo al que se dirigió la invitación. Si no tienes cuenta, regístrate y verifica tu correo. Luego regresa a este enlace.</p>
   <Link className="btn" href={'/login?next='+encodeURIComponent('/organizations/free/join?id='+id)}>Entrar o crear cuenta</Link></section>
@@ -34,7 +35,7 @@ export default async function FreeInvitationJoin({searchParams}:{searchParams:Pr
  }
  const valid=Boolean(!error&&invite&&invite.accepted_at===null&&invite.revoked_at===null&&Date.parse(invite.expires_at)>Date.now());
  const matches=Boolean(valid&&session.user.email_confirmed_at&&session.user.email?.toLowerCase()===invite?.email);
- return <LocalizedContent><main className="wrap gx-page gds-app">
+ return <LocalizedContent><main className={`wrap gx-page gds-app ${styles.page} ${styles.narrow}`}>
   <header className="gx-heading"><p className="gx-eyebrow">Organizaciones gratis · Invitación</p><h1>Unirte a una organización gratuita</h1></header>
   {result&&<p role="status" className="gds-callout">{messages[result]??messages.INVITATION_UNAVAILABLE}</p>}
   {!valid?<p className="card gds-narrow-card">Esta invitación no está disponible. Solicita una nueva al responsable.</p>:
