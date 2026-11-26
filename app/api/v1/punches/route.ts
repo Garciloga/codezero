@@ -6,15 +6,14 @@ import { isClockInBlocked } from "../../../../lib/leave/server";
 import { canAccessEmployeeAttendance } from "../../../../lib/time-tracking/employee-attendance-access";
 import {readEmploymentGuard} from "../../../../lib/hr/employment-window-server";
 import {periodEditBlocker} from "../../../../lib/time-tracking/period-lock";
+import { MAX_PUNCH_BATCH } from "../../../../lib/time-tracking/web-punch-queue";
 import type { SessionState } from "../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const MAX_BATCH = 50;
-
 /**
  * POST /api/v1/punches — registra una o varias marcas (lote offline-first).
- * Body: { organizationId, employeeId?, isOfflineSync, deviceId?, deviceBootId?, deviceUptimeAtSendMs?, punches: IncomingPunch[] }
+ * Body: { organizationId, employeeId?, expectedEmployeeId?, isOfflineSync, deviceId?, deviceBootId?, deviceUptimeAtSendMs?, punches: IncomingPunch[] }
  * - employeeId solo lo puede indicar un supervisor (modo kiosco); por defecto se usa el empleado del usuario.
  * - Idempotente por clientPunchId: reenviar el mismo lote devuelve DUPLICATE para lo ya registrado.
  * - Las marcas rechazadas también se guardan (append-only) con su código para auditoría antifraude.
@@ -25,11 +24,15 @@ export async function POST(req: Request) {
   if (!body) return json({ error: "INVALID_JSON_OR_TOO_LARGE" }, 413);
   const a = await ttActor(req, body.organizationId, { mutating: true, need: "member", rate: ["tt-punch", 120] });
   if ("error" in a) return a.error;
+  // In a reused browser a stale tab must not submit another employee's local queue.
+  if (body.expectedEmployeeId !== undefined && body.expectedEmployeeId !== a.employeeId) {
+    return json({ error: "PUNCH_ACCOUNT_CHANGED" }, 409);
+  }
   const kiosk = body.employeeId !== undefined && body.employeeId !== a.employeeId;
   if (kiosk && (!isUuid(body.employeeId) || !(await canAccessEmployeeAttendance(a, body.employeeId)))) return json({ error: "FORBIDDEN" }, 403);
   const employeeId = (kiosk ? body.employeeId : a.employeeId) as string | null;
   if (!employeeId) return json({ error: "NOT_AN_EMPLOYEE" }, 403);
-  if (!Array.isArray(body.punches) || body.punches.length === 0 || body.punches.length > MAX_BATCH) return json({ error: "INVALID_BATCH", max: MAX_BATCH }, 400);
+  if (!Array.isArray(body.punches) || body.punches.length === 0 || body.punches.length > MAX_PUNCH_BATCH) return json({ error: "INVALID_BATCH", max: MAX_PUNCH_BATCH }, 400);
   for (const [i, p] of body.punches.entries()) { const code = validatePunchShape(p); if (code) return json({ error: code, index: i }, 400); }
   const punches = body.punches as IncomingPunch[];
   const isOffline = body.isOfflineSync === true;

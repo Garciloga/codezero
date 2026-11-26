@@ -51,6 +51,10 @@ export const employeeGuides:UsageGuide[]=[
     'Pulsa «Registrar entrada» al iniciar tu jornada. Durante el día puedes iniciar y finalizar tu comida o pausa.',
     'Al terminar, pulsa «Registrar salida» y confirma. Si hubo un incidente o trabajaste tiempo sin registrar, indícalo en la confirmación para que Recursos Humanos lo revise.'
    ],paragraphs:['Si tu empresa lo exige, tendrás que escanear el código QR vigente de tu oficina, activar la ubicación del teléfono o conectarte a la red Wi‑Fi autorizada.']},
+   {heading:'Si pierdo la conexión',paragraphs:[
+    'Si Asistencia confirma que guardó tu marca en el dispositivo, vuelve a abrir Asistencia con la misma cuenta y conexión para sincronizar. Una entrada provisional puede requerir revisión de Recursos Humanos.',
+    'Si aparece un aviso de marcas anteriores sin cuenta identificada, consulta a Recursos Humanos para revisar las marcas faltantes.'
+   ]},
    {heading:'Si olvidé checar',paragraphs:['Desde Asistencia, en «¿Olvidaste registrar?», envía una solicitud de corrección indicando el motivo (olvidé registrar, falla del dispositivo, sin conexión, proyecto equivocado u otro). La revisa tu supervisor y hay un límite mensual de correcciones.']},
    {heading:'Ver mi historial',paragraphs:['En el historial mensual de Asistencia ves tus registros y horarios. Tu team leader y el administrador de tu empresa también pueden consultarlos.']}
   ]},
