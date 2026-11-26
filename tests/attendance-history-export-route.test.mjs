@@ -39,13 +39,14 @@ const result = await build({
                       in:(key,value)=>(selected[key]=value,q),
                       limit:async limit=>{
                         const scenario=new URL(req.url).searchParams.get("fixturePresence")??"missing";
-                        const event={work_session_id:"session-1",employee_id:"worker-1",client_punch_id:"entry-001",
-                          recorded_at_utc:"2026-11-15T12:00:00+00:00",is_offline_sync:scenario==="offline"};
+                        const event={work_session_id:"session-1",employee_id:"worker-1",client_punch_id:"entry-001",punch_type:"CLOCK_IN",
+                          recorded_at_utc:"2026-11-15T12:00:00+00:00",received_at_utc:"2026-11-15T12:03:00+00:00",
+                          iana_timezone:"America/Mexico_City",is_offline_sync:scenario==="offline"};
                         if(scenario==="bulk"){
                           if(checks.organization_id!==org||options?.count!=="exact")return {error:true};
                           if(table==="tt_time_punches_raw"){
                             const sessions=selected.work_session_id??[];
-                            if(sessions.length>100||checks.punch_type!=="CLOCK_IN"||checks.verdict!=="ACCEPTED")return {error:true};
+                            if(sessions.length>100||selected.punch_type?.join()!=="CLOCK_IN,CLOCK_OUT"||checks.verdict!=="ACCEPTED")return {error:true};
                             return {count:sessions.length,data:sessions.map(id=>({...event,work_session_id:id,client_punch_id:"entry-"+id}))};
                           }
                           if(table==="tt_presence_shield_evidence"){
@@ -62,11 +63,18 @@ const result = await build({
                           }
                         }
                         if(table==="tt_time_punches_raw"){
-                          if(checks.organization_id!==org||checks.punch_type!=="CLOCK_IN"||checks.verdict!=="ACCEPTED"||
+                          if(checks.organization_id!==org||selected.punch_type?.join()!=="CLOCK_IN,CLOCK_OUT"||checks.verdict!=="ACCEPTED"||
                             selected.source?.join()!=="DEVICE,KIOSK"||selected.work_session_id?.join()!=="session-1")return {error:true};
                           if(scenario==="missing")return {data:[],count:0};
                           if(scenario==="truncated")return {data:[],count:1};
                           if(scenario==="ambiguous")return {data:[event,{...event,client_punch_id:"entry-002"}],count:2};
+                          if(scenario==="with-exit"||scenario==="ambiguous-exit"||scenario==="exit-only"){
+                            const exit={...event,punch_type:"CLOCK_OUT",client_punch_id:"exit-001",
+                              recorded_at_utc:"2026-11-15T20:00:00+00:00",received_at_utc:"2026-11-15T20:01:00+00:00"};
+                            if(scenario==="exit-only")return {data:[exit],count:1};
+                            if(scenario==="ambiguous-exit")return {data:[event,exit,{...exit,client_punch_id:"exit-002"}],count:3};
+                            return {data:[event,exit],count:2};
+                          }
                           return {data:[event],count:1};
                         }
                         if(table==="tt_presence_shield_evidence"){
@@ -224,12 +232,12 @@ test("applies branch to the linked schedule and department to current employee d
   assert.equal(result.status,200);
   const {headers,rows,total}=await result.json();
   assert.equal(total,1);
-  assert.deepEqual(headers.slice(-4,-2),["Sucursal del turno","Departamento actual"]);
-  assert.deepEqual(rows[0].slice(-4,-2),["Centro","Operaciones"]);
+  assert.deepEqual(headers.slice(9,11),["Sucursal del turno","Departamento actual"]);
+  assert.deepEqual(rows[0].slice(9,11),["Centro","Operaciones"]);
   const csv=await request({...options,format:"csv"});
   assert.match(await csv.text(),/"Centro","Operaciones","Sin evidencia vinculada"/);
   const withoutShift=await request({...options,branchId:undefined,departmentId:undefined});
-  assert.deepEqual((await withoutShift.json()).rows[0].slice(-4,-2),[null,"Operaciones"]);
+  assert.deepEqual((await withoutShift.json()).rows[0].slice(9,11),[null,"Operaciones"]);
   const unmatched=await request({...options,branchId:"10000000-0000-4000-8000-000000000099"});
   assert.equal((await unmatched.json()).total,0);
   assert.equal((await request({...options,branchId:"invalid"})).status,400);
@@ -249,7 +257,7 @@ test("reports the branch of matched, online entry evidence and preserves provisi
   ]) {
     const response=await request({...options,presence});
     assert.equal(response.status,200);
-    assert.deepEqual((await response.json()).rows[0].slice(-2),expected);
+    assert.deepEqual((await response.json()).rows[0].slice(11,13),expected);
   }
   const csv=await request({...options,format:"csv",presence:"verified"});
   assert.match(await csv.text(),/"Verificada","Sucursal de evidencia"/);
@@ -280,4 +288,37 @@ test("verified branch uses the tenant-scoped SQL result for preview and export",
   assert.equal((await request({...options,role:undefined})).status,403);
   assert.equal((await request({...options,verifiedBranchId:"invalid"})).status,400);
   assert.equal((await request({...options,presence:"provisional"})).status,503);
+});
+
+
+test("reports original capture time, server receipt and device timezone even without linked proof",async()=>{
+  const options={scope:"organization",role:"admin",format:"preview",status:"APPROVED"};
+  const times=["2026-11-15T12:00:00+00:00","2026-11-15T12:03:00+00:00","America/Mexico_City"];
+  for(const presence of ["verified","offline","other","different-time"]){
+    const response=await request({...options,presence});
+    assert.equal(response.status,200);
+    const {headers,rows}=await response.json();
+    assert.deepEqual(headers.slice(13,16),["Entrada original UTC","Recepción de entrada UTC","Zona horaria de entrada"]);
+    assert.deepEqual(rows[0].slice(13,16),times);
+  }
+  for(const presence of ["missing","ambiguous"]){
+    const response=await request({...options,presence});
+    assert.deepEqual((await response.json()).rows[0].slice(13,16),[null,null,null]);
+  }
+  const csv=await request({...options,format:"csv",presence:"verified"});
+  assert.ok((await csv.text()).includes(times.map(value=>JSON.stringify(value)).join(",")));
+});
+
+
+test("keeps exit capture metadata separate from entry presence and rejects ambiguous exit metadata",async()=>{
+  const options={scope:"organization",role:"admin",format:"preview",status:"APPROVED"};
+  const times=["2026-11-15T20:00:00+00:00","2026-11-15T20:01:00+00:00","America/Mexico_City"];
+  for(const presence of ["with-exit","exit-only","ambiguous-exit"]){
+    const response=await request({...options,presence});
+    assert.equal(response.status,200);
+    const {headers,rows}=await response.json();
+    assert.deepEqual(headers.slice(-3),["Salida original UTC","Recepción de salida UTC","Zona horaria de salida"]);
+    assert.deepEqual(rows[0].slice(-3),presence==="ambiguous-exit"?[null,null,null]:times);
+    assert.equal(rows[0][11],presence==="exit-only"?"Sin evidencia vinculada":"Verificada");
+  }
 });

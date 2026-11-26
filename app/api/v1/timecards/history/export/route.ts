@@ -71,7 +71,9 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (format!=="preview" && count>limit) return json({error:"EXPORT_ROW_LIMIT"},413);
   const presence = await loadReportPresence(a,data);
   const headers = ["Empleado","Número de empleado","Fecha local","Entrada efectiva UTC","Salida efectiva UTC",
-    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta","Sucursal del turno","Departamento actual","Presencia de entrada","Sucursal verificada de entrada"];
+    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta","Sucursal del turno","Departamento actual","Presencia de entrada","Sucursal verificada de entrada",
+    "Entrada original UTC","Recepción de entrada UTC","Zona horaria de entrada",
+    "Salida original UTC","Recepción de salida UTC","Zona horaria de salida"];
   const rows: (string | number | null)[][] = [];
   for (const card of data) {
     const employee = relation(card.tt_employees);
@@ -84,7 +86,10 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
       card.effective_end_utc,card.worked_minutes,card.regular_minutes,card.overtime_minutes,
       CARD_STATUS[card.status as keyof typeof CARD_STATUS] ?? card.status,
       relation(shift?.branch)?.name ?? null,relation(employee.department)?.name ?? null,
-      evidence?.status ?? "Sin evidencia vinculada",evidence?.branch ?? null]);
+      evidence?.status ?? "Sin evidencia vinculada",evidence?.branch ?? null,
+      evidence?.entryTimes?.recorded_at_utc ?? null,evidence?.entryTimes?.received_at_utc ?? null,
+      evidence?.entryTimes?.iana_timezone ?? null,evidence?.exitTimes?.recorded_at_utc ?? null,
+      evidence?.exitTimes?.received_at_utc ?? null,evidence?.exitTimes?.iana_timezone ?? null]);
   }
   if (format==="preview")return json({headers,rows,total:count,limits:{
     csv:REPORT_LIMITS.csv,xlsx:REPORT_LIMITS.xlsx,pdf:REPORT_LIMITS.pdf,
