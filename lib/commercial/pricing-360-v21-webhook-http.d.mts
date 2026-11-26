@@ -1,0 +1,1 @@
+export function receiveQaWebhook(req: Request, deps: {env: Record<string,string|undefined>;createStripe:(key:string)=>unknown;loadOrder:(orderId:string,organizationId:string)=>Promise<unknown>}):Promise<Response>;
