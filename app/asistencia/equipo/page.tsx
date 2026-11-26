@@ -71,7 +71,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   for (const c of periodCards ?? []) { const t = totals.get(c.employee_id) ?? { worked: 0, ot: 0 }; t.worked += c.worked_minutes; t.ot += c.overtime_minutes; totals.set(c.employee_id, t); }
   const sign = new Map((signoffs ?? []).map(x => [x.employee_id, x.status]));
   const daily = dailyMetrics?.error ? null : dailyMetrics?.data as {
-    local_day: string; time_zone: string; late_people: number; absence_coverage_people: number;
+    local_day: string; time_zone: string; late_people: number; absence_coverage_people: number; verified_entry_people: number;
     active_people: number; open_sessions: number; people_on_break: number; pending_provisional: number;
     pending_exceptions: number; pending_corrections: number; open_shifts: number;
     shifts_started_today: number; shifts_with_entry_today: number; shifts_without_entry_today: number; shifts_upcoming_today: number;
@@ -117,6 +117,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         </dl>
         <h3>Indicadores de hoy</h3>
         <dl className={s.metrics}>
+          <div><dt>Personas con entrada verificada hoy</dt><dd>{daily?.verified_entry_people ?? "No disponible"}</dd></div>
           <div><dt>Personas con retardo hoy</dt><dd>{daily?.late_people ?? "No disponible"}</dd></div>
           <div><dt>Personas con ausencia registrada para cobertura hoy</dt><dd>{daily?.absence_coverage_people ?? "No disponible"}</dd></div>
         </dl>

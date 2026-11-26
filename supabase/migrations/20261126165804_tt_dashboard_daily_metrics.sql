@@ -15,6 +15,10 @@ create index tt_sessions_dashboard_shift_idx
  on public.tt_work_sessions(organization_id,scheduled_shift_id)
  where scheduled_shift_id is not null;
 
+create index tt_presence_dashboard_verified_idx
+ on public.tt_presence_shield_evidence(organization_id,recorded_at_utc)
+ where result = 'VERIFIED' and branch_id is not null;
+
 create function public.tt_dashboard_daily_metrics(
   p_organization uuid,p_actor uuid,p_at timestamptz default statement_timestamp(),
   p_branch uuid default null,p_department uuid default null,p_team uuid default null,p_supervisor uuid default null
@@ -25,7 +29,7 @@ returns table(
   pending_exceptions bigint,pending_corrections bigint,open_shifts bigint,
   shifts_started_today bigint,shifts_with_entry_today bigint,shifts_without_entry_today bigint,shifts_upcoming_today bigint,
   shifts_in_progress_without_entry bigint,shifts_ended_without_entry bigint,
-  shifts_with_entry_and_exit bigint,shifts_ended_without_exit bigint
+  shifts_with_entry_and_exit bigint,shifts_ended_without_exit bigint,verified_entry_people bigint
 )
 language plpgsql stable security invoker set search_path = '' as $$
 declare
@@ -144,7 +148,24 @@ begin
        ))),
     coverage_counts.started,coverage_counts.with_entry,coverage_counts.without_entry,coverage_counts.upcoming,
     coverage_counts.in_progress_without_entry,coverage_counts.ended_without_entry,
-    coverage_counts.with_entry_and_exit,coverage_counts.ended_without_exit
+    coverage_counts.with_entry_and_exit,coverage_counts.ended_without_exit,
+    (select count(distinct evidence.employee_id)
+     from public.tt_presence_shield_evidence evidence
+     join public.tt_time_punches_raw punch
+       on punch.organization_id = evidence.organization_id and punch.employee_id = evidence.employee_id
+       and punch.client_punch_id = evidence.client_punch_id and punch.recorded_at_utc = evidence.recorded_at_utc
+     where evidence.organization_id = p_organization and evidence.result = 'VERIFIED' and evidence.branch_id is not null
+       and evidence.recorded_at_utc >= v_start and evidence.recorded_at_utc < v_end
+       and evidence.recorded_at_utc <= p_at and punch.work_session_id is not null
+       and punch.punch_type = 'CLOCK_IN' and punch.verdict = 'ACCEPTED'
+       and punch.source in ('DEVICE','KIOSK') and not punch.is_offline_sync
+       and (not v_filtered or evidence.employee_id in (select id from cohort))
+       and not exists (
+         select 1 from public.tt_time_punches_raw other
+         where other.organization_id = punch.organization_id and other.employee_id = punch.employee_id
+           and other.work_session_id = punch.work_session_id and other.punch_type = 'CLOCK_IN'
+           and other.verdict = 'ACCEPTED' and other.source in ('DEVICE','KIOSK') and other.id <> punch.id
+       ))
   from (
     select count(*) as open_count,count(*) filter (where session.state in ('ON_BREAK','ON_MEAL')) as break_count
     from public.tt_work_sessions session

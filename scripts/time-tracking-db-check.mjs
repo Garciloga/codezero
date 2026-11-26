@@ -445,6 +445,16 @@ assert.deepEqual((await db.query(exitCoverageSql,dailyScopeArgs)).rows,[
  {shifts_with_entry_and_exit:1,shifts_ended_without_exit:0},
 ]);
 
+const verifiedPeopleSql=`select verified_entry_people::integer as people
+ from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;
+await db.exec('begin; set local role service_role;');
+for (const [day,people] of [['04',1],['06',0],['07',0],['08',0],['09',0],['10',0],['11',1]]) {
+ const args=[orgA,adminA,'2026-11-'+day+'T18:00Z',branchA,dailyDept,teamA,supA];
+ assert.equal((await db.query(verifiedPeopleSql,args)).rows[0].people,people);
+}
+assert.equal((await db.query(verifiedPeopleSql,[orgA,adminA,'2026-11-11T18:00Z',branchA,dailyDept,teamB,supA])).rows[0].people,0);
+await db.exec('commit;');
+
 // Restore a synthetic database copy and verify the independently retained archive objects.
 const {verifyAttendanceArchive}=await import('../lib/time-tracking/attendance-archive.mjs');
 const dump=await db.dumpDataDir('gzip');
