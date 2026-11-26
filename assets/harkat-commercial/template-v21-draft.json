@@ -1,0 +1,37 @@
+{
+  "version": "2026-11-26-v2.1-editorial-draft-1",
+  "catalogVersion": "2026-11-26-v2.1",
+  "status": "pending_editorial_and_release_approval",
+  "sendEnabled": false,
+  "attachments": [],
+  "templates": [
+    {
+      "locale": "es",
+      "subject": "Garciloga: conecta la gestión de personas con el desarrollo de tu equipo",
+      "body": "Hola:\n\nGarciloga es una suite modular que conecta la operación de personas con el desarrollo profesional. Reúne asistencia, ausencias, documentos, formación por puesto, práctica de decisiones con Prisma y herramientas de acompañamiento, según el alcance y los permisos habilitados.\n\nEstamos preparando una nueva estructura empresarial: Free, Essential, Professional, Garciloga 360° y Enterprise. La disponibilidad de cada función y las condiciones se confirman en una propuesta comercial. La formación individual y Garciloga Talent mantienen ofertas independientes.\n\nCuéntanos cuántas personas integran tu equipo, en qué país opera y cuáles son tus prioridades.\n\nSolicitar una propuesta comercial: https://garciloga.com/contact\n\nGarciloga\nTu puesto. Tus habilidades. Tu siguiente nivel.",
+      "category": "marketing",
+      "scope": "enterprise_acquisition"
+    },
+    {
+      "locale": "en",
+      "subject": "Garciloga: connect people operations with team development",
+      "body": "Hello,\n\nGarciloga is a modular suite connecting people operations with professional development. It brings together attendance, time off, documents, role-based learning, decision practice with Prisma and team development tools, subject to enabled capabilities and permissions.\n\nWe are preparing a new business plan structure: Free, Essential, Professional, Garciloga 360° and Enterprise. Feature availability and terms are confirmed in a commercial proposal. Individual learning and Garciloga Talent remain separate offers.\n\nTell us your team size, country and priorities.\n\nRequest a commercial proposal: https://garciloga.com/contact\n\nGarciloga",
+      "category": "marketing",
+      "scope": "enterprise_acquisition"
+    },
+    {
+      "locale": "pt",
+      "subject": "Garciloga: conecte a gestão de pessoas ao desenvolvimento da equipe",
+      "body": "Olá,\n\nA Garciloga é uma suíte modular que conecta a operação de pessoas ao desenvolvimento profissional. Reúne controle de jornada, ausências, documentos, formação por função, prática de decisões com Prisma e ferramentas de acompanhamento, conforme os recursos habilitados e as permissões.\n\nEstamos preparando uma nova estrutura empresarial: Free, Essential, Professional, Garciloga 360° e Enterprise. A disponibilidade dos recursos e as condições são confirmadas em uma proposta comercial. A formação individual e Garciloga Talent permanecem ofertas independentes.\n\nConte-nos o tamanho da equipe, o país e suas prioridades.\n\nSolicite uma proposta comercial: https://garciloga.com/contact\n\nGarciloga",
+      "category": "marketing",
+      "scope": "enterprise_acquisition"
+    },
+    {
+      "locale": "fr",
+      "subject": "Garciloga : reliez la gestion des équipes au développement des compétences",
+      "body": "Bonjour,\n\nGarciloga est une suite modulaire qui relie la gestion des personnes au développement professionnel. Elle réunit suivi du temps, absences, documents, formation par métier, pratique des décisions avec Prisma et outils d'accompagnement, selon les fonctionnalités et les autorisations activées.\n\nNous préparons une nouvelle structure pour les entreprises : Free, Essential, Professional, Garciloga 360° et Enterprise. La disponibilité des fonctionnalités et les conditions sont confirmées dans une proposition commerciale. La formation individuelle et Garciloga Talent restent des offres distinctes.\n\nIndiquez-nous la taille de votre équipe, votre pays et vos priorités.\n\nDemandez une proposition commerciale : https://garciloga.com/contact\n\nGarciloga",
+      "category": "marketing",
+      "scope": "enterprise_acquisition"
+    }
+  ]
+}
