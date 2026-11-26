@@ -7,11 +7,11 @@ import type { ReactNode } from 'react';
 import { Checkbox as AriaCheckbox, RadioGroup as AriaRadioGroup, Radio as AriaRadio, Switch as AriaSwitch, ToggleButtonGroup, ToggleButton, Label, Text, FieldError, type Key } from 'react-aria-components';
 import { IconAlert, IconCheck, IconMinus } from './icons';
 
-export function Checkbox({ children, isSelected, defaultSelected, isIndeterminate, onChange, isDisabled, isInvalid, name, value, className }: {
-  children: ReactNode; isSelected?: boolean; defaultSelected?: boolean; isIndeterminate?: boolean; onChange?: (selected: boolean) => void;
+export function Checkbox({ id, children, isSelected, defaultSelected, isIndeterminate, onChange, isDisabled, isInvalid, name, value, className }: {
+  id?: string; children: ReactNode; isSelected?: boolean; defaultSelected?: boolean; isIndeterminate?: boolean; onChange?: (selected: boolean) => void;
   isDisabled?: boolean; isInvalid?: boolean; name?: string; value?: string; className?: string;
 }) {
-  return <AriaCheckbox isSelected={isSelected} defaultSelected={defaultSelected} isIndeterminate={isIndeterminate} onChange={onChange} isDisabled={isDisabled} isInvalid={isInvalid}
+  return <AriaCheckbox id={id} isSelected={isSelected} defaultSelected={defaultSelected} isIndeterminate={isIndeterminate} onChange={onChange} isDisabled={isDisabled} isInvalid={isInvalid}
     name={name} value={value} className={['gui-check', className].filter(Boolean).join(' ')}>
     {({ isIndeterminate: mid }) => <><span className="gui-check-box" aria-hidden="true">{mid ? <IconMinus strokeWidth={3} /> : <IconCheck strokeWidth={3} />}</span><span>{children}</span></>}
   </AriaCheckbox>;

@@ -273,5 +273,7 @@
   "El archivo supera el límite de": "Le fichier dépasse la limite de",
   "Ese tipo de archivo no se acepta aquí.": "Ce type de fichier n’est pas accepté ici.",
   "Arrastra o toca para subir": "Glissez ou touchez pour importer",
-  "Selecciona una opción": "Sélectionnez une option"
+  "Selecciona una opción": "Sélectionnez une option",
+  "Al menos 8 caracteres": "Au moins 8 caractères",
+  "Edad en años": "Âge en années"
 }
