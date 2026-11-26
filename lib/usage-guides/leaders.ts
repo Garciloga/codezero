@@ -18,7 +18,7 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Cómo pauso una rotación?',a:'Pulsa «Pausar» en la rotación. Los turnos ya publicados se conservan; para volver a publicar pulsa «Reactivar».'}
   ],
   sections:[
-   {heading:'Pasos',steps:['Abre Asistencia › Configuración › Turnos programados › «Turnos rotativos».','Crea la rotación con sus patrones y personas.','Revisa la «Vista previa» del mes.','Publica los turnos.']},
+   {heading:'¿Cómo creo una rotación de turnos?',steps:['Abre Asistencia › Configuración › Turnos programados › «Turnos rotativos». Pulsa «+ Nueva rotación».','Define los patrones y asigna a cada persona su patrón inicial. Pulsa «Crear rotación».','Revisa la «Vista previa» del mes.','Publica los turnos.']},
    {heading:'Quién puede usarlo',paragraphs:['Supervisores y administradores con el módulo de asistencia. Las coberturas e intercambios se gestionan con los turnos abiertos y la revisión de cambios de turno, según la política de tu empresa.']}
   ]},
  {slug:'aprobar-ausencias-del-equipo',audience:'lider',title:'Cómo aprobar o rechazar las ausencias de mi equipo',

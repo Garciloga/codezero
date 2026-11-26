@@ -9,7 +9,7 @@
 | Entrada y salida individual | Captura y máquina de estados existentes. Motor y restricciones base aprobados en local. Concurrencia API pendiente. |
 | Fecha, hora y lugar | Marcas con UTC original, recepción y zona. Presence Shield registra evidencia de sucursal cuando aplica. Falta comprobar cobertura de centros temporales, itinerantes y reportes históricos. |
 | Historial y correcciones | Historial individual y auditoría append-only existentes. Se comprobó la inmutabilidad base en PGlite. Reversas, expediente con valores anterior y posterior y roles completos pendientes de E2E. |
-| Excel y PDF | Integración individual para el periodo seleccionado, CSV incluido. Validación de archivos con openpyxl y Poppler. Alcances organizacionales, Unicode PDF y recuperación de descargas individuales pendientes. |
+| Excel y PDF | Integración individual para el periodo seleccionado, CSV incluido. Validación de archivos con openpyxl y Poppler. Tarjetas organizacionales con filtros y descarga asíncrona por partes integradas en la rama. Unicode PDF, alcances adicionales y descarga en QA pendientes. |
 | Respaldo y conservación | Restauración sintética local aprobada. Inventario efectivo, retención por cliente, RPO/RTO y restauración aislada desde copia cloud pendientes. |
 | Turnos y horas extra | Motor, rotaciones y aprobaciones de hasta tres etapas en el repositorio. La tabla de rotaciones está en producción y ausente en QA. Flujos completos 24/7 y cambios masivos pendientes de verificación. |
 | Diferentes lugares de trabajo | Sucursales con radio configurable y QR temporal según #688. Se conserva el estado provisional según #690. La cola web distingue recibido, rechazado y pendiente. Falta comprobar políticas y autorizaciones por centro, grupo y trabajador. |
@@ -60,7 +60,7 @@ La migración local `20261126103000_attendance_report_snapshots.sql` materializa
 
 El módulo `lib/time-tracking/attendance-archive.mjs` valida el número de parte, sus nombres, filas consecutivas, bytes y SHA-256. El benchmark vuelve a leer y verificar las partes antes de publicar el manifiesto con una operación atómica local. Los manifiestos XLSX sintéticos de la versión anterior se leen con su hash original. El verificador lee una parte a la vez y falla si falta un archivo, cambian sus bytes o el manifiesto no coincide con el digest esperado.
 
-Generar artefactos con `node scripts/attendance-enterprise-export-benchmark.mjs --output /tmp/asistencia-sintetica`. Conservar el valor `manifestSha256` de la salida en un registro separado. Verificar después con `node scripts/attendance-enterprise-archive-check.mjs /tmp/asistencia-sintetica/800 SHA256_REGISTRADO`. La verificación local aprobó 226 partes y 2 256 000 filas en cinco escenarios. Rechazó una parte alterada y otra ausente y aprobó la recuperación al restaurar los bytes originales. Esta integración ejecuta la generación y recuperación sobre archivos locales. El almacenamiento privado de la aplicación, el historial de exportaciones y el consumidor de trabajos de asistencia permanecen pendientes.
+Generar artefactos con `node scripts/attendance-enterprise-export-benchmark.mjs --output /tmp/asistencia-sintetica`. Conservar el valor `manifestSha256` de la salida en un registro separado. Verificar después con `node scripts/attendance-enterprise-archive-check.mjs /tmp/asistencia-sintetica/800 SHA256_REGISTRADO`. La verificación local aprobó 226 partes y 2 256 000 filas en cinco escenarios. Rechazó una parte alterada y otra ausente y aprobó la recuperación al restaurar los bytes originales. Esta integración ejecuta la generación y recuperación sobre archivos locales. La integración de almacenamiento privado, historial y trabajos existe en la rama. Su certificación remota permanece pendiente.
 
 ## Manuales
 
@@ -81,6 +81,10 @@ En Asistencia → Historial mensual elige un mes o un rango de hasta 62 días. R
 Usar el [runbook existente](../../DISASTER_RECOVERY.md) y el inventario de los procesos `database-backup.yml` y `garciloga-offsite-backup.yml`. El primero se configura con una ejecución semanal y artefacto cifrado de 30 días. El segundo se programa diariamente y requiere habilitación, destino privado y secretos. Las cinco ejecuciones recientes del offsite consultadas (21–25 de noviembre) figuran como omitidas y la búsqueda de ejecuciones exitosas de ese workflow no devolvió resultados. Las tres últimas ejecuciones del respaldo semanal consultadas (9, 16 y 23 de noviembre) figuran como fallidas. [Último offsite omitido](https://github.com/Garciloga/codezero/actions/runs/45691025951) · [Último semanal fallido](https://github.com/Garciloga/codezero/actions/runs/45270082772). Esta auditoría no confirmó frecuencia efectiva, última copia válida, retención efectiva, responsable designado, RPO ni RTO de ninguno de los proyectos. Confirmarlos con la persona responsable de infraestructura y registrar fecha, alcance (PostgreSQL, Auth y objetos de Storage), hash, custodia, accesos y resultado. Asignar la aprobación de conservación a responsables de cumplimiento y privacidad. Registrar obligaciones legales y contractuales y suspensiones de eliminación antes de definir políticas por cliente.
 
 Para un simulacro, ejecutar primero `node scripts/recovery-local-check.mjs`. En un destino aislado autorizado, inventariar y verificar la copia privada, restaurar base y objetos conforme al runbook, comparar recuentos por organización, integridad de originales, hashes, RLS y acceso a Storage, y medir el intervalo entre snapshot e incidente simulado y entre inicio y disponibilidad. Conservar el acta y registrar fallos sin copiar PII a Git. La prueba local aprobada restaura registros sintéticos en PGlite y verifica roles, RLS y denegación a anónimos. El restore cloud está pendiente.
+
+Las marcaciones originales, las correcciones y los expedientes de inspección se rigen por las obligaciones laborales y contractuales aplicables. Las instantáneas de trabajo y las partes de una exportación son copias operativas con custodia propia. Antes de habilitar su depuración, documentar por empresa la finalidad, la base de conservación, el responsable, la fecha de inicio del plazo, el tratamiento de los respaldos y las suspensiones por inspección o litigio. Inventariar por separado los intentos abandonados y los archivos publicados. Registrar las decisiones de recuperación o eliminación y verificar el conjunto frente al hash guardado en la base de datos. Los plazos y la eliminación automática quedan pendientes de una política aprobada.
+
+El simulacro de asistencia incluido en `npm run test:time-tracking:db` recupera una copia PGlite con la instantánea y el resultado de la cola. Contrasta el manifiesto y sus partes retenidos de manera independiente con el SHA-256 restaurado. El ensayo rechazó una parte alterada y conservó la denegación de lectura al rol de aplicación. La base y los archivos del ensayo son sintéticos. Este resultado sirve para comprobar el procedimiento local. Para medir RPO y RTO operativos falta una copia efectiva y un destino cloud aislado autorizado.
 
 ## Validación local
 
@@ -110,6 +114,20 @@ Se cargaron datos sintéticos en un contenedor PostgreSQL 17, con cuatro marcas 
 
 Los tiempos corresponden al recuento SQL con la distribución de este ensayo. Cada fila es una observación, sin peticiones concurrentes. La latencia de red, la consulta de detalles, la generación de los archivos y el rendimiento de fichaje requieren mediciones independientes.
 
+### Exportación mensual del ejecutor
+
+`node scripts/attendance-report-worker-benchmark.mjs` ejercita el exportador de instantáneas y el publicador que usa el ejecutor. Cada escenario genera una tarjeta diaria sintética por persona, verifica los hashes y descarta las partes tras leerlas. El lector y el almacenamiento se simulan en memoria. Node 24.22.3, ejecución local con recursos compartidos. El pico RSS se acumula en el proceso.
+
+| Personas sintéticas | Tarjetas | Partes XLSX | Pared ms | p50/p95/p99 por parte ms | CPU ms | RSS pico KiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 800 | 24 000 | 24 | 1862 | 58 / 161 / 235 | 1640 | 151 012 |
+| 1 000 | 30 000 | 30 | 1906 | 50 / 126 / 145 | 1904 | 165 808 |
+| 2 000 | 60 000 | 60 | 4124 | 58 / 132 / 183 | 3762 | 253 868 |
+| 5 000 | 150 000 | 150 | 19 544 | 99 / 302 / 403 | 13 732 | 299 264 |
+| 10 000 | 300 000 | 300 | 14 512 | 40 / 86 / 182 | 13 891 | 320 916 |
+
+Los cinco manifiestos cuadraron con su recuento. Los tiempos incluyen generación y verificación en memoria. La captura desde PostgreSQL, la red, Storage y los fichajes concurrentes requieren mediciones independientes. La diferencia entre los últimos escenarios refleja una ejecución compartida, sin control de contención.
+
 ### Resultados por tipo de prueba
 
 | Prueba | Resultado | Alcance |
@@ -120,10 +138,35 @@ Los tiempos corresponden al recuento SQL con la distribución de este ensayo. Ca
 | Formatos y ruta | PASS | Cinco pruebas de exportación, dos pruebas de la ruta con actor y cargador simulados y lectura independiente de ambos formatos. Chromium verificó el componente de descargas con red simulada a 360 y 1280 px. |
 | Offline y Presence Shield | PASS | 17 casos locales de guardas, cola, cifrado y sincronización simulada, más dos casos de confirmación de lotes web. Chromium aislado con servidor simulado verificó persistencia ante HTTP 503, recarga, lotes de 50 + 2 y conservación de la cola histórica. |
 | Recuperación y cifrado | PASS | Copia sintética restaurada en PGlite y prueba de cifrado aprobada. |
-| Nara | FAIL | 14/17. La pregunta nueva se fundamenta en su guía. Los tres fallos globales ya existían en la base (duplicados y abstenciones de rotaciones y Time Off). |
+| Nara | PASS | Cobertura de rutas, preguntas y guías públicas, recuperación de FAQ y banco de enrutamiento. La guía de rotaciones se acepta solo con evidencia del procedimiento. |
 | Build Next directo | PASS | Turbopack, TypeScript y 389 páginas estáticas con heap de 4096 MiB. |
 | Build por npm | FAIL | `prebuild` se detiene en `tests/qa-prisma-cs-am-showcase.test.mjs`. El caso falla también en `main` bajo el entorno local. |
 | API real, roles completos, dispositivos, carga concurrente, restauración cloud | NOT RUN | Requieren entorno funcional y fixtures autorizadas. |
+
+## Matriz de avance por bloque
+
+Desarrollo **60%**. Certificación **44%**. Son estimaciones por igual ponderación de los 18 bloques. Desarrollo usa 25 para diagnóstico, 50 para implementación parcial, 75 para integración parcial y 100 para alcance completo. Certificación usa 25 para evidencia documental o limitada, 50 para pruebas locales, 75 para QA parcial y 100 para certificación completa. El porcentaje resume avance. La capacidad operativa de fichaje de una plantilla sigue sin demostrarse.
+
+| Bloque | Desarrollo | Certificación | Integración y evidencia | Pruebas | Pendiente o bloqueo |
+| --- | ---: | ---: | --- | --- | --- |
+| 1. Auditoría | 75% | 50% | Auditoría y matriz | PASS local | Paridad QA y producción y revisión de roles |
+| 2. Excel | 75% | 50% | Ruta individual y organizacional, formatos y manifiestos | PASS local | Reportes de equipos, centros, turnos e incidencias completos |
+| 3. PDF | 50% | 50% | PDF detallado paginado | PASS local | Unicode, marcas de empresa, firmas y expedientes extensos |
+| 4. Centro de reportes | 75% | 50% | UI, cola, historial, verificación y descarga | PASS local | QA, retención y reintento desde la interfaz |
+| 5. Geolocalización | 50% | 50% | GPS/QR y evidencia vinculada | PASS local | Dispositivos, centros temporales y políticas por grupo |
+| 6. Offline | 50% | 50% | Cola y revisión provisional | PASS local | Reinicio de dispositivos y fichaje API transaccional |
+| 7. Auditoría inmutable | 50% | 50% | Registro original y guardas de periodo | PASS local | Reversas, alertas y flujo integral de aprobación |
+| 8. Respaldo y conservación | 50% | 50% | Simulacro local y runbook | PASS local | Copia cloud efectiva, política aprobada y RPO/RTO |
+| 9. Turnos y horas extra | 50% | 50% | Rotaciones, motor y aprobaciones | PASS local | QA, permutas y operación continua 24/7 |
+| 10. Escalabilidad | 50% | 50% | Particiones, paginación y selección persistente | PASS local | Concurrencia API, tiempos de captura y presupuesto de Vercel |
+| 11. Carga | 50% | 50% | Generación, motor y recuento SQL sintéticos | PASS local | Fichaje concurrente, latencia p95 y límites HTTP reales |
+| 12. Dashboard | 50% | 25% | Vistas de equipo y horas extra por alcance | PASS parcial local | Agregados por organización y métricas verificadas |
+| 13. Seguridad | 75% | 50% | Aislamiento, licencia y permisos al capturar y descargar | PASS local | Matriz completa de roles autenticados y revocación en QA |
+| 14. Cumplimiento | 50% | 25% | Análisis documentado de disposiciones oficiales | PASS documental | Revisión profesional y vigencia de disposiciones generales |
+| 15. Experiencia | 75% | 25% | Formulario y recuperación en diseño existente | PASS TypeScript | Navegador con sesión, responsive, idiomas, Android, Pocket y Clásico |
+| 16. Nara | 75% | 50% | Guías y recuperación con evidencia pública | PASS local | Cobertura de los flujos aún pendientes |
+| 17. Certificación | 50% | 25% | Suites locales y build previo | PASS parcial local | E2E y QA; npm build tenía un fallo previo en main |
+| 18. Documentación | 75% | 50% | Manuales, ficha sin precios y evidencias | PASS documental | Acta final tras certificación de QA |
 
 ## Marco mexicano
 

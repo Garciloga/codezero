@@ -234,7 +234,7 @@ assert.equal((await db.query(`select count(*)::integer as n from public.tt_repor
 const {exportAttendanceSnapshot}=await import('../lib/time-tracking/attendance-snapshot-export.mjs');
 const exportedFiles=new Map();
 await db.exec('begin; set local role service_role;');
-const {manifest}=await exportAttendanceSnapshot({
+const {manifest,manifestSha256,manifestBytes}=await exportAttendanceSnapshot({
  format:'csv',
  expectedRows:(await db.query(capture,[job,nextLease])).rows[0].count,
  readPage:async(after,limit)=>(await db.query(
@@ -246,14 +246,15 @@ await db.exec('commit;');
 assert.equal(manifest.rowCount,2);
 assert.match(exportedFiles.get('asistencia-001.csv').toString(),/"Ana".*"2026-11-11".*"480"/);
 assert.equal(exportedFiles.has('manifest.json'),true);
-const finishReport=`select public.tt_finish_report_job($1,$2,true,null,true,'{}'::jsonb,1) as state`;
-await fails(as(adminA,finishReport,[job,nextLease]),/permission denied/);
-assert.equal((await db.query(finishReport,[job,lease])).rows[0].state,'lease_lost');
+const published={leaseId:nextLease,format:'csv',rowCount:manifest.rowCount,partCount:manifest.parts.length,manifestSha256,manifestBytes};
+const finishReport=`select public.tt_finish_report_job($1,$2,true,null,true,$3::jsonb,1) as state`;
+await fails(as(adminA,finishReport,[job,nextLease,published]),/permission denied/);
+assert.equal((await db.query(finishReport,[job,lease,published])).rows[0].state,'lease_lost');
 await db.query(`update public.ops_jobs set lease_until=clock_timestamp()-interval '1 second' where id=$1`,[job]);
-assert.equal((await db.query(finishReport,[job,nextLease])).rows[0].state,'lease_lost');
+assert.equal((await db.query(finishReport,[job,nextLease,published])).rows[0].state,'lease_lost');
 await db.query(`update public.ops_jobs set lease_until=clock_timestamp()+interval '1 minute' where id=$1`,[job]);
 await db.exec('begin; set local role service_role;');
-assert.equal((await db.query(finishReport,[job,nextLease])).rows[0].state,'succeeded');
+assert.equal((await db.query(finishReport,[job,nextLease,published])).rows[0].state,'succeeded');
 await db.exec('commit;');
 assert.equal((await db.query('select count(*)::integer as n from public.ops_job_attempts where job_id=$1',[job])).rows[0].n,1);
 const finalJob=U(), retryJob=U(), activeJob=U(), otherJob=U();
@@ -269,11 +270,32 @@ await db.exec('begin; set local role service_role;');
 assert.equal((await db.query(expireReports)).rows[0].count,1);
 assert.equal((await db.query(expireReports)).rows[0].count,0);
 await db.exec('commit;');
-assert.equal((await db.query(finishReport,[finalJob,lease])).rows[0].state,'lease_lost');
+assert.equal((await db.query(finishReport,[finalJob,lease,published])).rows[0].state,'lease_lost');
 const finalState=(await db.query('select state,last_error,lease,result from public.ops_jobs where id=$1',[finalJob])).rows[0];
 assert.deepEqual(finalState,{state:'dead',last_error:'ATTENDANCE_REPORT_FINAL_LEASE_EXPIRED',lease:null,result:null});
 assert.deepEqual((await db.query('select attempt,ok,error from public.ops_job_attempts where job_id=$1',[finalJob])).rows,[
  {attempt:3,ok:false,error:'ATTENDANCE_REPORT_FINAL_LEASE_EXPIRED'},
 ]);
 assert.equal((await db.query("select count(*)::integer as n from public.ops_jobs where id=any($1::uuid[]) and state='running'",[[retryJob,activeJob,otherJob]])).rows[0].n,3);
+// Restore a synthetic database copy and verify the independently retained archive objects.
+const {verifyAttendanceArchive}=await import('../lib/time-tracking/attendance-archive.mjs');
+const dump=await db.dumpDataDir('gzip');
+await db.close();
+const restored=new PGlite({loadDataDir:dump});
+try {
+ const [{result,state}]=(await restored.query('select result,state from public.ops_jobs where id=$1',[job])).rows;
+ assert.equal(state,'succeeded');
+ assert.deepEqual(result,published);
+ assert.deepEqual((await restored.query(snapshotQuery,[job])).rows,snapshot);
+ const recovered=await verifyAttendanceArchive(exportedFiles.get('manifest.json'),result.manifestSha256,
+  async name=>exportedFiles.get(name));
+ assert.equal(recovered.rowCount,result.rowCount);
+ const part=exportedFiles.get(recovered.parts[0].filename);
+ await assert.rejects(verifyAttendanceArchive(exportedFiles.get('manifest.json'),result.manifestSha256,
+  async()=>Buffer.alloc(part.length)),/PART_HASH_MISMATCH/);
+ await restored.exec('set role authenticated');
+ await fails(restored.query(snapshotQuery,[job]),/permission denied/);
+} finally {
+ await restored.close();
+}
 console.log('time-tracking-db-check: OK');
