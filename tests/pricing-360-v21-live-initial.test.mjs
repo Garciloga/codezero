@@ -11,3 +11,27 @@ test('exact production boundary',()=>{assert.equal(liveInitialBoundary(env),true
 test('wrong tenant, SKU, quantity and unverified tax denied',()=>{for(const p of [{...order,organizationId:id},{...order,priceId:'price_old'},{...order,seats:6}])assert.throws(()=>requireLiveInitialOrder(bundle(),p));const b=bundle();b.invoice.total_taxes[0].taxability_reason='not_collecting';assert.throws(()=>requireLiveInitialOrder(b,order),/V21_TAX_NOT_VERIFIED/)});
 test('owned events fail closed when disabled or unsupported',async()=>{const b=bundle();assert.equal(ownsV21Metadata(b.event),true);assert.equal(ownsV21Metadata({data:{object:{metadata:{scope:'other'}}}}),false);await assert.rejects(()=>processSignedV21Initial({event:b.event,env:{...env,GARCILOGA_PRICING_V21_LIVE_WEBHOOK:'0'}}),/V21_LIVE_DISABLED/);await assert.rejects(()=>processSignedV21Initial({event:{...b.event,type:'invoice.payment_failed'},env}),/V21_LIFECYCLE_NOT_READY/)});
 test('acknowledgment requires exact committed result',async()=>{const b=bundle(),stripe={invoices:{retrieve:async()=>b.invoice},subscriptions:{retrieve:async()=>b.subscription},checkout:{sessions:{retrieve:async()=>b.session,listLineItems:async()=>b.sessionLines}},invoicePayments:{list:async()=>b.payments},paymentIntents:{retrieve:async()=>b.intent},charges:{retrieve:async()=>b.charge}};let seen=false;const args={event:b.event,env,stripe,loadOrder:async()=>order,accept:async r=>{seen=true;assert.equal(r.signatureVerified,true);return {outcome:'license_active',orderId:id,invoiceId:b.invoice.id}}};assert.equal(await processSignedV21Initial(args),true);assert.equal(seen,true);await assert.rejects(()=>processSignedV21Initial({...args,accept:async()=>({outcome:'license_active',orderId:org,invoiceId:b.invoice.id})}),/V21_COMMIT_NOT_CONFIRMED/)});
+
+test('canonical ownership catches modern, expanded and legacy Stripe price references',()=>{
+ const shapes=[
+  {items:{data:[{price:sku}]}},
+  {items:{data:[{price:{id:sku}}]}},
+  {items:{data:[{plan:{id:sku}}]}},
+  {lines:{data:[{pricing:{price_details:{price:sku}}}]}},
+  {lines:{data:[{pricing:{price_details:{price:{id:sku}}}}]}},
+  {lines:{data:[{price:{id:sku}}]}},
+  {line_items:{data:[{price:sku}]}},
+  {subscription:{items:{data:[{price:{id:sku}}]}}},
+  {subscription_details:{metadata:{scope:meta.scope}}},
+  {subscription:{metadata:{scope:meta.scope}}}
+ ];
+ for(const object of shapes)assert.equal(ownsV21Metadata({data:{object}}),true);
+});
+test('legacy, QA scope and malformed containers do not claim unrelated events',()=>{
+ for(const object of [{},{items:{data:null}},{lines:{data:{price:sku}}},{items:{data:[null,{price:'price_unrelated'}]}},{metadata:{scope:'garciloga_pricing_v2_1_test'}},{metadata:{price:sku}},{lines:{data:[{price:sku+'x'}]}}])assert.equal(ownsV21Metadata({data:{object}}),false);
+ assert.equal(ownsV21Metadata(null),false);
+});
+test('unsupported owned event never calls the order reader or grants access',async()=>{
+ const event={type:'invoice.payment_failed',livemode:true,data:{object:{lines:{data:[{price:{id:sku}}]}}}};
+ await assert.rejects(()=>processSignedV21Initial({event,env,loadOrder:async()=>{throw Error('UNEXPECTED_READ')},accept:async()=>{throw Error('UNEXPECTED_WRITE')}}),/V21_LIFECYCLE_NOT_READY/);
+});
