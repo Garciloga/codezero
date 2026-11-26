@@ -320,6 +320,20 @@ export const adminGuides:UsageGuide[]=[
    {heading:'Primeros pasos',steps:['Abre Inventory 360° desde el menú lateral.','Elige «Inventario de oficina» o «Inventario comercial».','Selecciona la «Ubicación activa».','Recorre «Resumen», «Activos» o «Existencias», «Operaciones», «Transferencias», «Auditorías» y «Nara Intelligence».']},
    {heading:'Permisos',paragraphs:['El acceso depende de los módulos contratados, de tu asiento de licencia y de los permisos por ubicación que defina tu empresa. El servidor comprueba los permisos en cada consulta y operación, aunque la pantalla muestre un botón.']}
   ]},
+ {slug:'inventario-importacion-exportacion-csv',audience:'administrador',title:'Cómo importar y exportar el inventario con CSV',
+  summary:'Importa productos y movimientos con un archivo CSV (con simulación y errores por fila) y exporta el inventario con registro de auditoría.',
+  keywords:['importar csv','importación csv','exportar inventario','exportación auditada','exportar csv','plantilla csv','simulación csv'],
+  faqs:[
+   {q:'¿Cómo importo productos con un archivo CSV?',a:'En Inventory 360° abre «Importación CSV» y elige la plantilla «Alta de productos». Pulsa «Descargar plantilla», llena el archivo con SKU, nombre, categoría, unidad, decimales y control por lotes, y elige el archivo. Pulsa «Simular importación»: si hay errores, la pantalla los lista por fila. Solo cuando no hay errores aparece «Confirmar y aplicar lote».'},
+   {q:'¿Cómo importo movimientos de existencias con un archivo CSV?',a:'En «Importación CSV» elige la plantilla «Movimientos de existencias». El archivo lleva SKU, código de ubicación, tipo de movimiento (entrada, venta, consumo, merma o devolución), cantidad y motivo. Simula primero: el servidor comprueba el producto, la ubicación, el lote y que haya existencias suficientes. Sin errores, confirma con «Confirmar y aplicar lote».'},
+   {q:'¿Qué pasa si mi archivo CSV tiene errores?',a:'La simulación lista cada error con su fila y columna, por ejemplo «Fila 4: SKU requerido». No se aplica nada hasta que corrijas el archivo y la simulación salga sin errores: la importación es completa o no se aplica. Si reintentas con el mismo archivo, el lote no se duplica.'},
+   {q:'¿Cómo exporto el inventario y dónde veo quién lo exportó?',a:'En «Exportaciones auditadas» elige el tipo (catálogo, movimientos u órdenes), la ubicación, la categoría y el periodo, y pulsa «Exportar CSV». Cada exportación queda registrada en el «Historial de exportaciones» con fecha, quién la pidió, filas y el hash del archivo. Las columnas de costo solo aparecen si tu permiso incluye ver costos.'},
+   {q:'¿Cómo descargo un resumen en PDF de la exportación?',a:'En «Exportaciones auditadas», con los mismos filtros, pulsa «Exportar resumen en PDF». El PDF trae el tipo, los filtros, el número de filas y el hash SHA-256 del archivo CSV, y una línea por fila. Es un resumen auditable; el archivo de datos es el CSV.'}
+  ],
+  sections:[
+   {heading:'Importar en dos pasos',steps:['Descarga la plantilla y llena el archivo (máx. 1 MB y 1.000 filas).','Pulsa «Simular importación» y corrige los errores por fila.','Pulsa «Confirmar y aplicar lote» solo cuando no haya errores.']},
+   {heading:'Exportar con auditoría',paragraphs:['Cada exportación queda registrada con actor, fecha, filtros, filas y hash. Sin permiso de costos, la exportación de órdenes omite la columna de costo.']}
+  ]},
  {slug:'inventario-seguimiento-de-activos',audience:'administrador',title:'Cómo dar seguimiento a equipos: ficha, mantenimiento, préstamos y bajas',
   summary:'Consulta la ficha completa de un equipo y atiende mantenimientos, préstamos, garantías, bajas y reservas desde Inventory 360°.',
   keywords:['ficha del activo','historial de custodia','mantenimiento de equipo','baja de equipo','dar de baja','dar de baja una laptop','baja de laptop','garantía','préstamo vencido','reservas','accesorios vinculados','carta responsiva','responsiva de equipo','carta responsiva de laptop','hacer carta responsiva','acta de daños','acuse de devolución'],
