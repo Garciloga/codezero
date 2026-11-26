@@ -14,6 +14,7 @@ const CARD_STATUS = {
   APPROVED: "Aprobada",
 } as const;
 type Format = "csv" | "xlsx" | "pdf";
+const REPORT_LIMITS = { preview: 25, csv: 1000, xlsx: 1000, pdf: 200 } as const;
 type Range = { from: string; to: string };
 
 function download(rows: unknown[][], stem: string, format: Format, dateColumn: number, title: string, details: string[]) {
@@ -32,19 +33,21 @@ function download(rows: unknown[][], stem: string, format: Format, dateColumn: n
   }});
 }
 
-async function exportOrganization(a: TtActor, range: Range, format: Format, status: string | null) {
+async function exportOrganization(a: TtActor, range: Range, format: Format | "preview", status: string | null) {
   if (!a.isAdmin) return json({error:"FORBIDDEN"},403);
   if (status && !Object.hasOwn(CARD_STATUS,status)) return json({error:"INVALID_STATUS"},400);
-  const limit = format==="pdf" ? 200 : 1000;
+  const limit = REPORT_LIMITS[format];
   let query = a.admin.from("tt_calculated_timecards").select(
     "id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,tt_employees!tt_calculated_timecards_organization_id_employee_id_fkey!inner(employee_number,display_name)", {count:"exact"},
   ).eq("organization_id",a.org).gte("work_date_local",range.from).lte("work_date_local",range.to);
   if (status) query=query.eq("status",status);
   const {data,count,error} = await query.order("work_date_local").order("id").limit(limit);
   if (error || !data || count===null) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
-  if (count>limit || count!==data.length) return json({error:"EXPORT_ROW_LIMIT"},413);
-  const rows: unknown[][] = [["Empleado","Número de empleado","Fecha local","Entrada efectiva UTC","Salida efectiva UTC",
-    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta"]];
+  if (data.length!==Math.min(count,limit)) return json({error:"EXPORT_ROW_LIMIT"},413);
+  if (format!=="preview" && count>limit) return json({error:"EXPORT_ROW_LIMIT"},413);
+  const headers = ["Empleado","Número de empleado","Fecha local","Entrada efectiva UTC","Salida efectiva UTC",
+    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta"];
+  const rows: (string | number | null)[][] = [];
   for (const card of data) {
     const employee = Array.isArray(card.tt_employees) ? card.tt_employees[0] : card.tt_employees;
     if (!employee) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
@@ -52,7 +55,10 @@ async function exportOrganization(a: TtActor, range: Range, format: Format, stat
       card.effective_end_utc,card.worked_minutes,card.regular_minutes,card.overtime_minutes,
       CARD_STATUS[card.status as keyof typeof CARD_STATUS] ?? card.status]);
   }
-  return download(rows,"tarjetas-asistencia-"+range.from+"-"+range.to,format,2,
+  if (format==="preview")return json({headers,rows,total:count,limits:{
+    csv:REPORT_LIMITS.csv,xlsx:REPORT_LIMITS.xlsx,pdf:REPORT_LIMITS.pdf,
+  }});
+  return download([headers,...rows],"tarjetas-asistencia-"+range.from+"-"+range.to,format,2,
     "Garciloga | Tarjetas de asistencia",[
       "Periodo: "+range.from+" a "+range.to,
       "Estado: "+(status ? CARD_STATUS[status as keyof typeof CARD_STATUS] : "Todos"),
@@ -65,14 +71,15 @@ export async function GET(req:Request){
   const q=new URL(req.url).searchParams;
   const a=await ttActor(req,q.get("organizationId"),{mutating:false,need:"member",rate:["attendance-history-csv",30]});
   if("error" in a)return a.error;
+  const scope=q.get("scope");
   const format=q.get("format") ?? "csv";
-  if(format!=="csv" && format!=="xlsx" && format!=="pdf")return json({error:"INVALID_FORMAT"},400);
+  if(format!=="csv" && format!=="xlsx" && format!=="pdf" && !(format==="preview" && scope==="organization"))return json({error:"INVALID_FORMAT"},400);
   const range=parseRange(q.get("desde"),q.get("hasta"));
   if(!range)return json({error:"INVALID_RANGE"},400);
-  const scope=q.get("scope");
   if(scope!==null && scope!=="organization")return json({error:"INVALID_SCOPE"},400);
   try {
     if(scope==="organization")return await exportOrganization(a,range,format,q.get("status"));
+    if(format==="preview")return json({error:"INVALID_FORMAT"},400);
     const {data:settings,error:settingsError}=await a.admin.from("tt_organization_settings").select("default_timezone")
       .eq("organization_id",a.org).maybeSingle();
     if(settingsError && format!=="csv")return json({error:"ATTENDANCE_SETTINGS_UNAVAILABLE"},503);

@@ -32,7 +32,7 @@ En **Asistencia del equipo → Reporte de tarjetas de asistencia**, Owner y Admi
 
 El dashboard y la API de alertas de horas extra consultan la empresa completa para Owner y Administración. Los demás responsables quedan acotados a su ficha activa y reportes directos activos, con un máximo de 200 relaciones directas para la consulta síncrona. Si la consulta supera los límites o devuelve un conjunto truncado, muestra métricas no disponibles. La bandeja de aprobaciones conserva su flujo y sus destinatarios.
 
-Se verificó en el catálogo de QA la clave foránea compuesta entre tarjetas y empleados. Las pruebas locales con lector de datos simulado aprobaron los tres formatos, filtros, denegación a usuarios sin rol administrativo y rechazo por truncamiento. Quedan pendientes la prueba autenticada en QA, vista previa organizacional y filtros por equipo, sucursal y centro histórico.
+Se verificó en el catálogo de QA la clave foránea compuesta entre tarjetas y empleados. Las pruebas locales con lector de datos simulado aprobaron los tres formatos, filtros, denegación a usuarios sin rol administrativo y rechazo por truncamiento. La vista previa organizacional usa la misma consulta y los mismos permisos que las descargas. Muestra las primeras 25 tarjetas y el total del periodo filtrado, con avisos de límites por formato. Al cambiar los filtros se borra la vista previa. Las descargas vuelven a consultar las tarjetas con los filtros vigentes. Quedan pendientes la prueba autenticada en QA y los filtros por equipo, sucursal y centro histórico.
 
 ## Diseño pendiente para el centro de reportes empresariales
 

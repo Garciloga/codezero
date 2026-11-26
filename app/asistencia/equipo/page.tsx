@@ -2,6 +2,7 @@ import Link from "next/link";
 import {createAdminSupabase} from "../../../lib/admin";
 import {loadOvertimeMetrics} from "../../../lib/time-tracking/overtime-metrics";
 import {OvertimeInbox,type OvertimeInboxItem} from "./overtime-inbox";
+import {AttendanceReport} from "./attendance-report";
 import {PresenceReviewInbox} from "./presence-review-inbox";
 import { notFound } from "next/navigation";
 import { asistenciaContext, CORRECTION_REASON_LABEL, EXCEPTION_LABEL, OPEN_SHIFT_REASON_LABEL, PUNCH_LABEL, SESSION_STATE_LABEL, ttDateTime, ttTime } from "../../../lib/time-tracking/page-context";
@@ -55,26 +56,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>}</p>
       </section>
 
-      {ctx.isAdmin && <section className={s.panel} aria-labelledby="reporte-tarjetas">
-        <h2 id="reporte-tarjetas">Reporte de tarjetas de asistencia</h2>
-        <p>Descarga los horarios efectivos y minutos calculados de la empresa por periodo y estado.
-          Hasta 62 días y 1.000 tarjetas por CSV o Excel, o 200 por PDF. Acorta el periodo si supera el límite.</p>
-        <form method="get" action="/api/v1/timecards/history/export" className={s.row}>
-          <input type="hidden" name="organizationId" value={org}/>
-          <input type="hidden" name="scope" value="organization"/>
-          <label>Desde <input type="date" name="desde" required/></label>
-          <label>Hasta <input type="date" name="hasta" required/></label>
-          <label>Estado <select name="status" defaultValue="">
-            <option value="">Todos</option>
-            <option value="CALCULATED">Calculada</option>
-            <option value="NEEDS_REVIEW">Requiere revisión</option>
-            <option value="APPROVED">Aprobada</option>
-          </select></label>
-          <button className={s.btnGhost} name="format" value="csv">Exportar CSV</button>
-          <button className={s.btnGhost} name="format" value="xlsx">Exportar Excel</button>
-          <button className={s.btnGhost} name="format" value="pdf">Exportar PDF</button>
-        </form>
-      </section>}
+      {ctx.isAdmin && <AttendanceReport key={org} organizationId={org}/>}
 
       {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
         <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}

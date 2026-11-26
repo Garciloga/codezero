@@ -17,7 +17,7 @@ const result = await build({
       plugin.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({
         contents: {
           server: `
-            export const json=(body,status)=>Response.json(body,{status});
+            export const json=(body,status)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
             export const ttActor=async(req,org)=>org==="qa"
               ? {org,isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{from:(table)=>({
                   select:(columns,options)=>{
@@ -32,7 +32,11 @@ const result = await build({
                         if(table!=="tt_calculated_timecards"||options?.count!=="exact"||checks.organization_id!==org||
                            checks.work_date_local!=="2026-11-01"||checks.work_date_local_max!=="2026-11-30"||
                            order.join()!=="work_date_local,id")return {error:true};
-                        if(checks.status==="NEEDS_REVIEW")return {data:[],count:limit+1};
+                        if(checks.status==="NEEDS_REVIEW")return {data:Array.from({length:limit},()=>({
+                          work_date_local:"2026-11-15",status:"NEEDS_REVIEW",
+                          tt_employees:{display_name:"Prueba",employee_number:"0001"},
+                        })),count:limit+1};
+                        if(!checks.status)return {data:[],count:0};
                         if(checks.status==="CALCULATED")return {data:[],count:1};
                         return {count:1,data:[{work_date_local:"2026-11-15",status:"APPROVED",
                           worked_minutes:500,regular_minutes:480,overtime_minutes:20,
@@ -124,4 +128,27 @@ test("organization export denies non-admins and rejects oversized or short resul
     assert.equal(response.status,code);
     assert.equal(response.headers.get("content-disposition"),null);
   }
+});
+
+
+test("organization preview reports exact total and bounded sample without an attachment",async()=>{
+  const response=await request({scope:"organization",role:"admin",format:"preview",status:"NEEDS_REVIEW"});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("cache-control"),"private, no-store");
+  assert.equal(response.headers.get("content-disposition"),null);
+  const result=await response.json();
+  assert.equal(result.total,26);
+  assert.equal(result.rows.length,25);
+  assert.equal(result.rows[0][8],"Requiere revisión");
+  assert.deepEqual(result.limits,{csv:1000,xlsx:1000,pdf:200});
+});
+
+test("preview denies unauthorized and incomplete queries, and supports empty results",async()=>{
+  const options={scope:"organization",format:"preview"};
+  assert.equal((await request(options)).status,403);
+  assert.equal((await request({...options,org:"other",role:"admin"})).status,403);
+  assert.equal((await request({...options,role:"admin",status:"CALCULATED"})).status,413);
+  const empty=await request({...options,role:"admin"});
+  assert.equal(empty.status,200);
+  assert.deepEqual((await empty.json()).rows,[]);
 });

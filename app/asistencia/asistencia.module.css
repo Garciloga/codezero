@@ -18,6 +18,7 @@
 .btn:disabled,.btnGhost:disabled,.btnBig:disabled{opacity:.5;cursor:not-allowed}
 .btn:focus-visible,.btnGhost:focus-visible,.btnBig:focus-visible,.input:focus{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.reportFilters{border:0;padding:0;margin:0;min-inline-size:0}
 .clock{display:grid;gap:14px;text-align:center}
 .timer{font-size:clamp(2.4rem,9vw,4rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:0}
 .state{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--soft);font-weight:750;font-size:.85rem}
