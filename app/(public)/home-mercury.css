@@ -35,6 +35,8 @@ html[data-design] body .public-site:has(.gm-home) { background: var(--gm-bg); }
 html[data-design] body .public-site .gm-home { display: block; width: 100%; max-width: none; margin: 0; padding: 0; background: var(--gm-bg); color: var(--gm-ink); font-family: var(--gm-body); }
 html[data-design] body .public-site .gm-home .gm-route-marker { display: none; }
 html[data-design] body .public-site .gm-home .gm-wrap { box-sizing: border-box; width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 32px); }
+/* Pantallas grandes: mismo ancho fluido que la barra superior y el pie (public-wide.css). */
+@media (min-width: 1280px) { html[data-design] body .public-site .gm-home .gm-wrap { max-width: var(--ancho-publico); padding-inline: 0; } html[data-design] body .public-site .gm-home .gm-scene { max-width: min(1440px, 100%); } }
 html[data-design] body .public-site .gm-home :is(h1, h2, h3) { font-family: var(--gm-display); color: inherit; }
 html[data-design] body .public-site .gm-home :is(p, ul, li) { max-width: none; }
 
