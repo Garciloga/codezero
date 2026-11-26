@@ -118,6 +118,12 @@ export const adminGuides:UsageGuide[]=[
    {heading:'Pasos',steps:['Abre la página pública de Planes.','Pulsa «Solicitar una propuesta comercial» e indica las necesidades de tu organización.','Si ya tienes una suscripción, revisa tu contrato y las facturas en Facturación.']},
    {heading:'Importante',paragraphs:['Debes asignar roles y configurar permisos de visibilidad en tu organización después de contratar. Las cuotas de ejercicios, exámenes y proyectos se mantienen por persona según el plan elegido.']}
   ]},
+ {slug:'cotizador-empresarial-360',audience:'administrador',title:'Cómo estimar los nuevos planes empresariales',summary:'Consulta una estimación comercial sin iniciar pagos ni modificar contratos cuando el cotizador esté habilitado.',keywords:['cotizador empresarial','estimación comercial','cotizador 360','módulos adicionales','anualidad empresarial'],faqs:[
+   {q:'¿Cómo uso el nuevo cotizador empresarial 360?',a:'Si tu organización tiene el cotizador habilitado y tienes permisos, abre Mi plan y Cotizador modular. En «Elige tu nuevo plan» selecciona el nivel, indica los empleados y el periodo. Consulta «Tu estimación comercial».'},
+   {q:'¿Cómo comparo mensualidad y anualidad en el cotizador 360?',a:'En «Empleados y periodo» elige mensual o anual. La estimación muestra la base del periodo, el equivalente mensual y, si corresponde, el ahorro anual.'},
+   {q:'¿Cómo agrego módulos adicionales al cotizador empresarial?',a:'En «Módulos adicionales» selecciona lo que quieres cotizar. Los complementos sin precio confirmado quedan pendientes y no aparecen como gratuitos.'},
+   {q:'¿El nuevo cotizador empresarial genera un cobro?',a:'No. La estimación es informativa, antes de impuestos, y no cambia tu contrato ni activa licencias. Pulsa «Solicitar una propuesta comercial» para confirmar el importe final y el alcance.'}
+  ],sections:[{heading:'Disponibilidad',paragraphs:['El cotizador requiere habilitación y permisos empresariales. La organización interna de Garciloga está exenta de cobros. Los alcances descritos son una propuesta comercial, no una autorización de acceso.']}]},
  {slug:'privacidad-y-exportacion-de-datos',audience:'administrador',title:'Cómo gestionar privacidad y exportación de datos',
   summary:'Solicitudes de acceso, rectificación, cancelación u oposición, y exportaciones disponibles.',
   keywords:['privacidad','datos personales','ARCO','exportar datos','descargar mis datos','eliminar datos','aviso de privacidad','exportar reporte'],

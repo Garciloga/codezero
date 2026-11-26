@@ -9,6 +9,7 @@ import {enterpriseStripeTestCheckoutEnabled} from '../../../../lib/enterprise-st
 import {enterpriseTestSeatPreviewEnabled} from '../../../../lib/enterprise-test-seat-amendment-preview-server';
 import {enterpriseQaSeatRequestsEnabled} from '../../../../lib/enterprise-qa-seat-request-server';
 import ModularQuoteClient from './quote-client';
+import Pricing360Preview from './pricing-360-preview';
 import styles from './quote.module.css';
 
 export const dynamic='force-dynamic';
@@ -31,16 +32,16 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
      <strong>Cotizador modular</strong>
    </nav>
    <header className={styles.hero}>
-     <p className={styles.eyebrow}>Garciloga · Enterprise Modular</p>
+     <p className={styles.eyebrow}>Garciloga · Cotizador 360°</p>
      <header className="gx-heading"><h1>Diseña tu plataforma, a tu medida</h1></header>
      <p>{productionReadOnly?'Compara precios orientativos y módulos. Esta simulación no constituye una oferta vinculante ni habilita pagos o licencias.':'Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.'}</p>
    </header>
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
-     <ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
+     <><Pricing360Preview/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
        customerActionsEnabled={!productionReadOnly&&enterpriseQuoteCustomerActionsEnabled()}
        testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}
        testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}
-       qaSeatRequestsEnabled={enterpriseQaSeatRequestsEnabled()}/>}
-   <p className={styles.disclaimer}>Vista de simulación, pendiente de aprobación del propietario, validación operativa y configuración de cobros. Tu acceso vigente no cambia.</p>
+       qaSeatRequestsEnabled={enterpriseQaSeatRequestsEnabled()}/></details>}</>}
+   <p className={styles.disclaimer}>Vista de simulación del nuevo catálogo, pendiente de validación operativa y configuración de cobros. Tu acceso vigente no cambia.</p>
  </main>;
 }

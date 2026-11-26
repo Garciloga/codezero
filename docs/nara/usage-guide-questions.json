@@ -692,6 +692,14 @@
     {
       "question": "¿Qué significan los indicadores de Firmas y acuses?",
       "guide": "firmar-documentos"
+    },
+    {
+      "question": "¿Cómo uso el nuevo cotizador empresarial 360?",
+      "guide": "cotizador-empresarial-360"
+    },
+    {
+      "question": "¿El nuevo cotizador empresarial genera un cobro?",
+      "guide": "cotizador-empresarial-360"
     }
   ],
   "mustAbstain": [
