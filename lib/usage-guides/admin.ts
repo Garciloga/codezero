@@ -315,4 +315,32 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo configuro con cuántos días se avisa la caducidad de un lote?',a:'En «Alertas y parámetros» escribe los días de aviso de caducidad y pulsa «Guardar parámetros». Nara Intelligence usará ese valor. En el inventario de oficina también puedes guardar «Aviso de garantía (días)» y «Anticipación de mantenimiento (días)» para los avisos de «Seguimiento».'}
   ],
   sections:[{heading:'Configurar',steps:['Abre «Ajustes de inventario».','Crea ubicaciones, categorías, permisos o reposición con el formulario superior.','En «Administración» revisa «Permisos vigentes», «Responsables y ubicación», «Políticas de reposición» e «Historial de cambios».'],paragraphs:['Solo propietario y administración con licencia del módulo configuran. Los permisos solo se otorgan a personas con asiento y nunca a otra persona administradora.']}]},
+{slug:'auditoria-patrimonial-de-inventario',audience:'administrador',title:'Cómo hacer una auditoría patrimonial del inventario',
+  summary:'Planifica una auditoría por ubicación y custodio, cuenta los equipos, concilia faltantes y sobrantes y ciérrala con aprobación de otra persona.',
+  keywords:['auditoría patrimonial','auditoría de inventario','auditar equipos','faltantes','sobrantes','activos sin uso','cierre de auditoría','conciliar inventario','valor estimado','depreciación estimada'],
+  faqs:[
+   {q:'¿Cómo planifico una auditoría patrimonial del inventario?',a:'En Inventory 360° abre «Auditoría patrimonial» y en «Planificar auditoría» escribe el título y el motivo. Si la auditoría es de una persona, escribe su identificador en «Custodio»; vacío significa toda la ubicación. Pulsa «Planificar auditoría». Se crea una línea por equipo en resguardo con su costo histórico.'},
+   {q:'¿Cómo registro el conteo de un equipo en la auditoría?',a:'Abre la auditoría en «Sesiones» y pulsa «Ver detalle». Con la auditoría en «Contando», en cada línea elige la «Condición contada» (por ejemplo «Perdido» si no aparece), escribe una nota si hace falta y pulsa «Registrar conteo».'},
+   {q:'¿Cómo vinculo un conteo ciego de existencias a la auditoría?',a:'En el detalle de la auditoría escribe el identificador de la sesión de conteo ciego en «Vincular conteo» y confirma. Las existencias se concilian desde ese conteo ya aprobado; no se vuelven a contar aquí.'},
+   {q:'¿Cómo concilio faltantes y sobrantes y cierro la auditoría?',a:'Cuando todas las líneas tienen conteo, pulsa «Enviar a conciliación» y revisa faltantes, sobrantes y dañados. Después pulsa «Cerrar auditoría», escribe el motivo y confirma. El cierre lo aprueba una persona distinta de quien planificó, y las líneas quedan congeladas.'},
+   {q:'¿Dónde veo los activos sin uso?',a:'En «Auditoría patrimonial» abre la pestaña «Activos sin uso» y elige durante cuántos días sin actividad. Muestra los equipos en resguardo sin ningún evento registrado en ese periodo y sin incidencia abierta.'},
+   {q:'¿El valor estimado de un equipo es su valor contable?',a:'No. Si la auditoría usa valoración lineal, el valor estimado es solo una estimación opcional a partir del costo histórico, la fecha de adquisición y la vida útil que configures. No es contabilidad oficial y no fija precios. Los valores solo se muestran si tu permiso incluye costos.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre «Auditoría patrimonial» y planifica la sesión con título y motivo.','Pulsa «Abrir auditoría» y después «Iniciar conteo».','Registra la condición contada de cada equipo y vincula los conteos ciegos de existencias.','Pulsa «Enviar a conciliación», revisa faltantes y sobrantes y cierra con aprobación de otra persona.']},
+   {heading:'Importante',paragraphs:['El cierre lo aprueba una persona distinta de quien planificó. Una auditoría cerrada no se edita: cualquier corrección posterior es un evento nuevo, no un cambio del historial.']}
+  ]},
+ {slug:'operaciones-fallidas-de-inventario',audience:'administrador',title:'Cómo revisar y resolver operaciones fallidas del inventario',
+  summary:'Consulta los comandos de inventario que el servidor rechazó, reinténtalos desde su pantalla original y marca el resultado como resuelto o muerto.',
+  keywords:['operación fallida','error de inventario','reintentar operación','comando fallido','operaciones pendientes','marcar como resuelto','solicitud rechazada'],
+  faqs:[
+   {q:'¿Dónde veo las operaciones de inventario que fallaron?',a:'En Inventory 360° abre «Operaciones fallidas». Cada fila muestra el tipo de comando, el estado (Pendiente, Reintentando, Muerto o Resuelto), el código de error, cuántos intentos lleva y quién lo intentó. Usa los filtros por estado para encontrar las pendientes.'},
+   {q:'¿Cómo reintento una operación fallida?',a:'Desde «Operaciones fallidas» no se re-ejecuta el comando. Repite la operación desde su pantalla original sin cambiar los datos: el mismo identificador de solicitud recupera el resultado si ya se había aplicado. El panel solo registra el fallo y su resolución.'},
+   {q:'¿Cómo marco una operación fallida como resuelta?',a:'En «Operaciones fallidas» pulsa «Resolver…» en la fila, escribe cómo se resolvió y pulsa «Marcar como resuelto». Solo puede hacerlo una persona con permiso de aprobación.'},
+   {q:'¿Qué significa marcar una operación como muerta?',a:'Significa que se abandona y ya no se reintentará. Pulsa «Resolver…», escribe por qué se abandona y pulsa «Marcar como muerto». Si el mismo envío vuelve a fallar después, se reabre como pendiente.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre «Operaciones fallidas» y filtra por «Pendiente».','Lee el código de error y los intentos de la fila.','Repite la operación desde su pantalla original sin cambiar los datos.','Vuelve y marca la fila como resuelta, o como muerta si se abandona.']},
+   {heading:'Importante',paragraphs:['El panel guarda solo un hash del envío, no sus datos, para reconocer reintentos del mismo comando. El reintento con el mismo identificador nunca aplica dos veces la misma operación.']}
+  ]},
 ];
