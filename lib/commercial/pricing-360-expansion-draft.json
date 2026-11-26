@@ -1,0 +1,351 @@
+{
+  "version": "pricing-360-expansion-draft-20261126",
+  "status": "internal_proposal_only",
+  "canPurchase": false,
+  "grantsEntitlements": false,
+  "requiresCostReview": true,
+  "requiresOwnerApproval": true,
+  "baseCatalogVersion": "2026-11-26-v2",
+  "volume": {
+    "interval": "year",
+    "appliesTo": "base_seat_only",
+    "eligiblePlans": [
+      "essential",
+      "professional",
+      "360"
+    ],
+    "method": "marginal_seats",
+    "bands": [
+      {
+        "from": 1,
+        "to": 49,
+        "percent": 0
+      },
+      {
+        "from": 50,
+        "to": 99,
+        "percent": 5
+      },
+      {
+        "from": 100,
+        "to": 249,
+        "percent": 10
+      },
+      {
+        "from": 250,
+        "to": 499,
+        "percent": 15
+      },
+      {
+        "from": 500,
+        "to": 999,
+        "percent": 20
+      }
+    ],
+    "customQuoteFrom": 1000
+  },
+  "regions": [
+    {
+      "countries": [
+        "MX"
+      ],
+      "currency": "MXN",
+      "baseSource": "approved_mxn_catalog"
+    },
+    {
+      "countries": [
+        "US"
+      ],
+      "currency": "USD",
+      "annualMonthlyCents": {
+        "360": 900,
+        "free": 0,
+        "essential": 400,
+        "professional": 600,
+        "enterprise": 1200
+      }
+    },
+    {
+      "countries": [
+        "ES",
+        "PT",
+        "FR",
+        "DE",
+        "IT",
+        "NL",
+        "BE",
+        "IE",
+        "AT",
+        "FI",
+        "GR",
+        "LU"
+      ],
+      "currency": "EUR",
+      "annualMonthlyCents": {
+        "360": 900,
+        "free": 0,
+        "essential": 400,
+        "professional": 600,
+        "enterprise": 1200
+      }
+    },
+    {
+      "countries": [
+        "BR"
+      ],
+      "currency": "BRL",
+      "annualMonthlyCents": {
+        "360": 4500,
+        "free": 0,
+        "essential": 1900,
+        "professional": 2900,
+        "enterprise": 5900
+      }
+    },
+    {
+      "countries": [
+        "CA"
+      ],
+      "currency": "CAD",
+      "annualMonthlyCents": {
+        "360": 1200,
+        "free": 0,
+        "essential": 500,
+        "professional": 800,
+        "enterprise": 1600
+      }
+    },
+    {
+      "countries": [
+        "GB"
+      ],
+      "currency": "GBP",
+      "annualMonthlyCents": {
+        "360": 800,
+        "free": 0,
+        "essential": 350,
+        "professional": 550,
+        "enterprise": 1100
+      }
+    }
+  ],
+  "unlistedMarket": "custom_quote_no_automatic_conversion",
+  "addonCurrency": "MXN",
+  "addons": [
+    {
+      "key": "time_tracking",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 2900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "time_off",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 1900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "documents",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 1900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": true,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "advanced_policies",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 1900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "presence_shield",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 1900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "signatures",
+      "unit": "seat_and_usage",
+      "annualMonthlyOrOneTimeCents": 2500,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": true,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "performance",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 3900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "people_analytics",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 2900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "onboarding",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 1900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "one_on_ones",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 1500,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "academy",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 4900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "prisma",
+      "unit": "specialist_license",
+      "annualMonthlyOrOneTimeCents": 5900,
+      "minQuantity": 1,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "skills",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 2900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "growth",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 2900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "business_intelligence",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 3900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "succession",
+      "unit": "seat",
+      "annualMonthlyOrOneTimeCents": 2900,
+      "minQuantity": 5,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "inventory_office",
+      "unit": "organization",
+      "annualMonthlyOrOneTimeCents": 29900,
+      "minQuantity": 1,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "inventory_business",
+      "unit": "branch",
+      "annualMonthlyOrOneTimeCents": 49900,
+      "minQuantity": 1,
+      "kind": "recurring",
+      "externalUsageQuote": false,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "screening",
+      "unit": "case_and_usage",
+      "annualMonthlyOrOneTimeCents": 19900,
+      "minQuantity": 1,
+      "kind": "one_time",
+      "externalUsageQuote": true,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    },
+    {
+      "key": "nara_advanced",
+      "unit": "organization_and_usage",
+      "annualMonthlyOrOneTimeCents": 49900,
+      "minQuantity": 1,
+      "kind": "recurring",
+      "externalUsageQuote": true,
+      "standaloneAllowed": true,
+      "priceStatus": "draft_cost_unverified"
+    }
+  ],
+  "costReview": {
+    "targetGrossMarginPercent": 70,
+    "status": "illustrative_not_verified",
+    "required": [
+      "hosting",
+      "storage",
+      "support",
+      "payment_processing",
+      "external_verification",
+      "signature_services",
+      "usage_limits",
+      "tax_review",
+      "regional_costs"
+    ]
+  }
+}
