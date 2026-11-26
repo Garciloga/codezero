@@ -78,7 +78,7 @@ begin
   (n.days_of_cover is not null and n.lead_days is not null and n.days_of_cover<n.lead_days) stockout_risk
   from need n join surplus s on s.id=n.id
  )
- select jsonb_build_object('as_of',now(),'local_date',today,'location_id',p_location,'scope',p_scope,'read_only',true,
+ select jsonb_build_object('as_of',now(),'local_date',today,'organization_id',p_org,'location_id',p_location,'scope',p_scope,'read_only',true,
   'product_count',(select count(*) from eligible),
   'has_more_products',(select count(*)>p_limit from remaining),
   'next_cursor',case when (select count(*)>p_limit from remaining) then (select id from candidates order by id desc limit 1) end,
