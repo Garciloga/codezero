@@ -22,8 +22,8 @@ begin
   insert into auth.users(id,email)
   select id,id::text||'@example.invalid' from unnest(array[admin_id,employee_id,colleague_id]) id;
   insert into public.organizations(id,name,active) values(org,'Inventory pagination rollback',true);
-  insert into public.organization_memberships(organization_id,user_id,role)
-  values(org,admin_id,'admin'),(org,employee_id,'learner'),(org,colleague_id,'learner');
+  insert into public.organization_memberships(organization_id,user_id,role,display_name)
+  values(org,admin_id,'admin','QA admin'),(org,employee_id,'learner','QA employee'),(org,colleague_id,'learner','QA colleague');
   insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources)
   values(org,'inventory_assets',3,now()+interval '1 day',array['qa']);
   insert into public.organization_module_seats(organization_id,entitlement_key,user_id,assigned_by)
