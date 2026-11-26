@@ -66,7 +66,7 @@ function ModuleList({ modules }: { modules: typeof catalog.modules }) {
 
 export default function PublicBusinessPricing() {
   return (
-    <section className="gds-block public-section" id="planes-empresariales" aria-labelledby="business-plan-heading">
+    <section className={`gds-block public-section ${styles.pricing}`} id="planes-empresariales" aria-labelledby="business-plan-heading">
       <h2 id="business-plan-heading">Planes empresariales Garciloga 360°</h2>
       <p>Precios en MXN por usuario al mes, antes de impuestos. La anualidad se paga por adelantado y aplica un {catalog.annualDiscountPercent}% de descuento.</p>
       <div className={styles.planGrid}>
@@ -75,11 +75,15 @@ export default function PublicBusinessPricing() {
           return (
             <article className={`card ${styles.planCard}`} data-featured={plan.key === '360' || undefined} key={plan.key}>
               <h3 translate="no">{plan.label}</h3>
-              <dl>
-                <dt>Pago mensual</dt>
-                <dd>{plan.customQuote && 'Desde '}<strong translate="no">{formatPrice(plan.monthlyCents)}</strong></dd>
-                <dt>Equivalente mensual con pago anual</dt>
-                <dd>{plan.customQuote && 'Desde '}<strong translate="no">{formatPrice(plan.annualMonthlyCents)}</strong></dd>
+              <dl className={styles.priceGrid}>
+                <div>
+                  <dt>Mensual</dt>
+                  <dd>{plan.customQuote && 'Desde '}<strong translate="no">{formatPrice(plan.monthlyCents)}</strong></dd>
+                </div>
+                <div>
+                  <dt>Al mes con anualidad</dt>
+                  <dd>{plan.customQuote && 'Desde '}<strong translate="no">{formatPrice(plan.annualMonthlyCents)}</strong></dd>
+                </div>
               </dl>
               {plan.key === 'free' && <p>Hasta {plan.maxSeats} empleados.</p>}
               {plan.customQuote && <p>Cotización personalizada.</p>}
@@ -88,7 +92,7 @@ export default function PublicBusinessPricing() {
               {inherited.length > 0 && (
                 <details className={styles.inherited}>
                   <summary className={styles.disclosure}>
-                    <span>Ver {inherited.length} módulos de los planes anteriores</span>
+                    <span>Ver {inherited.length} {inherited.length === 1 ? 'módulo heredado' : 'módulos heredados'}</span>
                     <span className={styles.chevron} aria-hidden="true" />
                   </summary>
                   <ModuleList modules={inherited} />
