@@ -1,0 +1,1 @@
+export function createQaCheckoutHttp(req:Request,deps:{env:Record<string,string|undefined>;authorize:(org:string)=>Promise<{id:string}|null>;createStripe:(key:string)=>unknown;createStore:(env:Record<string,string|undefined>)=>unknown;now:number}):Promise<Response>;

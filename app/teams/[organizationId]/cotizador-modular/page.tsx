@@ -10,6 +10,7 @@ import {enterpriseTestSeatPreviewEnabled} from '../../../../lib/enterprise-test-
 import {enterpriseQaSeatRequestsEnabled} from '../../../../lib/enterprise-qa-seat-request-server';
 import ModularQuoteClient from './quote-client';
 import Pricing360Preview from './pricing-360-preview';
+import {qaCheckoutConfigured} from '../../../../lib/commercial/pricing-360-v21-qa-checkout-store.mjs';
 import Pricing360QaStatus from './pricing-360-qa-status';
 import {getPricingV21QaStatus} from '../../../../lib/commercial/pricing-360-v21-order-status-server';
 import styles from './quote.module.css';
@@ -40,7 +41,7 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
      <p>{productionReadOnly?'Compara precios orientativos y módulos. Esta simulación no constituye una oferta vinculante ni habilita pagos o licencias.':'Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.'}</p>
    </header>
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
-     <><Pricing360QaStatus status={qaStatus}/><Pricing360Preview/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
+     <><Pricing360QaStatus status={qaStatus}/><Pricing360Preview organizationId={organizationId} qaCheckoutEnabled={qaCheckoutConfigured(process.env)&&(qaStatus?.kind==='empty'||qaStatus?.kind==='reserved')}/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
        customerActionsEnabled={!productionReadOnly&&enterpriseQuoteCustomerActionsEnabled()}
        testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}
        testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}
