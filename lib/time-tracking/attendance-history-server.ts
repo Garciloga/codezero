@@ -52,6 +52,7 @@ export async function loadAttendanceHistory(actor: TtActor, targetEmployeeId: un
       .lte("start_date", range.to).gte("end_date", range.from).limit(ROW_LIMIT),
     admin.from("tt_payroll_periods").select("id,branch_id,starts_on,ends_on,status").eq("organization_id", org).lte("starts_on", range.to).gte("ends_on", range.from).limit(100),
   ]);
+  if ((periods.data?.length ?? 0) >= 100) return { status: "error", code: "HISTORY_TOO_LARGE" };
   const all = [shifts, punches, cards, exceptions, corrections, overtime, leaves, periods];
   if (all.some(r => r.error)) return { status: "error", code: "HISTORY_QUERY_FAILED" };
   // Un resultado truncado se reporta como error: nunca se muestra un total incompleto como si fuera real.

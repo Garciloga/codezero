@@ -42,7 +42,8 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo registro mi salida?',a:'En Asistencia, pulsa «Registrar salida» al terminar tu jornada y confirma. Si tomaste tus descansos, marca «Tomé mis descansos» y pulsa «Confirmar salida».'},
    {q:'¿Qué hago si olvidé checar?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.'},
    {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.'},
-   {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus registros, el detalle diario y los avisos.'}
+   {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus registros, el detalle diario y los avisos.'},
+   {q:'¿Cómo exporto mi historial de asistencia a Excel o PDF?',a:'En Asistencia, abre «Historial mensual», selecciona el periodo y pulsa «Exportar Excel» o «Exportar PDF». Si el PDF contiene caracteres no compatibles, usa «Exportar Excel».'}
   ],
   sections:[
    {heading:'Registrar entrada y salida',steps:[

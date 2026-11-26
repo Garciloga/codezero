@@ -18,7 +18,7 @@ function unzip(buf) {
 test('native XLSX preserves IDs, numbers, XML and untrusted text without formulas',()=>{
   const x=attendanceXlsx([['ID','Nombre','Minutos','Nota'],['0001','García & <equipo>',480,'=HYPERLINK("bad")']]);
   const e=unzip(x),s=e.get('xl/worksheets/sheet1.xml');
-  assert.equal(e.size,5);
+  assert.equal(e.size,6);
   assert.match(s,/r="A2" t="inlineStr".*?0001/);
   assert.match(s,/García &amp; &lt;equipo&gt;/);
   assert.match(s,/<c r="C2"><v>480<\/v><\/c>/);
@@ -46,4 +46,10 @@ test('rejects oversized and malformed exports, never silently truncates',()=>{
 test('zero data is explicit',()=>{
   assert.match(attendanceDetailPdf([['Empleado']]).toString('latin1'),/Sin registros/);
   assert.match(unzip(attendanceXlsx([['Empleado']])).get('xl/worksheets/sheet1.xml'),/A1:A1/);
+});
+
+test('formats Excel dates and rejects unsupported PDF characters explicitly',()=>{
+  const xlsx=attendanceXlsx([['Fecha'],['2026-11-26']],{dateColumns:[0]});
+  assert.match(unzip(xlsx).get('xl/worksheets/sheet1.xml'),/<c r="A2" s="2"><v>46352<\/v>/);
+  assert.throws(()=>attendanceDetailPdf([['Empleado'],['李']]),/EXPORT_PDF_UNSUPPORTED_TEXT/);
 });

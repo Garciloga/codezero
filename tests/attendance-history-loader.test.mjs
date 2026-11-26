@@ -102,6 +102,12 @@ test("resultado truncado (>= límite) => error HISTORY_TOO_LARGE",async()=>{
   assert.deepEqual([r.status,r.code],["error","HISTORY_TOO_LARGE"]);
 });
 
+test("si se alcanza el límite de periodos, no se omiten firmas silenciosamente",async()=>{
+  const periods=Array.from({length:100},(_,i)=>({id:"period-"+i}));
+  const r=await loadAttendanceHistory(actor(makeAdmin({rows:{tt_payroll_periods:periods}})),EMP,RANGE,"America/Mexico_City",NOW);
+  assert.deepEqual([r.status,r.code],["error","HISTORY_TOO_LARGE"]);
+});
+
 test("error al resolver la vigencia contractual => error (no se asume vigencia)",async()=>{
   const r=await loadAttendanceHistory(actor(makeAdmin({fail:"hr_employee_contracts"})),EMP,RANGE,"America/Mexico_City",NOW);
   assert.deepEqual([r.status,r.code],["error","EMPLOYMENT_WINDOW_UNAVAILABLE"]);

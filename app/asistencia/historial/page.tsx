@@ -6,6 +6,7 @@ import {loadAttendanceHistory} from "../../../lib/time-tracking/attendance-histo
 import {
  isMonth,parseRange,monthStart,monthEnd,monthShift,localDay,
 } from "../../../lib/time-tracking/attendance-history";
+import {HistoryDownloads} from "./history-downloads";
 import {HistoryView} from "./history-view";
 import s from "../asistencia.module.css";
 
@@ -55,7 +56,10 @@ export default async function HistorialAsistenciaPage({searchParams}:{
      {!range&&<><Link className={s.btnGhost} href={monthHref(monthShift(selected,-1))}>← Mes anterior</Link>
        {selected<currentMonth?<Link className={s.btnGhost} href={monthHref(monthShift(selected,1))}>Mes siguiente →</Link>:<span className={s.muted}>Hasta el mes actual</span>}</>}
      {range&&<Link className={s.btnGhost} href={monthHref(currentMonth)}>Volver a vista mensual</Link>}
-     {result?.status==="ok"&&<a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>}
+     {result?.status==="ok"&&<>
+       <a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>
+       <HistoryDownloads href={csvHref} stem={"historial-asistencia-"+effective.from+"-"+effective.to}/>
+     </>}
    </div>
    <form method="get" action="/asistencia/historial" className={s.row} style={{marginTop:12}}>
      <input type="hidden" name="empresa" value={org}/>

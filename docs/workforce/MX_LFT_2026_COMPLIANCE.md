@@ -8,6 +8,12 @@ Fuente primaria: [DOF, 1 de mayo de 2026, decreto LFT](https://dof.gob.mx/nota_d
 - Art. 66/transitorio cuarto: 9, 9, 10, 11, 12 horas extra semanales (tramo de prima doble) en 2026–2030; reglas diarias del artículo 66 en vigor desde la reforma.
 - Disposiciones generales de STPS vinculadas al artículo 132 XXXIV: eficacia desde 2027. **Pendiente integrar los detalles que publique STPS.**
 
+## Conservación y privacidad
+
+El artículo 804, fracción III, incluye los controles de asistencia que se lleven en el centro de trabajo. El párrafo final dispone conservar los documentos de las fracciones II, III y IV durante el último año y un año después de que termine la relación laboral. La política operativa debe confirmar su alcance y contemplar contratos, sector, litigios y otros supuestos aplicables antes de eliminar evidencia. [LFT, texto vigente](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf#page=340).
+
+La geolocalización vinculada a una persona requiere definir y revisar finalidades, aviso, proporcionalidad, accesos, seguridad y conservación conforme al tratamiento real. Las descargas individuales excluyen coordenadas. La revisión de la asesoría laboral y de privacidad debe quedar registrada por jurisdicción. [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf) · [STPS](https://www.gob.mx/stps/documentos/reduccion-de-la-jornada-laboral-a-40-horas-preguntas-frecuentes).
+
 ## Rutas y funciones
 - \`/asistencia/cumplimiento?empresa=<org>\`: panel de lectura para empleados y administradores con políticas, avisos y aceptación voluntaria explícita.
 - Administrador publica nueva versión del aviso; aceptaciones de versiones previas **no se heredan**.
@@ -29,7 +35,7 @@ Fuente primaria: [DOF, 1 de mayo de 2026, decreto LFT](https://dof.gob.mx/nota_d
 - El registro no garantiza cumplimiento integral, no se presenta como certificación STPS y **no implementa nómina**.
 
 ## Evidencia de verificación (no equivale a E2E)
-- Migraciones aplicadas en proyecto aislado \`garciloga-qa\` (no producción).
+- La consulta de catálogo del 26-11-2026 encontró objetos de cumplimiento tanto en QA como en producción. El historial de migraciones consultado no basta para validar la trazabilidad del despliegue.
 - Verificado allí: RLS activo, políticas de lectura y triggers de UPDATE/DELETE/TRUNCATE en las tres tablas.
 - Suite añadida a \`npm run test:time-tracking\`: \`tests/mx-attendance-compliance.test.mjs\`.
 - Pendientes antes de afirmar operación comercial: \`npm run typecheck\`, \`npm run test:time-tracking\`, prueba autenticada con distintos roles y empresas, exportación y lectura/reproducción de CSV/PDF reales, aceptación con una cuenta empleado y recuperación tras incidencia.
