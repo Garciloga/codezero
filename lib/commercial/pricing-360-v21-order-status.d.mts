@@ -1,0 +1,3 @@
+export type QaOrderStatus={kind:'empty'|'unavailable'|'paid_tax_review'|'paid_pending_activation'|'paid_awaiting_review'|'awaiting_payment'|'session_unverified'|'reserved'|'payment_failed'|'canceled'|'expired';plan?:string;interval?:string;seats?:number;baseCents?:number;unitCents?:number;paidCents?:number;taxCents?:number;url?:string;grantsEntitlements?:false};
+export function qaStatusBoundary(env:Record<string,string|undefined>):boolean;
+export function projectQaOrder(input:{organizationId:string;order:unknown;observation:unknown;receipt:unknown;session:unknown;lines:unknown;now:number}):QaOrderStatus;

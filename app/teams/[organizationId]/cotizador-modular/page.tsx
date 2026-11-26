@@ -10,6 +10,8 @@ import {enterpriseTestSeatPreviewEnabled} from '../../../../lib/enterprise-test-
 import {enterpriseQaSeatRequestsEnabled} from '../../../../lib/enterprise-qa-seat-request-server';
 import ModularQuoteClient from './quote-client';
 import Pricing360Preview from './pricing-360-preview';
+import Pricing360QaStatus from './pricing-360-qa-status';
+import {getPricingV21QaStatus} from '../../../../lib/commercial/pricing-360-v21-order-status-server';
 import styles from './quote.module.css';
 
 export const dynamic='force-dynamic';
@@ -23,6 +25,7 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
  const ctx=await companyContext(organizationId);
  if(!ctx||!ctx.manager)notFound();
  const internal=await isPlatformInternalOrganization(organizationId);
+ const qaStatus=!internal&&!productionReadOnly?await getPricingV21QaStatus(organizationId):null;
  return <main className={styles.page}>
    <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
      <Link href={'/teams/'+organizationId}>Mi empresa</Link>
@@ -37,7 +40,7 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
      <p>{productionReadOnly?'Compara precios orientativos y módulos. Esta simulación no constituye una oferta vinculante ni habilita pagos o licencias.':'Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.'}</p>
    </header>
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
-     <><Pricing360Preview/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
+     <><Pricing360QaStatus status={qaStatus}/><Pricing360Preview/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
        customerActionsEnabled={!productionReadOnly&&enterpriseQuoteCustomerActionsEnabled()}
        testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}
        testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}
