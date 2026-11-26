@@ -16,3 +16,9 @@
 ## Renovaciones en los mismos términos
 
 `pricing-360-v21-live-renewal.sql` conserva el RPC de pago inicial y añade el procesamiento transaccional de una factura recurrente con el mismo precio, intervalo y cantidad. Usa el precio canónico y la suscripción verificada para resolver la orden, exige un periodo contiguo y devuelve un resultado idempotente cuando ya existe el recibo exacto. El SQL debe instalarse antes del código que le envía facturas de renovación. Si existen renovaciones conciliadas, conserva sus recibos y derechos durante cualquier reversión. La prueba aislada de Supabase QA usó datos simulados y se revirtió en la misma transacción.
+
+## Reembolsos y disputas
+
+Instala `pricing-360-v21-live-risk.sql` antes del código del webhook. Antes de abrir compras, comprueba que el destino de Stripe reciba `refund.created`, `refund.updated`, `refund.failed`, `charge.refunded` y los eventos de creación, actualización, cierre y movimiento de fondos de disputas. Actualmente la configuración observada incluye `charge.refunded` y `charge.dispute.created`.
+
+El webhook vincula el cargo con el recibo inmutable y consulta el estado actual en Stripe. Un reembolso parcial se registra sin suspender el periodo. Un reembolso total revoca la licencia del periodo correspondiente. Una disputa abierta o perdida suspende ese periodo. Cuando la disputa se resuelve a favor de Garciloga, la licencia vigente solo se recupera si la suspendió este mismo flujo y el cargo conserva un saldo pagado. Los movimientos sobre recibos antiguos quedan en el historial. Una disputa o devolución que llega antes del recibo se reintenta. Si el pago ya presenta riesgo al llegar la primera factura, la orden requiere revisión de conciliación y permanece sin licencia.

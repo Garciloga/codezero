@@ -1,3 +1,4 @@
+import {processSignedV21Risk} from '../../../../lib/commercial/pricing-360-v21-live-risk.mjs';
 import {ownsV21Metadata,processSignedV21Initial} from '../../../../lib/commercial/pricing-360-v21-live-initial.mjs';
 import {ownsTalentEvent} from '../../../../lib/talent/finance/live-routing';
 import {talentWebhook} from '../../../../lib/talent/finance/webhook-handler';
@@ -61,6 +62,24 @@ async function handlePOST(req: Request) {
   }
 
   const admin = createAdminSupabase();
+  try {
+    const handledRisk = await processSignedV21Risk({
+      event, env: process.env, stripe,
+      findReceipt: async chargeId => {
+        const {data,error} = await admin.rpc('pricing_v21_live_risk_receipt',{p_charge_id:chargeId});
+        if (error) throw Error('V21_RISK_RECEIPT_UNAVAILABLE');
+        return data;
+      },
+      commit: async riskEvent => {
+        const {data,error} = await admin.rpc('pricing_v21_live_record_risk',{p_event:riskEvent});
+        if (error) throw Error('V21_RISK_COMMIT_FAILED');
+        return data;
+      },
+    });
+    if (handledRisk) return Response.json({received:true,flow:'pricing-v21-live-risk'});
+  } catch {
+    return new Response('Pricing v2.1 risk reconciliation unavailable',{status:503,headers:{'Retry-After':'30'}});
+  }
   // v2.1 events never fall through to legacy billing, even while disabled.
   if(ownsV21Metadata(event)){
     try{
