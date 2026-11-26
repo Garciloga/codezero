@@ -782,6 +782,10 @@
    "guide": "nara-inventory-intelligence"
   },
   {
+   "question": "¿Cómo veo más alertas si Nara detecta más de 200?",
+   "guide": "nara-inventory-intelligence"
+  },
+  {
    "question": "¿Cómo veo quién tiene permisos en un almacén?",
    "guide": "ajustes-de-inventario"
   },
