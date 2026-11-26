@@ -832,6 +832,18 @@
   {
    "guide": "operaciones-fallidas-de-inventario",
    "question": "¿Dónde veo las operaciones de inventario que fallaron y cómo las resuelvo?"
+  },
+  {
+   "question": "¿Cómo guardo un movimiento de inventario sin conexión?",
+   "guide": "inventario-borradores-sin-conexion"
+  },
+  {
+   "question": "¿Qué hago si un borrador de inventario entra en conflicto al sincronizar?",
+   "guide": "inventario-borradores-sin-conexion"
+  },
+  {
+   "question": "¿Cómo ejecuto una producción con un kit y qué pasa si falta un componente?",
+   "guide": "inventario-kits-recetas"
   }
  ],
  "mustAbstain": [
