@@ -1,0 +1,134 @@
+-- Scratch data for attendance exports. Separate from original marks and historical inspection evidence.
+create table public.tt_report_snapshots (
+  job_id uuid primary key references public.ops_jobs(id),
+  organization_id uuid not null references public.organizations(id),
+  captured_at timestamptz not null default statement_timestamp(),
+  row_count integer not null default 0 check (row_count between 0 and 500000)
+);
+create table public.tt_report_snapshot_rows (
+  job_id uuid not null references public.tt_report_snapshots(job_id) on delete cascade,
+  ordinal integer not null check (ordinal between 1 and 500000),
+  row_data jsonb not null check (jsonb_typeof(row_data) = 'object'),
+  primary key (job_id, ordinal)
+);
+alter table public.tt_report_snapshots enable row level security;
+alter table public.tt_report_snapshot_rows enable row level security;
+revoke all on public.tt_report_snapshots, public.tt_report_snapshot_rows from public, anon, authenticated, service_role;
+grant select, insert on public.tt_report_snapshots, public.tt_report_snapshot_rows to service_role;
+grant update (row_count) on public.tt_report_snapshots to service_role;
+
+create function public.tt_capture_report_snapshot(p_job uuid, p_lease uuid)
+returns integer language plpgsql security invoker set search_path = '' as $$
+declare
+  v_job public.ops_jobs;
+  v_org uuid;
+  v_from date;
+  v_to date;
+  v_status text;
+  v_branch uuid;
+  v_department uuid;
+  v_verified_branch uuid;
+  v_count integer;
+begin
+  -- Serialize attempts for the same job. The queue gives a new lease when a retry is claimed.
+  select * into v_job from public.ops_jobs job
+  where job.id = p_job and job.kind = 'attendance.report' and job.state = 'running'
+    and job.lease = p_lease and job.lease_until > clock_timestamp()
+  for update;
+  if not found then raise exception 'ATTENDANCE_REPORT_LEASE_LOST'; end if;
+
+  v_org := (v_job.payload->>'organizationId')::uuid;
+  v_from := (v_job.payload->>'from')::date;
+  v_to := (v_job.payload->>'to')::date;
+  v_status := nullif(v_job.payload->>'status','');
+  v_branch := nullif(v_job.payload->>'branchId','')::uuid;
+  v_department := nullif(v_job.payload->>'departmentId','')::uuid;
+  v_verified_branch := nullif(v_job.payload->>'verifiedBranchId','')::uuid;
+  if v_org is null or v_from is null or v_to is null or v_to - v_from not between 0 and 61
+     or (v_status is not null and v_status not in ('CALCULATED','NEEDS_REVIEW','APPROVED'))
+  then raise exception 'ATTENDANCE_REPORT_INVALID_SCOPE'; end if;
+
+  select snapshot.row_count into v_count from public.tt_report_snapshots snapshot
+  where snapshot.job_id = p_job and snapshot.organization_id = v_org;
+  if found then return v_count; end if;
+
+  insert into public.tt_report_snapshots(job_id,organization_id) values (p_job,v_org);
+  -- One statement reads the entire source selection under a single MVCC snapshot.
+  with candidates as (
+    select c.* from public.tt_calculated_timecards c
+    where v_verified_branch is null and c.organization_id = v_org and c.work_date_local between v_from and v_to
+    union all
+    select c.* from public.tt_report_verified_branch(v_org,v_verified_branch,v_from,v_to) c
+    where v_verified_branch is not null
+  ), selected as materialized (
+    select c.id,c.organization_id,c.employee_id,c.work_session_id,c.work_date_local,c.effective_start_utc,
+      c.effective_end_utc,c.worked_minutes,c.regular_minutes,c.overtime_minutes,c.status,
+      employee.display_name,employee.employee_number,department.name as department_name,branch.name as scheduled_branch
+    from candidates c
+    join public.tt_employees employee
+      on employee.organization_id = c.organization_id and employee.id = c.employee_id
+    left join public.tt_departments department
+      on department.organization_id = employee.organization_id and department.id = employee.department_id
+    left join public.tt_work_sessions session
+      on session.organization_id = c.organization_id and session.id = c.work_session_id
+    left join public.tt_shifts_scheduled shift
+      on shift.organization_id = session.organization_id and shift.id = session.scheduled_shift_id
+    left join public.tt_branches branch
+      on branch.organization_id = shift.organization_id and branch.id = shift.branch_id
+    where (v_status is null or c.status = v_status)
+      and (v_branch is null or shift.branch_id = v_branch)
+      and (v_department is null or employee.department_id = v_department)
+    order by c.work_date_local,c.id
+    limit 500001
+  )
+  insert into public.tt_report_snapshot_rows(job_id,ordinal,row_data)
+  select p_job,row_number() over(order by c.work_date_local,c.id)::integer,
+    jsonb_build_object(
+      'employeeName',c.display_name,'employeeNumber',c.employee_number,'workDate',c.work_date_local,
+      'effectiveStart',c.effective_start_utc,'effectiveEnd',c.effective_end_utc,'workedMinutes',c.worked_minutes,
+      'regularMinutes',c.regular_minutes,'overtimeMinutes',c.overtime_minutes,'cardStatus',c.status,
+      'scheduledBranch',c.scheduled_branch,'department',c.department_name,
+      'entryCapturedAt',case when original.entries = 1 then original.entry_at end,
+      'entryReceivedAt',case when original.entries = 1 then original.entry_received end,
+      'entryTimezone',case when original.entries = 1 then original.entry_zone end,
+      'exitCapturedAt',case when original.exits = 1 then original.exit_at end,
+      'exitReceivedAt',case when original.exits = 1 then original.exit_received end,
+      'exitTimezone',case when original.exits = 1 then original.exit_zone end,
+      'entryPresence',case when original.entries > 1 then 'AMBIGUOUS'
+        when evidence.result = 'VERIFIED' and not original.entry_offline then 'VERIFIED'
+        when evidence.result = 'PROVISIONAL' then 'PROVISIONAL' else 'MISSING' end,
+      'presenceReview',case when evidence.result = 'PROVISIONAL' then evidence.review_status end,
+      'verifiedBranch',case when evidence.result = 'VERIFIED' and not original.entry_offline then verified.name end
+    )
+  from selected c
+  left join lateral (
+    select
+      count(*) filter (where punch_type = 'CLOCK_IN') as entries,
+      count(*) filter (where punch_type = 'CLOCK_OUT') as exits,
+      min(client_punch_id) filter (where punch_type = 'CLOCK_IN') as entry_id,
+      min(recorded_at_utc) filter (where punch_type = 'CLOCK_IN') as entry_at,
+      min(received_at_utc) filter (where punch_type = 'CLOCK_IN') as entry_received,
+      min(iana_timezone) filter (where punch_type = 'CLOCK_IN') as entry_zone,
+      bool_or(is_offline_sync) filter (where punch_type = 'CLOCK_IN') as entry_offline,
+      min(recorded_at_utc) filter (where punch_type = 'CLOCK_OUT') as exit_at,
+      min(received_at_utc) filter (where punch_type = 'CLOCK_OUT') as exit_received,
+      min(iana_timezone) filter (where punch_type = 'CLOCK_OUT') as exit_zone
+    from public.tt_time_punches_raw punch
+    where punch.organization_id = c.organization_id and punch.employee_id = c.employee_id
+      and punch.work_session_id = c.work_session_id and punch.verdict = 'ACCEPTED'
+      and punch.source in ('DEVICE','KIOSK') and punch.punch_type in ('CLOCK_IN','CLOCK_OUT')
+  ) original on true
+  left join public.tt_presence_shield_evidence evidence
+    on original.entries = 1 and evidence.organization_id = c.organization_id and evidence.employee_id = c.employee_id
+   and evidence.client_punch_id = original.entry_id and evidence.recorded_at_utc = original.entry_at
+  left join public.tt_branches verified
+    on verified.organization_id = evidence.organization_id and verified.id = evidence.branch_id;
+  get diagnostics v_count = row_count;
+
+  if v_job.lease_until <= clock_timestamp() then raise exception 'ATTENDANCE_REPORT_LEASE_LOST'; end if;
+  update public.tt_report_snapshots set row_count = v_count where job_id = p_job;
+  return v_count;
+end $$;
+
+revoke all on function public.tt_capture_report_snapshot(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.tt_capture_report_snapshot(uuid,uuid) to service_role;
