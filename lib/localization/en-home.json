@@ -266,5 +266,12 @@
   "personas": "people",
   "1 actividad pendiente: acuerden prioridad y fecha.": "1 pending activity: agree on priority and a date.",
   "{0} actividades pendientes: acuerden prioridad y fecha.": "{0} pending activities: agree on priorities and dates.",
-  "actividades vencidas": "overdue activities"
+  "actividades vencidas": "overdue activities",
+  "Ocultar contraseña": "Hide password",
+  "Mostrar contraseña": "Show password",
+  "Borrar búsqueda": "Clear search",
+  "El archivo supera el límite de": "The file exceeds the limit of",
+  "Ese tipo de archivo no se acepta aquí.": "That file type isn't accepted here.",
+  "Arrastra o toca para subir": "Drag or tap to upload",
+  "Selecciona una opción": "Select an option"
 }
