@@ -48,6 +48,10 @@ begin
      or (v_status is not null and v_status not in ('CALCULATED','NEEDS_REVIEW','APPROVED'))
   then raise exception 'ATTENDANCE_REPORT_INVALID_SCOPE'; end if;
 
+  if v_job.created_by is null or coalesce(codezero_private.tt_role(v_org,v_job.created_by),'') not in ('owner','admin') then
+    raise exception 'ATTENDANCE_REPORT_PERMISSION_REVOKED';
+  end if;
+
   select snapshot.row_count into v_count from public.tt_report_snapshots snapshot
   where snapshot.job_id = p_job and snapshot.organization_id = v_org;
   if found then return v_count; end if;

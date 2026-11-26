@@ -1,4 +1,4 @@
-import {ttActor,json,isUuid,type TtActor} from "../../../../../../lib/time-tracking/server";
+import {ttActor,json,isUuid,readJson,sha256,type TtActor} from "../../../../../../lib/time-tracking/server";
 import {loadReportPresence} from "../../../../../../lib/time-tracking/attendance-report-presence";
 import {loadAttendanceHistory} from "../../../../../../lib/time-tracking/attendance-history-server";
 import {historyCsvRows,parseRange} from "../../../../../../lib/time-tracking/attendance-history";
@@ -102,9 +102,54 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
     ]);
 }
 
+const JOB_KIND = "attendance.report";
+
+async function reportRequests(req: Request, q: URLSearchParams) {
+  const actor = await ttActor(req,q.get("organizationId"),{mutating:false,need:"admin",rate:["attendance-report-status",60]});
+  if ("error" in actor) return actor.error;
+  const reportId = q.get("reportId");
+  if (reportId !== null && !isUuid(reportId)) return json({error:"INVALID_REPORT_ID"},400);
+  let query = actor.admin.from("ops_jobs").select("id,state,created_at,finished_at,payload")
+    .eq("kind",JOB_KIND).eq("created_by",actor.userId).eq("payload->>organizationId",actor.org.toLowerCase());
+  if (reportId !== null) query = query.eq("id",reportId);
+  const {data,error} = await query.order("created_at",{ascending:false}).order("id",{ascending:false}).limit(reportId ? 1 : 25);
+  if (error || !Array.isArray(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
+  const reports = data.map(({id,state,created_at,finished_at,payload}) => ({
+    id,state,createdAt:created_at,finishedAt:finished_at,from:payload.from,to:payload.to,format:payload.format,
+  }));
+  if (reportId !== null) return reports[0] ? json(reports[0]) : json({error:"NOT_FOUND"},404);
+  return json({reports});
+}
+
+export async function POST(req: Request) {
+  const q = new URL(req.url).searchParams;
+  const actor = await ttActor(req,q.get("organizationId"),{mutating:true,need:"admin",rate:["attendance-report-request",6]});
+  if ("error" in actor) return actor.error;
+  if (process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER !== "1") return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
+  const body = await readJson(req,2048);
+  const requestKey = req.headers.get("Idempotency-Key");
+  const range = parseRange(body?.from,body?.to);
+  if (!body || !range || !requestKey || !isUuid(requestKey)) return json({error:"INVALID_REPORT_REQUEST"},400);
+  const {format,status,branchId,departmentId,verifiedBranchId} = body;
+  if (format !== "csv" && format !== "xlsx" && format !== "pdf") return json({error:"INVALID_FORMAT"},400);
+  if (status != null && (typeof status !== "string" || !Object.hasOwn(CARD_STATUS,status)))
+    return json({error:"INVALID_STATUS"},400);
+  if ([branchId,departmentId,verifiedBranchId].some(value => value != null && !isUuid(value)))
+    return json({error:"INVALID_REPORT_FILTER"},400);
+  const payload = {organizationId:actor.org.toLowerCase(),...range,format,status:status ?? null,
+    branchId:branchId ?? null,departmentId:departmentId ?? null,verifiedBranchId:verifiedBranchId ?? null};
+  const dedupe = JOB_KIND + ":" + sha256(JSON.stringify([actor.userId,requestKey.toLowerCase(),payload]));
+  const {data,error} = await actor.admin.rpc("ops_enqueue",{
+    p_kind:JOB_KIND,p_dedupe:dedupe,p_payload:payload,p_actor:actor.userId,p_max_attempts:3,
+  });
+  if (error || !isUuid(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
+  return json({id:data},202);
+}
+
 /** Exportación de solo lectura del historial individual o de tarjetas calculadas de la organización. */
 export async function GET(req:Request){
   const q=new URL(req.url).searchParams;
+  if (q.get("action")==="requests") return reportRequests(req,q);
   const a=await ttActor(req,q.get("organizationId"),{mutating:false,need:"member",rate:["attendance-history-csv",30]});
   if("error" in a)return a.error;
   const scope=q.get("scope");

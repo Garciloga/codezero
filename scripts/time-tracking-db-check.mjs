@@ -171,7 +171,8 @@ await db.exec('rollback;');
 const archiveBucket=(await db.query(`select public,file_size_limit::integer as size from storage.buckets where id='attendance-report-archives'`)).rows[0];
 assert.deepEqual(archiveBucket,{public:false,size:8388608});
 // The attendance worker needs a current lease. Its capture is stable across later source edits and retries.
-await db.exec(`create table public.ops_jobs(id uuid primary key,kind text,state text,lease uuid,lease_until timestamptz,payload jsonb);
+await db.exec(`create table public.ops_jobs(id uuid primary key,kind text,state text,lease uuid,lease_until timestamptz,payload jsonb,created_by uuid);
+ grant usage on schema codezero_private to service_role;
  grant select,update on public.ops_jobs to service_role;
  alter role service_role bypassrls;
  grant select on public.tt_calculated_timecards, public.tt_employees, public.tt_departments, public.tt_work_sessions,
@@ -186,7 +187,7 @@ await db.exec(opsSql.slice(opsSql.indexOf('create function public.ops_finish('),
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261126103000_attendance_report_snapshots.sql',import.meta.url),'utf8'));
 const job=U(), lease=U();
 const payload={organizationId:orgA,from:"2026-11-01",to:"2026-11-30",verifiedBranchId:branchA};
-await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3)`,[job,lease,payload]);
+await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,[job,lease,payload,adminA]);
 const capture=`select public.tt_capture_report_snapshot($1,$2) as count`;
 await fails(db.query(capture,[job,U()]),/ATTENDANCE_REPORT_LEASE_LOST/);
 await fails(as(adminA,capture,[job,lease]),/permission denied/);
@@ -211,17 +212,23 @@ const nextLease=U();
 await db.query(`update public.ops_jobs set lease=$2 where id=$1`,[job,nextLease]);
 assert.equal((await db.query(capture,[job,nextLease])).rows[0].count,2);
 assert.deepEqual((await db.query(snapshotQuery,[job])).rows,snapshot);
+await db.query('update organization_memberships set active=false where organization_id=$1 and user_id=$2',[orgA,adminA]);
+await fails(db.query(capture,[job,nextLease]),/ATTENDANCE_REPORT_PERMISSION_REVOKED/);
+await db.query('update organization_memberships set active=true where organization_id=$1 and user_id=$2',[orgA,adminA]);
 await fails(db.query(capture,[job,lease]),/ATTENDANCE_REPORT_LEASE_LOST/);
 
 const tenantJob=U();
-await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3)`,
- [tenantJob,lease,{...payload,organizationId:orgB}]);
+await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,
+ [tenantJob,lease,{...payload,organizationId:orgB},adminB]);
+await fails(db.query(capture,[tenantJob,lease]),/ATTENDANCE_REPORT_PERMISSION_REVOKED/);
+await db.query("update organization_module_subscriptions set status='active' where organization_id=$1 and module_key='time_tracking'",[orgB]);
+await db.query("select commercial_recompute_entitlements($1,'test')",[orgB]);
 assert.equal((await db.query(capture,[tenantJob,lease])).rows[0].count,0);
 assert.equal((await db.query(capture,[tenantJob,lease])).rows[0].count,0);
 assert.deepEqual((await db.query(snapshotQuery,[tenantJob])).rows,[]);
 const badJob=U();
-await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3)`,
- [badJob,lease,{...payload,to:'2027-06-01'}]);
+await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,
+ [badJob,lease,{...payload,to:'2027-06-01'},adminA]);
 await fails(db.query(capture,[badJob,lease]),/ATTENDANCE_REPORT_INVALID_SCOPE/);
 assert.equal((await db.query(`select count(*)::integer as n from public.tt_report_snapshots where job_id=$1`,[badJob])).rows[0].n,0);
 const {exportAttendanceSnapshot}=await import('../lib/time-tracking/attendance-snapshot-export.mjs');

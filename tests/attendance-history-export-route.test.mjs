@@ -19,8 +19,12 @@ const result = await build({
           server: `
             export const isUuid=value=>/^[0-9a-f-]{36}$/i.test(value);
             export const json=(body,status)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
-            export const ttActor=async(req,org)=>org==="qa"
-              ? {org,isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{rpc(name,args,options){
+            export const readJson=async req=>req.json().catch(()=>null);
+            export const sha256=String;
+            export const ttActor=async(req,org,opts)=>org==="qa"
+              && (opts.need!=="admin" || new URL(req.url).searchParams.get("fixtureRole")==="admin")
+              ? {org,userId:"fixture-admin",isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{rpc(name,args,options){
+                  if(name==="ops_enqueue"){globalThis.attendanceEnqueue=args;return {data:"10000000-0000-4000-8000-000000000001"};}
                   return {select:columns=>{
                     if(name!=="tt_report_verified_branch"||args.p_organization!==org||args.p_branch!=="10000000-0000-4000-8000-000000000003")throw Error("unexpected filter");
                     return this.from("tt_calculated_timecards").select(columns,options)
@@ -30,6 +34,15 @@ const result = await build({
                 },from:(table)=>({
                   select:(columns,options)=>{
                     if(table==="tt_organization_settings")return {eq:()=>({maybeSingle:async()=>({data:{default_timezone:"UTC"}})})};
+                    if(table==="ops_jobs"){
+                      const filters={};
+                      const query={
+                        eq:(key,value)=>(filters[key]=value,query),
+                        order:()=>query,
+                        limit:async()=>{globalThis.attendanceRequestFilters=filters;return {data:[]};},
+                      };
+                      return query;
+                    }
                     const checks={}; const order=[]; const selected={};
                     const q={
                       eq:(key,value)=>(checks[key]=value,q),
@@ -127,7 +140,7 @@ const result = await build({
     },
   }],
 });
-const { GET } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
+const { GET, POST } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
 function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
@@ -321,4 +334,32 @@ test("keeps exit capture metadata separate from entry presence and rejects ambig
     assert.deepEqual(rows[0].slice(-3),presence==="ambiguous-exit"?[null,null,null]:times);
     assert.equal(rows[0][11],presence==="exit-only"?"Sin evidencia vinculada":"Verificada");
   }
+});
+
+test("queued requests require admin and scope both enqueue and status to the requester", async t => {
+  const key="GARCILOGA_ATTENDANCE_REPORT_WORKER";
+  const previous=process.env[key];
+  t.after(()=>{if(previous===undefined)delete process.env[key];else process.env[key]=previous;});
+  const url="https://fixture.test/api/v1/timecards/history/export?organizationId=qa";
+  const reportId="10000000-0000-4000-8000-000000000001";
+  const request=(admin,body)=>new Request(url+(admin?"&fixtureRole=admin":""),{
+    method:"POST",headers:{"Idempotency-Key":reportId},body:JSON.stringify(body),
+  });
+  const body={from:"2026-11-01",to:"2026-11-30",format:"xlsx",organizationId:"untrusted"};
+  assert.equal((await POST(request(true,body))).status,503);
+  process.env[key]="1";
+  assert.equal((await POST(request(false,body))).status,403);
+  assert.equal((await POST(request(true,{...body,branchId:"invalid"}))).status,400);
+  assert.equal((await POST(request(true,body))).status,202);
+  const enqueue=globalThis.attendanceEnqueue;
+  assert.equal(enqueue.p_payload.organizationId,"qa");
+  assert.equal(enqueue.p_actor,"fixture-admin");
+  assert.equal((await POST(request(true,body))).status,202);
+  assert.equal(globalThis.attendanceEnqueue.p_dedupe,enqueue.p_dedupe);
+  const statusUrl=url+"&action=requests&reportId="+reportId;
+  assert.equal((await GET(new Request(statusUrl))).status,403);
+  assert.equal((await GET(new Request(statusUrl+"&fixtureRole=admin"))).status,404);
+  assert.deepEqual(globalThis.attendanceRequestFilters,{
+    kind:"attendance.report",created_by:"fixture-admin","payload->>organizationId":"qa",id:reportId,
+  });
 });
