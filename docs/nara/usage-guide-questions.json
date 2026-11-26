@@ -1031,6 +1031,18 @@
     {
       "guide": "inventario-importacion-exportacion-csv",
       "question": "¿Cómo exporto el inventario y dónde veo quién lo exportó?"
+    },
+    {
+      "guide": "auditoria-patrimonial-de-inventario",
+      "question": "¿Cómo planifico una auditoría patrimonial del inventario?"
+    },
+    {
+      "guide": "auditoria-patrimonial-de-inventario",
+      "question": "¿Dónde veo los activos sin uso de la empresa?"
+    },
+    {
+      "guide": "operaciones-fallidas-de-inventario",
+      "question": "¿Dónde veo las operaciones de inventario que fallaron y cómo las resuelvo?"
     }
   ],
   "mustAbstain": [
