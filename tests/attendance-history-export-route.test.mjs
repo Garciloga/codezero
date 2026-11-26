@@ -1,8 +1,11 @@
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
 
+const require = createRequire(import.meta.url);
 const result = await build({
   entryPoints: ["app/api/v1/timecards/history/export/route.ts"],
   bundle: true,
@@ -12,6 +15,7 @@ const result = await build({
   plugins: [{
     name: "attendance-fixtures",
     setup(plugin) {
+      plugin.onResolve({filter:/^(pdfkit|fontkit)$/},args=>({path:pathToFileURL(require.resolve(args.path)).href,external:true}));
       plugin.onResolve({ filter: /time-tracking\/(server|attendance-history-server|page-context)$/ }, args =>
         ({ path: args.path.split("/").at(-1), namespace: "fixture" }));
       plugin.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({
@@ -180,7 +184,6 @@ test("denies unauthorized scope and returns explicit errors without attachments"
     [{ org: "other", format: "xlsx" }, 403],
     [{ employee: "other", format: "pdf" }, 404],
     [{ employee: "large", format: "xlsx" }, 413],
-    [{ employee: "unicode", format: "pdf" }, 422],
     [{ format: "zip" }, 400],
     [{ from: "invalid", format: "xlsx" }, 400],
   ]) {
@@ -190,6 +193,15 @@ test("denies unauthorized scope and returns explicit errors without attachments"
   }
 });
 
+
+test("individual PDF route exports a name outside WinAnsi",async()=>{
+  const response=await request({employee:"unicode",format:"pdf"});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("content-type"),"application/pdf");
+  const bytes=Buffer.from(await response.arrayBuffer());
+  assert.match(bytes.toString("latin1"),/^%PDF-/);
+  assert.equal(response.headers.get("x-content-sha256"),createHash("sha256").update(bytes).digest("hex"));
+});
 
 test("organization export queries filtered stable results and renders CSV, Excel and PDF",async()=>{
   const options={scope:"organization",role:"admin",status:"APPROVED"};

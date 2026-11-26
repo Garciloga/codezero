@@ -1,3 +1,7 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateRawSync } from 'node:zlib';
@@ -27,29 +31,43 @@ test('native XLSX preserves IDs, numbers, XML and untrusted text without formula
   assert.match(s,/autoFilter ref="A1:D2"/);
   assert.equal(attendanceExportDigest(x),attendanceExportDigest(attendanceXlsx([['ID','Nombre','Minutos','Nota'],['0001','García & <equipo>',480,'=HYPERLINK("bad")']])));
 });
-test('PDF includes late rows, escapes text and paginates without silent truncation',()=>{
-  const rows=[['Empleado','Detalle'],...Array.from({length:100},(_,i)=>['EMP-'+i,i===99?'FINAL (revisión)':'Registro'])];
-  const pdf=attendanceDetailPdf(rows).toString('latin1');
-  assert.match(pdf,/^%PDF-1\.4/);
-  assert.match(pdf,/EMP-99/);
-  assert.ok(pdf.includes('FINAL \\(revisión\\)'));
-  assert.ok(Number(pdf.match(/\/Count (\d+)/)[1])>1);
-  const start=Number(pdf.match(/startxref\n(\d+)/)[1]);
-  assert.equal(pdf.slice(start,start+4),'xref');
+const poppler = spawnSync("pdftotext",["-v"]).status===0;
+const extract = bytes => {
+  const directory=mkdtempSync(join(tmpdir(),"attendance-pdf-"));
+  try {
+    const filename=join(directory,"report.pdf");
+    writeFileSync(filename,bytes);
+    const result=spawnSync("pdftotext",[filename,"-"],{encoding:"utf8",timeout:5000});
+    assert.equal(result.status,0,result.stderr);
+    return result.stdout;
+  } finally {
+    rmSync(directory,{recursive:true,force:true});
+  }
+};
+test('PDF includes late rows and Unicode, and paginates without truncation',{skip:!poppler},async()=>{
+  const rows=[['Empleado','Detalle'],...Array.from({length:100},(_,i)=>['EMP-'+i,i===99?'FINAL (revisión) 李 Ω Кирилл':'Registro'])];
+  const bytes=await attendanceDetailPdf(rows);
+  assert.match(bytes.toString('latin1'),/^%PDF-/);
+  const text=extract(bytes);
+  assert.match(text,/EMP-99/);
+  assert.match(text,/FINAL \(revisión\) 李 Ω Кирилл/);
+  assert.match(text,/Página 2 \/ /);
 });
-test('rejects oversized and malformed exports, never silently truncates',()=>{
+test('rejects oversized and malformed exports, never silently truncates',async()=>{
   assert.throws(()=>attendanceXlsx([['a'],['b','c']]),/EXPORT_INVALID_ROW/);
   assert.throws(()=>attendanceXlsx([['a'],['x'.repeat(32768)]]),/EXPORT_CELL_LIMIT/);
   assert.throws(()=>attendanceXlsx(Array.from({length:MAX_EXPORT_ROWS+2},()=>['a'])),/EXPORT_ROW_LIMIT/);
-  assert.throws(()=>attendanceDetailPdf(Array.from({length:1502},()=>['a'])),/EXPORT_ROW_LIMIT/);
+  await assert.rejects(attendanceDetailPdf(Array.from({length:1502},()=>['a'])),/EXPORT_ROW_LIMIT/);
 });
-test('zero data is explicit',()=>{
-  assert.match(attendanceDetailPdf([['Empleado']]).toString('latin1'),/Sin registros/);
+test('zero data is explicit',async()=>{
+  const pdf=await attendanceDetailPdf([['Empleado']]);
+  assert.match(pdf.toString('latin1'),/^%PDF-/);
+  if(poppler)assert.match(extract(pdf),/Sin registros/);
   assert.match(unzip(attendanceXlsx([['Empleado']])).get('xl/worksheets/sheet1.xml'),/A1:A1/);
 });
 
-test('formats Excel dates and rejects unsupported PDF characters explicitly',()=>{
+test('formats Excel dates and rejects unsupported PDF characters explicitly',async()=>{
   const xlsx=attendanceXlsx([['Fecha'],['2026-11-26']],{dateColumns:[0]});
   assert.match(unzip(xlsx).get('xl/worksheets/sheet1.xml'),/<c r="A2" s="2"><v>46352<\/v>/);
-  assert.throws(()=>attendanceDetailPdf([['Empleado'],['李']]),/EXPORT_PDF_UNSUPPORTED_TEXT/);
+  await assert.rejects(attendanceDetailPdf([['Empleado'],['🛸']]),/EXPORT_PDF_UNSUPPORTED_TEXT/);
 });

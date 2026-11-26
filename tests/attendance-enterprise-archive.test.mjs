@@ -132,7 +132,7 @@ test("exports snapshot parts in every format and withholds the manifest on ordin
   const record={
     employeeName:"=Ana",employeeNumber:"00042",workDate:"2026-11-01",
     effectiveStart:"2026-11-01T10:00:00-06:00",effectiveEnd:null,workedMinutes:480,
-    regularMinutes:480,overtimeMinutes:0,cardStatus:"APPROVED",scheduledBranch:null,department:null,
+    regularMinutes:480,overtimeMinutes:0,cardStatus:"APPROVED",scheduledBranch:"台北",department:null,
     entryPresence:"PROVISIONAL",presenceReview:"CONFIRMED",verifiedBranch:null,entryCapturedAt:null,
     entryReceivedAt:null,entryTimezone:null,exitCapturedAt:null,exitReceivedAt:null,exitTimezone:null,
   };

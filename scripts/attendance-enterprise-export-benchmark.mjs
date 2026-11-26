@@ -53,7 +53,7 @@ for(const count of [800,1000,2000,5000,10000]){
       }
     }},
   });
-  const pdf=attendanceDetailPdf([columns,...Array.from({length:30},(_,i)=>['QA-1','QA-1','2026-11-'+String(i+1).padStart(2,'0'),'JORNADA',480,'SINTETICO'])]);
+  const pdf=await attendanceDetailPdf([columns,...Array.from({length:30},(_,i)=>['QA-1','QA-1','2026-11-'+String(i+1).padStart(2,'0'),'JORNADA',480,'SINTETICO'])]);
   batchTimes.sort((a,b)=>a-b);
   const percentile=p=>Math.round(batchTimes[Math.ceil(p*batchTimes.length)-1]);
   const cpu=process.cpuUsage(cpuStart);

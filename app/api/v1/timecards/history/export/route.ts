@@ -18,11 +18,11 @@ type Format = "csv" | "xlsx" | "pdf";
 const REPORT_LIMITS = { preview: 25, csv: 1000, xlsx: 1000, pdf: 200 } as const;
 type Range = { from: string; to: string };
 
-function download(rows: unknown[][], stem: string, format: Format, dateColumn: number, title: string, details: string[]) {
+async function download(rows: unknown[][], stem: string, format: Format, dateColumn: number, title: string, details: string[]) {
   if(format==="csv")return csvResponse(rows,stem+".csv");
   const bytes=format==="xlsx"
     ? attendanceXlsx(rows,{dateColumns:[dateColumn]})
-    : attendanceDetailPdf(rows,title,details);
+    : await attendanceDetailPdf(rows,title,details);
   if(bytes.length>MAX_DOWNLOAD_BYTES)return json({error:"EXPORT_SIZE_LIMIT"},413);
   return new Response(Uint8Array.from(bytes),{headers:{
     "Content-Type":format==="xlsx"
@@ -94,10 +94,12 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (format==="preview")return json({headers,rows,total:count,limits:{
     csv:REPORT_LIMITS.csv,xlsx:REPORT_LIMITS.xlsx,pdf:REPORT_LIMITS.pdf,
   }});
+  const totals = [5,6,7].map(column=>rows.reduce((sum,row)=>sum+Number(row[column] ?? 0),0));
   return download([headers,...rows],"tarjetas-asistencia-"+range.from+"-"+range.to,format,2,
     "Garciloga | Tarjetas de asistencia",[
       "Periodo: "+range.from+" a "+range.to,
       "Estado: "+(status ? CARD_STATUS[status as keyof typeof CARD_STATUS] : "Todos"),
+      "Totales (min): "+totals[0]+" trabajados, "+totals[1]+" ordinarios, "+totals[2]+" extra",
       "Generado (UTC): "+new Date().toISOString(),
     ]);
 }
@@ -213,7 +215,7 @@ export async function GET(req:Request){
       ? rows.map((row,index)=>index===0?["Empleado","Número de empleado","Zona horaria",...row]:
         [displayName,employeeNumber,result.timeZone,...row])
       : rows;
-    return download(reportRows,stem,format,3,"Garciloga | Historial de asistencia",[
+    return await download(reportRows,stem,format,3,"Garciloga | Historial de asistencia",[
       "Empleado: "+displayName+" ("+employeeNumber+")",
       "Periodo: "+range.from+" a "+range.to,
       "Zona horaria: "+result.timeZone,
