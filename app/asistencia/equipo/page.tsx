@@ -29,14 +29,18 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     ctx.isAdmin ? supabase.from("organization_memberships").select("id:user_id,name:display_name",{count:"exact"})
       .eq("organization_id",org).eq("active",true).in("role",["owner","admin","manager","supervisor"]).order("display_name").order("user_id") : null,
   ]);
-  const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
-    supabase.from("tt_employees").select("id,user_id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
-    supabase.from("tt_work_sessions").select("id,employee_id,state,clock_in_utc").eq("organization_id", org).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]),
-    supabase.from("tt_attendance_exceptions").select("id,employee_id,exception_type,severity,occurred_at_utc,detail,blocks_auto_approval").eq("organization_id", org).eq("resolution", "PENDING").order("occurred_at_utc", { ascending: false }).limit(150),
-    supabase.from("tt_correction_requests").select("id,employee_id,requested_type,requested_at_utc,reason_code,comment").eq("organization_id", org).eq("status", "PENDING").order("created_at").limit(50),
+  const [{ data: employees, count: employeeCount, error: employeeError }, { data: open, count: openCount, error: openError }, { data: exceptions, count: exceptionCount, error: exceptionError }, { data: corrections, count: correctionCount, error: correctionError }, { data: periods }, { data: openShifts, count: shiftCount, error: shiftError }, { data: tickets }, breaks, provisional] = await Promise.all([
+    supabase.from("tt_employees").select("id,user_id,display_name,employee_number", { count: "exact" }).eq("organization_id", org).eq("active", true).order("display_name").order("id"),
+    supabase.from("tt_work_sessions").select("id,employee_id,state,clock_in_utc", { count: "exact" }).eq("organization_id", org).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).order("clock_in_utc").order("id"),
+    supabase.from("tt_attendance_exceptions").select("id,employee_id,exception_type,severity,occurred_at_utc,detail,blocks_auto_approval", { count: "exact" }).eq("organization_id", org).eq("resolution", "PENDING").order("occurred_at_utc", { ascending: false }).order("id").limit(150),
+    supabase.from("tt_correction_requests").select("id,employee_id,requested_type,requested_at_utc,reason_code,comment", { count: "exact" }).eq("organization_id", org).eq("status", "PENDING").order("created_at").order("id").limit(50),
     supabase.from("tt_payroll_periods").select("id,starts_on,ends_on,status,export_sha256").eq("organization_id", org).order("starts_on", { ascending: false }).limit(6),
-    supabase.from("tt_open_shifts").select("id,start_utc,end_utc,role,reason,tt_open_shift_bids(id)").eq("organization_id", org).eq("status", "OPEN").order("start_utc").limit(20),
+    supabase.from("tt_open_shifts").select("id,start_utc,end_utc,role,reason,tt_open_shift_bids(id)", { count: "exact" }).eq("organization_id", org).eq("status", "OPEN").order("start_utc").order("id").limit(20),
     ctx.isAdmin ? supabase.from("tt_hr_tickets").select("id,employee_id,priority,category,reasons,created_at").eq("organization_id", org).neq("status", "RESOLVED").order("created_at", { ascending: false }).limit(20) : Promise.resolve({ data: [] as { id: string; employee_id: string; priority: string; category: string; reasons: string[]; created_at: string }[] }),
+    ctx.isAdmin ? supabase.from("tt_work_sessions").select("id",{count:"exact",head:true})
+      .eq("organization_id",org).in("state",["ON_BREAK","ON_MEAL"]) : null,
+    ctx.isAdmin ? admin.from("tt_presence_shield_evidence").select("id",{count:"exact",head:true})
+      .eq("organization_id",org).eq("result","PROVISIONAL").eq("review_status","PENDING") : null,
   ]);
   // Enlace al historial: admin/RR. HH. toda la empresa; líderes solo sus reportes directos activos
   // (la autorización real se repite en el servidor con canAccessEmployeeAttendance).
@@ -46,10 +50,16 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const name = new Map((employees ?? []).map(e => [e.id, `${e.display_name} (${e.employee_number})`]));
   const who = (id: string) => name.get(id) ?? "Empleado";
   const period = (periods ?? []).find(p => p.id === periodo) ?? (periods ?? []).find(p => p.status === "OPEN" || p.status === "IN_REVIEW") ?? (periods ?? [])[0];
-  const [{ data: signoffs }, { data: periodCards }] = period ? await Promise.all([
-    supabase.from("tt_employee_period_signoffs").select("employee_id,status").eq("period_id", period.id),
-    supabase.from("tt_calculated_timecards").select("employee_id,worked_minutes,overtime_minutes").eq("period_id", period.id),
-  ]) : [{ data: [] }, { data: [] }];
+  const [signoffResult, cardResult] = period ? await Promise.all([
+    supabase.from("tt_employee_period_signoffs").select("employee_id,status",{count:"exact"}).eq("organization_id",org).eq("period_id", period.id),
+    supabase.from("tt_calculated_timecards").select("employee_id,worked_minutes,overtime_minutes",{count:"exact"}).eq("organization_id",org).eq("period_id", period.id),
+  ]) : [null,null];
+  const cardsComplete = Boolean(cardResult && !cardResult.error && Array.isArray(cardResult.data) &&
+    cardResult.count === cardResult.data.length);
+  const signoffsComplete = Boolean(signoffResult && !signoffResult.error && Array.isArray(signoffResult.data) &&
+    signoffResult.count === signoffResult.data.length);
+  const periodCards = cardResult?.error ? null : cardResult?.data;
+  const signoffs = signoffResult?.error ? null : signoffResult?.data;
   const totals = new Map<string, { worked: number; ot: number }>();
   for (const c of periodCards ?? []) { const t = totals.get(c.employee_id) ?? { worked: 0, ot: 0 }; t.worked += c.worked_minutes; t.ot += c.overtime_minutes; totals.set(c.employee_id, t); }
   const sign = new Map((signoffs ?? []).map(x => [x.employee_id, x.status]));
@@ -61,6 +71,21 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <p className={s.lead}>Quién está en turno, anomalías por resolver, correcciones pendientes y cierre de nómina.</p>
         <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>}</p>
       </section>
+
+      {ctx.isAdmin && <section className={s.panel} aria-labelledby="resumen-asistencia">
+        <h2 id="resumen-asistencia">Resumen de asistencia de la empresa</h2>
+        <dl className={s.metrics}>
+          {([
+            ["Colaboradores activos",employeeError ? null : employeeCount],
+            ["Personas en sesión activa",openError ? null : openCount],
+            ["Personas en descanso o comida",breaks?.error ? null : breaks?.count],
+            ["Provisionales pendientes de revisión",provisional?.error ? null : provisional?.count],
+            ["Anomalías pendientes",exceptionError ? null : exceptionCount],
+            ["Correcciones pendientes",correctionError ? null : correctionCount],
+            ["Turnos por cubrir",shiftError ? null : shiftCount],
+          ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
+        </dl>
+      </section>}
 
       {ctx.isAdmin && <AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
         branches={branches && !branches.error && branches.count === branches.data?.length ? branches.data : null}
@@ -94,13 +119,15 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
 
       <div className={s.grid2}>
         <section className={s.panel} aria-labelledby="enturno">
-          <h2 id="enturno">En turno ahora ({open?.length ?? 0})</h2>
-          {!open?.length ? <p className={s.empty}>Nadie está en turno en este momento.</p> :
+          <h2 id="enturno">En turno ahora ({openError ? "—" : openCount ?? "—"})</h2>
+          <ListCoverage count={openCount} size={open?.length ?? 0} unavailable={!!openError}/>
+          {openError || openCount === null ? null : !open?.length ? <p className={s.empty}>Nadie está en turno en este momento.</p> :
             <ul className={s.list}>{open.map(o => <li key={o.id}><span className={s.name}>{who(o.employee_id)}</span><span className={s.badge}>{SESSION_STATE_LABEL[o.state] ?? o.state} · desde {o.clock_in_utc ? ttTime(o.clock_in_utc, ctx.timeZone) : "—"}</span></li>)}</ul>}
         </section>
         <section className={s.panel} aria-labelledby="cobertura">
-          <h2 id="cobertura">Turnos por cubrir ({openShifts?.length ?? 0})</h2>
-          {!openShifts?.length ? <p className={s.empty}>No hay turnos abiertos.</p> :
+          <h2 id="cobertura">Turnos por cubrir ({shiftError ? "—" : shiftCount ?? "—"})</h2>
+          <ListCoverage count={shiftCount} size={openShifts?.length ?? 0} unavailable={!!shiftError}/>
+          {shiftError || shiftCount === null ? null : !openShifts?.length ? <p className={s.empty}>No hay turnos abiertos.</p> :
             <ul className={s.list}>{openShifts.map(o => <li key={o.id}><span>{ttDateTime(o.start_utc, ctx.timeZone)} – {ttTime(o.end_utc, ctx.timeZone)}{o.role ? ` · ${o.role}` : ""}</span><span className={s.badge}>{OPEN_SHIFT_REASON_LABEL[o.reason] ?? o.reason} · {(o.tt_open_shift_bids ?? []).length === 1 ? "1 oferta" : `${(o.tt_open_shift_bids ?? []).length} ofertas`}</span></li>)}</ul>}
         </section>
       </div>
@@ -112,20 +139,23 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         </section>)}
 
       <section className={s.panel} aria-labelledby="anomalias">
-        <h2 id="anomalias">Anomalías pendientes ({exceptions?.length ?? 0})</h2>
-        {ctx.canEditTimeTracking?<ExceptionsBoard organizationId={org} items={(exceptions ?? []).map(e => ({ id: e.id, who: who(e.employee_id), self: e.employee_id === ctx.employeeId, label: EXCEPTION_LABEL[e.exception_type] ?? e.exception_type, severity: e.severity, at: ttDateTime(e.occurred_at_utc, ctx.timeZone), blocks: e.blocks_auto_approval, detail: summarize(e.detail as Record<string, unknown>) }))} />:<ul className={s.list}>{(exceptions??[]).map(e=><li key={e.id}>{who(e.employee_id)} · {EXCEPTION_LABEL[e.exception_type]??e.exception_type} · {ttDateTime(e.occurred_at_utc,ctx.timeZone)}</li>)}</ul>}
+        <h2 id="anomalias">Anomalías pendientes ({exceptionError ? "—" : exceptionCount ?? "—"})</h2>
+        <ListCoverage count={exceptionCount} size={exceptions?.length ?? 0} unavailable={!!exceptionError}/>
+        {exceptionError || exceptionCount === null ? null : ctx.canEditTimeTracking?<ExceptionsBoard organizationId={org} items={(exceptions ?? []).map(e => ({ id: e.id, who: who(e.employee_id), self: e.employee_id === ctx.employeeId, label: EXCEPTION_LABEL[e.exception_type] ?? e.exception_type, severity: e.severity, at: ttDateTime(e.occurred_at_utc, ctx.timeZone), blocks: e.blocks_auto_approval, detail: summarize(e.detail as Record<string, unknown>) }))} />:<ul className={s.list}>{(exceptions??[]).map(e=><li key={e.id}>{who(e.employee_id)} · {EXCEPTION_LABEL[e.exception_type]??e.exception_type} · {ttDateTime(e.occurred_at_utc,ctx.timeZone)}</li>)}</ul>}
       </section>
 
       <section className={s.panel} aria-labelledby="correcciones">
-        <h2 id="correcciones">Correcciones solicitadas ({corrections?.length ?? 0})</h2>
-        {!corrections?.length ? <p className={s.empty}>No hay solicitudes pendientes.</p> :
+        <h2 id="correcciones">Correcciones solicitadas ({correctionError ? "—" : correctionCount ?? "—"})</h2>
+        <ListCoverage count={correctionCount} size={corrections?.length ?? 0} unavailable={!!correctionError}/>
+        {correctionError || correctionCount === null ? null : !corrections?.length ? <p className={s.empty}>No hay solicitudes pendientes.</p> :
           <ul className={s.list}>{corrections.map(c => <li key={c.id}><div><p className={s.name}>{who(c.employee_id)} · {PUNCH_LABEL[c.requested_type] ?? c.requested_type}</p><p className={s.muted}>{ttDateTime(c.requested_at_utc, ctx.timeZone)} · {CORRECTION_REASON_LABEL[c.reason_code] ?? c.reason_code}{c.comment ? ` · “${c.comment}”` : ""}</p></div>
             {!ctx.canEditTimeTracking || c.employee_id === ctx.employeeId ? <span className={s.muted}>{!ctx.canEditTimeTracking?"Solo consulta":"Tu propia solicitud: la revisa otro supervisor."}</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
       </section>
 
       <section className={s.panel} aria-labelledby="historial-personas">
         <h2 id="historial-personas">Historial de asistencia por persona</h2>
-        {reportIds?.error ? <p role="alert">No fue posible consultar tus reportes directos.</p> : !historyPeople.length ? <p className={s.empty}>No hay personas con historial disponible.</p> :
+        {(ctx.isAdmin || employeeError || employeeCount === null) && <ListCoverage count={employeeCount} size={employees?.length ?? 0} unavailable={!!employeeError}/>}
+        {employeeError || employeeCount === null ? null : reportIds?.error ? <p role="alert">No fue posible consultar tus reportes directos.</p> : !historyPeople.length ? <p className={s.empty}>No hay personas con historial disponible.</p> :
           <ul className={s.list}>{historyPeople.map(e => <li key={e.id}><span className={s.name}>{e.display_name} <span className={s.muted}>({e.employee_number})</span></span>
             <Link className={s.btnGhost} href={`/asistencia/historial?empresa=${org}&empleado=${e.id}`}>Ver historial</Link></li>)}</ul>}
       </section>
@@ -135,10 +165,11 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         {!period ? <p className={s.empty}>Aún no hay periodos.</p> : <>
           <p className={s.row}><span className={s.name}>{fmtDate(period.starts_on)} – {fmtDate(period.ends_on)}</span><span className={s.badge}>{({ OPEN: "Abierto", IN_REVIEW: "En revisión", LOCKED: "Cerrado", EXPORTED: "Exportado" } as Record<string, string>)[period.status]}</span>
             {(periods ?? []).length > 1 && (periods ?? []).filter(p => p.id !== period.id).map(p => <Link key={p.id} className={s.muted} href={`/asistencia/equipo?empresa=${org}&periodo=${p.id}`}>{fmtDate(p.starts_on)}</Link>)}</p>
+          {(!cardsComplete || !signoffsComplete) && <p role="alert">El detalle del periodo está incompleto. Consulta el historial individual para revisar las horas y las firmas.</p>}
           <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Horas</th><th>Extra</th><th>Firma</th></tr></thead><tbody>
-            {[...totals.entries()].map(([id, t]) => <tr key={id}><td>{who(id)}</td><td>{(t.worked / 60).toFixed(1)}</td><td>{(t.ot / 60).toFixed(1)}</td>
-              <td>{period.status === "OPEN" || period.status === "IN_REVIEW" ? (id === ctx.employeeId ? <span className={s.muted}>{sign.get(id) ?? "PENDING"}</span> : ctx.canEditTimeTracking ? <SignPeriod organizationId={org} periodId={period.id} status={sign.get(id) ?? "PENDING"} employeeId={id} /> : <span className={s.muted}>Solo consulta</span>) : <span className={s.badge}>{sign.get(id) === "SUPERVISOR_APPROVED" ? "Aprobado" : sign.get(id) ?? "Sin firma"}</span>}</td></tr>)}
-            {!totals.size && <tr><td colSpan={4} className={s.muted}>Sin jornadas calculadas en el periodo.</td></tr>}
+            {[...totals.entries()].map(([id, t]) => <tr key={id}><td>{who(id)}</td><td>{cardsComplete ? (t.worked / 60).toFixed(1) : "—"}</td><td>{cardsComplete ? (t.ot / 60).toFixed(1) : "—"}</td>
+              <td>{!signoffsComplete && !sign.has(id) ? <span className={s.muted}>No disponible</span> : period.status === "OPEN" || period.status === "IN_REVIEW" ? (id === ctx.employeeId ? <span className={s.muted}>{sign.get(id) ?? "PENDING"}</span> : ctx.canEditTimeTracking ? <SignPeriod organizationId={org} periodId={period.id} status={sign.get(id) ?? "PENDING"} employeeId={id} /> : <span className={s.muted}>Solo consulta</span>) : <span className={s.badge}>{sign.get(id) === "SUPERVISOR_APPROVED" ? "Aprobado" : sign.get(id) ?? "Sin firma"}</span>}</td></tr>)}
+            {cardsComplete && !totals.size && <tr><td colSpan={4} className={s.muted}>Sin jornadas calculadas en el periodo.</td></tr>}
           </tbody></table></div>
           {ctx.isAdmin && ctx.canEditTimeTracking && (period.status === "OPEN" || period.status === "IN_REVIEW" || period.status === "LOCKED") && <PeriodLock organizationId={org} periodId={period.id} resume={period.status === "LOCKED"} />}
           {period.export_sha256 && <p className={s.muted}>Exportado · SHA-256 {period.export_sha256.slice(0, 16)}…</p>}
@@ -147,6 +178,11 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
       </section>
     </main>
   );
+}
+
+function ListCoverage({count,size,unavailable}: {count:number|null;size:number;unavailable:boolean}) {
+  if (unavailable || count === null) return <p role="alert">No se pudo comprobar el total de esta lista.</p>;
+  return size < count ? <p className={s.muted}>Se muestran {size} de {count} registros.</p> : null;
 }
 
 function summarize(d: Record<string, unknown>) {
