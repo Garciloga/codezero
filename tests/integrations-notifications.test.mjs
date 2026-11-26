@@ -52,6 +52,7 @@ test('attendance runner claims one job and commits through lease-checked SQL', a
  const admin={async rpc(name,args){
   calls.push([name,args]);
   if(name==='ops_tick_schedules')return {data:0};
+  if(name==='tt_expire_report_jobs')return {data:2};
   if(name==='ops_claim')return {data:args.p_kinds.includes('attendance.report')?[job]:[]};
   assert.equal(name,'tt_finish_report_job');
   return {data:'lease_lost'};
@@ -60,8 +61,10 @@ test('attendance runner claims one job and commits through lease-checked SQL', a
   './time-tracking/attendance-report-job.mjs':{runAttendanceReportJob:async()=>({ok:true,result:{manifestSha256:'synthetic'}})},
  });
  const result=await mod.runOps(admin,{now:()=>0});
- assert.deepEqual(calls[2],['ops_claim',{p_kinds:['attendance.report'],p_limit:1}]);
- assert.equal(calls[3][1].p_lease,'lease');
- assert.deepEqual(calls[3][1].p_result,{manifestSha256:'synthetic'});
+ assert.equal(calls[2][0],'tt_expire_report_jobs');
+ assert.equal(result.expiredAttendanceReports,2);
+ assert.deepEqual(calls[3],['ops_claim',{p_kinds:['attendance.report'],p_limit:1}]);
+ assert.equal(calls[4][1].p_lease,'lease');
+ assert.deepEqual(calls[4][1].p_result,{manifestSha256:'synthetic'});
  assert.deepEqual(result.jobs,[{id:'report',kind:'attendance.report',state:'lease_lost'}]);
 });

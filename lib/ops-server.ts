@@ -57,7 +57,11 @@ export async function runOps(admin=createAdminSupabase(),{budgetMs=240000,now=Da
   const state=fin.error?'unknown':String(fin.data);report.push({id:job.id,kind:job.kind,state});
   if(state==='dead')await notifyDeadLetter(admin,job,r.ok?'':r.error);
  }
+ let expiredAttendanceReports=0;
  if(process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER==="1" && now()-started+120000<=budgetMs){
+  const expired=await admin.rpc('tt_expire_report_jobs');
+  if(expired.error)throw Error('ATTENDANCE_REPORT_QUEUE_UNAVAILABLE');
+  expiredAttendanceReports=expired.data as number;
   const claimed=await admin.rpc('ops_claim',{p_kinds:['attendance.report'],p_limit:1});
   if(claimed.error)throw Error('ATTENDANCE_REPORT_QUEUE_UNAVAILABLE');
   const job=(claimed.data??[])[0] as (Omit<Job,'kind'> & {kind:'attendance.report'})|undefined;
@@ -73,7 +77,7 @@ export async function runOps(admin=createAdminSupabase(),{budgetMs=240000,now=Da
    report.push({id:job.id,kind:job.kind,state:fin.error?'unknown':String(fin.data)});
   }
  }
- return {scheduled:tick.data as number,jobs:report};
+ return {scheduled:tick.data as number,jobs:report,...(expiredAttendanceReports>0?{expiredAttendanceReports}:{})};
 }
 /** A dead-letter job emails the operations contact once per job. */
 async function notifyDeadLetter(admin:Admin,job:Job,error:string){

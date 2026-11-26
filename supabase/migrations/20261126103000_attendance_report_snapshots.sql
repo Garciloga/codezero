@@ -149,3 +149,27 @@ begin
 end $$;
 revoke all on function public.tt_finish_report_job(uuid,uuid,boolean,text,boolean,jsonb,integer) from public,anon,authenticated;
 grant execute on function public.tt_finish_report_job(uuid,uuid,boolean,text,boolean,jsonb,integer) to service_role;
+
+-- A worker interrupted on its final attempt leaves a lease that the common claim cannot reclaim.
+create function public.tt_expire_report_jobs()
+returns integer language plpgsql security invoker set search_path = '' as $$
+declare
+  v_job record;
+  v_count integer := 0;
+  v_now timestamptz := clock_timestamp();
+begin
+  for v_job in
+    select id,lease from public.ops_jobs
+    where kind = 'attendance.report' and state = 'running'
+      and lease_until <= v_now and attempts >= max_attempts
+    order by lease_until,id
+    limit 50 for update skip locked
+  loop
+    if public.ops_finish(v_job.id,v_job.lease,false,'ATTENDANCE_REPORT_FINAL_LEASE_EXPIRED',false,null,null) = 'dead' then
+      v_count := v_count + 1;
+    end if;
+  end loop;
+  return v_count;
+end $$;
+revoke all on function public.tt_expire_report_jobs() from public,anon,authenticated;
+grant execute on function public.tt_expire_report_jobs() to service_role;

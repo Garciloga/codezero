@@ -249,4 +249,24 @@ await db.exec('begin; set local role service_role;');
 assert.equal((await db.query(finishReport,[job,nextLease])).rows[0].state,'succeeded');
 await db.exec('commit;');
 assert.equal((await db.query('select count(*)::integer as n from public.ops_job_attempts where job_id=$1',[job])).rows[0].n,1);
+const finalJob=U(), retryJob=U(), activeJob=U(), otherJob=U();
+await db.query(`insert into public.ops_jobs(id,kind,state,lease,lease_until,payload,attempts,max_attempts) values
+ ($1,'attendance.report','running',$5,now()-interval '1 minute',$6,3,3),
+ ($2,'attendance.report','running',$5,now()-interval '1 minute',$6,2,3),
+ ($3,'attendance.report','running',$5,now()+interval '1 minute',$6,3,3),
+ ($4,'finance.daily','running',$5,now()-interval '1 minute',$6,3,3)`,
+ [finalJob,retryJob,activeJob,otherJob,lease,payload]);
+const expireReports='select public.tt_expire_report_jobs() as count';
+await fails(as(adminA,expireReports),/permission denied/);
+await db.exec('begin; set local role service_role;');
+assert.equal((await db.query(expireReports)).rows[0].count,1);
+assert.equal((await db.query(expireReports)).rows[0].count,0);
+await db.exec('commit;');
+assert.equal((await db.query(finishReport,[finalJob,lease])).rows[0].state,'lease_lost');
+const finalState=(await db.query('select state,last_error,lease,result from public.ops_jobs where id=$1',[finalJob])).rows[0];
+assert.deepEqual(finalState,{state:'dead',last_error:'ATTENDANCE_REPORT_FINAL_LEASE_EXPIRED',lease:null,result:null});
+assert.deepEqual((await db.query('select attempt,ok,error from public.ops_job_attempts where job_id=$1',[finalJob])).rows,[
+ {attempt:3,ok:false,error:'ATTENDANCE_REPORT_FINAL_LEASE_EXPIRED'},
+]);
+assert.equal((await db.query("select count(*)::integer as n from public.ops_jobs where id=any($1::uuid[]) and state='running'",[[retryJob,activeJob,otherJob]])).rows[0].n,3);
 console.log('time-tracking-db-check: OK');
