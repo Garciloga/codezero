@@ -24,6 +24,7 @@ import {InventorySettingsAdmin} from "./InventorySettingsAdmin";
 import {InventoryPatrimonialAudit} from "./InventoryPatrimonialAudit";
 import {InventoryCommandFailures} from "./InventoryCommandFailures";
 import {createLotClient} from "../../lib/inventory/lots.mjs";
+import {createAlertsPager} from "../../lib/inventory/intelligence.mjs";
 import {createOutbox,createIndexedDbOutboxStore,summarizeOutbox,type InventoryDraft,type InventoryDraftKind,type OutboxSummary} from "../../lib/inventory/offline-outbox.mjs";
 import type {BalanceLine} from "../../lib/inventory/kits.mjs";
 import {InventoryOfflineStatus} from "./InventoryOfflineStatus";
@@ -56,6 +57,9 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
  const [syncingDrafts,setSyncingDrafts]=useState(false);
  const [offlineNotice,setOfflineNotice]=useState<string|null>(null);
  const [kits,setKits]=useState<KitSummary[]>([]);
+ const [alertsModel,setAlertsModel]=useState<WorkspaceSnapshot["intelligence"]|null>(null);
+ const [loadingMoreAlerts,setLoadingMoreAlerts]=useState(false);
+ const [alertsError,setAlertsError]=useState<string|null>(null);
  const [productions,setProductions]=useState<ProductionSummary[]>([]);
  const [kitBalances,setKitBalances]=useState<BalanceLine[]>([]);
  const [kitBusy,setKitBusy]=useState(false);
@@ -84,6 +88,19 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
  },[workspace,selection,key]);
  const snapshot=loaded?.key===key&&selection&&access?.scopes.some(s=>s.scope===selection.scope&&s.locations.some(l=>l.id===selection.location))?loaded.data:null;
  const scope=access?.scopes.find(s=>s.scope===selection?.scope);
+ // El modelo de alertas vive en estado para que «Ver más alertas» acumule
+ // páginas (round 2, bloque 3 G4); cada carga nueva de la ubicación lo reinicia.
+ useEffect(()=>{setAlertsModel(snapshot?.intelligence??null);setAlertsError(null);},[snapshot]);
+ async function loadMoreAlerts(){
+  if(!snapshot||!alertsModel||loadingMoreAlerts)return;
+  setLoadingMoreAlerts(true);setAlertsError(null);
+  try{
+   const days=await workspace.expiryDays(snapshot.scope.scope);
+   const pager=createAlertsPager(rpc,organizationId,snapshot.location.id,snapshot.scope.scope,days);
+   setAlertsModel(await pager.loadMore(alertsModel));
+  }catch(e){setAlertsError(e instanceof Error?e.message:"No se pudieron cargar más alertas.")}
+  finally{setLoadingMoreAlerts(false)}
+ }
  useEffect(()=>{
   const onUp=()=>setOnline(true);
   const onDown=()=>setOnline(false);
@@ -247,7 +264,7 @@ function InventoryWorkspaceBody({organizationId,rpc,scanner}:Props){
    {panel==="patrimonial"?<InventoryPatrimonialAudit key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} onBusy={setSubmitting}/>:null}
    {panel==="offline"?<><InventoryOfflineStatus drafts={drafts} summary={offlineSummary} online={online} syncing={syncingDrafts} onSync={()=>void syncDrafts()} onResolve={(id,choice)=>void resolveDraft(id,choice)} onDelete={id=>void deleteDraft(id)} onEdit={editDraft}/>{offlineNotice?<p role="status" className="text-sm">{offlineNotice}</p>:null}</>:null}
    {panel==="kits"?<InventoryKits kits={kits} productions={productions} products={snapshot.products.map(p=>({value:p.value,label:p.label,unitScale:p.unitScale,tracksLots:p.tracksLots}))} balances={kitBalances} locationId={snapshot.location.id} busy={kitBusy} onCreateKit={createKit} onProduce={produceKit} onReverse={reverseKitProduction}/>:null}
-   {panel==="intelligence"?<><InventoryIntelligencePanel model={snapshot.intelligence}/><InventoryReplenishment key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope}/></>:null}
+   {panel==="intelligence"?<><InventoryIntelligencePanel model={alertsModel??snapshot.intelligence} onLoadMoreAlerts={loadMoreAlerts} loadingMoreAlerts={loadingMoreAlerts} alertsError={alertsError}/><InventoryReplenishment key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope}/></>:null}
   </>:null}
  </section>;
 }

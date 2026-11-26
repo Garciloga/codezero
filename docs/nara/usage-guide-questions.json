@@ -1055,6 +1055,10 @@
     {
       "question": "¿Cómo ejecuto una producción con un kit y qué pasa si falta un componente?",
       "guide": "inventario-kits-recetas"
+    },
+    {
+      "question": "¿Cómo veo más alertas si Nara detecta más de 200?",
+      "guide": "nara-inventory-intelligence"
     }
   ],
   "mustAbstain": [

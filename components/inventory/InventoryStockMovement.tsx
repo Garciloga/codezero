@@ -13,16 +13,27 @@ export function InventoryStockMovement({rpc,organizationId,scope,locationId,prod
  const lots=useMemo(()=>createLotClient(rpc,organizationId),[rpc,organizationId]);
  const [productId,setProductId]=useState("");const [movement,setMovement]=useState("receive");const [amount,setAmount]=useState("");const [reason,setReason]=useState("");
  const [lotId,setLotId]=useState("");const [lotSearch,setLotSearch]=useState("");const [lotList,setLotList]=useState<InventoryLot[]|null>(null);const [lotError,setLotError]=useState<string|null>(null);const [reloadLots,setReloadLots]=useState(0);
+ const [lotTotal,setLotTotal]=useState(0);const [lotNext,setLotNext]=useState<string|null>(null);const [lotLoadingMore,setLotLoadingMore]=useState(false);const [lotMoreError,setLotMoreError]=useState<string|null>(null);
  const [newCode,setNewCode]=useState("");const [newExpiry,setNewExpiry]=useState("");const [creating,setCreating]=useState(false);
  const [busy,setBusy]=useState(false);const [status,setStatus]=useState<{kind:"error"|"success";message:string}|null>(null);
  const request=useRef<{fingerprint:string;id:string}|null>(null);const lotRequest=useRef<{fingerprint:string;id:string}|null>(null);
  const product=products.find(p=>p.value===productId);
  useEffect(()=>{
-  let active=true;setLotList(null);setLotError(null);
+  let active=true;setLotList(null);setLotError(null);setLotTotal(0);setLotNext(null);setLotMoreError(null);
   if(!product?.tracksLots)return;
-  lots.read(locationId,scope,product.value,lotSearch).then(next=>{if(active)setLotList(next)}).catch(e=>{if(active)setLotError(e instanceof Error?e.message:"No se pudieron consultar los lotes.")});
+  if(lotSearch.trim()){
+   lots.read(locationId,scope,product.value,lotSearch).then(next=>{if(active)setLotList(next)}).catch(e=>{if(active)setLotError(e instanceof Error?e.message:"No se pudieron consultar los lotes.")});
+   return()=>{active=false};
+  }
+  lots.readPage(locationId,scope,product.value,{limit:50}).then(page=>{if(active){setLotList(page.items);setLotTotal(page.total);setLotNext(page.nextCursor)}}).catch(e=>{if(active)setLotError(e instanceof Error?e.message:"No se pudieron consultar los lotes.")});
   return()=>{active=false};
  },[lots,locationId,scope,product,reloadLots,lotSearch]);
+ async function loadMoreLots(){
+  if(!product||!lotNext||lotLoadingMore)return;setLotLoadingMore(true);setLotMoreError(null);
+  try{const page=await lots.readPage(locationId,scope,product.value,{after:lotNext,limit:50});setLotList(prev=>(prev??[]).concat(page.items));setLotTotal(page.total);setLotNext(page.nextCursor)}
+  catch(e){setLotMoreError(e instanceof Error?e.message:"No se pudieron cargar más lotes.")}
+  finally{setLotLoadingMore(false)}
+ }
  useEffect(()=>{if(lotList)setLotId(prev=>lotList.some(l=>l.id===prev)?prev:suggestLot(lotList,movement)??"")},[lotList,movement]);
  let qty:number|null=null,qtyError:string|null=null;
  if(product&&amount.trim()){try{qty=toBaseUnits(amount,product.unitScale)}catch(e){qtyError=e instanceof Error?e.message:"Cantidad inválida."}}
@@ -69,6 +80,7 @@ export function InventoryStockMovement({rpc,organizationId,scope,locationId,prod
     <span className="min-w-0"><span className="block break-words font-medium">{l.lot_code}{l.expired?<span className="ml-2 rounded-full border border-red-600/50 px-2 text-xs">Caducado</span>:null}</span>
     <span className="block text-xs opacity-80">Caduca: {l.expires_on??"sin fecha"} · Disponibles: {fromBaseUnits(l.available,scale)} · Físicas: {fromBaseUnits(l.physical,scale)}</span></span></label></li>)}</ul>}
    {lotList&&suggestLot(lotList,movement)===lotId&&lotId?<p className="text-xs opacity-80">Sugerido por FEFO: primero caduca, primero sale.</p>:null}
+   {lotList&&!lotSearch.trim()&&lotTotal>lotList.length?<div className="space-y-1"><p role="status" className="text-xs opacity-80">Se muestran {lotList.length} de {lotTotal} lotes.</p><button type="button" disabled={lotLoadingMore} onClick={loadMoreLots} className="rounded-xl border border-slate-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-slate-700">{lotLoadingMore?"Cargando…":"Cargar más lotes"}</button>{lotMoreError?<p role="alert" className="text-sm">{lotMoreError}</p>:null}</div>:null}
    {problem?<p role="alert" className="text-sm">{problem}</p>:null}
    <div className="flex flex-wrap items-end gap-2 border-t border-slate-300/60 pt-3 dark:border-slate-700">
     <label className="min-w-0 flex-1 space-y-1 text-sm"><span className="block">Código del nuevo lote</span><input className={field} maxLength={100} value={newCode} onChange={e=>setNewCode(e.target.value)}/></label>
