@@ -355,6 +355,16 @@ assert.deepEqual((await db.query(dailySql,dailyArgs)).rows,[
  {local_day:'2026-11-01',time_zone:'America/New_York',late_people:1,absence_coverage_people:1},
 ]);
 await db.exec('commit;');
+const dailyScopeSql=`select late_people::integer,absence_coverage_people::integer
+ from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;
+const [{id:dailyDept}]=(await db.query(`insert into public.tt_departments(organization_id,name) values($1,'Operaciones sintéticas') returning id`,[orgA])).rows;
+await db.query('update public.tt_employees set department_id=$1 where organization_id=$2 and id=$3',[dailyDept,orgA,eA]);
+const dailyScopeArgs=[...dailyArgs,branchA,dailyDept,teamA,supA];
+assert.deepEqual((await db.query(dailyScopeSql,dailyScopeArgs)).rows,[{late_people:1,absence_coverage_people:1}]);
+assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,branchA,null,teamB,supA])).rows,[{late_people:0,absence_coverage_people:0}]);
+assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,branchA,null,teamA,adminB])).rows,[{late_people:0,absence_coverage_people:0}]);
+assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,U(),null,teamA,supA])).rows,[{late_people:0,absence_coverage_people:0}]);
+assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,branchA,U(),teamA,supA])).rows,[{late_people:0,absence_coverage_people:0}]);
 
 // Restore a synthetic database copy and verify the independently retained archive objects.
 const {verifyAttendanceArchive}=await import('../lib/time-tracking/attendance-archive.mjs');

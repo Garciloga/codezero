@@ -8,7 +8,8 @@ create index tt_open_shifts_dashboard_absence_idx
  where origin_shift_id is not null and reason in ('ABSENCE','NO_SHOW') and status <> 'CANCELLED';
 
 create function public.tt_dashboard_daily_metrics(
-  p_organization uuid,p_actor uuid,p_at timestamptz default statement_timestamp()
+  p_organization uuid,p_actor uuid,p_at timestamptz default statement_timestamp(),
+  p_branch uuid default null,p_department uuid default null,p_team uuid default null,p_supervisor uuid default null
 )
 returns table(local_day date,time_zone text,late_people bigint,absence_coverage_people bigint)
 language plpgsql stable security invoker set search_path = '' as $$
@@ -17,6 +18,7 @@ declare
   v_day date;
   v_start timestamptz;
   v_end timestamptz;
+  v_filtered boolean := p_branch is not null or p_department is not null or p_team is not null or p_supervisor is not null;
 begin
   if coalesce(codezero_private.tt_role(p_organization,p_actor),'') not in ('owner','admin') then
     raise exception 'ATTENDANCE_DASHBOARD_FORBIDDEN' using errcode='42501';
@@ -28,20 +30,46 @@ begin
   v_start := v_day::timestamp at time zone v_zone;
   v_end := (v_day+1)::timestamp at time zone v_zone;
 
-  return query select v_day,v_zone,
+  return query
+  with cohort as materialized (
+    select employee.id
+    from public.tt_employees employee
+    where v_filtered and employee.organization_id = p_organization
+      and (p_branch is null or employee.branch_id = p_branch)
+      and (p_department is null or employee.department_id = p_department)
+      and ((p_team is null and p_supervisor is null) or exists (
+        select 1 from public.organization_memberships member
+        where member.organization_id = employee.organization_id and member.user_id = employee.user_id and member.active
+          and (p_supervisor is null or (
+            member.reports_to = p_supervisor and exists (
+              select 1 from public.organization_memberships supervisor
+              where supervisor.organization_id = member.organization_id and supervisor.user_id = p_supervisor
+                and supervisor.active and supervisor.role in ('owner','admin','manager','supervisor')
+            )
+          ))
+          and (p_team is null or exists (
+            select 1 from public.organization_team_members membership
+            where membership.organization_id = member.organization_id and membership.user_id = member.user_id
+              and membership.team_id = p_team
+          ))
+      ))
+  )
+  select v_day,v_zone,
     (select count(distinct anomaly.employee_id)
      from public.tt_attendance_exceptions anomaly
      where anomaly.organization_id = p_organization and anomaly.exception_type = 'LATE_ARRIVAL'
        and anomaly.resolution not in ('REJECTED','EXCUSED')
-       and anomaly.occurred_at_utc >= v_start and anomaly.occurred_at_utc < v_end),
+       and anomaly.occurred_at_utc >= v_start and anomaly.occurred_at_utc < v_end
+       and (not v_filtered or anomaly.employee_id in (select id from cohort))),
     (select count(distinct scheduled.employee_id)
      from public.tt_open_shifts coverage
      join public.tt_shifts_scheduled scheduled
        on scheduled.organization_id = coverage.organization_id and scheduled.id = coverage.origin_shift_id
      where coverage.organization_id = p_organization and coverage.reason in ('ABSENCE','NO_SHOW')
        and coverage.status <> 'CANCELLED' and coverage.origin_shift_id is not null
-       and coverage.start_utc >= v_start and coverage.start_utc < v_end);
+       and coverage.start_utc >= v_start and coverage.start_utc < v_end
+       and (not v_filtered or scheduled.employee_id in (select id from cohort)));
 end
 $$;
-revoke all on function public.tt_dashboard_daily_metrics(uuid,uuid,timestamptz) from public,anon,authenticated;
-grant execute on function public.tt_dashboard_daily_metrics(uuid,uuid,timestamptz) to service_role;
+revoke all on function public.tt_dashboard_daily_metrics(uuid,uuid,timestamptz,uuid,uuid,uuid,uuid) from public,anon,authenticated;
+grant execute on function public.tt_dashboard_daily_metrics(uuid,uuid,timestamptz,uuid,uuid,uuid,uuid) to service_role;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {isUuid} from "../../../lib/time-tracking/server";
 import {createAdminSupabase} from "../../../lib/admin";
 import {loadOvertimeMetrics} from "../../../lib/time-tracking/overtime-metrics";
 import {OvertimeInbox,type OvertimeInboxItem} from "./overtime-inbox";
@@ -13,12 +14,16 @@ import s from "../asistencia.module.css";
 export const dynamic = "force-dynamic";
 const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
 
-export default async function EquipoAsistenciaPage({ searchParams }: { searchParams: Promise<{ empresa?: string; periodo?: string }> }) {
-  const { empresa, periodo } = await searchParams;
+type DashboardSearch = { empresa?: string; periodo?: string } & Partial<Record<"resSucursal" | "resDepartamento" | "resEquipo" | "resSupervisor",string|string[]>>;
+export default async function EquipoAsistenciaPage({ searchParams }: { searchParams: Promise<DashboardSearch> }) {
+  const { empresa, periodo, resSucursal, resDepartamento, resEquipo, resSupervisor } = await searchParams;
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org } = ctx;
   const admin=createAdminSupabase();
+  const validDailyFilters = [resSucursal,resDepartamento,resEquipo,resSupervisor].every(value => !value || isUuid(value));
+  const dailyFilters = {p_branch:isUuid(resSucursal) ? resSucursal : null,p_department:isUuid(resDepartamento) ? resDepartamento : null,
+    p_team:isUuid(resEquipo) ? resEquipo : null,p_supervisor:isUuid(resSupervisor) ? resSupervisor : null};
   const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments,rotationPlans,teams,supervisors,dailyMetrics]=await Promise.all([
     admin.rpc("tt_overtime_inbox",{t:org,a:ctx.userId,max_rows:150}),
     loadOvertimeMetrics({admin,org,isAdmin:ctx.isAdmin,userId:ctx.userId},ctx.timeZone).catch(()=>null),
@@ -28,7 +33,8 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     ctx.isAdmin ? supabase.from("organization_teams").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
     ctx.isAdmin ? supabase.from("organization_memberships").select("id:user_id,name:display_name",{count:"exact"})
       .eq("organization_id",org).eq("active",true).in("role",["owner","admin","manager","supervisor"]).order("display_name").order("user_id") : null,
-    ctx.isAdmin ? admin.rpc("tt_dashboard_daily_metrics",{p_organization:org,p_actor:ctx.userId}).maybeSingle() : null,
+    ctx.isAdmin && validDailyFilters
+      ? admin.rpc("tt_dashboard_daily_metrics",{p_organization:org,p_actor:ctx.userId,...dailyFilters}).maybeSingle() : null,
   ]);
   const [{ data: employees, count: employeeCount, error: employeeError }, { data: open, count: openCount, error: openError }, { data: exceptions, count: exceptionCount, error: exceptionError }, { data: corrections, count: correctionCount, error: correctionError }, { data: periods }, { data: openShifts, count: shiftCount, error: shiftError }, { data: tickets }, breaks, provisional] = await Promise.all([
     supabase.from("tt_employees").select("id,user_id,display_name,employee_number", { count: "exact" }).eq("organization_id", org).eq("active", true).order("display_name").order("id"),
@@ -87,11 +93,25 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
             ["Anomalías pendientes",exceptionError ? null : exceptionCount],
             ["Correcciones pendientes",correctionError ? null : correctionCount],
             ["Turnos por cubrir",shiftError ? null : shiftCount],
-            ["Personas con retardo hoy",daily?.late_people],
-            ["Personas con ausencia registrada para cobertura hoy",daily?.absence_coverage_people],
           ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
         </dl>
-        {daily && <p className={s.muted}>Indicadores de hoy · {daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia.</p>}
+        <h3>Indicadores de hoy</h3>
+        <form method="get" action="/asistencia/equipo#resumen-asistencia" className={s.row + " " + s.reportFilters}>
+          <input type="hidden" name="empresa" value={org}/>
+          {period && <input type="hidden" name="periodo" value={period.id}/>}
+          <DailyFilter label="Sucursal actual" name="resSucursal" value={dailyFilters.p_branch ?? undefined} catalog={branches}/>
+          <DailyFilter label="Departamento actual" name="resDepartamento" value={dailyFilters.p_department ?? undefined} catalog={departments}/>
+          <DailyFilter label="Equipo actual" name="resEquipo" value={dailyFilters.p_team ?? undefined} catalog={teams}/>
+          <DailyFilter label="Supervisor directo actual" name="resSupervisor" value={dailyFilters.p_supervisor ?? undefined} catalog={supervisors}/>
+          <button className={s.btnGhost}>Filtrar indicadores</button>
+          <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}${period ? "&periodo=" + period.id : ""}#resumen-asistencia`}>Quitar filtros</Link>
+        </form>
+        {!validDailyFilters && <p role="alert">Revisa los filtros de los indicadores de hoy.</p>}
+        <dl className={s.metrics}>
+          <div><dt>Personas con retardo hoy</dt><dd>{daily?.late_people ?? "No disponible"}</dd></div>
+          <div><dt>Personas con ausencia registrada para cobertura hoy</dt><dd>{daily?.absence_coverage_people ?? "No disponible"}</dd></div>
+        </dl>
+        {daily && <p className={s.muted}>{daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia. Los filtros usan las asignaciones actuales.</p>}
       </section>}
 
       {ctx.isAdmin && <AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
@@ -185,6 +205,22 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
       </section>
     </main>
   );
+}
+
+function DailyFilter({label,name,value,catalog}: {
+  label:string;name:string;value?:string;
+  catalog:{data:{id:string;name:string}[]|null;count:number|null;error:unknown}|null;
+}) {
+  const options = catalog && !catalog.error && catalog.count === catalog.data?.length ? catalog.data : null;
+  const missing = value && !options?.some(option => option.id === value);
+  return <label>{label}
+    {options === null && value && <input type="hidden" name={name} value={value}/>}
+    <select name={name} defaultValue={value ?? ""} disabled={options === null}>
+      <option value="">{options === null ? "No disponible" : "Todos"}</option>
+      {missing && <option value={value}>Selección no disponible</option>}
+      {options?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+    </select>
+  </label>;
 }
 
 function ListCoverage({count,size,unavailable}: {count:number|null;size:number;unavailable:boolean}) {
