@@ -72,7 +72,12 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const sign = new Map((signoffs ?? []).map(x => [x.employee_id, x.status]));
   const daily = dailyMetrics?.error ? null : dailyMetrics?.data as {
     local_day: string; time_zone: string; late_people: number; absence_coverage_people: number;
+    active_people: number; open_sessions: number; people_on_break: number; pending_provisional: number;
+    pending_exceptions: number; pending_corrections: number; open_shifts: number;
   } | null | undefined;
+  const allowUnfilteredFallback = validDailyFilters && Object.values(dailyFilters).every(value => value === null);
+  const total = (filtered: number | undefined, unfiltered: number | null | undefined) =>
+    filtered ?? (allowUnfilteredFallback ? unfiltered : null);
   return (
     <main className={s.page}>
       <section className={s.hero}>
@@ -84,18 +89,6 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
 
       {ctx.isAdmin && <section className={s.panel} aria-labelledby="resumen-asistencia">
         <h2 id="resumen-asistencia">Resumen de asistencia de la empresa</h2>
-        <dl className={s.metrics}>
-          {([
-            ["Colaboradores activos",employeeError ? null : employeeCount],
-            ["Personas en sesión activa",openError ? null : openCount],
-            ["Personas en descanso o comida",breaks?.error ? null : breaks?.count],
-            ["Provisionales pendientes de revisión",provisional?.error ? null : provisional?.count],
-            ["Anomalías pendientes",exceptionError ? null : exceptionCount],
-            ["Correcciones pendientes",correctionError ? null : correctionCount],
-            ["Turnos por cubrir",shiftError ? null : shiftCount],
-          ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
-        </dl>
-        <h3>Indicadores de hoy</h3>
         <form method="get" action="/asistencia/equipo#resumen-asistencia" className={s.row + " " + s.reportFilters}>
           <input type="hidden" name="empresa" value={org}/>
           {period && <input type="hidden" name="periodo" value={period.id}/>}
@@ -107,11 +100,24 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
           <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}${period ? "&periodo=" + period.id : ""}#resumen-asistencia`}>Quitar filtros</Link>
         </form>
         {!validDailyFilters && <p role="alert">Revisa los filtros de los indicadores de hoy.</p>}
+        <p className={s.muted}>Los filtros usan las asignaciones actuales y se aplican solo a este resumen. Los turnos por cubrir se incluyen en el filtro cuando tienen un turno de origen asociado.</p>
+        <dl className={s.metrics}>
+          {([
+            ["Colaboradores activos",total(daily?.active_people,employeeError ? null : employeeCount)],
+            ["Personas en sesión activa",total(daily?.open_sessions,openError ? null : openCount)],
+            ["Personas en descanso o comida",total(daily?.people_on_break,breaks?.error ? null : breaks?.count)],
+            ["Provisionales pendientes de revisión",total(daily?.pending_provisional,provisional?.error ? null : provisional?.count)],
+            ["Anomalías pendientes",total(daily?.pending_exceptions,exceptionError ? null : exceptionCount)],
+            ["Correcciones pendientes",total(daily?.pending_corrections,correctionError ? null : correctionCount)],
+            ["Turnos por cubrir",total(daily?.open_shifts,shiftError ? null : shiftCount)],
+          ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
+        </dl>
+        <h3>Indicadores de hoy</h3>
         <dl className={s.metrics}>
           <div><dt>Personas con retardo hoy</dt><dd>{daily?.late_people ?? "No disponible"}</dd></div>
           <div><dt>Personas con ausencia registrada para cobertura hoy</dt><dd>{daily?.absence_coverage_people ?? "No disponible"}</dd></div>
         </dl>
-        {daily && <p className={s.muted}>{daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia. Los filtros usan las asignaciones actuales.</p>}
+        {daily && <p className={s.muted}>{daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia.</p>}
       </section>}
 
       {ctx.isAdmin && <AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}

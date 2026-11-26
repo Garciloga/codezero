@@ -323,7 +323,7 @@ assert.deepEqual((await db.query('select attempt,ok,error from public.ops_job_at
 assert.equal((await db.query("select count(*)::integer as n from public.ops_jobs where id=any($1::uuid[]) and state='running'",[[retryJob,activeJob,otherJob]])).rows[0].n,3);
 // Daily dashboard metrics follow the organization's local day, including a 25-hour DST day.
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261126165804_tt_dashboard_daily_metrics.sql',import.meta.url),'utf8'));
-await db.exec(`grant select on public.tt_organization_settings,public.tt_attendance_exceptions,public.tt_open_shifts to service_role;`);
+await db.exec(`grant select on public.tt_organization_settings,public.tt_attendance_exceptions,public.tt_open_shifts,public.tt_correction_requests to service_role;`);
 await db.query(`insert into public.tt_organization_settings(organization_id,default_timezone) values($1,'America/New_York')
  on conflict(organization_id) do update set default_timezone=excluded.default_timezone`,[orgA]);
 await db.query(`insert into public.tt_attendance_exceptions(organization_id,employee_id,exception_type,severity,occurred_at_utc)
@@ -365,6 +365,33 @@ assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,branchA,null,teamB,
 assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,branchA,null,teamA,adminB])).rows,[{late_people:0,absence_coverage_people:0}]);
 assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,U(),null,teamA,supA])).rows,[{late_people:0,absence_coverage_people:0}]);
 assert.deepEqual((await db.query(dailyScopeSql,[...dailyArgs,branchA,U(),teamA,supA])).rows,[{late_people:0,absence_coverage_people:0}]);
+
+await db.query(`insert into public.tt_work_sessions(organization_id,employee_id,state,clock_in_utc)
+ values($1,$2,'ON_BREAK','2026-11-01T12:00Z')`,[orgA,eA]);
+await db.query(`insert into public.tt_correction_requests(organization_id,employee_id,requested_type,requested_at_utc,reason_code,requested_by)
+ values($1,$2,'CLOCK_IN','2026-11-01T12:00Z','FORGOT_PUNCH',$3)`,[orgA,eA,empA]);
+const [{id:dailyOrigin}]=(await db.query(`insert into public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc)
+ values($1,$2,'2026-11-01T19:00Z','2026-11-01T20:00Z') returning id`,[orgA,eA])).rows;
+await db.query(`insert into public.tt_open_shifts(organization_id,origin_shift_id,start_utc,end_utc,reason)
+ values($1,$2,'2026-11-01T19:00Z','2026-11-01T20:00Z','ABSENCE')`,[orgA,dailyOrigin]);
+await db.query(`insert into public.tt_open_shifts(organization_id,start_utc,end_utc,reason)
+ values($1,'2026-11-01T20:00Z','2026-11-01T21:00Z','MANUAL')`,[orgA]);
+const overviewSql=`select active_people::integer,open_sessions::integer,people_on_break::integer,
+ pending_provisional::integer,pending_exceptions::integer,pending_corrections::integer,open_shifts::integer
+ from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;
+await db.exec('begin; set local role service_role;');
+const [scopedTotal]=(await db.query(overviewSql,dailyScopeArgs)).rows;
+const [unfilteredTotal]=(await db.query(overviewSql,[...dailyArgs,null,null,null,null])).rows;
+assert.equal(scopedTotal.active_people,1);
+assert.equal(scopedTotal.open_sessions,1);
+assert.equal(scopedTotal.people_on_break,1);
+assert.equal(scopedTotal.pending_corrections,1);
+assert.equal(scopedTotal.open_shifts,1);
+assert.ok(unfilteredTotal.open_sessions>scopedTotal.open_sessions);
+assert.ok(unfilteredTotal.open_shifts>scopedTotal.open_shifts);
+const [foreignTotal]=(await db.query(overviewSql,[...dailyArgs,branchA,dailyDept,teamB,supA])).rows;
+assert.ok(Object.values(foreignTotal).every(value=>value===0));
+await db.exec('commit;');
 
 // Restore a synthetic database copy and verify the independently retained archive objects.
 const {verifyAttendanceArchive}=await import('../lib/time-tracking/attendance-archive.mjs');

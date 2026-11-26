@@ -11,7 +11,11 @@ create function public.tt_dashboard_daily_metrics(
   p_organization uuid,p_actor uuid,p_at timestamptz default statement_timestamp(),
   p_branch uuid default null,p_department uuid default null,p_team uuid default null,p_supervisor uuid default null
 )
-returns table(local_day date,time_zone text,late_people bigint,absence_coverage_people bigint)
+returns table(
+  local_day date,time_zone text,late_people bigint,absence_coverage_people bigint,
+  active_people bigint,open_sessions bigint,people_on_break bigint,pending_provisional bigint,
+  pending_exceptions bigint,pending_corrections bigint,open_shifts bigint
+)
 language plpgsql stable security invoker set search_path = '' as $$
 declare
   v_zone text;
@@ -68,7 +72,33 @@ begin
      where coverage.organization_id = p_organization and coverage.reason in ('ABSENCE','NO_SHOW')
        and coverage.status <> 'CANCELLED' and coverage.origin_shift_id is not null
        and coverage.start_utc >= v_start and coverage.start_utc < v_end
-       and (not v_filtered or scheduled.employee_id in (select id from cohort)));
+       and (not v_filtered or scheduled.employee_id in (select id from cohort))),
+    (select count(*) from public.tt_employees employee
+     where employee.organization_id = p_organization and employee.active
+       and (not v_filtered or employee.id in (select id from cohort))),
+    sessions.open_count,sessions.break_count,
+    (select count(*) from public.tt_presence_shield_evidence evidence
+     where evidence.organization_id = p_organization and evidence.result = 'PROVISIONAL' and evidence.review_status = 'PENDING'
+       and (not v_filtered or evidence.employee_id in (select id from cohort))),
+    (select count(*) from public.tt_attendance_exceptions anomaly
+     where anomaly.organization_id = p_organization and anomaly.resolution = 'PENDING'
+       and (not v_filtered or anomaly.employee_id in (select id from cohort))),
+    (select count(*) from public.tt_correction_requests correction
+     where correction.organization_id = p_organization and correction.status = 'PENDING'
+       and (not v_filtered or correction.employee_id in (select id from cohort))),
+    (select count(*) from public.tt_open_shifts coverage
+     where coverage.organization_id = p_organization and coverage.status = 'OPEN'
+       and (not v_filtered or exists (
+         select 1 from public.tt_shifts_scheduled scheduled
+         where scheduled.organization_id = coverage.organization_id and scheduled.id = coverage.origin_shift_id
+           and scheduled.employee_id in (select id from cohort)
+       )))
+  from (
+    select count(*) as open_count,count(*) filter (where session.state in ('ON_BREAK','ON_MEAL')) as break_count
+    from public.tt_work_sessions session
+    where session.organization_id = p_organization and session.state in ('WORKING','ON_BREAK','ON_MEAL')
+      and (not v_filtered or session.employee_id in (select id from cohort))
+  ) sessions;
 end
 $$;
 revoke all on function public.tt_dashboard_daily_metrics(uuid,uuid,timestamptz,uuid,uuid,uuid,uuid) from public,anon,authenticated;
