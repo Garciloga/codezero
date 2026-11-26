@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import {commercialActor} from '../../../../../lib/commercial-route-auth';
 import {createAdminSupabase} from '../../../../../lib/admin';
+import {liveCustomerSetupConfigured,setupLiveCustomer} from '../../../../../lib/commercial/pricing-360-v21-live-customer.mjs';
 import {liveCheckoutConfigured,startLiveCheckout} from '../../../../../lib/commercial/pricing-360-v21-live-checkout.mjs';
 
 export const runtime='nodejs';
@@ -38,9 +39,34 @@ export async function POST(request:Request) {
     const key=process.env.STRIPE_SECRET_KEY;
     if (!key) return reply(503,{error:'V21_CHECKOUT_UNAVAILABLE'});
     const admin=createAdminSupabase();
+    const stripe=new Stripe(key,{maxNetworkRetries:1,timeout:10000});
+    const now=Math.floor(Date.now()/1000);
+    if (body.action==='setup_billing') {
+      if (!liveCustomerSetupConfigured(process.env)) return reply(404,{error:'V21_CUSTOMER_SETUP_DISABLED'});
+      if (Object.keys(body).sort().join(',')!=='action,organizationId,postalCode') return reply(400,{error:'INVALID_SELECTION'});
+      const result=await setupLiveCustomer({
+        env:process.env,stripe,actor:{id:actor.user.id},organizationId:actor.org,postalCode:body.postalCode,now,
+        store:{
+          reserve:async input=>{
+            const {data,error}=await admin.rpc('pricing_v21_live_customer_reserve',{
+              p_org:actor.org,p_actor:actor.user.id,p_postal:input.postalCode,
+            });
+            if (error) throw Error(error.message==='V21_CUSTOMER_REVIEW_REQUIRED'?error.message:'V21_RESERVE_UNAVAILABLE');
+            return data;
+          },
+          bind:async input=>{
+            const {data,error}=await admin.rpc('pricing_v21_live_customer_bind',{
+              p_org:actor.org,p_actor:actor.user.id,p_setup:input.setupId,p_customer:input.customerId,
+            });
+            if (error) throw Error(error.message==='V21_CUSTOMER_REVIEW_REQUIRED'?error.message:'V21_BIND_UNAVAILABLE');
+            return data;
+          },
+        },
+      });
+      return reply(200,result);
+    }
     const result=await startLiveCheckout({
-      env:process.env,stripe:new Stripe(key,{maxNetworkRetries:1,timeout:10000}),actor:{id:actor.user.id},
-      selection:body,now:Math.floor(Date.now()/1000),
+      env:process.env,stripe,actor:{id:actor.user.id},selection:body,now,
       store:{
         reserve:async x=>{
           const {data,error}=await admin.rpc('pricing_v21_live_checkout_reserve',{
@@ -61,9 +87,9 @@ export async function POST(request:Request) {
     });
     return reply(200,result);
   } catch(error) {
-    if (error instanceof Error && error.message==='V21_INVALID_SELECTION') return reply(400,{error:'INVALID_SELECTION'});
+    if (error instanceof Error && ['V21_INVALID_SELECTION','V21_CUSTOMER_INPUT_INVALID'].includes(error.message)) return reply(400,{error:'INVALID_SELECTION'});
     if (error instanceof Error && error.message==='V21_ORDER_EXPIRED') return reply(410,{error:error.message});
-    if (error instanceof Error && error.message==='V21_ORDER_REVIEW_REQUIRED') return reply(409,{error:error.message});
+    if (error instanceof Error && ['V21_ORDER_REVIEW_REQUIRED','V21_CUSTOMER_REVIEW_REQUIRED'].includes(error.message)) return reply(409,{error:error.message});
     return reply(503,{error:'V21_CHECKOUT_UNAVAILABLE'});
   }
 }

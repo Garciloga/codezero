@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
 import {createAdminSupabase} from '../../../../lib/admin';
+import {liveCustomerSetupConfigured} from '../../../../lib/commercial/pricing-360-v21-live-customer.mjs';
 import {liveCheckoutConfigured} from '../../../../lib/commercial/pricing-360-v21-live-checkout.mjs';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {enterpriseModularQuoteViewerEnabled} from '../../../../lib/enterprise-modular-preview-server';
@@ -33,6 +34,10 @@ export default async function ModularQuotePage({params,searchParams}:{params:Pro
   ?await createAdminSupabase().rpc('pricing_v21_live_checkout_ready',{p_org:organizationId,p_actor:ctx.user.id})
   :null;
  const liveCheckoutEnabled=readiness?.data===true&&!readiness.error;
+ const setup=!internal&&!liveCheckoutEnabled&&liveCustomerSetupConfigured(process.env)
+  ?await createAdminSupabase().rpc('pricing_v21_live_customer_setup_available',{p_org:organizationId,p_actor:ctx.user.id})
+  :null;
+ const customerSetupAvailable=setup?.data===true&&!setup.error;
  return <main className={styles.page}>
    <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
      <Link href={'/teams/'+organizationId}>Mi empresa</Link>
@@ -48,7 +53,7 @@ export default async function ModularQuotePage({params,searchParams}:{params:Pro
    </header>
    {!internal&&pago==='procesando'&&<p className={styles.notice} role="status">Si completaste el pago en Stripe, Garciloga comprobará la factura antes de habilitar las licencias.</p>}
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
-     <><Pricing360QaStatus status={qaStatus}/><Pricing360Preview organizationId={organizationId} liveCheckoutEnabled={liveCheckoutEnabled} qaCheckoutEnabled={qaCheckoutConfigured(process.env)&&(qaStatus?.kind==='empty'||qaStatus?.kind==='reserved')}/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
+     <><Pricing360QaStatus status={qaStatus}/><Pricing360Preview organizationId={organizationId} liveCheckoutEnabled={liveCheckoutEnabled} customerSetupAvailable={customerSetupAvailable} qaCheckoutEnabled={qaCheckoutConfigured(process.env)&&(qaStatus?.kind==='empty'||qaStatus?.kind==='reserved')}/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
        customerActionsEnabled={!productionReadOnly&&enterpriseQuoteCustomerActionsEnabled()}
        testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}
        testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}
