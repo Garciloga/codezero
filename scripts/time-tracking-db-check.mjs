@@ -108,4 +108,47 @@ assert.ok((await as(adminA,`select action from tt_punch_audit_logs where entity=
 await db.query(`update organization_module_subscriptions set status='canceled' where organization_id=$1 and module_key='time_tracking'`,[orgB]);
 await db.query(`select commercial_recompute_entitlements($1,'test')`,[orgB]);
 assert.equal((await as(adminB,`select id from tt_employees`)).length,0,'sin derecho no hay lectura');
+// Verified branch filtering uses accepted original punches before count and paging.
+for(const file of ['20261111150000_presence_shield.sql','20261126090000_tt_report_verified_branch.sql']){
+ await db.exec(fs.readFileSync(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+}
+const proofSql=`insert into tt_presence_shield_evidence(organization_id,branch_id,employee_id,client_punch_id,result,reason,
+ radius_meters,recorded_at_utc,review_status,reviewed_at,reviewed_by)
+ values($1,$2,$3,$4,$5,'TEST_PROOF',50,$6,
+ case when $5='PROVISIONAL' then 'CONFIRMED' else 'NONE' end,
+ case when $5='PROVISIONAL' then now() end,case when $5='PROVISIONAL' then $7::uuid end)`;
+await db.query(proofSql,[orgA,branchA,eA,'client-0001','VERIFIED','2026-11-04T15:00Z',adminA]);
+for(const [day,result,offline,mismatch,duplicate,source] of [
+ ['06','PROVISIONAL',false,false,false,'DEVICE'],
+ ['07','VERIFIED',true,false,false,'DEVICE'],
+ ['08','VERIFIED',false,true,false,'DEVICE'],
+ ['09','VERIFIED',false,false,true,'DEVICE'],
+ ['10','VERIFIED',false,false,false,'CORRECTION'],
+ ['11','VERIFIED',false,false,false,'KIOSK'],
+]){
+ const date='2026-11-'+day;
+ const stamp=date+'T15:00Z';
+ const [{id:session}]=(await db.query(`insert into tt_work_sessions(organization_id,employee_id,state,clock_in_utc)
+  values($1,$2,'COMPLETED',$3) returning id`,[orgA,eA,stamp])).rows;
+ await db.query(`insert into tt_calculated_timecards(organization_id,employee_id,work_session_id,work_date_local,day_type,
+  worked_minutes,regular_minutes,overtime_minutes,currency,policy_snapshot,engine_version)
+  values($1,$2,$3,$4,'DAY',480,480,0,'MXN','{}','test')`,[orgA,eA,session,date]);
+ const rawSql=`insert into tt_time_punches_raw(organization_id,employee_id,work_session_id,client_punch_id,punch_type,
+  recorded_at_utc,timezone_offset_minutes,iana_timezone,payload_sha256,verdict,is_offline_sync,source)
+  values($1,$2,$3,$4,'CLOCK_IN',$5,-360,'America/Mexico_City',$6,'ACCEPTED',$7,$8)`;
+ await db.query(rawSql,[orgA,eA,session,'entry-'+day,stamp,hash,offline,source]);
+ if(duplicate)await db.query(rawSql,[orgA,eA,session,'other-'+day,stamp,hash,false,'DEVICE']);
+ await db.query(proofSql,[orgA,branchA,eA,'entry-'+day,result,mismatch?date+'T16:00Z':stamp,adminA]);
+}
+const filterArgs=[orgA,branchA,'2026-11-01','2026-11-30'];
+const filterSql=`select work_date_local::text as date from public.tt_report_verified_branch($1,$2,$3,$4) order by date`;
+assert.deepEqual((await db.query(filterSql,filterArgs)).rows,[{date:'2026-11-04'},{date:'2026-11-11'}]);
+assert.deepEqual((await db.query(filterSql,[orgB,...filterArgs.slice(1)])).rows,[]);
+assert.deepEqual((await db.query(filterSql,[orgA,U(),...filterArgs.slice(2)])).rows,[]);
+assert.deepEqual((await db.query(filterSql,[orgA,branchA,'2026-11-01','2027-02-01'])).rows,[]);
+await fails(as(adminA,filterSql,filterArgs),/permission denied/);
+const privileges=(await db.query(`select
+ has_function_privilege('service_role','public.tt_report_verified_branch(uuid,uuid,date,date)','execute') as service,
+ has_function_privilege('anon','public.tt_report_verified_branch(uuid,uuid,date,date)','execute') as anon`)).rows[0];
+assert.deepEqual(privileges,{service:true,anon:false});
 console.log('time-tracking-db-check: OK');

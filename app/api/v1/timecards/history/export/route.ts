@@ -42,20 +42,26 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   const status = filters.get("status");
   const branch = filters.get("branchId");
   const department = filters.get("departmentId");
+  const verifiedBranch = filters.get("verifiedBranchId");
   if (!a.isAdmin) return json({error:"FORBIDDEN"},403);
   if (status && !Object.hasOwn(CARD_STATUS,status)) return json({error:"INVALID_STATUS"},400);
   if (branch && !isUuid(branch)) return json({error:"INVALID_BRANCH"},400);
   if (department && !isUuid(department)) return json({error:"INVALID_DEPARTMENT"},400);
+  if (verifiedBranch && !isUuid(verifiedBranch)) return json({error:"INVALID_VERIFIED_BRANCH"},400);
   const limit = REPORT_LIMITS[format];
   const branchFilterJoin = branch ? "!inner" : "";
-  let query = a.admin.from("tt_calculated_timecards").select(
-    `id,work_session_id,employee_id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
+  const columns = `id,work_session_id,employee_id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
       tt_employees!tt_calculated_timecards_organization_id_employee_id_fkey!inner(employee_number,display_name,
         department:tt_departments!tt_employees_organization_id_department_id_fkey(name)),
       session:tt_work_sessions!tt_calculated_timecards_organization_id_work_session_id_fkey${branchFilterJoin}(
         shift:tt_shifts_scheduled!tt_work_sessions_organization_id_scheduled_shift_id_fkey${branchFilterJoin}(
-          branch:tt_branches!tt_shifts_scheduled_organization_id_branch_id_fkey(name)))` as const, {count:"exact"},
-  ).eq("organization_id",a.org).gte("work_date_local",range.from).lte("work_date_local",range.to);
+          branch:tt_branches!tt_shifts_scheduled_organization_id_branch_id_fkey(name)))` as const;
+  let query = verifiedBranch
+    ? a.admin.rpc("tt_report_verified_branch", {
+      p_organization:a.org,p_branch:verifiedBranch,p_from:range.from,p_to:range.to,
+    }, {count:"exact"}).select(columns)
+    : a.admin.from("tt_calculated_timecards").select(columns,{count:"exact"})
+      .eq("organization_id",a.org).gte("work_date_local",range.from).lte("work_date_local",range.to);
   if (status) query=query.eq("status",status);
   if (department) query=query.eq("tt_employees.department_id",department);
   if (branch) query=query.eq("session.shift.branch_id",branch);
@@ -71,6 +77,8 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
     const employee = relation(card.tt_employees);
     const shift = relation(relation(card.session)?.shift);
     const evidence = presence.get(card.work_session_id);
+    if (verifiedBranch && evidence?.verifiedBranchId !== verifiedBranch)
+      return json({error:"ATTENDANCE_PRESENCE_UNAVAILABLE"},503);
     if (!employee) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
     rows.push([employee.display_name,employee.employee_number,card.work_date_local,card.effective_start_utc,
       card.effective_end_utc,card.worked_minutes,card.regular_minutes,card.overtime_minutes,

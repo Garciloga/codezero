@@ -2,7 +2,7 @@ import type { TtActor } from "./server";
 
 type Session = { work_session_id: string; employee_id: string };
 type Entry = { work_session_id: string; employee_id: string; client_punch_id: string; recorded_at_utc: string; is_offline_sync: boolean };
-type Presence = { status: string; branch: string | null };
+type Presence = { status: string; branch: string | null; verifiedBranchId?: string };
 
 const BATCH_SIZE = 100;
 const MAX_QUERY_ROWS = 1000;
@@ -40,7 +40,7 @@ export async function loadReportPresence(actor: TtActor, sessions: Session[]) {
     const eligible = [...entries.values()].filter((entry): entry is Entry => entry !== null);
     if (!eligible.length) continue;
     const {data:evidence,count:evidenceCount,error:evidenceError} = await actor.admin.from("tt_presence_shield_evidence")
-      .select("employee_id,client_punch_id,recorded_at_utc,result,review_status,tt_branches!tt_presence_shield_evidence_organization_id_branch_id_fkey(name)", {count:"exact"})
+      .select("employee_id,client_punch_id,recorded_at_utc,result,review_status,branch_id,tt_branches!tt_presence_shield_evidence_organization_id_branch_id_fkey(name)", {count:"exact"})
       .eq("organization_id",actor.org).in("employee_id",[...new Set(eligible.map(row => row.employee_id))])
       .in("client_punch_id",[...new Set(eligible.map(row => row.client_punch_id))]).limit(MAX_QUERY_ROWS);
     if (evidenceError || !evidence || evidenceCount !== evidence.length) throw Error("ATTENDANCE_PRESENCE_UNAVAILABLE");
@@ -50,7 +50,7 @@ export async function loadReportPresence(actor: TtActor, sessions: Session[]) {
       if (!row || row.recorded_at_utc !== entry.recorded_at_utc) continue;
       if (row.result === "VERIFIED" && !entry.is_offline_sync) {
         const branch = Array.isArray(row.tt_branches) ? row.tt_branches[0] : row.tt_branches;
-        results.set(entry.work_session_id, { status:"Verificada", branch:branch?.name ?? null });
+        results.set(entry.work_session_id, { status:"Verificada", branch:branch?.name ?? null, verifiedBranchId:row.branch_id });
       } else if (row.result === "PROVISIONAL") {
         results.set(entry.work_session_id, { status:PROVISIONAL_STATUS[row.review_status] ?? "Provisional", branch:null });
       }

@@ -38,7 +38,7 @@ export function AttendanceReport({ organizationId, branches, departments }: {
     const format = submitter instanceof HTMLButtonElement ? submitter.value : "preview";
     const fields = new FormData(event.currentTarget);
     const params = new URLSearchParams({ organizationId, scope: "organization", format });
-    for (const field of ["desde", "hasta", "status", "branchId", "departmentId"]) params.set(field, String(fields.get(field) ?? ""));
+    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId"]) params.set(field, String(fields.get(field) ?? ""));
     setPending(true);
     setError("");
     setNotice("");
@@ -95,6 +95,10 @@ export function AttendanceReport({ organizationId, branches, departments }: {
           <option value="APPROVED">Aprobada</option>
         </select></label>
         <label>Sucursal del turno <select name="branchId" disabled={branches === null} defaultValue="">
+          <option value="">Todas</option>
+          {branches?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select></label>
+        <label>Sucursal verificada de entrada <select name="verifiedBranchId" disabled={branches === null} defaultValue="">
           <option value="">Todas</option>
           {branches?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
         </select></label>

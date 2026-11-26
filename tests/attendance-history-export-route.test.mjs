@@ -20,7 +20,14 @@ const result = await build({
             export const isUuid=value=>/^[0-9a-f-]{36}$/i.test(value);
             export const json=(body,status)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
             export const ttActor=async(req,org)=>org==="qa"
-              ? {org,isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{from:(table)=>({
+              ? {org,isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{rpc(name,args,options){
+                  return {select:columns=>{
+                    if(name!=="tt_report_verified_branch"||args.p_organization!==org||args.p_branch!=="10000000-0000-4000-8000-000000000003")throw Error("unexpected filter");
+                    return this.from("tt_calculated_timecards").select(columns,options)
+                      .eq("organization_id",args.p_organization).gte("work_date_local",args.p_from).lte("work_date_local",args.p_to)
+                      .eq("fixture_verified_branch",args.p_branch);
+                  }};
+                },from:(table)=>({
                   select:(columns,options)=>{
                     if(table==="tt_organization_settings")return {eq:()=>({maybeSingle:async()=>({data:{default_timezone:"UTC"}})})};
                     const checks={}; const order=[]; const selected={};
@@ -69,11 +76,13 @@ const result = await build({
                             employee_id:scenario==="other"?"worker-2":event.employee_id,
                             recorded_at_utc:scenario==="different-time"?"2026-11-15T13:00:00+00:00":event.recorded_at_utc,
                             result:scenario==="provisional"?"PROVISIONAL":"VERIFIED",review_status:"CONFIRMED",
+                            branch_id:"10000000-0000-4000-8000-000000000003",
                             tt_branches:{name:"Sucursal de evidencia"}}]};
                         }
                         if(table!=="tt_calculated_timecards"||options?.count!=="exact"||checks.organization_id!==org||
                            checks.work_date_local!=="2026-11-01"||checks.work_date_local_max!=="2026-11-30"||
                            order.join()!=="work_date_local,id")return {error:true};
+                        if(new URL(req.url).searchParams.has("verifiedBranchId")&&!checks.fixture_verified_branch)return {error:true};
                         const branch=checks["session.shift.branch_id"];
                         const department=checks["tt_employees.department_id"];
                         if(branch || department){
@@ -111,7 +120,7 @@ const result = await build({
   }],
 });
 const { GET } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
-function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence } = {}) {
+function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
   if (scope !== undefined) q.set("scope", scope);
@@ -119,6 +128,7 @@ function request({ org = "qa", employee = "self", format, from = "2026-11-01", s
   if (role !== undefined) q.set("fixtureRole", role);
   if (branchId !== undefined) q.set("branchId", branchId);
   if (departmentId !== undefined) q.set("departmentId", departmentId);
+  if (verifiedBranchId !== undefined) q.set("verifiedBranchId", verifiedBranchId);
   if (presence !== undefined) q.set("fixturePresence", presence);
   return GET(new Request("https://example.test/api/v1/timecards/history/export?" + q));
 }
@@ -255,4 +265,19 @@ test("enriches a 1000-card CSV in batches of at most 100 sessions", async()=>{
   const csv=await response.text();
   assert.equal(csv.match(/"Verificada","Sucursal de evidencia"/g)?.length,1000);
   assert.match(csv,/"Prueba \$999"/);
+});
+
+
+test("verified branch uses the tenant-scoped SQL result for preview and export",async()=>{
+  const options={scope:"organization",role:"admin",status:"APPROVED",presence:"verified",
+    verifiedBranchId:"10000000-0000-4000-8000-000000000003"};
+  const preview=await request({...options,format:"preview"});
+  assert.equal(preview.status,200);
+  assert.equal((await preview.json()).total,1);
+  const csv=await request({...options,format:"csv"});
+  assert.equal(csv.status,200);
+  assert.match(await csv.text(),/"Verificada","Sucursal de evidencia"/);
+  assert.equal((await request({...options,role:undefined})).status,403);
+  assert.equal((await request({...options,verifiedBranchId:"invalid"})).status,400);
+  assert.equal((await request({...options,presence:"provisional"})).status,503);
 });
