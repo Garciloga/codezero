@@ -17,6 +17,7 @@ const result = await build({
       plugin.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({
         contents: {
           server: `
+            export const isUuid=value=>/^[0-9a-f-]{36}$/i.test(value);
             export const json=(body,status)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
             export const ttActor=async(req,org)=>org==="qa"
               ? {org,isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{from:(table)=>({
@@ -32,6 +33,13 @@ const result = await build({
                         if(table!=="tt_calculated_timecards"||options?.count!=="exact"||checks.organization_id!==org||
                            checks.work_date_local!=="2026-11-01"||checks.work_date_local_max!=="2026-11-30"||
                            order.join()!=="work_date_local,id")return {error:true};
+                        const branch=checks["session.shift.branch_id"];
+                        const department=checks["tt_employees.department_id"];
+                        if(branch || department){
+                          if(branch && (!columns.includes("session_id_fkey!inner(")||!columns.includes("scheduled_shift_id_fkey!inner(")))return {error:true};
+                          if(branch!=="10000000-0000-4000-8000-000000000001" ||
+                             department!=="10000000-0000-4000-8000-000000000002")return {data:[],count:0};
+                        }
                         if(checks.status==="NEEDS_REVIEW")return {data:Array.from({length:limit},()=>({
                           work_date_local:"2026-11-15",status:"NEEDS_REVIEW",
                           tt_employees:{display_name:"Prueba",employee_number:"0001"},
@@ -40,7 +48,8 @@ const result = await build({
                         if(checks.status==="CALCULATED")return {data:[],count:1};
                         return {count:1,data:[{work_date_local:"2026-11-15",status:"APPROVED",
                           worked_minutes:500,regular_minutes:480,overtime_minutes:20,
-                          tt_employees:{display_name:"Prueba",employee_number:"0001"}}]};
+                          tt_employees:{display_name:"Prueba",employee_number:"0001",branch:{name:"Sucursal actual distinta"},department:{name:"Operaciones"}},
+                          session:{shift:branch?{branch:{name:"Centro"}}:null}}]};
                       },
                     };
                     return q;
@@ -61,12 +70,14 @@ const result = await build({
   }],
 });
 const { GET } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
-function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role } = {}) {
+function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
   if (scope !== undefined) q.set("scope", scope);
   if (status !== undefined) q.set("status", status);
   if (role !== undefined) q.set("fixtureRole", role);
+  if (branchId !== undefined) q.set("branchId", branchId);
+  if (departmentId !== undefined) q.set("departmentId", departmentId);
   return GET(new Request("https://example.test/api/v1/timecards/history/export?" + q));
 }
 
@@ -151,4 +162,24 @@ test("preview denies unauthorized and incomplete queries, and supports empty res
   const empty=await request({...options,role:"admin"});
   assert.equal(empty.status,200);
   assert.deepEqual((await empty.json()).rows,[]);
+});
+
+
+test("applies branch to the linked schedule and department to current employee data", async()=>{
+  const options={scope:"organization",role:"admin",format:"preview",status:"APPROVED",
+    branchId:"10000000-0000-4000-8000-000000000001",departmentId:"10000000-0000-4000-8000-000000000002"};
+  const result=await request(options);
+  assert.equal(result.status,200);
+  const {headers,rows,total}=await result.json();
+  assert.equal(total,1);
+  assert.deepEqual(headers.slice(-2),["Sucursal del turno","Departamento actual"]);
+  assert.deepEqual(rows[0].slice(-2),["Centro","Operaciones"]);
+  const csv=await request({...options,format:"csv"});
+  assert.match(await csv.text(),/"Centro","Operaciones"/);
+  const withoutShift=await request({...options,branchId:undefined,departmentId:undefined});
+  assert.deepEqual((await withoutShift.json()).rows[0].slice(-2),[null,"Operaciones"]);
+  const unmatched=await request({...options,branchId:"10000000-0000-4000-8000-000000000099"});
+  assert.equal((await unmatched.json()).total,0);
+  assert.equal((await request({...options,branchId:"invalid"})).status,400);
+  assert.equal((await request({...options,departmentId:"invalid"})).status,400);
 });

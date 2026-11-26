@@ -1,4 +1,4 @@
-import {ttActor,json,type TtActor} from "../../../../../../lib/time-tracking/server";
+import {ttActor,json,isUuid,type TtActor} from "../../../../../../lib/time-tracking/server";
 import {loadAttendanceHistory} from "../../../../../../lib/time-tracking/attendance-history-server";
 import {historyCsvRows,parseRange} from "../../../../../../lib/time-tracking/attendance-history";
 import {EXCEPTION_LABEL,PUNCH_LABEL,TT_DEFAULT_TIMEZONE} from "../../../../../../lib/time-tracking/page-context";
@@ -33,27 +33,46 @@ function download(rows: unknown[][], stem: string, format: Format, dateColumn: n
   }});
 }
 
-async function exportOrganization(a: TtActor, range: Range, format: Format | "preview", status: string | null) {
+function relation<T>(value: T | T[] | null | undefined): T | undefined {
+  return Array.isArray(value) ? value[0] : value ?? undefined;
+}
+
+async function exportOrganization(a: TtActor, range: Range, format: Format | "preview", filters: URLSearchParams) {
+  const status = filters.get("status");
+  const branch = filters.get("branchId");
+  const department = filters.get("departmentId");
   if (!a.isAdmin) return json({error:"FORBIDDEN"},403);
   if (status && !Object.hasOwn(CARD_STATUS,status)) return json({error:"INVALID_STATUS"},400);
+  if (branch && !isUuid(branch)) return json({error:"INVALID_BRANCH"},400);
+  if (department && !isUuid(department)) return json({error:"INVALID_DEPARTMENT"},400);
   const limit = REPORT_LIMITS[format];
+  const branchFilterJoin = branch ? "!inner" : "";
   let query = a.admin.from("tt_calculated_timecards").select(
-    "id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,tt_employees!tt_calculated_timecards_organization_id_employee_id_fkey!inner(employee_number,display_name)", {count:"exact"},
+    `id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
+      tt_employees!tt_calculated_timecards_organization_id_employee_id_fkey!inner(employee_number,display_name,
+        department:tt_departments!tt_employees_organization_id_department_id_fkey(name)),
+      session:tt_work_sessions!tt_calculated_timecards_organization_id_work_session_id_fkey${branchFilterJoin}(
+        shift:tt_shifts_scheduled!tt_work_sessions_organization_id_scheduled_shift_id_fkey${branchFilterJoin}(
+          branch:tt_branches!tt_shifts_scheduled_organization_id_branch_id_fkey(name)))` as const, {count:"exact"},
   ).eq("organization_id",a.org).gte("work_date_local",range.from).lte("work_date_local",range.to);
   if (status) query=query.eq("status",status);
+  if (department) query=query.eq("tt_employees.department_id",department);
+  if (branch) query=query.eq("session.shift.branch_id",branch);
   const {data,count,error} = await query.order("work_date_local").order("id").limit(limit);
   if (error || !data || count===null) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
   if (data.length!==Math.min(count,limit)) return json({error:"EXPORT_ROW_LIMIT"},413);
   if (format!=="preview" && count>limit) return json({error:"EXPORT_ROW_LIMIT"},413);
   const headers = ["Empleado","Número de empleado","Fecha local","Entrada efectiva UTC","Salida efectiva UTC",
-    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta"];
+    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta","Sucursal del turno","Departamento actual"];
   const rows: (string | number | null)[][] = [];
   for (const card of data) {
-    const employee = Array.isArray(card.tt_employees) ? card.tt_employees[0] : card.tt_employees;
+    const employee = relation(card.tt_employees);
+    const shift = relation(relation(card.session)?.shift);
     if (!employee) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
     rows.push([employee.display_name,employee.employee_number,card.work_date_local,card.effective_start_utc,
       card.effective_end_utc,card.worked_minutes,card.regular_minutes,card.overtime_minutes,
-      CARD_STATUS[card.status as keyof typeof CARD_STATUS] ?? card.status]);
+      CARD_STATUS[card.status as keyof typeof CARD_STATUS] ?? card.status,
+      relation(shift?.branch)?.name ?? null,relation(employee.department)?.name ?? null]);
   }
   if (format==="preview")return json({headers,rows,total:count,limits:{
     csv:REPORT_LIMITS.csv,xlsx:REPORT_LIMITS.xlsx,pdf:REPORT_LIMITS.pdf,
@@ -78,7 +97,7 @@ export async function GET(req:Request){
   if(!range)return json({error:"INVALID_RANGE"},400);
   if(scope!==null && scope!=="organization")return json({error:"INVALID_SCOPE"},400);
   try {
-    if(scope==="organization")return await exportOrganization(a,range,format,q.get("status"));
+    if(scope==="organization")return await exportOrganization(a,range,format,q);
     if(format==="preview")return json({error:"INVALID_FORMAT"},400);
     const {data:settings,error:settingsError}=await a.admin.from("tt_organization_settings").select("default_timezone")
       .eq("organization_id",a.org).maybeSingle();

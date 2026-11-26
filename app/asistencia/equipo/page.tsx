@@ -19,9 +19,11 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   if (!ctx || !ctx.isManager || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org } = ctx;
   const admin=createAdminSupabase();
-  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics]=await Promise.all([
+  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments]=await Promise.all([
     admin.rpc("tt_overtime_inbox",{t:org,a:ctx.userId,max_rows:150}),
     loadOvertimeMetrics({admin,org,isAdmin:ctx.isAdmin,userId:ctx.userId},ctx.timeZone).catch(()=>null),
+    ctx.isAdmin ? supabase.from("tt_branches").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
+    ctx.isAdmin ? supabase.from("tt_departments").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
   ]);
   const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
     supabase.from("tt_employees").select("id,user_id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
@@ -56,7 +58,9 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>}</p>
       </section>
 
-      {ctx.isAdmin && <AttendanceReport key={org} organizationId={org}/>}
+      {ctx.isAdmin && <AttendanceReport key={org} organizationId={org}
+        branches={branches && !branches.error && branches.count === branches.data?.length ? branches.data : null}
+        departments={departments && !departments.error && departments.count === departments.data?.length ? departments.data : null}/>}
 
       {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
         <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}

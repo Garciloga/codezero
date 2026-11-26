@@ -21,7 +21,12 @@ const messages: Record<number, string> = {
   429: "Se alcanzó el límite de solicitudes. Espera antes de volver a intentar.",
 };
 
-export function AttendanceReport({ organizationId }: { organizationId: string }) {
+type Option = { id: string; name: string };
+export function AttendanceReport({ organizationId, branches, departments }: {
+  organizationId: string;
+  branches: Option[] | null;
+  departments: Option[] | null;
+}) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +38,7 @@ export function AttendanceReport({ organizationId }: { organizationId: string })
     const format = submitter instanceof HTMLButtonElement ? submitter.value : "preview";
     const fields = new FormData(event.currentTarget);
     const params = new URLSearchParams({ organizationId, scope: "organization", format });
-    for (const field of ["desde", "hasta", "status"]) params.set(field, String(fields.get(field) ?? ""));
+    for (const field of ["desde", "hasta", "status", "branchId", "departmentId"]) params.set(field, String(fields.get(field) ?? ""));
     setPending(true);
     setError("");
     setNotice("");
@@ -75,6 +80,8 @@ export function AttendanceReport({ organizationId }: { organizationId: string })
   return <section className={s.panel} aria-labelledby="reporte-tarjetas">
     <h2 id="reporte-tarjetas">Reporte de tarjetas de asistencia</h2>
     <p>Consulta los horarios efectivos y minutos calculados de la empresa. Selecciona un periodo de hasta 62 días.</p>
+    <p className={s.muted}>La sucursal se toma del turno programado. El departamento corresponde a la asignación actual.</p>
+    {(branches === null || departments === null) && <p role="alert">Hay filtros de organización que no se pudieron cargar.</p>}
     <form method="get" action={endpoint} onSubmit={submit} onChange={() => { setPreview(null); setError(""); setNotice(""); }}>
       <fieldset disabled={pending} className={s.row + " " + s.reportFilters}>
         <input type="hidden" name="organizationId" value={organizationId}/>
@@ -86,6 +93,14 @@ export function AttendanceReport({ organizationId }: { organizationId: string })
           <option value="CALCULATED">Calculada</option>
           <option value="NEEDS_REVIEW">Requiere revisión</option>
           <option value="APPROVED">Aprobada</option>
+        </select></label>
+        <label>Sucursal del turno <select name="branchId" disabled={branches === null} defaultValue="">
+          <option value="">Todas</option>
+          {branches?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select></label>
+        <label>Departamento actual <select name="departmentId" disabled={departments === null} defaultValue="">
+          <option value="">Todos</option>
+          {departments?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
         </select></label>
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>
         {(Object.keys(formats) as Format[]).map(format =>
