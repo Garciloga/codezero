@@ -1,0 +1,114 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5);
+  min-width: 0;
+  padding-block: var(--gds-space-6) var(--gds-space-8);
+}
+
+.page > p { max-width: var(--gds-measure); margin: 0; }
+.page :global(.gds-kpis) { margin: 0; }
+.anchor, .formSection, .teamSection { scroll-margin-top: 100px; min-width: 0; }
+
+.formSection, .teamSection {
+  display: grid;
+  gap: var(--gds-space-4);
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+}
+
+.formSection > h2, .teamSection > h2, .teamSection > p { margin: 0; }
+.formSection > h2, .teamSection > h2 { font-size: var(--gds-text-xl); }
+
+.formSection form {
+  display: flex;
+  align-items: end;
+  gap: var(--gds-space-3);
+  flex-wrap: wrap;
+}
+.formSection form > label {
+  display: grid;
+  gap: var(--gds-space-2);
+  flex: 1 1 16rem;
+  font-weight: 600;
+}
+.formSection input:not([type="hidden"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.teamSection form {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) repeat(3, minmax(8rem, 1fr)) auto;
+  align-items: center;
+  gap: var(--gds-space-2) var(--gds-space-3);
+  padding-block: var(--gds-space-3);
+  border-top: 1px solid var(--gds-line);
+}
+.teamSection[id="permisos"] form { grid-template-columns: minmax(9rem, 1fr) minmax(12rem, 2fr) auto; }
+.teamSection form > strong, .teamSection form > span { min-width: 0; overflow-wrap: anywhere; }
+.teamSection form > label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gds-space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+.teamSection input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--gds-primary);
+  border-radius: 5px;
+  background: var(--gds-surface);
+  cursor: pointer;
+}
+.teamSection input[type="checkbox"]:checked { background: var(--gds-primary); }
+.teamSection input[type="checkbox"]:checked::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--gds-surface);
+  border-bottom: 2px solid var(--gds-surface);
+  transform: rotate(-45deg) translateY(-1px);
+}
+.formSection :global(.btn), .teamSection :global(.btn) {
+  min-height: 44px;
+  border-radius: var(--gds-radius-sm);
+  white-space: normal;
+}
+.formSection input:focus-visible, .teamSection input:focus-visible,
+.formSection button:focus-visible, .teamSection button:focus-visible {
+  outline: 2px solid var(--gds-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 980px) {
+  .teamSection form, .teamSection[id="permisos"] form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .teamSection form > strong, .teamSection form > span { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .page { padding-block: var(--gds-space-5) var(--gds-space-8); }
+  .formSection, .teamSection { padding: var(--gds-space-4); }
+  .formSection form, .formSection form > label, .formSection form > button { width: 100%; }
+  .teamSection form, .teamSection[id="permisos"] form { grid-template-columns: minmax(0, 1fr); }
+  .teamSection form > strong, .teamSection form > span { grid-column: auto; }
+  .teamSection form > button { width: 100%; }
+}
+@media (forced-colors: active) {
+  .teamSection input[type="checkbox"] { appearance: auto; }
+  .teamSection input[type="checkbox"]:checked::after { content: none; }
+}
