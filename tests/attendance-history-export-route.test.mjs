@@ -116,6 +116,11 @@ const result = await build({
                            checks.work_date_local!=="2026-11-01"||checks.work_date_local_max!=="2026-11-30"||
                            order.join()!=="work_date_local,id")return {error:true};
                         if(new URL(req.url).searchParams.has("verifiedBranchId")&&!checks.fixture_verified_branch)return {error:true};
+                        const employeeNumber=checks["tt_employees.employee_number"];
+                        const rotation=checks["session.shift.rotation_plan_id"];
+                        if(rotation && (!columns.includes("session_id_fkey!inner(")||!columns.includes("scheduled_shift_id_fkey!inner(")))return {error:true};
+                        if((employeeNumber && employeeNumber!=="0001") || (rotation && rotation!=="10000000-0000-4000-8000-000000000004"))
+                          return {data:[],count:0};
                         const branch=checks["session.shift.branch_id"];
                         const department=checks["tt_employees.department_id"];
                         if(branch || department){
@@ -153,7 +158,7 @@ const result = await build({
   }],
 });
 const { GET, POST } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
-function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId } = {}) {
+function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId, employeeNumber, rotationPlanId } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
   if (scope !== undefined) q.set("scope", scope);
@@ -163,6 +168,8 @@ function request({ org = "qa", employee = "self", format, from = "2026-11-01", s
   if (departmentId !== undefined) q.set("departmentId", departmentId);
   if (verifiedBranchId !== undefined) q.set("verifiedBranchId", verifiedBranchId);
   if (presence !== undefined) q.set("fixturePresence", presence);
+  if (employeeNumber !== undefined) q.set("employeeNumber",employeeNumber);
+  if (rotationPlanId !== undefined) q.set("rotationPlanId",rotationPlanId);
   return GET(new Request("https://example.test/api/v1/timecards/history/export?" + q));
 }
 
@@ -365,7 +372,7 @@ test("queued requests require admin and scope both enqueue and status to the req
   const request=(admin,body)=>new Request(url+(admin?"&fixtureRole=admin":""),{
     method:"POST",headers:{"Idempotency-Key":reportId},body:JSON.stringify(body),
   });
-  const body={from:"2026-11-01",to:"2026-11-30",format:"xlsx",organizationId:"untrusted"};
+  const body={from:"2026-11-01",to:"2026-11-30",format:"xlsx",organizationId:"untrusted",employeeNumber:"0001",rotationPlanId:reportId};
   assert.equal((await POST(request(true,body))).status,503);
   process.env[key]="1";
   assert.equal((await POST(request(false,body))).status,403);
@@ -373,6 +380,9 @@ test("queued requests require admin and scope both enqueue and status to the req
   assert.equal((await POST(request(true,body))).status,202);
   const enqueue=globalThis.attendanceEnqueue;
   assert.equal(enqueue.p_payload.organizationId,"qa");
+  assert.equal(enqueue.p_payload.employeeNumber,"0001");
+  assert.equal(enqueue.p_payload.rotationPlanId,reportId);
+  assert.equal((await POST(request(true,{...body,employeeNumber:1}))).status,400);
   assert.equal(enqueue.p_actor,"fixture-admin");
   assert.equal((await POST(request(true,body))).status,202);
   assert.equal(globalThis.attendanceEnqueue.p_dedupe,enqueue.p_dedupe);
@@ -456,4 +466,18 @@ test("individual PDF uses stored signoff state and only offers paper signature f
     delete globalThis.attendanceBrandFailure;
     rmSync(directory,{recursive:true,force:true});
   }
+});
+
+test("organization scope filters by the exact employee number and scheduled rotation before counting",async()=>{
+  const rotationPlanId="10000000-0000-4000-8000-000000000004";
+  const filters={scope:"organization",role:"admin",status:"APPROVED",employeeNumber:"0001",rotationPlanId};
+  const preview=await request({...filters,format:"preview"});
+  assert.equal(preview.status,200);
+  assert.equal((await preview.json()).total,1);
+  const file=await request({...filters,format:"csv"});
+  assert.match(await file.text(),/"0001"/);
+  assert.equal((await (await request({...filters,employeeNumber:"1",format:"preview"})).json()).total,0);
+  assert.equal((await request({...filters,employeeNumber:"*",format:"preview"})).status,400);
+  assert.equal((await request({...filters,rotationPlanId:"bad",format:"preview"})).status,400);
+  assert.equal((await (await request({...filters,rotationPlanId:"10000000-0000-4000-8000-000000000005",format:"preview"})).json()).total,0);
 });

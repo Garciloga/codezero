@@ -359,6 +359,10 @@
       "guide": "asistencia-del-equipo"
     },
     {
+      "question": "¿Cómo filtro el reporte de asistencia por empleado o rotación?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Cómo filtro el reporte de asistencia por sucursal verificada de entrada?",
       "guide": "asistencia-del-equipo"
     },

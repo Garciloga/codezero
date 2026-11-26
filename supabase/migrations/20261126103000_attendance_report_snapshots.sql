@@ -28,6 +28,8 @@ declare
   v_branch uuid;
   v_department uuid;
   v_verified_branch uuid;
+  v_employee_number text;
+  v_rotation_plan uuid;
   v_count integer;
 begin
   -- Serialize attempts for the same job. The queue gives a new lease when a retry is claimed.
@@ -44,7 +46,10 @@ begin
   v_branch := nullif(v_job.payload->>'branchId','')::uuid;
   v_department := nullif(v_job.payload->>'departmentId','')::uuid;
   v_verified_branch := nullif(v_job.payload->>'verifiedBranchId','')::uuid;
+  v_employee_number := nullif(v_job.payload->>'employeeNumber','');
+  v_rotation_plan := nullif(v_job.payload->>'rotationPlanId','')::uuid;
   if v_org is null or v_from is null or v_to is null or v_to - v_from not between 0 and 61
+     or (v_employee_number is not null and v_employee_number !~ '^[A-Za-z0-9_.-]{1,40}$')
      or (v_status is not null and v_status not in ('CALCULATED','NEEDS_REVIEW','APPROVED'))
   then raise exception 'ATTENDANCE_REPORT_INVALID_SCOPE'; end if;
 
@@ -79,7 +84,9 @@ begin
       on shift.organization_id = session.organization_id and shift.id = session.scheduled_shift_id
     left join public.tt_branches branch
       on branch.organization_id = shift.organization_id and branch.id = shift.branch_id
-    where (v_status is null or c.status = v_status)
+    where (v_employee_number is null or employee.employee_number = v_employee_number)
+      and (v_rotation_plan is null or shift.rotation_plan_id = v_rotation_plan)
+      and (v_status is null or c.status = v_status)
       and (v_branch is null or shift.branch_id = v_branch)
       and (v_department is null or employee.department_id = v_department)
     order by c.work_date_local,c.id

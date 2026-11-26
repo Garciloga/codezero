@@ -54,23 +54,30 @@ function relation<T>(value: T | T[] | null | undefined): T | undefined {
   return Array.isArray(value) ? value[0] : value ?? undefined;
 }
 
+// Match the employee number constraint in PostgreSQL and preserve leading zeros.
+const EMPLOYEE_NUMBER = /^[A-Za-z0-9_.-]{1,40}$/;
+
 async function exportOrganization(a: TtActor, range: Range, format: Format | "preview", filters: URLSearchParams) {
   const status = filters.get("status");
   const branch = filters.get("branchId");
   const department = filters.get("departmentId");
   const verifiedBranch = filters.get("verifiedBranchId");
+  const employeeNumber = filters.get("employeeNumber");
+  const rotationPlanId = filters.get("rotationPlanId");
   if (!a.isAdmin) return json({error:"FORBIDDEN"},403);
   if (status && !Object.hasOwn(CARD_STATUS,status)) return json({error:"INVALID_STATUS"},400);
   if (branch && !isUuid(branch)) return json({error:"INVALID_BRANCH"},400);
   if (department && !isUuid(department)) return json({error:"INVALID_DEPARTMENT"},400);
   if (verifiedBranch && !isUuid(verifiedBranch)) return json({error:"INVALID_VERIFIED_BRANCH"},400);
+  if (employeeNumber && !EMPLOYEE_NUMBER.test(employeeNumber)) return json({error:"INVALID_EMPLOYEE_NUMBER"},400);
+  if (rotationPlanId && !isUuid(rotationPlanId)) return json({error:"INVALID_ROTATION_PLAN"},400);
   const limit = REPORT_LIMITS[format];
-  const branchFilterJoin = branch ? "!inner" : "";
+  const shiftJoin = branch || rotationPlanId ? "!inner" : "";
   const columns = `id,work_session_id,employee_id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
       tt_employees!tt_calculated_timecards_organization_id_employee_id_fkey!inner(employee_number,display_name,
         department:tt_departments!tt_employees_organization_id_department_id_fkey(name)),
-      session:tt_work_sessions!tt_calculated_timecards_organization_id_work_session_id_fkey${branchFilterJoin}(
-        shift:tt_shifts_scheduled!tt_work_sessions_organization_id_scheduled_shift_id_fkey${branchFilterJoin}(
+      session:tt_work_sessions!tt_calculated_timecards_organization_id_work_session_id_fkey${shiftJoin}(
+        shift:tt_shifts_scheduled!tt_work_sessions_organization_id_scheduled_shift_id_fkey${shiftJoin}(
           branch:tt_branches!tt_shifts_scheduled_organization_id_branch_id_fkey(name)))` as const;
   let query = verifiedBranch
     ? a.admin.rpc("tt_report_verified_branch", {
@@ -81,6 +88,8 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (status) query=query.eq("status",status);
   if (department) query=query.eq("tt_employees.department_id",department);
   if (branch) query=query.eq("session.shift.branch_id",branch);
+  if (employeeNumber) query=query.eq("tt_employees.employee_number",employeeNumber);
+  if (rotationPlanId) query=query.eq("session.shift.rotation_plan_id",rotationPlanId);
   const {data,count,error} = await query.order("work_date_local").order("id").limit(limit);
   if (error || !Array.isArray(data) || count===null) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
   if (data.length!==Math.min(count,limit)) return json({error:"EXPORT_ROW_LIMIT"},413);
@@ -182,14 +191,17 @@ export async function POST(req: Request) {
   const requestKey = req.headers.get("Idempotency-Key");
   const range = parseRange(body?.from,body?.to);
   if (!body || !range || !requestKey || !isUuid(requestKey)) return json({error:"INVALID_REPORT_REQUEST"},400);
-  const {format,status,branchId,departmentId,verifiedBranchId} = body;
+  const {format,status,branchId,departmentId,verifiedBranchId,employeeNumber,rotationPlanId} = body;
   if (format !== "csv" && format !== "xlsx" && format !== "pdf") return json({error:"INVALID_FORMAT"},400);
   if (status != null && (typeof status !== "string" || !Object.hasOwn(CARD_STATUS,status)))
     return json({error:"INVALID_STATUS"},400);
-  if ([branchId,departmentId,verifiedBranchId].some(value => value != null && !isUuid(value)))
+  if (employeeNumber != null && (typeof employeeNumber !== "string" || !EMPLOYEE_NUMBER.test(employeeNumber)))
+    return json({error:"INVALID_EMPLOYEE_NUMBER"},400);
+  if ([branchId,departmentId,verifiedBranchId,rotationPlanId].some(value => value != null && !isUuid(value)))
     return json({error:"INVALID_REPORT_FILTER"},400);
   const payload = {organizationId:actor.org.toLowerCase(),...range,format,status:status ?? null,
-    branchId:branchId ?? null,departmentId:departmentId ?? null,verifiedBranchId:verifiedBranchId ?? null};
+    branchId:branchId ?? null,departmentId:departmentId ?? null,verifiedBranchId:verifiedBranchId ?? null,
+    ...(employeeNumber != null ? {employeeNumber} : {}),...(rotationPlanId != null ? {rotationPlanId} : {})};
   const dedupe = JOB_KIND + ":" + sha256(JSON.stringify([actor.userId,requestKey.toLowerCase(),payload]));
   const {data,error} = await actor.admin.rpc("ops_enqueue",{
     p_kind:JOB_KIND,p_dedupe:dedupe,p_payload:payload,p_actor:actor.userId,p_max_attempts:3,

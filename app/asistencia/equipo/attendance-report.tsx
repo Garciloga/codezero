@@ -13,7 +13,7 @@ type Preview = {
   limits: Record<Format, number>;
 };
 const messages: Record<number, string> = {
-  400: "Revisa el periodo. Indica un rango válido de hasta 62 días.",
+  400: "Revisa los filtros y el periodo. Indica un rango de hasta 62 días.",
   401: "Vuelve a iniciar sesión para consultar el reporte.",
   403: "Tu cuenta ya no tiene permiso para consultar el reporte.",
   413: "La consulta supera el límite o está incompleta. Acorta el periodo o filtra por estado.",
@@ -39,11 +39,12 @@ function saveFile(blob: Blob, filename: string) {
 }
 
 type Option = { id: string; name: string };
-export function AttendanceReport({ organizationId, branches, departments, queueEnabled }: {
+export function AttendanceReport({ organizationId, branches, departments, rotationPlans, queueEnabled }: {
   organizationId: string;
   queueEnabled: boolean;
   branches: Option[] | null;
   departments: Option[] | null;
+  rotationPlans: Option[] | null;
 }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pending, setPending] = useState(false);
@@ -104,7 +105,7 @@ export function AttendanceReport({ organizationId, branches, departments, queueE
     const format = submitter instanceof HTMLButtonElement ? submitter.value : "preview";
     const fields = new FormData(event.currentTarget);
     const params = new URLSearchParams({ organizationId, scope: "organization", format });
-    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId"]) params.set(field, String(fields.get(field) ?? ""));
+    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId", "employeeNumber", "rotationPlanId"]) params.set(field, String(fields.get(field) ?? ""));
     setPending(true);
     setError("");
     setNotice("");
@@ -113,7 +114,8 @@ export function AttendanceReport({ organizationId, branches, departments, queueE
       if (queueEnabled && queued && format !== "preview") {
         const body = JSON.stringify({from:params.get("desde"),to:params.get("hasta"),format,
           status:params.get("status") || null,branchId:params.get("branchId") || null,
-          departmentId:params.get("departmentId") || null,verifiedBranchId:params.get("verifiedBranchId") || null});
+          departmentId:params.get("departmentId") || null,verifiedBranchId:params.get("verifiedBranchId") || null,
+          employeeNumber:params.get("employeeNumber") || null,rotationPlanId:params.get("rotationPlanId") || null});
         if (retryRequest.current?.body !== body) retryRequest.current = {body,key:crypto.randomUUID()};
         const response = await fetch(endpoint+"?"+organizationQuery,{
           method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":retryRequest.current.key},body,
@@ -157,13 +159,19 @@ export function AttendanceReport({ organizationId, branches, departments, queueE
     <h2 id="reporte-tarjetas">Reporte de tarjetas de asistencia</h2>
     <p>Consulta los horarios efectivos y minutos calculados de la empresa. Selecciona un periodo de hasta 62 días.</p>
     <p className={s.muted}>La sucursal se toma del turno programado. El departamento corresponde a la asignación actual.</p>
-    {(branches === null || departments === null) && <p role="alert">Hay filtros de organización que no se pudieron cargar.</p>}
+    {(branches === null || departments === null || rotationPlans === null) && <p role="alert">Hay filtros de organización que no se pudieron cargar.</p>}
     <form method="get" action={endpoint} onSubmit={submit} onChange={() => { setPreview(null); setError(""); setNotice(""); }}>
       <fieldset disabled={pending || historyBusy} className={s.row + " " + s.reportFilters}>
         <input type="hidden" name="organizationId" value={organizationId}/>
         <input type="hidden" name="scope" value="organization"/>
         <label>Desde <input type="date" name="desde" required/></label>
         <label>Hasta <input type="date" name="hasta" required/></label>
+        <label>Número de empleado <input name="employeeNumber" pattern="[A-Za-z0-9_.\-]{1,40}" maxLength={40}
+          title="Número exacto. Conserva los ceros iniciales."/></label>
+        <label>Rotación del turno <select name="rotationPlanId" disabled={rotationPlans === null} defaultValue="">
+          <option value="">Todas</option>
+          {rotationPlans?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select></label>
         <label>Estado <select name="status" defaultValue="">
           <option value="">Todos</option>
           <option value="CALCULATED">Calculada</option>

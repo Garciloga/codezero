@@ -184,7 +184,18 @@ await db.exec(`alter table public.ops_jobs add column attempts integer default 1
  grant insert on public.ops_job_attempts to service_role;`);
 const opsSql=fs.readFileSync(new URL('../supabase/migrations/20261022120000_integrations_notifications.sql',import.meta.url),'utf8');
 await db.exec(opsSql.slice(opsSql.indexOf('create function public.ops_finish('),opsSql.indexOf('create function public.ops_staff_allowed(')));
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261124090000_tt_rotation_plans.sql',import.meta.url),'utf8'));
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261126103000_attendance_report_snapshots.sql',import.meta.url),'utf8'));
+const [{id:rotationA}]=(await db.query(`insert into public.tt_rotation_plans(organization_id,name,anchor_date,patterns)
+ values($1,'Rotación sintética','2026-11-01','[{}]') returning id`,[orgA])).rows;
+const [{id:rotationB}]=(await db.query(`insert into public.tt_rotation_plans(organization_id,name,anchor_date,patterns)
+ values($1,'Rotación sintética','2026-11-01','[{}]') returning id`,[orgB])).rows;
+const [{id:rotationShift}]=(await db.query(`insert into public.tt_shifts_scheduled
+ (organization_id,employee_id,rotation_plan_id,start_utc,end_utc)
+ values($1,$2,$3,'2026-11-11T15:00Z','2026-11-11T23:00Z') returning id`,[orgA,eA,rotationA])).rows;
+await db.query(`update public.tt_work_sessions set scheduled_shift_id=$1
+ where id=(select work_session_id from public.tt_calculated_timecards
+ where organization_id=$2 and work_date_local='2026-11-11')`,[rotationShift,orgA]);
 const job=U(), lease=U();
 const payload={organizationId:orgA,from:"2026-11-01",to:"2026-11-30",verifiedBranchId:branchA};
 await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,[job,lease,payload,adminA]);
@@ -199,6 +210,16 @@ const snapshot=(await db.query(snapshotQuery,[job])).rows;
 assert.deepEqual(snapshot.map(row=>[row.ordinal,row.row_data.workDate,row.row_data.entryPresence]),[
  [1,"2026-11-04","VERIFIED"],[2,"2026-11-11","VERIFIED"],
 ]);
+for(const [employeeNumber,rotationPlanId,expected] of [
+ ['E-1',rotationA,1],['E-2',rotationA,0],['E-1',rotationB,0],
+]){
+ const scopedJob=U();
+ await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,
+  [scopedJob,lease,{...payload,employeeNumber,rotationPlanId},adminA]);
+ assert.equal((await db.query(capture,[scopedJob,lease])).rows[0].count,expected);
+ const selected=(await db.query(snapshotQuery,[scopedJob])).rows;
+ assert.deepEqual(selected.map(row=>row.row_data.workDate),expected ? ['2026-11-11'] : []);
+}
 assert.equal(snapshot[0].row_data.employeeName,'Ana');
 assert.equal(snapshot[0].row_data.verifiedBranch,'Matriz');
 assert.equal(snapshot[0].row_data.entryTimezone,'America/Mexico_City');
