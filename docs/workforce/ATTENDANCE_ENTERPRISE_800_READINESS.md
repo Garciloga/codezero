@@ -139,8 +139,8 @@ Los cinco manifiestos cuadraron con su recuento. Los tiempos incluyen generació
 | Offline y Presence Shield | PASS | 17 casos locales de guardas, cola, cifrado y sincronización simulada, más dos casos de confirmación de lotes web. Chromium aislado con servidor simulado verificó persistencia ante HTTP 503, recarga, lotes de 50 + 2 y conservación de la cola histórica. |
 | Recuperación y cifrado | PASS | Copia sintética restaurada en PGlite y prueba de cifrado aprobada. |
 | Nara | PASS | Cobertura de rutas, preguntas y guías públicas, recuperación de FAQ y banco de enrutamiento. La guía de rotaciones se acepta solo con evidencia del procedimiento. |
-| Build Next directo | PASS | Turbopack, TypeScript y 389 páginas estáticas con heap de 4096 MiB. |
-| Build por npm | FAIL | `prebuild` se detiene en `tests/qa-prisma-cs-am-showcase.test.mjs`. El caso falla también en `main` bajo el entorno local. |
+| Build Next directo | PASS | Última ejecución con Next.js 16.4.6: Turbopack, TypeScript y 389 páginas estáticas con heap de 4096 MiB. |
+| Build por npm | FAIL | `prebuild` se detiene en `tests/qa-prisma-cs-am-showcase.test.mjs`. El caso falla también en `main` bajo el entorno local. Las pruebas del reloj de Inicio, Pocket y ausencias pasan tras actualizar sus comprobaciones de aislamiento por ficha. |
 | API real, roles completos, dispositivos, carga concurrente, restauración cloud | NOT RUN | Requieren entorno funcional y fixtures autorizadas. |
 
 ## Matriz de avance por bloque
