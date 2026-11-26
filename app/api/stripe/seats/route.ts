@@ -14,6 +14,7 @@ import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {parseBillingCurrency,monthlyAmount,monthlyPriceId,monthlyPriceBinding,usdBillingConfigured} from '../../../../lib/billing-currency';
 import {ENTERPRISE_MODULAR_LIVE_PRODUCT_ID} from '../../../../lib/enterprise-modular-live-stripe-preflight.ts';
+import {legacyNewSeatCheckoutPaused} from '../../../../lib/commercial/pricing-transition';
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return NextResponse.json({error:'FORBIDDEN'},{status:403});
  const {data:{user}}=await getServerUser();if(!user)return NextResponse.json({error:'UNAUTHENTICATED'},{status:401});
@@ -28,6 +29,13 @@ export async function POST(req:Request){
  const currency=parseBillingCurrency(form.get('currency'));
  if(!currency)return NextResponse.json({error:'INVALID_CURRENCY'},{status:400});
  if(currency==='usd'&&!usdBillingConfigured())return NextResponse.json({error:'CURRENCY_NOT_AVAILABLE'},{status:409});
+ // Keep existing company subscriptions serviceable; stop new live legacy seat orders during pricing transition.
+ if(legacyNewSeatCheckoutPaused()){
+  if(!profile.stripe_subscription_id)return NextResponse.json({error:'LEGACY_NEW_SEAT_CHECKOUT_PAUSED'},{status:409});
+  const {data:existingCompany,error}=await createAdminSupabase().from('company_seat_orders').select('organization_id').eq('requester_id',user.id).eq('stripe_subscription_id',profile.stripe_subscription_id).maybeSingle();
+  if(error)return NextResponse.json({error:'BILLING_UNAVAILABLE'},{status:503});
+  if(!existingCompany?.organization_id)return NextResponse.json({error:'LEGACY_NEW_SEAT_CHECKOUT_PAUSED'},{status:409});
+ }
  const enterprise=plan==='enterprise';
  // Only new MXN subscriptions can select the approved Enterprise Base offer.
  // Existing subscriptions require separate migration review to prevent double billing.

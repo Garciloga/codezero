@@ -24,3 +24,13 @@ test('public enterprise acquisition does not promote the superseded seat offer',
  const guide=read('lib/usage-guides/admin.ts');
  assert.doesNotMatch(guide,/entra en «Contratar Enterprise Base»/);
 });
+
+test('legacy live seat acquisition has both UI and server guards',()=>{
+ const ui=read('app/teams/seats/page.tsx');
+ const api=read('app/api/stripe/seats/route.ts');
+ assert.match(ui,/legacyNewSeatCheckoutPaused\(\)/);
+ assert.match(ui,/!order\?\.organization_id/);
+ assert.match(api,/legacyNewSeatCheckoutPaused\(\)/);
+ assert.match(api,/!existingCompany\?\.organization_id/);
+ assert.ok(api.indexOf('LEGACY_NEW_SEAT_CHECKOUT_PAUSED')<api.indexOf('stripe.checkout.sessions.create'));
+});
