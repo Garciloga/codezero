@@ -1,0 +1,3 @@
+# Reconciliación transaccional QA v2.1
+
+Función privada SECURITY INVOKER, sin permisos de ejecución para anon/authenticated/service_role. Bloqueo por orden, recibo y actualización atómicos, protección contra duplicados exactos, conflictos, identidad cruzada, importe manipulado, periodos antiguos y solapados. Devuelve paid_pending_entitlements, nunca cambia contratos o permisos. El proceso real requiere adaptador servidor que valide firma Stripe y lea proveedor; no se acepta entrada HTTP como evidencia. La función permanece inaccesible para aplicación hasta nueva revisión. La prueba usa IDs ficticios y una membresía existente de QA con rollback total. No se declara certificación de Stripe, concurrencia multi-sesión, renovaciones ni cancelación.
