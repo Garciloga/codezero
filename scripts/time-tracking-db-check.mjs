@@ -187,7 +187,7 @@ await db.exec(opsSql.slice(opsSql.indexOf('create function public.ops_finish('),
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261124090000_tt_rotation_plans.sql',import.meta.url),'utf8'));
 await db.exec(`alter table public.organization_memberships add column reports_to uuid;
  create table public.organization_team_members(organization_id uuid,team_id uuid,user_id uuid,primary key(organization_id,team_id,user_id));
- grant select on public.organization_memberships,public.organization_team_members to service_role;`);
+ grant select on public.organization_memberships,public.organization_team_members,public.tt_attendance_exceptions to service_role;`);
 const teamA=U(),teamB=U();
 await db.query('update public.organization_memberships set reports_to=$3 where organization_id=$1 and user_id=$2',[orgA,empA,supA]);
 await db.query('insert into public.organization_team_members values($1,$2,$3),($4,$5,$6)',[orgA,teamA,empA,orgB,teamB,adminB]);
@@ -233,6 +233,15 @@ await fails(as(adminA,assignmentSql,assignmentArgs),/permission denied/);
 assert.deepEqual((await db.query(assignmentSql,assignmentArgs)).rows,assignmentRows);
 assert.deepEqual((await db.query(assignmentSql,[orgA,payload.from,payload.to,adminB,teamA,branchA])).rows,[]);
 assert.deepEqual((await db.query(assignmentSql,[orgA,payload.from,payload.to,supA,teamB,branchA])).rows,[]);
+await db.query(`insert into public.tt_attendance_exceptions(organization_id,employee_id,timecard_id,exception_type,severity,occurred_at_utc)
+ select organization_id,employee_id,id,'LATE_ARRIVAL','LOW','2026-11-11T15:00Z'
+ from public.tt_calculated_timecards where organization_id=$1 and work_date_local='2026-11-11'`,[orgA]);
+const incidentSql=`select work_date_local::text as date from public.tt_report_assignment_scope($1,$2,$3,$4,$5,$6,true)`;
+assert.deepEqual((await db.query(incidentSql,assignmentArgs)).rows,[{date:'2026-11-11'}]);
+const incidentJob=U();
+await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,
+ [incidentJob,lease,{...payload,incidents:'PENDING'},adminA]);
+assert.equal((await db.query(capture,[incidentJob,lease])).rows[0].count,1);
 const assignmentJob=U();
 await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,
  [assignmentJob,lease,{...payload,supervisorId:supA,teamId:teamA},adminA]);

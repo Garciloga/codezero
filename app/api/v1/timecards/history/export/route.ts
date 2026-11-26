@@ -66,6 +66,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   const rotationPlanId = filters.get("rotationPlanId");
   const supervisorId = filters.get("supervisorId");
   const teamId = filters.get("teamId");
+  const incidents = filters.get("incidents");
   if (!a.isAdmin) return json({error:"FORBIDDEN"},403);
   if (status && !Object.hasOwn(CARD_STATUS,status)) return json({error:"INVALID_STATUS"},400);
   if (branch && !isUuid(branch)) return json({error:"INVALID_BRANCH"},400);
@@ -74,6 +75,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (employeeNumber && !EMPLOYEE_NUMBER.test(employeeNumber)) return json({error:"INVALID_EMPLOYEE_NUMBER"},400);
   if (rotationPlanId && !isUuid(rotationPlanId)) return json({error:"INVALID_ROTATION_PLAN"},400);
   if ([supervisorId,teamId].some(value => value && !isUuid(value))) return json({error:"INVALID_REPORT_FILTER"},400);
+  if (incidents && incidents !== "PENDING") return json({error:"INVALID_REPORT_FILTER"},400);
   const limit = REPORT_LIMITS[format];
   const shiftJoin = branch || rotationPlanId ? "!inner" : "";
   const columns = `id,work_session_id,employee_id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
@@ -82,10 +84,11 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
       session:tt_work_sessions!tt_calculated_timecards_organization_id_work_session_id_fkey${shiftJoin}(
         shift:tt_shifts_scheduled!tt_work_sessions_organization_id_scheduled_shift_id_fkey${shiftJoin}(
           branch:tt_branches!tt_shifts_scheduled_organization_id_branch_id_fkey(name)))` as const;
-  const assignmentScope = supervisorId || teamId
+  const assignmentScope = supervisorId || teamId || incidents
     ? a.admin.rpc("tt_report_assignment_scope",{
       p_organization:a.org,p_from:range.from,p_to:range.to,p_supervisor:supervisorId || null,
       p_team:teamId || null,p_verified_branch:verifiedBranch || null,
+      ...(incidents ? {p_pending_incidents:true} : {}),
     },{count:"exact"}).select(columns) : null;
   let query = assignmentScope ?? (verifiedBranch
     ? a.admin.rpc("tt_report_verified_branch", {
@@ -199,18 +202,19 @@ export async function POST(req: Request) {
   const requestKey = req.headers.get("Idempotency-Key");
   const range = parseRange(body?.from,body?.to);
   if (!body || !range || !requestKey || !isUuid(requestKey)) return json({error:"INVALID_REPORT_REQUEST"},400);
-  const {format,status,branchId,departmentId,verifiedBranchId,employeeNumber,rotationPlanId,supervisorId,teamId} = body;
+  const {format,status,branchId,departmentId,verifiedBranchId,employeeNumber,rotationPlanId,supervisorId,teamId,incidents} = body;
   if (format !== "csv" && format !== "xlsx" && format !== "pdf") return json({error:"INVALID_FORMAT"},400);
   if (status != null && (typeof status !== "string" || !Object.hasOwn(CARD_STATUS,status)))
     return json({error:"INVALID_STATUS"},400);
   if (employeeNumber != null && (typeof employeeNumber !== "string" || !EMPLOYEE_NUMBER.test(employeeNumber)))
     return json({error:"INVALID_EMPLOYEE_NUMBER"},400);
+  if (incidents != null && incidents !== "PENDING") return json({error:"INVALID_REPORT_FILTER"},400);
   if ([branchId,departmentId,verifiedBranchId,rotationPlanId,supervisorId,teamId].some(value => value != null && !isUuid(value)))
     return json({error:"INVALID_REPORT_FILTER"},400);
   const payload = {organizationId:actor.org.toLowerCase(),...range,format,status:status ?? null,
     branchId:branchId ?? null,departmentId:departmentId ?? null,verifiedBranchId:verifiedBranchId ?? null,
     ...(employeeNumber != null ? {employeeNumber} : {}),...(rotationPlanId != null ? {rotationPlanId} : {}),
-    ...(supervisorId != null ? {supervisorId} : {}),...(teamId != null ? {teamId} : {})};
+    ...(supervisorId != null ? {supervisorId} : {}),...(teamId != null ? {teamId} : {}),...(incidents != null ? {incidents} : {})};
   const dedupe = JOB_KIND + ":" + sha256(JSON.stringify([actor.userId,requestKey.toLowerCase(),payload]));
   const {data,error} = await actor.admin.rpc("ops_enqueue",{
     p_kind:JOB_KIND,p_dedupe:dedupe,p_payload:payload,p_actor:actor.userId,p_max_attempts:3,

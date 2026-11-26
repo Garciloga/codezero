@@ -107,7 +107,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
     const format = submitter instanceof HTMLButtonElement ? submitter.value : "preview";
     const fields = new FormData(event.currentTarget);
     const params = new URLSearchParams({ organizationId, scope: "organization", format });
-    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId", "employeeNumber", "rotationPlanId", "teamId", "supervisorId"]) params.set(field, String(fields.get(field) ?? ""));
+    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId", "employeeNumber", "rotationPlanId", "teamId", "supervisorId", "incidents"]) params.set(field, String(fields.get(field) ?? ""));
     setPending(true);
     setError("");
     setNotice("");
@@ -118,7 +118,8 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
           status:params.get("status") || null,branchId:params.get("branchId") || null,
           departmentId:params.get("departmentId") || null,verifiedBranchId:params.get("verifiedBranchId") || null,
           employeeNumber:params.get("employeeNumber") || null,rotationPlanId:params.get("rotationPlanId") || null,
-          teamId:params.get("teamId") || null,supervisorId:params.get("supervisorId") || null});
+          teamId:params.get("teamId") || null,supervisorId:params.get("supervisorId") || null,
+          incidents:params.get("incidents") || null});
         if (retryRequest.current?.body !== body) retryRequest.current = {body,key:crypto.randomUUID()};
         const response = await fetch(endpoint+"?"+organizationQuery,{
           method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":retryRequest.current.key},body,
@@ -200,6 +201,10 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         <label>Supervisor directo actual <select name="supervisorId" disabled={supervisors === null} defaultValue="">
           <option value="">Todos</option>
           {supervisors?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select></label>
+        <label>Incidencias <select name="incidents" defaultValue="">
+          <option value="">Todas las tarjetas</option>
+          <option value="PENDING">Solo con incidencias pendientes</option>
         </select></label>
         {queueEnabled && <label><input type="checkbox" checked={queued} onChange={event => setQueued(event.currentTarget.checked)}/> Generar en cola</label>}
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>

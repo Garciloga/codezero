@@ -164,7 +164,7 @@ const result = await build({
   }],
 });
 const { GET, POST } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
-function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId, employeeNumber, rotationPlanId, supervisorId, teamId } = {}) {
+function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId, employeeNumber, rotationPlanId, supervisorId, teamId, incidents } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
   if (scope !== undefined) q.set("scope", scope);
@@ -178,6 +178,7 @@ function request({ org = "qa", employee = "self", format, from = "2026-11-01", s
   if (rotationPlanId !== undefined) q.set("rotationPlanId",rotationPlanId);
   if (supervisorId !== undefined) q.set("supervisorId",supervisorId);
   if (teamId !== undefined) q.set("teamId",teamId);
+  if (incidents !== undefined) q.set("incidents",incidents);
   return GET(new Request("https://example.test/api/v1/timecards/history/export?" + q));
 }
 
@@ -506,4 +507,11 @@ test("current supervisor and team filters use tenant-scoped SQL before the repor
   });
   assert.equal((await request({...filters,teamId:"bad"})).status,400);
   assert.equal((await request({...filters,role:"member"})).status,403);
+});
+
+test("pending incidents restrict the organization query before preview counting",async()=>{
+  const options={scope:"organization",role:"admin",status:"APPROVED",format:"preview"};
+  assert.equal((await request({...options,incidents:"PENDING"})).status,200);
+  assert.equal(globalThis.attendanceScopeArgs.p_pending_incidents,true);
+  assert.equal((await request({...options,incidents:"INVALID"})).status,400);
 });

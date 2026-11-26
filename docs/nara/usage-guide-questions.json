@@ -359,6 +359,10 @@
       "guide": "asistencia-del-equipo"
     },
     {
+      "question": "¿Cómo filtro las tarjetas con incidencias pendientes?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Cómo filtro el reporte de asistencia por empleado o rotación?",
       "guide": "asistencia-del-equipo"
     },
