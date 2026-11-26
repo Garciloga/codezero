@@ -1,0 +1,250 @@
+{
+  "catalogVersion": "2026-11-26-v2.1",
+  "status": "reconciliation_only",
+  "sourceFiles": [
+    "lib/feature-catalog.ts",
+    "lib/plan-capability-matrix.ts",
+    "lib/commercial/garciloga-360-plans.mjs",
+    "lib/commercial-catalog.ts",
+    "supabase/migrations/20261120110000_commercial_recompute_plan_entitlements.sql",
+    "app/api/commercial/entitlements/route.ts"
+  ],
+  "modules": [
+    {
+      "module": "organization",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "people.organization.view",
+      "review": "Membresía, cupo y permisos de organigrama; no grant global.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "time_tracking",
+      "classification": "exact_legacy_link",
+      "legacyKey": "time_tracking",
+      "featureId": "workforce.clockin.record",
+      "review": "Vínculo exacto confirmado; falta certificar límites v2.1 por asiento y acciones.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "time_off",
+      "classification": "legacy_key_review",
+      "legacyKey": "time_off",
+      "featureId": "workforce.timeoff.manage",
+      "review": "Clave anterior conocida; feature-catalog todavía planned; verificar rutas y RLS reales.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "documents",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "workforce.documents.manage",
+      "review": "Rutas documentos existen; catálogo funcional desactualizado, revisar privacidad y firmas.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "pocket",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "Es una experiencia móvil; respetar perfil Clásico/Pocket y permisos de módulos.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "advanced_policies",
+      "classification": "shared_gate_review",
+      "legacyKey": "time_tracking",
+      "featureId": "workforce.schedule.configure",
+      "review": "Comparte derecho antiguo con asistencia; separar privilegio de configuración avanzada.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "presence_shield",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "GPS/QR requiere gate propio, políticas y acceso por rol.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "signatures",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "Ruta de firmas existe; validar acceso y consumo externo.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "performance",
+      "classification": "legacy_key_review",
+      "legacyKey": "performance_reviews",
+      "featureId": "people.performance.review",
+      "review": "Reconciliar 90/180/360, ciclos y evaluadores externos; no heredar allowance antigua.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "people_analytics",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "intelligence.monthly.view",
+      "review": "Verificar alcance de equipo y datos sensibles.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "onboarding",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "people.onboarding.manage",
+      "review": "Verificar incorporación propia y gestión; offboarding separado.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "one_on_ones",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "people.oneonone.meet",
+      "review": "Privacidad de conversaciones y alcance jerárquico.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "academy",
+      "classification": "legacy_key_review",
+      "legacyKey": "academy",
+      "featureId": "academy.corporate.open",
+      "review": "No asumir que la clave cubre todo contenido, cursos y formación por puesto.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "prisma",
+      "classification": "shared_gate_review",
+      "legacyKey": "learning",
+      "featureId": "prisma.decisions.explore",
+      "review": "Learning antiguo no equivale a licencia especializada ni autorización empresarial.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "skills",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "skills.team.review",
+      "review": "Verificar evidencias, pasaporte y alcance de equipo.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "growth",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "growth.plan90.team",
+      "review": "Verificar movilidad, mentoría y consentimiento.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "business_intelligence",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "intelligence.talent_radar.view",
+      "review": "Derechos de inteligencia y aprobación empresarial independiente.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "succession",
+      "classification": "route_review",
+      "legacyKey": null,
+      "featureId": "intelligence.succession.view",
+      "review": "Permisos de continuidad y datos de personas.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "enterprise_support",
+      "classification": "contract_only",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "Soporte e integraciones por contrato, no grant genérico.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "inventory_office",
+      "classification": "separate_offer",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "Sin ruta inventory identificada en este árbol; verificar integración con main.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "inventory_business",
+      "classification": "separate_offer",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "Sin ruta inventory identificada en este árbol; validar sucursales y segregación.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "screening",
+      "classification": "separate_offer",
+      "legacyKey": "screening",
+      "featureId": null,
+      "review": "Clave antigua incluida en Core; nuevo precio por expediente. No tocar contrato anterior.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "nara_advanced",
+      "classification": "separate_offer",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "No equivale a Nara Conocimiento; delimitar alcance y consumo.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "talent",
+      "classification": "separate_offer",
+      "legacyKey": "talent",
+      "featureId": "talent.services.browse",
+      "review": "Servicio y catálogo independientes; no activar por plan general.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "harkat",
+      "classification": "separate_offer",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "Revisar si es exclusivamente herramienta interna, no conceder acceso comercial.",
+      "certified": false,
+      "grantEnabled": false
+    },
+    {
+      "module": "finance",
+      "classification": "separate_offer",
+      "legacyKey": null,
+      "featureId": null,
+      "review": "No conceder acceso de operador ni nómina; alcance por contrato.",
+      "certified": false,
+      "grantEnabled": false
+    }
+  ],
+  "knownRisk": "legacy plan recompute sets seat_limit=0; never reuse for v2.1",
+  "grantEnabled": false
+}
