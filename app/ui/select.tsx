@@ -4,7 +4,7 @@
  * MultiSelect with removable chips. On phones the list opens as a bottom sheet within thumb reach.
  */
 import { useEffect, useState, type Key, type ReactNode } from 'react';
-import { Select as AriaSelect, SelectValue, Button as AriaButton, Popover, Modal, ModalOverlay, ListBox, ListBoxItem, ComboBox as AriaComboBox, Input, Text } from 'react-aria-components';
+import { Select as AriaSelect, SelectValue, Button as AriaButton, Popover, ListBox, ListBoxItem, ComboBox as AriaComboBox, Input, Text } from 'react-aria-components';
 import { useLanguage } from '../components/localization/provider';
 import { FieldLabel, FieldMessages, type FieldBaseProps } from './fields';
 import { IconCheck, IconChevronDown, IconClose, IconSearch } from './icons';
@@ -23,11 +23,12 @@ export function useSheet(query = '(max-width: 640px)') {
   }, [query]);
   return sheet;
 }
-/** Dropdown on wide screens; on phones a bottom sheet over a dimmed page (scrim at 42%). */
+/** Dropdown on wide screens. On phones the same Popover (wired to its trigger) is only an invisible
+ *  anchor: react-aria keeps writing top/left on it, so the sheet itself is a fixed child at the bottom. */
 export function OverlayPanel({ sheet, children, className, placement = 'bottom start' }: { sheet: boolean; children: ReactNode; className?: string; placement?: 'bottom start' | 'bottom end' }) {
-  if (sheet) return <ModalOverlay isDismissable className="gui-scrim">
-    <Modal className={['gui-popover', 'gui-popover--sheet', className].filter(Boolean).join(' ')}><div className="gui-sheet-grab" aria-hidden="true" />{children}</Modal>
-  </ModalOverlay>;
+  if (sheet) return <Popover placement="bottom" offset={0} shouldFlip={false} className="gui-sheet-anchor">
+    <div className={['gui-popover', 'gui-popover--sheet', className].filter(Boolean).join(' ')}><div className="gui-sheet-grab" aria-hidden="true" />{children}</div>
+  </Popover>;
   return <Popover placement={placement} offset={6} className={['gui-popover', className].filter(Boolean).join(' ')}>{children}</Popover>;
 }
 

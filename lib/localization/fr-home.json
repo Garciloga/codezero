@@ -266,5 +266,12 @@
   "personas": "personnes",
   "1 actividad pendiente: acuerden prioridad y fecha.": "1 activité en attente : convenez de sa priorité et d’une date.",
   "{0} actividades pendientes: acuerden prioridad y fecha.": "{0} activités en attente : convenez des priorités et des dates.",
-  "actividades vencidas": "activités en retard"
+  "actividades vencidas": "activités en retard",
+  "Ocultar contraseña": "Masquer le mot de passe",
+  "Mostrar contraseña": "Afficher le mot de passe",
+  "Borrar búsqueda": "Effacer la recherche",
+  "El archivo supera el límite de": "Le fichier dépasse la limite de",
+  "Ese tipo de archivo no se acepta aquí.": "Ce type de fichier n’est pas accepté ici.",
+  "Arrastra o toca para subir": "Glissez ou touchez pour importer",
+  "Selecciona una opción": "Sélectionnez une option"
 }

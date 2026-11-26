@@ -43,6 +43,11 @@
   --gui-glass-line: rgba(15, 31, 26, .08);
   --gui-glass-line-dark: rgba(255, 254, 251, .08);
   --gui-glass-blur: blur(20px) saturate(140%);
+  --gui-ondark-surface: #FFFEFB;
+  --gui-ondark-surface-hover: #E9F1ED;
+  --gui-ondark-ink: #0F1F1A;
+  --gui-ondark-text: #E6EFEA;
+  --gui-glass-dark-solid: #0B2C24;
   --gui-scrim: rgba(15, 31, 26, .42);
   --gui-shadow-1: 0 1px 2px rgba(15, 31, 26, .06);
   --gui-shadow-2: 0 18px 36px -20px rgba(15, 31, 26, .35);
@@ -109,10 +114,10 @@ html[data-appearance="dark"] {
 .gui-btn--ghost:not(#\#):hover:not(:disabled) { background: var(--gui-primary-soft); color: var(--gui-primary); }
 .gui-btn--danger:not(#\#) { background: var(--gui-danger); color: #FFFEFB; }
 .gui-btn--danger:not(#\#):hover:not(:disabled) { background: color-mix(in srgb, var(--gui-danger) 86%, #000); color: #FFFEFB; }
-.gui-btn--on-dark:not(#\#) { background: #FFFEFB; color: #0F1F1A; }
-.gui-btn--on-dark:not(#\#):hover:not(:disabled) { background: #E9F1ED; color: #0F1F1A; }
-.gui-btn--on-dark-ghost:not(#\#) { background: transparent; color: #E6EFEA; border-color: rgba(230, 239, 234, .28); }
-.gui-btn--on-dark-ghost:not(#\#):hover:not(:disabled) { background: rgba(255, 254, 251, .08); color: #FFFEFB; }
+.gui-btn--on-dark:not(#\#) { background: var(--gui-ondark-surface); color: var(--gui-ondark-ink); }
+.gui-btn--on-dark:not(#\#):hover:not(:disabled) { background: var(--gui-ondark-surface-hover); color: var(--gui-ondark-ink); }
+.gui-btn--on-dark-ghost:not(#\#) { background: transparent; color: var(--gui-ondark-text); border-color: rgba(230, 239, 234, .28); }
+.gui-btn--on-dark-ghost:not(#\#):hover:not(:disabled) { background: rgba(255, 254, 251, .08); color: var(--gui-ondark-surface); }
 .gui-btn--sm:not(#\#) { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 9px; }
 .gui-btn--lg:not(#\#) { height: 52px; padding: 0 26px; font-size: 16px; border-radius: 12px; }
 .gui-btn--block:not(#\#) { width: 100%; }
@@ -165,8 +170,9 @@ html[data-appearance="dark"] {
 .gui-scrim { position: fixed; inset: 0; z-index: 100000; background: var(--gui-scrim); }
 .gui-scrim[data-entering] { animation: gui-fade var(--gui-base) var(--gui-ease); }
 @keyframes gui-fade { from { opacity: 0; } }
-.gui-popover--sheet { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100%; max-height: 78vh;  border-radius: 22px 22px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)); border-bottom: 0; box-shadow: 0 -24px 48px -24px rgba(15, 31, 26, .45); }
-.gui-popover--sheet[data-entering] { animation: gui-sheet var(--gui-base) var(--gui-ease); }
+.gui-popover--sheet { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100%; max-height: 78vh; max-height: 78dvh; z-index: 100000;  border-radius: 22px 22px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)); border-bottom: 0; box-shadow: 0 0 0 100vmax var(--gui-scrim), 0 -24px 48px -24px rgba(15, 31, 26, .45); overflow: auto; }
+.gui-sheet-anchor[data-entering] .gui-popover--sheet, .gui-popover--sheet[data-entering] { animation: gui-sheet var(--gui-base) var(--gui-ease); }
+.gui-sheet-anchor:not(#\#) { width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; overflow: visible; outline: none; }
 .gui-sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--gui-line); margin: 0 auto 12px; }
 @keyframes gui-pop { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes gui-sheet { from { transform: translateY(24px); opacity: .6; } }
@@ -192,6 +198,13 @@ html[data-appearance="dark"] {
 .gui-segment[data-placeholder] { color: var(--gui-placeholder); }
 .gui-segment[data-type="literal"] { padding: 0; color: var(--gui-muted); white-space: pre; }
 .gui-segment[data-focused] { background: var(--gui-primary); color: var(--gui-on-primary); }
+.gui-listbox:not(#\#) { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
+.gui-popover--sheet .gui-listbox:not(#\#) { max-height: none; }
+.gui-popover--sheet .gui-calendar:not(#\#) { width: 100%; padding: 4px 2px; }
+.gui-popover--sheet .gui-calendar table { width: 100%; }
+.gui-popover .gui-dialog:not(#\#) { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; max-width: none; outline: none; }
+.gui-option:not(#\#), .gui-cell:not(#\#) { outline: none; }
+.gui-option[data-focus-visible]:not(#\#), .gui-cell[data-focus-visible]:not(#\#) { box-shadow: inset 0 0 0 2px var(--gui-focus); }
 .gui-dialog { outline: none; }
 .gui-dateinput--part { flex: 0 0 auto; }
 .gui-range-dash { color: var(--gui-muted); }
@@ -267,7 +280,7 @@ html[data-appearance="dark"] {
 }
 @media (prefers-reduced-transparency: reduce) {
   .gui-glass { background: var(--gui-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .gui-glass--dark { background: #0B2C24; }
+  .gui-glass--dark { background: var(--gui-glass-dark-solid); }
 }
 .gui-bar { display: flex; align-items: center; gap: 16px; box-sizing: border-box; min-height: 64px; padding: 0 24px; font-family: var(--gui-font); color: var(--gui-ink); }
 .gui-bar--sticky { position: sticky; top: 0; z-index: 40; }
