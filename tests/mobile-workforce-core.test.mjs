@@ -23,7 +23,7 @@ test('Pocket preserves the real tenant-scoped clock and guards leave access',()=
  const hub=read('app/mobile/mobile-workday.tsx');
  assert.match(clock,/p_entitlement:'time_tracking'/);
  assert.match(clock,/\.rpc\('tt_my_context'/);
- assert.match(clock,/return <Checada organizationId=\{organizationId\} compact/);
+ assert.match(clock,/return <Checada organizationId=\{organizationId\} employeeId=\{employeeId\} compact/);
  assert.match(clock,/return <FreeHomeClock key=\{free\.id\}/);
  assert.match(clock,/showUnavailable=false/);
  assert.match(clock,/data-jornada-unavailable/);
