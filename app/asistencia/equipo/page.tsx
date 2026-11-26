@@ -19,7 +19,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   if (!ctx || !ctx.isManager || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org } = ctx;
   const admin=createAdminSupabase();
-  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments,rotationPlans,teams,supervisors]=await Promise.all([
+  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments,rotationPlans,teams,supervisors,dailyMetrics]=await Promise.all([
     admin.rpc("tt_overtime_inbox",{t:org,a:ctx.userId,max_rows:150}),
     loadOvertimeMetrics({admin,org,isAdmin:ctx.isAdmin,userId:ctx.userId},ctx.timeZone).catch(()=>null),
     ctx.isAdmin ? supabase.from("tt_branches").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
@@ -28,6 +28,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     ctx.isAdmin ? supabase.from("organization_teams").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
     ctx.isAdmin ? supabase.from("organization_memberships").select("id:user_id,name:display_name",{count:"exact"})
       .eq("organization_id",org).eq("active",true).in("role",["owner","admin","manager","supervisor"]).order("display_name").order("user_id") : null,
+    ctx.isAdmin ? admin.rpc("tt_dashboard_daily_metrics",{p_organization:org,p_actor:ctx.userId}).maybeSingle() : null,
   ]);
   const [{ data: employees, count: employeeCount, error: employeeError }, { data: open, count: openCount, error: openError }, { data: exceptions, count: exceptionCount, error: exceptionError }, { data: corrections, count: correctionCount, error: correctionError }, { data: periods }, { data: openShifts, count: shiftCount, error: shiftError }, { data: tickets }, breaks, provisional] = await Promise.all([
     supabase.from("tt_employees").select("id,user_id,display_name,employee_number", { count: "exact" }).eq("organization_id", org).eq("active", true).order("display_name").order("id"),
@@ -63,6 +64,9 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const totals = new Map<string, { worked: number; ot: number }>();
   for (const c of periodCards ?? []) { const t = totals.get(c.employee_id) ?? { worked: 0, ot: 0 }; t.worked += c.worked_minutes; t.ot += c.overtime_minutes; totals.set(c.employee_id, t); }
   const sign = new Map((signoffs ?? []).map(x => [x.employee_id, x.status]));
+  const daily = dailyMetrics?.error ? null : dailyMetrics?.data as {
+    local_day: string; time_zone: string; late_people: number; absence_coverage_people: number;
+  } | null | undefined;
   return (
     <main className={s.page}>
       <section className={s.hero}>
@@ -83,8 +87,11 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
             ["Anomalías pendientes",exceptionError ? null : exceptionCount],
             ["Correcciones pendientes",correctionError ? null : correctionCount],
             ["Turnos por cubrir",shiftError ? null : shiftCount],
+            ["Personas con retardo hoy",daily?.late_people],
+            ["Personas con ausencia registrada para cobertura hoy",daily?.absence_coverage_people],
           ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
         </dl>
+        {daily && <p className={s.muted}>Indicadores de hoy · {daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia.</p>}
       </section>}
 
       {ctx.isAdmin && <AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
