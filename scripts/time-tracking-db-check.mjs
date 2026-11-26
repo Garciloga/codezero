@@ -428,6 +428,23 @@ const [foreignTotal]=(await db.query(overviewSql,[...dailyArgs,branchA,dailyDept
 assert.ok(Object.values(foreignTotal).every(value=>value===0));
 await db.exec('commit;');
 
+const exitCoverageSql=`select shifts_with_entry_and_exit::integer,shifts_ended_without_exit::integer
+ from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;
+const [{id:otherOvernightSession}]=(await db.query(`insert into public.tt_work_sessions
+ (organization_id,employee_id,scheduled_shift_id,state) values($1,$2,$3,'COMPLETED') returning id`,[orgA,eA,overnightShift])).rows;
+const exitPunchSql=`insert into public.tt_time_punches_raw(organization_id,employee_id,work_session_id,client_punch_id,punch_type,
+ recorded_at_utc,timezone_offset_minutes,iana_timezone,payload_sha256,verdict)
+ values($1,$2,$3,$4,'CLOCK_OUT',$5,-240,'America/New_York',$6,'ACCEPTED')`;
+await db.query(exitPunchSql,[orgA,eA,otherOvernightSession,'coverage-other-exit','2026-11-01T06:00Z',hash]);
+await db.query(exitPunchSql,[orgA,eA,overnightSession,'coverage-early-exit','2026-11-01T01:59Z',hash]);
+assert.deepEqual((await db.query(exitCoverageSql,dailyScopeArgs)).rows,[
+ {shifts_with_entry_and_exit:0,shifts_ended_without_exit:1},
+]);
+await db.query(exitPunchSql,[orgA,eA,overnightSession,'coverage-linked-exit','2026-11-01T06:00Z',hash]);
+assert.deepEqual((await db.query(exitCoverageSql,dailyScopeArgs)).rows,[
+ {shifts_with_entry_and_exit:1,shifts_ended_without_exit:0},
+]);
+
 // Restore a synthetic database copy and verify the independently retained archive objects.
 const {verifyAttendanceArchive}=await import('../lib/time-tracking/attendance-archive.mjs');
 const dump=await db.dumpDataDir('gzip');

@@ -24,7 +24,8 @@ returns table(
   active_people bigint,open_sessions bigint,people_on_break bigint,pending_provisional bigint,
   pending_exceptions bigint,pending_corrections bigint,open_shifts bigint,
   shifts_started_today bigint,shifts_with_entry_today bigint,shifts_without_entry_today bigint,shifts_upcoming_today bigint,
-  shifts_in_progress_without_entry bigint,shifts_ended_without_entry bigint
+  shifts_in_progress_without_entry bigint,shifts_ended_without_entry bigint,
+  shifts_with_entry_and_exit bigint,shifts_ended_without_exit bigint
 )
 language plpgsql stable security invoker set search_path = '' as $$
 declare
@@ -69,16 +70,26 @@ begin
       ))
   ), day_shifts as (
     select scheduled.start_utc <= p_at as started, scheduled.end_utc <= p_at as ended,
-      scheduled.start_utc <= p_at and exists (
-        select 1 from public.tt_work_sessions session
+      scheduled.start_utc <= p_at and coalesce(marks.has_entry,false) as has_entry,
+      scheduled.start_utc <= p_at and coalesce(marks.has_entry_and_exit,false) as has_entry_and_exit
+    from public.tt_shifts_scheduled scheduled
+    left join lateral (
+      select bool_or(entry_at is not null) as has_entry,
+        bool_or(exit_at > entry_at) as has_entry_and_exit
+      from (
+        select min(punch.recorded_at_utc) filter (where punch.punch_type = 'CLOCK_IN') as entry_at,
+          max(punch.recorded_at_utc) filter (where punch.punch_type = 'CLOCK_OUT') as exit_at
+        from public.tt_work_sessions session
         join public.tt_time_punches_raw punch
           on punch.organization_id = session.organization_id and punch.work_session_id = session.id
           and punch.employee_id = session.employee_id
         where session.organization_id = scheduled.organization_id and session.scheduled_shift_id = scheduled.id
-          and session.employee_id = scheduled.employee_id and punch.punch_type = 'CLOCK_IN'
+          and session.employee_id = scheduled.employee_id
+          and punch.punch_type in ('CLOCK_IN','CLOCK_OUT')
           and punch.verdict = 'ACCEPTED' and punch.recorded_at_utc <= p_at
-      ) as has_entry
-    from public.tt_shifts_scheduled scheduled
+        group by session.id
+      ) session_marks
+    ) marks on scheduled.start_utc <= p_at
     where scheduled.organization_id = p_organization
       and scheduled.status in ('SCHEDULED','COVERED','OPEN_FOR_COVERAGE')
       -- A scheduled shift is at most 24 hours. Bound the indexed start search but include overnight overlap.
@@ -91,7 +102,9 @@ begin
       count(*) filter (where started and not has_entry) as without_entry,
       count(*) filter (where not started) as upcoming,
       count(*) filter (where started and not ended and not has_entry) as in_progress_without_entry,
-      count(*) filter (where ended and not has_entry) as ended_without_entry
+      count(*) filter (where ended and not has_entry) as ended_without_entry,
+      count(*) filter (where has_entry_and_exit) as with_entry_and_exit,
+      count(*) filter (where ended and has_entry and not has_entry_and_exit) as ended_without_exit
     from day_shifts
   )
   select v_day,v_zone,
@@ -130,7 +143,8 @@ begin
            and scheduled.employee_id in (select id from cohort)
        ))),
     coverage_counts.started,coverage_counts.with_entry,coverage_counts.without_entry,coverage_counts.upcoming,
-    coverage_counts.in_progress_without_entry,coverage_counts.ended_without_entry
+    coverage_counts.in_progress_without_entry,coverage_counts.ended_without_entry,
+    coverage_counts.with_entry_and_exit,coverage_counts.ended_without_exit
   from (
     select count(*) as open_count,count(*) filter (where session.state in ('ON_BREAK','ON_MEAL')) as break_count
     from public.tt_work_sessions session

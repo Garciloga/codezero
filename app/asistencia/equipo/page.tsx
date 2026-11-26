@@ -76,6 +76,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     pending_exceptions: number; pending_corrections: number; open_shifts: number;
     shifts_started_today: number; shifts_with_entry_today: number; shifts_without_entry_today: number; shifts_upcoming_today: number;
     shifts_in_progress_without_entry: number; shifts_ended_without_entry: number;
+    shifts_with_entry_and_exit: number; shifts_ended_without_exit: number;
   } | null | undefined;
   const allowUnfilteredFallback = validDailyFilters && Object.values(dailyFilters).every(value => value === null);
   const total = (filtered: number | undefined, unfiltered: number | null | undefined) =>
@@ -126,10 +127,12 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
             ["Iniciados con entrada registrada",daily?.shifts_with_entry_today],
             ["En curso sin entrada vinculada",daily?.shifts_in_progress_without_entry],
             ["Terminados sin entrada vinculada",daily?.shifts_ended_without_entry],
+            ["Turnos con entrada y salida registradas",daily?.shifts_with_entry_and_exit],
+            ["Terminados con entrada y sin salida vinculada",daily?.shifts_ended_without_exit],
             ["Turnos por iniciar",daily?.shifts_upcoming_today],
           ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
         </dl>
-        <p className={s.muted}>Una entrada vinculada requiere una marcación aceptada para ese turno. La falta de una entrada vinculada por sí sola no confirma una ausencia.</p>
+        <p className={s.muted}>Las entradas y salidas deben estar aceptadas y vinculadas a la misma sesión del turno. La falta de una entrada vinculada por sí sola no confirma una ausencia.</p>
         {daily && <p className={s.muted}>{daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia.</p>}
       </section>}
 
