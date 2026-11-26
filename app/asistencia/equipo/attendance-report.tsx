@@ -39,12 +39,14 @@ function saveFile(blob: Blob, filename: string) {
 }
 
 type Option = { id: string; name: string };
-export function AttendanceReport({ organizationId, branches, departments, rotationPlans, queueEnabled }: {
+export function AttendanceReport({ organizationId, branches, departments, rotationPlans, teams, supervisors, queueEnabled }: {
   organizationId: string;
   queueEnabled: boolean;
   branches: Option[] | null;
   departments: Option[] | null;
   rotationPlans: Option[] | null;
+  teams: Option[] | null;
+  supervisors: Option[] | null;
 }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pending, setPending] = useState(false);
@@ -105,7 +107,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
     const format = submitter instanceof HTMLButtonElement ? submitter.value : "preview";
     const fields = new FormData(event.currentTarget);
     const params = new URLSearchParams({ organizationId, scope: "organization", format });
-    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId", "employeeNumber", "rotationPlanId"]) params.set(field, String(fields.get(field) ?? ""));
+    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId", "employeeNumber", "rotationPlanId", "teamId", "supervisorId"]) params.set(field, String(fields.get(field) ?? ""));
     setPending(true);
     setError("");
     setNotice("");
@@ -115,7 +117,8 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         const body = JSON.stringify({from:params.get("desde"),to:params.get("hasta"),format,
           status:params.get("status") || null,branchId:params.get("branchId") || null,
           departmentId:params.get("departmentId") || null,verifiedBranchId:params.get("verifiedBranchId") || null,
-          employeeNumber:params.get("employeeNumber") || null,rotationPlanId:params.get("rotationPlanId") || null});
+          employeeNumber:params.get("employeeNumber") || null,rotationPlanId:params.get("rotationPlanId") || null,
+          teamId:params.get("teamId") || null,supervisorId:params.get("supervisorId") || null});
         if (retryRequest.current?.body !== body) retryRequest.current = {body,key:crypto.randomUUID()};
         const response = await fetch(endpoint+"?"+organizationQuery,{
           method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":retryRequest.current.key},body,
@@ -159,7 +162,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
     <h2 id="reporte-tarjetas">Reporte de tarjetas de asistencia</h2>
     <p>Consulta los horarios efectivos y minutos calculados de la empresa. Selecciona un periodo de hasta 62 días.</p>
     <p className={s.muted}>La sucursal se toma del turno programado. El departamento corresponde a la asignación actual.</p>
-    {(branches === null || departments === null || rotationPlans === null) && <p role="alert">Hay filtros de organización que no se pudieron cargar.</p>}
+    {(branches === null || departments === null || rotationPlans === null || teams === null || supervisors === null) && <p role="alert">Hay filtros de organización que no se pudieron cargar.</p>}
     <form method="get" action={endpoint} onSubmit={submit} onChange={() => { setPreview(null); setError(""); setNotice(""); }}>
       <fieldset disabled={pending || historyBusy} className={s.row + " " + s.reportFilters}>
         <input type="hidden" name="organizationId" value={organizationId}/>
@@ -189,6 +192,14 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         <label>Departamento actual <select name="departmentId" disabled={departments === null} defaultValue="">
           <option value="">Todos</option>
           {departments?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select></label>
+        <label>Equipo actual <select name="teamId" disabled={teams === null} defaultValue="">
+          <option value="">Todos</option>
+          {teams?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select></label>
+        <label>Supervisor directo actual <select name="supervisorId" disabled={supervisors === null} defaultValue="">
+          <option value="">Todos</option>
+          {supervisors?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
         </select></label>
         {queueEnabled && <label><input type="checkbox" checked={queued} onChange={event => setQueued(event.currentTarget.checked)}/> Generar en cola</label>}
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>

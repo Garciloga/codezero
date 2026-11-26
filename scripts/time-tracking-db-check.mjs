@@ -185,6 +185,12 @@ await db.exec(`alter table public.ops_jobs add column attempts integer default 1
 const opsSql=fs.readFileSync(new URL('../supabase/migrations/20261022120000_integrations_notifications.sql',import.meta.url),'utf8');
 await db.exec(opsSql.slice(opsSql.indexOf('create function public.ops_finish('),opsSql.indexOf('create function public.ops_staff_allowed(')));
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261124090000_tt_rotation_plans.sql',import.meta.url),'utf8'));
+await db.exec(`alter table public.organization_memberships add column reports_to uuid;
+ create table public.organization_team_members(organization_id uuid,team_id uuid,user_id uuid,primary key(organization_id,team_id,user_id));
+ grant select on public.organization_memberships,public.organization_team_members to service_role;`);
+const teamA=U(),teamB=U();
+await db.query('update public.organization_memberships set reports_to=$3 where organization_id=$1 and user_id=$2',[orgA,empA,supA]);
+await db.query('insert into public.organization_team_members values($1,$2,$3),($4,$5,$6)',[orgA,teamA,empA,orgB,teamB,adminB]);
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261126103000_attendance_report_snapshots.sql',import.meta.url),'utf8'));
 const [{id:rotationA}]=(await db.query(`insert into public.tt_rotation_plans(organization_id,name,anchor_date,patterns)
  values($1,'Rotación sintética','2026-11-01','[{}]') returning id`,[orgA])).rows;
@@ -220,6 +226,23 @@ for(const [employeeNumber,rotationPlanId,expected] of [
  const selected=(await db.query(snapshotQuery,[scopedJob])).rows;
  assert.deepEqual(selected.map(row=>row.row_data.workDate),expected ? ['2026-11-11'] : []);
 }
+const assignmentSql=`select work_date_local::text as date from public.tt_report_assignment_scope($1,$2,$3,$4,$5,$6) order by date`;
+const assignmentArgs=[orgA,payload.from,payload.to,supA,teamA,branchA];
+const assignmentRows=[{date:'2026-11-04'},{date:'2026-11-11'}];
+await fails(as(adminA,assignmentSql,assignmentArgs),/permission denied/);
+assert.deepEqual((await db.query(assignmentSql,assignmentArgs)).rows,assignmentRows);
+assert.deepEqual((await db.query(assignmentSql,[orgA,payload.from,payload.to,adminB,teamA,branchA])).rows,[]);
+assert.deepEqual((await db.query(assignmentSql,[orgA,payload.from,payload.to,supA,teamB,branchA])).rows,[]);
+const assignmentJob=U();
+await db.query(`insert into public.ops_jobs values($1,'attendance.report','running',$2,now()+interval '4 minutes',$3,$4)`,
+ [assignmentJob,lease,{...payload,supervisorId:supA,teamId:teamA},adminA]);
+await db.exec('begin; set local role service_role;');
+assert.equal((await db.query(capture,[assignmentJob,lease])).rows[0].count,2);
+await db.exec('commit;');
+await db.query('update public.organization_memberships set active=false where organization_id=$1 and user_id=$2',[orgA,supA]);
+assert.deepEqual((await db.query(assignmentSql,assignmentArgs)).rows,[]);
+assert.equal((await db.query(capture,[assignmentJob,lease])).rows[0].count,2);
+await db.query('update public.organization_memberships set active=true where organization_id=$1 and user_id=$2',[orgA,supA]);
 assert.equal(snapshot[0].row_data.employeeName,'Ana');
 assert.equal(snapshot[0].row_data.verifiedBranch,'Matriz');
 assert.equal(snapshot[0].row_data.entryTimezone,'America/Mexico_City');

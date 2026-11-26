@@ -17,6 +17,50 @@ revoke all on public.tt_report_snapshots, public.tt_report_snapshot_rows from pu
 grant select, insert on public.tt_report_snapshots, public.tt_report_snapshot_rows to service_role;
 grant update (row_count) on public.tt_report_snapshots to service_role;
 
+-- One service-only source for the same assignment filters in direct and queued reports.
+create function public.tt_report_assignment_scope(
+  p_organization uuid,p_from date,p_to date,p_supervisor uuid,p_team uuid,p_verified_branch uuid
+)
+returns setof public.tt_calculated_timecards
+language sql stable security invoker
+as $$
+  select card.*
+  from (
+    select c.* from public.tt_calculated_timecards c
+    where p_verified_branch is null and c.organization_id = p_organization
+      and c.work_date_local between p_from and p_to
+    union all
+    select c.* from public.tt_report_verified_branch(p_organization,p_verified_branch,p_from,p_to) c
+    where p_verified_branch is not null
+  ) card
+  where p_to - p_from between 0 and 61
+    and (
+      (p_supervisor is null and p_team is null)
+      or exists (
+        select 1
+        from public.tt_employees employee
+        join public.organization_memberships member
+          on member.organization_id = employee.organization_id and member.user_id = employee.user_id and member.active
+        where employee.organization_id = card.organization_id and employee.id = card.employee_id
+          and (p_supervisor is null or (
+            member.reports_to = p_supervisor and exists (
+              select 1 from public.organization_memberships supervisor
+              where supervisor.organization_id = member.organization_id and supervisor.user_id = p_supervisor
+                and supervisor.active and supervisor.role in ('owner','admin','manager','supervisor')
+            )
+          ))
+          and (p_team is null or exists (
+            select 1 from public.organization_team_members team_member
+            where team_member.organization_id = member.organization_id and team_member.user_id = member.user_id
+              and team_member.team_id = p_team
+          ))
+      )
+    )
+$$;
+
+revoke all on function public.tt_report_assignment_scope(uuid,date,date,uuid,uuid,uuid) from public,anon,authenticated;
+grant execute on function public.tt_report_assignment_scope(uuid,date,date,uuid,uuid,uuid) to service_role;
+
 create function public.tt_capture_report_snapshot(p_job uuid, p_lease uuid)
 returns integer language plpgsql security invoker set search_path = '' as $$
 declare
@@ -30,6 +74,8 @@ declare
   v_verified_branch uuid;
   v_employee_number text;
   v_rotation_plan uuid;
+  v_supervisor uuid;
+  v_team uuid;
   v_count integer;
 begin
   -- Serialize attempts for the same job. The queue gives a new lease when a retry is claimed.
@@ -48,6 +94,8 @@ begin
   v_verified_branch := nullif(v_job.payload->>'verifiedBranchId','')::uuid;
   v_employee_number := nullif(v_job.payload->>'employeeNumber','');
   v_rotation_plan := nullif(v_job.payload->>'rotationPlanId','')::uuid;
+  v_supervisor := nullif(v_job.payload->>'supervisorId','')::uuid;
+  v_team := nullif(v_job.payload->>'teamId','')::uuid;
   if v_org is null or v_from is null or v_to is null or v_to - v_from not between 0 and 61
      or (v_employee_number is not null and v_employee_number !~ '^[A-Za-z0-9_.-]{1,40}$')
      or (v_status is not null and v_status not in ('CALCULATED','NEEDS_REVIEW','APPROVED'))
@@ -64,11 +112,7 @@ begin
   insert into public.tt_report_snapshots(job_id,organization_id) values (p_job,v_org);
   -- One statement reads the entire source selection under a single MVCC snapshot.
   with candidates as (
-    select c.* from public.tt_calculated_timecards c
-    where v_verified_branch is null and c.organization_id = v_org and c.work_date_local between v_from and v_to
-    union all
-    select c.* from public.tt_report_verified_branch(v_org,v_verified_branch,v_from,v_to) c
-    where v_verified_branch is not null
+    select * from public.tt_report_assignment_scope(v_org,v_from,v_to,v_supervisor,v_team,v_verified_branch)
   ), selected as materialized (
     select c.id,c.organization_id,c.employee_id,c.work_session_id,c.work_date_local,c.effective_start_utc,
       c.effective_end_utc,c.worked_minutes,c.regular_minutes,c.overtime_minutes,c.status,

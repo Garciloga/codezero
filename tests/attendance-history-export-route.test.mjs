@@ -34,6 +34,12 @@ const result = await build({
               ? {org,userId:"fixture-admin",isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{rpc(name,args,options){
                   if(name==="ops_enqueue"){globalThis.attendanceEnqueue=args;return {data:"10000000-0000-4000-8000-000000000001"};}
                   return {select:columns=>{
+                    if(name==="tt_report_assignment_scope"){
+                      globalThis.attendanceScopeArgs=args;
+                      return this.from("tt_calculated_timecards").select(columns,options)
+                        .eq("organization_id",args.p_organization).gte("work_date_local",args.p_from).lte("work_date_local",args.p_to)
+                        .eq("fixture_verified_branch",args.p_verified_branch);
+                    }
                     if(name!=="tt_report_verified_branch"||args.p_organization!==org||args.p_branch!=="10000000-0000-4000-8000-000000000003")throw Error("unexpected filter");
                     return this.from("tt_calculated_timecards").select(columns,options)
                       .eq("organization_id",args.p_organization).gte("work_date_local",args.p_from).lte("work_date_local",args.p_to)
@@ -158,7 +164,7 @@ const result = await build({
   }],
 });
 const { GET, POST } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
-function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId, employeeNumber, rotationPlanId } = {}) {
+function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence, verifiedBranchId, employeeNumber, rotationPlanId, supervisorId, teamId } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
   if (scope !== undefined) q.set("scope", scope);
@@ -170,6 +176,8 @@ function request({ org = "qa", employee = "self", format, from = "2026-11-01", s
   if (presence !== undefined) q.set("fixturePresence", presence);
   if (employeeNumber !== undefined) q.set("employeeNumber",employeeNumber);
   if (rotationPlanId !== undefined) q.set("rotationPlanId",rotationPlanId);
+  if (supervisorId !== undefined) q.set("supervisorId",supervisorId);
+  if (teamId !== undefined) q.set("teamId",teamId);
   return GET(new Request("https://example.test/api/v1/timecards/history/export?" + q));
 }
 
@@ -372,7 +380,7 @@ test("queued requests require admin and scope both enqueue and status to the req
   const request=(admin,body)=>new Request(url+(admin?"&fixtureRole=admin":""),{
     method:"POST",headers:{"Idempotency-Key":reportId},body:JSON.stringify(body),
   });
-  const body={from:"2026-11-01",to:"2026-11-30",format:"xlsx",organizationId:"untrusted",employeeNumber:"0001",rotationPlanId:reportId};
+  const body={from:"2026-11-01",to:"2026-11-30",format:"xlsx",organizationId:"untrusted",employeeNumber:"0001",rotationPlanId:reportId,supervisorId:reportId,teamId:reportId};
   assert.equal((await POST(request(true,body))).status,503);
   process.env[key]="1";
   assert.equal((await POST(request(false,body))).status,403);
@@ -382,6 +390,8 @@ test("queued requests require admin and scope both enqueue and status to the req
   assert.equal(enqueue.p_payload.organizationId,"qa");
   assert.equal(enqueue.p_payload.employeeNumber,"0001");
   assert.equal(enqueue.p_payload.rotationPlanId,reportId);
+  assert.equal(enqueue.p_payload.supervisorId,reportId);
+  assert.equal(enqueue.p_payload.teamId,reportId);
   assert.equal((await POST(request(true,{...body,employeeNumber:1}))).status,400);
   assert.equal(enqueue.p_actor,"fixture-admin");
   assert.equal((await POST(request(true,body))).status,202);
@@ -480,4 +490,20 @@ test("organization scope filters by the exact employee number and scheduled rota
   assert.equal((await request({...filters,employeeNumber:"*",format:"preview"})).status,400);
   assert.equal((await request({...filters,rotationPlanId:"bad",format:"preview"})).status,400);
   assert.equal((await (await request({...filters,rotationPlanId:"10000000-0000-4000-8000-000000000005",format:"preview"})).json()).total,0);
+});
+
+test("current supervisor and team filters use tenant-scoped SQL before the report count",async()=>{
+  const supervisorId="10000000-0000-4000-8000-000000000004";
+  const teamId="10000000-0000-4000-8000-000000000005";
+  const verifiedBranchId="10000000-0000-4000-8000-000000000003";
+  const filters={scope:"organization",role:"admin",status:"APPROVED",format:"preview",supervisorId,teamId,verifiedBranchId,presence:"verified"};
+  const response=await request(filters);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).total,1);
+  assert.deepEqual(globalThis.attendanceScopeArgs,{
+    p_organization:"qa",p_from:"2026-11-01",p_to:"2026-11-30",
+    p_supervisor:supervisorId,p_team:teamId,p_verified_branch:verifiedBranchId,
+  });
+  assert.equal((await request({...filters,teamId:"bad"})).status,400);
+  assert.equal((await request({...filters,role:"member"})).status,403);
 });

@@ -19,12 +19,15 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   if (!ctx || !ctx.isManager || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org } = ctx;
   const admin=createAdminSupabase();
-  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments,rotationPlans]=await Promise.all([
+  const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments,rotationPlans,teams,supervisors]=await Promise.all([
     admin.rpc("tt_overtime_inbox",{t:org,a:ctx.userId,max_rows:150}),
     loadOvertimeMetrics({admin,org,isAdmin:ctx.isAdmin,userId:ctx.userId},ctx.timeZone).catch(()=>null),
     ctx.isAdmin ? supabase.from("tt_branches").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
     ctx.isAdmin ? supabase.from("tt_departments").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
     ctx.isAdmin ? supabase.from("tt_rotation_plans").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
+    ctx.isAdmin ? supabase.from("organization_teams").select("id,name",{count:"exact"}).eq("organization_id",org).order("name").order("id") : null,
+    ctx.isAdmin ? supabase.from("organization_memberships").select("id:user_id,name:display_name",{count:"exact"})
+      .eq("organization_id",org).eq("active",true).in("role",["owner","admin","manager","supervisor"]).order("display_name").order("user_id") : null,
   ]);
   const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
     supabase.from("tt_employees").select("id,user_id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
@@ -62,7 +65,9 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
       {ctx.isAdmin && <AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
         branches={branches && !branches.error && branches.count === branches.data?.length ? branches.data : null}
         departments={departments && !departments.error && departments.count === departments.data?.length ? departments.data : null}
-        rotationPlans={rotationPlans && !rotationPlans.error && rotationPlans.count === rotationPlans.data?.length ? rotationPlans.data : null}/>}
+        rotationPlans={rotationPlans && !rotationPlans.error && rotationPlans.count === rotationPlans.data?.length ? rotationPlans.data : null}
+        teams={teams && !teams.error && teams.count === teams.data?.length ? teams.data : null}
+        supervisors={supervisors && !supervisors.error && supervisors.count === supervisors.data?.length ? supervisors.data : null}/>}
 
       {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
         <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}
