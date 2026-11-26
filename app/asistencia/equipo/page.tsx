@@ -72,6 +72,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const sign = new Map((signoffs ?? []).map(x => [x.employee_id, x.status]));
   const daily = dailyMetrics?.error ? null : dailyMetrics?.data as {
     local_day: string; time_zone: string; late_people: number; absence_coverage_people: number; verified_entry_people: number;
+    verified_entries_by_branch: {id:string;name:string;people:number}[];
     active_people: number; open_sessions: number; people_on_break: number; pending_provisional: number;
     pending_exceptions: number; pending_corrections: number; open_shifts: number;
     shifts_started_today: number; shifts_with_entry_today: number; shifts_without_entry_today: number; shifts_upcoming_today: number;
@@ -121,6 +122,16 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
           <div><dt>Personas con retardo hoy</dt><dd>{daily?.late_people ?? "No disponible"}</dd></div>
           <div><dt>Personas con ausencia registrada para cobertura hoy</dt><dd>{daily?.absence_coverage_people ?? "No disponible"}</dd></div>
         </dl>
+        <h3>Entradas verificadas por sucursal</h3>
+        {daily?.verified_entries_by_branch === undefined ? <p className={s.muted}>No disponible.</p> :
+          daily.verified_entries_by_branch.length === 0 ? <p className={s.muted}>No hay entradas verificadas para este alcance.</p> :
+          <>
+            <p className={s.muted}>Se usa la sucursal de la evidencia. Una persona puede aparecer en varias sucursales.</p>
+            <div className={s.tableWrap}><table className={s.table} aria-label="Entradas verificadas por sucursal">
+              <thead><tr><th scope="col">Sucursal verificada</th><th scope="col">Personas</th></tr></thead>
+              <tbody>{daily.verified_entries_by_branch.map(branch => <tr key={branch.id}><th scope="row">{branch.name}</th><td>{branch.people}</td></tr>)}</tbody>
+            </table></div>
+          </>}
         <h3>Cobertura de turnos de hoy</h3>
         <dl className={s.metrics}>
           {([

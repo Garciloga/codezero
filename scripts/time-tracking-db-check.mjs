@@ -455,6 +455,26 @@ for (const [day,people] of [['04',1],['06',0],['07',0],['08',0],['09',0],['10',0
 assert.equal((await db.query(verifiedPeopleSql,[orgA,adminA,'2026-11-11T18:00Z',branchA,dailyDept,teamB,supA])).rows[0].people,0);
 await db.exec('commit;');
 
+const [{id:otherVerifiedBranch}]=(await db.query(`insert into public.tt_branches(organization_id,code,name,timezone,currency)
+ values($1,'CAMPO','Campo','America/New_York','MXN') returning id`,[orgA])).rows;
+const [{id:otherVerifiedSession}]=(await db.query(`insert into public.tt_work_sessions(organization_id,employee_id,state)
+ values($1,$2,'COMPLETED') returning id`,[orgA,eA])).rows;
+await db.query(`insert into public.tt_time_punches_raw(organization_id,employee_id,work_session_id,client_punch_id,punch_type,
+ recorded_at_utc,timezone_offset_minutes,iana_timezone,payload_sha256,verdict,source)
+ values($1,$2,$3,'second-verified-branch','CLOCK_IN','2026-11-11T16:00Z',-300,'America/New_York',$4,'ACCEPTED','DEVICE')`,
+ [orgA,eA,otherVerifiedSession,hash]);
+await db.query(proofSql,[orgA,otherVerifiedBranch,eA,'second-verified-branch','VERIFIED','2026-11-11T16:00Z',adminA]);
+const verifiedBranchesSql=`select verified_entry_people::integer as people,verified_entries_by_branch as branches
+ from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;
+await db.exec('begin; set local role service_role;');
+assert.deepEqual((await db.query(verifiedBranchesSql,[orgA,adminA,'2026-11-11T18:00Z',branchA,dailyDept,teamA,supA])).rows,[
+ {people:1,branches:[{id:otherVerifiedBranch,name:'Campo',people:1},{id:branchA,name:'Matriz',people:1}]},
+]);
+assert.deepEqual((await db.query(verifiedBranchesSql,[orgA,adminA,'2026-11-11T18:00Z',branchA,dailyDept,teamB,supA])).rows,[
+ {people:0,branches:[]},
+]);
+await db.exec('commit;');
+
 // Restore a synthetic database copy and verify the independently retained archive objects.
 const {verifyAttendanceArchive}=await import('../lib/time-tracking/attendance-archive.mjs');
 const dump=await db.dumpDataDir('gzip');
