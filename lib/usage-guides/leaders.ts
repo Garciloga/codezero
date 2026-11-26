@@ -44,7 +44,7 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Cómo resuelvo una anomalía de asistencia?',a:'En la lista de anomalías pendientes selecciona las que corresponda y resuélvelas con «Justificar», «Aprobar y pagar», «Aprobar sin pago» o «Rechazar». Las que dicen «Bloquea aprobación» deben resolverse antes del cierre.'},
    {q:'¿Cómo cierro el periodo de nómina?',a:'En «Periodo de nómina» pulsa «Cerrar periodo y exportar». El cierre es definitivo: después solo habrá ajustes retroactivos.'},
    {q:'¿Cómo descargo el reporte del periodo?',a:'Pulsa «Descargar CSV» en el periodo de nómina. Si falló la exportación usa «Reintentar exportación».'},
-   {q:'¿Cómo reviso entradas registradas sin conexión?',a:'En la bandeja de entradas provisionales usa «Confirmar revisión» o «Disputar entrada» (con motivo). Confirmar no modifica las horas trabajadas.'}
+   {q:'¿Cómo reviso entradas registradas sin conexión?',a:'En la bandeja de entradas provisionales usa «Confirmar revisión» o «Disputar entrada» (con motivo). Confirmar no modifica las horas trabajadas. Una entrada con señal de ubicación simulada también puede quedar provisional.'}
   ],
   sections:[
    {heading:'Qué encuentras',paragraphs:['El tablero muestra quién está en turno, turnos abiertos, anomalías, alertas de tope de horas extra y los periodos de nómina con las firmas de cada persona. Si no ves una persona, no está dentro de tus reportes directos o tu rol es solo de consulta.']},

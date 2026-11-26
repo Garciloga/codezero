@@ -109,7 +109,7 @@ await db.query(`update organization_module_subscriptions set status='canceled' w
 await db.query(`select commercial_recompute_entitlements($1,'test')`,[orgB]);
 assert.equal((await as(adminB,`select id from tt_employees`)).length,0,'sin derecho no hay lectura');
 // Verified branch filtering uses accepted original punches before count and paging.
-for(const file of ['20261111150000_presence_shield.sql','20261126090000_tt_report_verified_branch.sql']){
+for(const file of ['20261111150000_presence_shield.sql','20261126093253_tt_report_verified_branch.sql']){
  await db.exec(fs.readFileSync(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
 }
 const proofSql=`insert into tt_presence_shield_evidence(organization_id,branch_id,employee_id,client_punch_id,result,reason,

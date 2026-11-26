@@ -59,7 +59,7 @@ export async function POST(req: Request) {
       if(p.type!=="CLOCK_IN"||existingIds.has(p.clientPunchId))continue;
       const proof=await checkPresence(admin,{
         organizationId:a.org,employeeId,branchId:ctx.employee.branch_id,
-        token:p.presenceToken,geo:p.geo??null,isOfflineSync:isOffline,
+        token:p.presenceToken,geo:p.geo??null,isOfflineSync:isOffline,isMockLocation:p.isMockLocation===true,
         recordedAtUtc:p.recordedAtUtc,serverNowUtc:now
       });
       if(!proof.enabled)continue;
