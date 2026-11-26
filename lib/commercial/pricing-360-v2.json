@@ -4,6 +4,7 @@
   "status": "approved_direction_not_sellable",
   "taxIncluded": false,
   "checkoutEnabled": false,
+  "checkoutConsentVersion": "pricing-v21-mxn-recurring-2026-11-26",
   "grantsEntitlements": false,
   "annualDiscountPercent": 20,
   "plans": [

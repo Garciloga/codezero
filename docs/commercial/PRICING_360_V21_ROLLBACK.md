@@ -22,3 +22,9 @@
 Instala `pricing-360-v21-live-risk.sql` antes del código del webhook. Antes de abrir compras, comprueba que el destino de Stripe reciba `refund.created`, `refund.updated`, `refund.failed`, `charge.refunded` y los eventos de creación, actualización, cierre y movimiento de fondos de disputas. Actualmente la configuración observada incluye `charge.refunded` y `charge.dispute.created`.
 
 El webhook vincula el cargo con el recibo inmutable y consulta el estado actual en Stripe. Un reembolso parcial se registra sin suspender el periodo. Un reembolso total revoca la licencia del periodo correspondiente. Una disputa abierta o perdida suspende ese periodo. Cuando la disputa se resuelve a favor de Garciloga, la licencia vigente solo se recupera si la suspendió este mismo flujo y el cargo conserva un saldo pagado. Los movimientos sobre recibos antiguos quedan en el historial. Una disputa o devolución que llega antes del recibo se reintenta. Si el pago ya presenta riesgo al llegar la primera factura, la orden requiere revisión de conciliación y permanece sin licencia.
+
+## Checkout Live con vinculación previa
+
+Instala `pricing-360-v21-live-checkout.sql` con las compras cerradas. El cotizador muestra el botón de Stripe cuando el servidor comprueba que la organización y el administrador son elegibles, que existe un cliente Live vinculado previamente y que las 35 reglas y los seis precios están habilitados. Cada orden reserva una sola sesión y fija la clave de idempotencia. La sesión expira a las dos horas. Revisa Stripe y el libro de recibos antes de liberar una reserva vencida.
+
+Apaga `checkout_enabled` o `GARCILOGA_PRICING_V21_LIVE_CHECKOUT` para cerrar nuevas compras. La verificación fiscal del checkout debe preceder a `GARCILOGA_PRICING_V21_LIVE_TAX_VERIFIED`. El retorno desde Stripe indica que el pago requiere comprobación. La licencia depende de la conciliación de la factura.
