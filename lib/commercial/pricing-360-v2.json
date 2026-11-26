@@ -1,0 +1,326 @@
+{
+  "version": "2026-11-26-v2.1",
+  "currency": "MXN",
+  "status": "approved_direction_not_sellable",
+  "taxIncluded": false,
+  "checkoutEnabled": false,
+  "checkoutConsentVersion": "pricing-v21-mxn-recurring-2026-11-26",
+  "grantsEntitlements": false,
+  "annualDiscountPercent": 20,
+  "plans": [
+    {
+      "key": "free",
+      "label": "Garciloga Free",
+      "annualMonthlyCents": 0,
+      "monthlyCents": 0,
+      "minSeats": 1,
+      "maxSeats": 5,
+      "customQuote": false
+    },
+    {
+      "key": "essential",
+      "label": "Garciloga Essential",
+      "annualMonthlyCents": 4720,
+      "monthlyCents": 5900,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "professional",
+      "label": "Garciloga Professional",
+      "annualMonthlyCents": 7920,
+      "monthlyCents": 9900,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "360",
+      "label": "Garciloga 360°",
+      "annualMonthlyCents": 11920,
+      "monthlyCents": 14900,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "enterprise",
+      "label": "Garciloga Enterprise",
+      "annualMonthlyCents": 15920,
+      "monthlyCents": 19900,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": true
+    }
+  ],
+  "modulePolicy": "commercial_target_only_not_entitlements",
+  "modules": [
+    {
+      "key": "organization",
+      "label": "Organización, empleados y organigrama",
+      "includedFrom": "free",
+      "unit": "seat",
+      "freeAccess": "limited",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "time_tracking",
+      "label": "Asistencia y Time Tracking",
+      "includedFrom": "essential",
+      "unit": "seat",
+      "freeAccess": "limited",
+      "featureId": "workforce.clockin.record",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "time_off",
+      "label": "Ausencias y Time Off",
+      "includedFrom": "essential",
+      "unit": "seat",
+      "freeAccess": "limited",
+      "featureId": "workforce.timeoff.manage",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "documents",
+      "label": "Documentos laborales",
+      "includedFrom": "essential",
+      "unit": "seat",
+      "freeAccess": "limited",
+      "featureId": "workforce.documents.manage",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "pocket",
+      "label": "Pocket y acceso móvil",
+      "includedFrom": "essential",
+      "unit": "seat",
+      "freeAccess": "limited",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "advanced_policies",
+      "label": "Turnos, políticas y aprobaciones avanzadas",
+      "includedFrom": "professional",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "workforce.schedule.configure",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "presence_shield",
+      "label": "Presence Shield GPS y QR",
+      "includedFrom": "professional",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "signatures",
+      "label": "Firmas y flujos documentales",
+      "includedFrom": "professional",
+      "unit": "seat_and_usage",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "performance",
+      "label": "Evaluaciones 90°, 180° y 360°",
+      "includedFrom": "professional",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "people.performance.review",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "people_analytics",
+      "label": "Analítica de personas",
+      "includedFrom": "professional",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "intelligence.monthly.view",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "onboarding",
+      "label": "Onboarding y offboarding",
+      "includedFrom": "professional",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "people.onboarding.manage",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "one_on_ones",
+      "label": "Reuniones 1:1",
+      "includedFrom": "professional",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "people.oneonone.meet",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "academy",
+      "label": "Academia y formación por puesto",
+      "includedFrom": "360",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "academy.corporate.open",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "prisma",
+      "label": "Prisma y simulación de decisiones",
+      "includedFrom": "360",
+      "unit": "specialist_license",
+      "freeAccess": "none",
+      "featureId": "prisma.decisions.explore",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "skills",
+      "label": "Competencias, evidencias y pasaporte",
+      "includedFrom": "360",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "skills.team.review",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "growth",
+      "label": "GrowthPlan, movilidad y mentoría interna",
+      "includedFrom": "360",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "growth.plan90.team",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "business_intelligence",
+      "label": "Inteligencia organizacional y radar",
+      "includedFrom": "360",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "intelligence.talent_radar.view",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "succession",
+      "label": "Sucesión y preparación organizacional",
+      "includedFrom": "360",
+      "unit": "seat",
+      "freeAccess": "none",
+      "featureId": "intelligence.succession.view",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "enterprise_support",
+      "label": "Soporte prioritario e integraciones acordadas",
+      "includedFrom": "enterprise",
+      "unit": "contract",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "inventory_office",
+      "label": "Inventory 360 Oficina",
+      "includedFrom": null,
+      "unit": "organization",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "inventory_business",
+      "label": "Inventory 360 Negocios",
+      "includedFrom": null,
+      "unit": "branch",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "screening",
+      "label": "Screening Background",
+      "includedFrom": null,
+      "unit": "case_and_usage",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "nara_advanced",
+      "label": "Nara AI avanzada",
+      "includedFrom": null,
+      "unit": "organization_and_usage",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "talent",
+      "label": "Garciloga Talent",
+      "includedFrom": null,
+      "unit": "separate_contract",
+      "freeAccess": "none",
+      "featureId": "talent.services.browse",
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "harkat",
+      "label": "Harkat comercial",
+      "includedFrom": null,
+      "unit": "contract",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    },
+    {
+      "key": "finance",
+      "label": "Finanzas",
+      "includedFrom": null,
+      "unit": "contract",
+      "freeAccess": "none",
+      "featureId": null,
+      "priceCents": null,
+      "status": "requires_readiness_and_cost_reconciliation"
+    }
+  ],
+  "exclusions": [
+    "payroll",
+    "external_services_not_included",
+    "headhunting_on_demand"
+  ],
+  "supersedes": "2026-11-26-v2"
+}
