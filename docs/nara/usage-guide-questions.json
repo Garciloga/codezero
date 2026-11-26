@@ -355,6 +355,10 @@
       "guide": "asistencia-del-equipo"
     },
     {
+      "question": "¿Cómo reintento un reporte de asistencia en cola que falló?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Dónde veo la hora original y la recepción de la entrada en el reporte de asistencia?",
       "guide": "asistencia-del-equipo"
     },

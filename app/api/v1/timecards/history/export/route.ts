@@ -187,10 +187,33 @@ async function reportRequests(req: Request, q: URLSearchParams) {
   if (error || !Array.isArray(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
   const reports = data.map(({id,state,created_at,finished_at,payload,result}) => ({
     id,state,createdAt:created_at,finishedAt:finished_at,from:payload.from,to:payload.to,format:payload.format,
+    ...(isUuid(payload.retryOf) ? {retryOf:payload.retryOf} : {}),
     partCount:state === "succeeded" && Number.isSafeInteger(result?.partCount) ? result.partCount : null,
   }));
   if (reportId !== null) return reports[0] ? json(reports[0]) : json({error:"NOT_FOUND"},404);
   return json({reports});
+}
+
+async function enqueueReport(actor: TtActor, dedupe: string, payload: Record<string, unknown>) {
+  const {data,error} = await actor.admin.rpc("ops_enqueue",{
+    p_kind:JOB_KIND,p_dedupe:JOB_KIND + ":" + sha256(dedupe),p_payload:payload,p_actor:actor.userId,p_max_attempts:3,
+  });
+  if (error || !isUuid(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
+  return json({id:data},202);
+}
+
+async function retryReport(actor: TtActor, reportId: string | null) {
+  if (!isUuid(reportId)) return json({error:"INVALID_REPORT_ID"},400);
+  const sourceId = reportId.toLowerCase();
+  const {data,error} = await ownReportJobs(actor,"state,payload").eq("id",sourceId).limit(1);
+  if (error || !Array.isArray(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
+  const job = data[0];
+  if (!job) return json({error:"NOT_FOUND"},404);
+  if (job.state !== "dead") return json({error:"ATTENDANCE_REPORT_NOT_RETRYABLE"},409);
+
+  // A terminal report can have one successor, including when the client loses the response.
+  const dedupe = JSON.stringify(["retry",actor.org.toLowerCase(),actor.userId,sourceId]);
+  return enqueueReport(actor,dedupe,{...job.payload,retryOf:sourceId});
 }
 
 export async function POST(req: Request) {
@@ -198,6 +221,7 @@ export async function POST(req: Request) {
   const actor = await ttActor(req,q.get("organizationId"),{mutating:true,need:"admin",rate:["attendance-report-request",6]});
   if ("error" in actor) return actor.error;
   if (process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER !== "1") return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
+  if (q.get("action") === "retry") return retryReport(actor,q.get("reportId"));
   const body = await readJson(req,2048);
   const requestKey = req.headers.get("Idempotency-Key");
   const range = parseRange(body?.from,body?.to);
@@ -215,12 +239,7 @@ export async function POST(req: Request) {
     branchId:branchId ?? null,departmentId:departmentId ?? null,verifiedBranchId:verifiedBranchId ?? null,
     ...(employeeNumber != null ? {employeeNumber} : {}),...(rotationPlanId != null ? {rotationPlanId} : {}),
     ...(supervisorId != null ? {supervisorId} : {}),...(teamId != null ? {teamId} : {}),...(incidents != null ? {incidents} : {})};
-  const dedupe = JOB_KIND + ":" + sha256(JSON.stringify([actor.userId,requestKey.toLowerCase(),payload]));
-  const {data,error} = await actor.admin.rpc("ops_enqueue",{
-    p_kind:JOB_KIND,p_dedupe:dedupe,p_payload:payload,p_actor:actor.userId,p_max_attempts:3,
-  });
-  if (error || !isUuid(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
-  return json({id:data},202);
+  return enqueueReport(actor,JSON.stringify([actor.userId,requestKey.toLowerCase(),payload]),payload);
 }
 
 /** Exportación de solo lectura del historial individual o de tarjetas calculadas de la organización. */

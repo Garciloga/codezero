@@ -21,7 +21,7 @@ const messages: Record<number, string> = {
   429: "Se alcanzó el límite de solicitudes. Espera antes de volver a intentar.",
 };
 
-type Report = { id: string; state: string; from: string; to: string; format: Format; partCount: number | null };
+type Report = { id: string; state: string; from: string; to: string; format: Format; partCount: number | null; retryOf?: string };
 const reportStates: Record<string, string> = {
   queued:"En cola", running:"En generación", succeeded:"Listo", failed:"En espera de reintento",
   dead:"Falló", cancelled:"Cancelado",
@@ -56,8 +56,10 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
   const [reports, setReports] = useState<Report[] | null>(null);
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyError, setHistoryError] = useState("");
+  const [historyNotice, setHistoryNotice] = useState("");
   const retryRequest = useRef<{body: string; key: string} | null>(null);
   const organizationQuery = new URLSearchParams({organizationId}).toString();
+  const retriedReports = new Set(reports?.map(report => report.retryOf));
 
   async function refreshReports() {
     setHistoryBusy(true);
@@ -100,6 +102,25 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
     }
   }
 
+  async function retryReport(report: Report) {
+    const query = new URLSearchParams({organizationId,action:"retry",reportId:report.id});
+    setHistoryBusy(true);
+    setHistoryError("");
+    setHistoryNotice("");
+    try {
+      const response = await fetch(endpoint+"?"+query,{method:"POST"});
+      if (response.status !== 202) {
+        setHistoryError(messages[response.status] ?? "No se pudo reintentar la exportación. Actualiza el historial y vuelve a intentar.");
+        return;
+      }
+      setHistoryNotice("Se solicitó una exportación con el mismo periodo y filtros.");
+      await refreshReports();
+    } catch {
+      setHistoryError("No se pudo confirmar el reintento. Comprueba tu conexión y vuelve a intentar.");
+    } finally {
+      setHistoryBusy(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -239,13 +260,18 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
       </button>
       {historyBusy && <p role="status">Procesando solicitud…</p>}
       {historyError && <p role="alert">{historyError}</p>}
+      {historyNotice && <p role="status">{historyNotice}</p>}
       {reports?.length === 0 && <p>No hay exportaciones solicitadas.</p>}
       {reports && reports.length > 0 && <div className={s.tableWrap}><table className={s.table}>
         <caption>Últimas 25 solicitudes de tu cuenta</caption>
         <thead><tr><th scope="col">Periodo</th><th scope="col">Formato</th><th scope="col">Estado</th><th scope="col">Archivos</th></tr></thead>
         <tbody>{reports.map(report => <tr key={report.id}>
           <td>{report.from} a {report.to}</td><td>{formats[report.format]}</td><td>{reportStates[report.state] ?? report.state}</td>
-          <td>{report.state === "succeeded" && report.partCount !== null && <form onSubmit={event => downloadReport(event,report)}>
+          <td>{report.state === "dead" && (retriedReports.has(report.id) ? "Reintento solicitado" : queueEnabled &&
+            <button type="button" className={s.btnGhost} disabled={historyBusy || pending} onClick={() => retryReport(report)}>
+              Reintentar exportación
+            </button>)}
+          {report.state === "succeeded" && report.partCount !== null && <form onSubmit={event => downloadReport(event,report)}>
             <fieldset className={s.row + " " + s.reportFilters} disabled={historyBusy || pending}>
               <button className={s.btnGhost} type="submit" value="manifest" formNoValidate>Descargar manifiesto</button>
               {report.partCount > 0 && <>
