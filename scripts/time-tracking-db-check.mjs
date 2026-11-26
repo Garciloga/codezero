@@ -217,4 +217,19 @@ await db.query(`insert into public.ops_jobs values($1,'attendance.report','runni
  [badJob,lease,{...payload,to:'2027-06-01'}]);
 await fails(db.query(capture,[badJob,lease]),/ATTENDANCE_REPORT_INVALID_SCOPE/);
 assert.equal((await db.query(`select count(*)::integer as n from public.tt_report_snapshots where job_id=$1`,[badJob])).rows[0].n,0);
+const {exportAttendanceSnapshot}=await import('../lib/time-tracking/attendance-snapshot-export.mjs');
+const exportedFiles=new Map();
+await db.exec('begin; set local role service_role;');
+const {manifest}=await exportAttendanceSnapshot({
+ format:'csv',
+ expectedRows:(await db.query(capture,[job,nextLease])).rows[0].count,
+ readPage:async(after,limit)=>(await db.query(
+  'select ordinal,row_data from public.tt_report_snapshot_rows where job_id=$1 and ordinal>$2 order by ordinal limit $3',
+  [job,after,limit])).rows,
+ store:{putVerified:async(name,bytes)=>exportedFiles.set(name,bytes)},
+});
+await db.exec('commit;');
+assert.equal(manifest.rowCount,2);
+assert.match(exportedFiles.get('asistencia-001.csv').toString(),/"Ana".*"2026-11-11".*"480"/);
+assert.equal(exportedFiles.has('manifest.json'),true);
 console.log('time-tracking-db-check: OK');

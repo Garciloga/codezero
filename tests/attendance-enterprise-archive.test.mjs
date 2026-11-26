@@ -126,3 +126,39 @@ test("private storage isolates lease attempts, reuses identical bytes and refuse
   assert.deepEqual(objects.get(Object.values(scope).join("/")+"/asistencia-001.csv"),first);
   await assert.rejects(createAttendanceArchiveStorage(fakeStorage({isPublic:true}).admin,scope),/PRIVATE_STORAGE_UNAVAILABLE/);
 });
+
+test("exports snapshot parts in every format and withholds the manifest on ordinal gaps", async () => {
+  const {exportAttendanceSnapshot}=await import("../lib/time-tracking/attendance-snapshot-export.mjs");
+  const record={
+    employeeName:"=Ana",employeeNumber:"00042",workDate:"2026-11-01",
+    effectiveStart:"2026-11-01T10:00:00-06:00",effectiveEnd:null,workedMinutes:480,
+    regularMinutes:480,overtimeMinutes:0,cardStatus:"APPROVED",scheduledBranch:null,department:null,
+    entryPresence:"PROVISIONAL",presenceReview:"CONFIRMED",verifiedBranch:null,entryCapturedAt:null,
+    entryReceivedAt:null,entryTimezone:null,exitCapturedAt:null,exitReceivedAt:null,exitTimezone:null,
+  };
+  const rows=Array.from({length:201},(_,i)=>({ordinal:i+1,row_data:record}));
+  const stored=new Map();
+  const store={putVerified:async(name,bytes)=>stored.set(name,bytes)};
+  const options={expectedRows:rows.length,readPage:async(after,limit)=>rows.slice(after,after+limit),store};
+  for (const [format,partCount] of [["csv",1],["xlsx",1],["pdf",2]]) {
+    stored.clear();
+    const result=await exportAttendanceSnapshot({...options,format});
+    const manifest=await verifyAttendanceArchive(stored.get("manifest.json"),result.manifestSha256,async(name)=>stored.get(name));
+    assert.equal(manifest.parts.length,partCount);
+    assert.equal(manifest.rowCount,201);
+    const firstPart=stored.get(manifest.parts[0].filename);
+    if (format==="csv") assert.match(firstPart.toString(),/"'=Ana","00042","2026-11-01","2026-11-01T16:00:00.000Z"/);
+    if (format==="xlsx") assert.equal(firstPart.subarray(0,2).toString(),"PK");
+    if (format==="pdf") assert.equal(firstPart.subarray(0,4).toString(),"%PDF");
+  }
+  for (const [readPage,error] of [
+    [async(after,limit)=>after===200 ? [] : rows.slice(after,after+limit),/SNAPSHOT_INCOMPLETE/],
+    [async(after,limit)=>after===200 ? [{...rows[200],ordinal:200}] : rows.slice(after,after+limit),/SNAPSHOT_ORDINAL_MISMATCH/],
+    [async(after,limit)=>after===201 ? [{ordinal:202}] : rows.slice(after,after+limit),/SNAPSHOT_TOTAL_MISMATCH/],
+  ]) {
+    stored.clear();
+    await assert.rejects(exportAttendanceSnapshot({...options,format:"pdf",readPage}),error);
+    assert.equal(stored.has("manifest.json"),false);
+    assert.equal(stored.has("asistencia-001.pdf"),true);
+  }
+});
