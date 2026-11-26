@@ -9,8 +9,8 @@ const english = JSON.parse(read("lib/localization/en-complete.json"));
 
 const surfaces = {
   "app/(public)/page.tsx": [
-    "Aprende, decide, desarrolla y contrata talento en una sola suite.",
-    "¿Qué ganas con Garciloga?",
+    "Desarrollo profesional con la precisión de un buen sistema.",
+    "Tu equipo, con la claridad de un estado de cuenta.",
     "La visibilidad se limita al rol y a la organización. No se exponen árboles de decisiones personales o respuestas individuales a compañeros por defecto.",
     "Instala Garciloga desde Chrome para Android y accede a las funciones disponibles. También puedes consultar las descargas Android de prueba. Google Play y App Store aún no están disponibles.",
     "Instalar versión web oficial",

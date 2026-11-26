@@ -7,15 +7,16 @@ const component=readFileSync(new URL("../app/components/public-mobile-landing.ts
 const header=readFileSync(new URL("../app/components/public-header.tsx",import.meta.url),"utf8");
 const css=readFileSync(new URL("../app/(public)/orbit-x-mobile-home.css",import.meta.url),"utf8");
 
-test("Android home stays scoped to public root and preserves original desktop hero",()=>{
-  assert.match(page,/PublicMobileLanding counts=\{counts\}/);
-  assert.match(page,/ProductOverview\/>/);
-  assert.match(page,/ProductPillars\/>/);
+test("Android home stays scoped to public root and keeps one responsive hero",()=>{
+  // 2026-11-26 redesign (Propuesta B · Mercury): one responsive hero for desktop and phones.
+  assert.match(page,/className="gm-hero"/);
+  assert.match(page,/import '\.\/orbit-x-mobile-home\.css'/);
+  assert.match(page,/import '\.\/home-mercury\.css'/);
+  assert.doesNotMatch(page,/<PublicMobileLanding/);
   assert.match(css,/@media screen and \(max-width:767px\)/);
-  // 2026-11-06: phones show the same hero as desktop; only the duplicated counts band is hidden.
   assert.doesNotMatch(css,/\.public-home:has\(\.g26-mobile-home\) > \.public-hero \{display:none\}/);
   assert.match(css,/\.public-home:has\(\.g26-mobile-home\) > \.public-stats \{display:none\}/);
-  assert.ok(page.indexOf('public-hero')<page.indexOf('<PublicMobileLanding'),'shared hero renders before the mobile journey card');
+  assert.ok(page.indexOf('gm-hero')<page.indexOf('gm-stats'),'hero renders before the catalogue counts');
   assert.match(css,/\.g26-mobile-home \{display:none\}/);
 });
 test("public content names capabilities and links to actual routes without fabricated progress",()=>{
