@@ -7,7 +7,8 @@ test('new enterprise direction is separate from billing and correctly priced',()
  assert.equal(catalog.checkoutEnabled,false);
  assert.equal(catalog.grantsEntitlements,false);
  assert.equal(catalog.taxIncluded,false);
- assert.deepEqual(catalog.plans.map(p=>p.annualMonthlyCents),[0,5900,9900,14900,19900]);
+ assert.deepEqual(catalog.plans.map(p=>p.annualMonthlyCents),[0,4720,7920,11920,15920]);
+ assert.deepEqual(catalog.plans.map(p=>p.monthlyCents),[0,5900,9900,14900,19900]);
  assert.equal(catalog.plans[0].maxSeats,5);
  for(const p of catalog.plans.slice(1)){
   assert.equal(p.minSeats,5);

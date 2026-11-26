@@ -6,10 +6,12 @@ const read=p=>JSON.parse(readFileSync(new URL('../lib/commercial/'+p,import.meta
 const base=read('pricing-360-v2.json'),policy=read('pricing-360-expansion-draft.json');
 const q=(over={})=>estimateExpansion(base,policy,{country:'MX',plan:'360',interval:'year',seats:50,...over});
 test('marginal discounts preserve increasing totals and do not affect monthly or enterprise',()=>{
- assert.equal(q().volumeDiscountCents,8940);
+ assert.equal(q().volumeDiscountCents,7152);
  assert.equal(q({seats:49}).volumeDiscountCents,0);
  for(const n of [50,100,250,500,999])assert.ok(q({seats:n}).knownSubtotalCents>q({seats:n-1}).knownSubtotalCents);
  assert.equal(q({interval:'month'}).volumeDiscountCents,0);
+ assert.equal(q({interval:'month'}).baseCents,745000);
+ assert.equal(q().baseCents,7152000);
  assert.equal(q({plan:'enterprise'}).volumeDiscountCents,0);
  assert.equal(q({seats:1000}).requiresCustomQuote,true);
 });

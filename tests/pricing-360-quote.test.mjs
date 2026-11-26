@@ -5,10 +5,10 @@ import {moduleDisposition,quotePricing360} from '../lib/commercial/pricing-360-q
 const catalog=JSON.parse(readFileSync(new URL('../lib/commercial/pricing-360-v2.json',import.meta.url),'utf8'));
 const q=(plan,seats,interval,modules=[])=>quotePricing360(catalog,{plan,seats,interval,modules});
 test('annual and monthly exact MXN cents',()=>{
- assert.equal(q('essential',50,'year').baseIntervalCents,3540000);
- assert.equal(q('360',50,'year').baseIntervalCents,8940000);
- assert.equal(q('360',50,'month').baseIntervalCents,931250);
- assert.equal(q('360',50,'year').annualSavingsCents,2235000);
+ assert.equal(q('essential',50,'year').baseIntervalCents,2832000);
+ assert.equal(q('360',50,'year').baseIntervalCents,7152000);
+ assert.equal(q('360',50,'month').baseIntervalCents,745000);
+ assert.equal(q('360',50,'year').annualSavingsCents,1788000);
 });
 test('seat constraints and interval validation',()=>{
  for(const [plan,seats] of [['free',6],['essential',4],['360',5.2],['360',100001]])assert.throws(()=>q(plan,seats,'year'),/INVALID_SEATS/);
@@ -22,7 +22,7 @@ test('cumulative inclusions and no double billing',()=>{
  assert.equal(moduleDisposition(catalog,'essential','prisma'),'separate_quote');
  const a=q('360',5,'year',['prisma','prisma']);
  assert.deepEqual(a.includedModules,['prisma']);
- assert.equal(a.baseIntervalCents,894000);
+ assert.equal(a.baseIntervalCents,715200);
  assert.throws(()=>q('free',5,'year',['performance']),/FREE_MODULE_NOT_AVAILABLE/);
  assert.throws(()=>q('360',5,'year',['bogus']),/UNKNOWN_PLAN_OR_MODULE/);
 });

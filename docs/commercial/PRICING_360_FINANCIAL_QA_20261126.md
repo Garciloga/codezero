@@ -8,10 +8,10 @@ La conexión Stripe disponible expone únicamente la cuenta Live; no existe acce
 Seis precios por empleado, solo MXN base, sin impuestos, modo Test:
 | Plan | Mensual por seat | Anual por seat (cobro total del año) |
 |---|---:|---:|
-| essential | 73.75 | 708 |
-| professional | 123.75 | 1188 |
-| 360 | 186.25 | 1788 |
-Free no necesita Stripe; Enterprise y 1000+ seats requieren cotización. Complementos, descuentos de volumen e internacionalización siguen fuera del checkout. Se usan lookup keys versionadas, no Price IDs inferidos. Verificar precio, producto, moneda, intervalo, unidad, cantidad, metadata, modo y comportamiento fiscal exclusive. El manifiesto no crea precios. Referencias: https://docs.stripe.com/api/prices/object ; https://docs.stripe.com/keys ; https://docs.stripe.com/billing/subscriptions/webhooks .
+| essential | 59 | 566.40 |
+| professional | 99 | 950.40 |
+| 360 | 149 | 1430.40 |
+Free no necesita Stripe; Enterprise y 1000+ seats requieren cotización. Complementos, descuentos de volumen e internacionalización siguen fuera del checkout. Se usan lookup keys nuevas gc_360_v2_1_* con metadatos v2.1; se rechaza la versión de precios anterior. No se infieren Price IDs. Verificar precio, producto, moneda, intervalo, unidad, cantidad, metadata, modo y comportamiento fiscal exclusive. El manifiesto no crea precios. Referencias: https://docs.stripe.com/api/prices/object ; https://docs.stripe.com/keys ; https://docs.stripe.com/billing/subscriptions/webhooks .
 
 ## Diseño de migración pendiente (no SQL ejecutable)
 1. Crear catálogo y enlaces de precio v2 independientes, con claves versionadas; no reutilizar core/workforce/growth/complete ni reescribir organization_contracts. Acordar modelo de contratos y versionado de entitlements antes de generar migración.
@@ -22,4 +22,4 @@ Free no necesita Stripe; Enterprise y 1000+ seats requieren cotización. Complem
 6. Crear migración formal con CLI y verificar en QA antes de cualquier autorización de release. El SQL adjunto es únicamente auditoría de lectura.
 
 ## Pruebas
-26 comprobaciones de lógica ejecutadas en JavaScript con objetos simulados, todas satisfactorias. Pruebas de repositorio añadidas. No es certificación de Stripe Test ni del webhook; build, TypeScript, npm test, migración y transacciones reales de prueba pendientes.
+La revisión original tuvo 26 comprobaciones simuladas satisfactorias. La revisión v2.1 actualiza importes y fixtures; la certificación de ejecución del repositorio sigue pendiente. Pruebas de repositorio añadidas. No es certificación de Stripe Test ni del webhook; build, TypeScript, npm test, migración y transacciones reales de prueba pendientes.

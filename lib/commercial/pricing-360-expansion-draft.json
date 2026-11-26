@@ -1,11 +1,11 @@
 {
-  "version": "pricing-360-expansion-draft-20261126",
+  "version": "pricing-360-expansion-draft-20261126-r2",
   "status": "internal_proposal_only",
   "canPurchase": false,
   "grantsEntitlements": false,
   "requiresCostReview": true,
   "requiresOwnerApproval": true,
-  "baseCatalogVersion": "2026-11-26-v2",
+  "baseCatalogVersion": "2026-11-26-v2.1",
   "volume": {
     "interval": "year",
     "appliesTo": "base_seat_only",

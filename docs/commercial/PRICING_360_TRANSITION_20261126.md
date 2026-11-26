@@ -2,17 +2,17 @@
 
 ## Decisión comercial
 
-El propietario aceptó la propuesta de cinco niveles y pidió retirar la promoción de las tarifas anteriores. Este documento sustituye las propuestas empresariales anteriores como dirección comercial, **no** como catálogo ejecutable, contrato, Price ID ni autorización de cobro. No se anuncia ninguna funcionalidad no certificada. El precio de formación individual y los contratos actuales se mantienen separados hasta reconciliarlos; no se convierten automáticamente en seats empresariales.
+El propietario aceptó la propuesta de cinco niveles y eligió la segunda versión: los importes 59/99/149/199 MXN son mensualidades sin compromiso; el pago anual aplica 20% de descuento. Esta decisión v2.1 sustituye la interpretación previa de esos importes como equivalentes anuales. Se mantiene el retiro de la promoción anterior. Este documento sustituye las propuestas empresariales anteriores como dirección comercial, **no** como catálogo ejecutable, contrato, Price ID ni autorización de cobro. No se anuncia ninguna funcionalidad no certificada. El precio de formación individual y los contratos actuales se mantienen separados hasta reconciliarlos; no se convierten automáticamente en seats empresariales.
 
 ## Nuevo catálogo empresarial (MXN antes de impuestos)
 
 | Nivel | Equivalente mensual por seat con anualidad | Pago mensual por seat (sin descuento anual del 20%) | Alcance objetivo |
 |---|---:|---:|---|
 | Free | 0 | 0 | Hasta 5 empleados, organización, funciones esenciales limitadas |
-| Essential | 59 | 73.75 | Organización, empleados, asistencia, ausencias, documentos y Pocket |
-| Professional | 99 | 123.75 | Essential + políticas avanzadas, Presence Shield, firmas, evaluaciones y analítica |
-| 360° | 149 | 186.25 | Professional + Prisma, competencias, formación por puesto e inteligencia organizacional |
-| Enterprise | Desde 199 | Desde 248.75 | 360° + alcance empresarial personalizado, soporte prioritario y capacidades acordadas |
+| Essential | 47.20 | 59 | Organización, empleados, asistencia, ausencias, documentos y Pocket |
+| Professional | 79.20 | 99 | Essential + políticas avanzadas, Presence Shield, firmas, evaluaciones y analítica |
+| 360° | 119.20 | 149 | Professional + Prisma, competencias, formación por puesto e inteligencia organizacional |
+| Enterprise | Desde 159.20 | Desde 199 | 360° + alcance empresarial personalizado, soporte prioritario y capacidades acordadas |
 
 Mínimo de cinco seats para planes de pago. Descuento anual = 20% del precio mensual sin compromiso; anualidad = 12 veces el equivalente mensual anual. Importes exactos sin redondear a pesos enteros, en centavos. Enterprise requiere cotización según alcance. Antes de activar: comprobar IVA, costos, margen, límites, disponibilidad real y equivalencia contractual. Mantener acceso completo de propietario de Garciloga por mecanismo autorizado, sin bypass de aislamiento tenant.
 

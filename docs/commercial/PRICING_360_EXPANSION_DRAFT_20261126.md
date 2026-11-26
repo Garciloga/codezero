@@ -1,6 +1,6 @@
 # Expansión comercial 360° — propuesta interna · 26/11/2026
 
-Estado: borrador de tarifas adicionales, **no aprobado para publicación ni cobro**. El catálogo base MXN aprobado permanece intacto. Este documento y su motor no son fuentes de permisos ni de Stripe.
+Estado: borrador de tarifas adicionales, **no aprobado para publicación ni cobro**. Se adopta la revisión v2.1 del catálogo base MXN elegida por el propietario. Las tarifas internacionales y modulares de este borrador mantienen su interpretación previa y requieren revisión y aprobación independiente. Este documento y su motor no son fuentes de permisos ni de Stripe.
 
 ## Módulos
 - time_tracking: $29 MXN equivalente mensual con anualidad, unidad seat, mínimo 5.
@@ -33,7 +33,7 @@ Descuento marginal adicional solo sobre la base anual de Essential, Professional
 Tarifas de referencia por empleado al mes con anualidad; no son tipos de cambio ni precios activos.
 | Moneda | Essential | Professional | 360° | Enterprise desde |
 |---|---:|---:|---:|---:|
-| MXN | 59 | 99 | 149 | 199 |
+| MXN | 47.20 | 79.20 | 119.20 | 159.20 |
 | USD | 4 | 6 | 9 | 12 |
 | EUR | 4 | 6 | 9 | 12 |
 | BRL | 19 | 29 | 45 | 59 |
