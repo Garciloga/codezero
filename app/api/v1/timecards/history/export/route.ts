@@ -1,9 +1,10 @@
 import {ttActor,json,isUuid,readJson,sha256,type TtActor} from "../../../../../../lib/time-tracking/server";
 import {loadReportPresence} from "../../../../../../lib/time-tracking/attendance-report-presence";
 import {loadAttendanceHistory} from "../../../../../../lib/time-tracking/attendance-history-server";
-import {historyCsvRows,parseRange} from "../../../../../../lib/time-tracking/attendance-history";
+import {historyCsvRows,parseRange,SIGNOFF_LABEL,type HistorySignoff} from "../../../../../../lib/time-tracking/attendance-history";
 import {EXCEPTION_LABEL,PUNCH_LABEL,TT_DEFAULT_TIMEZONE} from "../../../../../../lib/time-tracking/page-context";
-import {attendanceXlsx,attendanceDetailPdf,attendanceExportDigest} from "../../../../../../lib/time-tracking/enterprise-export.mjs";
+import {attendanceXlsx,attendanceDetailPdf,attendanceExportDigest,type AttendancePdfOptions} from "../../../../../../lib/time-tracking/enterprise-export.mjs";
+import {loadAttendancePdfBrand} from "../../../../../../lib/time-tracking/attendance-pdf-brand.mjs";
 import {csvResponse} from "../../../../../../lib/crm-csv";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -18,11 +19,11 @@ type Format = "csv" | "xlsx" | "pdf";
 const REPORT_LIMITS = { preview: 25, csv: 1000, xlsx: 1000, pdf: 200 } as const;
 type Range = { from: string; to: string };
 
-async function download(rows: unknown[][], stem: string, format: Format, dateColumn: number, title: string, details: string[]) {
+async function download(rows: unknown[][], stem: string, format: Format, dateColumn: number, title: string, details: string[], pdfOptions?: AttendancePdfOptions) {
   if(format==="csv")return csvResponse(rows,stem+".csv");
   const bytes=format==="xlsx"
     ? attendanceXlsx(rows,{dateColumns:[dateColumn]})
-    : await attendanceDetailPdf(rows,title,details);
+    : await attendanceDetailPdf(rows,title,details,pdfOptions);
   if(bytes.length>MAX_DOWNLOAD_BYTES)return json({error:"EXPORT_SIZE_LIMIT"},413);
   return new Response(Uint8Array.from(bytes),{headers:{
     "Content-Type":format==="xlsx"
@@ -32,6 +33,21 @@ async function download(rows: unknown[][], stem: string, format: Format, dateCol
     "X-Content-Type-Options":"nosniff",
     "X-Content-SHA256":attendanceExportDigest(bytes),
   }});
+}
+
+function pdfSignoffs(signoffs: HistorySignoff[], range: Range, hasRecords: boolean) {
+  return signoffs.flatMap(period => {
+    const {startsOn,endsOn,status,employeeSignedAt,supervisorApprovedAt}=period;
+    const lines=[startsOn+" a "+endsOn+" · "+(SIGNOFF_LABEL[status] ?? status)];
+    if (employeeSignedAt && (status==="EMPLOYEE_SIGNED" || status==="SUPERVISOR_APPROVED")) lines.push("Firma de la persona registrada (UTC): "+new Date(employeeSignedAt).toISOString());
+    if (supervisorApprovedAt && status==="SUPERVISOR_APPROVED") lines.push("Aprobación de supervisión registrada (UTC): "+new Date(supervisorApprovedAt).toISOString());
+    if (!hasRecords || startsOn!==range.from || endsOn!==range.to || period.periodStatus!=="IN_REVIEW") return lines;
+    if (status==="NONE" || status==="PENDING") lines.push("Espacio de firma de la persona: _______________________");
+    if (status==="EMPLOYEE_SIGNED") lines.push("Espacio de firma de supervisión: _______________________");
+    if (status==="NONE" || status==="PENDING" || status==="EMPLOYEE_SIGNED")
+      lines.push("Para revisión en papel. Registra la firma o aprobación en Asistencia.");
+    return lines;
+  });
 }
 
 function relation<T>(value: T | T[] | null | undefined): T | undefined {
@@ -95,13 +111,14 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
     csv:REPORT_LIMITS.csv,xlsx:REPORT_LIMITS.xlsx,pdf:REPORT_LIMITS.pdf,
   }});
   const totals = [5,6,7].map(column=>rows.reduce((sum,row)=>sum+Number(row[column] ?? 0),0));
+  const brand = format === "pdf" ? await loadAttendancePdfBrand(a.admin,a.org) : undefined;
   return download([headers,...rows],"tarjetas-asistencia-"+range.from+"-"+range.to,format,2,
     "Garciloga | Tarjetas de asistencia",[
       "Periodo: "+range.from+" a "+range.to,
       "Estado: "+(status ? CARD_STATUS[status as keyof typeof CARD_STATUS] : "Todos"),
       "Totales (min): "+totals[0]+" trabajados, "+totals[1]+" ordinarios, "+totals[2]+" extra",
       "Generado (UTC): "+new Date().toISOString(),
-    ]);
+    ],{brand});
 }
 
 const JOB_KIND = "attendance.report";
@@ -215,15 +232,20 @@ export async function GET(req:Request){
       ? rows.map((row,index)=>index===0?["Empleado","Número de empleado","Zona horaria",...row]:
         [displayName,employeeNumber,result.timeZone,...row])
       : rows;
+    const pdfOptions = format === "pdf" ? {
+      brand:await loadAttendancePdfBrand(a.admin,a.org),
+      signoffs:pdfSignoffs(result.history.signoffs,range,result.history.days.some(day=>day.timecardStatus!==null)),
+    } : undefined;
     return await download(reportRows,stem,format,3,"Garciloga | Historial de asistencia",[
       "Empleado: "+displayName+" ("+employeeNumber+")",
       "Periodo: "+range.from+" a "+range.to,
       "Zona horaria: "+result.timeZone,
       "Generado (UTC): "+new Date().toISOString(),
       "Totales en minutos: "+workedMinutes+" trabajados | "+expectedMinutes+" previstos | "+overtimeMinutes+" extra calculados",
-    ]);
+    ],pdfOptions);
   } catch (error) {
     const code=error instanceof Error?error.message:"";
+    if(code==="ATTENDANCE_PDF_BRAND_UNAVAILABLE")return json({error:code},503);
     if(code==="ATTENDANCE_PRESENCE_UNAVAILABLE")return json({error:code},503);
     if(code==="EXPORT_PDF_UNSUPPORTED_TEXT")return json({error:code},422);
     if(/^EXPORT_(ROW|COLUMN|CELL|SIZE|PDF_PAGE)_LIMIT$/.test(code))return json({error:code},413);

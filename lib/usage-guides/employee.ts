@@ -43,7 +43,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Qué hago si olvidé checar?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.'},
    {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.'},
    {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus registros, el detalle diario y los avisos.'},
-   {q:'¿Cómo exporto mi historial de asistencia a Excel o PDF?',a:'En Asistencia, abre «Historial mensual», selecciona el periodo y pulsa «Exportar Excel» o «Exportar PDF». Si el PDF contiene caracteres no compatibles, usa «Exportar Excel».'}
+   {q:'¿Cómo exporto mi historial de asistencia a Excel o PDF?',a:'En Asistencia, abre «Historial mensual», selecciona el periodo y pulsa «Exportar Excel» o «Exportar PDF». En el PDF, «Firmas y revisión del periodo» muestra el estado registrado cuando hay un periodo aplicable. Si aparece un espacio de firma, úsalo para revisión en papel. La firma o aprobación electrónica se registra en Asistencia. Si hay caracteres incompatibles, usa «Exportar Excel».'}
   ],
   sections:[
    {heading:'Registrar entrada y salida',steps:[
@@ -104,6 +104,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo firmo mis horas del periodo?',a:'En Asistencia, en «Firma de periodo», pulsa «Firmar mis horas» cuando revises que tus horas son correctas.'},
    {q:'¿Qué hago si mis horas no coinciden?',a:'En «Firma de periodo» pulsa «No coinciden» y escribe qué no coincide con tus horas. El periodo queda como Disputado para que lo revisen.'},
    {q:'¿Dónde reviso mi hoja de horas y mis horas trabajadas del mes?',a:'En «Historial mensual» de Asistencia, tu hoja de horas: el resumen del periodo muestra horas trabajadas, horas previstas, saldo, horas extra calculadas y ausencias aprobadas.'},
+   {q:'¿Dónde reviso el estado de firma de mi hoja de horas en PDF?',a:'En Asistencia, abre «Historial mensual» y pulsa «Exportar PDF». Cuando hay un periodo aplicable, «Firmas y revisión del periodo» muestra su estado y las fechas registradas. Si el PDF ofrece un espacio de firma para revisión en papel, usa «Firma de periodo» en Asistencia para registrar la firma electrónica.'},
    {q:'¿Qué significa que mi periodo esté Aprobado?',a:'Que tu supervisor ya aprobó tus horas después de tu firma. Si hay que corregir algo, el supervisor reabre la hoja con un motivo y tú debes volver a firmar.'}
   ],
   sections:[

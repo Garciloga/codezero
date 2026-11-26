@@ -1,3 +1,7 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
@@ -15,7 +19,7 @@ const result = await build({
   plugins: [{
     name: "attendance-fixtures",
     setup(plugin) {
-      plugin.onResolve({filter:/^(pdfkit|fontkit)$/},args=>({path:pathToFileURL(require.resolve(args.path)).href,external:true}));
+      plugin.onResolve({filter:/^(pdfkit|fontkit|sharp)$/},args=>({path:pathToFileURL(require.resolve(args.path)).href,external:true}));
       plugin.onResolve({ filter: /time-tracking\/(server|attendance-history-server|page-context)$/ }, args =>
         ({ path: args.path.split("/").at(-1), namespace: "fixture" }));
       plugin.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({
@@ -37,6 +41,10 @@ const result = await build({
                   }};
                 },from:(table)=>({
                   select:(columns,options)=>{
+                    if(table==="organizations")return {eq:(key,value)=>({maybeSingle:async()=>{
+                      if(key!=="id"||value!==org)throw Error("unexpected brand org");
+                      return globalThis.attendanceBrandFailure ? {data:null,error:{message:"unavailable"}} : {data:{name:"Empresa sintética",logo_version:null}};
+                    }})};
                     if(table==="tt_organization_settings")return {eq:()=>({maybeSingle:async()=>({data:{default_timezone:"UTC"}})})};
                     if(table==="ops_jobs"){
                       const filters={};
@@ -135,7 +143,7 @@ const result = await build({
           "attendance-history-server": `
             export const loadAttendanceHistory=async(actor,id)=>id==="self" || id==="unicode"
               ? {status:"ok",timeZone:"UTC",employee:{displayName:id==="unicode"?"李":"García",employeeNumber:"0001"},
-                 history:{days:[],summary:{workedMinutes:0,expectedMinutes:0,overtimeMinutes:0}}}
+                 history:{days:globalThis.attendanceSignoffs?[{date:"2026-11-01",timecardStatus:"CALCULATED",punches:[],shifts:[],exceptions:[],corrections:[],overtime:[]}]:[],signoffs:globalThis.attendanceSignoffs??[],summary:{workedMinutes:0,expectedMinutes:0,overtimeMinutes:0}}}
               : id==="large" ? {status:"error",code:"HISTORY_TOO_LARGE"} : {status:"forbidden"};
           `,
           "page-context": 'export const EXCEPTION_LABEL={}, PUNCH_LABEL={}, TT_DEFAULT_TIMEZONE="UTC";',
@@ -409,5 +417,43 @@ test("history exposes the published part count without the storage reference", a
     assert.doesNotMatch(JSON.stringify(reports),/private/);
   } finally {
     delete globalThis.attendanceJobRows;
+  }
+});
+
+test("individual PDF uses stored signoff state and only offers paper signature fields for a matching review period", {
+  skip:spawnSync("pdftotext",["-v"]).status!==0,
+},async()=>{
+  const period={startsOn:"2026-11-01",endsOn:"2026-11-30",periodStatus:"IN_REVIEW",status:"PENDING"};
+  const directory=mkdtempSync(join(tmpdir(),"attendance-signoff-"));
+  try {
+    async function generate(signoff) {
+      globalThis.attendanceSignoffs=[signoff];
+      const response=await request({format:"pdf"});
+      assert.equal(response.status,200);
+      const filename=join(directory,"report.pdf");
+      writeFileSync(filename,Buffer.from(await response.arrayBuffer()));
+      const read=spawnSync("pdftotext",[filename,"-"],{encoding:"utf8",timeout:5000});
+      assert.equal(read.status,0,read.stderr);
+      return read.stdout;
+    }
+    assert.match(await generate(period),/Espacio de firma de la persona/);
+    assert.doesNotMatch(await generate({...period,startsOn:"2026-10-31"}),/Espacio de firma/);
+    const approved=await generate({...period,status:"SUPERVISOR_APPROVED",employeeSignedAt:"2026-11-30T10:00:00Z",
+      supervisorApprovedAt:"2026-11-30T12:00:00Z"});
+    assert.match(approved,/Firma de la persona registrada/);
+    assert.match(approved,/Aprobación de supervisión registrada/);
+    assert.doesNotMatch(approved,/Espacio de firma/);
+    const disputed=await generate({...period,status:"DISPUTED",employeeSignedAt:"2026-11-30T10:00:00Z"});
+    assert.match(disputed,/En disputa/);
+    assert.doesNotMatch(disputed,/Firma de la persona registrada|Espacio de firma/);
+    globalThis.attendanceBrandFailure=true;
+    const unavailable=await request({format:"pdf"});
+    assert.equal(unavailable.status,503);
+    assert.deepEqual(await unavailable.json(),{error:"ATTENDANCE_PDF_BRAND_UNAVAILABLE"});
+    assert.equal((await request({format:"xlsx"})).status,200);
+  } finally {
+    delete globalThis.attendanceSignoffs;
+    delete globalThis.attendanceBrandFailure;
+    rmSync(directory,{recursive:true,force:true});
   }
 });

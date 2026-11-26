@@ -71,3 +71,41 @@ test('formats Excel dates and rejects unsupported PDF characters explicitly',asy
   assert.match(unzip(xlsx).get('xl/worksheets/sheet1.xml'),/<c r="A2" s="2"><v>46352<\/v>/);
   await assert.rejects(attendanceDetailPdf([['Empleado'],['🛸']]),/EXPORT_PDF_UNSUPPORTED_TEXT/);
 });
+
+test('loads only the authorized company branding and embeds the resulting logo',async()=>{
+  const [{loadAttendancePdfBrand},{default:sharp}]=await Promise.all([
+    import('../lib/time-tracking/attendance-pdf-brand.mjs'),import('sharp'),
+  ]);
+  const org='00000000-0000-4000-8000-000000000001';
+  const version='00000000-0000-4000-8000-000000000002';
+  const webp=await sharp({create:{width:64,height:20,channels:3,background:'#064E3B'}}).webp().toBuffer();
+  let logoVersion=version;
+  const paths=[];
+  const admin={
+    from(table) {
+      assert.equal(table,'organizations');
+      return {select:()=>({eq:(key,value)=>{
+        assert.deepEqual([key,value],['id',org]);
+        return {maybeSingle:async()=>({data:{name:'Empresa sintética',logo_version:logoVersion}})};
+      }})};
+    },
+    storage:{from(bucket){
+      assert.equal(bucket,'company-brand');
+      return {download:async path=>{paths.push(path);return {data:new Blob([webp])};}};
+    }},
+  };
+  const brand=await loadAttendancePdfBrand(admin,org);
+  assert.deepEqual(paths,[org+'/logo-'+version+'.webp']);
+  const pdf=await attendanceDetailPdf([['Empleado'],['Ana']],undefined,[],{brand,signoffs:['Espacio de firma: __________']});
+  assert.match(pdf.toString('latin1'),/\/Subtype \/Image/);
+  if(poppler) {
+    const text=extract(pdf);
+    assert.match(text,/Empresa: Empresa sintética/);
+    assert.match(text,/Espacio de firma/);
+  }
+  logoVersion=null;
+  assert.deepEqual(await loadAttendancePdfBrand(admin,org),{organizationName:'Empresa sintética'});
+  logoVersion='../other';
+  await assert.rejects(loadAttendancePdfBrand(admin,org),/ATTENDANCE_PDF_BRAND_UNAVAILABLE/);
+  assert.equal(paths.length,1);
+});
