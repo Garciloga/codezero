@@ -34,6 +34,26 @@ const result = await build({
                         const scenario=new URL(req.url).searchParams.get("fixturePresence")??"missing";
                         const event={work_session_id:"session-1",employee_id:"worker-1",client_punch_id:"entry-001",
                           recorded_at_utc:"2026-11-15T12:00:00+00:00",is_offline_sync:scenario==="offline"};
+                        if(scenario==="bulk"){
+                          if(checks.organization_id!==org||options?.count!=="exact")return {error:true};
+                          if(table==="tt_time_punches_raw"){
+                            const sessions=selected.work_session_id??[];
+                            if(sessions.length>100||checks.punch_type!=="CLOCK_IN"||checks.verdict!=="ACCEPTED")return {error:true};
+                            return {count:sessions.length,data:sessions.map(id=>({...event,work_session_id:id,client_punch_id:"entry-"+id}))};
+                          }
+                          if(table==="tt_presence_shield_evidence"){
+                            const ids=selected.client_punch_id??[];
+                            if(ids.length>100||selected.employee_id?.join()!=="worker-1")return {error:true};
+                            return {count:ids.length,data:ids.map(id=>({...event,client_punch_id:id,
+                              result:"VERIFIED",review_status:"NONE",tt_branches:{name:"Sucursal de evidencia"}}))};
+                          }
+                          if(table==="tt_calculated_timecards"){
+                            return {count:1000,data:Array.from({length:Math.min(limit,1000)},(_,i)=>({
+                              work_session_id:"session-"+i,employee_id:"worker-1",work_date_local:"2026-11-15",
+                              status:"APPROVED",tt_employees:{employee_number:"0001",display_name:"Prueba $"+i},
+                            }))};
+                          }
+                        }
                         if(table==="tt_time_punches_raw"){
                           if(checks.organization_id!==org||checks.punch_type!=="CLOCK_IN"||checks.verdict!=="ACCEPTED"||
                             selected.source?.join()!=="DEVICE,KIOSK"||selected.work_session_id?.join()!=="session-1")return {error:true};
@@ -226,4 +246,13 @@ test("reports the branch of matched, online entry evidence and preserves provisi
   const incomplete=await request({...options,format:"csv",presence:"truncated"});
   assert.equal(incomplete.status,503);
   assert.equal(incomplete.headers.get("content-disposition"),null);
+});
+
+
+test("enriches a 1000-card CSV in batches of at most 100 sessions", async()=>{
+  const response=await request({scope:"organization",role:"admin",format:"csv",status:"APPROVED",presence:"bulk"});
+  assert.equal(response.status,200);
+  const csv=await response.text();
+  assert.equal(csv.match(/"Verificada","Sucursal de evidencia"/g)?.length,1000);
+  assert.match(csv,/"Prueba \$999"/);
 });
