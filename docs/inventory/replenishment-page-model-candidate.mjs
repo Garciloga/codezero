@@ -12,7 +12,7 @@ function validateContext(c){if(!c||!isId(c.organizationId)||!isId(c.locationId)|
 function parsePage(d,ctx,after=null,limit=100){
  validateContext(ctx);
  if(!Number.isInteger(limit)||limit<1||limit>100||(after!==null&&!isId(after)))invalid("REQUEST");
- if(!d||d.read_only!==true||d.scope!==ctx.scope||d.location_id!==ctx.locationId||!isCount(d.product_count)||typeof d.has_more_products!=="boolean"||!Array.isArray(d.products)||d.products.length>limit||d.products.length>d.product_count||typeof d.as_of!=="string"||!Number.isFinite(Date.parse(d.as_of))||!isDate(d.local_date))invalid("PAGE");
+ if(!d||d.read_only!==true||d.organization_id!==ctx.organizationId||d.scope!==ctx.scope||d.location_id!==ctx.locationId||!isCount(d.product_count)||typeof d.has_more_products!=="boolean"||!Array.isArray(d.products)||d.products.length>limit||d.products.length>d.product_count||typeof d.as_of!=="string"||!Number.isFinite(Date.parse(d.as_of))||!isDate(d.local_date))invalid("PAGE");
  for(const k of ["warranties_expiring","transfers_pending","count_differences","inconsistencies"])if(!Array.isArray(d[k]))invalid("LIST");
  if(ctx.scope==="assets"?(!Number.isInteger(d.warranty_alert_days)||d.warranty_alert_days<1||d.warranty_alert_days>180):(d.warranty_alert_days!==null||d.warranties_expiring.length!==0))invalid("WARRANTY");
  let last=after;
