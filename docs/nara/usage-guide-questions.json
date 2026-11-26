@@ -985,6 +985,14 @@
       "guide": "nara-inventory-intelligence"
     },
     {
+      "question": "¿Cómo veo todos los productos que Nara analiza para abastecimiento?",
+      "guide": "nara-inventory-intelligence"
+    },
+    {
+      "question": "¿Por qué Nara muestra una cobertura parcial de productos?",
+      "guide": "nara-inventory-intelligence"
+    },
+    {
       "question": "¿Cómo veo quién tiene permisos en un almacén?",
       "guide": "ajustes-de-inventario"
     },
