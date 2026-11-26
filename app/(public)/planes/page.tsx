@@ -22,7 +22,7 @@ export default async function Plans() {
     <section className="gds-block gds-page-intro public-section">
       <p className="public-eyebrow">Planes</p>
       <h1>Contrata la suite a la medida de tu organización</h1>
-      <p>Compara los planes empresariales por usuario. La formación individual y Talent tienen sus propias suscripciones.</p>
+      <p>Compara los precios por usuario y los módulos de cada plan empresarial. La formación individual y Talent tienen sus propias suscripciones.</p>
     </section>
     <section className="gds-block public-section" aria-labelledby="plans-tracks">
       <h2 id="plans-tracks">Tres formas de empezar</h2>
