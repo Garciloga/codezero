@@ -13,4 +13,24 @@ const sign=(body=payload, timestamp=Math.floor(Date.now()/1000),key=secret)=>str
 const check=async(rawBody,signature,patch={})=>previewQaWebhook({rawBody,signature,env,stripe,loadOrder:async()=>{throw Error('must not load order')},...patch});
 test('actual Stripe SDK validates locally signed isolated event without loading tenant',async()=>{const r=await check(payload,sign());assert.equal(r.reason,'UNRELATED_OR_ISOLATED');assert.equal(r.grantsEntitlements,false)});
 test('actual Stripe SDK rejects altered body, wrong secret and stale timestamp',async()=>{for(const [body,sig] of [[payload+' ',sign()],[payload,sign(payload,Math.floor(Date.now()/1000),'whsec_other')],[payload,sign(payload,Math.floor(Date.now()/1000)-601)]])assert.equal((await check(body,sig)).reason,'INVALID_SIGNATURE')});
-test('authentic HMAC alone does not authorize live mode or tenant mismatch',async()=>{const live=JSON.stringify({...fixture,livemode:true});assert.equal((await check(...[truncated]
+test('authentic HMAC alone does not authorize live mode or tenant mismatch', async () => {
+ const live = JSON.stringify({...fixture, livemode:true});
+ assert.equal((await check(live,sign(live))).reason,'INVALID_EVENT_MODE');
+
+ const orderId = '00000000-0000-4000-8000-000000000001';
+ const organizationId = '00000000-0000-4000-8000-000000000002';
+ const scoped = structuredClone(fixture);
+ scoped.data.object.parent.subscription_details.metadata = {
+  scope:'garciloga_pricing_v2_1_test', catalog_version:'2026-11-26-v2.1',
+  order_id:orderId, organization_id:organizationId
+ };
+ const body = JSON.stringify(scoped);
+ const result = await check(body,sign(body),{
+  loadOrder:async (id,org) => {
+   assert.deepEqual([id,org],[orderId,organizationId]);
+   return {id,organizationId:orderId,livemode:false,sessionId:'cs_test_fixture'};
+  }
+ });
+ assert.equal(result.reason,'ORDER_NOT_BOUND');
+ assert.equal(result.grantsEntitlements,false);
+});

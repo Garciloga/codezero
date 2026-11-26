@@ -35,3 +35,67 @@ test('unsupported owned event never calls the order reader or grants access',asy
  const event={type:'invoice.payment_failed',livemode:true,data:{object:{lines:{data:[{price:{id:sku}}]}}}};
  await assert.rejects(()=>processSignedV21Initial({event,env,loadOrder:async()=>{throw Error('UNEXPECTED_READ')},accept:async()=>{throw Error('UNEXPECTED_WRITE')}}),/V21_LIFECYCLE_NOT_READY/);
 });
+
+function renewalFixture() {
+ const payment = bundle();
+ payment.invoice.billing_reason = 'subscription_cycle';
+ payment.invoice.parent.subscription_details.metadata = {};
+ payment.event.data.object.billing_reason = 'subscription_cycle';
+ payment.event.data.object.lines = payment.invoice.lines;
+ delete payment.event.data.object.parent;
+ payment.subscription.items.data[0].id = 'si_renewal';
+ payment.invoice.lines.data[0].parent.subscription_item_details.subscription_item = 'si_renewal';
+ const paidOrder = {...order, status:'paid', subscriptionId:payment.subscription.id};
+ const stripe = {
+  invoices:{retrieve:async () => payment.invoice},
+  subscriptions:{retrieve:async () => payment.subscription},
+  invoicePayments:{list:async () => payment.payments},
+  paymentIntents:{retrieve:async () => payment.intent},
+  charges:{retrieve:async () => payment.charge}
+ };
+ return {payment,paidOrder,stripe};
+}
+
+test('same-terms renewal correlates by canonical price and provider subscription without invoice metadata', async () => {
+ const {payment,paidOrder,stripe} = renewalFixture();
+ const result = await processSignedV21Initial({
+  event:payment.event, env, stripe,
+  loadOrder:async (orderId,organizationId) => {
+   assert.deepEqual([orderId,organizationId],[id,org]);
+   return paidOrder;
+  },
+  accept:async receipt => {
+   assert.equal(receipt.billingReason,'subscription_cycle');
+   assert.equal(receipt.sessionId,paidOrder.sessionId);
+   assert.equal(receipt.subscriptionId,paidOrder.subscriptionId);
+   assert.equal(receipt.signatureVerified,true);
+   return {outcome:'duplicate',orderId:id,invoiceId:payment.invoice.id};
+  }
+ });
+ assert.equal(result,true);
+});
+
+test('same-terms renewal denies changed terms, wrong customer or tenant, and refunded or disputed payments', async () => {
+ const tamperers = [
+  (payment,paidOrder) => {paidOrder.subscriptionId = 'sub_other';},
+  (payment,paidOrder) => {paidOrder.customerId = 'cus_other';},
+  (payment,paidOrder) => {paidOrder.seats = 6;},
+  (payment) => {payment.invoice.lines.data[0].parent.subscription_item_details.proration = true;},
+  (payment) => {payment.invoice.lines.data[0].parent.subscription_item_details.subscription_item = 'si_other';},
+  (payment) => {payment.invoice.parent.subscription_details.metadata = {...meta,organization_id:id};},
+  (payment) => {payment.charge.amount_refunded = 100;},
+  (payment) => {payment.charge.disputed = true;},
+  (payment) => {payment.invoice.total_taxes[0].taxability_reason = 'not_collecting';},
+  (payment) => {payment.subscription.latest_invoice = 'in_later';}
+ ];
+ for (const tamper of tamperers) {
+  const {payment,paidOrder,stripe} = renewalFixture();
+  tamper(payment,paidOrder);
+  let writes = 0;
+  await assert.rejects(() => processSignedV21Initial({
+   event:payment.event, env, stripe, loadOrder:async () => paidOrder,
+   accept:async () => {writes++; throw Error('UNEXPECTED_WRITE');}
+  }));
+  assert.equal(writes,0);
+ }
+});

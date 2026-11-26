@@ -45,7 +45,7 @@ test('customer simulator uses v2 engine and keeps legacy tools out of read-only 
  const root='../app/teams/[organizationId]/cotizador-modular/';
  const page=readFileSync(new URL(root+'page.tsx',import.meta.url),'utf8');
  const ui=readFileSync(new URL(root+'pricing-360-preview.tsx',import.meta.url),'utf8');
- assert.match(page,/<Pricing360Preview\/>/);
+ assert.match(page,/<Pricing360Preview\b[^>]*\/>/);
  assert.match(page,/!productionReadOnly&&<details/);
  assert.match(ui,/quotePricing360\(catalog/);
  assert.match(ui,/No se genera ningún cobro/);

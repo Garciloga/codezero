@@ -1,4 +1,5 @@
 import PublicLink from '../../components/public-link';
+import PublicBusinessPricing from '../../components/public-business-pricing';
 import LocalizedContent from '../../components/localization/server';
 import SuiteCta from '../../components/suite-cta';
 import {getPublicPlans} from '../../../lib/public-plans-server';
@@ -21,7 +22,7 @@ export default async function Plans() {
     <section className="gds-block gds-page-intro public-section">
       <p className="public-eyebrow">Planes</p>
       <h1>Contrata la suite a la medida de tu organización</h1>
-      <p>Estamos actualizando nuestros planes empresariales. Solicita una propuesta para conocer las condiciones aplicables a tu organización. La formación individual y Talent se contratan por separado.</p>
+      <p>Compara los planes empresariales por usuario. La formación individual y Talent tienen sus propias suscripciones.</p>
     </section>
     <section className="gds-block public-section" aria-labelledby="plans-tracks">
       <h2 id="plans-tracks">Tres formas de empezar</h2>
@@ -31,10 +32,11 @@ export default async function Plans() {
           <PublicLink className="btn accent" href="/pricing">Comparar y contratar</PublicLink></article>
         <article className="card"><p className="public-eyebrow">Para equipos</p><h3>Garciloga Free</h3><p>Crea una organización gratuita para hasta cinco empleados. El acceso depende de las funciones habilitadas y de los permisos de tu equipo.</p>
           <PublicLink className="btn accent" href="/organizations/free">Crear empresa gratis</PublicLink></article>
-        <article className="card"><p className="public-eyebrow">Para empresas</p><h3>Nuevos planes empresariales</h3><p>Essential, Professional, Garciloga 360° y Enterprise: nueva estructura en preparación. El alcance y los módulos se confirman en una propuesta comercial; todavía no se habilitan nuevos cobros desde esta página.</p>
+        <article className="card"><p className="public-eyebrow">Para empresas</p><h3>Nuevos planes empresariales</h3><p>Compara las tarifas por usuario y solicita una propuesta para confirmar los módulos disponibles para tu organización.</p>
           <div className="public-actions"><PublicLink className="btn accent" href="/contact">Solicitar una propuesta comercial</PublicLink></div></article>
       </div>
     </section>
+    <PublicBusinessPricing />
     <section className="gds-block public-section card" aria-labelledby="plans-talent">
       <p className="public-eyebrow">Garciloga Talent</p>
       <h2 id="plans-talent">Suscripciones de Talent</h2>

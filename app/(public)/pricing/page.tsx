@@ -1,6 +1,7 @@
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
 import PublicLink from '../../components/public-link';
+import PublicBusinessPricing from '../../components/public-business-pricing';
 import { publicMetadata } from "../../../lib/public-metadata";
 import { getPublicPlans } from "../../../lib/public-plans-server";
 import { createServerSupabase } from "../../../lib/supabase-server";
@@ -30,7 +31,7 @@ export default async function Pricing({ searchParams }: PageProps) {
       <div className="public-actions"><a className="btn" href="/pricing">Reintentar</a><PublicLink className="btn secondary" href="/contact">Contacto</PublicLink></div>
     </section>}
     <section className="gds-block public-section card"><h2>Pago mensual o anual</h2><p>El plan anual sigue vigente. Consulta el importe anual de Starter o Pro en su tarjeta; los límites de uso continúan siendo mensuales. Revisa impuestos y condiciones antes de confirmar.</p><PublicLink className="btn secondary" href="/roadmap">Consultar Próximamente</PublicLink></section>
-    <section className="public-dark public-enterprise"><h2>Equipos y empresas</h2><p>Organigrama, puestos y visibilidad de avance, competencias, fortalezas y áreas de mejora según el alcance de cada persona.</p><p>Estamos preparando la nueva estructura empresarial de Garciloga. Los precios de formación individual no son tarifas de los nuevos planes de empresa. Solicita una propuesta comercial según tu equipo y los módulos que necesitas.</p><div className="public-actions"><PublicLink className="btn secondary" href="/planes">Conoce nuestros planes</PublicLink><PublicLink className="btn accent" href="/contact">Solicitar una propuesta comercial</PublicLink></div></section>
+    <PublicBusinessPricing />
     <section className="gds-block public-section card"><span className="pill">Solicitudes disponibles</span><h2>Mentoría de puestos y procesos</h2><p>${COMMERCIAL_REFERENCES.mentoringMxn} MXN por {COMMERCIAL_REFERENCES.mentoringMinutes} minutos para trabajar decisiones, procesos y desarrollo en tu puesto. Sesiones sujetas a disponibilidad y confirmación; no se cobra por abrir una solicitud.</p><PublicLink className="btn secondary" href="/mentoring">Consultar disponibilidad</PublicLink></section>
     <section className="gds-block public-section card"><h2>Elige formación individual o para tu equipo</h2><p>Revisa los nueve programas por puesto, sus actividades y los límites de cada plan. Descargar Android no tiene costo y no sustituye una suscripción. Las funciones de Próximamente no se incluyen como prestaciones activas.</p><div className="public-actions"><PublicLink className="btn secondary" href="/programas">Comparar programas</PublicLink><PublicLink className="btn secondary" href="/descargas">Descargar Android</PublicLink></div></section><section className="gds-block public-section public-faq"><h2>Sobre los pagos</h2>
       <details open><summary>¿Qué pasa si cancelo?</summary><p>Consulta el procedimiento y los plazos de cancelación en <PublicLink href="/refunds">Cancelaciones y reembolsos</PublicLink>. El acceso al periodo ya pagado se respeta conforme a las condiciones aplicables.</p></details>
