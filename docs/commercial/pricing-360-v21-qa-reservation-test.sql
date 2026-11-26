@@ -1,0 +1,31 @@
+-- QA ONLY. Synthetic fixtures; rollback all writes.
+do $qa$
+declare a record; o uuid; k uuid:=gen_random_uuid(); tag text:=replace(gen_random_uuid()::text,'-',''); c text:='cus_QA'||tag; price text:='price_1UfyKq2M1CexOW4yxrm7K9KL'; v text:='qa-v21-test-only-2026-11-26'; r text; n int:=0;
+begin
+ select m.organization_id,m.user_id into a from public.organization_memberships m where m.active and m.role in ('owner','admin') and not exists(select 1 from public.platform_internal_organizations i where i.organization_id=m.organization_id and i.enabled) and not exists(select 1 from public.organization_contracts x where x.organization_id=m.organization_id and x.active and x.valid_until>now()) and not exists(select 1 from public.company_seat_orders x where x.organization_id=m.organization_id or x.free_organization_id=m.organization_id) and not exists(select 1 from public.commercial_pricing_v21_qa_orders q where q.organization_id=m.organization_id) and not exists(select 1 from public.commercial_pricing_v21_qa_customer_bindings q where q.organization_id=m.organization_id) order by m.organization_id,m.user_id limit 1;
+ if not found then raise exception 'NO_FIXTURE'; end if;
+ if exists(select 1 from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace where ns.nspname='codezero_private' and p.proname in ('pricing_v21_qa_reserve_order','pricing_v21_qa_bind_session') and (p.prosecdef or has_function_privilege('anon',p.oid,'EXECUTE') or has_function_privilege('authenticated',p.oid,'EXECUTE') or has_function_privilege('service_role',p.oid,'EXECUTE'))) then raise exception 'UNSAFE_PRIVILEGES'; end if; n:=n+1;
+ if not (select relrowsecurity from pg_class where oid='public.commercial_pricing_v21_qa_order_consents'::regclass) or has_table_privilege('authenticated','public.commercial_pricing_v21_qa_order_consents','SELECT,INSERT,UPDATE,DELETE') or has_table_privilege('service_role','public.commercial_pricing_v21_qa_order_consents','INSERT,UPDATE,DELETE') then raise exception 'UNSAFE_TABLE'; end if; n:=n+1;
+ begin
+ begin perform codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,k,'360','year',5,v); raise exception 'NO_CUSTOMER_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_CUSTOMER_BINDING_REQUIRED' then raise; end if; end; n:=n+1;
+ perform codezero_private.pricing_v21_qa_bind_customer(a.organization_id,a.user_id,c);
+ begin perform codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,k,'360','year',4,v); raise exception 'FOUR_SEATS_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_INVALID_RESERVATION' then raise; end if; end; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,k,'360','year',5,null); raise exception 'NO_CONSENT_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_INVALID_RESERVATION' then raise; end if; end; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,k,'enterprise','year',5,v); raise exception 'ENTERPRISE_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_PROVIDER_BINDING_REQUIRED' then raise; end if; end; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_reserve_order(a.organization_id,gen_random_uuid(),k,'360','year',5,v); raise exception 'ACTOR_ACCEPTED'; exception when insufficient_privilege then null; end; n:=n+1;
+ o:=codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,k,'360','year',5,v);
+ if not exists(select 1 from public.commercial_pricing_v21_qa_orders q join public.commercial_pricing_v21_qa_order_consents x on x.order_id=q.id where q.id=o and q.status='reserved' and q.stripe_price_id=price and q.base_amount_cents=715200 and x.consent_version=v and not q.grants_entitlements) then raise exception 'RESERVE_MISMATCH'; end if; n:=n+1;
+ if codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,k,'360','year',5,v)<>o then raise exception 'REPLAY'; end if; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,k,'360','year',6,v); raise exception 'CONFLICT_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_REQUEST_CONFLICT' then raise; end if; end; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_reserve_order(a.organization_id,a.user_id,gen_random_uuid(),'360','year',5,v); raise exception 'DUPLICATE_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_OPEN_ORDER_EXISTS' then raise; end if; end; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_bind_session(o,a.organization_id,a.user_id,'cs_live_QA'||tag,c,price,5,143040); raise exception 'LIVE_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_INVALID_SESSION' then raise; end if; end; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_bind_session(o,a.organization_id,a.user_id,'cs_test_QA'||tag,c,price,6,143040); raise exception 'QUANTITY_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_ORDER_MISMATCH' then raise; end if; end; n:=n+1;
+ r:=codezero_private.pricing_v21_qa_bind_session(o,a.organization_id,a.user_id,'cs_test_QA'||tag,c,price,5,143040); if r<>'session_bound' then raise exception 'BIND'; end if; n:=n+1;
+ r:=codezero_private.pricing_v21_qa_bind_session(o,a.organization_id,a.user_id,'cs_test_QA'||tag,c,price,5,143040); if r<>'already_bound' then raise exception 'BIND_REPLAY'; end if; n:=n+1;
+ begin perform codezero_private.pricing_v21_qa_bind_session(o,a.organization_id,a.user_id,'cs_test_other'||tag,c,price,5,143040); raise exception 'REBIND_ACCEPTED'; exception when invalid_parameter_value then if sqlerrm<>'QA_SESSION_CONFLICT' then raise; end if; end; n:=n+1;
+ raise exception using errcode='PZ002',message='ROLLBACK_FIXTURE';
+ exception when sqlstate 'PZ002' then null; end;
+ if exists(select 1 from public.commercial_pricing_v21_qa_orders where request_key=k) or exists(select 1 from public.commercial_pricing_v21_qa_order_consents where order_id=o) or exists(select 1 from public.commercial_pricing_v21_qa_customer_bindings where stripe_customer_id=c) then raise exception 'FIXTURE_PERSISTED'; end if; n:=n+1;
+ if n<>17 then raise exception 'CERT_COUNT %',n; end if;
+end $qa$;
+select 'CERT_RESULT pass=17 fail=0; fixtures rolled back' as certification;
