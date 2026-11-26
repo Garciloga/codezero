@@ -104,7 +104,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
 
 const JOB_KIND = "attendance.report";
 
-function ownReportJobs(actor: TtActor, columns: string) {
+function ownReportJobs<Columns extends string>(actor: TtActor, columns: Columns) {
   return actor.admin.from("ops_jobs").select(columns)
     .eq("kind",JOB_KIND).eq("created_by",actor.userId).eq("payload->>organizationId",actor.org.toLowerCase());
 }
