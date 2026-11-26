@@ -39,7 +39,7 @@ const result = await build({
                       const query={
                         eq:(key,value)=>(filters[key]=value,query),
                         order:()=>query,
-                        limit:async()=>{globalThis.attendanceRequestFilters=filters;return {data:[]};},
+                        limit:async()=>{globalThis.attendanceRequestFilters=filters;return {data:globalThis.attendanceJobRows??[]};},
                       };
                       return query;
                     }
@@ -361,5 +361,21 @@ test("queued requests require admin and scope both enqueue and status to the req
   assert.equal((await GET(new Request(statusUrl+"&fixtureRole=admin"))).status,404);
   assert.deepEqual(globalThis.attendanceRequestFilters,{
     kind:"attendance.report",created_by:"fixture-admin","payload->>organizationId":"qa",id:reportId,
+  });
+});
+
+test("report file retrieval rechecks access and never reads unowned or unfinished archives", async () => {
+  const url="https://fixture.test/api/v1/timecards/history/export?organizationId=qa&action=download&reportId=10000000-0000-4000-8000-000000000001";
+  assert.equal((await GET(new Request(url))).status,403);
+  assert.equal((await GET(new Request(url+"&fixtureRole=admin&part=0"))).status,400);
+  assert.equal((await GET(new Request(url+"&fixtureRole=admin&part=1"))).status,404);
+  globalThis.attendanceJobRows=[{state:"running",result:null}];
+  try {
+    assert.equal((await GET(new Request(url+"&fixtureRole=admin&part=1"))).status,409);
+  } finally {
+    delete globalThis.attendanceJobRows;
+  }
+  assert.deepEqual(globalThis.attendanceRequestFilters,{
+    kind:"attendance.report",created_by:"fixture-admin","payload->>organizationId":"qa",id:"10000000-0000-4000-8000-000000000001",
   });
 });

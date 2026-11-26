@@ -104,13 +104,45 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
 
 const JOB_KIND = "attendance.report";
 
+function ownReportJobs(actor: TtActor, columns: string) {
+  return actor.admin.from("ops_jobs").select(columns)
+    .eq("kind",JOB_KIND).eq("created_by",actor.userId).eq("payload->>organizationId",actor.org.toLowerCase());
+}
+
+async function downloadReport(req: Request, q: URLSearchParams) {
+  const actor = await ttActor(req,q.get("organizationId"),{mutating:false,need:"admin",rate:["attendance-report-download",120]});
+  if ("error" in actor) return actor.error;
+  const reportId = q.get("reportId");
+  if (!isUuid(reportId)) return json({error:"INVALID_REPORT_ID"},400);
+  const part = q.get("part");
+  if (part !== null && !/^[1-9][0-9]{0,5}$/.test(part)) return json({error:"INVALID_REPORT_PART"},400);
+  const {data,error} = await ownReportJobs(actor,"state,result").eq("id",reportId).limit(1);
+  if (error || !Array.isArray(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
+  const job = data[0] as {state: string; result: unknown} | undefined;
+  if (!job) return json({error:"NOT_FOUND"},404);
+  if (job.state !== "succeeded") return json({error:"ATTENDANCE_REPORT_NOT_READY"},409);
+  try {
+    const {readAttendanceReportFile} = await import("../../../../../../lib/time-tracking/attendance-archive-download.mjs");
+    const file = await readAttendanceReportFile(actor.admin,actor.org.toLowerCase(),reportId.toLowerCase(),job.result,part === null ? null : Number(part));
+    if (!file) return json({error:"NOT_FOUND"},404);
+    return new Response(Uint8Array.from(file.bytes),{headers:{
+      "Content-Type":file.contentType,
+      "Content-Disposition":'attachment; filename="'+file.name+'"',
+      "Cache-Control":"private, no-store",
+      "X-Content-Type-Options":"nosniff",
+      "X-Content-SHA256":file.sha256,
+    }});
+  } catch {
+    return json({error:"ATTENDANCE_REPORT_FILE_UNAVAILABLE"},503);
+  }
+}
+
 async function reportRequests(req: Request, q: URLSearchParams) {
   const actor = await ttActor(req,q.get("organizationId"),{mutating:false,need:"admin",rate:["attendance-report-status",60]});
   if ("error" in actor) return actor.error;
   const reportId = q.get("reportId");
   if (reportId !== null && !isUuid(reportId)) return json({error:"INVALID_REPORT_ID"},400);
-  let query = actor.admin.from("ops_jobs").select("id,state,created_at,finished_at,payload")
-    .eq("kind",JOB_KIND).eq("created_by",actor.userId).eq("payload->>organizationId",actor.org.toLowerCase());
+  let query = ownReportJobs(actor,"id,state,created_at,finished_at,payload");
   if (reportId !== null) query = query.eq("id",reportId);
   const {data,error} = await query.order("created_at",{ascending:false}).order("id",{ascending:false}).limit(reportId ? 1 : 25);
   if (error || !Array.isArray(data)) return json({error:"ATTENDANCE_REPORT_QUEUE_UNAVAILABLE"},503);
@@ -149,6 +181,7 @@ export async function POST(req: Request) {
 /** Exportación de solo lectura del historial individual o de tarjetas calculadas de la organización. */
 export async function GET(req:Request){
   const q=new URL(req.url).searchParams;
+  if (q.get("action")==="download") return downloadReport(req,q);
   if (q.get("action")==="requests") return reportRequests(req,q);
   const a=await ttActor(req,q.get("organizationId"),{mutating:false,need:"member",rate:["attendance-history-csv",30]});
   if("error" in a)return a.error;

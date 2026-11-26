@@ -209,3 +209,33 @@ test("attendance worker publishes a verified manifest and respects the job budge
   assert.deepEqual(expired,{ok:false,error:"ATTENDANCE_REPORT_BUDGET_EXHAUSTED",retryable:true});
   assert.equal(object,undefined);
 });
+
+test("archive recovery verifies the manifest and the requested part before returning bytes", async () => {
+  const {readAttendanceReportFile}=await import("../lib/time-tracking/attendance-archive-download.mjs");
+  const org="00000000-0000-0000-0000-000000000001";
+  const job="00000000-0000-0000-0000-000000000002";
+  const leaseId="00000000-0000-0000-0000-000000000003";
+  const path=org+"/"+job+"/"+leaseId+"/";
+  const bytes=Buffer.from(JSON.stringify(manifest));
+  const objects=new Map([["manifest.json",bytes],...files]);
+  const reads=[];
+  const admin={storage:{
+    async getBucket(){return {data:{public:false,file_size_limit:8388608},error:null};},
+    from(){return {async download(key){
+      assert.ok(key.startsWith(path));
+      const name=key.slice(path.length);
+      reads.push(name);
+      return {data:new Blob([objects.get(name)]),error:null};
+    }};},
+  }};
+  const result={leaseId,manifestSha256:attendanceExportDigest(bytes),manifestBytes:bytes.length,format:"csv",rowCount:3,partCount:2};
+  assert.equal((await readAttendanceReportFile(admin,org,job,result,null)).name,"manifest.json");
+  assert.deepEqual(reads.splice(0),["manifest.json"]);
+  const file=await readAttendanceReportFile(admin,org,job,result,2);
+  assert.deepEqual(Buffer.from(file.bytes),second);
+  assert.deepEqual(reads.splice(0),["manifest.json",parts[1].filename]);
+  assert.equal(await readAttendanceReportFile(admin,org,job,result,3),null);
+  objects.set(parts[1].filename,Buffer.alloc(second.length));
+  await assert.rejects(readAttendanceReportFile(admin,org,job,result,2),/PART_HASH_MISMATCH/);
+  await assert.rejects(readAttendanceReportFile(admin,org,job,{...result,manifestSha256:"invalid"},1),/MANIFEST_HASH_MISMATCH/);
+});
