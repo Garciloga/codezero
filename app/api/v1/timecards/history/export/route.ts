@@ -1,4 +1,5 @@
 import {ttActor,json,isUuid,type TtActor} from "../../../../../../lib/time-tracking/server";
+import {loadReportPresence} from "../../../../../../lib/time-tracking/attendance-report-presence";
 import {loadAttendanceHistory} from "../../../../../../lib/time-tracking/attendance-history-server";
 import {historyCsvRows,parseRange} from "../../../../../../lib/time-tracking/attendance-history";
 import {EXCEPTION_LABEL,PUNCH_LABEL,TT_DEFAULT_TIMEZONE} from "../../../../../../lib/time-tracking/page-context";
@@ -48,7 +49,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   const limit = REPORT_LIMITS[format];
   const branchFilterJoin = branch ? "!inner" : "";
   let query = a.admin.from("tt_calculated_timecards").select(
-    `id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
+    `id,work_session_id,employee_id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
       tt_employees!tt_calculated_timecards_organization_id_employee_id_fkey!inner(employee_number,display_name,
         department:tt_departments!tt_employees_organization_id_department_id_fkey(name)),
       session:tt_work_sessions!tt_calculated_timecards_organization_id_work_session_id_fkey${branchFilterJoin}(
@@ -62,17 +63,20 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (error || !data || count===null) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
   if (data.length!==Math.min(count,limit)) return json({error:"EXPORT_ROW_LIMIT"},413);
   if (format!=="preview" && count>limit) return json({error:"EXPORT_ROW_LIMIT"},413);
+  const presence = await loadReportPresence(a,data);
   const headers = ["Empleado","Número de empleado","Fecha local","Entrada efectiva UTC","Salida efectiva UTC",
-    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta","Sucursal del turno","Departamento actual"];
+    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta","Sucursal del turno","Departamento actual","Presencia de entrada","Sucursal verificada de entrada"];
   const rows: (string | number | null)[][] = [];
   for (const card of data) {
     const employee = relation(card.tt_employees);
     const shift = relation(relation(card.session)?.shift);
+    const evidence = presence.get(card.work_session_id);
     if (!employee) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
     rows.push([employee.display_name,employee.employee_number,card.work_date_local,card.effective_start_utc,
       card.effective_end_utc,card.worked_minutes,card.regular_minutes,card.overtime_minutes,
       CARD_STATUS[card.status as keyof typeof CARD_STATUS] ?? card.status,
-      relation(shift?.branch)?.name ?? null,relation(employee.department)?.name ?? null]);
+      relation(shift?.branch)?.name ?? null,relation(employee.department)?.name ?? null,
+      evidence?.status ?? "Sin evidencia vinculada",evidence?.branch ?? null]);
   }
   if (format==="preview")return json({headers,rows,total:count,limits:{
     csv:REPORT_LIMITS.csv,xlsx:REPORT_LIMITS.xlsx,pdf:REPORT_LIMITS.pdf,
@@ -126,6 +130,7 @@ export async function GET(req:Request){
     ]);
   } catch (error) {
     const code=error instanceof Error?error.message:"";
+    if(code==="ATTENDANCE_PRESENCE_UNAVAILABLE")return json({error:code},503);
     if(code==="EXPORT_PDF_UNSUPPORTED_TEXT")return json({error:code},422);
     if(/^EXPORT_(ROW|COLUMN|CELL|SIZE|PDF_PAGE)_LIMIT$/.test(code))return json({error:code},413);
     console.error("Attendance report rendering failed",error);

@@ -23,13 +23,34 @@ const result = await build({
               ? {org,isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{from:(table)=>({
                   select:(columns,options)=>{
                     if(table==="tt_organization_settings")return {eq:()=>({maybeSingle:async()=>({data:{default_timezone:"UTC"}})})};
-                    const checks={}; const order=[];
+                    const checks={}; const order=[]; const selected={};
                     const q={
                       eq:(key,value)=>(checks[key]=value,q),
                       gte:(key,value)=>(checks[key]=value,q),
                       lte:(key,value)=>(checks[key+"_max"]=value,q),
                       order:(key)=>(order.push(key),q),
+                      in:(key,value)=>(selected[key]=value,q),
                       limit:async limit=>{
+                        const scenario=new URL(req.url).searchParams.get("fixturePresence")??"missing";
+                        const event={work_session_id:"session-1",employee_id:"worker-1",client_punch_id:"entry-001",
+                          recorded_at_utc:"2026-11-15T12:00:00+00:00",is_offline_sync:scenario==="offline"};
+                        if(table==="tt_time_punches_raw"){
+                          if(checks.organization_id!==org||checks.punch_type!=="CLOCK_IN"||checks.verdict!=="ACCEPTED"||
+                            selected.source?.join()!=="DEVICE,KIOSK"||selected.work_session_id?.join()!=="session-1")return {error:true};
+                          if(scenario==="missing")return {data:[],count:0};
+                          if(scenario==="truncated")return {data:[],count:1};
+                          if(scenario==="ambiguous")return {data:[event,{...event,client_punch_id:"entry-002"}],count:2};
+                          return {data:[event],count:1};
+                        }
+                        if(table==="tt_presence_shield_evidence"){
+                          if(checks.organization_id!==org||selected.employee_id?.join()!=="worker-1"||
+                            selected.client_punch_id?.join()!=="entry-001")return {error:true};
+                          return {count:1,data:[{...event,
+                            employee_id:scenario==="other"?"worker-2":event.employee_id,
+                            recorded_at_utc:scenario==="different-time"?"2026-11-15T13:00:00+00:00":event.recorded_at_utc,
+                            result:scenario==="provisional"?"PROVISIONAL":"VERIFIED",review_status:"CONFIRMED",
+                            tt_branches:{name:"Sucursal de evidencia"}}]};
+                        }
                         if(table!=="tt_calculated_timecards"||options?.count!=="exact"||checks.organization_id!==org||
                            checks.work_date_local!=="2026-11-01"||checks.work_date_local_max!=="2026-11-30"||
                            order.join()!=="work_date_local,id")return {error:true};
@@ -42,11 +63,11 @@ const result = await build({
                         }
                         if(checks.status==="NEEDS_REVIEW")return {data:Array.from({length:limit},()=>({
                           work_date_local:"2026-11-15",status:"NEEDS_REVIEW",
-                          tt_employees:{display_name:"Prueba",employee_number:"0001"},
+                          employee_id:"worker-1",work_session_id:"session-1",tt_employees:{display_name:"Prueba",employee_number:"0001"},
                         })),count:limit+1};
                         if(!checks.status)return {data:[],count:0};
                         if(checks.status==="CALCULATED")return {data:[],count:1};
-                        return {count:1,data:[{work_date_local:"2026-11-15",status:"APPROVED",
+                        return {count:1,data:[{employee_id:"worker-1",work_session_id:"session-1",work_date_local:"2026-11-15",status:"APPROVED",
                           worked_minutes:500,regular_minutes:480,overtime_minutes:20,
                           tt_employees:{display_name:"Prueba",employee_number:"0001",branch:{name:"Sucursal actual distinta"},department:{name:"Operaciones"}},
                           session:{shift:branch?{branch:{name:"Centro"}}:null}}]};
@@ -70,7 +91,7 @@ const result = await build({
   }],
 });
 const { GET } = await import("data:text/javascript;base64," + Buffer.from(result.outputFiles[0].text).toString("base64"));
-function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId } = {}) {
+function request({ org = "qa", employee = "self", format, from = "2026-11-01", scope, status, role, branchId, departmentId, presence } = {}) {
   const q = new URLSearchParams({ organizationId: org, employeeId: employee, desde: from, hasta: "2026-11-30" });
   if (format !== undefined) q.set("format", format);
   if (scope !== undefined) q.set("scope", scope);
@@ -78,6 +99,7 @@ function request({ org = "qa", employee = "self", format, from = "2026-11-01", s
   if (role !== undefined) q.set("fixtureRole", role);
   if (branchId !== undefined) q.set("branchId", branchId);
   if (departmentId !== undefined) q.set("departmentId", departmentId);
+  if (presence !== undefined) q.set("fixturePresence", presence);
   return GET(new Request("https://example.test/api/v1/timecards/history/export?" + q));
 }
 
@@ -172,14 +194,36 @@ test("applies branch to the linked schedule and department to current employee d
   assert.equal(result.status,200);
   const {headers,rows,total}=await result.json();
   assert.equal(total,1);
-  assert.deepEqual(headers.slice(-2),["Sucursal del turno","Departamento actual"]);
-  assert.deepEqual(rows[0].slice(-2),["Centro","Operaciones"]);
+  assert.deepEqual(headers.slice(-4,-2),["Sucursal del turno","Departamento actual"]);
+  assert.deepEqual(rows[0].slice(-4,-2),["Centro","Operaciones"]);
   const csv=await request({...options,format:"csv"});
-  assert.match(await csv.text(),/"Centro","Operaciones"/);
+  assert.match(await csv.text(),/"Centro","Operaciones","Sin evidencia vinculada"/);
   const withoutShift=await request({...options,branchId:undefined,departmentId:undefined});
-  assert.deepEqual((await withoutShift.json()).rows[0].slice(-2),[null,"Operaciones"]);
+  assert.deepEqual((await withoutShift.json()).rows[0].slice(-4,-2),[null,"Operaciones"]);
   const unmatched=await request({...options,branchId:"10000000-0000-4000-8000-000000000099"});
   assert.equal((await unmatched.json()).total,0);
   assert.equal((await request({...options,branchId:"invalid"})).status,400);
   assert.equal((await request({...options,departmentId:"invalid"})).status,400);
+});
+
+
+test("reports the branch of matched, online entry evidence and preserves provisional state", async () => {
+  const options={scope:"organization",role:"admin",format:"preview",status:"APPROVED"};
+  for (const [presence,expected] of [
+    ["verified",["Verificada","Sucursal de evidencia"]],
+    ["provisional",["Provisional · revisión confirmada",null]],
+    ["offline",["Sin evidencia vinculada",null]],
+    ["other",["Sin evidencia vinculada",null]],
+    ["different-time",["Sin evidencia vinculada",null]],
+    ["ambiguous",["Entrada ambigua",null]],
+  ]) {
+    const response=await request({...options,presence});
+    assert.equal(response.status,200);
+    assert.deepEqual((await response.json()).rows[0].slice(-2),expected);
+  }
+  const csv=await request({...options,format:"csv",presence:"verified"});
+  assert.match(await csv.text(),/"Verificada","Sucursal de evidencia"/);
+  const incomplete=await request({...options,format:"csv",presence:"truncated"});
+  assert.equal(incomplete.status,503);
+  assert.equal(incomplete.headers.get("content-disposition"),null);
 });

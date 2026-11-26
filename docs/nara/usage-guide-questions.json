@@ -347,6 +347,10 @@
       "guide": "aprobar-ausencias-del-equipo"
     },
     {
+      "question": "¿Dónde veo la sucursal verificada de entrada en el reporte de tarjetas de asistencia?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Cómo filtro el reporte de tarjetas de asistencia por sucursal?",
       "guide": "asistencia-del-equipo"
     },
