@@ -22,6 +22,10 @@ begin
  if (select base_amount_cents from public.commercial_pricing_v21_qa_orders where id=o)<>715200 then raise exception 'BASE_MISMATCH'; end if;
  n:=n+1;
  caught:=false;
+ begin update public.commercial_pricing_v21_qa_orders set unit_amount_cents=1 where id=o;
+ exception when foreign_key_violation then caught:=true; end;
+ if not caught then raise exception 'MANIPULATED_ORDER_PRICE_ACCEPTED'; end if; n:=n+1;
+ caught:=false;
  begin
  insert into public.commercial_pricing_v21_qa_orders(organization_id,actor_id,request_key,catalog_version,plan_key,billing_interval,seats,unit_amount_cents,stripe_customer_id,stripe_price_id)
  values(m.organization_id,m.user_id,k,sku.catalog_version,sku.plan_key,sku.billing_interval,5,sku.unit_amount_cents,'cus_QA'||tag,'price_QA'||tag);
@@ -77,7 +81,7 @@ begin
  exception when sqlstate 'PZ001' then null;
  end;
  if exists(select 1 from public.commercial_pricing_v21_qa_orders where request_key=k) or exists(select 1 from public.commercial_pricing_v21_qa_receipts where event_id='evt_QA'||tag) then raise exception 'FIXTURE_NOT_ROLLED_BACK'; end if; n:=n+1;
- if n<>15 then raise exception 'CERT_COUNT_MISMATCH %',n; end if;
+ if n<>16 then raise exception 'CERT_COUNT_MISMATCH %',n; end if;
  raise notice 'CERT_RESULT pass=% fail=0',n;
 end $qa$;
-select 'CERT_RESULT pass=15 fail=0; fixtures rolled back' as certification;
+select 'CERT_RESULT pass=16 fail=0; fixtures rolled back' as certification;
