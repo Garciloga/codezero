@@ -107,15 +107,15 @@ export const adminGuides:UsageGuide[]=[
   summary:'Contrata o ajusta los usuarios de tu organización y entiende qué incluye cada plan.',
   keywords:['facturación','planes','seats','usuarios','suscripción','stripe','contratar usuarios','factura','cambiar plan'],
   faqs:[
-   {q:'¿Cómo contrato más usuarios para mi organización?',a:'En «Contratar usuarios para tu organización» escribe el nombre de la organización, los usuarios totales (incluida tu cuenta), acepta el cobro mensual y los términos, y confirma.'},
+   {q:'¿Cómo contrato más usuarios para mi organización?',a:'Para una nueva contratación, abre Planes y pulsa «Solicitar una propuesta comercial». Para usuarios ya contratados, consulta la Facturación de tu organización y las condiciones de tu contrato.'},
    {q:'¿Cuál es el mínimo de usuarios?',a:'El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía.'},
    {q:'¿Cómo se cobra un cambio de usuarios?',a:'La ampliación se factura proporcionalmente y no afecta renovaciones futuras; verifica el importe en la factura de Stripe. El cambio se habilita después de confirmar el pago.'},
-   {q:'¿Dónde veo precios de los planes?',a:'En la página pública de Planes. Los precios y qué incluye cada plan están publicados ahí.'},
+   {q:'¿Dónde veo precios de los planes?',a:'En la página pública de Planes, busca «Planes empresariales Garciloga 360°». Compara el pago mensual y el equivalente mensual si pagas el año por adelantado. Las tarifas por usuario se muestran en MXN antes de impuestos. Pulsa «Solicitar una propuesta comercial» para confirmar el importe final y la disponibilidad. Enterprise requiere cotización personalizada.'},
    {q:'¿Dónde se administra la facturación de una organización?',a:'En la sección Facturación de la organización; si aún no tiene cuenta de facturación vinculada, se indica y tu suscripción personal se administra por separado.'},
-   {q:'¿Cómo contrato Enterprise Base con cinco empleados?',a:'Abre Planes y entra en «Contratar Enterprise Base». Inicia sesión, escribe el nombre de tu empresa, selecciona Enterprise Base y al menos cinco usuarios totales, acepta el cobro y las condiciones y continúa a Stripe. Los módulos premium se solicitan por separado y no se activan con esta compra.'}
+   {q:'¿Cómo contrato Enterprise Base con cinco empleados?',a:'La oferta empresarial está en transición. Abre Planes y pulsa «Solicitar una propuesta comercial». Indica cuántos usuarios necesitas y qué módulos te interesan. Si ya tienes Enterprise Base, consulta las condiciones de tu contrato en Facturación.'}
   ],
   sections:[
-   {heading:'Pasos',steps:['Abre Mis equipos › «Contratar usuarios» (seats).','Elige los usuarios totales y revisa la estimación.','Acepta el cobro mensual y confirma; consulta tu factura en Stripe.']},
+   {heading:'Pasos',steps:['Abre la página pública de Planes.','Pulsa «Solicitar una propuesta comercial» e indica las necesidades de tu organización.','Si ya tienes una suscripción, revisa tu contrato y las facturas en Facturación.']},
    {heading:'Importante',paragraphs:['Debes asignar roles y configurar permisos de visibilidad en tu organización después de contratar. Las cuotas de ejercicios, exámenes y proyectos se mantienen por persona según el plan elegido.']}
   ]},
  {slug:'privacidad-y-exportacion-de-datos',audience:'administrador',title:'Cómo gestionar privacidad y exportación de datos',
