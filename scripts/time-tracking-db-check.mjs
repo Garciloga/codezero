@@ -376,6 +376,33 @@ await db.query(`insert into public.tt_open_shifts(organization_id,origin_shift_i
  values($1,$2,'2026-11-01T19:00Z','2026-11-01T20:00Z','ABSENCE')`,[orgA,dailyOrigin]);
 await db.query(`insert into public.tt_open_shifts(organization_id,start_utc,end_utc,reason)
  values($1,'2026-11-01T20:00Z','2026-11-01T21:00Z','MANUAL')`,[orgA]);
+const [{id:overnightShift}]=(await db.query(`insert into public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc)
+ values($1,$2,'2026-11-01T02:00Z','2026-11-01T06:00Z') returning id`,[orgA,eA])).rows;
+const [{id:overnightSession}]=(await db.query(`insert into public.tt_work_sessions
+ (organization_id,employee_id,scheduled_shift_id,state,clock_in_utc,clock_out_utc)
+ values($1,$2,$3,'COMPLETED','2026-11-01T02:00Z','2026-11-01T06:00Z') returning id`,[orgA,eA,overnightShift])).rows;
+await db.query(`insert into public.tt_time_punches_raw(organization_id,employee_id,work_session_id,client_punch_id,punch_type,
+ recorded_at_utc,timezone_offset_minutes,iana_timezone,payload_sha256,verdict)
+ values($1,$2,$3,'overnight-coverage','CLOCK_IN','2026-11-01T02:00Z',-240,'America/New_York',$4,'ACCEPTED')`,[orgA,eA,overnightSession,hash]);
+await db.query(`insert into public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,status)
+ values($1,$2,'2026-11-01T07:00Z','2026-11-01T08:00Z','CANCELLED'),
+ ($1,$2,'2026-11-01T00:00Z','2026-11-01T01:00Z','SCHEDULED')`,[orgA,eA]);
+// A session can exist before its punch persists. It must not count as an accepted entry.
+await db.query(`update public.tt_work_sessions session set scheduled_shift_id=scheduled.id
+ from public.tt_shifts_scheduled scheduled
+ where session.organization_id=$1 and session.employee_id=$2 and session.state='ON_BREAK'
+   and scheduled.organization_id=session.organization_id and scheduled.employee_id=session.employee_id
+   and scheduled.start_utc='2026-11-01T11:00Z'`,[orgA,eA]);
+const coverageSql=`select shifts_started_today::integer,shifts_with_entry_today::integer,
+ shifts_without_entry_today::integer,shifts_upcoming_today::integer
+ from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;
+await db.exec('begin; set local role service_role;');
+assert.deepEqual((await db.query(coverageSql,dailyScopeArgs)).rows,[
+ {shifts_started_today:3,shifts_with_entry_today:1,shifts_without_entry_today:2,shifts_upcoming_today:1},
+]);
+assert.ok(Object.values((await db.query(coverageSql,[...dailyArgs,branchA,dailyDept,teamB,supA])).rows[0]).every(value=>value===0));
+await db.exec('commit;');
+
 const overviewSql=`select active_people::integer,open_sessions::integer,people_on_break::integer,
  pending_provisional::integer,pending_exceptions::integer,pending_corrections::integer,open_shifts::integer
  from public.tt_dashboard_daily_metrics($1,$2,$3,$4,$5,$6,$7)`;

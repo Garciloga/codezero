@@ -7,6 +7,14 @@ create index tt_open_shifts_dashboard_absence_idx
  on public.tt_open_shifts(organization_id,start_utc)
  where origin_shift_id is not null and reason in ('ABSENCE','NO_SHOW') and status <> 'CANCELLED';
 
+create index tt_shifts_dashboard_start_idx
+ on public.tt_shifts_scheduled(organization_id,start_utc)
+ where status in ('SCHEDULED','COVERED','OPEN_FOR_COVERAGE');
+
+create index tt_sessions_dashboard_shift_idx
+ on public.tt_work_sessions(organization_id,scheduled_shift_id)
+ where scheduled_shift_id is not null;
+
 create function public.tt_dashboard_daily_metrics(
   p_organization uuid,p_actor uuid,p_at timestamptz default statement_timestamp(),
   p_branch uuid default null,p_department uuid default null,p_team uuid default null,p_supervisor uuid default null
@@ -14,7 +22,8 @@ create function public.tt_dashboard_daily_metrics(
 returns table(
   local_day date,time_zone text,late_people bigint,absence_coverage_people bigint,
   active_people bigint,open_sessions bigint,people_on_break bigint,pending_provisional bigint,
-  pending_exceptions bigint,pending_corrections bigint,open_shifts bigint
+  pending_exceptions bigint,pending_corrections bigint,open_shifts bigint,
+  shifts_started_today bigint,shifts_with_entry_today bigint,shifts_without_entry_today bigint,shifts_upcoming_today bigint
 )
 language plpgsql stable security invoker set search_path = '' as $$
 declare
@@ -57,6 +66,30 @@ begin
               and membership.team_id = p_team
           ))
       ))
+  ), day_shifts as (
+    select scheduled.start_utc <= p_at as started,
+      scheduled.start_utc <= p_at and exists (
+        select 1 from public.tt_work_sessions session
+        join public.tt_time_punches_raw punch
+          on punch.organization_id = session.organization_id and punch.work_session_id = session.id
+          and punch.employee_id = session.employee_id
+        where session.organization_id = scheduled.organization_id and session.scheduled_shift_id = scheduled.id
+          and session.employee_id = scheduled.employee_id and punch.punch_type = 'CLOCK_IN'
+          and punch.verdict = 'ACCEPTED' and punch.recorded_at_utc <= p_at
+      ) as has_entry
+    from public.tt_shifts_scheduled scheduled
+    where scheduled.organization_id = p_organization
+      and scheduled.status in ('SCHEDULED','COVERED','OPEN_FOR_COVERAGE')
+      -- A scheduled shift is at most 24 hours. Bound the indexed start search but include overnight overlap.
+      and scheduled.start_utc >= v_start - interval '24 hours'
+      and scheduled.start_utc < v_end and scheduled.end_utc > v_start
+      and (not v_filtered or scheduled.employee_id in (select id from cohort))
+  ), coverage_counts as (
+    select count(*) filter (where started) as started,
+      count(*) filter (where has_entry) as with_entry,
+      count(*) filter (where started and not has_entry) as without_entry,
+      count(*) filter (where not started) as upcoming
+    from day_shifts
   )
   select v_day,v_zone,
     (select count(distinct anomaly.employee_id)
@@ -92,13 +125,14 @@ begin
          select 1 from public.tt_shifts_scheduled scheduled
          where scheduled.organization_id = coverage.organization_id and scheduled.id = coverage.origin_shift_id
            and scheduled.employee_id in (select id from cohort)
-       )))
+       ))),
+    coverage_counts.started,coverage_counts.with_entry,coverage_counts.without_entry,coverage_counts.upcoming
   from (
     select count(*) as open_count,count(*) filter (where session.state in ('ON_BREAK','ON_MEAL')) as break_count
     from public.tt_work_sessions session
     where session.organization_id = p_organization and session.state in ('WORKING','ON_BREAK','ON_MEAL')
       and (not v_filtered or session.employee_id in (select id from cohort))
-  ) sessions;
+  ) sessions cross join coverage_counts;
 end
 $$;
 revoke all on function public.tt_dashboard_daily_metrics(uuid,uuid,timestamptz,uuid,uuid,uuid,uuid) from public,anon,authenticated;

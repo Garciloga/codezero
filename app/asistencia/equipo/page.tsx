@@ -74,6 +74,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
     local_day: string; time_zone: string; late_people: number; absence_coverage_people: number;
     active_people: number; open_sessions: number; people_on_break: number; pending_provisional: number;
     pending_exceptions: number; pending_corrections: number; open_shifts: number;
+    shifts_started_today: number; shifts_with_entry_today: number; shifts_without_entry_today: number; shifts_upcoming_today: number;
   } | null | undefined;
   const allowUnfilteredFallback = validDailyFilters && Object.values(dailyFilters).every(value => value === null);
   const total = (filtered: number | undefined, unfiltered: number | null | undefined) =>
@@ -117,6 +118,16 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
           <div><dt>Personas con retardo hoy</dt><dd>{daily?.late_people ?? "No disponible"}</dd></div>
           <div><dt>Personas con ausencia registrada para cobertura hoy</dt><dd>{daily?.absence_coverage_people ?? "No disponible"}</dd></div>
         </dl>
+        <h3>Cobertura de turnos de hoy</h3>
+        <dl className={s.metrics}>
+          {([
+            ["Turnos iniciados según horario",daily?.shifts_started_today],
+            ["Iniciados con entrada registrada",daily?.shifts_with_entry_today],
+            ["Iniciados sin entrada vinculada",daily?.shifts_without_entry_today],
+            ["Turnos por iniciar",daily?.shifts_upcoming_today],
+          ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
+        </dl>
+        <p className={s.muted}>Una entrada vinculada requiere una marcación aceptada para ese turno. La falta de una entrada vinculada por sí sola no confirma una ausencia.</p>
         {daily && <p className={s.muted}>{daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia.</p>}
       </section>}
 

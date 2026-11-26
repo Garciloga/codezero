@@ -395,6 +395,10 @@
       "guide": "asistencia-del-equipo"
     },
     {
+      "question": "¿Dónde veo la cobertura de turnos de hoy?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Dónde veo el resumen de asistencia de la empresa?",
       "guide": "asistencia-del-equipo"
     },
