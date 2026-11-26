@@ -12,3 +12,5 @@ test('no cross-tenant or automatic grants',()=>{
  assert.equal(q().canActivate,false);assert.deepEqual(q().grantedModules,[]);assert.equal(q().requiresIndividualSeatAssignment,true);
  assert.equal(q({internalOrganization:true}).preserveExistingRights,true);assert.equal(q({plan:'core'}).preserveExistingRights,true);assert.throws(()=>q({seats:4}),/INVALID_SEAT_LIMIT/);
 });
+
+test('QA membership roles and strict evidence flags',()=>{for(const role of ['learner','supervisor','owner','admin','manager','employee']){assert.equal(q({role}).status,'review_required');assert.equal(q({role}).canActivate,false)}for(const patch of [{activeMembership:'true'},{sameOrganization:1},{internalOrganization:undefined},{internalOrganization:'false'},{connectionError:null},{connectionError:'false'}]){assert.equal(q(patch).status,'membership_unverified');assert.equal(q(patch).proposedModules.length,0)}});
