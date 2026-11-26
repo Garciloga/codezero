@@ -484,6 +484,36 @@ assert.deepEqual((await db.query(verifiedBranchesSql,[orgA,adminA,'2026-11-11T18
 ]);
 await db.exec('commit;');
 
+// A failure after the session insert must roll back the accepted clock-in as a unit.
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261126175000_tt_atomic_clock_in.sql',import.meta.url),'utf8'));
+const [{id:atomicEmployee}]=(await db.query(`insert into public.tt_employees(organization_id,employee_number,display_name)
+ values($1,'TEST-ATOMIC','Atomic test') returning id`,[orgA])).rows;
+const clockInSql='select public.tt_record_clock_in($1::jsonb,$2::date,null,null,$3) as session_id';
+const atomicPunch={
+ organization_id:orgA,employee_id:atomicEmployee,client_punch_id:'atomic-clockin-01',punch_type:'CLOCK_IN',
+ recorded_at_utc:'2026-11-26T15:00:00Z',timezone_offset_minutes:-360,iana_timezone:'America/Mexico_City',
+ is_offline_sync:true,is_mock_location:false,is_jailbroken:false,payload_sha256:hash,
+ verdict:'ACCEPTED',flags:[],source:'DEVICE',
+};
+const workDate='2026-11-26';
+await fails(as(adminA,clockInSql,[atomicPunch,workDate,true]),/permission denied/);
+await fails(db.query(clockInSql,[{...atomicPunch,payload_sha256:'invalid'},workDate,true]),/check constraint/);
+const clockInCounts=`select
+ (select count(*)::integer from public.tt_work_sessions where employee_id=$1) as sessions,
+ (select count(*)::integer from public.tt_time_punches_raw where employee_id=$1) as punches`;
+assert.deepEqual((await db.query(clockInCounts,[atomicEmployee])).rows[0],{sessions:0,punches:0});
+const [{session_id:atomicSession}]=(await db.query(clockInSql,[atomicPunch,workDate,true])).rows;
+assert.deepEqual((await db.query(`select raw.work_session_id as session_id, session.state, session.requires_review,
+ session.current_segment_start_utc = raw.recorded_at_utc and session.last_punch_at_utc = raw.recorded_at_utc as projected
+ from public.tt_time_punches_raw raw join public.tt_work_sessions session
+ on session.organization_id=raw.organization_id and session.employee_id=raw.employee_id and session.id=raw.work_session_id
+ where raw.employee_id=$1`,[atomicEmployee])).rows,[
+ {session_id:atomicSession,state:'WORKING',requires_review:true,projected:true},
+]);
+await fails(db.query(clockInSql,[atomicPunch,workDate,true]),/CLOCK_IN_ALREADY_RECORDED/);
+await fails(db.query(clockInSql,[{...atomicPunch,client_punch_id:'atomic-clockin-02'},workDate,true]),/tt_sessions_one_open_uq/);
+assert.deepEqual((await db.query(clockInCounts,[atomicEmployee])).rows[0],{sessions:1,punches:1});
+
 // Restore a synthetic database copy and verify the independently retained archive objects.
 const {verifyAttendanceArchive}=await import('../lib/time-tracking/attendance-archive.mjs');
 const dump=await db.dumpDataDir('gzip');

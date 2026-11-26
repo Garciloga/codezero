@@ -132,19 +132,6 @@ export async function POST(req: Request) {
   for (const v of verdicts) {
     if (v.status === "DUPLICATE") continue;
     const p = byId.get(v.clientPunchId)!;
-    if (v.status === "ACCEPTED" && p.type === "CLOCK_IN") {
-      const localDate = localParts(Date.parse(p.recordedAtUtc), ctx.timezone).date;
-      const period = await periodFor(admin, a.org, ctx.employee.branch_id, localDate);
-      const s = await findShift(admin, employeeId, p.recordedAtUtc, ctx.policy.punchWindow.earlyClockInLimitMins);
-      const { data: created, error } = await admin.from("tt_work_sessions").insert({ organization_id: a.org, employee_id: employeeId, scheduled_shift_id: s?.id ?? null, period_id: period?.id ?? null, state: "WORKING", work_date_local: localDate, clock_in_utc: p.recordedAtUtc }).select("id").single();
-      if (error || !created) return json({ error:
-        error?.message?.includes("CLOCK_IN_BLOCKED_BY_PARTIAL_LEAVE") ||
-        error?.message?.includes("CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE")
-          ? "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE"
-          : error?.code === "23505" ? "CONCURRENT_OPEN_SESSION" : "SESSION_CREATE_FAILED",
-        results: verdicts }, 409);
-      sessionId = created.id;
-    }
     const sigHash = sha256(canonicalPunchPayload(p));
     const row = {
       organization_id: a.org, employee_id: employeeId, work_session_id: v.status === "ACCEPTED" ? sessionId : open?.id ?? null, client_punch_id: p.clientPunchId,
@@ -159,6 +146,29 @@ export async function POST(req: Request) {
       project_id: p.projectId ?? null, task_id: p.taskId ?? null, cost_center_id: p.costCenterId ?? null, is_billable: p.isBillable ?? null,
       verdict: v.status, reject_code: v.status === "REJECTED" ? v.code : null, flags: v.flags, source: kiosk ? "KIOSK" : "DEVICE",
     };
+    if (v.status === "ACCEPTED" && p.type === "CLOCK_IN") {
+      const localDate = localParts(Date.parse(p.recordedAtUtc), ctx.timezone).date;
+      const period = await periodFor(admin, a.org, ctx.employee.branch_id, localDate);
+      const scheduledShift = await findShift(admin, employeeId, p.recordedAtUtc, ctx.policy.punchWindow.earlyClockInLimitMins);
+      const { data: created, error } = await admin.rpc("tt_record_clock_in", {
+        p_punch: row,
+        p_work_date: localDate,
+        p_shift: scheduledShift?.id ?? null,
+        p_period: period?.id ?? null,
+        p_provisional: presenceProofs.get(p.clientPunchId)?.result === "PROVISIONAL",
+      });
+      if (error?.message.includes("CLOCK_IN_BLOCKED_BY_PARTIAL_LEAVE") || error?.message.includes("CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE")) {
+        return json({ error: "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE", clientPunchId: p.clientPunchId }, 409);
+      }
+      if (error?.code === "23505") return json({ error: "CONCURRENT_OPEN_SESSION" }, 409);
+      if (error?.message === "PERIOD_LOCKED" || error?.message === "TIMESHEET_APPROVED_REQUIRES_REJECTION") {
+        return json({ error: error.message, clientPunchId: p.clientPunchId }, 409);
+      }
+      if (error || !isUuid(created)) return json({ error: "SESSION_CREATE_FAILED" }, 503);
+      sessionId = created;
+      continue;
+    }
+
     const { error } = await admin.from("tt_time_punches_raw").insert(row);
     if (error) {
       if (error.code === "23505") { v.status = "DUPLICATE"; continue; } // carrera con otro envío del mismo lote
@@ -173,18 +183,6 @@ export async function POST(req: Request) {
     const proj = sessionProjection((rows ?? []).map(r => rowToPunch(r as never)));
     const anyFlag = (rows ?? []).some(r => (r.flags as string[]).length > 0 || r.signature_matches === false);
     await admin.from("tt_work_sessions").update({ ...proj, requires_review: anyFlag || undefined }).eq("organization_id", a.org).eq("employee_id", employeeId).eq("id", sid);
-  }
-  // An offline punch cannot silently become verified. Even when counted as
-  // worked time, it remains flagged until an authorized manager reviews it.
-  if(provisional){
-    const ids=[...presenceProofs.entries()].filter(([,p])=>p.result==="PROVISIONAL").map(([id])=>id);
-    const {data:raw,error:rawError}=await admin.from("tt_time_punches_raw")
-      .select("work_session_id").eq("organization_id",a.org).eq("employee_id",employeeId)
-      .in("client_punch_id",ids).eq("verdict","ACCEPTED");
-    if(rawError)return json({error:"PRESENCE_REVIEW_FLAG_UNAVAILABLE"},503);
-    for(const id of new Set((raw??[]).map(r=>r.work_session_id).filter(Boolean)))
-      await admin.from("tt_work_sessions").update({requires_review:true})
-        .eq("organization_id",a.org).eq("employee_id",employeeId).eq("id",id);
   }
   if (kiosk) await audit(admin, { organization_id: a.org, entity: "PUNCH", entity_id: employeeId, action: "KIOSK_PUNCH", actor_id: a.userId, new_value_json: { count: punches.length } });
 
