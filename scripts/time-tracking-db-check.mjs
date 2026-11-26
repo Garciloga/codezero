@@ -151,4 +151,23 @@ const privileges=(await db.query(`select
  has_function_privilege('service_role','public.tt_report_verified_branch(uuid,uuid,date,date)','execute') as service,
  has_function_privilege('anon','public.tt_report_verified_branch(uuid,uuid,date,date)','execute') as anon`)).rows[0];
 assert.deepEqual(privileges,{service:true,anon:false});
+// A broad client storage policy must never expose attendance archive objects.
+await db.exec(`create schema storage;
+ create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ create table storage.objects(bucket_id text,name text);
+ alter table storage.objects enable row level security;
+ grant usage on schema storage to authenticated,anon,service_role;
+ grant select,insert,update,delete on storage.objects to authenticated,anon,service_role;
+ create policy fixture_open_storage on storage.objects using(true) with check(true);`);
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261126101500_attendance_report_archive_storage.sql',import.meta.url),'utf8'));
+await db.exec(`insert into storage.objects values('attendance-report-archives','synthetic/manifest.json'),('other-bucket','synthetic');`);
+assert.deepEqual((await as(adminA,`select bucket_id from storage.objects`)).map(row=>row.bucket_id),['other-bucket']);
+await fails(as(adminA,`insert into storage.objects values('attendance-report-archives','denied')`),/row-level security/);
+await db.exec('begin; set local role anon;');
+assert.deepEqual((await db.query(`select bucket_id from storage.objects`)).rows.map(row=>row.bucket_id),['other-bucket']);
+await db.exec('rollback; begin; set local role service_role;');
+assert.equal((await db.query(`select count(*)::integer as n from storage.objects where bucket_id='attendance-report-archives'`)).rows[0].n,1);
+await db.exec('rollback;');
+const archiveBucket=(await db.query(`select public,file_size_limit::integer as size from storage.buckets where id='attendance-report-archives'`)).rows[0];
+assert.deepEqual(archiveBucket,{public:false,size:8388608});
 console.log('time-tracking-db-check: OK');

@@ -52,3 +52,77 @@ test("verifies existing XLSX benchmark manifests without changing the original d
   assert.equal(verified.version,1);
   assert.equal(verified.format,"xlsx");
 });
+
+test("publishes the manifest only after complete, ordered verified writes", async()=>{
+  const {persistAttendanceArchive}=await import("../lib/time-tracking/attendance-archive-publication.mjs");
+  const writes=[];
+  const source={format:"csv",expectedRows:3,chunks:[{rowCount:2,bytes:first},{rowCount:1,bytes:second}]};
+  const store={async putVerified(name,data,_mime,digest){
+    assert.equal(attendanceExportDigest(data),digest);
+    writes.push(name);
+  }};
+  const result=await persistAttendanceArchive({...source,store});
+  assert.deepEqual(writes,["asistencia-001.csv","asistencia-002.csv","manifest.json"]);
+  assert.equal(result.manifest.rowCount,3);
+  writes.length=0;
+  await assert.rejects(persistAttendanceArchive({...source,expectedRows:4,store}),/TOTAL_MISMATCH/);
+  assert.deepEqual(writes,["asistencia-001.csv","asistencia-002.csv"]);
+  const failed=[];
+  await assert.rejects(persistAttendanceArchive({...source,store:{async putVerified(name){
+    failed.push(name);
+    throw Error("failed upload");
+  }}}),/failed upload/);
+  assert.deepEqual(failed,["asistencia-001.csv"]);
+});
+
+function fakeStorage({ isPublic = false } = {}) {
+  const objects = new Map();
+  const api = {
+    async upload(path,data,{upsert}) {
+      assert.equal(upsert,false);
+      if (objects.has(path)) return {error:{code:"Duplicate"}};
+      objects.set(path,Buffer.from(data));
+      return {error:null};
+    },
+    async download(path) {
+      const bytes = objects.get(path);
+      return bytes ? {data:new Blob([bytes])} : {error:{code:"NotFound"}};
+    },
+  };
+  return {objects,admin:{storage:{
+    async getBucket(name) {
+      assert.equal(name,"attendance-report-archives");
+      return {data:{public:isPublic,file_size_limit:8388608}};
+    },
+    from:name=>{assert.equal(name,"attendance-report-archives");return api;},
+  }}};
+}
+
+test("private storage isolates lease attempts, reuses identical bytes and refuses conflicts",async()=>{
+  const {createAttendanceArchiveStorage,persistAttendanceArchive}=await import("../lib/time-tracking/attendance-archive-publication.mjs");
+  const {admin,objects}=fakeStorage();
+  const scope={
+    organizationId:"10000000-0000-0000-0000-000000000001",jobId:"20000000-0000-0000-0000-000000000001",
+    leaseId:"30000000-0000-0000-0000-000000000001",
+  };
+  const store=await createAttendanceArchiveStorage(admin,scope);
+  const source={format:"csv",expectedRows:2,chunks:[{rowCount:2,bytes:first}],store};
+  const original=await persistAttendanceArchive(source);
+  assert.deepEqual(await persistAttendanceArchive(source),original);
+  const bytes=await store.readPart("manifest.json",original.manifestBytes);
+  await verifyAttendanceArchive(bytes,original.manifestSha256,store.readPart);
+  const other=await createAttendanceArchiveStorage(admin,{...scope,leaseId:"30000000-0000-0000-0000-000000000002"});
+  await assert.rejects(other.readPart("manifest.json",original.manifestBytes),/READ_FAILED/);
+  const interrupted={...source,store:{async putVerified(name,bytes,mime,digest){
+    if(name==="manifest.json")throw Error("worker interrupted");
+    await other.putVerified(name,bytes,mime,digest);
+  }}};
+  await assert.rejects(persistAttendanceArchive(interrupted),/worker interrupted/);
+  await assert.rejects(other.readPart("manifest.json",original.manifestBytes),/READ_FAILED/);
+  assert.deepEqual(await persistAttendanceArchive({...source,store:other}),original);
+
+  await assert.rejects(store.readPart("../manifest.json",original.manifestBytes),/INVALID_FILE/);
+  await assert.rejects(persistAttendanceArchive({...source,chunks:[{rowCount:2,bytes:Buffer.alloc(first.length)}]}),/PART_HASH_MISMATCH/);
+  assert.deepEqual(objects.get(Object.values(scope).join("/")+"/asistencia-001.csv"),first);
+  await assert.rejects(createAttendanceArchiveStorage(fakeStorage({isPublic:true}).admin,scope),/PRIVATE_STORAGE_UNAVAILABLE/);
+});

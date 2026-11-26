@@ -48,6 +48,12 @@ Ejecutar `node scripts/qa/attendance-report-smoke.mjs` con `ATTENDANCE_QA_BASE_U
 4. Renderizar partes de tamaño probado y verificar recuento y SHA-256 antes de publicar. El manifiesto debe contener identificador, esquema, filtros, versión, filas totales y por parte, bytes, secuencia y SHA-256. Publicar el estado completo en una transición final atómica. Mantener partes privadas y validar el permiso actual en cada recuperación.
 5. En la UI, mostrar vista previa acotada con su alcance, estado de generación, fecha, errores específicos y descarga o reintento seguro. Permitir navegación con teclado, contraste claro/oscuro y pantallas estrechas. Para el dashboard, calcular agregados con fuentes trazables y separar el estado del servidor de información que aún existe solo en el dispositivo.
 
+### Publicación en almacenamiento privado
+
+`lib/time-tracking/attendance-archive-publication.mjs` recibe partes de una selección cuyo total esperado ya se conoce. Escribe y verifica cada parte antes de intentar publicar el manifiesto. El adaptador de Supabase Storage separa objetos por organización, trabajo e intento de arrendamiento. La escritura usa `upsert: false`. Un reintento puede reutilizar un objeto idéntico y falla si su digest difiere. Al final devuelve el hash y los bytes del manifiesto para que el consumidor confirme la publicación mediante el arrendamiento de la cola.
+
+La migración local `20261126101500_attendance_report_archive_storage.sql` define el contenedor privado con un máximo de 8 MiB por objeto y restringe el acceso directo de clientes. SQL/RLS local comprobó la denegación incluso ante una política permisiva de prueba. El SDK de Supabase pasó contra un servidor HTTP simulado en local. No se creó el contenedor en QA ni en producción. Quedan pendientes la selección persistente, el consumidor de `ops_jobs`, la recuperación autorizada desde la aplicación y la política de expiración y depuración de intentos abandonados.
+
 ### Integridad y recuperación de partes locales
 
 El módulo `lib/time-tracking/attendance-archive.mjs` valida el número de parte, sus nombres, filas consecutivas, bytes y SHA-256. El benchmark vuelve a leer y verificar las partes antes de publicar el manifiesto con una operación atómica local. Los manifiestos XLSX sintéticos de la versión anterior se leen con su hash original. El verificador lee una parte a la vez y falla si falta un archivo, cambian sus bytes o el manifiesto no coincide con el digest esperado.
