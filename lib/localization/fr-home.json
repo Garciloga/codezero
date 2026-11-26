@@ -329,5 +329,14 @@
   "Tu siguiente nivel empieza hoy.": "Votre prochain niveau commence aujourd’hui.",
   "Conocer la suite": "Découvrir la suite",
   "Soluciones conectadas": "Solutions connectées",
-  "Solicita lectura o firma simple sobre una versión concreta y conserva su comprobante. Cada titular confirma desde su propia sesión.": "Demandez une lecture ou une signature simple sur une version précise et conservez-en la preuve. Chaque titulaire confirme depuis sa propre session."
+  "Solicita lectura o firma simple sobre una versión concreta y conserva su comprobante. Cada titular confirma desde su propia sesión.": "Demandez une lecture ou une signature simple sur une version précise et conservez-en la preuve. Chaque titulaire confirme depuis sa propre session.",
+  "Ocultar contraseña": "Masquer le mot de passe",
+  "Mostrar contraseña": "Afficher le mot de passe",
+  "Borrar búsqueda": "Effacer la recherche",
+  "El archivo supera el límite de": "Le fichier dépasse la limite de",
+  "Ese tipo de archivo no se acepta aquí.": "Ce type de fichier n’est pas accepté ici.",
+  "Arrastra o toca para subir": "Glissez ou touchez pour importer",
+  "Selecciona una opción": "Sélectionnez une option",
+  "Al menos 8 caracteres": "Au moins 8 caractères",
+  "Edad en años": "Âge en années"
 }

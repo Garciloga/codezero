@@ -329,5 +329,14 @@
   "Tu siguiente nivel empieza hoy.": "Your next level starts today.",
   "Conocer la suite": "Discover the suite",
   "Soluciones conectadas": "Connected solutions",
-  "Solicita lectura o firma simple sobre una versión concreta y conserva su comprobante. Cada titular confirma desde su propia sesión.": "Request a read receipt or simple signature on a specific version and keep its proof. Each holder confirms from their own session."
+  "Solicita lectura o firma simple sobre una versión concreta y conserva su comprobante. Cada titular confirma desde su propia sesión.": "Request a read receipt or simple signature on a specific version and keep its proof. Each holder confirms from their own session.",
+  "Ocultar contraseña": "Hide password",
+  "Mostrar contraseña": "Show password",
+  "Borrar búsqueda": "Clear search",
+  "El archivo supera el límite de": "The file exceeds the limit of",
+  "Ese tipo de archivo no se acepta aquí.": "That file type isn't accepted here.",
+  "Arrastra o toca para subir": "Drag or tap to upload",
+  "Selecciona una opción": "Select an option",
+  "Al menos 8 caracteres": "At least 8 characters",
+  "Edad en años": "Age in years"
 }

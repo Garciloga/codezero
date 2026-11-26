@@ -139,9 +139,7 @@
   "overview": {
    "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
   },
-  "planes": {
-   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
-  },
+  "planes": "facturacion-y-planes",
   "posiciones": {
    "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
   },
