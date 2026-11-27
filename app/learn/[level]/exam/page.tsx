@@ -12,7 +12,7 @@ import { createAdminSupabase } from "../../../../lib/admin";
 import { createExamSitting } from "../../../../lib/exam-sitting";
 import {createAssessmentVariant,publicAssessmentVariant} from "../../../../lib/assessment-variants";
 import { randomBytes, randomUUID } from "node:crypto";
-import { Button } from "../../../ui";
+import { Button, TextField } from "../../../ui";
 
 type PageProps = {
   params: Promise<{ level: string }>;
@@ -185,7 +185,7 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
           ))}
         </div>
 
-        {numericPublic && <fieldset className="card" style={{marginTop:18}}><legend>Aplicación con datos variables</legend><p>{numericPublic.prompt}</p><label htmlFor="q-numeric">Total de asientos activos</label><input id="q-numeric" name="q_numeric" type="number" min={0} max={99} step={1} required/><p className="muted">Comprueba tu cálculo con un filtro y una suma. Los datos cambian en cada intento.</p></fieldset>}
+        {numericPublic && <fieldset className="card" style={{marginTop:18}}><legend>Aplicación con datos variables</legend><p>{numericPublic.prompt}</p><TextField label="Total de asientos activos" name="q_numeric" isRequired inputMode="numeric" /><p className="muted">Comprueba tu cálculo con un filtro y una suma. Los datos cambian en cada intento.</p></fieldset>}
 
         <div style={{ marginTop: 20 }}>
           <Button type="submit">Enviar evaluación</Button>

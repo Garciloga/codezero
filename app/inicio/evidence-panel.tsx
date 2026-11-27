@@ -24,10 +24,10 @@ export default function EvidencePanel({data,view,filters={},base,locale='es-MX',
       <details className="gx-dashboard-filters"><summary>Filtros del panel</summary>
       <form action="/inicio" method="get" className="inicio-filters">
         <input type="hidden" name="vista" value={view}/>
-        {!self&&<label>Equipo<select aria-label="Equipo" name="equipo" defaultValue={filters.team??''}><option value="">Todos los autorizados</option>{data.teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
+        {!self&&<label>Equipo<Select label="Equipo" labelHidden name="equipo" defaultValue={filters.team??''} options={[{ id: "", label: "Todos los autorizados" }, ...data.teams.map((t) => ({ id: String(t.id), label: String(t.name) }))]} /></label>}
         <Select label="Periodo" name="periodo" defaultValue={filters.period??'all'} options={[{ id: "all", label: "Todo el historial" }, { id: "30", label: "Últimos 30 días" }, { id: "90", label: "Últimos 90 días" }]} />
-        {!self&&<label>Programa / puesto<select aria-label="Programa / puesto" name="programa" defaultValue={filters.program??''}><option value="">Todos</option>{data.programs.map(p=><option key={p} value={p}>{positionProgram(p)?.title??p}</option>)}</select></label>}
-        <label>Competencia<select aria-label="Competencia" name="competencia" defaultValue={filters.competency??''}><option value="">Todas</option>{Object.entries(COMPETENCIES).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
+        {!self&&<label>Programa / puesto<Select label="Programa / puesto" labelHidden name="programa" defaultValue={filters.program??''} options={[{ id: "", label: "Todos" }, ...data.programs.map((p) => ({ id: String(p), label: String(positionProgram(p)?.title??p) }))]} /></label>}
+        <label>Competencia<Select label="Competencia" labelHidden name="competencia" defaultValue={filters.competency??''} options={[{ id: "", label: "Todas" }, ...Object.entries(COMPETENCIES).map(([key,name]) => ({ id: String(key), label: String(name) }))]} /></label>
         <button className="inicio-btn" type="submit">Aplicar filtros</button>
       </form>
       <p className="inicio-muted">El periodo filtra las asignaciones y los planes por fecha de creación, y la evolución por fecha de corte. El avance muestra su estado actual; las competencias usan la evidencia acumulada hasta hoy.</p>

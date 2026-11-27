@@ -5,7 +5,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {SKILL_ENDORSEMENT_TAGS} from '../../../../lib/orbit-skill-endorsements';
 import {orbitPeerEndorsementsEnabled} from '../../../../lib/orbit-peer-feature';
-import { Button, Checkbox } from "../../../ui";
+import { Button, Checkbox, Select } from "../../../ui";
 
 export const dynamic='force-dynamic';
 type TeamMember={team_id:string;user_id:string};
@@ -65,7 +65,7 @@ export default async function Endorsements({params,searchParams}:{params:Promise
       <h3 translate="no">{people.get(p.user_id)}</h3><p>{teamNames.get(p.team_id)??'Tu equipo'}</p>
       <input type="hidden" name="action" value="give"/><input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="team_id" value={p.team_id}/><input type="hidden" name="subject_id" value={p.user_id}/>
-      <label>Habilidad observada<select name="skill" required>{SKILL_ENDORSEMENT_TAGS.map(t=><option key={t.key} value={t.key}>{t.label}</option>)}</select></label>
+      <Select label="Habilidad observada" name="skill" mark="required" options={[...SKILL_ENDORSEMENT_TAGS.map((t) => ({ id: String(t.key), label: String(t.label) }))]} />
       <Button type="submit">Dar reconocimiento</Button>
      </form>)}
     </div>}

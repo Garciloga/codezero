@@ -71,14 +71,7 @@ export default function NaraPublicationEditor({
       No hay cuentas de publicación habilitadas para Nara. Primero debe configurarse la lista de destinos verificados en el servidor.
     </p>}
     <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:12}}>
-      <label>Cuenta y red
-        <select className="input" value={targetKey} onChange={e=>setTargetKey(e.target.value)}
-          disabled={busy||targets.length===0} required>
-          {targets.map(t=><option key={keyOf(t)} value={keyOf(t)}>
-            {t.label} · {t.channel} · {t.provider}
-          </option>)}
-        </select>
-      </label>
+      <Select label="Cuenta y red" value={targetKey} onChange={e=>setTargetKey(e)} isDisabled={busy||targets.length===0} mark="required" options={[...targets.map((t) => ({ id: String(keyOf(t)), label: String(`${t.label} · ${t.channel} · ${t.provider}`) }))]} />
       <Select label="Idioma" value={locale} onChange={e=>setLocale(e as "es"|"en")} isDisabled={busy} options={[{ id: "es", label: "Español" }, { id: "en", label: "English" }]} />
       <DatePicker label="Fecha y hora (zona horaria de tu equipo)" valueText={dueLocal} onTextChange={e=>setDueLocal(e)} isDisabled={busy} mark="required" withTime />
     </div>

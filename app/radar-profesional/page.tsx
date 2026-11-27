@@ -90,11 +90,10 @@ export default async function FutureRadarPage({searchParams}:{searchParams:Promi
   <section className={styles.choose} aria-label={c.compare}>
    <div><h2>{c.compare}: <span translate="no">{target?roleName(target.position_key):'—'}</span></h2><p>{originLabel}</p></div>
    {options.length?<form action="/radar-profesional" method="get">
-    <label htmlFor="radar-role">{c.choose}</label>
-    <select id="radar-role" name="position" defaultValue={target?.position_key??''} required>
+    <label>{c.choose}<select id="radar-role" name="position" defaultValue={target?.position_key??''} required>
      <option value="" disabled>{c.choose}</option>
      {options.map(p=><option key={p.position_key} value={p.position_key} translate="no">{roleName(p.position_key)}</option>)}
-    </select>
+    </select></label>
     <Button variant="secondary" type="submit">{c.submit}</Button>
    </form>:<p role="status">{c.noRoles}</p>}
   </section>

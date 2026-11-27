@@ -11,7 +11,7 @@ import {competencyProvenanceCopy} from '../../lib/localization/competency-proven
 import ShareToken from './share-token';
 import styles from '../impacto/page.module.css';
 import local from '../retos/page.module.css';
-import { Button } from "../ui";
+import { Button, Select } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'SkillProof · Garciloga',robots:{index:false,follow:false}};
@@ -57,7 +57,7 @@ export default async function SkillProofPage({searchParams}:{searchParams:Promis
    <div className={styles.row}><h2>{names[p.competency]??p.competency}</h2><span className={styles.badge}>{t.status[p.status]}</span></div>
    <p className={styles.muted}>{t.requested}: {date(p.requested_at)}{p.decided_at?` · ${t.decided}: ${date(p.decided_at)}`:''}</p>
    {p.status==='approved'&&<form method="post" action="/api/skillproof" className={local.actions}><input type="hidden" name="action" value="link"/><input type="hidden" name="proof_id" value={p.id}/>
-    <select name="days" defaultValue="30" aria-label={t.expires}>{[7,30,90].map(d=><option key={d} value={d}>{fill(t.days,d)}</option>)}</select>
+    <Select label={t.expires} labelHidden name="days" defaultValue="30" options={[...[7,30,90].map((d) => ({ id: String(d), label: String(fill(t.days,d)) }))]} />
     <label className={local.inline}><input type="checkbox" name="show_holder"/>{t.showHolder}</label><Button variant="secondary" type="submit">{t.share}</Button></form>}
    {ls.length>0&&<><h3>{t.links}</h3><ul className={styles.support}>{ls.map(l=><li key={l.id}>{l.revoked_at?t.linkRevoked:Date.parse(l.expires_at)<=now?t.linkExpired:`${t.expires}: ${date(l.expires_at)}`}
     {!l.revoked_at&&Date.parse(l.expires_at)>now&&<Btn fields={{action:'revoke_link',link_id:l.id}} label={t.revokeLink}/>}</li>)}</ul></>}
@@ -66,7 +66,7 @@ export default async function SkillProofPage({searchParams}:{searchParams:Promis
    <div className={styles.row}><h2 translate="no">{name(p.subject_id)}</h2><span className={styles.badge}>{t.status[p.status]}</span></div>
    <p><b>{names[p.competency]??p.competency}</b> · {fill(t.cases,p.evidence_ids.length)}</p>
    <form method="post" action="/api/skillproof" className={local.form}><input type="hidden" name="action" value="review"/><input type="hidden" name="proof_id" value={p.id}/><input type="hidden" name="revision" value={p.revision}/>
-    <label>{t.reason}<select name="reason">{REVIEW_REASONS.map(r=><option key={r} value={r}>{t.reasons[r]}</option>)}</select></label>
+    <Select label={t.reason} name="reason" options={[...REVIEW_REASONS.map((r) => ({ id: String(r), label: String(t.reasons[r]) }))]} />
     <div className={local.actions}>{(p.status==='pending'?['approve','reject']:['revoke']).map(d=><Button variant="secondary" type="submit" key={d} name="decision" value={d}>{d==='approve'?t.approve:d==='reject'?t.reject:t.revoke}</Button>)}</div>
    </form></article>)}</div></section>}
  </main>;

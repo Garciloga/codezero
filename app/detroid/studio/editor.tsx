@@ -5,7 +5,7 @@ import type {ManagementCommand} from '../../../lib/detroid/enterprise/management
 import {addChoice,addDelayed,delayedTargets,draftFromSaved,removeDelayed,addNode,diagnose,draftFromTemplate,layout,preview,removeChoice,removeNode,saveCommand,setNodeActors,updateChoice,updateNode,upsertActor,workflowCommand,type StudioDraft} from '../../../lib/evolution/scenario-studio';
 import type {StudioCopy} from '../../../lib/localization/scenario-studio';
 import styles from './page.module.css';
-import { Button } from "../../ui";
+import { Button, Select, TextArea, TextField } from "../../ui";
 
 const fill=(s:string,...v:(string|number)[])=>s.replace(/\{(\d+)\}/g,(_,i)=>String(v[Number(i)]??''));
 const reqId=()=>crypto.randomUUID().replace(/-/g,'');
@@ -53,20 +53,20 @@ export default function StudioEditor({organizations,templates,copy:t,orgTemplate
  if(!template)return <section className={styles.card}><p className={styles.alert}>{t.error}</p></section>;
  if(!draft)return <section className={styles.card}>
   <div className={styles.fields}>
-   <label>{t.organization}<select value={org} onChange={e=>setOrg(e.target.value)}>{organizations.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+   <Select label={t.organization} value={org} onChange={e=>setOrg(e)} options={[...organizations.map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
    <label>{t.team}<select value={team} onChange={e=>setTeam(e.target.value)}><option value="">{t.noTeam}</option>{teams.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-   <label>{t.template}<select value={templateKey} onChange={e=>setTemplateKey(e.target.value)}>{available.map(x=><option key={keyOf(x)} value={keyOf(x)}>{x.scope.kind==='global'?t.globalTemplate:`${t.companyTemplate} · ${x.id.replace(/^org-[0-9a-f]{12}-/,'')} v${x.version}`}</option>)}</select></label>
-   <label>{t.caseId}<input value={caseId} onChange={e=>setCaseId(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))} placeholder="mi-caso-1"/></label>
+   <Select label={t.template} value={templateKey} onChange={e=>setTemplateKey(e)} options={[...available.map((x) => ({ id: String(keyOf(x)), label: x.scope.kind==='global'?t.globalTemplate:`${t.companyTemplate} · ${x.id.replace(/^org-[0-9a-f]{12}-/,'')} v${x.version}` }))]} />
+   <TextField label={t.caseId} placeholder="mi-caso-1" value={caseId} onChange={e=>setCaseId(e.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))} />
   </div>
   <Button disabled={!org||!caseId} onClick={()=>{setDraft(draftFromTemplate(template,caseId));setSelected(template.scenario.start);}}>{t.create}</Button>
   <details><summary>{t.openSaved}</summary><div className={styles.fields}>
-   <label>{t.caseId}<input value={openId} onChange={e=>setOpenId(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))}/></label>
-   <label>{t.version}<input type="number" min={1} max={100} value={openVersion} onChange={e=>setOpenVersion(Math.max(1,Math.min(100,Number(e.target.value)||1)))}/></label>
+   <TextField label={t.caseId} value={openId} onChange={e=>setOpenId(e.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))} />
+   <TextField label={t.version} value={String(openVersion ?? "")} onChange={e=>setOpenVersion(Math.max(1,Math.min(100,Number(e)||1)))} inputMode="numeric" />
    <Button variant="secondary" disabled={!org||!openId} onClick={openSaved}>{t.open}</Button></div></details>
   {message&&<p role="alert" className={styles.alert}>{message.text}</p>}
   {orgTemplates&&<details><summary>{t.promoteTitle}</summary><p className={styles.muted}>{t.promoteHint}</p><div className={styles.fields}>
-   <label>{t.caseId}<input value={promoteId} onChange={e=>setPromoteId(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))}/></label>
-   <label>{t.version}<input type="number" min={1} max={100} value={promoteVersion} onChange={e=>setPromoteVersion(Math.max(1,Math.min(100,Number(e.target.value)||1)))}/></label>
+   <TextField label={t.caseId} value={promoteId} onChange={e=>setPromoteId(e.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))} />
+   <TextField label={t.version} value={String(promoteVersion ?? "")} onChange={e=>setPromoteVersion(Math.max(1,Math.min(100,Number(e)||1)))} inputMode="numeric" />
    <button type="button" disabled={!org||!promoteId} onClick={async()=>{setPromoteMsg('');try{const r=await fetch('/api/prisma/templates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'promote',organizationId:org,scenarioId:promoteId,version:promoteVersion})});setPromoteMsg(r.ok?t.promoted:t.promoteError);}catch{setPromoteMsg(t.promoteError);}}}>{t.promote}</button></div>
    {promoteMsg&&<p role="status" className={styles.muted}>{promoteMsg}</p>}
    <ul className={styles.issues}>{available.filter(x=>x.scope.kind==='organization').map(x=><li key={keyOf(x)} className={styles.inline}>{x.id.replace(/^org-[0-9a-f]{12}-/,'')} v{x.version}
@@ -94,20 +94,20 @@ export default function StudioEditor({organizations,templates,copy:t,orgTemplate
    {node&&<section className={styles.card}>
     <h2>{t.scene}: {node.id}</h2>
     {editError&&<p role="alert" className={styles.alert}>{editError}</p>}
-    <label>{t.sceneText}<textarea rows={3} maxLength={1600} value={node.title} onChange={e=>edit(d=>updateNode(d,node.id,{title:e.target.value}))}/></label>
+    <TextArea label={t.sceneText} maxLength={1600} value={node.title} onChange={e=>edit(d=>updateNode(d,node.id,{title:e}))} rows={3} />
     {!anchored(node.id)&&<label className={styles.inline}><input type="checkbox" checked={!!node.terminal} onChange={e=>edit(d=>updateNode(d,node.id,{terminal:e.target.checked}))}/>{t.isEnding}</label>}
     <fieldset><legend>{t.whoDecides}</legend>{draft.actors.map(a=><label key={a.id} className={styles.inline}><input type="checkbox" checked={!!draft.bindings.nodeActors[node.id]?.includes(a.id)}
      onChange={e=>edit(d=>setNodeActors(d,node.id,e.target.checked?[...(d.bindings.nodeActors[node.id]??[]),a.id]:(d.bindings.nodeActors[node.id]??[]).filter(x=>x!==a.id)))}/>{a.fictionalRole}</label>)}</fieldset>
     {!node.terminal&&<><h3>{t.choices}</h3>{node.choices.map(c=>{const locked=anchored(node.id,c.id);return <div key={c.id} className={styles.choice} data-locked={locked}>
-     <label>{t.choiceText}<input maxLength={400} value={c.label} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{label:e.target.value}))}/></label>
-     <label>{t.goesTo}<select value={c.next} disabled={locked} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{next:e.target.value}))}>{draft.scenario.nodes.filter(n=>n.id!==node.id).map(n=><option key={n.id} value={n.id}>{n.id}</option>)}</select></label>
+     <TextField label={t.choiceText} maxLength={400} value={c.label} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{label:e}))} />
+     <Select label={t.goesTo} value={c.next} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{next:e}))} isDisabled={locked} options={[...draft.scenario.nodes.filter(n=>n.id!==node.id).map((n) => ({ id: String(n.id), label: String(n.id) }))]} />
      <div className={styles.metrics}><span>{t.effects}</span>{metricKeys.map(k=><label key={k}>{t.metricNames[k]??k}<input type="number" step={1} disabled={locked} value={c.delta[k]??0} onChange={e=>edit(d=>{const delta={...c.delta,[k]:Number(e.target.value)};if(!delta[k])delete delta[k];return updateChoice(d,template,node.id,c.id,{delta});})}/></label>)}</div>
      {(c.later??[]).map((l,i)=><p key={i} className={styles.muted}>{t.delayed} {t.at} {l.at}: {Object.entries(l.delta).map(([k,v])=>`${t.metricNames[k]??k} ${v>0?'+':''}${v}`).join(' · ')}
       {!locked&&<Button variant="secondary" onClick={()=>edit(d=>removeDelayed(d,template,node.id,c.id,i))}>{t.remove}</Button>}</p>)}
      {!locked&&(()=>{const k=node.id+'/'+c.id,targets=delayedTargets(draft.scenario,c.next);return targets.length>0&&<div className={styles.metrics}><span>{t.addDelayed}</span>
-      <label>{t.at}<select value={laterAt[k]??targets[0]} onChange={e=>setLaterAt(x=>({...x,[k]:e.target.value}))}>{targets.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-      <label>{t.metric}<select value={laterMetric[k]??metricKeys[0]} onChange={e=>setLaterMetric(x=>({...x,[k]:e.target.value}))}>{metricKeys.map(m=><option key={m} value={m}>{t.metricNames[m]??m}</option>)}</select></label>
-      <label>{t.change}<input type="number" step={1} value={laterValue[k]??0} onChange={e=>setLaterValue(x=>({...x,[k]:Number(e.target.value)}))}/></label>
+      <Select label={t.at} value={laterAt[k]??targets[0]} onChange={e=>setLaterAt(x=>({...x,[k]:e}))} options={[...targets.map((n) => ({ id: String(n), label: String(n) }))]} />
+      <Select label={t.metric} value={laterMetric[k]??metricKeys[0]} onChange={e=>setLaterMetric(x=>({...x,[k]:e}))} options={[...metricKeys.map((m) => ({ id: String(m), label: String(t.metricNames[m]??m) }))]} />
+      <TextField label={t.change} value={String(laterValue[k]??0)} onChange={e=>setLaterValue(x=>({...x,[k]:Number(e)}))} inputMode="numeric" />
       <Button variant="secondary" disabled={!laterValue[k]} onClick={()=>edit(d=>addDelayed(d,template,node.id,c.id,laterAt[k]??targets[0],{[laterMetric[k]??metricKeys[0]]:laterValue[k]}))}>{t.addDelayed}</Button></div>;})()}
      {locked?<small className={styles.muted}>{t.locked}</small>:<Button variant="secondary" onClick={()=>edit(d=>removeChoice(d,template,node.id,c.id))}>{t.remove}</Button>}
     </div>;})}

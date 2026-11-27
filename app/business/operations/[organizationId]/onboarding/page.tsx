@@ -4,7 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {onboardingProgress} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,MemberSelect,Empty,Pill,base,s,fmtDate} from '../ui';
 import {createOnboardingTemplate,startOnboarding} from '../actions';
-import { Button, DatePicker, TextField } from "../../../../ui";
+import { Button, DatePicker, Select, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function OnboardingPage({params,searchParams}:Props){
@@ -31,7 +31,7 @@ export default async function OnboardingPage({params,searchParams}:Props){
     <Card title="Iniciar incorporación" id="start">
      {tpl.data?.filter(x=>x.active).length?<form className={s.form} action={startOnboarding}><Hidden org={org} back={back}/>
       <MemberSelect name="employee_id" members={members} label="Colaborador" optional={false} t={t}/>
-      <label>Plantilla por puesto<select name="template_id" required>{tpl.data.filter(x=>x.active).map(x=><option key={x.id} value={x.id}>{x.name}{x.position_key?' · '+x.position_key:''}</option>)}</select></label>
+      <Select label="Plantilla por puesto" name="template_id" mark="required" options={[...tpl.data.filter(x=>x.active).map((x) => ({ id: String(x.id), label: String(`${x.name}${x.position_key?' · '+x.position_key:''}`) }))]} />
       <DatePicker label="Fecha de inicio" name="start" mark="required" />
       <MemberSelect name="hr_owner_id" members={members} label="Responsable de RH" t={t}/>
       <MemberSelect name="it_owner_id" members={members} label="Responsable de TI" t={t}/>

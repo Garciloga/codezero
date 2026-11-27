@@ -7,7 +7,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {activeMentoringPair,type MentoringPair,type MentoringSession} from '../../../../lib/growth-suite/mentoring-sessions';
 import {localeContext} from '../../../../lib/localization/server';
 import styles from '../../../suite-desarrollo/suite.module.css';
-import { Button } from "../../../ui";
+import { Button, DatePicker, Select, TextArea } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Sesiones de MentorMatch | Garciloga',robots:{index:false,follow:false}};
 const messages={
@@ -49,9 +49,9 @@ export default async function MentoringSessions({params,searchParams}:{params:Pr
   <section className={styles.panel}><h2>{t.new}</h2>
    {!active.length?<p className={styles.muted}>{t.none}</p>:<form action="/api/teams/mentoring-sessions" method="post" className={styles.form}>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
-    <label>{t.pair}<select name="pair_id" required>{active.map(p=><option key={p.id} value={p.id}>{names.get(p.mentor_id)} / {names.get(p.mentee_id)}</option>)}</select></label>
-    <label>{t.date}<input name="scheduled_at" type="datetime-local" required/></label>
-    <label>{t.agenda}<textarea name="agenda" minLength={10} maxLength={1800} rows={3} required/></label>
+    <Select label={t.pair} name="pair_id" mark="required" options={[...active.map((p) => ({ id: String(p.id), label: String(`${names.get(p.mentor_id)} / ${names.get(p.mentee_id)}`) }))]} />
+    <DatePicker label={t.date} name="scheduled_at" mark="required" withTime />
+    <TextArea label={t.agenda} name="agenda" maxLength={1800} minLength={10} isRequired rows={3} />
     <button className={styles.primary}>{t.propose}</button>
    </form>}
   </section>
@@ -66,7 +66,7 @@ export default async function MentoringSessions({params,searchParams}:{params:Pr
       {row.summary&&<p>{t.summary}: {row.summary}</p>}
       {row.state==='proposed'&&row.created_by!==me&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<button className={styles.primary} name="action" value="accept">{t.accept}</button></form>}
       {row.state==='accepted'&&pair.mentor_id===me&&<form action="/api/teams/mentoring-sessions" method="post" className={styles.form}>{fields}
-       <label>{t.summary}<textarea name="summary" minLength={10} maxLength={2500} rows={3} required defaultValue={row.summary}/></label>
+       <TextArea label={t.summary} name="summary" maxLength={2500} minLength={10} defaultValue={row.summary} isRequired rows={3} />
        <button className={styles.primary} name="action" value="summarize">{t.save}</button>
       </form>}
       {row.state==='accepted'&&pair.mentee_id===me&&row.summary.trim().length>=10&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<button className={styles.primary} name="action" value="complete">{t.complete}</button></form>}

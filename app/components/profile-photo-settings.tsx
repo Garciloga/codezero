@@ -26,8 +26,7 @@ export default function ProfilePhotoSettings({name,initialVersion,userId}:{name:
   return <LocalizedContent><section className="profile-photo-settings" aria-labelledby="photo-heading" aria-busy={saving}>
     <h3 id="photo-heading">Foto de perfil</h3><ProfileAvatar name={name} version={version} userId={userId}/>
     <p className="muted">JPG, PNG o WebP, hasta 2 MB. Puedes reemplazar o eliminar tu foto cuando quieras.</p>
-    <label htmlFor="profile-photo">Seleccionar foto</label>
-    <input ref={fileInput} id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving}/>
+    <label>Seleccionar foto<input ref={fileInput} id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving}/></label>
     <div className="appearance-options" style={{marginTop:12}}><Button variant="secondary" disabled={saving} onClick={()=>save()}>Subir foto</Button>
     <Button variant="secondary" disabled={saving || !version} onClick={()=>save(true)}>Eliminar foto</Button></div>
     <p role="status" aria-live="polite">{message}</p>

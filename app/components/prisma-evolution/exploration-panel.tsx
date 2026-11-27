@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import styles from './season-player.module.css';
+import { Select } from "../../ui";
 
 type Choice={id:string;label:string};
 type Exploration={chapterKey:string;asRole:string;node:{node:string;title:string;finished:boolean;choices:Choice[]};
@@ -36,8 +37,8 @@ export default function ExplorationPanel({attemptId,role,chapters}:{attemptId:st
  return <section className={styles.card} aria-labelledby="explore-title">
   <h2 id="explore-title" className={styles.title}>Explorar desde otro puesto</h2>
   <p className={styles.meta}>Rejuega un capítulo terminado con tu mismo historial y otra perspectiva. No se guarda ni cambia tu intento.</p>
-  <label className={styles.field}>Capítulo<select value={chapterKey} onChange={e=>{setChapterKey(e.target.value);setResult(null);setCommands([]);}}>{chapters.map(c=><option key={c.key} value={c.key}>{c.title}</option>)}</select></label>
-  <label className={styles.field}>Perspectiva<select value={asRole} onChange={e=>{setAsRole(e.target.value);setResult(null);setCommands([]);}}>{others.map(r=><option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></label>
+  <Select label="Capítulo" className={styles.field} value={chapterKey} onChange={e=>{setChapterKey(e);setResult(null);setCommands([]);}} options={[...chapters.map((c) => ({ id: String(c.key), label: String(c.title) }))]} />
+  <Select label="Perspectiva" className={styles.field} value={asRole} onChange={e=>{setAsRole(e);setResult(null);setCommands([]);}} options={[...others.map((r) => ({ id: String(r), label: String(ROLE_LABEL[r]) }))]} />
   {!result&&<button className={styles.primary} disabled={busy||!chapterKey} onClick={()=>run([])}>Explorar</button>}
   {result&&<div aria-live="polite">
    <p className={styles.meta}>Como {ROLE_LABEL[result.asRole]}</p>

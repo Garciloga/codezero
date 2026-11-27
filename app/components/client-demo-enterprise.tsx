@@ -13,7 +13,7 @@ import {
   Network, RotateCcw, ShieldCheck, Sparkles, Target, UsersRound,
 } from "lucide-react";
 import styles from "./client-demo-enterprise.module.css";
-import { Button } from "../ui";
+import { Button, Select } from "../ui";
 
 type Perspective = "leader" | "employee" | "admin";
 type Section = "soluciones" | "red-causal" | "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte" | "misiones" | "suite";
@@ -140,14 +140,8 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
     </div>
 
     <div className={styles.toolbar}>
-      <div className={styles.field}><label htmlFor="enterprise-perspective">Explorar como</label>
-        <select id="enterprise-perspective" value={perspective} onChange={event => setView(event.target.value as Perspective)}>
-          <option value="leader">Team Leader</option><option value="employee">Colaborador</option><option value="admin">Administrador empresarial</option>
-        </select></div>
-      {perspective === "leader" && <div className={styles.field}><label htmlFor="enterprise-team">Equipo a dirigir</label>
-        <select id="enterprise-team" value={team} onChange={event => changeTeam(Number(event.target.value))}>
-          {groups.map((group, index) => <option key={group.name} value={index}>{group.name}</option>)}
-        </select></div>}
+      <div className={styles.field}><Select label="Explorar como" value={perspective} onChange={event => setView(event as Perspective)} options={[{ id: "leader", label: "Team Leader" }, { id: "employee", label: "Colaborador" }, { id: "admin", label: "Administrador empresarial" }]} /></div>
+      {perspective === "leader" && <div className={styles.field}><Select label="Equipo a dirigir" value={String(team ?? "")} onChange={event => changeTeam(Number(event))} options={[...groups.map((group, index) => ({ id: String(index), label: String(group.name) }))]} /></div>}
       <div className={styles.field}><label htmlFor="enterprise-month">Histórico simulado · mes {month + 1}</label>
         <input id="enterprise-month" aria-label="Mes de evolución" type="range" min={0} max={DEMO_MONTHS-1} value={month} onChange={event => setMonth(Number(event.target.value))}/></div>
       <button className={styles.guideButton} type="button" onClick={guideNext}><Sparkles size={16}/>{step === null ? "Iniciar recorrido" : "Siguiente parada"}</button>

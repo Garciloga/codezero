@@ -86,7 +86,7 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
     {p.mentor_id===me?'Mentoras a ':'Te mentora '}<span translate="no">{names.get(other)??'una persona de tu equipo'}</span> · {PAIR[st]}<p className="muted">{p.goal}</p>
     {st!=='ended'&&<form method="post" action="/api/teams/feedback"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="pair_id" value={p.id}/>{st==='waiting_me'&&<Button type="submit" name="action" value="accept">Aceptar</Button>} <Button variant="secondary" type="submit" name="action" value="end">{st==='active'?'Terminar mentoría':'Rechazar o cancelar'}</Button></form>}</li>;})}</ul>:<p>No tienes mentorías internas.</p>}
    {names.size>0&&<form method="post" action="/api/teams/feedback"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
-    <label>Persona<select name="other_id" required>{[...names].map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label>
+    <Select label="Persona" name="other_id" mark="required" options={[...[...names].map(([id,n]) => ({ id: String(id), label: String(n) }))]} />
     <Select label="Tu papel" name="role" options={[{ id: "mentee", label: "Quiero que me mentore" }, { id: "mentor", label: "Quiero mentorarla" }]} />
     <TextArea label="Objetivo" name="goal" maxLength={1000} minLength={10} isRequired rows={2} /><Button variant="secondary" type="submit">Proponer mentoría</Button></form>}
   </section>

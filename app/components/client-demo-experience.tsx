@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import styles from "./client-demo-experience.module.css";
 import ClientDemoEnterprise from "./client-demo-enterprise";
+import { Select } from "../ui";
 
 type Plan = "Free" | "Starter" | "Pro";
 type Section = "liderazgo" | "inicio" | "planes" | "empresa" | "empleados" | "prisma" | "analiticas";
@@ -165,7 +166,7 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
           {!business?<div className={styles.panel}><h3>Primero configura tu empresa</h3><p>Esta sección estará disponible cuando simules la contratación de licencias para tu equipo.</p>
             <button type="button" className={styles.primary} onClick={()=>setSection("empresa")}>Ir a Mi empresa <ArrowRight size={16}/></button></div>:<>
           <div className={styles.panel}><div className={styles.panelHead}><UserRoundPlus size={21}/><h3>Simular invitación</h3></div>
-            <div className={styles.inviteRow}><label htmlFor="demo-candidate">Colaborador ficticio</label><select id="demo-candidate" value={candidate} onChange={e=>setCandidate(e.target.value as Candidate)}>{candidates.map(person=><option key={person} value={person}>{person}</option>)}</select>
+            <div className={styles.inviteRow}><Select label="Colaborador ficticio" value={candidate} onChange={e=>setCandidate(e as Candidate)} options={[...candidates.map((person) => ({ id: String(person), label: String(person) }))]} />
               <button type="button" className={styles.primary} onClick={addEmployee} disabled={employees.includes(candidate)||employees.length>=seats-1}>Agregar en demo</button></div>
             <small>Sin creación de cuentas, invitaciones reales ni acceso a datos de otras empresas.</small>
           </div>

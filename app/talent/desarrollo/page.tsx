@@ -7,7 +7,7 @@ import { TalentError } from '../../../lib/talent/core';
 import { developmentDashboard, developmentLearning, internalMobility } from '../../../lib/talent/development/server';
 import { DEVELOPMENT_POLICY, PHASES, dueOn, positionAt, canonicalMilestones } from '../../../lib/talent/development/model';
 import styles from './posthire.module.css';
-import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../ui";
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title:'Desarrollo profesional · Garciloga Talent', robots:{index:false,follow:false} };
@@ -19,7 +19,7 @@ function Command({org,id,version,action,children}:{org:string;id:string;version:
   </form>;
 }
 function PositionSelect({available,name='position_key'}:{available:string[];name?:string}) {
-  return <label>Puesto <select name={name} required>{programs.filter(p=>available.includes(p.key)).map(p=><option key={p.key} value={p.key}>{p.title}</option>)}</select></label>;
+  return <Select label="Puesto" name={name} mark="required" options={[...programs.filter(p=>available.includes(p.key)).map((p) => ({ id: String(p.key), label: String(p.title) }))]} />;
 }
 
 export default async function DevelopmentPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
@@ -55,9 +55,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
           <PositionSelect available={available}/><Button variant="secondary" type="submit" disabled={!available.length}>Preparar invitación</Button>
         </Command></details>}
       {!d.bridges.length?<p>No hay incorporaciones autorizadas para mostrar.</p>:<form method="get" className={styles.form}>
-        <input type="hidden" name="organization_id" value={org}/><label>Proceso de incorporación <select name="bridge_id" defaultValue={bridge?.id}>
-          {d.bridges.map(b=><option key={b.id} value={b.id}>{title(b.position_key)} · {b.user_id.slice(0,8)} · {b.state}</option>)}
-        </select></label><Button variant="secondary" type="submit">Ver proceso</Button></form>}
+        <input type="hidden" name="organization_id" value={org}/><Select label="Proceso de incorporación" name="bridge_id" defaultValue={bridge?.id} options={[...d.bridges.map((b) => ({ id: String(b.id), label: String(`${title(b.position_key)} · ${b.user_id.slice(0,8)} · ${b.state}`) }))]} /><Button variant="secondary" type="submit">Ver proceso</Button></form>}
       {bridge&&<><h3>{title(bridge.position_key)}</h3><p>Inicio: {bridge.start_date} · Estado: {bridge.state}</p>
         {bridge.user_id===d.ctx.userId&&<Command org={org} id={bridge.id} version={bridge.version} action="consent">
           <input type="hidden" name="policy_version" value={DEVELOPMENT_POLICY}/>
@@ -82,7 +80,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
                 <p>{review.summary}</p><p>Retención: {review.retained?'Continúa':'No continúa'} · Próxima revisión: {review.next_review_on}</p></>
               :!prior?<p>Primero registra la revisión anterior.</p>:due>d.today?<p>Programada. La fecha no acredita progreso.</p>
               :<Command org={org} id={bridge.id} version={bridge.version} action="review">
-                <input type="hidden" name="phase" value={phase}/><label>Adaptación <select name="adaptation">{Object.entries(reviewLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+                <input type="hidden" name="phase" value={phase}/><Select label="Adaptación" name="adaptation" options={[...Object.entries(reviewLabels).map(([key,label]) => ({ id: String(key), label: String(label) }))]} />
                 <label><input name="retained" type="checkbox"/>La persona continúa en la empresa</label>
                 <TextArea label="Progreso y siguiente actividad acordada" name="summary" maxLength={1000} isRequired />
                 <DatePicker label="Próxima revisión" name="next_review_on" mark="required" />

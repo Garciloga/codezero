@@ -7,7 +7,7 @@ import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Shell,Card,Empty,Hidden,Pill,base,s,fmtDate} from '../../ui';
 import {Comments,Audit,UploadForm,fileHref} from '../../blocks';
 import {handoffTransition,addHandoffItem,toggleHandoffItem,removeHandoffItem} from '../../actions';
-import { TextField } from "../../../../../ui";
+import { DatePicker, TextArea, TextField } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const KIND:Record<string,string>={history:'Historial relevante',commitment:'Compromisos pendientes',checklist:'Checklist de transferencia',file:'Archivos autorizados'};
@@ -47,7 +47,7 @@ export default async function HandoffDetail({params,searchParams}:Props){
       <Hidden org={org} back={back} extra={{handoff_id:id,kind}}/>
       <TextField label="Elemento" name="label" maxLength={300} isRequired />
       <TextField label="Detalle" name="detail" maxLength={2000} />
-      {kind==='commitment'&&<label>{t('common.due')}<input type="date" name="due_at"/></label>}
+      {kind==='commitment'&&<DatePicker label={t('common.due')} name="due_at" />}
       <div><button className={`${s.btn} ${s.ghost}`}>Agregar</button></div>
      </form>}
      {editable&&kind==='file'&&<UploadForm org={org} back={back} target="handoff_item" resourceType="handoff" resourceId={id} t={t} labelField="Descripción del archivo"/>}
@@ -58,7 +58,7 @@ export default async function HandoffDetail({params,searchParams}:Props){
      {pending>0&&h.status==='accepted'&&<p className={s.muted}>{pending} elementos pendientes antes del cierre.</p>}
      {actions.length?<div style={{display:'grid',gap:10}}>{actions.map(a=><form key={a} className={s.form} action={handoffTransition}>
       <Hidden org={org} back={back} extra={{id,status:a}}/>
-      {(a==='rejected'||a==='incomplete')&&<label>{t('common.reason')}<textarea name="response_note" required minLength={3} maxLength={2000}/></label>}
+      {(a==='rejected'||a==='incomplete')&&<TextArea label={t('common.reason')} name="response_note" maxLength={2000} minLength={3} isRequired />}
       <button className={`${s.btn} ${a==='cancelled'||a==='rejected'?s.danger:''}`}>{t('action.'+a)}</button>
      </form>)}</div>:<p className={s.muted}>Sin acciones disponibles para tu rol en este estado.</p>}
     </Card>

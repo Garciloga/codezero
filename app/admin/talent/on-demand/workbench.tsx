@@ -158,11 +158,7 @@ export default function AdminTalentOnDemand(){
       <summary>Invitar talento de la red privada y verificar consentimiento</summary>
       <p className={styles.muted}>Solo se listan personas con consentimiento vigente para contacto y pertenencia a Talent Network. Se requiere autorización individual para revelar su perfil a esta empresa.</p>
       {network.candidates.length>0?<form className={styles.fields} onSubmit={e=>void invite(e,item)}>
-       <label className={styles.fullLabel}>Persona candidata
-        <select name="candidateId" required>
-         {network.candidates.map(person=><option key={person.id} value={person.id}>{person.name} · {person.skills.slice(0,3).join(', ')}</option>)}
-        </select>
-       </label><button className={styles.secondary} disabled={busy}>Generar invitación privada</button>
+       <Select label="Persona candidata" className={styles.fullLabel} name="candidateId" mark="required" options={[...network.candidates.map((person) => ({ id: String(person.id), label: String(`${person.name} · ${person.skills.slice(0,3).join(', ')}`) }))]} /><button className={styles.secondary} disabled={busy}>Generar invitación privada</button>
       </form>:<p>No hay candidatos elegibles en Talent Network. Agrega o valida candidatos desde el panel privado de sourcing.</p>}
       {privateInvites.length>0&&<p>{privateInvites.length} invitación(es) · {acceptedInvites.length} autorización(es) vigente(s) para este expediente.</p>}
      </details>}
@@ -192,7 +188,7 @@ export default function AdminTalentOnDemand(){
       {candidates.length>0&&<details className={styles.details}>
        <summary>Coordinar entrevista con Google Meet, Microsoft Teams o Zoom</summary>
        <form className={styles.fields} onSubmit={e=>scheduleInterview(e,item)}>
-        <label>Perfil evaluado<select name="profileId" required>{candidates.map(c=><option key={c.id} value={c.id}>{c.display_code}</option>)}</select></label>
+        <Select label="Perfil evaluado" name="profileId" mark="required" options={[...candidates.map((c) => ({ id: String(c.id), label: String(c.display_code) }))]} />
         <Select label="Plataforma" name="provider" mark="required" options={[{ id: "google_meet", label: "Google Meet" }, { id: "microsoft_teams", label: "Microsoft Teams" }, { id: "zoom", label: "Zoom" }]} />
         <DatePicker label="Inicio (hora local del navegador)" name="startAt" mark="required" withTime />
         <DatePicker label="Fin (hora local del navegador)" name="endAt" mark="required" withTime />
@@ -211,7 +207,7 @@ export default function AdminTalentOnDemand(){
       </div>}
       {item.service==='headhunting_success'&&candidates.length>0&&<details className={styles.details}><summary>Registrar incorporación y preparar facturación</summary>
        <form className={styles.fields} onSubmit={e=>hire(e,item)}>
-        <label>Perfil contratado<select name="profileId" required>{candidates.map(p=><option key={p.id} value={p.id}>{p.display_code}</option>)}</select></label>
+        <Select label="Perfil contratado" name="profileId" mark="required" options={[...candidates.map((p) => ({ id: String(p.id), label: String(p.display_code) }))]} />
         <DatePicker label="Fecha efectiva de incorporación" name="startDate" mark="required" />
         <TextField label="Salario mensual bruto acordado en MXN" name="monthlyGross" placeholder="40000.00" isRequired inputMode="decimal" />
         <TextArea label="Referencia de evidencia de contratación (oferta aceptada, confirmación del cliente y fecha efectiva)" className={styles.fullLabel} name="hireEvidence" maxLength={1500} minLength={20} isRequired rows={3} />

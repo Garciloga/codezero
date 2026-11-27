@@ -5,7 +5,7 @@ import { useLanguage } from "../components/localization/provider";
 import { peopleText } from "../../lib/people-intelligence/i18n";
 import { createScreeningCase } from "./actions";
 import s from "../desempeno/desempeno.module.css";
-import { Button } from "../ui";
+import { Button, TextField } from "../ui";
 
 export function NewCaseForm({ organizationId }: { organizationId: string }) {
   const { locale } = useLanguage();
@@ -28,9 +28,9 @@ export function NewCaseForm({ organizationId }: { organizationId: string }) {
         form.reset(); router.refresh();
       });
     }}>
-      <label className={s.label}>{t("Nombre de la persona candidata")}<input className={s.input} name="name" required minLength={2} maxLength={160} autoComplete="off" /></label>
-      <label className={s.label}>{t("Correo")}<input className={s.input} name="email" type="email" required maxLength={254} autoComplete="off" /></label>
-      <label className={s.label}>{t("Puesto")}<input className={s.input} name="role" required minLength={2} maxLength={160} /></label>
+      <TextField label={t("Nombre de la persona candidata")} className={s.label} name="name" maxLength={160} minLength={2} isRequired />
+      <TextField label={t("Correo")} className={s.label} name="email" maxLength={254} isRequired type="email" />
+      <TextField label={t("Puesto")} className={s.label} name="role" maxLength={160} minLength={2} isRequired />
       <div className={s.actions}><Button type="submit" disabled={pending}>{pending ? t("Creando…") : t("Crear caso")}</Button></div>
       {error && <p role="alert" className={s.bad}>{error}</p>}
       {link && (

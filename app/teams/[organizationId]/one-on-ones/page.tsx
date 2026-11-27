@@ -7,7 +7,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import {meetingProviderLabel,type Meeting} from '../../../../lib/growth-suite/one-on-one-model';
 import styles from '../../../suite-desarrollo/suite.module.css';
-import { Button, DatePicker, TextArea, TextField } from "../../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'One-on-One · reuniones | Garciloga',robots:{index:false,follow:false}};
 export default async function OneOnOnes({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{done?:string;error?:string}>}){
@@ -37,7 +37,7 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  {unique.length===0?<p className={styles.muted}>Necesitas un responsable asignado o personas que te reporten.</p>:
  <form className={styles.form} action="/api/teams/one-on-ones" method="post">
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
-  <label>Persona<select name="other_id" required>{unique.map(x=><option key={x.user_id} value={x.user_id}>{x.display_name}</option>)}</select></label>
+  <Select label="Persona" name="other_id" mark="required" options={[...unique.map((x) => ({ id: String(x.user_id), label: String(x.display_name) }))]} />
   <DatePicker label="Fecha y hora (UTC)" name="starts_at" mark="required" withTime />
   <TextArea label="Objetivos de la conversación" name="agenda" maxLength={2000} minLength={10} isRequired rows={3} />
   <TextField label="Enlace de videollamada (opcional)" name="meeting_url" maxLength={3000} placeholder="https://meet.google.com/... o enlace de Teams / Zoom" inputMode="url" />

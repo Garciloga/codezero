@@ -11,7 +11,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import './operador.css';
-import { Button, DatePicker, TextArea, TextField } from "../../../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Operador de búsqueda y evaluación',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -112,10 +112,10 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
     <div className="hh15-grid">
      <TextField label="Remuneración mínima presupuestada para el puesto" name="budgetMin" defaultValue={String(peso(latest?.budget_min_cents) ?? "")} inputMode="decimal" />
      <TextField label="Remuneración máxima presupuestada para el puesto" name="budgetMax" defaultValue={String(peso(latest?.budget_max_cents) ?? "")} inputMode="decimal" />
-     <label>Moneda<select name="currency" defaultValue={latest?.currency??'MXN'}>{currencies.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-     <label>Modalidad<select name="workMode" defaultValue={latest?.work_mode??'unspecified'}>{Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-     <label>Nivel<select name="seniority" defaultValue={latest?.seniority??'unspecified'}>{Object.entries(levels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-     <label>Urgencia<select name="urgency" defaultValue={latest?.urgency??'thirty_days'}>{Object.entries(urgency).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+     <Select label="Moneda" name="currency" defaultValue={latest?.currency??'MXN'} options={[...currencies.map((c) => ({ id: String(c), label: String(c) }))]} />
+     <Select label="Modalidad" name="workMode" defaultValue={latest?.work_mode??'unspecified'} options={[...Object.entries(modes).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
+     <Select label="Nivel" name="seniority" defaultValue={latest?.seniority??'unspecified'} options={[...Object.entries(levels).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
+     <Select label="Urgencia" name="urgency" defaultValue={latest?.urgency??'thirty_days'} options={[...Object.entries(urgency).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
      <TextField label="Ubicación" name="location" maxLength={180} placeholder="Ciudad, país o remoto" defaultValue={latest?.location_text??''} />
      <TextField label="Responsable de decisión del cliente" name="decisionMaker" maxLength={180} placeholder="Cargo, no contacto personal" defaultValue={latest?.decision_maker_role??''} />
     </div>
@@ -172,7 +172,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
        Día {m.checkpoint}: {m.due} · {m.reviewed?'Observado':m.eligible?'Pendiente':'Programado'}</span>)}</div>
       {(moments.some(m=>m.eligible))&&<form action="/api/admin/crm/headhunting/operador" method="post" className="hh15-form">
        <input type="hidden" name="action" value="posthire"/><input type="hidden" name="requestId" value={caseId}/><input type="hidden" name="hireId" value={hire.id}/>
-       <label>Hito observado<select name="checkpoint" required>{moments.filter(m=>m.eligible).map(m=><option key={m.checkpoint} value={m.checkpoint}>Día {m.checkpoint}{m.reviewed?' · Actualizar versión':''}</option>)}</select></label>
+       <Select label="Hito observado" name="checkpoint" mark="required" options={[...moments.filter(m=>m.eligible).map((m) => ({ id: String(m.checkpoint), label: String(`Día ${m.checkpoint}${m.reviewed?' · Actualizar versión':''}`) }))]} />
        <DatePicker label="Fecha real de observación" name="observedOn" defaultValue={today} mark="required" />
        <label>Resultado<select name="outcome">{Object.entries(outcomes).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
        <TextArea label="Observación comprobable" name="observations" maxLength={3000} minLength={20} isRequired rows={3} />

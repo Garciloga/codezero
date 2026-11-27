@@ -49,8 +49,8 @@ export default async function ArticlePage({params,searchParams}:Props){
       <DatePicker label="Fecha de revisión" name="review_due_at" defaultValue={a.review_due_at??''} />
       <Select label="Visibilidad" name="visibility" defaultValue={a.visibility} isDisabled={!c.lead} options={[{ id: "organization", label: "Toda la organización" }, { id: "leads", label: "Sólo líderes" }]} />
       {!c.lead&&<input type="hidden" name="visibility" value={a.visibility}/>}
-      <label>Documentos relacionados<select name="related_article_ids" multiple defaultValue={a.related_article_ids} size={5}>{(others.data??[]).map(o=><option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
-      <label>Procesos vinculados (plantillas)<select name="workflow_template_ids" multiple defaultValue={a.workflow_template_ids} size={4}>{(tpls.data??[]).map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+      <Select label="Documentos relacionados" name="related_article_ids" defaultValue={a.related_article_ids} options={[...(others.data??[]).map((o) => ({ id: String(o.id), label: String(o.title) }))]} />
+      <Select label="Procesos vinculados (plantillas)" name="workflow_template_ids" defaultValue={a.workflow_template_ids} options={[...(tpls.data??[]).map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
       <Button type="submit">{t('common.save')}</Button></form>
     </Card>}
    </div>

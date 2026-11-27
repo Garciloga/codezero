@@ -28,7 +28,7 @@ export default async function KnowledgePage({params,searchParams}:Props){
     <form className={`${s.form}`} role="search" method="get">
      <div className={s.inline}><input className={s.input} name="q" defaultValue={q} placeholder="Buscar procedimientos, guías…" aria-label={t('common.search')} style={{flex:'1 1 220px'}}/>
       <select className={s.input} name="department" defaultValue={dept} aria-label="Departamento" style={{width:'auto'}}><option value="">Todos los departamentos</option>{depts.map(d=><option key={d}>{d}</option>)}</select>
-      <select className={s.input} name="kind" defaultValue={kind} aria-label="Tipo" style={{width:'auto'}}><option value="">Todos</option><option value="procedure">Procedimiento</option><option value="article">Artículo</option><option value="guide">Guía por puesto</option></select>
+      <Select label="Tipo" labelHidden name="kind" defaultValue={kind} options={[{ id: "", label: "Todos" }, { id: "procedure", label: "Procedimiento" }, { id: "article", label: "Artículo" }, { id: "guide", label: "Guía por puesto" }]} />
       <Button type="submit">{t('common.search')}</Button></div>
     </form>
     {rows.length?<ul className={s.list} style={{marginTop:12}}>{rows.map(a=>{const f=articleFreshness(a);return <li key={a.id} className={s.row}>

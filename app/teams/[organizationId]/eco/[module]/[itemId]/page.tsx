@@ -150,14 +150,14 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     <TextField label="Título" name="title" maxLength={200} minLength={3} /><TextArea label="Mensaje" name="body" maxLength={8000} minLength={2} isRequired rows={4} />
     <TextField label="Enlace a recurso (https, opcional)" name="resource_url" /><Button type="submit">Publicar</Button></form>
    {moderator&&<details><summary>Agregar personas</summary><Act org={org} action="guild_add" module={module} item={item.id} label="Agregar">
-    <label>Persona<select name="user_id" required>{people.filter(p=>p.member_kind==='employee').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
+    <Select label="Persona" name="user_id" mark="required" options={[...people.filter(p=>p.member_kind==='employee').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
     {c.editor&&<Select label="Rol" name="role" options={[{ id: "member", label: "Miembro" }, { id: "moderator", label: "Moderador(a)" }]} />}</Act></details>}
   </section>}
 
   {module==='launchpad'&&published&&c.manager&&<section className="card"><h2>Crear plan desde esta plantilla</h2>
    <Act org={org} action="launch_start" module={module} item={item.id} label="Crear plan 30/60/90">
-    <label>Persona<select name="user_id" required>{people.filter(p=>p.member_kind==='employee').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
-    <label>Manager responsable<select name="manager_id"><option value="">—</option>{people.filter(p=>p.member_kind==='employee'&&p.role!=='learner').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
+    <Select label="Persona" name="user_id" mark="required" options={[...people.filter(p=>p.member_kind==='employee').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
+    <Select label="Manager responsable" name="manager_id" options={[{ id: "", label: "—" }, ...people.filter(p=>p.member_kind==='employee'&&p.role!=='learner').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
     <DatePicker label="Fecha de inicio" name="start_on" /></Act>
    {c.editor&&item.position_keys.length>0&&<div className="eco-row"><p className="muted">{item.auto_assign?'Autoasignación activa: se crea el plan cada vez que entra alguien con estos puestos.':'Autoasignación desactivada.'}</p>
     <Act org={org} action="auto_assign" module={module} item={item.id} extra={{on:item.auto_assign?'0':'1'}} label={item.auto_assign?'Desactivar autoasignación':'Activar autoasignación'} secondary/></div>}
@@ -173,11 +173,11 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     <ul className="eco-list">{portalReport.cohorts.map(([k,v])=><li key={k||'none'}><span>{k?(visibleChildren.find(x=>x.id===k)?.title??'Cohorte'):'Sin cohorte'}</span><span className="pill">{v.n} partners · {portalReport.items?Math.round(100*v.done/(v.n*portalReport.items)):0}% de avance</span></li>)}</ul></div>}
    {published&&<Act org={org} action="invite_partner" module={module} item={item.id} label="Invitar por correo" secondary>
     <TextField label="Correo del partner" name="email" maxLength={200} isRequired type="email" />
-    <label>Cohorte<select name="cohort_id"><option value="">—</option>{visibleChildren.filter(x=>x.kind==='cohort').map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label></Act>}
+    <Select label="Cohorte" name="cohort_id" options={[{ id: "", label: "—" }, ...visibleChildren.filter(x=>x.kind==='cohort').map((x) => ({ id: String(x.id), label: String(x.title) }))]} /></Act>}
    {pendingInvites.length>0&&<p className="muted">{pendingInvites.length} invitaciones pendientes de aceptar; al aceptarlas, la persona entra como partner a este portal.</p>}
    <Act org={org} action="portal_member" module={module} item={item.id} label="Agregar al portal">
-    <label>Partner<select name="user_id" required>{people.filter(p=>p.member_kind==='partner').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
-    <label>Cohorte<select name="cohort_id"><option value="">—</option>{visibleChildren.filter(x=>x.kind==='cohort').map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label></Act>
+    <Select label="Partner" name="user_id" mark="required" options={[...people.filter(p=>p.member_kind==='partner').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
+    <Select label="Cohorte" name="cohort_id" options={[{ id: "", label: "—" }, ...visibleChildren.filter(x=>x.kind==='cohort').map((x) => ({ id: String(x.id), label: String(x.title) }))]} /></Act>
   </section>}
 
   {module==='live'&&(c.manager||item.owner_id===c.user.id)&&registered.length>0&&<section className="card"><h2>Participantes y asistencia</h2>

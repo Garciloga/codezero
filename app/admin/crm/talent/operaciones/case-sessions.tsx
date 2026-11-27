@@ -18,7 +18,7 @@ export default function CaseSessions({requestId,canWork,candidates,sessions}:{
   <p>Programa, conduce y evalúa una sesión privada. Al cerrarla se registra automáticamente una evidencia asociada al candidato, pendiente de autorización explícita antes de compartirla con la empresa. La valoración es humana, no una decisión de contratación automática.</p>
   {canWork&&candidates.length>0&&<form action="/api/admin/crm/talent/operations" method="post" style={style}>
    <input type="hidden" name="action" value="session_create"/><input type="hidden" name="requestId" value={requestId}/>
-   <label>Candidato autorizado<select name="linkId" required>{candidates.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+   <Select label="Candidato autorizado" name="linkId" mark="required" options={[...candidates.map((c) => ({ id: String(c.id), label: String(c.label) }))]} />
    <Select label="Formato" name="kind" options={[{ id: "interview", label: "Entrevista estructurada" }, { id: "assessment", label: "Caso práctico / evaluación" }, { id: "roleplay", label: "Roleplay guiado" }]} />
    <TextField label="Nombre de la sesión" name="title" maxLength={180} minLength={3} placeholder="Entrevista por competencias" isRequired />
    <TextArea label="Guion y situaciones a presentar" name="instructions" maxLength={6000} minLength={15} placeholder="Preguntas, contexto y decisiones del ejercicio" isRequired rows={4} />
