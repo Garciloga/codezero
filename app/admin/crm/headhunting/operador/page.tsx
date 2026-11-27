@@ -11,6 +11,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import './operador.css';
+import '../head-operations.css';
 import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
@@ -72,7 +73,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
  const scoreHistory=scorecards.data??[];
  const tooLarge=(sessions.data??[]).length===200||scoreHistory.length===400||reviewHistory.length===400||(activities.data??[]).length===1200;
  const reviewCount=reviewHistory.filter(x=>x.revision===1).length;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15">
+ return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15 head-operations head-case-operator">
   <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · EXPEDIENTE ÚNICO · PROPIETARIO</p><h1>Operador de selección y contratación</h1>
    <p><strong>{r.position_title}</strong> · {company.data?.name??'Cliente empresarial'} · {r.status}</p>
    <p>Información confidencial. El briefing, las entrevistas, las recomendaciones y las revisiones siempre quedan en manos de Garciloga.</p>
@@ -91,7 +92,8 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
    <article><strong>{Math.floor(elapsed/60)} h {elapsed%60} min</strong><span>Tiempo operativo registrado</span></article>
    <article><strong>{reviewCount}</strong><span>Controles 30/60/90 realizados</span></article>
   </div>
-  <section className="crm-card hh15-panel"><h2>01 · Briefing empresarial inteligente</h2>
+  <nav className="head-operations-jumps" aria-label="Secciones del expediente"><a href="#briefing">Briefing</a><a href="#entrevistas">Entrevistas</a><a href="#garantia">Garantía</a><a href="#circuito">Circuito conectado</a></nav>
+  <section id="briefing" className="crm-card hh15-panel"><h2>01 · Briefing empresarial inteligente</h2>
    <details className="hh15-history"><summary>Guion consultivo basado en la posición · {guidedQuestions.length} preguntas</summary>
     <p>Preguntas sugeridas, adaptadas al puesto y a los criterios observables del catálogo. Las respuestas las levanta y valida Garciloga; no hay generación automática de requisitos ni decisiones.</p>
     <ol>{guidedQuestions.map((question,i)=><li key={i}>{question}</li>)}</ol>
@@ -127,7 +129,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
     <Button variant="secondary" type="submit">Guardar nueva versión del briefing</Button>
    </form>}
   </section>
-  <section className="crm-card hh15-panel"><h2>05–07 · Entrevistas, scorecards y simulaciones</h2>
+  <section id="entrevistas" className="crm-card hh15-panel"><h2>05–07 · Entrevistas, scorecards y simulaciones</h2>
    <p>Las sesiones, casos y roleplays siguen ejecutándose en la <Link href={'/admin/crm/talent/operaciones?case='+caseId}>Mesa Talent</Link>. Aquí puedes registrar la evaluación estructurada de cada sesión. Las calificaciones de 1 a 5 son observaciones humanas por criterio; no forman un ranking automático de candidatos.</p>
    {rubricItems.length>0&&<details className="hh15-history"><summary>Consultar criterios de la posición ({rubricItems.length} mostrados)</summary>
     <ul>{rubricItems.map((x,i)=><li key={i}>{x.observable} · {x.competencies.join(', ')}</li>)}</ul></details>}
@@ -161,7 +163,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
      </article>;
     })}</div>}
   </section>
-  <section className="crm-card hh15-panel"><h2>12–13 · Garantía y revisiones postcontratación 30/60/90</h2>
+  <section id="garantia" className="crm-card hh15-panel"><h2>12–13 · Garantía y revisiones postcontratación 30/60/90</h2>
    <p>Las garantías contractuales se tramitan desde Talent. Los hitos 30/60/90 se programan desde la fecha real de ingreso; solo se consideran completados cuando un responsable registra una observación.</p>
    {!(hires.data??[]).length?<p>No hay contrataciones confirmadas en este encargo.</p>:<div className="hh15-cards">
     {(hires.data??[]).map((hire,index)=>{
@@ -187,7 +189,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
      </article>;
     })}</div>}
   </section>
-  <section className="crm-card hh15-panel"><h2>02–04, 08–11 y 14 · Circuito conectado</h2>
+  <section id="circuito" className="crm-card hh15-panel"><h2>02–04, 08–11 y 14 · Circuito conectado</h2>
    <p><strong>Tiempo de trabajo registrado:</strong> {Math.floor(elapsed/60)} horas y {elapsed%60} minutos. Es tiempo operativo, no costo imputado ni utilidad contable.</p>
    <div className="hh15-links">
     <Link href={'/admin/crm/talent?case='+caseId}>Orden y shortlist empresarial</Link>

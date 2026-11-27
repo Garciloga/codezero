@@ -1,3 +1,4 @@
+import styles from '../free-organizations.module.css';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {workspaceUser} from '../../../../lib/workspace-server';
@@ -41,7 +42,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
  const hidden=(action:string)=><><input type="hidden" name="action" value={action}/>
   <input type="hidden" name="organization_id" value={organization.id}/></>;
  const initials=(name:string)=>name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
- return <LocalizedContent><main className="wrap gx-page gds-app">
+ return <LocalizedContent><main className={`wrap gx-page gds-app ${styles.page}`}>
   <header className="gx-heading gds-app-heading-row">
    <div><p className="gx-eyebrow">Plan Gratis · Empresa</p><h1 translate="no">{organization.name}</h1>
     <p>{isOwner?'Eres responsable de esta organización.':'Perteneces a esta organización como colaborador.'}
@@ -95,7 +96,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
     </section>
    </div>
    {isOwner&&<aside className="gds-split-side">
-    <form id="invitaciones" className="card" action="/api/organizations/free" method="post" style={{scrollMarginTop:100}}>
+    <form id="invitaciones" className={`card ${styles.anchorForm}`} action="/api/organizations/free" method="post">
      <h2>Invitar empleados</h2>
      <p className="muted">Comparte con cada persona su enlace privado. Debe iniciar sesión usando el correo invitado y confirmarlo antes de entrar.</p>
      {hidden('invite')}<label htmlFor="free-invite-email">Correo de empleado
@@ -109,7 +110,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
      <p>Conserva a tu equipo y activa el plan empresarial al confirmarse el pago. Selecciona Starter o Pro, y después contrata los módulos disponibles que necesites.</p>
      <Link className="btn" href={'/organizations/free/'+organization.id+'/upgrade'}>Mejorar mi organización</Link>
     </section>
-    <form id="datos-organizacion" className="card" action="/api/organizations/free" method="post" style={{scrollMarginTop:100}}>
+    <form id="datos-organizacion" className={`card ${styles.anchorForm}`} action="/api/organizations/free" method="post">
      <h2>Datos de la organización</h2>
      {hidden('rename')}<label htmlFor="free-company-name">Nombre
       <input id="free-company-name" name="name" defaultValue={organization.name} minLength={2} maxLength={120} required/></label>

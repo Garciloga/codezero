@@ -1,3 +1,5 @@
+import {buttonClass} from '../../../../ui';
+import styles from '../plans.module.css';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../components/localization/server';
@@ -37,23 +39,23 @@ export default async function TrainingPlan({params,searchParams}:{params:Promise
  const reviewed=evidenceFromHistory(history.data??[],c.catalog);
  const progress=planProgress(targetIds,activityIds,assign.data??[],[...(evidence.data??[]),...reviewed]);
  const state=plan.data.state as PlanState;
- return <LocalizedContent><main className="wrap team-development-page"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name} · Plan de formación</p><h1>{plan.data.name}</h1></header>
-  <p>{PLAN_STATES[state]} · vence {plan.data.due_date} · responsable: {c.names.get(plan.data.owner_id)??'—'}</p><p>{plan.data.objective}</p>
+ return <LocalizedContent><main className={`wrap team-development-page ${styles.page}`}><header className={`gx-heading ${styles.header}`}><p className="gx-eyebrow">{c.organization.name} · Plan de formación</p><h1>{plan.data.name}</h1>
+  <p>{PLAN_STATES[state]} · vence {plan.data.due_date} · responsable: {c.names.get(plan.data.owner_id)??'—'}</p><p>{plan.data.objective}</p></header>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   {q.done&&<p role="status">{q.done==='activate'?`Plan activo. Asignaciones creadas o actualizadas: ${q.n??0}.`:q.done==='close'?'Plan cerrado. Las asignaciones y la evidencia se conservan.':'Plan guardado.'}</p>}
-  <section className="card"><h2>Avance</h2>
-   <p>{progress.percent}% de las actividades completadas · {progress.completedPeople} de {targetIds.length} personas completaron · {progress.overduePeople} con actividades vencidas.</p>
+  <section className={styles.panel}><h2>Avance</h2>
+   <div className={styles.progressMetrics}><p><strong>{progress.percent}%</strong><span>actividades completadas</span></p><p><strong>{progress.completedPeople}/{targetIds.length}</strong><span>personas completaron</span></p><p><strong>{progress.overduePeople}</strong><span>con actividades vencidas</span></p></div>
    {state==='draft'&&<p className="muted">El avance empieza cuando actives el plan.</p>}
-   {progress.people.length?<div style={{overflowX:'auto'}}><table><thead><tr><th scope="col">Persona</th><th scope="col">Hechas</th><th scope="col">Vencidas</th><th scope="col">Estado</th></tr></thead><tbody>
+   {progress.people.length?<div className={styles.tableScroll} role="region" aria-label="Avance por persona" tabIndex={0}><table><thead><tr><th scope="col">Persona</th><th scope="col">Hechas</th><th scope="col">Vencidas</th><th scope="col">Estado</th></tr></thead><tbody>
     {progress.people.map(p=><tr key={p.user_id}><td><Link prefetch={false} href={`/teams/${org}/person/${p.user_id}`}>{c.names.get(p.user_id)??'Persona'}</Link></td><td>{p.done}/{p.total}</td><td>{p.overdue}</td><td>{STATUS[p.status]}</td></tr>)}
-   </tbody></table></div>:<p className="gds-empty-inline">Sin personas en el plan.</p>}
-   <h3>Actividades</h3><ol>{catalog.map(a=><li key={a.id}>{a.title}</li>)}</ol>
+   </tbody></table></div>:<p className={styles.empty}>Sin personas en el plan.</p>}
+   <h3>Actividades</h3><ol className={styles.activityList}>{catalog.map(a=><li key={a.id}>{a.title}</li>)}</ol>
   </section>
   {state!=='closed'&&<section className="card"><h2>Acciones</h2><div className="ds-state-actions">
    <form method="post" action="/api/teams/training-plans"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={planId}/><input type="hidden" name="action" value="activate"/><Button type="submit">{state==='draft'?'Activar y asignar':'Reaplicar a todas las personas'}</Button></form>
    {state==='active'&&<form method="post" action="/api/teams/training-plans"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={planId}/><input type="hidden" name="action" value="close"/><Button variant="secondary" type="submit">Cerrar plan</Button></form>}
   </div><p className="muted">Activar es seguro de repetir: no duplica asignaciones y conserva la fecha más cercana si alguien ya tenía la actividad.</p></section>}
   {state==='draft'&&<PlanForm org={org} people={c.people} owners={c.owners} catalog={c.catalog} initial={{id:planId,name:plan.data.name,objective:plan.data.objective,owner_id:plan.data.owner_id,due_date:plan.data.due_date,activities:activityIds,targets:(targets.data??[]).map(t=>t.user_id)}}/>}
-  <p><Link className="btn secondary" href={`/teams/${org}/plans`}>Todos los planes</Link></p>
+  <p><Link className={buttonClass({variant:'secondary'})} href={`/teams/${org}/plans`}>Todos los planes</Link></p>
  </main></LocalizedContent>;
 }

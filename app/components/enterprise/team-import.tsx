@@ -1,4 +1,5 @@
 'use client';
+import styles from './import-flow.module.css';
 import LocalizedContent from '../localization/client';
 import {useState} from 'react';
 import {IMPORT_ISSUE_LABELS,type ImportPreview} from '../../../lib/team-import';
@@ -23,13 +24,13 @@ export default function TeamImport({org}:{org:string}){
   }catch{setMessage('No se pudo conectar. Inténtalo de nuevo.');}
   setBusy(false);
  }
- return <LocalizedContent><section className="card">
+ return <LocalizedContent><section className={`card ${styles.panel}`}>
   <h2>Subir archivo</h2>
   <p><a className="btn secondary" href={`/api/teams/${org}/import/template`}>Descargar plantilla</a></p>
   <FileDrop label="Archivo de Excel (.xlsx) o CSV" accept={['.xlsx','.csv']} maxBytes={5*1024*1024} files={file?[{id:'import',name:file.name}]:[]} onRemove={()=>{setFile(null);setPreview(null);setReady(false);}} onFiles={files=>{setFile(files[0]??null);setRequestId(crypto.randomUUID());setPreview(null);setReady(false);setMessage('');}} />
   <Button disabled={!file||busy} onClick={()=>send('preview')}>Revisar archivo</Button>
   {message&&<p role="status">{message}</p>}
-  {preview&&<div>
+  {preview&&<div className={styles.preview}>
    <p>Personas por invitar: <strong>{preview.rows.length}</strong>. Asientos disponibles: <strong>{preview.capacity.available}</strong>.{!preview.capacity.ok&&' Los asientos se comprobarán al aprobar el envío.'}</p>
    {preview.issues.length>0&&<><h3>Errores por corregir</h3><ul>{preview.issues.map((i,n)=><li key={n}>Fila {i.row}: {IMPORT_ISSUE_LABELS[i.code]??i.code}</li>)}</ul></>}
    {preview.skipped.length>0&&<><h3>Se omitirán</h3><ul>{preview.skipped.map(s=><li key={s.row}>Fila {s.row}: <span translate="no">{s.email}</span> ({SKIPPED[s.reason]})</li>)}</ul></>}

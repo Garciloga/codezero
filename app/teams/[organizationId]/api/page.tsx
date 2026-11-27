@@ -6,6 +6,7 @@ import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {API_SCOPES,apiEnabled} from '../../../../lib/expansion/api-contract.mjs';
 import { Button, TextField } from "../../../ui";
+import '../company-console.css';
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_KEY:'Escribe un nombre (3 a 80 caracteres), elige al menos un alcance y una vigencia de 1 a 365 días.',TOO_MANY_KEYS:'Ya tienes 10 llaves vigentes. Revoca alguna antes de crear otra.',FORBIDDEN:'Solo owner o admin gestionan llaves.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 
@@ -23,7 +24,7 @@ export default async function ApiKeys({params,searchParams}:{params:Promise<{org
  ]);
  if(keys.error||usage.error)throw Error('API_KEYS_UNAVAILABLE');
  const now=Date.now();
- return <LocalizedContent><main className="wrap team-development-page"><header className="gx-heading"><p className="gx-eyebrow">Integraciones</p><h1>API de la empresa</h1></header>
+ return <LocalizedContent><main className="wrap team-development-page company-console"><header className="gx-heading"><p className="gx-eyebrow">Integraciones</p><h1>API de la empresa</h1></header>
   <p>Acceso de solo lectura para tus sistemas, con alcances, vencimiento y registro de cada uso. Las llaves se guardan solo como huella (hash), nunca en claro, y se muestran una sola vez.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Llave revocada.</p>}
   <section className="card"><h2>Llaves</h2>{(keys.data??[]).length?<ul>{(keys.data??[]).map(k=>{const state=k.revoked_at?'Revocada':Date.parse(k.expires_at)<=now?'Vencida':'Vigente';return <li key={k.id} style={{marginBottom:10}}>

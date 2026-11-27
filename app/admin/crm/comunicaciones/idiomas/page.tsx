@@ -1,3 +1,5 @@
+import {buttonClass} from '../../../../ui';
+import styles from '../crm-settings.module.css';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {getServerUser} from '../../../../../lib/supabase-server';
@@ -14,6 +16,7 @@ import HarkatGeoEditor from './geo-editor';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
+import '../communications.css';
 import { Button, Select, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
@@ -66,22 +69,22 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
  if(country)params.set('country',country);
  if(lang)params.set('language',lang);
  const href=(p:number)=>'/admin/crm/comunicaciones/idiomas?'+new URLSearchParams([...params.entries(),['page',String(p)]]).toString();
- return <main className="wrap crm-x crm-owner-ui">
-  <header className="crm-head">
+ return <main className={`wrap crm-x crm-owner-ui ${styles.page}`}>
+  <header className={`crm-head ${styles.header}`}>
    <div className="gx-heading">
     <p className="gx-eyebrow">Harkat · Inteligencia comercial mundial</p>
     <h1>Países e idiomas</h1>
     <p className="crm-sub">Asigna el país real de cada empresa y el idioma para contactarla. Español, inglés, portugués y francés están disponibles; los demás idiomas usan inglés como alternativa sugerida. Nunca se estima un país por el dominio del correo.</p>
    </div>
-   <nav className="crm-links"><Link href="/admin/crm/comunicaciones">Centro de comunicaciones</Link><Link href="/admin/crm">Harkat</Link></nav>
+   <nav className={styles.actions}><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/comunicaciones">Centro de comunicaciones</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm">Harkat</Link></nav>
   </header>
   {sp.result==='saved'&&<p className="crm-card" role="status">País e idioma guardados. No se enviaron correos ni se cambió el consentimiento comercial.</p>}
   {sp.result==='invalid'&&<p className="crm-card" role="alert">No se pudo guardar. Verifica la empresa, el país ISO y el idioma.</p>}
   {sp.result==='unavailable'&&<p className="crm-card" role="alert">No está disponible el registro de geografía. Revisa la migración y vuelve a intentar.</p>}
   {unavailable?<section className="crm-card" role="alert">No pudimos consultar todas las empresas. No mostraremos resultados parciales.</section>:<>
-   <section className="crm-card">
+   <section className={`crm-card ${styles.panel}`}>
     <h2>Resumen mundial</h2>
-    <div className="grid grid4" aria-label="Cobertura geográfica">
+    <div className={styles.metrics} aria-label="Cobertura geográfica">
      <article className="crm-kpi"><small>Empresas de Harkat</small><b>{accounts.length}</b></article>
      <article className="crm-kpi"><small>Con país identificado</small><b>{accounts.length-(counts.get('unknown')??0)}</b></article>
      <article className="crm-kpi"><small>País sin identificar</small><b>{counts.get('unknown')??0}</b></article>
@@ -89,7 +92,7 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
     </div>
     <p className="crm-muted">Los conteos incluyen todas las empresas, tengan o no correo o consentimiento. Identificar un país no autoriza un envío masivo.</p>
     <h3>Tabla por país e idioma</h3>
-    <div style={{overflowX:'auto'}}><table><thead><tr><th>País</th><th>Idioma a utilizar</th><th>Empresas</th><th>Ver cartera</th><th>Crear campaña por idioma</th></tr></thead>
+    <div className={styles.tableScroll} role="region" aria-label="Empresas por país e idioma" tabIndex={0}><table><thead><tr><th scope="col">País</th><th scope="col">Idioma a utilizar</th><th scope="col">Empresas</th><th scope="col">Ver cartera</th><th scope="col">Crear campaña por idioma</th></tr></thead>
     <tbody>{groups.map(g=><tr key={g.key}>
       <td>{g.country}{g.code!=='unknown'&&<small className="crm-muted"> ({g.code})</small>}</td>
       <td>{g.locale?HARKAT_MAIL_LANGUAGE_NAMES[g.locale as HarkatMailLanguage]:'Por definir'}</td>
@@ -98,7 +101,7 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
       <td>{g.locale?<Link href={'/admin/crm/comunicaciones?audience=prospects&category=marketing&language='+g.locale+'&country='+g.code}>Preparar campaña</Link>:'Clasifica el país primero'}</td>
     </tr>)}</tbody></table></div>
    </section>
-   <section className="crm-card">
+   <section className={`crm-card ${styles.panel}`}>
     <h2>Clasificar empresas</h2>
     <form method="get" className="grid grid2">
      <TextField label="Buscar empresa o correo" name="q" maxLength={120} placeholder="Empresa o contacto" defaultValue={sp.q??''} />
@@ -107,8 +110,8 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
      <div><Button type="submit">Filtrar tabla</Button></div>
     </form>
     <p className="crm-muted">Se muestran {items.length} de {visible.length} empresas encontradas · página {activePage} de {pages}. Los datos de Apollo aparecerán cuando esa fuente proporcione explícitamente el país; los cambios manuales siempre tienen prioridad.</p>
-    <div style={{overflowX:'auto'}}>
-     <table><thead><tr><th>Empresa y contacto</th><th>País e idioma para correos</th><th>Fuente</th></tr></thead>
+    <div className={styles.tableScroll} role="region" aria-label="Empresas y preferencias de idioma" tabIndex={0}>
+     <table><thead><tr><th scope="col">Empresa y contacto</th><th scope="col">País e idioma para correos</th><th scope="col">Fuente</th></tr></thead>
       <tbody>{items.map(a=>{
        const g=geo.get(a.id);
        return <tr key={a.id}>
@@ -119,9 +122,9 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
       })}</tbody>
      </table>
     </div>
-    <nav className="crm-links" aria-label="Páginas de países e idiomas">
-     {activePage>1&&<Link href={href(activePage-1)}>Anterior</Link>}
-     {activePage<pages&&<Link href={href(activePage+1)}>Siguiente</Link>}
+    <nav className={styles.actions} aria-label="Páginas de países e idiomas">
+     {activePage>1&&<Link className={buttonClass({variant:'secondary'})} href={href(activePage-1)}>Anterior</Link>}
+     {activePage<pages&&<Link className={buttonClass({variant:'secondary'})} href={href(activePage+1)}>Siguiente</Link>}
     </nav>
    </section>
   </>}
