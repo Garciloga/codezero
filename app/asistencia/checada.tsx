@@ -4,6 +4,7 @@ import Link from "next/link";
 import LineIcon from "../components/line-icon";
 import { explain } from "./api";
 import s from "./asistencia.module.css";
+import { Button, Checkbox, TextArea } from "../ui";
 import { JornadaTimeline, JornadaBento, JornadaTile, JornadaEvents, JornadaWeek } from "./jornada-command";
 
 type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string };
@@ -135,35 +136,35 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
           {!open && presenceEnabled && <p className={s.muted}>
             Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":"Escanea el QR de la oficina y activa la ubicación."}
           </p>}
-          {!open && <button type="button" className={s.btn} disabled={busy || !status}
-            onClick={() => punch("CLOCK_IN")}><LineIcon kind="checkin" size={20}/>Registrar entrada</button>}
+          {!open && <Button size="lg" disabled={busy || !status}
+            onClick={() => punch("CLOCK_IN")} icon={<LineIcon kind="checkin" size={20}/>}>Registrar entrada</Button>}
           {st === "WORKING" && <>
-            {meal && <button type="button" className={s.btnGhost} disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}><LineIcon kind="break" size={20}/>Pausa / descanso</button>}
-            {rest && <button type="button" className={s.btnGhost} disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}><LineIcon kind="break" size={20}/>Descanso</button>}
-            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}><LineIcon kind="checkout" size={20}/>Registrar salida</button>
+            {meal && <Button variant="secondary" size="lg" disabled={busy}
+              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })} icon={<LineIcon kind="break" size={20}/>}>Pausa / descanso</Button>}
+            {rest && <Button variant="secondary" size="lg" disabled={busy}
+              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })} icon={<LineIcon kind="break" size={20}/>}>Descanso</Button>}
+            <Button size="lg" disabled={busy} onClick={() => setAttest(true)} icon={<LineIcon kind="checkout" size={20}/>}>Registrar salida</Button>
             {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
           </>}
-          {(st === "ON_BREAK" || st === "ON_MEAL") && <button type="button" className={s.btn}
-            disabled={busy} onClick={() => punch("BREAK_END")}><LineIcon kind="resume" size={20}/>Finalizar pausa · Reanudar</button>}
+          {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg"
+            disabled={busy} onClick={() => punch("BREAK_END")} icon={<LineIcon kind="resume" size={20}/>}>Finalizar pausa · Reanudar</Button>}
         </div>
       </div>
       </div>
       {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
         <legend>Confirmar Clock Out</legend>
-        <label><input type="checkbox" checked={ans.tookAllBreaks}
-          onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })}/> Tomé mis descansos</label>
-        <label><input type="checkbox" checked={ans.injuryOrIncident}
-          onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })}/> Tuve un incidente</label>
-        <label><input type="checkbox" checked={ans.workedOffClock}
-          onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })}/> Trabajé tiempo sin registrar</label>
-        <textarea className={s.input} maxLength={2000} placeholder="Nota opcional"
-          value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })}/>
+        <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy}
+          onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Tomé mis descansos</Checkbox>
+        <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy}
+          onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un incidente</Checkbox>
+        <Checkbox isSelected={ans.workedOffClock} isDisabled={busy}
+          onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
+        <TextArea label="Nota" mark="optional" maxLength={2000} isDisabled={busy}
+          value={ans.comment} onChange={comment => setAns({ ...ans, comment })}/>
         <div className={s.homeClockActions}>
-          <button type="button" className={s.btn} onClick={() => punch("CLOCK_OUT",
-            { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button>
-          <button type="button" className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button>
+          <Button onClick={() => punch("CLOCK_OUT",
+            { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button>
+          <Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button>
         </div>
         {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
       </fieldset>}
@@ -217,22 +218,22 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {!open && presenceEnabled&&<p className={s.muted}>
         Presence Shield · {presenceQr?"QR de oficina leído; confirma dentro de su vigencia.":"Escanea primero el QR de la oficina y activa la ubicación."}
       </p>}
-      {!open && <button className={s.btnBig} disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
+      {!open && <Button size="lg" disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</Button>}
       {st === "WORKING" && !attest && (
         <div className={s.row} style={{ justifyContent: "center" }}>
-          {meal && <button className={s.btn} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</button>}
-          {rest && <button className={s.btnGhost} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</button>}
-          <button className={s.btnGhost} disabled={busy} onClick={() => setAttest(true)}>Registrar salida</button>
+          {meal && <Button disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</Button>}
+          {rest && <Button variant="secondary" disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</Button>}
+          <Button variant="secondary" disabled={busy} onClick={() => setAttest(true)}>Registrar salida</Button>
         </div>)}
-      {(st === "ON_BREAK" || st === "ON_MEAL") && <button className={s.btnBig} disabled={busy} onClick={() => punch("BREAK_END")}>Regresar a trabajar</button>}
+      {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg" disabled={busy} onClick={() => punch("BREAK_END")}>Regresar a trabajar</Button>}
       {attest && (
-        <fieldset className={s.form} style={{ textAlign: "left", border: "1px solid var(--line)", borderRadius: 14, padding: 14 }}>
+        <fieldset className={s.form + " gui-form " + s.attestCard}>
           <legend className={s.name}>Antes de salir</legend>
-          <label><input type="checkbox" checked={ans.tookAllBreaks} onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })} /> Pude tomar todos mis descansos</label>
-          <label><input type="checkbox" checked={ans.injuryOrIncident} onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })} /> Tuve un accidente o incidente</label>
-          <label><input type="checkbox" checked={ans.workedOffClock} onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })} /> Trabajé tiempo sin registrar</label>
-          <textarea className={s.input} maxLength={2000} placeholder="Comentario (opcional)" value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })} />
-          <div className={s.row}><button className={s.btn} disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button><button className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button></div>
+          <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy} onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Pude tomar todos mis descansos</Checkbox>
+          <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy} onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un accidente o incidente</Checkbox>
+          <Checkbox isSelected={ans.workedOffClock} isDisabled={busy} onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
+          <TextArea label="Comentario" mark="optional" maxLength={2000} isDisabled={busy} value={ans.comment} onChange={comment => setAns({ ...ans, comment })} />
+          <div className={s.row}><Button disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button><Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button></div>
           {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá un aviso prioritario para revisar tu jornada.</p>}
         </fieldset>)}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}
