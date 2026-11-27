@@ -10,6 +10,7 @@ import type {DevelopmentPanel} from '../../../lib/enterprise-development-operati
 import EnterpriseCourseOperations from './enterprise-course-operations';
 import EnterpriseDevelopmentOperations from './enterprise-development-operations';
 import styles from './enterprise-live-missions.module.css';
+import { Button } from "../../ui";
 
 type Section='personas'|'competencias'|'red'|'decisiones'|'evolucion'|'operacion'|'informe';
 type Capabilities={shared:boolean;growth:boolean;prisma:boolean};
@@ -86,8 +87,8 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
        </div>
        {data.errors.length>0&&<p className={styles.warning} role="status">Algunas fuentes de esta organización no están disponibles. No se calculan valores estimados.</p>}
        {!people.length&&<p className={styles.warning} role="status">No hay expedientes autorizados con los filtros actuales. Prueba otro equipo o limpia la búsqueda de la suite.</p>}
-       <div className={styles.actions}><button type="button" onClick={()=>onGo('competencias')}>Abrir mapa de calor real <Target size={16}/></button>
-         <button type="button" onClick={()=>onGo('red')}>Explorar red de relaciones <Network size={16}/></button></div>
+       <div className={styles.actions}><Button variant="secondary" onClick={()=>onGo('competencias')}>Abrir mapa de calor real <Target size={16}/></Button>
+         <Button variant="secondary" onClick={()=>onGo('red')}>Explorar red de relaciones <Network size={16}/></Button></div>
      </div>}
 
      {step===1&&<div className={styles.stack}>
@@ -173,18 +174,18 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
                <strong>{m.reviews}</strong></div>)}
            </div></>}
        <div className={styles.actions}>
-         <button type="button" onClick={()=>onGo('evolucion')}>Explorar 24 meses <CalendarClock size={16}/></button>
-         <button type="button" onClick={()=>onGo('informe')}>Informe ejecutivo <FileCheck2 size={16}/></button>
+         <Button variant="secondary" onClick={()=>onGo('evolucion')}>Explorar 24 meses <CalendarClock size={16}/></Button>
+         <Button variant="secondary" onClick={()=>onGo('informe')}>Informe ejecutivo <FileCheck2 size={16}/></Button>
          <Link href={home+'/insights'} prefetch={false}>Recomendaciones basadas en evidencia <Compass size={16}/></Link>
        </div>
        <p className={styles.footnote}>Las evidencias formativas no demuestran por sí solas impactos económicos, resultados laborales o causalidad entre decisiones.</p>
      </div>}
    </div>
    <footer className={styles.footer}>
-     <button type="button" onClick={()=>change(step-1)} disabled={step===0}><ArrowLeft size={16}/> Etapa anterior</button>
+     <Button variant="secondary" onClick={()=>change(step-1)} disabled={step===0}><ArrowLeft size={16}/> Etapa anterior</Button>
      <span>{step+1} de {STEPS.length} · {STEPS[step].title}</span>
-     {step<STEPS.length-1?<button type="button" onClick={()=>change(step+1)}>Continuar misión <ArrowRight size={16}/></button>:
-       <button type="button" onClick={()=>change(0)}><CheckCircle2 size={16}/> Revisar desde el inicio</button>}
+     {step<STEPS.length-1?<Button variant="secondary" onClick={()=>change(step+1)}>Continuar misión <ArrowRight size={16}/></Button>:
+       <Button variant="secondary" onClick={()=>change(0)}><CheckCircle2 size={16}/> Revisar desde el inicio</Button>}
    </footer>
  </section>;
 }

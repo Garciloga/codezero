@@ -6,6 +6,7 @@ import {
   type IndicatorKey, type Locale,
 } from '../../../lib/prisma-engine-v2/index.ts';
 import styles from './home-teaser.module.css';
+import { Button } from "../../ui";
 
 const COPY = {
   es: {pill: 'Prisma · simulador de trabajo', title: 'Una decisión hoy. Sus consecuencias, después.',
@@ -54,7 +55,7 @@ export default function PrismaHomeTeaser({locale}: {locale: Locale}) {
           <p className={option.deferred?.length ? styles.later : styles.muted}>{option.deferred?.length ? c.later : c.noLater}</p>
           <div className={styles.actions}>
             <Link prefetch={false} className="btn" href="/simulador-prisma">{c.cta} →</Link>
-            <button type="button" className="btn secondary" onClick={() => setPicked(null)}>{c.retry}</button>
+            <Button variant="secondary" onClick={() => setPicked(null)}>{c.retry}</Button>
           </div>
         </div>}
       </article>

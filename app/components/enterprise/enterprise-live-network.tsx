@@ -6,6 +6,7 @@ import {ArrowRight,ChevronDown,ChevronUp,Compass,GitBranch,Layers3,Maximize2,Net
 import type {CommandPerson} from "../../../lib/organization-command";
 import {buildEnterpriseLiveGraph,type LiveNodeKind} from "../../../lib/enterprise-live-network";
 import styles from "./enterprise-live-network.module.css";
+import { Button } from "../../ui";
 
 type Props={
  organizationId:string;organizationName:string;
@@ -45,10 +46,10 @@ export default function EnterpriseLiveNetwork({organizationId,organizationName,p
       <span className={styles.legend}><i className={styles.team}/><small>Equipos</small><i className={styles.person}/><small>Personas</small><i className={styles.skill}/><small>Habilidades</small></span>
       <div className={styles.controls}>
        <button type="button" className={evidenceOnly?styles.active:undefined} aria-pressed={evidenceOnly} onClick={()=>setEvidenceOnly(x=>!x)}><Target size={14}/> Solo evidencias</button>
-       <button type="button" onClick={()=>zoomBy(-.15)} aria-label="Reducir escala"><ZoomOut size={17}/></button>
+       <Button variant="secondary" onClick={()=>zoomBy(-.15)} aria-label="Reducir escala"><ZoomOut size={17}/></Button>
        <span aria-live="polite">{Math.round(zoom*100)}%</span>
-       <button type="button" onClick={()=>zoomBy(.15)} aria-label="Ampliar escala"><ZoomIn size={17}/></button>
-       <button type="button" onClick={()=>setZoom(.85)} aria-label="Restablecer escala"><Maximize2 size={17}/></button>
+       <Button variant="secondary" onClick={()=>zoomBy(.15)} aria-label="Ampliar escala"><ZoomIn size={17}/></Button>
+       <Button variant="secondary" onClick={()=>setZoom(.85)} aria-label="Restablecer escala"><Maximize2 size={17}/></Button>
       </div>
      </div>
      <div className={styles.viewport} tabIndex={0} role="region" aria-label="Mapa desplazable. Selecciona un nodo para inspeccionar su procedencia.">

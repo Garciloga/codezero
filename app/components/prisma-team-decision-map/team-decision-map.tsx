@@ -5,6 +5,7 @@ import type {TeamDecisionMapSnapshot} from '../../../lib/detroid/team-decision-m
 import {traceRecordedInfluence,recordedInfluenceKey} from '../../../lib/enterprise-recorded-influence';
 import {teamDecisionLayout,windowTeamDecisionMap,MAP_NODE_WIDTH,MAP_NODE_HEIGHT} from './team-decision-layout';
 import styles from './team-decision-map.module.css';
+import { Button, Checkbox } from "../../ui";
 
 const monthLabel=(month:string)=>/^M\d{2}$/.test(month) ? 'Mes '+Number(month.slice(1)) : new Intl.DateTimeFormat('es-MX',{
   month:'short',year:'numeric',timeZone:'UTC',
@@ -99,33 +100,29 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
       <div><strong>{effects}</strong><span>enlaces de efectos registrados en PRISMA</span></div>
     </div>
     <div className={styles.viewTabs} role="group" aria-label="Presentación de la analítica">
-      <button type="button" aria-pressed={view==='tree'} onClick={()=>setView('tree')}>Árbol de decisiones</button>
-      <button type="button" aria-pressed={view==='monthly'} onClick={()=>setView('monthly')}>Resumen por mes</button>
+      <Button variant="secondary" aria-pressed={view==='tree'} onClick={()=>setView('tree')}>Árbol de decisiones</Button>
+      <Button variant="secondary" aria-pressed={view==='monthly'} onClick={()=>setView('monthly')}>Resumen por mes</Button>
     </div>
     {view==='monthly'?<div className={styles.monthGrid}>{monthCards}</div>:
       <div className={styles.columns}>
         <div className={styles.canvasCard}>
           <div className={styles.pageHeader} role="group" aria-label="Páginas del recorrido completo">
-            <button type="button" onClick={()=>changeMonthPage(monthStart-6)} disabled={monthStart===0}>← Meses anteriores</button>
+            <Button variant="secondary" onClick={()=>changeMonthPage(monthStart-6)} disabled={monthStart===0}>← Meses anteriores</Button>
             <output>Meses {monthStart+1}–{Math.min(snapshot.months.length,monthStart+6)} de {snapshot.months.length}</output>
-            <button type="button" onClick={()=>changeMonthPage(monthStart+6)} disabled={monthStart+6>=snapshot.months.length}>Meses siguientes →</button>
+            <Button variant="secondary" onClick={()=>changeMonthPage(monthStart+6)} disabled={monthStart+6>=snapshot.months.length}>Meses siguientes →</Button>
           </div>
           <div className={styles.tools}>
             <div className={styles.edgeModes} role="group" aria-label="Filtrar vínculos registrados">
-              <button type="button" aria-pressed={edgeView==='todas'} onClick={()=>setEdgeView('todas')}>Todas las conexiones</button>
-              <button type="button" aria-pressed={edgeView==='cadena'} onClick={()=>setEdgeView('cadena')}>Cadena del paso</button>
-              <button type="button" aria-pressed={edgeView==='diferidos'} onClick={()=>setEdgeView('diferidos')}>Efectos entre meses ({deferred.size})</button>
+              <Button variant="secondary" aria-pressed={edgeView==='todas'} onClick={()=>setEdgeView('todas')}>Todas las conexiones</Button>
+              <Button variant="secondary" aria-pressed={edgeView==='cadena'} onClick={()=>setEdgeView('cadena')}>Cadena del paso</Button>
+              <Button variant="secondary" aria-pressed={edgeView==='diferidos'} onClick={()=>setEdgeView('diferidos')}>Efectos entre meses ({deferred.size})</Button>
             </div>
-            <label className={styles.toggle}>
-              <input type="checkbox" checked={showAlternatives}
-                onChange={event=>setShowAlternatives(event.target.checked)}/>
-              Mostrar posibilidades ocultas
-            </label>
+            <Checkbox className={styles.toggle} isSelected={showAlternatives} onChange={event=>setShowAlternatives(event)}>Mostrar posibilidades ocultas</Checkbox>
             <div className={styles.zoom} role="group" aria-label="Zoom del árbol">
-              <button type="button" onClick={()=>setZoom(z=>Math.max(.6,Math.round((z-.15)*100)/100))} aria-label="Alejar">−</button>
+              <Button variant="secondary" onClick={()=>setZoom(z=>Math.max(.6,Math.round((z-.15)*100)/100))} aria-label="Alejar">−</Button>
               <output>{Math.round(zoom*100)} %</output>
-              <button type="button" onClick={()=>setZoom(z=>Math.min(1.5,Math.round((z+.15)*100)/100))} aria-label="Acercar">+</button>
-              <button type="button" onClick={()=>setZoom(1)}>100 %</button>
+              <Button variant="secondary" onClick={()=>setZoom(z=>Math.min(1.5,Math.round((z+.15)*100)/100))} aria-label="Acercar">+</Button>
+              <Button variant="secondary" onClick={()=>setZoom(1)}>100 %</Button>
             </div>
           </div>
           <div ref={scroller} className={styles.scroller} tabIndex={0}
@@ -195,12 +192,9 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
             {snapshot.months.map((month,i)=>{
               const first=real.findIndex(node=>node.month===month);
               const total=real.filter(node=>node.month===month).length;
-              return <button key={month} type="button"
-                aria-label={`Ir al mes ${i+1}, ${total} decisiones`}
-                aria-current={selected.month===month?'step':undefined}
-                disabled={first<0} onClick={()=>selectIndex(first)}>
+              return <Button variant="secondary" key={month} aria-label={`Ir al mes ${i+1}, ${total} decisiones`} aria-current={selected.month===month?'step':undefined} disabled={first<0} onClick={()=>selectIndex(first)}>
                 <span>{i+1}</span><small>{total}</small>
-              </button>;
+              </Button>;
             })}
           </nav>
         </div>
@@ -218,21 +212,20 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
             <p>{influence.earlier.length} antecedente(s) conectados · {influence.later.length} paso(s) posteriores vinculados · {influence.crossMonthLinks} enlace(s) entre meses.</p>
             <p className={styles.sectionTitle}>Decisiones anteriores vinculadas directamente</p>
             {influence.directBefore.length?<div className={styles.traceLinks}>{influence.directBefore.map(node=>
-              <button type="button" key={node.id} onClick={()=>seeDecision(node.id)}>
+              <Button variant="secondary" key={node.id} onClick={()=>seeDecision(node.id)}>
                 <span>Paso {node.sequence} · {monthLabel(node.month)}</span><strong>{node.title}</strong>
-              </button>)}</div>:<p className="gds-empty-inline">Sin vínculos anteriores registrados.</p>}
+              </Button>)}</div>:<p className="gds-empty-inline">Sin vínculos anteriores registrados.</p>}
             <p className={styles.sectionTitle}>Pasos posteriores vinculados directamente</p>
             {influence.directAfter.length?<div className={styles.traceLinks}>{influence.directAfter.map(node=>
-              <button type="button" key={node.id} onClick={()=>seeDecision(node.id)}>
+              <Button variant="secondary" key={node.id} onClick={()=>seeDecision(node.id)}>
                 <span>Paso {node.sequence} · {monthLabel(node.month)}</span><strong>{node.title}</strong>
-              </button>)}</div>:<p>Sin efectos posteriores registrados.</p>}
+              </Button>)}</div>:<p>Sin efectos posteriores registrados.</p>}
             <p className={styles.traceCaveat}>Estos vínculos corresponden a eventos ya registrados dentro de PRISMA; no predicen resultados ni demuestran efectos en el trabajo. Los saltos entre meses llevan a la decisión realmente compartida.</p>
           </div>
           <div className={styles.pager}>
-            <button type="button" disabled={current===0} onClick={()=>selectIndex(current-1)}>← Anterior</button>
+            <Button variant="secondary" disabled={current===0} onClick={()=>selectIndex(current-1)}>← Anterior</Button>
             <span>{current+1} / {real.length}</span>
-            <button type="button" disabled={current===real.length-1}
-              onClick={()=>selectIndex(current+1)}>Siguiente →</button>
+            <Button variant="secondary" disabled={current===real.length-1} onClick={()=>selectIndex(current+1)}>Siguiente →</Button>
           </div>
           <p className={styles.disclaimer}>Las rutas grises no revelan respuestas, condiciones, métricas ni desenlaces. El recorrido de PRISMA no equivale a una evaluación de desempeño laboral.</p>
         </aside>

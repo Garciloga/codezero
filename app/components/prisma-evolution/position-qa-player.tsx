@@ -6,6 +6,7 @@ import PositionComplementaryPanel from './position-complementary';
 import type {PositionChronology} from '../../../lib/prisma-evolution/position-content/chronology.ts';
 import type {ComplementaryPersonalChronology} from '../../../lib/prisma-evolution/position-content/complementary-history.ts';
 import styles from './season-player.module.css';
+import { Button, Checkbox, TextArea } from "../../ui";
 
 type Position = {key:string;label:string};
 type Choice = {id:string;label:string};
@@ -121,7 +122,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
         {LEVELS.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}
       </select>
     </label>
-    <label className={styles.field}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Permitir comparar únicamente mis propios intentos.</label>
+    <Checkbox className={styles.field} isSelected={consent} onChange={e=>setConsent(e)}>Permitir comparar únicamente mis propios intentos.</Checkbox>
     <button className={styles.primary} type="button" disabled={busy||!position} onClick={start}>
       {busy?'Guardando…':'Iniciar recorrido en QA'}
     </button>
@@ -133,7 +134,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
       <p className={styles.meta}>Prisma Evolution 2.0 · QA interno · {positions.find(row=>row.key===current.position)?.label??current.position}</p>
       <h2 className={styles.title}>Capítulo {current.chapter.order} de {current.chapter.of} · {current.chapter.title}</h2>
       <p className={styles.meta}>La especialidad contiene 36 capítulos; el núcleo transversal conserva otros 36. Ambos se muestran como un recorrido complementario de 72. Los datos permanecen en QA.</p>
-      <button type="button" onClick={reset}>Cambiar de recorrido / Nuevo intento</button>
+      <Button variant="secondary" onClick={reset}>Cambiar de recorrido / Nuevo intento</Button>
     </section>
     {current.reflection&&<section className={styles.card}>
       <h3 className={styles.title}>Reflexión</h3>
@@ -151,9 +152,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
           {current.node.choices.map(option=><button type="button" key={option.id} className={styles.choice}
             aria-pressed={selected===option.id} onClick={()=>setSelected(option.id)}>{option.label}</button>)}
         </div>
-        <label className={styles.field}>Justifica tu decisión (mínimo 10 caracteres)
-          <textarea rows={3} maxLength={4000} value={reason} onChange={e=>setReason(e.target.value)}/>
-        </label>
+        <TextArea label="Justifica tu decisión (mínimo 10 caracteres)" className={styles.field} maxLength={4000} value={reason} onChange={e=>setReason(e)} rows={3} />
         <label className={styles.field}>Confianza: {confidence} %
           <input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/>
         </label>
@@ -165,10 +164,10 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
     </section>
     <section aria-label="Consultar mi historial" className={styles.card}>
       <div role="group" aria-label="Modo de historial" className={styles.choices}>
-        <button type="button" onClick={()=>setPanel('complete')} aria-pressed={panel==='complete'}>Recorrido completo · 72</button>
-        <button type="button" onClick={()=>setPanel('months')} aria-pressed={panel==='months'}>Solo especialidad · 36</button>
-        <button type="button" onClick={()=>setPanel('graph')} aria-pressed={panel==='graph'}>Árbol causal conjunto · 72</button>
-        <button type="button" onClick={()=>setPanel('specialistGraph')} aria-pressed={panel==='specialistGraph'}>Solo árbol del puesto</button>
+        <Button variant="secondary" onClick={()=>setPanel('complete')} aria-pressed={panel==='complete'}>Recorrido completo · 72</Button>
+        <Button variant="secondary" onClick={()=>setPanel('months')} aria-pressed={panel==='months'}>Solo especialidad · 36</Button>
+        <Button variant="secondary" onClick={()=>setPanel('graph')} aria-pressed={panel==='graph'}>Árbol causal conjunto · 72</Button>
+        <Button variant="secondary" onClick={()=>setPanel('specialistGraph')} aria-pressed={panel==='specialistGraph'}>Solo árbol del puesto</Button>
       </div>
       {panel==='complete' ? (complementary?<PositionComplementaryPanel data={complementary}/>:<p aria-busy="true">Reconstruyendo las dos trayectorias…</p>)
         : panel==='months' ? (history?<PositionChronologyPanel history={history}/>:<p aria-busy="true">Reconstruyendo historial…</p>)

@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
+import { Button } from "../ui";
 
 type Phase5ShadowReport={
  phase:"supervised_shadow_read_only";
@@ -100,8 +101,7 @@ export default function NaraPhase3Readiness(){
       preparación, la credencial del cron y, si hay conexión independiente,
       realiza una consulta de inventario a Buffer. No programa ni publica.
     </p>
-    <button type="button" className="btn secondary" disabled={loading}
-      onClick={()=>void refresh()}>{loading?"Comprobando…":"Verificar ahora"}</button>
+    <Button variant="secondary" disabled={loading} onClick={()=>void refresh()}>{loading?"Comprobando…":"Verificar ahora"}</Button>
     {error&&<p role="alert">{error}</p>}
     {data&&<>
       <p className="muted">

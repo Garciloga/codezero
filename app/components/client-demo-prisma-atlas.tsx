@@ -7,6 +7,7 @@ import {PUBLIC_EXPANDED_SCENARIO as SCENARIO, PUBLIC_EXPANDED_LAYOUT as LAYOUT,
   PUBLIC_EXPANDED_PRESETS, PUBLIC_NODE_COMPETENCIES, publicCompetencyScores, publicImpactSignals} from "../../lib/prisma-public-expanded";
 import {publicDemoCommands} from "../../lib/prisma-public-demo";
 import styles from "./client-demo-prisma-atlas.module.css";
+import { Button } from "../ui";
 
 const WIDTH=2040, HEIGHT=1000, NODE_WIDTH=192, NODE_HEIGHT=112;
 type Props={commands:Command[];onCommands:(commands:Command[])=>void;month:number;personName:string};
@@ -65,16 +66,16 @@ export default function ClientDemoPrismaAtlas({commands,onCommands,month,personN
     </div>
     <div className={styles.toolbar}>
       <div className={styles.presets} role="group" aria-label="Rutas de demostración">
-        <button type="button" onClick={()=>preset("investigate")}>Ruta: investigar</button>
-        <button type="button" onClick={()=>preset("promise")}>Ruta: prometer</button>
-        <button type="button" onClick={()=>preset("recover")}>Ruta: recuperar</button>
-        <button type="button" onClick={()=>{onCommands([]);setFocusChoice(null);setInspect(null);setError("");}}><RotateCcw size={14}/> Reiniciar árbol</button>
+        <Button variant="secondary" onClick={()=>preset("investigate")}>Ruta: investigar</Button>
+        <Button variant="secondary" onClick={()=>preset("promise")}>Ruta: prometer</Button>
+        <Button variant="secondary" onClick={()=>preset("recover")}>Ruta: recuperar</Button>
+        <Button variant="secondary" onClick={()=>{onCommands([]);setFocusChoice(null);setInspect(null);setError("");}}><RotateCcw size={14}/> Reiniciar árbol</Button>
       </div>
       <div className={styles.zoom} role="group" aria-label="Zoom del árbol">
-        <button type="button" aria-label="Alejar árbol" onClick={()=>setZoom(z=>Math.max(.2,+(z-.1).toFixed(2)))}>−</button>
+        <Button variant="secondary" aria-label="Alejar árbol" onClick={()=>setZoom(z=>Math.max(.2,+(z-.1).toFixed(2)))}>−</Button>
         <output aria-live="polite">{Math.round(zoom*100)}%</output>
-        <button type="button" aria-label="Acercar árbol" onClick={()=>setZoom(z=>Math.min(1.2,+(z+.1).toFixed(2)))}>+</button>
-        <button type="button" onClick={()=>setZoom(.55)}><ScanSearch size={15}/> Ajustar</button>
+        <Button variant="secondary" aria-label="Acercar árbol" onClick={()=>setZoom(z=>Math.min(1.2,+(z+.1).toFixed(2)))}>+</Button>
+        <Button variant="secondary" onClick={()=>setZoom(.55)}><ScanSearch size={15}/> Ajustar</Button>
       </div>
     </div>
     <div className={styles.legend}><span>Ruta transitada</span><span>Rama disponible</span><span>Efecto diferido</span><span>Conexión entre nodos</span></div>
@@ -147,7 +148,7 @@ export default function ClientDemoPrismaAtlas({commands,onCommands,month,personN
     </div>
     {inspect&&<div className={styles.inspect} role="status"><strong>{LAYOUT[inspected.id].title}</strong><span>{inspected.title}</span>
       <span>Competencias: {(PUBLIC_NODE_COMPETENCIES[inspected.id]??[]).join(", ")||"Sin asignación"} · {inspected.choices.length} alternativas</span>
-      <button type="button" onClick={()=>setInspect(null)}>Cerrar detalle</button></div>}
+      <Button variant="secondary" onClick={()=>setInspect(null)}>Cerrar detalle</Button></div>}
     <p className={styles.small}>24 situaciones provenientes del escenario público existente. Ni el árbol ni sus puntajes son una evaluación real de personas; los indicadores son exclusivamente del caso.</p>
   </div>;
 }

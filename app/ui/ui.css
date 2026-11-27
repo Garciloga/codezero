@@ -106,8 +106,9 @@ html[data-appearance="dark"] {
 .gui-btn--primary:not(#\#) { background: var(--gui-primary); color: var(--gui-on-primary); }
 .gui-btn--primary:not(#\#):hover:not(:disabled):not([aria-disabled="true"]) { background: var(--gui-primary-hover); color: var(--gui-on-primary); }
 .gui-btn--primary:not(#\#):active:not(:disabled) { background: var(--gui-primary-press); }
-.gui-btn--secondary:not(#\#) { background: transparent; color: var(--gui-ink); border-color: color-mix(in srgb, var(--gui-ink) 22%, transparent); }
-.gui-btn--secondary:not(#\#):hover:not(:disabled) { border-color: color-mix(in srgb, var(--gui-ink) 45%, transparent); color: var(--gui-ink); }
+/* Secondary follows the text color of its surface: ink on light pages, light text on dark panels. */
+.gui-btn--secondary:not(#\#) { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 26%, transparent); }
+.gui-btn--secondary:not(#\#):hover:not(:disabled) { border-color: color-mix(in srgb, currentColor 52%, transparent); background: color-mix(in srgb, currentColor 6%, transparent); }
 .gui-btn--soft:not(#\#) { background: var(--gui-primary-soft); color: var(--gui-primary); }
 .gui-btn--soft:not(#\#):hover:not(:disabled) { background: color-mix(in srgb, var(--gui-primary-soft) 80%, var(--gui-primary)); color: var(--gui-primary); }
 .gui-btn--ghost:not(#\#) { background: transparent; color: var(--gui-primary); padding: 0 12px; }
@@ -129,9 +130,9 @@ html[data-appearance="dark"] {
 .gui-btn-group--end { justify-content: flex-end; }
 
 /* ---------- Field anatomy ---------- */
-.gui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; font-family: var(--gui-font); color: var(--gui-ink); }
-.gui-label:not(#\#) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font: 600 14px/1.3 var(--gui-font); color: var(--gui-ink); }
-.gui-label-note { font-weight: 500; font-size: 13px; color: var(--gui-muted); }
+.gui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; font-family: var(--gui-font); color: inherit; }
+.gui-label:not(#\#) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font: 600 14px/1.3 var(--gui-font); color: inherit; }
+.gui-label-note { font-weight: 500; font-size: 13px; color: color-mix(in srgb, currentColor 66%, transparent); }
 .gui-required { color: var(--gui-danger); margin-left: 2px; }
 .gui-box { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: var(--gui-control-h); padding: 0 14px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); transition: border-color var(--gui-fast) var(--gui-ease), box-shadow var(--gui-fast) var(--gui-ease), background-color var(--gui-fast) var(--gui-ease); }
 .gui-box:hover { border-color: var(--gui-line-strong); }
@@ -153,7 +154,7 @@ html[data-appearance="dark"] {
 .gui-icon-btn:not(#\#):hover { background: var(--gui-surface-muted); color: var(--gui-ink); }
 .gui-icon-btn:not(#\#):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 1px; }
 .gui-kbd { font: 500 11.5px var(--gui-font-mono); padding: 2px 6px; border-radius: 6px; background: var(--gui-surface-muted); color: var(--gui-muted); }
-.gui-hint { margin: 0; font: 400 13px/1.45 var(--gui-font); color: var(--gui-muted); }
+.gui-hint { margin: 0; font: 400 13px/1.45 var(--gui-font); color: color-mix(in srgb, currentColor 66%, transparent); }
 .gui-error { display: flex; gap: 6px; align-items: flex-start; margin: 0; font: 600 13px/1.45 var(--gui-font); color: var(--gui-danger); }
 .gui-error svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
 .gui-counter { font: 500 13px var(--gui-font); color: var(--gui-muted); }
@@ -244,7 +245,7 @@ html[data-appearance="dark"] {
 .gui-progress > span { display: block; height: 100%; border-radius: 3px; background: var(--gui-success); transition: width var(--gui-base) var(--gui-ease); }
 
 /* ---------- Checkbox, radio, switch, segmented ---------- */
-.gui-check, .gui-radio, .gui-switch { display: flex; align-items: center; gap: 12px; min-height: var(--gui-touch); font: 400 15px/1.35 var(--gui-font); color: var(--gui-ink); cursor: pointer; outline: none; }
+.gui-check, .gui-radio, .gui-switch { display: flex; align-items: center; gap: 12px; min-height: var(--gui-touch); font: 400 15px/1.35 var(--gui-font); color: inherit; cursor: pointer; outline: none; }
 .gui-check[data-disabled], .gui-radio[data-disabled], .gui-switch[data-disabled] { opacity: .5; cursor: not-allowed; }
 /* Module sheets often style every <label> (grid, centered text): the choice anatomy always wins. */
 .gui-check:not(#\#), .gui-radio:not(#\#), .gui-switch:not(#\#) { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; width: auto; margin: 0; padding: 0; font-weight: 400; }

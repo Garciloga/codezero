@@ -8,6 +8,7 @@ import {enterpriseMetricRate,enterprisePage,validEnterpriseSnapshot,
  type EnterpriseAnalyticsView,type SafeEnterpriseMetric} from './enterprise-projection';
 import {copyForEnterprise} from './enterprise-copy';
 import styles from './enterprise-dashboard.module.css';
+import { Button } from "../../../ui";
 
 type Copy=ReturnType<typeof copyForEnterprise>;
 function Metric({cell,label,t,locale}:{cell:SafeEnterpriseMetric;label:string;t:Copy;locale:Locale}){
@@ -22,9 +23,9 @@ function Metric({cell,label,t,locale}:{cell:SafeEnterpriseMetric;label:string;t:
 function Pager({index,pages,onChange,t}:{index:number;pages:number;onChange:(next:number)=>void;t:Copy}){
  if(pages<=1)return null;
  return <div className={styles.pager} role="group" aria-label={t.page}>
-  <button type="button" disabled={index===0} onClick={()=>onChange(index-1)}>{t.previous}</button>
+  <Button variant="secondary" disabled={index===0} onClick={()=>onChange(index-1)}>{t.previous}</Button>
   <span aria-live="polite">{t.page} {index+1} {t.of} {pages}</span>
-  <button type="button" disabled={index>=pages-1} onClick={()=>onChange(index+1)}>{t.next}</button>
+  <Button variant="secondary" disabled={index>=pages-1} onClick={()=>onChange(index+1)}>{t.next}</Button>
  </div>;
 }
 

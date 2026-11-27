@@ -7,6 +7,7 @@ import { TalentError } from '../../../lib/talent/core';
 import { developmentDashboard, developmentLearning, internalMobility } from '../../../lib/talent/development/server';
 import { DEVELOPMENT_POLICY, PHASES, dueOn, positionAt, canonicalMilestones } from '../../../lib/talent/development/model';
 import styles from './posthire.module.css';
+import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../ui";
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title:'Desarrollo profesional · Garciloga Talent', robots:{index:false,follow:false} };
@@ -50,22 +51,22 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
       {d.ctx.owner&&<details><summary>Ofrecer incorporación a una persona contratada</summary>
         <p>Requiere una colocación activa y una cuenta verificada con membresía en esta empresa. La membresía se gestiona con las herramientas existentes de la empresa.</p>
         <Command org={org} id={crypto.randomUUID()} version={0} action="invite">
-          <label>Identificador de colocación <input name="placement_id" required pattern="[0-9a-fA-F-]{36}" defaultValue={typeof params.placement_id==='string'?params.placement_id:''}/></label>
-          <PositionSelect available={available}/><button disabled={!available.length}>Preparar invitación</button>
+          <TextField label="Identificador de colocación" name="placement_id" defaultValue={typeof params.placement_id==='string'?params.placement_id:''} isRequired />
+          <PositionSelect available={available}/><Button variant="secondary" type="submit" disabled={!available.length}>Preparar invitación</Button>
         </Command></details>}
       {!d.bridges.length?<p>No hay incorporaciones autorizadas para mostrar.</p>:<form method="get" className={styles.form}>
         <input type="hidden" name="organization_id" value={org}/><label>Proceso de incorporación <select name="bridge_id" defaultValue={bridge?.id}>
           {d.bridges.map(b=><option key={b.id} value={b.id}>{title(b.position_key)} · {b.user_id.slice(0,8)} · {b.state}</option>)}
-        </select></label><button>Ver proceso</button></form>}
+        </select></label><Button variant="secondary" type="submit">Ver proceso</Button></form>}
       {bridge&&<><h3>{title(bridge.position_key)}</h3><p>Inicio: {bridge.start_date} · Estado: {bridge.state}</p>
         {bridge.user_id===d.ctx.userId&&<Command org={org} id={bridge.id} version={bridge.version} action="consent">
           <input type="hidden" name="policy_version" value={DEVELOPMENT_POLICY}/>
           <fieldset><legend>Tus permisos en esta empresa</legend>
-            <label><input type="checkbox" name="enroll" defaultChecked={bridge.state==='active'}/>Autorizo participar en el proceso de incorporación y desarrollo de esta empresa.</label>
-            <label><input type="checkbox" name="skills_shared" defaultChecked={bridge.skills_shared}/>Autorizo al responsable con acceso profesional a consultar mi resumen de competencias de esta empresa.</label>
-            <label><input type="checkbox" name="mobility_shared" defaultChecked={bridge.mobility_shared}/>Autorizo usar ese resumen para identificar oportunidades internas.</label>
+            <Checkbox defaultSelected={bridge.state==='active'} name="enroll">Autorizo participar en el proceso de incorporación y desarrollo de esta empresa.</Checkbox>
+            <Checkbox defaultSelected={bridge.skills_shared} name="skills_shared">Autorizo al responsable con acceso profesional a consultar mi resumen de competencias de esta empresa.</Checkbox>
+            <Checkbox defaultSelected={bridge.mobility_shared} name="mobility_shared">Autorizo usar ese resumen para identificar oportunidades internas.</Checkbox>
           </fieldset><p>Puedes retirar permisos aquí. La movilidad requiere compartir competencias. No se copian respuestas, notas privadas ni historial personal de otras empresas.</p>
-          <button>Guardar mis permisos</button>
+          <Button variant="secondary" type="submit">Guardar mis permisos</Button>
         </Command>}
         {bridge.state==='active'&&<><p><Link href={`/teams/${org}/academy`}>Abrir Academia de la empresa</Link> · <Link href={`/teams/${org}/my-onboarding`}>Mi onboarding</Link></p>
           <p><Link href={bridge.user_id===d.ctx.userId?'/dashboard?view=learning':`/teams/${org}/person/${bridge.user_id}`}>Acordar objetivos, actividades y evidencias en el plan de desarrollo</Link></p>
@@ -83,9 +84,9 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
               :<Command org={org} id={bridge.id} version={bridge.version} action="review">
                 <input type="hidden" name="phase" value={phase}/><label>Adaptación <select name="adaptation">{Object.entries(reviewLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
                 <label><input name="retained" type="checkbox"/>La persona continúa en la empresa</label>
-                <label>Progreso y siguiente actividad acordada <textarea name="summary" required maxLength={1000}/></label>
-                <label>Próxima revisión <input type="date" name="next_review_on" required/></label>
-                <p>Visible para la persona y el responsable autorizado. Evita información sensible.</p><button>Registrar revisión</button>
+                <TextArea label="Progreso y siguiente actividad acordada" name="summary" maxLength={1000} isRequired />
+                <DatePicker label="Próxima revisión" name="next_review_on" mark="required" />
+                <p>Visible para la persona y el responsable autorizado. Evita información sensible.</p><Button variant="secondary" type="submit">Registrar revisión</Button>
               </Command>}
             </article>;
           })}</div></>}
@@ -108,8 +109,8 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
     </section>
     <section id="mobility"><h2>Internal Mobility Hub</h2><p>Las oportunidades usan competencias profesionales compartidas de forma voluntaria. Las decisiones de cambio y promoción requieren revisión humana.</p>
       {d.ctx.owner?<><form method="get" className={styles.form}><input type="hidden" name="organization_id" value={org}/>
-        <label>Vacante interna abierta <input name="vacancy_id" required pattern="[0-9a-fA-F-]{36}"/></label>
-        <PositionSelect available={available} name="target"/><button>Identificar habilidades relevantes</button></form>
+        <TextField label="Vacante interna abierta" name="vacancy_id" isRequired />
+        <PositionSelect available={available} name="target"/><Button variant="secondary" type="submit">Identificar habilidades relevantes</Button></form>
         {mobility?<><h3>{mobility.vacancy.title}</h3><p>Perfil elegido por el responsable: {title(mobility.positionKey)}. Verifica que sus requisitos correspondan a la vacante.</p>
           {!mobility.matches.length&&<p className="gds-empty-inline">No hay resúmenes compartidos con permisos suficientes.</p>}
           {mobility.matches.map(m=><article key={m.bridgeId}><p>Colaborador {m.userId.slice(0,8)}: {m.matched} de {m.required} competencias demostradas con el nivel esperado. Brechas: {m.gaps.length}.</p>
@@ -117,9 +118,9 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
         </>:params.vacancy_id&&<p role="status">No se pudo consultar la vacante con los permisos actuales.</p>}
         {bridge?.state==='active'&&<details><summary>Registrar cambio de puesto o promoción acordada</summary>
           <Command org={org} id={bridge.id} version={bridge.version} action="position_changed"><PositionSelect available={available}/>
-            <label>Vacante abierta de destino <input name="vacancy_id" required pattern="[0-9a-fA-F-]{36}"/></label><button>Confirmar cambio de puesto</button></Command>
+            <TextField label="Vacante abierta de destino" name="vacancy_id" isRequired /><Button variant="secondary" type="submit">Confirmar cambio de puesto</Button></Command>
           <Command org={org} id={bridge.id} version={bridge.version} action="promoted"><PositionSelect available={available}/>
-            <label>Vacante del programa de promoción <input name="vacancy_id" required pattern="[0-9a-fA-F-]{36}"/></label><button>Confirmar promoción</button></Command>
+            <TextField label="Vacante del programa de promoción" name="vacancy_id" isRequired /><Button variant="secondary" type="submit">Confirmar promoción</Button></Command>
         </details>}
       </>:<p>Puedes autorizar la participación en tus permisos de incorporación y conversar sobre oportunidades en tu revisión de desarrollo.</p>}
     </section>

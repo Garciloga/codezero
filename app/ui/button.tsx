@@ -4,7 +4,7 @@
  * Pass `href` for navigation (renders a link); otherwise it renders a <button>.
  */
 import Link from 'next/link';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { IconCheck } from './icons';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'on-dark' | 'on-dark-ghost';
@@ -25,7 +25,7 @@ type Common = {
   className?: string;
   children?: ReactNode;
 };
-type AsButton = Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'> & { href?: undefined };
+type AsButton = Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'> & { href?: undefined; ref?: Ref<HTMLButtonElement> };
 type AsLink = Common & { href: string; prefetch?: boolean; target?: string; rel?: string; 'aria-label'?: string; onClick?: () => void };
 export type ButtonProps = AsButton | AsLink;
 

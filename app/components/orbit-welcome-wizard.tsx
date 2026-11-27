@@ -5,6 +5,7 @@ import {createPortal} from 'react-dom';
 import {useRouter,useSearchParams} from 'next/navigation';
 import {smartWelcomeCopy,smartWelcomeDecision,type WelcomeGoal,type WelcomeSignals,type WelcomeLocale} from '../../lib/smart-welcome';
 import styles from './orbit-welcome-wizard.module.css';
+import { Button } from "../ui";
 
 /** Consent-free guidance: 4 steps, device-only goal, no automatic notification or biometric opt-in. */
 const GOALS=[
@@ -94,7 +95,7 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
  return <>
   {justHidden&&<div className={styles.welcomeHiddenNotice} role="status" data-welcome-card="hidden-notice">
    <span>{copy.hidden}</span>
-   <button type="button" onClick={restoreCard}>{copy.undo}</button>
+   <Button variant="secondary" onClick={restoreCard}>{copy.undo}</Button>
    <button type="button" className={styles.welcomeNoticeClose} aria-label={copy.closeNotice} onClick={()=>setJustHidden(false)}>×</button>
   </div>}
   {!completed&&!cardHidden&&<section className={styles.welcomeCard} aria-label={copy.title} data-welcome-card="pending">

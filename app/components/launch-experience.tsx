@@ -6,6 +6,7 @@ import {translator} from '../../lib/localization/shared';
 import experienceMessages from '../../lib/skills-intelligence/experience-i18n.json';
 import Link from 'next/link';
 import {ENTRY_PATHS,REFLECTION_SKILLS,SELF_RATING_LABELS,EXAMPLE_TEAM,reflectionResult,type SkillKey} from '../../lib/skills-intelligence/public-experience';
+import { Button } from "../ui";
 
 type PathKey=keyof typeof ENTRY_PATHS;
 type Perspective='person'|'leader'|'company';
@@ -52,7 +53,7 @@ export default function LaunchExperience(){
       {reflection.ready&&reflection.focus?<><strong>{translated('Área para explorar: {0}').replace('{0}',translated(reflection.focus.title))}</strong>
        <p>Podrías empezar por practicar esta habilidad. La recomendación se basa exclusivamente en tus respuestas, no en una evaluación profesional.</p>
        <div className="public-actions"><Link className="btn accent" href="/programas/customer_support">Explorar Customer Support</Link>
-        <button type="button" className="btn secondary" onClick={()=>setRatings({})}>Reiniciar respuestas</button></div></>
+        <Button variant="secondary" onClick={()=>setRatings({})}>Reiniciar respuestas</Button></div></>
       :<p>{translated('Respuestas completadas: {0} de {1}. El resultado aparecerá cuando termines.').replace('{0}',String(reflection.answered)).replace('{1}',String(REFLECTION_SKILLS.length))}</p>}
       <p className="muted">Las respuestas permanecen en esta página mientras está abierta. No se envían al servidor, no se guardan y no afectan los permisos.</p>
     </div>

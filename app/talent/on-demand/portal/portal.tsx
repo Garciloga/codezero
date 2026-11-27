@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
 import EvaluationPanel from './evaluation-panel';
 import publishedPositions from '../../../../lib/position-curricula/published.json';
+import { Select, TextArea, TextField } from "../../../ui";
 
 type Account={id:string;company_name:string;contact_name:string;contact_email:string};
 type TalentRequest={id:string;position_title:string;service:'headhunting_success'|'talent_per_use';status:string;confidentiality:string;openings:number;submitted_at:string;target_at:string|null;brief:Record<string,string>};
@@ -119,11 +120,11 @@ export default function Portal(){
        <label>Posición del catálogo Garciloga *<select name="positionTitle" required>
         {publishedPositions.map(p=><option key={p.key} value={p.title}>{p.title}</option>)}
        </select></label>
-       <label>Expediente de contratación<select name="openings" defaultValue="1"><option value="1">1 vacante</option></select></label>
+       <Select label="Expediente de contratación" name="openings" defaultValue="1" options={[{ id: "1", label: "1 vacante" }]} />
        <p className={styles.muted}>Puedes abrir hasta dos vacantes independientes en esta cuenta. Cada contratación genera su propio compromiso y honorarios.</p>
-       <label>Confidencialidad<select name="confidentiality" defaultValue="confidential"><option value="public">Se puede identificar la empresa</option><option value="confidential">Confidencial</option><option value="strict">Estrictamente reservada</option></select></label>
-       <label>Sueldo bruto mensual mínimo (MXN) *<input type="number" name="salaryMin" min="0" max="50000000" defaultValue="25000" required/></label>
-       <label>Sueldo bruto mensual máximo (MXN) *<input type="number" name="salaryMax" min="0" max="50000000" defaultValue="45000" required/></label>
+       <Select label="Confidencialidad" name="confidentiality" defaultValue="confidential" options={[{ id: "public", label: "Se puede identificar la empresa" }, { id: "confidential", label: "Confidencial" }, { id: "strict", label: "Estrictamente reservada" }]} />
+       <TextField label="Sueldo bruto mensual mínimo (MXN) *" name="salaryMin" defaultValue="25000" isRequired inputMode="numeric" />
+       <TextField label="Sueldo bruto mensual máximo (MXN) *" name="salaryMax" defaultValue="45000" isRequired inputMode="numeric" />
       </div>
       {fieldGroups.map(group=><details className={styles.details} key={group.title} open={group.title==='Responsabilidades y evaluación'}>
        <summary>{group.title}</summary><div className={styles.fields}>{group.items.map(([key,label])=>
@@ -186,8 +187,8 @@ export default function Portal(){
            <a href={e.meeting_url} target="_blank" rel="noopener noreferrer">Unirme a la reunión</a>
           </section>)}
          <form className={styles.fields} onSubmit={event=>{void feedback(event,item.id,p.id);}}>
-          <label>Acción solicitada<select name="decision"><option value="interview">Solicitar entrevista</option><option value="advance">Continuar evaluación</option><option value="decline">Descartar con motivo</option></select></label>
-          <label>Observaciones<textarea name="note" maxLength={2000} rows={2}/></label>
+          <Select label="Acción solicitada" name="decision" options={[{ id: "interview", label: "Solicitar entrevista" }, { id: "advance", label: "Continuar evaluación" }, { id: "decline", label: "Descartar con motivo" }]} />
+          <TextArea label="Observaciones" name="note" maxLength={2000} rows={2} />
           <div><button className={styles.secondary} disabled={busy}>Enviar respuesta</button></div>
          </form>
          {data.feedback.filter(f=>f.profile_id===p.id).map(f=><p className={styles.muted} key={f.id}>Respuesta registrada: {f.decision}{f.note?' · '+f.note:''}</p>)}

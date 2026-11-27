@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "../ui";
 
 export type AutonomyPolicyView = {
   enabled: boolean;
@@ -106,9 +107,9 @@ export default function NaraAutonomySettings({
     </p>}
     {error&&<p role="alert">{error}</p>}
     {notice&&<p role="status">{notice}</p>}
-    <button type="submit" className="btn" disabled={busy ||
+    <Button type="submit" disabled={busy ||
       (enabled&&(!available||channels.length===0||channels.some(c=>!configuredChannels.includes(c))))}>
       {busy?"Guardando…":enabled?"Guardar autonomía de Nara":"Guardar pausa de Nara"}
-    </button>
+    </Button>
   </form>;
 }

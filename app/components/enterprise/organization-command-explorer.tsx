@@ -9,6 +9,7 @@ import {ORGANIZATION_ROLES,initials} from '../../../lib/organization-metrics';
 import TalentPersonCard from './talent-person-card';
 import EnterpriseIntelligence from './enterprise-intelligence';
 import LocalizedContent from '../localization/client';
+import { Button, Select, TextField } from "../../ui";
 
 const Scene=dynamic(()=>import('./organization-command-scene'),{loading:()=> <p role="status">Cargando mapa de talento…</p>});
 const PAGE_SIZE=24;
@@ -89,22 +90,18 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
      {[...new Set(data.people.map(p=>p.position).filter((p):p is string=>Boolean(p)))].sort().map(p=><option value={p} key={p} translate="no">{p}</option>)}
     </select>
    </label>
-   <label>Desarrollo
-    <select value={goal} onChange={e=>{setGoal(e.target.value);reset();}}>
-     <option value="">Todos</option><option value="active">Con objetivo</option><option value="none">Sin objetivo</option>
-    </select>
-   </label>
+   <Select label="Desarrollo" value={goal} onChange={e=>{setGoal(e);reset();}} options={[{ id: "", label: "Todos" }, { id: "active", label: "Con objetivo" }, { id: "none", label: "Sin objetivo" }]} />
   </div>
 
   <div className="gx-talent-subnav">
    <div role="group" aria-label="Contenido del mapa" className="gx-talent-toggle">
-    <button type="button" aria-pressed={tab==='hierarchy'} onClick={()=>setTab('hierarchy')}>Organigrama</button>
-    <button type="button" aria-pressed={tab==='teams'} onClick={()=>setTab('teams')}>Comparar equipos</button>
+    <Button variant="secondary" aria-pressed={tab==='hierarchy'} onClick={()=>setTab('hierarchy')}>Organigrama</Button>
+    <Button variant="secondary" aria-pressed={tab==='teams'} onClick={()=>setTab('teams')}>Comparar equipos</Button>
    </div>
    {tab==='hierarchy'&&<div role="group" aria-label="Vista del organigrama" className="gx-talent-toggle">
-    <button type="button" aria-pressed={mode==='2d'} onClick={()=>setMode('2d')}>Mapa 2D</button>
-    <button type="button" aria-pressed={mode==='3d'} onClick={()=>setMode(CSS.supports('transform-style','preserve-3d')?'3d':'2d')}>3D</button>
-    <button type="button" aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Lista</button>
+    <Button variant="secondary" aria-pressed={mode==='2d'} onClick={()=>setMode('2d')}>Mapa 2D</Button>
+    <Button variant="secondary" aria-pressed={mode==='3d'} onClick={()=>setMode(CSS.supports('transform-style','preserve-3d')?'3d':'2d')}>3D</Button>
+    <Button variant="secondary" aria-pressed={mode==='list'} onClick={()=>setMode('list')}>Lista</Button>
    </div>}
   </div>
 
@@ -115,7 +112,7 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
       <table><thead><tr><th>Equipo</th><th>Personas</th><th>Avance de aprendizaje</th><th>Brechas medidas</th><th></th></tr></thead><tbody>
        {data.teams.map(g=>{const visible=filtered.filter(p=>p.teamIds.includes(g.id)),stats=commandSummary(visible);return <tr key={g.id}>
         <th translate="no">{g.name}</th><td>{visible.length}</td><td>{stats.percent===null?'Sin medición':stats.percent+'%'}</td><td>{stats.gaps??'—'}</td>
-        <td><button type="button" onClick={()=>{setTeam(g.id);reset();setTab('hierarchy');}}>Explorar</button></td>
+        <td><Button variant="secondary" onClick={()=>{setTeam(g.id);reset();setTab('hierarchy');}}>Explorar</Button></td>
        </tr>;})}
       </tbody></table>
       {!data.teams.length&&<p className="gds-empty-inline">Sin equipos disponibles en tu alcance.</p>}
@@ -138,9 +135,9 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
       </>:<Scene people={shown} spatial={mode==='3d'} selected={selected} onSelect={selectPerson}/>}
       {!filtered.length&&<p role="status" className="gx-talent-empty">No encontramos personas para los filtros seleccionados.</p>}
       <div className="gx-talent-pages" aria-label="Páginas del organigrama">
-       <button type="button" disabled={current===0} onClick={()=>{setPage(x=>x-1);setSelected(null);}}>Anterior</button>
+       <Button variant="secondary" disabled={current===0} onClick={()=>{setPage(x=>x-1);setSelected(null);}}>Anterior</Button>
        <span>{current+1} de {pages} · {shown.length} de {filtered.length} personas</span>
-       <button type="button" disabled={current===pages-1} onClick={()=>{setPage(x=>x+1);setSelected(null);}}>Siguiente</button>
+       <Button variant="secondary" disabled={current===pages-1} onClick={()=>{setPage(x=>x+1);setSelected(null);}}>Siguiente</Button>
       </div>
       <p className="gx-talent-footnote">Las líneas muestran relaciones de reporte registradas entre las personas visibles en esta página, no ascensos ni promociones.</p>
      </>
@@ -154,9 +151,9 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
       <div><h3 translate="no">{person.name}</h3><p translate="no">{person.position??ORGANIZATION_ROLES[person.role]}</p><span className="gx-talent-goal-pill">{person.targetTitle?'Objetivo definido':'Sin objetivo definido'}</span></div>
      </div>
      <div className="gx-talent-detail-tabs" role="group" aria-label="Detalle de empleado">
-      <button type="button" aria-pressed={detailTab==='summary'} onClick={()=>setDetailTab('summary')}>Resumen</button>
-      <button type="button" aria-pressed={detailTab==='skills'} onClick={()=>setDetailTab('skills')}>Competencias</button>
-      <button type="button" aria-pressed={detailTab==='career'} onClick={()=>setDetailTab('career')}>Desarrollo</button>
+      <Button variant="secondary" aria-pressed={detailTab==='summary'} onClick={()=>setDetailTab('summary')}>Resumen</Button>
+      <Button variant="secondary" aria-pressed={detailTab==='skills'} onClick={()=>setDetailTab('skills')}>Competencias</Button>
+      <Button variant="secondary" aria-pressed={detailTab==='career'} onClick={()=>setDetailTab('career')}>Desarrollo</Button>
      </div>
      {detailTab==='summary'&&<>
       <div className="gx-talent-position-pair"><div><small>Puesto actual</small><strong translate="no">{person.position??ORGANIZATION_ROLES[person.role]}</strong></div>
@@ -183,13 +180,9 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
       {canEdit&&<form method="post" action="/api/teams/career-target" className="gx-talent-career-form">
        <input type="hidden" name="organization_id" value={data.organizationId}/>
        <input type="hidden" name="user_id" value={person.id}/>
-       <label>Puesto actual del empleado
-        <input type="text" name="job_title" key={person.id+':job'} defaultValue={person.position??''} minLength={2} maxLength={120} placeholder="Ej. Customer Success" required/>
-       </label>
-       <label>Objetivo profesional (opcional)
-        <input type="text" name="career_target_title" key={person.id+':goal'} defaultValue={person.targetTitle??''} maxLength={120} placeholder="Ej. Account Manager"/>
-       </label>
-       <button type="submit">Guardar perfil profesional</button>
+       <TextField label="Puesto actual del empleado" name="job_title" maxLength={120} minLength={2} placeholder="Ej. Customer Success" defaultValue={person.position??''} isRequired />
+       <TextField label="Objetivo profesional (opcional)" name="career_target_title" maxLength={120} placeholder="Ej. Account Manager" defaultValue={person.targetTitle??''} />
+       <Button variant="secondary" type="submit">Guardar perfil profesional</Button>
        <small>El puesto real no cambia de jerarquía. El objetivo es de desarrollo y no autoriza promociones; se auditan los cambios.</small>
       </form>}
      </section>}
@@ -201,9 +194,7 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
   </div>
   <footer className="gx-talent-footer">
    <form method="get" action={'/teams/'+encodeURIComponent(data.organizationId)+'/organization'}>
-    <label>Periodo de asignaciones <select name="periodo" defaultValue={data.period}>
-     <option value="all">Todo el historial</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option>
-    </select></label><button type="submit">Consultar</button>
+    <Select label="Periodo de asignaciones" name="periodo" defaultValue={data.period} options={[{ id: "all", label: "Todo el historial" }, { id: "30", label: "Últimos 30 días" }, { id: "90", label: "Últimos 90 días" }]} /><Button variant="secondary" type="submit">Consultar</Button>
    </form>
    <small>Las competencias usan evidencia acumulada. Datos consultados: {new Date(data.readAt).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'})}.</small>
   </footer>

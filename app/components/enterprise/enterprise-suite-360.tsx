@@ -15,6 +15,7 @@ import EnterpriseDevelopmentOperations from './enterprise-development-operations
 import EnterpriseLiveMissions from './enterprise-live-missions';
 type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
+import { Button, TextField } from "../../ui";
 
 export type EnterpriseSuiteSection='resumen'|'misiones'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
@@ -152,7 +153,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          {name:'08 · Academia empresarial',desc:'Formación por posición y cursos para equipos.',icon:GraduationCap,href:companyRoot+'/academy'},
          {name:'09 · Talent y servicios',desc:'Solicitud empresarial, ejecución privada de Garciloga.',icon:BriefcaseBusiness,href:capabilities.talent?'/talent/empresa/'+org:null}
        ].map(item=><article className={styles.actionCard} key={item.name}><div className={styles.cardIcon}><item.icon size={20}/></div>
-          <h3>{item.name}</h3><p>{item.desc}</p>{'to' in item&&item.to?<button onClick={()=>go(item.to)} type="button">Explorar <ArrowRight size={15}/></button>:
+          <h3>{item.name}</h3><p>{item.desc}</p>{'to' in item&&item.to?<Button variant="secondary" onClick={()=>go(item.to)}>Explorar <ArrowRight size={15}/></Button>:
           'href' in item&&item.href?<Link prefetch={false} href={item.href}>Abrir módulo <ArrowRight size={15}/></Link>:<span className={styles.notAvailable}>No disponible para esta cuenta</span>}
        </article>)}
      </div>
@@ -255,7 +256,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        {<div className={styles.linkList}>{openable.slice(0,20).map(p=><Link key={p.id} prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:p.id})}>{p.name} · Explorar atlas <Network size={14}/></Link>)}</div>}
        {!openable.length&&<p className="gds-empty-inline">No hay expedientes visibles para tu rol.</p>}
      </div></div>
-     <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p><button type="button" onClick={()=>go('red')}>Explorar la red de evidencias reales <Network size={16}/></button></div>
+     <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p><Button variant="secondary" onClick={()=>go('red')}>Explorar la red de evidencias reales <Network size={16}/></Button></div>
    </div>}
    {sectionTitle==='evolucion'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>TRAZABILIDAD · 24 MESES</span><h2>Evolución longitudinal con evidencias reales</h2>
@@ -306,7 +307,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
         <p className={styles.notAvailable}>La gestión de sucesión corresponde al propietario o administrador de la organización.</p>}
        <Link href={companyRoot+'/plans'} prefetch={false}>Abrir planes de formación <ArrowRight size={15}/></Link></div></div>
      <div className={styles.split}><div className={styles.panel}><h3>Presupuesto de horas</h3><p>Calcula un supuesto manual, sin inventar tarifas de Garciloga ni estimar retorno económico.</p>
-       <label>Precio por hora (MXN, definido por ti)<input min="0" max="1000000" step="1" type="number" inputMode="decimal" value={unitCost} onChange={e=>setUnitCost(e.target.value)}/></label>
+       <TextField label="Precio por hora (MXN, definido por ti)" inputMode="decimal" value={unitCost} onChange={e=>setUnitCost(e)} />
        <label>Horas de formación: {hours}<input min="1" max="240" type="range" value={hours} onChange={e=>setHours(Number(e.target.value))}/></label>
        <strong className={styles.cost}>{Number.isFinite(cost)?cost.toLocaleString('es-MX',{style:'currency',currency:'MXN'}):'—'}</strong>
        <p className={styles.disclaimer}>Cálculo local no guardado. No implica compra, cotización, ROI ni efecto esperado.</p>
