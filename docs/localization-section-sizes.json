@@ -9,7 +9,7 @@
     "learning": 204756,
     "teams": 212607,
     "internal": 169116,
-    "admin": 180947,
+    "admin": 180982,
     "help": 119558
   },
   "pt": {
@@ -22,7 +22,7 @@
     "learning": 216183,
     "teams": 223500,
     "internal": 170109,
-    "admin": 188794,
+    "admin": 188827,
     "help": 124888
   },
   "fr": {
@@ -35,7 +35,7 @@
     "learning": 215270,
     "teams": 224636,
     "internal": 175652,
-    "admin": 187093,
+    "admin": 187135,
     "help": 121222
   }
 }

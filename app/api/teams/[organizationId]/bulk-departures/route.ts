@@ -7,11 +7,49 @@ import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {isUuid,trustedWorkspaceMutation} from '../../../../../lib/workspace-sandbox';
 import {previewBulkDepartures} from '../../../../../lib/workforce/bulk-departure-preview.mjs';
 import {commitAtomicBulkDeparture} from '../../../../../lib/workforce/bulk-departure-repository.mjs';
+import {readSpreadsheet,SPREADSHEET_LIMITS} from '../../../../../lib/spreadsheet-reader';
+import {parseBulkDepartureSheet} from '../../../../../lib/workforce/bulk-departure-import';
 
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 type Member={organization_id:string;user_id:string;display_name:string;role:string;active:boolean;reports_to:string|null;last_activated_at:string|null};
 type Selection={target_id:string;successor_id:string|null;reason:string};
 type Prepared={target_id:string;successor_id:string|null;reason:string;expected_activated_at:string|null};
+
+async function importedPreview(form:FormData,org:string,actorId:string){
+ const file=form.get('file');
+ if(!(file instanceof File)||!(/\.(xlsx|csv)$/i).test(file.name)||file.size>SPREADSHEET_LIMITS.fileBytes)return json({error:'INVALID_FILE'},400);
+ let parsed:ReturnType<typeof parseBulkDepartureSheet>;
+ try{parsed=parseBulkDepartureSheet(readSpreadsheet(Buffer.from(await file.arrayBuffer())));}catch{return json({error:'INVALID_FILE'},400);}
+ if(parsed.issues.length)return json({error:'INVALID_FILE_ROWS',issues:parsed.issues},422);
+ const [members,capacity]=await Promise.all([membershipSnapshot(org),companyCapacity(org)]);
+ const admin=createAdminSupabase(),activeById=new Map(members.filter(m=>m.active).map(m=>[m.user_id,m]));
+ const byEmail=new Map<string,Member|null>();
+ for(let start=0;start<members.length;start+=100){
+  const ids=members.slice(start,start+100).filter(m=>m.active).map(m=>m.user_id);
+  if(!ids.length)continue;
+  const profiles=await admin.from('profiles').select('id,email').in('id',ids);
+  if(profiles.error||!profiles.data)throw Error('COMPANY_DATA_UNAVAILABLE');
+  for(const p of profiles.data){
+   const member=activeById.get(p.id);
+   if(!member||typeof p.email!=='string')continue;
+   const key=p.email.trim().toLowerCase();
+   byEmail.set(key,byEmail.has(key)?null:member);
+  }
+ }
+ const issues:{row:number;code:string}[]=[],selection:Selection[]=[];
+ for(const row of parsed.rows){
+  const target=byEmail.get(row.email),successor=row.successorEmail?byEmail.get(row.successorEmail):null;
+  if(!target){issues.push({row:row.row,code:'PERSON_NOT_FOUND_OR_AMBIGUOUS'});continue;}
+  if(row.successorEmail&&!successor){issues.push({row:row.row,code:'SUCCESSOR_NOT_FOUND_OR_AMBIGUOUS'});continue;}
+  selection.push({target_id:target.user_id,successor_id:successor?.user_id??null,reason:row.reason});
+ }
+ if(issues.length)return json({error:'INVALID_FILE_ROWS',issues},422);
+ const plan=previewBulkDepartures(selection,{organizationId:org,actorId,members,used:capacity.used,seatLimit:capacity.contract?.seat_limit??0});
+ if(!plan.ready)return json({error:'PREVIEW_REJECTED',issues:plan.issues.map(issue=>({...issue,row:issue.row===null?null:parsed.rows[issue.row-1]?.row??issue.row}))},409);
+ const byId=new Map(members.map(m=>[m.user_id.toLowerCase(),m]));
+ const prepared:Prepared[]=plan.rows.map(r=>({target_id:r.target_id,successor_id:r.successor_id,reason:r.reason,expected_activated_at:byId.get(r.target_id)?.last_activated_at??null}));
+ return json({capacity:plan.capacity,rows:prepared,selection,names:selection.map(r=>({id:r.target_id,name:byId.get(r.target_id)?.display_name??r.target_id}))});
+}
 
 async function membershipSnapshot(org:string){
  const admin=createAdminSupabase(),members:Member[]=[];
@@ -32,8 +70,11 @@ async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:s
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return json({error:'FORBIDDEN'},403);
  const session=await operationsCompany(org);if(!session)return json({error:'NOT_FOUND'},404);
  const rate=await consumeRateLimit('bulk-departures:'+session.user.id,20,600);if(!rate.allowed)return json({error:'RATE_LIMITED'},429);
- let form:FormData;try{form=await boundedForm(req,32000);}catch{return json({error:'FORM_TOO_LARGE'},413);}
+ let form:FormData;try{form=await boundedForm(req,SPREADSHEET_LIMITS.fileBytes+65536);}catch{return json({error:'FORM_TOO_LARGE'},413);}
  const action=String(form.get('action')??''),requestId=String(form.get('request_id')??'');
+ if(action==='import_preview'){
+  try{return await importedPreview(form,org,session.user.id);}catch{return json({error:'COMPANY_DATA_UNAVAILABLE'},503);}
+ }
  let rows:Selection[];
  try{rows=JSON.parse(String(form.get('rows')??''));}catch{return json({error:'INVALID_ROWS'},400);}
  if(!Array.isArray(rows)||rows.length<1||rows.length>100||rows.some(r=>!r||typeof r!=='object'||!isUuid(r.target_id)||typeof r.reason!=='string'||(r.successor_id!==null&&r.successor_id!==undefined&&!isUuid(r.successor_id))))return json({error:'INVALID_ROWS'},400);

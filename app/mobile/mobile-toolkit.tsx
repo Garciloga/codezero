@@ -7,7 +7,7 @@ import MobileNotices from "./mobile-notices";
 import PrivateMobileNotes from "./private-mobile-notes";
 import MobileVideoRecorder from "./mobile-video-recorder";
 import MobileSupportEvidence from "./mobile-support-evidence";
-import { Button } from "../ui";
+import { Button, Switch } from "../ui";
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
@@ -370,7 +370,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       <section className="mobile-lab-card" aria-labelledby="native-title">
         <div className="mobile-lab-head"><h2 id="native-title">Herramientas del dispositivo</h2><span>Opcional</span></div>
         {nativeAndroid || nativeIOS ? <a href="garciloga://share/public">Compartir con las aplicaciones del teléfono</a> : <Button variant="secondary" onClick={share}>Compartir Garciloga</Button>}
-        <label className="mobile-lab-switch"><input type="checkbox" checked={haptics} onChange={event=>setHaptics(event.target.checked)}/> Respuesta táctil al interactuar</label>
+        <Switch className="mobile-lab-switch" isSelected={haptics} onChange={setHaptics}>Respuesta táctil al interactuar</Switch>
         {haptics && (nativeAndroid || nativeIOS) && <a href="garciloga://haptic/tap">Probar respuesta táctil nativa</a>}
         <p>La vibración puede no estar disponible en algunos teléfonos o navegadores.</p>
       </section>

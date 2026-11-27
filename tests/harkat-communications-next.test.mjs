@@ -19,6 +19,12 @@ function compile(path,modules,env={},log=console){
   const value=Object.entries(modules).find(([name])=>key.endsWith(name));if(!value)throw Error('Unexpected dependency '+key);return value[1];
  },process:{env},Request,Response,URL,FormData,Date,console:log},{filename:path});return exports;
 }
+// Rediseño fase 3: los formularios usan el botón real de app/ui (compilado aquí, sin stubs).
+function uiModules(){
+ const icons=compile('app/ui/icons.tsx',{'react/jsx-runtime':jsxRuntime});
+ const button=compile('app/ui/button.tsx',{'react/jsx-runtime':jsxRuntime,'next/link':(props)=>React.createElement('a',props),'/icons':icons});
+ return {'/ui/button':button,'/ui/select':{Select:()=>{throw Error('Select no se renderiza en estos casos')}}};
+}
 const env={HARKAT_BULK_QUEUE_ENABLED:'1',HARKAT_BULK_SEND_ENABLED:'1',HARKAT_EMAIL_SEND_MODE:'resend',HARKAT_EMAIL_SENDING_APPROVED:'1',HARKAT_RESEND_API_KEY:'synthetic',HARKAT_UNSUBSCRIBE_SECRET:'synthetic',NEXT_PUBLIC_APP_URL:'https://garciloga.test'};
 function route({owner=true,eligible=true,flags=env,selectionError=false,diagnostic={contacts:1,missingConsent:0}}={}){
  const calls=[];const logs=[];const requests=new Set();
@@ -84,7 +90,7 @@ test('manual recipient workflow continues to address only the chosen contact',as
  const r=route();const response=await r.POST(request({action:'send',account_id:account,email}));assert.match(response.headers.get('location'),/commercial_accepted/);assert.equal(r.calls.filter(c=>c[0]==='select').length,0);
 });
 test('automatic button is visible without account or contacts; contactless manual button stays visible disabled',()=>{
- const jsx=React.createElement;const reactModules={'react':React,'/commercial-send-feedback.mjs':feedbackModule,'react/jsx-runtime':jsxRuntime,'react-dom':{useFormStatus:()=>({pending:false})}};
+ const jsx=React.createElement;const reactModules={'react':React,'/commercial-send-feedback.mjs':feedbackModule,'react/jsx-runtime':jsxRuntime,'react-dom':{useFormStatus:()=>({pending:false})},...uiModules()};
  // JSX runtime takes a props object, while createElement's children are already in props.
  const automatic=compile('app/admin/crm/commercial-next-form.tsx',reactModules).default;
  const html=renderToStaticMarkup(jsx(automatic,{requestId:nonce,requestDay:'2026-11-17',ready:true}));assert.match(html,/Enviar al siguiente prospecto/);assert.match(html,/<input[^>]*name="action"[^>]*value="send_next"/);assert.match(html,/<button[^>]*type="submit"/);assert.doesNotMatch(html,/<select/);
@@ -103,7 +109,7 @@ test('JSON no-consent response stays on the page, returns a new token and perfor
 test('native no-consent redirect targets the card that now contains the feedback',async()=>{
  const r=route({eligible:false,diagnostic:{contacts:1,missingConsent:1}});const response=await r.POST(request());
  assert.equal(new URL(response.headers.get('location')).hash,'#envio-comercial');
- const reactModules={'react':React,'react/jsx-runtime':jsxRuntime,'/commercial-send-feedback.mjs':feedbackModule};
+ const reactModules={'react':React,'react/jsx-runtime':jsxRuntime,'/commercial-send-feedback.mjs':feedbackModule,...uiModules()};
  const form=compile('app/admin/crm/commercial-next-form.tsx',reactModules).default;
  const html=renderToStaticMarkup(React.createElement(form,{requestId:nonce,requestDay:'2026-11-17',ready:false,blockedCode:'commercial_no_consent',initialCode:'commercial_no_consent',initialDiagnostics:{contacts:1102,missingConsent:1102,companiesWithLanguage:0}}));
  assert.match(html,/id="envio-comercial"/);assert.match(html,/No se envió ningún correo/);assert.match(html,/1102/);assert.match(html,/disabled=""/);
