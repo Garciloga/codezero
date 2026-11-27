@@ -5,7 +5,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {COMPETENCIES} from '../../../../lib/competency-matrix';
 import {ASSIGNABLE_COMPETENCIES,EMPHASIS_LABELS,STATUS_LABELS,courseAssignmentsEnabled} from '../../../../lib/course-assignments';
 import {courseAssignmentContext} from '../../../../lib/course-assignments-server';
-import { Button, DatePicker } from "../../../ui";
+import { Button, DatePicker, Select } from "../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_ASSIGNMENT:'Revisa el curso, la competencia, la intensidad, la fecha y elige al menos una persona o un equipo.',INVALID_DUE:'La fecha debe estar entre hoy y un año.',FORBIDDEN_TARGET:'Incluiste a una persona que no puedes gestionar.',FORBIDDEN:'No tienes permiso para asignar cursos en esta organización.',COURSE_UNAVAILABLE:'El curso ya no está publicado.',UNKNOWN_TEAM:'El equipo no existe.',NO_TARGETS:'No hay personas para asignar.',INVALID_TARGETS:'Puedes asignar hasta 500 personas a la vez.',NOT_FOUND:'La asignación ya no existe.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
@@ -21,9 +21,9 @@ export default async function TeamCourses({params,searchParams}:{params:Promise<
   {q.done==='assign'&&<p role="status">Curso asignado a {q.n??'0'} personas.</p>}{q.done==='revoke'&&<p role="status">Asignación retirada. Se conserva el historial.</p>}
   {c.courses.length?<form className="card team-courses-form" method="post" action="/api/teams/course-assignments">
    <h2>Nueva asignación</h2><input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/>
-   <label>Curso<select name="course_id" required defaultValue=""><option value="" disabled>Selecciona un curso</option>{c.courses.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
-   <label>Competencia prioritaria<select name="competency" required defaultValue=""><option value="" disabled>Elige competencia</option>{ASSIGNABLE_COMPETENCIES.map(k=><option key={k} value={k}>{COMPETENCIES[k]}</option>)}</select></label>
-   <label>Intensidad<select name="emphasis" required defaultValue="focused">{Object.entries(EMPHASIS_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+   <Select label="Curso" name="course_id" defaultValue="" mark="required" options={[{ id: "", label: "Selecciona un curso" }, ...c.courses.map((x) => ({ id: String(x.id), label: String(x.title) }))]} />
+   <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige competencia" }, ...ASSIGNABLE_COMPETENCIES.map((k) => ({ id: String(k), label: String(COMPETENCIES[k]) }))]} />
+   <Select label="Intensidad" name="emphasis" defaultValue="focused" mark="required" options={[...Object.entries(EMPHASIS_LABELS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
    <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
    <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{c.teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
    <fieldset className="team-courses-people"><legend>Personas (opcional si eliges un equipo)</legend>

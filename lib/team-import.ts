@@ -1,7 +1,9 @@
 /** ENT-IMPORT-01: validation for bulk team invitations from Excel/CSV.
  * Pure policy: the database RPC re-checks permissions, capacity and roles atomically. */
 import type {SheetRows} from './spreadsheet-reader.ts';
-export const IMPORT_MAX_ROWS=500;
+export const IMPORT_MAX_ROWS=5000;
+/** The existing stage_company_import RPC commits at most 500 rows atomically. */
+export const IMPORT_CHUNK_ROWS=500;
 export const IMPORT_ROLES=['admin','manager','supervisor','learner'] as const;
 export type ImportRole=typeof IMPORT_ROLES[number];
 export type ImportRow={row:number;email:string;display_name:string|null;role:ImportRole;job_title:string|null;team:string|null;reports_to_email:string|null};

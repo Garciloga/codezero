@@ -15,7 +15,7 @@ import {fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import styles from '../impacto/page.module.css';
 import local from '../retos/page.module.css';
-import { Button } from "../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mercado de misiones · Garciloga',robots:{index:false,follow:false}};
@@ -97,21 +97,21 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
    const state=applyState({role,mode:c.application_mode,challengeStatus:c.status,participates:parts.some(p=>p.challenge_id===c.id&&p.user_id===account.user.id),application:applications.find(a=>a.challenge_id===c.id&&a.user_id===account.user.id)?.status??null});
    return <Card key={c.id} c={c}><Rubric/>
     {state==='can_apply'&&<form method="post" action="/api/misiones" className={local.form}><Hidden c={c}/><input type="hidden" name="action" value="apply"/>
-     <label>{t.motivation}<textarea name="motivation" required minLength={10} maxLength={500} rows={3}/></label>
+     <TextArea label={t.motivation} name="motivation" maxLength={500} minLength={10} isRequired rows={3} />
      <p className={styles.muted}>{fill(t.limitHint,MISSION_ACTIVE_LIMIT)}</p><Button type="submit">{t.apply}</Button></form>}
     {state==='applied'&&<p className={styles.badge}>{t.applied}</p>}{state==='participating'&&<p className={styles.badge}>{t.participating}</p>}{state==='declined'&&<p className={styles.muted}>{t.declinedNote}</p>}</Card>;})}</div>:<p className={styles.muted}>{t.empty}</p>}</section>
   {leader&&<section className={local.manage}><h2 className={local.h2}>{t.manage}</h2>
    <details className={styles.card}><summary>{t.create}</summary>
     <form method="post" action="/api/misiones" className={local.form}><Hidden/><input type="hidden" name="action" value="save"/><input type="hidden" name="revision" value="0"/>
-     <label>{t.fTitle}<input name="title" required minLength={3} maxLength={120}/></label>
-     <label>{t.fBrief}<textarea name="brief" required minLength={10} maxLength={2000} rows={3}/></label>
-     <label>{t.fContext}<textarea name="context" maxLength={2000} rows={3}/></label>
-     <label>{t.fRequirements}<textarea name="requirements" maxLength={2000} rows={2}/></label>
-     <label>{t.fActivity}<select name="activity" required>{ASSIGNABLE.map(a=><option key={a.key} value={a.key}>{a.title}</option>)}</select></label>
+     <TextField label={t.fTitle} name="title" maxLength={120} minLength={3} isRequired />
+     <TextArea label={t.fBrief} name="brief" maxLength={2000} minLength={10} isRequired rows={3} />
+     <TextArea label={t.fContext} name="context" maxLength={2000} rows={3} />
+     <TextArea label={t.fRequirements} name="requirements" maxLength={2000} rows={2} />
+     <Select label={t.fActivity} name="activity" mark="required" options={[...ASSIGNABLE.map((a) => ({ id: String(a.key), label: String(a.title) }))]} />
      <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><label key={k}><input type="checkbox" name="competencies" value={k}/>{names[k]}</label>)}</div></fieldset>
      <label>{t.fMode}<select name="mode" defaultValue="apply"><option value="apply">{t.modeApply}</option><option value="invite">{t.modeInvite}</option></select></label>
-     <label>{t.fMax}<input type="number" name="max" min={1} max={200} defaultValue={3} required/></label>
-     <label>{t.fDue}<input type="date" name="due"/></label>
+     <TextField label={t.fMax} name="max" defaultValue={String(3)} isRequired inputMode="numeric" />
+     <DatePicker label={t.fDue} name="due" />
      <Button type="submit">{t.save}</Button></form></details>
    <div className={local.grid}>{list.map(c=>{const s=applicationSummary(c.id,applications);const pending=applications.filter(a=>a.challenge_id===c.id&&a.status==='pending');
     const accepted=parts.filter(p=>p.challenge_id===c.id&&p.status==='accepted');return <Card key={c.id} c={c}>

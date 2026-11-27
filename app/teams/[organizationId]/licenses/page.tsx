@@ -9,7 +9,7 @@ import {seatStatus,OFFBOARDING_STEPS,SEAT_ERROR_LABELS} from '../../../../lib/se
 import LocalizedContent from '../../../components/localization/server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
-import { Button, Checkbox, TextField } from "../../../ui";
+import { Button, Checkbox, Select, TextField } from "../../../ui";
 const REASONS={left_company:'Dejó la empresa',role_change:'Cambio de función',other:'Otro motivo'};
 /** BILL-SEAT-01 · LIC-02 · OFF-01: who uses each seat, safe offboarding and reassignment. */
 export default async function LicensesPage({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string;page?:string;invitePage?:string}>}){
@@ -51,12 +51,12 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
   {members.data?.map(m=><section className="card" key={m.user_id}>
    <h2 translate="no">{m.display_name}</h2><p>{ORGANIZATION_ROLES[m.role as OrganizationRole]}{m.job_title&&<> · <span translate="no">{m.job_title}</span></>}</p>
    <details><summary>Dar de baja</summary><form action={route} method="post">{hidden('offboard',m.user_id)}
-    <label>Motivo<select name="reason">{Object.entries(REASONS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    <Select label="Motivo" name="reason" options={[...Object.entries(REASONS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
     <label>Sus reportes directos pasan a<select name="successor_id" defaultValue=""><option value="">Su jefe actual</option>{supervisors.filter(x=>x.user_id!==m.user_id).map(x=><option key={x.user_id} value={x.user_id} translate="no">{x.display_name}</option>)}</select></label>
     <Checkbox name="confirm" value="1" isRequired>Confirmo la baja y que el asiento quedará libre</Checkbox><Button type="submit">Dar de baja</Button></form></details>
    <details><summary>Reasignar su licencia a otra persona</summary><form action={route} method="post">{hidden('reassign',m.user_id)}
     <TextField label="Correo de la nueva persona" name="email" maxLength={200} isRequired type="email" />
-    <label>Rol<select name="role" defaultValue="learner">{(['learner','supervisor','manager','admin'] as const).map(r=><option key={r} value={r}>{ORGANIZATION_ROLES[r]}</option>)}</select></label>
+    <Select label="Rol" name="role" defaultValue="learner" options={[...(['learner','supervisor','manager','admin'] as const).map((r) => ({ id: String(r), label: String(ORGANIZATION_ROLES[r]) }))]} />
     <label>Equipo<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teams.data?.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
     <Checkbox name="confirm" value="1" isRequired>Confirmo la baja de esta persona y la invitación a la nueva</Checkbox><Button type="submit">Reasignar licencia</Button></form></details>
   </section>)}

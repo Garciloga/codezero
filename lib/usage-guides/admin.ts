@@ -92,6 +92,18 @@ export const adminGuides:UsageGuide[]=[
   sections:[
    {heading:'Pasos',steps:['Abre tu organización › «Invitar personas».','Escribe correo, puesto y rol de acceso.','Pulsa «Preparar invitación» y comparte el enlace si el correo no está confirmado.']}
   ]},
+ {slug:'importar-invitaciones-masivas',audience:'administrador',title:'Cómo cargar una plantilla de invitaciones masivas',
+  summary:'Revisa un archivo de hasta 5000 personas y guarda las filas válidas como pendientes para aprobar su envío después.',
+  keywords:['alta masiva','importar invitaciones','plantilla de personal','lotes','errores por fila'],
+  faqs:[
+   {q:'¿Cómo preparo un archivo de alta masiva?',a:'En tu organización abre «Alta masiva por Excel» y pulsa «Descargar plantilla». Llena la columna «correo» y, si aplica, nombre, rol, puesto, equipo y correo del jefe directo. Selecciona un archivo .xlsx o .csv.'},
+   {q:'¿Cómo reviso el archivo antes de guardarlo?',a:'Pulsa «Revisar archivo». La pantalla muestra cuántas personas se pueden invitar, los asientos disponibles, errores por fila y las primeras 50 filas válidas. «Descargar errores en Excel» entrega el reporte completo de errores y duplicados.'},
+   {q:'¿Cuántas personas puedo importar en un archivo?',a:'El archivo puede contener hasta 5000 personas y 6 MB. «Guardar filas válidas como pendientes» procesa lotes de hasta 500; la barra muestra cuántos lotes se guardaron.'},
+   {q:'¿Qué hago si se interrumpe la importación?',a:'Con el mismo archivo aún seleccionado, vuelve a pulsar «Guardar filas válidas como pendientes». Los lotes ya confirmados se reconocen por su solicitud y no se duplican. Si el archivo o los registros cambiaron, usa «Revisar archivo» otra vez.'},
+   {q:'¿Guardar las filas pendientes envía correos o reserva licencias?',a:'No. Guardar deja filas pendientes sin enviar correos ni reservar asientos. En «Invitaciones pendientes» selecciona las personas y confirma el envío; allí se comprueban los cupos.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Descarga la plantilla y completa el archivo.','Pulsa «Revisar archivo» y descarga los errores si aparecen.','Pulsa «Guardar filas válidas como pendientes» y observa el progreso por lotes.','Abre «Invitaciones pendientes» para aprobar el envío con comprobación de cupos.']}]
+ },
  {slug:'roles-y-permisos',audience:'administrador',title:'Cómo funcionan los roles y permisos de la organización',
   summary:'Qué puede ver y hacer cada rol y dónde cambiar puestos y permisos.',
   keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],

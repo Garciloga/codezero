@@ -17,7 +17,7 @@ import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success
 import {customerHealthSummary} from '../../../../../lib/crm-customer-health';
 import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
-import { Button, DatePicker, TextArea, TextField } from "../../../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 
@@ -213,15 +213,12 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
       <p className="crm-muted">Las transiciones se registran con historial. Una venta marcada como ganada no puede reabrirse.</p>
       <form method="post" action="/api/admin/direccion/crm" className="crm-form">
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="move"/>
-       <label>Etapa destino<select name="stage">{transitions.map(x=><option key={x} value={x}>{CRM_STAGE_LABELS[x]}</option>)}</select></label>
+       <Select label="Etapa destino" name="stage" options={[...transitions.map((x) => ({ id: String(x), label: String(CRM_STAGE_LABELS[x]) }))]} />
        <label>Motivo de pérdida (solo al seleccionar Perdido)<select name="lost_reason">
         <option value="">Seleccionar cuando aplique</option>
         {Object.entries(CRM_LOST_LABELS).map(([key,label])=><option value={key} key={key}>{label}</option>)}
        </select></label>
-       {a.stage==='proposal'&&<label>Organización asociada (al marcar Ganada)<select name="organization_id" defaultValue={a.organization_id??''}>
-        <option value="">Sin vínculo comercial verificado</option>
-        {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-       </select></label>}
+       {a.stage==='proposal'&&<Select label="Organización asociada (al marcar Ganada)" name="organization_id" defaultValue={a.organization_id??''} options={[{ id: "", label: "Sin vínculo comercial verificado" }, ...companies.map((c) => ({ id: String(c.id), label: String(c.name) }))]} />}
        {companiesPartial&&<p role="alert">Lista limitada a 100 organizaciones. Valida el vínculo antes de cerrarla.</p>}
        <TextArea label="Justificación opcional" name="note" maxLength={2000} rows={2} />
        <Button variant="secondary" type="submit">Registrar cambio de etapa</Button>

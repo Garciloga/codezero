@@ -6,7 +6,7 @@ import {DEMO_GROUPS, DEMO_MISSIONS, DEMO_PEOPLE, DEMO_SUITE,
   demoMean, demoProgressAt, demoSkillAt, type DemoAssignment} from "../../lib/prisma-demo-v2";
 import type {Command} from "../../lib/detroid/engine";
 import styles from "./client-demo-mission-control.module.css";
-import { Button } from "../ui";
+import { Button, TextField } from "../ui";
 
 const journey=[
  {name:"Diagnosticar",module:"Inteligencia empresarial",task:"Contrastar las brechas de competencias y la cobertura antes de intervenir.",jump:"competencias"},
@@ -35,8 +35,7 @@ export default function ClientDemoMissionControl({missionIndex,setMissionIndex,m
     <p>Elige una misión, investiga a las personas involucradas y observa los mismos datos sintéticos en cinco módulos de la suite.</p></div>
     <span className={styles.count}>{DEMO_MISSIONS.length} misiones ficticias</span></div>
   <div className={styles.layout}>
-   <aside className={styles.catalog}><label htmlFor="prisma2-mission-search">Buscar una misión</label>
-    <input id="prisma2-mission-search" value={filter} onChange={event=>setFilter(event.target.value)} placeholder="Cliente, talento, academia..."/>
+   <aside className={styles.catalog}><TextField label="Buscar una misión" placeholder="Cliente, talento, academia..." value={filter} onChange={event=>setFilter(event)} />
     <div className={styles.missionList}>{shown.map(item=><button type="button" key={item.id} className={missionIndex===item.index?styles.missionActive:styles.missionButton}
       onClick={()=>choose(item.index)}><strong>{item.index+1}. {item.title}</strong><small>{item.department} · {item.module}</small></button>)}</div>
     {shown.length===0&&<p className="gds-empty-inline">No hay coincidencias para esta búsqueda.</p>}

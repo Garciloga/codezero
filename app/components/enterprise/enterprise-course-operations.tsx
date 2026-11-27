@@ -33,13 +33,10 @@ export default function EnterpriseCourseOperations({org,data,enabled,notice,pref
       <div className={styles.fields}>
        <label>Curso publicado<select name="course_id" required defaultValue=""><option value="" disabled>Selecciona un curso</option>
          {data.courses.map(c=><option value={c.id} key={c.id}>{c.title}</option>)}</select></label>
-       <label>Persona destinataria<select name="target" value={person} onChange={e=>setPerson(e.target.value)}>
-        <option value="">Ninguna (usar equipo)</option>
-        {data.people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+       <Select label="Persona destinataria" name="target" value={person} onChange={e=>setPerson(e)} options={[{ id: "", label: "Ninguna (usar equipo)" }, ...data.people.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
        <label>Equipo destinatario<select name="team_id" value={team} onChange={e=>setTeam(e.target.value)}>
          <option value="">Sin equipo</option>{data.teams.map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select></label>
-       <label>Competencia prioritaria<select name="competency" required defaultValue=""><option value="" disabled>Elige una competencia</option>
-         {dataCompetencies.map(c=><option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
+       <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige una competencia" }, ...dataCompetencies.map((c) => ({ id: String(c.key), label: String(c.label) }))]} />
        <Select label="Intensidad" name="emphasis" defaultValue="focused" options={[{ id: "base", label: "Base · practicar" }, { id: "focused", label: "Enfoque · reforzar" }, { id: "intensive", label: "Intensivo · práctica y revisión" }]} />
        <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
       </div>

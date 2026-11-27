@@ -82,7 +82,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
     {canWork&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
       <input type="hidden" name="action" value="activity"/><input type="hidden" name="requestId" value={selected.id}/>
       <Select label="Tipo de actividad" name="kind" options={[{ id: "sourcing", label: "Búsqueda / prospección" }, { id: "outreach", label: "Contacto personal" }, { id: "screening", label: "Filtro inicial" }, { id: "interview", label: "Entrevista" }, { id: "assessment", label: "Evaluación" }, { id: "roleplay", label: "Roleplay" }, { id: "reference", label: "Referencias autorizadas" }, { id: "client_meeting", label: "Reunión empresarial" }, { id: "negotiation", label: "Negociación" }, { id: "followup", label: "Seguimiento" }]} />
-      <label>Persona (opcional)<select name="linkId"><option value="">Actividad de todo el encargo</option>{(links.data??[]).map(l=><option key={l.id} value={l.id}>{byLink.get(l.id)}</option>)}</select></label>
+      <Select label="Persona (opcional)" name="linkId" options={[{ id: "", label: "Actividad de todo el encargo" }, ...(links.data??[]).map((l) => ({ id: String(l.id), label: String(byLink.get(l.id)) }))]} />
       <Select label="Estado" name="status" options={[{ id: "planned", label: "Programado" }, { id: "in_progress", label: "En proceso" }, { id: "completed", label: "Realizado" }]} />
       <TextField label="Resumen" name="summary" maxLength={2000} minLength={8} placeholder="Acción u observación verificable" isRequired />
       <TextArea label="Notas privadas" name="privateDetails" maxLength={3000} placeholder="Solo para ti; nunca se comparten a la empresa" rows={2} />
@@ -107,7 +107,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
      {canWork&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
       <input type="hidden" name="action" value="stage"/><input type="hidden" name="requestId" value={selected.id}/>
       <input type="hidden" name="linkId" value={l.id}/>
-      <label>Cambiar etapa<select name="stage" defaultValue={l.pipeline_stage}>{stageList.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+      <Select label="Cambiar etapa" name="stage" defaultValue={l.pipeline_stage} options={[...stageList.map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
       <Button variant="secondary" type="submit">Actualizar embudo</Button>
      </form>}
     </article>)}</div>}
@@ -124,7 +124,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    <section className="card" style={flex}><h2>4 · Ofertas y negociación</h2>
     {canWork&&candidateOptions.length>0&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
      <input type="hidden" name="action" value="offer"/><input type="hidden" name="requestId" value={selected.id}/>
-     <label>Finalista<select name="linkId">{candidateOptions.map(c=><option key={c.id} value={c.id}>{c.label} · {stageLabel[c.stage]??c.stage}</option>)}</select></label>
+     <Select label="Finalista" name="linkId" options={[...candidateOptions.map((c) => ({ id: String(c.id), label: String(`${c.label} · ${stageLabel[c.stage]??c.stage}`) }))]} />
      <TextField label="Posición de la oferta" name="jobTitle" maxLength={160} minLength={2} defaultValue={selected.position_title} isRequired />
      <TextField label="Salario propuesto" name="salary" isRequired inputMode="decimal" />
      <Select label="Moneda" name="currency" options={[{ id: "MXN", label: "MXN" }, { id: "USD", label: "USD" }]} />
@@ -234,7 +234,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
     {(followupStates[h.status]??[]).length>0&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
      <input name="action" type="hidden" value="hire_status"/><input name="requestId" type="hidden" value={selected.id}/>
      <input name="hireId" type="hidden" value={h.id}/>
-     <label>Actualizar incorporación<select name="status">{followupStates[h.status].map(s=><option key={s} value={s}>{s}</option>)}</select></label>
+     <Select label="Actualizar incorporación" name="status" options={[...followupStates[h.status].map((s) => ({ id: String(s), label: String(s) }))]} />
      <Button variant="secondary" type="submit">Guardar estado</Button>
     </form>}
     <form action="/api/admin/crm/talent/operations" method="post" style={flex}>

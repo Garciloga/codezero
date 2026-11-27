@@ -4,6 +4,7 @@ import { useLanguage } from "../components/localization/provider";
 import { peopleText } from "../../lib/people-intelligence/i18n";
 import { startPlanTestCheckout } from "./actions";
 import s from "../desempeno/desempeno.module.css";
+import { TextField } from "../ui";
 
 export function PlanCheckoutForm({ organizationId, plan, minSeats, current }: { organizationId: string; plan: string; minSeats: number; current: boolean }) {
   const { locale } = useLanguage();
@@ -23,7 +24,7 @@ export function PlanCheckoutForm({ organizationId, plan, minSeats, current }: { 
         window.location.assign(r.url);
       });
     }}>
-      <label className={s.label}>{t("Licencias")}<input className={s.input} name="seats" type="number" min={minSeats} max={100000} defaultValue={minSeats} required /></label>
+      <TextField label={t("Licencias")} className={s.label} name="seats" defaultValue={String(minSeats ?? "")} isRequired inputMode="numeric" />
       <div className={s.actions}><button type="submit" className={current ? s.btnGhost : s.btn} disabled={pending}>{pending ? t("Abriendo Stripe…") : current ? t("Ampliar licencias (prueba)") : t("Contratar en modo prueba")}</button></div>
       {error && <p role="alert" className={s.bad}>{error}</p>}
     </form>

@@ -1,7 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import styles from './cotizaciones.module.css';
-import { Button, Checkbox } from "../../../ui";
+import { Button, Checkbox, Select } from "../../../ui";
 
 /** Proprietor's explicit consent. QA only: real sandbox entitlements, never Live. */
 export default function EnterpriseQaActivationControls(props:{
@@ -67,13 +67,7 @@ export default function EnterpriseQaActivationControls(props:{
   {props.paidInvoices.length===0?
    <p role="status">Aún no existe una anualidad Stripe Test verificada para esta cotización.</p>:
    <>
-    <label htmlFor="qa-paid-invoice">Factura de prueba verificada</label>
-    <select id="qa-paid-invoice" value={invoiceId} disabled={busy}
-     onChange={e=>{setInvoiceId(e.target.value);setConfirmed(false);}}>
-     {props.paidInvoices.map(x=><option key={x.invoiceId} value={x.invoiceId}>
-      {x.invoiceId} · {x.seats} licencias
-     </option>)}
-    </select>
+    <Select label="Factura de prueba verificada" value={invoiceId} onChange={e=>{setInvoiceId(e);setConfirmed(false);}} isDisabled={busy} options={[...props.paidInvoices.map((x) => ({ id: String(x.invoiceId), label: String(`${x.invoiceId} · ${x.seats} licencias`) }))]} />
     <Checkbox isSelected={confirmed} onChange={e=>setConfirmed(e)} isDisabled={busy}>Confirmo personalmente la activación de licencias de prueba. Entiendo
      que es una acción de acceso en QA, no un contrato o pago de producción.</Checkbox>
     <div><Button variant="secondary" onClick={()=>void submit()} disabled={busy||!confirmed||!selected}>

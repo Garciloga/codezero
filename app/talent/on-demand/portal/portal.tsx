@@ -117,9 +117,7 @@ export default function Portal(){
         <option value="headhunting_success">HeadHunting On Demand · honorarios al contratar</option>
         {data.paymentMode!=='none'&&<option value="talent_per_use">Talent On Demand · evaluación y herramientas por uso</option>}
        </select></label>
-       <label>Posición del catálogo Garciloga *<select name="positionTitle" required>
-        {publishedPositions.map(p=><option key={p.key} value={p.title}>{p.title}</option>)}
-       </select></label>
+       <Select label="Posición del catálogo Garciloga *" name="positionTitle" mark="required" options={[...publishedPositions.map((p) => ({ id: String(p.title), label: String(p.title) }))]} />
        <Select label="Expediente de contratación" name="openings" defaultValue="1" options={[{ id: "1", label: "1 vacante" }]} />
        <p className={styles.muted}>Puedes abrir hasta dos vacantes independientes en esta cuenta. Cada contratación genera su propio compromiso y honorarios.</p>
        <Select label="Confidencialidad" name="confidentiality" defaultValue="confidential" options={[{ id: "public", label: "Se puede identificar la empresa" }, { id: "confidential", label: "Confidencial" }, { id: "strict", label: "Estrictamente reservada" }]} />

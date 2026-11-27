@@ -3,7 +3,7 @@ import LocalizedContent from "../../components/localization/client";
 
 import { useState } from "react";
 import { CS_CASE_METRICS, CS_CASE_STAGES, getCsDecisionFeedback } from "../../../lib/customer-success-practical-case";
-import { Button } from "../../ui";
+import { Button, TextArea } from "../../ui";
 
 export default function CustomerSuccessCase() {
   const [stageIndex, setStageIndex] = useState(0);
@@ -41,9 +41,7 @@ export default function CustomerSuccessCase() {
         <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{stage.template}</pre>
         <p><b>Ejemplo posible, no respuesta única:</b> {stage.example}</p>
       </details>
-      <label htmlFor="cs-case-draft">Tu borrador ficticio (opcional, hasta 4,000 caracteres)</label>
-      <textarea id="cs-case-draft" rows={6} maxLength={4000} value={drafts[stage.key] ?? ""}
-        aria-describedby="cs-case-draft-help" onChange={event => setDrafts(previous => ({ ...previous, [stage.key]: event.target.value.slice(0, 4000) }))} />
+      <TextArea label="Tu borrador ficticio (opcional, hasta 4,000 caracteres)" maxLength={4000} value={drafts[stage.key] ?? ""} onChange={event => setDrafts(previous => ({ ...previous, [stage.key]: event.slice(0, 4000) }))} rows={6} />
       <p id="cs-case-draft-help" className="muted">Copia tu trabajo antes de salir si quieres conservarlo. No ingreses nombres, correos, tokens ni información de clientes reales.</p>
       <h4>Revisa tu entrega</h4><ul>{stage.review.map(item => <li key={item}>{item}</li>)}</ul>
       <p>Identifica qué evidencia falta y prueba otra decisión. Esta revisión es orientativa y no califica automáticamente el borrador.</p>

@@ -60,7 +60,7 @@ export default async function IntelligenceModule({params,searchParams}:Props){
    </div><Card title="Alcance y límites"><p className={s.muted}>Las cifras proceden de tareas empresariales visibles para tu organización. No equivalen a satisfacción, productividad individual ni retorno financiero.</p></Card></>}
   {module==='quality'&&c.lead&&<Card title="Registrar revisión verificable">
     {(tasksQuery?.data??[]).length?<form action={addQualityReview} className={s.form}><H org={org}/>
-      <label>Tarea observada<select name="task_id" required>{(tasksQuery?.data??[]).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
+      <Select label="Tarea observada" name="task_id" mark="required" options={[...(tasksQuery?.data??[]).map((t) => ({ id: String(t.id), label: String(t.title) }))]} />
       <Select label="Resultado" name="result" options={[{ id: "not_assessed", label: "Sin evaluar" }, { id: "passed", label: "Cumple criterio" }, { id: "needs_improvement", label: "Requiere mejora" }]} />
       <TextArea label="Evidencia o motivo" name="notes" maxLength={4000} minLength={5} isRequired />
       <Button type="submit">Guardar revisión</Button></form>:<p className={s.muted}>Primero registra una tarea en Business Operations.</p>}
@@ -97,7 +97,7 @@ export default async function IntelligenceModule({params,searchParams}:Props){
    </div>
    {module==='talent-match'&&r.status==='open'&&!interests.some(i=>i.opportunity_id===r.id&&i.user_id===c.ctx.actorId)&&<form action={expressTalentInterest}><H org={org}/><input type="hidden" name="opportunity_id" value={r.id}/><Button type="submit">Me interesa</Button></form>}
    {module==='talent-match'&&r.status==='open'&&c.lead&&<form action={closeTalentOpportunity}><H org={org}/><input type="hidden" name="opportunity_id" value={r.id}/><Button type="submit">Cerrar</Button></form>}
-   {module==='services'&&c.lead&&r.status!=='resolved'&&<form action={updateServiceRequest} className={s.inline}><H org={org}/><input type="hidden" name="record_id" value={r.id}/><select name="status" className={s.input} aria-label="Actualizar servicio"><option value="in_progress">En curso</option><option value="resolved">Resuelta</option></select><Button type="submit">Actualizar</Button></form>}
+   {module==='services'&&c.lead&&r.status!=='resolved'&&<form action={updateServiceRequest} className={s.inline}><H org={org}/><input type="hidden" name="record_id" value={r.id}/><Select label="Actualizar servicio" labelHidden name="status" options={[{ id: "in_progress", label: "En curso" }, { id: "resolved", label: "Resuelta" }]} /><Button type="submit">Actualizar</Button></form>}
    </li>)}</ul>:<p className={s.empty}>Aún no hay registros autorizados. No se muestran estadísticas simuladas.</p>}
   </Card>}
   <p className={s.muted}>Vista empresarial basada en datos autorizados de tu organización. Los resultados requieren validación humana y no automatizan decisiones sobre personas ni facturación.</p>

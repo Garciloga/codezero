@@ -7,7 +7,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {cashPlanning,daysUntil,outstanding,type Obligation} from '../../../../lib/finance-planning';
 import {localeContext} from '../../../../lib/localization/server';
 import {forecastCopy} from '../../../../lib/localization/finance-planning';
-import { Button } from "../../../ui";
+import { Button, DatePicker, TextField } from "../../../ui";
 export default async function FinancePlanning({searchParams}:{searchParams:Promise<{updated?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;
@@ -40,10 +40,10 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.newTitle}</h2><form action="/api/internal/finance/obligations" method="post" style={{display:'grid',gap:12,maxWidth:600}}>
  <input name="action" type="hidden" value="create"/><input type="hidden" name="request_key" value={randomUUID()}/>
  <label>{t.type}<select name="direction"><option value="receivable">{t.client}</option><option value="payable">{t.supplier}</option></select></label>
- <label>{t.counterparty}<input name="counterparty" required minLength={2} maxLength={140}/></label>
- <label>{t.description}<input name="description" required minLength={3} maxLength={240}/></label>
- <label>{t.amount}<input type="number" name="amount_total" required min="0.01" max="9999999999" step="0.01"/></label>
- <label>{t.dueDate}<input type="date" name="due_date" required/></label>
+ <TextField label={t.counterparty} name="counterparty" maxLength={140} minLength={2} isRequired />
+ <TextField label={t.description} name="description" maxLength={240} minLength={3} isRequired />
+ <TextField label={t.amount} name="amount_total" isRequired inputMode="decimal" />
+ <DatePicker label={t.dueDate} name="due_date" mark="required" />
  <Button type="submit">{t.create}</Button></form></section>}
  <section className="card"><h2>{t.list}</h2>
  {!obligations.length&&<p className="muted">{t.empty}</p>}
@@ -59,8 +59,8 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
        <input type="hidden" name="action" value="payment"/>
        <input type="hidden" name="obligation_id" value={e.id}/>
        <input type="hidden" name="request_key" value={randomUUID()}/>
-       <label>{t.paymentValue}<input type="number" name="amount" min=".01" max={remaining} step=".01" required/></label>
-       <label>{t.paymentDate}<input type="date" name="paid_on" defaultValue={today} required/></label>
+       <TextField label={t.paymentValue} name="amount" isRequired inputMode="decimal" />
+       <DatePicker label={t.paymentDate} name="paid_on" defaultValue={today} mark="required" />
        <Button variant="secondary" type="submit">{t.paymentAction}</Button>
       </form></details>}
    </article>;

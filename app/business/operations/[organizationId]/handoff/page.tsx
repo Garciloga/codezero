@@ -4,7 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {deadlineState} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Empty,Hidden,MemberSelect,Pill,base,s,fmtDate} from '../ui';
 import {createHandoff} from '../actions';
-import { Button, TextArea, TextField } from "../../../../ui";
+import { Button, DatePicker, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function HandoffPage({params,searchParams}:Props){
@@ -42,7 +42,7 @@ export default async function HandoffPage({params,searchParams}:Props){
      <MemberSelect name="to_user" members={members.filter(m=>m.user_id!==c.ctx.actorId||c.lead)} label="Responsable entrante" value={pre} optional={false} t={t}/>
      <TextField label="Departamento entrante" name="to_department" maxLength={80} />
      <TextArea label="Historial relevante" name="history_summary" maxLength={8000} />
-     <label>{t('common.due')}<input type="date" name="due_at"/></label>
+     <DatePicker label={t('common.due')} name="due_at" />
      <Button type="submit">{t('common.create')}</Button>
     </form>
    </Card>

@@ -1,10 +1,10 @@
 # Enterprise 860+ — avance verificable de 16 bloques
 
-Fecha: 2026-11-26. PR #781. Los porcentajes son **estimaciones conservadoras de desarrollo integrado**, no certificaciones de producción. Cada bloque tiene cinco entregables observables de igual peso (20 % cada uno). Solo cuenta un entregable cuando la capacidad indicada existe en el repositorio y está conectada al flujo; motores candidatos, pantallas aisladas y pruebas sintéticas no completan por sí solos un entregable. Lo parcial no suma. Los cinco criterios de cada bloque y los cumplidos se detallan abajo. QA se informa por separado.
+Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de desarrollo integrado**, no certificaciones de producción. Cada bloque tiene cinco entregables observables de igual peso (20 % cada uno). Solo cuenta un entregable cuando la capacidad indicada existe en el repositorio y está conectada al flujo; motores candidatos, pantallas aisladas y pruebas sintéticas no completan por sí solos un entregable. Lo parcial no suma. Los cinco criterios de cada bloque y los cumplidos se detallan abajo. QA se informa por separado.
 
 | Bloque | % desarrollo | Evidencia existente e integrada | Pendiente principal | Pruebas |
 | --- | --- | --- | --- | --- |
-| 1. Altas masivas | 20 % (1/5) | XLSX/CSV con vista previa, validación, staging y contexto de duplicados paginado | Archivo >500, identidad sin correo, asignaciones completas, reactivación e historial | TypeScript PASS; operaciones 18 PASS; QA NOT RUN |
+| 1. Altas masivas | 40 % (2/5) | XLSX/CSV con vista previa y reporte; hasta 5000 filas mediante lotes de 500 con recibos repetibles y progreso | Identidad sin correo, asignaciones completas, reactivación e historial | TypeScript PASS; lotes 5 PASS; QA DB NOT RUN |
 | 2. Bajas masivas | 20 % (1/5) | Baja individual y programada existentes | UI masiva, importación, RPC atómica migrada, revocación/offline y recibos | Motores focales PASS; DB NOT RUN |
 | 3. Licencias reutilizables | 40 % (2/5) | Contadores de cupos; liberación/reasignación y listas paginadas | Reserva y reactivación integral, fichas sin cuenta, concurrencia e historial | TypeScript PASS; QA NOT RUN |
 | 4. Recontratación | 0 % (0/5) | Hay expediente histórico, sin flujo de recontratación verificado | Identificación, expediente, periodo nuevo, permisos y auditoría | NOT RUN |
@@ -17,7 +17,7 @@ Fecha: 2026-11-26. PR #781. Los porcentajes son **estimaciones conservadoras de 
 | 11. Pocket y Clásico | 40 % (2/5) | Fichaje personal y administración clásica existentes | Movilidad multifrente, altas/bajas/rotación por perfil y QA móvil | NOT RUN integral |
 | 12. Diseño y UX | 40 % (2/5) | Identidad visual existente y rediseños de `main` conservados | Acciones masivas, accesibilidad y QA responsiva de los nuevos flujos | NOT RUN integral |
 | 13. Seguridad | 40 % (2/5) | RLS base y autorización del servidor existentes | Matriz completa de roles, revocación, concurrencia y retención verificadas | QA integral NOT RUN |
-| 14. Escalabilidad | 20 % (1/5) | Paginación de licencias e importación; reportes por cola aún sin carga de 5000 | Lotes grandes, concurrencia, exportación completa y benchmarks E2E | TypeScript PASS; carga NOT RUN |
+| 14. Escalabilidad | 40 % (2/5) | Paginación de licencias y contexto de importación; archivo de 5000 filas dividido en diez lotes | Concurrencia, exportación completa y benchmarks E2E | TypeScript PASS; prueba sintética 5000 PASS; DB/QA NOT RUN |
 | 15. Nara IA | 40 % (2/5) | Guías públicas actuales y cobertura de preguntas/rutas probada | Guías de los nuevos flujos, evidencia de UI final y revisión integral | 17 pruebas PASS |
 | 16. Certificación | 20 % (1/5) | TypeScript y pruebas focales PASS | Build, SQL/RLS, QA por rol, escenario 860 y Android | Integral NOT RUN |
 
@@ -27,11 +27,13 @@ Fecha: 2026-11-26. PR #781. Los porcentajes son **estimaciones conservadoras de 
 - `npx tsc --noEmit`: PASS después de reconciliar y después del cambio de paginación.
 - 28 pruebas focales de bajas y Presence Shield: PASS; prueban motores, no integración de interfaz, API y base.
 - Nara: 17/17 pruebas PASS. La guía `asistencia-del-equipo` quedó en seis preguntas sin perder las respuestas; la prueba de cobertura usa `fileURLToPath` para funcionar en Windows.
+- La importación de 5000 filas reusa `stage_company_import` sin cambiar su límite transaccional de 500. La solicitud derivada y la huella del lote permiten repetir una respuesta ambigua; cada solicitud vuelve a validar el archivo y el contexto. El reporte XLSX puede incluir todos los errores. No se envían correos ni se reservan cupos al guardar.
+- Pruebas de esta ampliación: 32/32 de operaciones, lotes, endurecimiento y renovaciones PASS; 17/17 de Nara PASS; TypeScript PASS. Persistencia real, concurrencia y QA de 5000: NOT RUN.
 - Supabase CLI 3.4.0 disponible vía `npx`; Docker local no disponible. No se creó ni aplicó una migración y no hubo cambios en Stripe Live, merge a `main` ni despliegue.
 
 ## Cinco criterios por bloque
 
-1. Altas: (1) archivo y vista previa; (2) >500 por lote sin truncar; (3) identidad sin correo y expediente; (4) asignación completa y cupos; (5) reactivación, historial y reintentos. **Cumplido: 1.**
+1. Altas: (1) archivo y vista previa; (2) >500 por lote sin truncar; (3) identidad sin correo y expediente; (4) asignación completa y cupos; (5) reactivación e historial laboral. **Cumplidos: 1–2.** Los reintentos del staging ya están en el criterio 2; falta QA de base.
 2. Bajas: (1) baja individual/programada; (2) selección e importación masiva; (3) transacción atómica; (4) revocación y pendientes offline; (5) auditoría, recibos y descarga. **Cumplido: 1.**
 3. Licencias: (1) contratado/usado/disponible; (2) liberación/reasignación; (3) invitaciones y reservas con reactivación; (4) fichas sin cuenta y capacidad transaccional; (5) historial. **Cumplidos: 1–2.**
 4. Recontratación: (1) identificar exempleado; (2) recuperar expediente; (3) nuevo periodo; (4) permisos mínimos; (5) auditoría. **Ninguno completo.**
@@ -44,7 +46,7 @@ Fecha: 2026-11-26. PR #781. Los porcentajes son **estimaciones conservadoras de 
 11. Perfiles: (1) fichaje Pocket; (2) administración Clásico; (3) movilidad y políticas por perfil; (4) operaciones de personal completas; (5) QA móvil. **Cumplidos: 1–2.**
 12. UX: (1) sistema visual; (2) avances de `main` conservados; (3) acciones empresariales; (4) accesibilidad; (5) QA responsiva. **Cumplidos: 1–2.**
 13. Seguridad: (1) RLS base; (2) autorización server-side base; (3) todos los roles; (4) revocación y concurrencia; (5) auditoría/retención probadas. **Cumplidos: 1–2.**
-14. Escala: (1) lecturas paginadas; (2) importación >500; (3) concurrencia; (4) exportación 5000; (5) benchmarks E2E. **Cumplido: 1.**
+14. Escala: (1) lecturas paginadas; (2) importación >500; (3) concurrencia; (4) exportación 5000; (5) benchmarks E2E. **Cumplidos: 1–2.**
 15. Nara: (1) guías existentes; (2) cobertura de rutas/preguntas probada; (3) nuevas altas/bajas; (4) presencia/transferencias/rotación; (5) Pocket/Clásico y revisión final. **Cumplidos: 1–2.**
 16. Certificación: (1) TypeScript y pruebas focales; (2) build; (3) SQL/RLS/concurrencia; (4) QA por rol y perfil; (5) escenario 860/Android. **Cumplido: 1.**
 

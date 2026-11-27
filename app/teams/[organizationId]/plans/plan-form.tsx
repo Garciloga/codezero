@@ -1,5 +1,5 @@
 type Option={user_id:string;name:string};
-import { Button, DatePicker, TextArea, TextField } from "../../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
 type Activity={id:number;title:string;kind:string};
 type Initial={id?:string;name:string;objective:string;owner_id:string;due_date:string;activities:number[];targets:string[]};
 const KIND:Record<string,string>={exercise:'Ejercicio',deliverable:'Entregable',project:'Proyecto',capstone:'Proyecto final'};
@@ -11,7 +11,7 @@ export default function PlanForm({org,people,owners,catalog,initial}:{org:string
   <input type="hidden" name="action" value="save"/><input type="hidden" name="organization_id" value={org}/>{initial.id&&<input type="hidden" name="plan_id" value={initial.id}/>}
   <TextField label="Nombre" name="name" maxLength={120} minLength={3} defaultValue={initial.name} isRequired />
   <TextArea label="Objetivo" name="objective" maxLength={1500} minLength={10} defaultValue={initial.objective} isRequired rows={3} />
-  <label>Responsable<select name="owner_id" required defaultValue={initial.owner_id}>{owners.map(o=><option key={o.user_id} value={o.user_id}>{o.name}</option>)}</select></label>
+  <Select label="Responsable" name="owner_id" defaultValue={initial.owner_id} mark="required" options={[...owners.map((o) => ({ id: String(o.user_id), label: String(o.name) }))]} />
   <DatePicker label="Fecha límite" name="due_date" defaultValue={initial.due_date} mark="required" />
   <fieldset><legend>Actividades (en orden de lista)</legend>
    <div style={{maxHeight:320,overflowY:'auto'}}>{catalog.map(a=><label key={a.id} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="activity" value={a.id} defaultChecked={initial.activities.includes(a.id)}/><span>{a.title} · {KIND[a.kind]??a.kind}</span></label>)}</div>

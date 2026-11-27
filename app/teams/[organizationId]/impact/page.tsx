@@ -66,7 +66,7 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
    <TextField label="Métrica de negocio" name="metric" maxLength={120} minLength={3} placeholder="Tiempo medio de resolución de tickets" defaultValue={v.metric} isRequired />
    <TextField label="Unidad" name="unit" maxLength={30} placeholder="horas" defaultValue={v.unit} isRequired />
    <Select label="¿Qué es mejor?" name="better" defaultValue={v.better} options={[{ id: "lower", label: "Que baje" }, { id: "higher", label: "Que suba" }]} />
-   <label>Plan de formación evaluado (opcional)<select name="training_plan_id" defaultValue={v.training_plan_id??''}><option value="">Sin plan</option>{(plans.data??[]).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+   <Select label="Plan de formación evaluado (opcional)" name="training_plan_id" defaultValue={v.training_plan_id??''} options={[{ id: "", label: "Sin plan" }, ...(plans.data??[]).map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
    <TextField label="Periodo base" name="baseline_label" maxLength={80} minLength={3} placeholder="Ago–sep 2026" defaultValue={v.baseline_label} isRequired />
    <TextField label="Periodo posterior" name="after_label" maxLength={80} minLength={3} placeholder="Nov–dic 2026" defaultValue={v.after_label} isRequired />
    <TextField label="Costo total de la formación (opcional)" name="training_cost" inputMode="decimal" defaultValue={v.training_cost===null?'':String(v.training_cost)} />

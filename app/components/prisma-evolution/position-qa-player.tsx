@@ -6,7 +6,7 @@ import PositionComplementaryPanel from './position-complementary';
 import type {PositionChronology} from '../../../lib/prisma-evolution/position-content/chronology.ts';
 import type {ComplementaryPersonalChronology} from '../../../lib/prisma-evolution/position-content/complementary-history.ts';
 import styles from './season-player.module.css';
-import { Button, Checkbox, TextArea } from "../../ui";
+import { Button, Checkbox, Select, TextArea } from "../../ui";
 
 type Position = {key:string;label:string};
 type Choice = {id:string;label:string};
@@ -107,21 +107,9 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
     <p className={styles.meta}>Laboratorio privado · Contenido DRAFT · Datos de práctica</p>
     <h2 className={styles.title} id="prisma-qa-start">Elige un árbol profesional</h2>
     <p className={styles.meta}>Esta selección inicia una simulación de aprendizaje; no cambia tu cargo ni tus permisos de Garciloga.</p>
-    <label className={styles.field}>Posición profesional
-      <select value={position} onChange={e=>setPosition(e.target.value)}>
-        {positions.map(row=><option key={row.key} value={row.key}>{row.label}</option>)}
-      </select>
-    </label>
-    <label className={styles.field}>Perspectiva narrativa
-      <select value={role} onChange={e=>setRole(e.target.value)}>
-        {PERSPECTIVES.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}
-      </select>
-    </label>
-    <label className={styles.field}>Experiencia simulada
-      <select value={experience} onChange={e=>setExperience(e.target.value)}>
-        {LEVELS.map(row=><option key={row.value} value={row.value}>{row.label}</option>)}
-      </select>
-    </label>
+    <Select label="Posición profesional" className={styles.field} value={position} onChange={e=>setPosition(e)} options={[...positions.map((row) => ({ id: String(row.key), label: String(row.label) }))]} />
+    <Select label="Perspectiva narrativa" className={styles.field} value={role} onChange={e=>setRole(e)} options={[...PERSPECTIVES.map((row) => ({ id: String(row.value), label: String(row.label) }))]} />
+    <Select label="Experiencia simulada" className={styles.field} value={experience} onChange={e=>setExperience(e)} options={[...LEVELS.map((row) => ({ id: String(row.value), label: String(row.label) }))]} />
     <Checkbox className={styles.field} isSelected={consent} onChange={e=>setConsent(e)}>Permitir comparar únicamente mis propios intentos.</Checkbox>
     <button className={styles.primary} type="button" disabled={busy||!position} onClick={start}>
       {busy?'Guardando…':'Iniciar recorrido en QA'}

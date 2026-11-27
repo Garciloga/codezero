@@ -5,7 +5,7 @@ import LocalizedContent from "./localization/client";
 import { useEffect, useState } from "react";
 import { ACCENTS, withAccent, PALETTE_FIELDS, paletteFor, paletteWarnings, DEFAULT_APPEARANCE, appearanceStorageKey, parseAppearance, resolveDarkMode, type Appearance } from "../../lib/user-appearance";
 import { APPEARANCE_EVENT } from "./appearance-provider";
-import { Button } from "../ui";
+import { Button, Select } from "../ui";
 export default function AppearanceSettings({ userId, initialPreference, syncEnabled=false }: { userId: string | null; initialPreference?: unknown; syncEnabled?: boolean }) {
   const [preference, setPreference] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [message, setMessage] = useState("");
@@ -66,8 +66,7 @@ export default function AppearanceSettings({ userId, initialPreference, syncEnab
     <details className="appearance-palette" style={{marginTop:20}}>
       <summary>Todos los colores</summary>
       <p className="muted">Configura una paleta para modo claro y otra para oscuro. Los cambios se muestran como vista previa; pulsa Guardar colores para conservarlos.</p>
-      <label htmlFor="palette-mode">Paleta que quieres editar</label>
-      <select id="palette-mode" value={paletteMode} onChange={e=>{const mode=e.target.value as "light"|"dark";setPaletteMode(mode);/* Edit palette without overriding system/scheduled mode. */}}><option value="light">Claro</option><option value="dark">Oscuro</option></select>
+      <Select label="Paleta que quieres editar" value={paletteMode} onChange={e=>{const mode=e as "light"|"dark";setPaletteMode(mode);/* Edit palette without overriding system/scheduled mode. */}} options={[{ id: "light", label: "Claro" }, { id: "dark", label: "Oscuro" }]} />
       <fieldset disabled={saving}><legend>Colores de la plataforma</legend><div className="palette-grid">
         {Object.entries(PALETTE_FIELDS).map(([key,field])=><label key={key}>
           <span>{field.label}</span><input type="color" aria-label={field.label} value={palette[key as keyof typeof palette]}

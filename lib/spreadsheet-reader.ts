@@ -2,7 +2,7 @@ import {inflateRawSync} from 'node:zlib';
 /** Minimal, bounded reader for the first worksheet of an .xlsx file or a CSV file.
  * No dependency, no formulas, no macros: only cell values are read. Limits guard
  * against oversized uploads and zip bombs before anything is inflated. */
-export const SPREADSHEET_LIMITS={fileBytes:2*1024*1024,entryBytes:8*1024*1024,rows:1000,columns:20,cellChars:300} as const;
+export const SPREADSHEET_LIMITS={fileBytes:6*1024*1024,entryBytes:24*1024*1024,rows:5000,columns:20,cellChars:300} as const;
 export type SheetRows=string[][];
 export class SpreadsheetError extends Error{}
 
@@ -50,7 +50,7 @@ export function readXlsx(buf:Buffer):SheetRows{
  const shared=[...(readEntry(buf,entries.get('xl/sharedStrings.xml'))??'').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>textOf(m[1]));
  const rows:SheetRows=[];
  for(const row of sheet.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){
-  if(rows.length>SPREADSHEET_LIMITS.rows)throw new SpreadsheetError('TOO_MANY_ROWS');
+  if(rows.length>=SPREADSHEET_LIMITS.rows+1)throw new SpreadsheetError('TOO_MANY_ROWS');
   const values:string[]=[];
   for(const cell of row[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
    const attrs=cell[1],body=cell[2]??'',ref=attrs.match(/\br="([A-Z]+\d+)"/)?.[1],type=attrs.match(/\bt="(\w+)"/)?.[1];
@@ -78,11 +78,13 @@ export function readCsv(text:string):SheetRows{
   else cell+=ch;
  }
  if(cell!==''||row.length){row.push(clean(cell));rows.push(row.slice(0,SPREADSHEET_LIMITS.columns));}
+ if(rows.length>SPREADSHEET_LIMITS.rows+1)throw new SpreadsheetError('TOO_MANY_ROWS');
  return rows;
 }
 
 /** Detects by content, never by the client-provided MIME type or extension alone. */
 export function readSpreadsheet(buf:Buffer):SheetRows{
  const rows=buf.length>=4&&buf.readUInt32LE(0)===0x04034b50?readXlsx(buf):readCsv(buf.toString('utf8'));
- return rows.filter(r=>r.some(v=>v!==''));
+ // Keep empty rows so preview and the downloadable error report retain source row numbers.
+ return rows;
 }
