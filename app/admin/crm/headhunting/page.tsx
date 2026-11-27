@@ -9,7 +9,7 @@ import {headhuntingSignal} from '../../../../lib/harkat/headhunting-signal';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import './headhunting.css';
-import { Button } from "../../../ui";
+import { Button, Select } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Centro de negocios de Headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -91,8 +91,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
    <article><CalendarClock aria-hidden="true"/><strong>{amber}</strong><span>Empresas con seguimiento requerido</span></article>
    <article><ClipboardCheck aria-hidden="true"/><strong>{cases.filter(c=>active.has(c.status)).length}</strong><span>Encargos abiertos en la cartera consultada</span></article>
   </section>
-  <form method="get" className="hh-filter"><label htmlFor="hh-company">Empresa cliente</label>
-   <select name="company" id="hh-company" defaultValue={validOrg??''}><option value="">Todas las empresas</option>{allCompanies.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select>
+  <form method="get" className="hh-filter"><Select label="Empresa cliente" name="company" defaultValue={validOrg??''} options={[{ id: "", label: "Todas las empresas" }, ...allCompanies.map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
    <Button variant="secondary" type="submit">Aplicar filtro</Button><Link href="/admin/crm/headhunting">Limpiar</Link>
   </form>
   {cases.length===500||linksData.length===1500||acts.length===1500||invoicesData.length===1500||costsData.length===1500?<p role="alert" className="hh-data-note">La cartera supera el límite de esta vista resumida. Abre los expedientes para consultar los registros restantes; los totales no deben utilizarse como cierre contable.</p>:null}

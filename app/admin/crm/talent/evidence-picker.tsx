@@ -24,10 +24,7 @@ export default function NativeEvidencePicker({requestId,linkId}:{requestId:strin
    {busy?'Buscando…':'Buscar entrevistas, Talent05 y roleplays existentes'}
   </Button>
   {note&&<p role="status"><small>{note}</small></p>}
-  <label>Fuente de la evidencia<select value={selected} onChange={e=>setSelected(e.target.value)}>
-   <option value="">Observación manual registrada por Garciloga</option>
-   {options.map(o=><option key={o.sourceId} value={o.sourceId}>{o.label}</option>)}
-  </select></label>
+  <Select label="Fuente de la evidencia" value={selected} onChange={e=>setSelected(e)} options={[{ id: "", label: "Observación manual registrada por Garciloga" }, ...options.map((o) => ({ id: String(o.sourceId), label: String(o.label) }))]} />
   {!picked&&<Select label="Etapa manual" value={kind} onChange={e=>setKind(e)} options={[{ id: "interview", label: "Entrevista" }, { id: "assessment", label: "Evaluación" }, { id: "roleplay", label: "Roleplay" }]} />}
   <input type="hidden" name="kind" value={picked?.kind??kind}/>
   <input type="hidden" name="source" value={picked?.source??'manual'}/>

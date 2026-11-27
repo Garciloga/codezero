@@ -7,7 +7,7 @@ import {Shell,Card,Kpi,Hidden,MemberSelect,Empty,Pill,base,s,fmtDate} from '../u
 import {Comments} from '../blocks';
 import {TaskList,type TaskRow} from './task-list';
 import {createWorkflowTemplate,startWorkflow,createTask} from '../actions';
-import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function ProcessesPage({params,searchParams}:Props){
@@ -49,14 +49,14 @@ export default async function ProcessesPage({params,searchParams}:Props){
       <TextField label="Título" name="title" maxLength={200} minLength={2} isRequired />
       <TextArea label="Descripción" name="description" maxLength={4000} />
       {c.lead?<MemberSelect name="assignee_id" members={members} label={t('common.owner')} t={t}/>:<input type="hidden" name="assignee_id" value={me}/>}
-      <label>Prioridad<select name="priority" defaultValue="normal">{['low','normal','high','critical'].map(p=><option key={p} value={p}>{t('priority.'+p)}</option>)}</select></label>
-      <label>{t('common.due')}<input type="date" name="due_at"/></label>
+      <Select label="Prioridad" name="priority" defaultValue="normal" options={[...['low','normal','high','critical'].map((p) => ({ id: String(p), label: String(t('priority.'+p)) }))]} />
+      <DatePicker label={t('common.due')} name="due_at" />
       {c.lead&&<Checkbox className={s.inline} name="requires_approval">Requiere aprobación</Checkbox>}
       <Button type="submit">{t('common.create')}</Button></form>
     </Card>
     {c.lead&&<Card title="Iniciar proceso desde plantilla" id="start">
      {tpl.data?.filter(x=>x.active).length?<form className={s.form} action={startWorkflow}><Hidden org={org} back={back}/>
-      <label>Plantilla<select name="template_id" required>{tpl.data.filter(x=>x.active).map(x=><option key={x.id} value={x.id}>{x.name} ({(x.steps as unknown[]).length} pasos)</option>)}</select></label>
+      <Select label="Plantilla" name="template_id" mark="required" options={[...tpl.data.filter(x=>x.active).map((x) => ({ id: String(x.id), label: String(`${x.name} (${(x.steps as unknown[]).length} pasos)`) }))]} />
       <TextField label="Nombre del proceso" name="name" maxLength={160} minLength={3} isRequired />
       <MemberSelect name="owner_id" members={members} label="Dueño del proceso (aprobador)" value={me} optional={false} t={t}/>
       <DatePicker label="Inicio" name="start" />

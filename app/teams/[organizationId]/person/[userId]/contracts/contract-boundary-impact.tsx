@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import ui from "./contracts.module.css";
-import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../../ui";
 
 type BoundaryImpact={
  status:string;
@@ -211,14 +211,7 @@ export function ContractBoundaryImpact({
                  <input type="hidden" name="case_id" value={caseId}/>
                  <input type="hidden" name="evidence_id" value={evidenceId}/>
                  <input type="hidden" name="compensation_kind" value="LEAVE_BALANCE"/>
-                 <label>Bolsa afectada
-                   <select name="leave_bucket_id" required defaultValue="">
-                     <option value="" disabled>Selecciona la bolsa histórica</option>
-                     {leaveOptions.map(bucket=><option key={bucket} value={bucket}>
-                       Bolsa {bucket.slice(0,8)}
-                     </option>)}
-                   </select>
-                 </label>
+                 <Select label="Bolsa afectada" name="leave_bucket_id" defaultValue="" mark="required" options={[{ id: "", label: "Selecciona la bolsa histórica" }, ...leaveOptions.map((bucket) => ({ id: String(bucket), label: String(`Bolsa ${bucket.slice(0,8)}`) }))]} />
                  <TextField label="Diferencia propuesta, con signo (máximo 366 unidades)" name="delta_units" placeholder="Ej. +1.5 o -0.5" isRequired inputMode="decimal" />
                  <TextArea label="Justificación de la diferencia (10–500 caracteres)" name="compensation_reason" maxLength={500} minLength={10} placeholder="Documenta la política, periodo y cálculo" isRequired rows={3} />
                  <Button variant="secondary" type="submit">Guardar propuesta, sin contabilizar</Button>

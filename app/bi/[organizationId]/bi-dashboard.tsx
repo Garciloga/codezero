@@ -51,9 +51,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
  const filtersForm=(<form method="get" className={styles.filters}>
     <DatePicker label="Desde (UTC)" name="from" defaultValue={report.bounds.from} mark="required" />
     <DatePicker label="Hasta (UTC)" name="to" defaultValue={report.bounds.to} mark="required" />
-    <label>Segmento<select name="segment" defaultValue={report.selectedSegment}>
-      <option value="all">Todos</option>{report.segments.map(s=><option key={s} value={s}>{s}</option>)}
-    </select></label>
+    <Select label="Segmento" name="segment" defaultValue={report.selectedSegment} options={[{ id: "all", label: "Todos" }, ...report.segments.map((s) => ({ id: String(s), label: String(s) }))]} />
     <Select label="Origen" name="mode" defaultValue={report.source} options={[{ id: "simulated", label: "Demostración simulada" }, { id: "live", label: "Datos reales autorizados" }]} />
     <button type="submit" className={styles.action}>Aplicar filtros</button>
    </form>);
@@ -121,9 +119,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     </section>)}
    <section className={styles.panel} aria-labelledby="bi-trends">
     <h2 id="bi-trends">Tendencia interactiva</h2>
-    <label>Indicador<select value={metric} onChange={e=>{setMetric(e.target.value as MeasureKey);setIndex(report.trend.length-1);}}>
-     {report.measures.map(m=><option key={m.key} value={m.key}>{biLabel(m)}</option>)}
-    </select></label>
+    <Select label="Indicador" value={metric} onChange={e=>{setMetric(e as MeasureKey);setIndex(report.trend.length-1);}} options={[...report.measures.map((m) => ({ id: String(m.key), label: String(biLabel(m)) }))]} />
     <div className={styles.chartScroll}>{trendChart}</div>
     <button ref={chartTrigger} type="button" className={styles.action} aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</button>
     <dialog ref={chartDialog} className={styles.chartDialog} aria-labelledby="bi-chart-title" onClose={()=>chartTrigger.current?.focus()}>

@@ -10,7 +10,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import './costos.css';
-import { Button, DatePicker, TextField } from "../../../../ui";
+import { Button, DatePicker, Select, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Costos y margen por encargo',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -65,7 +65,7 @@ export default async function CaseCostAccounting({searchParams}:{searchParams:Pr
     <p>Captura únicamente gastos efectivamente incurridos (sin IVA) y relacionados con este encargo. Los cambios se corrigen anulando el registro anterior, no sobrescribiéndolo.</p>
     <form action="/api/admin/crm/headhunting/costs" method="post">
      <input type="hidden" name="action" value="add"/><input type="hidden" name="requestId" value={caseId}/>
-     <label>Tipo de costo<select name="kind" required>{Object.entries(kinds).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+     <Select label="Tipo de costo" name="kind" mark="required" options={[...Object.entries(kinds).map(([key,label]) => ({ id: String(key), label: String(label) }))]} />
      <TextField label="Descripción" name="description" maxLength={350} minLength={8} placeholder="Ej. 2 entrevistas de filtro realizadas" isRequired />
      <label>Importe neto en {currency}<input name="amount" type="number" min="0.01" max="999999999" step="0.01" required/></label>
      <input type="hidden" name="currency" value={currency}/>

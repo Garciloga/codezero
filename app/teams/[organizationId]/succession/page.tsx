@@ -9,7 +9,7 @@ import {competencyProfile,type CompetencyEvidence,type JobProfile} from '../../.
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {READINESS,bench,candidateState,type Candidate,type Readiness} from '../../../../lib/succession';
-import { Button, TextArea, TextField } from "../../../ui";
+import { Button, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_ROLE:'Revisa el puesto: nombre (3+), por qué es crítico (10+) y un puesto de referencia válido.',INVALID_NOMINATION:'Elige la preparación estimada y explica el motivo (10 a 2000 caracteres).',
  SELF_NOMINATION:'Nadie puede nominarse a sí mismo.',HOLDER:'Quien ocupa el puesto no puede ser candidato.',INVALID_TARGET:'Solo se nomina a personas empleadas activas.',INVALID_HOLDER:'Quien ocupa el puesto debe ser una persona empleada activa.',INVALID_PLAN:'Ese plan de formación no es de esta empresa.',
@@ -68,17 +68,17 @@ export default async function Succession({params,searchParams}:{params:Promise<{
    {list.length?<ul>{list.map(c=>{const g=gaps.get(r.id+'|'+c.user_id);return <li key={c.user_id} style={{marginBottom:10}}><span translate="no">{name(c.user_id)}</span> · {READINESS[c.readiness]} · {STATE[candidateState(c)]}<p className="muted">{c.readiness_note}{g?(g.length?` · Brecha de referencia: ${g.join(', ')}`:' · Sin brecha frente al perfil de referencia'):''}</p>
     <form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',r.id)}{hidden('user_id',c.user_id)}<Button variant="secondary" type="submit" name="action" value="remove">Retirar nominación</Button></form></li>;})}</ul>:<p className="gds-empty-inline">Sin candidatos todavía.</p>}
    <details><summary>Nominar o actualizar</summary><form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',r.id)}{hidden('action','nominate')}
-    <label>Persona<select name="user_id" required>{members.filter(m=>m.user_id!==me&&m.user_id!==r.holder_id).map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
-    <label>Preparación estimada<select name="readiness">{Object.entries(READINESS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    <Select label="Persona" name="user_id" mark="required" options={[...members.filter(m=>m.user_id!==me&&m.user_id!==r.holder_id).map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
+    <Select label="Preparación estimada" name="readiness" options={[...Object.entries(READINESS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
     <TextArea label="Por qué (lo verá la persona)" name="readiness_note" maxLength={2000} minLength={10} isRequired rows={2} />
-    <label>Plan de formación (opcional)<select name="training_plan_id"><option value="">Sin plan</option>{plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    <Select label="Plan de formación (opcional)" name="training_plan_id" options={[{ id: "", label: "Sin plan" }, ...plans.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
     <p className="muted">La persona recibirá un aviso y deberá aceptar. Hasta entonces no cuenta en la banca.</p><Button type="submit">Guardar nominación</Button></form></details>
    <form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',r.id)}<Button variant="secondary" type="submit" name="action" value="archive">Archivar puesto</Button></form>
   </section>;})}
   <form className="card" method="post" action="/api/teams/succession"><h2>Nuevo puesto clave</h2>{hidden('organization_id',org)}{hidden('action','role')}
    <TextField label="Nombre" name="name" maxLength={120} minLength={3} isRequired /><TextArea label="Por qué es crítico" name="why_critical" maxLength={1500} minLength={10} isRequired rows={2} />
-   <label>Puesto de referencia (para la brecha de competencias)<select name="position_key"><option value="">Sin referencia</option>{Object.entries(ROLE_WORKFLOWS).map(([k,v])=><option key={k} value={k}>{v.title}</option>)}</select></label>
-   <label>Quién lo ocupa hoy (opcional)<select name="holder_id"><option value="">Nadie o vacante</option>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
+   <Select label="Puesto de referencia (para la brecha de competencias)" name="position_key" options={[{ id: "", label: "Sin referencia" }, ...Object.entries(ROLE_WORKFLOWS).map(([k,v]) => ({ id: String(k), label: String(v.title) }))]} />
+   <Select label="Quién lo ocupa hoy (opcional)" name="holder_id" options={[{ id: "", label: "Nadie o vacante" }, ...members.map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
    <Button type="submit">Crear puesto</Button></form></>}
   {!manage&&!mineOnly.length&&<p>No tienes nominaciones. Owner y admin de tu empresa gestionan los planes de sucesión.</p>}
   <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>

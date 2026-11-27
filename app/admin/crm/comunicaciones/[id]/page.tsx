@@ -21,7 +21,7 @@ import {getRemainingHarkatBatchPreview} from '../../../../../lib/harkat/communic
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
-import { Button, DatePicker, TextField } from "../../../../ui";
+import { Button, DatePicker, Select, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
@@ -152,17 +152,8 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <input type="hidden" name="action" value="update"/>
     <input type="hidden" name="campaign_id" value={id}/>
     <TextField label="Nombre interno" name="title" maxLength={160} minLength={3} defaultValue={d.title} isRequired />
-    <label>País para esta campaña
-     <select name="target_country_code" defaultValue={d.target_country_code??''}>
-      <option value="">Todos los países identificados</option>
-      {harkatCountryOptions().map(c=><option key={c.code} value={c.code}>{c.name}</option>)}
-     </select>
-    </label>
-    <label>Idioma del asunto y mensaje
-     <select name="target_locale" defaultValue={isHarkatMailLanguage(d.target_locale)?d.target_locale:'es'}>
-      {HARKAT_MAIL_LANGUAGES.map(c=><option key={c} value={c}>{HARKAT_MAIL_LANGUAGE_NAMES[c]}</option>)}
-     </select>
-    </label>
+    <Select label="País para esta campaña" name="target_country_code" defaultValue={d.target_country_code??''} options={[{ id: "", label: "Todos los países identificados" }, ...harkatCountryOptions().map((c) => ({ id: String(c.code), label: String(c.name) }))]} />
+    <Select label="Idioma del asunto y mensaje" name="target_locale" defaultValue={isHarkatMailLanguage(d.target_locale)?d.target_locale:'es'} options={[...HARKAT_MAIL_LANGUAGES.map((c) => ({ id: String(c), label: String(HARKAT_MAIL_LANGUAGE_NAMES[c]) }))]} />
     <p className="crm-muted">Redacta manualmente el mensaje en el idioma indicado. Cambiar este filtro no traduce el contenido existente. El motor solo enviará a contactos del mismo idioma y país verificados.</p>
     <TextField label="Asunto" name="subject" maxLength={180} minLength={3} defaultValue={d.subject} isRequired />
     <HarkatEmailEditor initial={d.body} inlineImages={signed}/>

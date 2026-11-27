@@ -16,7 +16,7 @@ export default function DraftCourseAssignment({org,target,teams}:{org:string;tar
  <input type="hidden" name="organization_id" value={org}/>{target&&<input type="hidden" name="user_id" value={target}/>}
  <div className="draft-course-fields">
  <label>Curso completo<select name="course_key" required defaultValue="">{<option value="" disabled>Selecciona una ruta</option>}{DRAFT_COURSES.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
- <label>Competencia prioritaria<select name="competency" required defaultValue=""><option value="" disabled>Elige competencia</option>{ASSIGNABLE_COMPETENCIES.map(k=><option key={k} value={k}>{COMPETENCIES[k]}</option>)}</select></label>
+ <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige competencia" }, ...ASSIGNABLE_COMPETENCIES.map((k) => ({ id: String(k), label: String(COMPETENCIES[k]) }))]} />
  <Select label="Intensidad de refuerzo" name="emphasis" defaultValue="focused" mark="required" options={[{ id: "base", label: "Base · practicar" }, { id: "focused", label: "Enfoque · reforzar" }, { id: "intensive", label: "Intensivo · práctica y revisión" }]} />
  <DatePicker label="Fecha objetivo" name="due_at" mark="required" />
  <label>Equipo interno<select name="team_id" required={!target} defaultValue=""><option value="">Sin equipo / asignación individual</option>{teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>

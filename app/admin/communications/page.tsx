@@ -5,7 +5,7 @@ import AnnouncementAudiencePicker from '../../components/announcement-audience-p
 import {createServerSupabase} from '../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../lib/admin';
 import {ANNOUNCEMENT_KINDS,ANNOUNCEMENT_PRIORITIES,ANNOUNCEMENT_ACTIONS,STATUS_TRANSITIONS,EFFECTIVE_LABELS,effectiveStatus,audienceSummary,announcementErrorMessage,isUuid,type Announcement} from '../../../lib/announcements-policy.mjs';
-import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../ui";
 type Search={edit?:string;saved?:string;error?:string};
 const SAVED:Record<string,string>={draft:'Borrador guardado.',updated:'Comunicado actualizado.',published:'Comunicado publicado.',inactive:'Comunicado desactivado.',cancelled:'Comunicado cancelado.'};
 const STATUS_BUTTON:Record<string,string>={published:'Publicar',inactive:'Desactivar',cancelled:'Cancelar definitivamente'};
@@ -40,8 +40,8 @@ try{await requireOwner(user.id);}catch{redirect('/admin');}
    <form method="post" action="/api/admin/announcements" className="grid">
     <input type="hidden" name="action" value="save"/>{e&&<><input type="hidden" name="id" value={e.id}/><input type="hidden" name="version" value={e.version}/></>}
     <div className="grid grid2">
-     <label>Tipo<select name="kind" defaultValue={e?.kind??'general'} required>{Object.entries(ANNOUNCEMENT_KINDS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-     <label>Prioridad<select name="priority" defaultValue={e?.priority??'info'} required>{Object.entries(ANNOUNCEMENT_PRIORITIES).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+     <Select label="Tipo" name="kind" defaultValue={e?.kind??'general'} mark="required" options={[...Object.entries(ANNOUNCEMENT_KINDS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
+     <Select label="Prioridad" name="priority" defaultValue={e?.priority??'info'} mark="required" options={[...Object.entries(ANNOUNCEMENT_PRIORITIES).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
     </div>
     <TextField label="Título" name="title" maxLength={140} minLength={3} defaultValue={e?.title} isRequired />
     <TextArea label="Mensaje" name="body" maxLength={2000} minLength={3} defaultValue={e?.body} isRequired rows={4} />

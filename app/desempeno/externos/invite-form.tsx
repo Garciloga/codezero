@@ -5,7 +5,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { createGuestInvitation } from "./actions";
 import s from "../desempeno.module.css";
-import { Button } from "../../ui";
+import { Button, TextField } from "../../ui";
 
 export function GuestInviteForm({ cycleId, members }: { cycleId: string; members: { id: string; label: string }[] }) {
   const { locale } = useLanguage();
@@ -40,9 +40,7 @@ export function GuestInviteForm({ cycleId, members }: { cycleId: string; members
           {members.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
         </select>
       </label>
-      <label className={s.label}>{t("Correo de la persona invitada")}
-        <input className={s.input} name="email" type="email" required maxLength={254} autoComplete="off" />
-      </label>
+      <TextField label={t("Correo de la persona invitada")} className={s.label} name="email" maxLength={254} isRequired type="email" />
       <label className={s.label}>{t("Relación")}
         <select className={s.input} name="type" defaultValue="client">
           <option value="client">{t("Cliente")}</option>
@@ -52,9 +50,7 @@ export function GuestInviteForm({ cycleId, members }: { cycleId: string; members
           <option value="other">{t("Otro")}</option>
         </select>
       </label>
-      <label className={s.label}>{t("Vigencia (días)")}
-        <input className={s.input} name="days" type="number" min={1} max={14} defaultValue={7} required />
-      </label>
+      <TextField label={t("Vigencia (días)")} className={s.label} name="days" defaultValue={String(7)} isRequired inputMode="numeric" />
       <div className={s.actions}>
         <Button type="submit" disabled={pending}>{pending ? t("Creando…") : t("Crear invitación")}</Button>
       </div>

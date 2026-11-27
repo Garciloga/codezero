@@ -86,12 +86,12 @@ export default function Workbench({org,role,templates,applications,runs:initialR
       <p>Las propuestas automáticas son preliminares. Una persona valida la evidencia y las recomendaciones siempre se pueden revisar.</p></header>
     <p role="status" aria-live="polite" className="t05-status">{busy?"Procesando…":message}</p>
     <fieldset disabled={busy} className="t05-controls"><legend>Abrir o crear evaluación</legend>
-      <label>Postulación<select value={app} onChange={e=>setApp(e.target.value)}>{applications.map(a=><option key={a.id} value={a.id}>{a.name} · {a.id.slice(0,8)}</option>)}</select></label>
-      <label>Programa oficial<select value={program} onChange={e=>setProgram(e.target.value)}>{templates.map(t=><option key={t.program} value={t.program}>{t.title}</option>)}</select></label>
+      <Select label="Postulación" value={app} onChange={e=>setApp(e)} options={[...applications.map((a) => ({ id: String(a.id), label: String(`${a.name} · ${a.id.slice(0,8)}`) }))]} />
+      <Select label="Programa oficial" value={program} onChange={e=>setProgram(e)} options={[...templates.map((t) => ({ id: String(t.program), label: String(t.title) }))]} />
       <Button variant="secondary" disabled={!app||!staff} onClick={()=>task(()=>create())}>Crear con plantilla oficial</Button>
-      <label>Rúbrica publicada<select value={customRubric} onChange={e=>setCustomRubric(e.target.value)}><option value="">Seleccionar</option>{rubrics.map(r=><option key={r.id} value={r.id}>{r.program} · {r.version}</option>)}</select></label>
+      <Select label="Rúbrica publicada" value={customRubric} onChange={e=>setCustomRubric(e)} options={[{ id: "", label: "Seleccionar" }, ...rubrics.map((r) => ({ id: String(r.id), label: String(`${r.program} · ${r.version}`) }))]} />
       <Button variant="secondary" disabled={!app||!customRubric} onClick={()=>task(()=>create(true))}>Usar esta versión</Button>
-      <label>Expediente<select value={run} onChange={e=>setRun(e.target.value)}><option value="">Seleccionar</option>{runs.map(r=><option key={r.id} value={r.id}>{applications.find(a=>a.id===r.application_id)?.name??r.application_id} · {r.id.slice(0,8)}</option>)}</select></label>
+      <Select label="Expediente" value={run} onChange={e=>setRun(e)} options={[{ id: "", label: "Seleccionar" }, ...runs.map((r) => ({ id: String(r.id), label: String(`${applications.find(a=>a.id===r.application_id)?.name??r.application_id} · ${r.id.slice(0,8)}`) }))]} />
       <Button variant="secondary" disabled={!run} onClick={()=>task(()=>load(run))}>Cargar expediente</Button>
       <small>Se muestran las 100 postulaciones y expedientes más recientes con acceso.</small>
     </fieldset>
@@ -110,7 +110,7 @@ export default function Workbench({org,role,templates,applications,runs:initialR
             <TextArea label="Respuesta" maxLength={12000} value={o.response} onChange={e=>change(c.id,{response:e})} />
             <TextArea label="Notas internas" maxLength={12000} value={o.notes} onChange={e=>change(c.id,{notes:e})} />
             <TextArea label="Justificación observable" maxLength={12000} value={o.justification} onChange={e=>change(c.id,{justification:e})} />
-            <label>Puntuación<select aria-label="Puntuación" value={o.score??""} onChange={e=>change(c.id,{score:e.target.value?Number(e.target.value):null})}><option value="">Sin observar</option>{[1,2,3,4].map(s=><option key={s} value={s}>{s}</option>)}</select></label>
+            <label>Puntuación<Select label="Puntuación" labelHidden value={String(o.score??"")} onChange={e=>change(c.id,{score:e?Number(e):null})} options={[{ id: "", label: "Sin observar" }, ...[1,2,3,4].map((s) => ({ id: String(s), label: String(s) }))]} /></label>
             <fieldset><legend>Vincular evidencias</legend>{room.documents.length?room.documents.map(d=><label key={d.id} className="t05-check">
               <input type="checkbox" checked={o.evidenceIds.includes(d.id)} onChange={e=>change(c.id,{evidenceIds:e.target.checked?[...o.evidenceIds,d.id]:o.evidenceIds.filter(id=>id!==d.id)})}/>{d.name}</label>):<p>Aún no hay documentos. Puedes registrar la respuesta como evidencia.</p>}</fieldset>
             <small>Fuente: {c.source.path} · {c.source.key} · nivel {c.level}</small>
@@ -122,8 +122,7 @@ export default function Workbench({org,role,templates,applications,runs:initialR
       </fieldset>
     </section>
     <section><h2>Expediente y resultados</h2>
-      <label>Versión consultada<select value={history??""} onChange={e=>setHistory(e.target.value?Number(e.target.value):null)}><option value="">Última versión</option>
-        {room.revisions.map(r=><option key={r.id} value={r.version}>v{r.version} · {r.review.status} · {r.created_at}</option>)}</select></label>
+      <Select label="Versión consultada" value={String(history??"")} onChange={e=>setHistory(e?Number(e):null)} options={[{ id: "", label: "Última versión" }, ...room.revisions.map((r) => ({ id: String(r.version), label: String(`v${r.version} · ${r.review.status} · ${r.created_at}`) }))]} />
       {result?<><p>{result.status==="human_validated"?"Validado por persona evaluadora":"Preliminar, pendiente de validación humana"} · {score(result.score)} · Cobertura {pct(result.coverage)}</p>
         <p>Calificación automática preliminar de conocimientos: {result.automaticPreliminary.score===null?"Sin respuestas":result.automaticPreliminary.score.toFixed(1)+" / 100"} · Cobertura {pct(result.automaticPreliminary.coverage)}. No valida habilidades observables.</p>
         <div className="t05-table" tabIndex={0} role="region" aria-label="Resultados por competencia"><table><thead><tr><th>Competencia</th><th>Resultado</th><th>Cobertura</th></tr></thead>
@@ -163,8 +162,7 @@ export default function Workbench({org,role,templates,applications,runs:initialR
         <TextField label="Duración en minutos" value={String(duration ?? "")} onChange={e=>setDuration(Number(e))} inputMode="numeric" />
         <Button variant="secondary" disabled={!date} onClick={()=>task(async()=>{await request("",{action:"schedule",applicationId:room.app.id,date:new Date(date).toISOString(),duration});await load(room.run.id,true);})}>Programar</Button></fieldset>:null}
       <ul>{room.interviews.map(i=><li key={i.id}>{i.scheduled_at} · {i.duration_minutes} min · {i.status}
-        {staff?<select aria-label={"Estado de entrevista "+i.scheduled_at} disabled={busy} value={i.status} onChange={e=>task(async()=>{await request("",{action:"interview_status",interviewId:i.id,status:e.target.value});await load(room.run.id,true);})}>
-          <option value="scheduled">Programada</option><option value="completed">Completada</option><option value="cancelled">Cancelada</option><option value="no_show">No asistió</option></select>:null}</li>)}</ul>
+        {staff?<Select label={"Estado de entrevista "+i.scheduled_at} labelHidden value={i.status} onChange={e=>task(async()=>{await request("",{action:"interview_status",interviewId:i.id,status:e});await load(room.run.id,true);})} isDisabled={busy} options={[{ id: "scheduled", label: "Programada" }, { id: "completed", label: "Completada" }, { id: "cancelled", label: "Cancelada" }, { id: "no_show", label: "No asistió" }]} />:null}</li>)}</ul>
     </section>
     <section><h2>Hiring Committee</h2><p>La nueva opinión se vincula a la última versión: v{room.revisions[0]?.version??0}. No cambia automáticamente la etapa de la postulación.</p>
       <fieldset disabled={busy||room.revisions[0]?.review.status!=="human_validated"}><legend>Registrar recomendación</legend>

@@ -3,7 +3,7 @@ import {useState, type FormEvent} from 'react';
 import {CONSENT_VERSION, SERVICES, type Locale, type Service} from '../../../lib/talent/commercial/policy';
 import {SERVICE_NAMES, type CommercialCopy} from '../../../lib/talent/commercial/copy';
 import styles from './site.module.css';
-import { Button, TextField } from "../../ui";
+import { Button, Select, TextField } from "../../ui";
 
 export default function LeadForm({copy:c,locale,token,service='search',role='',intent='quote'}:{
   copy:CommercialCopy;locale:Locale;token:string;service?:Service;role?:string;intent?:'vacancy'|'quote';
@@ -28,11 +28,11 @@ export default function LeadForm({copy:c,locale,token,service='search',role='',i
       <div hidden aria-hidden="true"><TextField label="Website" name="website" /></div>
       <div className={styles.formGrid}>
         <label>{c.intent}<select name="intent" value={kind} onChange={e=>setKind(e.target.value as 'vacancy'|'quote')}><option value="quote">{c.quote}</option><option value="vacancy">{c.vacancy}</option></select></label>
-        <label>{c.service}<select name="service" defaultValue={service}>{SERVICES.map((s,i)=><option key={s} value={s}>{SERVICE_NAMES[i]}</option>)}</select></label>
-        <label>{c.company}<input name="company" autoComplete="organization" required minLength={2} maxLength={160}/></label>
-        <label>{c.name}<input name="name" autoComplete="name" required minLength={2} maxLength={120}/></label>
-        <label>{c.email}<input name="email" type="email" autoComplete="email" required maxLength={200}/></label>
-        <label>{c.role}<input name="role" defaultValue={role} required={kind==='vacancy'} minLength={kind==='vacancy'?2:undefined} maxLength={80}/></label>
+        <Select label={c.service} name="service" defaultValue={service} options={[...SERVICES.map((s,i) => ({ id: String(s), label: String(SERVICE_NAMES[i]) }))]} />
+        <TextField label={c.company} name="company" maxLength={160} minLength={2} isRequired />
+        <TextField label={c.name} name="name" maxLength={120} minLength={2} isRequired />
+        <TextField label={c.email} name="email" maxLength={200} isRequired type="email" />
+        <TextField label={c.role} name="role" maxLength={80} minLength={kind==='vacancy'?2:undefined} defaultValue={role} isRequired />
       </div>
       <a className={styles.textLink} href={`/talent/privacy?lang=${locale}`}>{c.privacy}</a>
       <label className={styles.check}><input type="checkbox" name="consent" value="yes" required/>{c.consent}</label>
