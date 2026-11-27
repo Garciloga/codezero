@@ -2,8 +2,9 @@
 
 Esta rama reúne el trabajo de Codex para las pantallas de Equipos, empresas y CRM. Parte de `main` y conserva los cambios de las ramas indicadas abajo. No incluye el trabajo asignado a Claude ni los bloques de Aprendizaje, Desempeño, Administración o Analítica.
 
-**Rama de integración:** `codex/fase-3-equipos-empresas-crm-integrado-20261127`  
-**Base inicial:** `c6e9a85c8` (`main`, 27 de noviembre de 2026)  
+**Rama de integración:** `codex/fase-3-equipos-empresas-crm-integrado-20261127`
+
+**Base inicial:** `c6e9a85c8` (`main`, 27 de noviembre de 2026)
 **Avance de diseño:** 57 de 84 pantallas únicas (68 %). Una ruta cuenta una sola vez aunque varios PRs la hayan mejorado.
 
 ## Cambios incorporados
