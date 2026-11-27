@@ -19,6 +19,8 @@ async function setup({ admins = 2 } = {}) {
     create table public.tt_branches(organization_id uuid,id uuid,active boolean default true,primary key(organization_id,id));
     create table public.tt_departments(organization_id uuid,id uuid,primary key(organization_id,id));
     create table public.tt_employees(organization_id uuid,id uuid,active boolean default true,branch_id uuid,department_id uuid,primary key(organization_id,id));
+    create function codezero_private.tt_append_only() returns trigger language plpgsql as
+      $$ begin raise exception 'APPEND_ONLY:%', tg_table_name using errcode='42501'; end $$;
     create function codezero_private.tt_role(p_org uuid,p_user uuid) returns text language sql stable as
       $$ select role from public.organization_memberships where organization_id=p_org and user_id=p_user and active $$;`);
   await db.query(`insert into tt_branches values($1,$2,true),($1,$3,true); insert into tt_departments values($1,$4),($1,$5)`.split(';')[0], [org, B1, B2]);

@@ -52,9 +52,7 @@ revoke all on public.tt_employee_transfers,public.tt_employee_assignment_log fro
 grant select,insert,update on public.tt_employee_transfers to service_role;
 grant select,insert on public.tt_employee_assignment_log to service_role;
 
-create function codezero_private.tt_append_only() returns trigger
-language plpgsql security invoker set search_path='' as $$
-begin raise exception 'APPEND_ONLY:%',tg_table_name using errcode='42501'; end $$;
+-- codezero_private.tt_append_only() ya existe (módulo de asistencia) y se reutiliza.
 create trigger tt_assignment_log_append_only before update or delete on public.tt_employee_assignment_log
 for each row execute function codezero_private.tt_append_only();
 
