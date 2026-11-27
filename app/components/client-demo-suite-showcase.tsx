@@ -100,8 +100,8 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
         <h2>Mucho más que un dashboard. Una suite conectada.</h2>
         <p>Recorre formación, árboles de decisiones, inteligencia de habilidades, acompañamiento, analítica, carrera, Nara, Talent y la operación de servicios Harkat.</p>
         <div className={styles.pitchActions}>
-          <button type="button" className={styles.primary} onClick={()=>onNavigate("decisiones")}><Workflow size={16}/> Explorar red causal avanzada <ArrowRight size={15}/></button>
-          <button type="button" className={styles.secondary} onClick={()=>onNavigate("organigrama")}><UsersRound size={16}/> Entrar como Team Leader</button>
+          <Button onClick={()=>onNavigate("decisiones")}><Workflow size={16}/> Explorar red causal avanzada <ArrowRight size={15}/></Button>
+          <Button variant="secondary" onClick={()=>onNavigate("organigrama")}><UsersRound size={16}/> Entrar como Team Leader</Button>
         </div>
       </div>
       <div className={styles.miniMap} aria-label="Resumen de servicios conectados">
@@ -138,9 +138,9 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
       <div className={styles.detail}>
         <span className={styles.kicker}><BadgeCheck size={15}/> EXPLORADOR DE SOLUCIONES</span>
         <h3>{current.title}</h3><p>{current.benefit}</p><span className={styles.audience}><Target size={15}/> {current.audience}</span>
-        <button type="button" className={styles.primary} onClick={()=>onNavigate(current.dest)}>
+        <Button onClick={()=>onNavigate(current.dest)}>
           Explorar experiencia relacionada <ArrowRight size={15}/>
-        </button>
+        </Button>
       </div>
       <div className={styles.moduleList}><h4>Capacidades que mostramos</h4>{current.modules.map(item=><div key={item.name} className={styles.moduleRow}>
         <CheckCircle2 size={17}/><span><strong>{item.name}</strong><small>{item.detail}</small></span></div>)}</div>
@@ -161,8 +161,8 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
       <div className={styles.activeStep}><div><span className={styles.kicker}><ClipboardList size={15}/> {currentStep.solution}</span>
         <h4>{currentStep.title}</h4><p>{currentStep.detail}</p></div>
         <div className={styles.stepActions}>
-          <button type="button" className={styles.secondary} onClick={()=>onNavigate(currentStep.dest)}>Abrir módulo simulado <ArrowRight size={15}/></button>
-          <button type="button" className={styles.primary} onClick={()=>setStage(prev=>(prev+1)%currentJourney.steps.length)}>Siguiente etapa <ArrowRight size={15}/></button>
+          <Button variant="secondary" onClick={()=>onNavigate(currentStep.dest)}>Abrir módulo simulado <ArrowRight size={15}/></Button>
+          <Button onClick={()=>setStage(prev=>(prev+1)%currentJourney.steps.length)}>Siguiente etapa <ArrowRight size={15}/></Button>
         </div></div>
     </div>
 

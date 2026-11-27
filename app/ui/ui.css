@@ -354,5 +354,5 @@ html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
 .gui-radio-group--scale .gui-radio[data-focus-visible]:not(#\#) { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
 
 /* Buttons never spill out of a narrow card: long labels wrap inside, the 44 px minimum stays. */
-.gui-btn:not(#\#) { max-width: 100%; }
+.gui-btn:not(#\#) { max-width: 100%; min-width: fit-content; }
 .gui-btn:not(#\#):not(.gui-btn--icon) { white-space: normal; height: auto; padding-block: 10px; line-height: 1.2; text-align: center; }

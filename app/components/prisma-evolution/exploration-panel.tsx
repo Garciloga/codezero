@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import styles from './season-player.module.css';
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 
 type Choice={id:string;label:string};
 type Exploration={chapterKey:string;asRole:string;node:{node:string;title:string;finished:boolean;choices:Choice[]};
@@ -39,7 +39,7 @@ export default function ExplorationPanel({attemptId,role,chapters}:{attemptId:st
   <p className={styles.meta}>Rejuega un capítulo terminado con tu mismo historial y otra perspectiva. No se guarda ni cambia tu intento.</p>
   <Select label="Capítulo" className={styles.field} value={chapterKey} onChange={e=>{setChapterKey(e);setResult(null);setCommands([]);}} options={[...chapters.map((c) => ({ id: String(c.key), label: String(c.title) }))]} />
   <Select label="Perspectiva" className={styles.field} value={asRole} onChange={e=>{setAsRole(e);setResult(null);setCommands([]);}} options={[...others.map((r) => ({ id: String(r), label: String(ROLE_LABEL[r]) }))]} />
-  {!result&&<button className={styles.primary} disabled={busy||!chapterKey} onClick={()=>run([])}>Explorar</button>}
+  {!result&&<Button disabled={busy||!chapterKey} onClick={()=>run([])}>Explorar</Button>}
   {result&&<div aria-live="polite">
    <p className={styles.meta}>Como {ROLE_LABEL[result.asRole]}</p>
    <h3 className={styles.title}>{result.node.title}</h3>
@@ -53,7 +53,7 @@ export default function ExplorationPanel({attemptId,role,chapters}:{attemptId:st
     <p className={styles.meta}>Tu ruta en exploración</p><ol className={styles.list}>{result.explored.map(x=><li key={x.node}>{x.label}</li>)}</ol>
     {result.metricDelta&&<ul className={styles.list}>{Object.entries(result.metricDelta).filter(([,v])=>v!==0).map(([k,v])=><li key={k}>{METRIC_LABEL[k]??k}: {v>0?'+':''}{v} frente a tu ruta</li>)}</ul>}
     {result.exclusiveChoices.length>0&&<p className={styles.meta}>Este puesto tenía {result.exclusiveChoices.reduce((n,x)=>n+x.choices.length,0)} opción(es) que tú no veías.</p>}
-    <button className={styles.primary} onClick={()=>{setResult(null);setCommands([]);}}>Explorar de nuevo</button>
+    <Button onClick={()=>{setResult(null);setCommands([]);}}>Explorar de nuevo</Button>
    </>}
   </div>}
   {error&&<p role="alert" className={styles.error}>{error}</p>}

@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
-import { TextArea, TextField } from "../../../ui";
+import { Button, TextArea, TextField } from "../../../ui";
 type Criterion={name:string;weight:number};
 type Invitation={id:string;candidate_code:string;status:string;expires_at:string;consent_expires_at:string|null};
 type Response={id:string;invite_id:string;answer:string;submitted_at:string};
@@ -75,8 +75,8 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
      <TextArea label="Escenario profesional / caso de uso (80–6000 caracteres)" className={styles.fullLabel} name="prompt" maxLength={6000} minLength={80} placeholder="Describe una situación realista del puesto, el objetivo, sus limitaciones y las decisiones que debe explicar la persona candidata." defaultValue={data.exercise?.prompt??''} isRequired rows={7} />
      <TextArea label="Rúbrica: competencia | peso (2–10 criterios, pesos enteros suman 100)" className={styles.fullLabel} name="rubric" defaultValue={data.exercise?.rubric?.map(c=>c.name+' | '+c.weight).join('\n')||
        'Competencias técnicas | 40\nToma de decisiones | 35\nAnálisis de resultados | 25'} isRequired rows={5} />
-     <div><button className={styles.secondary} disabled={busy||data.invites.some(i=>i.status==='accepted'||i.status==='revoked')}>
-      {data.exercise?'Guardar ajustes de rúbrica':'Publicar ejercicio'}</button></div>
+     <div><Button variant="secondary" type="submit" disabled={busy||data.invites.some(i=>i.status==='accepted'||i.status==='revoked')}>
+      {data.exercise?'Guardar ajustes de rúbrica':'Publicar ejercicio'}</Button></div>
     </form>
    </details>
    {data.exercise&&<details className={styles.details} open={data.invites.length===0}>
@@ -85,7 +85,7 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
     <form className={styles.fields} onSubmit={invite}>
      <TextField label="Clave interna de candidato" name="candidateCode" maxLength={80} minLength={2} placeholder="Candidato A" isRequired />
      <TextField label="Correo del candidato" name="candidateEmail" placeholder="persona@ejemplo.com" isRequired type="email" />
-     <div><button className={styles.secondary} disabled={busy||data.invites.length>=data.limit}>Generar invitación privada</button></div>
+     <div><Button variant="secondary" type="submit" disabled={busy||data.invites.length>=data.limit}>Generar invitación privada</Button></div>
     </form>
     {link&&<p><strong>Enlace privado (guárdalo ahora):</strong> <code style={{overflowWrap:'anywhere'}}>{link}</code></p>}
     {data.invites.length>0&&<ul>{data.invites.map(i=><li key={i.id}>
@@ -115,7 +115,7 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
          <TextArea label="Evidencia verificable" name={'evidence-'+index} maxLength={1500} minLength={20} placeholder="Razona la puntuación citando la respuesta o una observación profesional." isRequired rows={2} />
         </div>
        </div>)}
-       <div><button className={styles.primary} type="submit" disabled={busy}>Guardar evaluación y calcular promedio</button></div>
+       <div><Button type="submit" disabled={busy}>Guardar evaluación y calcular promedio</Button></div>
       </form>}
      </article>;
     })}

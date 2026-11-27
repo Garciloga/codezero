@@ -42,7 +42,7 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
   <TextArea label="Objetivos de la conversación" name="agenda" maxLength={2000} minLength={10} isRequired rows={3} />
   <TextField label="Enlace de videollamada (opcional)" name="meeting_url" maxLength={3000} placeholder="https://meet.google.com/... o enlace de Teams / Zoom" inputMode="url" />
   <p className={styles.muted}>Compatible con Google Meet, Microsoft Teams, Zoom, Webex, Jitsi y otros enlaces HTTPS públicos. No genera ni reserva videollamadas automáticamente.</p>
-  <button className={styles.primary}>Enviar invitación para confirmar</button>
+  <Button type="submit">Enviar invitación para confirmar</Button>
  </form>}</section>
  <section className={styles.panel}><h2>Mis conversaciones</h2>
  {(history.data??[]).length?<ul className={styles.focus}>{((history.data??[]) as Meeting[]).map(m=><li key={m.id}>
@@ -51,13 +51,13 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
   <p>{m.agenda}</p>{m.agreements&&<p><strong>Acuerdos:</strong> {m.agreements}</p>}
   {m.meeting_url&&<p><a href={m.meeting_url} target="_blank" rel="noopener noreferrer nofollow">Entrar a {meetingProviderLabel(m.meeting_url)}</a></p>}
   {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>
-   {field(m)}<TextField label="Enlace de la reunión (Google Meet, Teams, Zoom u otro HTTPS)" name="meeting_url" maxLength={3000} placeholder="https://..." defaultValue={m.meeting_url} /><button className={styles.primary} name="action" value="set_link">Guardar o actualizar enlace</button>
+   {field(m)}<TextField label="Enlace de la reunión (Google Meet, Teams, Zoom u otro HTTPS)" name="meeting_url" maxLength={3000} placeholder="https://..." defaultValue={m.meeting_url} /><Button type="submit" name="action" value="set_link">Guardar o actualizar enlace</Button>
   </form>}
-  {m.status==='proposed'&&m.created_by!==me&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className={styles.primary} name="action" value="accept">Confirmar reunión</button></form>}
+  {m.status==='proposed'&&m.created_by!==me&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<Button type="submit" name="action" value="accept">Confirmar reunión</Button></form>}
   {m.status==='accepted'&&m.manager_id===me&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>{field(m)}
    <TextArea label="Acuerdos y responsables" name="agreements" maxLength={4000} minLength={10} defaultValue={m.agreements} isRequired rows={3} />
-   <button className={styles.primary} name="action" value="set_agreements">Proponer o actualizar acuerdos</button></form>}
-  {m.status==='accepted'&&m.employee_id===me&&m.agreements.trim().length>=10&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className={styles.primary} name="action" value="complete">Validar acuerdos y cerrar</button></form>}
+   <Button type="submit" name="action" value="set_agreements">Proponer o actualizar acuerdos</Button></form>}
+  {m.status==='accepted'&&m.employee_id===me&&m.agreements.trim().length>=10&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<Button type="submit" name="action" value="complete">Validar acuerdos y cerrar</Button></form>}
   {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<Button variant="secondary" type="submit" name="action" value="cancel">Cancelar</Button></form>}
  </li>)}</ul>:<p className={styles.muted}>No tienes reuniones registradas todavía.</p>}
  </section>

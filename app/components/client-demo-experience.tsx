@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import styles from "./client-demo-experience.module.css";
 import ClientDemoEnterprise from "./client-demo-enterprise";
-import { Select, Slider } from "../ui";
+import { Button, Select, Slider } from "../ui";
 
 type Plan = "Free" | "Starter" | "Pro";
 type Section = "liderazgo" | "inicio" | "planes" | "empresa" | "empleados" | "prisma" | "analiticas";
@@ -108,7 +108,7 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
           <div className={styles.hero}>
             <div><span className={styles.eyebrow}>TU EXPERIENCIA PROFESIONAL</span><h2>Aprende a decidir. Comprende las consecuencias.</h2>
               <p>Explora situaciones del trabajo real mediante simulaciones y desarrolla habilidades medibles.</p>
-              <button className={styles.primary} type="button" onClick={()=>setSection("prisma")}>Explorar Prisma <ArrowRight size={16}/></button>
+              <Button onClick={()=>setSection("prisma")}>Explorar Prisma <ArrowRight size={16}/></Button>
             </div><div className={styles.heroGlyph}><Workflow size={76}/></div>
           </div>
           <div className={styles.statGrid}>
@@ -119,10 +119,10 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
           <div className={styles.twoCol}>
             <div className={styles.panel}><div className={styles.panelHead}><GraduationCap size={21}/><h3>Tu siguiente paso</h3></div>
               <p>Continúa tu ruta de Customer Success y descubre nuevas consecuencias en Prisma.</p>
-              <button type="button" className={styles.secondary} onClick={()=>setSection("prisma")}>Continuar aprendizaje</button></div>
+              <Button variant="secondary" onClick={()=>setSection("prisma")}>Continuar aprendizaje</Button></div>
             <div className={styles.panel}><div className={styles.panelHead}><Lightbulb size={21}/><h3>Haz crecer tu cuenta</h3></div>
               <p>{business?"Gestiona empleados, licencias y el progreso de tu equipo.":"¿Quieres más experiencias o empezar a formar un equipo?"}</p>
-              <button type="button" className={styles.secondary} onClick={()=>setSection(business?"empleados":"planes")}>{business?"Administrar equipo":"Conocer opciones"} <ArrowRight size={15}/></button></div>
+              <Button variant="secondary" onClick={()=>setSection(business?"empleados":"planes")}>{business?"Administrar equipo":"Conocer opciones"} <ArrowRight size={15}/></Button></div>
           </div>
         </>}
 
@@ -137,7 +137,7 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
           </div>
           <div className={styles.panel}><div className={styles.panelHead}><Building2 size={21}/><h3>¿Y si mañana quieres formar un equipo?</h3></div>
             <p>Tu cuenta individual puede convertirse en el punto de partida de una organización. Revisa cómo se vería el proceso de licencias y empleados.</p>
-            <button type="button" className={styles.secondary} onClick={()=>setSection("empresa")}>Ver opción empresarial <ArrowRight size={16}/></button></div>
+            <Button variant="secondary" onClick={()=>setSection("empresa")}>Ver opción empresarial <ArrowRight size={16}/></Button></div>
         </>}
 
         {section==="empresa" && <>
@@ -145,14 +145,14 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
           <div className={styles.hero}>
             <div><span className={styles.eyebrow}>CRECIMIENTO EMPRESARIAL</span><h2>{business?"Horizonte · Equipo de práctica":"De profesional a líder de equipo"}</h2>
               <p>{business?"Administras licencias, invitaciones y habilidades con permisos definidos.":"Conserva tu perfil, aprendizaje y progreso al simular la incorporación de empleados."}</p>
-              {!business&&<button className={styles.primary} type="button" onClick={startBusiness}>Simular conversión a empresa <ArrowRight size={16}/></button>}
+              {!business&&<Button onClick={startBusiness}>Simular conversión a empresa <ArrowRight size={16}/></Button>}
             </div><div className={styles.heroGlyph}><Building2 size={76}/></div>
           </div>
           <div className={styles.twoCol}>
             <div className={styles.panel}><h3>Licencias para tu equipo</h3>
               <Slider id="demo-seats" label="Usuarios totales (incluida tu cuenta)" minValue={5} maxValue={30} value={seats} onChange={setSeats} />
               <p>Capacidad inicial: 5 usuarios. El importe se revisaría en Stripe antes de un pago real.</p>
-              <button type="button" className={styles.secondary} disabled={!business} onClick={()=>setSection("empleados")}>Administrar empleados</button>
+              <Button variant="secondary" disabled={!business} onClick={()=>setSection("empleados")}>Administrar empleados</Button>
             </div>
             <div className={styles.panel}><h3>Control de la organización</h3>
               <ul className={styles.checklist}><li><CheckCircle2 size={17}/>Roles y jerarquías</li><li><CheckCircle2 size={17}/>Progreso individual y por equipo</li><li><CheckCircle2 size={17}/>Permisos de visibilidad</li><li><CheckCircle2 size={17}/>Licencias con cupo controlado</li></ul>
@@ -163,10 +163,10 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
         {section==="empleados" && <>
           <div className={styles.intro}><div><span className={styles.eyebrow}>GESTIÓN DE TALENTO</span><h1>Personas y equipos</h1><p>Invita colaboradores ficticios, sin enviar correos.</p></div><span className={styles.planTag}>{business?employees.length+1+" de "+seats+" licencias en uso":"Activa una empresa"}</span></div>
           {!business?<div className={styles.panel}><h3>Primero configura tu empresa</h3><p>Esta sección estará disponible cuando simules la contratación de licencias para tu equipo.</p>
-            <button type="button" className={styles.primary} onClick={()=>setSection("empresa")}>Ir a Mi empresa <ArrowRight size={16}/></button></div>:<>
+            <Button onClick={()=>setSection("empresa")}>Ir a Mi empresa <ArrowRight size={16}/></Button></div>:<>
           <div className={styles.panel}><div className={styles.panelHead}><UserRoundPlus size={21}/><h3>Simular invitación</h3></div>
             <div className={styles.inviteRow}><Select label="Colaborador ficticio" value={candidate} onChange={e=>setCandidate(e as Candidate)} options={[...candidates.map((person) => ({ id: String(person), label: String(person) }))]} />
-              <button type="button" className={styles.primary} onClick={addEmployee} disabled={employees.includes(candidate)||employees.length>=seats-1}>Agregar en demo</button></div>
+              <Button onClick={addEmployee} disabled={employees.includes(candidate)||employees.length>=seats-1}>Agregar en demo</Button></div>
             <small>Sin creación de cuentas, invitaciones reales ni acceso a datos de otras empresas.</small>
           </div>
           <div className={styles.panel}><h3>Miembros de Horizonte</h3>

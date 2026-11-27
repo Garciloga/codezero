@@ -111,9 +111,9 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
     <Select label="Perspectiva narrativa" className={styles.field} value={role} onChange={e=>setRole(e)} options={[...PERSPECTIVES.map((row) => ({ id: String(row.value), label: String(row.label) }))]} />
     <Select label="Experiencia simulada" className={styles.field} value={experience} onChange={e=>setExperience(e)} options={[...LEVELS.map((row) => ({ id: String(row.value), label: String(row.label) }))]} />
     <Checkbox className={styles.field} isSelected={consent} onChange={e=>setConsent(e)}>Permitir comparar únicamente mis propios intentos.</Checkbox>
-    <button className={styles.primary} type="button" disabled={busy||!position} onClick={start}>
+    <Button disabled={busy||!position} onClick={start}>
       {busy?'Guardando…':'Iniciar recorrido en QA'}
-    </button>
+    </Button>
     {error&&<p role="alert" className={styles.error}>{error}</p>}
   </section>;
 
@@ -142,9 +142,9 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
         </div>
         <TextArea label="Justifica tu decisión (mínimo 10 caracteres)" className={styles.field} maxLength={4000} value={reason} onChange={e=>setReason(e)} rows={3} />
         <Slider className={styles.field} label="Confianza" value={confidence} onChange={setConfidence} formatValue={v=>`${v} %`} />
-        <button type="button" className={styles.primary} disabled={busy||!selected||reason.trim().length<10} onClick={decide}>
+        <Button disabled={busy||!selected||reason.trim().length<10} onClick={decide}>
           {busy?'Registrando…':'Confirmar decisión'}
-        </button>
+        </Button>
       </>}
       {error&&<p role="alert" className={styles.error}>{error}</p>}
     </section>

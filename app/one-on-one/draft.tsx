@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import type {SuiteLocale} from '../../lib/growth-suite/catalog';
 import styles from '../suite-desarrollo/suite.module.css';
+import { Button } from "../ui";
 const words={
  es:{goal:'Objetivo para conversar',learned:'Qué observé y qué evidencia tengo',support:'Qué apoyo necesito',agreement:'Próximo acuerdo propuesto',copy:'Copiar agenda a mi dispositivo',copied:'Agenda copiada',failed:'No se pudo copiar. Selecciona el texto manualmente.',privacy:'Borrador local: no se guarda ni envía a tu líder. Compártelo solo cuando tú lo decidas.',prompt:'Escribe para preparar la conversación (sin datos confidenciales)',script:['Objetivo','Evidencia disponible','Apoyo solicitado','Acuerdo propuesto']},
  en:{goal:'Discussion goal',learned:'What I observed and which evidence supports it',support:'Support I need',agreement:'Proposed next agreement',copy:'Copy agenda',copied:'Agenda copied',failed:'Unable to copy. Select the text manually.',privacy:'Local draft: not saved or sent to your manager. Share only when you choose.',prompt:'Prepare the discussion (no confidential information)',script:['Goal','Available evidence','Support requested','Proposed agreement']},
@@ -13,7 +14,7 @@ export default function OneOnOneDraft({locale}:{locale:SuiteLocale}){
  const compiled=fields.map((v,i)=>t.script[i]+': '+(v.trim()||'—')).join('\n\n');
  return <section className={styles.panel} aria-label={t.prompt}><p className={styles.muted}>{t.privacy}</p><form onSubmit={e=>e.preventDefault()} className={styles.form}>
   {[t.goal,t.learned,t.support,t.agreement].map((label,i)=><label key={i}>{label}<textarea value={fields[i]} onChange={e=>{const next=[...fields];next[i]=e.target.value.slice(0,700);setFields(next);setFeedback(null);}} rows={3} maxLength={700} placeholder={t.prompt}/></label>)}
-  <button type="button" className={styles.primary} onClick={async()=>{try{await navigator.clipboard.writeText(compiled);setFeedback('copied');}catch{setFeedback('failed');}}}>{t.copy}</button>
+  <Button onClick={async()=>{try{await navigator.clipboard.writeText(compiled);setFeedback('copied');}catch{setFeedback('failed');}}}>{t.copy}</Button>
   {feedback&&<p role="status">{feedback==='copied'?t.copied:t.failed}</p>}
  </form></section>;
 }
