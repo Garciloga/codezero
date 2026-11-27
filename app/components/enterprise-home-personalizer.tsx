@@ -2,6 +2,7 @@
 import {useEffect,useState,type ReactNode} from "react";
 import FirstVisitGuide from "./first-visit-guide";
 import {useLanguage} from "./localization/provider";
+import { Button } from "../ui";
 
 type Audience="manager"|"company";
 type Item="heatmap"|"coaching"|"roleProgress"|"quickLinks"|"impact"|"compact";
@@ -59,7 +60,7 @@ export default function EnterpriseHomePersonalizer({
               <span>{w[field]}</span>
             </label>)}
           </fieldset>
-          <button type="button" onClick={()=>save({...DEFAULT})}>{w.reset}</button>
+          <Button variant="secondary" onClick={()=>save({...DEFAULT})}>{w.reset}</Button>
           <p>{w.note}</p>
         </div>
       </details>

@@ -1,6 +1,7 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
 import {openVault,sealVault,vaultKey} from '../../../../lib/eco/offline-vault';
+import { Button } from "../../../ui";
 
 type Pkg={id:string;title:string;summary:string;content:{body?:string;high_integrity?:boolean};expires_at:string};
 type Op={op_id:string;item_id:string;status:'completed';score:null;answers:Record<string,never>;recorded_at:string};
@@ -38,10 +39,10 @@ export default function OfflinePanel({org}:{org:string}){
  const now=Date.now(),valid=state.packages.filter(p=>Date.parse(p.expires_at)>now);
  return <div className="eco-offline-panel">
   <p role="status" aria-live="polite"><span className="pill" data-online={online}>{online?'En línea':'Sin conexión'}</span> {valid.length} en este dispositivo · {state.queue.length} avances en cola{state.synced_at?` · última sincronización ${new Date(state.synced_at).toLocaleString()}`:''}</p>
-  <button className="btn" type="button" onClick={sync} disabled={!online}>Sincronizar y descargar</button>
+  <Button onClick={sync} disabled={!online}>Sincronizar y descargar</Button>
   {msg&&<p className="muted">{msg}</p>}
   {valid.length>0&&<ul className="eco-list">{valid.map(p=><li key={p.id}><button type="button" className="linkish" aria-expanded={open===p.id} onClick={()=>setOpen(open===p.id?null:p.id)}>{p.title}</button>
    {open===p.id&&<div className="eco-body"><p>{p.summary}</p><p style={{whiteSpace:'pre-wrap'}}>{p.content?.body}</p>
-    {p.content?.high_integrity?<p role="note">Contenido de alta integridad: se acredita solo en línea.</p>:<button className="btn secondary" type="button" onClick={()=>complete(p.id)} disabled={state.queue.some(q=>q.item_id===p.id)}>Marcar como completado</button>}</div>}</li>)}</ul>}
+    {p.content?.high_integrity?<p role="note">Contenido de alta integridad: se acredita solo en línea.</p>:<Button variant="secondary" onClick={()=>complete(p.id)} disabled={state.queue.some(q=>q.item_id===p.id)}>Marcar como completado</Button>}</div>}</li>)}</ul>}
  </div>;
 }

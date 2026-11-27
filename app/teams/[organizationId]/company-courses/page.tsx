@@ -7,6 +7,7 @@ import {validateCompanyContent} from '../../../../lib/company-course-content';
 import LocalizedContent from '../../../components/localization/server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
+import { Button, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Cursos de la empresa | Garciloga',robots:{index:false,follow:false}};
 const MANAGERS=['owner','admin','manager','supervisor'];
@@ -37,9 +38,9 @@ export default async function CompanyCourses({params,searchParams}:{params:Promi
    <p>El curso nace como borrador. Antes de publicarse debe revisarlo otra persona con rol de administrador empresarial.</p>
    <form method="post" action="/api/teams/company-courses">
     <input type="hidden" name="action" value="create"/><input type="hidden" name="organization_id" value={org}/>
-    <label>Título<input name="title" required minLength={3} maxLength={120} placeholder="Atención al cliente · Nuestro proceso"/></label>
-    <label>Descripción<textarea name="summary" required minLength={20} maxLength={1200} rows={3} placeholder="Qué aprenderá el equipo y cómo aplicarlo en su trabajo."/></label>
-    <button className="btn">Crear borrador</button>
+    <TextField label="Título" name="title" maxLength={120} minLength={3} placeholder="Atención al cliente · Nuestro proceso" isRequired />
+    <TextArea label="Descripción" name="summary" maxLength={1200} minLength={20} placeholder="Qué aprenderá el equipo y cómo aplicarlo en su trabajo." isRequired rows={3} />
+    <Button type="submit">Crear borrador</Button>
    </form>
   </section>}
   <section className="card"><h2>{isManager?'Cursos y revisiones':'Mis cursos asignados'}</h2>

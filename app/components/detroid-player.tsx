@@ -11,6 +11,7 @@ import DetroidSubmission from './detroid-submission';
 import DetroidAttempts from './detroid-attempts';
 import {ArrowRight, Building2, Info, Play} from 'lucide-react';
 import './detroid-player.css';
+import { Button } from "../ui";
 
 export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=false,chapter=1}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy;experienceEnabled?:boolean;chapter?:number}){
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
@@ -64,8 +65,8 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
   <DetroidAttempts currentId={attempt?.id??null} locale={locale} copy={t.attempts} onAccessLost={loseAccess}/>
   <p role="status" aria-live="polite">{busy?t.saving:confirmed?t.saved:''}</p>
   {message&&<p role="alert">{message}</p>}
-  {pending&&!busy&&<button type="button" onClick={()=>void run(pending)}>{t.retry}</button>}
-  {needsReload&&attempt&&!busy&&<button type="button" onClick={()=>void run(null)}>{t.reload}</button>}
+  {pending&&!busy&&<Button variant="secondary" onClick={()=>void run(pending)}>{t.retry}</Button>}
+  {needsReload&&attempt&&!busy&&<Button variant="secondary" onClick={()=>void run(null)}>{t.reload}</Button>}
   {!attempt?<form className="detroid-start-form" onSubmit={start}><fieldset disabled={blocked}>
      <legend><span className="detroid-start-legend-icon"><Building2 size={24} aria-hidden="true"/></span><span>{t.start}</span></legend>
      <p className="detroid-start-description">{({es:'Define el nombre de tu empresa simulada y prepárate para el reto.',en:'Name your simulated company and get ready for the challenge.',pt:'Defina o nome da sua empresa simulada e prepare-se para o desafio.',fr:'Nommez votre entreprise simulée et préparez-vous au défi.'})[locale]}</p>
@@ -77,14 +78,14 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
    {experienceEnabled&&<p><a href={'/detroid/experiencia?attempt='+encodeURIComponent(attempt.id)}>Prisma · {({es:'Ver mi experiencia',en:'View my experience',pt:'Ver minha experiência',fr:'Voir mon expérience'})[locale]}</a></p>}
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
-   <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company,...(chapter===1?{}:{chapter})});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
+   <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company,...(chapter===1?{}:{chapter})});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><Button variant="secondary" type="submit">{t.rename}</Button></fieldset></form></details>
    {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p><DetroidSubmission key={attempt.id} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/><DetroidAnalysis key={attempt.id+':'+attempt.revision} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
     <legend tabIndex={-1}>{t.decision}</legend><p>{attempt.nodes.find(node=>node.id===attempt.current)?.title}</p>
     {attempt.choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={prefix+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
     <label htmlFor={prefix+'-reason'}>{t.reason}</label><textarea id={prefix+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} required minLength={10} maxLength={4000}/>
     <label htmlFor={prefix+'-confidence'}>{t.confidence}</label><input id={prefix+'-confidence'} type="number" min={0} max={100} step={1} required value={confidence} onChange={event=>setConfidence(event.target.value)}/>
     <label htmlFor={prefix+'-assistance'}>{t.assistance}</label><select id={prefix+'-assistance'} value={assistance} onChange={event=>setAssistance(event.target.value as 'independent'|'guided')}><option value="independent">{t.independent}</option><option value="guided">{t.guided}</option></select>
-    <button type="submit">{t.save}</button>
+    <Button variant="secondary" type="submit">{t.save}</Button>
    </fieldset></form>}
   </>}
  </section>;

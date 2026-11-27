@@ -4,6 +4,7 @@ import {opsTranslator} from '../../../../lib/business-operations/i18n';
 import {deadlineState,articleFreshness} from '../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Empty,Hidden,base,s,fmtDate} from './ui';
 import {markNotificationRead,scanAlerts} from './actions';
+import { Button } from "../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const LINK:Record<string,string>={handoff:'handoff',task:'processes',article:'knowledge',onboarding:'onboarding',onboarding_task:'onboarding'};
@@ -47,7 +48,7 @@ export default async function OpsHome({params,searchParams}:Props){
      <li><Link href={back+'/coverage'}>Coverage</Link> <span className={s.muted}>— continuidad operativa</span></li>
      {c.lead&&<li><Link href={back+'/pulse'}>Team Pulse</Link> <span className={s.muted}>— carga operativa del equipo</span></li>}
     </ul>
-    {c.lead&&<form action={scanAlerts} style={{marginTop:14}}><Hidden org={org} back={back}/><button className={s.btn}>{t('common.scan')}</button></form>}
+    {c.lead&&<form action={scanAlerts} style={{marginTop:14}}><Hidden org={org} back={back}/><Button type="submit">{t('common.scan')}</Button></form>}
    </Card>
   </div>
  </Shell>;

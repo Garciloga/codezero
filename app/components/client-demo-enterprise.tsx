@@ -13,6 +13,7 @@ import {
   Network, RotateCcw, ShieldCheck, Sparkles, Target, UsersRound,
 } from "lucide-react";
 import styles from "./client-demo-enterprise.module.css";
+import { Button } from "../ui";
 
 type Perspective = "leader" | "employee" | "admin";
 type Section = "soluciones" | "red-causal" | "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte" | "misiones" | "suite";
@@ -151,7 +152,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
         <input id="enterprise-month" aria-label="Mes de evolución" type="range" min={0} max={DEMO_MONTHS-1} value={month} onChange={event => setMonth(Number(event.target.value))}/></div>
       <button className={styles.guideButton} type="button" onClick={guideNext}><Sparkles size={16}/>{step === null ? "Iniciar recorrido" : "Siguiente parada"}</button>
     </div>
-    {step !== null && <div className={styles.tour} role="status"><strong>Paso {step + 1} / {tour.length}</strong><span>{tour[step].label}</span><button type="button" onClick={() => setStep(null)}>Salir del recorrido</button></div>}
+    {step !== null && <div className={styles.tour} role="status"><strong>Paso {step + 1} / {tour.length}</strong><span>{tour[step].label}</span><Button variant="secondary" onClick={() => setStep(null)}>Salir del recorrido</Button></div>}
 
     <div className={styles.statGrid}>
       <div className={styles.stat}><span>Personas visibles</span><strong>{visiblePeople.length}</strong><small>{areas} área{areas === 1 ? "" : "s"} · alcance simulado</small></div>
@@ -244,7 +245,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
         <div className={styles.card}><h3>Mapa de calor por persona</h3>
           <div className={styles.heatScroll}><table className={styles.heatTable}>
             <thead><tr><th scope="col">Colaborador</th>{competencies.map(name => <th scope="col" key={name}>{name}</th>)}</tr></thead>
-            <tbody>{visiblePeople.map(person => <tr key={person.id}><th scope="row"><button type="button" onClick={() => { setSelectedId(person.id); setSection("equipo"); }}>{person.name}</button></th>
+            <tbody>{visiblePeople.map(person => <tr key={person.id}><th scope="row"><Button variant="secondary" onClick={() => { setSelectedId(person.id); setSection("equipo"); }}>{person.name}</Button></th>
               {competencies.map((name, index) => { const value = skillAt(person,index,month); return <td key={name}>
                 <span className={styles.heatCell} style={{backgroundColor: value >= 80 ? "#217e65" : value >= 65 ? "#b28231" : "#a64d36"}} aria-label={name + ": " + value + " por ciento"}>{value}</span>
               </td>; })}</tr>)}</tbody>
@@ -307,7 +308,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
             .sort((a,b)=>mean(competencies.map((_,i)=>skillAt(b,i,month)))-mean(competencies.map((_,i)=>skillAt(a,i,month))))
             .slice(0,3).map(person=><li key={person.id}>
             <span className={styles.initials}>{initials(person.name)}</span><span><strong>{person.name}</strong><small>{person.position} · {mean(competencies.map((_,i)=>skillAt(person,i,month)))}% práctica ficticia</small></span>
-            <button type="button" aria-label={"Examinar "+person.name} onClick={()=>{setSelectedId(person.id);setSection("equipo");}}><ChevronRight size={16}/></button>
+            <Button variant="secondary" aria-label={"Examinar "+person.name} onClick={()=>{setSelectedId(person.id);setSection("equipo");}}><ChevronRight size={16}/></Button>
           </li>)}</ul>
           <p className={styles.footnote}>La lista es una muestra ordenada por ejercicios sintéticos; no equivale a idoneidad, recomendación laboral ni decisión de selección.</p>
         </div>

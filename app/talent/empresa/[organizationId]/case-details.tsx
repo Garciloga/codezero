@@ -1,5 +1,6 @@
 'use client';
 import {useCallback,useState,type FormEvent} from 'react';
+import { Button, Select, TextArea } from "../../../ui";
 type Shortlist={linkId:string;name:string;skills:string[]};
 type Offer={id:string;link_id:string;job_title:string;salary_cents:number;currency:string;salary_period:string;proposed_start_date:string|null;guarantee_days:number;terms:string;status:string;candidate_decision:'pending'|'accepted'|'declined'};
 type Hire={id:string;linkId:string|null;startDate:string;guaranteeEndAt:string|null;status:string;hiredAt:string};
@@ -40,9 +41,9 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
  const name=(id:string|null)=>id?shortlist.find(x=>x.linkId===id)?.name??'Candidato privado':'Candidato privado';
  const payment=(cents:number,code:string)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:code}).format(Number(cents)/100);
  return <section style={{marginTop:18,padding:16,border:'1px solid #a3b8ae',borderRadius:16,display:'grid',gap:12}}>
-  <button type="button" className="btn secondary" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open)void load();}}>
+  <Button variant="secondary" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open)void load();}}>
     {open?'Ocultar seguimiento':'Ver decisiones, ofertas, contratación y garantías'}
-  </button>
+  </Button>
   {open&&<>
    <h3>Seguimiento empresarial del headhunting</h3>
    <p>Garciloga coordina personalmente la evaluación y presentación. Puedes solicitar entrevistas, informar tu decisión y autorizar ofertas, sin acceder a la información privada de contacto.</p>
@@ -65,15 +66,9 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
       void post({action:'feedback',linkId:c.linkId,decision:String(f.get('decision')),note:String(f.get('note'))});
      }} style={{padding:14,border:'1px solid #b4c8bf',borderRadius:12,display:'grid',gap:10}}>
       <strong>{c.name}</strong>
-      <label>Tu respuesta<select name="decision">
-       <option value="interview">Solicitar entrevista con Garciloga</option>
-       <option value="advance">Solicitar siguiente filtro</option>
-       <option value="request_details">Solicitar más información</option>
-       <option value="select">Seleccionar como finalista</option>
-       <option value="decline">Descartar para este proceso</option>
-      </select></label>
-      <label>Justificación y observaciones<textarea name="note" minLength={8} maxLength={1500} rows={3} required placeholder="Qué necesitas confirmar o qué factores observaste"/></label>
-      <button className="btn secondary" type="submit" disabled={busy}>Enviar decisión a Garciloga</button>
+      <Select label="Tu respuesta" name="decision" options={[{ id: "interview", label: "Solicitar entrevista con Garciloga" }, { id: "advance", label: "Solicitar siguiente filtro" }, { id: "request_details", label: "Solicitar más información" }, { id: "select", label: "Seleccionar como finalista" }, { id: "decline", label: "Descartar para este proceso" }]} />
+      <TextArea label="Justificación y observaciones" name="note" maxLength={1500} minLength={8} placeholder="Qué necesitas confirmar o qué factores observaste" isRequired rows={3} />
+      <Button variant="secondary" type="submit" disabled={busy}>Enviar decisión a Garciloga</Button>
      </form>)}
     </section>}
     {data.feedback.length>0&&<section>
@@ -89,14 +84,14 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
       <p>Condiciones: {x.terms}</p><p>Estado: <strong>{x.status}</strong></p>
        {['authorized','hired'].includes(x.status)&&<p>Respuesta privada del candidato: <strong>{x.candidate_decision==='accepted'?'Aceptó':x.candidate_decision==='declined'?'Rechazó':'Pendiente'}</strong></p>}
       {x.status==='presented'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-       <button className="btn" type="button" disabled={busy} onClick={()=>void post({action:'authorize_offer',offerId:x.id,confirmed:true})}>
-        Autorizar expresamente la oferta</button>
+       <Button disabled={busy} onClick={()=>void post({action:'authorize_offer',offerId:x.id,confirmed:true})}>
+        Autorizar expresamente la oferta</Button>
        <form style={{display:'grid',gap:8,minWidth:'min(100%,240px)'}} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
         event.preventDefault();const form=new FormData(event.currentTarget);
         void post({action:'decline_offer',offerId:x.id,confirmed:true,reason:String(form.get('reason')??'').trim()});
        }}>
-        <label>Motivo de rechazo o punto a renegociar<textarea name="reason" required minLength={8} maxLength={2000} rows={2}/></label>
-        <button className="btn secondary" disabled={busy} type="submit">Rechazar con motivo</button>
+        <TextArea label="Motivo de rechazo o punto a renegociar" name="reason" maxLength={2000} minLength={8} isRequired rows={2} />
+        <Button variant="secondary" type="submit" disabled={busy}>Rechazar con motivo</Button>
        </form>
       </div>}
       {x.status==='authorized'&&<p>Autorización recibida. Garciloga confirmará personalmente la contratación cuando se cierre el acuerdo.</p>}
@@ -118,14 +113,14 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
        void post({action:'accept_agreement',agreementId:a.id,termsSha:a.terms_sha,confirmed:f.get('confirmed')==='on'});
       }}>
        <label><input name="confirmed" type="checkbox" required/> He leído y acepto expresamente estos términos en representación de mi empresa.</label>
-       <button className="btn" disabled={busy}>Aceptar condiciones de servicio</button>
+       <Button type="submit" disabled={busy}>Aceptar condiciones de servicio</Button>
       </form>}
       {index===0&&a.status==='proposed'&&<form style={{display:'grid',gap:10}} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
        event.preventDefault();const f=new FormData(event.currentTarget);
        void post({action:'decline_agreement',agreementId:a.id,termsSha:a.terms_sha,confirmed:true,note:String(f.get('note'))});
       }}>
-       <label>Motivo para renegociar o rechazar<textarea name="note" minLength={8} maxLength={2000} required rows={3}/></label>
-       <button className="btn secondary" disabled={busy}>Rechazar y solicitar nueva versión</button>
+       <TextArea label="Motivo para renegociar o rechazar" name="note" maxLength={2000} minLength={8} isRequired rows={3} />
+       <Button variant="secondary" type="submit" disabled={busy}>Rechazar y solicitar nueva versión</Button>
       </form>}
      </article>)}
     </section>}
@@ -157,8 +152,8 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
       <form onSubmit={(event:FormEvent<HTMLFormElement>)=>{
        event.preventDefault();const f=new FormData(event.currentTarget);void post({action:'posthire_feedback',hireId:h.id,note:String(f.get('note'))});
       }} style={{display:'grid',gap:8}}>
-       <label>Retroalimentación de incorporación<textarea name="note" required rows={2} minLength={8} maxLength={2000} placeholder="Seguimiento de onboarding y primeros resultados"/></label>
-       <button className="btn secondary" disabled={busy}>Enviar seguimiento a Garciloga</button>
+       <TextArea label="Retroalimentación de incorporación" name="note" maxLength={2000} minLength={8} placeholder="Seguimiento de onboarding y primeros resultados" isRequired rows={2} />
+       <Button variant="secondary" type="submit" disabled={busy}>Enviar seguimiento a Garciloga</Button>
       </form>
       {h.guaranteeEndAt&&h.guaranteeEndAt>=new Date().toISOString().slice(0,10)&&
        ['onboarding','active','exited'].includes(h.status)&&
@@ -166,9 +161,8 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
         event.preventDefault();const f=new FormData(event.currentTarget);
         void post({action:'replacement',hireId:h.id,note:String(f.get('reason'))});
        }} style={{display:'grid',gap:8}}>
-        <label>Solicitud de reemplazo dentro de la garantía<textarea name="reason" required rows={3} minLength={8} maxLength={2000}
-         placeholder="Razón específica y antecedentes que Garciloga debe revisar"/></label>
-        <button className="btn secondary" disabled={busy}>Solicitar evaluación de reemplazo</button>
+        <TextArea label="Solicitud de reemplazo dentro de la garantía" name="reason" maxLength={2000} minLength={8} placeholder="Razón específica y antecedentes que Garciloga debe revisar" isRequired rows={3} />
+        <Button variant="secondary" type="submit" disabled={busy}>Solicitar evaluación de reemplazo</Button>
        </form>}
       {data.followups.filter(x=>x.hireId===h.id).map(x=><p key={x.id}>
        <strong>{x.kind}</strong> · {x.summary} <small>{new Date(x.createdAt).toLocaleDateString('es-MX')}</small>

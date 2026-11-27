@@ -7,6 +7,7 @@ import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Shell,Card,Empty,Hidden,Pill,base,s,fmtDate} from '../../ui';
 import {Comments,Audit,UploadForm,fileHref} from '../../blocks';
 import {handoffTransition,addHandoffItem,toggleHandoffItem,removeHandoffItem} from '../../actions';
+import { TextField } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const KIND:Record<string,string>={history:'Historial relevante',commitment:'Compromisos pendientes',checklist:'Checklist de transferencia',file:'Archivos autorizados'};
@@ -44,8 +45,8 @@ export default async function HandoffDetail({params,searchParams}:Props){
       </div></li>)}</ul>:<Empty t={t}/>}
      {editable&&kind!=='file'&&<form className={s.form} action={addHandoffItem} style={{marginTop:10}}>
       <Hidden org={org} back={back} extra={{handoff_id:id,kind}}/>
-      <label>Elemento<input name="label" required maxLength={300}/></label>
-      <label>Detalle<input name="detail" maxLength={2000}/></label>
+      <TextField label="Elemento" name="label" maxLength={300} isRequired />
+      <TextField label="Detalle" name="detail" maxLength={2000} />
       {kind==='commitment'&&<label>{t('common.due')}<input type="date" name="due_at"/></label>}
       <div><button className={`${s.btn} ${s.ghost}`}>Agregar</button></div>
      </form>}

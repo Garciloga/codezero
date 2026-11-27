@@ -5,6 +5,7 @@ import {EMAIL_NOTICE_TYPES} from '../../../../lib/notification-email-policy.mjs'
 import {NOTICE_TYPES} from '../../../../lib/notification-types';
 import {diagnoseNotificationEmailJob,summarizeNotificationEmailHealth} from '../../../../lib/notification-email-health.mjs';
 import '../../../design-system/app-components.css';
+import { Button, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 type PageProps={params:Promise<{organizationId:string}>,searchParams:Promise<{result?:string}>};
 export default async function NotificationOrganizationPage({params,searchParams}:PageProps){
@@ -56,7 +57,7 @@ export default async function NotificationOrganizationPage({params,searchParams}
      <input name="action" type="hidden" value="remove"/>
      <input name="category" type="hidden" value={t.category}/>
      <input name="locale" type="hidden" value={t.locale}/>
-     <button className="btn secondary" type="submit">Eliminar plantilla</button>
+     <Button variant="secondary" type="submit">Eliminar plantilla</Button>
     </form>
    </li>)}</ul>:<p className="gds-empty-inline">No hay personalizaciones. Se usan las plantillas generales seguras.</p>}
   </section>
@@ -67,9 +68,9 @@ export default async function NotificationOrganizationPage({params,searchParams}
     <input type="hidden" name="action" value="save"/>
     <label>Evento <select name="category" required>{EMAIL_NOTICE_TYPES.map(key=><option key={key} value={key}>{NOTICE_TYPES[key as keyof typeof NOTICE_TYPES]}</option>)}</select></label>
     <label>Idioma <select name="locale" defaultValue="es">{['es','en','pt','fr'].map(lang=><option key={lang} value={lang}>{lang.toUpperCase()}</option>)}</select></label>
-    <label>Asunto <input name="subject" minLength={4} maxLength={120} required placeholder="Actualización del equipo"/></label>
-    <label>Mensaje <textarea name="body" rows={4} minLength={8} maxLength={600} required placeholder="Hay novedades disponibles en tu espacio de trabajo."/></label>
-    <button className="btn" type="submit">Guardar plantilla</button>
+    <TextField label="Asunto" name="subject" maxLength={120} minLength={4} placeholder="Actualización del equipo" isRequired />
+    <TextArea label="Mensaje" name="body" maxLength={600} minLength={8} placeholder="Hay novedades disponibles en tu espacio de trabajo." isRequired rows={4} />
+    <Button type="submit">Guardar plantilla</Button>
    </form>
   </aside>
   </div>

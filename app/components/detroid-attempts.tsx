@@ -6,6 +6,7 @@ import type {PersonalAttempts} from '../../lib/detroid/attempt-list';
 import {DetroidRequestError,readAttempts,type FlowProblem} from '../../lib/detroid/client';
 import DetroidAttemptRecords from './detroid-attempt-records';
 import {History, ArrowRight, Info} from 'lucide-react';
+import { Button } from "../ui";
 
 export default function DetroidAttempts({currentId,locale,copy:t,onAccessLost}:{currentId:string|null;locale:Locale;copy:AttemptsCopy;onAccessLost:()=>void}){
  const [page,setPage]=useState<PersonalAttempts|null>(null),[before,setBefore]=useState<string|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null);
@@ -30,7 +31,7 @@ export default function DetroidAttempts({currentId,locale,copy:t,onAccessLost}:{
   </button>
   <details className="detroid-attempts-notice"><summary><Info size={16} aria-hidden="true"/>{t.title}</summary><p>{t.notice}</p></details>
   {busy&&<p role="status" aria-live="polite">{t.loading}</p>}
-  {problem&&<><p role="alert">{t.failed}</p><button type="button" disabled={busy} onClick={()=>void run(before)}>{t.retry}</button></>}
-  {page&&<><DetroidAttemptRecords attempts={page.attempts} currentId={currentId} locale={locale} copy={t}/>{page.nextCursor&&<button type="button" disabled={busy} onClick={()=>void run(page.nextCursor)}>{t.older}</button>}</>}
+  {problem&&<><p role="alert">{t.failed}</p><Button variant="secondary" disabled={busy} onClick={()=>void run(before)}>{t.retry}</Button></>}
+  {page&&<><DetroidAttemptRecords attempts={page.attempts} currentId={currentId} locale={locale} copy={t}/>{page.nextCursor&&<Button variant="secondary" disabled={busy} onClick={()=>void run(page.nextCursor)}>{t.older}</Button>}</>}
  </section>;
 }

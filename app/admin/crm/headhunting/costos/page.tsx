@@ -10,6 +10,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import './costos.css';
+import { Button, DatePicker, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Costos y margen por encargo',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -65,11 +66,11 @@ export default async function CaseCostAccounting({searchParams}:{searchParams:Pr
     <form action="/api/admin/crm/headhunting/costs" method="post">
      <input type="hidden" name="action" value="add"/><input type="hidden" name="requestId" value={caseId}/>
      <label>Tipo de costo<select name="kind" required>{Object.entries(kinds).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-     <label>Descripción<input name="description" required minLength={8} maxLength={350} placeholder="Ej. 2 entrevistas de filtro realizadas"/></label>
+     <TextField label="Descripción" name="description" maxLength={350} minLength={8} placeholder="Ej. 2 entrevistas de filtro realizadas" isRequired />
      <label>Importe neto en {currency}<input name="amount" type="number" min="0.01" max="999999999" step="0.01" required/></label>
      <input type="hidden" name="currency" value={currency}/>
-     <label>Fecha del costo<input name="incurredOn" type="date" required defaultValue={new Date().toISOString().slice(0,10)}/></label>
-     <button type="submit">Registrar costo</button>
+     <DatePicker label="Fecha del costo" name="incurredOn" defaultValue={new Date().toISOString().slice(0,10)} mark="required" />
+     <Button variant="secondary" type="submit">Registrar costo</Button>
     </form>
    </section>
    <section className="crm-card hh-cost-ledger"><h2>Libro privado del encargo</h2>

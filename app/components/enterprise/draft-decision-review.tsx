@@ -1,4 +1,5 @@
 import {draftExpandedCurriculum} from "../../../lib/draft-expanded-curriculum";
+import { Button, Checkbox, TextArea } from "../../ui";
 type Decision={
  course_key:string;
  id:string;level_number:number;unit_number:number;phase_number:number;
@@ -24,9 +25,9 @@ export default function DraftDecisionReview({decisions}:{decisions:Decision[]}){
     {(["accuracy","analysis","decisions","privacy","evidence"] as const).map((k)=>
      <label key={k}>{({accuracy:"Precisión",analysis:"Análisis",decisions:"Decisiones",privacy:"Privacidad",evidence:"Evidencia"} as Record<string,string>)[k]} (0–4)
      <input name={"score_"+k} type="number" min="0" max="4" step="1" defaultValue="3" required/></label>)}
-    <label>Observaciones y justificación<textarea name="feedback" minLength={40} maxLength={3000} required rows={4}/></label>
-    <label><input type="checkbox" name="critical_error"/> Error crítico sin resolver</label>
-    <button className="btn">Registrar revisión humana</button>
+    <TextArea label="Observaciones y justificación" name="feedback" maxLength={3000} minLength={40} isRequired rows={4} />
+    <Checkbox name="critical_error">Error crítico sin resolver</Checkbox>
+    <Button type="submit">Registrar revisión humana</Button>
     <p>La aprobación depende de cinco puntuaciones, cero errores críticos y un umbral progresivo. No es un acto automático de evaluación laboral.</p>
    </form>
  </article>})}

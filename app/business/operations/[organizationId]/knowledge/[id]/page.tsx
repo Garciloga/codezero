@@ -7,6 +7,7 @@ import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Shell,Card,Hidden,Pill,Empty,base,s,fmtDate} from '../../ui';
 import {Comments,Audit} from '../../blocks';
 import {updateArticle,articleTransition} from '../../actions';
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function ArticlePage({params,searchParams}:Props){
@@ -40,17 +41,17 @@ export default async function ArticlePage({params,searchParams}:Props){
     </Card>
     {canEdit&&<Card title="Editar (genera nueva versión)" id="edit">
      <form className={s.form} action={updateArticle}><Hidden org={org} back={back} extra={{id}}/>
-      <label>Título<input name="title" defaultValue={a.title} required minLength={3} maxLength={200}/></label>
-      <label>Tipo<select name="kind" defaultValue={a.kind}><option value="procedure">Procedimiento operativo</option><option value="article">Artículo</option><option value="guide">Guía por puesto</option></select></label>
-      <label>Departamento<input name="department" defaultValue={a.department??''} maxLength={80}/></label>
-      <label>Clave de puesto<input name="position_key" defaultValue={a.position_key??''} pattern="[a-z0-9_-]{2,64}"/></label>
-      <label>Contenido<textarea name="body" defaultValue={a.body} maxLength={60000} style={{minHeight:220}}/></label>
-      <label>Fecha de revisión<input type="date" name="review_due_at" defaultValue={a.review_due_at??''}/></label>
-      <label>Visibilidad<select name="visibility" defaultValue={a.visibility} disabled={!c.lead}><option value="organization">Toda la organización</option><option value="leads">Sólo líderes</option></select></label>
+      <TextField label="Título" name="title" maxLength={200} minLength={3} defaultValue={a.title} isRequired />
+      <Select label="Tipo" name="kind" defaultValue={a.kind} options={[{ id: "procedure", label: "Procedimiento operativo" }, { id: "article", label: "Artículo" }, { id: "guide", label: "Guía por puesto" }]} />
+      <TextField label="Departamento" name="department" maxLength={80} defaultValue={a.department??''} />
+      <TextField label="Clave de puesto" name="position_key" defaultValue={a.position_key??''} />
+      <TextArea label="Contenido" name="body" maxLength={60000} defaultValue={a.body} />
+      <DatePicker label="Fecha de revisión" name="review_due_at" defaultValue={a.review_due_at??''} />
+      <Select label="Visibilidad" name="visibility" defaultValue={a.visibility} isDisabled={!c.lead} options={[{ id: "organization", label: "Toda la organización" }, { id: "leads", label: "Sólo líderes" }]} />
       {!c.lead&&<input type="hidden" name="visibility" value={a.visibility}/>}
       <label>Documentos relacionados<select name="related_article_ids" multiple defaultValue={a.related_article_ids} size={5}>{(others.data??[]).map(o=><option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
       <label>Procesos vinculados (plantillas)<select name="workflow_template_ids" multiple defaultValue={a.workflow_template_ids} size={4}>{(tpls.data??[]).map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
-      <button className={s.btn}>{t('common.save')}</button></form>
+      <Button type="submit">{t('common.save')}</Button></form>
     </Card>}
    </div>
    <div style={{display:'grid',gap:16,alignContent:'start'}}>

@@ -6,6 +6,7 @@ import { createServerSupabase } from "../../../lib/supabase-server";
 import {positionItem} from "../../../lib/position-curriculum";
 import {validLocale} from "../../../lib/localization/shared";
 import {previewFeedbackPrefill} from "../../../lib/preview-feedback";
+import { Button } from "../../ui";
 
 type PageProps = { searchParams: Promise<{ submitted?: string; item?: string; lang?: string; module?: string; context?: string }> };
 
@@ -53,7 +54,7 @@ export default async function SuggestionsPage({ searchParams }: PageProps) {
           </select>
           <label htmlFor="suggestion-detail"><b>Detalle</b></label>
           <textarea id="suggestion-detail" name="detail" defaultValue={translation?"Idioma: "+translation.locale+"\nLección: "+translation.lesson.key+"\nTítulo: "+translation.lesson.title[translation.locale]+"\nTexto incorrecto y propuesta de corrección:\n":preview?.detail??""} rows={7} minLength={10} maxLength={5000} required style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
-          <button className="btn" type="submit">Enviar sugerencia</button>
+          <Button type="submit">Enviar sugerencia</Button>
         </form>
       </section>
 

@@ -5,6 +5,7 @@ import {translatedMetadata} from '../../lib/localization/metadata';
 import {createAdminSupabase} from '../../lib/admin';
 import {workspaceUser} from '../../lib/workspace-server';
 import {exerciseOpen,participationEvidence,workshopsEnabled,type WorkshopResource} from '../../lib/workshops';
+import { Button, TextArea } from "../ui";
 export const dynamic='force-dynamic';
 export async function generateMetadata(){return translatedMetadata({title:'Talleres guiados',robots:{index:false,follow:false}});}
 const ERRORS:Record<string,string>={NOT_OPEN:'Este taller no admite inscripciones.',ALREADY_STARTED:'El taller ya empezó.',FULL:'El taller no tiene lugares disponibles.',NOT_REGISTERED:'Primero inscríbete en el taller.',OUTSIDE_WINDOW:'El ejercicio se entrega desde el inicio del taller hasta 7 días después.',INVALID_RESPONSE:'Escribe una respuesta de 20 a 6000 caracteres.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
@@ -42,8 +43,8 @@ export default async function Workshops({searchParams}:{searchParams:Promise<{er
      <button className={active?'btn secondary':'btn'} name="action" value={active?'cancel':'register'}>{active?'Cancelar inscripción':'Inscribirme'}</button></form>}
     {active&&<><h3>Ejercicio</h3><p>{w.exercise}</p>
      {exerciseOpen(w.starts_at,now)?<form method="post" action="/api/workshops"><input type="hidden" name="workshop_id" value={w.id}/><input type="hidden" name="action" value="submit"/>
-      <label>Tu respuesta<textarea name="response" rows={6} minLength={20} maxLength={6000} required defaultValue={p?.exercise_response??''}/></label>
-      <button className="btn">{p?.exercise_submitted_at?'Actualizar entrega':'Entregar ejercicio'}</button></form>
+      <TextArea label="Tu respuesta" name="response" maxLength={6000} minLength={20} defaultValue={p?.exercise_response??''} isRequired rows={6} />
+      <Button type="submit">{p?.exercise_submitted_at?'Actualizar entrega':'Entregar ejercicio'}</Button></form>
       :<p className="muted">{started?'El plazo de entrega terminó.':'Podrás entregarlo cuando empiece el taller y hasta 7 días después.'}</p>}</>}
    </section>;})}
   <p><Link className="btn secondary" href="/inicio">Volver a Mi Garciloga</Link></p>

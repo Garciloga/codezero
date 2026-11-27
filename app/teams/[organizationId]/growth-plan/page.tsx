@@ -10,6 +10,7 @@ import {localeContext} from '../../../../lib/localization/server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
+import { Button } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'GrowthPlan · Planes propuestos | Garciloga',robots:{index:false,follow:false}};
@@ -73,7 +74,7 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
      </fieldset>
      <label>{t.due}<input type="date" name="due" required min={new Date(Date.now()+2*86400000).toISOString().slice(0,10)} defaultValue={due}/></label>
      <label style={{display:'flex',gap:10,alignItems:'start'}}><input type="checkbox" name="confirm_assign" value="yes" required/><span>{({es:'Confirmo que al proponer estos objetivos también se asignarán las prácticas seleccionadas. La persona podrá aceptar o comentar el plan después.',en:'I confirm that submitting will also assign the listed practice activities. The learner may accept or comment on the plan afterward.',pt:'Confirmo que enviar esta proposta também atribui as práticas. A pessoa poderá aceitar ou comentar depois.',fr:'Je confirme que cette proposition attribuera aussi les exercices. La personne pourra ensuite accepter ou commenter le plan.'} as const)[locale]}</span></label>
-     <button className="btn">{t.submit}</button>
+     <Button type="submit">{t.submit}</Button>
     </form>}
   </section>}
   {target&&growthAdvancedEnabled()&&modifiable.length>0&&options.length>0&&<section className="card">
@@ -90,7 +91,7 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
       <input type="checkbox" name="goal" value={o.key}/><span>{o.name} · {o.baseline}/4 → {o.target}/4</span>
     </label>)}</fieldset>
     <label>{t.due}<input type="date" name="due" required min={new Date(Date.now()+2*86400000).toISOString().slice(0,10)} defaultValue={due}/></label>
-    <button className="btn">{revisionsCopy.send}</button>
+    <Button type="submit">{revisionsCopy.send}</Button>
    </form>
   </section>}
   {target&&growthAdvancedEnabled()&&<section className="card">

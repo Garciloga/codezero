@@ -2,6 +2,7 @@
 import LocalizedContent from '../../components/localization/client';
 import {useLanguage} from '../../components/localization/provider';
 import {useCallback,useEffect,useState,useRef} from 'react';
+import { Button, Checkbox } from "../../ui";
 type Quote={
  fromPlan:'starter';toPlan:'pro';currency:'mxn'|'usd';
  amountDueCents:number;totalCents:number;creditCents:number;additionalChargeCents:number;
@@ -58,7 +59,7 @@ export default function UpgradeQuoteClient(){
    <p>Tu periodo actual finaliza el <strong>{new Date(quote.billingPeriodEnd).toLocaleDateString(locale==='es'?'es-MX':locale,{day:'numeric',month:'long',year:'numeric'})}</strong>.</p>
    <p className="muted">Importes calculados por Stripe. La vista previa no cobra ni cambia tu plan. En caso de variación se solicitará una nueva cotización.</p>
    {quote.mayConfirm?<div style={{display:'grid',gap:10}}>
-    <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Autorizo expresamente el cargo proporcional del cambio Starter → Pro y la renovación mensual al precio normal.</label>
+    <Checkbox isSelected={confirmed} onChange={e=>setConfirmed(e)}>Autorizo expresamente el cargo proporcional del cambio Starter → Pro y la renovación mensual al precio normal.</Checkbox>
     <button type="button" className="btn" disabled={!confirmed||submitting||loading} onClick={async()=>{
      setSubmitting(true);setError('');
      try{
@@ -76,6 +77,6 @@ export default function UpgradeQuoteClient(){
     }}>{submitting?'Verificando cobro…':'Confirmar cambio y cargo proporcional'}</button>
    </div>:<p role="status">Este entorno solo permite consultar el cálculo.</p>}
   </div>}
-  <button type="button" className="btn secondary" onClick={()=>void load()} disabled={loading}>Actualizar cotización</button>
+  <Button variant="secondary" onClick={()=>void load()} disabled={loading}>Actualizar cotización</Button>
  </section></LocalizedContent>;
 }

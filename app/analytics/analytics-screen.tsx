@@ -21,6 +21,7 @@ import OrbitHeatmap from '../components/orbit-heatmap';
 import LocalizedContent from '../components/localization/server';
 import EvidencePanel from '../inicio/evidence-panel';
 import styles from '../components/orbit-surface.module.css';
+import { Select } from "../ui";
 
 export type AnalyticsQuery=Record<string,string|string[]|undefined>;
 /** All scopes are resolved server-side. Platform ownership does not grant tenant analytics. */
@@ -76,7 +77,7 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
   </form>
   <form className={styles.filters} method="get" aria-label="Filtros del alcance actual">
    {company&&<input type="hidden" name="empresa" value={company}/>}
-   <label>Periodo<select name="periodo" defaultValue={period}><option value="all">Historial personal / 30 días BI</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select></label>
+   <Select label="Periodo" name="periodo" defaultValue={period} options={[{ id: "all", label: "Historial personal / 30 días BI" }, { id: "30", label: "Últimos 30 días" }, { id: "90", label: "Últimos 90 días" }]} />
    {!org&&<label>Competencia<select name="competencia" defaultValue={competency}><option value="">Todas</option>{Object.entries(COMPETENCIES).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>}
    {!org&&<label>Mi equipo (solo mi información)<select name="equipo" defaultValue={team}><option value="">Todos mis equipos autorizados</option>{personal?.teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
    {!org&&<label>Puesto / programa asignado<select name="programa" defaultValue={program}><option value="">Mi programa asignado</option>{personal?.programs.map(key=><option key={key} value={key}>{positionProgram(key)?.title??key}</option>)}</select></label>}

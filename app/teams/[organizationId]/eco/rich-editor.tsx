@@ -1,6 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import RichBody from './rich-body';
+import { Button } from "../../../ui";
 
 const TOOLS:[string,string,string][]=[['Título','## ',''],['Negrita','**','**'],['Cursiva','_','_'],['Viñeta','- ',''],['Paso numerado','1. ',''],['Nota','> ',''],['Enlace','[','](https://)']];
 /** Editor visual ligero: barra de formato y vista previa con el mismo render seguro que verá el equipo. */
@@ -12,10 +13,10 @@ export default function RichEditor({name,defaultValue,label,org,assets}:{name:st
  return <div className="eco-editor">
   <span className="eco-editor-label" id={name+'-label'}>{label}</span>
   <div className="eco-row" role="toolbar" aria-label="Formato">
-   {TOOLS.map(([l,a,b])=><button key={l} type="button" className="btn secondary" onClick={()=>wrap(a,b)} disabled={preview}>{l}</button>)}
+   {TOOLS.map(([l,a,b])=><Button variant="secondary" key={l} onClick={()=>wrap(a,b)} disabled={preview}>{l}</Button>)}
    {assets.filter(x=>x.mime.startsWith('image/')).length>0&&<select aria-label="Insertar imagen" defaultValue="" disabled={preview} onChange={e=>{if(e.target.value){wrap(`\n![${assets.find(x=>x.id===e.target.value)?.name??''}](asset:${e.target.value})\n`,'');e.target.value='';}}}>
     <option value="">Insertar imagen…</option>{assets.filter(x=>x.mime.startsWith('image/')).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>}
-   <button type="button" className="btn" aria-pressed={preview} onClick={()=>setPreview(!preview)}>{preview?'Editar':'Vista previa'}</button>
+   <Button aria-pressed={preview} onClick={()=>setPreview(!preview)}>{preview?'Editar':'Vista previa'}</Button>
   </div>
   <textarea ref={ref} name={name} rows={12} maxLength={60000} value={value} onChange={e=>setValue(e.target.value)} aria-labelledby={name+'-label'} hidden={preview}/>
   {preview&&<div className="card eco-preview" aria-live="polite"><RichBody text={value} org={org}/></div>}

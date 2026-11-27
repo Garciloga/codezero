@@ -15,6 +15,7 @@ import {roleTrainingEnabled} from '../../lib/role-training-policy';
 import AdminUserList from '../components/admin-user-list';
 import OwnerUserCreate from '../components/owner-user-create';
 import vision from './vision3-admin.module.css';
+import { Button } from "../ui";
 
 type PageProps = {
   searchParams: Promise<{ updated?: string; reviewed?: string; ticket?: string; support?: string }>;
@@ -248,7 +249,7 @@ export default async function Admin({ searchParams }: PageProps) {
                   Usuario {supportTicket.user_id} · {supportTicket.category} · {supportModuleLabel(supportTicket.affected_module)} · {supportTicket.priority} · {supportTicket.status}
                 </p>
                 <p style={{ whiteSpace: "pre-wrap" }}>{supportTicket.description}</p>
-                {supportTicket.evidence_path && <p><a href={"/api/support/tickets/"+supportTicket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta (acceso restringido)</a></p>}{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><button className="btn secondary">Ver como usuario</button></form>}
+                {supportTicket.evidence_path && <p><a href={"/api/support/tickets/"+supportTicket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta (acceso restringido)</a></p>}{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><Button variant="secondary" type="submit">Ver como usuario</Button></form>}
                 <form action="/api/admin/support/tickets/update" method="post" style={{ display:"grid", gap:10, maxWidth:760 }}>
                   <input type="hidden" name="ticket_id" value={supportTicket.id} />
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
@@ -267,7 +268,7 @@ export default async function Admin({ searchParams }: PageProps) {
                     </select>
                   </div>
                   <textarea name="reply" rows={4} maxLength={8000} placeholder="Respuesta opcional para el usuario" style={{padding:10,borderRadius:10,border:"1px solid #d8dee8"}} />
-                  <button className="btn secondary" type="submit">Guardar / responder</button>
+                  <Button variant="secondary" type="submit">Guardar / responder</Button>
                 </form>
               </div>
             ))}
@@ -333,7 +334,7 @@ export default async function Admin({ searchParams }: PageProps) {
                     placeholder="Feedback para el alumno"
                     style={{ padding: 10, borderRadius: 10, border: "1px solid #d8dee8", font: "inherit" }}
                   />
-                  <button className="btn secondary" type="submit">Guardar revisión</button>
+                  <Button variant="secondary" type="submit">Guardar revisión</Button>
                 </form>
               </div>
             ))}

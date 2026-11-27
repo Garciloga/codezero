@@ -6,6 +6,7 @@ import {supportSession} from '../../../../lib/support-session';
 import {loadLeadInbox} from '../../../../lib/crm-leads-server';
 import {channelLabel,contactMethod,productLabel} from '../../../../lib/crm-leads';
 import '../crm-premium.css';
+import { Button } from "../../../ui";
 
 export const dynamic='force-dynamic';
 const FILTERS={pendientes:'pending',leidas:'read',todas:'all',archivadas:'archived'} as const;
@@ -23,7 +24,7 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
   </header>
   <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':f==='archivadas'?`Archivadas (${archived})`:'Todas'}</Link>)}</nav>
   <div className="crm-links" aria-label="Descargar solicitudes"><a href={"/api/admin/crm/leads/export?filtro="+key}>Descargar esta vista (CSV)</a><a href="/api/admin/crm/leads/export?filtro=everything">Descargar todas, incluso archivadas (CSV)</a></div>
-  {key==="pendientes"&&pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar pendientes visibles como leídas</button></form>}
+  {key==="pendientes"&&pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><Button variant="secondary" type="submit">Marcar pendientes visibles como leídas</Button></form>}
   {truncated&&<p role="status">Existe más información que el límite de lectura de esta vista. Usa la exportación de datos para verificar el conjunto completo.</p>}
   {filteredTotal>items.length&&<p>Mostrando {items.length} de {filteredTotal} solicitudes de este filtro. Puedes descargarlas todas en CSV.</p>}
   {items.length===0?<p role="status">No hay solicitudes en esta vista.</p>:<ul className="crm-list" aria-label="Solicitudes">{items.map(r=>
@@ -39,9 +40,9 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
      <dt>Origen</dt><dd>{channelLabel(r.channel)}{r.origin?` (${r.origin})`:''}</dd>
     </dl>
     <form method="post" action="/api/admin/crm/leads"><input type="hidden" name="id" value={r.id}/><input type="hidden" name="filtro" value={key}/>
-     <button type="submit" name="action" value="open">Abrir expediente</button>
-     {!r.read&&!r.archived&&<button type="submit" name="action" value="read">Marcar como leída</button>}
-     <button type="submit" name="action" value={r.archived?'restore':'archive'}>{r.archived?'Restaurar solicitud':'Archivar solicitud'}</button>
+     <Button variant="secondary" type="submit" name="action" value="open">Abrir expediente</Button>
+     {!r.read&&!r.archived&&<Button variant="secondary" type="submit" name="action" value="read">Marcar como leída</Button>}
+     <Button variant="secondary" type="submit" name="action" value={r.archived?'restore':'archive'}>{r.archived?'Restaurar solicitud':'Archivar solicitud'}</Button>
     </form>
    </li>)}</ul>}
  </main>;

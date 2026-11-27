@@ -2,6 +2,7 @@ import {addComment} from './actions';
 import {s,Hidden,Empty,fmtDate} from './ui';
 import {nameOf,type OpsContext,type Member,type ResourceType} from '../../../../lib/business-operations/server';
 import type {T} from '../../../../lib/business-operations/i18n';
+import { Button } from "../../../ui";
 
 export function fileHref(org:string,path:string,name:string){return `/api/business/operations/${org}/files?path=${encodeURIComponent(path)}&name=${encodeURIComponent(name)}`;}
 
@@ -24,7 +25,7 @@ export async function Comments({c,type,id,members,back,t}:{c:OpsContext;type:Res
   <form className={s.form} action={addComment} style={{marginTop:12}}>
    <Hidden org={org} back={back} extra={{resource_type:type,resource_id:id}}/>
    <label>{t('common.comments')}<textarea name="body" required maxLength={4000}/></label>
-   <div><button className={s.btn}>{t('common.save')}</button></div>
+   <div><Button type="submit">{t('common.save')}</Button></div>
   </form>
   <details style={{marginTop:12}}><summary>{t('common.attach')}</summary>
    <UploadForm org={org} back={back} target="comment" resourceType={type} resourceId={id} t={t} labelField={t('common.comments')}/>

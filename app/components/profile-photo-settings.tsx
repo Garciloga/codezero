@@ -2,6 +2,7 @@
 import LocalizedContent from "./localization/client";
 import {useRef,useState} from "react";
 import ProfileAvatar,{PHOTO_EVENT} from "./profile-avatar";
+import { Button } from "../ui";
 export default function ProfilePhotoSettings({name,initialVersion,userId}:{name:string;initialVersion?:string|null;userId:string}) {
   const [version,setVersion]=useState(initialVersion);
   const [saving,setSaving]=useState(false);
@@ -27,8 +28,8 @@ export default function ProfilePhotoSettings({name,initialVersion,userId}:{name:
     <p className="muted">JPG, PNG o WebP, hasta 2 MB. Puedes reemplazar o eliminar tu foto cuando quieras.</p>
     <label htmlFor="profile-photo">Seleccionar foto</label>
     <input ref={fileInput} id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving}/>
-    <div className="appearance-options" style={{marginTop:12}}><button type="button" className="btn secondary" disabled={saving} onClick={()=>save()}>Subir foto</button>
-    <button type="button" className="btn secondary" disabled={saving || !version} onClick={()=>save(true)}>Eliminar foto</button></div>
+    <div className="appearance-options" style={{marginTop:12}}><Button variant="secondary" disabled={saving} onClick={()=>save()}>Subir foto</Button>
+    <Button variant="secondary" disabled={saving || !version} onClick={()=>save(true)}>Eliminar foto</Button></div>
     <p role="status" aria-live="polite">{message}</p>
   </section></LocalizedContent>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import {useCallback,useEffect,useState} from "react";
+import { Button } from "../../ui";
 
 type Module="time_off"|"time_tracking";
 type Member={user_id:string;display_name:string;role:string};
@@ -89,10 +90,9 @@ export default function MemberModulePermissions({organizationId}:{organizationId
             <input type="checkbox" checked={access.canEdit} onChange={e=>change(member.user_id,module.key,"canEdit",e.target.checked)}/> Editar / operar
           </label>
           <div style={{marginTop:10}}>
-            <button className="btn secondary" type="button" disabled={!changed||busy!==null}
-              onClick={()=>void save(member.user_id,module.key)}>
+            <Button variant="secondary" disabled={!changed||busy!==null} onClick={()=>void save(member.user_id,module.key)}>
               {busy===id?"Guardando…":"Guardar permisos"}
-            </button>
+            </Button>
           </div>
         </div>;
       })}
