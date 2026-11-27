@@ -7,6 +7,7 @@ import {companyContext} from '../../../../lib/company-server';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {suiteModulesEnabled} from '../../../../lib/suite/modules-server';
 import { Button, Select } from "../../../ui";
+import '../company-console.css';
 export default async function CompanyModules({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string;reason?:string}>}){
  const {organizationId:org}=await params,ctx=await companyContext(org);if(!ctx)notFound();
  const internal=await isPlatformInternalOrganization(org);

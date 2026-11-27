@@ -15,6 +15,7 @@ import {LEGACY_CAPABILITY_RULES} from '../../../../lib/legacy-capability-preflig
 import {VERIFIED_CAPABILITY_RULES} from '../../../../lib/capability-decision.ts';
 import {TALENT_CAPABILITY_RULES,evaluateTalentPrerequisites,talentCapabilityHref} from '../../../../lib/talent-capability-preflight.ts';
 import {companyTalentPreflightContext} from '../../../../lib/talent-capability-preflight-server.ts';
+import '../company-console.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Catálogo de capacidades · Garciloga',robots:{index:false,follow:false}};
