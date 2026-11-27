@@ -1,0 +1,78 @@
+.team-project-workspace,
+.team-client-continuity {
+  --project-surface: var(--user-surface, var(--vivo-surface, #fff));
+  --project-line: var(--vivo-border, #d7dfd9);
+  --project-ink: var(--user-text, var(--vivo-text, #142b24));
+  --project-muted: var(--user-muted, var(--vivo-muted, #52645a));
+  --project-accent: var(--user-accent, var(--vivo-primary, #09634d));
+  gap: clamp(18px, 2.2vw, 28px);
+}
+.team-project-workspace .project-jumps { display: flex; flex-wrap: wrap; gap: 8px; }
+.team-project-workspace .project-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--project-line);
+  border-radius: 999px;
+  background: var(--project-surface);
+  color: var(--project-ink);
+  font-size: .88rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.team-project-workspace .project-jumps a:hover,
+.team-project-workspace .project-jumps a:focus-visible { border-color: var(--project-accent); background: var(--vivo-soft, var(--project-surface)); }
+.team-project-workspace .project-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.team-project-workspace .project-overview > div {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  min-height: 100px;
+  padding: 19px 22px;
+  border: 1px solid var(--project-line);
+  border-radius: 15px;
+  background: var(--project-surface);
+}
+.team-project-workspace .project-overview strong { color: var(--project-accent); font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.team-project-workspace .project-overview span { color: var(--project-muted); font-size: .88rem; line-height: 1.4; }
+.team-project-workspace :is(section,nav)[id] { scroll-margin-top: 96px; }
+.team-project-workspace :is(a,button,summary,input,select,textarea):focus-visible,
+.team-client-continuity :is(a,button,summary,input,select,textarea):focus-visible { outline: 2px solid var(--vivo-focus, var(--project-accent)); outline-offset: 3px; }
+.team-project-workspace :is(section,header) h2 { letter-spacing: -.025em; }
+.team-project-workspace details { border: 1px solid var(--project-line); border-radius: 11px; padding: 12px 14px; }
+.team-project-workspace details[open] { background: var(--vivo-soft, var(--project-surface)); }
+.team-project-workspace details summary { cursor: pointer; font-weight: 750; }
+.team-project-workspace .project-overview + [role="status"],
+.team-project-workspace .project-overview + [role="alert"] { margin: 0; }
+.team-client-continuity { display: grid; padding-block: clamp(18px, 3vw, 40px); color: var(--project-ink); }
+.team-client-continuity .continuity-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: clamp(21px, 2.8vw, 34px);
+  border: 1px solid var(--project-line);
+  border-radius: 18px;
+  background: var(--project-surface);
+}
+.team-client-continuity .continuity-intro p { margin: 0; color: var(--project-muted); line-height: 1.55; }
+.team-client-continuity .continuity-intro .gx-eyebrow { margin-bottom: 7px; color: var(--project-accent); }
+.team-client-continuity .continuity-intro a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 750; }
+.team-client-continuity > h1 { margin: 0; letter-spacing: -.04em; line-height: 1.08; }
+.team-client-continuity > .card,
+.team-client-continuity > details.card,
+.team-client-continuity > .grid .card { min-width: 0; padding: clamp(18px, 2.2vw, 28px); border: 1px solid var(--project-line); border-radius: 16px; background: var(--project-surface); }
+.team-client-continuity > .grid { gap: 12px; }
+.team-client-continuity .card h2 { margin-top: 0; letter-spacing: -.025em; }
+.team-client-continuity .card > article { padding: 15px 17px; margin-top: 14px; border: 1px solid var(--project-line); border-radius: 12px; background: var(--vivo-soft, var(--project-surface)); overflow-wrap: anywhere; }
+.team-client-continuity .card form { display: grid; gap: 12px; min-width: 0; }
+.team-client-continuity .card details { padding: 12px 14px; border: 1px solid var(--project-line); border-radius: 11px; }
+.team-client-continuity .card summary { cursor: pointer; font-weight: 750; }
+.team-client-continuity .card :is(input,select,textarea) { max-width: 100%; }
+@media (max-width: 640px) {
+  .team-project-workspace .project-jumps a { flex: 1 1 140px; justify-content: center; }
+  .team-client-continuity .continuity-intro { padding: 20px; }
+  .team-client-continuity .continuity-intro a { width: 100%; }
+}
