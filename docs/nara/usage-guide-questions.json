@@ -27,7 +27,8 @@
     },
     {
       "question": "¿Dónde reviso las marcas sin conexión de una persona dada de baja?",
-      "guide": "asistencia-del-equipo"
+      "guide": "asistencia-del-equipo",
+      "alsoAccept": ["modo-sin-conexion"]
     },
     {
       "question": "¿Cómo doy de baja a varias personas a la vez?",

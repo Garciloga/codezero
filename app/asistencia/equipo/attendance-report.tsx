@@ -6,6 +6,9 @@ import s from "../asistencia.module.css";
 const endpoint = "/api/v1/timecards/history/export";
 const formats = { csv: "CSV", xlsx: "Excel", pdf: "PDF" } as const;
 type Format = keyof typeof formats;
+// Full button labels written out, so the Nara usage guide can quote them word for word.
+const EXPORT_LABELS: Record<Format, string> = { csv: "Exportar CSV", xlsx: "Exportar Excel", pdf: "Exportar PDF" };
+const REQUEST_LABELS: Record<Format, string> = { csv: "Solicitar CSV", xlsx: "Solicitar Excel", pdf: "Solicitar PDF" };
 type Preview = {
   headers: string[];
   rows: (string | number | null)[][];
@@ -230,7 +233,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         {queueEnabled && <label><input type="checkbox" checked={queued} onChange={event => setQueued(event.currentTarget.checked)}/> Generar en cola</label>}
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>
         {(Object.keys(formats) as Format[]).map(format =>
-          <button className={s.btnGhost} name="format" key={format} value={format}>{queueEnabled && queued ? "Solicitar" : "Exportar"} {formats[format]}</button>)}
+          <button className={s.btnGhost} name="format" key={format} value={format}>{(queueEnabled && queued ? REQUEST_LABELS : EXPORT_LABELS)[format]}</button>)}
       </fieldset>
     </form>
     {pending && <p role="status">Consultando tarjetas de asistencia…</p>}

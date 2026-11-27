@@ -96,7 +96,7 @@ export const adminGuides:UsageGuide[]=[
   summary:'Revisa un archivo de hasta 5000 personas y guarda las filas válidas como pendientes para aprobar su envío después.',
   keywords:['alta masiva','importar invitaciones','plantilla de personal','lotes','errores por fila'],
   faqs:[
-   {q:'¿Cómo preparo un archivo de alta masiva?',a:'En tu organización abre «Alta masiva por Excel» y pulsa «Descargar plantilla». Llena la columna «correo» y, si aplica, nombre, rol, puesto, equipo y correo del jefe directo. Selecciona un archivo .xlsx o .csv.'},
+   {q:'¿Cómo importo invitaciones de personal por Excel o CSV?',a:'En tu organización abre «Alta masiva por Excel» y pulsa «Descargar plantilla». Llena la columna «correo» y, si aplica, nombre, rol, puesto, equipo y correo del jefe directo. Selecciona un archivo .xlsx o .csv.'},
    {q:'¿Cómo reviso el archivo antes de guardarlo?',a:'Pulsa «Revisar archivo». La pantalla muestra cuántas personas se pueden invitar, los asientos disponibles, errores por fila y las primeras 50 filas válidas. «Descargar errores en Excel» entrega el reporte completo de errores y duplicados.'},
    {q:'¿Cuántas personas puedo importar en un archivo?',a:'El archivo puede contener hasta 5000 personas y 6 MB. «Guardar filas válidas como pendientes» procesa lotes de hasta 500; la barra muestra cuántos lotes se guardaron.'},
    {q:'¿Qué hago si se interrumpe la importación?',a:'Con el mismo archivo aún seleccionado, vuelve a pulsar «Guardar filas válidas como pendientes». Los lotes ya confirmados se reconocen por su solicitud y no se duplican. Si el archivo o los registros cambiaron, usa «Revisar archivo» otra vez.'},
