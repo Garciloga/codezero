@@ -83,7 +83,7 @@ export default async function ChallengesPage({searchParams}:{searchParams:Promis
      <TextArea label={t.fBrief} name="brief" maxLength={2000} minLength={10} isRequired rows={3} />
      <TextArea label={t.fRequirements} name="requirements" maxLength={2000} rows={2} />
      <Select label={t.fActivity} name="activity" mark="required" options={[...ASSIGNABLE.map((a) => ({ id: String(a.key), label: String(a.title) }))]} />
-     <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><label key={k}><input type="checkbox" name="competencies" value={k}/>{names[k]}</label>)}</div></fieldset>
+     <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><Checkbox key={k} name="competencies" value={String(k)}>{names[k]}</Checkbox>)}</div></fieldset>
      <TextField label={t.fMax} name="max" defaultValue={String(10)} isRequired inputMode="numeric" />
      <Checkbox className={local.inline} name="team_mode">{t.fTeam}</Checkbox>
      <DatePicker label={t.fDue} name="due" />

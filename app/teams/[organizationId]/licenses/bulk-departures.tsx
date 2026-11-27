@@ -1,7 +1,7 @@
 'use client';
 import {useState,useRef,useEffect,useCallback} from 'react';
 import {useRouter} from 'next/navigation';
-import {Button,FileDrop} from '../../../ui';
+import { Button, FileDrop } from '../../../ui';
 
 type Person={user_id:string;display_name:string;role:string};
 type Row={target_id:string;successor_id:string|null;reason:string;expected_activated_at?:string|null};

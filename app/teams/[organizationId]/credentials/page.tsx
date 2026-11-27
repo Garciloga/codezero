@@ -8,7 +8,7 @@ import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import "../team-governance.css";
 import {STATUS_LABELS,awardStatus,currentAwards,daysLeft,summarize,type Award} from '../../../../lib/internal-credentials';
-import { Button, Select, TextArea, TextField } from "../../../ui";
+import { Button, Checkbox, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const MANAGERS=['owner','admin','manager','supervisor'];
 const ERRORS:Record<string,string>={INVALID_CREDENTIAL:'Revisa la credencial: nombre (3+), descripción (10+), vigencia de 1 a 60 meses y hasta 10 actividades.',DUPLICATE_NAME:'Ya existe una credencial con ese nombre.',
@@ -61,7 +61,7 @@ export default async function Credentials({params,searchParams}:{params:Promise<
   {owner&&<form id="nueva-credencial" className="card" method="post" action="/api/teams/credentials"><h2>Nueva credencial</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="define"/>
    <TextField label="Nombre" name="name" maxLength={120} minLength={3} isRequired /><TextArea label="Qué acredita" name="description" maxLength={1500} minLength={10} isRequired rows={3} />
    <TextField label="Vigencia en meses" name="validity_months" defaultValue={String(12)} isRequired inputMode="numeric" />
-   <details><summary>Actividades de renovación (opcional, hasta 10)</summary><div style={{maxHeight:260,overflowY:'auto'}}>{(catalog.data??[]).map(a=><label key={a.id} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="activity" value={a.id}/><span>{a.title}</span></label>)}</div></details>
+   <details><summary>Actividades de renovación (opcional, hasta 10)</summary><div style={{maxHeight:260,overflowY:'auto'}}>{(catalog.data??[]).map(a=><Checkbox key={a.id} name="activity" value={String(a.id)}><span>{a.title}</span></Checkbox>)}</div></details>
    <Button type="submit">Crear credencial</Button></form>}
   {(defs.data??[]).length>0&&<section id="catalogo" className="card"><h2>Credenciales definidas</h2><ul>{(defs.data??[]).map(d=><li key={d.id}><strong>{d.name}</strong> · {d.validity_months} meses{d.renewal_activity_ids.length?` · ${d.renewal_activity_ids.length} actividades de renovación`:''}<p className="muted">{d.description}</p></li>)}</ul></section>}</>}
   <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>

@@ -14,7 +14,7 @@ const shadow=load('paraphrase-shadow-v1.json');
 
 test('offline FAQ model uses exactly the public authored FAQ inventory',()=>{
  const faqCount=usageGuides.reduce((n,g)=>n+g.faqs.length,0);
- assert.equal(usageGuides.length,72); // rediseño móvil A: +1 «navegar-en-el-celular»; Enterprise 860: +«importar-invitaciones-masivas», +«bajas-masivas-de-licencias», +«rotacion-de-personal», +1 de recontratación (#852); +1 previa ya publicada (68 en #779)
+ assert.equal(usageGuides.length,73); // rediseño móvil A: +1 «navegar-en-el-celular»; Enterprise 860: +«importar-invitaciones-masivas», +«bajas-masivas-de-licencias», +«rotacion-de-personal», +1 de recontratación (#852), +«transferencias-de-personal» (#855); +1 previa ya publicada (68 en #779)
  assert.equal(faqCount,usageGuides.reduce((n,g)=>n+g.faqs.length,0));
  assert.equal(model.entryCount,faqCount);
  assert.equal(model.vocabulary.length,faqCount);
