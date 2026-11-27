@@ -246,6 +246,9 @@ html[data-appearance="dark"] {
 /* ---------- Checkbox, radio, switch, segmented ---------- */
 .gui-check, .gui-radio, .gui-switch { display: flex; align-items: center; gap: 12px; min-height: var(--gui-touch); font: 400 15px/1.35 var(--gui-font); color: var(--gui-ink); cursor: pointer; outline: none; }
 .gui-check[data-disabled], .gui-radio[data-disabled], .gui-switch[data-disabled] { opacity: .5; cursor: not-allowed; }
+/* Module sheets often style every <label> (grid, centered text): the choice anatomy always wins. */
+.gui-check:not(#\#), .gui-radio:not(#\#), .gui-switch:not(#\#) { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; width: auto; margin: 0; padding: 0; font-weight: 400; }
+.gui-check:not(#\#) > span:last-child, .gui-radio:not(#\#) > span:last-child { min-width: 0; }
 .gui-check-box { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border: 1.5px solid var(--gui-line-strong); border-radius: 6px; background: var(--gui-surface); color: var(--gui-on-primary); transition: background-color var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease); }
 .gui-check-box svg { width: 14px; height: 14px; opacity: 0; transform: scale(.6); transition: opacity var(--gui-fast) var(--gui-ease), transform var(--gui-fast) var(--gui-ease); }
 .gui-check[data-hovered] .gui-check-box { border-color: var(--gui-primary); }

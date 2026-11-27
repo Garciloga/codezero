@@ -53,7 +53,8 @@ export function Select({ label, hint, error, mark, className, options, placehold
 }) {
   const { t } = useLanguage();
   const sheet = useSheet();
-  const [own, setOwn] = useState<string | null>(defaultValue ?? null);
+  // Like a native <select> inside a form: with a name and no default, the first option is chosen.
+  const [own, setOwn] = useState<string | null>(defaultValue ?? (name ? options.find(option => !option.disabled)?.id ?? null : null));
   const current = value !== undefined ? value : own;
   const items = options.map(option => ({ ...option, id: toKey(option.id) as string }));
   return <AriaSelect selectedKey={toKey(current) ?? null} onSelectionChange={key => { if (key === null) return; const id = fromKey(key); setOwn(id); onChange?.(id); }} isDisabled={isDisabled} isInvalid={!!error}
