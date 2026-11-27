@@ -5,7 +5,7 @@ import {createPortal} from 'react-dom';
 import {useRouter,useSearchParams} from 'next/navigation';
 import {smartWelcomeCopy,smartWelcomeDecision,type WelcomeGoal,type WelcomeSignals,type WelcomeLocale} from '../../lib/smart-welcome';
 import styles from './orbit-welcome-wizard.module.css';
-import { Button } from "../ui";
+import { Button, RadioGroup } from "../ui";
 
 /** Consent-free guidance: 4 steps, device-only goal, no automatic notification or biometric opt-in. */
 const GOALS=[
@@ -132,7 +132,7 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
     </div>
     <p className={styles.step}>{t.step} {step+1} {t.of} {STEPS.length} · {t.progress}</p>
     {step===0&&<><h2>{t.welcome}</h2><p>{t.welcomeDetail}</p><div className={styles.advice}><strong>{suggestion.title}</strong><span>{suggestion.detail}</span></div></>}
-    {step===1&&<><h2>{t.goal}</h2><fieldset className={styles.choices}><legend>{t.choose}</legend>{choices.map((item,index)=><label key={item.id}><input type="radio" name={'goal-'+userId} value={item.id} checked={goal===item.id} onChange={()=>setGoal(item.id)}/>{t.options[item.id==='role'?0:item.id==='career'?1:2]}</label>)}</fieldset><small>{t.privacy}</small></>}
+    {step===1&&<><h2>{t.goal}</h2><RadioGroup variant="cards" label={t.choose} name={'goal-'+userId} value={goal??undefined} onChange={id=>setGoal(id as typeof goal)} options={choices.map(item=>({ id: item.id, label: t.options[item.id==='role'?0:item.id==='career'?1:2] }))} /><small>{t.privacy}</small></>}
     {step===2&&<><h2>{t.next}</h2><p>{t.nextDetail}</p><div className={styles.advice}><strong>{suggestion.title}</strong><span>{suggestion.detail}</span></div><div className={styles.links}><Link prefetch={false} href={recommendation.href} onClick={()=>setOpen(false)}>{suggestion.action}</Link><Link prefetch={false} href="/weekly-cases" onClick={()=>setOpen(false)}>{locale==='es'?'Probar un reto':locale==='pt'?'Experimentar um desafio':locale==='fr'?'Essayer un défi':'Try a challenge'}</Link></div></>}
     {step===3&&<><h2>{t.notifications}</h2><p>{t.notificationsDetail}</p><div className={styles.links}><Link prefetch={false} href="/profile" onClick={()=>setOpen(false)}>{t.notificationsLink}</Link></div><small>{t.privacy}</small></>}
     <div className={styles.buttons}>
