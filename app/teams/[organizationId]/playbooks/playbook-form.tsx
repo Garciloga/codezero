@@ -1,3 +1,5 @@
+import {buttonClass} from '../../../ui';
+import styles from './playbooks.module.css';
 import {moduleToForm,type CourseContent} from '../../../../lib/course-editorial';
 import { Button, TextArea, TextField } from "../../../ui";
 

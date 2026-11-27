@@ -1,3 +1,5 @@
+import {buttonClass} from '../../../ui';
+import styles from '../team-report.module.css';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {loadMonthlyReport} from '../../../../lib/monthly-report-server';

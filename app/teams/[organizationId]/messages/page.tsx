@@ -9,7 +9,6 @@ import {Button,TextArea,buttonClass} from '../../../ui';
 import styles from './message-board.module.css';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
-import { Button, TextArea } from "../../../ui";
 export default async function CompanyMessages({params,searchParams}:{params:Promise<{organizationId:string}>,searchParams:Promise<{team?:string;result?:string}>}){
  const {organizationId:org}=await params,query=await searchParams,team=query.team||null;
  if(team&&!isUuid(team))notFound();const session=await companyContext(org);if(!session)notFound();

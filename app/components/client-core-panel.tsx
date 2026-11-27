@@ -1,3 +1,4 @@
+import styles from './client-core-panel.module.css';
 import Link from 'next/link';
 import {DATA_REQUEST_KINDS,DATA_REQUEST_STATES,CONTINUITY_AREAS} from '../../lib/client-core';
 import { Button, Select, TextArea, TextField } from "../ui";

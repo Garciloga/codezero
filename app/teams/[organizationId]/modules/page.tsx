@@ -1,3 +1,4 @@
+import styles from './company-modules.module.css';
 import LocalizedContent from '../../../components/localization/server';
 import {readWorkspacePages} from '../../../../lib/workspace-pages';
 import Link from 'next/link';

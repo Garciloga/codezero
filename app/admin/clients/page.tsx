@@ -1,3 +1,4 @@
+import styles from './clients.module.css';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {clientOperator,clientRpc} from '../../../lib/client-core-server';

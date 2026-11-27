@@ -1,3 +1,4 @@
+import styles from './free-organizations.module.css';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {freeOrganizationsForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../lib/free-organization-server';

@@ -1,4 +1,6 @@
 "use client";
+import {buttonClass} from '../../../ui';
+import styles from '../licensing.module.css';
 import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {PUBLIC_TERMS_VERSION} from '../../../../lib/legal-document-version';

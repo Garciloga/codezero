@@ -1,3 +1,4 @@
+import styles from '../free-organizations.module.css';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {workspaceUser} from '../../../../lib/workspace-server';

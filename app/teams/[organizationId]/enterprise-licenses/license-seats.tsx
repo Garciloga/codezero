@@ -1,4 +1,6 @@
 'use client';
+import {buttonClass} from '../../../ui';
+import styles from '../licensing.module.css';
 import {useState} from 'react';
 import { Button, Select } from "../../../ui";
 type Right={entitlement_key:string;quantity:number;paid_until:string;order_id:string};
