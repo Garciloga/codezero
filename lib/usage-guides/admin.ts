@@ -117,6 +117,18 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Marca las personas visibles o selecciona un archivo Excel/CSV.','Pulsa «Revisar bajas» o «Revisar archivo»; verifica nombres, errores y cupos.','Pulsa «Confirmar bajas masivas» y espera el resultado.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede usar esta operación. La baja retira el acceso empresarial y conserva el historial personal.']}]
  },
+ {slug:'rotacion-de-personal',audience:'administrador',title:'Cómo consultar la rotación de personal de tu empresa',
+  summary:'Rotación mensual calculada con el expediente laboral, con comparación, desglose por departamento y la fórmula visible.',
+  keywords:['rotación de personal','rotación','turnover','índice de rotación','bajas del mes','altas y bajas','reingresos','plantilla promedio'],
+  faqs:[
+   {q:'¿Dónde veo la rotación de personal de mi empresa?',a:'En «Licencias y bajas» pulsa «Rotación de personal». Elige el mes y pulsa «Ver periodo». Verás la rotación, las bajas, las altas, los reingresos y la plantilla promedio, además de la comparación con el mes anterior.'},
+   {q:'¿Cómo se calcula la rotación de personal?',a:'Rotación = bajas del periodo ÷ plantilla promedio × 100. La plantilla promedio es la plantilla inicial más la final, entre dos. Las altas, reingresos y bajas salen de las fechas de inicio y término del expediente laboral de cada persona; los borradores y los cambios dentro del mismo expediente no cuentan.'},
+   {q:'¿Por qué la rotación aparece como no disponible?',a:'Porque hay personas activas sin expediente laboral vigente o porque las cifras no cuadran. En ese caso no se muestra 0 %. Abre la ficha de cada persona, pulsa «Abrir contratos y documentos» y registra su contrato; después vuelve a consultar el periodo.'},
+   {q:'¿Cómo veo la rotación por departamento?',a:'En «Rotación de personal», la sección «Por departamento» muestra plantilla inicial, altas, reingresos, bajas, plantilla final y rotación de cada departamento. Cada persona cuenta en el departamento de su contrato vigente al cierre del periodo o en su fecha de baja.'},
+   {q:'¿Quién puede ver la rotación de personal?',a:'Solo el responsable o un administrador de la empresa. Gerentes, supervisores y colaboradores no tienen acceso a esta pantalla.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Pulsa «Rotación de personal».','Elige el mes y pulsa «Ver periodo».','Revisa «Resumen», «Cómo se calcula» y «Por departamento».']},{heading:'Qué cuenta como alta, reingreso y baja',paragraphs:['Alta: un expediente que empieza en el periodo. Reingreso: igual, pero la persona ya tuvo un expediente anterior en la empresa. Baja: un expediente cuya fecha de término cae en el periodo. Antes de mostrar el porcentaje se comprueba que plantilla inicial + altas + reingresos − bajas = plantilla final.']}]
+ },
  {slug:'roles-y-permisos',audience:'administrador',title:'Cómo funcionan los roles y permisos de la organización',
   summary:'Qué puede ver y hacer cada rol y dónde cambiar puestos y permisos.',
   keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],
