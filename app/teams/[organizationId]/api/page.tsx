@@ -5,7 +5,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {API_SCOPES,apiEnabled} from '../../../../lib/expansion/api-contract.mjs';
-import { Button, TextField } from "../../../ui";
+import { Button, Checkbox, TextField } from "../../../ui";
 import '../company-console.css';
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_KEY:'Escribe un nombre (3 a 80 caracteres), elige al menos un alcance y una vigencia de 1 a 365 días.',TOO_MANY_KEYS:'Ya tienes 10 llaves vigentes. Revoca alguna antes de crear otra.',FORBIDDEN:'Solo owner o admin gestionan llaves.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
@@ -32,7 +32,7 @@ export default async function ApiKeys({params,searchParams}:{params:Promise<{org
    {state==='Vigente'&&<form method="post" action="/api/teams/api-keys"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="revoke"/><input type="hidden" name="key_id" value={k.id}/><Button variant="secondary" type="submit">Revocar</Button></form>}</li>;})}</ul>:<p className="gds-empty-inline">Aún no hay llaves.</p>}</section>
   <form className="card" method="post" action="/api/teams/api-keys"><h2>Nueva llave</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="create"/>
    <TextField label="Nombre" name="name" maxLength={80} minLength={3} placeholder="Sistema de RR. HH." isRequired />
-   <fieldset><legend>Alcances</legend>{Object.entries(API_SCOPES).map(([k,v])=><label key={k} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="scope" value={k} defaultChecked={k==='assignments.read'}/><span>{v} <code translate="no">{k}</code></span></label>)}</fieldset>
+   <fieldset><legend>Alcances</legend>{Object.entries(API_SCOPES).map(([k,v])=><Checkbox key={k} name="scope" value={String(k)} defaultSelected={k==='assignments.read'}><span>{v} <code translate="no">{k}</code></span></Checkbox>)}</fieldset>
    <TextField label="Vigencia en días" name="days" defaultValue={String(90)} isRequired inputMode="numeric" /><Button type="submit">Crear llave</Button></form>
   <section className="card"><h2>Uso reciente</h2>{(usage.data??[]).length?<ul>{(usage.data??[]).map((u,i)=><li key={i}><code translate="no">{u.endpoint}</code> · {u.status} · {u.created_at.slice(0,16).replace('T',' ')}</li>)}</ul>:<p className="gds-empty-inline">Sin solicitudes todavía.</p>}
    <p className="muted">Endpoint disponible: <code translate="no">GET /api/v1/assignments</code> con <code translate="no">Authorization: Bearer</code>, paginado con <code translate="no">cursor</code> y límite de 120 solicitudes por minuto por llave.</p></section>

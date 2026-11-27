@@ -1,4 +1,4 @@
-import {buttonClass} from '../../../../ui';
+import { Button, buttonClass, Checkbox, Select, TextArea, TextField } from '../../../../ui';
 import styles from '../crm-settings.module.css';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
@@ -10,7 +10,6 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
 import '../communications.css';
-import { Button, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Consentimiento de correo',robots:{index:false,follow:false}};
@@ -53,10 +52,7 @@ export default async function HarkatConsentPage({searchParams}:Props){
     <TextField label="Correo de contacto existente en Harkat" name="email" maxLength={254} placeholder="contacto@empresa.com" isRequired type="email" />
     <Select label="Acción" name="action" defaultValue="consent_recorded" mark="required" options={[{ id: "consent_recorded", label: "Registrar consentimiento comercial verificado" }, { id: "marketing_opt_out", label: "Cancelar correos comerciales" }, { id: "delivery_blocked", label: "Bloquear todo tipo de entrega" }]} />
     <TextArea label="Evidencia (obligatoria para registrar consentimiento)" name="evidence" maxLength={250} placeholder="Ejemplo: formulario de contacto completado voluntariamente el 09/11/2026, referencia interna verificable." rows={3} />
-    <label style={{display:'flex',gap:8,alignItems:'flex-start'}}>
-     <input type="checkbox" name="attested" value="yes"/>
-     Confirmo que existe autorización expresa y verificable de este contacto. No marcar para importaciones de Apollo, listas compradas o correos obtenidos sin consentimiento.
-    </label>
+    <Checkbox name="attested" value="yes">Confirmo que existe autorización expresa y verificable de este contacto. No marcar para importaciones de Apollo, listas compradas o correos obtenidos sin consentimiento.</Checkbox>
     <div><Button type="submit">Guardar preferencia, sin enviar</Button></div>
    </form>
    <p className="crm-muted">No se admite desbloquear rebotes, quejas o bajas anteriores desde este formulario. Esos casos necesitan un proceso separado de revisión y reconsentimiento.</p>

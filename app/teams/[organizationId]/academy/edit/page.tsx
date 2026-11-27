@@ -7,7 +7,7 @@ import {academyToText,type AcademyItem} from '../../../../../lib/company-academy
 import {ROLE_WORKFLOWS} from '../../../../../lib/career-role-workflows';
 import "../../../../design-system/tokens.css";
 import "../../../../design-system/app-components.css";
-import { Button, TextArea, TextField } from "../../../../ui";
+import { Button, Checkbox, TextArea, TextField } from "../../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_TEXT:'El título necesita 3 a 120 caracteres y la bienvenida 20 a 3000.',LOW_CONTRAST:'Ese color no deja leer el texto blanco (contraste menor a 4.5:1). Elige uno más oscuro o déjalo vacío.',
  ITEMS_SECTION:'Un título de sección necesita 2 a 80 caracteres.',ITEMS_NO_SECTION:'Empieza con una sección: «# Nombre de la sección».',ITEMS_FORMAT:'Cada elemento empieza con «- actividad:», «- recurso:» o «- nota:».',
@@ -43,7 +43,7 @@ export default async function EditAcademy({params,searchParams}:{params:Promise<
     <li>Agrega «[para: partners]» o «[para: empleados]» al final para mostrarlo solo a partners externos o solo a personas empleadas.</li>
     <li>Agrega «[puestos: clave, clave]» al final para mostrarlo solo a esos puestos. Claves: {Object.keys(ROLE_WORKFLOWS).join(', ')}.</li></ul></details>
    <details><summary>Actividades del catálogo ({(catalog.data??[]).length})</summary><ul style={{maxHeight:280,overflowY:'auto'}}>{(catalog.data??[]).map(a=><li key={a.id}>{a.id} · {a.title}</li>)}</ul></details>
-   <label style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}><input type="checkbox" name="published" value="1" defaultChecked={academy.data?.published??false}/>Publicar para las personas de la empresa</label>
+   <Checkbox name="published" value="1" defaultSelected={academy.data?.published??false}>Publicar para las personas de la empresa</Checkbox>
    <Button type="submit">Guardar academia</Button></form>
   {canKind&&<section className="card"><h2>Partners externos</h2><p>Las personas marcadas como partners ven el contenido «para partners» y no participan en feedback interno ni sucesión. Owner y admin no pueden ser partners.</p>
    <details><summary>Personas ({(members.data??[]).length})</summary><ul style={{maxHeight:320,overflowY:'auto'}}>{(members.data??[]).filter(m=>!['owner','admin'].includes(m.role)&&m.user_id!==e.session.user.id).map(m=><li key={m.user_id} style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}>

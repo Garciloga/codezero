@@ -1,8 +1,7 @@
-import {buttonClass} from '../../../ui';
+import { Button, buttonClass, Checkbox, DatePicker, Select, TextArea, TextField } from '../../../ui';
 import styles from './plans.module.css';
 
 type Option={user_id:string;name:string};
-import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
 type Activity={id:number;title:string;kind:string};
 type Initial={id?:string;name:string;objective:string;owner_id:string;due_date:string;activities:number[];targets:string[]};
 const KIND:Record<string,string>={exercise:'Ejercicio',deliverable:'Entregable',project:'Proyecto',capstone:'Proyecto final'};
@@ -17,10 +16,10 @@ export default function PlanForm({org,people,owners,catalog,initial}:{org:string
   <Select label="Responsable" name="owner_id" defaultValue={initial.owner_id} mark="required" options={[...owners.map((o) => ({ id: String(o.user_id), label: String(o.name) }))]} />
   <DatePicker label="Fecha límite" name="due_date" defaultValue={initial.due_date} mark="required" />
   <fieldset><legend>Actividades (en orden de lista)</legend>
-   <div className={styles.checkList}>{catalog.map(a=><label key={a.id} className={styles.checkOption}><input type="checkbox" name="activity" value={a.id} defaultChecked={initial.activities.includes(a.id)}/><span>{a.title} · {KIND[a.kind]??a.kind}</span></label>)}</div>
+   <div className={styles.checkList}>{catalog.map(a=><Checkbox key={a.id} className={styles.checkOption} name="activity" value={String(a.id)} defaultSelected={initial.activities.includes(a.id)}><span>{a.title} · {KIND[a.kind]??a.kind}</span></Checkbox>)}</div>
   </fieldset>
   <fieldset><legend>Personas</legend>
-   {people.length?<div className={styles.checkList}>{people.map(p=><label key={p.user_id} className={styles.checkOption}><input type="checkbox" name="target" value={p.user_id} defaultChecked={initial.targets.includes(p.user_id)}/><span>{p.name}</span></label>)}</div>:<p>No hay personas que puedas gestionar en esta organización.</p>}
+   {people.length?<div className={styles.checkList}>{people.map(p=><Checkbox key={p.user_id} className={styles.checkOption} name="target" value={String(p.user_id)} defaultSelected={initial.targets.includes(p.user_id)}><span>{p.name}</span></Checkbox>)}</div>:<p>No hay personas que puedas gestionar en esta organización.</p>}
   </fieldset>
   <p className="muted">Guardar no asigna nada todavía. Al activar el plan, cada persona recibe las actividades con la fecha límite.</p>
   <Button type="submit">Guardar borrador</Button>

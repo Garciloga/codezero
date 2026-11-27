@@ -15,7 +15,7 @@ import {fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import styles from '../impacto/page.module.css';
 import local from '../retos/page.module.css';
-import { Button, DatePicker, Select, TextArea, TextField } from "../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mercado de misiones · Garciloga',robots:{index:false,follow:false}};
@@ -108,7 +108,7 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
      <TextArea label={t.fContext} name="context" maxLength={2000} rows={3} />
      <TextArea label={t.fRequirements} name="requirements" maxLength={2000} rows={2} />
      <Select label={t.fActivity} name="activity" mark="required" options={[...ASSIGNABLE.map((a) => ({ id: String(a.key), label: String(a.title) }))]} />
-     <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><label key={k}><input type="checkbox" name="competencies" value={k}/>{names[k]}</label>)}</div></fieldset>
+     <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><Checkbox key={k} name="competencies" value={String(k)}>{names[k]}</Checkbox>)}</div></fieldset>
      <Select label={t.fMode} name="mode" defaultValue="apply" options={[{ id: "apply", label: t.modeApply }, { id: "invite", label: t.modeInvite }]} />
      <TextField label={t.fMax} name="max" defaultValue={String(3)} isRequired inputMode="numeric" />
      <DatePicker label={t.fDue} name="due" />

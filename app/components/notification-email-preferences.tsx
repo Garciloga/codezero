@@ -28,10 +28,7 @@ export default async function NotificationEmailPreferences({userId,status}:{user
    <input name="action" type="hidden" value="save_email"/>
    <Checkbox className="notice-preference" defaultSelected={Boolean(data?.opted_in)} name="opt_in" value="1">{w.opt}</Checkbox>
    <fieldset><legend>{w.title}</legend>
-    {EMAIL_NOTICE_TYPES.map((type,i)=><label className="notice-preference" key={type}>
-     <input type="checkbox" name="enabled" value={type} defaultChecked={Boolean(data?.enabled_types?.includes(type))}/>
-     {w.labels[i]}
-    </label>)}
+    {EMAIL_NOTICE_TYPES.map((type,i)=><Checkbox key={type} className="notice-preference" name="enabled" value={String(type)} defaultSelected={Boolean(data?.enabled_types?.includes(type))}>{w.labels[i]}</Checkbox>)}
    </fieldset>
    <Button type="submit">{w.save}</Button>
   </form>}
