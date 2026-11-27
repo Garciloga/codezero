@@ -40,11 +40,13 @@ export type TextFieldProps = FieldBaseProps & Omit<AriaTextFieldProps, 'classNam
   end?: ReactNode;
   inputMode?: InputMode;
   compact?: boolean;
+  /** Keeps the label for screen readers only (dense tables). */
+  labelHidden?: boolean;
 };
 
-export function TextField({ label, hint, error, mark, className, placeholder, icon, prefix, end, inputMode, compact, ...rest }: TextFieldProps) {
-  return <AriaTextField {...rest} isRequired={rest.isRequired ?? mark === 'required'} isInvalid={!!error} className={['gui-field', className].filter(Boolean).join(' ')}>
-    <FieldLabel label={label} mark={mark} />
+export function TextField({ label, hint, error, mark, className, placeholder, icon, prefix, end, inputMode, compact, labelHidden, ...rest }: TextFieldProps) {
+  return <AriaTextField {...rest} isRequired={rest.isRequired ?? mark === 'required'} isInvalid={!!error} aria-label={labelHidden && typeof label === 'string' ? label : rest['aria-label']} className={['gui-field', className].filter(Boolean).join(' ')}>
+    {labelHidden ? null : <FieldLabel label={label} mark={mark} />}
     <div className={compact ? 'gui-box gui-box--compact' : 'gui-box'}>
       {icon}{prefix && <span className="gui-prefix">{prefix}</span>}
       <Input className="gui-input" placeholder={placeholder} inputMode={inputMode} />

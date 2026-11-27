@@ -41,17 +41,29 @@ function OptionRow({ option }: { option: Option }) {
   </ListBoxItem>;
 }
 
-export function Select({ label, hint, error, mark, className, options, placeholder, value, defaultValue, onChange, isDisabled, name }: FieldBaseProps & {
-  options: Option[]; placeholder?: string; value?: string | null; defaultValue?: string; onChange?: (id: string) => void; isDisabled?: boolean; name?: string;
+/** React Aria keys cannot be empty: «sin valor» options travel internally under this key and post as "". */
+const EMPTY_KEY = '__gui_empty__';
+const toKey = (id: string | null | undefined) => id === '' ? EMPTY_KEY : id;
+const fromKey = (key: Key) => String(key) === EMPTY_KEY ? '' : String(key);
+
+export function Select({ label, hint, error, mark, className, options, placeholder, value, defaultValue, onChange, isDisabled, name, labelHidden }: FieldBaseProps & {
+  options: Option[]; placeholder?: string; value?: string | null; defaultValue?: string; onChange?: (id: string) => void; isDisabled?: boolean;
+  /** Posts the chosen id with a plain hidden input, so server forms receive exactly the same value as a native select. */
+  name?: string; labelHidden?: boolean;
 }) {
   const { t } = useLanguage();
   const sheet = useSheet();
-  return <AriaSelect selectedKey={value} defaultSelectedKey={defaultValue} onSelectionChange={key => onChange?.(String(key))} isDisabled={isDisabled} isInvalid={!!error} name={name}
-    isRequired={mark === 'required'} placeholder={placeholder ?? t('Selecciona una opción')} className={['gui-field', className].filter(Boolean).join(' ')}>
-    <FieldLabel label={label} mark={mark} />
+  // Like a native <select> inside a form: with a name and no default, the first option is chosen.
+  const [own, setOwn] = useState<string | null>(defaultValue ?? (name ? options.find(option => !option.disabled)?.id ?? null : null));
+  const current = value !== undefined ? value : own;
+  const items = options.map(option => ({ ...option, id: toKey(option.id) as string }));
+  return <AriaSelect selectedKey={toKey(current) ?? null} onSelectionChange={key => { if (key === null) return; const id = fromKey(key); setOwn(id); onChange?.(id); }} isDisabled={isDisabled} isInvalid={!!error}
+    isRequired={mark === 'required'} placeholder={placeholder ?? t('Selecciona una opción')} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
+    {labelHidden ? null : <FieldLabel label={label} mark={mark} />}
     <AriaButton className="gui-box gui-trigger"><SelectValue className="gui-trigger-value" /><IconChevronDown /></AriaButton>
     <FieldMessages hint={hint} error={error} />
-    <OverlayPanel sheet={sheet}><ListBox className="gui-listbox" items={options}>{option => <OptionRow option={option} />}</ListBox></OverlayPanel>
+    <OverlayPanel sheet={sheet}><ListBox className="gui-listbox" items={items}>{option => <OptionRow option={option} />}</ListBox></OverlayPanel>
+    {name && <input type="hidden" name={name} value={current ?? ''} disabled={isDisabled} />}
   </AriaSelect>;
 }
 

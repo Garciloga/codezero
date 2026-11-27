@@ -4,6 +4,7 @@ import s from "./leave.module.css";
 import {LeaveManagerReassignment} from "./manager-reassignment";
 import {LeaveHolidayCalendars} from "./holiday-calendars";
 import {LeaveShiftChangeReview} from "./shift-change-review";
+import { Button, DatePicker, Select } from "../../ui";
 
 type Employee={id:string;display_name:string;employee_number:string;hired_on:string|null};
 type Policy={id:string;name:string;category:string;jurisdiction_code:string};
@@ -147,30 +148,23 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
   <p className={s.muted}>Controla individualmente a quién corresponde cada política. Los saldos solo se generan a través del libro mayor.</p>
   <div className={s.form}>
    <div className={s.two}>
-    <label>Empleado<select value={employee} onChange={e=>setEmployee(e.target.value)}>
-     {employees.length===0&&<option value="">Sin empleados</option>}
-     {employees.map(e=><option key={e.id} value={e.id}>{e.display_name} ({e.employee_number})</option>)}
-    </select></label>
-    <label>Política<select value={policy} onChange={e=>setPolicy(e.target.value)}>
-     {policies.length===0&&<option value="">Sin políticas</option>}
-     {policies.map(p=><option key={p.id} value={p.id}>{p.name} · {p.jurisdiction_code}</option>)}
-    </select></label>
+    <Select label="Empleado" placeholder="Sin empleados" value={employee||null} onChange={setEmployee} options={employees.map(e=>({ id: e.id, label: `${e.display_name} (${e.employee_number})` }))} />
+    <Select label="Política" placeholder="Sin políticas" value={policy||null} onChange={setPolicy} options={policies.map(p=>({ id: p.id, label: `${p.name} · ${p.jurisdiction_code}` }))} />
    </div>
    <div className={s.two}>
-    <label>Inicio de asignación<input type="date" value={effectiveFrom} onChange={e=>setEffectiveFrom(e.target.value)} /></label>
-    <label>Fin de asignación (opcional)<input type="date" min={effectiveFrom} value={effectiveTo} onChange={e=>setEffectiveTo(e.target.value)} /></label>
+    <DatePicker label="Inicio de asignación" valueText={effectiveFrom} onTextChange={e=>setEffectiveFrom(e)} />
+    <DatePicker label="Fin de asignación (opcional)" valueText={effectiveTo} onTextChange={e=>setEffectiveTo(e)} />
    </div>
-   <button className={s.primary} type="button" disabled={isRunning||!employee||!policy||!effectiveFrom} onClick={()=>void save()}>
+   <Button onClick={()=>void save()} disabled={isRunning||!employee||!policy||!effectiveFrom}>
     Asignar política
-   </button>
+   </Button>
   </div>
   <div className={s.requestList} style={{marginTop:20}}>
    {assignments.length===0?<p className={s.muted}>Sin asignaciones registradas para este empleado.</p>:(
     assignments.map(a=><article className={s.request} key={a.id}>
      <div><strong>{policies.find(p=>p.id===a.policy_id)?.name??"Política"}</strong>
       <p>{a.effective_from} — {a.effective_to??"Vigente sin fecha final"}</p></div>
-     <button type="button" disabled={isRunning||!!a.effective_to}
-      className={s.secondaryButton} onClick={()=>void end(a.id)}>Finalizar</button>
+     <Button variant="secondary" onClick={()=>void end(a.id)} disabled={isRunning||!!a.effective_to}>Finalizar</Button>
     </article>)
    )}
   </div>
@@ -178,8 +172,8 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    <h2>Devengo de beneficios según política</h2>
    <p className={s.muted}>Calcula y registra los derechos según los tramos y la periodicidad configurados por esta empresa (aniversarios, calendario, mensual, quincenal o catorcenal). Recupera hasta 30 días anteriores, respeta la vigencia de las asignaciones y usa el libro mayor sin duplicar créditos. La acumulación por horas trabajadas requiere una integración certificada aparte. No activa nómina ni ejecuciones automáticas.</p>
    <div className={s.actions}>
-    <button type="button" disabled={isRunning} onClick={()=>void run(false)}>Aplicar devengos de las políticas</button>
-    {cursor&&<button type="button" disabled={isRunning} onClick={()=>void run(true)}>Continuar siguiente lote</button>}
+    <Button variant="secondary" onClick={()=>void run(false)} disabled={isRunning}>Aplicar devengos de las políticas</Button>
+    {cursor&&<Button variant="secondary" onClick={()=>void run(true)} disabled={isRunning}>Continuar siguiente lote</Button>}
    </div>
   </div>
   </section>}
@@ -190,17 +184,9 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    <h2>Conciliación de asistencia · Permisos parciales</h2>
    <p className={s.muted}>Registra evidencia inmutable de turnos terminados con ausencias aprobadas. Los periodos sin cobertura y las sesiones solapadas quedan para revisión; no modifica fichajes ni autoriza pagos.</p>
    <div className={s.form}>
-    <label>Turno con permiso parcial
-     <select value={selectedShift} onChange={e=>setSelectedShift(e.target.value)}>
-      {reconcileShifts.length===0&&<option value="">Sin turnos pendientes de conciliar</option>}
-      {reconcileShifts.map(x=><option key={x.id} value={x.id}>
-       {x.employee_name} · {new Date(x.start_utc).toLocaleDateString("es-MX")}
-      </option>)}
-     </select>
-    </label>
-    <button type="button" className={s.primary} disabled={isRunning||!selectedShift||
-      new Date(reconcileShifts.find(x=>x.id===selectedShift)?.end_utc??0)>new Date()}
-      onClick={()=>void capture()}>Generar comprobante de conciliación</button>
+    <Select label="Turno con permiso parcial" placeholder="Sin turnos pendientes de conciliar" value={selectedShift||null} onChange={setSelectedShift} options={reconcileShifts.map(x=>({ id: x.id, label: `${x.employee_name} · ${new Date(x.start_utc).toLocaleDateString("es-MX")}` }))} />
+    <Button onClick={()=>void capture()} disabled={isRunning||!selectedShift||
+      new Date(reconcileShifts.find(x=>x.id===selectedShift)?.end_utc??0)>new Date()}>Generar comprobante de conciliación</Button>
    </div>
    <div className={s.requestList} style={{marginTop:16}}>
     {reconcileHistory.length===0?<p className={s.muted}>Aún no hay comprobantes para este turno.</p>
@@ -213,10 +199,9 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
         </div>
         <div className={s.actions}>
          <span className={s.tag}>{x.state}</span>
-         {i===0&&!x.hrReview&&<button type="button" disabled={isRunning}
-          onClick={()=>void review(x.id,x.state==="COVERED"?"VALIDATE_EVIDENCE":"RETURN_FOR_CORRECTION")}>
+         {i===0&&!x.hrReview&&<Button variant="secondary" onClick={()=>void review(x.id,x.state==="COVERED"?"VALIDATE_EVIDENCE":"RETURN_FOR_CORRECTION")} disabled={isRunning}>
           {x.state==="COVERED"?"Validar evidencia":"Devolver para corrección"}
-         </button>}
+         </Button>}
         </div>
        </article>)}
    </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { validateCustomLeavePolicy } from "../../../lib/leave/policy-customization";
 import {ABSENCE_PRESETS,ABSENCE_PRESET_GROUPS,type AbsencePreset} from "../../../lib/leave/absence-presets";
 import s from "./leave.module.css";
+import { Button, Checkbox, Select, TextArea, TextField } from "../../ui";
 
 type Tier = { min_years: number; max_years: number; annual_entitlement: number };
 type PolicyConfig = {
@@ -380,11 +381,8 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         </div>
         <span className={s.tag}>{ABSENCE_PRESETS.length} predeterminados</span>
       </div>
-      <label className={s.presetJurisdiction}>País o marco de referencia para los tipos que agregues
-        <select value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}>
-          {JURISDICTIONS.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}
-        </select>
-      </label>
+      <Select className={s.presetJurisdiction} label="País o marco de referencia para los tipos que agregues" value={jurisdiction} onChange={setJurisdiction}
+        options={JURISDICTIONS.map(x => ({ id: x.value, label: x.label }))} />
       {ABSENCE_PRESET_GROUPS.map(group=><div className={s.absencePresetGroup} key={group}>
         <h4>{group}</h4>
         <div className={s.absencePresetGrid}>
@@ -392,18 +390,16 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
             const configured=policies.some(policy=>policy.policy_config?.absence_type?.key===p.id);
             const selected = selectedPresets.includes(p.id);
             return <article key={p.id} className={s.absencePresetCard} data-selected={selected}>
-              <label className={s.absencePresetPick}>
-                <input type="checkbox" checked={selected} disabled={configured || addingPresets || saving}
-                  onChange={e=>setSelectedPresets(current => e.target.checked
-                    ? [...current, p.id] : current.filter(id => id !== p.id))}/>
+              <Checkbox className={s.absencePresetPick} isSelected={selected} isDisabled={configured || addingPresets || saving}
+                onChange={checked=>setSelectedPresets(current => checked
+                  ? [...current, p.id] : current.filter(id => id !== p.id))}>
                 <span className={s.absencePresetCardTop}><strong>{p.label}</strong>
                   <span className={s.absencePresetPill}>{configured?"Ya en políticas":"Disponible"}</span></span>
-              </label>
+              </Checkbox>
               <span className={s.absencePresetDescription}>{p.description}</span>
-              <button type="button" className={s.absencePresetAction} disabled={saving || addingPresets}
-                onClick={()=>{applyAbsencePreset(p);document.getElementById("policy-editor")?.scrollIntoView({block:"start"});}}>
+              <Button variant="secondary" className={s.absencePresetAction} onClick={()=>{applyAbsencePreset(p);document.getElementById("policy-editor")?.scrollIntoView({block:"start"});}} disabled={saving || addingPresets}>
                 {presetId===p.id?"Editando este tipo":"Personalizar sus reglas"} →
-              </button>
+              </Button>
             </article>;
           })}
         </div>
@@ -411,15 +407,13 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       <div className={s.presetSelectionBar} role="group" aria-label="Agregar tipos a políticas">
         <div><strong>{selectedPresets.length} {selectedPresets.length===1?"tipo seleccionado":"tipos seleccionados"}</strong>
           <span>Se guardan como políticas separadas; podrás asignarlas después.</span></div>
-        <button type="button" className={s.primary} disabled={!selectedPresets.length || saving || addingPresets || loading}
-          onClick={()=>void addSelectedPresets()}>{addingPresets?"Agregando tipos…":"Agregar seleccionadas a políticas"}</button>
+        <Button onClick={()=>void addSelectedPresets()} disabled={!selectedPresets.length || saving || addingPresets || loading}>{addingPresets?"Agregando tipos…":"Agregar seleccionadas a políticas"}</Button>
       </div>
-      <button type="button" className={s.secondaryButton} disabled={saving || addingPresets}
-        onClick={()=>{selectCategory("PERSONAL_PTO");setName("Permiso personalizado");
+      <Button variant="secondary" onClick={()=>{selectCategory("PERSONAL_PTO");setName("Permiso personalizado");
           setFrequency("NONE_UNLIMITED");setPaid(false);setAttachment(false);
-          setNotice("0");setFeedback("Tipo personalizado listo para configurar; no genera saldo ni aprobación automática.");}}>
+          setNotice("0");setFeedback("Tipo personalizado listo para configurar; no genera saldo ni aprobación automática.");}} disabled={saving || addingPresets}>
         + Crear un tipo completamente personalizado
-      </button>
+      </Button>
       <p className={s.muted}>Los ejemplos no representan derechos obligatorios universales. Solo RR. HH. puede crear y asignar las políticas; todas las solicitudes siguen el flujo de aprobación y el libro mayor existentes.</p>
     </section>
     <div className={s.policyCatalog} aria-live="polite">
@@ -431,14 +425,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         </article>)}
     </div>
     {policies.length > 0 && <div className={s.two}>
-      <label>Crear nueva versión desde una política
-        <select value={sourceId} onChange={e => setSourceId(e.target.value)}>
-          <option value="">Seleccionar plantilla existente</option>
-          {policies.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-      </label>
+      <Select label="Crear nueva versión desde una política" value={sourceId} onChange={e => setSourceId(e)} options={[{ id: "", label: "Seleccionar plantilla existente" }, ...policies.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
       <div className={s.formHelp}>
-        <button type="button" className={s.primary} disabled={!sourceId || saving} onClick={useTemplate}>Copiar para personalizar</button>
+        <Button onClick={useTemplate} disabled={!sourceId || saving}>Copiar para personalizar</Button>
         <p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista. Las transferencias de saldo requieren conciliación.</p>
       </div>
     </div>}
@@ -449,27 +438,16 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     </div>
     <form className={s.form} onSubmit={e => void submit(e)}>
       <div className={s.two}>
-        <label>Tipo de política
-          <select value={category} onChange={e => selectCategory(e.target.value)}>
-            {OPTIONS.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}
-          </select>
-        </label>
-        <label>Nombre visible
-          <input required minLength={3} maxLength={150} value={name} onChange={e => setName(e.target.value)} />
-        </label>
-        <label>Marco de referencia
-          <select value={jurisdiction} onChange={e => {
-            const next = e.target.value; setJurisdiction(next);
+        <Select label="Tipo de política" value={category} onChange={e => selectCategory(e)} options={[...OPTIONS.map((x) => ({ id: String(x.value), label: String(x.label) }))]} />
+        <TextField label="Nombre visible" maxLength={150} minLength={3} value={name} onChange={e => setName(e)} isRequired />
+        <Select label="Marco de referencia" value={jurisdiction} onChange={next => {
+            setJurisdiction(next);
             if (next === "US_CA" && paid && ["VACATION_STATUTORY", "PERSONAL_PTO"].includes(category)) {
               setNeverExpire(true); setExpiryMonths("0");
             }
-          }}>
-            {JURISDICTIONS.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}
-          </select>
-        </label>
-        <label>Medida del saldo
-          <select value={unit} onChange={e => {
-            const next = e.target.value as "DAYS" | "HOURS";
+          }} options={JURISDICTIONS.map(x => ({ id: x.value, label: x.label }))} />
+        <Select label="Medida del saldo" value={unit} options={[{ id: "DAYS", label: "Días" }, { id: "HOURS", label: "Horas" }]} onChange={value => {
+            const next = value as "DAYS" | "HOURS";
             if (next !== unit) {
               const factor = Number(hoursPerDay) > 0 ? Number(hoursPerDay) : 8;
               setTiers(old => old.map(t => ({
@@ -478,54 +456,42 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
               })));
             }
             setUnit(next);
-          }}>
-            <option value="DAYS">Días</option><option value="HOURS">Horas</option>
-          </select>
-        </label>
+          }} />
       </div>
       {legal && <p className={s.infoNote}>México: los días mínimos por antigüedad deben respetarse; puedes aumentarlos en cualquier tramo. La revisión legal sigue siendo responsabilidad de cada empresa.</p>}
       <div className={s.checkGrid}>
-        <label><input type="checkbox" checked={paid} disabled={category === "UNPAID_LEAVE"} onChange={e => setPaid(e.target.checked)} /> Clasificación con goce (sin activar nómina)</label>
-        <label><input type="checkbox" checked={halfDay} onChange={e => setHalfDay(e.target.checked)} /> Medios días</label>
-        <label><input type="checkbox" checked={hourly} onChange={e => setHourly(e.target.checked)} /> Permisos por horas</label>
-        <label><input type="checkbox" checked={calendarDays} onChange={e => setCalendarDays(e.target.checked)} /> Contar días calendario, no sólo turnos</label>
-        <label><input type="checkbox" checked={holidays} onChange={e => setHolidays(e.target.checked)} /> Excluir festivos</label>
-        <label><input type="checkbox" checked={restDays} onChange={e => setRestDays(e.target.checked)} /> Excluir días de descanso</label>
+        <Checkbox isSelected={paid} onChange={e => setPaid(e)} isDisabled={category === "UNPAID_LEAVE"}>Clasificación con goce (sin activar nómina)</Checkbox>
+        <Checkbox isSelected={halfDay} onChange={e => setHalfDay(e)}>Medios días</Checkbox>
+        <Checkbox isSelected={hourly} onChange={e => setHourly(e)}>Permisos por horas</Checkbox>
+        <Checkbox isSelected={calendarDays} onChange={e => setCalendarDays(e)}>Contar días calendario, no sólo turnos</Checkbox>
+        <Checkbox isSelected={holidays} onChange={e => setHolidays(e)}>Excluir festivos</Checkbox>
+        <Checkbox isSelected={restDays} onChange={e => setRestDays(e)}>Excluir días de descanso</Checkbox>
       </div>
       <details className={s.policyDetails}>
         <summary><strong>Derechos y acumulación</strong><span>Jornada, antigüedad y días por año</span></summary>
       <div className={s.two}>
-        <label>Horas de jornada estándar <input type="number" min="1" max="24" step="0.25" value={hoursPerDay} onChange={e => setHoursPerDay(e.target.value)} /></label>
-        <label>Cómo se acumula el beneficio
-          <select value={frequency} onChange={e => setFrequency(e.target.value)}>
-            {FREQUENCIES.map(x => <option value={x.value} key={x.value}>{x.label}</option>)}
-          </select>
-        </label>
-        <label>Espera desde contratación (días)
-          <input type="number" min="0" max="3650" value={waiting} onChange={e => setWaiting(e.target.value)} />
-        </label>
+        <TextField label="Horas de jornada estándar" value={hoursPerDay} onChange={e => setHoursPerDay(e)} inputMode="decimal" />
+        <Select label="Cómo se acumula el beneficio" value={frequency} onChange={setFrequency} options={FREQUENCIES.map(x => ({ id: x.value, label: x.label }))} />
+        <TextField label="Espera desde contratación (días)" value={waiting} onChange={e => setWaiting(e)} inputMode="numeric" />
       </div>
       <div className={s.checkGrid}>
-        <label><input type="checkbox" checked={prorate} onChange={e => setProrate(e.target.checked)} /> Prorratear primer año</label>
-        <label><input type="checkbox" checked={accrueWaiting} onChange={e => setAccrueWaiting(e.target.checked)} /> Acumular durante período de espera</label>
+        <Checkbox isSelected={prorate} onChange={e => setProrate(e)}>Prorratear primer año</Checkbox>
+        <Checkbox isSelected={accrueWaiting} onChange={e => setAccrueWaiting(e)}>Acumular durante período de espera</Checkbox>
       </div>
 
       {frequency !== "NONE_UNLIMITED" && <fieldset className={s.panel}>
         <legend>Derechos anuales por antigüedad (personalizables)</legend>
         <p className={s.muted}>Puedes ofrecer 15, 20, 30 o más días según los años trabajados. Los valores de cada tramo son anuales, incluso si la acumulación se realiza mensualmente.</p>
         {tiers.map((t, i) => <div className={s.two} key={i}>
-          <label>Desde año <input type="number" min="0" max="100" value={t.min_years} onChange={e => setTier(i, "min_years", e.target.value)} /></label>
-          <label>Hasta año <input type="number" min="0" max="100" value={t.max_years} onChange={e => setTier(i, "max_years", e.target.value)} /></label>
-          <label>Derecho anual ({unit === "DAYS" ? "días" : "horas"})
-            <input type="number" min="0" max="3650" step="0.5" value={t.annual_entitlement} onChange={e => setTier(i, "annual_entitlement", e.target.value)} />
-          </label>
-          <div className={s.formHelp}><button type="button" disabled={legal && tiers.length <= MX_TIERS.length} onClick={() => setTiers(old => old.filter((_, j) => j !== i))}>Quitar tramo</button></div>
+          <TextField label="Desde año" value={String(t.min_years)} onChange={e => setTier(i, "min_years", e)} inputMode="numeric" />
+          <TextField label="Hasta año" value={String(t.max_years ?? "")} onChange={e => setTier(i, "max_years", e)} inputMode="numeric" />
+          <TextField label={`Derecho anual (${unit === "DAYS" ? "días" : "horas"})`} inputMode="decimal" value={String(t.annual_entitlement)} onChange={value => setTier(i, "annual_entitlement", value)} />
+          <div className={s.formHelp}><Button variant="ghost" size="sm" disabled={legal && tiers.length <= MX_TIERS.length} onClick={() => setTiers(old => old.filter((_, j) => j !== i))}>Quitar tramo</Button></div>
         </div>)}
-        <button type="button" className={s.primary} disabled={tiers.length >= 100}
-          onClick={() => setTiers(old => [...old, { min_years: (old.at(-1)?.max_years ?? -1) + 1,
-            max_years: Math.min(100, (old.at(-1)?.max_years ?? -1) + 1), annual_entitlement: old.at(-1)?.annual_entitlement ?? 15 }])}>
+        <Button onClick={() => setTiers(old => [...old, { min_years: (old.at(-1)?.max_years ?? -1) + 1,
+            max_years: Math.min(100, (old.at(-1)?.max_years ?? -1) + 1), annual_entitlement: old.at(-1)?.annual_entitlement ?? 15 }])} disabled={tiers.length >= 100}>
           Agregar tramo
-        </button>
+        </Button>
       </fieldset>}
       </details>
       <details className={s.policyDetails}>
@@ -535,35 +501,13 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <p className={s.muted}>Agrupa el historial por año calendario o fecha de contrato. Estas opciones por sí solas no acreditan días: los derechos reales permanecen en el libro mayor auditable.</p>
         {legal&&<p className={s.infoNote}>Vacaciones legales mexicanas: el ciclo de referencia permanece por aniversario de ingreso, con 12 meses de duración.</p>}
         <div className={s.two}>
-          <label>Origen del ciclo
-            <select value={legal?"CONTRACT":cycleBasis} disabled={legal}
-              onChange={e=>setCycleBasis(e.target.value as "CALENDAR"|"CONTRACT")}>
-              <option value="CALENDAR">Año calendario / mes fijo</option>
-              <option value="CONTRACT">Fecha inicial del contrato</option>
-            </select>
-          </label>
-          <label>Duración del ciclo (meses)
-            <select value={legal?"12":cycleDuration} disabled={legal} onChange={e=>setCycleDuration(e.target.value)}>
-              {[1,2,3,4,6,12].map(v=><option key={v} value={String(v)}>{v} mes{v===1?"":"es"}</option>)}
-            </select>
-          </label>
-          <label>Mes inicial para ciclo calendario
-            <select value={cycleStartMonth} disabled={legal||cycleBasis==="CONTRACT"}
-              onChange={e=>setCycleStartMonth(e.target.value)}>
-              {Array.from({length:12},(_,i)=>i+1).map(m=><option key={m} value={String(m)}>
-                {new Date(Date.UTC(2026,m-1,1)).toLocaleDateString("es-MX",{month:"long"})}</option>)}
-            </select>
-          </label>
-          <label>Derecho fijo para simulación de prorrateo (opcional)
-            <input type="number" min="0" max="100000" step="0.25" value={fixedCycleUnits}
-              onChange={e=>setFixedCycleUnits(e.target.value)} placeholder="Solo para vista preliminar"/>
-          </label>
-          <label>Método para prorratear
-            <select value={prorationMethod} onChange={e=>setProrationMethod(e.target.value as "DAYS"|"MONTHS")}>
-              <option value="DAYS">Días calendario efectivos</option>
-              <option value="MONTHS">Meses trabajados (proporcional)</option>
-            </select>
-          </label>
+          <Select label="Origen del ciclo" value={legal?"CONTRACT":cycleBasis} onChange={e=>setCycleBasis(e as "CALENDAR"|"CONTRACT")} isDisabled={legal} options={[{ id: "CALENDAR", label: "Año calendario / mes fijo" }, { id: "CONTRACT", label: "Fecha inicial del contrato" }]} />
+          <Select label="Duración del ciclo (meses)" value={legal?"12":cycleDuration} isDisabled={legal} onChange={setCycleDuration}
+            options={[1,2,3,4,6,12].map(v => ({ id: String(v), label: `${v} mes${v===1?"":"es"}` }))} />
+          <Select label="Mes inicial para ciclo calendario" value={cycleStartMonth} isDisabled={legal||cycleBasis==="CONTRACT"} onChange={setCycleStartMonth}
+            options={Array.from({length:12},(_,k)=>k+1).map(m => ({ id: String(m), label: new Date(Date.UTC(2026,m-1,1)).toLocaleDateString("es-MX",{month:"long",timeZone:"UTC"}) }))} />
+          <TextField label="Derecho fijo para simulación de prorrateo (opcional)" placeholder="Solo para vista preliminar" value={fixedCycleUnits} onChange={e=>setFixedCycleUnits(e)} inputMode="decimal" />
+          <Select label="Método para prorratear" value={prorationMethod} onChange={e=>setProrationMethod(e as "DAYS"|"MONTHS")} options={[{ id: "DAYS", label: "Días calendario efectivos" }, { id: "MONTHS", label: "Meses trabajados (proporcional)" }]} />
         </div>
       </fieldset>
       </details>
@@ -573,14 +517,14 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <legend>Acumulación, saldos y vencimiento</legend>
         {legal && <p className={s.infoNote}>Las vacaciones legales mexicanas no se eliminan automáticamente por vencimiento; esa acción requiere revisión de RR. HH. y del marco laboral aplicable.</p>}
         <div className={s.checkGrid}>
-          <label><input type="checkbox" checked={carryover} onChange={e => setCarryover(e.target.checked)} /> Permitir transferencia al siguiente período</label>
-          <label><input type="checkbox" checked={neverExpire} onChange={e => { setNeverExpire(e.target.checked); if (e.target.checked) setExpiryMonths("0"); }} /> No caducar derechos</label>
-          <label><input type="checkbox" checked={negative} disabled onChange={e => setNegative(e.target.checked)} /> Permitir saldo negativo (no disponible hasta certificación contable)</label>
+          <Checkbox isSelected={carryover} onChange={e => setCarryover(e)}>Permitir transferencia al siguiente período</Checkbox>
+          <Checkbox isSelected={neverExpire} onChange={e => { setNeverExpire(e); if (e) setExpiryMonths("0"); }}>No caducar derechos</Checkbox>
+          <Checkbox isSelected={negative} onChange={e => setNegative(e)} isDisabled>Permitir saldo negativo (no disponible hasta certificación contable)</Checkbox>
         </div>
         <div className={s.two}>
-          {carryover && <label>Límite de transferencia para RR. HH. ({unit === "DAYS" ? "días" : "horas"})<input type="number" min="0" max="3650" value={maxCarryover} onChange={e => setMaxCarryover(e.target.value)} /></label>}
-          {!neverExpire && <label>Vencimiento después de (meses; 0 = sin caducidad)<input type="number" min="0" max="240" value={expiryMonths} onChange={e => setExpiryMonths(e.target.value)} /></label>}
-          {negative && <label>Saldo negativo máximo<input type="number" min="0" max="365" value={maxNegative} onChange={e => setMaxNegative(e.target.value)} /></label>}
+          {carryover && <TextField label={`Límite de transferencia para RR. HH. (${unit === "DAYS" ? "días" : "horas"})`} inputMode="numeric" value={String(maxCarryover)} onChange={setMaxCarryover} />}
+          {!neverExpire && <TextField label="Vencimiento después de (meses; 0 = sin caducidad)" value={expiryMonths} onChange={e => setExpiryMonths(e)} inputMode="numeric" />}
+          {negative && <TextField label="Saldo negativo máximo" value={maxNegative} onChange={e => setMaxNegative(e)} inputMode="numeric" />}
         </div>
       </fieldset>
       </details>
@@ -589,17 +533,14 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       <fieldset className={s.panel}>
         <legend>Solicitudes, fechas restringidas y evidencia</legend>
         <div className={s.two}>
-          <label>Aviso previo mínimo (días)<input type="number" min="0" max="366" value={notice} onChange={e => setNotice(e.target.value)} /></label>
-          <label>Aviso para ausencias largas (días)<input type="number" min="0" max="366" value={longNotice} onChange={e => setLongNotice(e.target.value)} /></label>
-          <label>Se considera ausencia larga a partir de (días)<input type="number" min="0" max="366" value={longThreshold} onChange={e => setLongThreshold(e.target.value)} /></label>
-          <label>Mínimo por solicitud (días)<input type="number" min="0" max="366" value={minDays} onChange={e => setMinDays(e.target.value)} /></label>
-          <label>Máximo por solicitud (días)<input type="number" min="0" max="366" value={maxDays} onChange={e => setMaxDays(e.target.value)} /></label>
+          <TextField label="Aviso previo mínimo (días)" value={notice} onChange={e => setNotice(e)} inputMode="numeric" />
+          <TextField label="Aviso para ausencias largas (días)" value={longNotice} onChange={e => setLongNotice(e)} inputMode="numeric" />
+          <TextField label="Se considera ausencia larga a partir de (días)" value={longThreshold} onChange={e => setLongThreshold(e)} inputMode="numeric" />
+          <TextField label="Mínimo por solicitud (días)" value={minDays} onChange={e => setMinDays(e)} inputMode="numeric" />
+          <TextField label="Máximo por solicitud (días)" value={maxDays} onChange={e => setMaxDays(e)} inputMode="numeric" />
         </div>
-        <label><input type="checkbox" checked={attachment} onChange={e => setAttachment(e.target.checked)} /> Requerir documento comprobatorio</label>
-        <label>Períodos restringidos (una línea por rango: inicio,fin,motivo)
-          <textarea value={blackouts} rows={3} onChange={e => setBlackouts(e.target.value)}
-            placeholder={"2026-12-15,2027-01-05,Cierre anual"} />
-        </label>
+        <Checkbox isSelected={attachment} onChange={e => setAttachment(e)}>Requerir documento comprobatorio</Checkbox>
+        <TextArea label="Períodos restringidos (una línea por rango: inicio,fin,motivo)" placeholder={"2026-12-15,2027-01-05,Cierre anual"} value={blackouts} onChange={e => setBlackouts(e)} rows={3} />
       </fieldset>
       </details>
       <details className={s.policyDetails}>
@@ -607,27 +548,20 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       <fieldset className={s.panel}>
         <legend>Flujo de aprobación y cobertura del equipo</legend>
         <div className={s.two}>
-          <label>Máximo de equipo ausente (%)<input type="number" min="0" max="100" value={maxTeamPct} onChange={e => setMaxTeamPct(e.target.value)} /></label>
-          <label>Máximo de ausentes del mismo puesto<input type="number" min="0" max="10000" value={maxSameRole} onChange={e => setMaxSameRole(e.target.value)} /></label>
-          <label>Escalar aprobación tras (horas)<input type="number" min="0" max="8760" value={escalate} onChange={e => setEscalate(e.target.value)} /></label>
-          <label>Cadena de aprobación
-            <select value={approval} onChange={e => setApproval(e.target.value)}>
-              <option value="DIRECT_MANAGER">Responsable directo</option>
-              <option value="HR_ADMIN">Recursos Humanos</option>
-              <option value="DIRECT_MANAGER,HR_ADMIN">Responsable → RH</option>
-              <option value="DIRECT_MANAGER,HR_ADMIN_IF_LONG_LEAVE">Responsable → RH si es larga</option>
-            </select>
-          </label>
+          <TextField label="Máximo de equipo ausente (%)" value={maxTeamPct} onChange={e => setMaxTeamPct(e)} inputMode="numeric" />
+          <TextField label="Máximo de ausentes del mismo puesto" value={maxSameRole} onChange={e => setMaxSameRole(e)} inputMode="numeric" />
+          <TextField label="Escalar aprobación tras (horas)" value={escalate} onChange={e => setEscalate(e)} inputMode="numeric" />
+          <Select label="Cadena de aprobación" value={approval} onChange={e => setApproval(e)} options={[{ id: "DIRECT_MANAGER", label: "Responsable directo" }, { id: "HR_ADMIN", label: "Recursos Humanos" }, { id: "DIRECT_MANAGER,HR_ADMIN", label: "Responsable → RH" }, { id: "DIRECT_MANAGER,HR_ADMIN_IF_LONG_LEAVE", label: "Responsable → RH si es larga" }]} />
         </div>
         <div className={s.checkGrid}>
-          <label><input type="checkbox" checked={delegate} onChange={e => setDelegate(e.target.checked)} /> Delegado obligatorio para responsables</label>
-          <label><input type="checkbox" checked={blockClockIn} onChange={e => setBlockClockIn(e.target.checked)} /> Bloquear fichaje durante una ausencia aprobada</label>
+          <Checkbox isSelected={delegate} onChange={e => setDelegate(e)}>Delegado obligatorio para responsables</Checkbox>
+          <Checkbox isSelected={blockClockIn} onChange={e => setBlockClockIn(e)}>Bloquear fichaje durante una ausencia aprobada</Checkbox>
         </div>
       </fieldset>
       </details>
       <div className={s.formFooter}>
         <p className={s.muted}>Guardar registra las reglas por empresa, pero no concede saldos ni activa nómina. La aplicación efectiva de ajustes depende de las operaciones del libro mayor. Los cambios posteriores usan una nueva política que debe asignarse con vigencia futura.</p>
-        <button className={s.primary} disabled={saving || loading} type="submit">{saving ? "Guardando…" : "Guardar y agregar a políticas"}</button>
+        <Button type="submit" disabled={saving || loading}>{saving ? "Guardando…" : "Guardar y agregar a políticas"}</Button>
       </div>
     </form>
     {feedback && <p className={s.notice} role="status">{feedback}</p>}
