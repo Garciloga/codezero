@@ -66,7 +66,9 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       const batch = queue.slice(0, MAX_PUNCH_BATCH);
       const { ok, d } = await send(batch, true);
       if (!ok) {
-        setMsg({ ok: false, text: explain(d.error) + " Las marcas siguen pendientes en este dispositivo." });
+        setMsg({ ok: false, text: d.error === 'MODULE_NOT_AVAILABLE' || d.error === 'EMPLOYEE_INACTIVE'
+          ? 'Tu acceso a la empresa cambió. Las marcas siguen guardadas en este dispositivo; pide a Recursos Humanos que revise las pendientes antes de borrar datos del navegador.'
+          : explain(d.error) + " Las marcas siguen pendientes en este dispositivo." });
         return;
       }
       const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.results);

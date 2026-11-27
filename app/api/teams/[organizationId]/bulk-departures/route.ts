@@ -16,6 +16,18 @@ type Member={organization_id:string;user_id:string;display_name:string;role:stri
 type Selection={target_id:string;successor_id:string|null;reason:string};
 type Prepared={target_id:string;successor_id:string|null;reason:string;expected_activated_at:string|null};
 
+async function openAttendanceIssues(org:string,rows:Selection[]){
+ const admin=createAdminSupabase(),ids=rows.map(r=>r.target_id);
+ const employees=await admin.from('tt_employees').select('id,user_id').eq('organization_id',org).in('user_id',ids);
+ if(employees.error)throw Error('ATTENDANCE_CHECK_UNAVAILABLE');
+ if(!employees.data?.length)return [];
+ const open=await admin.from('tt_work_sessions').select('employee_id').eq('organization_id',org).in('employee_id',employees.data.map(e=>e.id)).in('state',['WORKING','ON_BREAK','ON_MEAL']);
+ if(open.error)throw Error('ATTENDANCE_CHECK_UNAVAILABLE');
+ const openIds=new Set((open.data??[]).map(s=>s.employee_id));
+ const users=new Set(employees.data.filter(e=>openIds.has(e.id)).map(e=>e.user_id?.toLowerCase()));
+ return rows.flatMap((row,index)=>users.has(row.target_id.toLowerCase())?[{row:index+1,code:'ATTENDANCE_SESSION_OPEN'}]:[]);
+}
+
 async function importedPreview(form:FormData,org:string,actorId:string){
  const file=form.get('file');
  if(!(file instanceof File)||!(/\.(xlsx|csv)$/i).test(file.name)||file.size>SPREADSHEET_LIMITS.fileBytes)return json({error:'INVALID_FILE'},400);
@@ -47,6 +59,8 @@ async function importedPreview(form:FormData,org:string,actorId:string){
  if(issues.length)return json({error:'INVALID_FILE_ROWS',issues},422);
  const plan=previewBulkDepartures(selection,{organizationId:org,actorId,members,used:capacity.used,seatLimit:capacity.contract?.seat_limit??0});
  if(!plan.ready)return json({error:'PREVIEW_REJECTED',issues:plan.issues.map(issue=>({...issue,row:issue.row===null?null:parsed.rows[issue.row-1]?.row??issue.row}))},409);
+ const attendanceIssues=await openAttendanceIssues(org,selection);
+ if(attendanceIssues.length)return json({error:'PREVIEW_REJECTED',issues:attendanceIssues.map(issue=>({...issue,row:parsed.rows[issue.row-1]?.row??issue.row}))},409);
  const byId=new Map(members.map(m=>[m.user_id.toLowerCase(),m]));
  const prepared:Prepared[]=plan.rows.map(r=>({target_id:r.target_id,successor_id:r.successor_id,reason:r.reason,expected_activated_at:byId.get(r.target_id)?.last_activated_at??null}));
  return json({capacity:plan.capacity,rows:prepared,selection,names:selection.map(r=>({id:r.target_id,name:byId.get(r.target_id)?.display_name??r.target_id}))});
@@ -86,6 +100,8 @@ async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:s
   const context={organizationId:org,actorId:session.user.id,members,used:capacity.used,seatLimit:capacity.contract?.seat_limit??0};
   const plan=previewBulkDepartures(rows,context);
   if(!plan.ready)return json({error:'PREVIEW_REJECTED',issues:plan.issues},409);
+  const attendanceIssues=await openAttendanceIssues(org,rows);
+  if(attendanceIssues.length)return json({error:'PREVIEW_REJECTED',issues:attendanceIssues},409);
   const byId=new Map(members.map(m=>[m.user_id.toLowerCase(),m]));
   const prepared:Prepared[]=plan.rows.map(r=>({target_id:r.target_id,successor_id:r.successor_id,reason:r.reason,expected_activated_at:byId.get(r.target_id)?.last_activated_at??null}));
   if(action==='preview')return json({capacity:plan.capacity,rows:prepared});

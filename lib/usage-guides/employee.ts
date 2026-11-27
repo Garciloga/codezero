@@ -228,7 +228,8 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Qué pasa con mis marcas sin conexión?',a:'Al reconectar se sincronizan y verás «Marcas sin conexión sincronizadas». Si alguna se rechaza, la pantalla te lo indica; las entradas provisionales quedan pendientes de revisión de Recursos Humanos.'},
    {q:'¿Puedo estudiar sin internet?',a:'Necesitas conexión para estudiar y guardar avance. Sin conexión verás un aviso y una pantalla con ejercicios públicos de práctica que no cuentan como progreso académico.'},
    {q:'¿Se pierde mi avance si se va el internet?',a:'Los avances confirmados por el servidor permanecen en tu cuenta. Los formularios que no se hayan enviado deben revisarse al recuperar la conexión.'},
-   {q:'¿Garciloga guarda mis páginas privadas en el teléfono?',a:'No. Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones para protegerte.'}
+   {q:'¿Garciloga guarda mis páginas privadas en el teléfono?',a:'No. Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones para protegerte.'},
+   {q:'¿Qué pasa con mis marcas sin conexión si terminó mi acceso a la empresa?',a:'Si Asistencia avisa que cambió tu acceso, las marcas pendientes siguen guardadas en ese dispositivo. Pide a Recursos Humanos que las revise antes de borrar datos del navegador. No se aceptan fichajes nuevos con una ficha de empleado inactiva.'}
   ],
   sections:[
    {heading:'Asistencia sin conexión',paragraphs:['Registra tu entrada, descansos y salida como siempre. Si no hay red, la marca se guarda en este dispositivo y se envía al reconectar. Si tu empresa exige QR y ubicación, esas validaciones se revisan al sincronizar.']},

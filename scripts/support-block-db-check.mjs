@@ -93,10 +93,26 @@ try {
  });
  await db.exec(readFileSync('supabase/migrations/20261030172000_prisma_membership_activation_epoch.sql','utf8'));
  await db.exec(readFileSync('supabase/migrations/20261127065117_company_bulk_departures_atomic.sql','utf8'));
+ // Minimal attendance fixtures: production uses the full TT migration; these tables
+ // exercise the offboard/clock-in boundary without unrelated payroll prerequisites.
+ await db.exec(`create table public.tt_employees(id uuid primary key,organization_id uuid not null,user_id uuid,active boolean not null default true);
+ create table public.tt_work_sessions(id uuid primary key,organization_id uuid not null,employee_id uuid not null,state text not null);
+ grant all on public.tt_employees,public.tt_work_sessions to service_role;`);
+ await db.exec(readFileSync('supabase/migrations/20261127160846_company_offboard_attendance_guard.sql','utf8'));
  const inviteMember=async n=>{const invitation=(await one("select create_company_invitation($1,$2,$3,'learner',null,$4) id",[org,id(2),email(n),team])).id;await rpc('select accept_workspace_invitation($1,$2,$3,$4)',[invitation,id(n),email(n),`Fixture ${n}`]);};
  await inviteMember(7);await inviteMember(8);
+ await rpc('insert into tt_employees(id,organization_id,user_id) values($1,$2,$3),($4,$2,$5)',[id(307),org,id(7),id(308),id(8)]);
  const versions=(await rpc('select user_id,last_activated_at from organization_memberships where organization_id=$1 and user_id=any($2::uuid[]) order by user_id',[org,[id(7),id(8)]])).rows;
  const departureRows=versions.map(m=>({target_id:m.user_id,successor_id:null,reason:'left_company',expected_activated_at:m.last_activated_at}));
+ await check('open attendance session rejects the entire departure batch without losing history',async()=>{
+  await rpc("insert into tt_work_sessions(id,organization_id,employee_id,state) values($1,$2,$3,'WORKING')",[id(408),org,id(308)]);
+  const before=await usage();
+  await rejected(()=>rpc('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb)',[org,id(2),id(299),before,JSON.stringify(departureRows)]),'ATTENDANCE_SESSION_OPEN');
+  assert.equal(Number((await one('select count(*) n from organization_memberships where organization_id=$1 and user_id=any($2::uuid[]) and active',[org,[id(7),id(8)]])).n),2);
+  assert.equal(Number((await one('select count(*) n from tt_employees where organization_id=$1 and active',[org])).n),2);
+  assert.equal(Number((await one('select count(*) n from company_bulk_departure_receipts where organization_id=$1',[org])).n),0);
+  await rpc("update tt_work_sessions set state='COMPLETED' where id=$1",[id(408)]);
+ });
  await check('atomic bulk departure applies two rows once and preserves one durable receipt',async()=>{
   const before=await usage(),request=id(300);
   const params=[org,id(2),request,before,JSON.stringify(departureRows)];
@@ -108,6 +124,8 @@ try {
   assert.equal(receipt.actor_id,id(2));assert.equal(receipt.expected_used,before);assert.equal(receipt.request_rows.length,2);assert.deepEqual(receipt.result,result);
   assert.equal(Number((await one("select count(*) n from pg_indexes where tablename='company_bulk_departure_receipts' and indexname='company_bulk_departure_receipts_org_created_idx'")).n),1);
   assert.equal(Number((await one('select count(*) n from organization_memberships where organization_id=$1 and user_id=any($2::uuid[]) and active',[org,[id(7),id(8)]])).n),0);
+  assert.equal(Number((await one('select count(*) n from tt_employees where organization_id=$1 and user_id=any($2::uuid[]) and active',[org,[id(7),id(8)]])).n),0);
+  await rejected(()=>rpc("insert into tt_work_sessions(id,organization_id,employee_id,state) values($1,$2,$3,'WORKING')",[id(409),org,id(307)]),'EMPLOYEE_INACTIVE');
   await rejected(()=>rpc('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb)',[org,id(2),request,before,JSON.stringify(departureRows.slice(0,1))]),'REQUEST_ID_CONFLICT');
  });
  await check('bulk departure rejects protected target without partial offboarding and hides receipt from clients',async()=>{
@@ -119,6 +137,16 @@ try {
   assert.equal(await usage(),before);
   await rejected(()=>as('authenticated',id(2),()=>db.query('select * from public.company_bulk_departure_receipts')));
   await rejected(()=>as('authenticated',id(2),()=>db.query('select public.company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb)',[org,id(2),id(302),before,JSON.stringify([invalid[0]])])));
+ });
+ await check('individual offboard also waits for open attendance and deactivates the linked employee',async()=>{
+  await rpc('insert into tt_employees(id,organization_id,user_id) values($1,$2,$3)',[id(309),org,id(9)]);
+  await rpc("insert into tt_work_sessions(id,organization_id,employee_id,state) values($1,$2,$3,'ON_BREAK')",[id(410),org,id(309)]);
+  await rejected(()=>rpc("select offboard_company_member($1,$2,$3,null,'left_company')",[org,id(2),id(9)]),'ATTENDANCE_SESSION_OPEN');
+  assert.equal((await one('select active from tt_employees where id=$1',[id(309)])).active,true);
+  await rpc("update tt_work_sessions set state='COMPLETED' where id=$1",[id(410)]);
+  await rpc("select offboard_company_member($1,$2,$3,null,'left_company')",[org,id(2),id(9)]);
+  assert.equal((await one('select active from tt_employees where id=$1',[id(309)])).active,false);
+  assert.equal((await one('select active from organization_memberships where organization_id=$1 and user_id=$2',[org,id(9)])).active,false);
  });
  console.log(`Block A database checks: ${checks} passed`);
 }catch(error){console.error(error);process.exitCode=1}finally{await db.close()}

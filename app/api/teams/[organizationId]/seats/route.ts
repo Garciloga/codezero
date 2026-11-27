@@ -8,7 +8,7 @@ import {deliverCompanyInvitation} from '../../../../../lib/company-invitation-de
 import {operationsCompany} from '../../../../../lib/operations-server';
 import {validImportEmail,IMPORT_ROLES} from '../../../../../lib/team-import';
 const REASONS=['left_company','role_change','other'];
-const KNOWN=['SELF','OWNER','INACTIVE','SUCCESSOR_INVALID','SEAT_LIMIT','ALREADY_MEMBER','INVITATION_EXISTS','INVALID_MANAGER','HIERARCHY_CYCLE'];
+const KNOWN=['SELF','OWNER','INACTIVE','SUCCESSOR_INVALID','SEAT_LIMIT','ALREADY_MEMBER','INVITATION_EXISTS','INVALID_MANAGER','HIERARCHY_CYCLE','ATTENDANCE_SESSION_OPEN'];
 /** BILL-SEAT-01 · LIC-02 · OFF-01: offboarding, reassignment and releasing reserved seats. */
 async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:string}>}){
  const {organizationId:org}=await params;
