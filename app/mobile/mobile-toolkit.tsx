@@ -1,13 +1,13 @@
 "use client";
 
-import {useEffect,useRef,useState,type ChangeEvent} from "react";
+import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
 import MobileNotices from "./mobile-notices";
 import PrivateMobileNotes from "./private-mobile-notes";
 import MobileVideoRecorder from "./mobile-video-recorder";
 import MobileSupportEvidence from "./mobile-support-evidence";
-import { Button, Switch } from "../ui";
+import { Button, FileDrop, Switch } from "../ui";
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
@@ -102,10 +102,6 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
     setNotice("Vista previa local. No se ha subido ningún archivo ni generado una calificación.");
     feedback();
   }
-  function fileChange(event:ChangeEvent<HTMLInputElement>,setter:(value:Preview)=>void,kind:"photo"|"video"|"audio") {
-    preview(event.target.files?.[0],setter,kind);
-    event.target.value="";
-  }
   function stopQR(){
     qrGenerationRef.current++;
     if(qrTimerRef.current!==null){clearTimeout(qrTimerRef.current);qrTimerRef.current=null;}
@@ -163,9 +159,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
     }
   }
 
-  async function readQR(event:ChangeEvent<HTMLInputElement>){
-    const file=event.target.files?.[0];
-    event.target.value="";
+  async function readQR(file:File|undefined){
     setQrResult("");
     if(!file)return;
     if(!file.type.startsWith("image/") || file.size>10*1024*1024){setNotice("Selecciona una imagen de hasta 10 MB.");return;}
@@ -304,7 +298,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       {activePocket==="capture"&&<section className="mobile-lab-card" aria-labelledby="camera-title">
         <div className="mobile-lab-head"><h2 id="camera-title">Evidence Capture</h2><span>Local</span></div>
         <p>Prepara una fotografía como evidencia; revísala antes de entregarla en tu actividad oficial.</p>
-        <label className="mobile-lab-field">Seleccionar fotografía (cámara si el sistema lo admite)<input type="file" accept="image/*" capture="environment" onChange={event=>fileChange(event,setPhoto,"photo")}/></label>
+        <FileDrop className="mobile-lab-field" label="Seleccionar fotografía (cámara si el sistema lo admite)" accept={["image/*"]} capture="environment" maxBytes={10*1024*1024} onFiles={files=>preview(files[0],setPhoto,"photo")} />
         {photo&&<><img src={photo.url} alt="Vista previa de evidencia seleccionada" className="mobile-lab-preview"/><small>Archivo: {photo.name}</small></>}
         <Link href="/practicar">Ir a actividades autorizadas →</Link>
         <small>La foto permanece local. La WebView Android actual puede ofrecer solo elegir archivos. No se sube ni califica desde esta vista.</small>
@@ -313,7 +307,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         <div className="mobile-lab-head"><h2 id="qr-title">Escanear QR</h2><span>Imagen</span></div>
         <Button variant="secondary" onClick={scanQRLive} aria-pressed={qrScanning}>{qrScanning?"Detener escáner":"Escanear con la cámara"}</Button>
         <video ref={qrVideoRef} playsInline muted autoPlay hidden={!qrScanning} className="mobile-lab-preview" aria-label="Vista de la cámara para escanear QR"/>
-        <label className="mobile-lab-field">O elegir imagen con QR<input type="file" accept="image/*" capture="environment" onChange={readQR}/></label>
+        <FileDrop className="mobile-lab-field" label="O elegir imagen con QR" accept={["image/*"]} capture="environment" maxBytes={10*1024*1024} onFiles={files=>void readQR(files[0])} />
         {qrResult&&<output className="mobile-lab-output">{qrResult}</output>}
         <small>La cámara se detiene al salir de la pantalla. No abrimos enlaces automáticamente ni otorgamos acceso por QR.</small>
       </section>}
@@ -321,7 +315,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         <div className="mobile-lab-head"><h2 id="voice-title">Notas de voz</h2><span>Privado</span></div>
         <p>Graba una reflexión personal cuando el dispositivo permita usar el micrófono.</p>
         <Button variant="secondary" onClick={recordVoice} aria-pressed={recording}>{recording?"Detener grabación":"Grabar reflexión"}</Button>
-        <label className="mobile-lab-field">O seleccionar archivo de audio<input type="file" accept="audio/*" onChange={event=>fileChange(event,setVoice,"audio")}/></label>
+        <FileDrop className="mobile-lab-field" label="O seleccionar archivo de audio" accept={["audio/*"]} maxBytes={30*1024*1024} onFiles={files=>preview(files[0],setVoice,"audio")} />
         {voice&&<><audio controls src={voice.url} aria-label="Reproducir audio local"/><a download="reflexion-garciloga" href={voice.url}>Guardar audio</a></>}
         <small>Sin transcripción ni envío; el navegador puede denegar el micrófono.</small>
       </section>}
@@ -351,7 +345,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         <div className="mobile-lab-head"><h2 id="simulation-title">Simulación en cámara</h2><span>Autoevaluación</span></div>
         <p>Practica una presentación: explica una incidencia, su impacto y el siguiente paso en 60 segundos.</p>
         <MobileVideoRecorder/>
-        <label className="mobile-lab-field">Seleccionar video (cámara si el sistema lo admite)<input type="file" accept="video/*" capture="user" onChange={event=>fileChange(event,setVideo,"video")}/></label>
+        <FileDrop className="mobile-lab-field" label="Seleccionar video (cámara si el sistema lo admite)" accept={["video/*"]} capture="user" maxBytes={100*1024*1024} onFiles={files=>preview(files[0],setVideo,"video")} />
         {video&&<video controls playsInline src={video.url} className="mobile-lab-preview" aria-label="Video de autoevaluación"/>}
         <details><summary>Lista de autoevaluación</summary><p>¿Expliqué contexto, decisión, responsable y siguiente actualización sin compartir datos sensibles?</p></details>
         <small>Sin reconocimiento facial, carga de videos ni calificación automática.</small>
