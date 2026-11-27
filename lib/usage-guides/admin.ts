@@ -86,7 +86,8 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Quién puede invitar personas?',a:'Solo el responsable de la compañía y los administradores.'},
    {q:'¿Cómo recibe la invitación la persona?',a:'Recibe un correo si el proveedor lo acepta; si no está confirmado, comparte el enlace. La persona debe iniciar sesión con el correo invitado y pulsar «Aceptar invitación».'},
    {q:'¿Cuántas personas puedo invitar?',a:'Depende del plan y de los usuarios contratados. La organización gratuita admite hasta 5 empleados; para más, contrata usuarios.'},
-   {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'}
+   {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'},
+   {q:'¿Cómo encuentro a una persona cuando hay muchas licencias?',a:'En «Licencias y bajas» consulta «Personas disponibles para gestionar» y usa «Anterior» o «Siguiente» para recorrer páginas de 50 personas.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre tu organización › «Invitar personas».','Escribe correo, puesto y rol de acceso.','Pulsa «Preparar invitación» y comparte el enlace si el correo no está confirmado.']}
@@ -196,6 +197,6 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo envío al siguiente prospecto sin elegir manualmente empresa y contacto?',a:'El propietario revisa la comprobación arriba de Harkat y, si está habilitado, pulsa Enviar al siguiente prospecto. Elige un contacto con correo, permiso e idioma español registrados y envía la plantilla aprobada, siete imágenes y dossier, uno por clic. Omite pausas, bajas y reservas anteriores. El resultado aparece junto al botón. Si falta algún dato, lo explica y no envía. También se conserva la elección manual en la ficha.'},
    {q:'¿Dónde reviso la trazabilidad del cambio de etapa?',a:'El propietario de Garciloga consulta Harkat, su pipeline y las actividades de la cuenta. La actividad indica la etapa anterior, la nueva y la evidencia de envío o respuesta; el Centro de comunicaciones es privado del propietario.'}
   ],
-  sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]}
+  sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]},
 
 ];
