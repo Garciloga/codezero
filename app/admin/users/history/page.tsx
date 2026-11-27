@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import LocalizedContent from "../../../components/localization/server";
 import { createAdminSupabase, requireOwner } from "../../../../lib/admin";
 import { createServerSupabase } from "../../../../lib/supabase-server";
+import { buttonClass } from "../../../ui";
+import styles from "../../owner-records.module.css";
 
 const PAGE_SIZE = 25;
 
@@ -59,25 +61,25 @@ export default async function HistoricalUsersPage({ searchParams }: HistoryPageP
 
   return (
     <LocalizedContent>
-      <main className="wrap admin-workspace">
-        <p><Link href="/admin">Administración</Link> / Historial de usuarios</p>
-        <div className="nav">
+      <main className={`wrap admin-workspace ${styles.page}`}>
+        <nav className={styles.breadcrumb} aria-label="Ruta de navegación"><Link href="/admin">Administración</Link><span aria-hidden="true">/</span><span aria-current="page">Historial de usuarios</span></nav>
+        <div className={styles.header}>
           <div className="gx-heading">
             <p className="gx-eyebrow">Solo propietario · Consulta</p><h1>Historial de cuentas eliminadas</h1>
             <p className="muted">Archivo separado de las cuentas vigentes. Los datos personales eliminados permanecen anonimizados; aquí no se puede reactivar ni editar ninguna cuenta.</p>
           </div>
         </div>
-        <section className="card" aria-label="Resumen del historial">
+        <section className={styles.summary} aria-label="Resumen del historial">
           <div className="muted">Registros eliminados</div>
-          <div className="stat">{total}</div>
+          <strong className={styles.count}>{total}</strong>
           <p className="muted">Estos registros no forman parte de los usuarios activos, clientes ni asientos disponibles.</p>
         </section>
-        <section className="card" aria-label="Registros históricos">
+        <section className={styles.section} aria-label="Registros históricos">
           <h2>Archivo de registros</h2>
           {records?.length ? (
-            <div className="admin-users">
+            <div className={styles.recordList}>
               {records.map((record) => (
-                <article key={record.id} className="admin-user">
+                <article key={record.id} className={styles.record}>
                   <div>
                     <h3>Usuario eliminado</h3>
                     <dl>
@@ -86,17 +88,17 @@ export default async function HistoricalUsersPage({ searchParams }: HistoryPageP
                       <div><dt>Último plan</dt><dd>{record.plan_name ?? "—"}</dd></div>
                       <div><dt>Estado</dt><dd>{record.status ?? "—"}</dd></div>
                     </dl>
-                    <p className="muted" style={{fontSize: "0.85rem"}}>Referencia técnica: <code>{record.id}</code></p>
+                    <p className={styles.reference}>Referencia técnica: <code>{record.id}</code></p>
                   </div>
                 </article>
               ))}
             </div>
-          ) : <p className="muted">Todavía no hay registros eliminados.</p>}
+          ) : <p className={styles.empty}>Todavía no hay registros eliminados.</p>}
         </section>
-        <nav aria-label="Paginación del historial" className="admin-links">
-          {page > 1 && <Link className="btn secondary" href={`/admin/users/history?page=${page - 1}`}>Anterior</Link>}
+        <nav aria-label="Paginación del historial" className={styles.pagination}>
+          {page > 1 && <Link className={buttonClass({variant:'secondary'})} href={`/admin/users/history?page=${page - 1}`}>Anterior</Link>}
           <span className="muted">Página {page} de {totalPages}</span>
-          {page < totalPages && <Link className="btn secondary" href={`/admin/users/history?page=${page + 1}`}>Siguiente</Link>}
+          {page < totalPages && <Link className={buttonClass({variant:'secondary'})} href={`/admin/users/history?page=${page + 1}`}>Siguiente</Link>}
         </nav>
         <p className="muted">Este archivo es de solo lectura; no se muestran correos eliminados ni se recuperan datos anonimizados.</p>
       </main>
