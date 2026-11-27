@@ -4,7 +4,7 @@ import styles from './season-player.module.css';
 import ExplorationPanel from './exploration-panel';
 import CausalGraphView from './causal-graph-view';
 import TeamShareControls from './team-share-controls';
-import { Select, TextArea } from "../../ui";
+import { Select, Slider, TextArea } from "../../ui";
 
 type Choice={id:string;label:string};
 type View={attemptId:string;revision:number;role:string;finishedChapters:{key:string;title:string}[];finishedArc:boolean;upcomingMonths:number[];
@@ -85,7 +85,7 @@ export default function SeasonPlayer(){
      {view.node.choices.map(c=><button key={c.id} type="button" className={styles.choice} aria-pressed={choice===c.id} onClick={()=>setChoice(c.id)}>{c.label}</button>)}
     </div>
     <TextArea label="¿Por qué eliges esto? (mínimo 10 caracteres)" className={styles.field} maxLength={4000} value={reason} onChange={e=>setReason(e)} rows={3} />
-    <label className={styles.field}>Confianza: {confidence} %<input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/></label>
+    <Slider className={styles.field} label="Confianza" value={confidence} onChange={setConfidence} formatValue={v=>`${v} %`} />
     <button className={styles.primary} disabled={!ready||busy} onClick={decide}>Decidir</button>
    </>}
    {error&&<p role="alert" className={styles.error}>{error}</p>}

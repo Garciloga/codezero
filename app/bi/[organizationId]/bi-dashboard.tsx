@@ -6,7 +6,7 @@ import {biMobileLabels,progressChartLabels} from '../../../lib/localization/mobi
 import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engine.mjs';
 import styles from './bi-dashboard.module.css';
 import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
-import { DatePicker, Select } from "../../ui";
+import { DatePicker, Select, Slider } from "../../ui";
 
 const biLabel=(measure:{key:MeasureKey;label:string})=>measure.key==='revenue_cents'?'Ingresos confirmados (MXN)':measure.label;
 const COMPARISON_REASONS={
@@ -127,7 +127,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
      <div className={styles.chartScroll}>{trendChart}</div>
      <p role="status">{point?.day}: {display(point?.values[metric]??null,metric)}</p>
     </dialog>
-    <label>Explorar día <input type="range" min="0" max={report.trend.length-1} value={index} onChange={e=>setIndex(Number(e.target.value))} aria-label="Seleccionar día de la tendencia"/></label>
+    <Slider label="Explorar día" minValue={0} maxValue={report.trend.length-1} value={index} onChange={setIndex} formatValue={v=>report.trend[v]?.day ?? v+1} />
     <p aria-live="polite"><strong>{point?.day}:</strong> {display(point?.values[metric]??null,metric)} {simulated?'(simulado)':''}</p>
     {!actual.length&&<p>No existen observaciones para este indicador.</p>}
     <details className={styles.seriesDetail}>

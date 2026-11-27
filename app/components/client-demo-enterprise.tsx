@@ -13,7 +13,7 @@ import {
   Network, RotateCcw, ShieldCheck, Sparkles, Target, UsersRound,
 } from "lucide-react";
 import styles from "./client-demo-enterprise.module.css";
-import { Button, Select } from "../ui";
+import { Button, Select, Slider } from "../ui";
 
 type Perspective = "leader" | "employee" | "admin";
 type Section = "soluciones" | "red-causal" | "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte" | "misiones" | "suite";
@@ -142,8 +142,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
     <div className={styles.toolbar}>
       <div className={styles.field}><Select label="Explorar como" value={perspective} onChange={event => setView(event as Perspective)} options={[{ id: "leader", label: "Team Leader" }, { id: "employee", label: "Colaborador" }, { id: "admin", label: "Administrador empresarial" }]} /></div>
       {perspective === "leader" && <div className={styles.field}><Select label="Equipo a dirigir" value={String(team ?? "")} onChange={event => changeTeam(Number(event))} options={[...groups.map((group, index) => ({ id: String(index), label: String(group.name) }))]} /></div>}
-      <div className={styles.field}><label htmlFor="enterprise-month">Histórico simulado · mes {month + 1}</label>
-        <input id="enterprise-month" aria-label="Mes de evolución" type="range" min={0} max={DEMO_MONTHS-1} value={month} onChange={event => setMonth(Number(event.target.value))}/></div>
+      <Slider id="enterprise-month" className={styles.field} label="Histórico simulado" minValue={0} maxValue={DEMO_MONTHS-1} value={month} onChange={setMonth} formatValue={v=>`Mes ${v + 1}`} />
       <button className={styles.guideButton} type="button" onClick={guideNext}><Sparkles size={16}/>{step === null ? "Iniciar recorrido" : "Siguiente parada"}</button>
     </div>
     {step !== null && <div className={styles.tour} role="status"><strong>Paso {step + 1} / {tour.length}</strong><span>{tour[step].label}</span><Button variant="secondary" onClick={() => setStep(null)}>Salir del recorrido</Button></div>}
@@ -310,9 +309,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
       <div className={styles.split}>
         <div className={styles.card}><h3>Simular inversión en formación</h3>
           <p>Escenario aritmético de 450 MXN por hora de formación. Es un supuesto didáctico, no precio de Garciloga ni predicción de retorno.</p>
-          <label className={styles.fieldLabel} htmlFor="enterprise-investment">Horas de formación: {trainingHours}</label>
-          <input id="enterprise-investment" aria-label="Horas de formación hipotéticas" className={styles.wideRange} type="range" min={8} max={40} step={4}
-            value={trainingHours} onChange={event=>setTrainingHours(Number(event.target.value))}/>
+          <Slider id="enterprise-investment" label="Horas de formación" minValue={8} maxValue={40} step={4} value={trainingHours} onChange={setTrainingHours} />
           <div className={styles.reportGrid}><div><strong>{(trainingHours*450).toLocaleString("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0})}</strong><span>Presupuesto supuesto</span></div>
             <div><strong>{trainingHours}</strong><span>Horas planificadas</span></div></div>
           <p className={styles.footnote}>Los avances futuros solo podrían evaluarse con evidencias posteriores, no extrapolando este presupuesto.</p>

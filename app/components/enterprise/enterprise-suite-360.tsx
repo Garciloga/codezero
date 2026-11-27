@@ -15,7 +15,7 @@ import EnterpriseDevelopmentOperations from './enterprise-development-operations
 import EnterpriseLiveMissions from './enterprise-live-missions';
 type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
-import { Button, TextField } from "../../ui";
+import { Button, Slider, TextField } from "../../ui";
 
 export type EnterpriseSuiteSection='resumen'|'misiones'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
@@ -308,7 +308,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        <Link href={companyRoot+'/plans'} prefetch={false}>Abrir planes de formación <ArrowRight size={15}/></Link></div></div>
      <div className={styles.split}><div className={styles.panel}><h3>Presupuesto de horas</h3><p>Calcula un supuesto manual, sin inventar tarifas de Garciloga ni estimar retorno económico.</p>
        <TextField label="Precio por hora (MXN, definido por ti)" inputMode="decimal" value={unitCost} onChange={e=>setUnitCost(e)} />
-       <label>Horas de formación: {hours}<input min="1" max="240" type="range" value={hours} onChange={e=>setHours(Number(e.target.value))}/></label>
+       <Slider label="Horas de formación" minValue={1} maxValue={240} value={hours} onChange={setHours} />
        <strong className={styles.cost}>{Number.isFinite(cost)?cost.toLocaleString('es-MX',{style:'currency',currency:'MXN'}):'—'}</strong>
        <p className={styles.disclaimer}>Cálculo local no guardado. No implica compra, cotización, ROI ni efecto esperado.</p>
      </div><div className={styles.panel}><h3>Asistencia al desarrollo</h3><p>Las recomendaciones reales se derivan de evidencias que tu rol puede consultar.</p>
