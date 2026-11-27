@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {buttonClass} from '../../../../ui/button';
 import {notFound,redirect} from 'next/navigation';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
@@ -14,6 +15,7 @@ import HarkatGeoEditor from './geo-editor';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
+import '../communications.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Países e idiomas',robots:{index:false,follow:false}};
@@ -65,7 +67,7 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
  if(country)params.set('country',country);
  if(lang)params.set('language',lang);
  const href=(p:number)=>'/admin/crm/comunicaciones/idiomas?'+new URLSearchParams([...params.entries(),['page',String(p)]]).toString();
- return <main className="wrap crm-x crm-owner-ui">
+ return <main className="wrap crm-x crm-owner-ui crm-communications">
   <header className="crm-head">
    <div className="gx-heading">
     <p className="gx-eyebrow">Harkat · Inteligencia comercial mundial</p>
@@ -113,7 +115,7 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
        {HARKAT_MAIL_LANGUAGES.map(x=><option key={x} value={x}>{HARKAT_MAIL_LANGUAGE_NAMES[x]}</option>)}
       </select>
      </label>
-     <div><button className="btn" type="submit">Filtrar tabla</button></div>
+     <div><button className={buttonClass({})} type="submit">Filtrar tabla</button></div>
     </form>
     <p className="crm-muted">Se muestran {items.length} de {visible.length} empresas encontradas · página {activePage} de {pages}. Los datos de Apollo aparecerán cuando esa fuente proporcione explícitamente el país; los cambios manuales siempre tienen prioridad.</p>
     <div style={{overflowX:'auto'}}>

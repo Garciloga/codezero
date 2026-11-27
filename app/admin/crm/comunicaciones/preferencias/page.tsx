@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {buttonClass} from '../../../../ui/button';
 import {notFound,redirect} from 'next/navigation';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
@@ -7,6 +8,7 @@ import {supportSession} from '../../../../../lib/support-session';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
+import '../communications.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Consentimiento de correo',robots:{index:false,follow:false}};
@@ -30,7 +32,7 @@ export default async function HarkatConsentPage({searchParams}:Props){
    .select('id,email,action,evidence,created_at')
    .order('created_at',{ascending:false}).limit(30)
  ]);
- return <main className="wrap crm-x crm-owner-ui">
+ return <main className="wrap crm-x crm-owner-ui crm-communications">
   <header className="crm-head">
    <div className="gx-heading">
     <p className="gx-eyebrow">Harkat · Centro de Comunicaciones</p>
@@ -64,7 +66,7 @@ export default async function HarkatConsentPage({searchParams}:Props){
      <input type="checkbox" name="attested" value="yes"/>
      Confirmo que existe autorización expresa y verificable de este contacto. No marcar para importaciones de Apollo, listas compradas o correos obtenidos sin consentimiento.
     </label>
-    <div><button type="submit" className="btn">Guardar preferencia, sin enviar</button></div>
+    <div><button type="submit" className={buttonClass({})}>Guardar preferencia, sin enviar</button></div>
    </form>
    <p className="crm-muted">No se admite desbloquear rebotes, quejas o bajas anteriores desde este formulario. Esos casos necesitan un proceso separado de revisión y reconsentimiento.</p>
   </section>

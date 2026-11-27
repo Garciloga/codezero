@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {buttonClass} from '../../../ui/button';
 import {notFound,redirect} from 'next/navigation';
 import {getServerUser} from '../../../../lib/supabase-server';
 import LocalizedContent from '../../../components/localization/server';
@@ -19,6 +20,7 @@ import {harkatMailReadiness} from '../../../../lib/harkat/communications-readine
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../crm-pro.css';
+import './communications.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Centro de comunicaciones',robots:{index:false,follow:false}};
@@ -54,7 +56,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
  const missingCore=audienceUnavailable||(!snapshot&&valid);
  const incomplete=false;
  const preferencesAvailable=!audienceUnavailable;
- return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
+ return <LocalizedContent><main className="wrap crm-x crm-owner-ui crm-communications">
   <header className="crm-head">
    <div className="gx-heading">
     <p className="gx-eyebrow">Harkat · Uso exclusivo del propietario</p>
@@ -100,7 +102,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
       {harkatCountryOptions().map(x=><option key={x.code} value={x.code}>{x.name}</option>)}
      </select>
     </label>
-        <button className="btn" type="submit">Calcular audiencia</button>
+        <button className={buttonClass({})} type="submit">Calcular audiencia</button>
    </form>
    {!valid&&<p role="alert">Los avisos de servicio y urgentes solamente se pueden dirigir a clientes activos. Para recuperar perdidos o churn, elige una comunicación comercial o de novedades.</p>}
    {missingCore&&<p role="alert">No se pudo consultar la cartera de Harkat. No se mostrarán cifras estimadas.</p>}
@@ -133,7 +135,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
     <HarkatEmailEditor initial="" inlineImages={[]}/>
     <p className="crm-muted">Primero guarda el borrador. Después podrás adjuntar archivos, insertar imágenes y revisar el mensaje completo antes del envío.</p>
     <p className="crm-muted">Idioma: <strong>{HARKAT_MAIL_LANGUAGE_NAMES[language]}</strong>. País: <strong>{country?harkatCountryName(country):'Todos los identificados'}</strong>. Segmento: <strong>{HARKAT_AUDIENCE_LABELS[audience]}</strong> · Tipo: <strong>{HARKAT_CATEGORY_LABELS[category]}</strong>. Los mensajes comerciales deberán incluir identificación de Garciloga, aviso de privacidad y mecanismo de baja antes de habilitar envíos.</p>
-    <div><button className="btn" type="submit" disabled={!valid||missingCore||incomplete||!draftsAvailable}>Guardar borrador (sin enviar)</button></div>
+    <div><button className={buttonClass({})} type="submit" disabled={!valid||missingCore||incomplete||!draftsAvailable}>Guardar borrador (sin enviar)</button></div>
    </form>
   </section>
 
