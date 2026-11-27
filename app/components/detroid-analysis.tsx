@@ -8,7 +8,7 @@ import type {Command} from '../../lib/detroid/engine';
 import {DetroidRequestError,readDebrief,requestExploration,type AttemptJourney,type DebriefView,type ExplorationView,type FlowProblem} from '../../lib/detroid/client';
 import DetroidJourney from './detroid-journey';
 import DetroidPracticeActions from './detroid-practice-actions';
-import { Button } from "../ui";
+import { Button, RadioGroup } from "../ui";
 
 type Job={kind:'debrief'}|{kind:'branch';input:ExplorationInput};
 export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{attempt:AttemptJourney;locale:Locale;copy:DetroidCopy;onAccessLost:()=>void}){
@@ -69,7 +69,7 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
    <h3 ref={branchHeading} tabIndex={-1}>{a.branchTitle}</h3>
    <DetroidJourney key={branch.forkSequence+':'+commands.length} journey={branch.journey} company={attempt.company} labels={{...t.journey,title:a.branchTitle}} lang={locale}/>
    {!branch.journey.finished?<form onSubmit={step}><fieldset disabled={blocked}><legend>{a.step}</legend><p>{branch.journey.nodes.find(node=>node.id===branch.journey.current)?.title}</p>
-    {choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={ids+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
+    <RadioGroup labelHidden label={a.step} name={ids+'-choice'} isRequired value={choice||undefined} onChange={setChoice} options={choices.map(option=>({ id: option.id, label: option.label }))} />
     <label htmlFor={ids+'-reason'}>{t.reason}</label><textarea id={ids+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} minLength={10} maxLength={4000} required/>
     <label htmlFor={ids+'-confidence'}>{t.confidence}</label><input id={ids+'-confidence'} type="number" min={0} max={100} step={1} required value={confidence} onChange={event=>setConfidence(event.target.value)}/>
     <label htmlFor={ids+'-assistance'}>{t.assistance}</label><select id={ids+'-assistance'} value={assistance} onChange={event=>setAssistance(event.target.value as 'independent'|'guided')}><option value="independent">{t.independent}</option><option value="guided">{t.guided}</option></select>

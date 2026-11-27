@@ -6,7 +6,7 @@ import type {ConversationCopy} from '../../../lib/localization/prisma-conversati
 import type {CompetencyKey} from '../../../lib/competency-matrix';
 import type {Command} from '../../../lib/detroid/engine';
 import styles from './page.module.css';
-import { Button } from "../../ui";
+import { Button, RadioGroup } from "../../ui";
 
 type Item={id:string;title:string;brief:string;cast:{name:string;role:keyof ConversationCopy['roles']}[]};
 type Finished={metrics:Record<string,number>;positive:number;negative:number};
@@ -61,9 +61,8 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
    <input type="radio" name="conversation" value={i.id} checked={i.id===selected} onChange={()=>setSelected(i.id)}/>
    <strong>{i.title}</strong><span>{i.brief}</span>
    <small>{i.cast.map(c=>`${c.name} · ${t.roles[c.role]}`).join(' — ')}</small></label>)}</div>
-  <fieldset className={styles.difficulty}><legend>{t.difficulty}</legend>
-   {(['guided','standard'] as const).map(d=><label key={d}><input type="radio" name="difficulty" checked={difficulty===d} onChange={()=>setDifficulty(d)}/>
-    <span><b>{t[d]}</b> · {d==='guided'?t.guidedHint:t.standardHint}</span></label>)}</fieldset>
+  <RadioGroup className={styles.difficulty} label={t.difficulty} name="difficulty" value={difficulty} onChange={d=>setDifficulty(d as typeof difficulty)}
+   options={(['guided','standard'] as const).map(d=>({ id: d, label: <span><b>{t[d]}</b> · {d==='guided'?t.guidedHint:t.standardHint}</span> }))} />
   {error&&<p role="alert" className={styles.alert}>{t.error}</p>}
   <Button disabled={busy||!selected} onClick={()=>send([])}>{busy?t.sending:t.start}</Button>
   {savedPanel}
@@ -80,8 +79,7 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
    {view.current&&<p className={styles.them}><b>{view.current.speaker.name} · {t.roles[view.current.speaker.role]}</b>{view.current.line}</p>}
    {view.current?.hint&&<p className={styles.hint}><b>{t.hint}:</b> {view.current.hint}</p>}
    {!view.finished&&view.current&&<form onSubmit={decide} className={styles.replyForm}>
-    <fieldset><legend>{t.choose}</legend>{view.current.replies.map(r=><label key={r.id} className={styles.option} data-selected={reply===r.id}>
-     <input type="radio" name="reply" value={r.id} checked={reply===r.id} onChange={()=>setReply(r.id)}/><span>{r.text}</span></label>)}</fieldset>
+    <RadioGroup label={t.choose} name="reply" value={reply||undefined} onChange={setReply} options={view.current.replies.map(r=>({ id: r.id, label: r.text }))} />
     <label>{t.reason}<textarea value={reason} onChange={e=>setReason(e.target.value)} minLength={10} maxLength={4000} required rows={2}/><small>{t.reasonHint}</small></label>
     <label>{t.confidence}<input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/><output>{confidence}</output></label>
     {error&&<p role="alert" className={styles.alert}>{t.error}</p>}
