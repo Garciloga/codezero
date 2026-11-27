@@ -3,6 +3,7 @@ import {useState, type FormEvent} from 'react';
 import {CONSENT_VERSION, SERVICES, type Locale, type Service} from '../../../lib/talent/commercial/policy';
 import {SERVICE_NAMES, type CommercialCopy} from '../../../lib/talent/commercial/copy';
 import styles from './site.module.css';
+import { Button, TextField } from "../../ui";
 
 export default function LeadForm({copy:c,locale,token,service='search',role='',intent='quote'}:{
   copy:CommercialCopy;locale:Locale;token:string;service?:Service;role?:string;intent?:'vacancy'|'quote';
@@ -24,7 +25,7 @@ export default function LeadForm({copy:c,locale,token,service='search',role='',i
     <h2 id="talent-intake">{c.contact}</h2><p>{c.invalid}</p>
     {!token ? <p role="status">{c.configured}</p> : <form onSubmit={submit} action="/api/talent/commercial/leads" method="post" aria-busy={pending}>
       <input type="hidden" name="locale" value={locale}/><input type="hidden" name="token" value={token}/><input type="hidden" name="consentVersion" value={CONSENT_VERSION}/>
-      <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
+      <div hidden aria-hidden="true"><TextField label="Website" name="website" /></div>
       <div className={styles.formGrid}>
         <label>{c.intent}<select name="intent" value={kind} onChange={e=>setKind(e.target.value as 'vacancy'|'quote')}><option value="quote">{c.quote}</option><option value="vacancy">{c.vacancy}</option></select></label>
         <label>{c.service}<select name="service" defaultValue={service}>{SERVICES.map((s,i)=><option key={s} value={s}>{SERVICE_NAMES[i]}</option>)}</select></label>
@@ -36,7 +37,7 @@ export default function LeadForm({copy:c,locale,token,service='search',role='',i
       <a className={styles.textLink} href={`/talent/privacy?lang=${locale}`}>{c.privacy}</a>
       <label className={styles.check}><input type="checkbox" name="consent" value="yes" required/>{c.consent}</label>
       <label className={styles.check}><input type="checkbox" name="marketing" value="yes"/>{c.marketing}</label>
-      <button type="submit" disabled={pending||code==='saved'}>{pending?c.sending:c.submit}</button>
+      <Button variant="secondary" type="submit" disabled={pending||code==='saved'}>{pending?c.sending:c.submit}</Button>
       <p role="status" aria-live="polite">{status}</p>
     </form>}
   </section>;

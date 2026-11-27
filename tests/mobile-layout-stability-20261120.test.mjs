@@ -12,12 +12,14 @@ test('La capa de estabilidad móvil es posterior al rediseño previo',()=>{
  assert.match(css,/\.garciloga-mobile-tabs/);
 });
 test('Mostrar no tapa la contraseña en móvil',()=>{
+ // Rediseño fase 2: el botón de mostrar vive dentro de la caja del campo (PasswordField), no encima del texto.
+ const fields=read('app/ui/fields.tsx');
+ assert.match(fields,/<span className="gui-end"><button type="button" className="gui-icon-btn" aria-pressed=\{visible\}/);
  const login=read('app/(public)/login/login-orbit-x.css');
- assert.match(login,/\.public-password > input\s*\{[^}]*padding-inline:15px 110px !important/s);
- assert.match(login,/\.public-password > button\.btn\s*\{[^}]*position:absolute !important[^}]*width:98px !important/s);
- assert.match(login,/\.public-login-tabs > button\.btn\s*\{[^}]*width:100% !important/s);
+ assert.match(login,/\.access-tabs:not\(#\\#\)\s*\{[^}]*grid-template-columns:\s*1fr 1fr/);
+ assert.equal(login.includes('!important'),false);
  const form=read('app/(public)/login/page.tsx');
- assert.match(form,/aria-controls="password"/);
+ assert.match(form,/<PasswordField id="password" name="password"/);
  assert.match(form,/autoComplete="email"/);
 });
 test('El formulario de partner conserva acción, scopes y consentimiento por defecto',()=>{

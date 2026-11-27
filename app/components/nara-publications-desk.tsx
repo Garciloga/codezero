@@ -8,6 +8,7 @@ import NaraPhase3Readiness from "./nara-phase3-readiness";
 import NaraConnectorObservations from "./nara-connector-observations";
 import NaraAutonomySettings, { type AutonomyPolicyView } from "./nara-autonomy-settings";
 import type { Target } from "../../lib/nara/publication-authoring";
+import { Button } from "../ui";
 
 type Job = {
   id: string; workspace_id: string; channel: string; account_id: string; account_identity: string; provider: string;
@@ -141,7 +142,7 @@ export default function NaraPublicationsDesk() {
         {" "}{handover.external_weekly_posts??"sin dato"}.
         Los datos son una constancia operativa; no certifican automáticamente el estado de Buffer o Metricool.
       </p>}
-      <button type="button" className="btn secondary" disabled={loading||!!working} onClick={()=>void load()}>Actualizar</button>
+      <Button variant="secondary" disabled={loading||!!working} onClick={()=>void load()}>Actualizar</Button>
     </div>
     {loading&&<p role="status">Cargando publicaciones…</p>}
     {error&&<div className="card" role="alert">{error}</div>}
@@ -164,8 +165,7 @@ export default function NaraPublicationsDesk() {
         <p className="muted" style={{fontSize:12}}>SHA-256: {job.content_hash}</p>
         <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
           {["draft","pending_approval","approved","scheduled"].includes(job.status) &&
-            <button type="button" className="btn secondary" disabled={!!working}
-              onClick={()=>setEditing(job)}>Editar borrador</button>}
+            <Button variant="secondary" disabled={!!working} onClick={()=>setEditing(job)}>Editar borrador</Button>}
           {availableActions(job,autonomy.enabled&&autonomyAvailable).map(({action,label})=>
             <button type="button" key={action} className={action==="reject"||action==="cancel"?"btn secondary":"btn"}
               disabled={!!working || (action==="approve"&&(!job.preview_text || job.media_count > 0))}

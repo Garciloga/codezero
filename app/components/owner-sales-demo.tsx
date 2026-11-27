@@ -4,6 +4,7 @@ import CompetencyMap from "./enterprise/competency-map";
 import {COMPETENCIES,competencyProfile,type CompetencyEvidence,type CompetencyKey} from "../../lib/competency-matrix";
 import {ownerDemoCopy} from "../../lib/localization/owner-demo";
 import {salesDemoPeople} from "../../lib/owner-sales-fixture";
+import { Button } from "../ui";
 
 const addDays=(d:Date,days:number)=>new Date(d.getTime()+days*86400000).toISOString();
 
@@ -38,8 +39,8 @@ export default function OwnerSalesDemo({locale}:{locale:string}){
  return <section className="card owner-sales-demo">
   <h2>{t.demoTitle}</h2><p>{t.demoIntro}</p><p className="muted">{t.noStorage}</p>
   <div className="public-actions" style={{display:"flex",flexWrap:"wrap",gap:10}}>
-   <button type="button" className="btn" onClick={generate}>{generation>0?t.regenerate:t.generate}</button>
-   {generation>0&&<button type="button" className="btn secondary" onClick={reset}>{t.resetDemo}</button>}
+   <Button onClick={generate}>{generation>0?t.regenerate:t.generate}</Button>
+   {generation>0&&<Button variant="secondary" onClick={reset}>{t.resetDemo}</Button>}
   </div>
   {generation===0?<p role="status" className="muted">{t.empty}</p>:<>
    <div role="status" className="card" style={{marginTop:18}}>

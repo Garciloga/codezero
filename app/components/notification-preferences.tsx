@@ -1,6 +1,7 @@
 import {NOTICE_TYPES} from '../../lib/notification-types';
 import {createServerSupabase} from '../../lib/supabase-server';
 import LocalizedContent from './localization/server';
+import { Button } from "../ui";
 export default async function NotificationPreferences({userId}:{userId:string}){
  const s=await createServerSupabase();
  const {data,error}=await s.from('notice_preferences').select('disabled_types').eq('user_id',userId).maybeSingle();
@@ -16,7 +17,7 @@ export default async function NotificationPreferences({userId}:{userId:string}){
       <input type="checkbox" name="enabled" value={key} defaultChecked={!disabled.has(key)}/>{label}
     </label>)}
    </fieldset>
-   <button className="btn" type="submit">Guardar preferencias</button>
+   <Button type="submit">Guardar preferencias</Button>
   </form>
   <p className="muted">Estas preferencias controlan los avisos dentro de Garciloga; no activan notificaciones push ni correos electrónicos.</p>
  </section></LocalizedContent>;

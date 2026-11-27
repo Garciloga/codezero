@@ -1,0 +1,66 @@
+'use client';
+/*
+ * FileDrop · rediseño fase 1. Drag or tap to upload; accepted types and the size limit are always visible
+ * (10 MB for employees, 50 MB for team leaders and admins in the document archive). Shows progress per file.
+ * The component only selects and validates files: uploading stays in each module, unchanged.
+ */
+import { useState, type ReactNode } from 'react';
+import { DropZone, FileTrigger, Button as AriaButton, Text } from 'react-aria-components';
+import { useLanguage } from '../components/localization/provider';
+import { IconAlert, IconClose, IconUpload } from './icons';
+
+export type DroppedFile = { id: string; file: File };
+export type FileStatus = { id: string; name: string; progress?: number; error?: string };
+
+export function FileDrop({ label, accept, maxBytes, multiple, onFiles, files, onRemove, hint, className }: {
+  label: ReactNode;
+  /** MIME types or extensions, e.g. ['application/pdf', 'image/png']. */
+  accept?: string[];
+  maxBytes: number;
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+  /** Files already chosen, with their upload progress (0–100) or error. */
+  files?: FileStatus[];
+  onRemove?: (id: string) => void;
+  hint?: ReactNode;
+  className?: string;
+}) {
+  const { t } = useLanguage();
+  const [error, setError] = useState<string | null>(null);
+  const limit = `${Math.round(maxBytes / 1024 / 1024)} MB`;
+  const take = (list: File[]) => {
+    const tooBig = list.filter(file => file.size > maxBytes);
+    const wrong = accept?.length ? list.filter(file => !accept.some(type => type.startsWith('.') ? file.name.toLowerCase().endsWith(type) : file.type === type || (type.endsWith('/*') && file.type.startsWith(type.slice(0, -1))))) : [];
+    const ok = list.filter(file => !tooBig.includes(file) && !wrong.includes(file));
+    setError(tooBig.length ? `${t('El archivo supera el límite de')} ${limit}.` : wrong.length ? t('Ese tipo de archivo no se acepta aquí.') : null);
+    if (ok.length) onFiles(multiple ? ok : ok.slice(0, 1));
+  };
+  const typesText = accept?.map(type => type.replace(/^application\//, '').replace(/^image\//, '').replace(/^\./, '').toUpperCase()).join(', ');
+  return <div className={['gui-field', className].filter(Boolean).join(' ')} data-invalid={error ? true : undefined}>
+    <span className="gui-label">{label}</span>
+    <DropZone className="gui-drop" onDrop={async event => {
+      const items = event.items.filter(item => item.kind === 'file');
+      take(await Promise.all(items.map(item => (item as { getFile: () => Promise<File> }).getFile())));
+    }}>
+      <span className="gui-drop-icon" aria-hidden="true"><IconUpload width={22} height={22} /></span>
+      <FileTrigger acceptedFileTypes={accept} allowsMultiple={multiple} onSelect={list => list && take(Array.from(list))}>
+        <AriaButton className="gui-drop-title">{t('Arrastra o toca para subir')}</AriaButton>
+      </FileTrigger>
+      <Text slot="label" className="gui-hint">{typesText ? `${typesText} · ` : ''}{t('hasta')} {limit}</Text>
+    </DropZone>
+    {error && <p className="gui-error" role="alert"><IconAlert />{error}</p>}
+    {!error && hint && <p className="gui-hint">{hint}</p>}
+    {files && files.length > 0 && <ul className="gui-files">{files.map(file => {
+      const ext = file.name.split('.').pop()?.slice(0, 4).toUpperCase() ?? '';
+      return <li key={file.id} className="gui-file">
+        <span className="gui-file-type" aria-hidden="true">{ext}</span>
+        <div className="gui-file-body">
+          <div className="gui-file-name"><span>{file.name}</span>{file.progress !== undefined && !file.error && <span className="gui-hint">{Math.round(file.progress)}%</span>}</div>
+          {file.error ? <p className="gui-error"><IconAlert />{file.error}</p>
+            : file.progress !== undefined && file.progress < 100 && <div className="gui-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(file.progress)} aria-label={file.name}><span style={{ width: `${file.progress}%` }} /></div>}
+        </div>
+        {onRemove && <button type="button" className="gui-icon-btn" aria-label={`${t('Quitar')} ${file.name}`} onClick={() => onRemove(file.id)}><IconClose /></button>}
+      </li>;
+    })}</ul>}
+  </div>;
+}

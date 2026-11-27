@@ -18,6 +18,7 @@ import {captureCanvasPan,moveCanvasPan,finishCanvasPan,type CanvasPan} from './c
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
+import { Button } from "../../../ui";
 
 const STEP_X=248,NODE_WIDTH=194,NODE_HEIGHT=132,BOARD_HEIGHT=425;
 const point=(slot:number)=>({x:24+slot*STEP_X,y:74+(slot%2)*136});
@@ -243,34 +244,34 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    <h2 id={heading}>{t.title}</h2><p>{t.intro}</p></header>
   {!journey||total===0||!window?<p role="status" className={styles.empty}>{t.noNodes}</p>:<>
    <div className={styles.viewSwitcher} role="group" aria-label={t.view}>
-    <button type="button" aria-pressed={presentation==='stages'} onClick={()=>setView('stages')}>{t.stages}</button>
-    <button type="button" aria-pressed={presentation==='canvas'} onClick={()=>setView('canvas')}>{t.canvas}</button>
+    <Button variant="secondary" aria-pressed={presentation==='stages'} onClick={()=>setView('stages')}>{t.stages}</Button>
+    <Button variant="secondary" aria-pressed={presentation==='canvas'} onClick={()=>setView('canvas')}>{t.canvas}</Button>
    </div>
    <div className={styles.toolbar} role="group" aria-label={t.title}>
-    <button type="button" disabled={selected===0} onClick={()=>navigate(selected-1,true)}>{t.previous}</button>
-    <button type="button" disabled={selected>=total-1} onClick={()=>navigate(selected+1,true)}>{t.next}</button>
-    <button type="button" disabled={isCurrent} onClick={()=>navigate(total-1,true)}>{t.current}</button>
+    <Button variant="secondary" disabled={selected===0} onClick={()=>navigate(selected-1,true)}>{t.previous}</Button>
+    <Button variant="secondary" disabled={selected>=total-1} onClick={()=>navigate(selected+1,true)}>{t.next}</Button>
+    <Button variant="secondary" disabled={isCurrent} onClick={()=>navigate(total-1,true)}>{t.current}</Button>
     <form className={styles.jumpForm} onSubmit={submitJump} noValidate>
      <label htmlFor={jumpId}>{t.jumpTo}</label>
      <input id={jumpId} name="recorded-decision" type="text" inputMode="numeric" autoComplete="off" maxLength={8}
       value={jumpValue} placeholder={'1–'+total} aria-invalid={jumpInvalid}
       onChange={event=>{setJumpValue(event.currentTarget.value);setJumpInvalid(false);}}/>
-     <button type="submit" disabled={!jumpValue.trim()}>{t.jumpGo}</button>
+     <Button variant="secondary" type="submit" disabled={!jumpValue.trim()}>{t.jumpGo}</Button>
      {jumpInvalid&&<span role="alert" className={styles.jumpError}>{t.jumpError}</span>}
     </form>
     {presentation==='canvas'&&<>
-    <button type="button" disabled={zoom<=.05} onClick={()=>requestZoom(zoom-.25)}>{t.zoomOut}</button>
+    <Button variant="secondary" disabled={zoom<=.05} onClick={()=>requestZoom(zoom-.25)}>{t.zoomOut}</Button>
     <output aria-live="off">{Math.round(zoom*100)}%</output>
-    <button type="button" disabled={zoom>=1.5} onClick={()=>requestZoom(zoom+.25)}>{t.zoomIn}</button>
-    <button type="button" onClick={fit}>{t.fit}</button>
-    <button type="button" onClick={resetToCurrent}>{t.center}</button>
+    <Button variant="secondary" disabled={zoom>=1.5} onClick={()=>requestZoom(zoom+.25)}>{t.zoomIn}</Button>
+    <Button variant="secondary" onClick={fit}>{t.fit}</Button>
+    <Button variant="secondary" onClick={resetToCurrent}>{t.center}</Button>
     </>}
-    {canShowChoices&&knownChoicePage.total>0&&<button type="button" aria-pressed={showChoices} onClick={()=>setShowChoices(v=>!v)}>{showChoices?t.collapse:t.expand}</button>}
+    {canShowChoices&&knownChoicePage.total>0&&<Button variant="secondary" aria-pressed={showChoices} onClick={()=>setShowChoices(v=>!v)}>{showChoices?t.collapse:t.expand}</Button>}
    </div>
    {presentation==='canvas'&&<div className={styles.causalFilters} role="group" aria-label={t.causalFilters}>
-    <button type="button" aria-pressed={causalMode==='all'} onClick={()=>setCausalMode('all')}>{t.causalAll}</button>
-    <button type="button" aria-pressed={causalMode==='focused'} onClick={()=>setCausalMode('focused')}>{t.causalFocused}</button>
-    <button type="button" aria-pressed={causalMode==='hidden'} onClick={()=>setCausalMode('hidden')}>{t.causalHidden}</button>
+    <Button variant="secondary" aria-pressed={causalMode==='all'} onClick={()=>setCausalMode('all')}>{t.causalAll}</Button>
+    <Button variant="secondary" aria-pressed={causalMode==='focused'} onClick={()=>setCausalMode('focused')}>{t.causalFocused}</Button>
+    <Button variant="secondary" aria-pressed={causalMode==='hidden'} onClick={()=>setCausalMode('hidden')}>{t.causalHidden}</Button>
     <output aria-live="polite">{t.causal}: {causalView.connections.length} / {causalView.total}</output>
    </div>}
    {presentation==='canvas'&&<p className={styles.help}>{t.keyHelp}</p>}
@@ -280,13 +281,13 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     {causalItems.length?<ol>
      {causalItems.map(item=><li key={item.from+':'+item.to}>
       <span>{t.causal}: </span>
-      <button type="button" onClick={()=>navigate(item.from,true)}>
+      <Button variant="secondary" onClick={()=>navigate(item.from,true)}>
        {t.causalSource} {item.from+1} · {item.fromTitle}
-      </button>
+      </Button>
       <span aria-hidden="true"> → </span>
-      <button type="button" onClick={()=>navigate(item.to,true)}>
+      <Button variant="secondary" onClick={()=>navigate(item.to,true)}>
        {t.causalTarget} {item.to+1} · {item.toTitle}
-      </button>
+      </Button>
      </li>)}
     </ol>:<p>{t.noObservedCausalLinks}</p>}
    </details>
@@ -304,9 +305,9 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
      <header><h3>{t.choices}</h3><p>{t.knownOption}</p></header>
      <ol start={knownChoicePage.start+1}>{knownChoicePage.items.map(choice=><li key={choice.id}>{choice.label}</li>)}</ol>
      {knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={t.choicePages}>
-      <button type="button" disabled={!knownChoicePage.hasPrevious} onClick={()=>setChoicePage(knownChoicePage.page-1)}>{t.choicePrevious}</button>
+      <Button variant="secondary" disabled={!knownChoicePage.hasPrevious} onClick={()=>setChoicePage(knownChoicePage.page-1)}>{t.choicePrevious}</Button>
       <output aria-live="polite">{t.choiceRange}: {knownChoicePage.start+1}–{knownChoicePage.end} {t.of} {knownChoicePage.total}</output>
-      <button type="button" disabled={!knownChoicePage.hasNext} onClick={()=>setChoicePage(knownChoicePage.page+1)}>{t.choiceNext}</button>
+      <Button variant="secondary" disabled={!knownChoicePage.hasNext} onClick={()=>setChoicePage(knownChoicePage.page+1)}>{t.choiceNext}</Button>
      </nav>}
     </section>}
    </div>:<div className={styles.canvasArea}>
@@ -358,12 +359,12 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
      {window.nodes.map(({index})=>{const p=point(index-window.start);return <rect key={index} x={p.x} y={p.y} width={NODE_WIDTH} height={NODE_HEIGHT} rx="16" fill="currentColor" opacity={index===selected?1:.3}/>;})}
      <rect x={visibleArea.left} y={visibleArea.top} width={Math.min(boardWidth,visibleArea.width)} height={Math.min(boardHeight,visibleArea.height)} fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray="12 6"/>
     </svg></button>
-    <div>{window.nodes.map(({index,node})=><button type="button" key={index+':'+node.id} aria-label={(index+1)+': '+node.title} aria-pressed={index===selected} onClick={()=>navigate(index,true)}><span>{index+1}</span></button>)}</div>
+    <div>{window.nodes.map(({index,node})=><Button variant="secondary" key={index+':'+node.id} aria-label={(index+1)+': '+node.title} aria-pressed={index===selected} onClick={()=>navigate(index,true)}><span>{index+1}</span></Button>)}</div>
    </nav>
    {canShowChoices&&showChoices&&knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={t.choicePages}>
-    <button type="button" disabled={!knownChoicePage.hasPrevious} onClick={()=>setChoicePage(knownChoicePage.page-1)}>{t.choicePrevious}</button>
+    <Button variant="secondary" disabled={!knownChoicePage.hasPrevious} onClick={()=>setChoicePage(knownChoicePage.page-1)}>{t.choicePrevious}</Button>
     <output aria-live="polite">{t.choiceRange}: {knownChoicePage.start+1}–{knownChoicePage.end} {t.of} {knownChoicePage.total}</output>
-    <button type="button" disabled={!knownChoicePage.hasNext} onClick={()=>setChoicePage(knownChoicePage.page+1)}>{t.choiceNext}</button>
+    <Button variant="secondary" disabled={!knownChoicePage.hasNext} onClick={()=>setChoicePage(knownChoicePage.page+1)}>{t.choiceNext}</Button>
    </nav>}
    </div>}
    <DecisionInspector id={detailId} journey={journey} selected={selected} locale={locale}
@@ -375,12 +376,12 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     <ol start={window.start+1}>{window.nodes.map(({index,node})=><li key={index+':'+node.id}>
      <strong>{node.title}</strong> ({status(node.status)})
      {node.decision&&<><p>{node.decision.label} · {t.reason}: {node.decision.reason}</p>
-      {node.decision.effects.length>0&&<p>{t.effects}: {node.decision.effects.length}. <button type="button" aria-controls={effectSummaryId} onClick={()=>inspectRecordedEffects(index)}>{t.effectsInspect}</button></p>}
+      {node.decision.effects.length>0&&<p>{t.effects}: {node.decision.effects.length}. <Button variant="secondary" aria-controls={effectSummaryId} onClick={()=>inspectRecordedEffects(index)}>{t.effectsInspect}</Button></p>}
      </>}
     </li>)}</ol>
     <div className={styles.textPagination}>
-     <button type="button" disabled={window.start===0} onClick={()=>navigate(Math.max(0,window.start-1))}>{t.previous}</button>
-     <button type="button" disabled={window.end===total} onClick={()=>navigate(Math.min(total-1,window.end))}>{t.next}</button>
+     <Button variant="secondary" disabled={window.start===0} onClick={()=>navigate(Math.max(0,window.start-1))}>{t.previous}</Button>
+     <Button variant="secondary" disabled={window.end===total} onClick={()=>navigate(Math.min(total-1,window.end))}>{t.next}</Button>
     </div>
    </details>
    <p className={styles.disclaimer}>{t.review}</p>

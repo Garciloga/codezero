@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { SUITE_SOLUTIONS, TALENT_SERVICES } from "../../lib/public-suite";
 import styles from "./client-demo-suite-showcase.module.css";
+import { Button } from "../ui";
 
 type Destination = "organigrama"|"equipo"|"competencias"|"decisiones"|"evolucion"|"estrategia"|"acciones"|"reporte";
 type Perspective = "leader"|"employee"|"admin";
@@ -148,7 +149,7 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
     <div className={styles.sectionHead}><div><span className={styles.kicker}>DEL PROBLEMA AL RESULTADO</span><h3>Cinco historias que puede vivir el prospecto</h3>
       <p>Cada historia enlaza varios módulos: deja de ser una exhibición de pantallas sueltas.</p></div></div>
     <div className={styles.journeys} role="group" aria-label="Historias empresariales">
-      {journeys.map(item=><button key={item.id} type="button" aria-pressed={story===item.id} onClick={()=>selectStory(item.id)}>{item.title}</button>)}
+      {journeys.map(item=><Button variant="secondary" key={item.id} aria-pressed={story===item.id} onClick={()=>selectStory(item.id)}>{item.title}</Button>)}
     </div>
     <div className={styles.story}>
       <div className={styles.storyHead}>
@@ -156,8 +157,7 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
           <h4>{currentJourney.title}</h4><p>{currentJourney.challenge}</p></div>
         <span className={styles.storyIndex}>Etapa {stage+1}/5</span>
       </div>
-      <div className={styles.steps}>{currentJourney.steps.map((item,index)=><button key={item.title} type="button" aria-current={stage===index?"step":undefined}
-        onClick={()=>setStage(index)}><span>{String(index+1).padStart(2,"0")}</span><strong>{item.title}</strong><small>{item.solution}</small></button>)}</div>
+      <div className={styles.steps}>{currentJourney.steps.map((item,index)=><Button variant="secondary" key={item.title} aria-current={stage===index?"step":undefined} onClick={()=>setStage(index)}><span>{String(index+1).padStart(2,"0")}</span><strong>{item.title}</strong><small>{item.solution}</small></Button>)}</div>
       <div className={styles.activeStep}><div><span className={styles.kicker}><ClipboardList size={15}/> {currentStep.solution}</span>
         <h4>{currentStep.title}</h4><p>{currentStep.detail}</p></div>
         <div className={styles.stepActions}>
@@ -169,7 +169,7 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
     <div className={styles.outro}>
       <div><Sparkles size={22}/><strong>En esta demostración el visitante participa, no solo observa.</strong>
         <p>Puede investigar personas, simular una decisión, revisar sus consecuencias meses después, crear acciones de práctica y consultar un informe.</p></div>
-      <button type="button" onClick={()=>onNavigate(perspective==="employee"?"equipo":"reporte")}>Ver la evidencia simulada <ArrowRight size={15}/></button>
+      <Button variant="secondary" onClick={()=>onNavigate(perspective==="employee"?"equipo":"reporte")}>Ver la evidencia simulada <ArrowRight size={15}/></Button>
     </div>
     <p className={styles.disclaimer}><ShieldCheck size={15}/> Todas las historias, cifras y personas de esta experiencia son ficticias. La disponibilidad real de funciones depende del plan, permisos, configuración y servicio contratado. Harkat es un sistema interno de Garciloga, no un portal para prospectos ni empleados.</p>
   </section>;

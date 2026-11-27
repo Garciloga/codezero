@@ -2,6 +2,7 @@
 import {useState} from "react";
 import {postJson,explain} from "../api";
 import s from "../asistencia.module.css";
+import { Button, Checkbox, Select, TextField } from "../../ui";
 
 export type ApprovalSettings={
  overtime_stages:string[];leave_stages:string[]|null;
@@ -11,13 +12,12 @@ type Member={user_id:string;display_name:string|null;role:string};
 const EMPTY="NONE",LEGACY="LEGACY";
 const ROLES=[{value:"DIRECT_MANAGER",label:"Responsable directo del empleado"},{value:"HR_ADMIN",label:"Responsable de ausencias / Admin de RH"}];
 function StageSelect({value,onChange,members,first,legacy}:{value:string;onChange:(v:string)=>void;members:Member[];first:boolean;legacy?:boolean}){
- return <select className={s.input} value={value} onChange={e=>onChange(e.target.value)}>
-  {legacy&&<option value={LEGACY}>Usar flujo de la política de Time Off existente</option>}
-  <option value={EMPTY}>{first?"Sin aprobaciones (autorización automática)":"Sin este nivel"}</option>
-  {ROLES.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}
-  {members.filter(m=>["owner","admin","manager","supervisor"].includes(m.role))
-   .map(m=><option key={m.user_id} value={"USER:"+m.user_id}>{m.display_name??m.user_id} · {m.role}</option>)}
- </select>;
+ return <Select label="Nivel de aprobación" labelHidden value={value} onChange={onChange} options={[
+  ...(legacy ? [{ id: LEGACY, label: "Usar flujo de la política de Time Off existente" }] : []),
+  { id: EMPTY, label: first ? "Sin aprobaciones (autorización automática)" : "Sin este nivel" },
+  ...ROLES.map(r => ({ id: r.value, label: r.label })),
+  ...members.filter(m=>["owner","admin","manager","supervisor"].includes(m.role)).map(m=>({ id: "USER:"+m.user_id, label: `${m.display_name??m.user_id} · ${m.role}` })),
+ ]} />;
 }
 function StageRow({label,stages,setStages,members,legacy}:{label:string;stages:string[];setStages:(v:string[])=>void;members:Member[];legacy?:boolean}){
  return <fieldset className={s.panel}><legend className={s.name}>{label}</legend>
@@ -72,17 +72,13 @@ export function OvertimeApprovalSettings({organizationId,members,initial}:{
   <h2>Horas extra · Alertas y flujos de aprobación</h2>
   <p className={s.muted}>Puedes asignar responsables diferentes en hasta tres niveles. Solo los administradores pueden modificar este apartado. Los topes generan alertas; no eliminan la obligación de registrar y pagar horas trabajadas conforme a la normativa aplicable.</p>
   <div className={s.grid2}>
-   <label>Tope de alerta de horas extra por semana
-    <span className={s.row}><input className={s.input} type="number" min="0" max="168" step="0.25" value={limit} onChange={e=>setLimit(e.target.value)} /> <span className={s.muted}>h (0 = alertas desactivadas)</span></span>
-   </label>
-   <label className={s.row}><input type="checkbox" checked={followLegal} onChange={e=>setFollowLegal(e.target.checked)} /> Seguir el tope legal vigente por fecha (9 h en 2026–2027 hasta 12 h en 2030; umbrales por validar con abogado laboral). Si lo desmarcas, el valor de arriba solo puede ser más estricto.</label>
-   <label>Alertar al alcanzar
-    <span className={s.row}><input className={s.input} type="number" min="50" max="99" step="1" value={warning} onChange={e=>setWarning(e.target.value)} /> <span className={s.muted}>% del tope semanal</span></span>
-   </label>
+   <TextField label="Tope de alerta de horas extra por semana" inputMode="decimal" value={limit} onChange={setLimit} end="h" hint="0 = alertas desactivadas." />
+   <Checkbox className={s.row} isSelected={followLegal} onChange={e=>setFollowLegal(e)}>Seguir el tope legal vigente por fecha (9 h en 2026–2027 hasta 12 h en 2030; umbrales por validar con abogado laboral). Si lo desmarcas, el valor de arriba solo puede ser más estricto.</Checkbox>
+   <TextField label="Alertar al alcanzar" inputMode="numeric" value={warning} onChange={setWarning} end="%" hint="Porcentaje del tope semanal (50 a 99)." />
   </div>
   <StageRow label="Solicitudes de tiempo extra" stages={ot} setStages={setOt} members={members} />
   <StageRow label="Vacaciones y Time Off" stages={leave} setStages={setLeave} members={members} legacy />
-  <div className={s.row}><button className={s.btn} disabled={pending} onClick={save} type="button">{pending?"Guardando…":"Guardar alertas y aprobadores"}</button>
+  <div className={s.row}><Button onClick={save} disabled={pending}>{pending?"Guardando…":"Guardar alertas y aprobadores"}</Button>
    {message&&<span role="status" className={s.muted}>{message}</span>}</div>
  </section>;
 }

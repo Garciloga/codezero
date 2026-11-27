@@ -10,7 +10,9 @@ const home=read('app/(public)/home.css')+read('app/design-system/public-componen
 const header=read('app/components/public-header.tsx');
 
 test('the public root / is styled, not the private /inicio dashboard',()=>{
- assert.match(page,/PublicMobileLanding counts=\{counts\}/);
+ // 2026-11-26 redesign: the public root renders .gm-home and keeps the compact mobile header stylesheet.
+ assert.match(page,/className="gm-home public-home"/);
+ assert.match(page,/import '\.\/orbit-x-mobile-home\.css'/);
  assert.match(landing,/g26-mobile-glass-journey/);
  assert.match(css,/PUBLIC ROOT · Premium Glass/);
  assert.match(page,/import '\.\/home\.css'/);

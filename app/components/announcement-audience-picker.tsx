@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {ANNOUNCEMENT_ROLES} from '../../lib/announcements-policy.mjs';
+import { Button } from "../ui";
 type Org={id:string;name:string};type Team={id:string;name:string;members:number};type Person={id:string;name:string;email:string};
 type Initial={organization_id:string|null;audience_roles:string[];audience_team_ids:string[];audience_user_ids:string[]};
 /** Selector de audiencia: empresa → grupos → personas, con vista previa del alcance. Emite los mismos campos del formulario. */
@@ -37,8 +38,8 @@ export default function AnnouncementAudiencePicker({orgs,initial}:{orgs:Org[];in
   {orgId&&<div role="group" aria-label="Grupos"><strong>Grupos</strong>{!teams.length&&<p className="muted">Esta empresa no tiene grupos.</p>}
    {teams.map(t=><label key={t.id} style={{display:'block'}}><input type="checkbox" checked={teamIds.includes(t.id)} onChange={()=>setTeamIds(ids=>toggle(ids,t.id))}/> <span translate="no">{t.name}</span> <span className="muted">· {t.members} personas</span></label>)}</div>}
   <label>Personas{orgId?' (solo integrantes de la empresa)':''}<input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Nombre o correo" autoComplete="off" aria-controls="announcement-people-hits"/></label>
-  {hits.length>0&&<ul id="announcement-people-hits" className="card" role="listbox" aria-label="Sugerencias">{hits.filter(h=>!people.some(p=>p.id===h.id)).map(h=><li key={h.id}><button type="button" className="btn secondary" onClick={()=>{setPeople(p=>[...p,h]);setQ('');setHits([]);}}>{h.name} <span className="muted">{h.email}</span></button></li>)}</ul>}
-  {people.length>0&&<p aria-label="Personas elegidas">{people.map(p=><span key={p.id} className="pill" style={{marginRight:6}}>{p.name} <button type="button" aria-label={'Quitar '+p.name} onClick={()=>setPeople(x=>x.filter(y=>y.id!==p.id))} style={{border:0,background:'none',cursor:'pointer'}}>×</button></span>)}</p>}
+  {hits.length>0&&<ul id="announcement-people-hits" className="card" role="listbox" aria-label="Sugerencias">{hits.filter(h=>!people.some(p=>p.id===h.id)).map(h=><li key={h.id}><Button variant="secondary" onClick={()=>{setPeople(p=>[...p,h]);setQ('');setHits([]);}}>{h.name} <span className="muted">{h.email}</span></Button></li>)}</ul>}
+  {people.length>0&&<p aria-label="Personas elegidas">{people.map(p=><span key={p.id} className="pill" style={{marginRight:6}}>{p.name} <Button variant="secondary" aria-label={'Quitar '+p.name} onClick={()=>setPeople(x=>x.filter(y=>y.id!==p.id))} style={{border:0,background:'none',cursor:'pointer'}}>×</Button></span>)}</p>}
   <p className="card" role="status" aria-live="polite"><strong>Alcance: </strong>{reach.state==='ok'?(reach.count===0?'Nadie recibiría este comunicado. Revisa los filtros.':`Llegará a ${reach.count} persona${reach.count===1?'':'s'} activa${reach.count===1?'':'s'}.`):reach.state==='loading'?'Calculando…':reach.state==='error'?'No se pudo calcular el alcance.':'Selecciona una empresa.'}</p>
  </fieldset>;
 }

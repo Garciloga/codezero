@@ -2,6 +2,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import s from "../asistencia.module.css";
+import { Button, Checkbox } from "../../ui";
 type Branch={id:string;name:string;hasFence:boolean};
 type Policy={branch_id:string;enabled:boolean;radius_meters:number;alerts_enabled:boolean};
 type Config={enabled:boolean;radius:number;alerts:boolean};
@@ -42,8 +43,7 @@ export function PresenceShieldSettings({organizationId,branches,initial}:{
     if(!cfg)return null;
     return <fieldset key={b.id} className={s.panel} style={{minWidth:0}}>
      <legend className={s.name}>{b.name}</legend>
-     <label><input type="checkbox" checked={cfg.enabled}
-      onChange={e=>change(b.id,{enabled:e.target.checked})}/> Requerir GPS + QR para Clock In</label>
+     <Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clock In</Checkbox>
      <div style={{marginTop:12}}>
       <label htmlFor={`presence-radius-${b.id}`} className={s.muted}>Radio permitido: <strong>{cfg.radius} metros</strong></label>
       <input id={`presence-radius-${b.id}`} type="range" min="25" max="300" step="25"
@@ -51,13 +51,12 @@ export function PresenceShieldSettings({organizationId,branches,initial}:{
        style={{width:"100%",accentColor:"var(--accent, #278f76)"}}/>
       <div className={s.row} style={{justifyContent:"space-between"}}><span className={s.muted}>25 m</span><span className={s.muted}>300 m</span></div>
      </div>
-     <label><input type="checkbox" checked={cfg.alerts}
-      onChange={e=>change(b.id,{alerts:e.target.checked})}/> Avisar a RH de marcaciones sin presencia validada</label>
+     <Checkbox isSelected={cfg.alerts} onChange={e=>change(b.id,{alerts:e})}>Avisar a RH de marcaciones sin presencia validada</Checkbox>
      {!b.hasFence&&<p className={s.muted}>Falta el punto GPS de esta oficina. <a href="#geocercas">Configurar geocerca</a>.</p>}
      <div className={s.row}>
-      <button type="button" className={s.btn} disabled={pending===b.id} onClick={()=>void save(b)}>
+      <Button onClick={()=>void save(b)} disabled={pending===b.id}>
        {pending===b.id?"Guardando…":"Guardar"}
-      </button>
+      </Button>
       {cfg.enabled&&<Link className={s.btnGhost}
         href={`/asistencia/presencia?empresa=${organizationId}&sucursal=${b.id}`}>
         Pantalla QR

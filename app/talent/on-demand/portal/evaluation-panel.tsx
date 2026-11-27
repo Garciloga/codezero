@@ -1,6 +1,7 @@
 'use client';
 import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
+import { TextArea, TextField } from "../../../ui";
 type Criterion={name:string;weight:number};
 type Invitation={id:string;candidate_code:string;status:string;expires_at:string;consent_expires_at:string|null};
 type Response={id:string;invite_id:string;answer:string;submitted_at:string};
@@ -71,15 +72,9 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
     {data.invites.some(i=>i.status==='accepted'||i.status==='revoked')&&
      <p className={styles.muted}>Los criterios quedan congelados desde la primera aceptación para impedir cambios retrospectivos de puntuación.</p>}
     <form className={styles.fields} onSubmit={saveExercise}>
-     <label className={styles.fullLabel}>Escenario profesional / caso de uso (80–6000 caracteres)
-      <textarea name="prompt" minLength={80} maxLength={6000} rows={7} required
-       defaultValue={data.exercise?.prompt??''}
-       placeholder="Describe una situación realista del puesto, el objetivo, sus limitaciones y las decisiones que debe explicar la persona candidata."/>
-     </label>
-     <label className={styles.fullLabel}>Rúbrica: competencia | peso (2–10 criterios, pesos enteros suman 100)
-      <textarea name="rubric" rows={5} required defaultValue={data.exercise?.rubric?.map(c=>c.name+' | '+c.weight).join('\n')||
-       'Competencias técnicas | 40\nToma de decisiones | 35\nAnálisis de resultados | 25'}/>
-     </label>
+     <TextArea label="Escenario profesional / caso de uso (80–6000 caracteres)" className={styles.fullLabel} name="prompt" maxLength={6000} minLength={80} placeholder="Describe una situación realista del puesto, el objetivo, sus limitaciones y las decisiones que debe explicar la persona candidata." defaultValue={data.exercise?.prompt??''} isRequired rows={7} />
+     <TextArea label="Rúbrica: competencia | peso (2–10 criterios, pesos enteros suman 100)" className={styles.fullLabel} name="rubric" defaultValue={data.exercise?.rubric?.map(c=>c.name+' | '+c.weight).join('\n')||
+       'Competencias técnicas | 40\nToma de decisiones | 35\nAnálisis de resultados | 25'} isRequired rows={5} />
      <div><button className={styles.secondary} disabled={busy||data.invites.some(i=>i.status==='accepted'||i.status==='revoked')}>
       {data.exercise?'Guardar ajustes de rúbrica':'Publicar ejercicio'}</button></div>
     </form>
@@ -88,8 +83,8 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
     <summary>2. Invitar candidatos de tu propio proceso ({data.invites.length}/{data.limit})</summary>
     <p className={styles.muted}>La invitación no crea un perfil público. Solo el correo verificado de la persona indicada podrá abrirla. El enlace se muestra una sola vez y se debe compartir de forma privada.</p>
     <form className={styles.fields} onSubmit={invite}>
-     <label>Clave interna de candidato<input name="candidateCode" minLength={2} maxLength={80} required placeholder="Candidato A"/></label>
-     <label>Correo del candidato<input name="candidateEmail" type="email" required placeholder="persona@ejemplo.com"/></label>
+     <TextField label="Clave interna de candidato" name="candidateCode" maxLength={80} minLength={2} placeholder="Candidato A" isRequired />
+     <TextField label="Correo del candidato" name="candidateEmail" placeholder="persona@ejemplo.com" isRequired type="email" />
      <div><button className={styles.secondary} disabled={busy||data.invites.length>=data.limit}>Generar invitación privada</button></div>
     </form>
     {link&&<p><strong>Enlace privado (guárdalo ahora):</strong> <code style={{overflowWrap:'anywhere'}}>{link}</code></p>}
@@ -116,9 +111,8 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
        {rubric.map((criterion,index)=><div className={styles.full} key={criterion.name}>
         <strong>{criterion.name} · {criterion.weight}%</strong>
         <div className={styles.fields}>
-         <label>Calificación (0–100)<input type="number" name={'score-'+index} min={0} max={100} step={1} required/></label>
-         <label>Evidencia verificable<textarea name={'evidence-'+index} minLength={20} maxLength={1500}
-          rows={2} required placeholder="Razona la puntuación citando la respuesta o una observación profesional." /></label>
+         <TextField label="Calificación (0–100)" name={'score-'+index} isRequired inputMode="numeric" />
+         <TextArea label="Evidencia verificable" name={'evidence-'+index} maxLength={1500} minLength={20} placeholder="Razona la puntuación citando la respuesta o una observación profesional." isRequired rows={2} />
         </div>
        </div>)}
        <div><button className={styles.primary} type="submit" disabled={busy}>Guardar evaluación y calcular promedio</button></div>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { explain, postJson } from "../api";
 import { createPeriod } from "./actions";
 import s from "../asistencia.module.css";
+import { Button, Checkbox, DatePicker, Select, TextField } from "../../ui";
 
 type Item = { id: string; who: string; self: boolean; label: string; severity: string; at: string; blocks: boolean; detail: string };
 const RES = [["EXCUSED", "Justificar"], ["APPROVED_PAID", "Aprobar y pagar"], ["APPROVED_UNPAID", "Aprobar sin pago"], ["REJECTED", "Rechazar"]] as const;
@@ -30,17 +31,16 @@ export function ExceptionsBoard({ organizationId, items }: { organizationId: str
   return (
     <div className={s.form}>
       <div className={s.row}>
-        <label><input type="checkbox" checked={sel.size > 0 && sel.size === selectable.length} onChange={e => setSel(e.target.checked ? new Set(selectable.map(i => i.id)) : new Set())} /> Seleccionar todas</label>
-        <select className={s.input} value={res} onChange={e => setRes(e.target.value)} aria-label="Resolución">{RES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-        <input className={s.input} placeholder={res === "REJECTED" || res === "APPROVED_UNPAID" ? "Comentario (obligatorio)" : "Comentario (opcional)"} value={comment} maxLength={2000} onChange={e => setComment(e.target.value)} />
-        <button className={s.btn} disabled={busy || sel.size === 0} onClick={apply}>{busy ? "Aplicando…" : `Aplicar a ${sel.size}`}</button>
+        <Checkbox isSelected={sel.size > 0 && sel.size === selectable.length} onChange={e => setSel(e ? new Set(selectable.map(i => i.id)) : new Set())}>Seleccionar todas</Checkbox>
+        <Select label="Resolución" labelHidden value={res} onChange={setRes} options={RES.map(([v, l]) => ({ id: v, label: l }))} />
+        <TextField label="Comentario" labelHidden placeholder={res === "REJECTED" || res === "APPROVED_UNPAID" ? "Comentario (obligatorio)" : "Comentario (opcional)"} value={comment} maxLength={2000} onChange={setComment} />
+        <Button onClick={apply} disabled={busy || sel.size === 0}>{busy ? "Aplicando…" : `Aplicar a ${sel.size}`}</Button>
       </div>
       <ul className={s.list}>{items.map(i => (
         <li key={i.id}>
-          <label style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <input type="checkbox" disabled={i.self} checked={sel.has(i.id)} onChange={() => toggle(i.id)} />
+          <Checkbox isDisabled={i.self} isSelected={sel.has(i.id)} onChange={() => toggle(i.id)}>
             <span><span className={`${s.name} ${s["sev" + i.severity]}`}>{i.label}</span> <span className={s.muted}>· {i.who}</span><br /><span className={s.muted}>{i.at}{i.detail ? ` · ${i.detail}` : ""}{i.self ? " · tuya: la revisa otro supervisor" : ""}</span></span>
-          </label>
+          </Checkbox>
           {i.blocks && <span className={`${s.badge} ${s.sevHIGH}`}>Bloquea aprobación</span>}
         </li>))}</ul>
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
@@ -61,7 +61,7 @@ export function CorrectionReview({ organizationId, id }: { organizationId: strin
     if (!r.ok) return setErr(explain(r.code));
     router.refresh();
   }
-  return <span className={s.row}><button className={s.btn} disabled={busy} onClick={() => act("APPROVE")}>Aprobar</button><button className={s.btnGhost} disabled={busy} onClick={() => act("REJECT")}>Rechazar</button>{err && <span role="alert" className={s.bad}>{err}</span>}</span>;
+  return <span className={s.row}><Button onClick={() => act("APPROVE")} disabled={busy}>Aprobar</Button><Button variant="secondary" onClick={() => act("REJECT")} disabled={busy}>Rechazar</Button>{err && <span role="alert" className={s.bad}>{err}</span>}</span>;
 }
 
 export function PeriodLock({ organizationId, periodId, resume }: { organizationId: string; periodId: string; resume: boolean }) {
@@ -84,10 +84,10 @@ export function PeriodLock({ organizationId, periodId, resume }: { organizationI
   const download = () => { if (!csv) return; const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = `nomina-${periodId}.csv`; a.click(); URL.revokeObjectURL(url); };
   return (
     <div className={s.form} style={{ marginTop: 14 }}>
-      {!resume && <input className={s.input} placeholder="Motivo para cerrar con pendientes (opcional, ≥10 caracteres)" maxLength={500} value={reason} onChange={e => setReason(e.target.value)} />}
+      {!resume && <TextField label="Motivo para cerrar con pendientes" mark="optional" hint="Mínimo 10 caracteres." maxLength={500} value={reason} onChange={setReason} />}
       <div className={s.row}>
-        <button className={s.btn} disabled={busy} onClick={lock}>{busy ? "Cerrando…" : resume ? "Reintentar exportación" : "Cerrar periodo y exportar"}</button>
-        {csv && <button className={s.btnGhost} onClick={download}>Descargar CSV</button>}
+        <Button onClick={lock} disabled={busy}>{busy ? "Cerrando…" : resume ? "Reintentar exportación" : "Cerrar periodo y exportar"}</Button>
+        {csv && <Button variant="secondary" onClick={download}>Descargar CSV</Button>}
       </div>
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     </div>
@@ -107,10 +107,10 @@ export function PeriodForm({ organizationId }: { organizationId: string }) {
   return (
     <form className={s.row} style={{ marginTop: 16 }} onSubmit={submit}>
       <span className={s.muted}>Nuevo periodo:</span>
-      <input className={s.input} type="date" required aria-label="Inicio" value={f.starts} onChange={e => setF({ ...f, starts: e.target.value })} />
-      <input className={s.input} type="date" required aria-label="Fin" value={f.ends} onChange={e => setF({ ...f, ends: e.target.value })} />
-      <input className={s.input} type="date" aria-label="Fecha de pago" value={f.pay} onChange={e => setF({ ...f, pay: e.target.value })} />
-      <button className={s.btnGhost} disabled={busy}>Crear</button>
+      <DatePicker label="Inicio" mark="required" valueText={f.starts} onTextChange={starts => setF({ ...f, starts })} />
+      <DatePicker label="Fin" mark="required" valueText={f.ends} onTextChange={ends => setF({ ...f, ends })} />
+      <DatePicker label="Fecha de pago" mark="optional" valueText={f.pay} onTextChange={pay => setF({ ...f, pay })} />
+      <Button variant="secondary" type="submit" disabled={busy}>Crear</Button>
       {msg && <span role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</span>}
     </form>
   );

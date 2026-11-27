@@ -9,6 +9,7 @@ type PresentedDecision=NonNullable<SavedComparison['nodes'][number]['left']>;
 type PresentedConsequences=NonNullable<SavedComparison['nodes'][number]['consequences']['left']>;
 import {copyForComparison,type ComparisonCopy} from './comparison-copy';
 import styles from './saved-attempt-comparison.module.css';
+import { Button } from "../../../ui";
 
 function AttemptDecision({side,heading,t}:{side:PresentedDecision|null;heading:string;t:ComparisonCopy}){
  return <section className={styles.attemptSide} aria-label={heading}>
@@ -105,7 +106,7 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
      <p role="status" aria-live="polite">{t.page} {page.page+1} {t.of} {page.pageCount} · {page.total}</p>
     </div>
     <div className={styles.filters} role="group" aria-label={t.filterTitle}>
-     {([['all',t.allNodes],['changed',t.changedNodes],['route_only',t.routeOnlyNodes]] as const).map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setPageIndex(0);}}>{label}</button>)}
+     {([['all',t.allNodes],['changed',t.changedNodes],['route_only',t.routeOnlyNodes]] as const).map(([value,label])=><Button variant="secondary" key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setPageIndex(0);}}>{label}</Button>)}
     </div>
     {page.rows.length?<ol className={styles.decisionList} start={page.start+1}>{page.rows.map(row=>
      <li key={row.node}><article className={styles.decisionCard}>
@@ -126,8 +127,8 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
       </div>
      </article></li>)}</ol>:<p role="status">{t.noMatchingNodes}</p>}
     {page.pageCount>1&&<div className={styles.pageControls} role="group" aria-label={t.decisions}>
-     <button type="button" disabled={page.page===0} onClick={()=>setPageIndex(page.page-1)}>{t.previous}</button>
-     <button type="button" disabled={page.page+1>=page.pageCount} onClick={()=>setPageIndex(page.page+1)}>{t.next}</button>
+     <Button variant="secondary" disabled={page.page===0} onClick={()=>setPageIndex(page.page-1)}>{t.previous}</Button>
+     <Button variant="secondary" disabled={page.page+1>=page.pageCount} onClick={()=>setPageIndex(page.page+1)}>{t.next}</Button>
     </div>}
    </section>
    <footer className={styles.footer}><p>{t.noCertification}</p><p>{t.noRanking}</p>

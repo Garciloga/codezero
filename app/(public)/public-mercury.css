@@ -1,0 +1,121 @@
+/* Sitio público con el lenguaje de la página principal nueva (rediseño fase 2, 26 nov 2026).
+ * Una sola hoja para las páginas públicas: fondo verde tenue, títulos Bricolage ligeros, texto Figtree,
+ * verde bosque para la acción principal (el coral queda para énfasis puntual), tarjetas con línea fina.
+ * La página principal tiene su propia hoja (home-mercury.css) y queda fuera de este alcance.
+ * Gana a las hojas fechadas con :not(#\#), sin reglas forzadas. Todo sale de los tokens --gui-*. */
+
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) {
+  --pm-ink: var(--gui-ink);
+  --pm-muted: var(--gui-muted);
+  --pm-line: var(--gui-line-soft);
+  background: var(--gui-bg);
+  color: var(--pm-ink);
+  font-family: var(--gui-font);
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main.wrap { background: transparent; }
+
+/* Tipografía */
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main :is(h1, h2, h3) {
+  font-family: var(--gui-font-display);
+  color: inherit;
+  text-wrap: balance;
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main h1 {
+  font-weight: 400;
+  font-size: clamp(36px, 4.4vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -.035em;
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main h2 {
+  font-weight: 400;
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main h3 {
+  font-weight: 500;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main :is(p, li) { font-family: var(--gui-font); }
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main .muted { color: var(--pm-muted); }
+
+/* Botones: verde bosque para la acción principal; contorno para la secundaria */
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.btn, a.btn, button.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--gui-radius-pill);
+  background: var(--gui-primary);
+  color: var(--gui-on-primary);
+  -webkit-text-fill-color: currentColor;
+  font: 600 15px/1 var(--gui-font);
+  text-decoration: none;
+  box-shadow: none;
+  transition: background var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease);
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.btn, a.btn, button.btn):hover { background: var(--gui-primary-hover); }
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.btn.secondary, .btn.ghost, .btn.outline) {
+  background: transparent;
+  color: var(--pm-ink);
+  border-color: var(--gui-line-strong);
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.btn.secondary, .btn.ghost, .btn.outline):hover { background: var(--gui-surface-muted); border-color: var(--pm-ink); }
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.btn, a.btn, button.btn):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+
+/* Tarjetas y paneles: superficie clara con línea fina, sin sombras pesadas */
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main :is(.card, .panel) {
+  background: var(--gui-surface);
+  border: 1px solid var(--pm-line);
+  border-radius: var(--gui-radius-card);
+  box-shadow: none;
+}
+
+/* Etiquetas pequeñas (eyebrows) */
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main .pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--gui-radius-pill);
+  background: transparent;
+  color: inherit;
+  opacity: .78;
+  font: 600 12px/1 var(--gui-font);
+  letter-spacing: .04em;
+}
+
+/* Enlaces dentro del contenido */
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main :is(p, li) a:not(.btn) {
+  color: var(--pm-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--gui-line-strong);
+  text-underline-offset: 3px;
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main :is(p, li) a:not(.btn):hover { text-decoration-color: currentColor; }
+
+/* Bloques oscuros (por ejemplo el encabezado editorial): botones en su versión clara, como en la página principal */
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.editorial-hero, [class*="-dark"], [class*="Dark"]) :is(.btn, a.btn) {
+  background: var(--gui-ondark-surface);
+  color: var(--gui-ondark-ink);
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.editorial-hero, [class*="-dark"], [class*="Dark"]) :is(.btn, a.btn):hover { background: var(--gui-ondark-surface-hover); }
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.editorial-hero, [class*="-dark"], [class*="Dark"]) :is(.btn.secondary, .btn.ghost, .btn.outline) {
+  background: transparent;
+  color: var(--gui-ondark-text);
+  border-color: color-mix(in srgb, var(--gui-ondark-text) 30%, transparent);
+}
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) :is(.editorial-hero, [class*="-dark"], [class*="Dark"]) :is(.btn.secondary, .btn.ghost, .btn.outline):hover { background: color-mix(in srgb, var(--gui-ondark-surface) 8%, transparent); }
+
+/* Títulos dentro de tarjetas: jerarquía de tarjeta, no de sección */
+html[data-design] body .public-site:not(:has(.gm-home)):not(#\#) main :is(.card, .panel) h2 {
+  font-size: clamp(19px, 1.5vw, 22px);
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}

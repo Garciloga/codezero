@@ -8,6 +8,7 @@ import {
   type DemoCausalChoice, type DemoCausalNode, type DemoCausalStep,
 } from "../../lib/client-demo-causal-mesh";
 import styles from "./client-demo-causal-network.module.css";
+import { Button } from "../ui";
 
 const WIDTH=2600, HEIGHT=870, X_STEP=212, Y_STEP=106, LEFT=34, TOP=100, NODE_W=168, NODE_H=79;
 const origins = [0,5,2] as const;
@@ -84,20 +85,19 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
       <div className={styles.counts}><span><strong>{DEMO_CAUSAL_NODES.length}</strong> situaciones</span><span><strong>{DEMO_CAUSAL_EDGES.length}</strong> conexiones</span><span><strong>{history.length}/12</strong> capítulos resueltos</span></div>
     </div>
     <div className={styles.scenarios} role="group" aria-label="Historia empresarial">
-      {contexts.map((context,index)=><button type="button" key={context.label} aria-pressed={scenario===index}
-        onClick={()=>reset(index)}>{context.label}</button>)}
+      {contexts.map((context,index)=><Button variant="secondary" key={context.label} aria-pressed={scenario===index} onClick={()=>reset(index)}>{context.label}</Button>)}
     </div>
     <p className={styles.context}>{contexts[scenario].detail}</p>
     <div className={styles.controls}>
       <div className={styles.filters} role="group" aria-label="Mostrar conexiones">
         {([{id:"todas",label:"Red completa"},{id:"ruta",label:"Mi recorrido"},{id:"diferidas",label:"Efectos diferidos"}] as const).map(item=>
-          <button key={item.id} type="button" aria-pressed={mode===item.id} onClick={()=>setMode(item.id)}>{item.label}</button>)}
+          <Button variant="secondary" key={item.id} aria-pressed={mode===item.id} onClick={()=>setMode(item.id)}>{item.label}</Button>)}
       </div>
       <div className={styles.zoom} role="group" aria-label="Escala del árbol">
-        <button type="button" onClick={()=>setScale(v=>Math.max(.22,v-.12))} aria-label="Alejar árbol"><ZoomOut size={15}/></button>
+        <Button variant="secondary" onClick={()=>setScale(v=>Math.max(.22,v-.12))} aria-label="Alejar árbol"><ZoomOut size={15}/></Button>
         <output aria-label="Zoom actual">{Math.round(scale*100)}%</output>
-        <button type="button" onClick={()=>setScale(v=>Math.min(1.5,v+.12))} aria-label="Acercar árbol"><ZoomIn size={15}/></button>
-        <button type="button" onClick={()=>setScale(Math.max(.22,Math.min(1,(viewport.current?.clientWidth??900)/WIDTH)))} aria-label="Ajustar árbol a pantalla"><Maximize2 size={15}/></button>
+        <Button variant="secondary" onClick={()=>setScale(v=>Math.min(1.5,v+.12))} aria-label="Acercar árbol"><ZoomIn size={15}/></Button>
+        <Button variant="secondary" onClick={()=>setScale(Math.max(.22,Math.min(1,(viewport.current?.clientWidth??900)/WIDTH)))} aria-label="Ajustar árbol a pantalla"><Maximize2 size={15}/></Button>
       </div>
     </div>
     <div className={styles.legend}>
@@ -161,9 +161,9 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
           <strong><Layers3 size={16}/> Consecuencias conectadas</strong>
           <div className={styles.futureLinks}>{outgoing.slice(0,5).map(edge=>{
             const target=DEMO_CAUSAL_NODES.find(node=>node.id===edge.to)!;
-            return <button key={edge.id} type="button" onClick={()=>{setInspectId(target.id);onMonthChange(target.phase);}}>
+            return <Button variant="secondary" key={edge.id} onClick={()=>{setInspectId(target.id);onMonthChange(target.phase);}}>
               <span>{edge.kind==="diferida"?"Efecto a meses posteriores":"Decisión siguiente"}</span>
-              <b>{target.title}</b><ArrowRight size={14}/></button>;
+              <b>{target.title}</b><ArrowRight size={14}/></Button>;
           })}</div>
         </div>
       </article>
@@ -172,8 +172,8 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
         <h4>{complete?"Recorrido finalizado":"Decisión "+(history.length+1)+" de 12"}</h4>
         <p>{complete?"Puedes volver para contrastar otra ruta.":nextNode.context}</p>
         {history.length>=3&&<p className={styles.inheritance}>La elección realizada tres capítulos antes ya está influyendo en los indicadores y prioridades de esta etapa.</p>}
-        {!complete&&<div className={styles.choiceStack}>{DEMO_CAUSAL_CHOICES.map(item=><button type="button" key={item.id} onClick={()=>choose(item.id)} disabled={signals.riesgo>=65&&item.id==="escalar"}>
-          <strong>{item.label}</strong><span>{signals.riesgo>=65&&item.id==="escalar"?"No disponible en este recorrido: primero debes disminuir el riesgo acumulado.":item.explanation}</span><ArrowRight size={15}/></button>)}</div>}
+        {!complete&&<div className={styles.choiceStack}>{DEMO_CAUSAL_CHOICES.map(item=><Button variant="secondary" key={item.id} onClick={()=>choose(item.id)} disabled={signals.riesgo>=65&&item.id==="escalar"}>
+          <strong>{item.label}</strong><span>{signals.riesgo>=65&&item.id==="escalar"?"No disponible en este recorrido: primero debes disminuir el riesgo acumulado.":item.explanation}</span><ArrowRight size={15}/></Button>)}</div>}
         <div className={styles.meters}>
           {([{label:"Confianza del caso",value:signals.confianza},{label:"Capacidad del equipo",value:signals.capacidad},{label:"Riesgo del escenario",value:signals.riesgo},{label:"Práctica acumulada",value:signals.practica}] as const).map(metric=><div key={metric.label}>
             <div><span>{metric.label}</span><strong>{Math.round(metric.value)} / 100</strong></div>
@@ -182,18 +182,17 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
         </div>
         <p className={styles.delayNote}>Efectos diferidos activados por decisiones anteriores: {causalDeferred.length}. Los valores son exclusivamente ilustrativos.</p>
         <div className={styles.actionRow}>
-          <button type="button" onClick={back} disabled={history.length===0}><ArrowLeft size={15}/> Volver</button>
-          <button type="button" onClick={()=>reset()}><RotateCcw size={15}/> Reiniciar</button>
+          <Button variant="secondary" onClick={back} disabled={history.length===0}><ArrowLeft size={15}/> Volver</Button>
+          <Button variant="secondary" onClick={()=>reset()}><RotateCcw size={15}/> Reiniciar</Button>
         </div>
       </aside>
     </div>
     <div className={styles.history}>
       <h4>Historia de decisiones y consecuencias</h4>
       {history.length===0?<p>Empieza por una decisión. Cada capítulo conectará nuevos departamentos, competencias y efectos diferidos.</p>:
-      <div className={styles.historyRows}>{history.map((item,index)=><button key={index} type="button"
-        onClick={()=>{setInspectId("fase-"+(item.phase+1)+"-area-"+(item.lane+1));onMonthChange(item.phase);}}>
+      <div className={styles.historyRows}>{history.map((item,index)=><Button variant="secondary" key={index} onClick={()=>{setInspectId("fase-"+(item.phase+1)+"-area-"+(item.lane+1));onMonthChange(item.phase);}}>
         <span>Mes {index+1}</span><strong>{DEMO_CAUSAL_DOMAINS[item.lane].name}</strong>
-        <small>{DEMO_CAUSAL_CHOICES.find(choice=>choice.id===item.choice)?.label}</small><ArrowRight size={14}/></button>)}</div>}
+        <small>{DEMO_CAUSAL_CHOICES.find(choice=>choice.id===item.choice)?.label}</small><ArrowRight size={14}/></Button>)}</div>}
     </div>
     <p className={styles.disclaimer}><ShieldCheck size={15}/> Modelo conceptual con datos sintéticos: esta red no reemplaza las rutas reales del motor PRISMA ni acredita competencias, desempeño, resultados financieros o decisiones de personal.</p>
   </section>;

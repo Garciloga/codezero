@@ -2,6 +2,7 @@ import {createServerSupabase} from '../../lib/supabase-server';
 import {createAdminSupabase} from '../../lib/admin';
 import {localeContext} from '../../lib/localization/server';
 import {EMAIL_NOTICE_TYPES,notificationEmailEnabled} from '../../lib/notification-email-policy.mjs';
+import { Button } from "../ui";
 
 const words={
  es:{blocked:'Los correos automáticos están suspendidos después de un rebote o una queja. No se enviarán nuevos mensajes hasta una revisión autorizada.',title:'Correos automáticos',intro:'Opcional: recibe por correo únicamente los tipos seleccionados. Nunca incluimos mensajes, calificaciones ni datos personales en los avisos.',opt:'Quiero recibir correos automáticos',save:'Guardar correos',note:'Los correos de seguridad y recuperación de cuenta son independientes.',ok:'Preferencias de correo guardadas.',error:'No pudimos guardar las preferencias de correo.',labels:['Asignaciones','Revisiones','Casos semanales','Invitaciones','Soporte','Mensajes de compañía','Mentorías','Novedades']},
@@ -35,7 +36,7 @@ export default async function NotificationEmailPreferences({userId,status}:{user
      {w.labels[i]}
     </label>)}
    </fieldset>
-   <button className="btn" type="submit">{w.save}</button>
+   <Button type="submit">{w.save}</Button>
   </form>}
   <p className="muted">{w.note}</p>
  </section>;

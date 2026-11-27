@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
+import { Button } from "../../ui";
 
 type StaleApproval={
  requestId:string;stepId:string;employeeId:string;employeeName:string;
@@ -65,9 +66,9 @@ export function LeaveManagerReassignment({organizationId}:{organizationId:string
        Corrige primero el responsable del empleado en el organigrama. No se permite asignación arbitraria.
       </p>}
      </div>
-     {item.canReassign&&<button type="button" disabled={busy} onClick={()=>void reassign(item)}>
+     {item.canReassign&&<Button variant="secondary" onClick={()=>void reassign(item)} disabled={busy}>
       Reasignar con auditoría
-     </button>}
+     </Button>}
     </article>)
    }
   </div>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { explain, postJson } from "./api";
 import s from "./asistencia.module.css";
+import { Button } from "../ui";
 
 /** Firma (empleado) o aprobación (supervisor, con employeeId) de un periodo. */
 export function SignPeriod({ organizationId, periodId, status, employeeId }: { organizationId: string; periodId: string; status: string; employeeId?: string }) {
@@ -29,17 +30,17 @@ export function SignPeriod({ organizationId, periodId, status, employeeId }: { o
   }
   if(done && supervisor) return <span className={s.row}>
     <span className={s.badge}>Aprobado</span>
-    <button className={s.btnGhost} disabled={busy} type="button"
-      onClick={()=>act("SUPERVISOR_REOPEN")}>Reabrir con motivo</button>
+    <Button variant="secondary" size="sm" disabled={busy}
+      onClick={()=>act("SUPERVISOR_REOPEN")}>Reabrir con motivo</Button>
     {err&&<span role="alert" className={s.bad}>{err}</span>}
   </span>;
   if(done)return <span className={s.badge}>{status==="SUPERVISOR_APPROVED"?"Aprobado":"Firmado"}</span>;
   if(supervisor&&status==="REJECTED")return <span className={s.bad}>Reabierto · pendiente de nueva firma del empleado</span>;
   return (
     <span className={s.row}>
-      {supervisor ? <button className={s.btn} disabled={busy} onClick={() => act("SUPERVISOR_APPROVE")}>Aprobar</button> : <>
-        <button className={s.btn} disabled={busy} onClick={() => act("EMPLOYEE_SIGN")}>Firmar mis horas</button>
-        <button className={s.btnGhost} disabled={busy} onClick={() => act("DISPUTE")}>No coinciden</button></>}
+      {supervisor ? <Button size="sm" disabled={busy} onClick={() => act("SUPERVISOR_APPROVE")}>Aprobar</Button> : <>
+        <Button size="sm" disabled={busy} onClick={() => act("EMPLOYEE_SIGN")}>Firmar mis horas</Button>
+        <Button variant="secondary" size="sm" disabled={busy} onClick={() => act("DISPUTE")}>No coinciden</Button></>}
       {status === "DISPUTED" && <span className={s.bad}>Disputado</span>}
       {status === "REJECTED" && !supervisor && <span className={s.bad}>Revisa tus horas y vuelve a firmar</span>}
       {err && <span role="alert" className={s.bad}>{err}</span>}
