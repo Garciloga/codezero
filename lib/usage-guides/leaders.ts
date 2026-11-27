@@ -35,6 +35,18 @@ export const leaderGuides:UsageGuide[]=[
    {heading:'Pasos para aprobar',steps:['Abre Time Off › «Aprobaciones y delegaciones».','Revisa tipo de ausencia, fechas y saldo de la solicitud.','Pulsa «Aprobar» o «Rechazar» (con motivo).']},
    {heading:'Quién aprueba',paragraphs:['Depende de la política de tu empresa: puede aprobar solo el responsable directo o también Recursos Humanos como segunda etapa. Tu administrador define el flujo.']}
   ]},
+ {slug:'transferencias-de-personal',audience:'lider',title:'Cómo transferir personas a otra sucursal o departamento',
+  summary:'Transferencias individuales o en lote, permanentes o temporales, con aprobación e historial de asignaciones.',
+  keywords:['transferencia','transferir empleado','cambio de sucursal','cambio de departamento','transferencia temporal','mover personal','reubicar'],
+  faqs:[
+   {q:'¿Cómo transfiero a una persona a otra sucursal?',a:'En «Asistencia del equipo» pulsa «Transferencias de personal». Marca a la persona, elige la sucursal o el departamento de destino, el tipo, la fecha de inicio y el motivo, y pulsa «Solicitar transferencia». Un responsable o administrador debe aprobarla.'},
+   {q:'¿Cómo transfiero a varias personas a la vez?',a:'En «Nueva transferencia» marca hasta 100 personas; todas irán al mismo destino con las mismas fechas. Si alguna ya está en ese destino, está inactiva o tiene otra transferencia abierta, la solicitud completa se rechaza.'},
+   {q:'¿Cómo funciona una transferencia temporal?',a:'Elige «Temporal» y el «Último día de la temporal». Al día siguiente la persona regresa a su sucursal y departamento de origen. Si su asignación cambió durante la temporal, no se regresa automáticamente y la solicitud lo indica.'},
+   {q:'¿Quién aprueba una transferencia?',a:'Un responsable o administrador distinto de quien la solicitó pulsa «Aprobar» o «Rechazar»; para rechazar hay que escribir un comentario. Si la empresa solo tiene una persona con ese rol, puede aprobar lo suyo y queda marcado. Las transferencias con fecha futura se aplican solas en su fecha.'},
+   {q:'¿Dónde veo el historial de sucursales de una persona?',a:'En «Transferencias de personal», la sección «Historial de asignaciones» muestra cada cambio de sucursal o departamento, también los hechos fuera de una transferencia. El historial no se puede editar ni borrar.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Asistencia del equipo» › «Transferencias de personal».','Marca a las personas y elige destino, tipo, fechas y motivo.','Pulsa «Solicitar transferencia».','Un responsable o administrador pulsa «Aprobar»; se aplica en la fecha de inicio.']},{heading:'Qué no cambia',paragraphs:['Una transferencia no es una baja: la persona conserva su cuenta, su contrato y su historial de asistencia, y no cuenta en la rotación de personal. Pueden solicitarla el responsable, un administrador o un gerente.']}]
+ },
  {slug:'asistencia-del-equipo',audience:'lider',title:'Cómo ver la asistencia de mi equipo',
   summary:'Consulta quién está en turno, las anomalías por resolver y el historial de cada persona.',
   keywords:['asistencia del equipo','quién está en turno','anomalías','historial de asistencia','periodo de nómina','cierre de periodo','equipo'],

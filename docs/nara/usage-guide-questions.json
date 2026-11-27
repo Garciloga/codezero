@@ -6,6 +6,14 @@
       "guide": "modo-sin-conexion"
     },
     {
+      "question": "¿Cómo transfiero a una persona a otra sucursal?",
+      "guide": "transferencias-de-personal"
+    },
+    {
+      "question": "¿Cómo funciona una transferencia temporal?",
+      "guide": "transferencias-de-personal"
+    },
+    {
       "question": "¿Cómo recontrato a una persona que ya trabajó en la empresa?",
       "guide": "recontratar-exempleados"
     },
@@ -28,7 +36,9 @@
     {
       "question": "¿Dónde reviso las marcas sin conexión de una persona dada de baja?",
       "guide": "asistencia-del-equipo",
-      "alsoAccept": ["modo-sin-conexion"]
+      "alsoAccept": [
+        "modo-sin-conexion"
+      ]
     },
     {
       "question": "¿Cómo doy de baja a varias personas a la vez?",
