@@ -117,6 +117,18 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Marca las personas visibles o selecciona un archivo Excel/CSV.','Pulsa «Revisar bajas» o «Revisar archivo»; verifica nombres, errores y cupos.','Pulsa «Confirmar bajas masivas» y espera el resultado.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede usar esta operación. La baja retira el acceso empresarial y conserva el historial personal.']}]
  },
+ {slug:'personal-sin-correo',audience:'administrador',title:'Cómo registrar la asistencia de personal sin correo',
+  summary:'Alta masiva de fichas sin cuenta, PIN personal para el quiosco, vinculación posterior y cupo del contrato.',
+  keywords:['personal sin correo','empleados sin correo','sin cuenta','quiosco','kiosco','PIN','checar sin celular','alta masiva de empleados','vincular cuenta'],
+  faqs:[
+   {q:'¿Cómo doy de alta a personas que no tienen correo?',a:'En Asistencia abre «Configuración» › «Empleados» y pulsa «Personal sin correo: alta masiva, PIN y vinculación». Pulsa «Descargar plantilla CSV», llena número y nombre (y si quieres sucursal, departamento y fecha de ingreso), elige el archivo y pulsa «Dar de alta». Si una fila falla, no se da de alta ninguna.'},
+   {q:'¿Cómo checa una persona sin correo?',a:'Un responsable abre «Quiosco de asistencia» desde «Asistencia del equipo». La persona escribe su número de empleado y su PIN de 6 dígitos y pulsa «Entrada», «Inicio de comida», «Fin de comida» o «Salida».'},
+   {q:'¿Cómo asigno o cambio el PIN del quiosco?',a:'En «Personal sin correo», junto a la ficha escribe un PIN de 6 dígitos y pulsa «Asignar PIN» o «Cambiar PIN». Entrégalo en persona. No se aceptan secuencias ni números repetidos, y tras cinco PIN incorrectos seguidos la persona queda bloqueada 15 minutos; cambiar el PIN la desbloquea.'},
+   {q:'¿Cómo vinculo una ficha sin correo con su cuenta?',a:'Cuando la persona ya aceptó una invitación a la empresa, en «Personal sin correo» elige su cuenta en «Vincular con una cuenta…» y pulsa «Vincular cuenta». Conserva su número, su historial de asistencia y su expediente.'},
+   {q:'¿El personal sin correo ocupa licencias?',a:'Sí. Cada ficha activa sin cuenta ocupa un lugar del contrato además de las licencias usadas. «Cupo del contrato» muestra las licencias usadas, las fichas sin cuenta y el límite; si no hay cupo, el alta se rechaza completa.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Configuración» › «Empleados» › «Personal sin correo: alta masiva, PIN y vinculación».','Da de alta las fichas con la plantilla CSV.','Asigna un PIN a cada persona y entrégaselo en persona.','La persona checa en el «Quiosco de asistencia» de su responsable.']},{heading:'Quién puede usarlo',paragraphs:['El alta, los PIN y la vinculación los hace el responsable o un administrador. El quiosco lo abre un responsable, gerente o supervisor en su propio dispositivo; cada registro queda auditado como checada de quiosco identificada con PIN.']}]
+ },
  {slug:'recontratar-exempleados',audience:'administrador',title:'Cómo recontratar a una persona que ya trabajó en tu empresa',
   summary:'Recontrata a un exempleado con su misma cuenta e historial, permisos mínimos y un contrato nuevo en su expediente.',
   keywords:['recontratar','recontratación','reingreso','exempleado','volver a contratar','reactivar empleado','rehire'],

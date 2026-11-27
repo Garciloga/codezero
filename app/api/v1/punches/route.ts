@@ -15,6 +15,7 @@ export const runtime = "nodejs";
  * POST /api/v1/punches — registra una o varias marcas (lote offline-first).
  * Body: { organizationId, employeeId?, expectedEmployeeId?, isOfflineSync, deviceId?, deviceBootId?, deviceUptimeAtSendMs?, punches: IncomingPunch[] }
  * - employeeId solo lo puede indicar un supervisor (modo kiosco); por defecto se usa el empleado del usuario.
+ * - kiosk: { employeeNumber, pin } identifica a la persona en el quiosco de un responsable (incluye fichas sin cuenta).
  * - Idempotente por clientPunchId: reenviar el mismo lote devuelve DUPLICATE para lo ya registrado.
  * - Las marcas rechazadas también se guardan (append-only) con su código para auditoría antifraude.
  * Respuesta 200: { state, sessionId, results: [{ clientPunchId, status, code, flags }], calculation? }
@@ -28,8 +29,23 @@ export async function POST(req: Request) {
   if (body.expectedEmployeeId !== undefined && body.expectedEmployeeId !== a.employeeId) {
     return json({ error: "PUNCH_ACCOUNT_CHANGED" }, 409);
   }
+  // Quiosco con identificación individual: la persona escribe su número y su PIN en el
+  // dispositivo de un responsable. Sirve también para fichas sin cuenta (personal sin correo).
+  let kioskIdentified = false;
+  if (body.kiosk !== undefined) {
+    const k = body.kiosk as { employeeNumber?: unknown; pin?: unknown } | null;
+    if (!a.isManager) return json({ error: "FORBIDDEN" }, 403);
+    if (!k || typeof k.employeeNumber !== "string" || k.employeeNumber.length > 40 || typeof k.pin !== "string" || !/^\d{6}$/.test(k.pin))
+      return json({ error: "KIOSK_PIN_INVALID" }, 401);
+    const { data: verified, error: verifyError } = await a.admin.rpc("tt_verify_kiosk_pin", { p_org: a.org, p_operator: a.userId, p_employee_number: k.employeeNumber, p_pin: k.pin });
+    if (verifyError) return json({ error: "KIOSK_UNAVAILABLE" }, 503);
+    const v = verified as { ok: boolean; reason?: string; employeeId?: string };
+    if (!v?.ok || !v.employeeId) return json({ error: v?.reason ?? "KIOSK_PIN_INVALID" }, v?.reason === "FORBIDDEN" ? 403 : 401);
+    body.employeeId = v.employeeId;
+    kioskIdentified = true;
+  }
   const kiosk = body.employeeId !== undefined && body.employeeId !== a.employeeId;
-  if (kiosk && (!isUuid(body.employeeId) || !(await canAccessEmployeeAttendance(a, body.employeeId)))) return json({ error: "FORBIDDEN" }, 403);
+  if (kiosk && !kioskIdentified && (!isUuid(body.employeeId) || !(await canAccessEmployeeAttendance(a, body.employeeId)))) return json({ error: "FORBIDDEN" }, 403);
   const employeeId = (kiosk ? body.employeeId : a.employeeId) as string | null;
   if (!employeeId) return json({ error: "NOT_AN_EMPLOYEE" }, 403);
   if (!Array.isArray(body.punches) || body.punches.length === 0 || body.punches.length > MAX_PUNCH_BATCH) return json({ error: "INVALID_BATCH", max: MAX_PUNCH_BATCH }, 400);
@@ -184,7 +200,7 @@ export async function POST(req: Request) {
     const anyFlag = (rows ?? []).some(r => (r.flags as string[]).length > 0 || r.signature_matches === false);
     await admin.from("tt_work_sessions").update({ ...proj, requires_review: anyFlag || undefined }).eq("organization_id", a.org).eq("employee_id", employeeId).eq("id", sid);
   }
-  if (kiosk) await audit(admin, { organization_id: a.org, entity: "PUNCH", entity_id: employeeId, action: "KIOSK_PUNCH", actor_id: a.userId, new_value_json: { count: punches.length } });
+  if (kiosk) await audit(admin, { organization_id: a.org, entity: "PUNCH", entity_id: employeeId, action: "KIOSK_PUNCH", actor_id: a.userId, new_value_json: { count: punches.length, identifiedWithPin: kioskIdentified } });
 
   const calculations = [];
   for (const sid of closed) {

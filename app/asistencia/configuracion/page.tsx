@@ -111,7 +111,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
           </section>
         </div>
 
-        <section id="empleados" className={s.panel}><h2>Empleados ({employees?.length ?? 0})</h2>
+        <section id="empleados" className={s.panel}><h2>Empleados ({employees?.length ?? 0})</h2><p><Link className={s.btnGhost} href={`/asistencia/personal-sin-correo?empresa=${org}`}>Personal sin correo: alta masiva, PIN y vinculación</Link></p>
           <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Sucursal</th><th>Pago</th><th>Cuenta</th><th></th></tr></thead><tbody>
             {(employees ?? []).map(e => <tr key={e.id}><td>{e.display_name}<br /><span className={s.muted}>{e.employee_number}</span></td><td>{e.branch_id ? branchName.get(e.branch_id) : "—"}</td>
               <td>{e.pay_type === "SALARIED" ? "Salario" : "Por hora"}{e.hourly_rate_cents != null ? ` · $${(e.hourly_rate_cents / 100).toFixed(2)}/h` : ""}</td><td>{e.user_id ? "Vinculada" : "Solo kiosco"}</td>
