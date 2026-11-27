@@ -12,7 +12,7 @@ import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from ".
 import { ACTIVITY_KIND_LABELS, LESSON_STATE_LABELS, canCompleteLesson, isLessonUnlocked, lessonPercent, lessonState } from "../../../../lib/lesson-rules";
 import { workspaceSandboxEnabled } from "../../../../lib/workspace-sandbox";
 import LessonContent from "./lesson-content";
-import { Button } from "../../../ui";
+import { Button, RadioGroup } from "../../../ui";
 
 type PageProps = {
   params: Promise<{
@@ -388,31 +388,9 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
                         ))}
                       </fieldset>
                     ) : (
-                    <div style={{ display: "grid", gap: 10, margin: "18px 0" }}>
-                      {exercise.options.map((option, index) => (
-                        <label
-                          key={`${exercise.id}-${index}`}
-                          style={{
-                            display: "flex",
-                            gap: 10,
-                            alignItems: "flex-start",
-                            padding: 12,
-                            border: "1px solid var(--user-border,#e5e9f0)",
-                            borderRadius: 12,
-                            cursor: "pointer",
-                          }}
-                        >
-                          <input
-                            type="radio"
-                            name="answer"
-                            value={labels[index]}
-                            required
-                          />
-                          <span>
-                            <b>{labels[index]}.</b> {option}
-                          </span>
-                        </label>
-                      ))}
+                    <div style={{ margin: "18px 0" }}>
+                      <RadioGroup variant="cards" labelHidden label="Respuesta" name="answer" isRequired
+                        options={exercise.options.map((option: string, index: number) => ({ id: labels[index], label: <span><b>{labels[index]}.</b> {option}</span> }))} />
                     </div>
                     )}
 

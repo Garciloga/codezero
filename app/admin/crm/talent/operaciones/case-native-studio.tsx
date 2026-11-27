@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
-import { Button, Slider, TextArea } from "../../../../ui";
+import { Button, RadioGroup, Slider, TextArea } from "../../../../ui";
 type RubricCriterion={id:string;title:string;question:string;observable:string;anchors:string[];weight:number};
 type Rubric={title:string;version:string;criteria:RubricCriterion[]};
 type DecisionView={finished:boolean;stage:number;total:number;title?:string;node:string;choices:{id:string;label:string}[];consequence?:{triggered:number}|null};
@@ -83,10 +83,7 @@ export default function CaseNativeStudio({requestId,sessionId,kind}:{requestId:s
     }});
    }} style={{display:'grid',gap:12}}>
     <p><strong>Etapa {data.view.stage}/{data.view.total}</strong> · {data.view.title}</p>
-    {data.view.choices.map(c=><label key={c.id} style={{display:'flex',gap:8,alignItems:'start'}}>
-     <input type="radio" name={'choice-'+sessionId} checked={choice===c.id} onChange={()=>setChoice(c.id)} required/>
-     <span>{c.label}</span>
-    </label>)}
+    <RadioGroup labelHidden label="Decisión de la etapa" name={'choice-'+sessionId} isRequired value={choice||undefined} onChange={setChoice} options={data.view.choices.map(c=>({ id: c.id, label: c.label }))} />
     <TextArea label="Justifica tu decisión" maxLength={300} minLength={3} value={reason} onChange={e=>setReason(e)} isRequired rows={3} />
     <Slider label="Confianza en la decisión" value={confidence} onChange={setConfidence} formatValue={v=>`${v} %`} />
     {data.view.consequence&&<p><small>La decisión anterior afectó la evolución del caso. Consecuencias posteriores activadas: {data.view.consequence.triggered}.</small></p>}
