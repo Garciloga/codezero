@@ -1,0 +1,51 @@
+.harkat-headhunter.head-operations { gap: clamp(18px, 2vw, 28px); }
+.harkat-headhunter.head-operations .hh-hero {
+  padding: clamp(23px, 3.2vw, 40px);
+  border: 1px solid var(--vivo-border);
+  border-radius: 20px;
+  background: var(--vivo-surface);
+}
+.harkat-headhunter.head-operations .hh-hero > div { max-width: 76ch; }
+.harkat-headhunter.head-operations .hh-hero h1 { line-height: 1.07; }
+.harkat-headhunter.head-operations .head-operations-jumps { display: flex; flex-wrap: wrap; gap: 8px; }
+.harkat-headhunter.head-operations .head-operations-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--vivo-border);
+  border-radius: 999px;
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+  font-size: .88rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.harkat-headhunter.head-operations .head-operations-jumps a:hover,
+.harkat-headhunter.head-operations .head-operations-jumps a:focus-visible { border-color: var(--vivo-primary); background: var(--vivo-soft); }
+.harkat-headhunter.head-operations :is(section,nav)[id] { scroll-margin-top: 96px; }
+.harkat-headhunter.head-operations .hh15-stats { margin: 0; }
+.harkat-headhunter.head-operations .hh15-stats article,
+.harkat-headhunter.head-operations .hh-report-numbers article { border-radius: 15px; padding: clamp(18px, 2vw, 25px); }
+.harkat-headhunter.head-operations .hh15-stats article strong,
+.harkat-headhunter.head-operations .hh-report-numbers article strong { line-height: 1.05; letter-spacing: -.035em; }
+.harkat-headhunter.head-operations .hh15-panel,
+.harkat-headhunter.head-operations .hh-report-panels .crm-card,
+.harkat-headhunter.head-operations .hh-report-cases,
+.harkat-headhunter.head-operations .hh-eval-intro,
+.harkat-headhunter.head-operations .hh-eval-candidate { border-radius: 17px; }
+.harkat-headhunter.head-operations .hh15-panel { margin: 0; }
+.harkat-headhunter.head-operations .hh-report-panels { gap: 16px; }
+.harkat-headhunter.head-operations .hh-report-cases { min-width: 0; }
+.harkat-headhunter.head-operations .hh-report-scroll { scrollbar-width: thin; }
+.harkat-headhunter.head-operations .hh-eval-candidates { display: grid; gap: 16px; }
+.harkat-headhunter.head-operations .hh-eval-candidate { min-width: 0; }
+.harkat-headhunter.head-operations .hh-eval-list { border-radius: 17px; }
+.harkat-headhunter.head-operations :is(a,button,summary,input,select,textarea):focus-visible { outline: 2px solid var(--vivo-focus, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .harkat-headhunter.head-operations .hh-hero { padding: 20px; }
+  .harkat-headhunter.head-operations .head-operations-jumps a { flex: 1 1 145px; justify-content: center; }
+}
+@media print {
+  .harkat-headhunter.head-operations .head-operations-jumps { display: none; }
+}
