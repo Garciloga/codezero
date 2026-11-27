@@ -1,7 +1,7 @@
 'use client';
 import {useRef} from 'react';
 import type {HiringQueueItem,HireConfirmation} from '../../lib/talent/integration/policy';
-import { Button, Checkbox, DatePicker, TextArea } from "../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea } from "../ui";
 
 export default function HiringHandoff({org,queue,projects,busy,onConfirm}:{
  org:string;queue:HiringQueueItem[];projects:{id:string;client_id:string;vacancy_id:string|null;version:number;state:{status:string}}[];
@@ -23,9 +23,7 @@ export default function HiringHandoff({org,queue,projects,busy,onConfirm}:{
      pending.current={fingerprint,command};
      if(await onConfirm(command))pending.current=null;
     }}><fieldset disabled={busy}><legend>Confirmación humana de contratación</legend>
-     <label>Contrato empresarial aceptado<select name="project" required defaultValue=""><option value="">Seleccionar</option>
-      {projects.filter(p=>p.client_id===item.clientId&&p.vacancy_id===item.vacancyId&&p.state.status==='accepted').map(p=><option key={p.id} value={p.id}>Contrato {p.id.slice(0,8)} · versión {p.version}</option>)}
-     </select></label>
+     <Select label="Contrato empresarial aceptado" name="project" defaultValue="" mark="required" options={[{ id: "", label: "Seleccionar" }, ...projects.filter(p=>p.client_id===item.clientId&&p.vacancy_id===item.vacancyId&&p.state.status==='accepted').map((p) => ({ id: String(p.id), label: String(`Contrato ${p.id.slice(0,8)} · versión ${p.version}`) }))]} />
      <DatePicker label="Fecha de inicio efectivo" name="start" defaultValue={item.startDate??''} mark="required" />
      <TextArea label="Evidencia del inicio confirmado" name="evidence" maxLength={1000} minLength={5} isRequired />
      <Checkbox isRequired>Confirmo que la persona inició efectivamente y que el contrato seleccionado corresponde a esta vacante.</Checkbox>

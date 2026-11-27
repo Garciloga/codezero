@@ -115,10 +115,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
         <p>Primero selecciona una persona de tu Talent Network autorizada para contacto. Garciloga envía personalmente su invitación. Solo después de su autorización explícita podrás compartir su perfil.</p>
         <form action="/api/admin/crm/talent/candidates" method="post" style={{display:'grid',gap:8,maxWidth:600}}>
          <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="action" value="invite"/>
-         <label>Candidato contactable<select name="candidateId" required defaultValue="">
-          <option value="">Selecciona una persona</option>
-          {availableCandidates.filter(c=>!caseLinks.some(l=>l.candidate_id===c.id)).map(c=><option key={c.id} value={c.id}>{c.display_name} · {(c.skills??[]).slice(0,3).join(', ')}</option>)}
-         </select></label>
+         <Select label="Candidato contactable" name="candidateId" defaultValue="" mark="required" options={[{ id: "", label: "Selecciona una persona" }, ...availableCandidates.filter(c=>!caseLinks.some(l=>l.candidate_id===c.id)).map((c) => ({ id: String(c.id), label: String(`${c.display_name} · ${(c.skills??[]).slice(0,3).join(', ')}`) }))]} />
          <Button type="submit" disabled={!availableCandidates.some(c=>!caseLinks.some(l=>l.candidate_id===c.id))}>Generar invitación privada</Button>
         </form>
         {caseLinks.length>0&&<ul>{caseLinks.map(link=>{

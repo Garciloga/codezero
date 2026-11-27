@@ -79,10 +79,10 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  </section>}
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.addEntry}</h2><p>{t.entryIntro}</p>
  <form action="/api/internal/finance/entries" method="post" style={{display:'grid',gap:12,maxWidth:560}}>
- <input type="hidden" name="request_key" value={randomUUID()}/><label>{t.date}<input name="operation_date" type="date" required defaultValue={new Date().toISOString().slice(0,10)}/></label>
+ <input type="hidden" name="request_key" value={randomUUID()}/><DatePicker label={t.date} name="operation_date" defaultValue={new Date().toISOString().slice(0,10)} mark="required" />
  <label>{t.movement}<select name="kind"><option value="income">{t.income}</option><option value="expense">{t.expense}</option></select></label>
- <label>{t.concept}<input name="description" required minLength={3} maxLength={180}/></label>
- <label>{t.baseMXN}<input name="amount_net" type="number" step="0.01" min="0.01" max="999999999" required/></label>
+ <TextField label={t.concept} name="description" maxLength={180} minLength={3} isRequired />
+ <TextField label={t.baseMXN} name="amount_net" isRequired inputMode="decimal" />
  <label>{t.vat}<select name="iva_rate"><option value="0.16">16%</option><option value="0">{t.vatZero}</option></select></label>
  <label><input type="checkbox" name="iva_creditable" value="1"/>{t.credit}</label>
  <label>{t.retention}<select name="retention_code"><option value="none">{t.none}</option><option value="professional_general">{t.generalRet}</option><option value="professional_resico">{t.resicoRet}</option></select></label>

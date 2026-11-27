@@ -7,7 +7,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import {trainingPlanContext} from '../../../../lib/training-plans-server';
 import styles from '../../../suite-desarrollo/suite.module.css';
-import { Button, DatePicker, TextArea, TextField } from "../../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 type P={id:string;organization_id:string;assigned_to:string;assigned_by:string;title:string;brief:string;due_at:string;state:string;evidence:string;review_note:string;revision:number};
 type E={id:number;project_id:string;actor_id:string;action:string;from_state:string|null;to_state:string;project_revision:number;evidence_snapshot:string;review_snapshot:string;occurred_at:string};
@@ -47,7 +47,7 @@ export default async function CorporateProjects({params,searchParams}:{params:Pr
  {q.done&&<p role="status">Cambio guardado.</p>}{q.error&&<p role="alert">No se pudo guardar. Revisa tus permisos.</p>}
  {manager&&<section className={styles.panel}><h2>Asignar proyecto</h2><form method="post" action="/api/teams/enterprise-projects" className={styles.form}>
  <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="create"/>
- <label>Persona<select name="target" required>{manager.people.map(p=><option key={p.user_id} value={p.user_id}>{p.name}</option>)}</select></label>
+ <Select label="Persona" name="target" mark="required" options={[...manager.people.map((p) => ({ id: String(p.user_id), label: String(p.name) }))]} />
  <TextField label="Título" name="title" maxLength={120} minLength={5} isRequired />
  <TextArea label="Objetivo, resultado esperado y criterios de aceptación" name="brief" maxLength={4000} minLength={10} isRequired rows={3} />
  <DatePicker label="Fecha límite" name="due" mark="required" /><button className={styles.primary} disabled={!manager.people.length}>Asignar</button></form></section>}

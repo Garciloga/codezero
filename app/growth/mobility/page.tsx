@@ -11,7 +11,7 @@ import {mobilityFit,positionCounts} from '../../../lib/expansion/internal-mobili
 import {workspaceUser} from '../../../lib/workspace-server';
 import {growthAdvancedEnabled} from '../../../lib/growth-suite/advanced-feature';
 import {localeContext} from '../../../lib/localization/server';
-import { Button } from "../../ui";
+import { Button, Select, TextArea } from "../../ui";
 export const dynamic='force-dynamic';
 const FIT={close:'Muy cerca',building:'En construcción',far:'Camino largo',no_profile:'Sin perfil de referencia'} as const;
 
@@ -55,10 +55,8 @@ export default async function Mobility({searchParams}:{searchParams:Promise<{sav
    {current&&selected?.gaps?.length?<><h3>{words.recommended}</h3><ul>{selected.gaps.slice(0,5).map(g=><li key={g.key}>{g.name}</li>)}</ul></>:null}
    {rows.length>0&&<form action="/api/growth/mobility-target" method="post" style={{display:'grid',gap:12}}>
     <input type="hidden" name="organization_id" value={org}/>
-    <label>{words.position}<select name="target" required defaultValue={selected?.key??rows[0].key}>
-     {rows.map(r=><option key={r.key} value={r.key}>{r.title}</option>)}
-    </select></label>
-    <label>{words.why}<textarea name="motivation" defaultValue={current?.motivation??''} maxLength={1000} rows={3}/></label>
+    <Select label={words.position} name="target" defaultValue={selected?.key??rows[0].key} mark="required" options={[...rows.map((r) => ({ id: String(r.key), label: String(r.title) }))]} />
+    <TextArea label={words.why} name="motivation" maxLength={1000} defaultValue={current?.motivation??''} rows={3} />
     <Button type="submit" name="action" value="save">{words.save}</Button>
    </form>}
    {current&&<form action="/api/growth/mobility-target" method="post" style={{marginTop:10}}>

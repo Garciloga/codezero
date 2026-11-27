@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import ui from "./contracts.module.css";
-import { Button, Checkbox } from "../../../../../ui";
+import { Button, Checkbox, Select } from "../../../../../ui";
 
 type OptionsResponse={
  status:string;
@@ -61,13 +61,7 @@ export function AttendanceCompensationApply({
        <input type="hidden" name="contract_id" value={contractId}/>
        <input type="hidden" name="case_id" value={caseId}/>
        <input type="hidden" name="proposal_id" value={proposalId}/>
-       <label>Periodo de destino abierto
-         <select name="target_period_id" required defaultValue="">
-           <option value="" disabled>Seleccionar periodo</option>
-           {options.targetPeriods?.map(p=>
-             <option key={p.id} value={p.id}>{p.startsOn} – {p.endsOn}</option>)}
-         </select>
-       </label>
+       <Select label="Periodo de destino abierto" name="target_period_id" defaultValue="" mark="required" options={[{ id: "", label: "Seleccionar periodo" }, ...(options.targetPeriods?.map((p) => ({ id: String(p.id), label: String(`${p.startsOn} – ${p.endsOn}`) })) ?? [])]} />
        <label>Categoría registrada en la tarjeta original
          <select name="pay_bucket" required defaultValue="">
            <option value="" disabled>Seleccionar categoría</option>

@@ -102,11 +102,7 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
       <p className="muted">El enlace abre primero PRISMA Enterprise Experience: 48 personas ficticias, Team Leaders, organigramas, competencias, mapas de calor, decisiones, evolución, acciones y reportes. También conserva el recorrido individual de Valeria, planes y licencias. Todo se simula en el navegador.</p>
       <form onSubmit={create} className={styles.form}>
         <TextField label="Nombre interno del enlace" maxLength={90} minLength={2} placeholder="Ej. Presentación empresa Acme" value={label} onChange={event=>setLabel(event)} isRequired />
-        <label>Duración
-          <select value={hours} onChange={event=>setHours(Number(event.target.value))}>
-            {durationOptions.map(x=><option key={x.hours} value={x.hours}>{x.label}</option>)}
-          </select>
-        </label>
+        <Select label="Duración" value={String(hours ?? "")} onChange={event=>setHours(Number(event))} options={[...durationOptions.map((x) => ({ id: String(x.hours), label: String(x.label) }))]} />
         <Select label="Experiencia inicial del cliente" value={focus} onChange={event=>setFocus(event)} options={[{ id: "prisma", label: "Árbol de decisiones avanzado" }, { id: "liderazgo", label: "Team Leaders y organigrama" }, { id: "suite", label: "Suite empresarial completa" }, { id: "talent", label: "Talent y headhunting" }, { id: "academia", label: "Academia y desarrollo" }, { id: "individual", label: "Experiencia individual" }]} />
         <Select label="Modo de presentación" value={mode} onChange={event=>setMode(event)} options={[{ id: "guiado", label: "Recorrido guiado" }, { id: "libre", label: "Exploración libre" }]} />
         <Button type="submit" disabled={creating}><Link2 size={17} aria-hidden="true"/> {creating?"Creando...":"Crear enlace temporal"}</Button>

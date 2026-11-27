@@ -5,7 +5,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { claimIncluded360Cycle, type ClaimResult } from "./actions";
 import s from "../desempeno.module.css";
-import { Button } from "../../ui";
+import { Button, TextField } from "../../ui";
 
 export function Claim360Cycle({ cycleId, claimed }: { cycleId: string; claimed: boolean }) {
   const { locale } = useLanguage();
@@ -27,9 +27,7 @@ export function Claim360Cycle({ cycleId, claimed }: { cycleId: string; claimed: 
         setResult(r.data); if (r.data.included) router.refresh();
       });
     }}>
-      <label className={s.label}>{t("Personas evaluadas en este ciclo")}
-        <input className={s.input} name="evaluated" type="number" min={12} max={1000} defaultValue={12} required />
-      </label>
+      <TextField label={t("Personas evaluadas en este ciclo")} className={s.label} name="evaluated" defaultValue={String(12)} isRequired inputMode="numeric" />
       <div className={s.actions}><Button type="submit" disabled={pending}>{pending ? t("Verificando…") : t("Usar ciclo incluido en mi plan")}</Button></div>
       {error && <p role="alert" className={s.bad}>{error}</p>}
       {result && !result.included && (

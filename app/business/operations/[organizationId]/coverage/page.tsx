@@ -23,11 +23,11 @@ export default async function CoveragePage({params,searchParams}:Props){
   <TextField label="Clave de puesto" name="position_key" defaultValue={role?.position_key??''} />
   <Select label="Criticidad" name="criticality" defaultValue={role?.criticality??'medium'} options={[{ id: "low", label: "Baja" }, { id: "medium", label: "Media" }, { id: "high", label: "Alta" }]} />
   <MemberSelect name="holder_id" members={members} label="Titular" value={role?.holder_id} t={t}/>
-  <label>Suplentes designados<select name="backup_ids" multiple size={4} defaultValue={role?.backup_ids??[]}>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
+  <Select label="Suplentes designados" name="backup_ids" defaultValue={role?.backup_ids??[]} options={[...members.map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
   <TextField label="Competencias requeridas (separadas por coma)" name="competencies" defaultValue={(role?.competencies??[]).join(', ')} />
   <TextField label="Procesos que cubre (separados por coma)" name="processes" defaultValue={(role?.processes??[]).join(', ')} />
   <TextArea label="Plan de sustitución" name="substitution_plan" maxLength={4000} defaultValue={role?.substitution_plan??''} />
-  <label>Conocimiento documentado<select name="knowledge_article_ids" multiple size={4} defaultValue={role?.knowledge_article_ids??[]}>{(arts.data??[]).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+  <Select label="Conocimiento documentado" name="knowledge_article_ids" defaultValue={role?.knowledge_article_ids??[]} options={[...(arts.data??[]).map((a) => ({ id: String(a.id), label: String(a.title) }))]} />
   <Button type="submit">{t('common.save')}</Button></form>;
  return <Shell org={org} company={c.companyName} active="coverage" t={t} title="Garciloga Coverage" search={sp}>
   <p className={s.muted} role="note">{t('coverage.disclaimer')}</p>

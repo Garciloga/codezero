@@ -32,13 +32,13 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[],cre
  return <form method="post" action="/api/teams/eco" className="card eco-form">
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="save"/><input type="hidden" name="module" value={module}/>
   {item&&<input type="hidden" name="item_id" value={item.id}/>}
-  <label>Tipo<select name="kind" defaultValue={item?.kind??kind} required>{kinds.map(k=><option key={k} value={k}>{KIND_LABELS[k]??k}</option>)}</select></label>
+  <Select label="Tipo" name="kind" defaultValue={item?.kind??kind} mark="required" options={[...kinds.map((k) => ({ id: String(k), label: String(KIND_LABELS[k]??k) }))]} />
   <TextField label="Título" name="title" maxLength={200} minLength={3} defaultValue={item?.title} isRequired />
   <TextArea label="Resumen" name="summary" maxLength={2000} defaultValue={item?.summary} rows={2} />
   {module!=='pulse'&&<RichEditor name="body" label="Contenido" defaultValue={c.body} org={org} assets={assets}/>}
-  {module==='studio'&&['course','program'].includes(item?.kind??kind)&&credentials.length>0&&<label>Credencial interna al completar (la otorga una persona gestora)<select name="credential_id" defaultValue={(c as {credential_id?:string}).credential_id??''}><option value="">— Ninguna —</option>{credentials.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
+  {module==='studio'&&['course','program'].includes(item?.kind??kind)&&credentials.length>0&&<Select label="Credencial interna al completar (la otorga una persona gestora)" name="credential_id" defaultValue={(c as {credential_id?:string}).credential_id??''} options={[{ id: "", label: "— Ninguna —" }, ...credentials.map((x) => ({ id: String(x.id), label: String(x.name) }))]} />}
   {(module==='studio'||module==='partner')&&['academy','program','portal'].includes(item?.kind??kind)&&<TextField label="Color de marca (hex, opcional)" name="accent" placeholder="#1f4f8f" defaultValue={(c as {accent?:string}).accent??''} />}
-  {parents.length>0&&<label>Pertenece a<select name="parent_id" defaultValue={item?.parent_id??''}><option value="">— Ninguno —</option>{parents.filter(p=>p.id!==item?.id).map(p=><option key={p.id} value={p.id}>{KIND_LABELS[p.kind]}: {p.title}</option>)}</select></label>}
+  {parents.length>0&&<Select label="Pertenece a" name="parent_id" defaultValue={item?.parent_id??''} options={[{ id: "", label: "— Ninguno —" }, ...parents.filter(p=>p.id!==item?.id).map((p) => ({ id: String(p.id), label: String(`${KIND_LABELS[p.kind]}: ${p.title}`) }))]} />}
   {module==='pulse'&&<><TextArea label="Microlección (máx. 90 segundos de lectura)" name="body" maxLength={1500} defaultValue={c.body} rows={4} />
    <TextField label="Pregunta de repaso" name="question" maxLength={500} defaultValue={c.question} />
    <TextArea label="Opciones (una por línea)" name="options" defaultValue={(c.options??[]).join('\n')} rows={4} />
@@ -58,7 +58,7 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[],cre
   {module==='knowledge'&&<DatePicker label="Fecha de revisión" name="review_due" defaultValue={item?.review_due??''} />}
   <details><summary>Audiencia, competencias y prerrequisitos</summary>
    <Select label="Audiencia" name="audience" defaultValue={item?.audience??(module==='partner'?'partners':'employees')} options={[{ id: "employees", label: "Personas de la empresa" }, { id: "partners", label: "Partners externos" }, { id: "all", label: "Ambos" }]} />
-   {teams.length>0&&<label>Solo para el equipo<select name="team_id" defaultValue={item?.team_id??''}><option value="">Todos los equipos</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
+   {teams.length>0&&<Select label="Solo para el equipo" name="team_id" defaultValue={item?.team_id??''} options={[{ id: "", label: "Todos los equipos" }, ...teams.map((t) => ({ id: String(t.id), label: String(t.name) }))]} />}
    <TextField label="Etiquetas (separadas por coma)" name="tags" defaultValue={item?.tags.join(', ')} />
    <TextField label="Competencias (claves, separadas por coma)" name="competency_keys" defaultValue={item?.competency_keys.join(', ')} />
    <TextField label="Puestos (claves, separadas por coma)" name="position_keys" defaultValue={item?.position_keys.join(', ')} />

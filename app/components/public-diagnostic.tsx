@@ -21,8 +21,7 @@ export default function PublicDiagnostic({programs,initial}:{programs:Program[];
  const reveal=()=>{setShown(true);requestAnimationFrame(()=>resultRef.current?.focus());};
  const register='/login?modo=registro&position='+encodeURIComponent(program.key);
  return <LocalizedContent>
-  <section className="card diagnostic-picker"><label htmlFor="diagnostic-program">Elige tu programa</label>
-   <select id="diagnostic-program" value={program.key} onChange={e=>choose(e.target.value)}>{programs.map(p=><option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select></section>
+  <section className="card diagnostic-picker"><label>Elige tu programa<select id="diagnostic-program" value={program.key} onChange={e=>choose(e.target.value)}>{programs.map(p=><option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select></label></section>
   <form className="diagnostic-stages" onSubmit={e=>{e.preventDefault();if(complete)reveal();}}>
    {stages.map(stage=><fieldset className="card" key={program.key+stage.index}>
     <legend><span className="program-level"><span>Etapa</span> <span translate="no">{stage.index+1}</span></span> <span className="diagnostic-range"><span>Niveles</span> <span translate="no">{stage.from}–{stage.to}</span></span></legend>

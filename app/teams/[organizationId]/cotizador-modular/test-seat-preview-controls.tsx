@@ -1,7 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import styles from './quote.module.css';
-import { Button, Checkbox } from "../../../ui";
+import { Button, Checkbox, TextField } from "../../../ui";
 
 type Estimate={
  kind:'increase'|'decrease'|'unchanged';
@@ -103,10 +103,7 @@ export default function TestSeatPreviewControls(props:{
   <h4>Simular cambio de licencias · Stripe Test</h4>
   <p className={styles.muted}>Disponible únicamente después de una factura de prueba pagada y verificada.
    No modifica el contrato ni realiza cargos.</p>
-  <label htmlFor="enterprise-test-seat-count">Número solicitado de licencias</label>
-  <input id="enterprise-test-seat-count" className={styles.number} type="number"
-   min={5} max={100000} step={1} value={target}
-   onChange={e=>setTarget(Number(e.target.value))}/>
+  <TextField label="Número solicitado de licencias" value={String(target ?? "")} onChange={e=>setTarget(Number(e))} inputMode="numeric" />
   <div className={styles.requestActions}>
    <Button variant="secondary" disabled={busy||!Number.isSafeInteger(target)||target<5||target>100000} onClick={()=>void check()}>{busy?'Consultando…':'Ver estimación de prueba'}</Button>
   </div>
