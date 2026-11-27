@@ -7,7 +7,9 @@ declare target public.organization_memberships; heir uuid; v_employee uuid;
 begin
  perform 1 from public.organizations where id=p_org and active for update;
  if not found then raise exception 'ORGANIZATION_UNAVAILABLE';end if;
- if not exists(select 1 from public.organization_memberships m join public.profiles p on p.id=m.user_id where m.organization_id=p_org and m.user_id=p_actor and m.active and p.status='active' and m.role in ('owner','admin')) then raise exception 'FORBIDDEN';end if;
+ -- Same authority as before this guard: owner/admin, or a manager/supervisor with a
+ -- can_offboard team grant over the target, and never an actor whose own departure is effective.
+ if not public.company_can_offboard(p_org,p_actor,p_target) then raise exception 'FORBIDDEN';end if;
  if p_actor=p_target then raise exception 'SELF';end if;
  if p_reason not in ('left_company','role_change','license_reassigned','other') then raise exception 'INVALID_REASON';end if;
  select * into target from public.organization_memberships where organization_id=p_org and user_id=p_target for update;
