@@ -1,0 +1,39 @@
+.crm-lead-inbox { gap: clamp(16px, 2vw, 26px); }
+.crm-lead-inbox .crm-head {
+  padding: clamp(22px, 3vw, 38px);
+  border: 1px solid var(--crm-line);
+  border-radius: 20px;
+  background: var(--crm-glass);
+}
+.crm-lead-inbox .crm-head h1 { letter-spacing: -.035em; line-height: 1.08; }
+.crm-lead-inbox .crm-tabs { scrollbar-width: thin; }
+.crm-lead-inbox .crm-tabs a { min-height: 44px; }
+.crm-lead-inbox .crm-inbox-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--crm-line);
+  border-radius: 14px;
+  background: var(--crm-glass);
+}
+.crm-lead-inbox .crm-inbox-toolbar p { margin: 0; color: var(--crm-ink); font-weight: 750; }
+.crm-lead-inbox .crm-inbox-toolbar .crm-links { margin: 0; }
+.crm-lead-inbox .crm-list { display: grid; gap: 14px; padding: 0; list-style: none; }
+.crm-lead-inbox .crm-inbox-item { scroll-margin-top: 96px; padding: clamp(20px, 2.4vw, 30px); border-radius: 16px; }
+.crm-lead-inbox .crm-inbox-item[data-state="pending"] { border-inline-start: 4px solid var(--crm-acc); }
+.crm-lead-inbox .crm-inbox-item[data-state="archived"] { opacity: .82; }
+.crm-lead-inbox .crm-inbox-item[aria-current="true"] { outline: 2px solid var(--crm-acc); outline-offset: 3px; }
+.crm-lead-inbox .crm-inbox-item h2 { margin-block: 8px 16px; overflow-wrap: anywhere; }
+.crm-lead-inbox .crm-inbox-item dl { display: grid; grid-template-columns: minmax(140px, .35fr) minmax(0, 1fr); gap: 8px 16px; }
+.crm-lead-inbox .crm-inbox-item dt { color: var(--crm-mut); }
+.crm-lead-inbox .crm-inbox-item dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.crm-lead-inbox .crm-inbox-item form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.crm-lead-inbox :is(a, button):focus-visible { outline: 2px solid var(--vivo-focus, var(--crm-acc)); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .crm-lead-inbox .crm-inbox-item dl { grid-template-columns: 1fr; gap: 3px; }
+  .crm-lead-inbox .crm-inbox-item dd { margin-bottom: 9px; }
+  .crm-lead-inbox .crm-inbox-item form button { flex: 1 1 180px; }
+}

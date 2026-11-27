@@ -1,0 +1,49 @@
+.harkat-headhunter.head-hub { gap: clamp(18px, 2vw, 28px); }
+.harkat-headhunter.head-hub .hh-hero {
+  padding: clamp(22px, 3vw, 38px);
+  border: 1px solid var(--vivo-border);
+  border-radius: 20px;
+  background: var(--vivo-surface);
+}
+.harkat-headhunter.head-hub .hh-hero > div { max-width: 74ch; }
+.harkat-headhunter.head-hub .hh15-stats { margin: 0; }
+.harkat-headhunter.head-hub .hh15-stats article {
+  border-radius: 16px;
+  padding: clamp(18px, 2vw, 26px);
+  min-height: 112px;
+  align-content: space-between;
+}
+.harkat-headhunter.head-hub .hh15-stats article strong { line-height: 1.05; letter-spacing: -.035em; }
+.harkat-headhunter.head-hub .head-jumps { display: flex; flex-wrap: wrap; gap: 8px; }
+.harkat-headhunter.head-hub .head-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--vivo-border);
+  border-radius: 999px;
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+  font-size: .88rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.harkat-headhunter.head-hub .head-jumps a:hover,
+.harkat-headhunter.head-hub .head-jumps a:focus-visible { border-color: var(--vivo-primary); background: var(--vivo-soft); }
+.harkat-headhunter.head-hub .hh15-panel { margin: 0; border-radius: 18px; scroll-margin-top: 96px; }
+.harkat-headhunter.head-hub .hh15-subcard { border-radius: 14px; }
+.harkat-headhunter.head-hub .hh15-subcard > a { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
+.harkat-headhunter.head-agenda #recordatorios > ul { display: grid; gap: 10px; padding: 0; list-style: none; }
+.harkat-headhunter.head-agenda #recordatorios > ul li {
+  padding: 14px 16px;
+  border: 1px solid var(--vivo-border);
+  border-radius: 12px;
+  background: var(--vivo-surface);
+  line-height: 1.6;
+}
+.harkat-headhunter.head-agenda #recordatorios > ul li form { margin-block: 6px; }
+.harkat-headhunter.head-hub :is(a,button):focus-visible { outline: 2px solid var(--vivo-focus, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .harkat-headhunter.head-hub .hh-hero { padding: 20px; }
+  .harkat-headhunter.head-hub .head-jumps a { flex: 1 1 140px; justify-content: center; }
+}

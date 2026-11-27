@@ -9,6 +9,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import '../operador/operador.css';
+import '../head-hub.css';
 import { Button } from "../../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Agenda y SLA de headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -41,7 +42,7 @@ export default async function HarkatAgenda(){
  const overdue=due.filter(x=>Date.parse(x.due_at??'')<now.getTime());
  const upcoming=due.filter(x=>Date.parse(x.due_at??'')>=now.getTime()).slice(0,50);
  const truncated=list.length===500||dates.length===500||pending.length===800||briefs.data?.length===800;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15">
+ return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15 head-hub head-agenda">
   <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · OPERACIÓN PRIVADA</p><h1>Agenda y alertas de búsqueda</h1>
    <p>Entrevistas, disponibilidad levantada, compromisos y semáforos SLA calculados desde expedientes reales. No se envían correos automáticos ni se confirma disponibilidad por una fuente externa.</p></div>
    <nav><Link href="/admin/crm/headhunting">Cartera Harkat</Link><Link href="/admin/crm/headhunting/radar">Radar de posiciones</Link></nav>
@@ -52,8 +53,9 @@ export default async function HarkatAgenda(){
    <article><strong>{overdue.length}</strong><span>Recordatorios vencidos</span></article>
    <article><strong>{urgent.length}</strong><span>Encargos con seguimiento SLA</span></article>
   </div>
+  <nav className="head-jumps" aria-label="Secciones de la agenda"><a href="#entrevistas">Entrevistas</a><a href="#alertas">Alertas SLA</a><a href="#recordatorios">Recordatorios</a></nav>
   {truncated&&<p role="alert" className="hh15-note">Algunos orígenes superaron el límite de lectura: el tablero es parcial, abre cada expediente para confirmar compromisos.</p>}
-  <section className="crm-card hh15-panel"><h2>Calendario de entrevistas y ejercicios</h2>
+  <section id="entrevistas" className="crm-card hh15-panel"><h2>Calendario de entrevistas y ejercicios</h2>
    <p>Horario mostrado en Ciudad de México. La disponibilidad levantada en el briefing es orientativa: confírmala con cliente y candidato antes de enviar la convocatoria.</p>
    {!schedule.length?<p>Sin sesiones pendientes programadas.</p>:
     <div className="hh15-cards">{schedule.slice(0,80).map(s=>{
@@ -68,7 +70,7 @@ export default async function HarkatAgenda(){
      </article>;
     })}</div>}
   </section>
-  <section className="crm-card hh15-panel"><h2>SLA · Expedientes que requieren intervención</h2>
+  <section id="alertas" className="crm-card hh15-panel"><h2>SLA · Expedientes que requieren intervención</h2>
    {!urgent.length?<p>Sin alertas SLA en los casos consultados.</p>:<div className="hh15-cards">
     {urgent.slice(0,60).map(x=><article className="hh15-subcard" key={x.id}>
      <h3>{x.position_title}</h3><p><strong>{x.sla.level==='red'?'Prioridad alta':'Seguimiento'}</strong> · {x.sla.reason}</p>
@@ -76,7 +78,7 @@ export default async function HarkatAgenda(){
      <Link href={'/admin/crm/headhunting/operador?case='+encodeURIComponent(x.id)}>Abrir expediente y briefing</Link>
     </article>)}</div>}
   </section>
-  <section className="crm-card hh15-panel"><h2>Recordatorios y acciones</h2>
+  <section id="recordatorios" className="crm-card hh15-panel"><h2>Recordatorios y acciones</h2>
    <p>Las fechas registradas funcionan como alertas dentro de Harkat cuando abres este tablero. No hay notificaciones programadas por correo, WhatsApp ni calendario externo.</p>
    <h3>Vencidos ({overdue.length})</h3>
    {!overdue.length?<p>No hay acciones vencidas.</p>:

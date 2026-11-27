@@ -11,6 +11,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import '../operador/operador.css';
+import '../head-hub.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Radar privado de demanda de posiciones',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -39,7 +40,7 @@ export default async function HarkatDemandRadar(){
  const unmet=complete?demanded.filter(s=>(skills.get(s)??0)===0).length:null;
  const distinctCompanies=new Set(req.filter(x=>Date.parse(x.created_at)>=Date.now()-90*86400000)
   .map(x=>x.organization_id)).size;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15">
+ return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15 head-hub head-radar">
   <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · INTELIGENCIA DE DEMANDA · SOLO PROPIETARIO</p><h1>Radar de posiciones y oportunidades</h1>
    <p>Solicitudes de empresas durante los últimos 90 días, competencias repetidas y cobertura declarativa del Talent Network con consentimiento vigente. Es inteligencia descriptiva: nunca un algoritmo que elige o rechaza personas.</p>
   </div><nav><Link href="/admin/crm/headhunting">Centro Harkat</Link><Link href="/admin/talent/sourcing">Sourcing privado</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link></nav></header>
@@ -49,8 +50,9 @@ export default async function HarkatDemandRadar(){
    <article><strong>{distinctCompanies}</strong><span>Empresas que solicitaron posiciones</span></article>
    <article><strong>{unmet==null?'No verificable':unmet}</strong><span>Competencias sin coincidencia declarada en red consentida</span></article>
   </div>
+  <nav className="head-jumps" aria-label="Secciones del radar"><a href="#demanda">Demanda por posición</a><a href="#lectura">Lectura comercial</a></nav>
   {!complete&&<p role="alert" className="hh15-note">Las fuentes alcanzaron el límite de lectura. Se ocultan estimaciones de cobertura y escasez para evitar conclusiones incorrectas; filtra el expediente en la fuente original.</p>}
-  <section className="crm-card hh15-panel"><h2>Demanda observada por posición</h2>
+  <section id="demanda" className="crm-card hh15-panel"><h2>Demanda observada por posición</h2>
    {!radar.length?<p>Sin solicitudes de headhunting en el período. Las oportunidades comerciales aparecerán cuando haya demanda registrada por empresas.</p>:
     <div className="hh15-cards">{radar.map(x=><article className="hh15-subcard" key={x.key}>
      <h3>{x.title}</h3>
@@ -64,7 +66,7 @@ export default async function HarkatDemandRadar(){
      <p className="hh15-note">La ausencia de coincidencias declaradas señala investigación adicional, no inexistencia de talento ni falta de capacidad.</p>
     </article>)}</div>}
   </section>
-  <section className="crm-card hh15-panel"><h2>Lectura comercial responsable</h2>
+  <section id="lectura" className="crm-card hh15-panel"><h2>Lectura comercial responsable</h2>
    <p>Prioriza alianzas de sourcing, capacitación y nuevas guías de evaluación donde hay demanda repetida y escasa evidencia disponible. El radar no utiliza salarios de candidatos, contactos, nombres, evaluaciones privadas ni datos de otras cuentas en una vista empresarial.</p>
    <p>Las cifras de red indican solamente habilidades **declaradas** bajo consentimiento vigente: no equivalen a disponibilidad, desempeño probado, compatibilidad automática ni probabilidad de contratación.</p>
    <div className="hh15-links"><Link href="/admin/talent/sourcing">Continuar búsqueda humana</Link>
