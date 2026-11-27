@@ -7,7 +7,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {cashPlanning,daysUntil,outstanding,type Obligation} from '../../../../lib/finance-planning';
 import {localeContext} from '../../../../lib/localization/server';
 import {forecastCopy} from '../../../../lib/localization/finance-planning';
-import { Button, DatePicker, TextField } from "../../../ui";
+import { Button, DatePicker, Select, TextField } from "../../../ui";
 export default async function FinancePlanning({searchParams}:{searchParams:Promise<{updated?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;
@@ -39,7 +39,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  <section className="card"><h2>{t.recommend}</h2><h3>{recommendation[0]}</h3><p>{recommendation[1]}</p><p><b>{t.review}</b> <time dateTime={summary.nextReview}>{summary.nextReview}</time></p><p className="muted">{t.advice}</p></section>
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.newTitle}</h2><form action="/api/internal/finance/obligations" method="post" style={{display:'grid',gap:12,maxWidth:600}}>
  <input name="action" type="hidden" value="create"/><input type="hidden" name="request_key" value={randomUUID()}/>
- <label>{t.type}<select name="direction"><option value="receivable">{t.client}</option><option value="payable">{t.supplier}</option></select></label>
+ <Select label={t.type} name="direction" options={[{ id: "receivable", label: t.client }, { id: "payable", label: t.supplier }]} />
  <TextField label={t.counterparty} name="counterparty" maxLength={140} minLength={2} isRequired />
  <TextField label={t.description} name="description" maxLength={240} minLength={3} isRequired />
  <TextField label={t.amount} name="amount_total" isRequired inputMode="decimal" />

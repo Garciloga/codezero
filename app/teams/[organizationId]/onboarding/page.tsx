@@ -11,7 +11,7 @@ import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {serverTranslator} from '../../../../lib/localization/server';
 import styles from '../team-journey.module.css';
-import {Button} from '../../../ui';
+import { Button, TextField } from '../../../ui';
 
 const fill=(template:string,...values:(string|number)[])=>template.replace(/\{(\d+)\}/g,(token,i)=>String(values[Number(i)]??token));
 type Row=OnboardingState&{user_id:string;display_name:string|null;position_key:string|null;can_manage:boolean};
@@ -35,7 +35,7 @@ export default async function TeamOnboarding({params,searchParams}:{params:Promi
    <div className={styles.phaseGrid}>{p.eval.phases.map(ph=><div key={ph.phase} className={styles.phase}><h3>{fill(c.phase,ph.phase)} · {ph.done}/{ph.total}</h3><ul>{p.eval.items.filter(i=>i.phase===ph.phase).map(i=><li key={i.key}>
     <strong>{i.done?c.done:c.pending}</strong> · {t(i.title)} <span className="muted">({i.kind==='manual'?c.manual:i.kind==='plan'?c.planAuto:c.automatic})</span>
     {i.kind==='manual'&&p.can_manage&&<form action="/api/onboarding/milestone" method="post"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="user_id" value={p.user_id}/><input type="hidden" name="milestone" value={i.key}/><input type="hidden" name="action" value={i.done?'revoke':'confirm'}/>
-     {!i.done&&<label> {c.note} <input name="note" maxLength={500}/></label>} <Button variant="secondary" type="submit">{i.done?c.revoke:c.confirm}</Button></form>}
+     {!i.done&&<TextField label={c.note} name="note" maxLength={500} />} <Button variant="secondary" type="submit">{i.done?c.revoke:c.confirm}</Button></form>}
    </li>)}</ul></div>)}</div>
   </section>):<LocalizedContent><p>No hay personas visibles para ti en esta compañía.</p></LocalizedContent>}
   <details className={styles.panel}><summary>{c.managerKit}</summary>

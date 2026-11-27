@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { companyContext } from "../../../../lib/company-server";
 import { REHIRE_MESSAGES } from "../../../../lib/workforce/rehire.mjs";
+import { DatePicker, Select, TextField } from "../../../ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Recontratación", robots: { index: false, follow: false } };
@@ -70,7 +71,7 @@ export default async function RecontratacionPage({ params, searchParams }: {
 
     <section className="card" aria-labelledby="exempleados">
       <h2 id="exempleados">Exempleados ({total})</h2>
-      <form method="get"><label>Buscar por nombre <input name="q" defaultValue={search} maxLength={80} /></label> <button className="btn secondary" type="submit">Buscar</button></form>
+      <form method="get"><TextField label="Buscar por nombre" name="q" defaultValue={search} maxLength={80} /> <button className="btn secondary" type="submit">Buscar</button></form>
       {error ? <p role="alert">No fue posible cargar a los exempleados.</p> : (people ?? []).length === 0 ? <p>No hay exempleados{search ? " con ese nombre" : ""}.</p> :
         <ul>{(people ?? []).map(p => {
           const periods = history.get(p.user_id) ?? [];
@@ -82,9 +83,9 @@ export default async function RecontratacionPage({ params, searchParams }: {
             {waiting ? <p>Recontratación pendiente desde {day(waiting.created_at)}.</p> :
               <form method="post" action="/api/company/rehire" className="gds-form-grid">
                 <input type="hidden" name="organization_id" value={org} /><input type="hidden" name="action" value="start" /><input type="hidden" name="user_id" value={p.user_id} />
-                <label>Fecha de inicio <input type="date" name="start_date" required defaultValue={today} /></label>
-                <label>Puesto <input name="job_title" required minLength={2} maxLength={160} /></label>
-                <label>Rol al volver <select name="role" defaultValue="learner"><option value="learner">Colaborador</option><option value="supervisor">Supervisor</option><option value="manager">Gerente</option></select></label>
+                <DatePicker label="Fecha de inicio" name="start_date" isRequired defaultValue={today} />
+                <TextField label="Puesto" name="job_title" isRequired minLength={2} maxLength={160} />
+                <Select label="Rol al volver" name="role" defaultValue="learner" options={[{ id: "learner", label: "Colaborador" }, { id: "supervisor", label: "Supervisor" }, { id: "manager", label: "Gerente" }]} />
                 <button className="btn" type="submit">Recontratar</button>
               </form>}
           </li>;

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import s from "../asistencia.module.css";
+import { DatePicker, Select } from "../../ui";
 
 const endpoint = "/api/v1/timecards/history/export";
 const formats = { csv: "CSV", xlsx: "Excel", pdf: "PDF" } as const;
@@ -192,20 +193,15 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
       <fieldset disabled={pending || historyBusy} className={s.row + " " + s.reportFilters}>
         <input type="hidden" name="organizationId" value={organizationId}/>
         <input type="hidden" name="scope" value="organization"/>
-        <label>Desde <input type="date" name="desde" required/></label>
-        <label>Hasta <input type="date" name="hasta" required/></label>
+        <DatePicker label="Desde" name="desde" isRequired />
+        <DatePicker label="Hasta" name="hasta" isRequired />
         <label>Número de empleado <input name="employeeNumber" pattern="[A-Za-z0-9_.\-]{1,40}" maxLength={40}
           title="Número exacto. Conserva los ceros iniciales."/></label>
         <label>Rotación del turno <select name="rotationPlanId" disabled={rotationPlans === null} defaultValue="">
           <option value="">Todas</option>
           {rotationPlans?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
         </select></label>
-        <label>Estado <select name="status" defaultValue="">
-          <option value="">Todos</option>
-          <option value="CALCULATED">Calculada</option>
-          <option value="NEEDS_REVIEW">Requiere revisión</option>
-          <option value="APPROVED">Aprobada</option>
-        </select></label>
+        <Select label="Estado" name="status" defaultValue="" options={[{ id: "", label: "Todos" }, { id: "CALCULATED", label: "Calculada" }, { id: "NEEDS_REVIEW", label: "Requiere revisión" }, { id: "APPROVED", label: "Aprobada" }]} />
         <label>Sucursal del turno <select name="branchId" disabled={branches === null} defaultValue="">
           <option value="">Todas</option>
           {branches?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
@@ -226,10 +222,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
           <option value="">Todos</option>
           {supervisors?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
         </select></label>
-        <label>Incidencias <select name="incidents" defaultValue="">
-          <option value="">Todas las tarjetas</option>
-          <option value="PENDING">Solo con incidencias pendientes</option>
-        </select></label>
+        <Select label="Incidencias" name="incidents" defaultValue="" options={[{ id: "", label: "Todas las tarjetas" }, { id: "PENDING", label: "Solo con incidencias pendientes" }]} />
         {queueEnabled && <label><input type="checkbox" checked={queued} onChange={event => setQueued(event.currentTarget.checked)}/> Generar en cola</label>}
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>
         {(Object.keys(formats) as Format[]).map(format =>

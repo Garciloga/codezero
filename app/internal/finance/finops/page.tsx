@@ -5,7 +5,7 @@ import {redirect,notFound} from 'next/navigation';
 import {financeEnabled,financeSession} from '../../../../lib/finance-access';
 import {finopsSummary,type FinopsContract,uuidOk,safePortal} from '../../../../lib/finops';
 import {FinanceNav} from '../finance-nav';
-import { Button, FileDrop, Checkbox, DatePicker, Select, TextField } from "../../../ui";
+import { Button, Checkbox, DatePicker, FileDrop, Select, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const money=(n:number,currency='MXN')=>new Intl.NumberFormat('es-MX',{style:'currency',currency}).format(n/100);
 const cycleLabels={monthly:'Mensual',quarterly:'Trimestral',annual:'Anual',once:'Único',usage:'Por consumo'};
@@ -43,7 +43,7 @@ export default async function Finops({searchParams}:{searchParams:Promise<{saved
  <Select label="Categoría" name="category" defaultValue={editing?.category??'optional'} options={[{ id: "required", label: "Necesario para operar" }, { id: "optional", label: "Opcional" }, { id: "growth", label: "Condicionado a crecimiento" }]} />
  <Select label="Estado" name="state" defaultValue={editing?.state??'suggested'} options={[...Object.entries(states).map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
  <TextField label="Importe por período, moneda original" name="amount" defaultValue={String((editing?editing.amount_cents/100:undefined) ?? "")} isRequired inputMode="decimal" />
- <label>Moneda<select name="currency" defaultValue={editing?.currency??'MXN'}><option>MXN</option><option>USD</option></select></label><TextField label="MXN por USD, si corresponde" name="fx_mxn" defaultValue={String((editing?.currency==='USD'?editing.fx_mxn??undefined:undefined) ?? "")} inputMode="decimal" />
+ <Select label="Moneda" name="currency" defaultValue={editing?.currency??'MXN'} options={[{ id: "MXN", label: "MXN" }, { id: "USD", label: "USD" }]} /><TextField label="MXN por USD, si corresponde" name="fx_mxn" defaultValue={String((editing?.currency==='USD'?editing.fx_mxn??undefined:undefined) ?? "")} inputMode="decimal" />
  <Select label="Periodicidad" name="cycle" defaultValue={editing?.cycle??'monthly'} options={[...Object.entries(cycleLabels).map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
  <DatePicker label="Próximo vencimiento confirmado" name="next_due" defaultValue={editing?.next_due??undefined} /><TextField label="Portal oficial del proveedor" name="portal_url" maxLength={500} placeholder="https://" defaultValue={editing?.portal_url??undefined} />
  <TextField label="Referencia de contrato o aprobación" name="approval_reference" maxLength={240} defaultValue={editing?.approval_reference??undefined} /><Checkbox name="confirmed" value="1">Confirmo que el servicio activo está contratado y autorizado.</Checkbox><Button type="submit">Guardar servicio</Button>{editing&&<a href="/internal/finance/finops">Cancelar edición</a>}</form></section>}
