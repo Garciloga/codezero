@@ -5,6 +5,8 @@ import LocalizedContent from "../../components/localization/server";
 import {workspaceUser} from "../../../lib/workspace-server";
 import {draftCoursesActive} from "../../../lib/draft-course-assignment-policy";
 import {localeContext} from "../../../lib/localization/server";
+import {buttonClass} from "../../ui";
+import styles from "../draft-workspace.module.css";
 export const dynamic="force-dynamic";
 export const metadata={title:"Prácticas de cursos en borrador · Garciloga",robots:{index:false,follow:false}};
 type Assignment={id:string;course_key:string;competency:string;emphasis:string};
@@ -32,44 +34,44 @@ export default async function DraftPractice({searchParams}:{searchParams:Promise
   ctx.supabase.from("organization_course_practice_drafts").select("assignment_id,unit_id,practice_id,status,revision").eq("user_id",ctx.user.id),
   ctx.supabase.from("organization_course_unit_reviews_drafts").select("assignment_id,unit_id,attempt,unit_status,score_100,minimum_100,feedback").order("attempt")
  ]);
- if(a.error||u.error||s.error||r.error)return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Prácticas en borrador</h1></header><p>La base de pruebas no está preparada para cargar tus prácticas.</p></main></LocalizedContent>;
+ if(a.error||u.error||s.error||r.error)return <LocalizedContent><main className={`wrap ${styles.page}`}><header className="gx-heading"><h1>Prácticas en borrador</h1></header><p className={styles.notice}>La base de pruebas no está preparada para cargar tus prácticas.</p></main></LocalizedContent>;
  const assignments=(a.data??[]) as Assignment[],units=((u.data??[]) as Unit[]).map(x=>localized(x,locale)),subs=(s.data??[]) as Submission[],reviews=(r.data??[]) as Review[];
- return <LocalizedContent><main className="wrap">
-  <header className="nav"><div className="gx-heading"><p className="gx-eyebrow">Borrador · revisión humana</p><h1>Prácticas por unidad</h1>
+ return <LocalizedContent><main className={`wrap ${styles.page}`}>
+  <header className={styles.header}><div className="gx-heading"><p className="gx-eyebrow">Borrador · revisión humana</p><h1>Prácticas por unidad</h1>
    <p>Cada unidad tiene cinco prácticas escritas. Una persona responsable distinta de ti revisa la unidad completa con una rúbrica; la siguiente unidad se abre solo después de su aprobación. No genera certificados ni modifica tu progreso publicado.</p></div>
-   <Link className="btn secondary" href="/learn/draft-progress">Decisiones en borrador</Link></header>
-  {query.submitted&&<p className="card" role="status">Práctica enviada. Cuando completes las cinco, tu responsable podrá revisar la unidad.</p>}
-  {assignments.length===0&&<section className="card"><p className="gds-empty-inline">No tienes cursos asignados. Un responsable autorizado puede asignarte uno desde tu ficha de empresa.</p></section>}
+   <Link className={buttonClass({variant:'secondary'})} href="/learn/draft-progress">Decisiones en borrador</Link></header>
+  {query.submitted&&<p className={styles.notice} role="status">Práctica enviada. Cuando completes las cinco, tu responsable podrá revisar la unidad.</p>}
+  {assignments.length===0&&<section className={styles.panel}><p className={styles.notice}>No tienes cursos asignados. Un responsable autorizado puede asignarte uno desde tu ficha de empresa.</p></section>}
   {assignments.map(assignment=>{
    const courseUnits=units.filter(x=>x.course_key===assignment.course_key);
-   if(!courseUnits.length)return <section className="card" key={assignment.id}><h2>{assignment.course_key.replaceAll("_"," ")}</h2><p>Este curso todavía no está publicado para práctica.</p></section>;
+   if(!courseUnits.length)return <section className={styles.panel} key={assignment.id}><h2>{assignment.course_key.replaceAll("_"," ")}</h2><p>Este curso todavía no está publicado para práctica.</p></section>;
    const approved=new Set(reviews.filter(x=>x.assignment_id===assignment.id&&x.unit_status==="approved").map(x=>x.unit_id));
    const current=courseUnits.find(x=>!approved.has(x.unit_id));
    const done=courseUnits.filter(x=>approved.has(x.unit_id)).length;
    const mine=subs.filter(x=>x.assignment_id===assignment.id&&x.unit_id===current?.unit_id);
    const lastReview=reviews.filter(x=>x.assignment_id===assignment.id&&x.unit_id===current?.unit_id).at(-1);
-   return <section className="card" key={assignment.id}>
+   return <section className={styles.panel} key={assignment.id}>
     <h2>{assignment.course_key.replaceAll("_"," ")}</h2>
     <p>Unidades aprobadas: {done}/{courseUnits.length}</p>
     {!current?<p>Has completado todas las unidades revisadas de este borrador.</p>:<>
      <h3>Nivel {current.level_number} · Unidad {current.position}: {current.title}</h3>
-     {lastReview?.unit_status==="needs_changes"&&<div className="card" role="note"><p><b>Revisión {lastReview.attempt}: requiere cambios</b> ({lastReview.score_100}/{lastReview.minimum_100} mínimo)</p><p>{lastReview.feedback}</p></div>}
-     <details open><summary>Lectura de la unidad</summary>
+     {lastReview?.unit_status==="needs_changes"&&<div className={styles.review} role="note"><p><b>Revisión {lastReview.attempt}: requiere cambios</b> ({lastReview.score_100}/{lastReview.minimum_100} mínimo)</p><p>{lastReview.feedback}</p></div>}
+     <details className={styles.reading} open><summary>Lectura de la unidad</summary>
       <p>{current.reading.principle}</p><p>{current.reading.workedCase}</p><p>{current.reading.quantitativeReasoning}</p>
       <p>{current.reading.procedure}</p><p><b>Error frecuente:</b> {current.reading.misconception}</p>
      </details>
      {current.practices.map(practice=>{
       const sub=mine.find(x=>x.practice_id===practice.id);
       const editable=!sub||sub.status==="needs_changes";
-      return <article className="card" key={practice.id}>
+      return <article className={styles.practice} key={practice.id}>
        <h4>{practice.title}</h4><p>{practice.task??practice.demand}</p>
        <p>Debe incluir: {practice.required.join(" · ")}. Mínimo {practice.minWords} palabras.</p>
        {sub&&<p>Estado: {statusLabel[sub.status]??sub.status} · intento {sub.revision}</p>}
-       {editable&&<form action="/api/learn/draft-practice" method="post">
+       {editable&&<form className={styles.form} action="/api/learn/draft-practice" method="post">
         <input type="hidden" name="assignment_id" value={assignment.id}/><input type="hidden" name="practice_id" value={practice.id}/>
         <label>Tu respuesta<textarea name="answer" minLength={400} maxLength={12000} required rows={10}/></label><DraftAutosave userId={ctx.user.id} draftId={assignment.id+":"+practice.id} field="answer" submitted={false}/>
         <label>Referencia verificable de evidencia<input type="text" name="evidence_reference" minLength={8} maxLength={300} required placeholder="ID de evidencia sintética, sin datos de clientes"/></label>
-        <button className="btn">{sub?"Reenviar corrección":"Enviar práctica"}</button>
+        <button className={buttonClass({})}>{sub?"Reenviar corrección":"Enviar práctica"}</button>
        </form>}
       </article>;
      })}
