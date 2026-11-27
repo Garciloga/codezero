@@ -1,5 +1,7 @@
 import 'server-only';
 import Link from 'next/link';
+import {buttonClass} from '../../../ui';
+import styles from './operations.module.css';
 import {notFound} from 'next/navigation';
 import {AlertTriangle,ArrowUpRight,Building2,CalendarClock,ClipboardCheck,Wallet,UsersRound} from 'lucide-react';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -80,12 +82,12 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
  }).sort((a,b)=>b.maxPriority-a.maxPriority||a.org.name.localeCompare(b.org.name,'es'));
  const red=rows.filter(x=>x.maxPriority===3).length;
  const amber=rows.filter(x=>x.maxPriority===2).length;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter">
-  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Centro de negocios de Headhunting</h1>
+ return <main className={`wrap crm-x crm-owner-ui harkat-headhunter ${styles.page}`}>
+  <header className={`hh-hero ${styles.hero}`}><div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Centro de negocios de Headhunting</h1>
    <p>Una vista empresarial del circuito Harkat → Talent → Evaluaciones. Semáforo basado en solicitudes, seguimientos y cobranza reales, no en decisiones automatizadas de contratación.</p></div>
-   <nav aria-label="Secciones relacionadas"><Link href="/admin/crm">Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link href="/admin/crm/evaluaciones">Evaluaciones</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link href="/admin/crm/headhunting/radar">Radar de demanda</Link><Link href="/admin/crm/headhunting/demostracion">Explorar demo completa · 15 módulos</Link></nav>
+   <nav className={styles.nav} aria-label="Secciones relacionadas"><Link className={buttonClass({variant:'secondary'})} href="/admin/crm">Harkat</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/evaluaciones">Evaluaciones</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting/radar">Radar de demanda</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting/demostracion">Explorar demo completa · 15 módulos</Link></nav>
   </header>
-  <section className="hh-kpis" aria-label="Resumen del centro">
+  <section className={`hh-kpis ${styles.metrics}`} aria-label="Resumen del centro">
    <article><Building2 aria-hidden="true"/><strong>{allCompanies.length}</strong><span>Empresas con actividad comercial o Talent</span></article>
    <article><AlertTriangle aria-hidden="true"/><strong>{red}</strong><span>Empresas con intervención prioritaria {validOrg?'en vista filtrada':''}</span></article>
    <article><CalendarClock aria-hidden="true"/><strong>{amber}</strong><span>Empresas con seguimiento requerido</span></article>
