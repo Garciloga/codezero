@@ -12,6 +12,7 @@ import { createAdminSupabase } from "../../../../lib/admin";
 import { createExamSitting } from "../../../../lib/exam-sitting";
 import {createAssessmentVariant,publicAssessmentVariant} from "../../../../lib/assessment-variants";
 import { randomBytes, randomUUID } from "node:crypto";
+import styles from '../assessment.module.css';
 import { Button, RadioGroup, TextField } from "../../../ui";
 
 type PageProps = {
@@ -134,8 +135,8 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
   const levelAlreadyPassed = passedLevels.has(levelNumber);
 
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className={`wrap ${styles.page}`}>
+      <div className={styles.header}>
         <div className="gx-heading">
           <p className="gx-eyebrow">EVALUACIÓN · NIVEL {levelNumber}</p><h1>{exam.title}</h1>
           <p className="muted">{exam.description}</p>
@@ -144,31 +145,31 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
       </div>
 
       {result && (
-        <div className="card" style={{ marginBottom: 20 }}>
+        <div className={styles.notice}>
           <b>{result === "passed" ? "Evaluación aprobada" : result === "failed" ? "Evaluación no aprobada" : "No fue posible enviar la evaluación"}</b>
-          {latest?.score != null && <p className="muted" style={{ marginBottom: 0 }}>Puntuación registrada: {latest.score}%</p>}
+          {latest?.score != null && <p className="muted">Puntuación registrada: {latest.score}%</p>}
         </div>
       )}
 
       {latest && <TechnicalExamFollowup level={levelNumber} locale={locale}/>}
       {levelAlreadyPassed && (
-        <div className="card" style={{ marginBottom: 20 }}>
+        <div className={styles.notice}>
           <b>Nivel aprobado.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <p className="muted">
             Tu mejor avance ya permite desbloquear el siguiente nivel.
           </p>
         </div>
       )}
 
-      <AssessmentProtection><form action="/api/exams/submit" method="post">
+      <AssessmentProtection><form className={styles.examForm} action="/api/exams/submit" method="post">
         <input type="hidden" name="exam_id" value={exam.id} />
         <input type="hidden" name="sitting_id" value={sittingId} />
         <p>Las preguntas y opciones cambian de orden en cada intento. Este formulario es válido por dos horas. Resuelve la evaluación por tu cuenta.</p>
         <input type="hidden" name="level_number" value={levelNumber} />
 
-        <div style={{ display: "grid", gap: 18 }}>
+        <div className={styles.questions}>
           {(questions ?? []).map((question: any, qIndex: number) => (
-            <div className="card" key={question.id}>
+            <div className={styles.question} key={question.id}>
               <RadioGroup label={`${qIndex + 1}. ${question.prompt}`} name={`q_${question.id}`} isRequired
                 options={(question.options ?? []).map((option: string, index: number) => {
                   const labels = ["A", "B", "C", "D"];
@@ -178,9 +179,9 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
           ))}
         </div>
 
-        {numericPublic && <fieldset className="card" style={{marginTop:18}}><legend>Aplicación con datos variables</legend><p>{numericPublic.prompt}</p><TextField label="Total de asientos activos" name="q_numeric" isRequired inputMode="numeric" /><p className="muted">Comprueba tu cálculo con un filtro y una suma. Los datos cambian en cada intento.</p></fieldset>}
+        {numericPublic && <fieldset className={styles.question}><legend>Aplicación con datos variables</legend><p>{numericPublic.prompt}</p><TextField label="Total de asientos activos" name="q_numeric" isRequired inputMode="numeric" /><p className="muted">Comprueba tu cálculo con un filtro y una suma. Los datos cambian en cada intento.</p></fieldset>}
 
-        <div style={{ marginTop: 20 }}>
+        <div className={styles.submit}>
           <Button type="submit">Enviar evaluación</Button>
         </div>
       </form></AssessmentProtection>

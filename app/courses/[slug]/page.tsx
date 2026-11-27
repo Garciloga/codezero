@@ -9,6 +9,8 @@ import {getPublishedCourse} from '../../../lib/published-courses-server';
 import {unmetPrerequisites} from '../../../lib/course-prerequisites';
 import {publishedCourseRouteMap} from '../../../lib/learning-route-map';
 import LearningRouteMapDisclosure from '../../components/learning-route-map-disclosure';
+import {Button} from '../../ui';
+import styles from '../published-learning.module.css';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){return translatedMetadata({title:'Curso',robots:{index:false,follow:false}});}
 const ERRORS:Record<string,string>={PREREQUISITES_REQUIRED:'Completa primero las lecturas requeridas de esta versión.',COURSE_UNAVAILABLE:'Este curso cambió de versión o dejó de estar publicado. Recarga la página.',LESSON_NOT_FOUND:'La lección ya no existe en esta versión.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
@@ -29,8 +31,8 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
  const lesson=course.content.modules[current.module].lessons[current.lesson],isRead=done.has(lessonKey(current));
  const flat=course.content.modules.flatMap((m,mi)=>m.lessons.map((_,li)=>({module:mi,lesson:li}))),pos=flat.findIndex(r=>lessonKey(r)===lessonKey(current));
  const prev=flat[pos-1],next=flat[pos+1],href=(r:{module:number;lesson:number})=>'/courses/'+slug+'?m='+r.module+'&l='+r.lesson;
- return <LocalizedContent><main className="wrap published-course">
-  <p><Link prefetch={false} href="/courses">← Cursos publicados</Link></p>
+ return <LocalizedContent><main className={`wrap published-course ${styles.reader}`}>
+  <p><Button variant="ghost" href="/courses">← Cursos publicados</Button></p>
   <header className="published-course-header"><header className="gx-heading"><p className="gx-eyebrow">Versión {course.version}</p><h1>{course.content.title}</h1></header><p className="muted">{course.content.audience}</p><p>{course.content.summary}</p>
    <p className="published-course-meta">{totalMinutes(course.content)} min en total</p>
    {reads.error?<p className="published-course-progress" role="status">Avance no disponible</p>:<p className="published-course-progress" data-percent={progress.percent}><progress max={100} value={progress.percent} aria-label="Avance de lectura"/> {progress.read} de {progress.total} lecciones leídas</p>}</header>
@@ -48,8 +50,8 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
     <div className="published-course-body">{lesson.body.split(/\n{2,}/).map((para,i)=><p key={i}>{para}</p>)}</div>
     <form method="post" action="/api/courses/read"><input type="hidden" name="slug" value={slug}/><input type="hidden" name="version_id" value={course.versionId}/>
      <input type="hidden" name="module" value={current.module}/><input type="hidden" name="lesson" value={current.lesson}/>
-     <button className={isRead?'btn secondary':'btn'} name="action" value={isRead?'unread':'read'}>{isRead?'Marcar como pendiente':'Marcar como leída'}</button></form></>}
-    <nav className="published-course-pager" aria-label="Lecciones">{prev&&<Link prefetch={false} className="btn secondary" href={href(prev)}>Anterior</Link>}{next&&<Link prefetch={false} className="btn" href={href(next)}>Siguiente</Link>}</nav>
+     <Button type="submit" variant={isRead?'secondary':'primary'} name="action" value={isRead?'unread':'read'}>{isRead?'Marcar como pendiente':'Marcar como leída'}</Button></form></>}
+    <nav className="published-course-pager" aria-label="Lecciones">{prev&&<Button variant="secondary" href={href(prev)}>Anterior</Button>}{next&&<Button href={href(next)}>Siguiente</Button>}</nav>
    </article>
   </div>
  </main></LocalizedContent>;
