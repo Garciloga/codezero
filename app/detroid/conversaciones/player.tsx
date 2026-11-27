@@ -6,6 +6,7 @@ import type {ConversationCopy} from '../../../lib/localization/prisma-conversati
 import type {CompetencyKey} from '../../../lib/competency-matrix';
 import type {Command} from '../../../lib/detroid/engine';
 import styles from './page.module.css';
+import { Button } from "../../ui";
 
 type Item={id:string;title:string;brief:string;cast:{name:string;role:keyof ConversationCopy['roles']}[]};
 type Finished={metrics:Record<string,number>;positive:number;negative:number};
@@ -35,7 +36,7 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
   {saved.length?<ul className={styles.issues}>{saved.map(a=><li key={a.id} className={styles.row}>
    {a.finished&&<input type="checkbox" aria-label={t.compareSaved} checked={picked.includes(a.id)} onChange={e=>setPicked(p=>e.target.checked?[...p,a.id].slice(-3):p.filter(x=>x!==a.id))}/>}
    <span>{items.find(i=>i.id===a.conversation_id)?.title??a.conversation_id} · {new Date(a.updated_at).toLocaleDateString(locale)} · {a.finished?t.completed:t.inProgress}</span>
-   {!a.finished&&<button type="button" onClick={()=>resume(a)}>{t.resume}</button>}<button type="button" onClick={()=>remove(a.id)}>{t.remove}</button></li>)}</ul>:<p className={styles.muted}>{t.savedEmpty}</p>}
+   {!a.finished&&<Button variant="secondary" onClick={()=>resume(a)}>{t.resume}</Button>}<Button variant="secondary" onClick={()=>remove(a.id)}>{t.remove}</Button></li>)}</ul>:<p className={styles.muted}>{t.savedEmpty}</p>}
   {picked.length>=2&&<table className={styles.compare}><thead><tr><th/>{picked.map((id,i)=><th key={id}>{fill(t.attempt,i+1)}</th>)}</tr></thead>
    <tbody>{Object.keys(saved.find(a=>a.id===picked[0])?.metrics??{}).map(k=><tr key={k}><th>{t.metricNames[k]??k}</th>{picked.map(id=><td key={id}>{saved.find(a=>a.id===id)?.metrics[k]}</td>)}</tr>)}
     <tr><th>{t.strengths}</th>{picked.map(id=><td key={id}>{saved.find(a=>a.id===id)?.positive}</td>)}</tr><tr><th>{t.improve}</th>{picked.map(id=><td key={id}>{saved.find(a=>a.id===id)?.negative}</td>)}</tr></tbody></table>}
@@ -64,7 +65,7 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
    {(['guided','standard'] as const).map(d=><label key={d}><input type="radio" name="difficulty" checked={difficulty===d} onChange={()=>setDifficulty(d)}/>
     <span><b>{t[d]}</b> · {d==='guided'?t.guidedHint:t.standardHint}</span></label>)}</fieldset>
   {error&&<p role="alert" className={styles.alert}>{t.error}</p>}
-  <button className="btn" disabled={busy||!selected} onClick={()=>send([])}>{busy?t.sending:t.start}</button>
+  <Button disabled={busy||!selected} onClick={()=>send([])}>{busy?t.sending:t.start}</Button>
   {savedPanel}
  </section>;
  return <section className={styles.stage}>
@@ -84,12 +85,12 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
     <label>{t.reason}<textarea value={reason} onChange={e=>setReason(e.target.value)} minLength={10} maxLength={4000} required rows={2}/><small>{t.reasonHint}</small></label>
     <label>{t.confidence}<input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/><output>{confidence}</output></label>
     {error&&<p role="alert" className={styles.alert}>{t.error}</p>}
-    <button className="btn" type="submit" disabled={busy||!reply||reason.trim().length<10}>{busy?t.sending:t.send}</button>
+    <Button type="submit" disabled={busy||!reply||reason.trim().length<10}>{busy?t.sending:t.send}</Button>
    </form>}
   </div>
   <aside className={styles.side}>
    <h3>{t.metrics}</h3>
-   {saveEnabled&&commands.length>0&&<><button type="button" className="btn" onClick={persist} disabled={busy}>{t.save}</button>{saveMsg&&<p role="status" className={styles.muted}>{saveMsg}</p>}</>}
+   {saveEnabled&&commands.length>0&&<><Button onClick={persist} disabled={busy}>{t.save}</Button>{saveMsg&&<p role="status" className={styles.muted}>{saveMsg}</p>}</>}
    <dl className={styles.metrics}>{Object.entries(view.metrics).map(([k,v])=><div key={k}><dt>{t.metricNames[k]??k}</dt><dd>{v}</dd></div>)}</dl>
    {view.finished&&view.evaluation&&<>
     <h3>{t.finished}</h3><p className={styles.muted}>{t.evaluation}</p>
@@ -100,7 +101,7 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
      <table className={styles.compare}><thead><tr><th/>{attempts.map((_,i)=><th key={i}>{fill(t.attempt,i+1)}</th>)}</tr></thead>
       <tbody>{Object.keys(attempts[0].metrics).map(k=><tr key={k}><th>{t.metricNames[k]??k}</th>{attempts.map((a,i)=><td key={i}>{a.metrics[k]}</td>)}</tr>)}
        <tr><th>{t.strengths}</th>{attempts.map((a,i)=><td key={i}>{a.positive}</td>)}</tr><tr><th>{t.improve}</th>{attempts.map((a,i)=><td key={i}>{a.negative}</td>)}</tr></tbody></table>}
-    <button className="btn" onClick={restart}>{t.retry}</button>
+    <Button onClick={restart}>{t.retry}</Button>
    </>}
    {savedPanel}
   </aside>

@@ -5,6 +5,7 @@ import AnnouncementAudiencePicker from '../../components/announcement-audience-p
 import {createServerSupabase} from '../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../lib/admin';
 import {ANNOUNCEMENT_KINDS,ANNOUNCEMENT_PRIORITIES,ANNOUNCEMENT_ACTIONS,STATUS_TRANSITIONS,EFFECTIVE_LABELS,effectiveStatus,audienceSummary,announcementErrorMessage,isUuid,type Announcement} from '../../../lib/announcements-policy.mjs';
+import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../ui";
 type Search={edit?:string;saved?:string;error?:string};
 const SAVED:Record<string,string>={draft:'Borrador guardado.',updated:'Comunicado actualizado.',published:'Comunicado publicado.',inactive:'Comunicado desactivado.',cancelled:'Comunicado cancelado.'};
 const STATUS_BUTTON:Record<string,string>={published:'Publicar',inactive:'Desactivar',cancelled:'Cancelar definitivamente'};
@@ -42,15 +43,15 @@ try{await requireOwner(user.id);}catch{redirect('/admin');}
      <label>Tipo<select name="kind" defaultValue={e?.kind??'general'} required>{Object.entries(ANNOUNCEMENT_KINDS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
      <label>Prioridad<select name="priority" defaultValue={e?.priority??'info'} required>{Object.entries(ANNOUNCEMENT_PRIORITIES).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
     </div>
-    <label>Título<input name="title" required minLength={3} maxLength={140} defaultValue={e?.title}/></label>
-    <label>Mensaje<textarea name="body" required minLength={3} maxLength={2000} rows={4} defaultValue={e?.body}/></label>
+    <TextField label="Título" name="title" maxLength={140} minLength={3} defaultValue={e?.title} isRequired />
+    <TextArea label="Mensaje" name="body" maxLength={2000} minLength={3} defaultValue={e?.body} isRequired rows={4} />
     <AnnouncementAudiencePicker key={e?.id??'new'} orgs={(orgs??[]) as {id:string;name:string}[]} initial={e?{organization_id:e.organization_id,audience_roles:e.audience_roles,audience_team_ids:e.audience_team_ids,audience_user_ids:e.audience_user_ids}:null}/>
     <div className="grid grid2">
-     <label>Inicio (hora Centro de México)<input type="datetime-local" name="starts_at" defaultValue={local(e?.starts_at??null)}/></label>
-     <label>Expiración (opcional)<input type="datetime-local" name="expires_at" defaultValue={local(e?.expires_at??null)}/></label>
+     <DatePicker label="Inicio (hora Centro de México)" name="starts_at" defaultValue={local(e?.starts_at??null)} withTime />
+     <DatePicker label="Expiración (opcional)" name="expires_at" defaultValue={local(e?.expires_at??null)} withTime />
     </div>
-    <label><input type="checkbox" name="mandatory" defaultChecked={e?.mandatory}/> Obligatorio (no se puede cerrar)</label>
-    <p>{e?<><button className="btn">Guardar cambios</button> <Link className="btn secondary" href="/admin/communications">Descartar edición</Link></>:<><button className="btn" name="publish" value="1">Publicar</button> <button className="btn secondary">Guardar borrador</button></>}</p>
+    <Checkbox defaultSelected={e?.mandatory} name="mandatory">Obligatorio (no se puede cerrar)</Checkbox>
+    <p>{e?<><Button type="submit">Guardar cambios</Button> <Link className="btn secondary" href="/admin/communications">Descartar edición</Link></>:<><Button type="submit" name="publish" value="1">Publicar</Button> <Button variant="secondary" type="submit">Guardar borrador</Button></>}</p>
    </form>
   </section>
 

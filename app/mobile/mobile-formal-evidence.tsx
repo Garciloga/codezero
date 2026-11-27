@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import { Button, TextArea } from "../ui";
 type Evidence={id:string;kind:string;created_at:string};
 export type EvidenceSubmission={id:string;title:string;created_at:string;reviewed:boolean;evidence:Evidence[]};
 const KINDS:[string,string,string][]=[["photo","Foto","image/*"],["audio","Nota de voz","audio/*"],["video","Video corto","video/*"]];
@@ -49,13 +50,13 @@ export default function MobileFormalEvidence({submissions}:{submissions:Evidence
    <label>Entrega<select value={submission} onChange={e=>setSubmission(e.target.value)}>{open.map(s=><option key={s.id} value={s.id}>{s.title} · {fmt(s.created_at)}</option>)}</select></label>
    <fieldset className="mobile-evidence-kind"><legend>Tipo</legend>{KINDS.map(([k,l])=><label key={k}><input type="radio" name="evidence-kind" value={k} checked={kind===k} onChange={()=>{setKind(k);setFile(null);}}/> {l}</label>)}</fieldset>
    <label>Archivo<input key={kind} type="file" accept={KINDS.find(x=>x[0]===kind)![2]} capture="environment" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
-   <label>Nota para quien revisa (opcional)<textarea value={note} maxLength={500} rows={3} onChange={e=>setNote(e.target.value)}/></label>
+   <TextArea label="Nota para quien revisa (opcional)" maxLength={500} value={note} onChange={e=>setNote(e)} rows={3} />
    <label className="mobile-evidence-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Confirmo que el archivo es mío, no muestra datos de terceros sin su permiso y acepto que se guarde 12 meses para revisión.</label>
-   <button className="btn" disabled={!file||!consent||busy}>{busy?"Enviando…":"Enviar evidencia"}</button>
+   <Button type="submit" disabled={!file||!consent||busy}>{busy?"Enviando…":"Enviar evidencia"}</Button>
   </form>}
   <p role="status" aria-live="polite">{status}</p>
   {list.some(s=>s.evidence.length)&&<div className="mobile-evidence-list"><h3>Evidencias enviadas</h3><ul>{list.flatMap(s=>s.evidence.map(e=><li key={e.id}>
    <a href={"/api/mobile/evidence/"+e.id} target="_blank" rel="noopener">{KINDS.find(k=>k[0]===e.kind)?.[1]??e.kind}</a> · {s.title} · {fmt(e.created_at)}
-   {!s.reviewed&&<> <button type="button" className="btn secondary" onClick={()=>withdraw(e.id)}>Retirar</button></>}</li>))}</ul></div>}
+   {!s.reviewed&&<> <Button variant="secondary" onClick={()=>withdraw(e.id)}>Retirar</Button></>}</li>))}</ul></div>}
  </section>;
 }

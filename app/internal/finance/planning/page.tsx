@@ -7,6 +7,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {cashPlanning,daysUntil,outstanding,type Obligation} from '../../../../lib/finance-planning';
 import {localeContext} from '../../../../lib/localization/server';
 import {forecastCopy} from '../../../../lib/localization/finance-planning';
+import { Button } from "../../../ui";
 export default async function FinancePlanning({searchParams}:{searchParams:Promise<{updated?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;
@@ -43,7 +44,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  <label>{t.description}<input name="description" required minLength={3} maxLength={240}/></label>
  <label>{t.amount}<input type="number" name="amount_total" required min="0.01" max="9999999999" step="0.01"/></label>
  <label>{t.dueDate}<input type="date" name="due_date" required/></label>
- <button className="btn">{t.create}</button></form></section>}
+ <Button type="submit">{t.create}</Button></form></section>}
  <section className="card"><h2>{t.list}</h2>
  {!obligations.length&&<p className="muted">{t.empty}</p>}
  {obligations.map(e=>{
@@ -60,7 +61,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
        <input type="hidden" name="request_key" value={randomUUID()}/>
        <label>{t.paymentValue}<input type="number" name="amount" min=".01" max={remaining} step=".01" required/></label>
        <label>{t.paymentDate}<input type="date" name="paid_on" defaultValue={today} required/></label>
-       <button className="btn secondary">{t.paymentAction}</button>
+       <Button variant="secondary" type="submit">{t.paymentAction}</Button>
       </form></details>}
    </article>;
  })}

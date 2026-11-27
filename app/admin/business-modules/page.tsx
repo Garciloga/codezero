@@ -3,6 +3,7 @@ import {redirect,notFound} from 'next/navigation';
 import {createServerSupabase} from '../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../lib/admin';
 import {saveBusinessModuleAccess} from './actions';
+import { Button, Checkbox, TextField } from "../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Autorización de módulos empresariales · Garciloga',robots:{index:false,follow:false}};
@@ -37,10 +38,10 @@ export default async function BusinessModuleAdmin({searchParams}:{searchParams:P
     <p>Business Operations: {p?.operations_enabled?'Autorizado':'Sin autorización'} · Business Intelligence: {p?.intelligence_enabled?'Autorizado':'Sin autorización'}</p>
     <form action={saveBusinessModuleAccess} style={{display:'grid',gap:12}}>
      <input type="hidden" name="organization_id" value={org.id}/>
-     <label><input type="checkbox" name="operations_enabled" defaultChecked={p?.operations_enabled??false}/> Autorizar Business Operations</label>
-     <label><input type="checkbox" name="intelligence_enabled" defaultChecked={p?.intelligence_enabled??false}/> Autorizar Business Intelligence</label>
-     <label>Justificación y aprobación explícita<input name="reason" required minLength={8} maxLength={500} placeholder="Cliente piloto aprobado, sin cobros automáticos"/></label>
-     <button type="submit" className="btn">Guardar autorización</button>
+     <Checkbox defaultSelected={p?.operations_enabled??false} name="operations_enabled">Autorizar Business Operations</Checkbox>
+     <Checkbox defaultSelected={p?.intelligence_enabled??false} name="intelligence_enabled">Autorizar Business Intelligence</Checkbox>
+     <TextField label="Justificación y aprobación explícita" name="reason" maxLength={500} minLength={8} placeholder="Cliente piloto aprobado, sin cobros automáticos" isRequired />
+     <Button type="submit">Guardar autorización</Button>
     </form>
     {p?.approved_at&&<small>Última aprobación: {new Date(p.approved_at).toLocaleDateString('es-MX')}</small>}
    </div>;})}

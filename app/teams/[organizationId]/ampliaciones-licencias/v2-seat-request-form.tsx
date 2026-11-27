@@ -1,6 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import styles from '../cotizador-modular/quote.module.css';
+import { Button } from "../../../ui";
 
 /** Manager consent form. Sends only scoped IDs; server derives everything else. */
 export default function V2SeatRequestForm(props:{organizationId:string;quoteId:string;minimumSeats:number}){
@@ -45,7 +46,7 @@ export default function V2SeatRequestForm(props:{organizationId:string;quoteId:s
   <div className={styles.requestConsent}>
    <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={done}/>
     <span>Como administrador de la empresa, autorizo solicitar esta ampliación por el importe máximo indicado y entiendo que requiere aprobación de Dirección Garciloga y un pago verificado antes de aplicarse.</span></label>
-   <button type="submit" disabled={!valid||!consent||busy||done}>{busy?'Enviando…':done?'Enviada':'Enviar solicitud'}</button>
+   <Button variant="secondary" type="submit" disabled={!valid||!consent||busy||done}>{busy?'Enviando…':done?'Enviada':'Enviar solicitud'}</Button>
   </div>
   {message&&<p className={styles.notice} role="status" aria-live="polite">{message}</p>}
  </form>;

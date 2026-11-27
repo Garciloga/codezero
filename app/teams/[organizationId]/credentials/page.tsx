@@ -7,6 +7,7 @@ import {organizationView} from '../../../../lib/organization-server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {STATUS_LABELS,awardStatus,currentAwards,daysLeft,summarize,type Award} from '../../../../lib/internal-credentials';
+import { Button, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const MANAGERS=['owner','admin','manager','supervisor'];
 const ERRORS:Record<string,string>={INVALID_CREDENTIAL:'Revisa la credencial: nombre (3+), descripción (10+), vigencia de 1 a 60 meses y hasta 10 actividades.',DUPLICATE_NAME:'Ya existe una credencial con ese nombre.',
@@ -48,18 +49,18 @@ export default async function Credentials({params,searchParams}:{params:Promise<
    {team.length?<div style={{overflowX:'auto'}}><table><thead><tr><th scope="col">Persona</th><th scope="col">Credencial</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead><tbody>
     {team.sort((a,b)=>a.current.expires_at.localeCompare(b.current.expires_at)).map(({current})=>{const s=awardStatus(current);return <tr key={current.id}><td translate="no">{name(current.user_id)}</td><td>{credName.get(current.credential_id)}</td><td>{row(current)}</td>
      <td>{(s==='active'||s==='expiring')?<details><summary>Revocar</summary><form method="post" action="/api/teams/credentials"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="revoke"/><input type="hidden" name="award_id" value={current.id}/>
-      <label>Motivo<input name="reason" required minLength={10} maxLength={500}/></label><button className="btn secondary">Confirmar revocación</button></form></details>:'—'}</td></tr>;})}
+      <TextField label="Motivo" name="reason" maxLength={500} minLength={10} isRequired /><Button variant="secondary" type="submit">Confirmar revocación</Button></form></details>:'—'}</td></tr>;})}
    </tbody></table></div>:<p>Nadie de tu equipo tiene credenciales todavía.</p>}</section>
   {(defs.data??[]).some(d=>d.active)&&<form className="card" method="post" action="/api/teams/credentials"><h2>Otorgar o renovar</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="award"/>
    <label>Credencial<select name="credential_id" required>{(defs.data??[]).filter(d=>d.active).map(d=><option key={d.id} value={d.id}>{d.name} · {d.validity_months} meses</option>)}</select></label>
    <label>Persona<select name="user_id" required>{people.map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
-   <label>Evidencia que respalda el otorgamiento<textarea name="evidence_note" rows={3} required minLength={10} maxLength={2000}/></label>
-   <p className="muted">Si la persona ya tiene esta credencial vigente, se renueva desde hoy y el historial se conserva.</p><button className="btn">Otorgar</button></form>}
+   <TextArea label="Evidencia que respalda el otorgamiento" name="evidence_note" maxLength={2000} minLength={10} isRequired rows={3} />
+   <p className="muted">Si la persona ya tiene esta credencial vigente, se renueva desde hoy y el historial se conserva.</p><Button type="submit">Otorgar</Button></form>}
   {owner&&<form className="card" method="post" action="/api/teams/credentials"><h2>Nueva credencial</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="define"/>
-   <label>Nombre<input name="name" required minLength={3} maxLength={120}/></label><label>Qué acredita<textarea name="description" rows={3} required minLength={10} maxLength={1500}/></label>
-   <label>Vigencia en meses<input type="number" name="validity_months" min={1} max={60} defaultValue={12} required/></label>
+   <TextField label="Nombre" name="name" maxLength={120} minLength={3} isRequired /><TextArea label="Qué acredita" name="description" maxLength={1500} minLength={10} isRequired rows={3} />
+   <TextField label="Vigencia en meses" name="validity_months" defaultValue={String(12)} isRequired inputMode="numeric" />
    <details><summary>Actividades de renovación (opcional, hasta 10)</summary><div style={{maxHeight:260,overflowY:'auto'}}>{(catalog.data??[]).map(a=><label key={a.id} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="activity" value={a.id}/><span>{a.title}</span></label>)}</div></details>
-   <button className="btn">Crear credencial</button></form>}
+   <Button type="submit">Crear credencial</Button></form>}
   {(defs.data??[]).length>0&&<section className="card"><h2>Credenciales definidas</h2><ul>{(defs.data??[]).map(d=><li key={d.id}><strong>{d.name}</strong> · {d.validity_months} meses{d.renewal_activity_ids.length?` · ${d.renewal_activity_ids.length} actividades de renovación`:''}<p className="muted">{d.description}</p></li>)}</ul></section>}</>}
   <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;

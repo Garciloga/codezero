@@ -1,6 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import styles from './quote.module.css';
+import { Button, Checkbox } from "../../../ui";
 
 /** Hidden unless the server explicitly enables Stripe Test sessions in QA. */
 export default function EnterpriseStripeTestCheckoutButton({organizationId,quoteId,revision}:{
@@ -46,14 +47,11 @@ export default function EnterpriseStripeTestCheckoutButton({organizationId,quote
   <p className={styles.muted}>La cotización está aprobada comercialmente. Este botón
    abre exclusivamente el entorno de prueba de Stripe; no registra cobros reales
    ni habilita licencias. El contrato definitivo requerirá una autorización distinta.</p>
-  <label><input type="checkbox" checked={consent} disabled={busy}
-   onChange={e=>setConsent(e.target.checked)}/>
-   Confirmo que deseo probar el proceso de pago con una tarjeta de prueba y que
-   he revisado las condiciones de esta cotización. No autorizo cargos reales.
-  </label>
-  <button type="button" disabled={!consent||busy} onClick={openTestCheckout}>
+  <Checkbox isSelected={consent} onChange={e=>setConsent(e)} isDisabled={busy}>Confirmo que deseo probar el proceso de pago con una tarjeta de prueba y que
+   he revisado las condiciones de esta cotización. No autorizo cargos reales.</Checkbox>
+  <Button variant="secondary" disabled={!consent||busy} onClick={openTestCheckout}>
    {busy?'Preparando Stripe Test…':'Abrir Checkout de prueba'}
-  </button>
+  </Button>
   {message&&<p role="status" className={styles.notice}>{message}</p>}
  </div>;
 }

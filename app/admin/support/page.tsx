@@ -7,6 +7,7 @@ import {localeContext} from '../../../lib/localization/server';
 import {supportOpsCopy,ticketPriorities,ticketStatuses} from '../../../lib/localization/support-ops-copy';
 import {supportTicketPlanHistory} from '../../../lib/p0/support-ticket-history.mjs';
 import '../../design-system/app-components.css';
+import { Button } from "../../ui";
 
 type Props={searchParams:Promise<{status?:string;priority?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';
@@ -63,7 +64,7 @@ export default async function OperatorTickets({searchParams}:Props){
           <option value="">{t.all}</option>
           {ticketPriorities.map(s=><option key={s} value={s}>{t[s]}</option>)}
         </select></label>
-        <button className="btn secondary" type="submit">{t.save}</button>
+        <Button variant="secondary" type="submit">{t.save}</Button>
       </form>
       {(tickets??[]).length===0?<p className="gds-empty-inline">{t.empty}</p>:<div className="gds-ticket-list">
         {(tickets??[]).map(ticket=>{

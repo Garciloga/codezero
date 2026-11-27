@@ -4,6 +4,7 @@ import LocalizedContent from '../../../components/localization/server';
 import {editorialSession} from '../../../../lib/course-editorial-access';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {STATE_LABELS,participationEvidence,workshopTransition,workshopsEnabled,type WorkshopState} from '../../../../lib/workshops';
+import { Button, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_WORKSHOP:'Revisa los datos: identificador, título (3+), descripción y ejercicio (20+), fecha futura, duración 15–480, cupo 1–500, enlaces https y recursos «Etiqueta | https://…».',SLUG_TAKEN:'Ya existe un taller con ese identificador.',INVALID_TRANSITION:'Esa acción no aplica al estado actual.',STALE_STATE:'El taller cambió de estado mientras lo veías. Recarga la página.',FORBIDDEN:'Solo la persona facilitadora o el dueño confirman asistencia.',SELF_CONFIRMATION:'Nadie puede confirmar su propia asistencia.',NOT_STARTED:'La asistencia se confirma cuando empieza el taller.',NOT_REGISTERED:'Esa persona no está inscrita.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 const ACTIONS={publish:'Publicar',cancel:'Cancelar taller',close:'Cerrar taller'} as const;
@@ -35,16 +36,16 @@ export default async function WorkshopAdmin({searchParams}:{searchParams:Promise
      <td>{EVIDENCE[participationEvidence({registered:true,attendance:p.attendance as 'pending'|'attended'|'absent',submitted:Boolean(p.exercise_submitted_at)})]}</td></tr>)}
    </tbody></table></div>:<p>Nadie se ha inscrito todavía.</p>}</section>}
   {canEdit&&<form className="card" method="post" action="/api/internal/academic/workshops"><h2>Nuevo taller</h2><input type="hidden" name="action" value="create"/>
-   <label>Identificador<input name="slug" required minLength={3} maxLength={60} pattern="[a-z0-9]+(-[a-z0-9]+)*"/></label>
-   <label>Título<input name="title" required minLength={3} maxLength={120}/></label>
-   <label>Descripción<textarea name="description" rows={3} required minLength={20} maxLength={2000}/></label>
-   <label>Ejercicio práctico<textarea name="exercise" rows={3} required minLength={20} maxLength={2000}/></label>
-   <label>Recursos (una línea por recurso: «Etiqueta | https://…»)<textarea name="resources" rows={3} maxLength={4000}/></label>
-   <label>Inicio (fecha y hora con zona, por ejemplo 2026-11-05T17:00-06:00)<input name="starts_at" required/></label>
-   <label>Duración en minutos<input name="duration_minutes" type="number" min={15} max={480} defaultValue={60} required/></label>
-   <label>Cupo<input name="capacity" type="number" min={1} max={500} defaultValue={25} required/></label>
-   <label>Enlace de la sesión (https, solo lo ven personas inscritas)<input name="meeting_url" type="url" maxLength={500}/></label>
-   <button className="btn">Crear borrador</button></form>}
+   <TextField label="Identificador" name="slug" maxLength={60} minLength={3} isRequired />
+   <TextField label="Título" name="title" maxLength={120} minLength={3} isRequired />
+   <TextArea label="Descripción" name="description" maxLength={2000} minLength={20} isRequired rows={3} />
+   <TextArea label="Ejercicio práctico" name="exercise" maxLength={2000} minLength={20} isRequired rows={3} />
+   <TextArea label="Recursos (una línea por recurso: «Etiqueta | https://…»)" name="resources" maxLength={4000} rows={3} />
+   <TextField label="Inicio (fecha y hora con zona, por ejemplo 2026-11-05T17:00-06:00)" name="starts_at" isRequired />
+   <TextField label="Duración en minutos" name="duration_minutes" defaultValue={String(60)} isRequired inputMode="numeric" />
+   <TextField label="Cupo" name="capacity" defaultValue={String(25)} isRequired inputMode="numeric" />
+   <TextField label="Enlace de la sesión (https, solo lo ven personas inscritas)" name="meeting_url" maxLength={500} />
+   <Button type="submit">Crear borrador</Button></form>}
   <section className="card"><h2>Talleres · {(list.data??[]).length}</h2>{(list.data??[]).length?<ul>{(list.data??[]).map(w=><li key={w.id}><Link prefetch={false} href={'/internal/academic/workshops?w='+w.id}>{w.title}</Link> · {STATE_LABELS[w.state as WorkshopState]} · {w.starts_at.slice(0,10)} · {taken.get(w.id)??0}/{w.capacity}</li>)}</ul>:<p className="gds-empty-inline">Aún no hay talleres.</p>}</section>
   <p><Link className="btn secondary" href="/internal/academic/courses">Editor de cursos</Link> <Link className="btn secondary" href="/internal">Centro interno</Link></p>
  </main></LocalizedContent>;

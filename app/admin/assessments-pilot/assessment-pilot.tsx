@@ -6,6 +6,7 @@ import {
   type PilotMetrics, type PilotSkill
 } from "../../../lib/assessment-decision-pilot";
 import { copyForPilot } from "../../../lib/localization/assessment-pilot";
+import { Button } from "../../ui";
 
 type SceneContent = {title:string;context:string;question:string;choices:Record<string,readonly [string,string]>};
 
@@ -56,7 +57,7 @@ export default function AssessmentDecisionPilot({locale}:{locale:string}){
       {feedback?<div role="status" className="card">
         <h3>{t.consequence}</h3>
         <p>{scenes[feedback.scene].choices[feedback.choice][1]}</p>
-        <button className="btn" type="button" onClick={()=>setFeedback(null)}>{t.continue}</button>
+        <Button onClick={()=>setFeedback(null)}>{t.continue}</Button>
       </div>:<form onSubmit={e=>{e.preventDefault();move();}}>
         <fieldset><legend><b>{current.question}</b></legend>
           <p className="muted">{t.select}</p>
@@ -68,7 +69,7 @@ export default function AssessmentDecisionPilot({locale}:{locale:string}){
         <label><b>{t.reason}</b>
           <textarea rows={5} maxLength={2500} minLength={40} required value={reason} onChange={e=>setReason(e.target.value)} placeholder={t.placeholder}/>
         </label>
-        <button className="btn" type="submit" disabled={!choice||reason.trim().length<40}>{t.submit}</button>
+        <Button type="submit" disabled={!choice||reason.trim().length<40}>{t.submit}</Button>
       </form>}
     </section>}
     {report&&<section className="card">
@@ -99,7 +100,7 @@ export default function AssessmentDecisionPilot({locale}:{locale:string}){
           <p style={{whiteSpace:"pre-wrap"}}>{event.rationale}</p><p className="muted">{scenes[event.scenario].choices[event.choice][1]}</p>
         </li>)}
       </ol></details>
-      <button className="btn secondary" type="button" onClick={reset}>{t.restart}</button>
+      <Button variant="secondary" onClick={reset}>{t.restart}</Button>
     </section>}
     <p className="muted">{t.readOnly}</p>
   </main>;

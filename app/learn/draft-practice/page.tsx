@@ -5,6 +5,7 @@ import LocalizedContent from "../../components/localization/server";
 import {workspaceUser} from "../../../lib/workspace-server";
 import {draftCoursesActive} from "../../../lib/draft-course-assignment-policy";
 import {localeContext} from "../../../lib/localization/server";
+import { Button, TextArea, TextField } from "../../ui";
 export const dynamic="force-dynamic";
 export const metadata={title:"Prácticas de cursos en borrador · Garciloga",robots:{index:false,follow:false}};
 type Assignment={id:string;course_key:string;competency:string;emphasis:string};
@@ -67,9 +68,9 @@ export default async function DraftPractice({searchParams}:{searchParams:Promise
        {sub&&<p>Estado: {statusLabel[sub.status]??sub.status} · intento {sub.revision}</p>}
        {editable&&<form action="/api/learn/draft-practice" method="post">
         <input type="hidden" name="assignment_id" value={assignment.id}/><input type="hidden" name="practice_id" value={practice.id}/>
-        <label>Tu respuesta<textarea name="answer" minLength={400} maxLength={12000} required rows={10}/></label><DraftAutosave userId={ctx.user.id} draftId={assignment.id+":"+practice.id} field="answer" submitted={false}/>
-        <label>Referencia verificable de evidencia<input type="text" name="evidence_reference" minLength={8} maxLength={300} required placeholder="ID de evidencia sintética, sin datos de clientes"/></label>
-        <button className="btn">{sub?"Reenviar corrección":"Enviar práctica"}</button>
+        <TextArea label="Tu respuesta" name="answer" maxLength={12000} minLength={400} isRequired rows={10} /><DraftAutosave userId={ctx.user.id} draftId={assignment.id+":"+practice.id} field="answer" submitted={false}/>
+        <TextField label="Referencia verificable de evidencia" name="evidence_reference" maxLength={300} minLength={8} placeholder="ID de evidencia sintética, sin datos de clientes" isRequired />
+        <Button type="submit">{sub?"Reenviar corrección":"Enviar práctica"}</Button>
        </form>}
       </article>;
      })}
