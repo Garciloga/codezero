@@ -141,6 +141,7 @@ import './crystal-clean-navigation-20261122.css';
 import './stable-cards-visual-polish-20261122.css';
 import './design-system/refresh-2026.css';
 import './ui/ui.css';
+import './app-mercury.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
