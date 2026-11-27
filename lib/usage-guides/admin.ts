@@ -87,7 +87,7 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo recibe la invitación la persona?',a:'Recibe un correo si el proveedor lo acepta; si no está confirmado, comparte el enlace. La persona debe iniciar sesión con el correo invitado y pulsar «Aceptar invitación».'},
    {q:'¿Cuántas personas puedo invitar?',a:'Depende del plan y de los usuarios contratados. La organización gratuita admite hasta 5 empleados; para más, contrata usuarios.'},
    {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'},
-   {q:'¿Cómo encuentro a una persona cuando hay muchas licencias?',a:'En «Licencias y bajas» consulta «Personas disponibles para gestionar» y usa «Anterior» o «Siguiente» para recorrer páginas de 50 personas.'}
+   {q:'¿Cómo encuentro a una persona cuando hay muchas licencias?',a:'En «Licencias y bajas» consulta «Personas disponibles para gestionar» y usa «Anterior» o «Siguiente» para recorrer páginas de 50 personas. «Invitaciones que reservan asiento» tiene sus propias páginas de 50 invitaciones vigentes.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre tu organización › «Invitar personas».','Escribe correo, puesto y rol de acceso.','Pulsa «Preparar invitación» y comparte el enlace si el correo no está confirmado.']}
