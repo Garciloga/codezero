@@ -40,12 +40,16 @@ function Segments() {
 
 type DateCommon = FieldBaseProps & { isDisabled?: boolean; minValue?: DateValue; maxValue?: DateValue; isDateUnavailable?: (date: DateValue) => boolean; name?: string };
 
-export function DatePicker({ label, hint, error, mark, className, value, defaultValue, onChange, ...rest }: DateCommon & {
+export function DatePicker({ label, hint, error, mark, className, value, defaultValue, onChange, withTime, ...rest }: DateCommon & {
   value?: DateValue | null; defaultValue?: DateValue; onChange?: (value: DateValue | null) => void;
+  /** Adds hour and minute (12 h, a. m./p. m.) to the same field: use with CalendarDateTime values. */
+  withTime?: boolean;
 }) {
   const locale = useDateLocale();
   const sheet = useSheet();
-  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros {...rest} value={value} defaultValue={defaultValue} onChange={onChange} isInvalid={!!error} isRequired={mark === 'required'} className={['gui-field', className].filter(Boolean).join(' ')}>
+  const mounted = useMounted();
+  if (withTime && !mounted) return <div className={['gui-field', className].filter(Boolean).join(' ')}><span className="gui-label">{label}</span><div className="gui-box" aria-hidden="true"><IconCalendar /></div></div>;
+  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros {...rest} granularity={withTime ? 'minute' : undefined} hourCycle={withTime ? 12 : undefined} value={value} defaultValue={defaultValue} onChange={onChange} isInvalid={!!error} isRequired={mark === 'required'} className={['gui-field', className].filter(Boolean).join(' ')}>
     <FieldLabel label={label} mark={mark} />
     <Group className="gui-box"><IconCalendar /><Segments /><AriaButton className="gui-icon-btn" aria-label={label as string}><IconCalendar /></AriaButton></Group>
     <FieldMessages hint={hint} error={error} />

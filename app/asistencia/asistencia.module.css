@@ -1046,3 +1046,7 @@
  }
  :global(html:not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){text-shadow:none}
 }
+
+/* Rediseño fase 2: confirmación de salida como tarjeta con los tokens del sistema. */
+.attestCard{text-align:left;margin:0;border:1px solid var(--gui-line-soft);border-radius:var(--gui-radius-card);padding:16px;background:var(--gui-surface)}
+.attestCard legend{padding:0 6px}

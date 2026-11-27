@@ -310,3 +310,8 @@ html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
 @media (forced-colors: active) {
   .gui-box, .gui-btn, .gui-check-box, .gui-radio-dot, .gui-switch-track { border: 1px solid CanvasText; }
 }
+
+/* ---------- Form layout: one column, consistent rhythm, the action aligned to the start ---------- */
+.gui-form:not(#\#) { display: grid; gap: 16px; align-content: start; }
+.gui-form:not(#\#) > .gui-btn { justify-self: start; }
+@media (max-width: 640px) { .gui-form:not(#\#) > .gui-btn { justify-self: stretch; } }
