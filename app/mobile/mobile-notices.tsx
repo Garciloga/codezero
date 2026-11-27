@@ -4,7 +4,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 
 import {safeMobileNotice,type MobileNotice} from "../../lib/mobile-notice-links";
-import { Button } from "../ui";
+import { Button, Checkbox } from "../ui";
 
 export default function MobileNotices(){
   const [items,setItems]=useState<MobileNotice[]>([]);
@@ -58,9 +58,7 @@ export default function MobileNotices(){
       <h2 id="mobile-notices-title">Avisos de tu cuenta</h2><span>En la app</span>
     </div>
     <p>Consulta avisos de tu cuenta. Puedes activar una revisión al volver a la app, sin búsquedas continuas ni notificaciones cuando está cerrada.</p>
-    <label className="mobile-lab-switch"><input type="checkbox" checked={watchWhileOpen} onChange={event=>{baseline.current=null;setNewCount(0);setWatchWhileOpen(event.target.checked);}}/>
-      Revisar avisos al volver a la aplicación
-    </label>
+    <Checkbox className="mobile-lab-switch" isSelected={watchWhileOpen} onChange={event=>{baseline.current=null;setNewCount(0);setWatchWhileOpen(event);}}>Revisar avisos al volver a la aplicación</Checkbox>
     {newCount>0 && watchWhileOpen && <p role="status" aria-live="polite">Hay {newCount} aviso(s) nuevo(s) desde la última consulta.</p>}
     <Button variant="secondary" onClick={refresh} disabled={state==="loading"}>
       {state==="loading"?"Consultando…":state==="ready"?"Actualizar avisos":"Consultar avisos"}

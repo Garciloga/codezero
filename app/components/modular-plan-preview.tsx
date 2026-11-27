@@ -6,6 +6,7 @@ import { ADDON_OFFERS, BASE_PRICES, FUTURE_ROUTES, quoteModularPlan, type BasePl
 import { planPrice } from "../../lib/public-plans";
 
 import AddonWaitlistButton from "./addon-waitlist-button";
+import { Checkbox } from "../ui";
 
 // Commercial simulation only, never used for product readiness or checkout.
 const simulatedReady = { tutor: true, customerSuccess: true, certificate: true };
@@ -28,8 +29,8 @@ export default function ModularPlanPreview({waitlist = [], waitlistEnabled = fal
       <fieldset><legend>2. Personaliza tu aprendizaje</legend>
         <p>{plan === "pro" ? "Tutor, una ruta elegida y certificados están incluidos cuando estén habilitados. Simulador incluido cuando esté disponible." : plan === "free" ? "Los módulos mensuales requieren Starter o Pro. Los pagos únicos se conservan al volver a Free." : "Los módulos mensuales se suman a la misma factura y comienzan en la siguiente renovación."}</p>
         <div className="modular-checks">
-          <label><input type="checkbox" checked={plan === "pro" || (plan !== "free" && tutor)} disabled={plan !== "starter"} onChange={event => setTutor(event.target.checked)} /> Tutor IA · {plan === "pro" ? "Incluido" : "$50 el primer mes; después $100/mes"}</label>
-          <label><input type="checkbox" checked={plan === "pro" || (plan !== "free" && route)} disabled={plan !== "starter"} onChange={event => setRoute(event.target.checked)} /> Ruta Customer Success · {plan === "pro" ? "Una ruta incluida" : "$149/mes"}</label>
+          <Checkbox isSelected={plan === "pro" || (plan !== "free" && tutor)} onChange={event => setTutor(event)} isDisabled={plan !== "starter"}>Tutor IA · {plan === "pro" ? "Incluido" : "$50 el primer mes; después $100/mes"}</Checkbox>
+          <Checkbox isSelected={plan === "pro" || (plan !== "free" && route)} onChange={event => setRoute(event)} isDisabled={plan !== "starter"}>Ruta Customer Success · {plan === "pro" ? "Una ruta incluida" : "$149/mes"}</Checkbox>
           <p>Exámenes incluidos dentro de la cuota del plan. Diplomas y certificados sin cargo adicional al aprobar el contenido al que tengas acceso.</p>
         </div>
         <p className="muted">El certificado requiere completar y aprobar la ruta. Esta simulación no habilita módulos ni realiza compras.</p>

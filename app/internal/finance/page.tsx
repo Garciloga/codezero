@@ -84,7 +84,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  <TextField label={t.concept} name="description" maxLength={180} minLength={3} isRequired />
  <TextField label={t.baseMXN} name="amount_net" isRequired inputMode="decimal" />
  <label>{t.vat}<select name="iva_rate"><option value="0.16">16%</option><option value="0">{t.vatZero}</option></select></label>
- <label><input type="checkbox" name="iva_creditable" value="1"/>{t.credit}</label>
+ <Checkbox name="iva_creditable" value="1">{t.credit}</Checkbox>
  <label>{t.retention}<select name="retention_code"><option value="none">{t.none}</option><option value="professional_general">{t.generalRet}</option><option value="professional_resico">{t.resicoRet}</option></select></label>
  <Button type="submit">{t.register}</Button></form></section>}
  <section className="card"><h2>{t.entries} ({s.entriesCount})</h2><div style={{overflowX:'auto'}}><table className="finance-ledger"><thead><tr><th scope="col">{t.date}</th><th scope="col">{t.type}</th><th scope="col">{t.concept}</th><th scope="col">{t.base}</th><th scope="col">{t.vat}</th><th scope="col">{t.isrWithheld}</th><th scope="col">{t.ivaWithheld}</th></tr></thead><tbody>{entries.map((e,i)=><tr id={'entry-'+e.id} key={e.id}><td data-label={t.date}>{e.operation_date}</td><td data-label={t.type}>{e.kind==='income'?t.income:t.expense}</td><td data-label={t.concept}><span translate="no">{e.description}</span>
