@@ -17,6 +17,7 @@ import CommercialNextPanel from './commercial-next-panel';
 import './crm-premium.css';
 import './crm-owner-premium.css';
 import './crm-pro.css';
+import { Button, DatePicker, TextField } from "../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
@@ -221,11 +222,11 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <div className="crm-links"><a href={'/api/admin/crm/accounts/export?archivo='+archiveView}>Descargar esta vista (CSV)</a><a href="/api/admin/crm/accounts/export?archivo=todas">Descargar toda la cartera (CSV)</a></div>
     <p className="crm-muted">El archivo es reversible. Nara, Apollo y las altas manuales deben consultar el mismo expediente; archivar no cambia la etapa comercial ni autoriza envíos.</p>
     <form method="get" action="/admin/crm" className="crm-filters" role="search"><input type="hidden" name="view" value="cuentas"/><input type="hidden" name="archivo" value={archiveView}/>
-     <label>Buscar<input name="q" type="search" defaultValue={sp.q??''} maxLength={120} placeholder="Nombre, contacto, correo o teléfono"/></label>
+     <TextField label="Buscar" name="q" maxLength={120} placeholder="Nombre, contacto, correo o teléfono" defaultValue={sp.q??''} />
      <label>Segmento<select name="segment" defaultValue={sp.segment??''}><option value="">Todos</option>{CRM_SEGMENTS.map(s=><option key={s} value={s}>{CRM_SEGMENT_LABELS[s]}</option>)}</select></label>
      <label>Etapa<select name="stage" defaultValue={sp.stage??''}><option value="">Todas</option>{CRM_STAGES.map(s=><option key={s} value={s}>{CRM_STAGE_LABELS[s]}</option>)}</select></label>
      <label>Origen<select name="source" defaultValue={sp.source??''}><option value="">Todos</option>{CRM_SOURCES.map(s=><option key={s} value={s}>{CRM_SOURCE_LABELS[s]}</option>)}</select></label>
-     <div className="crm-actions"><button className="btn">Filtrar</button><Link prefetch={false} className="btn secondary" href="/admin/crm?view=cuentas">Limpiar</Link></div>
+     <div className="crm-actions"><Button type="submit">Filtrar</Button><Link prefetch={false} className="btn secondary" href="/admin/crm?view=cuentas">Limpiar</Link></div>
     </form>
     <p className="crm-muted" role="status">{filtered.length} de {archiveView==='archivadas'?archivedRows.length:activeRows.length} registros {archiveView==='archivadas'?'archivados':'activos'} · Mostrando {filtered.length?(pageNumber-1)*CRM_PAGE_SIZE+1:0}–{Math.min(pageNumber*CRM_PAGE_SIZE,filtered.length)} de {filtered.length} resultados</p>
     <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Cuenta</th><th>Segmento</th><th>Etapa</th><th>Origen</th><th className="num">Valor mensual</th><th className="num">Asientos</th><th>Próximo paso</th>{isOwner&&<th>Archivo</th>}</tr></thead>
@@ -239,7 +240,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
        {r.stage==='won'&&!archivedIds.has(r.id)?<small>Cliente activo</small>:<form action="/api/admin/crm" method="post">
         <input type="hidden" name="action" value={archivedIds.has(r.id)?'restore_account':'archive_account'}/>
         <input type="hidden" name="account_id" value={r.id}/>
-        <button type="submit" className="btn secondary">{archivedIds.has(r.id)?'Restaurar':'Archivar'}</button>
+        <Button variant="secondary" type="submit">{archivedIds.has(r.id)?'Restaurar':'Archivar'}</Button>
        </form>}
       </td>}</tr>)}
      {!filtered.length&&<tr><td colSpan={isOwner?8:7} className="crm-muted">Sin resultados con estos filtros.</td></tr>}</tbody></table></div>
@@ -263,16 +264,16 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <div className="crm-cols">
      {selected.stage!=='won'&&<ProspectStageForm accountId={selected.id} currentStage={selected.stage} organizations={orgs}/>}
       {selected.stage!=='won'&&selected.stage!=='lost'&&<form action="/api/admin/crm" method="post" className="crm-form"><h3>Registrar seguimiento</h3><input type="hidden" name="action" value="note"/><input type="hidden" name="account_id" value={selected.id}/>
-      <label>Nota de seguimiento<input name="body" maxLength={2000}/></label><label>Nuevo próximo paso<input name="next_step" maxLength={300}/></label><label>Fecha<input name="next_step_at" type="date"/></label><button className="btn secondary">Registrar seguimiento</button></form>}
+      <TextField label="Nota de seguimiento" name="body" maxLength={2000} /><TextField label="Nuevo próximo paso" name="next_step" maxLength={300} /><DatePicker label="Fecha" name="next_step_at" /><Button variant="secondary" type="submit">Registrar seguimiento</Button></form>}
     </div>
    </section>}
    <section className="crm-card" id="nuevo-prospecto"><h2>Nuevo prospecto</h2><form action="/api/admin/crm" method="post" className="crm-form grid2"><input type="hidden" name="action" value="create"/>
-    <label>Empresa o persona<input name="name" required minLength={2} maxLength={160}/></label>
+    <TextField label="Empresa o persona" name="name" maxLength={160} minLength={2} isRequired />
     <label>Origen<select name="source" defaultValue="web">{CRM_SOURCES.map(s=><option key={s} value={s}>{CRM_SOURCE_LABELS[s]}</option>)}</select></label>
-    <label>Contacto<input name="contact_name" maxLength={120}/></label><label>Correo<input name="contact_email" type="email" maxLength={200}/></label>
-    <label>Teléfono<input name="contact_phone" maxLength={20}/></label><label>Asientos estimados<input name="expected_seats" type="number" min={1} max={100000}/></label>
-    <label>Valor mensual estimado (MXN)<input name="expected_mxn" inputMode="decimal" maxLength={12}/></label><label>Próximo paso<input name="next_step" maxLength={300}/></label>
-    <label>Fecha del próximo paso<input name="next_step_at" type="date"/></label><div><button className="btn">Guardar prospecto</button></div>
+    <TextField label="Contacto" name="contact_name" maxLength={120} /><TextField label="Correo" name="contact_email" maxLength={200} type="email" />
+    <TextField label="Teléfono" name="contact_phone" maxLength={20} /><TextField label="Asientos estimados" name="expected_seats" inputMode="numeric" />
+    <TextField label="Valor mensual estimado (MXN)" name="expected_mxn" maxLength={12} inputMode="decimal" /><TextField label="Próximo paso" name="next_step" maxLength={300} />
+    <DatePicker label="Fecha del próximo paso" name="next_step_at" /><div><Button type="submit">Guardar prospecto</Button></div>
    </form></section>
   </>}
 
@@ -307,7 +308,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
   {view==='actividad'&&<div className="crm-cols">
    <section className="crm-card"><h2>Tareas de seguimiento</h2>{tasks.length?<ul className="crm-list">{tasks.map(t=><li key={t.id}><span className={'crm-pill b-'+t.bucket}>{BUCKET[t.bucket]}</span> <Link prefetch={false} href={detailHref(t.id)} translate="no">{t.name}</Link> · {date(t.next_step_at)} · {t.next_step||'Definir siguiente paso'}</li>)}</ul>:<p className="crm-muted">Sin tareas programadas.</p>}
     {overdueTasks.length>0&&<p className="crm-muted">{overdueTasks.length} vencidas.</p>}</section>
-   <section className="crm-card"><h2>Alertas de retención abiertas</h2>{alerts.data?.length?<ul className="crm-list">{alerts.data.map(a=><li key={a.id}><span className={'crm-dot '+a.severity}/><strong>{ALERT_LABELS[a.kind as AlertKind]}</strong> · <span translate="no">{target(a)}</span> · <span className="pill">{a.severity==='critical'?'Crítica':a.severity==='warning'?'Atención':'Informativa'}</span> <form action="/api/admin/crm" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="resolve_alert"/><input type="hidden" name="alert_id" value={a.id}/><button className="btn secondary">Marcar atendida</button></form></li>)}</ul>:<p className="crm-muted">Sin alertas abiertas. El cálculo corre una vez al día.</p>}</section>
+   <section className="crm-card"><h2>Alertas de retención abiertas</h2>{alerts.data?.length?<ul className="crm-list">{alerts.data.map(a=><li key={a.id}><span className={'crm-dot '+a.severity}/><strong>{ALERT_LABELS[a.kind as AlertKind]}</strong> · <span translate="no">{target(a)}</span> · <span className="pill">{a.severity==='critical'?'Crítica':a.severity==='warning'?'Atención':'Informativa'}</span> <form action="/api/admin/crm" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="resolve_alert"/><input type="hidden" name="alert_id" value={a.id}/><Button variant="secondary" type="submit">Marcar atendida</Button></form></li>)}</ul>:<p className="crm-muted">Sin alertas abiertas. El cálculo corre una vez al día.</p>}</section>
    <section className="crm-card"><h2>Actividad reciente</h2>{activities==null?<p className="crm-muted">Actividad no disponible.</p>:activities.length?<ol className="crm-timeline">{activities.map(a=><li key={a.id}><time>{date(a.created_at)}</time><b>{KIND[a.kind]??a.kind}</b> · <Link prefetch={false} href={detailHref(a.account_id)} translate="no">{accountName(a.account_id)}</Link>{a.body&&<span>{a.body}</span>}</li>)}</ol>:<p className="crm-muted">Sin actividad registrada.</p>}</section>
   </div>}
  </main></LocalizedContent>;

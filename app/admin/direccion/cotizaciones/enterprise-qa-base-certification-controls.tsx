@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import styles from './cotizaciones.module.css';
+import { Button, Checkbox } from "../../../ui";
 
 export default function EnterpriseQaBaseCertificationControls(props:{
  quoteId:string;initialState:'uncertified'|'certified'|'invalid';
@@ -43,14 +44,9 @@ export default function EnterpriseQaBaseCertificationControls(props:{
   {state==='certified'?<p role="status">Plan base certificado en QA. Los módulos adicionales continúan sin certificar.</p>:
    state==='invalid'?<p role="alert">Existe una certificación incompatible con el catálogo. Requiere revisión técnica.</p>:
    <>
-    <label>
-     <input type="checkbox" checked={confirmed} disabled={busy}
-      onChange={e=>setConfirmed(e.target.checked)}/>
-     Apruebo exclusivamente esta correspondencia técnica del plan base en QA;
-     no autorizo precios ni ventas reales.
-    </label>
-    <button type="button" disabled={!confirmed||busy}
-     onClick={()=>void certify()}>{busy?'Verificando…':'Certificar solamente plan base en QA'}</button>
+    <Checkbox isSelected={confirmed} onChange={e=>setConfirmed(e)} isDisabled={busy}>Apruebo exclusivamente esta correspondencia técnica del plan base en QA;
+     no autorizo precios ni ventas reales.</Checkbox>
+    <Button variant="secondary" disabled={!confirmed||busy} onClick={()=>void certify()}>{busy?'Verificando…':'Certificar solamente plan base en QA'}</Button>
    </>}
   {message&&<p role="status" className={styles.muted}>{message}</p>}
  </section>;

@@ -3,6 +3,7 @@
 import {useCallback,useEffect,useState} from 'react';
 import styles from './site-brain-admin.module.css';
 import {runManualSiteSweep,type NaraSweepProgress} from '../../../lib/nara/site-manual-sweep.mjs';
+import { Button } from "../../ui";
 
 type Status={
   source:string;storedPages:number|null;freshPages:number|null;stalePages:number|null;
@@ -247,30 +248,30 @@ export default function NativeSiteKnowledgeAdmin(){
       <p className={styles.details}>Última página revisada: {dateText(status?.lastCheckedAt??null)}</p>
       <p className={styles.details}>Actualización automática: <strong>{status?.autoSyncEnabled?'Configurada':'Desactivada'}</strong>. La cobertura del sitio completo debe verificarse después de sincronizar el sitemap.</p>
       <div className={styles.controls}>
-        <button className="btn" type="button" disabled={busy||status?.storageApproved!==true} onClick={syncAll}>
+        <Button disabled={busy||status?.storageApproved!==true} onClick={syncAll}>
           {busy&&sweep?'Sincronizando el sitemap…':sweep&&!sweep.finished?'Continuar sincronización del sitemap (QA)':'Sincronizar toda la web pública (QA)'}
-        </button>
-        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={sync}>
+        </Button>
+        <Button variant="secondary" disabled={busy||status?.storageApproved!==true} onClick={sync}>
           {busy?'Revisando Garciloga…':offset>0?'Continuar con las siguientes 5 páginas':'Revisar 5 páginas de Garciloga'}
-        </button>
-        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={runAudit}>
+        </Button>
+        <Button variant="secondary" disabled={busy||status?.storageApproved!==true} onClick={runAudit}>
           {busy?'Procesando…':'Auditar cobertura real'}
-        </button>
-        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={bootstrapPublicSite}>
+        </Button>
+        <Button variant="secondary" disabled={busy||status?.storageApproved!==true} onClick={bootstrapPublicSite}>
           {busy?'Explorando…':'Explorar hasta 5 páginas públicas'}
-        </button>
-        <button className="btn secondary" type="button" disabled={busy} onClick={checkConnection}>
+        </Button>
+        <Button variant="secondary" disabled={busy} onClick={checkConnection}>
           {busy?'Comprobando…':'Probar conexión al sitio'}
-        </button>
-        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={showDocuments}>
+        </Button>
+        <Button variant="secondary" disabled={busy||status?.storageApproved!==true} onClick={showDocuments}>
           {busy?'Cargando…':'Ver documentos aprendidos'}
-        </button>
-        <button className="btn secondary" type="button" disabled={busy||status?.storageApproved!==true} onClick={showQuality}>
+        </Button>
+        <Button variant="secondary" disabled={busy||status?.storageApproved!==true} onClick={showQuality}>
           {busy?'Calculando…':'Medir calidad y lagunas'}
-        </button>
-        <button className="btn secondary" type="button" disabled={busy} onClick={previewPublicSources}>
+        </Button>
+        <Button variant="secondary" disabled={busy} onClick={previewPublicSources}>
           {busy?'Comprobando…':'Inspeccionar 3 páginas sin guardar'}
-        </button>
+        </Button>
       </div>
       {sweep&&<div className={styles.receipt} role="status" aria-live="polite">
         <h3>Sincronización manual del sitemap</h3>

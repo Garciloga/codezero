@@ -4,6 +4,7 @@ import {notFound} from 'next/navigation';
 import {freeTimeContextForCurrentUser,freeMinutesLabel,freeWorkedMinutes,type FreeWorkSession} from '../../../../../lib/free-time-server';
 import LocalizedContent from '../../../../components/localization/server';
 import '../../../../design-system/app-components.css';
+import { Button, DatePicker, Select, TextArea } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Clock In y Time Tracking · Garciloga Free',robots:{index:false,follow:false}};
@@ -35,10 +36,8 @@ function ClockForm({org,action,label,note}:{org:string;action:string;label:strin
  return <form action="/api/organizations/free/time" method="post" className="gds-clock-form">
   <Hidden org={org} action={action}/>
   <input type="hidden" name="request_id" value={randomUUID()}/>
-  {note&&<label>Nota de la jornada (opcional)
-   <textarea name="note" rows={2} maxLength={300} placeholder="¿Qué trabajaste hoy?"/>
-  </label>}
-  <button className="btn" type="submit">{label}</button>
+  {note&&<TextArea label="Nota de la jornada (opcional)" name="note" maxLength={300} placeholder="¿Qué trabajaste hoy?" rows={2} />}
+  <Button type="submit">{label}</Button>
  </form>;
 }
 export default async function FreeTimePage({params,searchParams}:{
@@ -137,14 +136,11 @@ export default async function FreeTimePage({params,searchParams}:{
     {canWrite&&<form className="card" action="/api/organizations/free/time" method="post">
      <h2>Solicitar ausencia</h2>
      <Hidden org={organizationId} action="request_leave"/>
-     <label>Tipo<select name="category" required>
-      <option value="vacation">Vacaciones</option><option value="personal">Permiso personal</option>
-      <option value="other">Otro permiso</option></select>
-     </label>
-     <label>Desde<input type="date" name="starts_on" required/></label>
-     <label>Hasta<input type="date" name="ends_on" required/></label>
+     <Select label="Tipo" name="category" mark="required" options={[{ id: "vacation", label: "Vacaciones" }, { id: "personal", label: "Permiso personal" }, { id: "other", label: "Otro permiso" }]} />
+     <DatePicker label="Desde" name="starts_on" mark="required" />
+     <DatePicker label="Hasta" name="ends_on" mark="required" />
      <p className="muted">Para cuidar tu privacidad, esta solicitud registra únicamente el tipo y las fechas. No envíes diagnósticos ni justificantes médicos aquí; solicita un canal privado a Recursos Humanos si fuera necesario.</p>
-     <button className="btn secondary" type="submit">Solicitar ausencia</button>
+     <Button variant="secondary" type="submit">Solicitar ausencia</Button>
     </form>}
     <section className="card"><h2>Más funciones con un plan empresarial</h2>
      <p>Programación de turnos, políticas de asistencia, correcciones auditadas, calendarios avanzados, reportes completos y preparación de nómina requieren un módulo empresarial habilitado.</p>

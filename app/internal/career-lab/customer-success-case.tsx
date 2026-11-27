@@ -3,6 +3,7 @@ import LocalizedContent from "../../components/localization/client";
 
 import { useState } from "react";
 import { CS_CASE_METRICS, CS_CASE_STAGES, getCsDecisionFeedback } from "../../../lib/customer-success-practical-case";
+import { Button } from "../../ui";
 
 export default function CustomerSuccessCase() {
   const [stageIndex, setStageIndex] = useState(0);
@@ -23,8 +24,7 @@ export default function CustomerSuccessCase() {
       <p>Una observación por semana. La última semana incluye depuración de una muestra; falta comprobar que la mejora sea sostenida y que los periodos sean comparables.</p>
     </details>
     <nav aria-label="Etapas del caso Customer Success" className="lab-actions">
-      {CS_CASE_STAGES.map((item, index) => <button type="button" className="btn secondary" key={item.key}
-        aria-pressed={index === stageIndex} onClick={() => setStageIndex(index)}>{item.title}</button>)}
+      {CS_CASE_STAGES.map((item, index) => <Button variant="secondary" key={item.key} aria-pressed={index === stageIndex} onClick={() => setStageIndex(index)}>{item.title}</Button>)}
     </nav>
     <section aria-labelledby="cs-case-stage-title">
       <h4 id="cs-case-stage-title">{stage.title}</h4>

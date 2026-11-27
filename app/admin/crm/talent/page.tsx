@@ -9,6 +9,7 @@ import {candidateInviteEligible,candidateShareEligible} from '../../../../lib/ta
 import NativeEvidencePicker from './evidence-picker';
 import CaseStatusSelector from './case-status-selector';
 import type {Candidate} from '../../../../lib/talent/network/model.ts';
+import { Button, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={robots:{index:false,follow:false},referrer:'no-referrer'};
 const labels:Record<string,string>={requested:'Nueva solicitud',quoted:'Cotizada',approved:'Servicio aprobado',in_progress:'Búsqueda en curso',shortlist_ready:'Shortlist lista',completed:'Concluida',rejected:'Rechazada',canceled:'Cancelada'};
@@ -118,7 +119,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
           <option value="">Selecciona una persona</option>
           {availableCandidates.filter(c=>!caseLinks.some(l=>l.candidate_id===c.id)).map(c=><option key={c.id} value={c.id}>{c.display_name} · {(c.skills??[]).slice(0,3).join(', ')}</option>)}
          </select></label>
-         <button className="btn" disabled={!availableCandidates.some(c=>!caseLinks.some(l=>l.candidate_id===c.id))}>Generar invitación privada</button>
+         <Button type="submit" disabled={!availableCandidates.some(c=>!caseLinks.some(l=>l.candidate_id===c.id))}>Generar invitación privada</Button>
         </form>
         {caseLinks.length>0&&<ul>{caseLinks.map(link=>{
          const c=byCandidate.get(link.candidate_id),eligible=candidateShareEligible(c);
@@ -130,7 +131,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
           {link.consent_status==='accepted'&&<form method="post" action="/api/admin/crm/talent/candidates" style={{marginTop:8}}>
            <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="linkId" value={link.id}/>
            <input type="hidden" name="action" value={link.published_at?'unpublish':'publish'}/>
-           <button className="btn secondary" disabled={!link.published_at&&(!eligible||caseLinks.filter(l=>l.consent_status==='accepted'&&!!l.published_at).length>=5)}>{link.published_at?'Retirar de shortlist':'Presentar a esta empresa'}</button>
+           <Button variant="secondary" type="submit" disabled={!link.published_at&&(!eligible||caseLinks.filter(l=>l.consent_status==='accepted'&&!!l.published_at).length>=5)}>{link.published_at?'Retirar de shortlist':'Presentar a esta empresa'}</Button>
           </form>}
          {link.consent_status==='accepted'&&<section style={{display:'grid',gap:10,marginTop:14}}>
            <h4>Expediente de entrevistas, evaluación y roleplay</h4>
@@ -140,9 +141,9 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
             <input name="linkId" type="hidden" value={link.id}/>
             <input name="action" type="hidden" value="record"/>
             <NativeEvidencePicker requestId={r.id} linkId={link.id}/>
-            <label>Título<input name="title" required minLength={3} maxLength={180} placeholder="Entrevista por competencias"/></label>
-            <label>Síntesis profesional revisada<textarea name="summary" required minLength={12} maxLength={2400} rows={3} placeholder="Habilidades observables y conclusiones; nunca datos sensibles"/></label>
-            <button className="btn secondary">Registrar evidencia privada</button>
+            <TextField label="Título" name="title" maxLength={180} minLength={3} placeholder="Entrevista por competencias" isRequired />
+            <TextArea label="Síntesis profesional revisada" name="summary" maxLength={2400} minLength={12} placeholder="Habilidades observables y conclusiones; nunca datos sensibles" isRequired rows={3} />
+            <Button variant="secondary" type="submit">Registrar evidencia privada</Button>
            </form>
            {(evidence.data??[]).filter(e=>e.link_id===link.id).map(e=><article key={e.id} style={{borderTop:'1px solid #8885',paddingTop:8}}>
              <strong>{e.title}</strong> · {e.kind==='assessment'?'Evaluación':e.kind==='roleplay'?'Roleplay':'Entrevista'}
@@ -152,9 +153,9 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
               <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="linkId" value={link.id}/>
               <input type="hidden" name="evidenceId" value={e.id}/>
               <input type="hidden" name="action" value={e.share_approved?'unshare':'share'}/>
-              <button className="btn secondary" disabled={!e.share_approved&&(!eligible||!link.published_at||!link.evidence_sharing_granted_at||!!link.evidence_sharing_revoked_at)}>
+              <Button variant="secondary" type="submit" disabled={!e.share_approved&&(!eligible||!link.published_at||!link.evidence_sharing_granted_at||!!link.evidence_sharing_revoked_at)}>
                {e.share_approved?'Retirar resumen':'Compartir resumen autorizado'}
-              </button>
+              </Button>
              </form>
            </article>)}
            {!link.evidence_sharing_granted_at||link.evidence_sharing_revoked_at?<p><small>La persona debe autorizar expresamente el uso de sus evidencias desde su invitación privada.</small></p>:null}
@@ -166,13 +167,13 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
        <input type="hidden" name="requestId" value={r.id}/>
        <CaseStatusSelector options={options.map(s=>({value:s,label:labels[s]}))}/>
        {r.status==='requested'&&<>
-        <label>Honorarios propuestos (antes de IVA)<input name="quoteFee" type="number" step="0.01" min="0.01" max="999999999"/></label>
-        <label>Moneda<select name="quoteCurrency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label>
-        <label>Modelo comercial<select name="quoteFeeModel"><option value="fixed">Monto fijo</option><option value="success">Al contratar</option><option value="retainer">Anticipo / Retainer</option><option value="hybrid">Mixto</option></select></label>
-        <label>Propuesta comercial (necesaria para cotizar)<textarea name="quoteTerms" maxLength={4000} rows={3} placeholder="Alcance, anticipo, hitos, impuestos que calcula Stripe, condiciones y vigencia"/></label>
+        <TextField label="Honorarios propuestos (antes de IVA)" name="quoteFee" inputMode="decimal" />
+        <Select label="Moneda" name="quoteCurrency" options={[{ id: "MXN", label: "MXN" }, { id: "USD", label: "USD" }]} />
+        <Select label="Modelo comercial" name="quoteFeeModel" options={[{ id: "fixed", label: "Monto fijo" }, { id: "success", label: "Al contratar" }, { id: "retainer", label: "Anticipo / Retainer" }, { id: "hybrid", label: "Mixto" }]} />
+        <TextArea label="Propuesta comercial (necesaria para cotizar)" name="quoteTerms" maxLength={4000} placeholder="Alcance, anticipo, hitos, impuestos que calcula Stripe, condiciones y vigencia" rows={3} />
        </>}
-       <label>Nota privada del propietario<textarea name="ownerNotes" maxLength={4000} defaultValue={r.owner_notes??''} rows={2}/></label>
-       <button className="btn" type="submit">Actualizar solicitud</button>
+       <TextArea label="Nota privada del propietario" name="ownerNotes" maxLength={4000} defaultValue={r.owner_notes??''} rows={2} />
+       <Button type="submit">Actualizar solicitud</Button>
       </form>}
      </article>;
     })}</div>}

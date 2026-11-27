@@ -6,6 +6,7 @@ import {supportSession} from '../../../lib/support-session';
 import {suggestContactRole,priorityForReview,CONTACT_ROLE_LABELS} from '../../../lib/nara/sales/contact-role-suggestions';
 import {suggestResearchContact,focusForReview,salesAngleForReview} from '../../../lib/nara/sales/review-queue';
 import './nara-sales.css';
+import { Button, TextField } from "../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Nara Sales · Prospectos',robots:{index:false,follow:false}};
@@ -131,15 +132,15 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
    <p>Agrega una empresa investigada. Antes de crearla se buscará en toda la cartera, incluidos los archivados.</p>
    {params?.import&&<p role="status">{params.import==='conflict'?'Posible coincidencia de dos empresas: revisa sus datos en Harkat.':params.import==='invalid'?'Revisa nombre, correo y teléfono.':'No fue posible incorporar la empresa.'}</p>}
    <form action="/api/admin/nara-sales/import" method="post" className="nara-sales__archive-form">
-    <label>Empresa <input name="company" required minLength={2} maxLength={160}/></label>
-    <label>Contacto <input name="contact_name" maxLength={120}/></label>
-    <label>Correo <input name="email" type="email" maxLength={200}/></label>
-    <label>Teléfono <input name="phone" type="tel" maxLength={20}/></label>
-    <button type="submit">Incorporar a Harkat sin duplicar</button>
+    <TextField label="Empresa" name="company" maxLength={160} minLength={2} isRequired />
+    <TextField label="Contacto" name="contact_name" maxLength={120} />
+    <TextField label="Correo" name="email" maxLength={200} type="email" />
+    <TextField label="Teléfono" name="phone" maxLength={20} />
+    <Button variant="secondary" type="submit">Incorporar a Harkat sin duplicar</Button>
    </form>
    <p><strong>Apollo → Harkat:</strong> {process.env.GARCILOGA_APOLLO_SYNC_ENABLED==='1'&&!!process.env.GARCILOGA_APOLLO_API_KEY?'Conector de lectura configurado':'Falta habilitar API de Apollo en Vercel'}. Solo importa registros ya guardados; no compra créditos ni envía mensajes.</p>
    <form action="/api/admin/nara-sales/apollo-sync" method="post" className="nara-sales__archive-form">
-    <button type="submit">Sincronizar registros guardados de Apollo</button>
+    <Button variant="secondary" type="submit">Sincronizar registros guardados de Apollo</Button>
    </form>
    {params?.apollo&&<p role="status">{params.apollo==='unconfigured'?'Apollo requiere la API key y habilitación en Vercel.':params.apollo==='ok'?'Sincronización procesada; consulta los resultados en Harkat.': 'No se pudo sincronizar; consulta el estado de la conexión.'}</p>}
   </section>
@@ -170,9 +171,9 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
       <input type="hidden" name="account_id" value={a.id}/>
       <input type="hidden" name="vista" value={view}/>
       <input type="hidden" name="filtro" value={filter}/>
-      <button type="submit" name="action" value={view==='archivadas'?'restore':'archive'}>
+      <Button variant="secondary" type="submit" name="action" value={view==='archivadas'?'restore':'archive'}>
        {view==='archivadas'?'Restaurar empresa a activas':'Archivar empresa'}
-      </button>
+      </Button>
       <small>Se conserva el expediente y todos sus contactos.</small>
      </form>
      {a.researchContact?

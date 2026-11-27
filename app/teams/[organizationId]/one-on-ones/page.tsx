@@ -7,6 +7,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import {meetingProviderLabel,type Meeting} from '../../../../lib/growth-suite/one-on-one-model';
 import styles from '../../../suite-desarrollo/suite.module.css';
+import { Button, DatePicker, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'One-on-One · reuniones | Garciloga',robots:{index:false,follow:false}};
 export default async function OneOnOnes({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{done?:string;error?:string}>}){
@@ -37,9 +38,9 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  <form className={styles.form} action="/api/teams/one-on-ones" method="post">
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
   <label>Persona<select name="other_id" required>{unique.map(x=><option key={x.user_id} value={x.user_id}>{x.display_name}</option>)}</select></label>
-  <label>Fecha y hora (UTC)<input name="starts_at" type="datetime-local" required/></label>
-  <label>Objetivos de la conversación<textarea name="agenda" minLength={10} maxLength={2000} rows={3} required/></label>
-  <label>Enlace de videollamada (opcional)<input name="meeting_url" type="url" inputMode="url" maxLength={3000} placeholder="https://meet.google.com/... o enlace de Teams / Zoom"/></label>
+  <DatePicker label="Fecha y hora (UTC)" name="starts_at" mark="required" withTime />
+  <TextArea label="Objetivos de la conversación" name="agenda" maxLength={2000} minLength={10} isRequired rows={3} />
+  <TextField label="Enlace de videollamada (opcional)" name="meeting_url" maxLength={3000} placeholder="https://meet.google.com/... o enlace de Teams / Zoom" inputMode="url" />
   <p className={styles.muted}>Compatible con Google Meet, Microsoft Teams, Zoom, Webex, Jitsi y otros enlaces HTTPS públicos. No genera ni reserva videollamadas automáticamente.</p>
   <button className={styles.primary}>Enviar invitación para confirmar</button>
  </form>}</section>
@@ -50,16 +51,14 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
   <p>{m.agenda}</p>{m.agreements&&<p><strong>Acuerdos:</strong> {m.agreements}</p>}
   {m.meeting_url&&<p><a href={m.meeting_url} target="_blank" rel="noopener noreferrer nofollow">Entrar a {meetingProviderLabel(m.meeting_url)}</a></p>}
   {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>
-   {field(m)}<label>Enlace de la reunión (Google Meet, Teams, Zoom u otro HTTPS)
-    <input type="url" name="meeting_url" defaultValue={m.meeting_url} maxLength={3000} placeholder="https://..." />
-   </label><button className={styles.primary} name="action" value="set_link">Guardar o actualizar enlace</button>
+   {field(m)}<TextField label="Enlace de la reunión (Google Meet, Teams, Zoom u otro HTTPS)" name="meeting_url" maxLength={3000} placeholder="https://..." defaultValue={m.meeting_url} /><button className={styles.primary} name="action" value="set_link">Guardar o actualizar enlace</button>
   </form>}
   {m.status==='proposed'&&m.created_by!==me&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className={styles.primary} name="action" value="accept">Confirmar reunión</button></form>}
   {m.status==='accepted'&&m.manager_id===me&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>{field(m)}
-   <label>Acuerdos y responsables<textarea name="agreements" defaultValue={m.agreements} required minLength={10} maxLength={4000} rows={3}/></label>
+   <TextArea label="Acuerdos y responsables" name="agreements" maxLength={4000} minLength={10} defaultValue={m.agreements} isRequired rows={3} />
    <button className={styles.primary} name="action" value="set_agreements">Proponer o actualizar acuerdos</button></form>}
   {m.status==='accepted'&&m.employee_id===me&&m.agreements.trim().length>=10&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className={styles.primary} name="action" value="complete">Validar acuerdos y cerrar</button></form>}
-  {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className="btn secondary" name="action" value="cancel">Cancelar</button></form>}
+  {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<Button variant="secondary" type="submit" name="action" value="cancel">Cancelar</Button></form>}
  </li>)}</ul>:<p className={styles.muted}>No tienes reuniones registradas todavía.</p>}
  </section>
  <p className={styles.footnote}>Las reuniones no se sincronizan con un calendario externo. Los acuerdos son información privada compartida solo por sus participantes; la aprobación no constituye una evaluación laboral.</p>

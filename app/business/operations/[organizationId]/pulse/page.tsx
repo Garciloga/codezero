@@ -4,6 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {compareSnapshot} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,Empty,base,s,fmtDate} from '../ui';
 import {takePulseSnapshot,savePulseSettings,reassignTask} from '../actions';
+import { Button, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const ALERT:Record<string,string>={overload:'Carga por encima del umbral configurado',absent_with_work:'Ausencia registrada con tareas abiertas',blocked:'Tareas bloqueadas'};
@@ -39,7 +40,7 @@ export default async function PulsePage({params,searchParams}:Props){
       <div>Apoyar a <strong>{nameOf(members,r.from)}</strong> ({r.reason==='absence'?'ausencia':'sobrecarga'}) con <strong>{nameOf(members,r.to)}</strong></div>
       {open.length>0&&<form action={reassignTask} className={s.inline}><Hidden org={org} back={back} extra={{assignee_id:r.to,reason:'Redistribución autorizada desde Team Pulse'}}/>
        <select className={s.input} name="id" aria-label="Tarea a redistribuir" style={{width:'auto'}}>{open.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select>
-       <button className={s.btn}>Redistribuir</button></form>}</li>;})}</ul>:<Empty t={t} text="Sin recomendaciones."/>}
+       <Button type="submit">Redistribuir</Button></form>}</li>;})}</ul>:<Empty t={t} text="Sin recomendaciones."/>}
     </Card>
    </div>
    <div style={{display:'grid',gap:16,alignContent:'start'}}>
@@ -47,13 +48,13 @@ export default async function PulsePage({params,searchParams}:Props){
      {snaps.data?.length?<div className={s.tableWrap}><table className={s.table}><thead><tr><th>Corte</th><th>Abiertas</th><th>Vencidas</th><th>Bloq.</th><th>Cumpl.</th></tr></thead><tbody>
       {snaps.data.map(x=>{const m=x.metrics as Record<string,number|null>;return <tr key={x.id}><td>{fmtDate(x.taken_at,c.ctx.locale)}</td><td>{m.open??'—'}</td><td>{m.overdue??'—'}</td><td>{m.blocked??'—'}</td><td>{m.compliance==null?'—':m.compliance+'%'}</td></tr>;})}
      </tbody></table></div>:<Empty t={t} text="Sin cortes históricos. Registra el primero para comparar."/>}
-     <form action={takePulseSnapshot} style={{marginTop:12}}><Hidden org={org} back={back}/><button className={s.btn}>Registrar corte de hoy</button></form>
+     <form action={takePulseSnapshot} style={{marginTop:12}}><Hidden org={org} back={back}/><Button type="submit">Registrar corte de hoy</Button></form>
     </Card>
     {c.admin&&<Card title="Umbrales" id="cfg">
      <form className={s.form} action={savePulseSettings}><Hidden org={org} back={back}/>
-      <label>Umbral de sobrecarga (puntos)<input type="number" name="overload_threshold" min={1} max={200} defaultValue={settings.overload_threshold}/></label>
-      <label>Días para “vence pronto”<input type="number" name="due_soon_days" min={1} max={30} defaultValue={settings.due_soon_days}/></label>
-      <button className={s.btn}>{t('common.save')}</button></form>
+      <TextField label="Umbral de sobrecarga (puntos)" name="overload_threshold" defaultValue={settings.overload_threshold} inputMode="numeric" />
+      <TextField label="Días para “vence pronto”" name="due_soon_days" defaultValue={settings.due_soon_days} inputMode="numeric" />
+      <Button type="submit">{t('common.save')}</Button></form>
      {!settings.configured&&<p className={s.muted}>Usando valores predeterminados.</p>}
     </Card>}
    </div>

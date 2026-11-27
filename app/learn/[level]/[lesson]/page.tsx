@@ -12,6 +12,7 @@ import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from ".
 import { ACTIVITY_KIND_LABELS, LESSON_STATE_LABELS, canCompleteLesson, isLessonUnlocked, lessonPercent, lessonState } from "../../../../lib/lesson-rules";
 import { workspaceSandboxEnabled } from "../../../../lib/workspace-sandbox";
 import LessonContent from "./lesson-content";
+import { Button } from "../../../ui";
 
 type PageProps = {
   params: Promise<{
@@ -260,15 +261,15 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
                 <input type="hidden" name="lesson_id" value={currentLesson.id} />
                 <input type="hidden" name="level_number" value={currentLevel.level_number} />
                 <input type="hidden" name="lesson_slug" value={currentLesson.slug} />
-                <button className="btn" type="submit">
+                <Button type="submit">
                   Completar lección
-                </button>
+                </Button>
               </form>
             ) : (
               <>
-                <button className="btn" type="button" disabled aria-describedby="complete-requirement">
+                <Button disabled aria-describedby="complete-requirement">
                   Completar lección
-                </button>
+                </Button>
                 <p className="muted" id="complete-requirement" style={{ marginBottom: 0 }}>
                   Se habilita cuando apruebas cada actividad de práctica.{" "}
                   <a href="#practica" style={{ textDecoration: "underline" }}>Ir a la práctica</a>
@@ -415,9 +416,9 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
                     </div>
                     )}
 
-                    <button className="btn" type="submit">
+                    <Button type="submit">
                       Enviar respuesta
-                    </button>
+                    </Button>
                   </form>
 
                   {latestAttempt && exercise.explanation && (

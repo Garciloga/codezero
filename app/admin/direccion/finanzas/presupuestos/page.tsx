@@ -7,6 +7,7 @@ import {requireAdmin,createAdminSupabase} from '../../../../../lib/admin';
 import {financeEnabled} from '../../../../../lib/finance-access';
 import {supportSession} from '../../../../../lib/support-session';
 import {summarizeVendorBudgets,type PaidSupplierInvoice} from '../../../../../lib/owner-vendor-budget';
+import { Button, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 const mxn=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
@@ -67,7 +68,7 @@ export default async function Presupuestos({searchParams}:{
   </div><Link className="btn secondary" href="/admin/direccion/finanzas">Compromisos y renovaciones</Link></div>
   <form method="get" className="card" style={{display:'flex',gap:12,alignItems:'end',flexWrap:'wrap'}}>
    <label>Mes<input name="month" type="month" defaultValue={month}/></label>
-   <button className="btn secondary">Consultar período</button>
+   <Button variant="secondary" type="submit">Consultar período</Button>
   </form>
   {!migrationReady&&<p className="card" role="alert">
    Los presupuestos todavía requieren instalar su tabla segura en este entorno. No se permite guardar ni se muestran importes inventados.
@@ -115,8 +116,8 @@ export default async function Presupuestos({searchParams}:{
        <input name="month" type="hidden" value={month}/>
        <input name="contract_id" type="hidden" value={c.id}/>
        <input name="version" type="hidden" value={b?.version??0}/>
-       <label>Presupuesto MXN<input name="budget_mxn" required type="number" min="0" max="999999999.99" step="0.01" defaultValue={b?(Number(b.budget_cents)/100).toFixed(2):undefined}/></label>
-       <button className="btn secondary">{b?'Actualizar presupuesto':'Definir presupuesto'}</button>
+       <TextField label="Presupuesto MXN" name="budget_mxn" defaultValue={b?(Number(b.budget_cents)/100).toFixed(2):undefined} isRequired inputMode="decimal" />
+       <Button variant="secondary" type="submit">{b?'Actualizar presupuesto':'Definir presupuesto'}</Button>
       </form>}
      </article>;
     })}

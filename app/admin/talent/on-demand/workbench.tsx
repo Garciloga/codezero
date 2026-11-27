@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
 import styles from '../../../talent/on-demand/portal/portal.module.css';
+import { DatePicker, Select, TextArea, TextField } from "../../../ui";
 type Criterion={name:string;weight:number};
 type Case={id:string;account_id:string;scorecard:Criterion[];position_title:string;service:string;openings:number;status:string;confidentiality:string;submitted_at:string;target_at:string|null;brief:Record<string,string>};
 type Account={id:string;company_name:string;legal_name:string;contact_name:string;contact_email:string;contact_phone:string};
@@ -137,25 +138,20 @@ export default function AdminTalentOnDemand(){
      {['submitted','reviewing','quoted'].includes(item.status)&&<details className={styles.details} open={item.status==='reviewing'}>
       <summary>{currentQuote?'Revisar cotización emitida':'Emitir propuesta comercial'}</summary>
       <form className={styles.fields} onSubmit={e=>quote(e,item)}>
-       {item.service==='headhunting_success'?<label>Honorarios (% de sueldo bruto anual)<input name="percentage" type="number" min="1" max="40" step=".25" defaultValue={currentQuote?.percentage??18} required/></label>:
-       <label>Precio total por uso (MXN, sin IVA)<input name="amount" type="number" min="1" step=".01" defaultValue={currentQuote?.amount_cents?currentQuote.amount_cents/100:2500} required/></label>}
-       <label>Plazo de entrega (días naturales)<input name="deliveryDays" type="number" min="1" max="180" defaultValue={30}
-        readOnly={item.service==='headhunting_success'} required/></label>
-       <label>Perfiles mínimos<input name="minProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?3:0}
-        readOnly={item.service==='headhunting_success'} required/></label>
-       <label>Perfiles máximos<input name="maxProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?5:0}
-        readOnly={item.service==='headhunting_success'} required/></label>
-       <label>Garantía de reposición (días)<input name="guaranteeDays" type="number" min="0" max="180" defaultValue={item.service==='headhunting_success'?60:0} required/></label>
-       <label className={styles.full}>Condiciones especiales<textarea name="specialTerms" maxLength={3500} placeholder="Requisitos de entrega, exclusividad, cancelaciones, supuestos de honorarios, confidencialidad y condiciones comerciales"/></label>
+       {item.service==='headhunting_success'?<TextField label="Honorarios (% de sueldo bruto anual)" name="percentage" defaultValue={String(currentQuote?.percentage??18)} isRequired inputMode="decimal" />:
+       <TextField label="Precio total por uso (MXN, sin IVA)" name="amount" defaultValue={String(currentQuote?.amount_cents?currentQuote.amount_cents/100:2500)} isRequired inputMode="decimal" />}
+       <TextField label="Plazo de entrega (días naturales)" name="deliveryDays" defaultValue={String(30)} isRequired inputMode="numeric" />
+       <TextField label="Perfiles mínimos" name="minProfiles" defaultValue={String(item.service==='headhunting_success'?3:0)} isRequired inputMode="numeric" />
+       <TextField label="Perfiles máximos" name="maxProfiles" defaultValue={String(item.service==='headhunting_success'?5:0)} isRequired inputMode="numeric" />
+       <TextField label="Garantía de reposición (días)" name="guaranteeDays" defaultValue={String(item.service==='headhunting_success'?60:0)} isRequired inputMode="numeric" />
+       <TextArea label="Condiciones especiales" className={styles.full} name="specialTerms" maxLength={3500} placeholder="Requisitos de entrega, exclusividad, cancelaciones, supuestos de honorarios, confidencialidad y condiciones comerciales" />
        <div><button className={styles.primary} disabled={busy}>Enviar condiciones al cliente</button></div>
       </form></details>}
      {['accepted','sourcing'].includes(item.status)&&candidates.length===0&&<details className={styles.details} open={item.scorecard.length===0}>
       <summary>Configurar matriz de evaluación ponderada</summary>
       <p className={styles.muted}>Define de 2 a 10 competencias objetivas, con pesos enteros que sumen exactamente 100. No utilices atributos personales protegidos. La misma matriz se aplica a todos los candidatos.</p>
       <form onSubmit={e=>saveScorecard(e,item)}>
-       <label className={styles.fullLabel}>Una competencia por línea, separada del peso con |.
-        <textarea name="rubric" rows={5} required defaultValue={item.scorecard.length?item.scorecard.map(c=>c.name+' | '+c.weight).join('\n'):'Experiencia relevante | 40\nCompetencias técnicas | 35\nResolución de casos | 25'}/>
-       </label><div className={styles.actions}><button className={styles.secondary} disabled={busy}>Guardar matriz</button></div>
+       <TextArea label="Una competencia por línea, separada del peso con |." className={styles.fullLabel} name="rubric" defaultValue={item.scorecard.length?item.scorecard.map(c=>c.name+' | '+c.weight).join('\n'):'Experiencia relevante | 40\nCompetencias técnicas | 35\nResolución de casos | 25'} isRequired rows={5} /><div className={styles.actions}><button className={styles.secondary} disabled={busy}>Guardar matriz</button></div>
       </form>
      </details>}
      {['accepted','sourcing','shortlist','interviews'].includes(item.status)&&<details className={styles.details}>
@@ -173,16 +169,16 @@ export default function AdminTalentOnDemand(){
      {['sourcing','shortlist','interviews'].includes(item.status)&&<>
       <details className={styles.details}><summary>Presentar perfil con consentimiento</summary>
        <form className={styles.fields} onSubmit={e=>present(e,item)}>
-        <label>Identificador del perfil<input name="displayCode" minLength={2} maxLength={80} required placeholder="Perfil CS-01"/></label>
+        <TextField label="Identificador del perfil" name="displayCode" maxLength={80} minLength={2} placeholder="Perfil CS-01" isRequired />
         <p className={styles.full}>Las puntuaciones se calculan automáticamente con la matriz aprobada, una calificación objetiva y evidencia por competencia.</p>
         {item.scorecard.map((c,i)=><div className={styles.full} key={c.name}>
          <strong>{c.name} · Peso {c.weight}%</strong>
          <div className={styles.fields}>
-          <label>Calificación verificable (0–100)<input name={'grade-'+i} type="number" min="0" max="100" required/></label>
-          <label>Evidencia de evaluación<textarea name={'evidence-'+i} minLength={20} maxLength={1500} required placeholder="Entrevista, ejercicio o resultados observados; evita datos protegidos"/></label>
+          <TextField label="Calificación verificable (0–100)" name={'grade-'+i} isRequired inputMode="numeric" />
+          <TextArea label="Evidencia de evaluación" name={'evidence-'+i} maxLength={1500} minLength={20} placeholder="Entrevista, ejercicio o resultados observados; evita datos protegidos" isRequired />
          </div>
         </div>)}
-        <label className={styles.full}>Resumen profesional aprobado para compartir<textarea name="summary" minLength={30} maxLength={2500} required/></label>
+        <TextArea label="Resumen profesional aprobado para compartir" className={styles.full} name="summary" maxLength={2500} minLength={30} isRequired />
         <label>Autorización individual verificada
          <select name="invitationId" required disabled={!acceptedInvites.length}>
           {acceptedInvites.map(i=><option value={i.id} key={i.id}>{
@@ -197,15 +193,11 @@ export default function AdminTalentOnDemand(){
        <summary>Coordinar entrevista con Google Meet, Microsoft Teams o Zoom</summary>
        <form className={styles.fields} onSubmit={e=>scheduleInterview(e,item)}>
         <label>Perfil evaluado<select name="profileId" required>{candidates.map(c=><option key={c.id} value={c.id}>{c.display_code}</option>)}</select></label>
-        <label>Plataforma<select name="provider" required>
-         <option value="google_meet">Google Meet</option>
-         <option value="microsoft_teams">Microsoft Teams</option>
-         <option value="zoom">Zoom</option>
-        </select></label>
-        <label>Inicio (hora local del navegador)<input type="datetime-local" name="startAt" required/></label>
-        <label>Fin (hora local del navegador)<input type="datetime-local" name="endAt" required/></label>
-        <label className={styles.fullLabel}>Enlace seguro de la reunión<input type="url" name="meetingUrl" placeholder="https://meet.google.com/..." maxLength={800} required/></label>
-        <label className={styles.fullLabel}>Nota interna / instrucciones para la entrevista<textarea name="note" maxLength={800}/></label>
+        <Select label="Plataforma" name="provider" mark="required" options={[{ id: "google_meet", label: "Google Meet" }, { id: "microsoft_teams", label: "Microsoft Teams" }, { id: "zoom", label: "Zoom" }]} />
+        <DatePicker label="Inicio (hora local del navegador)" name="startAt" mark="required" withTime />
+        <DatePicker label="Fin (hora local del navegador)" name="endAt" mark="required" withTime />
+        <TextField label="Enlace seguro de la reunión" className={styles.fullLabel} name="meetingUrl" maxLength={800} placeholder="https://meet.google.com/..." isRequired />
+        <TextArea label="Nota interna / instrucciones para la entrevista" className={styles.fullLabel} name="note" maxLength={800} />
         <div className={styles.actions}><button className={styles.secondary} disabled={busy}>Programar entrevista</button></div>
        </form>
        <p className={styles.muted}>Solo se permiten dominios oficiales de Meet, Teams y Zoom. No se enviarán correos automáticos desde este formulario.</p>
@@ -220,11 +212,9 @@ export default function AdminTalentOnDemand(){
       {item.service==='headhunting_success'&&candidates.length>0&&<details className={styles.details}><summary>Registrar incorporación y preparar facturación</summary>
        <form className={styles.fields} onSubmit={e=>hire(e,item)}>
         <label>Perfil contratado<select name="profileId" required>{candidates.map(p=><option key={p.id} value={p.id}>{p.display_code}</option>)}</select></label>
-        <label>Fecha efectiva de incorporación<input name="startDate" type="date" required/></label>
-        <label>Salario mensual bruto acordado en MXN<input name="monthlyGross" type="number" min="1" step="0.01" required placeholder="40000.00"/></label>
-        <label className={styles.fullLabel}>Referencia de evidencia de contratación (oferta aceptada, confirmación del cliente y fecha efectiva)
-        <textarea name="hireEvidence" minLength={20} maxLength={1500} rows={3} required/>
-       </label>
+        <DatePicker label="Fecha efectiva de incorporación" name="startDate" mark="required" />
+        <TextField label="Salario mensual bruto acordado en MXN" name="monthlyGross" placeholder="40000.00" isRequired inputMode="decimal" />
+        <TextArea label="Referencia de evidencia de contratación (oferta aceptada, confirmación del cliente y fecha efectiva)" className={styles.fullLabel} name="hireEvidence" maxLength={1500} minLength={20} isRequired rows={3} />
        <p className={styles.check}><input type="checkbox" name="hireVerified" required/> He verificado con evidencia la contratación y fecha de ingreso.</p>
         <div><button className={styles.primary} disabled={busy}>Registrar contratación verificada</button></div>
        </form></details>}

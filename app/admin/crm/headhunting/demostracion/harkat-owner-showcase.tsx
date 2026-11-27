@@ -6,6 +6,7 @@ import {ArrowLeft,ArrowRight,BarChart3,BriefcaseBusiness,Building2,CalendarDays,
 import ClientDemoExperience from "../../../../components/client-demo-experience";
 import {HARKAT_MODULES,SHOWCASE_COMPANY,SHOWCASE_CASES,SHOWCASE_CANDIDATES,SHOWCASE_SKILLS,SHOWCASE_AGENDA,SHOWCASE_POSTHIRE,SHOWCASE_DEMAND,type HarkatCase} from "../../../../../lib/harkat/demo-showcase";
 import styles from "./showcase.module.css";
+import { Button } from "../../../../ui";
 
 type Choice="interview"|"clarify"|"advance"|"reject"|null;
 const tracks=[
@@ -79,21 +80,21 @@ export default function HarkatOwnerShowcase(){
     <p>{tab==="overview"?"Elige un expediente, conoce el recorrido y abre cada módulo. Las vistas comparten las mismas personas, fechas y evidencias.":tab==="client"?"Mismo componente visual que los clientes ven con el enlace privado; la experiencia se ejecuta en modo demostración.":module?.summary}</p></div>
     <div className={styles.headerControls}>{tab==="client"&&<button type="button" className={styles.reset} onClick={()=>jump("overview")}><ArrowLeft size={16}/> Regresar a Harkat</button>}<button type="button" className={styles.reset} onClick={reset}><RotateCcw size={16}/> Reiniciar</button></div></div>
    {tab!=="client"&&<div className={styles.caseBar}><div><Building2 size={20}/><span><strong>{SHOWCASE_COMPANY.name}</strong><small>{current.position} · {current.department}</small></span></div><div><Tag>{current.status}</Tag><Tag warning>{current.priority}</Tag></div></div>}
-   {guided&&index>=0&&<div className={styles.guide} role="status"><Compass size={18}/><div><strong>Recorrido guiado · {index+1} de 15</strong><small>{module?.deliverable}. Revisa cómo esta etapa afecta al expediente.</small></div><button type="button" onClick={next}>Siguiente <ArrowRight size={15}/></button></div>}
+   {guided&&index>=0&&<div className={styles.guide} role="status"><Compass size={18}/><div><strong>Recorrido guiado · {index+1} de 15</strong><small>{module?.deliverable}. Revisa cómo esta etapa afecta al expediente.</small></div><Button variant="secondary" onClick={next}>Siguiente <ArrowRight size={15}/></Button></div>}
 
    {tab==="overview"&&<>
     <section className={styles.panel}><Heading over="MAPA DE SERVICIO" title="Un mismo expediente, quince perspectivas" detail="Cada etapa es interactiva. La ruta mantiene el escenario seleccionado y propaga las decisiones que simules."/>
-     <div className={styles.flow}>{HARKAT_MODULES.map(item=><button type="button" key={item.id} onClick={()=>jump(item.key)}><small>{String(item.id).padStart(2,"0")} · {item.priority}</small><b>{item.label}</b><ChevronRight size={15}/></button>)}</div></section>
+     <div className={styles.flow}>{HARKAT_MODULES.map(item=><Button variant="secondary" key={item.id} onClick={()=>jump(item.key)}><small>{String(item.id).padStart(2,"0")} · {item.priority}</small><b>{item.label}</b><ChevronRight size={15}/></Button>)}</div></section>
     <div className={styles.two}><section className={styles.panel}><Heading over="CARTERA DE CLIENTE" title={SHOWCASE_COMPANY.name} detail="Un solo cliente de ejemplo con tres solicitudes y diferentes etapas comerciales."/>
       <div className={styles.caseList}>{SHOWCASE_CASES.map(x=><button key={x.id} type="button" className={caseId===x.id?styles.caseOn:styles.caseOff} onClick={()=>changeCase(x.id)}><span><strong>{x.position}</strong><small>{x.status} · {x.openings} plaza(s)</small></span><ChevronRight size={17}/></button>)}</div>
       <div className={styles.callout}>Servicio privado de Garciloga. No existe registro público ni bolsa de empleo.</div></section>
      <section className={styles.panel}><Heading over="EXPEDIENTE SELECCIONADO" title={current.position}/><div className={styles.info}>
       <span>Presupuesto salarial<strong>{current.salary}</strong></span><span>Fecha objetivo<strong>{current.deadline}</strong></span><span>Modalidad<strong>{current.modality}</strong></span><span>Responsable<strong>{current.hiringManager}</strong></span></div>
       <p><b>Éxito esperado:</b> {current.success}</p><div className={styles.callout}><Clock3 size={16}/> {current.alerts[0]}</div></section></div>
-    <section className={styles.panel}><Heading over="HISTORIAL DE LA BÚSQUEDA" title="Cada decisión afecta otras etapas"/><div className={styles.timeline}>{current.timeline.map((x,i)=><button type="button" key={i} onClick={()=>jump(x.kind)}><span className={styles.date}>{x.date}</span><span className={styles.lineDot}/><span><strong>{x.title}</strong><small>{x.detail}</small></span></button>)}</div>
+    <section className={styles.panel}><Heading over="HISTORIAL DE LA BÚSQUEDA" title="Cada decisión afecta otras etapas"/><div className={styles.timeline}>{current.timeline.map((x,i)=><Button variant="secondary" key={i} onClick={()=>jump(x.kind)}><span className={styles.date}>{x.date}</span><span className={styles.lineDot}/><span><strong>{x.title}</strong><small>{x.detail}</small></span></Button>)}</div>
      {choice&&<div role="status" className={styles.callout}><b>Decisión del escenario:</b> {effects[choice]}</div>}</section>
     <div className={styles.two}><section className={styles.panel}><Heading over="PERFILES" title={candidates.length+" perfiles asociados"}/>
-      <div className={styles.people}>{candidates.map(x=><button type="button" key={x.id} onClick={()=>{setCandidateId(x.id);jump("score");}}><span className={styles.avatar}>{x.avatar}</span><span><strong>{x.name}</strong><small>{x.stage} · {x.experience}</small></span><ArrowRight size={15}/></button>)}</div></section>
+      <div className={styles.people}>{candidates.map(x=><Button variant="secondary" key={x.id} onClick={()=>{setCandidateId(x.id);jump("score");}}><span className={styles.avatar}>{x.avatar}</span><span><strong>{x.name}</strong><small>{x.stage} · {x.experience}</small></span><ArrowRight size={15}/></Button>)}</div></section>
       <section className={styles.panel}><Heading over="FINANZAS DEL ESCENARIO" title="Costos, tiempo y margen"/><div className={styles.ledger}>
        <span>Honorarios <b>{money(current.fee)}</b></span><span>Ingresos pagados ficticios <b>{money(current.paid)}</b></span><span>Costos capturados <b>{money(costs)}</b></span><span>Horas de trabajo <b>{current.hours} h</b></span>
        <span className={styles.total}>Margen ilustrativo <b>{current.paid?money(current.paid-costs):"No calculable"}</b></span></div></section></div>
@@ -121,7 +122,7 @@ export default function HarkatOwnerShowcase(){
    {tab==="match"&&<section className={styles.panel}><Heading over="04 · MAPA DE COMPATIBILIDAD" title="Mapa de calor por capacidad" detail="Indicadores exclusivamente ilustrativos de habilidades declaradas. No equivalen a empleabilidad ni generan un ranking."/>
     <div className={styles.legend}><span><i className={styles.legendHigh}/> Fuerte: 87+</span><span><i className={styles.legendMid}/> Media: 78–86</span><span><i className={styles.legendLow}/> Por investigar</span></div>
     <div className={styles.scroll}><table className={styles.heatTable}><thead><tr><th>Perfil ficticio</th>{SHOWCASE_SKILLS.map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>
-    {candidates.map(x=><tr key={x.id}><th><button type="button" onClick={()=>setCandidateId(x.id)}>{x.name}</button></th>{x.skills.map((v,i)=><td key={i}><span className={heatClass(v)} title={x.name+" · "+SHOWCASE_SKILLS[i]+" · "+v+" (hipotético)"}>{v}</span></td>)}</tr>)}</tbody></table></div>
+    {candidates.map(x=><tr key={x.id}><th><Button variant="secondary" onClick={()=>setCandidateId(x.id)}>{x.name}</Button></th>{x.skills.map((v,i)=><td key={i}><span className={heatClass(v)} title={x.name+" · "+SHOWCASE_SKILLS[i]+" · "+v+" (hipotético)"}>{v}</span></td>)}</tr>)}</tbody></table></div>
     <div className={styles.two}><div><h4>Requisitos del encargo</h4><ul className={styles.checks}>{current.must.map(x=><li key={x}><Target size={16}/>{x}</li>)}</ul></div>
      <div><h4>Evidencias de {person?.name}</h4><ul className={styles.checks}>{person?.evidence.map(x=><li key={x}><FileText size={16}/>{x}</li>)}</ul></div></div></section>}
 

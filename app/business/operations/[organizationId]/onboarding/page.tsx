@@ -4,6 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {onboardingProgress} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,MemberSelect,Empty,Pill,base,s,fmtDate} from '../ui';
 import {createOnboardingTemplate,startOnboarding} from '../actions';
+import { Button, DatePicker, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function OnboardingPage({params,searchParams}:Props){
@@ -31,19 +32,19 @@ export default async function OnboardingPage({params,searchParams}:Props){
      {tpl.data?.filter(x=>x.active).length?<form className={s.form} action={startOnboarding}><Hidden org={org} back={back}/>
       <MemberSelect name="employee_id" members={members} label="Colaborador" optional={false} t={t}/>
       <label>Plantilla por puesto<select name="template_id" required>{tpl.data.filter(x=>x.active).map(x=><option key={x.id} value={x.id}>{x.name}{x.position_key?' · '+x.position_key:''}</option>)}</select></label>
-      <label>Fecha de inicio<input type="date" name="start" required/></label>
+      <DatePicker label="Fecha de inicio" name="start" mark="required" />
       <MemberSelect name="hr_owner_id" members={members} label="Responsable de RH" t={t}/>
       <MemberSelect name="it_owner_id" members={members} label="Responsable de TI" t={t}/>
       <MemberSelect name="manager_id" members={members} label="Líder directo" value={c.ctx.actorId} t={t}/>
-      <button className={s.btn}>Iniciar</button></form>:<Empty t={t} text="Crea primero una plantilla por puesto."/>}
+      <Button type="submit">Iniciar</Button></form>:<Empty t={t} text="Crea primero una plantilla por puesto."/>}
     </Card>
     <Card title="Plantilla por puesto" id="tpl">
      <form className={s.form} action={createOnboardingTemplate}><Hidden org={org} back={back}/>
-      <label>Nombre<input name="name" required minLength={3} maxLength={120}/></label>
-      <label>Clave de puesto<input name="position_key" list="positions" pattern="[a-z0-9_-]{2,64}"/></label><datalist id="positions">{positions.map(p=><option key={p} value={p}/>)}</datalist>
+      <TextField label="Nombre" name="name" maxLength={120} minLength={3} isRequired />
+      <TextField label="Clave de puesto" name="position_key" /><datalist id="positions">{positions.map(p=><option key={p} value={p}/>)}</datalist>
       <label>Tareas (una por línea: <code>Título | fase(day1,d30,d60,d90) | área(hr,it,manager,employee) | tipo(task,tool,document) | evidencia(sí)</code>)
        <textarea name="tasks" required placeholder={'Contrato firmado | day1 | hr | document | sí\nCuenta de correo y VPN | day1 | it | tool\nDocumento de bienvenida | day1 | hr | document\nPrimera revisión 30 días | d30 | manager\nObjetivos 60 días | d60 | manager\nRevisión 90 días | d90 | manager'}/></label>
-      <button className={s.btn}>{t('common.save')}</button></form>
+      <Button type="submit">{t('common.save')}</Button></form>
      {tpl.data&&tpl.data.length>0&&<ul className={s.list} style={{marginTop:10}}>{tpl.data.map(x=><li key={x.id} className={s.muted}>{x.name} · {(x.tasks as unknown[]).length} tareas</li>)}</ul>}
     </Card>
    </div>}

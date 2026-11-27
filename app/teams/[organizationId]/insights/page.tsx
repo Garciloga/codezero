@@ -4,6 +4,7 @@ import {loadMonthlyReport} from '../../../../lib/monthly-report-server';
 import {monthlyBounds} from '../../../../lib/monthly-team-report';
 import {teamImpactSummary,teamRecommendations} from '../../../../lib/skills-intelligence/recommendations';
 import LocalizedContent from '../../../components/localization/server';
+import { Button } from "../../../ui";
 
 export const dynamic = 'force-dynamic';
 export const metadata = {title:'Acciones de desarrollo del equipo · Garciloga',robots:{index:false,follow:false}};
@@ -37,7 +38,7 @@ export default async function TeamInsights({params,searchParams}:{
         <option value="">Todos los equipos visibles</option>
         {teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}
       </select></label>
-      <button className="btn" type="submit">Actualizar análisis</button>
+      <Button type="submit">Actualizar análisis</Button>
     </form>
     <section aria-labelledby="impacto-equipo">
       <h2 id="impacto-equipo">Indicadores con procedencia</h2>

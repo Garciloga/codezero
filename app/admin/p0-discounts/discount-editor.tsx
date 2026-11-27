@@ -2,6 +2,7 @@
 import LocalizedContent from '../../components/localization/client';
 import {useLanguage} from '../../components/localization/provider';
 import {useCallback,useEffect,useRef,useState} from 'react';
+import { Button, DatePicker, Select, TextField } from "../../ui";
 
 type Grant={billing_interval?:'month'|'year';purpose?:'first_purchase'|'add_seats'|'plan_upgrade';id:string;scope:'user'|'team';target_user_id:string|null;organization_id:string|null;plan_name:'starter'|'pro';percent_off:number;active:boolean;starts_at:string;expires_at:string|null;redemptions:number;max_redemptions:number|null};
 const percentOptions=Array.from({length:16},(_,i)=>(i+1)*5);
@@ -79,22 +80,22 @@ export default function DiscountEditor({mode,canCreate,liveCheckoutEnabled}:{mod
    {mode==='live'&&<p className="muted">Tú autorizas cada descuento. Stripe aplica el cupón solo a la primera factura del periodo elegido; las renovaciones posteriores se cobran al precio normal. Crear la autorización no genera un cargo.</p>}
    <form onSubmit={send} style={{display:'grid',gap:14}}>
     <div className="grid grid2">
-     {mode==='live'&&<label>Periodo del descuento<select value={billingInterval} onChange={e=>{
-      const period=e.target.value as 'month'|'year';setBillingInterval(period);
+     {mode==='live'&&<Select label="Periodo del descuento" value={billingInterval} onChange={e=>{
+      const period=e as 'month'|'year';setBillingInterval(period);
       if(period==='year'){setScope('user');setPurpose('first_purchase');setMax('1');}
       requestId.current=null;
-     }}><option value="month">Mensual · primera factura</option><option value="year">Anual · primera factura, una cuenta</option></select></label>}
+     }} options={[{ id: "month", label: "Mensual · primera factura" }, { id: "year", label: "Anual · primera factura, una cuenta" }]} />}
      <label>Uso autorizado<select value={purpose} onChange={e=>{const value=e.target.value as typeof purpose;setPurpose(value);if(value==='plan_upgrade')setPlan('pro');requestId.current=null}}><option value="first_purchase">Contratación inicial</option><option disabled={billingInterval==='year'} value="add_seats">Agregar empleados</option><option disabled={billingInterval==='year'} value="plan_upgrade">Cambio a plan superior</option></select></label>
-     <label>Alcance<select value={scope} disabled={billingInterval==='year'} onChange={e=>{setScope(e.target.value as 'user'|'team');requestId.current=null}}><option value="user">Usuario individual</option><option value="team">Empresa / equipo</option></select></label>
+     <Select label="Alcance" value={scope} onChange={e=>{setScope(e as 'user'|'team');requestId.current=null}} isDisabled={billingInterval==='year'} options={[{ id: "user", label: "Usuario individual" }, { id: "team", label: "Empresa / equipo" }]} />
      <label>Plan<select value={plan} onChange={e=>{setPlan(e.target.value as 'starter'|'pro');requestId.current=null}}><option value="starter" disabled={purpose==='plan_upgrade'}>Starter</option><option value="pro">Pro</option></select></label>
      <label>Descuento<select value={percent} onChange={e=>{setPercent(Number(e.target.value));requestId.current=null}}>{percentOptions.map(p=><option key={p} value={p}>{p}%</option>)}</select></label>
      <label>{billingInterval==='year'?'Correo de la cuenta o UUID del usuario':scope==='user'?'ID UUID del usuario':'ID UUID de la organización'}<input required value={target} onChange={e=>{setTarget(e.target.value);requestId.current=null}} placeholder={billingInterval==='year'?'cliente@empresa.com':'UUID verificado'}/></label>
-     {mode==='test'&&<label>ID de cupón Stripe Test (una factura)<input required value={coupon} onChange={e=>{setCoupon(e.target.value);requestId.current=null}} /></label>}
-     <label>Inicio de vigencia<input required type="datetime-local" value={start} onChange={e=>{setStart(e.target.value);requestId.current=null}} /></label>
-     <label>Final de vigencia (opcional)<input type="datetime-local" value={end} onChange={e=>{setEnd(e.target.value);requestId.current=null}} /></label>
-     <label>Límite de redenciones (vacío = sin límite)<input type="number" min="1" max="10000" value={billingInterval==='year'?'1':max} disabled={billingInterval==='year'} onChange={e=>{setMax(e.target.value);requestId.current=null}} /></label>
+     {mode==='test'&&<TextField label="ID de cupón Stripe Test (una factura)" value={coupon} onChange={e=>{setCoupon(e);requestId.current=null}} isRequired />}
+     <DatePicker label="Inicio de vigencia" valueText={start} onTextChange={e=>{setStart(e);requestId.current=null}} mark="required" withTime />
+     <DatePicker label="Final de vigencia (opcional)" valueText={end} onTextChange={e=>{setEnd(e);requestId.current=null}} withTime />
+     <TextField label="Límite de redenciones (vacío = sin límite)" value={billingInterval==='year'?'1':max} onChange={e=>{setMax(e);requestId.current=null}} isDisabled={billingInterval==='year'} inputMode="numeric" />
     </div>
-    <button className="btn" disabled={!canCreate||state!=='ready'}>{state==='saving'?'Guardando…':mode==='test'?'Crear autorización de prueba':'Autorizar descuento'}</button>
+    <Button type="submit" disabled={!canCreate||state!=='ready'}>{state==='saving'?'Guardando…':mode==='test'?'Crear autorización de prueba':'Autorizar descuento'}</Button>
     {billingInterval==='year'&&<p className="muted">Solo la cuenta seleccionada recibirá este descuento en su primer pago anual. No afectará pagos mensuales, otras cuentas ni renovaciones anuales.</p>}
    </form>
   </section>
@@ -105,7 +106,7 @@ export default function DiscountEditor({mode,canCreate,liveCheckoutEnabled}:{mod
      <b>{g.percent_off}% · {g.plan_name.toUpperCase()} · {g.purpose==='add_seats'?'Ampliación de empleados':g.purpose==='plan_upgrade'?'Upgrade':'Primera contratación'} · {g.billing_interval==='year'?'Anual':'Mensual'} · {g.scope==='user'?'Individual':'Equipo'}</b>
      <p className="muted">Destinatario: <code>{g.target_user_id??g.organization_id}</code></p>
      <p className="muted">Válido: {timestamp(g.starts_at)} a {g.expires_at?timestamp(g.expires_at):'sin vencimiento'} · Redenciones: {g.redemptions}/{g.max_redemptions??'sin límite'}</p>
-     <p>{g.active?(mode==='test'?'Activo en pruebas':liveCheckoutEnabled?'Autorizado':'Autorizado · sin aplicación automática'):'Revocado'} {g.active&&<button type="button" className="btn secondary" disabled={!canCreate||state!=='ready'} onClick={()=>void revoke(g.id)}>Revocar</button>}</p>
+     <p>{g.active?(mode==='test'?'Activo en pruebas':liveCheckoutEnabled?'Autorizado':'Autorizado · sin aplicación automática'):'Revocado'} {g.active&&<Button variant="secondary" disabled={!canCreate||state!=='ready'} onClick={()=>void revoke(g.id)}>Revocar</Button>}</p>
     </article>)}
    </div>}
   </section>
