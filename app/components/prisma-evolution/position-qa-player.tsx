@@ -6,7 +6,7 @@ import PositionComplementaryPanel from './position-complementary';
 import type {PositionChronology} from '../../../lib/prisma-evolution/position-content/chronology.ts';
 import type {ComplementaryPersonalChronology} from '../../../lib/prisma-evolution/position-content/complementary-history.ts';
 import styles from './season-player.module.css';
-import { Button, Checkbox, Select, TextArea } from "../../ui";
+import { Button, Checkbox, Select, Slider, TextArea } from "../../ui";
 
 type Position = {key:string;label:string};
 type Choice = {id:string;label:string};
@@ -141,9 +141,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
             aria-pressed={selected===option.id} onClick={()=>setSelected(option.id)}>{option.label}</button>)}
         </div>
         <TextArea label="Justifica tu decisión (mínimo 10 caracteres)" className={styles.field} maxLength={4000} value={reason} onChange={e=>setReason(e)} rows={3} />
-        <label className={styles.field}>Confianza: {confidence} %
-          <input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/>
-        </label>
+        <Slider className={styles.field} label="Confianza" value={confidence} onChange={setConfidence} formatValue={v=>`${v} %`} />
         <button type="button" className={styles.primary} disabled={busy||!selected||reason.trim().length<10} onClick={decide}>
           {busy?'Registrando…':'Confirmar decisión'}
         </button>

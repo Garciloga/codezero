@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
-import { Button, TextArea } from "../../../../ui";
+import { Button, Slider, TextArea } from "../../../../ui";
 type RubricCriterion={id:string;title:string;question:string;observable:string;anchors:string[];weight:number};
 type Rubric={title:string;version:string;criteria:RubricCriterion[]};
 type DecisionView={finished:boolean;stage:number;total:number;title?:string;node:string;choices:{id:string;label:string}[];consequence?:{triggered:number}|null};
@@ -88,7 +88,7 @@ export default function CaseNativeStudio({requestId,sessionId,kind}:{requestId:s
      <span>{c.label}</span>
     </label>)}
     <TextArea label="Justifica tu decisión" maxLength={300} minLength={3} value={reason} onChange={e=>setReason(e)} isRequired rows={3} />
-    <label>Confianza en la decisión: {confidence}%<input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/></label>
+    <Slider label="Confianza en la decisión" value={confidence} onChange={setConfidence} formatValue={v=>`${v} %`} />
     {data.view.consequence&&<p><small>La decisión anterior afectó la evolución del caso. Consecuencias posteriores activadas: {data.view.consequence.triggered}.</small></p>}
     <Button type="submit" disabled={busy||!choice||reason.trim().length<3}>Registrar decisión y continuar</Button>
    </form>}

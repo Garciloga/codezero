@@ -2,7 +2,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import s from "../asistencia.module.css";
-import { Button, Checkbox } from "../../ui";
+import { Button, Checkbox, Slider } from "../../ui";
 type Branch={id:string;name:string;hasFence:boolean};
 type Policy={branch_id:string;enabled:boolean;radius_meters:number;alerts_enabled:boolean};
 type Config={enabled:boolean;radius:number;alerts:boolean};
@@ -45,10 +45,7 @@ export function PresenceShieldSettings({organizationId,branches,initial}:{
      <legend className={s.name}>{b.name}</legend>
      <Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clock In</Checkbox>
      <div style={{marginTop:12}}>
-      <label htmlFor={`presence-radius-${b.id}`} className={s.muted}>Radio permitido: <strong>{cfg.radius} metros</strong></label>
-      <input id={`presence-radius-${b.id}`} type="range" min="25" max="300" step="25"
-       value={cfg.radius} onChange={e=>change(b.id,{radius:Number(e.target.value)})}
-       style={{width:"100%",accentColor:"var(--accent, #278f76)"}}/>
+      <Slider id={`presence-radius-${b.id}`} label="Radio permitido" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />
       <div className={s.row} style={{justifyContent:"space-between"}}><span className={s.muted}>25 m</span><span className={s.muted}>300 m</span></div>
      </div>
      <Checkbox isSelected={cfg.alerts} onChange={e=>change(b.id,{alerts:e})}>Avisar a RH de marcaciones sin presencia validada</Checkbox>

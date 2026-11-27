@@ -325,3 +325,15 @@ html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
 
 /* FileDrop form mode: the real file field stays in the form (for posting and native required) but out of sight. */
 .gui-file-field:not(#\#) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0; pointer-events: none; }
+
+/* Slider (fase 3): value always visible, 44 px touch area, brand fill. */
+.gui-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.gui-slider-value { font: 600 15px/1.2 var(--gui-font); color: inherit; font-variant-numeric: tabular-nums; }
+.gui-slider-track { position: relative; height: var(--gui-touch); width: 100%; cursor: pointer; }
+.gui-slider-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; transform: translateY(-50%); border-radius: 999px; background: var(--gui-line); }
+.gui-slider-fill { position: absolute; left: 0; top: 50%; height: 6px; transform: translateY(-50%); border-radius: 999px; background: var(--gui-primary); pointer-events: none; }
+.gui-slider-thumb { position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 50%; background: var(--gui-surface); border: 2px solid var(--gui-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+.gui-slider-thumb[data-dragging] { border-width: 3px; }
+.gui-slider-thumb[data-focus-visible] { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+.gui-slider[data-disabled] { opacity: .5; }
+.gui-slider[data-disabled] .gui-slider-track { cursor: not-allowed; }
