@@ -2,6 +2,46 @@
   "description": "Preguntas con el vocabulario de personas usuarias y la guía de lib/usage-guides que debe responderlas. Las consulta tests/nara-usage-guides-questions.test.mjs (corre en npm test / CI). Agrega aquí cada pregunta real que Nara no pudo responder, junto con la guía que la cubre. \"mustAbstain\" son preguntas fuera de alcance o privadas que Nara debe seguir sin responder.",
   "cases": [
     {
+      "question": "¿Qué pasa con mis marcas sin conexión si terminó mi acceso a la empresa?",
+      "guide": "modo-sin-conexion"
+    },
+    {
+      "question": "¿Cómo envío a Recursos Humanos las marcas que no se sincronizaron?",
+      "guide": "modo-sin-conexion"
+    },
+    {
+      "question": "¿Dónde reviso las marcas sin conexión de una persona dada de baja?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo doy de baja a varias personas a la vez?",
+      "guide": "bajas-masivas-de-licencias"
+    },
+    {
+      "question": "¿Dónde veo el historial y descargo el resultado de una baja masiva?",
+      "guide": "bajas-masivas-de-licencias"
+    },
+    {
+      "question": "¿Cómo importo bajas de empleados por Excel o CSV?",
+      "guide": "bajas-masivas-de-licencias"
+    },
+    {
+      "question": "¿Qué pasa si falla una fila al confirmar bajas masivas?",
+      "guide": "bajas-masivas-de-licencias"
+    },
+    {
+      "question": "¿Cómo importo 5000 invitaciones por Excel o CSV?",
+      "guide": "importar-invitaciones-masivas"
+    },
+    {
+      "question": "¿Qué hago si se interrumpe la importación por lotes?",
+      "guide": "importar-invitaciones-masivas"
+    },
+    {
+      "question": "¿Cómo encuentro a una persona cuando hay muchas licencias?",
+      "guide": "invitar-personas"
+    },
+    {
       "question": "¿Cómo veo para qué sirve un módulo de un plan empresarial en Garciloga?",
       "guide": "facturacion-y-planes"
     },
@@ -60,6 +100,14 @@
     {
       "question": "¿Cómo checo mi entrada en el trabajo?",
       "guide": "registrar-asistencia"
+    },
+    {
+      "question": "¿Cómo exporto mi historial de asistencia a Excel o PDF?",
+      "guide": "registrar-asistencia"
+    },
+    {
+      "question": "¿Dónde reviso el estado de firma de mi hoja de horas en PDF?",
+      "guide": "firmar-horas-periodo"
     },
     {
       "question": "¿Cómo registro mi salida?",
@@ -355,6 +403,70 @@
       "guide": "aprobar-ausencias-del-equipo"
     },
     {
+      "question": "¿Cómo solicito y recupero un reporte de asistencia en cola?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo reintento un reporte de asistencia en cola que falló?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Dónde veo la hora original y la recepción de la entrada en el reporte de asistencia?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo filtro las tarjetas con incidencias pendientes?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo filtro el reporte de asistencia por empleado o rotación?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo filtro el reporte de asistencia por equipo o supervisor?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo filtro el reporte de asistencia por sucursal verificada de entrada?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Dónde veo la sucursal verificada de entrada en el reporte de tarjetas de asistencia?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo filtro el reporte de tarjetas de asistencia por sucursal?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo consulto la vista previa del reporte de tarjetas de asistencia?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo descargo el reporte de tarjetas de asistencia de mi empresa?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Cómo filtro los totales del resumen de asistencia?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Dónde veo los retardos y ausencias de hoy en el resumen de asistencia?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Dónde veo las entradas verificadas por sucursal?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Dónde veo la cobertura de turnos de hoy?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
+      "question": "¿Dónde veo el resumen de asistencia de la empresa?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Dónde veo la asistencia de mi equipo?",
       "guide": "asistencia-del-equipo"
     },
@@ -511,15 +623,7 @@
       "guide": "garciloga-talent-empresas"
     },
     {
-      "question": "¿Cómo le pregunto algo a Nara?",
-      "guide": "preguntarle-a-nara"
-    },
-    {
       "question": "¿Nara puede ver los datos de mi empresa?",
-      "guide": "preguntarle-a-nara"
-    },
-    {
-      "question": "¿Cómo califico una respuesta de Nara?",
       "guide": "preguntarle-a-nara"
     },
     {

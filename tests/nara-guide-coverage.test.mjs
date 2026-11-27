@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,statSync} from 'node:fs';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {usageGuides} from '../lib/public-usage-guides.ts';
 
 /**
  * AGENTS.md rule: no new screen ships without its guide in lib/usage-guides.
  * Every first-level route under app/ must be classified in docs/nara/usage-guide-routes.json.
  */
-const root=new URL('..',import.meta.url).pathname;
+const root=fileURLToPath(new URL('..',import.meta.url));
 const manifest=JSON.parse(readFileSync(join(root,'docs/nara/usage-guide-routes.json'),'utf8'));
 const slugs=new Set(usageGuides.map(g=>g.slug));
 const IGNORED=new Set(['api','components','design-system','(public)']);

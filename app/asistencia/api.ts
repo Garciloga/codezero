@@ -1,6 +1,7 @@
 "use client";
 /** Llamadas a /api/v1 de Time Tracking desde el navegador (mismo origen: la sesión viaja en cookies). */
 const MESSAGES: Record<string, string> = {
+  PUNCH_ACCOUNT_CHANGED: "Cambió la cuenta activa. Vuelve a la cuenta que registró estas marcas.",
   RATE_LIMITED: "Demasiados intentos. Espera unos minutos.", MODULE_NOT_AVAILABLE: "Tu empresa no tiene activo el control de asistencia.",
   NOT_AN_EMPLOYEE: "No tienes ficha de empleado.", FORBIDDEN: "No tienes permiso para esta acción.", COMMENT_REQUIRED: "Agrega un comentario de al menos 5 caracteres.",
   MONTHLY_CORRECTION_LIMIT: "Llegaste al límite mensual de correcciones.", SESSION_REQUIRED: "Elige la jornada que quieres corregir.",

@@ -39,3 +39,32 @@ test('webhook route rejects unsigned requests before touching the database',asyn
  const ts=String(Math.floor(Date.now()/1000));let called=null;
  const ok=loadTs('app/api/webhooks/resend/route.ts',{'../../../../lib/admin':{createAdminSupabase:()=>({rpc:async(n,a)=>{called=[n,a];return {data:'delivered',error:null}}})},'../../../../lib/operation-observability':{observeOperation:(_n,fn)=>fn}});
  const good=await ok.POST(new Request('https://x.example/api/webhooks/resend',{method:'POST',body,headers:{'svix-id':'msg_9','svix-timestamp':ts,'svix-signature':sign('msg_9',ts,body)}}));assert.equal(good.status,200);assert.equal(called[0],'notify_delivery_event');assert.equal(called[1].p_event_id,'msg_9');});
+
+test('attendance runner claims one job and commits through lease-checked SQL', async t=>{
+ const previous=process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER;
+ t.after(()=>{
+  if(previous===undefined)delete process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER;
+  else process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER=previous;
+ });
+ process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER='1';
+ const calls=[];
+ const job={id:'report',kind:'attendance.report',lease:'lease',payload:{}};
+ const admin={async rpc(name,args){
+  calls.push([name,args]);
+  if(name==='ops_tick_schedules')return {data:0};
+  if(name==='tt_expire_report_jobs')return {data:2};
+  if(name==='ops_claim')return {data:args.p_kinds.includes('attendance.report')?[job]:[]};
+  assert.equal(name,'tt_finish_report_job');
+  return {data:'lease_lost'};
+ }};
+ const mod=loadTs('lib/ops-server.ts',{
+  './time-tracking/attendance-report-job.mjs':{runAttendanceReportJob:async()=>({ok:true,result:{manifestSha256:'synthetic'}})},
+ });
+ const result=await mod.runOps(admin,{now:()=>0});
+ assert.equal(calls[2][0],'tt_expire_report_jobs');
+ assert.equal(result.expiredAttendanceReports,2);
+ assert.deepEqual(calls[3],['ops_claim',{p_kinds:['attendance.report'],p_limit:1}]);
+ assert.equal(calls[4][1].p_lease,'lease');
+ assert.deepEqual(calls[4][1].p_result,{manifestSha256:'synthetic'});
+ assert.deepEqual(result.jobs,[{id:'report',kind:'attendance.report',state:'lease_lost'}]);
+});

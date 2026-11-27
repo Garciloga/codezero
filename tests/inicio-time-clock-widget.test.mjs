@@ -20,7 +20,7 @@ test('Paid widget reuses existing authorized status, anti-fraud punch and offlin
  assert.match(entry,/rpc\('has_module_access'/);
  assert.match(entry,/rpc\('tt_my_context'/);
  assert.match(entry,/\?\.employee_id/);
- assert.match(entry,/<Checada organizationId=\{organizationId\} compact/);
+ assert.match(entry,/<Checada organizationId=\{organizationId\} employeeId=\{employeeId\} compact/);
  assert.match(entry,/showTeam=\{\['owner','admin','manager','supervisor'\]/);
  assert.match(paid,/\/api\/v1\/employees\/me\/shift-status\?organizationId=/);
  assert.match(paid,/\/api\/v1\/punches/);
@@ -28,7 +28,8 @@ test('Paid widget reuses existing authorized status, anti-fraud punch and offlin
  assert.match(paid,/if \(compact\) return/);
  for(const action of ['CLOCK_IN','BREAK_START','BREAK_END','CLOCK_OUT'])assert.ok(paid.includes('punch("'+action+'"'));
  assert.match(paid,/attestation: \{ \.\.\.ans/);
- assert.match(paid,/queueKey = `tt-queue:/);
+ assert.match(paid,/legacyQueueKey = `tt-queue:\$\{organizationId\}/);
+ assert.match(paid,/queueKey = `\$\{legacyQueueKey\}:\$\{employeeId\}/);
 });
 test('Free widget only loads active memberships and never bypasses the Free service-only RPC',()=>{
  assert.match(entry,/free_organization_memberships/);

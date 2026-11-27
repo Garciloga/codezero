@@ -27,7 +27,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: {"/api/admin/crm/comunicaciones/template": ["./assets/harkat-commercial/**/*"]},
+  serverExternalPackages: ["pdfkit", "fontkit"],
+  outputFileTracingIncludes: {
+    "/api/admin/crm/comunicaciones/template": ["./assets/harkat-commercial/**/*"],
+    "/api/v1/timecards/history/export": ["./assets/attendance-fonts/**/*"],
+    "/api/cron/ops": ["./assets/attendance-fonts/**/*"],
+  },
   // The installed TypeScript 5 compiler supports Next's programmatic checker.
   // Keep build-time checking enabled without depending on captured tsc stdout.
   experimental: { useTypeScriptCli: false, ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { cpus: 2 } : {}) },

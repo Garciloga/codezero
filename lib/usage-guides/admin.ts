@@ -16,9 +16,12 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo asigno una política a mis empleados?',a:'Los derechos y saldos solo se aplican al asignarla y contabilizarlos. Hazlo desde «Administración de Time Off»; la asignación queda registrada en auditoría.'},
    {q:'¿Qué reglas puedo configurar en una política?',a:'Configura medios días, permisos por horas y calendario directamente. Abre «Derechos y acumulación», «Ciclos y prorrateos», «Transferencia y vencimientos», «Solicitudes y comprobantes» o «Aprobaciones y equipo» solo si necesitas cambiar esas reglas.'},
    {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'},
-   {q:'¿Puedo agregar varias ausencias y configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración marca varias casillas en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas»: cada tipo se crea como una política independiente y asignable. Para definir un saldo, entra en «Personalizar sus reglas», abre «Derechos y acumulación» y elige cómo se acumula; «Sin saldo acumulable / sin límite anual» no devenga automáticamente días. Asigna los derechos que correspondan desde administración.'}
+   {q:'¿Puedo agregar varias ausencias y configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración marca varias casillas en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas»: cada tipo se crea como una política independiente y asignable. Para definir un saldo, entra en «Personalizar sus reglas», abre «Derechos y acumulación» y elige cómo se acumula; «Sin saldo acumulable / sin límite anual» no devenga automáticamente días. Asigna los derechos que correspondan desde administración.'},
+   {q:'¿Puedo configurar permisos con o sin saldo?',a:'En Time Off › Configuración abre «Personalizar sus reglas» y después «Derechos y acumulación». En «Cómo se acumula el beneficio» elige la modalidad de saldo o «Sin saldo acumulable / sin límite anual». Pulsa «Guardar y agregar a políticas». Crear la política no concede saldos.'}
   ],
   sections:[
+   {heading:'¿Cómo agrego varios tipos de ausencia directamente a las políticas de mi empresa?',paragraphs:['Abre Time Off › Configuración. En «Tipos de ausencia disponibles» marca las casillas y pulsa «Agregar seleccionadas a políticas». Cada tipo queda como una política independiente y asignable.']},
+
    {heading:'Pasos',steps:['Abre Time Off › Configuración y selecciona los tipos de ausencia que tu organización necesita.','Pulsa «Agregar seleccionadas a políticas» o personaliza uno mediante «Personalizar sus reglas».','Guarda y asigna cada política a las personas que correspondan; guardar no concede saldos.']},
    {heading:'Importante',paragraphs:['Los saldos, aprobadores y plazos dependen de la política que configures. Garciloga no define esos valores por tu empresa.']}
   ]},
@@ -83,11 +86,37 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Quién puede invitar personas?',a:'Solo el responsable de la compañía y los administradores.'},
    {q:'¿Cómo recibe la invitación la persona?',a:'Recibe un correo si el proveedor lo acepta; si no está confirmado, comparte el enlace. La persona debe iniciar sesión con el correo invitado y pulsar «Aceptar invitación».'},
    {q:'¿Cuántas personas puedo invitar?',a:'Depende del plan y de los usuarios contratados. La organización gratuita admite hasta 5 empleados; para más, contrata usuarios.'},
-   {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'}
+   {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'},
+   {q:'¿Cómo encuentro a una persona cuando hay muchas licencias?',a:'En «Licencias y bajas» consulta «Personas disponibles para gestionar» y usa «Anterior» o «Siguiente» para recorrer páginas de 50 personas. «Invitaciones que reservan asiento» tiene sus propias páginas de 50 invitaciones vigentes.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre tu organización › «Invitar personas».','Escribe correo, puesto y rol de acceso.','Pulsa «Preparar invitación» y comparte el enlace si el correo no está confirmado.']}
   ]},
+ {slug:'importar-invitaciones-masivas',audience:'administrador',title:'Cómo cargar una plantilla de invitaciones masivas',
+  summary:'Revisa un archivo de hasta 5000 personas y guarda las filas válidas como pendientes para aprobar su envío después.',
+  keywords:['alta masiva','importar invitaciones','plantilla de personal','lotes','errores por fila'],
+  faqs:[
+   {q:'¿Cómo preparo un archivo de alta masiva?',a:'En tu organización abre «Alta masiva por Excel» y pulsa «Descargar plantilla». Llena la columna «correo» y, si aplica, nombre, rol, puesto, equipo y correo del jefe directo. Selecciona un archivo .xlsx o .csv.'},
+   {q:'¿Cómo reviso el archivo antes de guardarlo?',a:'Pulsa «Revisar archivo». La pantalla muestra cuántas personas se pueden invitar, los asientos disponibles, errores por fila y las primeras 50 filas válidas. «Descargar errores en Excel» entrega el reporte completo de errores y duplicados.'},
+   {q:'¿Cuántas personas puedo importar en un archivo?',a:'El archivo puede contener hasta 5000 personas y 6 MB. «Guardar filas válidas como pendientes» procesa lotes de hasta 500; la barra muestra cuántos lotes se guardaron.'},
+   {q:'¿Qué hago si se interrumpe la importación?',a:'Con el mismo archivo aún seleccionado, vuelve a pulsar «Guardar filas válidas como pendientes». Los lotes ya confirmados se reconocen por su solicitud y no se duplican. Si el archivo o los registros cambiaron, usa «Revisar archivo» otra vez.'},
+   {q:'¿Guardar las filas pendientes envía correos o reserva licencias?',a:'No. Guardar deja filas pendientes sin enviar correos ni reservar asientos. En «Invitaciones pendientes» selecciona las personas y confirma el envío; allí se comprueban los cupos.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Descarga la plantilla y completa el archivo.','Pulsa «Revisar archivo» y descarga los errores si aparecen.','Pulsa «Guardar filas válidas como pendientes» y observa el progreso por lotes.','Abre «Invitaciones pendientes» para aprobar el envío con comprobación de cupos.']}]
+ },
+ {slug:'bajas-masivas-de-licencias',audience:'administrador',title:'Cómo dar de baja a varias personas de una empresa',
+  summary:'Selecciona personas o importa un Excel/CSV, revisa el lote y confirma las bajas en una sola operación.',
+  keywords:['baja masiva','bajas de empleados','importar bajas por Excel','liberar varias licencias','dar de baja varias personas','recibo de bajas'],
+  faqs:[
+   {q:'¿Cómo doy de baja a varias personas a la vez?',a:'En «Licencias y bajas», marca hasta 50 personas de la página visible en «Baja masiva», elige el motivo y pulsa «Revisar bajas». Comprueba los nombres y los cupos; después pulsa «Confirmar bajas masivas».'},
+   {q:'¿Dónde veo el historial y descargo el resultado de una baja masiva?',a:'En «Licencias y bajas» abre «Historial de bajas masivas». Usa «Anterior» o «Siguiente» para recorrer lotes de 50 y «Descargar resultado CSV» para guardar las filas, el motivo, el sucesor y el resultado del lote. Pulsa «Actualizar historial» si acabas de confirmar una baja.'},
+   {q:'¿Cómo importo bajas de empleados por Excel o CSV?',a:'En «Baja masiva» descarga la plantilla CSV o elige un archivo .xlsx o .csv con las columnas correo, motivo y sucesor_correo. Admite hasta 100 personas por lote. Pulsa «Revisar archivo»; si hay errores por fila, pulsa «Descargar errores CSV», corrige el archivo y vuelve a revisarlo antes de confirmar.'},
+   {q:'¿Qué hago si una persona tiene reportes directos?',a:'Elige un responsable en «Sucesor de reportes directos». Si hay reportes que permanecerán activos y no eliges sucesor, la revisión rechaza el lote.'},
+   {q:'¿Se dan de baja algunas personas si falla una fila?',a:'La confirmación aplica todas las bajas en una sola transacción. Si una fila cambió o alguien tiene una jornada de asistencia abierta, el lote se rechaza sin bajas parciales. Recursos Humanos debe revisar y cerrar la jornada antes de volver a confirmar.'},
+   {q:'¿Qué hago si se pierde la conexión al confirmar bajas masivas?',a:'La pantalla intenta consultar el recibo con la misma solicitud. Si aún no puede confirmar el resultado, conserva el identificador mostrado y pide revisar ese recibo antes de repetir la operación.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Marca las personas visibles o selecciona un archivo Excel/CSV.','Pulsa «Revisar bajas» o «Revisar archivo»; verifica nombres, errores y cupos.','Pulsa «Confirmar bajas masivas» y espera el resultado.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede usar esta operación. La baja retira el acceso empresarial y conserva el historial personal.']}]
+ },
  {slug:'roles-y-permisos',audience:'administrador',title:'Cómo funcionan los roles y permisos de la organización',
   summary:'Qué puede ver y hacer cada rol y dónde cambiar puestos y permisos.',
   keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],
@@ -193,6 +222,6 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo envío al siguiente prospecto sin elegir manualmente empresa y contacto?',a:'El propietario revisa la comprobación arriba de Harkat y, si está habilitado, pulsa Enviar al siguiente prospecto. Elige un contacto con correo, permiso e idioma español registrados y envía la plantilla aprobada, siete imágenes y dossier, uno por clic. Omite pausas, bajas y reservas anteriores. El resultado aparece junto al botón. Si falta algún dato, lo explica y no envía. También se conserva la elección manual en la ficha.'},
    {q:'¿Dónde reviso la trazabilidad del cambio de etapa?',a:'El propietario de Garciloga consulta Harkat, su pipeline y las actividades de la cuenta. La actividad indica la etapa anterior, la nueva y la evidencia de envío o respuesta; el Centro de comunicaciones es privado del propietario.'}
   ],
-  sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]}
+  sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]},
 
 ];
