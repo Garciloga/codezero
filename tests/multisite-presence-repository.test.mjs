@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readEmployeePresenceSnapshot} from '../lib/time-tracking/multisite-presence-repository.mjs';
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const args={organizationId:id(1),employeeId:id(2)};
+const employee={organization_id:id(1),id:id(2),active:true};
+const branch={organization_id:id(1),id:id(3),active:true,presence_enabled:true};
+const row={employee,version:1,mode:'REQUIRED',branches:[branch]};
+const db=data=>({rpc:async(name,params)=>{assert.equal(name,'tt_read_employee_presence_policy');assert.deepEqual(params,{p_org:id(1),p_employee:id(2)});return {data,error:null};}});
+test('explicit policy read keeps tenant and branch identities',async()=>{const r=await readEmployeePresenceSnapshot(db(row),args);assert.equal(r.status,'EXPLICIT');assert.deepEqual(r.input.policy.authorized_branch_ids,[id(3)]);});
+test('only successful inherit read allows legacy fallback',async()=>{assert.equal((await readEmployeePresenceSnapshot(db({...row,mode:'INHERIT',version:0,branches:[]}),args)).status,'INHERIT');for(const x of [db(null),{rpc:async()=>({error:{code:'PGRST202'}})},{rpc:async()=>{throw Error('network');}}])assert.equal((await readEmployeePresenceSnapshot(x,args)).status,'BLOCKED');});
+test('foreign employee, inactive employee, foreign branch and duplicates denied',async()=>{for(const data of [{...row,employee:{...employee,organization_id:id(4)}},{...row,employee:{...employee,active:false}},{...row,branches:[{...branch,organization_id:id(4)}]},{...row,branches:[branch,branch]}])assert.equal((await readEmployeePresenceSnapshot(db(data),args)).status,'BLOCKED');});
+test('invalid mode, version and empty required policy denied',async()=>{for(const data of [{...row,mode:'UNKNOWN'},{...row,version:0},{...row,branches:[]},{...row,mode:'INHERIT'}])assert.equal((await readEmployeePresenceSnapshot(db(data),args)).status,'BLOCKED');});
