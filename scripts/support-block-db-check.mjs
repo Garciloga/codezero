@@ -49,6 +49,7 @@ try {
  const org=(await one("select public.provision_company_contract($1,'Fixtures Block A',$2,'block-a-test',7,'starter',now()+interval '1 month') id",[id(1),email(2)])).id;
  const team=(await one("select public.configure_company_team($1,$2,null,'Soporte',null,false,false,false) id",[org,id(2)])).id;
  const stage=(rows,request=id(100),actor=id(2))=>rpc("select public.stage_company_import($1,$2,$3,$4,'equipo.xlsx',$5::jsonb) id",[org,actor,request,'a'.repeat(64),JSON.stringify(rows)]);
+ const usage=async()=>Number((await one('select company_seat_usage($1) n',[org])).n);
  const rows=[{email:email(3),display_name:'Persona tres',role:'learner',team:'Soporte'}];
  await check('staging makes no invitation, membership, mail or seat reservation and replays once',async()=>{const a=(await stage(rows)).rows[0].id,b=(await stage(rows)).rows[0].id;assert.equal(a,b);assert.equal(Number((await one('select count(*) n from company_import_rows')).n),1);assert.equal(Number((await one('select count(*) n from organization_invitations')).n),0);assert.equal((await one('select company_seat_usage($1) n',[org])).n,1);});
  await check('stage rejects foreign tenants, forbidden elevated roles and cross-team grants',async()=>{await rejected(()=>stage(rows,id(101),id(9)),'FORBIDDEN');await rejected(()=>rpc("select stage_company_import($1,$2,$3,$4,'file',$5::jsonb)",[org,id(2),id(100),'b'.repeat(64),JSON.stringify(rows)]),'IDEMPOTENCY_CONFLICT');});
@@ -79,5 +80,16 @@ try {
  await check('voluntary reservation cancels future release without reactivating former employee; stale versions reject',async()=>{await rpc("select change_reserved_company_seat($1,$2,$3,$4,'reserve',$5,null,'learner',null)",[org,id(2),reservation.id,reservation.version,id(120)]);assert.equal((await one('select state from company_reserved_seats')).state,'reserved');assert.equal((await one('select active from organization_memberships where user_id=$1',[id(5)])).active,false);await rejected(()=>rpc("select change_reserved_company_seat($1,$2,$3,1,'release',$4,null,'learner',null)",[org,id(2),reservation.id,id(121)]),'VERSION_OR_STATE_CONFLICT');});
  reservation=await one('select * from company_reserved_seats');
  await check('reserved seat reassignment creates a fresh invitation, preserves capacity and cannot transfer evidence',async()=>{const before=(await one('select company_seat_usage($1) n',[org])).n;const i=(await one("select change_reserved_company_seat($1,$2,$3,$4,'reassign',$5,$6,'learner',null) id",[org,id(2),reservation.id,reservation.version,id(122),email(6)])).id;assert.ok(i);assert.equal((await one('select company_seat_usage($1) n',[org])).n,before);assert.equal((await one('select state from company_reserved_seats')).state,'reassigned');});
+ await check('860 synthetic people stage in two atomic 500-row-or-smaller batches without seats or duplicate retries',async()=>{
+  const people=Array.from({length:860},(_,i)=>({email:`stage-${i}@example.test`,display_name:`Persona ${i}`,role:'learner',team:'Soporte'}));
+  const before=await usage();
+  const first=(await stage(people.slice(0,500),id(200))).rows[0].id;
+  const second=(await stage(people.slice(500),id(201))).rows[0].id;
+  assert.equal((await stage(people.slice(0,500),id(200))).rows[0].id,first);
+  assert.equal((await stage(people.slice(500),id(201))).rows[0].id,second);
+  assert.equal(Number((await one('select count(*) n from company_import_rows where batch_id=any($1::uuid[])',[ [first,second] ])).n),860);
+  assert.equal(await usage(),before);
+  await rejected(()=>stage(people.slice(0,501),id(202)),'INVALID_IMPORT');
+ });
  console.log(`Block A database checks: ${checks} passed`);
 }catch(error){console.error(error);process.exitCode=1}finally{await db.close()}

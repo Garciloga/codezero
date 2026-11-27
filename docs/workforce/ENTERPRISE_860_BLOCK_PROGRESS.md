@@ -4,7 +4,7 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 
 | Bloque | % desarrollo | Evidencia existente e integrada | Pendiente principal | Pruebas |
 | --- | --- | --- | --- | --- |
-| 1. Altas masivas | 40 % (2/5) | XLSX/CSV con vista previa y reporte; hasta 5000 filas mediante lotes de 500 con recibos repetibles y progreso | Identidad sin correo, asignaciones completas, reactivación e historial | TypeScript PASS; lotes 5 PASS; QA DB NOT RUN |
+| 1. Altas masivas | 40 % (2/5) | XLSX/CSV con vista previa y reporte; hasta 5000 filas mediante lotes de 500 con recibos repetibles y progreso | Identidad sin correo, asignaciones completas, reactivación e historial | TypeScript PASS; lotes 5 PASS; SQL local 860 PASS; QA remota NOT RUN |
 | 2. Bajas masivas | 20 % (1/5) | Baja individual y programada existentes | UI masiva, importación, RPC atómica migrada, revocación/offline y recibos | Motores focales PASS; DB NOT RUN |
 | 3. Licencias reutilizables | 40 % (2/5) | Contadores de cupos; liberación/reasignación y listas paginadas | Reserva y reactivación integral, fichas sin cuenta, concurrencia e historial | TypeScript PASS; QA NOT RUN |
 | 4. Recontratación | 0 % (0/5) | Hay expediente histórico, sin flujo de recontratación verificado | Identificación, expediente, periodo nuevo, permisos y auditoría | NOT RUN |
@@ -19,7 +19,7 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 | 13. Seguridad | 40 % (2/5) | RLS base y autorización del servidor existentes | Matriz completa de roles, revocación, concurrencia y retención verificadas | QA integral NOT RUN |
 | 14. Escalabilidad | 40 % (2/5) | Paginación de licencias y contexto de importación; archivo de 5000 filas dividido en diez lotes | Concurrencia, exportación completa y benchmarks E2E | TypeScript PASS; prueba sintética 5000 PASS; DB/QA NOT RUN |
 | 15. Nara IA | 40 % (2/5) | Guías públicas actuales y cobertura de preguntas/rutas probada | Guías de los nuevos flujos, evidencia de UI final y revisión integral | 17 pruebas PASS |
-| 16. Certificación | 20 % (1/5) | TypeScript y pruebas focales PASS | Build, SQL/RLS, QA por rol, escenario 860 y Android | Integral NOT RUN |
+| 16. Certificación | 40 % (2/5) | TypeScript y pruebas focales PASS; build optimizado de Next PASS | SQL/RLS/concurrencia integral, QA por rol, escenario 860 y Android | Integral NOT RUN |
 
 ## Evidencia de esta actualización
 
@@ -28,7 +28,8 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 - 28 pruebas focales de bajas y Presence Shield: PASS; prueban motores, no integración de interfaz, API y base.
 - Nara: 17/17 pruebas PASS. La guía `asistencia-del-equipo` quedó en seis preguntas sin perder las respuestas; la prueba de cobertura usa `fileURLToPath` para funcionar en Windows.
 - La importación de 5000 filas reusa `stage_company_import` sin cambiar su límite transaccional de 500. La solicitud derivada y la huella del lote permiten repetir una respuesta ambigua; cada solicitud vuelve a validar el archivo y el contexto. El reporte XLSX puede incluir todos los errores. No se envían correos ni se reservan cupos al guardar.
-- Pruebas de esta ampliación: 32/32 de operaciones, lotes, endurecimiento y renovaciones PASS; 17/17 de Nara PASS; TypeScript PASS. Persistencia real, concurrencia y QA de 5000: NOT RUN.
+- Pruebas de esta ampliación: 32/32 de operaciones, lotes, endurecimiento y renovaciones PASS; 17/17 de Nara PASS; TypeScript PASS. PGlite ejecutó `stage_company_import` para 860 identidades sintéticas en dos lotes: 13/13 comprobaciones del bloque de soporte PASS, incluidas repetición y cupos invariantes. QA remota, concurrencia y carga de 5000: NOT RUN.
+- `npx next build`: PASS después de generar los catálogos de localización con `node scripts/localization-sections.mjs`; la primera ejecución directa sin esos artefactos locales falló por módulos ausentes. El generador actualizó `docs/localization-section-sizes.json` y los catálogos ignorados por Git.
 - Supabase CLI 3.4.0 disponible vía `npx`; Docker local no disponible. No se creó ni aplicó una migración y no hubo cambios en Stripe Live, merge a `main` ni despliegue.
 
 ## Cinco criterios por bloque
@@ -48,6 +49,6 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 13. Seguridad: (1) RLS base; (2) autorización server-side base; (3) todos los roles; (4) revocación y concurrencia; (5) auditoría/retención probadas. **Cumplidos: 1–2.**
 14. Escala: (1) lecturas paginadas; (2) importación >500; (3) concurrencia; (4) exportación 5000; (5) benchmarks E2E. **Cumplidos: 1–2.**
 15. Nara: (1) guías existentes; (2) cobertura de rutas/preguntas probada; (3) nuevas altas/bajas; (4) presencia/transferencias/rotación; (5) Pocket/Clásico y revisión final. **Cumplidos: 1–2.**
-16. Certificación: (1) TypeScript y pruebas focales; (2) build; (3) SQL/RLS/concurrencia; (4) QA por rol y perfil; (5) escenario 860/Android. **Cumplido: 1.**
+16. Certificación: (1) TypeScript y pruebas focales; (2) build; (3) SQL/RLS/concurrencia; (4) QA por rol y perfil; (5) escenario 860/Android. **Cumplidos: 1–2.**
 
 Porcentaje = criterios completos ÷ 5 × 100. Un porcentaje de 0 % significa que ninguno de los cinco entregables está integrado y verificado; puede existir código parcial. Estos porcentajes cambian solo con evidencia de código y pruebas, no con trabajo planeado.
