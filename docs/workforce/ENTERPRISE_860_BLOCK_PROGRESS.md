@@ -4,7 +4,7 @@ Fecha: 2026-11-26. PR #781. Este registro distingue código existente, integraci
 
 | Bloque | % desarrollo | Evidencia existente e integrada | Pendiente principal | Pruebas |
 | --- | --- | --- | --- | --- |
-| 1. Altas masivas | ND | Importación XLSX/CSV, vista previa, staging e invitaciones existentes | >500 filas, identidad sin correo, expediente, lotes y reactivación | NOT RUN integral |
+| 1. Altas masivas | ND | Importación XLSX/CSV, vista previa, staging e invitaciones existentes; contexto de duplicados paginado | >500 filas, identidad sin correo, expediente, lotes y reactivación | TypeScript PASS; operaciones 18 PASS; QA NOT RUN |
 | 2. Bajas masivas | ND | Baja individual, baja programada y motores candidatos de vista previa/RPC | Migración local, UI masiva, ejecución y recibos transaccionales | PASS 28 pruebas focales compartidas con bloque 6; DB NOT RUN |
 | 3. Licencias reutilizables | ND | Cupos, invitaciones y reasignación existentes; listado de personas paginado a 50 | Cómputo de fichas sin cuenta, concurrencia y ocupación histórica | TypeScript PASS; QA NOT RUN |
 | 4. Recontratación | ND | Expedientes e historial laboral existentes por revisar | Flujo de reactivación y nuevos periodos sin privilegios heredados | NOT RUN |
@@ -17,7 +17,7 @@ Fecha: 2026-11-26. PR #781. Este registro distingue código existente, integraci
 | 11. Pocket y Clásico | ND | Pantallas actuales conservadas | Revisión completa de perfiles y políticas | NOT RUN |
 | 12. Diseño y UX | ND | `main` reconciliado; rediseños #814 y posteriores conservados | Certificación responsiva y accesibilidad de nuevas pantallas | NOT RUN |
 | 13. Seguridad | ND | Autorización y RLS existentes por revisar; ningún SQL remoto ejecutado | Matriz de roles, concurrencia, revocación y aislamiento E2E | NOT RUN integral |
-| 14. Escalabilidad | ND | Reportes por cola; licencias pagina miembros en servidor | Cargas 860–5000, importación, exportación y picos medidos | NOT RUN integral |
+| 14. Escalabilidad | ND | Reportes por cola; licencias pagina miembros en servidor; vista previa de importación lee todo el contexto por páginas de 500 y falla ante recuentos cambiantes | Cargas 860–5000, procesamiento de archivos grandes, exportación y picos medidos | TypeScript PASS; carga NOT RUN |
 | 15. Nara IA | ND | Guías actuales; pregunta sobre paginación de licencias agregada; guía de asistencia consolidada a seis preguntas | Guías de cada flujo cuando quede implementado | PASS 17 pruebas de guías, preguntas y cobertura |
 | 16. Certificación | ND | TypeScript y pruebas focales ejecutadas | Build, SQL/RLS, QA web/móvil/Android y escenario sintético 860 | NOT RUN integral |
 
