@@ -8,6 +8,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import './circuito.css';
+import '../crm-core.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Circuito comercial',robots:{index:false,follow:false}};
@@ -25,8 +26,8 @@ function MetricCard({metric}:{metric:Metric}){
   <Link prefetch={false} href={metric.href}>{metric.link} <ArrowUpRight size={15} aria-hidden="true"/></Link>
  </article>;
 }
-function Section({title,description,children,icon:Icon}:{title:string;description:string;children:React.ReactNode;icon:typeof BriefcaseBusiness}){
- return <section className="crm-card harkat-section" aria-label={title}>
+function Section({id,title,description,children,icon:Icon}:{id:string;title:string;description:string;children:React.ReactNode;icon:typeof BriefcaseBusiness}){
+ return <section id={id} className="crm-card harkat-section" aria-label={title}>
   <header className="harkat-section-header"><span className="harkat-section-icon"><Icon size={22} aria-hidden="true"/></span><div><h2>{title}</h2><p>{description}</p></div></header>
   <div className="harkat-metrics">{children}</div>
  </section>;
@@ -73,31 +74,32 @@ export default async function CommercialCircuitPage(){
  ];
  const openCases=[newRequests,activeTalent,agreementsPending,milestonesApproved,liveInvoicesOpen,emailIssues,subscriptionsDue]
   .filter((x):x is number=>x!==null).reduce((a,b)=>a+b,0);
- return <main className="wrap crm-x crm-owner-ui harkat-circuit">
+ return <main className="wrap crm-x crm-owner-ui harkat-circuit crm-core">
   <header className="harkat-hero">
    <div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Circuito comercial</h1>
     <p className="crm-sub">La operación de Harkat en una sola vista: solicitudes, contratos, Stripe, Talent y correos. Cifras tomadas de registros de producción.</p></div>
    <Link prefetch={false} className="harkat-back" href="/admin/crm">Volver a Harkat <ArrowUpRight size={17} aria-hidden="true"/></Link>
   </header>
   <div className="harkat-overview" role="status"><ShieldCheck size={24} aria-hidden="true"/><p><strong>Centro de lectura y seguimiento.</strong> {openCases} registros en etapas que requieren atención, según las fuentes disponibles. No emite cobros, facturas, correos ni firma acuerdos.</p></div>
-  <Section title="1. Captación y Harkat" description="Convertir prospectos en oportunidades trazables, sin confundir la proyección comercial con pagos." icon={BriefcaseBusiness}>
+  <nav className="circuit-jumps" aria-label="Etapas del circuito"><a href="#captacion">Captación</a><a href="#talent">Talent</a><a href="#contratos">Contratos</a><a href="#cobros">Cobros</a><a href="#correos">Correos</a></nav>
+  <Section id="captacion" title="1. Captación y Harkat" description="Convertir prospectos en oportunidades trazables, sin confundir la proyección comercial con pagos." icon={BriefcaseBusiness}>
    <MetricCard metric={{label:'Prospectos por contactar',count:prospects,description:'Etapas prospecto y contactado.',href:'/admin/crm?view=cuentas&segment=prospectos',link:'Ver prospectos'}}/>
    <MetricCard metric={{label:'Oportunidades en negociación',count:activeDeals,description:'Etapas demostración y propuesta.',href:'/admin/crm?view=pipeline',link:'Abrir pipeline'}}/>
   </Section>
-  <Section title="2. Talent · Headhunting" description="Las empresas solicitan posiciones y tú gestionas personalmente búsqueda, entrevistas y presentación privada." icon={Building2}>
+  <Section id="talent" title="2. Talent · Headhunting" description="Las empresas solicitan posiciones y tú gestionas personalmente búsqueda, entrevistas y presentación privada." icon={Building2}>
    <MetricCard metric={{label:'Solicitudes nuevas',count:newRequests,description:'Solicitudes empresariales pendientes de atención.',href:'/admin/crm/talent',link:'Revisar solicitudes',critical:newRequests!==null&&newRequests>0}}/>
    <MetricCard metric={{label:'Servicios en ejecución',count:activeTalent,description:'Expedientes aprobados, en curso o con terna preparada.',href:'/admin/crm/talent/operaciones',link:'Abrir operaciones'}}/>
   </Section>
-  <Section title="3. Contratos y condiciones" description="Se distingue la aprobación del modelo por parte del propietario de la aceptación de cada acuerdo por la empresa." icon={FileSignature}>
+  <Section id="contratos" title="3. Contratos y condiciones" description="Se distingue la aprobación del modelo por parte del propietario de la aceptación de cada acuerdo por la empresa." icon={FileSignature}>
    <MetricCard metric={{label:'Acuerdos por aceptar',count:agreementsPending,description:'Versiones propuestas; no equivalen a contratos firmados.',href:'/admin/crm/talent/operaciones',link:'Revisar acuerdos',critical:agreementsPending!==null&&agreementsPending>0}}/>
    <MetricCard metric={{label:'Acuerdos aceptados',count:agreementsAccepted,description:'Aceptaciones registradas con versión y huella de términos.',href:'/admin/crm/talent/operaciones',link:'Ver expedientes'}}/>
    <MetricCard metric={{label:'Hitos aprobados por facturar',count:milestonesApproved,description:'Hitos autorizados; la factura aún puede no existir.',href:'/admin/crm/talent/operaciones',link:'Gestionar hitos',critical:milestonesApproved!==null&&milestonesApproved>0}}/>
    <MetricCard metric={{label:'Contratos de plataforma activos',count:contractsActive,description:'Contratos educativos y de empresa; no confundir con acuerdos Talent.',href:'/admin/crm?view=servicios',link:'Ver servicios'}}/>
   </Section>
-  <Section title="4. Stripe · Cobro y conciliación" description="Las suscripciones y las facturas por headhunting son circuitos distintos. Nunca contar cotizaciones como cobros." icon={Wallet}>
+  <Section id="cobros" title="4. Stripe · Cobro y conciliación" description="Las suscripciones y las facturas por headhunting son circuitos distintos. Nunca contar cotizaciones como cobros." icon={Wallet}>
    {billingMetrics.map(metric=><MetricCard key={metric.label} metric={metric}/>)}
   </Section>
-  <Section title="5. Correos · Entrega y seguimiento" description="Resend gestiona el envío transaccional; los buzones de recepción se administran por separado." icon={Mail}>
+  <Section id="correos" title="5. Correos · Entrega y seguimiento" description="Resend gestiona el envío transaccional; los buzones de recepción se administran por separado." icon={Mail}>
    <MetricCard metric={{label:'Correos pendientes o demorados',count:emailPending,description:'Incluye cola, envío y demoras registradas.',href:'/admin/operations',link:'Revisar operación'}}/>
    <MetricCard metric={{label:'Rebotes y fallos registrados',count:emailIssues,description:'Revisar antes de reintentar; no duplicar mensajes de forma automática.',href:'/admin/operations',link:'Ver incidencias',critical:emailIssues!==null&&emailIssues>0}}/>
    <MetricCard metric={{label:'Correos entregados registrados',count:emailDelivered,description:'Entregas confirmadas por el proveedor y asentadas en el sistema.',href:'/admin/operations',link:'Supervisar entregas'}}/>
