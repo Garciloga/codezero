@@ -20,3 +20,7 @@
 .review-table {width:100%;border-collapse:collapse}.review-table td,.review-table th {padding:12px;text-align:left;border-bottom:1px solid var(--user-border);vertical-align:top}
 @media(max-width:480px){.appearance-options{grid-template-columns:1fr 1fr}.appearance-choice{padding:12px;gap:8px;flex-wrap:wrap}.appearance-choice small{font-size:12px}.block-diploma{padding:22px;min-height:0}.review-section-nav a{flex-grow:1}.public-header-inner{gap:12px}}
 @media print{.public-header,.public-footer,.review-section-nav{display:none!important}.experience-preview> :not(.diploma-review){display:none!important}.diploma-review> :not(.block-diploma){display:none!important}.experience-preview,.diploma-review{margin:0!important;padding:0!important}.block-diploma{border-color:#2346d8!important;color:#111!important;background:#fff!important;break-inside:avoid}.block-diploma .pill{color:#111!important;background:#eee!important}}
+
+/* Rediseño fase 3: etiquetas de las opciones de apariencia dentro de RadioGroup de app/ui. */
+.appearance-radio-label{display:inline-flex;align-items:center;gap:10px}.appearance-radio-label small{display:block;color:var(--user-muted);margin-top:2px}
+.appearance-group-gap{margin-top:20px}

@@ -258,6 +258,9 @@ html[data-appearance="dark"] {
 .gui-check[data-focus-visible] .gui-check-box, .gui-radio[data-focus-visible] .gui-radio-dot, .gui-switch[data-focus-visible] .gui-switch-track { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
 .gui-check[data-invalid] .gui-check-box { border-color: var(--gui-danger); }
 .gui-radio-group { display: flex; flex-direction: column; gap: 2px; }
+/* Rich options (title + description): the dot lines up with the first line, not the middle. */
+.gui-radio:not(#\#):has(small) { align-items: flex-start; padding-block: 6px; }
+.gui-radio:has(small) .gui-radio-dot { margin-top: 1px; }
 .gui-radio-group--row { flex-direction: row; flex-wrap: wrap; gap: 4px 20px; }
 .gui-radio-dot { width: 20px; height: 20px; flex: none; box-sizing: border-box; border: 1.5px solid var(--gui-line-strong); border-radius: 50%; background: var(--gui-surface); transition: border-width var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease); }
 .gui-radio[data-hovered] .gui-radio-dot { border-color: var(--gui-primary); }

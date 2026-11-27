@@ -20,11 +20,11 @@ export function Checkbox({ id, children, isSelected, defaultSelected, isIndeterm
 }
 
 export type RadioOption = { id: string; label: ReactNode; isDisabled?: boolean };
-export function RadioGroup({ label, hint, error, options, value, defaultValue, onChange, orientation = 'vertical', name, isDisabled, className }: {
+export function RadioGroup({ label, hint, error, options, value, defaultValue, onChange, orientation = 'vertical', name, isDisabled, isRequired, className }: {
   label: ReactNode; hint?: ReactNode; error?: ReactNode; options: RadioOption[]; value?: string; defaultValue?: string; onChange?: (id: string) => void;
-  orientation?: 'vertical' | 'horizontal'; name?: string; isDisabled?: boolean; className?: string;
+  orientation?: 'vertical' | 'horizontal'; name?: string; isDisabled?: boolean; isRequired?: boolean; className?: string;
 }) {
-  return <AriaRadioGroup value={value} defaultValue={defaultValue} onChange={onChange} orientation={orientation} name={name} isDisabled={isDisabled} isInvalid={!!error}
+  return <AriaRadioGroup value={value} defaultValue={defaultValue} onChange={onChange} orientation={orientation} name={name} isDisabled={isDisabled} isRequired={isRequired} validationBehavior="native" isInvalid={!!error}
     className={['gui-field', className].filter(Boolean).join(' ')}>
     <Label className="gui-label">{label}</Label>
     <div className={orientation === 'horizontal' ? 'gui-radio-group gui-radio-group--row' : 'gui-radio-group'}>
