@@ -268,7 +268,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo dejo de recibir correos de novedades de Garciloga?',a:'Abre el enlace de baja del correo y pulsa «Cancelar suscripción» en «Comunicaciones por correo».'},
    {q:'¿Cancelar la suscripción cierra mi cuenta?',a:'No. Esta acción no cancela tu cuenta ni los avisos operativos necesarios.'},
    {q:'¿Seguiré recibiendo avisos de mi servicio?',a:'Las notificaciones estrictamente relacionadas con un servicio activo se gestionan por separado.'},
-   {q:'¿Cómo confirmo que me di de baja?',a:'Verás que tu solicitud de baja quedó registrada y que no recibirás más campañas de novedades ni mensajes promocionales en esa dirección.'}
+   {q:'¿Cómo confirmo que me di de baja de los correos comerciales?',a:'Verás que tu solicitud de baja quedó registrada y que no recibirás más campañas de novedades ni mensajes promocionales en esa dirección.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre el enlace de baja de un correo de Garciloga.','Pulsa «Cancelar suscripción».']}]},
  {slug:'opinion-trimestral',audience:'empleado',title:'Cómo responder la evaluación trimestral de experiencia',

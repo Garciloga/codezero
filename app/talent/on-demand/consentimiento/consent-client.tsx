@@ -34,7 +34,7 @@ export default function CandidateConsent({token}:{token:string}){
     <p>Tu decisión autoriza exclusivamente a Garciloga a compartir con esta empresa un resumen profesional y las evidencias pertinentes de evaluación para este proceso. No autoriza publicidad ni publicar tu perfil en un directorio. Puedes retirar el permiso.</p>
     {details.canAccept&&<div className="grid" style={{gap:12}}>
      <Checkbox isSelected={processing} onChange={e=>setProcessing(e)}>Comprendo cómo Garciloga utilizará mis datos para este proceso.</Checkbox>
-     <label><input type="checkbox" checked={sharing} onChange={e=>setSharing(e.target.checked)}/> Autorizo expresamente compartir mi perfil profesional y evaluación con <strong>{details.company}</strong>.</label>
+     <Checkbox isSelected={sharing} onChange={e=>setSharing(e)}>Autorizo expresamente compartir mi perfil profesional y evaluación con <strong>{details.company}</strong>.</Checkbox>
      <p>Este permiso tendrá una duración máxima de 90 días, salvo revocación previa.</p>
      <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
       <Button disabled={busy||!processing||!sharing} onClick={()=>void submit('accept')}>Autorizar esta presentación</Button>

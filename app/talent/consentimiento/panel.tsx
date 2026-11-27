@@ -38,7 +38,7 @@ export default function ConsentPanel({token}:{token:string}){
    <p>La aceptación permite mostrar únicamente tu nombre profesional y habilidades para esta solicitud. No autoriza otras búsquedas, comparte correo/teléfono, abre cuentas de empleo ni implica contratación automática. Puedes retirar esta autorización desde aquí. Garciloga no podrá publicar tu perfil si tu consentimiento general de Talent Network se retiró o caducó.</p>
    {data.canAccept&&<div style={{display:'grid',gap:10}}>
     <Checkbox isSelected={processing} onChange={e=>setProcessing(e)}>Acepto el tratamiento de mis datos para evaluar mi perfil en este proceso privado.</Checkbox>
-    <label><input type="checkbox" checked={sharing} onChange={e=>setSharing(e.target.checked)}/> Autorizo específicamente a Garciloga a presentar mi nombre y habilidades a {data.company} para {data.positionTitle}.</label>
+    <Checkbox isSelected={sharing} onChange={e=>setSharing(e)}>Autorizo específicamente a Garciloga a presentar mi nombre y habilidades a {data.company} para {data.positionTitle}.</Checkbox>
     <Button disabled={busy||!processing||!sharing} onClick={()=>void decide('accept')}>Autorizar presentación</Button>
     <Button variant="secondary" disabled={busy} onClick={()=>void decide('decline')}>Rechazar invitación</Button>
    </div>}

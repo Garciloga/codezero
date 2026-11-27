@@ -3,7 +3,7 @@ import {ERROR_LABELS,KIND_LABELS,launchTasksToText,type LaunchTask,type ModuleKe
 import type {EcoItem} from '../../../../lib/eco/server';
 import RichBody from './rich-body';
 import RichEditor from './rich-editor';
-import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../ui";
 
 const DONE:Record<string,string>={save:'Guardado.',publish:'Publicado.',submit:'Enviado a revisión.',approve:'Aprobado y publicado.',reject:'Devuelto a borrador.',retire:'Retirado.',
  assign:'Asignación registrada.',progress:'Avance guardado.',grade:'Calificación guardada.',review:'Repaso registrado.',prefs:'Preferencias guardadas.',register:'Inscripción registrada.',
@@ -63,8 +63,8 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[],cre
    <TextField label="Competencias (claves, separadas por coma)" name="competency_keys" defaultValue={item?.competency_keys.join(', ')} />
    <TextField label="Puestos (claves, separadas por coma)" name="position_keys" defaultValue={item?.position_keys.join(', ')} />
    <TextField label="Prerrequisitos (identificadores, separados por coma)" name="prerequisites" defaultValue={item?.prerequisites.join(', ')} />
-   <label className="eco-check"><input type="checkbox" name="high_integrity" defaultChecked={Boolean(c.high_integrity)}/> Alta integridad: no se acredita sin conexión</label>
-   <label className="eco-check"><input type="checkbox" name="offline_allowed" value="off" defaultChecked={c.offline_allowed===false}/> No permitir descarga sin conexión</label>
+   <Checkbox className="eco-check" defaultSelected={Boolean(c.high_integrity)} name="high_integrity">Alta integridad: no se acredita sin conexión</Checkbox>
+   <Checkbox className="eco-check" defaultSelected={c.offline_allowed===false} name="offline_allowed" value="off">No permitir descarga sin conexión</Checkbox>
   </details>
   <p className="muted">{item?.state==='published'?'Al guardar, vuelve a borrador hasta que lo publiques de nuevo. La versión anterior queda en el historial.':'Se guarda como borrador.'}</p>
   <Button type="submit">Guardar</Button>

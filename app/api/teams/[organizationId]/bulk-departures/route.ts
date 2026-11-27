@@ -1,0 +1,69 @@
+import {observeOperation} from '../../../../../lib/operation-observability';
+import {createAdminSupabase} from '../../../../../lib/admin';
+import {boundedForm} from '../../../../../lib/bounded-form';
+import {companyCapacity} from '../../../../../lib/company-server';
+import {operationsCompany} from '../../../../../lib/operations-server';
+import {consumeRateLimit} from '../../../../../lib/rate-limit';
+import {isUuid,trustedWorkspaceMutation} from '../../../../../lib/workspace-sandbox';
+import {previewBulkDepartures} from '../../../../../lib/workforce/bulk-departure-preview.mjs';
+import {commitAtomicBulkDeparture} from '../../../../../lib/workforce/bulk-departure-repository.mjs';
+
+const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+type Member={organization_id:string;user_id:string;display_name:string;role:string;active:boolean;reports_to:string|null;last_activated_at:string|null};
+type Selection={target_id:string;successor_id:string|null;reason:string};
+type Prepared={target_id:string;successor_id:string|null;reason:string;expected_activated_at:string|null};
+
+async function membershipSnapshot(org:string){
+ const admin=createAdminSupabase(),members:Member[]=[];
+ let total:number|null=null;
+ for(let start=0;start<50000;start+=500){
+  const result=await admin.from('organization_memberships').select('organization_id,user_id,display_name,role,active,reports_to,last_activated_at',{count:'exact'}).eq('organization_id',org).order('user_id').range(start,start+499);
+  if(result.error||result.count===null||!result.data||!Number.isSafeInteger(result.count))throw Error('COMPANY_DATA_UNAVAILABLE');
+  if(total===null)total=result.count;
+  if(result.count!==total||result.data.length!==Math.min(500,total-start))throw Error('COMPANY_DATA_CHANGED');
+  members.push(...result.data);
+  if(members.length===total)return members;
+ }
+ throw Error('COMPANY_DATA_TOO_LARGE');
+}
+
+async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:string}>}){
+ const {organizationId:org}=await params;
+ if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return json({error:'FORBIDDEN'},403);
+ const session=await operationsCompany(org);if(!session)return json({error:'NOT_FOUND'},404);
+ const rate=await consumeRateLimit('bulk-departures:'+session.user.id,20,600);if(!rate.allowed)return json({error:'RATE_LIMITED'},429);
+ let form:FormData;try{form=await boundedForm(req,32000);}catch{return json({error:'FORM_TOO_LARGE'},413);}
+ const action=String(form.get('action')??''),requestId=String(form.get('request_id')??'');
+ let rows:Selection[];
+ try{rows=JSON.parse(String(form.get('rows')??''));}catch{return json({error:'INVALID_ROWS'},400);}
+ if(!Array.isArray(rows)||rows.length<1||rows.length>100||rows.some(r=>!r||typeof r!=='object'||!isUuid(r.target_id)||typeof r.reason!=='string'||(r.successor_id!==null&&r.successor_id!==undefined&&!isUuid(r.successor_id))))return json({error:'INVALID_ROWS'},400);
+ if(action!=='preview'&&action!=='commit')return json({error:'INVALID_ACTION'},400);
+ if(action==='commit'&&(!isUuid(requestId)||form.get('confirm')!=='1'))return json({error:'CONFIRMATION_REQUIRED'},400);
+ try{
+  const [members,capacity]=await Promise.all([membershipSnapshot(org),companyCapacity(org)]);
+  const context={organizationId:org,actorId:session.user.id,members,used:capacity.used,seatLimit:capacity.contract?.seat_limit??0};
+  const plan=previewBulkDepartures(rows,context);
+  if(!plan.ready)return json({error:'PREVIEW_REJECTED',issues:plan.issues},409);
+  const byId=new Map(members.map(m=>[m.user_id.toLowerCase(),m]));
+  const prepared:Prepared[]=plan.rows.map(r=>({target_id:r.target_id,successor_id:r.successor_id,reason:r.reason,expected_activated_at:byId.get(r.target_id)?.last_activated_at??null}));
+  if(action==='preview')return json({capacity:plan.capacity,rows:prepared});
+  const expectedUsed=Number(form.get('expected_used'));
+  let approved:Prepared[];
+  try{approved=JSON.parse(String(form.get('approved_rows')??''));}catch{return json({error:'PREVIEW_REQUIRED'},400);}
+  if(!Number.isSafeInteger(expectedUsed)||expectedUsed!==capacity.used||JSON.stringify(approved)!==JSON.stringify(prepared))return json({error:'STATE_CHANGED'},409);
+  const result=await commitAtomicBulkDeparture(createAdminSupabase(),{organizationId:org,actorId:session.user.id,requestId,expectedUsed,rows:prepared});
+  return json(result,result.status==='COMPLETED'?200:result.status==='REJECTED'?409:202);
+ }catch{return json({error:'COMPANY_DATA_UNAVAILABLE'},503);}
+}
+
+async function handleGET(req:Request,{params}:{params:Promise<{organizationId:string}>}){
+ const {organizationId:org}=await params,session=await operationsCompany(org);if(!session)return json({error:'NOT_FOUND'},404);
+ const requestId=new URL(req.url).searchParams.get('request_id');if(!isUuid(requestId))return json({error:'INVALID_REQUEST'},400);
+ const {data,error}=await createAdminSupabase().from('company_bulk_departure_receipts').select('actor_id,result').eq('organization_id',org).eq('request_id',requestId).maybeSingle();
+ if(error)return json({error:'RECEIPT_UNAVAILABLE'},503);
+ if(!data||data.actor_id!==session.user.id)return json({error:'RECEIPT_NOT_FOUND'},404);
+ return json(data.result);
+}
+
+export const POST=observeOperation('team',handlePOST,true);
+export const GET=observeOperation('team',handleGET,true);

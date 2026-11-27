@@ -7,7 +7,7 @@ import type { CareerPositionKey } from "../../../lib/career-guidance";
 import { startLearningPath, transitionLearningPath } from "../../../lib/career-learning-path";
 import type { LearningAction, LearningPath } from "../../../lib/career-learning-path";
 import LearningPathView from "./learning-path";
-import { Button, Select } from "../../ui";
+import { Button, Checkbox, Select } from "../../ui";
 const band={preliminary:"Preliminar",medium:"Media",strong:"Alta"};
 const gate={ready_now:"Evidencia de experiencia suficiente en este escenario",near_ready:"Requiere ampliar evidencia",future_progression:"Progresión futura",insufficient_evidence:"Sin evidencia de experiencia"};
 export default function CareerLab({fixtures,version}:{fixtures:{key:string;label:string}[];version:string}){
@@ -44,7 +44,7 @@ export default function CareerLab({fixtures,version}:{fixtures:{key:string;label
  <div className="nav"><div><span className="pill">FASE 0 · SOLO PROPIETARIO</span><h1>Laboratorio Career Guidance</h1></div><a className="btn secondary" href="/admin">Panel de control</a></div>
  <div className="card"><h2>Prueba un personaje ficticio</h2><p>Diagnóstico, explicaciones y aprendizaje por decisiones. Las selecciones representan a un personaje de prueba. No ingreses información personal.</p>
  <p className="muted">Las respuestas y el recorrido se mantienen solo durante esta sesión de pantalla. Recargar o reiniciar los elimina. Las rúbricas son provisionales y no están validadas con resultados laborales.</p>
- <label className="lab-check"><input type="checkbox" checked={enabled} disabled={busy} onChange={e=>{setEnabled(e.target.checked);reset();}}/> Habilitar la simulación temporal con datos sintéticos</label>
+ <Checkbox className="lab-check" isSelected={enabled} onChange={e=>{setEnabled(e);reset();}} isDisabled={busy}>Habilitar la simulación temporal con datos sintéticos</Checkbox>
  {!data&&<div className="lab-controls">
  <Select label="Modo" value={mode} onChange={e=>setMode(e as LabRequest["mode"])} isDisabled={busy} options={[{ id: "guided", label: "Recorrido guiado: 8 actividades y hasta 3 comparaciones" }, { id: "fixture", label: "Escenario sintético precargado" }]} />
  {mode==="fixture"&&<Select label="Escenario" value={fixture} onChange={e=>setFixture(e)} isDisabled={busy} options={[...fixtures.map((f) => ({ id: String(f.key), label: String(f.label) }))]} />}

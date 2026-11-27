@@ -3,7 +3,7 @@ import {useState} from "react";
 import {report,preliminary,type Rubric,type Review,type Observation} from "../../../../lib/talent/assessment/domain.ts";
 import type {dossier} from "../../../../lib/talent/assessment/server";
 import "./assessment.css";
-import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../ui";
 
 type Room=Awaited<ReturnType<typeof dossier>>;
 type Run={id:string;application_id:string;rubric_id:string;created_at:string};
@@ -140,7 +140,7 @@ export default function Workbench({org,role,templates,applications,runs:initialR
     <section><h2>Talent Evidence Room</h2><p>Documentos internos protegidos. PDF, texto, PNG o JPEG, hasta 5 MiB. Se descargan como adjuntos.</p>
       <fieldset disabled={busy}><legend>Adjuntar evidencia</legend>
         <label>Documento<input type="file" accept="application/pdf,text/plain,image/png,image/jpeg" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
-        {staff?<label className="t05-check"><input type="checkbox" checked={share} onChange={e=>setShare(e.target.checked)}/>Autorizar metadatos en el expediente para cliente</label>:null}
+        {staff?<Checkbox className="t05-check" isSelected={share} onChange={e=>setShare(e)}>Autorizar metadatos en el expediente para cliente</Checkbox>:null}
         <Button variant="secondary" disabled={!file} onClick={()=>task(async()=>{
           const body=new FormData();body.set("file",file!);body.set("applicationId",room.app.id);body.set("shareable",String(share));
           await request("",body);await load(room.run.id,true);setMessage("Documento protegido guardado.");

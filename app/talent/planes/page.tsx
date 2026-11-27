@@ -4,7 +4,7 @@ import {PLANS,subscriptionPrice} from '../../../lib/talent/finance/catalog';
 import "../../design-system/tokens.css";
 import "../../design-system/app-components.css";
 import {liveBillingEnabled} from '../../../lib/talent/finance/live';
-import { Button, Select } from "../../ui";
+import { Button, Checkbox, Select } from "../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Planes Garciloga Talent'};
 export default async function TalentPlans({searchParams}:{searchParams:Promise<{result?:string;plan?:string}>}){
@@ -37,7 +37,7 @@ export default async function TalentPlans({searchParams}:{searchParams:Promise<{
     <Select label="Empresa" name="organization" mark="required" options={[...organizations.data.map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
     <Select label="Modalidad" name="channel" options={[{ id: "standalone", label: "Talent independiente" }, { id: "enterprise", label: "Complemento Enterprise vigente" }]} />
     <Select label="Periodo" name="interval" options={[{ id: "month", label: "Mensual" }, { id: "year", label: "Anual, 15% de descuento" }]} />
-    <label className="talent-plan-terms"><input type="checkbox" name="terms" value="yes" required/><span>Tengo autoridad para contratar por esta empresa y acepto el importe y periodo elegidos, los <a href="/terms">Términos</a> y el <a href="/privacy">Aviso de privacidad</a>. El pago es recurrente y se renueva hasta su cancelación.</span></label>
+    <Checkbox className="talent-plan-terms" name="terms" value="yes" isRequired><span>Tengo autoridad para contratar por esta empresa y acepto el importe y periodo elegidos, los <a href="/terms">Términos</a> y el <a href="/privacy">Aviso de privacidad</a>. El pago es recurrente y se renueva hasta su cancelación.</span></Checkbox>
     <Button type="submit">Revisar total y pagar en Stripe</Button></fieldset></form>:<p>{user?<>Para contratar debes ser propietario o administrador de una empresa activa en Garciloga. <a href="/contact">Solicita el alta o acceso empresarial</a> si aún no aparece tu empresa.</>:<a href={`/login?next=${encodeURIComponent('/talent/planes?plan='+key+'#checkout-'+key)}`}>Inicia sesión para contratar {p.name} y continuar a Stripe</a>}</p>}
   </section>)}
   </div>

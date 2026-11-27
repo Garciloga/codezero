@@ -104,6 +104,18 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Pasos',steps:['Descarga la plantilla y completa el archivo.','Pulsa «Revisar archivo» y descarga los errores si aparecen.','Pulsa «Guardar filas válidas como pendientes» y observa el progreso por lotes.','Abre «Invitaciones pendientes» para aprobar el envío con comprobación de cupos.']}]
  },
+ {slug:'bajas-masivas-de-licencias',audience:'administrador',title:'Cómo dar de baja a varias personas de una empresa',
+  summary:'Selecciona personas de una página de licencias, revisa el lote y confirma las bajas en una sola operación.',
+  keywords:['baja masiva','bajas de empleados','liberar varias licencias','dar de baja varias personas','recibo de bajas'],
+  faqs:[
+   {q:'¿Cómo doy de baja a varias personas a la vez?',a:'En «Licencias y bajas», marca las personas en «Baja masiva de esta página», elige el motivo y pulsa «Revisar bajas». Comprueba los nombres y los cupos; después pulsa «Confirmar bajas masivas».'},
+   {q:'¿Cuántas personas puedo seleccionar para una baja masiva?',a:'Puedes seleccionar hasta 50 personas de la página visible. Usa «Anterior» o «Siguiente» para gestionar otra página. Cada lote se confirma por separado.'},
+   {q:'¿Qué hago si una persona tiene reportes directos?',a:'Elige un responsable en «Sucesor de reportes directos». Si hay reportes que permanecerán activos y no eliges sucesor, la revisión rechaza el lote.'},
+   {q:'¿Se dan de baja algunas personas si falla una fila?',a:'La confirmación aplica todas las bajas en una sola transacción. Si una fila ya cambió, la operación se rechaza y debes revisar el lote otra vez.'},
+   {q:'¿Qué hago si se pierde la conexión al confirmar bajas masivas?',a:'La pantalla intenta consultar el recibo con la misma solicitud. Si aún no puede confirmar el resultado, conserva el identificador mostrado y pide revisar ese recibo antes de repetir la operación.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Marca las personas visibles y elige el motivo y, si corresponde, un sucesor.','Pulsa «Revisar bajas»; verifica nombres y cupos.','Pulsa «Confirmar bajas masivas» y espera el resultado.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede usar esta operación. La baja retira el acceso empresarial y conserva el historial personal.']}]
+ },
  {slug:'roles-y-permisos',audience:'administrador',title:'Cómo funcionan los roles y permisos de la organización',
   summary:'Qué puede ver y hacer cada rol y dónde cambiar puestos y permisos.',
   keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],

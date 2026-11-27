@@ -91,5 +91,31 @@ try {
   assert.equal(await usage(),before);
   await rejected(()=>stage(people.slice(0,501),id(202)),'INVALID_IMPORT');
  });
+ await db.exec(readFileSync('supabase/migrations/20261030172000_prisma_membership_activation_epoch.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/20261127065117_company_bulk_departures_atomic.sql','utf8'));
+ const inviteMember=async n=>{const invitation=(await one("select create_company_invitation($1,$2,$3,'learner',null,$4) id",[org,id(2),email(n),team])).id;await rpc('select accept_workspace_invitation($1,$2,$3,$4)',[invitation,id(n),email(n),`Fixture ${n}`]);};
+ await inviteMember(7);await inviteMember(8);
+ const versions=(await rpc('select user_id,last_activated_at from organization_memberships where organization_id=$1 and user_id=any($2::uuid[]) order by user_id',[org,[id(7),id(8)]])).rows;
+ const departureRows=versions.map(m=>({target_id:m.user_id,successor_id:null,reason:'left_company',expected_activated_at:m.last_activated_at}));
+ await check('atomic bulk departure applies two rows once and preserves one durable receipt',async()=>{
+  const before=await usage(),request=id(300);
+  const params=[org,id(2),request,before,JSON.stringify(departureRows)];
+  const result=(await one('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb) value',params)).value;
+  assert.equal(result.status,'COMPLETED');assert.equal(result.rows.length,2);assert.equal(result.used_before,before);assert.equal(result.used_after,before-2);
+  assert.deepEqual((await one('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb) value',params)).value,result);
+  assert.equal(Number((await one('select count(*) n from company_bulk_departure_receipts where organization_id=$1',[org])).n),1);
+  assert.equal(Number((await one('select count(*) n from organization_memberships where organization_id=$1 and user_id=any($2::uuid[]) and active',[org,[id(7),id(8)]])).n),0);
+  await rejected(()=>rpc('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb)',[org,id(2),request,before,JSON.stringify(departureRows.slice(0,1))]),'REQUEST_ID_CONFLICT');
+ });
+ await check('bulk departure rejects protected target without partial offboarding and hides receipt from clients',async()=>{
+  await inviteMember(9);const before=await usage();
+  const version=(await one('select last_activated_at from organization_memberships where organization_id=$1 and user_id=$2',[org,id(9)])).last_activated_at;
+  const invalid=[{target_id:id(9),successor_id:null,reason:'left_company',expected_activated_at:version},{target_id:id(2),successor_id:null,reason:'left_company',expected_activated_at:null}];
+  await rejected(()=>rpc('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb)',[org,id(2),id(301),before,JSON.stringify(invalid)]),'INVALID_TARGET_OR_REASON');
+  assert.equal((await one('select active from organization_memberships where organization_id=$1 and user_id=$2',[org,id(9)])).active,true);
+  assert.equal(await usage(),before);
+  await rejected(()=>as('authenticated',id(2),()=>db.query('select * from public.company_bulk_departure_receipts')));
+  await rejected(()=>as('authenticated',id(2),()=>db.query('select public.company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb)',[org,id(2),id(302),before,JSON.stringify([invalid[0]])])));
+ });
  console.log(`Block A database checks: ${checks} passed`);
 }catch(error){console.error(error);process.exitCode=1}finally{await db.close()}

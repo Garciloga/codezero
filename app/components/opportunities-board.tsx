@@ -3,7 +3,7 @@ import OpportunityDiscovery from "./opportunity-discovery";
 import { useEffect, useMemo, useState } from "react";
 import { DATA_SOURCES, MODALITIES, SOURCES, appliedPace, followupMessage, funnel, isNewVacancy, needsMove, stagesOf, type RecordKind } from "../../lib/opportunities";
 import { grossToNet, monthlyTakeHome, netToGross, type PayScheme } from "../../lib/opportunities-tax";
-import { Button, DatePicker, Select, TextArea, TextField } from "../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../ui";
 
 type Rec = { id: string; kind: RecordKind; data: Record<string, any>; created_at: string; updated_at: string };
 type Profile = { targets?: string[]; categories?: string[]; stages?: string[]; city?: string; modality?: string; floor?: number; goal?: number; language?: "es" | "en"; dailyGoal?: number; weeklyGoal?: number; remindDays?: number };
@@ -138,7 +138,7 @@ function Vacancies({ records, profile, stages, create, update, remove, act }: { 
       </div>
       <datalist id="opp-categories">{(profile?.categories?.length ? profile.categories : profile?.targets ?? []).map(c => <option key={c} value={c} />)}</datalist>
       <TextArea label="Nota" name="note" maxLength={2000} rows={2} />
-      <label className="opp-check"><input type="checkbox" name="starred" /> Marcar como destacada</label>
+      <Checkbox className="opp-check" name="starred">Marcar como destacada</Checkbox>
       <Button type="submit">Guardar vacante</Button>
     </form>}
     {groups.length === 0 && <p className="opp-empty">{view === "pending" ? "No tienes vacantes por postular. Agrega la primera o búscala en las bolsas de empleo." : "Nada por aquí todavía."}</p>}
@@ -241,7 +241,7 @@ function Offers({ records, create, update, remove, act }: { records: Rec[] } & O
         {OFFER_FIELDS.map(([k, l, t]) => <label key={k}>{l}<input name={k} type={t} min={t === "number" ? 0 : undefined} defaultValue={editing !== "new" ? editing.data[k] ?? "" : ""} /></label>)}
         <Select label="¿De dónde sale el dato?" name="source" defaultValue={editing !== "new" ? editing.data.source ?? "entrevista" : "entrevista"} options={[...DATA_SOURCES.map((s) => ({ id: String(s), label: String(s[0].toUpperCase() + s.slice(1)) }))]} />
       </div>
-      <label className="opp-check"><input type="checkbox" name="sgmm" defaultChecked={editing !== "new" && !!editing.data.sgmm} /> Incluye seguro de gastos médicos mayores</label>
+      <Checkbox className="opp-check" defaultSelected={editing !== "new" && !!editing.data.sgmm} name="sgmm">Incluye seguro de gastos médicos mayores</Checkbox>
       <TextArea label="Nota" name="note" defaultValue={editing !== "new" ? editing.data.note ?? "" : ""} rows={2} />
       <Button type="submit">Guardar oferta</Button>
     </form>}

@@ -10,6 +10,7 @@ import LocalizedContent from '../../../components/localization/server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import { Button, Checkbox, Select, TextField } from "../../../ui";
+import BulkDepartures from './bulk-departures';
 const REASONS={left_company:'Dejó la empresa',role_change:'Cambio de función',other:'Otro motivo'};
 /** BILL-SEAT-01 · LIC-02 · OFF-01: who uses each seat, safe offboarding and reassignment. */
 export default async function LicensesPage({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string;page?:string;invitePage?:string}>}){
@@ -48,6 +49,7 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
   <section className="card"><h2>Invitaciones que reservan asiento</h2><p>{invites.count??'No disponible'} invitaciones vigentes · Página {invitePage} de {invitePages}</p>{invites.data?.length?<ul>{invites.data.map(i=><li key={i.id}><span translate="no">{i.invited_name?`${i.invited_name} · `:''}{i.email}</span> · {ORGANIZATION_ROLES[i.role as OrganizationRole]} · vence {i.expires_at.slice(0,10)} <form action={route} method="post" style={{display:'inline'}}>{hidden('release')}<input type="hidden" name="invitation_id" value={i.id}/><Button variant="secondary" type="submit">Liberar asiento</Button></form></li>)}</ul>:<p className="gds-empty-inline">No hay invitaciones pendientes en esta página.</p>}<nav aria-label="Páginas de invitaciones">{invitePage>1&&<Link className="btn secondary" href={`/teams/${org}/licenses?page=${page}&invitePage=${invitePage-1}`}>Anterior</Link>} {invitePage<invitePages&&<Link className="btn secondary" href={`/teams/${org}/licenses?page=${page}&invitePage=${invitePage+1}`}>Siguiente</Link>}</nav></section>
   <p>Personas disponibles para gestionar: {members.count??'No disponible'} · Página {page} de {pages}</p>
   {supervisors.length>1000&&<p role="alert">Hay más de 1000 responsables disponibles. Solicita apoyo para elegir un sucesor que no aparece en esta lista.</p>}
+  <BulkDepartures org={org} members={members.data??[]} successors={supervisors}/>
   {members.data?.map(m=><section className="card" key={m.user_id}>
    <h2 translate="no">{m.display_name}</h2><p>{ORGANIZATION_ROLES[m.role as OrganizationRole]}{m.job_title&&<> · <span translate="no">{m.job_title}</span></>}</p>
    <details><summary>Dar de baja</summary><form action={route} method="post">{hidden('offboard',m.user_id)}
