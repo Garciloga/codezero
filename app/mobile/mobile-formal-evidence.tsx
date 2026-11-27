@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import { Button, Checkbox, RadioGroup, Select, TextArea } from "../ui";
+import { Button, Checkbox, FileDrop, RadioGroup, Select, TextArea } from "../ui";
 type Evidence={id:string;kind:string;created_at:string};
 export type EvidenceSubmission={id:string;title:string;created_at:string;reviewed:boolean;evidence:Evidence[]};
 const KINDS:[string,string,string][]=[["photo","Foto","image/*"],["audio","Nota de voz","audio/*"],["video","Video corto","video/*"]];
@@ -49,7 +49,7 @@ export default function MobileFormalEvidence({submissions}:{submissions:Evidence
   {!open.length?<p className="muted">No tienes entregas pendientes de revisión. Envía primero tu práctica desde Formación por puesto.</p>:<form className="mobile-evidence-form" onSubmit={e=>{e.preventDefault();send();}}>
    <Select label="Entrega" value={submission} onChange={e=>setSubmission(e)} options={[...open.map((s) => ({ id: String(s.id), label: String(`${s.title} · ${fmt(s.created_at)}`) }))]} />
    <RadioGroup className="mobile-evidence-kind" label="Tipo" orientation="horizontal" name="evidence-kind" value={kind} onChange={k=>{setKind(k as typeof kind);setFile(null);}} options={KINDS.map(([k,l])=>({ id: k, label: l }))} />
-   <label>Archivo<input key={kind} type="file" accept={KINDS.find(x=>x[0]===kind)![2]} capture="environment" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
+   <FileDrop key={kind} label="Archivo" accept={[KINDS.find(x=>x[0]===kind)![2]]} capture="environment" maxBytes={(kind==="photo"?8:25)*1024*1024} files={file?[{id:'evidence',name:file.name}]:[]} onRemove={()=>setFile(null)} onFiles={files=>setFile(files[0]??null)} />
    <TextArea label="Nota para quien revisa (opcional)" maxLength={500} value={note} onChange={e=>setNote(e)} rows={3} />
    <Checkbox className="mobile-evidence-consent" isSelected={consent} onChange={e=>setConsent(e)}>Confirmo que el archivo es mío, no muestra datos de terceros sin su permiso y acepto que se guarde 12 meses para revisión.</Checkbox>
    <Button type="submit" disabled={!file||!consent||busy}>{busy?"Enviando…":"Enviar evidencia"}</Button>

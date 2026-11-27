@@ -7,7 +7,7 @@ import {Act,Body,Flash,ItemForm} from '../../ui';
 import ListenPanel from '../../listen-panel';
 import {activityHref} from '../../../../../../lib/company-academy-server';
 import {findTrainingActivity} from '../../../../../../lib/role-training-content';
-import { Button, DatePicker, RadioGroup, Select, TextArea, TextField } from "../../../../../ui";
+import { Button, DatePicker, FileDrop, RadioGroup, Select, TextArea, TextField } from "../../../../../ui";
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;edit?:string;q?:string};
 const when=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short',timeZone:'America/Mexico_City'});
@@ -124,7 +124,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     :<p className="gds-empty-inline">Sin archivos.</p>}
    {c.editor&&item.state!=='retired'&&<form method="post" action="/api/teams/eco/assets" encType="multipart/form-data" className="eco-inline">
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/>
-    <label>Subir PDF o imagen (máx. 4 MB)<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" required/></label>
+    <FileDrop label="Subir PDF o imagen" name="file" isRequired maxBytes={4 * 1024 * 1024} accept={['application/pdf', 'image/png', 'image/jpeg', 'image/webp']} />
     <p className="muted">Las imágenes se convierten a WebP sin metadatos; los PDF con scripts, formularios o adjuntos se rechazan. Para video o audio usa un enlace https a tu proveedor.</p>
     <Button variant="secondary" type="submit">Subir</Button></form>}</section>}
   {visibleChildren.length>0&&<section className="card"><h2>Contenido</h2><ul className="eco-list">{visibleChildren.map(ch=><li key={ch.id}><Link prefetch={false} href={`${base}/${ch.id}`}>{KIND_LABELS[ch.kind]}: {ch.title}</Link>{c.editor&&ch.state!=='published'&&<span className="pill"> {STATE_LABELS[ch.state as ItemState]}</span>}</li>)}</ul></section>}

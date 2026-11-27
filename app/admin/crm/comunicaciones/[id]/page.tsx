@@ -21,7 +21,7 @@ import {getRemainingHarkatBatchPreview} from '../../../../../lib/harkat/communic
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
-import { Button, DatePicker, Select, TextField } from "../../../../ui";
+import { Button, DatePicker, FileDrop, Select, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
@@ -176,12 +176,12 @@ export default async function HarkatDraft({params,searchParams}:Params){
    {!frozen&&<div className="grid grid2">
     <form method="post" action="/api/admin/crm/comunicaciones/adjuntos" encType="multipart/form-data" className="grid">
      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="placement" value="attachment"/>
-     <label>Agregar archivo adjunto<input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.docx,.xlsx,.pptx"/></label>
+     <FileDrop label="Agregar archivo adjunto" name="file" isRequired maxBytes={3 * 1024 * 1024} accept={['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.txt', '.csv', '.docx', '.xlsx', '.pptx']} />
      <Button variant="secondary" type="submit" disabled={files.length>=10}>Guardar archivo</Button>
     </form>
     <form method="post" action="/api/admin/crm/comunicaciones/adjuntos" encType="multipart/form-data" className="grid">
      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="placement" value="inline"/>
-     <label>Insertar imagen en el cuerpo<input type="file" name="file" required accept=".png,.jpg,.jpeg,.gif,.webp" /></label>
+     <FileDrop label="Insertar imagen en el cuerpo" name="file" isRequired maxBytes={3 * 1024 * 1024} accept={['.png', '.jpg', '.jpeg', '.gif', '.webp']} />
      <Button variant="secondary" type="submit" disabled={files.length>=10}>Guardar imagen</Button>
     </form>
    </div>}

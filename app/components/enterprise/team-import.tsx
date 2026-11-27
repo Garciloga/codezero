@@ -2,7 +2,7 @@
 import LocalizedContent from '../localization/client';
 import {useState} from 'react';
 import {IMPORT_ISSUE_LABELS,type ImportPreview} from '../../../lib/team-import';
-import { Button } from "../../ui";
+import { Button, FileDrop } from "../../ui";
 const ERRORS:Record<string,string>={TOO_LARGE:'El archivo supera 2 MB o tiene demasiadas filas.',NOT_XLSX:'No pudimos leer el archivo. Usa .xlsx o .csv.',ENCRYPTED:'El archivo está protegido con contraseña.',UNSUPPORTED_COMPRESSION:'Guarda el archivo de nuevo desde Excel como .xlsx.',TOO_MANY_ROWS:'Máximo 500 personas por archivo.',MISSING_FILE:'Elige un archivo.',SEAT_LIMIT:'No hay asientos suficientes.',RATE_LIMITED:'Demasiados intentos. Espera unos minutos.',NOT_READY:'Corrige los errores antes de importar.'};
 const SKIPPED={already_member:'ya es miembro',already_invited:'ya tiene invitación vigente',duplicate_in_file:'repetido en el archivo'} as const;
 /** ENT-IMPORT-01: preview, then commit the same file. The server re-validates both times. */
@@ -26,7 +26,7 @@ export default function TeamImport({org}:{org:string}){
  return <LocalizedContent><section className="card">
   <h2>Subir archivo</h2>
   <p><a className="btn secondary" href={`/api/teams/${org}/import/template`}>Descargar plantilla</a></p>
-  <label>Archivo de Excel (.xlsx) o CSV<input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange={e=>{setFile(e.target.files?.[0]??null);setRequestId(crypto.randomUUID());setPreview(null);setReady(false);setMessage('');}}/></label>
+  <FileDrop label="Archivo de Excel (.xlsx) o CSV" accept={['.xlsx','.csv']} maxBytes={5*1024*1024} files={file?[{id:'import',name:file.name}]:[]} onRemove={()=>{setFile(null);setPreview(null);setReady(false);}} onFiles={files=>{setFile(files[0]??null);setRequestId(crypto.randomUUID());setPreview(null);setReady(false);setMessage('');}} />
   <Button disabled={!file||busy} onClick={()=>send('preview')}>Revisar archivo</Button>
   {message&&<p role="status">{message}</p>}
   {preview&&<div>
