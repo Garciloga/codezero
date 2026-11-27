@@ -25,14 +25,14 @@ export default async function TeamInsights({params,searchParams}:{
   const impact=teamImpactSummary(report);
   const actions=teamRecommendations(report);
   const filters=new URLSearchParams({month,...(q.team?{team:q.team}:{})}).toString();
-  return <LocalizedContent><main className="wrap gx-page" style={{paddingBlock:'2rem'}}>
-    <header className="card">
-      <header className="gx-heading"><p className="gx-eyebrow">Inteligencia de habilidades · Solo roles autorizados</p><h1>De los indicadores a las acciones</h1></header>
+  return <LocalizedContent><main className={`wrap gx-page ${styles.page}`}>
+    <header className={styles.header}>
+      <div className="gx-heading"><p className="gx-eyebrow">Inteligencia de habilidades · Solo roles autorizados</p><h1>De los indicadores a las acciones</h1></div>
       <p translate="no">{d.organization.name} · {month}</p>
       <p>Estas orientaciones se derivan de evidencias de aprendizaje y asignaciones visibles para tu rol. No son evaluaciones de desempeño, ascensos ni decisiones laborales automáticas.</p>
-      <p><Link className="btn secondary" href={`/teams/${organizationId}/monthly?${filters}`}>Ver reporte de origen</Link></p>
+      <p><Link className={buttonClass({variant:'secondary'})} href={`/teams/${organizationId}/monthly?${filters}`}>Ver reporte de origen</Link></p>
     </header>
-    <form method="get" className="card" style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'end'}}>
+    <form method="get" className={styles.filters} aria-label="Filtrar acciones del equipo">
       <label>Mes <input name="month" type="month" required defaultValue={month}/></label>
       <label>Equipo <select name="team" defaultValue={q.team??''}>
         <option value="">Todos los equipos visibles</option>
@@ -40,27 +40,27 @@ export default async function TeamInsights({params,searchParams}:{
       </select></label>
       <Button type="submit">Actualizar análisis</Button>
     </form>
-    <section aria-labelledby="impacto-equipo">
+    <section className={styles.section} aria-labelledby="impacto-equipo">
       <h2 id="impacto-equipo">Indicadores con procedencia</h2>
-      <div className="gds-kpis">
+      <div className={styles.metrics}>
         {[
           ['Personas en alcance',impact.peopleInScope],
           ['Actividades revisadas',impact.reviewedActivities],
           ['Asignaciones vencidas',impact.overdueAssignments],
           ['Objetivos vencidos',impact.goalsOverdue],
           ['Competencias sustentadas',impact.supportedCompetencies]
-        ].map(([label,value])=><article className="card gds-kpi" key={String(label)}>
-          <p className="gds-kpi-label">{label}</p><p className="gds-kpi-value">{value}</p>
+        ].map(([label,value])=><article className={styles.metric} key={String(label)}>
+          <p>{label}</p><strong>{value}</strong>
         </article>)}
       </div>
     </section>
-    <section aria-labelledby="acciones-equipo">
+    <section className={styles.section} aria-labelledby="acciones-equipo">
       <h2 id="acciones-equipo">Acciones sugeridas para el siguiente ciclo</h2>
-      <div className="grid grid2">{actions.map(action=><article className="card" key={action.id}>
+      <div className={styles.recommendations}>{actions.map(action=><article className={styles.recommendation} key={action.id}>
         <p className="pill">{action.priority==='attention'?'Revisar con prioridad':'Sugerencia contextual'}</p>
         <h3>{action.title}</h3><p>{action.reason}</p>
         <p><strong>Propuesta:</strong> {action.suggestedAction}</p><p className="muted">{action.evidence}</p>
-        <Link className="btn secondary" href={
+        <Link className={buttonClass({variant:'secondary'})} href={
           action.kind==='practice'? `/teams/${organizationId}/assign`
            :action.kind==='follow_up'? `/teams/${organizationId}/plans`
            :`/teams/${organizationId}/monthly?${filters}`
@@ -70,11 +70,11 @@ export default async function TeamInsights({params,searchParams}:{
       </article>)}</div>
       <p className="muted">No se muestran respuestas privadas ni árboles individuales. Validar con personas cualquier interpretación; un promedio no demuestra causalidad ni retorno económico.</p>
     </section>
-    <nav className="card" aria-label="Siguientes herramientas"><h2>Continuar trabajando</h2>
-      <div className="public-actions">
-        <Link className="btn secondary" href={`/teams/${organizationId}/monthly?${filters}`}>Reporte mensual</Link>
-        <Link className="btn secondary" href={`/teams/${organizationId}`}>Mi equipo</Link>
-        <a className="btn secondary" href={`/api/teams/${organizationId}/monthly?${filters}&format=pdf`}>Descargar PDF autorizado</a>
+    <nav className={styles.section} aria-label="Siguientes herramientas"><h2>Continuar trabajando</h2>
+      <div className={styles.actions}>
+        <Link className={buttonClass({variant:'secondary'})} href={`/teams/${organizationId}/monthly?${filters}`}>Reporte mensual</Link>
+        <Link className={buttonClass({variant:'secondary'})} href={`/teams/${organizationId}`}>Mi equipo</Link>
+        <a className={buttonClass({variant:'secondary'})} href={`/api/teams/${organizationId}/monthly?${filters}&format=pdf`}>Descargar PDF autorizado</a>
       </div>
     </nav>
   </main></LocalizedContent>;
