@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import LineIcon from '../components/line-icon';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../components/localization/server';
@@ -9,6 +8,8 @@ import {courseProgress,publishedCoursesEnabled} from '../../lib/published-course
 import {listPublishedCourses} from '../../lib/published-courses-server';
 import {courseAssignmentsEnabled} from '../../lib/course-assignments';
 import LearnSwitcher from '../components/learn-switcher';
+import {Button} from '../ui';
+import styles from './published-learning.module.css';
 const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
 export const dynamic='force-dynamic';
 export async function generateMetadata(){return translatedMetadata({title:'Cursos publicados',robots:{index:false,follow:false}});}
@@ -23,7 +24,7 @@ export default async function PublishedCourses(){
  const assigned=courses?.length&&courseAssignmentsEnabled()?await session.supabase.from('organization_course_assignments').select('course_id,due_at').eq('user_id',session.user.id).is('revoked_at',null):null;
  const dueByCourse=new Map<string,string>();for(const a of assigned?.error?[]:assigned?.data??[]){const prev=dueByCourse.get(a.course_id);if(!prev||a.due_at<prev)dueByCourse.set(a.course_id,a.due_at);}
  const ordered=courses?[...courses].sort((a,b)=>Number(dueByCourse.has(b.courseId))-Number(dueByCourse.has(a.courseId))):null;
- return <LocalizedContent><main className="wrap published-courses"><LearnSwitcher current="courses"/>
+ return <LocalizedContent><main className={`wrap published-courses ${styles.catalog}`}><LearnSwitcher current="courses"/>
   <header className="ox23-academy-hero" aria-label="Biblioteca de aprendizaje">
    <div className="ox23-academy-copy"><header className="gx-heading"><p className="gx-eyebrow">ACADEMIA · BIBLIOTECA PROFESIONAL</p><h1>Cursos publicados</h1></header>
     <p className="oxp-summary">Aprende a tu ritmo con contenido aprobado. Tu siguiente lección está a un clic.</p>
@@ -42,8 +43,8 @@ export default async function PublishedCourses(){
     <h2>{c.content.title}</h2><p className="muted">{c.content.audience}</p><details className="oxp-disclosure"><summary>Acerca de este curso</summary><p>{c.content.summary}</p></details>
     <p className="published-course-meta">{c.content.modules.length} módulos · {p.total} lecciones · {totalMinutes(c.content)} min</p>
     <p className="published-course-progress" data-percent={p.percent}><progress max={100} value={p.percent} aria-label={'Avance de lectura de '+c.content.title}/> {p.read} de {p.total} lecciones leídas</p>
-    <Link prefetch={false} className="btn" href={'/courses/'+c.slug+(p.next&&p.read?'?m='+p.next.module+'&l='+p.next.lesson:'')}>{p.read===0?'Empezar':p.next?'Continuar':'Repasar'}</Link>
+    <Button href={'/courses/'+c.slug+(p.next&&p.read?'?m='+p.next.module+'&l='+p.next.lesson:'')}>{p.read===0?'Empezar':p.next?'Continuar':'Repasar'}</Button>
    </article>;})}</div>}
-  <p><Link className="btn secondary" href="/inicio">Volver a Mi Garciloga</Link></p>
+  <p><Button variant="secondary" href="/inicio">Volver a Mi Garciloga</Button></p>
  </main></LocalizedContent>;
 }
