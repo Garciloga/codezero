@@ -52,7 +52,7 @@ export default async function MentoringSessions({params,searchParams}:{params:Pr
     <Select label={t.pair} name="pair_id" mark="required" options={[...active.map((p) => ({ id: String(p.id), label: String(`${names.get(p.mentor_id)} / ${names.get(p.mentee_id)}`) }))]} />
     <DatePicker label={t.date} name="scheduled_at" mark="required" withTime />
     <TextArea label={t.agenda} name="agenda" maxLength={1800} minLength={10} isRequired rows={3} />
-    <button className={styles.primary}>{t.propose}</button>
+    <Button type="submit">{t.propose}</Button>
    </form>}
   </section>
   <section className={styles.panel}><h2>{t.history}</h2>
@@ -64,12 +64,12 @@ export default async function MentoringSessions({params,searchParams}:{params:Pr
       <strong>{names.get(pair.mentor_id)} / {names.get(pair.mentee_id)} · {row.scheduled_at.slice(0,16).replace('T',' ')} UTC</strong>
       <small>{t.status}: {row.state} · {row.revision}</small><p>{row.agenda}</p>
       {row.summary&&<p>{t.summary}: {row.summary}</p>}
-      {row.state==='proposed'&&row.created_by!==me&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<button className={styles.primary} name="action" value="accept">{t.accept}</button></form>}
+      {row.state==='proposed'&&row.created_by!==me&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<Button type="submit" name="action" value="accept">{t.accept}</Button></form>}
       {row.state==='accepted'&&pair.mentor_id===me&&<form action="/api/teams/mentoring-sessions" method="post" className={styles.form}>{fields}
        <TextArea label={t.summary} name="summary" maxLength={2500} minLength={10} defaultValue={row.summary} isRequired rows={3} />
-       <button className={styles.primary} name="action" value="summarize">{t.save}</button>
+       <Button type="submit" name="action" value="summarize">{t.save}</Button>
       </form>}
-      {row.state==='accepted'&&pair.mentee_id===me&&row.summary.trim().length>=10&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<button className={styles.primary} name="action" value="complete">{t.complete}</button></form>}
+      {row.state==='accepted'&&pair.mentee_id===me&&row.summary.trim().length>=10&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<Button type="submit" name="action" value="complete">{t.complete}</Button></form>}
       {['proposed','accepted'].includes(row.state)&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<Button variant="secondary" type="submit" name="action" value="cancel">{t.cancel}</Button></form>}
      </li>;
     })}

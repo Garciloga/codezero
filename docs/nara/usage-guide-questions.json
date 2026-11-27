@@ -6,6 +6,14 @@
       "guide": "modo-sin-conexion"
     },
     {
+      "question": "¿Dónde veo la rotación de personal de mi empresa?",
+      "guide": "rotacion-de-personal"
+    },
+    {
+      "question": "¿Por qué la rotación aparece como no disponible?",
+      "guide": "rotacion-de-personal"
+    },
+    {
       "question": "¿Cómo envío a Recursos Humanos las marcas que no se sincronizaron?",
       "guide": "modo-sin-conexion"
     },

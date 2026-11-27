@@ -14,8 +14,8 @@ export default function OneOnOneDraft({locale}:{locale:SuiteLocale}){
  const t=words[locale]??words.es;const [fields,setFields]=useState(['','','','']);const [feedback,setFeedback]=useState<'copied'|'failed'|null>(null);
  const compiled=fields.map((v,i)=>t.script[i]+': '+(v.trim()||'—')).join('\n\n');
  return <section className={styles.panel+' '+design.panel} aria-label={t.prompt}><p className={styles.muted}>{t.privacy}</p><form onSubmit={e=>e.preventDefault()} className={styles.form+' '+design.form}>
-  {[t.goal,t.learned,t.support,t.agreement].map((label,i)=><TextArea key={i} label={label} value={fields[i]} onChange={value=>{const next=[...fields];next[i]=value.slice(0,700);setFields(next);setFeedback(null);}} rows={3} maxLength={700} placeholder={t.prompt}/>)}
-  <Button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(compiled);setFeedback('copied');}catch{setFeedback('failed');}}}>{t.copy}</Button>
+  {[t.goal,t.learned,t.support,t.agreement].map((label,i)=><TextArea key={i} label={label} value={fields[i]} onChange={value=>{const next=[...fields];next[i]=value.slice(0,700);setFields(next);setFeedback(null);}} rows={3} maxLength={700} placeholder={t.prompt}/></label>)}
+  <Button onClick={async()=>{try{await navigator.clipboard.writeText(compiled);setFeedback('copied');}catch{setFeedback('failed');}}}>{t.copy}</Button>
   {feedback&&<p role="status">{feedback==='copied'?t.copied:t.failed}</p>}
  </form></section>;
 }

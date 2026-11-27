@@ -76,7 +76,7 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
     <fieldset><legend>{u.recipients}</legend>{c.people.map(p=><label key={p.user_id} style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}><input type="checkbox" name="target" value={p.user_id}/>{p.name}</label>)}</fieldset>
     <DatePicker label={u.starts} name="starts_at" mark="required" withTime />
     <DatePicker label={u.due} name="due_at" mark="required" withTime />
-    <button className={styles.primary} disabled={c.courses.length===0||c.people.length===0}>{u.submit}</button>
+    <Button type="submit" disabled={c.courses.length===0||c.people.length===0}>{u.submit}</Button>
    </form>
    <h3>{u.list}</h3>
    {registered&&'error' in registered&&registered.error?<p role="alert">{u.readError}</p>:
@@ -97,7 +97,7 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
       <input type="hidden" name="updated_at" value={row.updated_at}/>
       <DatePicker label={changeText.start} name="starts_at" defaultValue={row.starts_at.slice(0,16)} mark="required" withTime />
       <DatePicker label={changeText.due} name="due_at" defaultValue={row.due_at.slice(0,16)} mark="required" withTime />
-      <button className={styles.primary} name="action" value="reschedule">{changeText.save}</button>
+      <Button type="submit" name="action" value="reschedule">{changeText.save}</Button>
      </form>}
 
      {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><Button variant="secondary" type="submit" name="action" value="cancel">{u.cancel}</Button></form>}

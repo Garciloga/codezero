@@ -59,8 +59,8 @@ export default function ClientDemoMissionControl({missionIndex,setMissionIndex,m
       <p>{journey[missionStep].task}</p><p><strong>Objetivo del caso:</strong> {mission.expected}.</p>
       <div className={styles.nara}><Sparkles size={17}/><span>Nara · ejemplo guiado: {missionStep===0?"Busca causas y evidencia antes de decidir.":missionStep===1?"Consulta competencias del equipo, no supongas aptitud por un porcentaje.":missionStep===2?"Contrasta otra rama y observa sus consecuencias diferidas.":missionStep===3?"Diseña una práctica y solicita revisión humana.":"Verifica qué cambió realmente dentro del supuesto antes de recomendar próximos pasos."}</span></div>
       <div className={styles.actions}>
-       <button className={styles.secondary} type="button" onClick={()=>{onTeam(mission.team);jump(journey[missionStep].jump);}}><Compass size={15}/> Explorar {journey[missionStep].module}</button>
-       <button className={styles.primary} type="button" onClick={()=>setMissionStep((missionStep+1)%journey.length)}>Siguiente etapa <ArrowRight size={15}/></button>
+       <Button variant="secondary" onClick={()=>{onTeam(mission.team);jump(journey[missionStep].jump);}}><Compass size={15}/> Explorar {journey[missionStep].module}</Button>
+       <Button onClick={()=>setMissionStep((missionStep+1)%journey.length)}>Siguiente etapa <ArrowRight size={15}/></Button>
       </div>
       {role==="employee"&&<p className={styles.fine}>Esta perspectiva solo muestra su expediente ficticio. Las acciones sobre equipos corresponden a una simulación y no habilitan acceso empresarial.</p>}
     </div><div className={styles.timeline}>{journey.map((s,index)=><span key={s.name} className={index<=missionStep?styles.completed:""}><CheckCircle2 size={14}/>{s.module}</span>)}</div>

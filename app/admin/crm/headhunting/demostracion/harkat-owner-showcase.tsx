@@ -55,8 +55,8 @@ export default function HarkatOwnerShowcase(){
   <div className={styles.notice} role="note"><LockKeyhole size={18}/><div><strong>LABORATORIO PRIVADO · SOLO DEMOSTRACIÓN</strong><span>Empresa, perfiles, permisos y dinero ficticios. Ningún botón modifica clientes, candidatos, correos, Stripe o expedientes reales.</span></div><Tag warning>SIMULACIÓN</Tag></div>
   <header className={styles.hero}><div><span className={styles.eyebrow}>GARCILOGA · HARKAT · EXPERIENCE CENTER</span><h1>Headhunting con toda la profundidad de la demo</h1>
    <p>Una empresa y tres búsquedas conectadas: desde el briefing y la evaluación hasta las decisiones, la rentabilidad y los 90 días posteriores. Explora cada pantalla con información realista, pero enteramente ficticia.</p>
-   <div className={styles.actions}><button type="button" className={styles.primary} onClick={()=>{setGuided(true);jump("brief");}}>Recorrer los 15 módulos <ArrowRight size={16}/></button>
-    <button type="button" className={styles.secondary} onClick={()=>jump("client")}>Ver demo empresarial original <Network size={16}/></button>
+   <div className={styles.actions}><Button onClick={()=>{setGuided(true);jump("brief");}}>Recorrer los 15 módulos <ArrowRight size={16}/></Button>
+    <Button variant="secondary" onClick={()=>jump("client")}>Ver demo empresarial original <Network size={16}/></Button>
     <Link href="/admin/crm/headhunting" className={styles.secondary}><ArrowLeft size={16}/> Volver a Harkat real</Link></div></div>
    <div className={styles.bigCount}><Sparkles size={27}/><strong>15/15</strong><span>módulos conectados</span><small>Sin datos productivos</small></div></header>
   <section className={styles.kpis} aria-label="Indicadores de demostración">{[
@@ -144,7 +144,7 @@ export default function HarkatOwnerShowcase(){
    {tab==="shortlist"&&<section className={styles.panel}><Heading over="08 · SHORTLIST EMPRESARIAL" title={candidates.length+" perfiles presentados en el escenario"} detail="Carpeta curada de 2–5 perfiles ficticios. La publicación real exige consentimiento vigente y autorización de Garciloga."/>
     <div className={styles.cards}>{candidates.map(x=><article className={styles.profile} key={x.id}><div className={styles.profileTop}><span className={styles.avatar}>{x.avatar}</span><span><strong>{x.name}</strong><small>{x.title}</small></span></div>
      <Tag>Consentimiento ficticio</Tag><small>{x.experience}</small><small>{x.evidence[0]}</small><div>{x.skills.slice(0,3).map((s,i)=><div className={styles.miniMeter} key={i}><small>{SHOWCASE_SKILLS[i]}</small><Meter value={s}/></div>)}</div>
-     <button type="button" className={styles.miniAction} onClick={()=>{setCandidateId(x.id);jump("decision");}}>Consultar decisión <ArrowRight size={15}/></button></article>)}</div>
+     <Button variant="secondary" size="sm" className={styles.miniAction} onClick={()=>{setCandidateId(x.id);jump("decision");}}>Consultar decisión <ArrowRight size={15}/></Button></article>)}</div>
     <p className={styles.callout}><LockKeyhole size={17}/> Esta carpeta no es accesible por ninguna empresa real ni genera avisos.</p></section>}
 
    {tab==="decision"&&<section className={styles.panel}><Heading over="09 · ÁRBOL DE DECISIONES" title="De la evidencia a consecuencias posteriores" detail="Elige una acción de la empresa: el escenario recalcula el siguiente paso, sus alertas y su ruta comercial."/>
@@ -153,8 +153,8 @@ export default function HarkatOwnerShowcase(){
      <div className={styles.branches}>{options.map(o=><button type="button" key={o.id} aria-pressed={choice===o.id} onClick={()=>setChoice(o.id)} className={choice===o.id?styles.branchOn:styles.branch}><b>{o.name}</b><small>{o.detail}</small></button>)}</div>
      <div className={styles.arrow}><ArrowRight size={23}/></div><div className={styles.node}><small>02 · CONSECUENCIA</small><b>{choice?"Ruta actualizada":"Esperando decisión"}</b><span>{choice?effects[choice]:"Selecciona una opción para revelar sus consecuencias."}</span></div>
      <div className={styles.arrow}><ArrowRight size={23}/></div><div className={styles.node}><small>03 · RESULTADO DIFERIDO</small><b>{choice==="advance"?"Oferta":choice==="reject"?"Retorno a sourcing":choice==="clarify"?"Evidencia adicional":choice==="interview"?"Entrevista adicional":"Pendiente"}</b><span>Las decisiones afectan el seguimiento; no existe contratación automática.</span></div></div>
-    {choice&&<div className={styles.callout} role="status"><b>{effects[choice]}</b><button type="button" className={styles.miniAction} onClick={()=>jump(choice==="advance"?"offer":choice==="interview"?"agenda":choice==="reject"?"crm":"score")}>Ver efecto en otro módulo <ArrowRight size={15}/></button>
-      <button type="button" className={styles.miniAction} onClick={()=>setChoice(null)}>Deshacer simulación</button></div>}</section>}
+    {choice&&<div className={styles.callout} role="status"><b>{effects[choice]}</b><Button variant="secondary" size="sm" className={styles.miniAction} onClick={()=>jump(choice==="advance"?"offer":choice==="interview"?"agenda":choice==="reject"?"crm":"score")}>Ver efecto en otro módulo <ArrowRight size={15}/></Button>
+      <Button variant="secondary" size="sm" className={styles.miniAction} onClick={()=>setChoice(null)}>Deshacer simulación</Button></div>}</section>}
 
    {tab==="offer"&&<section className={styles.panel}><Heading over="10 · SEGUIMIENTO DE OFERTAS" title={current.offerStatus} detail="Negociación, condiciones y fecha de ingreso, sin automatizar aceptación o firma."/>
     <div className={styles.info}><span>Persona propuesta<strong>{SHOWCASE_CANDIDATES.find(x=>x.id===current.offerCandidate)?.name??"No se ha seleccionado"}</strong></span>
@@ -165,7 +165,7 @@ export default function HarkatOwnerShowcase(){
    {tab==="sla"&&<section className={styles.panel}><Heading over="11 · ALERTAS Y SLA" title="Intervenciones que requieren seguimiento" detail="Alertas internas basadas en eventos hipotéticos. La demo no envía notificaciones."/>
     <div className={styles.cards}>{SHOWCASE_CASES.map(x=><article className={styles.profile} key={x.id}><b>{x.position}</b><Tag warning={x.id==="cs"}>{x.status}</Tag>
      <small>Fecha objetivo: {x.deadline}</small><ul>{x.alerts.map(a=><li key={a}>{a}</li>)}</ul>
-     <button type="button" className={styles.miniAction} onClick={()=>{changeCase(x.id);jump("order");}}>Abrir expediente <ArrowRight size={15}/></button></article>)}</div>
+     <Button variant="secondary" size="sm" className={styles.miniAction} onClick={()=>{changeCase(x.id);jump("order");}}>Abrir expediente <ArrowRight size={15}/></Button></article>)}</div>
     {choice==="interview"&&<div className={styles.callout}>Nueva entrevista ficticia: el SLA debe ajustarse tras confirmar disponibilidad.</div>}</section>}
 
    {tab==="guarantee"&&<section className={styles.panel}><Heading over="12 · GARANTÍA DE REEMPLAZO" title="Cobertura, incidencia y nueva búsqueda" detail="En la operación real, solo un contrato vigente y una incidencia elegible pueden activar el reemplazo."/>
@@ -192,8 +192,8 @@ export default function HarkatOwnerShowcase(){
 
    {tab==="client"&&<section className={styles.demoFrame} aria-label="Experiencia original de demostración empresarial"><div className={styles.callout}><Network size={18}/><div><b>Se reutiliza el componente de la demo empresarial.</b><p>Organigrama, líderes, mapa de competencias, Detroid, red de decisiones, evolución y misiones. Igual experiencia de muestra; sin datos reales.</p></div></div>
     <ClientDemoExperience focus="talent" guided={false}/></section>}
-   {index>=0&&<footer className={styles.footer}><button type="button" className={styles.secondary} onClick={()=>jump(index>0?sequence[index-1]:"overview")}><ArrowLeft size={16}/> Anterior</button>
-    <span>Etapa {index+1} / 15 <Meter value={(index+1)/15*100}/></span><button type="button" className={styles.primary} onClick={next}>Siguiente etapa <ArrowRight size={16}/></button></footer>}
+   {index>=0&&<footer className={styles.footer}><Button variant="secondary" onClick={()=>jump(index>0?sequence[index-1]:"overview")}><ArrowLeft size={16}/> Anterior</Button>
+    <span>Etapa {index+1} / 15 <Meter value={(index+1)/15*100}/></span><Button onClick={next}>Siguiente etapa <ArrowRight size={16}/></Button></footer>}
    <p className={styles.disclaimer}><LockKeyhole size={16}/> Muestra aislada · Las acciones solo modifican el estado de esta pantalla. Ninguna operación se comunica al CRM. Para casos reales usa <Link href="/admin/crm/headhunting">Harkat</Link>.</p>
   </div></div>
  </main>;

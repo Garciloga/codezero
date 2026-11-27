@@ -132,7 +132,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
         <h1>Centro de inteligencia y desarrollo</h1>
         <p>Explora 120 personas ficticias, 12 equipos, 12 posiciones, 6 departamentos y 24 meses de evolución. Las decisiones se reproducen con el motor Detroid.</p>
       </div>
-      <button type="button" className={styles.outline} onClick={reset}><RotateCcw size={16}/> Reiniciar experiencia</button>
+      <Button variant="secondary" className={styles.outline} onClick={reset}><RotateCcw size={16}/> Reiniciar experiencia</Button>
     </div>
 
     <div className={styles.accessNote}><ShieldCheck size={18}/>
@@ -223,9 +223,9 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
             </li>)}</ul>
           </div>
           <div className={styles.profileActions}>
-            <button type="button" className={styles.outline} onClick={() => setSection("decisiones")}><GitBranch size={15}/> Ver árbol de decisiones</button>
-            <button type="button" className={styles.outline} onClick={() => setSection("evolucion")}><Activity size={15}/> Ver evolución</button>
-            {perspective !== "employee" && <button type="button" className={styles.primary} onClick={() => setSection("acciones")}><BookOpen size={15}/> Plan de desarrollo</button>}
+            <Button variant="secondary" className={styles.outline} onClick={() => setSection("decisiones")}><GitBranch size={15}/> Ver árbol de decisiones</Button>
+            <Button variant="secondary" className={styles.outline} onClick={() => setSection("evolucion")}><Activity size={15}/> Ver evolución</Button>
+            {perspective !== "employee" && <Button onClick={() => setSection("acciones")}><BookOpen size={15}/> Plan de desarrollo</Button>}
           </div>
           <p className={styles.footnote}>Los porcentajes y evidencias son ficticios y no predicen desempeño laboral. En la plataforma real, los expedientes dependen de permisos y consentimiento.</p>
         </article>
@@ -249,7 +249,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
           {skills.map(item => <div className={styles.skillRow} key={item.name}><div><span>{item.name}</span><strong>{item.score}%</strong></div>
             <div className={styles.progress}><i style={{width:String(item.score)+"%"}}/></div></div>)}
           <div className={styles.summary}><strong>{missing.length} competencias prioritarias</strong><p>La cobertura baja indica dónde convendría investigar evidencias y preparar prácticas, no una decisión automática sobre personal.</p></div>
-          {perspective !== "employee" && <button type="button" className={styles.primary} onClick={() => setSection("acciones")}>Preparar acciones <ArrowRight size={16}/></button>}
+          {perspective !== "employee" && <Button onClick={() => setSection("acciones")}>Preparar acciones <ArrowRight size={16}/></Button>}
         </div>
       </div>
     </div>}
@@ -269,9 +269,9 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
         <div className={styles.legend}><span><b className={styles.legendProgress}/> Formación</span><span><b className={styles.legendSkill}/> Competencias</span></div>
       </div>
       <div className={styles.split}><div className={styles.card}><h3>Foto del período</h3><p>Mes {month+1}: promedio de formación {progress}% y competencias {skillMean}%. El organigrama mantiene 120 perfiles ficticios y 12 líderes.</p>
-        <button className={styles.outline} type="button" onClick={()=>setSection("competencias")}>Abrir mapa de calor <ArrowRight size={15}/></button></div>
+        <Button variant="secondary" className={styles.outline} onClick={()=>setSection("competencias")}>Abrir mapa de calor <ArrowRight size={15}/></Button></div>
         <div className={styles.card}><h3>Trayectoria y evidencia</h3><p>Los datos cambian a lo largo del tiempo para demostrar seguimiento longitudinal, sin afirmar causalidad real ni resultados comerciales comprobados.</p>
-          <button className={styles.outline} type="button" onClick={()=>setSection("equipo")}>Examinar expediente <ArrowRight size={15}/></button></div></div>
+          <Button variant="secondary" className={styles.outline} onClick={()=>setSection("equipo")}>Examinar expediente <ArrowRight size={15}/></Button></div></div>
     </div>}
 
     {section === "estrategia" && perspective !== "employee" && <div className={styles.stack}>
@@ -321,7 +321,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
             <li><UsersRound size={15}/><span>Revisar capacidad y acompañamiento en reuniones 1:1 con los 12 líderes.</span></li>
           </ul>
           <p className={styles.footnote}>Sugerencias deterministas de la demo; no es una conversación con Nara ni una evaluación automatizada de personas.</p>
-          <button type="button" className={styles.primary} onClick={()=>setSection("acciones")}>Convertir en plan simulado <ArrowRight size={16}/></button>
+          <Button onClick={()=>setSection("acciones")}>Convertir en plan simulado <ArrowRight size={16}/></Button>
         </div>
       </div>
     </div>}
@@ -337,7 +337,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
         </select>
         <label className={styles.fieldLabel} htmlFor="enterprise-skill">Competencia objetivo</label>
         <select id="enterprise-skill" value={skill} onChange={event=>setSkill(event.target.value)}>{competencies.map(name=><option key={name}>{name}</option>)}</select>
-        <button type="button" className={styles.primary} onClick={assign}><CheckCircle2 size={16}/> Registrar solo en esta demo</button>
+        <Button onClick={assign}><CheckCircle2 size={16}/> Registrar solo en esta demo</Button>
       </div><div className={styles.card}><h3>Bitácora temporal</h3>
         {assignments.length===0?<p>Sin acciones registradas. Prueba una asignación para observar cómo se documentaría el seguimiento.</p>:
           <ul className={styles.actionList}>{assignments.map((item,index)=><li key={index}><CalendarDays size={16}/><span><strong>{item.kind}</strong><small>{people.find(person=>person.id===item.personId)?.name} · {item.skill}</small></span></li>)}</ul>}
@@ -356,8 +356,8 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
         <p>{commands.length ? "Árbol Detroid explorado: "+commands.length+" elecciones, "+decisionImpact.triggered+" consecuencias diferidas activadas y "+decisionImpact.pending+" pendientes. Situación: "+decisionState.node+".": "Todavía no se ha explorado una rama del árbol de decisiones."}
         <p>Misión seleccionada: {DEMO_MISSIONS[missionIndex].title}. Formación simulada en este navegador: {assignments.length} asignaciones.</p>
         <p>Consecuencias de PRISMA · escenario interactivo: confianza {causalImpact.confianza}, capacidad {causalImpact.capacidad}, riesgo {causalImpact.riesgo}. Red empresarial de 84 nodos, período vinculado por bimestres a los 24 meses del expediente. Señales ficticias de decisiones, no rendimiento laboral.</p></p>
-        <div className={styles.reportActions}><button type="button" className={styles.outline} onClick={()=>setSection("decisiones")}>Explorar consecuencias</button>
-          <button type="button" className={styles.primary} onClick={()=>setSection("acciones")}>Preparar seguimiento <ArrowRight size={16}/></button></div>
+        <div className={styles.reportActions}><Button variant="secondary" className={styles.outline} onClick={()=>setSection("decisiones")}>Explorar consecuencias</Button>
+          <Button onClick={()=>setSection("acciones")}>Preparar seguimiento <ArrowRight size={16}/></Button></div>
       </div>
     </div>}
     <p className={styles.disclaimer}>Garciloga · PRISMA 2.0. Los 120 perfiles, 24 meses de progreso, decisiones, recomendaciones y efectos mostrados son sintéticos. Una experiencia visual no habilita permisos de una organización real.</p>
