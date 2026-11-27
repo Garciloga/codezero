@@ -21,7 +21,7 @@ import {getRemainingHarkatBatchPreview} from '../../../../../lib/harkat/communic
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
-import { Button, DatePicker, FileDrop, Select, TextField } from "../../../../ui";
+import { Button, DatePicker, FileDrop, RadioGroup, Select, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
@@ -243,10 +243,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <p className="crm-muted">Puedes programar la audiencia seleccionada sin dividirla manualmente en lotes de 100. Cada correo es individual y se entrega gradualmente, respetando el cupo diario disponible de Resend. Preparar no envía nada.</p>
     {queueEnabled?<form method="post" action="/api/admin/crm/comunicaciones/cola" className="grid">
      <input name="campaign_id" type="hidden" value={id}/>
-     <div className="grid grid2">
-      <label><input type="radio" name="mode" value="now" defaultChecked/> Iniciar cuando el motor esté habilitado</label>
-      <label><input type="radio" name="mode" value="later"/> Programar fecha</label>
-     </div>
+     <RadioGroup label="Inicio del envío" orientation="horizontal" name="mode" defaultValue="now" options={[{ id: "now", label: "Iniciar cuando el motor esté habilitado" }, { id: "later", label: "Programar fecha" }]} />
      <DatePicker label="Fecha y hora en Ciudad de México" name="scheduled_at" withTime />
      <Button type="submit" name="action" value="queue">Confirmar campaña y programar destinatarios seleccionados</Button>
     </form>:<p className="crm-muted" role="status">La programación está desactivada hasta que se habilite expresamente HARKAT_BULK_QUEUE_ENABLED. Preparar listas no envía correos.</p>}
