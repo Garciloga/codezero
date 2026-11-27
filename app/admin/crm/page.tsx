@@ -17,7 +17,7 @@ import CommercialNextPanel from './commercial-next-panel';
 import './crm-premium.css';
 import './crm-owner-premium.css';
 import './crm-pro.css';
-import { Button, DatePicker, TextField } from "../../ui";
+import { Button, DatePicker, Select, TextField } from "../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
@@ -223,9 +223,9 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <p className="crm-muted">El archivo es reversible. Nara, Apollo y las altas manuales deben consultar el mismo expediente; archivar no cambia la etapa comercial ni autoriza envíos.</p>
     <form method="get" action="/admin/crm" className="crm-filters" role="search"><input type="hidden" name="view" value="cuentas"/><input type="hidden" name="archivo" value={archiveView}/>
      <TextField label="Buscar" name="q" maxLength={120} placeholder="Nombre, contacto, correo o teléfono" defaultValue={sp.q??''} />
-     <label>Segmento<select name="segment" defaultValue={sp.segment??''}><option value="">Todos</option>{CRM_SEGMENTS.map(s=><option key={s} value={s}>{CRM_SEGMENT_LABELS[s]}</option>)}</select></label>
-     <label>Etapa<select name="stage" defaultValue={sp.stage??''}><option value="">Todas</option>{CRM_STAGES.map(s=><option key={s} value={s}>{CRM_STAGE_LABELS[s]}</option>)}</select></label>
-     <label>Origen<select name="source" defaultValue={sp.source??''}><option value="">Todos</option>{CRM_SOURCES.map(s=><option key={s} value={s}>{CRM_SOURCE_LABELS[s]}</option>)}</select></label>
+     <Select label="Segmento" name="segment" defaultValue={sp.segment??''} options={[{ id: '', label: 'Todos' }, ...CRM_SEGMENTS.map(s=>({ id: s, label: CRM_SEGMENT_LABELS[s] }))]} />
+     <Select label="Etapa" name="stage" defaultValue={sp.stage??''} options={[{ id: '', label: 'Todas' }, ...CRM_STAGES.map(s=>({ id: s, label: CRM_STAGE_LABELS[s] }))]} />
+     <Select label="Origen" name="source" defaultValue={sp.source??''} options={[{ id: '', label: 'Todos' }, ...CRM_SOURCES.map(s=>({ id: s, label: CRM_SOURCE_LABELS[s] }))]} />
      <div className="crm-actions"><Button type="submit">Filtrar</Button><Link prefetch={false} className="btn secondary" href="/admin/crm?view=cuentas">Limpiar</Link></div>
     </form>
     <p className="crm-muted" role="status">{filtered.length} de {archiveView==='archivadas'?archivedRows.length:activeRows.length} registros {archiveView==='archivadas'?'archivados':'activos'} · Mostrando {filtered.length?(pageNumber-1)*CRM_PAGE_SIZE+1:0}–{Math.min(pageNumber*CRM_PAGE_SIZE,filtered.length)} de {filtered.length} resultados</p>
@@ -269,7 +269,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
    </section>}
    <section className="crm-card" id="nuevo-prospecto"><h2>Nuevo prospecto</h2><form action="/api/admin/crm" method="post" className="crm-form grid2"><input type="hidden" name="action" value="create"/>
     <TextField label="Empresa o persona" name="name" maxLength={160} minLength={2} isRequired />
-    <label>Origen<select name="source" defaultValue="web">{CRM_SOURCES.map(s=><option key={s} value={s}>{CRM_SOURCE_LABELS[s]}</option>)}</select></label>
+    <Select label="Origen" name="source" defaultValue="web" options={[...CRM_SOURCES.map(s=>({ id: s, label: CRM_SOURCE_LABELS[s] }))]} />
     <TextField label="Contacto" name="contact_name" maxLength={120} /><TextField label="Correo" name="contact_email" maxLength={200} type="email" />
     <TextField label="Teléfono" name="contact_phone" maxLength={20} /><TextField label="Asientos estimados" name="expected_seats" inputMode="numeric" />
     <TextField label="Valor mensual estimado (MXN)" name="expected_mxn" maxLength={12} inputMode="decimal" /><TextField label="Próximo paso" name="next_step" maxLength={300} />
