@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import { Button, Select, TextArea } from "../ui";
+import { Button, Checkbox, Select, TextArea } from "../ui";
 type Evidence={id:string;kind:string;created_at:string};
 export type EvidenceSubmission={id:string;title:string;created_at:string;reviewed:boolean;evidence:Evidence[]};
 const KINDS:[string,string,string][]=[["photo","Foto","image/*"],["audio","Nota de voz","audio/*"],["video","Video corto","video/*"]];
@@ -51,7 +51,7 @@ export default function MobileFormalEvidence({submissions}:{submissions:Evidence
    <fieldset className="mobile-evidence-kind"><legend>Tipo</legend>{KINDS.map(([k,l])=><label key={k}><input type="radio" name="evidence-kind" value={k} checked={kind===k} onChange={()=>{setKind(k);setFile(null);}}/> {l}</label>)}</fieldset>
    <label>Archivo<input key={kind} type="file" accept={KINDS.find(x=>x[0]===kind)![2]} capture="environment" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
    <TextArea label="Nota para quien revisa (opcional)" maxLength={500} value={note} onChange={e=>setNote(e)} rows={3} />
-   <label className="mobile-evidence-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Confirmo que el archivo es mío, no muestra datos de terceros sin su permiso y acepto que se guarde 12 meses para revisión.</label>
+   <Checkbox className="mobile-evidence-consent" isSelected={consent} onChange={e=>setConsent(e)}>Confirmo que el archivo es mío, no muestra datos de terceros sin su permiso y acepto que se guarde 12 meses para revisión.</Checkbox>
    <Button type="submit" disabled={!file||!consent||busy}>{busy?"Enviando…":"Enviar evidencia"}</Button>
   </form>}
   <p role="status" aria-live="polite">{status}</p>

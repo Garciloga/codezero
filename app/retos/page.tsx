@@ -14,7 +14,7 @@ import {fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import styles from '../impacto/page.module.css';
 import local from './page.module.css';
-import { Button, DatePicker, Select, TextArea, TextField } from "../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Banco de retos · Garciloga',robots:{index:false,follow:false}};
@@ -85,7 +85,7 @@ export default async function ChallengesPage({searchParams}:{searchParams:Promis
      <Select label={t.fActivity} name="activity" mark="required" options={[...ASSIGNABLE.map((a) => ({ id: String(a.key), label: String(a.title) }))]} />
      <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><label key={k}><input type="checkbox" name="competencies" value={k}/>{names[k]}</label>)}</div></fieldset>
      <TextField label={t.fMax} name="max" defaultValue={String(10)} isRequired inputMode="numeric" />
-     <label className={local.inline}><input type="checkbox" name="team_mode"/>{t.fTeam}</label>
+     <Checkbox className={local.inline} name="team_mode">{t.fTeam}</Checkbox>
      <DatePicker label={t.fDue} name="due" />
      <Button type="submit">{t.save}</Button></form></details>
    <div className={local.grid}>{list.map(c=>{const s=challengeSummary(c,parts);return <Card key={c.id} c={c}>

@@ -16,7 +16,7 @@ import type {
   OfferTerms,
 } from "../../../../lib/talent/hiring/contracts.ts";
 import "./hiring.css";
-import { Button } from "../../../ui";
+import { Button, Checkbox } from "../../../ui";
 type Option = { id: string; label: string };
 type Catalog = {
   vacancies: Option[];
@@ -362,10 +362,7 @@ export default function Workbench({
                       {t.user}
                       <input name="userId" required />
                     </label>
-                    <label>
-                      <input type="checkbox" name="enabled" />
-                      {t.grant}
-                    </label>
+                    <Checkbox name="enabled">{t.grant}</Checkbox>
                     <Button variant="secondary" type="submit" disabled={busy}>{t.save}</Button>
                   </fieldset>
                 </form>

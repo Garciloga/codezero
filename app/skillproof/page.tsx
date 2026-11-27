@@ -11,7 +11,7 @@ import {competencyProvenanceCopy} from '../../lib/localization/competency-proven
 import ShareToken from './share-token';
 import styles from '../impacto/page.module.css';
 import local from '../retos/page.module.css';
-import { Button, Select } from "../ui";
+import { Button, Checkbox, Select } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'SkillProof · Garciloga',robots:{index:false,follow:false}};
@@ -58,7 +58,7 @@ export default async function SkillProofPage({searchParams}:{searchParams:Promis
    <p className={styles.muted}>{t.requested}: {date(p.requested_at)}{p.decided_at?` · ${t.decided}: ${date(p.decided_at)}`:''}</p>
    {p.status==='approved'&&<form method="post" action="/api/skillproof" className={local.actions}><input type="hidden" name="action" value="link"/><input type="hidden" name="proof_id" value={p.id}/>
     <Select label={t.expires} labelHidden name="days" defaultValue="30" options={[...[7,30,90].map((d) => ({ id: String(d), label: String(fill(t.days,d)) }))]} />
-    <label className={local.inline}><input type="checkbox" name="show_holder"/>{t.showHolder}</label><Button variant="secondary" type="submit">{t.share}</Button></form>}
+    <Checkbox className={local.inline} name="show_holder">{t.showHolder}</Checkbox><Button variant="secondary" type="submit">{t.share}</Button></form>}
    {ls.length>0&&<><h3>{t.links}</h3><ul className={styles.support}>{ls.map(l=><li key={l.id}>{l.revoked_at?t.linkRevoked:Date.parse(l.expires_at)<=now?t.linkExpired:`${t.expires}: ${date(l.expires_at)}`}
     {!l.revoked_at&&Date.parse(l.expires_at)>now&&<Btn fields={{action:'revoke_link',link_id:l.id}} label={t.revokeLink}/>}</li>)}</ul></>}
   </article>;})}</div>:<p className={styles.muted}>{t.none}</p>}</section>

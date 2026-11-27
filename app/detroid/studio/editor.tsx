@@ -5,7 +5,7 @@ import type {ManagementCommand} from '../../../lib/detroid/enterprise/management
 import {addChoice,addDelayed,delayedTargets,draftFromSaved,removeDelayed,addNode,diagnose,draftFromTemplate,layout,preview,removeChoice,removeNode,saveCommand,setNodeActors,updateChoice,updateNode,upsertActor,workflowCommand,type StudioDraft} from '../../../lib/evolution/scenario-studio';
 import type {StudioCopy} from '../../../lib/localization/scenario-studio';
 import styles from './page.module.css';
-import { Button, Select, TextArea, TextField } from "../../ui";
+import { Button, Checkbox, Select, TextArea, TextField } from "../../ui";
 
 const fill=(s:string,...v:(string|number)[])=>s.replace(/\{(\d+)\}/g,(_,i)=>String(v[Number(i)]??''));
 const reqId=()=>crypto.randomUUID().replace(/-/g,'');
@@ -95,7 +95,7 @@ export default function StudioEditor({organizations,templates,copy:t,orgTemplate
     <h2>{t.scene}: {node.id}</h2>
     {editError&&<p role="alert" className={styles.alert}>{editError}</p>}
     <TextArea label={t.sceneText} maxLength={1600} value={node.title} onChange={e=>edit(d=>updateNode(d,node.id,{title:e}))} rows={3} />
-    {!anchored(node.id)&&<label className={styles.inline}><input type="checkbox" checked={!!node.terminal} onChange={e=>edit(d=>updateNode(d,node.id,{terminal:e.target.checked}))}/>{t.isEnding}</label>}
+    {!anchored(node.id)&&<Checkbox className={styles.inline} isSelected={!!node.terminal} onChange={e=>edit(d=>updateNode(d,node.id,{terminal:e}))}>{t.isEnding}</Checkbox>}
     <fieldset><legend>{t.whoDecides}</legend>{draft.actors.map(a=><label key={a.id} className={styles.inline}><input type="checkbox" checked={!!draft.bindings.nodeActors[node.id]?.includes(a.id)}
      onChange={e=>edit(d=>setNodeActors(d,node.id,e.target.checked?[...(d.bindings.nodeActors[node.id]??[]),a.id]:(d.bindings.nodeActors[node.id]??[]).filter(x=>x!==a.id)))}/>{a.fictionalRole}</label>)}</fieldset>
     {!node.terminal&&<><h3>{t.choices}</h3>{node.choices.map(c=>{const locked=anchored(node.id,c.id);return <div key={c.id} className={styles.choice} data-locked={locked}>

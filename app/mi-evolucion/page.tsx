@@ -16,7 +16,7 @@ import {evolutionShareEnabled} from '../../lib/evolution/share-card';
 import {createServerSupabase} from '../../lib/supabase-server';
 import ShareToken from '../skillproof/share-token';
 import styles from './page.module.css';
-import { Button, Select } from "../ui";
+import { Button, Checkbox, Select } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mi evolución · Garciloga',robots:{index:false,follow:false}};
@@ -102,7 +102,7 @@ export default async function MonthlyEvolutionPage({searchParams}:{searchParams:
    <h2>{t.share}</h2><p className={styles.muted}>{t.shareHint}</p>
    {shareNote&&<p role="alert" className={styles.notice}>{shareNote}</p>}
    <form method="post" action="/api/evolucion/compartir" className={styles.shareForm}><input type="hidden" name="action" value="create"/>
-    <label><input type="checkbox" name="show_name"/> {t.shareName}</label>
+    <Checkbox name="show_name">{t.shareName}</Checkbox>
     <Select label={fill(t.days,'')} labelHidden name="days" defaultValue="30" options={[...[7,30,90].map((d) => ({ id: String(d), label: String(fill(t.days,d)) }))]} />
     <Button type="submit">{t.shareCreate}</Button></form>
    {cards.length>0&&<><h3>{t.shareLinks}</h3><ul className={styles.changes}>{cards.map(c=><li key={c.id}>{c.revoked_at?t.shareRevoked:Date.parse(c.expires_at)<=Date.now()?t.shareExpired:`${t.shareExpires}: ${new Intl.DateTimeFormat(lang,{dateStyle:'medium'}).format(new Date(c.expires_at))}`}

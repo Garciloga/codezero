@@ -3,7 +3,7 @@ import {useState, type FormEvent} from 'react';
 import {CONSENT_VERSION, SERVICES, type Locale, type Service} from '../../../lib/talent/commercial/policy';
 import {SERVICE_NAMES, type CommercialCopy} from '../../../lib/talent/commercial/copy';
 import styles from './site.module.css';
-import { Button, Select, TextField } from "../../ui";
+import { Button, Checkbox, Select, TextField } from "../../ui";
 
 export default function LeadForm({copy:c,locale,token,service='search',role='',intent='quote'}:{
   copy:CommercialCopy;locale:Locale;token:string;service?:Service;role?:string;intent?:'vacancy'|'quote';
@@ -35,8 +35,8 @@ export default function LeadForm({copy:c,locale,token,service='search',role='',i
         <TextField label={c.role} name="role" maxLength={80} minLength={kind==='vacancy'?2:undefined} defaultValue={role} isRequired />
       </div>
       <a className={styles.textLink} href={`/talent/privacy?lang=${locale}`}>{c.privacy}</a>
-      <label className={styles.check}><input type="checkbox" name="consent" value="yes" required/>{c.consent}</label>
-      <label className={styles.check}><input type="checkbox" name="marketing" value="yes"/>{c.marketing}</label>
+      <Checkbox className={styles.check} name="consent" value="yes" isRequired>{c.consent}</Checkbox>
+      <Checkbox className={styles.check} name="marketing" value="yes">{c.marketing}</Checkbox>
       <Button variant="secondary" type="submit" disabled={pending||code==='saved'}>{pending?c.sending:c.submit}</Button>
       <p role="status" aria-live="polite">{status}</p>
     </form>}

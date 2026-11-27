@@ -10,6 +10,7 @@ import {
 import type {AttemptView} from '../../../lib/prisma-engine-v2/attempts.ts';
 import ShareWithTeam from './share-team';
 import styles from './simulator.module.css';
+import { Checkbox } from "../../ui";
 
 const COPY = {
   es: {eyebrow: 'PRISMA · SIMULADOR DE DECISIONES', title: 'Decide bajo presión. Mira lo que provoca después.',
@@ -157,8 +158,8 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
           <span className={styles.inline}><input type="number" inputMode="numeric" value={setup.seed} onChange={e => setSetup({...setup, seed: Number(e.target.value) || 0})}/>
             <button type="button" className={styles.chip} onClick={() => setSetup({...setup, seed: randomSeed()})}>{c.newSeed}</button></span></label>}
       </div>
-      <label className={styles.check}><input type="checkbox" checked={!setup.timers} onChange={e => setSetup({...setup, timers: !e.target.checked})}/>{c.noTimer}</label>
-      {chainable && <label className={styles.check}><input type="checkbox" checked={setup.chain} onChange={e => setSetup({...setup, chain: e.target.checked})}/>{c.chain}</label>}
+      <Checkbox className={styles.check} isSelected={!setup.timers} onChange={e => setSetup({...setup, timers: !e})}>{c.noTimer}</Checkbox>
+      {chainable && <Checkbox className={styles.check} isSelected={setup.chain} onChange={e => setSetup({...setup, chain: e})}>{c.chain}</Checkbox>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       {openForScenario
         ? <button type="button" className={styles.primary} onClick={() => setGame(gameFrom(openForScenario))}>{c.continue}</button>
