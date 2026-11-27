@@ -1,4 +1,5 @@
 'use client';
+import styles from './import-flow.module.css';
 import LocalizedContent from '../localization/client';
 import {useState} from 'react';
 import {IMPORT_ISSUE_LABELS,type ImportPreview} from '../../../lib/team-import';
@@ -41,13 +42,13 @@ export default function TeamImport({org}:{org:string}){
   }catch(error){setMessage(error instanceof Error?error.message:'No se pudo conectar. Vuelve a pulsar Guardar para reanudar con el mismo archivo.');}
   finally{setBusy(false);}
  }
- return <LocalizedContent><section className="card">
+ return <LocalizedContent><section className={`card ${styles.panel}`}>
   <h2>Subir archivo</h2>
   <p><a className="btn secondary" href={`/api/teams/${org}/import/template`}>Descargar plantilla</a></p>
   <FileDrop label="Archivo de Excel (.xlsx) o CSV" accept={['.xlsx','.csv']} maxBytes={6*1024*1024} files={file?[{id:'import',name:file.name}]:[]} onRemove={()=>{setFile(null);setRequestId('');setPreview(null);setReady(false);setCompleted(0);setMessage('');}} onFiles={files=>{setFile(files[0]??null);setRequestId(crypto.randomUUID());setPreview(null);setReady(false);setCompleted(0);setMessage('');}} />
   <Button disabled={!file||busy} onClick={()=>send('preview')}>Revisar archivo</Button>
   {message&&<p role="status">{message}</p>}
-  {preview&&<div>
+  {preview&&<div className={styles.preview}>
    <p>Personas por invitar: <strong>{preview.totalValid}</strong>. Asientos disponibles: <strong>{preview.capacity.available}</strong>.{!preview.capacity.ok&&' Los asientos se comprobarán al aprobar el envío.'}</p>
    {preview.totalIssues>0&&<><h3>Errores por corregir: {preview.totalIssues}</h3><p>Se muestran los primeros {preview.issues.length}; descarga el reporte para verlos todos.</p><ul>{preview.issues.map((i,n)=><li key={n}>Fila {i.row}: {IMPORT_ISSUE_LABELS[i.code]??i.code}</li>)}</ul></>}
    {preview.totalSkipped>0&&<><h3>Se omitirán: {preview.totalSkipped}</h3><p>Se muestran los primeros {preview.skipped.length}; descarga el reporte para verlos todos.</p><ul>{preview.skipped.map(s=><li key={s.row}>Fila {s.row}: <span translate="no">{s.email}</span> ({SKIPPED[s.reason]})</li>)}</ul></>}

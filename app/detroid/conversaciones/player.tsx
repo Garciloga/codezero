@@ -57,10 +57,8 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
  }
  function restart(){setCommands([]);setView(null);setAttemptId(null);setRevision(0);setSaveMsg(null);}
  if(!view)return <section className={styles.setup}>
-  <div className={styles.cards}>{items.map(i=><label key={i.id} className={styles.card} data-selected={i.id===selected}>
-   <input type="radio" name="conversation" value={i.id} checked={i.id===selected} onChange={()=>setSelected(i.id)}/>
-   <strong>{i.title}</strong><span>{i.brief}</span>
-   <small>{i.cast.map(c=>`${c.name} · ${t.roles[c.role]}`).join(' — ')}</small></label>)}</div>
+  <RadioGroup variant="cards" labelHidden label="Conversación" name="conversation" value={selected} onChange={setSelected}
+   options={items.map(i=>({ id: i.id, label: <span className="gui-radio-card"><strong>{i.title}</strong><small>{i.brief}</small><small>{i.cast.map(c=>`${c.name} · ${t.roles[c.role]}`).join(' — ')}</small></span> }))} />
   <RadioGroup className={styles.difficulty} label={t.difficulty} name="difficulty" value={difficulty} onChange={d=>setDifficulty(d as typeof difficulty)}
    options={(['guided','standard'] as const).map(d=>({ id: d, label: <span><b>{t[d]}</b> · {d==='guided'?t.guidedHint:t.standardHint}</span> }))} />
   {error&&<p role="alert" className={styles.alert}>{t.error}</p>}

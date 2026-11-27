@@ -14,7 +14,7 @@ import type { ApiLab, PracticeActivity } from "../../lib/practice-learning";
 import { EMPTY_PRACTICE_PROGRESS } from "../../lib/practice-progress";
 import type { PracticeProgress } from "../../lib/practice-progress";
 import { nextPracticeChoices, type PracticeApproach } from '../../lib/role-practice-cases';
-import { Button, DatePicker, Select, TextArea } from "../ui";
+import { Button, DatePicker, RadioGroup, Select, TextArea } from "../ui";
 
 function Activity({ activity, onSuccess }: { activity: PracticeActivity; onSuccess: (id: string) => void }) {
   const [answer, setAnswer] = useState("");
@@ -32,7 +32,7 @@ function Activity({ activity, onSuccess }: { activity: PracticeActivity; onSucce
         <span>{activity.options?.[Number(id)]}</span>{" "}
         <Button variant="secondary" disabled={index === 0} aria-label={`Subir: ${activity.options?.[Number(id)]}`} onClick={() => move(index, -1)}>↑</Button>{" "}
         <Button variant="secondary" disabled={index === order.length - 1} aria-label={`Bajar: ${activity.options?.[Number(id)]}`} onClick={() => move(index, 1)}>↓</Button>
-      </li>)}</ol> : activity.kind === "find_error" ? <fieldset><legend>Elige la explicación</legend>{activity.options?.map((option, index) => <label key={option} style={{ display: "block", margin: "12px 0" }}><input type="radio" name={activity.id} required checked={answer === String(index)} onChange={() => { setAnswer(String(index)); setResult(null); }} /> {option}</label>)}</fieldset>
+      </li>)}</ol> : activity.kind === "find_error" ? <RadioGroup label="Elige la explicación" name={activity.id} isRequired value={answer || undefined} onChange={id => { setAnswer(id); setResult(null); }} options={(activity.options ?? []).map((option, index) => ({ id: String(index), label: option }))} />
         : <label style={{ display: "block", marginBottom: 16 }}>Tu respuesta <input value={answer} maxLength={200} required onChange={event => { setAnswer(event.target.value); setResult(null); }} /></label>}
       <Button type="submit">Comprobar práctica</Button>
     </form>
@@ -52,7 +52,7 @@ function ApiActivity({ lab, onSuccess }: { lab: ApiLab; onSuccess: (id: string) 
       <label style={{ display: "block", marginBottom: 12 }}>Endpoint ficticio <input value={path} maxLength={150} onChange={event => setPath(event.target.value)} required /></label>
       <label style={{ display: "block", marginBottom: 12 }}>Token ficticio <input value={token} maxLength={40} onChange={event => setToken(event.target.value)} required autoComplete="off" /></label>
       <label style={{ display: "block", marginBottom: 12 }}>Cuerpo JSON <textarea value={body} maxLength={4000} rows={3} onChange={event => setBody(event.target.value)} required /></label>
-      <fieldset><legend>Hipótesis de corrección</legend>{lab.choices.map((choice, i) => <label style={{ display: "block", margin: "12px 0" }} key={choice}><input type="radio" name={lab.id} value={i} checked={resolution === String(i)} onChange={() => setResolution(String(i))} /> {choice}</label>)}</fieldset>
+      <RadioGroup label="Hipótesis de corrección" name={lab.id} value={resolution || undefined} onChange={setResolution} options={lab.choices.map((choice, i) => ({ id: String(i), label: choice }))} />
       <Button type="submit">Simular solicitud y diagnóstico</Button>
     </form>
     {response && <div role="status"><p><b>Respuesta del simulador: {response.status}</b></p><pre style={{ whiteSpace: "pre-wrap" }}>{response.output}</pre>

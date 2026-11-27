@@ -65,8 +65,11 @@ test('Individual invitations capture a real position and optional goal with tran
  const form=read('app/teams/[organizationId]/[section]/page.tsx');
  const api=read('app/api/teams/manage/route.ts');
  const sql=read('supabase/migrations/20261030170000_orbit_x_talent_map_career_target.sql');
- assert.match(form,/name="job_title" type="text" required/);
- assert.match(form,/name="career_target_title" type="text"/);
+ // The invitation form uses the shared app/ui TextField (React Aria): it renders a text input and
+ // maps isRequired to the native required attribute.
+ assert.match(form,/<TextField label="Puesto actual del empleado" name="job_title"[^>]*\bisRequired\b/);
+ assert.match(form,/<TextField label="Puesto objetivo de desarrollo" mark="optional" name="career_target_title"/);
+ assert.doesNotMatch(form,/name="career_target_title"[^>]*\bisRequired\b/);
  assert.match(form,/Rol de acceso/);
  assert.match(api,/create_company_invitation_with_profile/);
  assert.match(api,/jobTitle.length>120/);

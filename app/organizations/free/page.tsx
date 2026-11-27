@@ -1,3 +1,4 @@
+import styles from './free-organizations.module.css';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {freeOrganizationsForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../lib/free-organization-server';
@@ -22,7 +23,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
  const params=await searchParams;
  const internal=data?.session.profile.role==='owner'
   ?await platformInternalOrganizationForOwner(data.session.user.id):null;
- return <LocalizedContent><main className="wrap gx-page gds-app">
+ return <LocalizedContent><main className={`wrap gx-page gds-app ${styles.page}`}>
   <header className="gx-heading"><p className="gx-eyebrow">Garciloga · Organizaciones gratis</p><h1>Tu empresa puede empezar sin pagar</h1>
    <p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>
   </header>

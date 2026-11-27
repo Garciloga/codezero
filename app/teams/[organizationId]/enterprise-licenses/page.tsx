@@ -1,6 +1,7 @@
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
 import EnterpriseLiveLicenseSeats from './license-seats';
+import styles from '../licensing.module.css';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
@@ -21,8 +22,8 @@ export default async function EnterpriseLicenses({params}:{
    .select('entitlement_key,user_id,order_id').eq('organization_id',organizationId).limit(1000)
  ]);
  const ok=!grants.error&&!members.error&&!seats.error;
- return <main className="wrap gds-app">
-  <header className="gx-heading"><p className="gx-eyebrow" translate="no">{ctx.company.name}</p><h1>Licencias Enterprise Modular</h1><p>Solo administradores y propietarios.</p></header>
+ return <main className={`wrap gds-app ${styles.page}`}>
+  <header className={`gx-heading ${styles.header}`}><p className="gx-eyebrow" translate="no">{ctx.company.name}</p><h1>Licencias Enterprise Modular</h1><p>Solo administradores y propietarios.</p></header>
   {!ok?<p className="gds-callout" role="status">Los datos de licencias no están disponibles. No se modificó ningún permiso.</p>:
    <EnterpriseLiveLicenseSeats organizationId={organizationId}
     grants={grants.data??[]} members={members.data??[]} assignments={seats.data??[]}/>}

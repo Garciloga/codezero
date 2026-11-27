@@ -19,6 +19,7 @@ import {harkatMailReadiness} from '../../../../lib/harkat/communications-readine
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../crm-pro.css';
+import './communications.css';
 import { Button, Select, TextField } from "../../../ui";
 
 export const dynamic='force-dynamic';
@@ -55,7 +56,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
  const missingCore=audienceUnavailable||(!snapshot&&valid);
  const incomplete=false;
  const preferencesAvailable=!audienceUnavailable;
- return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
+ return <LocalizedContent><main className="wrap crm-x crm-owner-ui crm-communications">
   <header className="crm-head">
    <div className="gx-heading">
     <p className="gx-eyebrow">Harkat · Uso exclusivo del propietario</p>

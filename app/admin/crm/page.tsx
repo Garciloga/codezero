@@ -104,7 +104,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const subOf=(org:string)=>(subs??[]).find(s=>s.organization_id===org);
  const stagePill=(s:string)=><span className={'crm-pill crm-stage-'+s}>{CRM_STAGE_LABELS[s as keyof typeof CRM_STAGE_LABELS]??s}</span>;
 
- return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
+ return <LocalizedContent><main className="wrap crm-x crm-owner-ui crm-core">
   <header className="crm-head crm-head-pro">
    <div className="gx-heading"><p className="gx-eyebrow">{isOwner?'Privado · Propietario':'Privado · Administración autorizada'}</p><h1>Harkat</h1>
     <p className="crm-sub">Gestión comercial de Garciloga: prospectos, oportunidades, clientes, empresas y servicios contratados en un solo lugar. Los importes del pipeline son estimaciones, nunca cobros.</p></div>

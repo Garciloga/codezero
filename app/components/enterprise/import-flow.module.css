@@ -1,0 +1,110 @@
+.panel {
+  display: grid;
+  gap: var(--gds-space-4);
+  min-width: 0;
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+}
+.panel > h2, .panel > p { margin: 0; }
+.panel > h2 { font-size: var(--gds-text-xl); }
+.panel > p { max-width: var(--gds-measure); }
+.panel :global(.btn) { min-height: 44px; width: fit-content; max-width: 100%; border-radius: var(--gds-radius-sm); white-space: normal; }
+.panel :global(.btn):disabled { opacity: .45; cursor: not-allowed; }
+.fileField { display: grid; gap: var(--gds-space-2); font-weight: 600; }
+.fileField input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gds-space-2);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.fileField input::file-selector-button {
+  min-height: 44px;
+  margin-inline-end: var(--gds-space-3);
+  padding: var(--gds-space-2) var(--gds-space-3);
+  border: 1px solid var(--gds-primary);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-primary-soft);
+  color: var(--gds-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.preview { display: grid; gap: var(--gds-space-3); min-width: 0; }
+.preview > h3, .preview > p, .preview > ul { margin: 0; }
+.preview > ul { padding-inline-start: var(--gds-space-5); }
+.preview :global(.vivo-table-scroll) { max-width: 100%; overflow-x: auto; }
+.stageList { display: grid; gap: var(--gds-space-3); padding: 0; margin: 0; list-style: none; }
+.stageRow {
+  display: grid;
+  gap: var(--gds-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  overflow-wrap: anywhere;
+}
+.stageRow > p { margin: 0; }
+.stageRow form { display: flex; align-items: end; gap: var(--gds-space-3); flex-wrap: wrap; }
+.stageRow form label { display: grid; gap: var(--gds-space-2); flex: 1 1 12rem; font-weight: 600; }
+.stageRow input:not([type="hidden"]):not([type="checkbox"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.panel label:has(input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gds-space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+.panel input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--gds-primary);
+  border-radius: 5px;
+  background: var(--gds-surface);
+  cursor: pointer;
+}
+.panel input[type="checkbox"]:checked { background: var(--gds-primary); }
+.panel input[type="checkbox"]:checked::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--gds-surface);
+  border-bottom: 2px solid var(--gds-surface);
+  transform: rotate(-45deg) translateY(-1px);
+}
+.panel input:focus-visible, .panel button:focus-visible, .panel a:focus-visible {
+  outline: 2px solid var(--gds-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .panel { padding: var(--gds-space-4); }
+  .panel > :global(.btn), .panel > p > :global(.btn), .preview > :global(.btn),
+  .stageRow form, .stageRow form label, .stageRow form button { width: 100%; }
+}
+@media (forced-colors: active) {
+  .panel input[type="checkbox"] { appearance: auto; }
+  .panel input[type="checkbox"]:checked::after { content: none; }
+}

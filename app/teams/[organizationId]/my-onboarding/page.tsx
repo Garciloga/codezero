@@ -7,7 +7,7 @@ import {toolLabsEnabled} from '../../../../lib/tool-labs';
 import {evaluateOnboarding,type OnboardingState} from '../../../../lib/people-development';
 import {localeContext} from '../../../../lib/localization/server';
 import {ROLE_WORKFLOWS} from '../../../../lib/career-role-workflows';
-import styles from '../../../suite-desarrollo/suite.module.css';
+import styles from '../team-journey.module.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Mi incorporación 30/60/90 | Garciloga',robots:{index:false,follow:false}};
 
@@ -33,29 +33,26 @@ export default async function MyOnboarding({params}:{params:Promise<{organizatio
  type Row=OnboardingState&{user_id:string;position_key:string|null};
  const own=((r.data??[]) as Row[]).find(x=>x.user_id===s.user.id);
  const {locale}=await localeContext(),t=copy[locale];
- if(!own)return <main className={'wrap '+styles.page}><header className="gx-heading"><h1>{t.title}</h1></header><p role="status">{t.empty}</p></main>;
+ if(!own)return <main className={'wrap '+styles.page}><header className={styles.hero}><div><p className={styles.eyebrow}>GARCILOGA · ONBOARDING</p><h1>{t.title}</h1></div></header><p className={styles.status} role="status">{t.empty}</p></main>;
  const evaluation=evaluateOnboarding(own,own.position_key);
  const next=evaluation.items.find(x=>!x.done);
  const position=own.position_key&&Object.hasOwn(ROLE_WORKFLOWS,own.position_key)
   ?ROLE_WORKFLOWS[own.position_key as keyof typeof ROLE_WORKFLOWS].title:null;
  return <main className={'wrap '+styles.page}>
-  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONBOARDING</span><header className="gx-heading"><h1>{t.title}</h1></header><p>{t.intro}</p>
+  <header className={styles.hero}><div><span className={styles.eyebrow}>GARCILOGA · ONBOARDING</span><h1>{t.title}</h1><p>{t.intro}</p>
    {position&&<span className="pill">{position}</span>}
-  </header>
+  </div></header>
   <section className={styles.panel}>
-   <h2>{t.done}: {evaluation.done} / {evaluation.total}</h2>
-   <progress value={evaluation.done} max={evaluation.total||1} style={{width:'100%'}}/>
-   <h3>{t.next}</h3><p>{next?.title??t.noNext}</p>
-   {next&&<small>{next.kind==='manual'?t.manual:next.kind==='plan'?t.plan:t.practice}</small>}
+   <div className={styles.next}><div><span className={styles.eyebrow}>{t.done}</span><strong>{evaluation.done} / {evaluation.total}</strong><progress value={evaluation.done} max={evaluation.total||1} style={{width:'100%'}}/></div><div><span className={styles.eyebrow}>{t.next}</span><h2>{next?.title??t.noNext}</h2>{next&&<small>{next.kind==='manual'?t.manual:next.kind==='plan'?t.plan:t.practice}</small>}</div></div>
   </section>
   {evaluation.phases.map(phase=><section className={styles.panel} key={phase.phase}>
    <h2>{t.phase} {phase.phase} {t.days} · {phase.done}/{phase.total}</h2>
-   <ul className={styles.focus}>{evaluation.items.filter(x=>x.phase===phase.phase).map(item=><li key={item.key}>
+   <ul className={styles.phaseList}>{evaluation.items.filter(x=>x.phase===phase.phase).map(item=><li key={item.key}>
     <strong>{item.done?t.completed:t.pending} · {item.title}</strong>
     <p>{item.detail}</p><small>{item.kind==='manual'?t.manual:item.kind==='plan'?t.plan:t.practice}</small>
    </li>)}</ul>
   </section>)}
-  <nav className={styles.actions}><Link href={'/teams/'+org+'/academy'}>{t.academy}</Link><Link href={'/role-training?organization_id='+org}>{t.training}</Link><Link href={'/teams/'+org}>{t.back}</Link></nav>
-  <p className={styles.footnote}>{t.privacy}</p>
+  <nav className={styles.actions}><Link className="btn secondary" href={'/teams/'+org+'/academy'}>{t.academy}</Link><Link className="btn secondary" href={'/role-training?organization_id='+org}>{t.training}</Link><Link className="btn secondary" href={'/teams/'+org}>{t.back}</Link></nav>
+  <p className="muted">{t.privacy}</p>
  </main>;
 }

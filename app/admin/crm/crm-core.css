@@ -1,0 +1,72 @@
+/* Harkat core: consistent, quiet surfaces for the portfolio and commercial circuit. */
+main.crm-core {
+  --core-surface: var(--crm-glass);
+  --core-line: var(--crm-line);
+  --core-soft: color-mix(in srgb, var(--crm-acc) 5%, var(--core-surface));
+  --core-shadow: 0 18px 36px -26px color-mix(in srgb, var(--crm-ink) 36%, transparent);
+  gap: clamp(18px, 2vw, 28px);
+}
+main.crm-core > :is(.crm-head, .harkat-hero) {
+  position: relative;
+  padding: clamp(24px, 3.5vw, 42px);
+  border: 1px solid var(--core-line);
+  border-radius: 22px;
+  background: var(--core-surface);
+  box-shadow: var(--core-shadow);
+}
+main.crm-core > :is(.crm-head, .harkat-hero) h1 {
+  margin-block: 8px 12px;
+  font-family: var(--gui-font-display);
+  letter-spacing: -.04em;
+  line-height: 1.06;
+}
+main.crm-core > :is(.crm-head, .harkat-hero) .gx-eyebrow {
+  color: var(--crm-acc);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+main.crm-core > :is(.crm-head, .harkat-hero) .crm-sub { max-width: 74ch; }
+main.crm-core > .crm-tabs {
+  border-radius: 14px;
+  box-shadow: var(--core-shadow);
+  scrollbar-width: thin;
+}
+main.crm-core > .crm-tabs a { min-height: 44px; }
+main.crm-core :is(.crm-card, .crm-kpi, .harkat-section, .harkat-metric) {
+  border-radius: 16px;
+  border-color: var(--core-line);
+  background: var(--core-surface);
+  box-shadow: var(--core-shadow);
+}
+main.crm-core .crm-card :is(h2, h3), main.crm-core .harkat-section h2 {
+  font-family: var(--gui-font-display);
+  letter-spacing: -.025em;
+}
+main.crm-core .crm-kpis-main .crm-kpi, main.crm-core .harkat-metric { padding: clamp(18px, 1.8vw, 24px); }
+main.crm-core .crm-kpis-main .crm-kpi > b, main.crm-core .harkat-metric-value { font-family: var(--gui-font-display); line-height: 1.06; }
+main.crm-core .crm-today-grid > .crm-card { min-width: 0; }
+main.crm-core .crm-segments a { min-height: 52px; }
+main.crm-core .crm-board .crm-col { border-radius: 14px; background: var(--core-soft); }
+main.crm-core .crm-deal { border-radius: 10px; box-shadow: none; }
+main.crm-core .crm-filters { gap: 12px; }
+main.crm-core .crm-filters :is(input, select) { min-height: 44px; }
+main.crm-core .crm-flash { padding: 14px 18px; border-inline-start: 4px solid var(--crm-acc); background: var(--core-surface); }
+main.crm-core .crm-flash.bad { border-inline-start-color: var(--crm-bad); }
+main.crm-core .harkat-overview { border-radius: 14px; background: var(--core-soft); }
+main.crm-core .harkat-section { padding: clamp(20px, 2.3vw, 30px); }
+main.crm-core .harkat-section[id] { scroll-margin-top: 96px; }
+main.crm-core .harkat-metric { box-shadow: none; }
+main.crm-core .harkat-metric a { min-height: 44px; }
+main.crm-core .circuit-jumps { display: flex; flex-wrap: wrap; gap: 8px; }
+main.crm-core .circuit-jumps a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--core-line); border-radius: 999px; background: var(--core-surface); color: var(--crm-ink); font-size: .88rem; font-weight: 700; text-decoration: none; }
+main.crm-core .circuit-jumps a:hover, main.crm-core .circuit-jumps a:focus-visible { border-color: var(--crm-acc); background: var(--core-soft); }
+main.crm-core :is(a, button, summary):focus-visible { outline: 2px solid var(--vivo-focus, var(--crm-acc)); outline-offset: 3px; }
+@media (max-width: 720px) {
+  main.crm-core > :is(.crm-head, .harkat-hero) { padding: 22px; }
+  main.crm-core .crm-kpis-main .crm-kpi { padding: 16px; }
+}
+@media (max-width: 440px) {
+  main.crm-core > .crm-tabs { margin-inline: -6px; }
+  main.crm-core .crm-segments { grid-template-columns: 1fr; }
+}

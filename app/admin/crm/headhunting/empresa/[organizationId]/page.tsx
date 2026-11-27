@@ -11,6 +11,7 @@ import '../../../crm-premium.css';
 import '../../../crm-owner-premium.css';
 import '../../headhunting.css';
 import './empresa.css';
+import '../../head-operations.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Informe interno por cliente',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -63,20 +64,21 @@ export default async function PrivateCompanyReport({params}:{params:Promise<{org
   &&actual.every(x=>Number.isSafeInteger(Number(x.amount_cents))&&Number(x.amount_cents)>0);
  const marginReady=complete&&paid.length>0&&actual.length>0&&currencies.length===1&&!refunds&&validAmounts;
  const margin=marginReady?paid.reduce((n,x)=>n+Number(x.amount_cents),0)-actual.reduce((n,x)=>n+Number(x.amount_cents),0):null;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-company-report">
+ return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-company-report head-operations">
   <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · INFORME EJECUTIVO INTERNO · SOLO PROPIETARIO</p><h1 translate="no">{company.data.name}</h1>
    <p>Estado del servicio de headhunting, seguimiento, revisión y cobro. No contiene identidades ni dictámenes de candidatos.</p>
    <p className="hh-report-date">Consulta del {date(new Date().toISOString())} · datos operativos actuales, sin firma ni certificación contable.</p></div>
    <nav aria-label="Navegación interna"><Link href="/admin/crm/headhunting">Volver al centro</Link><Link href="/admin/crm/talent/operaciones">Mesa Talent</Link></nav>
   </header>
+  <nav className="head-operations-jumps" aria-label="Secciones del informe"><a href="#indicadores">Indicadores</a><a href="#prioridades">Prioridades y facturación</a><a href="#encargos">Encargos</a></nav>
   {!complete&&<p role="alert" className="hh-report-warning">El informe supera un límite de lectura: es una vista parcial. No utilizar los totales para cierre contable ni presentación externa.</p>}
-  <section className="hh-report-numbers" aria-label="Indicadores de servicio">
+  <section id="indicadores" className="hh-report-numbers" aria-label="Indicadores de servicio">
    <article><FileText aria-hidden="true"/><strong>{cases.length}</strong><span>Encargos registrados</span></article>
    <article><UsersRound aria-hidden="true"/><strong>{listed.filter(x=>x.consent_status==='accepted'&&!!x.published_at).length}</strong><span>Presentaciones con consentimiento registrado; verificar vigencia antes de volver a compartir</span></article>
    <article><ClipboardCheck aria-hidden="true"/><strong>{proof.filter(x=>!!x.reviewed_at).length}</strong><span>Evidencias revisadas internamente</span></article>
    <article><Wallet aria-hidden="true"/><strong>{paid.length}</strong><span>Facturas LIVE con estado pagado, no necesariamente liquidadas</span></article>
   </section>
-  <section className="hh-report-panels">
+  <section id="prioridades" className="hh-report-panels">
    <article className="crm-card"><h2><AlertTriangle size={18}/> Prioridades de servicio</h2>
     <p><strong>{urgent}</strong> encargos con intervención prioritaria · <strong>{attention}</strong> necesitan seguimiento.</p>
     {due.length?<><h3>Próximos vencimientos y atrasos</h3><ul>{due.slice(0,12).map((t,i)=><li key={t.request_id+'-'+i}><strong>{date(t.due_at)}</strong> · {t.next_step||t.summary||'Actividad programada'}<Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(t.request_id)}>Abrir caso</Link></li>)}</ul></>:<p className="gds-empty-inline">No hay seguimientos con fecha en los próximos siete días dentro de las fuentes consultadas.</p>}
@@ -89,7 +91,7 @@ export default async function PrivateCompanyReport({params}:{params:Promise<{org
     <p>Solo facturas LIVE pagadas menos costos capturados en la misma moneda y sin reembolsos. No incluye costos no registrados, comisiones sin conciliar, IVA ni conciliación bancaria.</p>
    </article>
   </section>
-  <section className="crm-card hh-report-cases"><h2>Encargos y acciones</h2>
+  <section id="encargos" className="crm-card hh-report-cases"><h2>Encargos y acciones</h2>
    {signals.length===0?<p>Esta empresa todavía no registra una búsqueda de talento.</p>:
    <div className="hh-report-scroll"><table><thead><tr><th>Posición</th><th>Estado</th><th>Plazas</th><th>Prioridad</th><th>Presentaciones</th><th>Operación</th></tr></thead>
     <tbody>{signals.map(({c,signal})=><tr key={c.id}><td><strong>{c.position_title}</strong><small>Solicitado el {date(c.created_at)}</small></td>

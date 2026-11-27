@@ -10,7 +10,7 @@ import {
   type Criterion,
 } from "../../../lib/talent/simulations/rubric.ts";
 import styles from "./studio.module.css";
-import { Button, Select, TextArea, TextField } from "../../ui";
+import { Button, Checkbox, RadioGroup, Select, Slider, TextArea, TextField } from "../../ui";
 type View = {
   finished: boolean;
   stage: number;
@@ -229,37 +229,11 @@ export default function SimulationStudio({
           >
             <fieldset disabled={busy}>
               <legend>Tu decisión</legend>
-              {view.choices.map((c) => (
-                <label className={styles.option} key={c.id}>
-                  <input
-                    type="radio"
-                    required
-                    name="choice"
-                    checked={choice === c.id}
-                    onChange={() => setChoice(c.id)}
-                  />
-                  {c.label}
-                </label>
-              ))}
+              <RadioGroup labelHidden label="Tu decisión" name="choice" isRequired isDisabled={busy} value={choice || undefined} onChange={setChoice}
+                options={view.choices.map((c) => ({ id: c.id, label: c.label }))} />
               <TextArea label="Justificación: prioridad, evidencia, límites y seguimiento" maxLength={300} minLength={10} value={reason} onChange={(e) => setReason(e)} isRequired />
-              <label>
-                Confianza declarada: {confidence}%
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={confidence}
-                  onChange={(e) => setConfidence(Number(e.target.value))}
-                />
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={guided}
-                  onChange={(e) => setGuided(e.target.checked)}
-                />{" "}
-                Recibí ayuda del facilitador
-              </label>
+              <Slider label="Confianza declarada" value={confidence} onChange={setConfidence} formatValue={(v) => `${v}%`} isDisabled={busy} />
+              <Checkbox isSelected={guided} onChange={setGuided} isDisabled={busy}>Recibí ayuda del facilitador</Checkbox>
               <Button variant="secondary" type="submit" disabled={!choice || reason.trim().length < 10}>
                 Registrar decisión y ver consecuencia
               </Button>
