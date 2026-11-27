@@ -16,7 +16,7 @@ import type {
   OfferTerms,
 } from "../../../../lib/talent/hiring/contracts.ts";
 import "./hiring.css";
-import { Button, Checkbox } from "../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../ui";
 type Option = { id: string; label: string };
 type Catalog = {
   vacancies: Option[];
@@ -358,10 +358,7 @@ export default function Workbench({
                 >
                   <fieldset>
                     <legend>{t.scope}</legend>
-                    <label>
-                      {t.user}
-                      <input name="userId" required />
-                    </label>
+                    <TextField label={t.user} name="userId" isRequired />
                     <Checkbox name="enabled">{t.grant}</Checkbox>
                     <Button variant="secondary" type="submit" disabled={busy}>{t.save}</Button>
                   </fieldset>
@@ -413,25 +410,9 @@ export default function Workbench({
                 >
                   <fieldset>
                     <legend>{t.committee}</legend>
-                    <label>
-                      {t.revision}
-                      <input required name="revisionId" />
-                    </label>
-                    <label>
-                      {t.opinion}
-                      <select name="recommendation">
-                        <option value="advance">{t.advance}</option>
-                        <option value="hold">{t.hold}</option>
-                        <option value="request_evidence">
-                          {t.request_evidence}
-                        </option>
-                        <option value="decline">{t.declineDecision}</option>
-                      </select>
-                    </label>
-                    <label>
-                      {t.reason}
-                      <textarea required maxLength={4000} name="reason" />
-                    </label>
+                    <TextField label={t.revision} isRequired name="revisionId" />
+                    <Select label={t.opinion} name="recommendation" options={[{ id: "advance", label: t.advance }, { id: "hold", label: t.hold }, { id: "request_evidence", label: t.request_evidence }, { id: "decline", label: t.declineDecision }]} />
+                    <TextArea label={t.reason} isRequired maxLength={4000} name="reason" />
                     <Button variant="secondary" type="submit" disabled={busy}>{t.opinion}</Button>
                   </fieldset>
                 </form>
@@ -458,22 +439,9 @@ export default function Workbench({
                       label={t.applicationId}
                       options={catalog.applications}
                     />
-                    <label>
-                      {t.committeeId}
-                      <input name="committeeId" required />
-                    </label>
-                    <label>
-                      {t.decision}
-                      <select name="decision">
-                        <option value="advance">{t.advance}</option>
-                        <option value="hold">{t.hold}</option>
-                        <option value="decline">{t.declineDecision}</option>
-                      </select>
-                    </label>
-                    <label>
-                      {t.reason}
-                      <textarea name="reason" required maxLength={4000} />
-                    </label>
+                    <TextField label={t.committeeId} name="committeeId" isRequired />
+                    <Select label={t.decision} name="decision" options={[{ id: "advance", label: t.advance }, { id: "hold", label: t.hold }, { id: "decline", label: t.declineDecision }]} />
+                    <TextArea label={t.reason} name="reason" isRequired maxLength={4000} />
                     <Button variant="secondary" type="submit" disabled={busy}>{t.decision}</Button>
                   </fieldset>
                 </form>
@@ -511,21 +479,9 @@ export default function Workbench({
                 label={t.applicationId}
                 options={catalog.applications}
               />
-              <label>
-                {t.source}
-                <select name="source">
-                  <option>05</option>
-                  <option>06</option>
-                </select>
-              </label>
-              <label>
-                {t.sourceId}
-                <input name="sourceId" required />
-              </label>
-              <label>
-                {t.expiry}
-                <input name="expiresAt" type="datetime-local" required />
-              </label>
+              <Select label={t.source} name="source" options={[{ id: "05", label: "05" }, { id: "06", label: "06" }]} />
+              <TextField label={t.sourceId} name="sourceId" isRequired />
+              <DatePicker label={t.expiry} withTime name="expiresAt" isRequired />
               <Button variant="secondary" type="submit" disabled={busy}>{t.grantEvidence}</Button>
             </form>
             <form
@@ -613,10 +569,7 @@ export default function Workbench({
                   offerAction(action, val(f, "reason"));
                 }}
               >
-                <label>
-                  {t.reason}
-                  <textarea name="reason" required maxLength={4000} />
-                </label>
+                <TextArea label={t.reason} name="reason" isRequired maxLength={4000} />
                 {(candidate
                   ? ["accept", "decline"]
                   : ["review", "authorize", "publish", "withdraw", "expire"]
@@ -665,45 +618,13 @@ export default function Workbench({
                   label={t.applicationId}
                   options={catalog.applications}
                 />
-                <label>
-                  {t.salary}
-                  <input
-                    name="salary"
-                    required
-                    type="number"
-                    min="0"
-                    step="1"
-                  />
-                </label>
-                <label>
-                  {t.currency}
-                  <input
-                    name="currency"
-                    required
-                    pattern="[A-Z]{3}"
-                    defaultValue="MXN"
-                  />
-                </label>
-                <label>
-                  {t.start}
-                  <input name="start" required type="date" />
-                </label>
-                <label>
-                  {t.expiry}
-                  <input name="expiry" required type="datetime-local" />
-                </label>
-                <label>
-                  {t.conditions}
-                  <textarea name="conditions" maxLength={12000} />
-                </label>
-                <label>
-                  {t.legal}
-                  <input name="legal" required maxLength={120} />
-                </label>
-                <label>
-                  {t.reason}
-                  <textarea name="reason" required maxLength={4000} />
-                </label>
+                <TextField label={t.salary} inputMode="numeric" pattern="[0-9]+" name="salary" isRequired />
+                <TextField label={t.currency} name="currency" isRequired pattern="[A-Z]{3}" defaultValue="MXN" />
+                <DatePicker label={t.start} name="start" isRequired />
+                <DatePicker label={t.expiry} withTime name="expiry" isRequired />
+                <TextArea label={t.conditions} name="conditions" maxLength={12000} />
+                <TextField label={t.legal} name="legal" isRequired maxLength={120} />
+                <TextArea label={t.reason} name="reason" isRequired maxLength={4000} />
                 <Button variant="secondary" type="submit" disabled={busy}>{t.save}</Button>
               </fieldset>
             </form>

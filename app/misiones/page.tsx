@@ -109,7 +109,7 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
      <TextArea label={t.fRequirements} name="requirements" maxLength={2000} rows={2} />
      <Select label={t.fActivity} name="activity" mark="required" options={[...ASSIGNABLE.map((a) => ({ id: String(a.key), label: String(a.title) }))]} />
      <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><label key={k}><input type="checkbox" name="competencies" value={k}/>{names[k]}</label>)}</div></fieldset>
-     <label>{t.fMode}<select name="mode" defaultValue="apply"><option value="apply">{t.modeApply}</option><option value="invite">{t.modeInvite}</option></select></label>
+     <Select label={t.fMode} name="mode" defaultValue="apply" options={[{ id: "apply", label: t.modeApply }, { id: "invite", label: t.modeInvite }]} />
      <TextField label={t.fMax} name="max" defaultValue={String(3)} isRequired inputMode="numeric" />
      <DatePicker label={t.fDue} name="due" />
      <Button type="submit">{t.save}</Button></form></details>

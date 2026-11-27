@@ -39,7 +39,7 @@ function Segments() {
   return <DateInput className="gui-dateinput">{segment => <DateSegment segment={segment} className="gui-segment" />}</DateInput>;
 }
 
-type DateCommon = FieldBaseProps & { isDisabled?: boolean; minValue?: DateValue; maxValue?: DateValue; isDateUnavailable?: (date: DateValue) => boolean; name?: string };
+type DateCommon = FieldBaseProps & { isDisabled?: boolean; isRequired?: boolean; minValue?: DateValue; maxValue?: DateValue; isDateUnavailable?: (date: DateValue) => boolean; name?: string };
 
 const parseDay = (text: string, withTime?: boolean): DateValue | null => { try { return text ? (withTime ? parseDateTime(text) : parseDate(text.slice(0, 10))) : null; } catch { return null; } };
 
@@ -58,12 +58,18 @@ export function DatePicker({ label, hint, error, mark, className, value, default
   const [own, setOwn] = useState<DateValue | null>(() => typeof defaultValue === 'string' ? parseDay(defaultValue, withTime) : defaultValue ?? null);
   const current = valueText !== undefined ? parseDay(valueText, withTime) : value !== undefined ? value : own;
   const posted = current ? (withTime ? current.toString().slice(0, 16) : current.toString().slice(0, 10)) : '';
-  const hidden = name ? <input type="hidden" name={name} value={posted} disabled={rest.isDisabled} /> : null;
+  const [missing, setMissing] = useState(false);
+  const { t } = useLanguage();
+  // Required dates: the posted value lives in a real (visually hidden) field so the browser blocks an empty submit.
+  const hidden = name ? (rest.isRequired
+    ? <input className="gui-file-field" tabIndex={-1} aria-hidden="true" name={name} value={posted} required disabled={rest.isDisabled} onChange={() => {}}
+        onInvalid={event => { event.preventDefault(); setMissing(true); }} />
+    : <input type="hidden" name={name} value={posted} disabled={rest.isDisabled} />) : null;
   if (withTime && !mounted) return <div className={['gui-field', className].filter(Boolean).join(' ')}><span className="gui-label">{label}</span><div className="gui-box" aria-hidden="true"><IconCalendar /></div>{hidden}</div>;
-  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros {...rest} granularity={withTime ? 'minute' : undefined} hourCycle={withTime ? 12 : undefined} value={current} onChange={next => { setOwn(next); onChange?.(next); onTextChange?.(next ? (withTime ? next.toString().slice(0, 16) : next.toString().slice(0, 10)) : ''); }} isInvalid={!!error} isRequired={mark === 'required'} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
+  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros validationBehavior="native" {...rest} granularity={withTime ? 'minute' : undefined} hourCycle={withTime ? 12 : undefined} value={current} onChange={next => { setOwn(next); setMissing(false); onChange?.(next); onTextChange?.(next ? (withTime ? next.toString().slice(0, 16) : next.toString().slice(0, 10)) : ''); }} isInvalid={!!error || missing} isRequired={mark === 'required'} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
     {labelHidden ? null : <FieldLabel label={label} mark={mark} />}
     <Group className="gui-box"><IconCalendar /><Segments /><AriaButton className="gui-icon-btn" aria-label={label as string}><IconCalendar /></AriaButton></Group>
-    <FieldMessages hint={hint} error={error} />
+    <FieldMessages hint={hint} error={error ?? (missing ? t('Elige una fecha.') : undefined)} />
     <OverlayPanel sheet={sheet}><Dialog className="gui-dialog"><Calendar firstDayOfWeek="mon" className="gui-calendar gui-calendar--single"><CalendarChrome /><Grid /></Calendar></Dialog></OverlayPanel>
     {hidden}
   </AriaDatePicker></I18nProvider>;

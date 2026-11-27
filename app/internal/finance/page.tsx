@@ -8,7 +8,7 @@ import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {FinanceNav} from './finance-nav';
-import { Button, FileDrop, Checkbox, DatePicker, Select, TextField } from "../../ui";
+import { Button, Checkbox, DatePicker, FileDrop, Select, TextField } from "../../ui";
 export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;receipt_ref?:string;receipt_id?:string;error?:string;saved?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;if(!access.permissions.has('finance.view'))redirect('/internal');
@@ -80,12 +80,12 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.addEntry}</h2><p>{t.entryIntro}</p>
  <form action="/api/internal/finance/entries" method="post" style={{display:'grid',gap:12,maxWidth:560}}>
  <input type="hidden" name="request_key" value={randomUUID()}/><DatePicker label={t.date} name="operation_date" defaultValue={new Date().toISOString().slice(0,10)} mark="required" />
- <label>{t.movement}<select name="kind"><option value="income">{t.income}</option><option value="expense">{t.expense}</option></select></label>
+ <Select label={t.movement} name="kind" options={[{ id: "income", label: t.income }, { id: "expense", label: t.expense }]} />
  <TextField label={t.concept} name="description" maxLength={180} minLength={3} isRequired />
  <TextField label={t.baseMXN} name="amount_net" isRequired inputMode="decimal" />
- <label>{t.vat}<select name="iva_rate"><option value="0.16">16%</option><option value="0">{t.vatZero}</option></select></label>
+ <Select label={t.vat} name="iva_rate" options={[{ id: "0.16", label: "16%" }, { id: "0", label: t.vatZero }]} />
  <Checkbox name="iva_creditable" value="1">{t.credit}</Checkbox>
- <label>{t.retention}<select name="retention_code"><option value="none">{t.none}</option><option value="professional_general">{t.generalRet}</option><option value="professional_resico">{t.resicoRet}</option></select></label>
+ <Select label={t.retention} name="retention_code" options={[{ id: "none", label: t.none }, { id: "professional_general", label: t.generalRet }, { id: "professional_resico", label: t.resicoRet }]} />
  <Button type="submit">{t.register}</Button></form></section>}
  <section className="card"><h2>{t.entries} ({s.entriesCount})</h2><div style={{overflowX:'auto'}}><table className="finance-ledger"><thead><tr><th scope="col">{t.date}</th><th scope="col">{t.type}</th><th scope="col">{t.concept}</th><th scope="col">{t.base}</th><th scope="col">{t.vat}</th><th scope="col">{t.isrWithheld}</th><th scope="col">{t.ivaWithheld}</th></tr></thead><tbody>{entries.map((e,i)=><tr id={'entry-'+e.id} key={e.id}><td data-label={t.date}>{e.operation_date}</td><td data-label={t.type}>{e.kind==='income'?t.income:t.expense}</td><td data-label={t.concept}><span translate="no">{e.description}</span>
  {(docsByEntry.get(e.id)??[]).map(d=><p key={d.id}><a href={'/api/internal/finance/documents/'+d.id}>Ver factura: <span translate="no">{d.original_name}</span></a></p>)}

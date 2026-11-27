@@ -98,7 +98,7 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  {permissionTargets.length>0 ? <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}><input type="hidden" name="action" value="permission"/>
  <label>{t.user}<select name="user_id">{permissionTargets.map(p=><option value={p.id} key={p.id}>{names.get(p.id)}</option>)}</select></label>
  <label>{t.permission}<select name="permission_key">{PERMISSIONS.map(p=><option value={p} key={p}>{p}</option>)}</select></label>
- <label>{t.apply}<select name="effect"><option value="allow">{t.allow}</option><option value="deny">{t.deny}</option><option value="inherit">{t.inherit}</option></select></label><Button type="submit">{t.savePermission}</Button>
+ <Select label={t.apply} name="effect" options={[{ id: "allow", label: t.allow }, { id: "deny", label: t.deny }, { id: "inherit", label: t.inherit }]} /><Button type="submit">{t.savePermission}</Button>
  </form> : <p className="muted">{t.noActiveStaffOnPage}</p>}<h3>{t.overrideList}</h3>{(overrides??[]).map((p,i)=><p className="muted" key={i}>{names.get(p.user_id)||p.user_id} · {p.permission_key} → {p.effect}</p>)}
  <p className="muted">{t.scopedStaffInfo}</p></section>
  </main>;
