@@ -148,5 +148,37 @@ try {
   assert.equal((await one('select active from tt_employees where id=$1',[id(309)])).active,false);
   assert.equal((await one('select active from organization_memberships where organization_id=$1 and user_id=$2',[org,id(9)])).active,false);
  });
+ await db.exec(`alter table public.tt_employees add unique(organization_id,id),add unique(organization_id,user_id);`);
+ await db.exec(readFileSync('supabase/migrations/20261127170512_tt_offline_recovery_submissions.sql','utf8'));
+ const marks=JSON.stringify([{clientPunchId:'offline-0001',type:'CLOCK_IN',recordedAtUtc:'2026-11-26T15:00:00.000Z'},{clientPunchId:'offline-0002',type:'CLOCK_OUT',recordedAtUtc:'2026-11-26T23:00:00.000Z'}]);
+ const submit=(user,employee,sha='c'.repeat(64))=>rpc("select tt_submit_offline_recovery($1,$2,$3,$4::jsonb,$5,'2026-11-26T15:00:00Z','2026-11-26T23:00:00Z') value",[org,user,employee,marks,sha]);
+ let recovery;
+ await check('offboarded employee files offline marks once as evidence, without punches or sessions',async()=>{
+  const sessions=Number((await one('select count(*) n from tt_work_sessions')).n);
+  recovery=(await submit(id(9),id(309))).rows[0].value;
+  assert.equal(recovery.status,'PENDING');assert.equal(recovery.punchCount,2);assert.equal(recovery.replayed,false);
+  const replay=(await submit(id(9),id(309))).rows[0].value;assert.equal(replay.id,recovery.id);assert.equal(replay.replayed,true);
+  assert.equal(Number((await one('select count(*) n from tt_offline_recovery_submissions')).n),1);
+  assert.equal(Number((await one('select count(*) n from tt_work_sessions')).n),sessions);
+ });
+ await check('active employees, foreign queues and floods cannot file recovery evidence',async()=>{
+  await inviteMember(10);await rpc('insert into tt_employees(id,organization_id,user_id) values($1,$2,$3)',[id(310),org,id(10)]);
+  await rejected(()=>submit(id(10),id(310)),'EMPLOYEE_ACTIVE');
+  await rejected(()=>submit(id(9),id(307)),'NOT_AN_EMPLOYEE');
+  await rejected(()=>submit(id(11),id(309)),'NOT_AN_EMPLOYEE');
+  for(const n of [1,2,3,4])await submit(id(9),id(309),String(n).repeat(64));
+  await rejected(()=>submit(id(9),id(309),'d'.repeat(64)),'OFFLINE_RECOVERY_LIMIT');
+ });
+ await check('HR disposition is admin-only, needs a reason, happens once and evidence stays immutable',async()=>{
+  await rejected(()=>rpc("select tt_review_offline_recovery($1,$2,$3,'RESOLVED','Revisado en finiquito')",[org,id(10),recovery.id]),'FORBIDDEN');
+  await rejected(()=>rpc("select tt_review_offline_recovery($1,$2,$3,'RESOLVED','ok')",[org,id(2),recovery.id]),'COMMENT_REQUIRED');
+  const done=(await one("select tt_review_offline_recovery($1,$2,$3,'RESOLVED','Revisado en finiquito') value",[org,id(2),recovery.id])).value;
+  assert.equal(done.status,'RESOLVED');
+  await rejected(()=>rpc("select tt_review_offline_recovery($1,$2,$3,'DISMISSED','Segunda decisión')",[org,id(2),recovery.id]),'ALREADY_REVIEWED');
+  await rejected(()=>rpc("update tt_offline_recovery_submissions set punches='[]'::jsonb where id=$1",[recovery.id]),'OFFLINE_RECOVERY_IMMUTABLE');
+  await rejected(()=>rpc('delete from tt_offline_recovery_submissions where id=$1',[recovery.id]),'APPEND_ONLY|permission denied');
+  for(const role of ['anon','authenticated'])await rejected(()=>as(role,id(9),()=>db.query('select * from public.tt_offline_recovery_submissions')));
+  await rejected(()=>as('authenticated',id(9),()=>db.query("select public.tt_submit_offline_recovery($1,$2,$3,$4::jsonb,$5,now(),now())",[org,id(9),id(309),marks,'e'.repeat(64)])));
+ });
  console.log(`Block A database checks: ${checks} passed`);
 }catch(error){console.error(error);process.exitCode=1}finally{await db.close()}

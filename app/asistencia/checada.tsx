@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LineIcon from "../components/line-icon";
 import { MAX_PUNCH_BATCH, reconcilePunchQueue } from "../../lib/time-tracking/web-punch-queue";
+import { isAccessLossError } from "../../lib/time-tracking/offline-recovery.mjs";
 import { explain } from "./api";
 import s from "./asistencia.module.css";
 import { Button, Checkbox, TextArea } from "../ui";
@@ -36,6 +37,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [queued, setQueued] = useState(0);
   const [hasUnassignedQueue, setHasUnassignedQueue] = useState(false);
+  const [accessLost, setAccessLost] = useState(false);
   const [presenceEnabled,setPresenceEnabled]=useState(false);
   const [presenceQr,setPresenceQr]=useState(false);
   const [attest, setAttest] = useState(false);
@@ -66,8 +68,9 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       const batch = queue.slice(0, MAX_PUNCH_BATCH);
       const { ok, d } = await send(batch, true);
       if (!ok) {
-        setMsg({ ok: false, text: d.error === 'MODULE_NOT_AVAILABLE' || d.error === 'EMPLOYEE_INACTIVE'
-          ? 'Tu acceso a la empresa cambió. Las marcas siguen guardadas en este dispositivo; pide a Recursos Humanos que revise las pendientes antes de borrar datos del navegador.'
+        if (isAccessLossError(d.error)) setAccessLost(true);
+        setMsg({ ok: false, text: isAccessLossError(d.error)
+          ? 'Tu acceso a la empresa cambió. Las marcas siguen guardadas en este dispositivo; envíalas a Recursos Humanos desde «Recuperar marcas sin conexión» antes de borrar datos del navegador.'
           : explain(d.error) + " Las marcas siguen pendientes en este dispositivo." });
         return;
       }
@@ -153,9 +156,12 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
   const activityLabels: Record<string,string> = {CLOCK_IN:"Entrada registrada",BREAK_START:"Inicio de pausa",BREAK_END:"Jornada reanudada",CLOCK_OUT:"Salida registrada"};
   const activity = (status?.recentActivity ?? []).map(a=>({at:a.at,label:activityLabels[a.type] ?? a.type}));
-  const unassignedQueueNotice = hasUnassignedQueue && <p className={s.muted} role="status">
-    Este dispositivo conserva marcas anteriores sin cuenta identificada. Solicita a Recursos Humanos que revise las marcas faltantes.
-  </p>;
+  const unassignedQueueNotice = <>
+    {hasUnassignedQueue && <p className={s.muted} role="status">
+      Este dispositivo conserva marcas anteriores sin cuenta identificada. Solicita a Recursos Humanos que revise las marcas faltantes.
+    </p>}
+    {accessLost && queued > 0 && <p><Link className={s.btnGhost} href="/offline/recuperar-marcas">Recuperar marcas sin conexión</Link></p>}
+  </>;
   if (compact) return (
     <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
       <div className={s.jornadaPulseHero}>

@@ -6,6 +6,14 @@
       "guide": "modo-sin-conexion"
     },
     {
+      "question": "¿Cómo envío a Recursos Humanos las marcas que no se sincronizaron?",
+      "guide": "modo-sin-conexion"
+    },
+    {
+      "question": "¿Dónde reviso las marcas sin conexión de una persona dada de baja?",
+      "guide": "asistencia-del-equipo"
+    },
+    {
       "question": "¿Cómo doy de baja a varias personas a la vez?",
       "guide": "bajas-masivas-de-licencias"
     },

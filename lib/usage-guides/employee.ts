@@ -222,17 +222,18 @@ export const employeeGuides:UsageGuide[]=[
   ]},
  {slug:'modo-sin-conexion',audience:'empleado',title:'Qué pasa si me quedo sin conexión',
   summary:'Cómo se comporta Garciloga sin internet: tus marcas de asistencia y tu avance.',
-  keywords:['sin conexión','offline','sin internet','no hay conexión','marcas sin conexión','modo offline','sincronizar'],
+  keywords:['sin conexión','offline','sin internet','no hay conexión','marcas sin conexión','modo offline','sincronizar','recuperar marcas','marcas pendientes','baja de la empresa'],
   faqs:[
    {q:'¿Puedo checar entrada sin internet?',a:'Sí. Si te quedas sin conexión, Asistencia guarda tu marca en este dispositivo y la envía en cuanto vuelvas a estar en línea.'},
    {q:'¿Qué pasa con mis marcas sin conexión?',a:'Al reconectar se sincronizan y verás «Marcas sin conexión sincronizadas». Si alguna se rechaza, la pantalla te lo indica; las entradas provisionales quedan pendientes de revisión de Recursos Humanos.'},
    {q:'¿Puedo estudiar sin internet?',a:'Necesitas conexión para estudiar y guardar avance. Sin conexión verás un aviso y una pantalla con ejercicios públicos de práctica que no cuentan como progreso académico.'},
    {q:'¿Se pierde mi avance si se va el internet?',a:'Los avances confirmados por el servidor permanecen en tu cuenta. Los formularios que no se hayan enviado deben revisarse al recuperar la conexión.'},
    {q:'¿Garciloga guarda mis páginas privadas en el teléfono?',a:'No. Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones para protegerte.'},
-   {q:'¿Qué pasa con mis marcas sin conexión si terminó mi acceso a la empresa?',a:'Si Asistencia avisa que cambió tu acceso, las marcas pendientes siguen guardadas en ese dispositivo. Pide a Recursos Humanos que las revise antes de borrar datos del navegador. No se aceptan fichajes nuevos con una ficha de empleado inactiva.'}
+   {q:'¿Qué pasa con mis marcas sin conexión si terminó mi acceso a la empresa?',a:'Las marcas pendientes siguen guardadas en ese dispositivo. Inicia sesión en el mismo navegador, abre «Recuperar marcas sin conexión» y pulsa «Enviar a Recursos Humanos». Verás un folio. No borres los datos del navegador antes de verlo. No se aceptan fichajes nuevos con una ficha de empleado inactiva.'}
   ],
   sections:[
    {heading:'Asistencia sin conexión',paragraphs:['Registra tu entrada, descansos y salida como siempre. Si no hay red, la marca se guarda en este dispositivo y se envía al reconectar. Si tu empresa exige QR y ubicación, esas validaciones se revisan al sincronizar.']},
+   {heading:'¿Cómo envío a Recursos Humanos las marcas que no se sincronizaron?',steps:['Inicia sesión en el navegador donde registraste las marcas.','Abre «Recuperar marcas sin conexión». Si Asistencia avisa que cambió tu acceso, también aparece el enlace en esa pantalla.','Revisa cuántas marcas hay y sus fechas, y pulsa «Enviar a Recursos Humanos».','Guarda el folio. Si aparece «Ya habías enviado estas marcas», el envío anterior sigue vigente.'],paragraphs:['Solo se envían las marcas registradas con tu cuenta. Enviarlas no registra entradas ni salidas. Si tu acceso sigue activo, abre Asistencia con conexión: las marcas se sincronizan de forma normal. Recursos Humanos registra una decisión con motivo; el envío no cambia tus horas por sí solo.']},
    {heading:'Aprendizaje sin conexión',paragraphs:['La pantalla «Sin conexión» ofrece ejercicios cortos de práctica pública mientras vuelve la red. Son orientativos y no cuentan como evaluaciones.']}
   ]},
  {slug:'preguntarle-a-nara',audience:'empleado',title:'Cómo preguntarle a Nara y calificar sus respuestas',

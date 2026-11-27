@@ -5,6 +5,7 @@ import {loadOvertimeMetrics} from "../../../lib/time-tracking/overtime-metrics";
 import {OvertimeInbox,type OvertimeInboxItem} from "./overtime-inbox";
 import {AttendanceReport} from "./attendance-report";
 import {PresenceReviewInbox} from "./presence-review-inbox";
+import {OfflineRecoveryInbox} from "./offline-recovery-inbox";
 import { notFound } from "next/navigation";
 import { asistenciaContext, CORRECTION_REASON_LABEL, EXCEPTION_LABEL, OPEN_SHIFT_REASON_LABEL, PUNCH_LABEL, SESSION_STATE_LABEL, ttDateTime, ttTime } from "../../../lib/time-tracking/page-context";
 import { SignPeriod } from "../sign-period";
@@ -158,6 +159,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
       {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
         <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}
       <PresenceReviewInbox organizationId={org} canEdit={!!ctx.canEditTimeTracking}/>
+      {ctx.isAdmin && <OfflineRecoveryInbox organizationId={org} canEdit={!!ctx.canEditTimeTracking} timeZone={ctx.timeZone}/>}
       <section className={s.panel} aria-labelledby="ot-alertas">
         <h2 id="ot-alertas">Inbox · Alertas de horas extra ({overtimeMetrics?.alerts.length ?? "—"})</h2>
         {!overtimeMetrics?<p role="alert">No fue posible consultar las alertas.</p>:
