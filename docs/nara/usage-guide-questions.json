@@ -6,6 +6,14 @@
       "guide": "modo-sin-conexion"
     },
     {
+      "question": "¿Cómo checa una persona sin correo?",
+      "guide": "personal-sin-correo"
+    },
+    {
+      "question": "¿Cómo doy de alta a personas que no tienen correo?",
+      "guide": "personal-sin-correo"
+    },
+    {
       "question": "¿Cómo transfiero a una persona a otra sucursal?",
       "guide": "transferencias-de-personal"
     },
