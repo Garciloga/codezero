@@ -70,7 +70,7 @@ test('ledger + UI: tenant scoped, consent explicit, duplicates blocked, three se
  assert.match(company,/ctx\.manager/);
  assert.match(company,/hasOpenRequest/);
  assert.match(form,/I_CONFIRM_QA_V2_SEAT_REVIEW_NO_BILLING/);
- assert.match(form,/type="checkbox"/);
+ assert.match(form,/<Checkbox isSelected=\{consent\} onChange=\{setConsent\} isDisabled=\{done\}>/);
  assert.doesNotMatch(form,/subscription_id|price_id|invoice_id|service_role/);
  assert.match(owner,/cobro real/);
  assert.match(ownerControls,/1 · Aprobación comercial/);

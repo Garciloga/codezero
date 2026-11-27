@@ -1,7 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import styles from '../cotizador-modular/quote.module.css';
-import { Button } from "../../../ui";
+import { Button, Checkbox } from "../../../ui";
 
 /** Manager consent form. Sends only scoped IDs; server derives everything else. */
 export default function V2SeatRequestForm(props:{organizationId:string;quoteId:string;minimumSeats:number}){
@@ -44,8 +44,8 @@ export default function V2SeatRequestForm(props:{organizationId:string;quoteId:s
    value={maxMxn} onChange={e=>setMaxMxn(e.target.value)} disabled={done} aria-describedby="v2max-help"/>
   <small id="v2max-help" className={styles.muted}>Stripe calcula la prorrata real; si supera este máximo, la solicitud se rechaza sin cobro.</small>
   <div className={styles.requestConsent}>
-   <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={done}/>
-    <span>Como administrador de la empresa, autorizo solicitar esta ampliación por el importe máximo indicado y entiendo que requiere aprobación de Dirección Garciloga y un pago verificado antes de aplicarse.</span></label>
+   <Checkbox isSelected={consent} onChange={setConsent} isDisabled={done}>
+    <span>Como administrador de la empresa, autorizo solicitar esta ampliación por el importe máximo indicado y entiendo que requiere aprobación de Dirección Garciloga y un pago verificado antes de aplicarse.</span></Checkbox>
    <Button variant="secondary" type="submit" disabled={!valid||!consent||busy||done}>{busy?'Enviando…':done?'Enviada':'Enviar solicitud'}</Button>
   </div>
   {message&&<p className={styles.notice} role="status" aria-live="polite">{message}</p>}
