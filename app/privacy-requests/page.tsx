@@ -3,6 +3,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {randomUUID} from "node:crypto";
 import {createServerSupabase} from "../../lib/supabase-server";
+import { Button, Select, TextArea } from "../ui";
 
 // Privacy requests use the existing authenticated, rate-limited ticket pipeline.
 // No deletion or data export is performed by submitting this form.
@@ -31,24 +32,19 @@ export default async function PrivacyRequestsPage({searchParams}: {searchParams:
         <input type="hidden" name="request_id" value={randomUUID()}/>
         <input type="hidden" name="category" value="privacidad"/>
         <input type="hidden" name="affected_module" value="account"/>
-        <label htmlFor="privacy-request-type"><b>¿Qué deseas solicitar?</b></label>
-        <select id="privacy-request-type" name="subject" required
-          style={{padding:12,borderRadius:10,border:"1px solid #b9c9c4"}}>
-          <option value="Privacidad · Acceso a mis datos">Acceso a mis datos</option>
-          <option value="Privacidad · Rectificación de mis datos">Rectificación de datos</option>
-          <option value="Privacidad · Cancelación de mis datos">Cancelación o eliminación de datos</option>
-          <option value="Privacidad · Oposición al tratamiento">Oposición al tratamiento</option>
-          <option value="Privacidad · Revocación del consentimiento">Revocación del consentimiento</option>
-        </select>
-        <label htmlFor="privacy-request-description"><b>Información necesaria para localizar los datos</b></label>
-        <textarea id="privacy-request-description" name="description" rows={4}
-          minLength={10} maxLength={2000} required
-          placeholder="Indica si se trata de tu cuenta, una postulación o datos aportados por una empresa. No compartas documentos de identidad aquí."
-          style={{padding:12,borderRadius:10,border:"1px solid #b9c9c4"}}/>
+        <Select label="¿Qué deseas solicitar?" name="subject" mark="required" options={[
+          { id: "Privacidad · Acceso a mis datos", label: "Acceso a mis datos" },
+          { id: "Privacidad · Rectificación de mis datos", label: "Rectificación de datos" },
+          { id: "Privacidad · Cancelación de mis datos", label: "Cancelación o eliminación de datos" },
+          { id: "Privacidad · Oposición al tratamiento", label: "Oposición al tratamiento" },
+          { id: "Privacidad · Revocación del consentimiento", label: "Revocación del consentimiento" },
+        ]} />
+        <TextArea label="Información necesaria para localizar los datos" name="description" rows={4} minLength={10} maxLength={2000} isRequired
+          placeholder="Indica si se trata de tu cuenta, una postulación o datos aportados por una empresa. No compartas documentos de identidad aquí." />
         <p className="muted" style={{fontSize:13}}>No incluyas contraseñas, expedientes médicos,
         números de identificación, documentos personales ni información confidencial.
         Si necesitamos acreditar tu identidad, te daremos instrucciones por un canal adecuado.</p>
-        <button className="btn" type="submit">Enviar solicitud de privacidad</button>
+        <Button type="submit">Enviar solicitud de privacidad</Button>
       </form>
     </section>
     <section className="card" style={{marginTop:18,maxWidth:760}}>
