@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,statSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {budgetAmountCents,summarizeVendorBudgets} from '../lib/owner-vendor-budget.ts';
@@ -78,7 +78,8 @@ test('all phase 3 source imports resolve',()=>{
    const match=line.match(/from ['"]([^'"]+)['"]/);
    if(!match||!match[1].startsWith('.'))continue;
    const location=resolve(root,dirname(file),match[1]);
-   assert.ok(['.ts','.tsx','.mjs','.js','/index.ts'].some(e=>existsSync(location+e)),
+   assert.ok((existsSync(location)&&statSync(location).isFile())||
+    ['.ts','.tsx','.mjs','.js','/index.ts'].some(e=>existsSync(location+e)),
     file+' cannot resolve '+match[1]);
   }
  }
