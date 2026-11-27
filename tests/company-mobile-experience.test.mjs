@@ -71,8 +71,10 @@ test('profile and enterprise settings show the same control only to a company ow
  assert.match(profile,/returnTo="profile"/);
  assert.match(settings,/session.manager&&<div id="experiencia-movil"/);
  assert.match(settings,/readCompanyMobileExperience\(session.supabase,org\)/);
- assert.match(component,/name="experience" value="classic"/);
- assert.match(component,/name="experience" value="pocket"/);
+ // Rediseño fase 3: RadioGroup de app/ui publica el mismo campo experience con ambos valores.
+ assert.match(component,/<RadioGroup[^>]*name="experience"[^>]*isRequired/);
+ assert.match(component,/id: 'classic'/);
+ assert.match(component,/id: 'pocket'/);
  assert.match(component,/name="organization_id"/);
  assert.match(component,/type="submit">Guardar experiencia móvil/);
  assert.match(component,/Pocket obligatorio para empleados/);
