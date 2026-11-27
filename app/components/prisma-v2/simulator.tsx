@@ -10,7 +10,7 @@ import {
 import type {AttemptView} from '../../../lib/prisma-engine-v2/attempts.ts';
 import ShareWithTeam from './share-team';
 import styles from './simulator.module.css';
-import { Checkbox } from "../../ui";
+import { Checkbox, RadioGroup } from "../../ui";
 
 const COPY = {
   es: {eyebrow: 'PRISMA · SIMULADOR DE DECISIONES', title: 'Decide bajo presión. Mira lo que provoca después.',
@@ -135,12 +135,8 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
       </div>)}</div>
     </div>}
     <div className={styles.setup}>
-      <fieldset className={styles.field}><legend>{c.scenario}</legend>
-        <div className={styles.cards}>{scenarios.map(s => <label key={s.id} className={styles.card} data-active={setup.scenario === s.id}>
-          <input type="radio" name="scenario" checked={setup.scenario === s.id} onChange={() => setSetup({...setup, scenario: s.id})}/>
-          <small className={styles.position}>{s.position}</small><strong>{L(s.title)}</strong><span>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</span>
-        </label>)}</div>
-      </fieldset>
+      <RadioGroup className={styles.field} variant="cards" label={c.scenario} name="scenario" value={setup.scenario} onChange={id => setSetup({...setup, scenario: id as typeof setup.scenario})}
+        options={scenarios.map(s => ({ id: s.id, label: <span className="gui-radio-card"><small>{s.position}</small><strong>{L(s.title)}</strong><small>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</small></span> }))} />
       <fieldset className={styles.field}><legend>{c.client}</legend>
         <div className={styles.chips}>{Object.values(ARCHETYPES).map(a => <button type="button" key={a.key} className={styles.chip} aria-pressed={setup.archetype === a.key}
           title={L(a.description)} onClick={() => setSetup({...setup, archetype: a.key})}>{L(a.label)}</button>)}</div>

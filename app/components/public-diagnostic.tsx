@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useMemo,useRef,useState} from 'react';
 import LocalizedContent from './localization/client';
 import {diagnosticResult,diagnosticStages,type DiagnosticStatus} from '../../lib/public-diagnostic';
-import { Button } from "../ui";
+import { Button, RadioGroup } from "../ui";
 
 type Program={key:string;title:string;lessons:number;projects:number;levels:{number:number;title:string}[]};
 const OPTIONS=['Todavía no lo he hecho','Lo he hecho con ayuda','Lo hago por mi cuenta','Lo hago y puedo enseñarlo'];
@@ -27,7 +27,7 @@ export default function PublicDiagnostic({programs,initial}:{programs:Program[];
     <legend><span className="program-level"><span>Etapa</span> <span translate="no">{stage.index+1}</span></span> <span className="diagnostic-range"><span>Niveles</span> <span translate="no">{stage.from}–{stage.to}</span></span></legend>
     <ul className="diagnostic-topics">{stage.levels.map(l=><li key={l.number} translate="no">{l.title}</li>)}</ul>
     <p className="diagnostic-question">¿Qué tan cómodo te sientes hoy con estos temas?</p>
-    <div className="diagnostic-options">{OPTIONS.map((label,value)=><label key={value}><input type="radio" name={'stage-'+stage.index} value={value} checked={ratings[stage.index]===value} onChange={()=>{setRatings(r=>({...r,[stage.index]:value}));setShown(false);}}/><span>{label}</span></label>)}</div>
+    <RadioGroup variant="cards" labelHidden label="¿Qué tan cómodo te sientes hoy con estos temas?" name={'stage-'+stage.index} value={ratings[stage.index]===undefined?undefined:String(ratings[stage.index])} onChange={id=>{setRatings(r=>({...r,[stage.index]:Number(id)}));setShown(false);}} options={OPTIONS.map((label,value)=>({ id: String(value), label }))} />
    </fieldset>)}
    <div className="public-actions"><Button type="submit" disabled={!complete}>Ver mi punto de partida</Button></div>
    {!complete&&<p className="public-field-help">Responde todas las etapas para ver tu resultado.</p>}
