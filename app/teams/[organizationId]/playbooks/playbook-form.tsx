@@ -4,7 +4,7 @@ import { Button, TextArea, TextField } from "../../../ui";
 /** Formulario de playbook: un bloque por módulo; cada paso abre con «## Nombre del paso | minutos». */
 export default function PlaybookForm({org,playbookId,content}:{org:string;playbookId?:string;content:CourseContent}){
  const modules=[...content.modules,{title:'',lessons:[]}];
- return <form className="card playbook-form" method="post" action="/api/teams/playbooks">
+ return <form className={`card playbook-form ${styles.form}`} method="post" action="/api/teams/playbooks">
   <input type="hidden" name="action" value="save"/><input type="hidden" name="organization_id" value={org}/>{playbookId&&<input type="hidden" name="playbook_id" value={playbookId}/>}
   <TextField label="Nombre del proceso" name="title" maxLength={120} minLength={3} defaultValue={content.title} isRequired />
   <TextArea label="Para qué sirve" name="summary" maxLength={1200} minLength={20} defaultValue={content.summary} isRequired rows={3} />
