@@ -5,6 +5,8 @@ Esta rama reúne el trabajo de Codex para las pantallas de Equipos, empresas y C
 **Rama de integración:** `codex/fase-3-equipos-empresas-crm-integrado-20261127`
 
 **Base inicial:** `c6e9a85c8` (`main`, 27 de noviembre de 2026)
+
+**Último `main` incorporado:** `e4dcaf791` (PR #846, 27 de noviembre de 2026)
 **Avance de diseño:** 57 de 84 pantallas únicas (68 %). Una ruta cuenta una sola vez aunque varios PRs la hayan mejorado.
 
 ## Cambios incorporados
@@ -49,6 +51,7 @@ Validado el 27 de noviembre de 2026:
 - `npm run typecheck`: correcto.
 - 55 pruebas enfocadas en Equipos, CRM, ProjectProof, credenciales, sucesión e impacto: 55 correctas, 0 fallidas.
 - `next build`: correcto, incluidas las rutas y hojas CSS consolidadas.
+- Después de incorporar `main` en `e4dcaf791`, se repitieron `npm run typecheck` y las 55 pruebas: todos correctos. El build completo se ejecutó antes de ese último merge.
 - Comprobación de imports y hojas CSS nuevas: ninguna hoja quedó sin referencia.
 - `git diff --check`: sin errores de formato.
 
