@@ -51,7 +51,12 @@ Validado el 27 de noviembre de 2026:
 - `npm run typecheck`: correcto.
 - 55 pruebas enfocadas en Equipos, CRM, ProjectProof, credenciales, sucesión e impacto: 55 correctas, 0 fallidas.
 - `next build`: correcto, incluidas las rutas y hojas CSS consolidadas.
-- Después de incorporar `main` en `e4dcaf791`, se repitieron `npm run typecheck` y las 55 pruebas: todos correctos. El build completo se ejecutó antes de ese último merge.
+- Después de incorporar `main` en `e4dcaf791`, se repitieron `npm run typecheck` y las 55 pruebas: todos correctos.
+- Revisión posterior sobre `e4dcaf791`:
+  - `npm run build` completo, con todas las comprobaciones de `prebuild`: correcto, con 389 páginas generadas.
+  - Se ajustó `tests/organization-talent-map.test.mjs`, que buscaba el `<input>` antiguo del formulario de invitación. El formulario ahora usa `TextField` de `app/ui` y la prueba verifica que el puesto actual siga siendo obligatorio y el puesto objetivo opcional. Esta prueba corre en `prebuild`; sin el ajuste, el despliegue de la rama fallaba.
+  - `npm test` completo: 6,731 pruebas, 68 fallidas antes del ajuste. 67 de esas fallas también ocurren en `main` (`e4dcaf791`) con los mismos archivos, así que no las introduce esta rama. La única nueva era la del formulario de invitación, ya corregida.
+  - El CI de GitHub no corrió en esta rama: ningún job arrancó por un problema de pagos o del límite de gasto de la cuenta de GitHub. No es un fallo del código.
 - Comprobación de imports y hojas CSS nuevas: ninguna hoja quedó sin referencia.
 - `git diff --check`: sin errores de formato.
 
