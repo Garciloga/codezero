@@ -17,10 +17,10 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
  const staff=await operationsStaff();if(!staff||await supportSession())notFound();
  const sp=await searchParams,key=(sp.filtro&&sp.filtro in FILTERS?sp.filtro:sp.id?'todas':'pendientes') as keyof typeof FILTERS;
  const {items,pending,total,archived,filteredTotal,truncated}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
- return <main className="wrap crm-x">
-  <header className="crm-head"><div className="gx-heading"><p className="gx-eyebrow">Privado · Personal autorizado</p><h1>Solicitudes de prospectos</h1>
+ return <main className={`wrap crm-x ${styles.page}`}>
+  <header className={`crm-head ${styles.header}`}><div className="gx-heading"><p className="gx-eyebrow">Privado · Personal autorizado</p><h1>Solicitudes de prospectos</h1>
    <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en Harkat. {pending} pendiente{pending===1?'':'s'} de {total} activas · {archived} archivada{archived===1?'':'s'}. Archivar oculta solicitudes sin borrar sus expedientes.</p></div>
-   <nav className="crm-links" aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">Harkat</Link><Link prefetch={false} href="/admin/nara-sales">Nara Sales</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
+   <nav className={`crm-links ${styles.related}`} aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">Harkat</Link><Link prefetch={false} href="/admin/nara-sales">Nara Sales</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
   </header>
   <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':f==='archivadas'?`Archivadas (${archived})`:'Todas'}</Link>)}</nav>
   <div className="crm-links" aria-label="Descargar solicitudes"><a href={"/api/admin/crm/leads/export?filtro="+key}>Descargar esta vista (CSV)</a><a href="/api/admin/crm/leads/export?filtro=everything">Descargar todas, incluso archivadas (CSV)</a></div>
