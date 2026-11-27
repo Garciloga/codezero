@@ -15,8 +15,7 @@ export default function HarkatGeoEditor({
 }){
  const [country,setCountry]=useState(countryCode??'');
  const [language,setLanguage]=useState<HarkatMailLanguage>(locale??'en');
- return <form action="/api/admin/crm/comunicaciones/idiomas" method="post"
-  style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'center'}}>
+ return <form action="/api/admin/crm/comunicaciones/idiomas" method="post" className={styles.inlineEditor}>
   <input type="hidden" name="account_id" value={accountId}/>
   <label className="crm-muted" style={{minWidth:compact?155:185}}>
    País
