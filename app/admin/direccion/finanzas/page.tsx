@@ -7,6 +7,7 @@ import {supportSession} from '../../../../lib/support-session';
 import {financeEnabled} from '../../../../lib/finance-access';
 import {cashPlanning,outstanding,type Obligation} from '../../../../lib/finance-planning';
 import {finopsSummary,type FinopsContract} from '../../../../lib/finops';
+import styles from './finance-direction.module.css';
 
 export const dynamic='force-dynamic';
 const money=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
@@ -65,15 +66,15 @@ export default async function FinanzasDireccion(){
  const overdue=outstandingList.filter(x=>x.due_date<today);
  const soon=outstandingList.filter(x=>x.due_date>=today&&x.due_date<=new Date(Date.parse(today+'T12:00:00Z')+7*86400000).toISOString().slice(0,10));
  const show=(value:string)=>partial?'—':value;
- return <LocalizedContent><main className="wrap admin-workspace">
-  <div className="nav">
+ return <LocalizedContent><main className={`wrap admin-workspace ${styles.page}`}>
+  <div className={`nav ${styles.heading}`}>
    <div className="gx-heading"><p className="gx-eyebrow">Solo propietario · Finanzas</p><h1>Compromisos y renovaciones</h1>
     <p className="muted">Planeación desde cuentas por cobrar/pagar y contratos FinOps. Datos registrados; sin conexión bancaria ni pagos automáticos.</p>
    </div>
    <Link className="btn secondary" href="/admin/direccion">Regresar a Dirección</Link>
   </div>
-  {partial&&<p className="card" role="alert">La consulta supera 500 registros en una de las fuentes. Se ocultan los totales para no presentar cifras incompletas.</p>}
-  <section className="grid grid4">
+  {partial&&<p className={`card ${styles.notice}`} role="alert">La consulta supera 500 registros en una de las fuentes. Se ocultan los totales para no presentar cifras incompletas.</p>}
+  <section className={`grid grid4 ${styles.metrics}`} aria-label="Resumen de compromisos financieros">
    <article className="card"><div className="muted">Pendiente por cobrar</div>
     <div className="stat">{show(money(plan.outstandingReceivable))}</div>
     <small className="muted">Obligaciones abiertas, no efectivo recibido</small>
@@ -91,12 +92,12 @@ export default async function FinanzasDireccion(){
     <small className="muted">Sin suponer un movimiento bancario</small>
    </article>
   </section>
-  <section className="card">
+  <section className={`card ${styles.section}`}>
    <h2>Garciloga Talent · Servicios de headhunting</h2>
    <p className="muted">Cartera propia B2B ligada al CRM. Se separan operaciones reales y de prueba, y MXN de USD para no falsear conversiones ni sumar importes dos veces con cuentas por cobrar generales. Los pagos se reconocen únicamente tras confirmación de Stripe.</p>
    <p><strong>Encargos empresariales activos:</strong> {talentAvailable&&!talentPartial?talentActiveCases:'—'}</p>
    {(!talentAvailable||talentPartial)&&<p role="alert">La información de Talent no está completa o el esquema aún no está disponible. No se muestran totales sin verificar.</p>}
-   {talentAvailable&&!talentPartial&&<div style={{overflowX:'auto'}}><table>
+   {talentAvailable&&!talentPartial&&<div className={styles.tableScroll} role="region" aria-label="Facturación de servicios Talent" tabIndex={0}><table>
     <thead><tr><th>Entorno</th><th>Moneda</th><th>Facturas</th><th>Total facturado</th><th>Impuestos según Stripe</th><th>Cobrado neto de reembolsos</th><th>Reembolsos</th><th>Por cobrar</th></tr></thead>
     <tbody>{[...talentGroups.values()].map(x=><tr key={x.mode+x.currency}>
      <td>{x.mode==='live'?'Producción':'Solo pruebas'}</td><td>{x.currency}</td><td>{x.count}</td>
@@ -107,17 +108,17 @@ export default async function FinanzasDireccion(){
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.due/100)}</td>
     </tr>)}</tbody></table></div>}
    {talentAvailable&&!talentPartial&&!talentGroups.size&&<p className="gds-empty-inline">Sin facturas de headhunting registradas todavía.</p>}
-   <p style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+   <p className={styles.actions}>
     <Link className="btn secondary" href="/admin/crm/talent/operaciones">Abrir cartera, hitos y cobranza de Talent</Link>
     <Link className="btn secondary" href="/api/admin/crm/talent/finance/export?mode=live">Exportar conciliación LIVE (CSV)</Link>
     <Link className="btn secondary" href="/api/admin/crm/talent/finance/export?mode=test">Exportar comprobantes TEST (CSV)</Link>
    </p>
    <small className="muted">No representa una factura fiscal CFDI ni un saldo bancario. Los impuestos mostrados corresponden al cálculo original de Stripe, sin asignación contable a reembolsos; las disputas y devoluciones requieren revisión y conciliación del proveedor.</small>
   </section>
-  <section className="card">
+  <section className={`card ${styles.section}`}>
    <h2>Escenarios de compromisos a 30, 60 y 90 días</h2>
    <p className="muted">Proyección basada únicamente en obligaciones ya registradas. No incluye nuevas ventas, saldos bancarios ni inversiones futuras. Los escenarios son indicativos.</p>
-   {!partial&&<div style={{overflowX:'auto'}}><table>
+   {!partial&&<div className={styles.tableScroll} role="region" aria-label="Escenarios de compromisos" tabIndex={0}><table>
     <thead><tr><th>Horizonte</th><th>Por cobrar</th><th>Por pagar</th><th>Optimista</th><th>Prudente</th><th>Estrés</th></tr></thead>
     <tbody>{plan.projections.map(p=><tr key={p.days}>
      <td>{p.days} días</td><td>{money(p.predictedIn)}</td><td>{money(p.committedOut)}</td>
@@ -126,22 +127,22 @@ export default async function FinanzasDireccion(){
    </table></div>}
    <Link className="btn secondary" href="/internal/finance/planning">Abrir planeación detallada</Link>
   </section>
-  <section className="grid grid2">
-   <article className="card">
+  <section className={`grid grid2 ${styles.split}`}>
+   <article className={`card ${styles.section}`}>
     <h2>Proveedores y suscripciones operativas</h2>
     <div className="muted">Contratos activos</div><div className="stat">{show(String(providers.activeCount))}</div>
     <p>Equivalente mensual recurrente en MXN: <b>{partial||providers.unknownFX>0||providers.variableCount>0?'Incompleto':cents(providers.monthlyEquivalentCents)}</b></p>
     <p className="muted">Esta normalización mensual es una referencia de costos, NO el importe pagado este mes. Contratos por consumo y conversiones sin tipo de cambio impiden un total completo.</p>
     {(providers.unknownFX>0||providers.unknownDates>0||providers.variableCount>0)&&<p role="alert">Datos pendientes: {providers.unknownFX} sin tipo de cambio, {providers.unknownDates} sin vencimiento, {providers.variableCount} por consumo.</p>}
-    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+    <div className={styles.actions}>
      <Link className="btn" href="/admin/direccion/finanzas/presupuestos">Presupuestos por proveedor</Link>
      <Link className="btn secondary" href="/internal/finance/finops">Revisar proveedores</Link>
     </div>
    </article>
-   <article className="card">
+   <article className={`card ${styles.section}`}>
     <h2>Renovaciones próximas y vencidas</h2>
     {!providers.alerts.length?<p>Sin alertas de renovación en los próximos 30 días.</p>:
-     <ul>{providers.alerts.slice(0,8).map(x=><li key={x.key} style={{marginBlock:8}}>
+     <ul className={styles.renewals}>{providers.alerts.slice(0,8).map(x=><li key={x.key}>
       <b translate="no">{x.contract.provider}</b> · <span translate="no">{x.contract.service}</span> ·
       {x.days<0?' vencido':x.days===0?' vence hoy':' en '+x.days+' días'} ·
       {x.contract.currency==='USD'?'USD':'MXN'} {new Intl.NumberFormat('es-MX').format(x.contract.amount_cents/100)}
@@ -149,10 +150,10 @@ export default async function FinanzasDireccion(){
     {providers.alerts.length>8&&<p className="muted">Se muestran las primeras ocho renovaciones.</p>}
    </article>
   </section>
-  <section className="card">
+  <section className={`card ${styles.section}`}>
    <h2>Acciones financieras inmediatas</h2>
    <p>{show(String(overdue.length))} obligaciones vencidas y {show(String(soon.length))} con fecha en los próximos siete días. No son cargos ejecutados.</p>
-   {!partial&&<div style={{overflowX:'auto'}}><table>
+   {!partial&&<div className={styles.tableScroll} role="region" aria-label="Acciones financieras inmediatas" tabIndex={0}><table>
     <thead><tr><th>Contraparte</th><th>Concepto</th><th>Tipo</th><th>Saldo pendiente</th><th>Vencimiento</th></tr></thead>
     <tbody>{[...overdue,...soon].slice(0,10).map(x=><tr key={x.id}>
      <td translate="no">{x.counterparty}</td><td translate="no">{x.description}</td>

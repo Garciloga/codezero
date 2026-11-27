@@ -1,11 +1,11 @@
-import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {accountNavigation} from '../../lib/organization-server';
 import {localeContext} from '../../lib/localization/server';
 import OneOnOneDraft from './draft';
 import {growthAdvancedEnabled} from '../../lib/growth-suite/advanced-feature';
 import styles from '../suite-desarrollo/suite.module.css';
-import { Button, TextArea } from "../ui";
+import {Button,TextArea} from '../ui';
+import design from './one-on-one.module.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'One-on-One · Garciloga',robots:{index:false,follow:false}};
 const copy={
@@ -17,12 +17,12 @@ const copy={
 export default async function OneOnOnePage(){
  const account=await accountNavigation();if(!account)redirect('/login');if(account.profile?.status!=='active')redirect('/profile');
  const {locale}=await localeContext(),t=copy[locale],org=account.organization?.organization_id??null;
- return <main className={'wrap '+styles.page}>
-  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><h1>{t.head}</h1><p>{t.desc}</p><Link href="/suite-desarrollo" prefetch={false}>{t.back} →</Link></header>
+ return <main className={'wrap '+styles.page+' '+design.page}>
+  <header className={styles.hero+' '+design.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><h1>{t.head}</h1><p>{t.desc}</p><Button variant="ghost" href="/suite-desarrollo">{t.back} →</Button></header>
   <OneOnOneDraft locale={locale}/>
-  {org&&<section className={styles.panel} aria-label={t.begin}>
+  {org&&<section className={styles.panel+' '+design.panel} aria-label={t.begin}>
     <h2>{t.begin}</h2><p className={styles.muted}>{t.hint}</p>
-    <form method="post" action="/api/teams/feedback" className={styles.form}>
+    <form method="post" action="/api/teams/feedback" className={styles.form+' '+design.form}>
      <input type="hidden" name="organization_id" value={org}/>
      <input type="hidden" name="action" value="start"/><input type="hidden" name="kind" value="180"/>
      <input type="hidden" name="days" value="14"/>
@@ -30,8 +30,8 @@ export default async function OneOnOnePage(){
      <Button type="submit">{t.send}</Button>
     </form>
    </section>}
-  {org&&growthAdvancedEnabled()&&<nav className={styles.actions}><Link href={'/teams/'+org+'/one-on-ones'} prefetch={false}>Reuniones y acuerdos con aceptación bilateral →</Link></nav>}
-  {org&&<nav className={styles.actions}><Link href={'/teams/'+org+'/feedback'} prefetch={false}>{t.btn} →</Link><Link href={'/plan-90?organization_id='+org} prefetch={false}>{t.plan} →</Link></nav>}
+  {org&&growthAdvancedEnabled()&&<nav className={design.actions}><Button variant="secondary" href={'/teams/'+org+'/one-on-ones'}>Reuniones y acuerdos con aceptación bilateral →</Button></nav>}
+  {org&&<nav className={design.actions}><Button variant="secondary" href={'/teams/'+org+'/feedback'}>{t.btn} →</Button><Button variant="secondary" href={'/plan-90?organization_id='+org}>{t.plan} →</Button></nav>}
   <p className={styles.footnote}>{t.note}</p>
  </main>;
 }

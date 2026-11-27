@@ -65,7 +65,8 @@ test('all relative imports in new owner routes resolve to an actual source file'
    const match=line.match(/from ['"]([^'"]+)['"]/);
    if(!match||!match[1].startsWith('.'))continue;
    const location=resolve(root,dirname(file),match[1]);
-   const extensions=['.ts','.tsx','.js','.mjs','/index.ts','/index.tsx'];
+   // '' covers imports written with their full file name, such as CSS modules.
+   const extensions=['','.ts','.tsx','.js','.mjs','/index.ts','/index.tsx'];
    assert.ok(extensions.some(ext=>existsSync(location+ext)),file+' cannot resolve '+match[1]);
   }
  }

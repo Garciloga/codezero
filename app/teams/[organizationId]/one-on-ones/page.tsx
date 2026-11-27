@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import LocalizedContent from '../../../components/localization/server';
 import {notFound,redirect} from 'next/navigation';
 import {workspaceUser} from '../../../../lib/workspace-server';
@@ -7,6 +6,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import {meetingProviderLabel,type Meeting} from '../../../../lib/growth-suite/one-on-one-model';
 import styles from '../../../suite-desarrollo/suite.module.css';
+import design from '../../../one-on-one/one-on-one.module.css';
 import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'One-on-One · reuniones | Garciloga',robots:{index:false,follow:false}};
@@ -28,14 +28,14 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  const names=new Map(unique.map(x=>[x.user_id,x.display_name]));
  const q=await searchParams;
  const field=(m:Meeting)=><><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="meeting_id" value={m.id}/><input type="hidden" name="revision" value={m.revision}/></>;
- return <LocalizedContent><main className={'wrap '+styles.page}>
- <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><header className="gx-heading"><h1>Reuniones de desarrollo con acuerdos</h1></header>
+ return <LocalizedContent><main className={'wrap '+styles.page+' '+design.page}>
+ <header className={styles.hero+' '+design.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><header className="gx-heading"><h1>Reuniones de desarrollo con acuerdos</h1></header>
  <p>Un integrante propone la conversación, la otra persona confirma. Solo quien lidera redacta acuerdos; el empleado debe validarlos para cerrar el encuentro. Acceso limitado a las dos personas y a su organización activa.</p>
- <Link href="/suite-desarrollo">Desarrollo integral →</Link></header>
- {q.done&&<p role="status">Cambio registrado.</p>}{q.error&&<p role="alert">No se pudo guardar. Revisa las condiciones y permisos.</p>}
- <section className={styles.panel}><h2>Proponer una conversación</h2>
+ <Button variant="ghost" href="/suite-desarrollo">Desarrollo integral →</Button></header>
+ {q.done&&<p className={design.notice} role="status">Cambio registrado.</p>}{q.error&&<p className={design.notice} role="alert">No se pudo guardar. Revisa las condiciones y permisos.</p>}
+ <section className={styles.panel+' '+design.panel}><h2>Proponer una conversación</h2>
  {unique.length===0?<p className={styles.muted}>Necesitas un responsable asignado o personas que te reporten.</p>:
- <form className={styles.form} action="/api/teams/one-on-ones" method="post">
+ <form className={styles.form+' '+design.form} action="/api/teams/one-on-ones" method="post">
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
   <Select label="Persona" name="other_id" mark="required" options={[...unique.map((x) => ({ id: String(x.user_id), label: String(x.display_name) }))]} />
   <DatePicker label="Fecha y hora (UTC)" name="starts_at" mark="required" withTime />
@@ -44,17 +44,17 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
   <p className={styles.muted}>Compatible con Google Meet, Microsoft Teams, Zoom, Webex, Jitsi y otros enlaces HTTPS públicos. No genera ni reserva videollamadas automáticamente.</p>
   <Button type="submit">Enviar invitación para confirmar</Button>
  </form>}</section>
- <section className={styles.panel}><h2>Mis conversaciones</h2>
- {(history.data??[]).length?<ul className={styles.focus}>{((history.data??[]) as Meeting[]).map(m=><li key={m.id}>
+ <section className={styles.panel+' '+design.panel}><h2>Mis conversaciones</h2>
+ {(history.data??[]).length?<ul className={styles.focus+' '+design.meetingList}>{((history.data??[]) as Meeting[]).map(m=><li key={m.id}>
   <strong>Con {names.get(m.employee_id===me?m.manager_id:m.employee_id)??'colaborador/a'} · {m.status}</strong>
   <small>{m.starts_at.slice(0,16).replace('T',' ')} UTC · Revisión {m.revision}</small>
   <p>{m.agenda}</p>{m.agreements&&<p><strong>Acuerdos:</strong> {m.agreements}</p>}
   {m.meeting_url&&<p><a href={m.meeting_url} target="_blank" rel="noopener noreferrer nofollow">Entrar a {meetingProviderLabel(m.meeting_url)}</a></p>}
-  {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>
+  {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones" className={styles.form+' '+design.form}>
    {field(m)}<TextField label="Enlace de la reunión (Google Meet, Teams, Zoom u otro HTTPS)" name="meeting_url" maxLength={3000} placeholder="https://..." defaultValue={m.meeting_url} /><Button type="submit" name="action" value="set_link">Guardar o actualizar enlace</Button>
   </form>}
   {m.status==='proposed'&&m.created_by!==me&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<Button type="submit" name="action" value="accept">Confirmar reunión</Button></form>}
-  {m.status==='accepted'&&m.manager_id===me&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>{field(m)}
+  {m.status==='accepted'&&m.manager_id===me&&<form method="post" action="/api/teams/one-on-ones" className={styles.form+' '+design.form}>{field(m)}
    <TextArea label="Acuerdos y responsables" name="agreements" maxLength={4000} minLength={10} defaultValue={m.agreements} isRequired rows={3} />
    <Button type="submit" name="action" value="set_agreements">Proponer o actualizar acuerdos</Button></form>}
   {m.status==='accepted'&&m.employee_id===me&&m.agreements.trim().length>=10&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<Button type="submit" name="action" value="complete">Validar acuerdos y cerrar</Button></form>}

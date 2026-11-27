@@ -1,0 +1,35 @@
+.page { display: grid; gap: 20px; min-width: 0; padding-block: 32px 48px; color: var(--gui-ink); }
+.page > * { min-width: 0; margin-block: 0; }
+.page :global(.finance-nav) { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; min-width: 0; }
+.page :global(.finance-nav .gui-btn) { max-width: 100%; height: auto; min-height: var(--gui-touch); padding-block: 10px; white-space: normal; text-align: center; }
+.heading { display: grid; gap: 8px; max-width: 80ch; }
+.heading :global(.gx-heading) h1 { margin: 0; font-family: var(--gui-font-display); font-weight: 500; }
+.heading p { margin: 0; line-height: 1.6; }
+.page > p[role] { padding: 16px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); line-height: 1.6; }
+.filter { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; max-width: 660px; }
+.filter label, .importForm label { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.filter input, .importForm input { min-width: 0; min-height: var(--gui-control-h); padding: 10px 12px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); font: inherit; font-size: 16px; }
+.filter :global(.gui-btn), .importForm :global(.gui-btn) { height: auto; min-height: var(--gui-touch); white-space: normal; }
+.section { display: grid; align-content: start; gap: 16px; min-width: 0; margin: 0; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.section h2 { margin: 0; font-family: var(--gui-font-display); font-weight: 500; }
+.section h3 { margin: 0; }
+.section p { margin: 0; line-height: 1.6; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 16px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.metric p { color: var(--gui-muted); font-size: .875rem; }
+.metric :global(.stat) { display: block; min-width: 0; font-family: var(--gui-font-display); font-size: clamp(1.3rem, 2vw, 1.8rem); font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.tableScroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.tableScroll table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+.tableScroll :is(th, td) { padding: 12px; border-bottom: 1px solid var(--gui-line-soft); vertical-align: top; }
+.tableScroll thead th { color: var(--gui-muted); font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.tableScroll tbody tr:last-child td { border-bottom: 0; }
+.tableScroll code { overflow-wrap: anywhere; }
+.tableScroll form { margin: 0; }
+.tableScroll :global(.gui-btn) { max-width: 100%; height: auto; min-height: var(--gui-touch); padding-block: 10px; white-space: normal; text-align: center; }
+.importForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.importForm :global(.gui-btn) { justify-self: start; }
+.history { display: grid; gap: 8px; margin: 0; padding-inline-start: 22px; line-height: 1.6; }
+.empty { padding: 18px; border: 1px dashed var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); color: var(--gui-muted); line-height: 1.6; }
+.page :is(a, button, input, .tableScroll):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .page { gap: 16px; } .section { padding: 16px; } .metrics, .importForm { grid-template-columns: minmax(0, 1fr); } .filter, .filter label, .filter :global(.gui-btn), .importForm :global(.gui-btn), .page > form > :global(.gui-btn) { width: 100%; } }
