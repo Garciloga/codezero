@@ -7,6 +7,8 @@ import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-
 import {ORGANIZATION_ROLES,type OrganizationRole} from '../../../../lib/organization-metrics';
 import {seatStatus,OFFBOARDING_STEPS,SEAT_ERROR_LABELS} from '../../../../lib/seat-lifecycle';
 import LocalizedContent from '../../../components/localization/server';
+import {buttonClass} from '../../../ui';
+import styles from '../licensing.module.css';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import { Button, Checkbox, Select, TextField } from "../../../ui";
@@ -29,7 +31,7 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
  return <LocalizedContent><main className={`wrap gds-app ${styles.page}`}>
   <header className="gx-heading gds-app-heading-row"><div><p className="gx-eyebrow" translate="no">{session.company.name}</p><h1>Licencias y bajas</h1><p><Link href={`/teams/${org}`}>← Volver a mi compañía</Link></p></div><div className="gds-heading-actions"><Link className="btn secondary" href={`/teams/${org}/import`}>Alta masiva por Excel</Link><Link className="btn secondary" href={`/teams/${org}/evaluation`}>Informes de evaluación</Link><Link className="btn secondary" href={`/teams/${org}/departures`}>Bajas programadas y licencias reservadas</Link></div></header>
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':SEAT_ERROR_LABELS[result]??SEAT_ERROR_LABELS.FAILED}</p>}
-  <section className="gds-kpis">
+  <section className={`${styles.metrics} gds-kpis`} aria-label="Estado de licencias">
    <div className="card gds-kpi"><span className="gds-kpi-label">{internal?'Licencias internas':'Asientos contratados'}</span><div className="gds-kpi-value">{internal?'Sin límite':capacity.contract?.seat_limit??0}</div></div>
    <div className="card gds-kpi"><span className="gds-kpi-label">En uso (miembros + invitaciones)</span><div className="gds-kpi-value">{capacity.used}</div>{!internal&&<><div className="bar"><i style={{width:Math.round(s.utilization*100)+'%'}}/></div><span className={styles.utilization}>{Math.round(s.utilization*100)}%</span></>}</div>
    <div className="card gds-kpi"><span className="gds-kpi-label">Disponibles</span><div className="gds-kpi-value">{internal?'Sin límite':s.available}</div></div>
