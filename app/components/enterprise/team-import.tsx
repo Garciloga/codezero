@@ -54,7 +54,7 @@ export default function TeamImport({org}:{org:string}){
    {preview.totalSkipped>0&&<><h3>Se omitirán: {preview.totalSkipped}</h3><p>Se muestran los primeros {preview.skipped.length}; descarga el reporte para verlos todos.</p><ul>{preview.skipped.map(s=><li key={s.row}>Fila {s.row}: <span translate="no">{s.email}</span> ({SKIPPED[s.reason]})</li>)}</ul></>}
    {preview.rows.length>0&&<><p>Vista previa de las primeras {preview.rows.length} filas válidas; el total se procesará por lotes de hasta 500.</p><div className="vivo-table-scroll"><table><thead><tr><th>Fila</th><th>Correo</th><th>Rol</th><th>Puesto</th><th>Equipo</th><th>Jefe directo</th></tr></thead><tbody>{preview.rows.map(r=><tr key={r.row}><td>{r.row}</td><td translate="no">{r.email}</td><td>{r.role}</td><td translate="no">{r.job_title??'—'}</td><td translate="no">{r.team??'—'}</td><td translate="no">{r.reports_to_email??'—'}</td></tr>)}</tbody></table></div></>}
    <Button variant="secondary" disabled={busy} onClick={()=>send('errors')}>Descargar errores en Excel</Button>
-   <Button disabled={!ready||busy} onClick={commit}>Guardar {preview.totalValid} filas válidas como pendientes</Button>
+   <Button disabled={!ready||busy} onClick={commit}>Guardar filas válidas como pendientes ({preview.totalValid})</Button>
    {busy&&<p role="status">Lotes guardados: {completed} de {preview.totalChunks}. <progress value={completed} max={preview.totalChunks}/></p>}
    <p className="muted">Se guardan solo las filas válidas; los errores y duplicados se omiten. Guardar no envía correos, reserva asientos ni concede acceso.</p>
   </div>}
