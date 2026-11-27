@@ -23,6 +23,7 @@ import MobileLearningHome from '../components/mobile-learning-home';
 import {readCompanyMobileExperience} from '../../lib/company-mobile-experience';
 import {employeePocketRequired} from '../../lib/pocket/employee-experience';
 import {mobileToolboxPaused} from '../../lib/mobile-release';
+import { Button } from "../ui";
 
 type Level = {
   id: number;
@@ -180,7 +181,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
             <span className="btn secondary" style={{ cursor: "not-allowed" }}>Tutor IA · próximamente</span>
           )}
           <form action="/api/auth/signout" method="post">
-            <button className="btn secondary">Salir</button>
+            <Button variant="secondary" type="submit">Salir</Button>
           </form>
         </div>
       </div>

@@ -4,6 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {coverageRisks,riskScore,riskLevel} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,MemberSelect,Empty,Pill,base,s,fmtDate} from '../ui';
 import {saveCriticalRole,deleteCriticalRole,recordAbsence,deleteAbsence,evaluateCoverage} from '../actions';
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const RISK:Record<string,string>={no_backup:'Sin suplente designado',all_absent:'Titular y suplentes ausentes hoy',no_plan:'Sin plan de sustitución',no_knowledge:'Sin conocimiento documentado'};
@@ -17,17 +18,17 @@ export default async function CoveragePage({params,searchParams}:Props){
  const evaluated=roles.map(r=>{const risks=coverageRisks(r,{absences});const score=riskScore(r,risks);return {r,risks,score,level:riskLevel(score)};}).sort((a,b)=>b.score-a.score);
  const editing=roles.find(r=>r.id===editId);
  const RoleForm=({role}:{role?:typeof roles[number]})=><form className={s.form} action={saveCriticalRole}><Hidden org={org} back={back} extra={role?{id:role.id}:{}}/>
-  <label>Puesto crítico<input name="name" defaultValue={role?.name} required minLength={2} maxLength={120}/></label>
-  <label>Departamento<input name="department" defaultValue={role?.department??''} maxLength={80}/></label>
-  <label>Clave de puesto<input name="position_key" defaultValue={role?.position_key??''} pattern="[a-z0-9_-]{2,64}"/></label>
-  <label>Criticidad<select name="criticality" defaultValue={role?.criticality??'medium'}><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></select></label>
+  <TextField label="Puesto crítico" name="name" maxLength={120} minLength={2} defaultValue={role?.name} isRequired />
+  <TextField label="Departamento" name="department" maxLength={80} defaultValue={role?.department??''} />
+  <TextField label="Clave de puesto" name="position_key" defaultValue={role?.position_key??''} />
+  <Select label="Criticidad" name="criticality" defaultValue={role?.criticality??'medium'} options={[{ id: "low", label: "Baja" }, { id: "medium", label: "Media" }, { id: "high", label: "Alta" }]} />
   <MemberSelect name="holder_id" members={members} label="Titular" value={role?.holder_id} t={t}/>
   <label>Suplentes designados<select name="backup_ids" multiple size={4} defaultValue={role?.backup_ids??[]}>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
-  <label>Competencias requeridas (separadas por coma)<input name="competencies" defaultValue={(role?.competencies??[]).join(', ')}/></label>
-  <label>Procesos que cubre (separados por coma)<input name="processes" defaultValue={(role?.processes??[]).join(', ')}/></label>
-  <label>Plan de sustitución<textarea name="substitution_plan" defaultValue={role?.substitution_plan??''} maxLength={4000}/></label>
+  <TextField label="Competencias requeridas (separadas por coma)" name="competencies" defaultValue={(role?.competencies??[]).join(', ')} />
+  <TextField label="Procesos que cubre (separados por coma)" name="processes" defaultValue={(role?.processes??[]).join(', ')} />
+  <TextArea label="Plan de sustitución" name="substitution_plan" maxLength={4000} defaultValue={role?.substitution_plan??''} />
   <label>Conocimiento documentado<select name="knowledge_article_ids" multiple size={4} defaultValue={role?.knowledge_article_ids??[]}>{(arts.data??[]).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
-  <button className={s.btn}>{t('common.save')}</button></form>;
+  <Button type="submit">{t('common.save')}</Button></form>;
  return <Shell org={org} company={c.companyName} active="coverage" t={t} title="Garciloga Coverage" search={sp}>
   <p className={s.muted} role="note">{t('coverage.disclaimer')}</p>
   {rr.error&&<p role="alert" className={s.alert} data-tone="error">{t('error.UNAVAILABLE')}</p>}
@@ -45,7 +46,7 @@ export default async function CoveragePage({params,searchParams}:Props){
         {r.holder_id&&r.backup_ids[0]&&<Link href={`${base(org)}/handoff?from=${r.holder_id}&to=${r.backup_ids[0]}#new`}>Transferir conocimiento</Link>}
         <form action={deleteCriticalRole}><Hidden org={org} back={back} extra={{id:r.id}}/><button className={`${s.btn} ${s.danger}`} aria-label={'Eliminar '+r.name}>✕</button></form></div></td>}</tr>)}
      </tbody></table></div>:<Empty t={t}/>}
-     {c.lead&&<form action={evaluateCoverage} style={{marginTop:12}}><Hidden org={org} back={back}/><button className={s.btn}>Registrar alertas de continuidad</button></form>}
+     {c.lead&&<form action={evaluateCoverage} style={{marginTop:12}}><Hidden org={org} back={back}/><Button type="submit">Registrar alertas de continuidad</Button></form>}
      <p style={{marginTop:12}}><a href={`/api/business/operations/${org}/reports?module=coverage`}>{t('common.report')}</a></p>
     </Card>
     <Card title="Ausencias registradas" id="abs">
@@ -54,9 +55,9 @@ export default async function CoveragePage({params,searchParams}:Props){
       {(c.lead||a.created_by===c.ctx.actorId)&&<form action={deleteAbsence}><Hidden org={org} back={back} extra={{id:a.id}}/><button className={`${s.btn} ${s.ghost}`}>Eliminar</button></form>}</li>)}</ul>:<Empty t={t}/>}
      <form className={s.form} action={recordAbsence} style={{marginTop:12}}><Hidden org={org} back={back}/>
       {c.lead?<MemberSelect name="user_id" members={members} label="Persona" value={c.ctx.actorId} optional={false} t={t}/>:<input type="hidden" name="user_id" value={c.ctx.actorId}/>}
-      <div className={s.inline}><label>Desde<input type="date" name="starts_on" required/></label><label>Hasta<input type="date" name="ends_on" required/></label></div>
-      <label>Tipo<select name="kind" defaultValue="planned"><option value="planned">Planeada</option><option value="unplanned">No planeada</option><option value="training">Capacitación</option><option value="other">Otra</option></select></label>
-      <button className={s.btn}>Registrar ausencia</button></form>
+      <div className={s.inline}><DatePicker label="Desde" name="starts_on" mark="required" /><DatePicker label="Hasta" name="ends_on" mark="required" /></div>
+      <Select label="Tipo" name="kind" defaultValue="planned" options={[{ id: "planned", label: "Planeada" }, { id: "unplanned", label: "No planeada" }, { id: "training", label: "Capacitación" }, { id: "other", label: "Otra" }]} />
+      <Button type="submit">Registrar ausencia</Button></form>
     </Card>
    </div>
    {c.lead&&<div style={{display:'grid',gap:16,alignContent:'start'}}>

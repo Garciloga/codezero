@@ -5,6 +5,7 @@ import {isUuid} from '../../../../../lib/workspace-sandbox';
 import {trainingPlanContext} from '../../../../../lib/training-plans-server';
 import {PLAN_STATES,evidenceFromHistory,planProgress,type PlanState} from '../../../../../lib/training-plans';
 import PlanForm from '../plan-form';
+import { Button } from "../../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_PLAN:'Revisa el plan: nombre (3+), objetivo (10+), responsable, fecha y al menos una actividad.',INVALID_DUE:'La fecha límite no puede estar en el pasado.',INVALID_OWNER:'La persona responsable debe ser owner, admin, manager o supervisor activo.',FORBIDDEN_TARGET:'El plan incluye a alguien que ya no puedes gestionar.',NOT_EDITABLE:'Solo se editan planes en borrador.',NO_TARGETS:'Agrega al menos una persona antes de activar.',CLOSED:'El plan está cerrado.',INVALID_TRANSITION:'Esa acción no aplica al estado actual.',FORBIDDEN:'No tienes permiso para esta acción.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 const STATUS={done:'Completó',on_track:'En avance',overdue:'Con vencidas',not_started:'Sin empezar'} as const;
@@ -49,8 +50,8 @@ export default async function TrainingPlan({params,searchParams}:{params:Promise
    <h3>Actividades</h3><ol>{catalog.map(a=><li key={a.id}>{a.title}</li>)}</ol>
   </section>
   {state!=='closed'&&<section className="card"><h2>Acciones</h2><div className="ds-state-actions">
-   <form method="post" action="/api/teams/training-plans"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={planId}/><input type="hidden" name="action" value="activate"/><button className="btn">{state==='draft'?'Activar y asignar':'Reaplicar a todas las personas'}</button></form>
-   {state==='active'&&<form method="post" action="/api/teams/training-plans"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={planId}/><input type="hidden" name="action" value="close"/><button className="btn secondary">Cerrar plan</button></form>}
+   <form method="post" action="/api/teams/training-plans"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={planId}/><input type="hidden" name="action" value="activate"/><Button type="submit">{state==='draft'?'Activar y asignar':'Reaplicar a todas las personas'}</Button></form>
+   {state==='active'&&<form method="post" action="/api/teams/training-plans"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={planId}/><input type="hidden" name="action" value="close"/><Button variant="secondary" type="submit">Cerrar plan</Button></form>}
   </div><p className="muted">Activar es seguro de repetir: no duplica asignaciones y conserva la fecha más cercana si alguien ya tenía la actividad.</p></section>}
   {state==='draft'&&<PlanForm org={org} people={c.people} owners={c.owners} catalog={c.catalog} initial={{id:planId,name:plan.data.name,objective:plan.data.objective,owner_id:plan.data.owner_id,due_date:plan.data.due_date,activities:activityIds,targets:(targets.data??[]).map(t=>t.user_id)}}/>}
   <p><Link className="btn secondary" href={`/teams/${org}/plans`}>Todos los planes</Link></p>

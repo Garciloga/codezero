@@ -7,6 +7,7 @@ import {trainingPlanContext} from '../../../../../lib/training-plans-server';
 import {companyCourseTeamOptions} from '../../../../../lib/company-course-teams-server';
 import {validateCompanyContent,MAX_COMPANY_LESSONS} from '../../../../../lib/company-course-content';
 import LocalizedContent from '../../../../components/localization/server';
+import { Button, DatePicker, TextArea, TextField } from "../../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Curso de equipo | Garciloga',robots:{index:false,follow:false}};
 const MANAGERS=['owner','admin','manager','supervisor'];
@@ -75,20 +76,20 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    <p>Agrega hasta {MAX_COMPANY_LESSONS} lecciones. Texto y recursos HTTPS; los recursos externos pueden incluir videos. Guarda antes de enviarlo a revisión.</p>
    <form method="post" action="/api/teams/company-courses">
     <input type="hidden" name="action" value="save"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
-    <label>Título<input name="title" defaultValue={content.title} required minLength={3} maxLength={120}/></label>
-    <label>Objetivo y descripción<textarea name="summary" defaultValue={content.summary} required minLength={20} maxLength={1200} rows={4}/></label>
+    <TextField label="Título" name="title" maxLength={120} minLength={3} defaultValue={content.title} isRequired />
+    <TextArea label="Objetivo y descripción" name="summary" maxLength={1200} minLength={20} defaultValue={content.summary} isRequired rows={4} />
     {Array.from({length:MAX_COMPANY_LESSONS},(_,i)=>{const lesson=content.lessons[i];return <fieldset key={i} style={{marginBlock:12}}>
      <legend>Lección {i+1}{i===0?' · primera lección':''}</legend>
-     <label>Nombre<input name="lesson_title" maxLength={160} defaultValue={lesson?.title??''} placeholder="Ejemplo: cómo responder un ticket complejo"/></label>
-     <label>Contenido<textarea name="lesson_body" maxLength={8000} rows={5} defaultValue={lesson?.body??''} placeholder="Explica los pasos y ejemplos para el equipo."/></label>
-     <label>Duración estimada (minutos)<input name="lesson_minutes" type="number" min={1} max={240} defaultValue={lesson?.minutes??10}/></label>
-     <label>Material o video externo, URL HTTPS (opcional)<input name="lesson_url" type="url" maxLength={700} defaultValue={lesson?.resourceUrl??''} placeholder="https://..."/></label>
+     <TextField label="Nombre" name="lesson_title" maxLength={160} placeholder="Ejemplo: cómo responder un ticket complejo" defaultValue={lesson?.title??''} />
+     <TextArea label="Contenido" name="lesson_body" maxLength={8000} placeholder="Explica los pasos y ejemplos para el equipo." defaultValue={lesson?.body??''} rows={5} />
+     <TextField label="Duración estimada (minutos)" name="lesson_minutes" defaultValue={String(lesson?.minutes??10)} inputMode="numeric" />
+     <TextField label="Material o video externo, URL HTTPS (opcional)" name="lesson_url" maxLength={700} placeholder="https://..." defaultValue={lesson?.resourceUrl??''} />
     </fieldset>;})}
-    <button className="btn">Guardar borrador</button>
+    <Button type="submit">Guardar borrador</Button>
    </form>
    {content.lessons.length>0&&<form method="post" action="/api/teams/company-courses" style={{marginTop:12}}>
     <input type="hidden" name="action" value="submit"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
-    <button className="btn secondary">Enviar curso a revisión empresarial</button>
+    <Button variant="secondary" type="submit">Enviar curso a revisión empresarial</Button>
    </form>}
   </section>}
   {approver&&course.status==='in_review'&&<section className="card"><h2>Revisión empresarial</h2>
@@ -96,12 +97,12 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    {!author&&<>
     <form method="post" action="/api/teams/company-courses">
      <input type="hidden" name="action" value="publish"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
-     <button className="btn">Aprobar y publicar para la empresa</button>
+     <Button type="submit">Aprobar y publicar para la empresa</Button>
     </form>
     <form method="post" action="/api/teams/company-courses">
      <input type="hidden" name="action" value="reject"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
-     <label>Comentarios para el autor<textarea name="note" required minLength={20} maxLength={2000} rows={3}/></label>
-     <button className="btn secondary">Solicitar correcciones</button>
+     <TextArea label="Comentarios para el autor" name="note" maxLength={2000} minLength={20} isRequired rows={3} />
+     <Button variant="secondary" type="submit">Solicitar correcciones</Button>
     </form></>}
    {author&&<p className="muted">Esperando aprobación de otro administrador.</p>}
   </section>}
@@ -113,7 +114,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
       {lesson.resourceUrl&&<p><a href={lesson.resourceUrl} target="_blank" rel="noopener noreferrer">Abrir material de la lección</a></p>}
       {learning&&<form method="post" action="/api/teams/company-courses">
        <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={ownAssignment.data!.id}/><input type="hidden" name="lesson_index" value={i}/>
-       <button className="btn secondary" name="action" value={complete.has(i)?'unmark':'mark'}>{complete.has(i)?'Marcar como pendiente':'Marcar como leída'}</button>
+       <Button variant="secondary" type="submit" name="action" value={complete.has(i)?'unmark':'mark'}>{complete.has(i)?'Marcar como pendiente':'Marcar como leída'}</Button>
       </form>}</>:<p className="muted">Esta lección aparece cuando el curso te sea asignado.</p>}
    </li>)}</ol>
    <p className="muted">El avance acredita lectura, no califica habilidades ni emite certificaciones.</p>
@@ -122,19 +123,19 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    <p>Selecciona a tus colaboradores autorizados o un equipo completo. Garciloga verifica los permisos de cada integrante antes de asignar.</p>
    <form method="post" action="/api/teams/company-courses">
     <input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
-    <label>Fecha objetivo<input type="date" name="due_date" required min={new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}/></label>
+    <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
     <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teamOptions.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
     <fieldset><legend>Colaboradores (opcional si eliges un equipo)</legend>
      {people.length?people.map(p=><label key={p.user_id} style={{display:'block',marginBlock:8}}><input type="checkbox" name="target" value={p.user_id}/> {p.name}</label>):<p className="gds-empty-inline">No hay colaboradores gestionables.</p>}
     </fieldset>
-    <button className="btn">Asignar curso</button>
+    <Button type="submit">Asignar curso</Button>
    </form>
    <h3>Asignaciones visibles · {(assignmentQuery.data??[]).length}</h3>
    {(assignmentQuery.data??[]).length?<ul>{(assignmentQuery.data??[]).map(a=><li key={a.id}>
     {teamContext?.names.get(a.user_id)??'Colaborador'} · {managedCounts.get(a.id)??0} de {content.lessons.length} lecciones leídas · fecha objetivo {new Date(a.due_at).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City'})}
     <form method="post" action="/api/teams/company-courses" style={{display:'inline'}}>
      <input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={a.id}/>
-     <button className="btn secondary">Retirar</button>
+     <Button variant="secondary" type="submit">Retirar</Button>
     </form>
    </li>)}</ul>:<p className="gds-empty-inline">Aún no hay asignaciones visibles.</p>}
   </section>}

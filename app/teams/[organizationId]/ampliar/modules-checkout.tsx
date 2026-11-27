@@ -2,6 +2,7 @@
 import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {PUBLIC_TERMS_VERSION} from '../../../../lib/legal-document-version';
+import { Button } from "../../../ui";
 type Offer={key:string;name:string;priceCents:number;currency:string;minSeats:number;maxSeats:number;seatBased:boolean};
 export default function CompanyModulesCheckout({organizationId,offers,current=[]}:{organizationId:string;offers:Offer[];current?:{key:string;quantity:number}[]}){
  const [selected,setSelected]=useState<Record<string,number>>({});
@@ -71,9 +72,9 @@ export default function CompanyModulesCheckout({organizationId,offers,current=[]
        {preview!==null?' Confirmo el cambio y el posible cargo proporcional indicado arriba.':''}
       </span>
    </label>}
-   <button className="btn" type="submit" disabled={busy||!selection.length||((current.length===0||preview!==null)&&!termsAccepted)||selection.some(s=>!Number.isSafeInteger(s.quantity)||s.quantity<(offers.find(o=>o.key===s.key)?.minSeats??1))}>
+   <Button type="submit" disabled={busy||!selection.length||((current.length===0||preview!==null)&&!termsAccepted)||selection.some(s=>!Number.isSafeInteger(s.quantity)||s.quantity<(offers.find(o=>o.key===s.key)?.minSeats??1))}>
     {busy?'Procesando…':current.length>0?(preview?'Confirmar modificación':'Cotizar módulos adicionales'):'Contratar módulos seleccionados'}
-   </button>
+   </Button>
   </form>
   <p role="status">{message}</p>
  </section>;

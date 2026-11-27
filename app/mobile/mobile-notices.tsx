@@ -4,6 +4,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 
 import {safeMobileNotice,type MobileNotice} from "../../lib/mobile-notice-links";
+import { Button } from "../ui";
 
 export default function MobileNotices(){
   const [items,setItems]=useState<MobileNotice[]>([]);
@@ -61,9 +62,9 @@ export default function MobileNotices(){
       Revisar avisos al volver a la aplicación
     </label>
     {newCount>0 && watchWhileOpen && <p role="status" aria-live="polite">Hay {newCount} aviso(s) nuevo(s) desde la última consulta.</p>}
-    <button type="button" onClick={refresh} disabled={state==="loading"}>
+    <Button variant="secondary" onClick={refresh} disabled={state==="loading"}>
       {state==="loading"?"Consultando…":state==="ready"?"Actualizar avisos":"Consultar avisos"}
-    </button>
+    </Button>
     {state==="ready" && (items.length
       ? <ul className="mobile-lab-notice-list">{items.map(n=><li key={n.id}>
           <Link href={n.href}>{n.title}</Link>

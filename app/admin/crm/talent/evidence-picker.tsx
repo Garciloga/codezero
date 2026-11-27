@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import { Button, Select } from "../../../ui";
 type Option={source:'talent05'|'talent06'|'talent_interview';kind:'assessment'|'roleplay'|'interview';
  sourceId:string;applicationId:string;label:string};
 export default function NativeEvidencePicker({requestId,linkId}:{requestId:string;linkId:string}){
@@ -19,17 +20,15 @@ export default function NativeEvidencePicker({requestId,linkId}:{requestId:strin
  }
  return <section style={{display:'grid',gap:8}}>
   <p>Vincula una entrevista o evaluación existente sin copiar identificadores técnicos. Solo aparecen las evidencias humanas y autorizadas de esta misma persona, empresa y puesto.</p>
-  <button type="button" className="btn secondary" onClick={()=>void discover()} disabled={busy}>
+  <Button variant="secondary" onClick={()=>void discover()} disabled={busy}>
    {busy?'Buscando…':'Buscar entrevistas, Talent05 y roleplays existentes'}
-  </button>
+  </Button>
   {note&&<p role="status"><small>{note}</small></p>}
   <label>Fuente de la evidencia<select value={selected} onChange={e=>setSelected(e.target.value)}>
    <option value="">Observación manual registrada por Garciloga</option>
    {options.map(o=><option key={o.sourceId} value={o.sourceId}>{o.label}</option>)}
   </select></label>
-  {!picked&&<label>Etapa manual<select value={kind} onChange={e=>setKind(e.target.value)}>
-   <option value="interview">Entrevista</option><option value="assessment">Evaluación</option><option value="roleplay">Roleplay</option>
-  </select></label>}
+  {!picked&&<Select label="Etapa manual" value={kind} onChange={e=>setKind(e)} options={[{ id: "interview", label: "Entrevista" }, { id: "assessment", label: "Evaluación" }, { id: "roleplay", label: "Roleplay" }]} />}
   <input type="hidden" name="kind" value={picked?.kind??kind}/>
   <input type="hidden" name="source" value={picked?.source??'manual'}/>
   <input type="hidden" name="applicationId" value={picked?.applicationId??''}/>

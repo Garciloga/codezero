@@ -1,5 +1,6 @@
 'use client';
 import {useRef,useState} from 'react';
+import { Button } from "../../../ui";
 
 type InlineImage={content_id:string;filename:string;preview_url:string|null};
 export default function HarkatEmailEditor({initial,inlineImages}:{initial:string;inlineImages:InlineImage[]}){
@@ -17,11 +18,11 @@ export default function HarkatEmailEditor({initial,inlineImages}:{initial:string
  return <div className="grid">
   <label htmlFor="harkat-message-body"><strong>Contenido del correo</strong></label>
   <div style={{display:'flex',gap:8,flexWrap:'wrap'}} role="toolbar" aria-label="Formato del correo">
-   <button type="button" className="btn secondary" onClick={()=>insert('**texto en negritas**')}>Negritas</button>
-   <button type="button" className="btn secondary" onClick={()=>insert('_texto en cursiva_')}>Cursivas</button>
-   <button type="button" className="btn secondary" onClick={()=>insert('- Punto de lista')}>Lista</button>
-   <button type="button" className="btn secondary" onClick={()=>insert('[texto del enlace](https://ejemplo.com)')}>Enlace</button>
-   {inlineImages.map(im=><button key={im.content_id} type="button" className="btn secondary" onClick={()=>insert('\n[[imagen:'+im.content_id+']]\n')}>Insertar {im.filename}</button>)}
+   <Button variant="secondary" onClick={()=>insert('**texto en negritas**')}>Negritas</Button>
+   <Button variant="secondary" onClick={()=>insert('_texto en cursiva_')}>Cursivas</Button>
+   <Button variant="secondary" onClick={()=>insert('- Punto de lista')}>Lista</Button>
+   <Button variant="secondary" onClick={()=>insert('[texto del enlace](https://ejemplo.com)')}>Enlace</Button>
+   {inlineImages.map(im=><Button variant="secondary" key={im.content_id} onClick={()=>insert('\n[[imagen:'+im.content_id+']]\n')}>Insertar {im.filename}</Button>)}
   </div>
   <textarea ref={ref} id="harkat-message-body" name="body" value={body} onChange={e=>setBody(e.target.value)}
    rows={11} required minLength={10} maxLength={12000}

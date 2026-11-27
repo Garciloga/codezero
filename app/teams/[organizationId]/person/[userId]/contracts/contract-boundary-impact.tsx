@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import ui from "./contracts.module.css";
+import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../../../../ui";
 
 type BoundaryImpact={
  status:string;
@@ -62,9 +63,9 @@ export function ContractBoundaryImpact({
    }finally{setLoading(false);}
  }
  return <div className={ui.impactPanel}>
-   <button type="button" className="btn secondary" disabled={loading} onClick={inspect}>
+   <Button variant="secondary" disabled={loading} onClick={inspect}>
      {loading?"Analizando fechas…":"Consultar movimientos en el tramo afectado"}
-   </button>
+   </Button>
    {error&&<p role="alert" className={ui.impactError}>{error}</p>}
    {value&&<section aria-live="polite">
      <h4>Inventario histórico del tramo {value.affectedDateRange?.from} al {value.affectedDateRange?.to}</h4>
@@ -174,18 +175,14 @@ export function ContractBoundaryImpact({
              <input type="hidden" name="contract_id" value={contractId}/>
              <input type="hidden" name="case_id" value={caseId}/>
              <input type="hidden" name="evidence_id" value={evidenceId}/>
-             <label>Justificación de la excepción (30–1000 caracteres)
-               <textarea name="exception_note" minLength={30} maxLength={1000} rows={4}
-                 required placeholder="Detalla las revisiones, conflictos históricos
-                   y por qué debe conservarse la fecha original"/>
-             </label>
-             <label><input type="checkbox" name="confirm_preserve_original" required/>
-               Confirmo que se conserva la fecha original, que no se modificarán
+             <TextArea label="Justificación de la excepción (30–1000 caracteres)" name="exception_note" maxLength={1000} minLength={30} placeholder="Detalla las revisiones, conflictos históricos
+                   y por qué debe conservarse la fecha original" isRequired rows={4} />
+             <Checkbox name="confirm_preserve_original" isRequired>Confirmo que se conserva la fecha original, que no se modificarán
                fichajes, firmas, documentos ni saldos históricos y que esta
-               decisión no equivale a una certificación legal.</label>
-             <button className="btn secondary" type="submit">
+               decisión no equivale a una certificación legal.</Checkbox>
+             <Button variant="secondary" type="submit">
                Registrar excepción administrativa definitiva
-             </button>
+             </Button>
            </form>
          </details>}
        <p className={ui.muted}>Los fichajes, saldos históricos, firmas y documentos
@@ -222,16 +219,9 @@ export function ContractBoundaryImpact({
                      </option>)}
                    </select>
                  </label>
-                 <label>Diferencia propuesta, con signo (máximo 366 unidades)
-                   <input name="delta_units" type="number" step="0.0001" min="-366" max="366"
-                     placeholder="Ej. +1.5 o -0.5" required/>
-                 </label>
-                 <label>Justificación de la diferencia (10–500 caracteres)
-                   <textarea name="compensation_reason" minLength={10} maxLength={500}
-                     rows={3} placeholder="Documenta la política, periodo y cálculo"
-                     required/>
-                 </label>
-                 <button className="btn secondary" type="submit">Guardar propuesta, sin contabilizar</button>
+                 <TextField label="Diferencia propuesta, con signo (máximo 366 unidades)" name="delta_units" placeholder="Ej. +1.5 o -0.5" isRequired inputMode="decimal" />
+                 <TextArea label="Justificación de la diferencia (10–500 caracteres)" name="compensation_reason" maxLength={500} minLength={10} placeholder="Documenta la política, periodo y cálculo" isRequired rows={3} />
+                 <Button variant="secondary" type="submit">Guardar propuesta, sin contabilizar</Button>
                </form>}
            </details>}
          {reviewed("REVIEW_ATTENDANCE_ADJUSTMENTS")&&
@@ -244,20 +234,10 @@ export function ContractBoundaryImpact({
                <input type="hidden" name="case_id" value={caseId}/>
                <input type="hidden" name="evidence_id" value={evidenceId}/>
                <input type="hidden" name="compensation_kind" value="ATTENDANCE_MINUTES"/>
-               <label>Día con asistencia existente en el tramo afectado
-                 <input type="date" name="attendance_date" required
-                   min={value.affectedDateRange?.from} max={value.affectedDateRange?.to}/>
-               </label>
-               <label>Diferencia en minutos, con signo (máximo 1440)
-                 <input type="number" name="delta_minutes" step="1" min="-1440"
-                   max="1440" placeholder="Ej. -30 o +60" required/>
-               </label>
-               <label>Justificación de la diferencia (10–500 caracteres)
-                 <textarea name="compensation_reason" minLength={10} maxLength={500}
-                   rows={3} placeholder="Explica la jornada, la evidencia y los minutos"
-                   required/>
-               </label>
-               <button className="btn secondary" type="submit">Guardar propuesta, sin alterar fichajes</button>
+               <DatePicker label="Día con asistencia existente en el tramo afectado" name="attendance_date" mark="required" />
+               <TextField label="Diferencia en minutos, con signo (máximo 1440)" name="delta_minutes" placeholder="Ej. -30 o +60" isRequired inputMode="numeric" />
+               <TextArea label="Justificación de la diferencia (10–500 caracteres)" name="compensation_reason" maxLength={500} minLength={10} placeholder="Explica la jornada, la evidencia y los minutos" isRequired rows={3} />
+               <Button variant="secondary" type="submit">Guardar propuesta, sin alterar fichajes</Button>
              </form>
            </details>}
        </section>}

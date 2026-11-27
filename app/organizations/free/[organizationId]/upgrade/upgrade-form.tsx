@@ -1,6 +1,7 @@
 "use client";
 import {useState,type FormEvent} from 'react';
 import {monthlyAmount,type BillingCurrency} from '../../../../../lib/billing-currency';
+import { Button, TextField } from "../../../../ui";
 
 const ERRORS:Record<string,string>={
  EMAIL_UNVERIFIED:'Verifica tu correo antes de contratar.',
@@ -65,10 +66,7 @@ export default function FreeUpgradeForm({organizationId,requestId,minimumSeats,a
      {allowUsd&&plan!=='enterprise'&&<option value="usd">Dólares estadounidenses (USD)</option>}
     </select>
    </label>
-   <label>Usuarios totales (incluye al responsable)
-    <input name="seats" type="number" min={minimumSeats} max={100000} step={1}
-     value={seats} onChange={event=>setSeats(Number(event.target.value))} required/>
-   </label>
+   <TextField label="Usuarios totales (incluye al responsable)" name="seats" value={String(seats ?? "")} onChange={event=>setSeats(Number(event))} isRequired inputMode="numeric" />
    {plan==='enterprise'&&<p>Enterprise Base habilita el contrato empresarial y el cupo contratado. Los módulos premium adicionales (Nara, Harkat, Finanzas y bundles) no están incluidos.</p>}
    <p className="gds-callout gds-price-line"><strong>{Number.isSafeInteger(seats)&&seats>=minimumSeats?money(monthly):'Revisa los usuarios'} / mes</strong> antes de los impuestos aplicables, según la configuración de Stripe. Stripe confirmará el monto final.</p>
    <label className="gds-check"><input name="payment_authorization" type="checkbox" value="1" required/>
@@ -77,9 +75,9 @@ export default function FreeUpgradeForm({organizationId,requestId,minimumSeats,a
    <label className="gds-check"><input name="permissions_acknowledged" type="checkbox" value="1" required/>
     Entiendo que los roles y permisos empresariales se activan después del pago verificado, y que los módulos adicionales pueden tener precio independiente.
    </label>
-   <button className="btn" type="submit" disabled={busy||!Number.isSafeInteger(seats)||seats<minimumSeats}>
+   <Button type="submit" disabled={busy||!Number.isSafeInteger(seats)||seats<minimumSeats}>
     {busy?'Preparando pago…':'Continuar con Stripe'}
-   </button>
+   </Button>
   </form>
   <p role="status">{message}</p>
  </section>;

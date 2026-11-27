@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
+import { Button } from "../../../ui";
 
 type PageProps = {
   params: Promise<{ level: string }>;
@@ -120,9 +121,9 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
                 placeholder="Describe tu solución, decisiones técnicas, enlaces relevantes y cómo verificaste que funciona."
                 style={{ width: "100%", padding: 14, border: "1px solid #d8dee8", borderRadius: 12, font: "inherit" }}
               />
-              <button className="btn" type="submit" style={{ marginTop: 14 }}>
+              <Button type="submit" style={{ marginTop: 14 }}>
                 {latest?.status === "needs_revision" ? "Reenviar proyecto" : "Enviar proyecto"}
-              </button>
+              </Button>
             </form>
             </>
           )}

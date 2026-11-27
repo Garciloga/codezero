@@ -7,6 +7,7 @@ import {Shell,Card,Kpi,Hidden,MemberSelect,Empty,Pill,base,s,fmtDate} from '../u
 import {Comments} from '../blocks';
 import {TaskList,type TaskRow} from './task-list';
 import {createWorkflowTemplate,startWorkflow,createTask} from '../actions';
+import { Button, Checkbox, DatePicker, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function ProcessesPage({params,searchParams}:Props){
@@ -45,29 +46,29 @@ export default async function ProcessesPage({params,searchParams}:Props){
    <div style={{display:'grid',gap:16,alignContent:'start'}}>
     <Card title="Nueva tarea" id="nt">
      <form className={s.form} action={createTask}><Hidden org={org} back={back}/>
-      <label>Título<input name="title" required minLength={2} maxLength={200}/></label>
-      <label>Descripción<textarea name="description" maxLength={4000}/></label>
+      <TextField label="Título" name="title" maxLength={200} minLength={2} isRequired />
+      <TextArea label="Descripción" name="description" maxLength={4000} />
       {c.lead?<MemberSelect name="assignee_id" members={members} label={t('common.owner')} t={t}/>:<input type="hidden" name="assignee_id" value={me}/>}
       <label>Prioridad<select name="priority" defaultValue="normal">{['low','normal','high','critical'].map(p=><option key={p} value={p}>{t('priority.'+p)}</option>)}</select></label>
       <label>{t('common.due')}<input type="date" name="due_at"/></label>
-      {c.lead&&<label className={s.inline}><input type="checkbox" name="requires_approval"/> Requiere aprobación</label>}
-      <button className={s.btn}>{t('common.create')}</button></form>
+      {c.lead&&<Checkbox className={s.inline} name="requires_approval">Requiere aprobación</Checkbox>}
+      <Button type="submit">{t('common.create')}</Button></form>
     </Card>
     {c.lead&&<Card title="Iniciar proceso desde plantilla" id="start">
      {tpl.data?.filter(x=>x.active).length?<form className={s.form} action={startWorkflow}><Hidden org={org} back={back}/>
       <label>Plantilla<select name="template_id" required>{tpl.data.filter(x=>x.active).map(x=><option key={x.id} value={x.id}>{x.name} ({(x.steps as unknown[]).length} pasos)</option>)}</select></label>
-      <label>Nombre del proceso<input name="name" required minLength={3} maxLength={160}/></label>
+      <TextField label="Nombre del proceso" name="name" maxLength={160} minLength={3} isRequired />
       <MemberSelect name="owner_id" members={members} label="Dueño del proceso (aprobador)" value={me} optional={false} t={t}/>
-      <label>Inicio<input type="date" name="start"/></label>
-      <button className={s.btn}>Iniciar</button></form>:<Empty t={t} text="Crea primero una plantilla reutilizable."/>}
+      <DatePicker label="Inicio" name="start" />
+      <Button type="submit">Iniciar</Button></form>:<Empty t={t} text="Crea primero una plantilla reutilizable."/>}
     </Card>}
     {c.lead&&<Card title="Plantilla reutilizable" id="tpl">
      <form className={s.form} action={createWorkflowTemplate}><Hidden org={org} back={back}/>
-      <label>Nombre<input name="name" required minLength={3} maxLength={120}/></label>
-      <label>Descripción<input name="description" maxLength={2000}/></label>
+      <TextField label="Nombre" name="name" maxLength={120} minLength={3} isRequired />
+      <TextField label="Descripción" name="description" maxLength={2000} />
       <label>Pasos (uno por línea: <code>Título | prioridad | días | aprobación(sí) | depende de (núm.)</code>)
        <textarea name="steps" required placeholder={'Recibir documentos | normal | 0\nValidar fiscal | high | 2 | sí | 1\nAlta en ERP | normal | 3 | | 2'}/></label>
-      <button className={s.btn}>{t('common.save')}</button></form>
+      <Button type="submit">{t('common.save')}</Button></form>
     </Card>}
    </div>
   </div>

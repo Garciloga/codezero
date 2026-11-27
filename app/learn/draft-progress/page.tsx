@@ -5,6 +5,7 @@ import {workspaceUser} from "../../../lib/workspace-server";
 import {draftCoursesActive} from "../../../lib/draft-course-assignment-policy";
 import {draftExpandedCurriculum} from "../../../lib/draft-expanded-curriculum";
 import {draftBranchPressure,draftBranchTrace,type DraftBranchChoice} from "../../../lib/draft-branch-scenarios";
+import { Button, Select, TextArea, TextField } from "../../ui";
 export const dynamic="force-dynamic";
 export const metadata={title:"Progreso de decisiones en borrador · Garciloga",robots:{index:false,follow:false}};
 type Assignment={id:string;course_key:string;competency:string;emphasis:string;organization_id:string};
@@ -54,10 +55,10 @@ export default async function DraftProgress(){
      {unitPlan&&phaseCase&&<section className="card" aria-label="Caso de decisión en borrador"><h4>{unitPlan.title}</h4><p>{unitPlan.teaching}</p><p>{priorConsequence&&<strong>Herencia de la unidad anterior: {priorConsequence} </strong>}{branchPressure}</p><ul>{phaseCase.alternatives.map(alt=><li key={alt.id}><strong>{alt.id.toUpperCase()}. {alt.action}</strong><p>Beneficio: {alt.benefit} · Costo: {alt.cost} · Riesgo: {alt.risk} · Autorización: {alt.authorization}</p><p>Consecuencia de esta elección: {alt.consequence}</p><p>Evidencia obligatoria: {alt.evidenceRequired}</p></li>)}</ul>{trace&&trace.events.length>0&&<div><h4>Historia aprobada de esta unidad · simulación</h4><ol>{trace.events.map((e,i)=><li key={i}>Fase {e.phase} · {e.choice.toUpperCase()}: {e.consequence}</li>)}</ol><p>Índices simulados de riesgo / capacidad / confianza: {trace.indices.risk} / {trace.indices.capacity} / {trace.indices.trust}. No representan calificaciones ni rasgos personales.</p></div>}<p>Las alternativas requieren defensa y revisión humana independiente; ninguna demuestra por sí sola una competencia.</p></section>}
      <input type="hidden" name="assignment_id" value={assignment.id}/>
      <input type="hidden" name="level" value={level}/><input type="hidden" name="unit" value={unit}/><input type="hidden" name="phase" value={phase}/>
-     <label>Alternativa seleccionada<select name="option_key" required defaultValue=""><option value="" disabled>Elegir opción</option><option value="a">A</option><option value="b">B</option><option value="c">C</option></select></label>
-     <label>Razonamiento, datos, riesgos y consecuencias<textarea name="reasoning" minLength={220} maxLength={6000} required rows={8}/></label>
-     <label>Referencia verificable de evidencia<input type="text" name="evidence_reference" minLength={8} maxLength={300} required placeholder="ID de evidencia sintética, sin datos de clientes"/></label>
-     <button className="btn">Enviar decisión para revisión</button>
+     <Select label="Alternativa seleccionada" name="option_key" defaultValue="" mark="required" options={[{ id: "", label: "Elegir opción" }, { id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "C" }]} />
+     <TextArea label="Razonamiento, datos, riesgos y consecuencias" name="reasoning" maxLength={6000} minLength={220} isRequired rows={8} />
+     <TextField label="Referencia verificable de evidencia" name="evidence_reference" maxLength={300} minLength={8} placeholder="ID de evidencia sintética, sin datos de clientes" isRequired />
+     <Button type="submit">Enviar decisión para revisión</Button>
     </form>}
    </section>;
   })}

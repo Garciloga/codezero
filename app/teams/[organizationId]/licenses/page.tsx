@@ -9,6 +9,7 @@ import {seatStatus,OFFBOARDING_STEPS,SEAT_ERROR_LABELS} from '../../../../lib/se
 import LocalizedContent from '../../../components/localization/server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
+import { Button, Checkbox, TextField } from "../../../ui";
 const REASONS={left_company:'Dejó la empresa',role_change:'Cambio de función',other:'Otro motivo'};
 /** BILL-SEAT-01 · LIC-02 · OFF-01: who uses each seat, safe offboarding and reassignment. */
 export default async function LicensesPage({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string;page?:string}>}){
@@ -41,7 +42,7 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
   </section>
   {!internal&&s.overLimit&&<p role="alert">Hay más asientos ocupados que contratados. Da de baja o libera invitaciones, o amplía el contrato.</p>}
   <section className="card"><h2>Qué pasa al dar de baja</h2><ul>{OFFBOARDING_STEPS.map(x=><li key={x}>{x}</li>)}</ul></section>
-  <section className="card"><h2>Invitaciones que reservan asiento</h2>{invites.data?.length?<ul>{invites.data.map(i=><li key={i.id}><span translate="no">{i.invited_name?`${i.invited_name} · `:''}{i.email}</span> · {ORGANIZATION_ROLES[i.role as OrganizationRole]} · vence {i.expires_at.slice(0,10)} <form action={route} method="post" style={{display:'inline'}}>{hidden('release')}<input type="hidden" name="invitation_id" value={i.id}/><button className="btn secondary">Liberar asiento</button></form></li>)}</ul>:<p className="gds-empty-inline">No hay invitaciones pendientes.</p>}</section>
+  <section className="card"><h2>Invitaciones que reservan asiento</h2>{invites.data?.length?<ul>{invites.data.map(i=><li key={i.id}><span translate="no">{i.invited_name?`${i.invited_name} · `:''}{i.email}</span> · {ORGANIZATION_ROLES[i.role as OrganizationRole]} · vence {i.expires_at.slice(0,10)} <form action={route} method="post" style={{display:'inline'}}>{hidden('release')}<input type="hidden" name="invitation_id" value={i.id}/><Button variant="secondary" type="submit">Liberar asiento</Button></form></li>)}</ul>:<p className="gds-empty-inline">No hay invitaciones pendientes.</p>}</section>
   <p>Personas disponibles para gestionar: {members.count??'No disponible'} · Página {page} de {pages}</p>
   {supervisors.length>1000&&<p role="alert">Hay más de 1000 responsables disponibles. Solicita apoyo para elegir un sucesor que no aparece en esta lista.</p>}
   {members.data?.map(m=><section className="card" key={m.user_id}>
@@ -49,12 +50,12 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
    <details><summary>Dar de baja</summary><form action={route} method="post">{hidden('offboard',m.user_id)}
     <label>Motivo<select name="reason">{Object.entries(REASONS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
     <label>Sus reportes directos pasan a<select name="successor_id" defaultValue=""><option value="">Su jefe actual</option>{supervisors.filter(x=>x.user_id!==m.user_id).map(x=><option key={x.user_id} value={x.user_id} translate="no">{x.display_name}</option>)}</select></label>
-    <label><input type="checkbox" name="confirm" value="1" required/>Confirmo la baja y que el asiento quedará libre</label><button className="btn">Dar de baja</button></form></details>
+    <Checkbox name="confirm" value="1" isRequired>Confirmo la baja y que el asiento quedará libre</Checkbox><Button type="submit">Dar de baja</Button></form></details>
    <details><summary>Reasignar su licencia a otra persona</summary><form action={route} method="post">{hidden('reassign',m.user_id)}
-    <label>Correo de la nueva persona<input name="email" type="email" required maxLength={200}/></label>
+    <TextField label="Correo de la nueva persona" name="email" maxLength={200} isRequired type="email" />
     <label>Rol<select name="role" defaultValue="learner">{(['learner','supervisor','manager','admin'] as const).map(r=><option key={r} value={r}>{ORGANIZATION_ROLES[r]}</option>)}</select></label>
     <label>Equipo<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teams.data?.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
-    <label><input type="checkbox" name="confirm" value="1" required/>Confirmo la baja de esta persona y la invitación a la nueva</label><button className="btn">Reasignar licencia</button></form></details>
+    <Checkbox name="confirm" value="1" isRequired>Confirmo la baja de esta persona y la invitación a la nueva</Checkbox><Button type="submit">Reasignar licencia</Button></form></details>
   </section>)}
   <nav aria-label="Páginas de personas">{page>1&&<Link className="btn secondary" href={`/teams/${org}/licenses?page=${page-1}`}>Anterior</Link>} {page<pages&&<Link className="btn secondary" href={`/teams/${org}/licenses?page=${page+1}`}>Siguiente</Link>}</nav>
   <section className="card"><h2>Historial reciente</h2>{events.data?.length?<ul>{events.data.map(e=><li key={e.id}>{e.created_at.slice(0,10)} · {e.action==='reassigned'?'Licencia reasignada':'Baja'} · <span translate="no">{members.data?.find(m=>m.user_id===e.target_id)?.display_name??'Exmiembro'}</span></li>)}</ul>:<p className="gds-empty-inline">Sin bajas registradas.</p>}</section>

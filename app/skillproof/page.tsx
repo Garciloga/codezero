@@ -11,6 +11,7 @@ import {competencyProvenanceCopy} from '../../lib/localization/competency-proven
 import ShareToken from './share-token';
 import styles from '../impacto/page.module.css';
 import local from '../retos/page.module.css';
+import { Button } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'SkillProof · Garciloga',robots:{index:false,follow:false}};
@@ -41,7 +42,7 @@ export default async function SkillProofPage({searchParams}:{searchParams:Promis
  const date=(d:string|null)=>d?new Intl.DateTimeFormat(lang,{dateStyle:'medium'}).format(new Date(d)):'—';
  const now=Date.now();
  const notice=typeof params.error==='string'?t.errors[proofError(params.error)]:typeof params.done==='string'?t.done[params.done]:null;
- const Btn=({fields,label}:{fields:Record<string,string|number>;label:string})=><form method="post" action="/api/skillproof">{Object.entries(fields).map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}<button type="submit">{label}</button></form>;
+ const Btn=({fields,label}:{fields:Record<string,string|number>;label:string})=><form method="post" action="/api/skillproof">{Object.entries(fields).map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}<Button variant="secondary" type="submit">{label}</Button></form>;
  return <main className={`wrap ${styles.page}`} lang={locale}>
   {header}
   <ShareToken title={t.newLink} hint={t.newLinkHint} copy={t.copy}/>
@@ -50,14 +51,14 @@ export default async function SkillProofPage({searchParams}:{searchParams:Promis
   <section className={styles.card}><h2>{t.eligible}</h2><p className={styles.muted}>{t.eligibleHint}</p>
    {eligible.length?<ul className={local.grid} style={{listStyle:'none',padding:0}}>{eligible.map(e=><li key={e.key} className={styles.card}><b>{names[e.key]}</b><small className={styles.muted}>{fill(t.cases,e.cases)}</small>
     <form method="post" action="/api/skillproof"><input type="hidden" name="action" value="request"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="competency" value={e.key}/>
-     {e.evidenceIds.map(id=><input key={id} type="hidden" name="evidence" value={id}/>)}<button type="submit">{t.request}</button></form></li>)}</ul>:<p className={styles.muted}>{t.noEligible}</p>}
+     {e.evidenceIds.map(id=><input key={id} type="hidden" name="evidence" value={id}/>)}<Button variant="secondary" type="submit">{t.request}</Button></form></li>)}</ul>:<p className={styles.muted}>{t.noEligible}</p>}
   </section>
   <section><h2 className={local.h2}>{t.mine}</h2>{mine.length?<div className={local.grid}>{mine.map(p=>{const ls=((links.data??[]) as Link[]).filter(l=>l.proof_id===p.id);return <article key={p.id} className={styles.card} data-status={p.status}>
    <div className={styles.row}><h2>{names[p.competency]??p.competency}</h2><span className={styles.badge}>{t.status[p.status]}</span></div>
    <p className={styles.muted}>{t.requested}: {date(p.requested_at)}{p.decided_at?` · ${t.decided}: ${date(p.decided_at)}`:''}</p>
    {p.status==='approved'&&<form method="post" action="/api/skillproof" className={local.actions}><input type="hidden" name="action" value="link"/><input type="hidden" name="proof_id" value={p.id}/>
     <select name="days" defaultValue="30" aria-label={t.expires}>{[7,30,90].map(d=><option key={d} value={d}>{fill(t.days,d)}</option>)}</select>
-    <label className={local.inline}><input type="checkbox" name="show_holder"/>{t.showHolder}</label><button type="submit">{t.share}</button></form>}
+    <label className={local.inline}><input type="checkbox" name="show_holder"/>{t.showHolder}</label><Button variant="secondary" type="submit">{t.share}</Button></form>}
    {ls.length>0&&<><h3>{t.links}</h3><ul className={styles.support}>{ls.map(l=><li key={l.id}>{l.revoked_at?t.linkRevoked:Date.parse(l.expires_at)<=now?t.linkExpired:`${t.expires}: ${date(l.expires_at)}`}
     {!l.revoked_at&&Date.parse(l.expires_at)>now&&<Btn fields={{action:'revoke_link',link_id:l.id}} label={t.revokeLink}/>}</li>)}</ul></>}
   </article>;})}</div>:<p className={styles.muted}>{t.none}</p>}</section>
@@ -66,7 +67,7 @@ export default async function SkillProofPage({searchParams}:{searchParams:Promis
    <p><b>{names[p.competency]??p.competency}</b> · {fill(t.cases,p.evidence_ids.length)}</p>
    <form method="post" action="/api/skillproof" className={local.form}><input type="hidden" name="action" value="review"/><input type="hidden" name="proof_id" value={p.id}/><input type="hidden" name="revision" value={p.revision}/>
     <label>{t.reason}<select name="reason">{REVIEW_REASONS.map(r=><option key={r} value={r}>{t.reasons[r]}</option>)}</select></label>
-    <div className={local.actions}>{(p.status==='pending'?['approve','reject']:['revoke']).map(d=><button key={d} type="submit" name="decision" value={d}>{d==='approve'?t.approve:d==='reject'?t.reject:t.revoke}</button>)}</div>
+    <div className={local.actions}>{(p.status==='pending'?['approve','reject']:['revoke']).map(d=><Button variant="secondary" type="submit" key={d} name="decision" value={d}>{d==='approve'?t.approve:d==='reject'?t.reject:t.revoke}</Button>)}</div>
    </form></article>)}</div></section>}
  </main>;
 }

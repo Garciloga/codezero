@@ -3,6 +3,7 @@
 import {useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import styles from './cotizaciones.module.css';
+import { Button, TextArea } from "../../../ui";
 
 /**
  * Owner action control for an explicitly enabled QA sandbox. UI state does
@@ -61,20 +62,14 @@ export default function QuoteOwnerDecisionControls({quoteId,revision}:{
    <input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} disabled={busy}/>
    <span>Confirmo que revisé la cotización, el importe y el consentimiento del cliente. Esta acción no realiza cobros.</span>
   </label>
-  <label className={styles.reason}>
-   Motivo de rechazo
-   <textarea value={reason} onChange={e=>setReason(e.target.value)}
-    maxLength={500} rows={3} disabled={busy}
-    placeholder="Indica qué debe corregir la empresa para volver a solicitar una propuesta."/>
-  </label>
+  <TextArea label="Motivo de rechazo" className={styles.reason} maxLength={500} placeholder="Indica qué debe corregir la empresa para volver a solicitar una propuesta." value={reason} onChange={e=>setReason(e)} isDisabled={busy} rows={3} />
   <div className={styles.decisionButtons}>
-   <button type="button" onClick={()=>decide('approve')} disabled={busy||!confirmed}>
+   <Button variant="secondary" onClick={()=>decide('approve')} disabled={busy||!confirmed}>
     {busy?'Procesando…':'Aprobar comercialmente'}
-   </button>
-   <button type="button" onClick={()=>decide('reject')}
-    disabled={busy||!confirmed||reason.trim().length<10}>
+   </Button>
+   <Button variant="secondary" onClick={()=>decide('reject')} disabled={busy||!confirmed||reason.trim().length<10}>
     Rechazar con motivo
-   </button>
+   </Button>
   </div>
   {message&&<p role="status" className={styles.muted}>{message}</p>}
  </div>;

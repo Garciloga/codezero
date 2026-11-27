@@ -4,6 +4,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { submitGuestFeedback } from "./actions";
 import s from "../../desempeno/desempeno.module.css";
+import { Button } from "../../ui";
 
 const QUESTIONS = [
   ["communication", "Comunicación: claridad y oportunidad con la que informa."],
@@ -53,7 +54,7 @@ export function GuestFeedbackForm({ token }: { token: string }) {
         <textarea className={s.textarea} maxLength={1000} value={comment} onChange={e => setComment(e.target.value)} />
       </label>
       <div className={s.actions}>
-        <button type="submit" className={s.btn} disabled={pending || !complete}>{pending ? t("Enviando…") : t("Enviar respuesta")}</button>
+        <Button type="submit" disabled={pending || !complete}>{pending ? t("Enviando…") : t("Enviar respuesta")}</Button>
       </div>
       {error && <p role="alert" className={s.bad}>{error}</p>}
     </form>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useId,useState} from "react";
 import LineIcon from "../components/line-icon";
 import s from "./mobile-workday.module.css";
+import { Button } from "../ui";
 
 type Entry={id:string;name:string;description:string;icon:string;href:string|null;category:"Jornada"|"Desarrollo"|"Mi cuenta";unavailable?:string};
 
@@ -37,7 +38,7 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
   </div>}
   {searchable&&<div className={s.moduleFilters} role="group" aria-label="Filtrar módulos por categoría">
    {(["Todos","Jornada","Desarrollo","Mi cuenta"] as const).map(value=>
-    <button key={value} type="button" aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}
+    <Button variant="secondary" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</Button>)}
   </div>}
   <div className={s.moduleGrid}>
    {filtered.map(module=>{
