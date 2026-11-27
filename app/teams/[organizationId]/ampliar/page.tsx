@@ -7,6 +7,8 @@ import {COMMERCIAL_CATALOG,sellableNow} from '../../../../lib/commercial-catalog
 import {commercialEnabled,serverReadiness,organizationBase} from '../../../../lib/commercial-billing-server';
 import LocalizedContent from '../../../components/localization/server';
 import CompanyModulesCheckout from './modules-checkout';
+import {buttonClass} from '../../../ui/button';
+import '../company-console.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Ampliar mi plan empresarial · Garciloga',robots:{index:false,follow:false}};
@@ -17,7 +19,7 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
  const ctx=await companyContext(organizationId);
  if(!ctx||!ctx.manager)notFound();
  if(await isPlatformInternalOrganization(organizationId))return <LocalizedContent>
-  <main className="wrap" style={{paddingBlock:32}}>
+  <main className="wrap company-console">
    <Link href={'/teams/'+organizationId}>Volver a mi organización</Link>
    <header className="editorial-hero">
     <header className="gx-heading"><p className="gx-eyebrow">GARCILOGA · Enterprise interno</p><h1>Tu organización no necesita suscripción</h1></header>
@@ -28,13 +30,13 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
     <p>Los módulos que ya tienen implementación operativa pueden utilizarse sin contratar. Los desarrollos todavía en construcción conservan su estado real y no se presentan como certificados.</p>
    </section>
    <section className="card"><h2>Áreas de tu organización</h2><div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-    <Link className="btn" href={'/teams/'+organizationId}>Mi empresa y equipo</Link>
-    <Link className="btn secondary" href={'/teams/'+organizationId+'/settings'}>Empleados, permisos y organigrama</Link>
-    <Link className="btn secondary" href={'/teams/'+organizationId+'/modules'}>Módulos empresariales</Link>
-    <Link className="btn secondary" href={'/asistencia?empresa='+organizationId}>Clock In y Time Tracking empresarial</Link>
-    <Link className="btn secondary" href={'/business/operations/'+organizationId}>Operaciones 360</Link>
-    <Link className="btn secondary" href={'/business/intelligence/'+organizationId}>Inteligencia empresarial</Link>
-    <Link className="btn secondary" href="/admin/crm">Harkat</Link>
+    <Link className={buttonClass({})} href={'/teams/'+organizationId}>Mi empresa y equipo</Link>
+    <Link className={buttonClass({variant:'secondary'})} href={'/teams/'+organizationId+'/settings'}>Empleados, permisos y organigrama</Link>
+    <Link className={buttonClass({variant:'secondary'})} href={'/teams/'+organizationId+'/modules'}>Módulos empresariales</Link>
+    <Link className={buttonClass({variant:'secondary'})} href={'/asistencia?empresa='+organizationId}>Clock In y Time Tracking empresarial</Link>
+    <Link className={buttonClass({variant:'secondary'})} href={'/business/operations/'+organizationId}>Operaciones 360</Link>
+    <Link className={buttonClass({variant:'secondary'})} href={'/business/intelligence/'+organizationId}>Inteligencia empresarial</Link>
+    <Link className={buttonClass({variant:'secondary'})} href="/admin/crm">Harkat</Link>
    </div></section>
    <section className="card"><h2>Control de acceso</h2>
     <p>La excepción se aplica únicamente al propietario verificado y la organización interna Garciloga. Las empresas de clientes conservan sus planes, cuotas y cobros normales.</p>
@@ -56,7 +58,7 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
   (!o.requiresBase.length||o.requiresBase.includes(base))&&!o.includedIn.includes(base)&&!activeKeys.has(o.key))
    .map(o=>({key:o.key,name:o.name,priceCents:o.priceCents!,currency:o.currency,minSeats:o.minSeats,maxSeats:o.maxSeats,seatBased:o.seatBased})):
   [];
- return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
+ return <LocalizedContent><main className="wrap company-console">
    <Link href={'/teams/'+organizationId}>Volver al equipo</Link>
    <header className="editorial-hero">
     <header className="gx-heading"><p className="gx-eyebrow">Garciloga · Ampliar empresa</p><h1 translate="no">{ctx.company.name}</h1></header>
@@ -67,8 +69,8 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
    <section className="card">
     <h2>Suscripción empresarial</h2>
     <p>Plan: <strong>{base.toUpperCase()}</strong> · Licencias: <strong>{contract?.seat_limit??0}</strong> · Estado: {usable?'Contrato vigente':'Sin contrato empresarial activo'}.</p>
-    <p><Link className="btn secondary" href="/teams/seats">Administrar plan y número de usuarios</Link>{' '}
-      <Link className="btn secondary" href={'/teams/'+organizationId+'/modules'}>Módulos y licencias de mi equipo</Link>{' '}<Link className="btn secondary" href={'/teams/'+organizationId+'/mi-plan'}>Comparar planes y módulos</Link></p>
+    <p><Link className={buttonClass({variant:'secondary'})} href="/teams/seats">Administrar plan y número de usuarios</Link>{' '}
+      <Link className={buttonClass({variant:'secondary'})} href={'/teams/'+organizationId+'/modules'}>Módulos y licencias de mi equipo</Link>{' '}<Link className={buttonClass({variant:'secondary'})} href={'/teams/'+organizationId+'/mi-plan'}>Comparar planes y módulos</Link></p>
    </section>
    {offers.length>0?<CompanyModulesCheckout organizationId={organizationId} offers={offers} current={current}/>:
     <section className="card"><h2>Módulos adicionales</h2>
@@ -79,7 +81,7 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
     </section>}
    <section className="card"><h2>Suite completa y Enterprise</h2>
     <p>Para funciones Enterprise, soluciones con contratación individual o módulos que aún no tienen precio aprobado, solicita una propuesta. No habilitamos acceso ni generamos cargos sin condiciones aceptadas.</p>
-    <Link href="/help/tickets" className="btn secondary">Solicitar ampliación Enterprise</Link>
+    <Link href="/help/tickets" className={buttonClass({variant:'secondary'})}>Solicitar ampliación Enterprise</Link>
    </section>
   </main></LocalizedContent>;
 }

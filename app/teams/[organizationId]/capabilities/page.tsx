@@ -14,6 +14,7 @@ import {LEGACY_CAPABILITY_RULES} from '../../../../lib/legacy-capability-preflig
 import {VERIFIED_CAPABILITY_RULES} from '../../../../lib/capability-decision.ts';
 import {TALENT_CAPABILITY_RULES,evaluateTalentPrerequisites,talentCapabilityHref} from '../../../../lib/talent-capability-preflight.ts';
 import {companyTalentPreflightContext} from '../../../../lib/talent-capability-preflight-server.ts';
+import '../company-console.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Catálogo de capacidades · Garciloga',robots:{index:false,follow:false}};
@@ -54,7 +55,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
  const suites=SUITE_CATALOG.filter(s=>s.customerFacing);
  const total=customerFeatures().length;
  const mapped=customerFeatures().filter(f=>f.stage==='route_mapped').length;
- return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
+ return <LocalizedContent><main className="wrap company-console">
   <p><Link href={'/teams/'+org+'/modules'}>Volver a módulos y licencias</Link></p>
   <header className="editorial-hero">
    <header className="gx-heading"><p className="gx-eyebrow">Garciloga 360° · Catálogo funcional</p><h1>Capacidades de {ctx.company.name}</h1></header>
