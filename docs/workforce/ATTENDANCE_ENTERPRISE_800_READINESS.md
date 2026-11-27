@@ -2,6 +2,8 @@
 
 **26 de noviembre de 2026. Desarrollo parcial. Capacidad operativa Enterprise pendiente de certificación.** Rama `nara/attendance-enterprise-800`, [PR #781](https://github.com/Garciloga/codezero/pull/781). Base contrastada con `main` en `480e78aa582d26eb829458fc0c7308e84423ac3b`.
 
+**Actualización del 27 de noviembre de 2026:** la base de la rama ya incorpora `main` hasta `c6e9a85c8`. La baja de un miembro con jornada abierta se rechaza, y la baja confirmada desactiva su ficha de asistencia vinculada. La migración de esta guarda permanece local, sin aplicar a una base remota. Para el avance vigente de los 16 bloques y la última validación, consulta [ENTERPRISE_860_BLOCK_PROGRESS.md](ENTERPRISE_860_BLOCK_PROGRESS.md). Las pruebas y auditorías descritas a continuación conservan su fecha y alcance originales.
+
 ## Cobertura comercial
 
 | Requisito | Evidencia y límite |

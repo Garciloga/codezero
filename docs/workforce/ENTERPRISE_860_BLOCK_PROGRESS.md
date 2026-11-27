@@ -2,6 +2,14 @@
 
 Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de desarrollo integrado**, no certificaciones de producción. Cada bloque tiene cinco entregables observables de igual peso (20 % cada uno). Solo cuenta un entregable cuando la capacidad indicada existe en el repositorio y está conectada al flujo; motores candidatos, pantallas aisladas y pruebas sintéticas no completan por sí solos un entregable. Lo parcial no suma. Los cinco criterios de cada bloque y los cumplidos se detallan abajo. QA se informa por separado.
 
+## Estado de la rama al 27 de noviembre de 2026
+
+- Rama de trabajo y entrega: `nara/attendance-enterprise-800`, PR [#781](https://github.com/Garciloga/codezero/pull/781). Último cambio funcional verificado: `1b357745e` (guarda de baja frente a jornada abierta). `main` se consultó en `c6e9a85c8`; la rama ya integra ese commit. Los porcentajes de la tabla son el estado vigente; los resultados más antiguos del registro de evidencia son hitos históricos, no una certificación acumulada.
+- Alta: Excel/CSV con vista previa y reporte hasta 5000 filas en diez lotes de 500. Baja: selección, importación Excel/CSV, RPC atómica, recibos e historial paginado. Las migraciones locales son `20261127065117_company_bulk_departures_atomic.sql` y `20261127160846_company_offboard_attendance_guard.sql`.
+- La baja rechaza jornadas abiertas y desactiva la ficha de asistencia vinculada. Los fichajes nuevos de una persona inactiva se rechazan. Una marca offline que nunca llegó al servidor permanece en el navegador y requiere todavía una vía supervisada de recuperación; por ello Bajas sigue en 80 %.
+- Última validación funcional: PGlite 17/17 PASS (esquema sintético mínimo de asistencia), 19/19 pruebas focales de bajas PASS, Nara 17/17 PASS, `npx tsc --noEmit` PASS y `npx next build` PASS tras generar catálogos con `node scripts/localization-sections.mjs`. Prueba con esquema completo de producción, concurrencia real, QA remota por rol y Android: **NOT RUN**.
+- Las migraciones no se han aplicado a la base remota. No hubo merge a `main`, despliegue ni cambios en Stripe Live. La certificación operativa de 860 personas sigue pendiente.
+
 | Bloque | % desarrollo | Evidencia existente e integrada | Pendiente principal | Pruebas |
 | --- | --- | --- | --- | --- |
 | 1. Altas masivas | 40 % (2/5) | XLSX/CSV con vista previa y reporte; hasta 5000 filas mediante lotes de 500 con recibos repetibles y progreso; columnas/celdas excesivas se rechazan | Identidad sin correo, asignaciones completas, reactivación e historial | TypeScript PASS; lotes 7 PASS; SQL local 860 PASS; QA remota NOT RUN |
