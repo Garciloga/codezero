@@ -5,6 +5,8 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {companyContext} from '../../../../lib/company-server';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import LocalizedContent from '../../../components/localization/server';
+import {Button,TextArea,buttonClass} from '../../../ui';
+import styles from './message-board.module.css';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import { Button, TextArea } from "../../../ui";
@@ -13,7 +15,7 @@ export default async function CompanyMessages({params,searchParams}:{params:Prom
  if(team&&!isUuid(team))notFound();const session=await companyContext(org);if(!session)notFound();
  const {data:plan,error:planError}=await createAdminSupabase().rpc('company_learning_plan',{p_actor:session.user.id,p_org:org});
  if(planError)throw Error('COMPANY_DATA_UNAVAILABLE');
- if(plan!=='enterprise')return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Comunicador de compañía</h1></header><p>No se pudo guardar. Comprueba tus permisos y el contrato Enterprise vigente.</p></main></LocalizedContent>;
+ if(plan!=='enterprise')return <LocalizedContent><main className={`wrap ${styles.page}`}><header className="gx-heading"><h1>Comunicador de compañía</h1></header><p className={styles.notice} role="status">No se pudo guardar. Comprueba tus permisos y el contrato Enterprise vigente.</p></main></LocalizedContent>;
  const [teamResult,memberResult,grantResult]=await Promise.all([
  session.supabase.from('organization_teams').select('id,name').eq('organization_id',org).order('name'),
  session.supabase.from('organization_team_members').select('team_id').eq('organization_id',org).eq('user_id',session.user.id),
