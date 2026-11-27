@@ -7,7 +7,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {RELATION_LABELS,groupResults,hiddenGroups,pairState,type Pair,type Relation,type ResultRow} from '../../../../lib/feedback-mentoring';
-import { Button, Select, TextArea, TextField } from "../../../ui";
+import { Button, RadioGroup, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_REQUEST:'Revisa la solicitud: un enfoque de 10 a 500 caracteres, de 7 a 30 días y, para 360°, de 3 a 12 colegas.',ALREADY_OPEN:'Ya tienes una solicitud abierta. Ciérrala antes de iniciar otra.',NO_MANAGER:'Necesitas tener un manager asignado para pedir feedback.',
  REVIEWERS_REQUIRED:'El 360° necesita al menos 3 colegas o personas que te reporten.',INVALID_REVIEWER:'Solo puedes invitar a colegas de tu equipo o línea de reporte.',INVALID_ANSWER:'Escribe fortalezas y aspectos a mejorar (10 a 3000 caracteres cada uno).',CLOSED:'Esa solicitud ya está cerrada.',NOT_INVITED:'No tienes invitación para esa solicitud.',
@@ -75,7 +75,7 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
   </section>
   {!open&&<form className="card" method="post" action="/api/teams/feedback"><h2>Pedir feedback</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="start"/>
    {!boss&&<p role="status" className="gds-callout">Necesitas un manager asignado para pedir feedback.</p>}
-   <fieldset className="gds-choice-group"><legend>Tipo</legend><label className="gds-choice"><input type="radio" name="kind" value="180" defaultChecked/>180°: tú y tu manager</label><label className="gds-choice"><input type="radio" name="kind" value="360"/>360°: además de 3 a 12 colegas o personas que te reportan</label></fieldset>
+   <RadioGroup label="Tipo" name="kind" defaultValue="180" options={[{ id: "180", label: "180°: tú y tu manager" }, { id: "360", label: "360°: además de 3 a 12 colegas o personas que te reportan" }]} />
    <TextArea label="¿Sobre qué quieres feedback?" name="focus" maxLength={500} minLength={10} placeholder="Por ejemplo: cómo comunico avances a clientes" isRequired rows={2} />
    <TextField label="Días para responder" name="days" defaultValue={String(14)} isRequired inputMode="numeric" />
    <fieldset className="gds-choice-group"><legend>Colegas para el 360°</legend>{names.size?<div className="gds-choice-grid">{[...names].filter(([id])=>id!==boss).map(([id,n])=><label key={id} className="gds-choice"><input type="checkbox" name="reviewer" value={id}/><span translate="no">{n}</span></label>)}</div>:<p className="muted">No encontramos colegas de tu equipo o línea de reporte.</p>}</fieldset>

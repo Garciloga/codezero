@@ -12,7 +12,7 @@ import { createAdminSupabase } from "../../../../lib/admin";
 import { createExamSitting } from "../../../../lib/exam-sitting";
 import {createAssessmentVariant,publicAssessmentVariant} from "../../../../lib/assessment-variants";
 import { randomBytes, randomUUID } from "node:crypto";
-import { Button, TextField } from "../../../ui";
+import { Button, RadioGroup, TextField } from "../../../ui";
 
 type PageProps = {
   params: Promise<{ level: string }>;
@@ -168,20 +168,13 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
 
         <div style={{ display: "grid", gap: 18 }}>
           {(questions ?? []).map((question: any, qIndex: number) => (
-            <fieldset className="card" key={question.id} style={{ border: "1px solid #e5e9f0" }}>
-              <legend style={{ fontWeight: 700, padding: "0 6px" }}>{qIndex + 1}. {question.prompt}</legend>
-              <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
-                {(question.options ?? []).map((option: string, index: number) => {
+            <div className="card" key={question.id}>
+              <RadioGroup label={`${qIndex + 1}. ${question.prompt}`} name={`q_${question.id}`} isRequired
+                options={(question.options ?? []).map((option: string, index: number) => {
                   const labels = ["A", "B", "C", "D"];
-                  return (
-                    <label key={index} style={{ display: "flex", gap: 10, padding: 12, border: "1px solid #e5e9f0", borderRadius: 12 }}>
-                      <input type="radio" name={`q_${question.id}`} value={labels[index]} required />
-                      <span><b>{labels[index]}.</b> {option}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
+                  return { id: labels[index], label: <span><b>{labels[index]}.</b> {option}</span> };
+                })} />
+            </div>
           ))}
         </div>
 

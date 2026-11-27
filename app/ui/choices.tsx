@@ -20,13 +20,13 @@ export function Checkbox({ id, children, isSelected, defaultSelected, isIndeterm
 }
 
 export type RadioOption = { id: string; label: ReactNode; isDisabled?: boolean };
-export function RadioGroup({ label, hint, error, options, value, defaultValue, onChange, orientation = 'vertical', name, isDisabled, isRequired, className }: {
-  label: ReactNode; hint?: ReactNode; error?: ReactNode; options: RadioOption[]; value?: string; defaultValue?: string; onChange?: (id: string) => void;
+export function RadioGroup({ label, hint, error, options, value, defaultValue, onChange, orientation = 'vertical', name, isDisabled, isRequired, labelHidden, className }: {
+  label: ReactNode; labelHidden?: boolean; hint?: ReactNode; error?: ReactNode; options: RadioOption[]; value?: string; defaultValue?: string; onChange?: (id: string) => void;
   orientation?: 'vertical' | 'horizontal'; name?: string; isDisabled?: boolean; isRequired?: boolean; className?: string;
 }) {
-  return <AriaRadioGroup value={value} defaultValue={defaultValue} onChange={onChange} orientation={orientation} name={name} isDisabled={isDisabled} isRequired={isRequired} validationBehavior="native" isInvalid={!!error}
+  return <AriaRadioGroup value={value} defaultValue={defaultValue} onChange={onChange} orientation={orientation} name={name} isDisabled={isDisabled} isRequired={isRequired} validationBehavior="native" isInvalid={!!error} aria-label={labelHidden && typeof label === 'string' ? label : undefined}
     className={['gui-field', className].filter(Boolean).join(' ')}>
-    <Label className="gui-label">{label}</Label>
+    {labelHidden ? null : <Label className="gui-label">{label}</Label>}
     <div className={orientation === 'horizontal' ? 'gui-radio-group gui-radio-group--row' : 'gui-radio-group'}>
       {options.map(option => <AriaRadio key={option.id} value={option.id} isDisabled={option.isDisabled} className="gui-radio"><span className="gui-radio-dot" aria-hidden="true" /><span>{option.label}</span></AriaRadio>)}
     </div>
