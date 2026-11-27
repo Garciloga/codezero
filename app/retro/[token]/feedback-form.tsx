@@ -4,7 +4,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { submitGuestFeedback } from "./actions";
 import s from "../../desempeno/desempeno.module.css";
-import { Button, TextArea } from "../../ui";
+import { Button, RadioGroup, TextArea } from "../../ui";
 
 const QUESTIONS = [
   ["communication", "Comunicación: claridad y oportunidad con la que informa."],
@@ -36,18 +36,8 @@ export function GuestFeedbackForm({ token }: { token: string }) {
       });
     }}>
       {QUESTIONS.map(([key, label]) => (
-        <fieldset key={key} className={s.scale} style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
-          <legend className={s.label}>{t(label)}</legend>
-          <div className={s.rowActions} role="radiogroup">
-            {[1, 2, 3, 4, 5].map(n => (
-              <label key={n} className={`${s.option} ${scores[key] === n ? s.optionActive : ""}`}>
-                <input className={s.sr} type="radio" name={key} value={n} checked={scores[key] === n}
-                  onChange={() => setScores(prev => ({ ...prev, [key]: n }))} />
-                {n}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <RadioGroup key={key} variant="scale" label={t(label)} name={key} value={scores[key] ? String(scores[key]) : undefined}
+          onChange={id => setScores(prev => ({ ...prev, [key]: Number(id) }))} options={[1, 2, 3, 4, 5].map(n => ({ id: String(n), label: String(n) }))} />
       ))}
       <p className={s.muted}>{t("1 = muy por debajo de lo esperado · 5 = excelente")}</p>
       <TextArea label={t("Comentario opcional (no incluyas datos personales)")} className={s.label} maxLength={1000} value={comment} onChange={e => setComment(e)} />

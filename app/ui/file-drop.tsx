@@ -60,7 +60,8 @@ export function FileDrop({ label, accept, maxBytes, multiple, onFiles, files, on
     if (field.current) field.current.value = '';
   };
   const shown = files ?? (name ? chosen : undefined);
-  const typesText = accept?.map(type => type.replace(/^application\//, '').replace(/^image\//, '').replace(/^\./, '').toUpperCase()).join(', ');
+  const family: Record<string, string> = { 'image/*': t('Imágenes'), 'audio/*': t('Audio'), 'video/*': t('Video') };
+  const typesText = accept?.map(type => family[type] ?? type.replace(/^application\//, '').replace(/^image\//, '').replace(/^\./, '').toUpperCase()).join(', ');
   return <div className={['gui-field', className].filter(Boolean).join(' ')} data-invalid={error ? true : undefined}>
     <span className="gui-label">{label}</span>
     <DropZone className="gui-drop" onDrop={async event => {

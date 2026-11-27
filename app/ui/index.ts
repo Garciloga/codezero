@@ -8,5 +8,6 @@ export { Select, ComboBox, MultiSelect, OverlayPanel, useSheet, type Option } fr
 export { DatePicker, DateRangePicker, TimeField } from './dates';
 export { Checkbox, RadioGroup, Switch, Segmented, type RadioOption } from './choices';
 export { FileDrop, type FileStatus } from './file-drop';
+export { Slider } from './slider';
 export { GlassBar, ActionBar, SelectionBar, TabBar, useScrolled, type TabItem } from './bars';
 export * from './icons';

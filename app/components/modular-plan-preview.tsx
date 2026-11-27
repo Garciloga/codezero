@@ -6,7 +6,7 @@ import { ADDON_OFFERS, BASE_PRICES, FUTURE_ROUTES, quoteModularPlan, type BasePl
 import { planPrice } from "../../lib/public-plans";
 
 import AddonWaitlistButton from "./addon-waitlist-button";
-import { Checkbox } from "../ui";
+import { Checkbox, RadioGroup } from "../ui";
 
 // Commercial simulation only, never used for product readiness or checkout.
 const simulatedReady = { tutor: true, customerSuccess: true, certificate: true };
@@ -19,13 +19,8 @@ export default function ModularPlanPreview({waitlist = [], waitlistEnabled = fal
   return <LocalizedContent><>
     <section className="card modular-preview" aria-labelledby="modular-choice-title">
       <h2 id="modular-choice-title">Un plan sencillo. Tu propio camino.</h2>
-      <fieldset><legend>1. Elige tu base</legend><div className="modular-plan-options">
-        {(["free", "starter", "pro"] as const).map(key => <label key={key} className={plan === key ? "modular-selected" : ""}>
-          <input type="radio" name="base-plan" value={key} checked={plan === key} onChange={() => setPlan(key)} />
-          <strong>{key === "free" ? "Free" : key === "starter" ? "Starter" : "Pro"}</strong>
-          <span>{planPrice(BASE_PRICES[key])}/mes</span>
-        </label>)}
-      </div></fieldset>
+      <RadioGroup variant="cards" label="1. Elige tu base" name="base-plan" value={plan} onChange={key => setPlan(key as typeof plan)}
+        options={(["free", "starter", "pro"] as const).map(key => ({ id: key, label: <span className="gui-radio-card"><strong>{key === "free" ? "Free" : key === "starter" ? "Starter" : "Pro"}</strong><small>{planPrice(BASE_PRICES[key])}/mes</small></span> }))} />
       <fieldset><legend>2. Personaliza tu aprendizaje</legend>
         <p>{plan === "pro" ? "Tutor, una ruta elegida y certificados están incluidos cuando estén habilitados. Simulador incluido cuando esté disponible." : plan === "free" ? "Los módulos mensuales requieren Starter o Pro. Los pagos únicos se conservan al volver a Free." : "Los módulos mensuales se suman a la misma factura y comienzan en la siguiente renovación."}</p>
         <div className="modular-checks">

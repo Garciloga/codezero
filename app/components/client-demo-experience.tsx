@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import styles from "./client-demo-experience.module.css";
 import ClientDemoEnterprise from "./client-demo-enterprise";
-import { Select } from "../ui";
+import { Select, Slider } from "../ui";
 
 type Plan = "Free" | "Starter" | "Pro";
 type Section = "liderazgo" | "inicio" | "planes" | "empresa" | "empleados" | "prisma" | "analiticas";
@@ -150,8 +150,7 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
           </div>
           <div className={styles.twoCol}>
             <div className={styles.panel}><h3>Licencias para tu equipo</h3>
-              <label htmlFor="demo-seats">Usuarios totales (incluida tu cuenta)</label>
-              <div className={styles.seatPicker}><input id="demo-seats" type="range" min={5} max={30} step={1} value={seats} onChange={e=>setSeats(Number(e.target.value))}/><strong>{seats}</strong></div>
+              <Slider id="demo-seats" label="Usuarios totales (incluida tu cuenta)" minValue={5} maxValue={30} value={seats} onChange={setSeats} />
               <p>Capacidad inicial: 5 usuarios. El importe se revisaría en Stripe antes de un pago real.</p>
               <button type="button" className={styles.secondary} disabled={!business} onClick={()=>setSection("empleados")}>Administrar empleados</button>
             </div>

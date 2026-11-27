@@ -325,3 +325,34 @@ html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
 
 /* FileDrop form mode: the real file field stays in the form (for posting and native required) but out of sight. */
 .gui-file-field:not(#\#) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0; pointer-events: none; }
+
+/* Slider (fase 3): value always visible, 44 px touch area, brand fill. */
+.gui-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.gui-slider-value { font: 600 15px/1.2 var(--gui-font); color: inherit; font-variant-numeric: tabular-nums; }
+.gui-slider-track { position: relative; height: var(--gui-touch); width: 100%; cursor: pointer; }
+.gui-slider-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; transform: translateY(-50%); border-radius: 999px; background: var(--gui-line); }
+.gui-slider-fill { position: absolute; left: 0; top: 50%; height: 6px; transform: translateY(-50%); border-radius: 999px; background: var(--gui-primary); pointer-events: none; }
+.gui-slider-thumb { position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 50%; background: var(--gui-surface); border: 2px solid var(--gui-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+.gui-slider-thumb[data-dragging] { border-width: 3px; }
+.gui-slider-thumb[data-focus-visible] { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+.gui-slider[data-disabled] { opacity: .5; }
+.gui-slider[data-disabled] .gui-slider-track { cursor: not-allowed; }
+
+/* RadioGroup variants (fase 3). Cards: a whole card is the target; Scale: short values in one row (1–5). */
+.gui-radio-group--cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.gui-radio-group--cards .gui-radio:not(#\#) { align-items: flex-start; padding: 16px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); transition: border-color var(--gui-fast) var(--gui-ease), background var(--gui-fast) var(--gui-ease); }
+.gui-radio-group--cards .gui-radio[data-hovered]:not(#\#) { border-color: var(--gui-line-strong); }
+.gui-radio-group--cards .gui-radio[data-selected]:not(#\#) { border-color: var(--gui-primary); background: var(--gui-primary-soft); box-shadow: inset 0 0 0 1px var(--gui-primary); }
+.gui-radio-group--cards .gui-radio-dot { margin-top: 1px; }
+.gui-radio-card { display: grid; gap: 4px; }
+.gui-radio-card small { color: color-mix(in srgb, currentColor 70%, transparent); font-size: 13px; line-height: 1.4; }
+.gui-radio-card strong { font-weight: 600; }
+.gui-radio-group--scale { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.gui-radio-group--scale .gui-radio:not(#\#) { justify-content: center; min-width: var(--gui-touch); padding: 0 14px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-pill); font-weight: 600; font-variant-numeric: tabular-nums; }
+.gui-radio-group--scale .gui-radio-dot { display: none; }
+.gui-radio-group--scale .gui-radio[data-selected]:not(#\#) { background: var(--gui-primary); border-color: var(--gui-primary); color: var(--gui-on-primary); }
+.gui-radio-group--scale .gui-radio[data-focus-visible]:not(#\#) { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+
+/* Buttons never spill out of a narrow card: long labels wrap inside, the 44 px minimum stays. */
+.gui-btn:not(#\#) { max-width: 100%; }
+.gui-btn:not(#\#):not(.gui-btn--icon) { white-space: normal; height: auto; padding-block: 10px; line-height: 1.2; text-align: center; }

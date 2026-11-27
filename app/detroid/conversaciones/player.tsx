@@ -6,7 +6,7 @@ import type {ConversationCopy} from '../../../lib/localization/prisma-conversati
 import type {CompetencyKey} from '../../../lib/competency-matrix';
 import type {Command} from '../../../lib/detroid/engine';
 import styles from './page.module.css';
-import { Button, RadioGroup } from "../../ui";
+import { Button, RadioGroup, Slider } from "../../ui";
 
 type Item={id:string;title:string;brief:string;cast:{name:string;role:keyof ConversationCopy['roles']}[]};
 type Finished={metrics:Record<string,number>;positive:number;negative:number};
@@ -81,7 +81,7 @@ export default function ConversationPlayer({items,copy:t,names,locale,saveEnable
    {!view.finished&&view.current&&<form onSubmit={decide} className={styles.replyForm}>
     <RadioGroup label={t.choose} name="reply" value={reply||undefined} onChange={setReply} options={view.current.replies.map(r=>({ id: r.id, label: r.text }))} />
     <label>{t.reason}<textarea value={reason} onChange={e=>setReason(e.target.value)} minLength={10} maxLength={4000} required rows={2}/><small>{t.reasonHint}</small></label>
-    <label>{t.confidence}<input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/><output>{confidence}</output></label>
+    <Slider label={t.confidence} value={confidence} onChange={setConfidence} />
     {error&&<p role="alert" className={styles.alert}>{t.error}</p>}
     <Button type="submit" disabled={busy||!reply||reason.trim().length<10}>{busy?t.sending:t.send}</Button>
    </form>}

@@ -20,14 +20,17 @@ export function Checkbox({ id, children, isSelected, defaultSelected, isIndeterm
 }
 
 export type RadioOption = { id: string; label: ReactNode; isDisabled?: boolean };
-export function RadioGroup({ label, hint, error, options, value, defaultValue, onChange, orientation = 'vertical', name, isDisabled, isRequired, labelHidden, className }: {
+export function RadioGroup({ label, hint, error, options, value, defaultValue, onChange, orientation = 'vertical', variant = 'list', name, isDisabled, isRequired, labelHidden, className }: {
   label: ReactNode; labelHidden?: boolean; hint?: ReactNode; error?: ReactNode; options: RadioOption[]; value?: string; defaultValue?: string; onChange?: (id: string) => void;
-  orientation?: 'vertical' | 'horizontal'; name?: string; isDisabled?: boolean; isRequired?: boolean; className?: string;
+  orientation?: 'vertical' | 'horizontal';
+  /** list: dots in a column · cards: each option is a selectable card (title + detail) · scale: a row of short values such as 1–5. */
+  variant?: 'list' | 'cards' | 'scale';
+  name?: string; isDisabled?: boolean; isRequired?: boolean; className?: string;
 }) {
   return <AriaRadioGroup value={value} defaultValue={defaultValue} onChange={onChange} orientation={orientation} name={name} isDisabled={isDisabled} isRequired={isRequired} validationBehavior="native" isInvalid={!!error} aria-label={labelHidden && typeof label === 'string' ? label : undefined}
     className={['gui-field', className].filter(Boolean).join(' ')}>
     {labelHidden ? null : <Label className="gui-label">{label}</Label>}
-    <div className={orientation === 'horizontal' ? 'gui-radio-group gui-radio-group--row' : 'gui-radio-group'}>
+    <div className={['gui-radio-group', orientation === 'horizontal' && variant === 'list' ? 'gui-radio-group--row' : '', variant !== 'list' ? `gui-radio-group--${variant}` : ''].filter(Boolean).join(' ')}>
       {options.map(option => <AriaRadio key={option.id} value={option.id} isDisabled={option.isDisabled} className="gui-radio"><span className="gui-radio-dot" aria-hidden="true" /><span>{option.label}</span></AriaRadio>)}
     </div>
     {error ? <FieldError className="gui-error"><IconAlert />{error}</FieldError> : hint ? <Text slot="description" className="gui-hint">{hint}</Text> : null}

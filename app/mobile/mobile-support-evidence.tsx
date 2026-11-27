@@ -1,8 +1,8 @@
 "use client";
 
-import {useState,type ChangeEvent} from "react";
+import {useState} from "react";
 import Link from "next/link";
-import { Button } from "../ui";
+import { Button, FileDrop } from "../ui";
 
 /** Formal screenshot upload to the EXISTING private support ticket pipeline.
  * It is not a competency or academic-evidence submission.
@@ -11,12 +11,11 @@ export default function MobileSupportEvidence({requestId}:{requestId:string}){
   const [fileName,setFileName]=useState("");
   const [problem,setProblem]=useState("");
   const [invalid,setInvalid]=useState("");
-  function checkFile(event:ChangeEvent<HTMLInputElement>){
-    const f=event.currentTarget.files?.[0];
+  // FileDrop already rejects other types and files over 2 MB; this keeps the empty-file guard and the status line.
+  function checkFile(f:File|undefined){
     setInvalid("");
     if(!f){setFileName("");return;}
     if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>2*1024*1024||f.size===0){
-      event.currentTarget.value="";
       setFileName("");
       setInvalid("Solo JPG, PNG o WebP de hasta 2 MB. No se enviará este archivo.");
       return;
@@ -37,9 +36,8 @@ export default function MobileSupportEvidence({requestId}:{requestId:string}){
         <textarea name="description" value={problem} onChange={e=>setProblem(e.target.value)} minLength={10} maxLength={8000} required rows={3}
           placeholder="Pantalla, acción, resultado esperado y qué ocurrió. No compartas contraseñas ni datos de terceros."/>
       </label>
-      <label className="mobile-lab-field">Captura opcional (JPG, PNG o WebP, máximo 2 MB)
-        <input type="file" name="evidence" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={checkFile}/>
-      </label>
+      <FileDrop label="Captura opcional" name="evidence" accept={['image/jpeg','image/png','image/webp']} capture="environment" maxBytes={2*1024*1024}
+        onFiles={files=>checkFile(files[0])} />
       {fileName && <small role="status">Captura seleccionada: {fileName}</small>}
       {invalid && <small role="alert">{invalid}</small>}
       <Button variant="secondary" type="submit" disabled={problem.trim().length<10||Boolean(invalid)}>Crear ticket privado</Button>
