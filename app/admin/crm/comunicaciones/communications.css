@@ -1,0 +1,88 @@
+/* Harkat communications workspace: shared journey across audience, draft, geography and consent. */
+.crm-communications {
+  --comm-line: var(--crm-line);
+  --comm-surface: var(--crm-glass);
+  --comm-soft: color-mix(in srgb, var(--crm-acc) 8%, var(--comm-surface));
+  --comm-shadow: 0 18px 38px -26px color-mix(in srgb, var(--crm-ink) 40%, transparent);
+  gap: clamp(18px, 2vw, 28px);
+}
+.crm-communications > .crm-head {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  align-items: flex-end;
+  gap: 20px;
+  padding: clamp(24px, 3.5vw, 42px);
+  border: 1px solid var(--comm-line);
+  border-radius: 22px;
+  background: linear-gradient(115deg, var(--comm-soft), var(--comm-surface) 78%);
+  box-shadow: var(--comm-shadow);
+}
+.crm-communications > .crm-head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: min(34vw, 340px);
+  aspect-ratio: 1;
+  right: -120px;
+  top: -190px;
+  border: 1px solid var(--comm-line);
+  border-radius: 50%;
+  opacity: .6;
+}
+.crm-communications > .crm-head h1 { font-family: var(--gui-font-display); letter-spacing: -.04em; }
+.crm-communications > .crm-head .crm-sub { max-width: 76ch; }
+.crm-communications > .crm-head .crm-links { justify-content: flex-start; }
+.crm-communications > .crm-card,
+.crm-communications > section.crm-card,
+.crm-communications > p.crm-card {
+  border-radius: 18px;
+  box-shadow: var(--comm-shadow);
+}
+.crm-communications > section.crm-card { padding: clamp(20px, 2.5vw, 32px); }
+.crm-communications > section.crm-card > h2 {
+  margin: 0 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--comm-line);
+  font-family: var(--gui-font-display);
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+}
+.crm-communications > [role='alert'] { border-inline-start: 4px solid var(--crm-bad); }
+.crm-communications > [role='status'] { border-inline-start: 4px solid var(--crm-ok); }
+.crm-communications .crm-kpi {
+  border-radius: 14px;
+  padding: 20px;
+  background: var(--comm-soft);
+  box-shadow: none;
+}
+.crm-communications .crm-kpi b { font-family: var(--gui-font-display); font-size: clamp(1.6rem, 2.5vw, 2.25rem); line-height: 1.05; }
+.crm-communications section.crm-card form.grid { gap: 14px; }
+.crm-communications section.crm-card form.grid > label { display: grid; align-content: start; gap: 7px; font-weight: 650; }
+.crm-communications section.crm-card form.grid > label:has(> input[type='radio']) { display: flex; align-items: center; }
+.crm-communications section.crm-card :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--comm-line);
+  border-radius: 10px;
+  background: var(--comm-surface);
+  color: var(--crm-ink);
+}
+.crm-communications section.crm-card :is(input, select, textarea):focus-visible { outline: 2px solid var(--crm-acc); outline-offset: 2px; }
+.crm-communications section.crm-card textarea { min-height: 116px; resize: vertical; }
+.crm-communications section.crm-card table { width: 100%; border-collapse: collapse; }
+.crm-communications section.crm-card :is(th, td) { padding: 12px 14px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--comm-line); }
+.crm-communications section.crm-card th { background: var(--comm-soft); color: var(--crm-mut); font-size: .76rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.crm-communications section.crm-card tbody tr:hover { background: var(--comm-soft); }
+.crm-communications section.crm-card :is(summary, a, button) { scroll-margin-top: 80px; }
+.crm-communications section.crm-card details { border: 1px solid var(--comm-line); border-radius: 12px; padding: 12px 16px; }
+.crm-communications section.crm-card details summary { cursor: pointer; font-weight: 700; }
+.crm-communications section.crm-card details[open] summary { margin-bottom: 12px; }
+@media (max-width: 700px) {
+  .crm-communications > .crm-head { padding: 22px; }
+  .crm-communications > section.crm-card { padding: 20px; }
+  .crm-communications section.crm-card :is(th, td) { padding: 10px; }
+  .crm-communications .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .crm-communications .grid4 { grid-template-columns: 1fr; }
+}

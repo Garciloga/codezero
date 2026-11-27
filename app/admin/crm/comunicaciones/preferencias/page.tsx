@@ -7,6 +7,7 @@ import {supportSession} from '../../../../../lib/support-session';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
+import '../communications.css';
 import { Button, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';

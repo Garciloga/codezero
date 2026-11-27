@@ -99,7 +99,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  const jobCounts=Object.fromEntries(states.map((state,i)=>[state,stateResults[i]?.count??0])) as Record<string,number>;
  const incompleteJobCounts=stateResults.some(row=>Boolean(row.error));
  const testEnabled=harkatSelfTestQaEnvironment()&&Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
- return <main className="wrap crm-x crm-owner-ui">
+ return <main className="wrap crm-x crm-owner-ui crm-communications">
   <header className="crm-head">
    <div className="gx-heading"><p className="gx-eyebrow">Harkat · Mensaje privado</p><h1>Editar correo</h1>
     <p className="crm-sub">Redacta correos naturales con imágenes y adjuntos. Cada etapa indica si el contenido es borrador, está preparado o tiene un trabajo de entrega programado.</p></div>
