@@ -4,6 +4,7 @@ import OrganizationDashboard from '../../../components/prisma-analytics/organiza
 import styles from '../../../components/orbit-surface.module.css';
 import Shell from '../shell';
 import {analyticsParams} from '../params';
+import { Select } from "../../../ui";
 export const dynamic = 'force-dynamic';
 export const metadata = {title: 'Empresa · Prisma · Garciloga', robots: {index: false, follow: false}};
 export default async function Page({searchParams}: {searchParams: Promise<Record<string, string | string[] | undefined>>}) {
@@ -16,8 +17,8 @@ export default async function Page({searchParams}: {searchParams: Promise<Record
   const month = new Date().toISOString().slice(0, 7);
   const options = r.data.units.filter(u => !u.suppressed);
   const form = <form className={styles.filters} method="get" aria-label="Comparar cohortes"><input type="hidden" name="empresa" value={org}/>
-    <label>Unidad A<select name="a" defaultValue={p.cohorts?.[0] ?? ''}>{options.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
-    <label>Unidad B<select name="b" defaultValue={p.cohorts?.[1] ?? ''}>{options.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+    <Select label="Unidad A" name="a" defaultValue={p.cohorts?.[0] ?? ''} options={[...options.map((u) => ({ id: String(u.id), label: String(u.name) }))]} />
+    <Select label="Unidad B" name="b" defaultValue={p.cohorts?.[1] ?? ''} options={[...options.map((u) => ({ id: String(u.id), label: String(u.name) }))]} />
     <button className={styles.button} type="submit">Comparar</button></form>;
   return <Shell title="Vista ejecutiva" subtitle="Agregados por equipos y áreas, con supresión de grupos pequeños." orgs={orgs} org={org} level="organization">
     <OrganizationDashboard data={r.data} exportHref={`/analytics/prisma/empresa/informe?empresa=${org}&mes=${month}`} cohortForm={options.length >= 2 ? form : undefined}/></Shell>;

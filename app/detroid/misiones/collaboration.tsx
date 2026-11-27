@@ -5,6 +5,7 @@ import MissionReviewPanel from './mission-review-panel';
 import type {CollaborationSummary} from '../../../lib/evolution/cooperative-mission';
 import type {MissionCopy} from '../../../lib/localization/scenario-studio';
 import styles from '../studio/page.module.css';
+import { Button } from "../../ui";
 
 type Org={id:string;name:string};
 const fill=(s:string,...v:(string|number)[])=>s.replace(/\{(\d+)\}/g,(_,i)=>String(v[Number(i)]??''));
@@ -25,7 +26,7 @@ export default function MissionCollaboration({organizations,copy:t,labels,locale
    <label>{labels.organization}<select value={org} onChange={e=>{invalidate();setOrg(e.target.value);}}>{organizations.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
    <label>{labels.team}<select value={team} onChange={e=>{invalidate();setTeam(e.target.value);}} required>{teams.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
    <label>{t.assignment}<input value={assignment} onChange={e=>{invalidate();setAssignment(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100));}} required/></label>
-   <button className="btn" disabled={busy||!team||!assignment}>{t.load}</button>
+   <Button type="submit" disabled={busy||!team||!assignment}>{t.load}</Button>
   </form>
   {error&&<p role="alert" className={styles.alert}>{t.error}</p>}
   {data&&<>

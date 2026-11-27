@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import { Button } from "../ui";
 /**
  * Device-only recovery for learner-written answers. No HTTP requests, no files,
  * no credentials, and no cross-account sharing. The user explicitly restores.
@@ -71,6 +72,6 @@ export default function DraftAutosave({userId,draftId,field='draft',submitted=fa
  const discard=()=>{try{localStorage.removeItem(key);}catch{}setAvailable(false);setStatus('Borrador local descartado');};
  return <span ref={element} className="ox21-draft-recovery" data-draft-scope="local">
   <small role="status">{status}. No se sincroniza con la nube. Expira tras 24 horas; evita datos confidenciales en equipos compartidos.</small>
-  {available&&<span className="ox21-draft-actions"><button type="button" onClick={recover}>Recuperar borrador</button><button type="button" onClick={discard}>Descartar</button></span>}
+  {available&&<span className="ox21-draft-actions"><Button variant="secondary" onClick={recover}>Recuperar borrador</Button><Button variant="secondary" onClick={discard}>Descartar</Button></span>}
  </span>;
 }

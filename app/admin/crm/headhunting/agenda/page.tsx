@@ -9,6 +9,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import '../operador/operador.css';
+import { Button } from "../../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Agenda y SLA de headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
 const format=(value:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(value))+' CDMX';
@@ -86,7 +87,7 @@ export default async function HarkatAgenda(){
       <input type="hidden" name="action" value="activity_complete"/>
       <input type="hidden" name="requestId" value={x.request_id}/>
       <input type="hidden" name="activityId" value={x.id}/>
-      <button className="btn secondary" type="submit">Marcar atendido</button>
+      <Button variant="secondary" type="submit">Marcar atendido</Button>
      </form>
     </li>)}</ul>}
    <h3>Próximos ({upcoming.length} visibles)</h3>
@@ -98,7 +99,7 @@ export default async function HarkatAgenda(){
       <input type="hidden" name="action" value="activity_complete"/>
       <input type="hidden" name="requestId" value={x.request_id}/>
       <input type="hidden" name="activityId" value={x.id}/>
-      <button className="btn secondary" type="submit">Marcar atendido</button>
+      <Button variant="secondary" type="submit">Marcar atendido</Button>
      </form>
     </li>)}</ul>}
   </section>

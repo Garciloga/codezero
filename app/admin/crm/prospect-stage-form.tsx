@@ -5,6 +5,7 @@ import {
  CRM_STAGES,CRM_MAIN_FLOW,CRM_ALTERNATE_STAGES,CRM_STAGE_LABELS,
  CRM_LOST_REASONS,CRM_LOST_LABELS,crmCanMove,type CrmStage
 } from '../../../lib/crm';
+import { Button, TextField } from "../../ui";
 
 type Company={id:string;name:string};
 
@@ -55,10 +56,8 @@ export default function ProspectStageForm({
   <label>Fecha de seguimiento{special?' (obligatoria)':''}
    <input name="next_step_at" type="date" required={special}/>
   </label></>}
-  <label>Nota de cambio (opcional)
-   <input name="note" maxLength={2000} placeholder="Contexto de la decisión"/>
-  </label>
+  <TextField label="Nota de cambio (opcional)" name="note" maxLength={2000} placeholder="Contexto de la decisión" />
   {destination==='won'&&!allowed&&<p className="crm-muted" role="status">La venta solo puede cerrarse desde Propuesta enviada o Negociación.</p>}
-  <button className="btn secondary" disabled={!allowed}>Actualizar etapa</button>
+  <Button variant="secondary" type="submit" disabled={!allowed}>Actualizar etapa</Button>
  </form>;
 }

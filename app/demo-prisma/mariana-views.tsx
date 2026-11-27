@@ -2,6 +2,7 @@
 
 import {useMemo,useState,type CSSProperties} from 'react';
 import type {MarianaChapter,MarianaShowcase,MarianaPerspective} from '../../lib/detroid/mariana-showcase';
+import { Button } from "../ui";
 
 const panel:CSSProperties={
  border:'1px solid rgba(138,216,188,.28)',borderRadius:18,padding:'18px 20px',
@@ -137,13 +138,11 @@ function RiskHeatmap({data,selectChapter}:{data:MarianaShowcase;selectChapter:(v
    const risk=c.riskChange;
    const absolute=Math.abs(risk??0);
    const bg=c.status==='pending'?'#24373d':risk===null?'#33505a':absolute>=15?'#96553c':absolute>=5?'#78603c':'#215c51';
-   return <button key={c.number} type="button" onClick={()=>selectChapter(c.number)}
-    aria-label={`Abrir capítulo ${c.number}, cambio de riesgo ${risk===null?'no disponible':risk}`}
-    style={{border:'1px solid #56897d',borderRadius:10,padding:'10px 7px',
+   return <Button variant="secondary" key={c.number} onClick={()=>selectChapter(c.number)} aria-label={`Abrir capítulo ${c.number}, cambio de riesgo ${risk===null?'no disponible':risk}`} style={{border:'1px solid #56897d',borderRadius:10,padding:'10px 7px',
      background:bg,color:'#fff',cursor:'pointer',textAlign:'center',minHeight:66}}>
     <strong style={{display:'block'}}>C{String(c.number).padStart(2,'0')}</strong>
     <small>{c.status==='pending'?'Sin recorrido':risk===null?'Sin métrica':(risk>0?'+':'')+risk+' riesgo'}</small>
-   </button>;
+   </Button>;
   })}
  </div>;
 }
@@ -159,16 +158,13 @@ function JourneyOverview({data,selected,onSelect}:{
      <div style={{fontWeight:750,fontSize:12,color:'#92e9c2',minHeight:39}}>
       {String(i+1).padStart(2,'0')} · {stage.title} {i<7?'→':''}
      </div>
-     {data.chapters.filter(c=>c.stage===stage.id).map(c=><button
-      key={c.number} type="button" onClick={()=>onSelect(c.number)}
-      aria-pressed={selected===c.number}
-      style={{display:'block',width:'100%',minHeight:74,marginBottom:8,textAlign:'left',
+     {data.chapters.filter(c=>c.stage===stage.id).map(c=><Button variant="secondary" key={c.number} onClick={()=>onSelect(c.number)} aria-pressed={selected===c.number} style={{display:'block',width:'100%',minHeight:74,marginBottom:8,textAlign:'left',
        cursor:'pointer',padding:10,borderRadius:10,color:'#e7fff5',
        background:c.status==='completed'?'#175846':c.status==='in_progress'?'#725832':'#243d40',
        border:selected===c.number?'2px solid #9af2c9':'1px solid #4a766a'}}>
       <strong style={{fontSize:12}}>C{String(c.number).padStart(2,'0')} · {statusLabel(c)}</strong>
       <span style={{display:'block',fontSize:11,lineHeight:1.4,marginTop:3}}>{c.title}</span>
-     </button>)}
+     </Button>)}
     </div>)}
    </div>
   </div>
@@ -208,13 +204,11 @@ export default function MarianaViews({data}:{data:MarianaShowcase}) {
    <h2 style={{margin:'8px 0',fontSize:23}}>Mariana Vega · Tres perspectivas de evolución</h2>
    <p style={muted}>Cambiar de perspectiva no cambia permisos reales. Todo lo siguiente utiliza recorridos reproducibles y sintéticos del motor PRISMA.</p>
    <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:14}} role="group" aria-label="Seleccionar perspectiva">
-    {(['individual','leader','enterprise'] as const).map(key=><button key={key} type="button"
-     aria-pressed={view===key} onClick={()=>setView(key)}
-     style={{padding:'10px 14px',borderRadius:10,cursor:'pointer',fontWeight:750,
+    {(['individual','leader','enterprise'] as const).map(key=><Button variant="secondary" key={key} aria-pressed={view===key} onClick={()=>setView(key)} style={{padding:'10px 14px',borderRadius:10,cursor:'pointer',fontWeight:750,
       border:view===key?'1px solid #9af5c6':'1px solid #426b65',
       background:view===key?'#8cf0bf':'#1b3a3d',color:view===key?'#092921':'#e9fff6'}}>
      {roleLabels[key]}
-    </button>)}
+    </Button>)}
    </div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10,marginTop:18}}>
     {[

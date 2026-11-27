@@ -3,6 +3,7 @@
 import {Activity,BookOpenCheck,Info,ShieldCheck,Target} from 'lucide-react';
 import type {WeightedLearning,WeightedMonth} from '../../../lib/enterprise-weighted-learning';
 import styles from './enterprise-weighted-scorecard.module.css';
+import { Button } from "../../ui";
 
 type Props={
   value:WeightedLearning|null|undefined;
@@ -43,13 +44,11 @@ export default function EnterpriseWeightedScorecard({value,group,month,onMonthCh
             <small>Sin valores interpolados para meses sin datos</small></article>
         </div>
         <div className={styles.chart} role="group" aria-label="Evolución real del índice formativo durante 24 meses">
-          {series.map(point=><button type="button" key={point.month} onClick={()=>onMonthChange(point.month)}
-            aria-pressed={point.month===month} title={point.month+': '+(point.score===null?reason[point.status]:point.score+' de 100')}
-            aria-label={point.month+': '+(point.score===null?'sin puntuación verificable':point.score+' de 100')}>
+          {series.map(point=><Button variant="secondary" key={point.month} onClick={()=>onMonthChange(point.month)} aria-pressed={point.month===month} title={point.month+': '+(point.score===null?reason[point.status]:point.score+' de 100')} aria-label={point.month+': '+(point.score===null?'sin puntuación verificable':point.score+' de 100')}>
             <span className={styles.bar}><i style={{height:point.score===null?'0%':Math.max(3,point.score)+'%'}}/></span>
             <span className={styles.month}>{point.month.slice(5)}</span>
             <span className={styles.year}>{point.month.slice(2,4)}</span>
-          </button>)}
+          </Button>)}
         </div>
       </>}
     <div className={styles.method}><div><BookOpenCheck size={17}/><strong>Cómo se pondera</strong></div>

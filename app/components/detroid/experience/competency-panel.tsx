@@ -7,6 +7,7 @@ import {competencyPage, coverageCounts,
 import {validPublicCompetencySnapshot, type PublicCompetencyRow, type PublicCompetencyView} from './competency-public';
 import {copyForCompetencies} from './competency-copy';
 import styles from './competency-panel.module.css';
+import { Button } from "../../../ui";
 
 /** Read-only view. Its caller MUST authorize each canonical read and unmount on revoke. */
 export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompetencyView;locale: Locale}) {
@@ -66,9 +67,9 @@ export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompe
           </dl><p className={styles.privateNote}>{t.withheld}</p></details>
         </li>)}</ul>}
       {page.pageCount>1&&<nav className={styles.pagination} aria-label={t.page}>
-        <button type="button" disabled={page.page===0} onClick={()=>setPageIndex(page.page-1)}>{t.previous}</button>
+        <Button variant="secondary" disabled={page.page===0} onClick={()=>setPageIndex(page.page-1)}>{t.previous}</Button>
         <span role="status" aria-live="polite">{t.page} {page.page+1} {t.of} {page.pageCount}</span>
-        <button type="button" disabled={page.page===page.pageCount-1} onClick={()=>setPageIndex(page.page+1)}>{t.next}</button>
+        <Button variant="secondary" disabled={page.page===page.pageCount-1} onClick={()=>setPageIndex(page.page+1)}>{t.next}</Button>
       </nav>}
       <p className={styles.notice}>{t.notice}</p>
     </>:<p role={view.kind==='error'||view.kind==='denied'||view.kind==='ready'?'alert':'status'} className={styles.empty}>{stateText}</p>}

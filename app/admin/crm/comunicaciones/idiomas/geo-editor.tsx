@@ -5,6 +5,7 @@ import {
  HARKAT_MAIL_LANGUAGES,HARKAT_MAIL_LANGUAGE_NAMES,
  type HarkatMailLanguage
 } from '../../../../../lib/harkat/communications-geography';
+import { Button } from "../../../../ui";
 
 const countries=harkatCountryOptions();
 export default function HarkatGeoEditor({
@@ -33,6 +34,6 @@ export default function HarkatGeoEditor({
     {HARKAT_MAIL_LANGUAGES.map(x=><option key={x} value={x}>{HARKAT_MAIL_LANGUAGE_NAMES[x]}</option>)}
    </select>
   </label>
-  <button className="btn secondary" type="submit" disabled={!country}>Guardar</button>
+  <Button variant="secondary" type="submit" disabled={!country}>Guardar</Button>
  </form>;
 }

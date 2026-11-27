@@ -11,6 +11,7 @@ import {mobilityFit,positionCounts} from '../../../lib/expansion/internal-mobili
 import {workspaceUser} from '../../../lib/workspace-server';
 import {growthAdvancedEnabled} from '../../../lib/growth-suite/advanced-feature';
 import {localeContext} from '../../../lib/localization/server';
+import { Button } from "../../ui";
 export const dynamic='force-dynamic';
 const FIT={close:'Muy cerca',building:'En construcción',far:'Camino largo',no_profile:'Sin perfil de referencia'} as const;
 
@@ -58,11 +59,11 @@ export default async function Mobility({searchParams}:{searchParams:Promise<{sav
      {rows.map(r=><option key={r.key} value={r.key}>{r.title}</option>)}
     </select></label>
     <label>{words.why}<textarea name="motivation" defaultValue={current?.motivation??''} maxLength={1000} rows={3}/></label>
-    <button className="btn" name="action" value="save">{words.save}</button>
+    <Button type="submit" name="action" value="save">{words.save}</Button>
    </form>}
    {current&&<form action="/api/growth/mobility-target" method="post" style={{marginTop:10}}>
     <input type="hidden" name="organization_id" value={org}/>
-    <button className="btn secondary" name="action" value="remove">{words.clear}</button>
+    <Button variant="secondary" type="submit" name="action" value="remove">{words.clear}</Button>
    </form>}
   </section>}
   {rows.length?<div className="grid grid2">{rows.map(r=><article className="card" key={r.key}><span className="pill">{FIT[r.fit]}</span><h2>{r.title}</h2>

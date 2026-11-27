@@ -4,6 +4,7 @@ import {PLANS,subscriptionPrice} from '../../../lib/talent/finance/catalog';
 import "../../design-system/tokens.css";
 import "../../design-system/app-components.css";
 import {liveBillingEnabled} from '../../../lib/talent/finance/live';
+import { Button, Select } from "../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Planes Garciloga Talent'};
 export default async function TalentPlans({searchParams}:{searchParams:Promise<{result?:string;plan?:string}>}){
@@ -19,7 +20,7 @@ export default async function TalentPlans({searchParams}:{searchParams:Promise<{
  return <main className="wrap gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">GARCILOGA TALENT</p><h1>Planes Garciloga Talent</h1><p>Suscripción independiente de tu plan educativo. Selecciona tu empresa y modalidad, acepta las condiciones y pulsa «Revisar total y pagar en Stripe». Stripe mostrará los impuestos y el total antes de confirmar el pago.</p></header>
   {selectedPlan&&<p role="status">Has elegido {PLANS[selectedPlan as keyof typeof PLANS].name}. Puedes revisar y contratar este plan a continuación.</p>}
   {result==='pending'&&<p role="status">Estamos confirmando el pago. Podrás entrar a Talent cuando se confirme.</p>}
-  {organizations?.data?.length?<form className="card talent-manage" action="/api/talent/billing/checkout" method="post"><input type="hidden" name="operation" value="portal"/><label>Empresa para gestionar facturas, método de pago o cancelación<select name="organization">{organizations.data.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label><button className="btn secondary" disabled={!liveBillingEnabled()}>Gestionar suscripción existente</button></form>:null}
+  {organizations?.data?.length?<form className="card talent-manage" action="/api/talent/billing/checkout" method="post"><input type="hidden" name="operation" value="portal"/><label>Empresa para gestionar facturas, método de pago o cancelación<select name="organization">{organizations.data.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label><Button variant="secondary" type="submit" disabled={!liveBillingEnabled()}>Gestionar suscripción existente</Button></form>:null}
   {!liveBillingEnabled()&&<p role="status" className="talent-plan-note">La contratación está pendiente de activación. No se realizarán cobros desde esta página.</p>}
   <div className="talent-plan-grid">
   {sortedPlans.map(([key,p])=><section key={key} id={`checkout-${key}`} className={'card talent-plan'+(key===selectedPlan?' is-selected':'')} style={{scrollMarginTop:'6rem'}}>
@@ -34,10 +35,10 @@ export default async function TalentPlans({searchParams}:{searchParams:Promise<{
    <p className="talent-plan-tax">Precios antes de impuestos.</p>
    {organizations?.data?.length?<form className="talent-plan-form" action="/api/talent/billing/checkout" method="post"><input type="hidden" name="plan" value={key}/><fieldset disabled={!liveBillingEnabled()}><legend>Contratar {p.name}</legend>
     <label>Empresa<select name="organization" required>{organizations.data.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
-    <label>Modalidad<select name="channel"><option value="standalone">Talent independiente</option><option value="enterprise">Complemento Enterprise vigente</option></select></label>
-    <label>Periodo<select name="interval"><option value="month">Mensual</option><option value="year">Anual, 15% de descuento</option></select></label>
+    <Select label="Modalidad" name="channel" options={[{ id: "standalone", label: "Talent independiente" }, { id: "enterprise", label: "Complemento Enterprise vigente" }]} />
+    <Select label="Periodo" name="interval" options={[{ id: "month", label: "Mensual" }, { id: "year", label: "Anual, 15% de descuento" }]} />
     <label className="talent-plan-terms"><input type="checkbox" name="terms" value="yes" required/><span>Tengo autoridad para contratar por esta empresa y acepto el importe y periodo elegidos, los <a href="/terms">Términos</a> y el <a href="/privacy">Aviso de privacidad</a>. El pago es recurrente y se renueva hasta su cancelación.</span></label>
-    <button className="btn">Revisar total y pagar en Stripe</button></fieldset></form>:<p>{user?<>Para contratar debes ser propietario o administrador de una empresa activa en Garciloga. <a href="/contact">Solicita el alta o acceso empresarial</a> si aún no aparece tu empresa.</>:<a href={`/login?next=${encodeURIComponent('/talent/planes?plan='+key+'#checkout-'+key)}`}>Inicia sesión para contratar {p.name} y continuar a Stripe</a>}</p>}
+    <Button type="submit">Revisar total y pagar en Stripe</Button></fieldset></form>:<p>{user?<>Para contratar debes ser propietario o administrador de una empresa activa en Garciloga. <a href="/contact">Solicita el alta o acceso empresarial</a> si aún no aparece tu empresa.</>:<a href={`/login?next=${encodeURIComponent('/talent/planes?plan='+key+'#checkout-'+key)}`}>Inicia sesión para contratar {p.name} y continuar a Stripe</a>}</p>}
   </section>)}
   </div>
  </main>;

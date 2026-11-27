@@ -10,6 +10,7 @@ import { ROLE_PRACTICES } from "../../../lib/career-lab-catalog";
 import DecisionPilot from "./decision-pilot";
 import { ROLE_WORKFLOWS, ROLE_DELIVERY_TEMPLATES } from "../../../lib/career-role-workflows";
 import CustomerSuccessCase from "./customer-success-case";
+import { Button } from "../../ui";
 
 export default function LearningPathView({
   path, onDecision,
@@ -49,7 +50,7 @@ export default function LearningPathView({
             onChange={() => setSelected(index)} />{option.text}
         </label>)}
       </fieldset>
-      <button className="btn" disabled={selected === null} onClick={() => onDecision({ type: "answer", option: selected! })}>Ver consecuencia de la decisión</button>
+      <Button disabled={selected === null} onClick={() => onDecision({ type: "answer", option: selected! })}>Ver consecuencia de la decisión</Button>
       {path.feedback && <div className="lab-section" role="status">
         <b>{path.feedback.correct ? "El criterio está bien aplicado." : "Conviene reforzar este criterio."}</b>
         <p>{path.feedback.explanation}</p>
@@ -74,7 +75,7 @@ export default function LearningPathView({
           {label}
         </label>)}
       </fieldset>
-      <button className="btn" disabled={!checks.every(Boolean)} onClick={() => onDecision({ type: "review", checks })}>Marcar autoevaluación revisada</button>
+      <Button disabled={!checks.every(Boolean)} onClick={() => onDecision({ type: "review", checks })}>Marcar autoevaluación revisada</Button>
       {path.reviewed.includes(path.goal) && <p role="status">Misión marcada como revisada por autoevaluación. Puedes repetirla, reforzar fundamentos o elegir el siguiente reto.</p>}
     </>}
 
@@ -96,8 +97,7 @@ export default function LearningPathView({
     {path.position === "customer_success" && <CustomerSuccessCase />}
     <h4>Elige el siguiente paso</h4>
     <div className="lab-actions">
-      {LEARNING_GOALS.map(goal => <button className="btn secondary" key={goal}
-        onClick={() => onDecision({ type: "choose", goal })}>{GOAL_LABELS[goal]}</button>)}
+      {LEARNING_GOALS.map(goal => <Button variant="secondary" key={goal} onClick={() => onDecision({ type: "choose", goal })}>{GOAL_LABELS[goal]}</Button>)}
     </div>
     {path.reviewed.length === 3 && <p>Revisaste las tres misiones de este módulo. Puedes profundizar repitiendo el reto o explorar otra posición.</p>}
     {path.pilot && <DecisionPilot state={path.pilot} onDecision={action => onDecision({ type: "pilot", action })} />}

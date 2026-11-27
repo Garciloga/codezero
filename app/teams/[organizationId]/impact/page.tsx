@@ -8,6 +8,7 @@ import {impact,methodText,type Measure,type Study} from '../../../../lib/impact-
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {impactEvidenceChecks,type ImpactReportMeasure} from '../../../../lib/growth-suite/impact-report';
+import { Button, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_STUDY:'Revisa el estudio: nombre y métrica (3+), unidad, dirección, etiquetas de periodo (3+) y montos no negativos.',INVALID_MEASURE:'Captura un promedio numérico, un tamaño de muestra entero (1 o más) y la fuente (5 a 500 caracteres).',INVALID_PLAN:'Ese plan de formación no es de esta empresa.',NOT_FOUND:'No encontramos el estudio.',FORBIDDEN:'Solo owner o admin gestionan los estudios de impacto.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 const COHORT={trained:'Grupo formado',comparison:'Grupo de comparación (opcional)'} as const;
@@ -55,24 +56,24 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
     {hidden('organization_id',org)}{hidden('study_id',current.id)}{hidden('cohort',cohort)}{hidden('period',period)}
     <p><strong>{period==='baseline'?current.baseline_label:current.after_label}</strong>{m?` · registrado ${m.recorded_at.slice(0,10)}`:''}</p>
     <label>Promedio ({current.unit})<input name="mean" inputMode="decimal" required defaultValue={m?String(m.mean):''}/></label>
-    <label>Casos medidos<input name="sample_size" type="number" min={1} required defaultValue={m?.sample_size??''}/></label>
-    <label>Fuente (sistema, reporte o periodo)<input name="source" required minLength={5} maxLength={500} defaultValue={m?.source??''}/></label>
-    <button className="btn secondary" name="action" value="measure">Guardar valor</button>{m&&<> <button className="btn secondary" name="action" value="remove">Quitar</button></>}</form>;})}</fieldset>)}
+    <TextField label="Casos medidos" name="sample_size" defaultValue={m?.sample_size??''} isRequired inputMode="numeric" />
+    <TextField label="Fuente (sistema, reporte o periodo)" name="source" maxLength={500} minLength={5} defaultValue={m?.source??''} isRequired />
+    <Button variant="secondary" type="submit" name="action" value="measure">Guardar valor</Button>{m&&<> <Button variant="secondary" type="submit" name="action" value="remove">Quitar</Button></>}</form>;})}</fieldset>)}
   </section>}
   </div><aside className="gds-split-side">
   <form className="card" method="post" action="/api/teams/impact"><h2>{current?'Editar estudio':'Nuevo estudio'}</h2>{hidden('organization_id',org)}{hidden('action','save')}{current&&hidden('study_id',current.id)}
-   <label>Nombre<input name="name" required minLength={3} maxLength={120} defaultValue={v.name}/></label>
-   <label>Métrica de negocio<input name="metric" required minLength={3} maxLength={120} defaultValue={v.metric} placeholder="Tiempo medio de resolución de tickets"/></label>
-   <label>Unidad<input name="unit" required maxLength={30} defaultValue={v.unit} placeholder="horas"/></label>
-   <label>¿Qué es mejor?<select name="better" defaultValue={v.better}><option value="lower">Que baje</option><option value="higher">Que suba</option></select></label>
+   <TextField label="Nombre" name="name" maxLength={120} minLength={3} defaultValue={v.name} isRequired />
+   <TextField label="Métrica de negocio" name="metric" maxLength={120} minLength={3} placeholder="Tiempo medio de resolución de tickets" defaultValue={v.metric} isRequired />
+   <TextField label="Unidad" name="unit" maxLength={30} placeholder="horas" defaultValue={v.unit} isRequired />
+   <Select label="¿Qué es mejor?" name="better" defaultValue={v.better} options={[{ id: "lower", label: "Que baje" }, { id: "higher", label: "Que suba" }]} />
    <label>Plan de formación evaluado (opcional)<select name="training_plan_id" defaultValue={v.training_plan_id??''}><option value="">Sin plan</option>{(plans.data??[]).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-   <label>Periodo base<input name="baseline_label" required minLength={3} maxLength={80} defaultValue={v.baseline_label} placeholder="Ago–sep 2026"/></label>
-   <label>Periodo posterior<input name="after_label" required minLength={3} maxLength={80} defaultValue={v.after_label} placeholder="Nov–dic 2026"/></label>
-   <label>Costo total de la formación (opcional)<input name="training_cost" inputMode="decimal" defaultValue={v.training_cost===null?'':String(v.training_cost)}/></label>
-   <label>Valor de una unidad de mejora por caso (opcional)<input name="value_per_unit" inputMode="decimal" defaultValue={v.value_per_unit===null?'':String(v.value_per_unit)}/></label>
-   <label>Moneda<input name="currency" maxLength={3} pattern="[A-Za-z]{3}" defaultValue={v.currency}/></label>
-   <label>Notas de método (cómo se eligieron grupos y periodos)<textarea name="method_notes" rows={3} maxLength={3000} defaultValue={v.method_notes??''}/></label>
-   <button className="btn">Guardar estudio</button></form>
+   <TextField label="Periodo base" name="baseline_label" maxLength={80} minLength={3} placeholder="Ago–sep 2026" defaultValue={v.baseline_label} isRequired />
+   <TextField label="Periodo posterior" name="after_label" maxLength={80} minLength={3} placeholder="Nov–dic 2026" defaultValue={v.after_label} isRequired />
+   <TextField label="Costo total de la formación (opcional)" name="training_cost" inputMode="decimal" defaultValue={v.training_cost===null?'':String(v.training_cost)} />
+   <TextField label="Valor de una unidad de mejora por caso (opcional)" name="value_per_unit" inputMode="decimal" defaultValue={v.value_per_unit===null?'':String(v.value_per_unit)} />
+   <TextField label="Moneda" name="currency" maxLength={3} defaultValue={v.currency} />
+   <TextArea label="Notas de método (cómo se eligieron grupos y periodos)" name="method_notes" maxLength={3000} defaultValue={v.method_notes??''} rows={3} />
+   <Button type="submit">Guardar estudio</Button></form>
   </aside></div>
   <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;

@@ -1,6 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import styles from './quote.module.css';
+import { Button, Checkbox } from "../../../ui";
 
 type Estimate={
  kind:'increase'|'decrease'|'unchanged';
@@ -107,8 +108,7 @@ export default function TestSeatPreviewControls(props:{
    min={5} max={100000} step={1} value={target}
    onChange={e=>setTarget(Number(e.target.value))}/>
   <div className={styles.requestActions}>
-   <button type="button" disabled={busy||!Number.isSafeInteger(target)||target<5||target>100000}
-    onClick={()=>void check()}>{busy?'Consultando…':'Ver estimación de prueba'}</button>
+   <Button variant="secondary" disabled={busy||!Number.isSafeInteger(target)||target<5||target>100000} onClick={()=>void check()}>{busy?'Consultando…':'Ver estimación de prueba'}</Button>
   </div>
   {message&&<p className={styles.notice} role="status">{message}</p>}
   {result&&<div className={styles.notice} role="status">
@@ -131,16 +131,11 @@ export default function TestSeatPreviewControls(props:{
    </div>}
   {props.qaSeatRequestsEnabled&&result&&result.kind!=='unchanged'&&
    result.requestedSeats===target&&<div className={styles.requestConsent}>
-    <label>
-     <input type="checkbox" checked={consent} disabled={busy||submitted!==null}
-      onChange={e=>setConsent(e.target.checked)}/>
-     Confirmo que deseo solicitar la revisión de este cambio de licencias en QA.
-     No estoy autorizando un cargo ni una modificación inmediata del contrato.
-    </label>
-    <button type="button" disabled={busy||!consent||submitted!==null}
-     onClick={()=>void submitRequest()}>
+    <Checkbox isSelected={consent} onChange={e=>setConsent(e)} isDisabled={busy||submitted!==null}>Confirmo que deseo solicitar la revisión de este cambio de licencias en QA.
+     No estoy autorizando un cargo ni una modificación inmediata del contrato.</Checkbox>
+    <Button variant="secondary" disabled={busy||!consent||submitted!==null} onClick={()=>void submitRequest()}>
      {submitted?'Solicitud registrada':busy?'Registrando…':'Registrar solicitud para revisión'}
-    </button>
+    </Button>
     {submitted&&<p>Folio QA: <code>{submitted.slice(0,8)}</code></p>}
    </div>}
  </section>;

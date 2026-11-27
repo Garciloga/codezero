@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import { Button } from "../../../ui";
 type Right={entitlement_key:string;quantity:number;paid_until:string;order_id:string};
 type Member={user_id:string;role:string};
 type Assignment={entitlement_key:string;user_id:string;order_id:string};
@@ -46,8 +47,8 @@ export default function EnterpriseLiveLicenseSeats({organizationId,grants,member
    </select>
   </label>
   <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-   <button type="button" disabled={busy||!member||already||used.length>=(selected?.quantity??0)} onClick={()=>update(true)} className="btn">Asignar licencia</button>
-   <button type="button" disabled={busy||!member||!already} onClick={()=>update(false)} className="btn">Retirar licencia</button>
+   <Button disabled={busy||!member||already||used.length>=(selected?.quantity??0)} onClick={()=>update(true)}>Asignar licencia</Button>
+   <Button disabled={busy||!member||!already} onClick={()=>update(false)}>Retirar licencia</Button>
   </div>
   {message&&<p role="status">{message}</p>}
  </section>;

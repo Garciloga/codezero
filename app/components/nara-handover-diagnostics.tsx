@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
+import { Button } from "../ui";
 
 type Readiness={
   activePublisher:"chatgpt"|"backend";
@@ -75,10 +76,9 @@ export default function NaraHandoverDiagnostics(){
       Estado de preparación para un futuro ejecutor dentro de Garciloga.
       Esta revisión es de solo lectura y nunca activa publicaciones ni gastos.
     </p>
-    <button className="btn secondary" type="button"
-      onClick={()=>void refresh()} disabled={loading}>
+    <Button variant="secondary" onClick={()=>void refresh()} disabled={loading}>
       {loading?"Verificando…":"Revisar preparación"}
-    </button>
+    </Button>
     {error&&<p role="alert">{error}</p>}
     {!loading&&!error&&data&&<>
       <p className="muted">Publicador actual: <strong>

@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {isNativeApp,onNative} from "./native-bridge";
+import { Button } from "../ui";
 
 /**
  * M7: widget privado. Paso 1 identifica el teléfono; paso 2 emite el token; paso 3 (otro toque) lo
@@ -32,10 +33,10 @@ export default function MobileWidgetSettings(){
   <p>El widget puede mostrar cuántas asignaciones tienes pendientes, cuántas vencen esta semana y cuántos avisos no has leído. No muestra tu nombre, tu empresa, títulos ni calificaciones. El acceso vence en 30 días.</p>
   <ol className="mobile-widget-steps">
    <li><a className="btn secondary" href="garciloga://device/identify">1. Identificar este teléfono</a>{device&&<span className="muted"> · listo</span>}</li>
-   <li><button type="button" className="btn secondary" disabled={!device} onClick={issue}>2. Preparar acceso del widget</button></li>
+   <li><Button variant="secondary" disabled={!device} onClick={issue}>2. Preparar acceso del widget</Button></li>
    <li>{token?<a className="btn" href={"garciloga://widget/token?value="+encodeURIComponent(token)}>3. Guardar en el widget</a>:<span className="muted">3. Guardar en el widget</span>}</li>
   </ol>
-  <p className="mobile-widget-actions"><button type="button" className="btn secondary" disabled={!device} onClick={revoke}>Retirar acceso</button> <a className="btn secondary" href="garciloga://widget/clear">Limpiar widget</a></p>
+  <p className="mobile-widget-actions"><Button variant="secondary" disabled={!device} onClick={revoke}>Retirar acceso</Button> <a className="btn secondary" href="garciloga://widget/clear">Limpiar widget</a></p>
   <p role="status" aria-live="polite">{status}</p>
  </section>;
 }

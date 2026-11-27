@@ -5,6 +5,7 @@ import LocalizedContent from "./localization/client";
 import { useEffect, useState } from "react";
 import { ACCENTS, withAccent, PALETTE_FIELDS, paletteFor, paletteWarnings, DEFAULT_APPEARANCE, appearanceStorageKey, parseAppearance, resolveDarkMode, type Appearance } from "../../lib/user-appearance";
 import { APPEARANCE_EVENT } from "./appearance-provider";
+import { Button } from "../ui";
 export default function AppearanceSettings({ userId, initialPreference, syncEnabled=false }: { userId: string | null; initialPreference?: unknown; syncEnabled?: boolean }) {
   const [preference, setPreference] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [message, setMessage] = useState("");
@@ -76,11 +77,11 @@ export default function AppearanceSettings({ userId, initialPreference, syncEnab
       </div></fieldset>
       {warnings.length>0 && <p role="status">Contraste bajo en: {warnings.join("; ")}. Puedes ajustar estos colores para facilitar la lectura.</p>}
       <div className="appearance-options">
-        <button type="button" className="btn" disabled={saving || !draft} onClick={()=>save(editing)}>Guardar colores</button>
-        <button type="button" className="btn secondary" disabled={saving || !draft} onClick={()=>{setDraft(null);window.dispatchEvent(new CustomEvent(APPEARANCE_EVENT,{detail:{userId,preference}}));}}>Descartar cambios</button>
+        <Button disabled={saving || !draft} onClick={()=>save(editing)}>Guardar colores</Button>
+        <Button variant="secondary" disabled={saving || !draft} onClick={()=>{setDraft(null);window.dispatchEvent(new CustomEvent(APPEARANCE_EVENT,{detail:{userId,preference}}));}}>Descartar cambios</Button>
       </div>
     </details>
-    <button type="button" disabled={saving} className="btn secondary" onClick={() => save({ ...DEFAULT_APPEARANCE })}>Restablecer apariencia</button>
+    <Button variant="secondary" disabled={saving} onClick={() => save({ ...DEFAULT_APPEARANCE })}>Restablecer apariencia</Button>
     <p className="muted">{syncEnabled ? "Tus preferencias se guardan en tu cuenta y se aplican al iniciar sesión en otro dispositivo." : userId ? "Preferencias separadas por cuenta en este navegador. Sincronización entre dispositivos pendiente de activación." : "Esta demostración guarda únicamente la apariencia de este navegador."}</p>
     <p role="status" aria-live="polite">{message}</p>
   </section></LocalizedContent>;

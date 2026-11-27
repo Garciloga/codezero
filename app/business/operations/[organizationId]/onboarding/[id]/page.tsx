@@ -7,6 +7,7 @@ import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Shell,Card,Kpi,Hidden,Pill,Empty,base,s,fmtDate} from '../../ui';
 import {Comments,Audit,UploadForm,fileHref} from '../../blocks';
 import {toggleOnboardingTask,onboardingStatus} from '../../actions';
+import { Button, TextArea } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const PHASE:Record<string,string>={day1:'Día 1',d30:'30 días',d60:'60 días',d90:'90 días'},AREA:Record<string,string>={hr:'RH',it:'TI',manager:'Líder',employee:'Colaborador'},KIND:Record<string,string>={task:'Tarea',tool:'Herramienta',document:'Documento de bienvenida'};
@@ -40,8 +41,8 @@ export default async function OnboardingDetail({params,searchParams}:Props){
      <p><Pill value={o.status} t={t}/> <span className={s.muted}>RH: {nameOf(members,o.hr_owner_id)} · TI: {nameOf(members,o.it_owner_id)} · Líder: {nameOf(members,o.manager_id)}</span></p>
      {o.integration_confirmed_at&&<p>Confirmado por {nameOf(members,o.integration_confirmed_by)} el {fmtDate(o.integration_confirmed_at,c.ctx.locale)}. {o.confirmation_note}</p>}
      {active&&c.lead&&o.employee_id!==me&&<form className={s.form} action={onboardingStatus}><Hidden org={org} back={back} extra={{id,status:'completed'}}/>
-      <label>Nota de confirmación<textarea name="confirmation_note" maxLength={1000}/></label>
-      <button className={s.btn} disabled={!p.ready}>Confirmar integración</button>{!p.ready&&<p className={s.muted}>Disponible al completar todas las tareas.</p>}</form>}
+      <TextArea label="Nota de confirmación" name="confirmation_note" maxLength={1000} />
+      <Button type="submit" disabled={!p.ready}>Confirmar integración</Button>{!p.ready&&<p className={s.muted}>Disponible al completar todas las tareas.</p>}</form>}
      {active&&c.lead&&<form action={onboardingStatus} style={{marginTop:10}}><Hidden org={org} back={back} extra={{id,status:'cancelled'}}/><button className={`${s.btn} ${s.danger}`}>{t('action.cancelled')}</button></form>}
     </Card>
     <Comments c={c} type="onboarding" id={id} members={members} back={back} t={t}/>

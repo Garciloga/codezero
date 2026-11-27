@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
+import { Button } from "../ui";
 
 type Post = {id:string;text:string;status:"scheduled"|"sent"|"error";
   dueAt:string|null;sentAt:string|null;createdAt:string|null};
@@ -30,9 +31,9 @@ export default function NaraBufferMonitor(){
     <h2>Supervisión de LinkedIn · Buffer</h2>
     <p className="muted">Lectura del proveedor desde el servidor. No publica, edita ni cancela contenido.
       El estado «sent» indica envío reportado por Buffer, no certificación de impacto o conversiones.</p>
-    <button type="button" className="btn secondary" disabled={loading} onClick={()=>void refresh()}>
+    <Button variant="secondary" disabled={loading} onClick={()=>void refresh()}>
       {loading?"Consultando…":"Actualizar estado externo"}
-    </button>
+    </Button>
     {error&&<p role="alert">{error}</p>}
     {!loading&&!error&&data?.configured===false&&<p role="status" className="muted">
       Conector directo del backend pendiente de configuración ({data.reason}).

@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
+import { Button, Checkbox } from "../../ui";
 type PrivateOffer={id:string;job_title:string;salary_cents:number;currency:string;salary_period:string;proposed_start_date:string|null;guarantee_days:number;terms:string;status:string;candidate_decision:'pending'|'accepted'|'declined'};
 type Invite={positionTitle:string;company:string;status:'invited'|'accepted'|'declined'|'revoked';expiresAt:string;canAccept:boolean;canRevoke:boolean;eligible:boolean;consentPolicyVersion:string;evidenceSharing:boolean;offers:PrivateOffer[]};
 export default function ConsentPanel({token}:{token:string}){
@@ -36,10 +37,10 @@ export default function ConsentPanel({token}:{token:string}){
    <p><strong>Estado:</strong> {data.status==='invited'?'Pendiente de tu decisión':data.status==='accepted'?'Consentimiento otorgado':data.status==='revoked'?'Consentimiento retirado':'Invitación rechazada'}</p>
    <p>La aceptación permite mostrar únicamente tu nombre profesional y habilidades para esta solicitud. No autoriza otras búsquedas, comparte correo/teléfono, abre cuentas de empleo ni implica contratación automática. Puedes retirar esta autorización desde aquí. Garciloga no podrá publicar tu perfil si tu consentimiento general de Talent Network se retiró o caducó.</p>
    {data.canAccept&&<div style={{display:'grid',gap:10}}>
-    <label><input type="checkbox" checked={processing} onChange={e=>setProcessing(e.target.checked)}/> Acepto el tratamiento de mis datos para evaluar mi perfil en este proceso privado.</label>
+    <Checkbox isSelected={processing} onChange={e=>setProcessing(e)}>Acepto el tratamiento de mis datos para evaluar mi perfil en este proceso privado.</Checkbox>
     <label><input type="checkbox" checked={sharing} onChange={e=>setSharing(e.target.checked)}/> Autorizo específicamente a Garciloga a presentar mi nombre y habilidades a {data.company} para {data.positionTitle}.</label>
-    <button className="btn" disabled={busy||!processing||!sharing} onClick={()=>void decide('accept')}>Autorizar presentación</button>
-    <button className="btn secondary" disabled={busy} onClick={()=>void decide('decline')}>Rechazar invitación</button>
+    <Button disabled={busy||!processing||!sharing} onClick={()=>void decide('accept')}>Autorizar presentación</Button>
+    <Button variant="secondary" disabled={busy} onClick={()=>void decide('decline')}>Rechazar invitación</Button>
    </div>}
    {data.canRevoke&&data.offers?.length>0&&<section style={{display:'grid',gap:12}} aria-label="Ofertas privadas">
      <h3>Ofertas laborales autorizadas por la empresa</h3>
@@ -51,10 +52,10 @@ export default function ConsentPanel({token}:{token:string}){
        <p style={{whiteSpace:'pre-wrap'}}>{o.terms}</p>
        <p>Tu respuesta: <strong>{o.candidate_decision==='pending'?'Pendiente':o.candidate_decision==='accepted'?'Aceptada':'Rechazada'}</strong></p>
        {o.status==='authorized'&&o.candidate_decision==='pending'&&<>
-         <label><input type="checkbox" checked={!!offerConfirm[o.id]} onChange={e=>setOfferConfirm(prev=>({...prev,[o.id]:e.target.checked}))}/> He leído las condiciones y deseo registrar expresamente mi decisión sobre esta oferta.</label>
+         <Checkbox isSelected={!!offerConfirm[o.id]} onChange={e=>setOfferConfirm(prev=>({...prev,[o.id]:e}))}>He leído las condiciones y deseo registrar expresamente mi decisión sobre esta oferta.</Checkbox>
          <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
-           <button className="btn" disabled={busy||!offerConfirm[o.id]} onClick={()=>void decide('accept_offer',o.id)}>Aceptar oferta</button>
-           <button className="btn secondary" disabled={busy||!offerConfirm[o.id]} onClick={()=>void decide('decline_offer',o.id)}>Rechazar oferta</button>
+           <Button disabled={busy||!offerConfirm[o.id]} onClick={()=>void decide('accept_offer',o.id)}>Aceptar oferta</Button>
+           <Button variant="secondary" disabled={busy||!offerConfirm[o.id]} onClick={()=>void decide('decline_offer',o.id)}>Rechazar oferta</Button>
          </div>
        </>}
      </article>)}
@@ -64,9 +65,9 @@ export default function ConsentPanel({token}:{token:string}){
      <p>El resumen de entrevistas, evaluaciones o roleplays requiere tu permiso adicional para esta empresa. No se comparten documentos privados ni transcripciones. Puedes cambiar tu elección en cualquier momento.</p>
      <p>Permiso de evidencias: <strong>{data.evidenceSharing?'Autorizado':'No autorizado'}</strong></p>
      {data.evidenceSharing?
-      <button className="btn secondary" disabled={busy} onClick={()=>void decide('revoke_evidence')}>Retirar permiso de evidencias</button>:
-      <button className="btn secondary" disabled={busy||!data.eligible} onClick={()=>void decide('grant_evidence')}>Autorizar resumen de evidencias</button>}
-     <button className="btn secondary" disabled={busy} onClick={()=>void decide('revoke')}>Retirar consentimiento y ocultar mi perfil</button>
+      <Button variant="secondary" disabled={busy} onClick={()=>void decide('revoke_evidence')}>Retirar permiso de evidencias</Button>:
+      <Button variant="secondary" disabled={busy||!data.eligible} onClick={()=>void decide('grant_evidence')}>Autorizar resumen de evidencias</Button>}
+     <Button variant="secondary" disabled={busy} onClick={()=>void decide('revoke')}>Retirar consentimiento y ocultar mi perfil</Button>
     </section>}
    {data.status==='invited'&&!data.canAccept&&<p>La invitación está vencida o requiere permisos vigentes. Contacta a Garciloga si deseas resolverlo.</p>}
   </section>}

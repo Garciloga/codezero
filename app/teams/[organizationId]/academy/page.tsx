@@ -7,6 +7,7 @@ import {academyEditor,activityHref} from '../../../../lib/company-academy-server
 import {groupBySection,itemsForMember} from '../../../../lib/company-academy';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import {localeContext} from '../../../../lib/localization/server';
+import { Button } from "../../../ui";
 export const dynamic='force-dynamic';
 
 /** B3.3 · Academia privada: solo personas activas de la organización (RLS), filtrada por su puesto. */
@@ -57,9 +58,9 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
      :<><strong>{i.title}</strong><p style={{whiteSpace:'pre-wrap'}}>{i.body}</p></>}
     {advanced&&<form method="post" action="/api/teams/academy/progress" style={{marginTop:8}}>
      <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={i.id}/>
-     <button className="btn secondary" name="action" value={viewed.has(i.id)?'unmark':'mark'}>
+     <Button variant="secondary" type="submit" name="action" value={viewed.has(i.id)?'unmark':'mark'}>
       {viewed.has(i.id)?t.undo:t.unread}
-     </button>{viewed.has(i.id)&&<> <span className="pill">{t.read}</span></>}
+     </Button>{viewed.has(i.id)&&<> <span className="pill">{t.read}</span></>}
     </form>}
    </li>)}</ul></section>)}
    {!visible.length&&<p>Tu empresa aún no agregó contenido para tu puesto.</p>}</>

@@ -7,6 +7,7 @@ import MobileNotices from "./mobile-notices";
 import PrivateMobileNotes from "./private-mobile-notes";
 import MobileVideoRecorder from "./mobile-video-recorder";
 import MobileSupportEvidence from "./mobile-support-evidence";
+import { Button } from "../ui";
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
@@ -278,10 +279,9 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         ["scan","Escanear","QR"],
         ["voice","Mi voz","Audio"]
       ] as const).map(([id,label,description])=>
-        <button key={id} type="button" onClick={()=>choosePocket(id)}
-          aria-pressed={activePocket===id} aria-controls="mobile-pocket-panel">
+        <Button variant="secondary" key={id} onClick={()=>choosePocket(id)} aria-pressed={activePocket===id} aria-controls="mobile-pocket-panel">
           <strong>{label}</strong><small>{description}</small>
-        </button>)}
+        </Button>)}
     </nav>
     <div className="mobile-lab-grid mobile-pocket-primary" id="mobile-pocket-panel">
       {activePocket==="learn"&&
@@ -298,7 +298,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         <strong>{p.objective}</strong><p>{p.practice}</p>
         <details><summary>Pregunta de reflexión</summary><p>{p.question}</p></details>
         {activeRecommendation && <><p>{activeRecommendation.reason}</p><Link href={"/practice#sample-"+encodeURIComponent(activeRecommendation.sampleId)}>Practicar esta muestra →</Link></>}
-        <button type="button" onClick={exportLesson}>Guardar para leer sin conexión</button>
+        <Button variant="secondary" onClick={exportLesson}>Guardar para leer sin conexión</Button>
         <small>Guía sin acreditación; no reemplaza una lección asignada.</small>
       </section>}
       {activePocket==="capture"&&<section className="mobile-lab-card" aria-labelledby="camera-title">
@@ -311,7 +311,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       </section>}
       {activePocket==="scan"&&<section className="mobile-lab-card" aria-labelledby="qr-title">
         <div className="mobile-lab-head"><h2 id="qr-title">Escanear QR</h2><span>Imagen</span></div>
-        <button type="button" onClick={scanQRLive} aria-pressed={qrScanning}>{qrScanning?"Detener escáner":"Escanear con la cámara"}</button>
+        <Button variant="secondary" onClick={scanQRLive} aria-pressed={qrScanning}>{qrScanning?"Detener escáner":"Escanear con la cámara"}</Button>
         <video ref={qrVideoRef} playsInline muted autoPlay hidden={!qrScanning} className="mobile-lab-preview" aria-label="Vista de la cámara para escanear QR"/>
         <label className="mobile-lab-field">O elegir imagen con QR<input type="file" accept="image/*" capture="environment" onChange={readQR}/></label>
         {qrResult&&<output className="mobile-lab-output">{qrResult}</output>}
@@ -320,7 +320,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       {activePocket==="voice"&&<section className="mobile-lab-card" aria-labelledby="voice-title">
         <div className="mobile-lab-head"><h2 id="voice-title">Notas de voz</h2><span>Privado</span></div>
         <p>Graba una reflexión personal cuando el dispositivo permita usar el micrófono.</p>
-        <button type="button" onClick={recordVoice} aria-pressed={recording}>{recording?"Detener grabación":"Grabar reflexión"}</button>
+        <Button variant="secondary" onClick={recordVoice} aria-pressed={recording}>{recording?"Detener grabación":"Grabar reflexión"}</Button>
         <label className="mobile-lab-field">O seleccionar archivo de audio<input type="file" accept="audio/*" onChange={event=>fileChange(event,setVoice,"audio")}/></label>
         {voice&&<><audio controls src={voice.url} aria-label="Reproducir audio local"/><a download="reflexion-garciloga" href={voice.url}>Guardar audio</a></>}
         <small>Sin transcripción ni envío; el navegador puede denegar el micrófono.</small>
@@ -340,7 +340,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       <section className="mobile-lab-card" aria-labelledby="calendar-title">
         <div className="mobile-lab-head"><h2 id="calendar-title">Recordatorio de estudio</h2><span>Calendario</span></div>
         <label className="mobile-lab-field">Cuándo estudiar<input type="datetime-local" value={calendarAt} onChange={event=>setCalendarAt(event.target.value)}/></label>
-        <button type="button" onClick={calendar}>Añadir al calendario (.ics)</button>
+        <Button variant="secondary" onClick={calendar}>Añadir al calendario (.ics)</Button>
         {(nativeAndroid || nativeIOS) && calendarAt && Number.isFinite(new Date(calendarAt).getTime()) &&
           new Date(calendarAt).getTime()-Date.now() >= 60000 &&
           new Date(calendarAt).getTime()-Date.now() <= 30*86400000 &&
@@ -369,7 +369,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       </section>
       <section className="mobile-lab-card" aria-labelledby="native-title">
         <div className="mobile-lab-head"><h2 id="native-title">Herramientas del dispositivo</h2><span>Opcional</span></div>
-        {nativeAndroid || nativeIOS ? <a href="garciloga://share/public">Compartir con las aplicaciones del teléfono</a> : <button type="button" onClick={share}>Compartir Garciloga</button>}
+        {nativeAndroid || nativeIOS ? <a href="garciloga://share/public">Compartir con las aplicaciones del teléfono</a> : <Button variant="secondary" onClick={share}>Compartir Garciloga</Button>}
         <label className="mobile-lab-switch"><input type="checkbox" checked={haptics} onChange={event=>setHaptics(event.target.checked)}/> Respuesta táctil al interactuar</label>
         {haptics && (nativeAndroid || nativeIOS) && <a href="garciloga://haptic/tap">Probar respuesta táctil nativa</a>}
         <p>La vibración puede no estar disponible en algunos teléfonos o navegadores.</p>

@@ -14,6 +14,7 @@ import {projectObservedEffectsPage} from './observed-effects-page';
 import {projectMetricPage} from './metric-page';
 import {pagesForSelectedNode,selectInspectorPage} from './inspector-paging';
 import styles from './decision-inspector.module.css';
+import { Button } from "../../../ui";
 
 export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,effectsId,showChoices=true,choicePage=0,onChoicePage}:{
  journey:Journey;selected:number;locale:Locale;id:string;stageTitle?:string;
@@ -69,9 +70,9 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    </div>)}
   </div>
   {metricView.pages>1&&<nav className={styles.metricPager} aria-label={t.metricPages}>
-   <button type="button" disabled={!metricView.hasPrevious} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'metricsPage',metricView.page-1))}>{t.metricPrevious}</button>
+   <Button variant="secondary" disabled={!metricView.hasPrevious} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'metricsPage',metricView.page-1))}>{t.metricPrevious}</Button>
    <output aria-live="polite">{t.metricVisible}: {metricView.start+1}–{metricView.end} {tree.of} {metricView.total}</output>
-   <button type="button" disabled={!metricView.hasNext} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'metricsPage',metricView.page+1))}>{t.metricNext}</button>
+   <Button variant="secondary" disabled={!metricView.hasNext} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'metricsPage',metricView.page+1))}>{t.metricNext}</Button>
   </nav>}
   </>:<p>{t.noMetrics}</p>}
   {previews.length>0&&<details className={styles.preview}><summary>{t.visual}</summary><p className={styles.note}>{t.visualPolicy}</p>
@@ -83,13 +84,13 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
   </details>
   <details className={styles.disclosure} open><summary id={effectsId??(id+'-effects')}>{tree.effects} <small>({effectView.total})</small></summary>
    {effectView.items.length?<ul>{effectView.items.map(effect=><li key={effect.key}>
-    {tree.effectFrom} <button type="button" onClick={()=>onCause(effect.causeSequence)}>{effect.causeSequence}</button>; {tree.effectNow} {effect.observedSequence}
+    {tree.effectFrom} <Button variant="secondary" onClick={()=>onCause(effect.causeSequence)}>{effect.causeSequence}</Button>; {tree.effectNow} {effect.observedSequence}
     <ul>{effect.delta.map(row=><li key={row.metric}>{metric(row.metric)}: {change(row.value)}</li>)}</ul>
    </li>)}</ul>:<p>{tree.noEffects}</p>}
    {effectView.pages>1&&<nav className={styles.effectPager} aria-label={tree.effectsPages}>
-    <button type="button" disabled={!effectView.hasPrevious} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'effectsPage',effectView.page-1))}>{tree.effectsPrevious}</button>
+    <Button variant="secondary" disabled={!effectView.hasPrevious} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'effectsPage',effectView.page-1))}>{tree.effectsPrevious}</Button>
     <output aria-live="polite">{tree.effectsVisible}: {effectView.start+1}–{effectView.end} {tree.of} {effectView.total}</output>
-    <button type="button" disabled={!effectView.hasNext} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'effectsPage',effectView.page+1))}>{tree.effectsNext}</button>
+    <Button variant="secondary" disabled={!effectView.hasNext} onClick={()=>setPageState(previous=>selectInspectorPage(previous,selected,'effectsPage',effectView.page+1))}>{tree.effectsNext}</Button>
    </nav>}
   </details>
   <h4>{t.risk}</h4>{model.risk?<div className={styles.riskPanel} role="group" aria-label={t.risk}>
@@ -107,9 +108,9 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    {model.current&&!showChoices?<p>{t.choicesHidden}</p>:
     model.current?(knownChoicePage.items.length?<ul className={styles.knownChoices}>{knownChoicePage.items.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}
    {model.current&&showChoices&&knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={tree.choicePages}>
-    <button type="button" disabled={!knownChoicePage.hasPrevious||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page-1)}>{tree.choicePrevious}</button>
+    <Button variant="secondary" disabled={!knownChoicePage.hasPrevious||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page-1)}>{tree.choicePrevious}</Button>
     <output aria-live="polite">{tree.choiceRange}: {knownChoicePage.start+1}–{knownChoicePage.end} {tree.of} {knownChoicePage.total}</output>
-    <button type="button" disabled={!knownChoicePage.hasNext||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page+1)}>{tree.choiceNext}</button>
+    <Button variant="secondary" disabled={!knownChoicePage.hasNext||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page+1)}>{tree.choiceNext}</Button>
    </nav>}
   </details>
  </section>;

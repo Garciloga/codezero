@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import {buttonClass} from '../../../ui/button';
 import {notFound,redirect} from 'next/navigation';
 import {getServerUser} from '../../../../lib/supabase-server';
 import LocalizedContent from '../../../components/localization/server';
@@ -21,6 +20,7 @@ import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../crm-pro.css';
 import './communications.css';
+import { Button, TextField } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Centro de comunicaciones',robots:{index:false,follow:false}};
@@ -102,7 +102,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
       {harkatCountryOptions().map(x=><option key={x.code} value={x.code}>{x.name}</option>)}
      </select>
     </label>
-        <button className={buttonClass({})} type="submit">Calcular audiencia</button>
+        <Button type="submit">Calcular audiencia</Button>
    </form>
    {!valid&&<p role="alert">Los avisos de servicio y urgentes solamente se pueden dirigir a clientes activos. Para recuperar perdidos o churn, elige una comunicación comercial o de novedades.</p>}
    {missingCore&&<p role="alert">No se pudo consultar la cartera de Harkat. No se mostrarán cifras estimadas.</p>}
@@ -129,13 +129,13 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
    <p className="crm-muted">Este formulario solo crea borradores internos. Las campañas no se programan ni envían y no generan cargos.</p>
    <form action="/api/admin/crm/comunicaciones" method="post" className="grid">
     <input type="hidden" name="audience" value={audience}/><input type="hidden" name="category" value={category}/><input type="hidden" name="target_locale" value={language}/><input type="hidden" name="target_country_code" value={country??""}/>
-    <label>Nombre interno de la campaña<input name="title" required minLength={3} maxLength={160} placeholder="Novedades para clientes — noviembre"/></label>
+    <TextField label="Nombre interno de la campaña" name="title" maxLength={160} minLength={3} placeholder="Novedades para clientes — noviembre" isRequired />
     <p className="crm-muted">Mensaje en <strong>{HARKAT_MAIL_LANGUAGE_NAMES[language]}</strong>{country?' dirigido a '+harkatCountryName(country):' para todos los países identificados que utilicen ese idioma'}. Escribe el asunto y cuerpo en ese idioma; Harkat no traducirá automáticamente tus palabras ni enviará texto en otro idioma.</p>
-    <label>Asunto del correo<input name="subject" required minLength={3} maxLength={180} placeholder="Conoce las novedades de Garciloga"/></label>
+    <TextField label="Asunto del correo" name="subject" maxLength={180} minLength={3} placeholder="Conoce las novedades de Garciloga" isRequired />
     <HarkatEmailEditor initial="" inlineImages={[]}/>
     <p className="crm-muted">Primero guarda el borrador. Después podrás adjuntar archivos, insertar imágenes y revisar el mensaje completo antes del envío.</p>
     <p className="crm-muted">Idioma: <strong>{HARKAT_MAIL_LANGUAGE_NAMES[language]}</strong>. País: <strong>{country?harkatCountryName(country):'Todos los identificados'}</strong>. Segmento: <strong>{HARKAT_AUDIENCE_LABELS[audience]}</strong> · Tipo: <strong>{HARKAT_CATEGORY_LABELS[category]}</strong>. Los mensajes comerciales deberán incluir identificación de Garciloga, aviso de privacidad y mecanismo de baja antes de habilitar envíos.</p>
-    <div><button className={buttonClass({})} type="submit" disabled={!valid||missingCore||incomplete||!draftsAvailable}>Guardar borrador (sin enviar)</button></div>
+    <div><Button type="submit" disabled={!valid||missingCore||incomplete||!draftsAvailable}>Guardar borrador (sin enviar)</Button></div>
    </form>
   </section>
 

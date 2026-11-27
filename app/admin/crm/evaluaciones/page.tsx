@@ -14,6 +14,7 @@ import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../headhunting/headhunting.css';
 import './evaluaciones.css';
+import { Button, Select, TextArea } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Evaluaciones · Inteligencia de selección',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -147,13 +148,12 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
      </div>}
      {recommendationsReady&&!limited?<form action="/api/admin/crm/evaluaciones" method="post" className="hh-eval-form">
       <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="linkId" value={l.id}/>
-      <label>Resultado de revisión humana<select name="outcome" defaultValue="pending"><option value="pending">Análisis preliminar</option>
-       <option value="recommend">Recomendar para consideración humana</option><option value="consider">Considerar con reservas</option><option value="not_recommended">No recomendar para este encargo</option></select></label>
-      <label>Fortalezas verificables (una por línea)<textarea name="strengths" maxLength={2000} rows={3}/></label>
-      <label>Brechas a desarrollar o validar (una por línea)<textarea name="gaps" maxLength={2000} rows={3}/></label>
-      <label>Evidencia y contexto examinados<textarea name="evidenceSummary" required minLength={15} maxLength={4000} rows={3} placeholder="Sesión, criterio, observación y limitaciones de la evidencia"/></label>
-      <label>Justificación profesional<textarea name="rationale" required minLength={25} maxLength={5000} rows={4} placeholder="Razones ligadas al puesto y a evidencias, con revisión humana"/></label>
-      <button type="submit">Guardar nueva versión privada</button><p className="hh-data-note">No genera decisión automática, correo ni publicación al cliente. Evita datos sensibles y criterios discriminatorios.</p>
+      <Select label="Resultado de revisión humana" name="outcome" defaultValue="pending" options={[{ id: "pending", label: "Análisis preliminar" }, { id: "recommend", label: "Recomendar para consideración humana" }, { id: "consider", label: "Considerar con reservas" }, { id: "not_recommended", label: "No recomendar para este encargo" }]} />
+      <TextArea label="Fortalezas verificables (una por línea)" name="strengths" maxLength={2000} rows={3} />
+      <TextArea label="Brechas a desarrollar o validar (una por línea)" name="gaps" maxLength={2000} rows={3} />
+      <TextArea label="Evidencia y contexto examinados" name="evidenceSummary" maxLength={4000} minLength={15} placeholder="Sesión, criterio, observación y limitaciones de la evidencia" isRequired rows={3} />
+      <TextArea label="Justificación profesional" name="rationale" maxLength={5000} minLength={25} placeholder="Razones ligadas al puesto y a evidencias, con revisión humana" isRequired rows={4} />
+      <Button variant="secondary" type="submit">Guardar nueva versión privada</Button><p className="hh-data-note">No genera decisión automática, correo ni publicación al cliente. Evita datos sensibles y criterios discriminatorios.</p>
      </form>:<p>Guardado temporalmente no disponible: verifica el esquema y que el expediente no esté incompleto.</p>}
     </section></>:<p>No es posible utilizar o presentar nuevas evaluaciones sin verificar las autorizaciones particulares de la persona.</p>}
    </article>;

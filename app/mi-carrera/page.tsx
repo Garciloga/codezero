@@ -26,6 +26,7 @@ import {careerLiveCopy,careerStepLabel} from '../../lib/localization/career-live
 import {fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import styles from './page.module.css';
+import { Button } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mi carrera · Garciloga',robots:{index:false,follow:false}};
@@ -76,7 +77,7 @@ export default async function CareerLivePage({searchParams}:{searchParams:Promis
     <LineIcon kind="navigate"/>
     <div className={`${styles.card} ${styles.goal}`}><span className={styles.label}>{t.goal}</span><strong>{positionTitle(view.goal.positionKey)}</strong><small>{t.goalHint}</small>
      <small>{view.goal.ladder.stage?fill(t.stage,careerStepLabel(locale,view.goal.ladder.stage),careerStepLabel(locale,view.goal.ladder.nextStage)):fill(t.noStage,careerStepLabel(locale,view.goal.ladder.nextStage))}</small>
-     {targets.length>1&&<form className={styles.picker}><label>{t.change}<select name="goal" defaultValue={view.goal.positionKey}>{targets.map(p=><option key={p.position_key} value={p.position_key}>{positionTitle(p.position_key)}</option>)}</select></label><button type="submit">{t.choose}</button></form>}
+     {targets.length>1&&<form className={styles.picker}><label>{t.change}<select name="goal" defaultValue={view.goal.positionKey}>{targets.map(p=><option key={p.position_key} value={p.position_key}>{positionTitle(p.position_key)}</option>)}</select></label><Button variant="secondary" type="submit">{t.choose}</Button></form>}
     </div>
    </section>
    <section className={styles.split}>

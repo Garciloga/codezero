@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import {buttonClass} from '../../../../ui/button';
 import {notFound,redirect} from 'next/navigation';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
@@ -9,6 +8,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
 import '../communications.css';
+import { Button, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Consentimiento de correo',robots:{index:false,follow:false}};
@@ -48,25 +48,14 @@ export default async function HarkatConsentPage({searchParams}:Props){
   <section className="crm-card">
    <h2>Actualizar preferencia individual</h2>
    <form method="post" action="/api/admin/crm/comunicaciones/preferencias" className="grid">
-    <label>Correo de contacto existente en Harkat
-     <input name="email" type="email" maxLength={254} required placeholder="contacto@empresa.com" autoComplete="off"/>
-    </label>
-    <label>Acción
-     <select name="action" required defaultValue="consent_recorded">
-      <option value="consent_recorded">Registrar consentimiento comercial verificado</option>
-      <option value="marketing_opt_out">Cancelar correos comerciales</option>
-      <option value="delivery_blocked">Bloquear todo tipo de entrega</option>
-     </select>
-    </label>
-    <label>Evidencia (obligatoria para registrar consentimiento)
-     <textarea name="evidence" maxLength={250} rows={3}
-      placeholder="Ejemplo: formulario de contacto completado voluntariamente el 09/11/2026, referencia interna verificable."/>
-    </label>
+    <TextField label="Correo de contacto existente en Harkat" name="email" maxLength={254} placeholder="contacto@empresa.com" isRequired type="email" />
+    <Select label="Acción" name="action" defaultValue="consent_recorded" mark="required" options={[{ id: "consent_recorded", label: "Registrar consentimiento comercial verificado" }, { id: "marketing_opt_out", label: "Cancelar correos comerciales" }, { id: "delivery_blocked", label: "Bloquear todo tipo de entrega" }]} />
+    <TextArea label="Evidencia (obligatoria para registrar consentimiento)" name="evidence" maxLength={250} placeholder="Ejemplo: formulario de contacto completado voluntariamente el 09/11/2026, referencia interna verificable." rows={3} />
     <label style={{display:'flex',gap:8,alignItems:'flex-start'}}>
      <input type="checkbox" name="attested" value="yes"/>
      Confirmo que existe autorización expresa y verificable de este contacto. No marcar para importaciones de Apollo, listas compradas o correos obtenidos sin consentimiento.
     </label>
-    <div><button type="submit" className={buttonClass({})}>Guardar preferencia, sin enviar</button></div>
+    <div><Button type="submit">Guardar preferencia, sin enviar</Button></div>
    </form>
    <p className="crm-muted">No se admite desbloquear rebotes, quejas o bajas anteriores desde este formulario. Esos casos necesitan un proceso separado de revisión y reconsentimiento.</p>
   </section>

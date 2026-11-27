@@ -7,6 +7,7 @@ import type {AcademicEvidenceInput,AcademicEvidenceStatus} from '../../lib/detro
 import {DetroidRequestError,readSubmission,sendSubmission,type AttemptJourney,type FlowProblem} from '../../lib/detroid/client';
 
 import DetroidFeedback from './detroid-feedback';
+import { Button } from "../ui";
 
 type Write={revision:number;submission:AcademicEvidenceInput};
 export default function DetroidSubmission({attempt,locale,copy:t,onAccessLost}:{attempt:AttemptJourney;locale:Locale;copy:DetroidCopy;onAccessLost:()=>void}){
@@ -52,8 +53,8 @@ export default function DetroidSubmission({attempt,locale,copy:t,onAccessLost}:{
   <h3 id={prefix+'-title'}>{c.title}</h3>
   <p role="status" aria-live="polite">{busy?c.loading:''}</p>
   {message&&<p role="alert">{message}</p>}
-  {pending&&!busy&&<button type="button" onClick={()=>void run(pending)}>{c.retry}</button>}
-  {!pending&&problem!=='conflict'&&<button type="button" disabled={busy} onClick={()=>void run(null)}>{status?c.refresh:c.prepare}</button>}
+  {pending&&!busy&&<Button variant="secondary" onClick={()=>void run(pending)}>{c.retry}</Button>}
+  {!pending&&problem!=='conflict'&&<Button variant="secondary" disabled={busy} onClick={()=>void run(null)}>{status?c.refresh:c.prepare}</Button>}
   {receipt&&<><p>{c.recorded}</p><p>{receipt.reviewState==='reviewed'?c.reviewed:c.pending}</p><p>{c.submittedAt}: <time dateTime={receipt.submittedAt}>{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(receipt.submittedAt))}</time></p><p>{c.notApproval}</p></>}
   {receipt?.reviewState==='reviewed'&&<DetroidFeedback key={receipt.submissionId} attemptId={attempt.id} revision={attempt.revision} receipt={receipt} locale={locale} copy={t.feedback} onAccessLost={onAccessLost}/>}
   {existing&&<p role="status">{c.existing}</p>}
@@ -61,7 +62,7 @@ export default function DetroidSubmission({attempt,locale,copy:t,onAccessLost}:{
    <p>{c.guidance}</p><p>{c.volatile}</p>
    <label htmlFor={prefix+'-draft'}>{c.draft}</label><textarea id={prefix+'-draft'} required value={draft} onChange={event=>setDraft(event.target.value)}/>
    <label htmlFor={prefix+'-assistance'}>{t.assistance}</label><select id={prefix+'-assistance'} value={assistance} onChange={event=>setAssistance(event.target.value as 'independent'|'guided')}><option value="independent">{t.independent}</option><option value="guided">{t.guided}</option></select>
-   <button type="submit">{c.send}</button>
+   <Button variant="secondary" type="submit">{c.send}</Button>
   </form>:draft&&<><p>{c.volatile}</p><label htmlFor={prefix+'-copy'}>{c.copyDraft}</label><textarea id={prefix+'-copy'} readOnly value={draft}/></>}
  </section>;
 }
