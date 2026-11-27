@@ -4,7 +4,7 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 
 | Bloque | % desarrollo | Evidencia existente e integrada | Pendiente principal | Pruebas |
 | --- | --- | --- | --- | --- |
-| 1. Altas masivas | 40 % (2/5) | XLSX/CSV con vista previa y reporte; hasta 5000 filas mediante lotes de 500 con recibos repetibles y progreso | Identidad sin correo, asignaciones completas, reactivación e historial | TypeScript PASS; lotes 5 PASS; SQL local 860 PASS; QA remota NOT RUN |
+| 1. Altas masivas | 40 % (2/5) | XLSX/CSV con vista previa y reporte; hasta 5000 filas mediante lotes de 500 con recibos repetibles y progreso; columnas/celdas excesivas se rechazan | Identidad sin correo, asignaciones completas, reactivación e historial | TypeScript PASS; lotes 7 PASS; SQL local 860 PASS; QA remota NOT RUN |
 | 2. Bajas masivas | 20 % (1/5) | Baja individual y programada existentes | UI masiva, importación, RPC atómica migrada, revocación/offline y recibos | Motores focales PASS; DB NOT RUN |
 | 3. Licencias reutilizables | 40 % (2/5) | Contadores de cupos; liberación/reasignación y listas paginadas | Reserva y reactivación integral, fichas sin cuenta, concurrencia e historial | TypeScript PASS; QA NOT RUN |
 | 4. Recontratación | 0 % (0/5) | Hay expediente histórico, sin flujo de recontratación verificado | Identificación, expediente, periodo nuevo, permisos y auditoría | NOT RUN |
@@ -28,7 +28,7 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 - 28 pruebas focales de bajas y Presence Shield: PASS; prueban motores, no integración de interfaz, API y base.
 - Nara: 17/17 pruebas PASS. La guía `asistencia-del-equipo` quedó en seis preguntas sin perder las respuestas; la prueba de cobertura usa `fileURLToPath` para funcionar en Windows.
 - La importación de 5000 filas reusa `stage_company_import` sin cambiar su límite transaccional de 500. La solicitud derivada y la huella del lote permiten repetir una respuesta ambigua; cada solicitud vuelve a validar el archivo y el contexto. El reporte XLSX puede incluir todos los errores. No se envían correos ni se reservan cupos al guardar.
-- Pruebas de esta ampliación: 32/32 de operaciones, lotes, endurecimiento y renovaciones PASS; 17/17 de Nara PASS; TypeScript PASS. PGlite ejecutó `stage_company_import` para 860 identidades sintéticas en dos lotes: 13/13 comprobaciones del bloque de soporte PASS, incluidas repetición y cupos invariantes. QA remota, concurrencia y carga de 5000: NOT RUN.
+- Pruebas de esta ampliación: 34/34 de operaciones, lotes, endurecimiento y renovaciones PASS; 17/17 de Nara PASS; TypeScript PASS. PGlite ejecutó `stage_company_import` para 860 identidades sintéticas en dos lotes: 13/13 comprobaciones del bloque de soporte PASS, incluidas repetición y cupos invariantes. QA remota, concurrencia y carga de 5000: NOT RUN.
 - `npx next build`: PASS después de generar los catálogos de localización con `node scripts/localization-sections.mjs`; la primera ejecución directa sin esos artefactos locales falló por módulos ausentes. El generador actualizó `docs/localization-section-sizes.json` y los catálogos ignorados por Git.
 - Supabase CLI 3.4.0 disponible vía `npx`; Docker local no disponible. No se creó ni aplicó una migración y no hubo cambios en Stripe Live, merge a `main` ni despliegue.
 

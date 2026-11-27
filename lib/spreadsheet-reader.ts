@@ -36,7 +36,7 @@ function readEntry(buf:Buffer,entry:Entry|undefined):string|null{
 const decode=(s:string)=>s.replace(/&(lt|gt|quot|apos|amp|#(\d+)|#x([0-9a-f]+));/gi,(_,n:string,d?:string,h?:string)=>d?String.fromCodePoint(Number(d)):h?String.fromCodePoint(parseInt(h,16)):({lt:'<',gt:'>',quot:'"',apos:"'",amp:'&'} as Record<string,string>)[n.toLowerCase()]);
 const textOf=(xml:string)=>[...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(m=>decode(m[1])).join('');
 function columnIndex(ref:string){let n=0;for(const ch of ref.replace(/\d+$/,''))n=n*26+ch.charCodeAt(0)-64;return n-1;}
-const clean=(value:string)=>value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').trim().slice(0,SPREADSHEET_LIMITS.cellChars);
+const clean=(value:string)=>{const text=value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').trim();if(text.length>SPREADSHEET_LIMITS.cellChars)throw new SpreadsheetError('CELL_TOO_LONG');return text;};
 
 export function readXlsx(buf:Buffer):SheetRows{
  if(buf.length>SPREADSHEET_LIMITS.fileBytes)throw new SpreadsheetError('TOO_LARGE');
@@ -50,11 +50,14 @@ export function readXlsx(buf:Buffer):SheetRows{
  const shared=[...(readEntry(buf,entries.get('xl/sharedStrings.xml'))??'').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>textOf(m[1]));
  const rows:SheetRows=[];
  for(const row of sheet.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){
-  if(rows.length>=SPREADSHEET_LIMITS.rows+1)throw new SpreadsheetError('TOO_MANY_ROWS');
+  const rowNumber=Number(row[0].match(/<row\b[^>]*\br="(\d+)"/)?.[1]??rows.length+1);
+  if(!Number.isSafeInteger(rowNumber)||rowNumber<=rows.length)throw new SpreadsheetError('NOT_XLSX');
+  if(rowNumber>SPREADSHEET_LIMITS.rows+1)throw new SpreadsheetError('TOO_MANY_ROWS');
+  while(rows.length<rowNumber-1)rows.push([]);
   const values:string[]=[];
   for(const cell of row[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
    const attrs=cell[1],body=cell[2]??'',ref=attrs.match(/\br="([A-Z]+\d+)"/)?.[1],type=attrs.match(/\bt="(\w+)"/)?.[1];
-   const index=ref?columnIndex(ref):values.length;if(index>=SPREADSHEET_LIMITS.columns)continue;
+   const index=ref?columnIndex(ref):values.length;if(index>=SPREADSHEET_LIMITS.columns)throw new SpreadsheetError('TOO_MANY_COLUMNS');
    const raw=body.match(/<v>([\s\S]*?)<\/v>/)?.[1];
    const value=type==='s'?shared[Number(raw)]??'':type==='inlineStr'?textOf(body):type==='b'?(raw==='1'?'TRUE':'FALSE'):decode(raw??'');
    while(values.length<index)values.push('');values[index]=clean(value);
@@ -73,11 +76,11 @@ export function readCsv(text:string):SheetRows{
   const ch=text[i];
   if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;continue;}
   if(ch==='"'&&cell==='')quoted=true;
-  else if(ch===delimiter){row.push(clean(cell));cell='';}
-  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(clean(cell));rows.push(row.slice(0,SPREADSHEET_LIMITS.columns));row=[];cell='';if(rows.length>SPREADSHEET_LIMITS.rows+1)throw new SpreadsheetError('TOO_MANY_ROWS');}
+  else if(ch===delimiter){row.push(clean(cell));if(row.length>=SPREADSHEET_LIMITS.columns)throw new SpreadsheetError('TOO_MANY_COLUMNS');cell='';}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(clean(cell));rows.push(row);row=[];cell='';if(rows.length>SPREADSHEET_LIMITS.rows+1)throw new SpreadsheetError('TOO_MANY_ROWS');}
   else cell+=ch;
  }
- if(cell!==''||row.length){row.push(clean(cell));rows.push(row.slice(0,SPREADSHEET_LIMITS.columns));}
+ if(cell!==''||row.length){row.push(clean(cell));rows.push(row);}
  if(rows.length>SPREADSHEET_LIMITS.rows+1)throw new SpreadsheetError('TOO_MANY_ROWS');
  return rows;
 }

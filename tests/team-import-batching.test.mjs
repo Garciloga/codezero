@@ -22,6 +22,24 @@ test('blank lines keep source row numbers in CSV errors',()=>{
  assert.deepEqual(previewTeamImport(sheet,context).issues.map(issue=>issue.row),[4]);
 });
 
+test('oversized cells and extra columns are rejected instead of truncated',()=>{
+ assert.throws(()=>readSpreadsheet(Buffer.from(`correo,nombre\na@example.com,${'x'.repeat(301)}`)),/CELL_TOO_LONG/);
+ assert.throws(()=>readSpreadsheet(Buffer.from('correo,'+Array(20).fill('extra').join(','))),/TOO_MANY_COLUMNS/);
+ const xlsx=Buffer.from(writeSpreadsheet([['correo','nombre'],['a@example.com','Ana']]));
+ const cell=xlsx.indexOf(Buffer.from('r="B2"'));
+ assert.ok(cell>0);
+ xlsx.write('r="U2"',cell,'utf8');
+ assert.throws(()=>readSpreadsheet(xlsx),/TOO_MANY_COLUMNS/);
+});
+
+test('XLSX row references preserve physical row numbers',()=>{
+ const xlsx=Buffer.from(writeSpreadsheet([['correo','nombre'],['a@example.com','Ana'],['','Sin correo']]));
+ const row=xlsx.indexOf(Buffer.from('<row r="3">'));
+ assert.ok(row>0);
+ xlsx.write('<row r="4">',row,'utf8');
+ assert.deepEqual(previewTeamImport(readSpreadsheet(xlsx),context).issues.map(issue=>issue.row),[4]);
+});
+
 test('5000-row XLSX previews completely without truncating the last person',()=>{
  const rows=[['correo','nombre'],...Array.from({length:5000},(_,i)=>[`p${i}@example.com`,`Persona ${i}`])];
  const sheet=readSpreadsheet(writeSpreadsheet(rows,{maxRows:5001}));
