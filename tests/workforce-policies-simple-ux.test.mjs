@@ -7,7 +7,8 @@ test("Time Off offers accessible multi-select absence catalog and batch save to 
  const ui=read("app/asistencia/ausencias/policy-configurator.tsx");
  const api=read("app/api/v1/leave/policies/route.ts");
  assert.match(ui,/selectedPresets/);
- assert.match(ui,/type="checkbox" checked=\{selected\}/);
+ // Rediseño fase 2: la tarjeta seleccionable usa el Checkbox accesible de app/ui.
+ assert.match(ui,/<Checkbox className=\{s\.absencePresetPick\} isSelected=\{selected\}/);
  assert.match(ui,/Agregar seleccionadas a políticas/);
  assert.match(ui,/const addSelectedPresets = async/);
  assert.match(ui,/validateCustomLeavePolicy\(/);

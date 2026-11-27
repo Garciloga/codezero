@@ -8,6 +8,7 @@ import {
 } from "../../../lib/time-tracking/attendance-history";
 import {HistoryView} from "./history-view";
 import s from "../asistencia.module.css";
+import { Button, DatePicker } from "../../ui";
 
 export const dynamic="force-dynamic";
 const titleDate=(date:string)=>new Date(date+"T12:00:00Z").toLocaleDateString("es-MX",
@@ -60,9 +61,9 @@ export default async function HistorialAsistenciaPage({searchParams}:{
    <form method="get" action="/asistencia/historial" className={s.row} style={{marginTop:12}}>
      <input type="hidden" name="empresa" value={org}/>
      {viewingOther&&<input type="hidden" name="empleado" value={targetId}/>}
-     <label>Desde <input type="date" name="desde" defaultValue={effective.from} max={today} required/></label>
-     <label>Hasta <input type="date" name="hasta" defaultValue={effective.to} max={today} required/></label>
-     <button className={s.btnGhost} type="submit">Ver rango</button>
+     <DatePicker label="Desde" name="desde" defaultValue={effective.from} mark="required" />
+     <DatePicker label="Hasta" name="hasta" defaultValue={effective.to} mark="required" />
+     <Button variant="secondary" type="submit">Ver rango</Button>
      <span className={s.muted}>Máximo 62 días.</span>
    </form>
   </section>

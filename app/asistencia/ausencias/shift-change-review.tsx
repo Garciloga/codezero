@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
 type Shift={requestId:string;shiftId:string;employeeId:string;
  startUtc:string;endUtc:string;breakMinutes:number};
 type Alert={id:string;requestId:string;shiftId:string;createdAt:string;
@@ -82,29 +83,14 @@ export function LeaveShiftChangeReview({organizationId}:{organizationId:string})
   <h2>Cambios de horario con revisión</h2>
   <p className={s.muted}>Los turnos con permisos parciales aprobados están bloqueados contra cambios directos. Puedes proponer un horario distinto y registrar la revisión, sin alterar horas autorizadas, fichajes ni saldos. Las correcciones efectivas requieren un procedimiento separado.</p>
   <div className={s.form}>
-   <label>Solicitud y turno protegido
-    <select value={selected} onChange={e=>choose(e.target.value)}>
-     <option value="">Selecciona un turno</option>
-     {shifts.map(x=><option key={x.requestId+"|"+x.shiftId}
-      value={x.requestId+"|"+x.shiftId}>
-      Solicitud {x.requestId.slice(0,8)} · {new Date(x.startUtc).toLocaleString("es-MX")}
-     </option>)}
-    </select>
-   </label>
+   <Select label="Solicitud y turno protegido" placeholder="Selecciona un turno" value={selected||null} onChange={choose} options={shifts.map(x=>({ id: x.requestId+"|"+x.shiftId, label: `Solicitud ${x.requestId.slice(0,8)} · ${new Date(x.startUtc).toLocaleString("es-MX")}` }))} />
    <div className={s.two}>
-    <label>Inicio propuesto<input type="datetime-local" value={start}
-     onChange={e=>setStart(e.target.value)}/></label>
-    <label>Fin propuesto<input type="datetime-local" value={end}
-     onChange={e=>setEnd(e.target.value)}/></label>
+    <DatePicker label="Inicio propuesto" valueText={start} onTextChange={e=>setStart(e)} withTime />
+    <DatePicker label="Fin propuesto" valueText={end} onTextChange={e=>setEnd(e)} withTime />
    </div>
-   <label>Descanso propuesto (minutos)
-    <input type="number" min={0} max={480} step={1} value={breakMinutes}
-     onChange={e=>setBreakMinutes(e.target.value)}/>
-   </label>
-   <label>Motivo del ajuste<textarea value={reason} rows={2}
-    onChange={e=>setReason(e.target.value)}/></label>
-   <button className={s.primary} type="button" disabled={busy||!valid}
-    onClick={()=>void propose()}>Proponer para revisión, sin modificar turno</button>
+   <TextField label="Descanso propuesto (minutos)" value={breakMinutes} onChange={e=>setBreakMinutes(e)} inputMode="numeric" />
+   <TextArea label="Motivo del ajuste" value={reason} onChange={e=>setReason(e)} rows={2} />
+   <Button onClick={()=>void propose()} disabled={busy||!valid}>Proponer para revisión, sin modificar turno</Button>
   </div>
   <h3>Historial de cambios y propuestas</h3>
   <div className={s.requestList}>
@@ -119,10 +105,10 @@ export function LeaveShiftChangeReview({organizationId}:{organizationId:string})
       <p className={s.muted}>Auditoría {a.deltaSha256.slice(0,16)}… · {a.reviewAction??"Sin revisar"}</p>
      </div>
      {!a.reviewAction&&<div className={s.actions}>
-      <button type="button" disabled={busy} onClick={()=>void review(a,
-       "ACKNOWLEDGED_FOR_MANUAL_REVIEW")}>Revisión registrada</button>
-      <button type="button" disabled={busy} onClick={()=>void review(a,
-       "ESCALATED_FOR_CORRECTION")}>Escalar para corrección</button>
+      <Button variant="secondary" onClick={()=>void review(a,
+       "ACKNOWLEDGED_FOR_MANUAL_REVIEW")} disabled={busy}>Revisión registrada</Button>
+      <Button variant="secondary" onClick={()=>void review(a,
+       "ESCALATED_FOR_CORRECTION")} disabled={busy}>Escalar para corrección</Button>
      </div>}
     </article>)}
   </div>

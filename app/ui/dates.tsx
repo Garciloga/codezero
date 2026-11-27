@@ -43,22 +43,24 @@ type DateCommon = FieldBaseProps & { isDisabled?: boolean; minValue?: DateValue;
 
 const parseDay = (text: string, withTime?: boolean): DateValue | null => { try { return text ? (withTime ? parseDateTime(text) : parseDate(text.slice(0, 10))) : null; } catch { return null; } };
 
-export function DatePicker({ label, hint, error, mark, className, value, defaultValue, onChange, withTime, name, labelHidden, ...rest }: DateCommon & {
+export function DatePicker({ label, hint, error, mark, className, value, defaultValue, onChange, withTime, name, labelHidden, valueText, onTextChange, ...rest }: DateCommon & {
   value?: DateValue | null;
   /** A DateValue, or plain text from the server: «2026-11-26» (or «2026-11-26T09:00» with withTime). */
   defaultValue?: DateValue | string; onChange?: (value: DateValue | null) => void;
   /** Adds hour and minute (12 h, a. m./p. m.) to the same field: use with CalendarDateTime values. */
   withTime?: boolean; labelHidden?: boolean;
+  /** Controlled with plain text, like a native date input: «2026-11-26» (or «2026-11-26T09:00» with withTime). */
+  valueText?: string; onTextChange?: (text: string) => void;
 }) {
   const locale = useDateLocale();
   const sheet = useSheet();
   const mounted = useMounted();
   const [own, setOwn] = useState<DateValue | null>(() => typeof defaultValue === 'string' ? parseDay(defaultValue, withTime) : defaultValue ?? null);
-  const current = value !== undefined ? value : own;
+  const current = valueText !== undefined ? parseDay(valueText, withTime) : value !== undefined ? value : own;
   const posted = current ? (withTime ? current.toString().slice(0, 16) : current.toString().slice(0, 10)) : '';
   const hidden = name ? <input type="hidden" name={name} value={posted} disabled={rest.isDisabled} /> : null;
   if (withTime && !mounted) return <div className={['gui-field', className].filter(Boolean).join(' ')}><span className="gui-label">{label}</span><div className="gui-box" aria-hidden="true"><IconCalendar /></div>{hidden}</div>;
-  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros {...rest} granularity={withTime ? 'minute' : undefined} hourCycle={withTime ? 12 : undefined} value={current} onChange={next => { setOwn(next); onChange?.(next); }} isInvalid={!!error} isRequired={mark === 'required'} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
+  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros {...rest} granularity={withTime ? 'minute' : undefined} hourCycle={withTime ? 12 : undefined} value={current} onChange={next => { setOwn(next); onChange?.(next); onTextChange?.(next ? (withTime ? next.toString().slice(0, 16) : next.toString().slice(0, 10)) : ''); }} isInvalid={!!error} isRequired={mark === 'required'} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
     {labelHidden ? null : <FieldLabel label={label} mark={mark} />}
     <Group className="gui-box"><IconCalendar /><Segments /><AriaButton className="gui-icon-btn" aria-label={label as string}><IconCalendar /></AriaButton></Group>
     <FieldMessages hint={hint} error={error} />

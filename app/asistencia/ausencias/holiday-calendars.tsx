@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
+import { Button, DatePicker, TextArea, TextField } from "../../ui";
 type Holiday={date:string;name:string};
 type Calendar={id:string;name:string;countryCode:string;regionCode:string|null;
  holidays:Holiday[];latestRevision:number};
@@ -61,37 +62,27 @@ export function LeaveHolidayCalendars({organizationId}:{organizationId:string}){
      <p>{c.countryCode}{c.regionCode?" · "+c.regionCode:" · Nacional"} · Revisión {c.latestRevision}</p>
      <p>{c.holidays.length} día(s) registrados</p>
     </div>
-    <button type="button" disabled={busy} onClick={()=>editCalendar(c)}>Editar nueva revisión</button>
+    <Button variant="secondary" onClick={()=>editCalendar(c)} disabled={busy}>Editar nueva revisión</Button>
    </article>)}
   </div>
   <div className={s.form}>
    <div className={s.two}>
-    <label>País (ISO de dos letras)
-     <input maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())}/>
-    </label>
-    <label>Región (opcional, por ejemplo MX-CMX)
-     <input maxLength={24} value={region} onChange={e=>setRegion(e.target.value.toUpperCase())}/>
-    </label>
+    <TextField label="País (ISO de dos letras)" maxLength={2} value={country} onChange={e=>setCountry(e.toUpperCase())} />
+    <TextField label="Región (opcional, por ejemplo MX-CMX)" maxLength={24} value={region} onChange={e=>setRegion(e.toUpperCase())} />
    </div>
-   <label>Nombre del calendario<input maxLength={120} value={name}
-    onChange={e=>setName(e.target.value)}/></label>
+   <TextField label="Nombre del calendario" maxLength={120} value={name} onChange={e=>setName(e)} />
    <h3>{selected?"Nueva revisión de "+selected.name:"Nuevo calendario"}</h3>
    <div className={s.requestList}>
     {dates.map((d,i)=><div key={i} className={s.request}>
-     <label>Fecha<input type="date" value={d.date}
-      onChange={e=>setDates(old=>old.map((x,j)=>j===i?{...x,date:e.target.value}:x))}/></label>
-     <label>Festivo<input value={d.name} maxLength={120}
-      onChange={e=>setDates(old=>old.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/></label>
-     <button type="button" disabled={busy}
-      onClick={()=>setDates(old=>old.filter((_,j)=>j!==i))}>Quitar</button>
+     <DatePicker label="Fecha" valueText={d.date} onTextChange={e=>setDates(old=>old.map((x,j)=>j===i?{...x,date:e}:x))} />
+     <TextField label="Festivo" maxLength={120} value={d.name} onChange={e=>setDates(old=>old.map((x,j)=>j===i?{...x,name:e}:x))} />
+     <Button variant="secondary" onClick={()=>setDates(old=>old.filter((_,j)=>j!==i))} disabled={busy}>Quitar</Button>
     </div>)}
    </div>
-   <button type="button" disabled={busy||dates.length>=370} onClick={()=>
-    setDates(old=>[...old,{date:"",name:""}])}>Añadir festivo</button>
-   <label>Motivo de publicación o cambio<textarea rows={2} value={reason}
-    onChange={e=>setReason(e.target.value)}/></label>
-   <button type="button" className={s.primary} disabled={busy||invalid}
-    onClick={()=>void publish()}>Publicar con auditoría</button>
+   <Button variant="secondary" onClick={()=>
+    setDates(old=>[...old,{date:"",name:""}])} disabled={busy||dates.length>=370}>Añadir festivo</Button>
+   <TextArea label="Motivo de publicación o cambio" value={reason} onChange={e=>setReason(e)} rows={2} />
+   <Button onClick={()=>void publish()} disabled={busy||invalid}>Publicar con auditoría</Button>
   </div>
   {notice&&<p className={s.notice} role="status">{notice}</p>}
  </section>;

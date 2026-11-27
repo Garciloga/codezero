@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import s from "../asistencia.module.css";
+import { Button, Checkbox, DatePicker, TextArea } from "../../ui";
 
 type Mode = "accept" | "publish" | "export" | "retrieve";
 type ExportResponse = { csv?: string; filename?: string; pdfBase64?: string; pdfFilename?: string; sha256?: string; rowCount?: number };
@@ -55,9 +56,8 @@ export function ComplianceControls({ organizationId, mode, noticeId, accepted, e
   if (mode === "accept") return (
     <div className={s.form} style={{marginTop:14}}>
       {accepted ? <p className={s.badge}>Aceptación individual registrada para este aviso</p> : <>
-        <label className={s.muted}><input type="checkbox" checked={affirmed} onChange={e => setAffirmed(e.target.checked)}/>
-          {" "}Leí el aviso y acepto expresamente el uso de este mecanismo de registro electrónico de jornada.</label>
-        <button type="button" className={s.btn} onClick={submit} disabled={!affirmed || !noticeId || busy}>{busy ? "Registrando…" : "Registrar mi aceptación"}</button>
+        <Checkbox isSelected={affirmed} onChange={setAffirmed}>Leí el aviso y acepto expresamente el uso de este mecanismo de registro electrónico de jornada.</Checkbox>
+        <Button onClick={submit} disabled={!affirmed || !noticeId || busy}>{busy ? "Registrando…" : "Registrar mi aceptación"}</Button>
       </>}
       {status && <p className={s.muted} role="status">{status}</p>}
     </div>
@@ -66,9 +66,8 @@ export function ComplianceControls({ organizationId, mode, noticeId, accepted, e
     <div className={s.form} style={{marginTop:14}}>
       <h3>Publicar nueva versión del aviso</h3>
       <p className={s.muted}>El texto debe revisarse con el área laboral de la empresa. Una versión nueva no hereda aceptaciones anteriores.</p>
-      <textarea className={s.input} rows={6} maxLength={8000} value={noticeText}
-        onChange={e=>setNoticeText(e.target.value)} placeholder="Escribe el acuerdo sobre el mecanismo, alcance, derechos, revisión de registros y medio de aclaración de jornada…" />
-      <button type="button" className={s.btn} onClick={submit} disabled={busy || noticeText.trim().length < 50}>{busy ? "Publicando…" : "Publicar aviso versionado"}</button>
+      <TextArea label="Texto del aviso" rows={6} maxLength={8000} value={noticeText} onChange={setNoticeText} placeholder="Escribe el acuerdo sobre el mecanismo, alcance, derechos, revisión de registros y medio de aclaración de jornada…" hint="Mínimo 50 caracteres." />
+      <Button onClick={submit} disabled={busy || noticeText.trim().length < 50}>{busy ? "Publicando…" : "Publicar aviso versionado"}</Button>
       {status && <p className={s.muted} role="status">{status}</p>}
     </div>
   );
@@ -76,20 +75,19 @@ export function ComplianceControls({ organizationId, mode, noticeId, accepted, e
   return (
     <div className={s.form} style={{marginTop:12}}>
       {mode === "export" && <div className={s.row}>
-        <label className={s.muted}>Desde <input className={s.input} type="date" value={from} onChange={e=>setFrom(e.target.value)} required /></label>
-        <label className={s.muted}>Hasta <input className={s.input} type="date" value={to} onChange={e=>setTo(e.target.value)} required /></label>
+        <DatePicker label="Desde" className={s.muted} valueText={from} onTextChange={e=>setFrom(e)} mark="required" />
+        <DatePicker label="Hasta" className={s.muted} valueText={to} onTextChange={e=>setTo(e)} mark="required" />
       </div>}
       <div className={s.row}>
-        <button type="button" className={s.btn} onClick={submit}
-          disabled={busy || (mode === "export" && (!from || !to || to < from))}>
+        <Button onClick={submit} disabled={busy || (mode === "export" && (!from || !to || to < from))}>
           {busy ? "Preparando…" : mode === "export" ? "Generar expediente PDF + CSV" : "Recuperar expediente"}
-        </button>
-        {file?.csv && <button type="button" className={s.btnGhost} onClick={() => downloadBlob(file.csv!, file.filename ?? "registros.csv", "text/csv;charset=utf-8")}>Descargar CSV completo</button>}
-        {file?.pdfBase64 && <button type="button" className={s.btnGhost} onClick={() => {
+        </Button>
+        {file?.csv && <Button variant="secondary" onClick={() => downloadBlob(file.csv!, file.filename ?? "registros.csv", "text/csv;charset=utf-8")}>Descargar CSV completo</Button>}
+        {file?.pdfBase64 && <Button variant="secondary" onClick={() => {
           const bin = atob(file.pdfBase64!);
           const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
           downloadBlob(bytes, file.pdfFilename ?? "resumen.pdf", "application/pdf");
-        }}>Descargar PDF resumen</button>}
+        }}>Descargar PDF resumen</Button>}
       </div>
       {status && <p className={s.muted} role="status">{status}</p>}
     </div>
