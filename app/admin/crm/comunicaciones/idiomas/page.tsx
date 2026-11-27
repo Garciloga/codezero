@@ -15,7 +15,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
 import '../communications.css';
-import { Button, TextField } from "../../../../ui";
+import { Button, Select, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Países e idiomas',robots:{index:false,follow:false}};
@@ -103,18 +103,8 @@ export default async function HarkatGeoPage({searchParams}:{searchParams:Promise
     <h2>Clasificar empresas</h2>
     <form method="get" className="grid grid2">
      <TextField label="Buscar empresa o correo" name="q" maxLength={120} placeholder="Empresa o contacto" defaultValue={sp.q??''} />
-     <label>País
-      <select name="country" defaultValue={country}>
-       <option value="">Todos los países</option><option value="unknown">Sin identificar</option>
-       {harkatCountryOptions().map(c=><option key={c.code} value={c.code}>{c.name}</option>)}
-      </select>
-     </label>
-     <label>Idioma
-      <select name="language" defaultValue={lang}>
-       <option value="">Todos los idiomas</option>
-       {HARKAT_MAIL_LANGUAGES.map(x=><option key={x} value={x}>{HARKAT_MAIL_LANGUAGE_NAMES[x]}</option>)}
-      </select>
-     </label>
+     <Select label="País" name="country" defaultValue={country} options={[{ id: "", label: "Todos los países" }, { id: "unknown", label: "Sin identificar" }, ...harkatCountryOptions().map((c) => ({ id: String(c.code), label: String(c.name) }))]} />
+     <Select label="Idioma" name="language" defaultValue={lang} options={[{ id: "", label: "Todos los idiomas" }, ...HARKAT_MAIL_LANGUAGES.map((x) => ({ id: String(x), label: String(HARKAT_MAIL_LANGUAGE_NAMES[x]) }))]} />
      <div><Button type="submit">Filtrar tabla</Button></div>
     </form>
     <p className="crm-muted">Se muestran {items.length} de {visible.length} empresas encontradas · página {activePage} de {pages}. Los datos de Apollo aparecerán cuando esa fuente proporcione explícitamente el país; los cambios manuales siempre tienen prioridad.</p>

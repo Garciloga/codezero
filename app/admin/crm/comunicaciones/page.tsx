@@ -20,7 +20,7 @@ import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../crm-pro.css';
 import './communications.css';
-import { Button, TextField } from "../../../ui";
+import { Button, Select, TextField } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Centro de comunicaciones',robots:{index:false,follow:false}};
@@ -85,23 +85,10 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
   <section className="crm-card">
    <h2>1. Elegir destinatarios</h2>
    <form method="get" className="grid grid2">
-    <label>Público
-     <select name="audience" defaultValue={audience}>{HARKAT_AUDIENCES.map(x=><option key={x} value={x}>{HARKAT_AUDIENCE_LABELS[x]}</option>)}</select>
-    </label>
-    <label>Tipo de comunicación
-     <select name="category" defaultValue={category}>{HARKAT_CATEGORIES.map(x=><option key={x} value={x}>{HARKAT_CATEGORY_LABELS[x]}</option>)}</select>
-    </label>
-    <label>Idioma del correo
-     <select name="language" defaultValue={language}>
-      {HARKAT_MAIL_LANGUAGES.map(x=><option key={x} value={x}>{HARKAT_MAIL_LANGUAGE_NAMES[x]}</option>)}
-     </select>
-    </label>
-    <label>País del destinatario
-     <select name="country" defaultValue={country??''}>
-      <option value="">Todos los países con idioma identificado</option>
-      {harkatCountryOptions().map(x=><option key={x.code} value={x.code}>{x.name}</option>)}
-     </select>
-    </label>
+    <Select label="Público" name="audience" defaultValue={audience} options={[...HARKAT_AUDIENCES.map((x) => ({ id: String(x), label: String(HARKAT_AUDIENCE_LABELS[x]) }))]} />
+    <Select label="Tipo de comunicación" name="category" defaultValue={category} options={[...HARKAT_CATEGORIES.map((x) => ({ id: String(x), label: String(HARKAT_CATEGORY_LABELS[x]) }))]} />
+    <Select label="Idioma del correo" name="language" defaultValue={language} options={[...HARKAT_MAIL_LANGUAGES.map((x) => ({ id: String(x), label: String(HARKAT_MAIL_LANGUAGE_NAMES[x]) }))]} />
+    <Select label="País del destinatario" name="country" defaultValue={country??''} options={[{ id: "", label: "Todos los países con idioma identificado" }, ...harkatCountryOptions().map((x) => ({ id: String(x.code), label: String(x.name) }))]} />
         <Button type="submit">Calcular audiencia</Button>
    </form>
    {!valid&&<p role="alert">Los avisos de servicio y urgentes solamente se pueden dirigir a clientes activos. Para recuperar perdidos o churn, elige una comunicación comercial o de novedades.</p>}

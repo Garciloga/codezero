@@ -4,7 +4,7 @@ import styles from './season-player.module.css';
 import ExplorationPanel from './exploration-panel';
 import CausalGraphView from './causal-graph-view';
 import TeamShareControls from './team-share-controls';
-import { TextArea } from "../../ui";
+import { Select, TextArea } from "../../ui";
 
 type Choice={id:string;label:string};
 type View={attemptId:string;revision:number;role:string;finishedChapters:{key:string;title:string}[];finishedArc:boolean;upcomingMonths:number[];
@@ -53,8 +53,8 @@ export default function SeasonPlayer(){
  if(!view)return <section className={styles.card} aria-labelledby="season-start">
   <h2 id="season-start" className={styles.title}>Comienza la temporada</h2>
   <p className={styles.meta}>El puesto elegido define la perspectiva de la historia; no cambia tus permisos ni tu puesto real.</p>
-  <label className={styles.field}>Perspectiva<select value={role} onChange={e=>setRole(e.target.value)}>{ROLES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-  <label className={styles.field}>Experiencia<select value={band} onChange={e=>setBand(e.target.value)}>{BANDS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+  <Select label="Perspectiva" className={styles.field} value={role} onChange={e=>setRole(e)} options={[...ROLES.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
+  <Select label="Experiencia" className={styles.field} value={band} onChange={e=>setBand(e)} options={[...BANDS.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
   <label className={styles.meta} style={{display:'flex',gap:'.5rem',marginTop:'.9rem'}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Autorizo comparar este intento con otros intentos míos.</label>
   <button className={styles.primary} disabled={busy} onClick={start}>Iniciar</button>
   {error&&<p role="alert" className={styles.error}>{error}</p>}

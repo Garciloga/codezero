@@ -5,7 +5,7 @@ import {EMAIL_NOTICE_TYPES} from '../../../../lib/notification-email-policy.mjs'
 import {NOTICE_TYPES} from '../../../../lib/notification-types';
 import {diagnoseNotificationEmailJob,summarizeNotificationEmailHealth} from '../../../../lib/notification-email-health.mjs';
 import '../../../design-system/app-components.css';
-import { Button, TextArea, TextField } from "../../../ui";
+import { Button, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 type PageProps={params:Promise<{organizationId:string}>,searchParams:Promise<{result?:string}>};
 export default async function NotificationOrganizationPage({params,searchParams}:PageProps){
@@ -66,8 +66,8 @@ export default async function NotificationOrganizationPage({params,searchParams}
    <form className="card" method="post" action={`/api/notifications/organization/${organizationId}/templates`}>
     <h2>Personalizar plantilla</h2>
     <input type="hidden" name="action" value="save"/>
-    <label>Evento <select name="category" required>{EMAIL_NOTICE_TYPES.map(key=><option key={key} value={key}>{NOTICE_TYPES[key as keyof typeof NOTICE_TYPES]}</option>)}</select></label>
-    <label>Idioma <select name="locale" defaultValue="es">{['es','en','pt','fr'].map(lang=><option key={lang} value={lang}>{lang.toUpperCase()}</option>)}</select></label>
+    <Select label="Evento" name="category" mark="required" options={[...EMAIL_NOTICE_TYPES.map((key) => ({ id: String(key), label: String(NOTICE_TYPES[key as keyof typeof NOTICE_TYPES]) }))]} />
+    <Select label="Idioma" name="locale" defaultValue="es" options={[...['es','en','pt','fr'].map((lang) => ({ id: String(lang), label: String(lang.toUpperCase()) }))]} />
     <TextField label="Asunto" name="subject" maxLength={120} minLength={4} placeholder="Actualización del equipo" isRequired />
     <TextArea label="Mensaje" name="body" maxLength={600} minLength={8} placeholder="Hay novedades disponibles en tu espacio de trabajo." isRequired rows={4} />
     <Button type="submit">Guardar plantilla</Button>

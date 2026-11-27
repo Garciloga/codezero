@@ -7,7 +7,7 @@ import {trainingPlanContext} from '../../../../../lib/training-plans-server';
 import {companyCourseTeamOptions} from '../../../../../lib/company-course-teams-server';
 import {validateCompanyContent,MAX_COMPANY_LESSONS} from '../../../../../lib/company-course-content';
 import LocalizedContent from '../../../../components/localization/server';
-import { Button, DatePicker, TextArea, TextField } from "../../../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Curso de equipo | Garciloga',robots:{index:false,follow:false}};
 const MANAGERS=['owner','admin','manager','supervisor'];
@@ -124,7 +124,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    <form method="post" action="/api/teams/company-courses">
     <input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
     <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
-    <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teamOptions.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+    <Select label="Equipo completo (opcional)" name="team_id" defaultValue="" options={[{ id: "", label: "Sin equipo" }, ...teamOptions.map((t) => ({ id: String(t.id), label: String(t.name) }))]} />
     <fieldset><legend>Colaboradores (opcional si eliges un equipo)</legend>
      {people.length?people.map(p=><label key={p.user_id} style={{display:'block',marginBlock:8}}><input type="checkbox" name="target" value={p.user_id}/> {p.name}</label>):<p className="gds-empty-inline">No hay colaboradores gestionables.</p>}
     </fieldset>

@@ -8,7 +8,7 @@ import {Shell,Card,Kpi,Hidden,MemberSelect,Pill,base,s,fmtDate} from '../../ui';
 import {Comments,Audit} from '../../blocks';
 import {TaskList,type TaskRow} from '../task-list';
 import {createTask,cancelWorkflow} from '../../actions';
-import { Button, Checkbox, TextField } from "../../../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextField } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function WorkflowPage({params,searchParams}:Props){
@@ -36,11 +36,11 @@ export default async function WorkflowPage({params,searchParams}:Props){
     <Card title="Agregar tarea o subtarea" id="add">
      <form className={s.form} action={createTask}><Hidden org={org} back={back} extra={{workflow_id:id}}/>
       <TextField label="Título" name="title" maxLength={200} minLength={2} isRequired />
-      <label>Subtarea de<select name="parent_id" defaultValue=""><option value="">— (tarea principal)</option>{tasks.filter(x=>!x.parent_id).map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+      <Select label="Subtarea de" name="parent_id" defaultValue="" options={[{ id: "", label: "— (tarea principal)" }, ...tasks.filter(x=>!x.parent_id).map((x) => ({ id: String(x.id), label: String(x.title) }))]} />
       <MemberSelect name="assignee_id" members={members} label={t('common.owner')} t={t}/>
-      <label>Prioridad<select name="priority" defaultValue="normal">{['low','normal','high','critical'].map(p=><option key={p} value={p}>{t('priority.'+p)}</option>)}</select></label>
-      <label>{t('common.due')}<input type="date" name="due_at"/></label>
-      <label>Dependencias<select name="depends_on" multiple size={Math.min(6,Math.max(2,tasks.length))}>{tasks.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+      <Select label="Prioridad" name="priority" defaultValue="normal" options={[...['low','normal','high','critical'].map((p) => ({ id: String(p), label: String(t('priority.'+p)) }))]} />
+      <DatePicker label={t('common.due')} name="due_at" />
+      <Select label="Dependencias" name="depends_on" options={[...tasks.map((x) => ({ id: String(x.id), label: String(x.title) }))]} />
       <Checkbox className={s.inline} name="requires_approval">Requiere aprobación</Checkbox>
       <Button type="submit">{t('common.create')}</Button></form>
     </Card>

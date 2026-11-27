@@ -7,7 +7,7 @@ import {organizationView} from '../../../../lib/organization-server';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {STATUS_LABELS,awardStatus,currentAwards,daysLeft,summarize,type Award} from '../../../../lib/internal-credentials';
-import { Button, TextArea, TextField } from "../../../ui";
+import { Button, Select, TextArea, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const MANAGERS=['owner','admin','manager','supervisor'];
 const ERRORS:Record<string,string>={INVALID_CREDENTIAL:'Revisa la credencial: nombre (3+), descripción (10+), vigencia de 1 a 60 meses y hasta 10 actividades.',DUPLICATE_NAME:'Ya existe una credencial con ese nombre.',
@@ -52,8 +52,8 @@ export default async function Credentials({params,searchParams}:{params:Promise<
       <TextField label="Motivo" name="reason" maxLength={500} minLength={10} isRequired /><Button variant="secondary" type="submit">Confirmar revocación</Button></form></details>:'—'}</td></tr>;})}
    </tbody></table></div>:<p>Nadie de tu equipo tiene credenciales todavía.</p>}</section>
   {(defs.data??[]).some(d=>d.active)&&<form className="card" method="post" action="/api/teams/credentials"><h2>Otorgar o renovar</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="award"/>
-   <label>Credencial<select name="credential_id" required>{(defs.data??[]).filter(d=>d.active).map(d=><option key={d.id} value={d.id}>{d.name} · {d.validity_months} meses</option>)}</select></label>
-   <label>Persona<select name="user_id" required>{people.map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
+   <Select label="Credencial" name="credential_id" mark="required" options={[...(defs.data??[]).filter(d=>d.active).map((d) => ({ id: String(d.id), label: String(`${d.name} · ${d.validity_months} meses`) }))]} />
+   <Select label="Persona" name="user_id" mark="required" options={[...people.map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
    <TextArea label="Evidencia que respalda el otorgamiento" name="evidence_note" maxLength={2000} minLength={10} isRequired rows={3} />
    <p className="muted">Si la persona ya tiene esta credencial vigente, se renueva desde hoy y el historial se conserva.</p><Button type="submit">Otorgar</Button></form>}
   {owner&&<form className="card" method="post" action="/api/teams/credentials"><h2>Nueva credencial</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="define"/>

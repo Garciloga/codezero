@@ -4,7 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {compareSnapshot} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,Empty,base,s,fmtDate} from '../ui';
 import {takePulseSnapshot,savePulseSettings,reassignTask} from '../actions';
-import { Button, TextField } from "../../../../ui";
+import { Button, Select, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const ALERT:Record<string,string>={overload:'Carga por encima del umbral configurado',absent_with_work:'Ausencia registrada con tareas abiertas',blocked:'Tareas bloqueadas'};
@@ -39,7 +39,7 @@ export default async function PulsePage({params,searchParams}:Props){
      {pulse.recommendations.length?<ul className={s.list}>{pulse.recommendations.map((r,i)=>{const open=tasks.filter(x=>x.assignee_id===r.from&&!['done','cancelled'].includes(x.status));return <li key={i} className={s.row}>
       <div>Apoyar a <strong>{nameOf(members,r.from)}</strong> ({r.reason==='absence'?'ausencia':'sobrecarga'}) con <strong>{nameOf(members,r.to)}</strong></div>
       {open.length>0&&<form action={reassignTask} className={s.inline}><Hidden org={org} back={back} extra={{assignee_id:r.to,reason:'Redistribución autorizada desde Team Pulse'}}/>
-       <select className={s.input} name="id" aria-label="Tarea a redistribuir" style={{width:'auto'}}>{open.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select>
+       <Select label="Tarea a redistribuir" labelHidden name="id" options={[...open.map((x) => ({ id: String(x.id), label: String(x.title) }))]} />
        <Button type="submit">Redistribuir</Button></form>}</li>;})}</ul>:<Empty t={t} text="Sin recomendaciones."/>}
     </Card>
    </div>

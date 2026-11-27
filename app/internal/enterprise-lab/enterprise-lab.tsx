@@ -18,7 +18,7 @@ export default function EnterpriseLab() {
     <p className="muted">Datos ficticios. Este selector simula permisos para revisión; no cambia tu rol real ni conecta empleados. Activación de invitaciones, datos y RLS pendiente de autorización.</p>
     <section className="card"><h2>Jerarquía propuesta</h2><ul><li>Dirección<ul><li>Manager de Customer Success<ul><li>Supervisión de onboarding<ul><li>Colaborador de onboarding</li></ul></li></ul></li><li>Colaborador de otra área</li></ul></li></ul></section>
     <section className="card" style={{marginTop:16}}><h2>Vista por responsabilidad</h2>
-      <label htmlFor="demo-viewer">Simular vista de </label><select id="demo-viewer" value={viewer} onChange={event=>setViewer(event.target.value)}>{roster.map(member=><option key={member.userId} value={member.userId} translate="no">{member.name}</option>)}</select>
+      <label>Simular vista de <select id="demo-viewer" value={viewer} onChange={event=>setViewer(event.target.value)}>{roster.map(member=><option key={member.userId} value={member.userId} translate="no">{member.name}</option>)}</select></label>
       <p>Managers: descendientes. Supervisores: reportes directos. Colaboradores: su propio avance.</p>
       {visible.map(member=>{
         const progress = assignedProgress(["handoff","adoption"],member.completed)!;

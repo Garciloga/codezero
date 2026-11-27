@@ -5,6 +5,7 @@ import {localeContext} from '../../lib/localization/server';
 import OneOnOneDraft from './draft';
 import {growthAdvancedEnabled} from '../../lib/growth-suite/advanced-feature';
 import styles from '../suite-desarrollo/suite.module.css';
+import { TextArea } from "../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'One-on-One · Garciloga',robots:{index:false,follow:false}};
 const copy={
@@ -25,7 +26,7 @@ export default async function OneOnOnePage(){
      <input type="hidden" name="organization_id" value={org}/>
      <input type="hidden" name="action" value="start"/><input type="hidden" name="kind" value="180"/>
      <input type="hidden" name="days" value="14"/>
-     <label>{t.focus}<textarea required minLength={10} maxLength={500} name="focus" rows={3}/></label>
+     <TextArea label={t.focus} name="focus" maxLength={500} minLength={10} isRequired rows={3} />
      <button type="submit" className={styles.primary}>{t.send}</button>
     </form>
    </section>}
