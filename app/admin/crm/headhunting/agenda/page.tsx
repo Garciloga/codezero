@@ -9,6 +9,8 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import '../operador/operador.css';
+import {buttonClass} from '../../../../ui';
+import styles from '../operations.module.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Agenda y SLA de headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
 const format=(value:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(value))+' CDMX';
@@ -40,19 +42,19 @@ export default async function HarkatAgenda(){
  const overdue=due.filter(x=>Date.parse(x.due_at??'')<now.getTime());
  const upcoming=due.filter(x=>Date.parse(x.due_at??'')>=now.getTime()).slice(0,50);
  const truncated=list.length===500||dates.length===500||pending.length===800||briefs.data?.length===800;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15">
-  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · OPERACIÓN PRIVADA</p><h1>Agenda y alertas de búsqueda</h1>
+ return <main className={`wrap crm-x crm-owner-ui harkat-headhunter hh15 ${styles.page}`}>
+  <header className={`hh-hero ${styles.hero}`}><div className="gx-heading"><p className="gx-eyebrow">HARKAT · OPERACIÓN PRIVADA</p><h1>Agenda y alertas de búsqueda</h1>
    <p>Entrevistas, disponibilidad levantada, compromisos y semáforos SLA calculados desde expedientes reales. No se envían correos automáticos ni se confirma disponibilidad por una fuente externa.</p></div>
-   <nav><Link href="/admin/crm/headhunting">Cartera Harkat</Link><Link href="/admin/crm/headhunting/radar">Radar de posiciones</Link></nav>
+   <nav className={styles.nav} aria-label="Secciones relacionadas"><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting">Cartera Harkat</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting/radar">Radar de posiciones</Link></nav>
   </header>
-  <div className="hh15-stats">
+  <div className={`hh15-stats ${styles.metrics}`}>
    <article><strong>{schedule.length}</strong><span>Sesiones en la agenda</span></article>
    <article><strong>{schedule.filter(x=>x.conflict).length}</strong><span>Posibles cruces de horarios</span></article>
    <article><strong>{overdue.length}</strong><span>Recordatorios vencidos</span></article>
    <article><strong>{urgent.length}</strong><span>Encargos con seguimiento SLA</span></article>
   </div>
   {truncated&&<p role="alert" className="hh15-note">Algunos orígenes superaron el límite de lectura: el tablero es parcial, abre cada expediente para confirmar compromisos.</p>}
-  <section className="crm-card hh15-panel"><h2>Calendario de entrevistas y ejercicios</h2>
+  <section className={`crm-card hh15-panel ${styles.panel}`}><h2>Calendario de entrevistas y ejercicios</h2>
    <p>Horario mostrado en Ciudad de México. La disponibilidad levantada en el briefing es orientativa: confírmala con cliente y candidato antes de enviar la convocatoria.</p>
    {!schedule.length?<p>Sin sesiones pendientes programadas.</p>:
     <div className="hh15-cards">{schedule.slice(0,80).map(s=>{
@@ -67,7 +69,7 @@ export default async function HarkatAgenda(){
      </article>;
     })}</div>}
   </section>
-  <section className="crm-card hh15-panel"><h2>SLA · Expedientes que requieren intervención</h2>
+  <section className={`crm-card hh15-panel ${styles.panel}`}><h2>SLA · Expedientes que requieren intervención</h2>
    {!urgent.length?<p>Sin alertas SLA en los casos consultados.</p>:<div className="hh15-cards">
     {urgent.slice(0,60).map(x=><article className="hh15-subcard" key={x.id}>
      <h3>{x.position_title}</h3><p><strong>{x.sla.level==='red'?'Prioridad alta':'Seguimiento'}</strong> · {x.sla.reason}</p>
@@ -75,18 +77,18 @@ export default async function HarkatAgenda(){
      <Link href={'/admin/crm/headhunting/operador?case='+encodeURIComponent(x.id)}>Abrir expediente y briefing</Link>
     </article>)}</div>}
   </section>
-  <section className="crm-card hh15-panel"><h2>Recordatorios y acciones</h2>
+  <section className={`crm-card hh15-panel ${styles.panel}`}><h2>Recordatorios y acciones</h2>
    <p>Las fechas registradas funcionan como alertas dentro de Harkat cuando abres este tablero. No hay notificaciones programadas por correo, WhatsApp ni calendario externo.</p>
    <h3>Vencidos ({overdue.length})</h3>
    {!overdue.length?<p>No hay acciones vencidas.</p>:
     <ul>{overdue.slice(0,60).map(x=><li key={x.id}>
      <strong>{x.next_step||x.summary||'Compromiso de seguimiento'}</strong> · {x.due_at?format(x.due_at):''}
      {' · '}<Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(x.request_id)}>Gestionar</Link>
-     <form action="/api/admin/crm/talent/operations" method="post" style={{display:'inline-block',marginLeft:8}}>
+     <form className={styles.inlineForm} action="/api/admin/crm/talent/operations" method="post">
       <input type="hidden" name="action" value="activity_complete"/>
       <input type="hidden" name="requestId" value={x.request_id}/>
       <input type="hidden" name="activityId" value={x.id}/>
-      <button className="btn secondary" type="submit">Marcar atendido</button>
+      <button className={buttonClass({variant:'secondary'})} type="submit">Marcar atendido</button>
      </form>
     </li>)}</ul>}
    <h3>Próximos ({upcoming.length} visibles)</h3>
@@ -94,11 +96,11 @@ export default async function HarkatAgenda(){
     <ul>{upcoming.map(x=><li key={x.id}>
      <strong>{x.next_step||x.summary||'Próxima acción'}</strong> · {x.due_at?format(x.due_at):''}
      {' · '}<Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(x.request_id)}>Gestionar</Link>
-     <form action="/api/admin/crm/talent/operations" method="post" style={{display:'inline-block',marginLeft:8}}>
+     <form className={styles.inlineForm} action="/api/admin/crm/talent/operations" method="post">
       <input type="hidden" name="action" value="activity_complete"/>
       <input type="hidden" name="requestId" value={x.request_id}/>
       <input type="hidden" name="activityId" value={x.id}/>
-      <button className="btn secondary" type="submit">Marcar atendido</button>
+      <button className={buttonClass({variant:'secondary'})} type="submit">Marcar atendido</button>
      </form>
     </li>)}</ul>}
   </section>
