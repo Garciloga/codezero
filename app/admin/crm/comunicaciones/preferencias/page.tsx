@@ -7,6 +7,8 @@ import {supportSession} from '../../../../../lib/support-session';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
+import {buttonClass} from '../../../../ui';
+import styles from '../crm-settings.module.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Consentimiento de correo',robots:{index:false,follow:false}};
@@ -30,22 +32,22 @@ export default async function HarkatConsentPage({searchParams}:Props){
    .select('id,email,action,evidence,created_at')
    .order('created_at',{ascending:false}).limit(30)
  ]);
- return <main className="wrap crm-x crm-owner-ui">
-  <header className="crm-head">
+ return <main className={`wrap crm-x crm-owner-ui ${styles.page}`}>
+  <header className={`crm-head ${styles.header}`}>
    <div className="gx-heading">
     <p className="gx-eyebrow">Harkat · Centro de Comunicaciones</p>
     <h1>Consentimientos y exclusiones</h1>
     <p className="crm-sub">Solo el propietario puede registrar evidencia individual. Importar un prospecto, convertirlo en cliente o guardar su correo no constituye autorización comercial.</p>
    </div>
-   <nav className="crm-links"><Link href="/admin/crm/comunicaciones">Volver al centro</Link></nav>
+   <nav className={styles.actions}><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/comunicaciones">Volver al centro</Link></nav>
   </header>
   {result==='saved'&&<p role="status" className="crm-card">Preferencia guardada con registro de auditoría. No se envió ningún correo.</p>}
   {result==='evidence_required'&&<p role="alert" className="crm-card">Para registrar consentimiento se requiere evidencia verificable y confirmar expresamente que el contacto aceptó recibir comunicaciones.</p>}
   {result==='not_saved'&&<p role="alert" className="crm-card">No se guardó. Verifica que el contacto exista en Harkat y que no tenga una baja, rebote, bloqueo o queja previa. No se reactivan destinatarios suprimidos automáticamente.</p>}
   {result==='invalid'&&<p role="alert" className="crm-card">Revisa el correo y la acción solicitada.</p>}
-  <section className="crm-card">
+  <section className={`crm-card ${styles.panel}`}>
    <h2>Actualizar preferencia individual</h2>
-   <form method="post" action="/api/admin/crm/comunicaciones/preferencias" className="grid">
+   <form method="post" action="/api/admin/crm/comunicaciones/preferencias" className={styles.form}>
     <label>Correo de contacto existente en Harkat
      <input name="email" type="email" maxLength={254} required placeholder="contacto@empresa.com" autoComplete="off"/>
     </label>
@@ -60,20 +62,20 @@ export default async function HarkatConsentPage({searchParams}:Props){
      <textarea name="evidence" maxLength={250} rows={3}
       placeholder="Ejemplo: formulario de contacto completado voluntariamente el 09/11/2026, referencia interna verificable."/>
     </label>
-    <label style={{display:'flex',gap:8,alignItems:'flex-start'}}>
+    <label className={styles.checkOption}>
      <input type="checkbox" name="attested" value="yes"/>
      Confirmo que existe autorización expresa y verificable de este contacto. No marcar para importaciones de Apollo, listas compradas o correos obtenidos sin consentimiento.
     </label>
-    <div><button type="submit" className="btn">Guardar preferencia, sin enviar</button></div>
+    <div><button type="submit" className={buttonClass({})}>Guardar preferencia, sin enviar</button></div>
    </form>
    <p className="crm-muted">No se admite desbloquear rebotes, quejas o bajas anteriores desde este formulario. Esos casos necesitan un proceso separado de revisión y reconsentimiento.</p>
   </section>
-  <section className="crm-card">
+  <section className={`crm-card ${styles.panel}`}>
    <h2>Últimas preferencias</h2>
    {prefs.error?<p role="alert">No se pudieron consultar las preferencias. Revisa la migración y permisos.</p>:
     !prefs.data?.length?<p className="crm-muted">Todavía no hay autorizaciones comerciales documentadas. No se considerará elegible automáticamente a ningún prospecto.</p>:
-    <div style={{overflowX:'auto'}}><table><thead><tr>
-     <th>Contacto</th><th>Estado de marketing</th><th>Fuente verificada</th><th>Actualización</th>
+    <div className={styles.tableScroll} role="region" aria-label="Últimas preferencias comerciales" tabIndex={0}><table><thead><tr>
+     <th scope="col">Contacto</th><th scope="col">Estado de marketing</th><th scope="col">Fuente verificada</th><th scope="col">Actualización</th>
     </tr></thead><tbody>{prefs.data.map(p=><tr key={p.email}>
      <td>{p.email}</td>
      <td><strong>{p.blocked_at?'Bloqueado':p.marketing_opt_out_at?'Baja solicitada':p.marketing_opt_in_at&&p.marketing_consent_source?'Consentimiento documentado':'Sin autorización confirmada'}</strong></td>
@@ -82,11 +84,11 @@ export default async function HarkatConsentPage({searchParams}:Props){
     </tr>)}</tbody></table></div>}
    {(prefs.data?.length??0)===40&&<p className="crm-muted">Se muestran las últimas 40 preferencias. No se presume cobertura completa de la cartera.</p>}
   </section>
-  <section className="crm-card">
+  <section className={`crm-card ${styles.panel}`}>
    <h2>Registro de cambios</h2>
    {audit.error?<p role="alert">No se pudo consultar el historial de consentimientos.</p>:
     !audit.data?.length?<p className="crm-muted">Aún no hay cambios manuales registrados.</p>:
-    <div style={{overflowX:'auto'}}><table><thead><tr><th>Fecha</th><th>Contacto</th><th>Acción</th><th>Evidencia</th></tr></thead><tbody>
+    <div className={styles.tableScroll} role="region" aria-label="Registro de cambios de consentimiento" tabIndex={0}><table><thead><tr><th scope="col">Fecha</th><th scope="col">Contacto</th><th scope="col">Acción</th><th scope="col">Evidencia</th></tr></thead><tbody>
      {audit.data.map(x=><tr key={x.id}>
       <td>{fmt(x.created_at)}</td><td>{x.email}</td>
       <td>{x.action==='consent_recorded'?'Consentimiento':x.action==='marketing_opt_out'?'Baja comercial':'Bloqueo general'}</td>
