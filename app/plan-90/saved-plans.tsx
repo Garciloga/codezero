@@ -6,7 +6,7 @@ import type {SuiteLocale} from '../../lib/growth-suite/catalog';
 import styles from '../suite-desarrollo/suite.module.css';
 import {growthAdvancedEnabled} from '../../lib/growth-suite/advanced-feature';
 import {currentGrowthWeek,growthPlanAcceptedAt} from '../../lib/growth-suite/weekly-checkins';
-import { Select, TextArea } from "../ui";
+import { Button, Select, TextArea } from "../ui";
 type Checkin={id:string;plan_id:string;week_number:number;reflection:string;blocker:string;next_action:string;shared_with_manager:boolean};
 const copy={
  es:{title:'Mis planes propuestos y aceptados',description:'Tu líder puede proponerte objetivos con evidencia. Tú decides aceptarlos o pedir ajustes; esta decisión queda registrada en el historial del plan.',proposed:'Propuesto',accepted:'Aceptado',commented:'Con comentarios',goals:'Objetivos acordables',level:'Nivel de partida documentado',target:'Objetivo',date:'Fecha límite',accept:'Aceptar plan',comment:'Pedir ajustes',note:'Tu comentario (obligatorio para pedir ajustes)',unavailable:'No se pudieron consultar tus planes. No se mostrarán ceros inventados.',none:'Todavía no tienes planes propuestos.',done:'Tu respuesta fue registrada.',error:'No se pudo guardar la respuesta; revisa el estado y permisos del plan.',manage:'Ir al espacio de mi empresa'},
@@ -61,13 +61,13 @@ export default async function SavedGrowthPlans({userId,org,locale,done,error}:{u
      <form action="/api/growth-revisions" method="post">
       <input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="amendment_id" value={rev.id}/>
-      <button className={styles.primary} name="action" value="accept">{amendmentsCopy.accept}</button>
+      <Button type="submit" name="action" value="accept">{amendmentsCopy.accept}</Button>
      </form>
      <form action="/api/growth-revisions" method="post">
       <input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="amendment_id" value={rev.id}/>
       <TextArea label={amendmentsCopy.input} name="comment" maxLength={2000} minLength={1} isRequired rows={2} />
-      <button className={styles.primary} name="action" value="comment">{amendmentsCopy.comment}</button>
+      <Button type="submit" name="action" value="comment">{amendmentsCopy.comment}</Button>
      </form>
     </article>)}
    </section>}
@@ -88,20 +88,20 @@ export default async function SavedGrowthPlans({userId,org,locale,done,error}:{u
       <TextArea label={weekCopy.blocker} name="blocker" maxLength={500} rows={2} />
       <TextArea label={weekCopy.next} name="next_action" maxLength={600} minLength={10} isRequired rows={2} />
       <label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" name="share" value="yes"/>{weekCopy.share}</label>
-      <button className={styles.primary}>{weekCopy.save}</button>
+      <Button type="submit">{weekCopy.save}</Button>
       <p className={styles.muted}>{weekCopy.notice}</p>
      </form>}</>}
    </section>}
    {plan.state!=='accepted'&&<div style={{display:'grid',gap:12}}>
     <form action="/api/growth-plan" method="post">
      <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={plan.id}/>
-     <input type="hidden" name="revision" value={plan.revision}/><button className={styles.primary} name="action" value="accept">{t.accept}</button>
+     <input type="hidden" name="revision" value={plan.revision}/><Button type="submit" name="action" value="accept">{t.accept}</Button>
     </form>
     <form action="/api/growth-plan" method="post">
      <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={plan.id}/>
      <input type="hidden" name="revision" value={plan.revision}/>
      <TextArea label={t.note} name="comment" maxLength={2000} minLength={1} isRequired rows={2} />
-     <button className={styles.primary} name="action" value="comment">{t.comment}</button>
+     <Button type="submit" name="action" value="comment">{t.comment}</Button>
     </form>
    </div>}
   </li>)}</ul>:<p className={styles.muted}>{t.none}</p>}

@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
 import styles from '../../../talent/on-demand/portal/portal.module.css';
-import { DatePicker, Select, TextArea, TextField } from "../../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../ui";
 type Criterion={name:string;weight:number};
 type Case={id:string;account_id:string;scorecard:Criterion[];position_title:string;service:string;openings:number;status:string;confidentiality:string;submitted_at:string;target_at:string|null;brief:Record<string,string>};
 type Account={id:string;company_name:string;legal_name:string;contact_name:string;contact_email:string;contact_phone:string};
@@ -134,7 +134,7 @@ export default function AdminTalentOnDemand(){
      <details className={styles.details}><summary>Ver briefing completo</summary>
       {Object.entries(item.brief).filter(([,v])=>Boolean(v)).map(([k,v])=><p key={k}><strong>{k}:</strong> {v}</p>)}
      </details>
-     {stages[item.status]&&<div className={styles.actions}>{stages[item.status].map(t=><button className={styles.secondary} disabled={busy} key={t.value} onClick={()=>{void post({action:'stage',requestId:item.id,status:t.value},'Estado actualizado.');}}>{t.label}</button>)}</div>}
+     {stages[item.status]&&<div className={styles.actions}>{stages[item.status].map(t=><Button variant="secondary" disabled={busy} key={t.value} onClick={()=>{void post({action:'stage',requestId:item.id,status:t.value},'Estado actualizado.');}}>{t.label}</Button>)}</div>}
      {['submitted','reviewing','quoted'].includes(item.status)&&<details className={styles.details} open={item.status==='reviewing'}>
       <summary>{currentQuote?'Revisar cotización emitida':'Emitir propuesta comercial'}</summary>
       <form className={styles.fields} onSubmit={e=>quote(e,item)}>
@@ -145,20 +145,20 @@ export default function AdminTalentOnDemand(){
        <TextField label="Perfiles máximos" name="maxProfiles" defaultValue={String(item.service==='headhunting_success'?5:0)} isRequired inputMode="numeric" />
        <TextField label="Garantía de reposición (días)" name="guaranteeDays" defaultValue={String(item.service==='headhunting_success'?60:0)} isRequired inputMode="numeric" />
        <TextArea label="Condiciones especiales" className={styles.full} name="specialTerms" maxLength={3500} placeholder="Requisitos de entrega, exclusividad, cancelaciones, supuestos de honorarios, confidencialidad y condiciones comerciales" />
-       <div><button className={styles.primary} disabled={busy}>Enviar condiciones al cliente</button></div>
+       <div><Button type="submit" disabled={busy}>Enviar condiciones al cliente</Button></div>
       </form></details>}
      {['accepted','sourcing'].includes(item.status)&&candidates.length===0&&<details className={styles.details} open={item.scorecard.length===0}>
       <summary>Configurar matriz de evaluación ponderada</summary>
       <p className={styles.muted}>Define de 2 a 10 competencias objetivas, con pesos enteros que sumen exactamente 100. No utilices atributos personales protegidos. La misma matriz se aplica a todos los candidatos.</p>
       <form onSubmit={e=>saveScorecard(e,item)}>
-       <TextArea label="Una competencia por línea, separada del peso con |." className={styles.fullLabel} name="rubric" defaultValue={item.scorecard.length?item.scorecard.map(c=>c.name+' | '+c.weight).join('\n'):'Experiencia relevante | 40\nCompetencias técnicas | 35\nResolución de casos | 25'} isRequired rows={5} /><div className={styles.actions}><button className={styles.secondary} disabled={busy}>Guardar matriz</button></div>
+       <TextArea label="Una competencia por línea, separada del peso con |." className={styles.fullLabel} name="rubric" defaultValue={item.scorecard.length?item.scorecard.map(c=>c.name+' | '+c.weight).join('\n'):'Experiencia relevante | 40\nCompetencias técnicas | 35\nResolución de casos | 25'} isRequired rows={5} /><div className={styles.actions}><Button variant="secondary" type="submit" disabled={busy}>Guardar matriz</Button></div>
       </form>
      </details>}
      {['accepted','sourcing','shortlist','interviews'].includes(item.status)&&<details className={styles.details}>
       <summary>Invitar talento de la red privada y verificar consentimiento</summary>
       <p className={styles.muted}>Solo se listan personas con consentimiento vigente para contacto y pertenencia a Talent Network. Se requiere autorización individual para revelar su perfil a esta empresa.</p>
       {network.candidates.length>0?<form className={styles.fields} onSubmit={e=>void invite(e,item)}>
-       <Select label="Persona candidata" className={styles.fullLabel} name="candidateId" mark="required" options={[...network.candidates.map((person) => ({ id: String(person.id), label: String(`${person.name} · ${person.skills.slice(0,3).join(', ')}`) }))]} /><button className={styles.secondary} disabled={busy}>Generar invitación privada</button>
+       <Select label="Persona candidata" className={styles.fullLabel} name="candidateId" mark="required" options={[...network.candidates.map((person) => ({ id: String(person.id), label: String(`${person.name} · ${person.skills.slice(0,3).join(', ')}`) }))]} /><Button variant="secondary" type="submit" disabled={busy}>Generar invitación privada</Button>
       </form>:<p>No hay candidatos elegibles en Talent Network. Agrega o valida candidatos desde el panel privado de sourcing.</p>}
       {privateInvites.length>0&&<p>{privateInvites.length} invitación(es) · {acceptedInvites.length} autorización(es) vigente(s) para este expediente.</p>}
      </details>}
@@ -183,7 +183,7 @@ export default function AdminTalentOnDemand(){
          </select>
         </label>
         {!acceptedInvites.length&&<p className={styles.muted}>Ningún candidato ha aceptado aún la invitación de esta empresa. No se puede publicar un perfil sin autorización.</p>}
-        <div><button className={styles.primary} disabled={busy||item.scorecard.length===0||!acceptedInvites.length}>Compartir perfil evaluado</button></div>
+        <div><Button type="submit" disabled={busy||item.scorecard.length===0||!acceptedInvites.length}>Compartir perfil evaluado</Button></div>
        </form></details>
       {candidates.length>0&&<details className={styles.details}>
        <summary>Coordinar entrevista con Google Meet, Microsoft Teams o Zoom</summary>
@@ -194,7 +194,7 @@ export default function AdminTalentOnDemand(){
         <DatePicker label="Fin (hora local del navegador)" name="endAt" mark="required" withTime />
         <TextField label="Enlace seguro de la reunión" className={styles.fullLabel} name="meetingUrl" maxLength={800} placeholder="https://meet.google.com/..." isRequired />
         <TextArea label="Nota interna / instrucciones para la entrevista" className={styles.fullLabel} name="note" maxLength={800} />
-        <div className={styles.actions}><button className={styles.secondary} disabled={busy}>Programar entrevista</button></div>
+        <div className={styles.actions}><Button variant="secondary" type="submit" disabled={busy}>Programar entrevista</Button></div>
        </form>
        <p className={styles.muted}>Solo se permiten dominios oficiales de Meet, Teams y Zoom. No se enviarán correos automáticos desde este formulario.</p>
       </details>}
@@ -212,7 +212,7 @@ export default function AdminTalentOnDemand(){
         <TextField label="Salario mensual bruto acordado en MXN" name="monthlyGross" placeholder="40000.00" isRequired inputMode="decimal" />
         <TextArea label="Referencia de evidencia de contratación (oferta aceptada, confirmación del cliente y fecha efectiva)" className={styles.fullLabel} name="hireEvidence" maxLength={1500} minLength={20} isRequired rows={3} />
        <p className={styles.check}><input type="checkbox" name="hireVerified" required/> He verificado con evidencia la contratación y fecha de ingreso.</p>
-        <div><button className={styles.primary} disabled={busy}>Registrar contratación verificada</button></div>
+        <div><Button type="submit" disabled={busy}>Registrar contratación verificada</Button></div>
        </form></details>}
      </>}
      {payment&&<div className={styles.profile}>

@@ -6,7 +6,7 @@ import {biMobileLabels,progressChartLabels} from '../../../lib/localization/mobi
 import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engine.mjs';
 import styles from './bi-dashboard.module.css';
 import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
-import { DatePicker, Select, Slider } from "../../ui";
+import { Button, DatePicker, Select, Slider } from "../../ui";
 
 const biLabel=(measure:{key:MeasureKey;label:string})=>measure.key==='revenue_cents'?'Ingresos confirmados (MXN)':measure.label;
 const COMPARISON_REASONS={
@@ -53,7 +53,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     <DatePicker label="Hasta (UTC)" name="to" defaultValue={report.bounds.to} mark="required" />
     <Select label="Segmento" name="segment" defaultValue={report.selectedSegment} options={[{ id: "all", label: "Todos" }, ...report.segments.map((s) => ({ id: String(s), label: String(s) }))]} />
     <Select label="Origen" name="mode" defaultValue={report.source} options={[{ id: "simulated", label: "Demostración simulada" }, { id: "live", label: "Datos reales autorizados" }]} />
-    <button type="submit" className={styles.action}>Aplicar filtros</button>
+    <Button variant="secondary" className={styles.action} type="submit">Aplicar filtros</Button>
    </form>);
  return <main className={'wrap '+styles.root}>
    <header className={styles.top}>
@@ -67,9 +67,9 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
        'Cada métrica procede del contrato de lectura autorizado. Las ausencias de datos no se sustituyen por ceros.'}</p>
    </aside>
    <div className={styles.desktopFilters}>{filtersForm}</div>
-   <button ref={filtersTrigger} type="button" className={styles.mobileFilters+' '+styles.action} aria-haspopup="dialog" onClick={()=>filtersDialog.current?.showModal()}>{words.filters}</button>
+   <Button variant="secondary" className={styles.mobileFilters+' '+styles.action} ref={filtersTrigger} aria-haspopup="dialog" onClick={()=>filtersDialog.current?.showModal()}>{words.filters}</Button>
    <dialog ref={filtersDialog} className={styles.filterSheet} aria-labelledby="bi-filter-title" onClose={()=>filtersTrigger.current?.focus()}>
-    <header><h2 id="bi-filter-title">{words.filters}</h2><button type="button" className={styles.action} onClick={()=>filtersDialog.current?.close()}>{words.close}</button></header>
+    <header><h2 id="bi-filter-title">{words.filters}</h2><Button variant="secondary" className={styles.action} onClick={()=>filtersDialog.current?.close()}>{words.close}</Button></header>
     {filtersForm}
    </dialog>
    <p>Período: {report.bounds.from} a {report.bounds.to}; comparación: {report.bounds.previousFrom} a {report.bounds.previousTo} (UTC). Ambos de {report.bounds.days} días.</p>
@@ -121,9 +121,9 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     <h2 id="bi-trends">Tendencia interactiva</h2>
     <Select label="Indicador" value={metric} onChange={e=>{setMetric(e as MeasureKey);setIndex(report.trend.length-1);}} options={[...report.measures.map((m) => ({ id: String(m.key), label: String(biLabel(m)) }))]} />
     <div className={styles.chartScroll}>{trendChart}</div>
-    <button ref={chartTrigger} type="button" className={styles.action} aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</button>
+    <Button variant="secondary" className={styles.action} ref={chartTrigger} aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</Button>
     <dialog ref={chartDialog} className={styles.chartDialog} aria-labelledby="bi-chart-title" onClose={()=>chartTrigger.current?.focus()}>
-     <header><h2 id="bi-chart-title">Tendencia interactiva</h2><button type="button" className={styles.action} onClick={()=>chartDialog.current?.close()}>{chartWords.close}</button></header>
+     <header><h2 id="bi-chart-title">Tendencia interactiva</h2><Button variant="secondary" className={styles.action} onClick={()=>chartDialog.current?.close()}>{chartWords.close}</Button></header>
      <div className={styles.chartScroll}>{trendChart}</div>
      <p role="status">{point?.day}: {display(point?.values[metric]??null,metric)}</p>
     </dialog>

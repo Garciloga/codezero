@@ -4,7 +4,7 @@ import Link from 'next/link';
 import published from '../../../../lib/position-curricula/published.json';
 import styles from './search.module.css';
 import TalentCaseDetails from './case-details';
-import { Checkbox, TextArea, TextField } from "../../../ui";
+import { Button, Checkbox, TextArea, TextField } from "../../../ui";
 type Service='evaluation'|'presentation'|'both';
 type RequestRow={id:string;position_title:string;service_kind:Service;openings:number;status:string;created_at:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;quoted_fee_model:string|null};
 const modes:Record<Service,string>={evaluation:'Evaluación de talento reclutado por Garciloga',presentation:'Búsqueda y presentación de shortlist',both:'Headhunting integral · búsqueda, evaluación y presentación'};
@@ -78,7 +78,7 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
     <h2 id="solicitud">Solicitar headhunting a Garciloga</h2>
     {error&&<p role="alert" className={styles.error}>{error}</p>}
     {saved&&<div className={styles.confirm} role="status"><h3>Solicitud registrada</h3><p>Tu solicitud llegará a la bandeja privada del CRM de Garciloga. El propietario revisará tus requisitos, realizará la cotización y definirá los honorarios antes de comenzar la búsqueda.</p><p>Referencia: <code>{saved}</code></p></div>}
-    {saved&&<button type="button" className={styles.primary} onClick={()=>{setSaved(null);last.current=null;}}>Nueva solicitud</button>}
+    {saved&&<Button onClick={()=>{setSaved(null);last.current=null;}}>Nueva solicitud</Button>}
     <form onSubmit={submit}>
      <fieldset disabled={busy||!program||!!saved}>
       <TextField label="Posición solicitada" value={published.find(p=>p.key===program)?.title??'Selecciona una posición'} />
@@ -89,7 +89,7 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
       <TextArea label="Responsabilidades principales (una por línea)" name="responsibilities" maxLength={12000} minLength={3} isRequired rows={3} />
       <TextArea label="Criterios de evaluación (uno por línea)" name="observableCriteria" maxLength={12000} minLength={3} isRequired rows={3} />
       <p className={styles.muted}>La solicitud no implica contratación ni cargos automáticos. Garciloga te enviará una propuesta comercial. Los candidatos solo se presentan después de obtener su consentimiento específico.</p>
-      <button type="submit" className={styles.primary}>{busy?'Registrando…':'Solicitar cotización'}</button>
+      <Button type="submit">{busy?'Registrando…':'Solicitar cotización'}</Button>
      </fieldset>
     </form>
    </section>
@@ -126,7 +126,7 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
      <TalentCaseDetails organizationId={organizationId} requestId={r.id} shortlist={shortlists[r.id]??[]}/>}
     {r.status==='quoted'&&r.quote_terms&&r.quoted_fee_cents&&<form onSubmit={e=>{e.preventDefault();void acceptQuote(r.id);}}>
       <Checkbox isRequired>He leído y acepto expresamente la propuesta comercial y sus condiciones.</Checkbox>
-      <button type="submit" disabled={busy} className={styles.primary}>Aceptar propuesta comercial</button>
+      <Button type="submit" disabled={busy}>Aceptar propuesta comercial</Button>
     </form>}</li>)}</ul>}
    <p className={styles.muted}>El seguimiento del servicio y las shortlists autorizadas se coordinan directamente con Garciloga. Los candidatos invitados conservan control sobre sus datos y consentimiento.</p>
    <div className={styles.links}><Link href="/talent">Conocer el servicio Talent</Link></div>

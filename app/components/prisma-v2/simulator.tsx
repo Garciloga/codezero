@@ -10,7 +10,7 @@ import {
 import type {AttemptView} from '../../../lib/prisma-engine-v2/attempts.ts';
 import ShareWithTeam from './share-team';
 import styles from './simulator.module.css';
-import { Checkbox, RadioGroup } from "../../ui";
+import { Button, Checkbox, RadioGroup } from "../../ui";
 
 const COPY = {
   es: {eyebrow: 'PRISMA · SIMULADOR DE DECISIONES', title: 'Decide bajo presión. Mira lo que provoca después.',
@@ -131,7 +131,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
       <div className={styles.cards}>{remote!.open.map(o => <div key={o.id} className={styles.card}>
         <strong>{L(scenarioById(o.scenario)!.title)}</strong>
         <span>{L(ARCHETYPES[o.config.archetype].label)} · {L(DIFFICULTIES[o.config.difficulty].label)}</span>
-        <button type="button" className={styles.primary} onClick={() => setGame(gameFrom(o))}>{c.continue}</button>
+        <Button onClick={() => setGame(gameFrom(o))}>{c.continue}</Button>
       </div>)}</div>
     </div>}
     <div className={styles.setup}>
@@ -158,8 +158,8 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
       {chainable && <Checkbox className={styles.check} isSelected={setup.chain} onChange={e => setSetup({...setup, chain: e})}>{c.chain}</Checkbox>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       {openForScenario
-        ? <button type="button" className={styles.primary} onClick={() => setGame(gameFrom(openForScenario))}>{c.continue}</button>
-        : <button type="button" className={styles.primary} disabled={busy} onClick={() => begin()}>{c.start}</button>}
+        ? <Button onClick={() => setGame(gameFrom(openForScenario))}>{c.continue}</Button>
+        : <Button disabled={busy} onClick={() => begin()}>{c.start}</Button>}
     </div>
   </section>;
 
@@ -251,7 +251,7 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
           <p className={styles.help}>{c.simulation} <Link prefetch={false} href="/competencies">{c.skills}</Link></p>
           {game.attempt && <ShareWithTeam attemptId={game.attempt.id} locale={locale}/>}
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={onAgain}>{c.again}</button>
+            <Button onClick={onAgain}>{c.again}</Button>
             {s.chainsTo?.map(id => <button type="button" key={id} className={styles.chip} onClick={() => onNext(id)}>{c.next}: {L(scenarioById(id)!.title)}</button>)}
           </div>
         </article>}

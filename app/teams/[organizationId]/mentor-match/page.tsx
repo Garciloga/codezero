@@ -53,7 +53,7 @@ export default async function MentorMatch({params,searchParams}:{params:Promise<
      </label>)}</fieldset>
     <Select label={t.language} name="language" defaultValue={myself?.language??'es'} options={[...['es','en','pt','fr'].map((k) => ({ id: String(k), label: String(k.toUpperCase()) }))]} />
     <label style={{display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" name="consent" value="yes" defaultChecked={myself?.open_to_mentor??false}/>{t.consent}</label>
-    <button className={styles.primary}>{t.save}</button>
+    <Button type="submit">{t.save}</Button>
    </form>
    {myself&&<form action="/api/teams/mentor-match" method="post"><input type="hidden" name="organization_id" value={org}/><Button variant="secondary" type="submit" name="action" value="remove">{t.delete}</Button></form>}
   </section>
@@ -66,7 +66,7 @@ export default async function MentorMatch({params,searchParams}:{params:Promise<
       <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
       <input type="hidden" name="other_id" value={m.id}/><input type="hidden" name="role" value="mentee"/>
       <TextArea label={t.goal} name="goal" maxLength={1000} minLength={10} isRequired rows={2} />
-      <button className={styles.primary}>{t.propose}</button>
+      <Button type="submit">{t.propose}</Button>
      </form>
     </li>)}</ul>}
   </section>
