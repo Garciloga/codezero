@@ -6,6 +6,14 @@
       "guide": "modo-sin-conexion"
     },
     {
+      "question": "¿Cómo recontrato a una persona que ya trabajó en la empresa?",
+      "guide": "recontratar-exempleados"
+    },
+    {
+      "question": "¿Con qué permisos vuelve una persona recontratada?",
+      "guide": "recontratar-exempleados"
+    },
+    {
       "question": "¿Dónde veo la rotación de personal de mi empresa?",
       "guide": "rotacion-de-personal"
     },

@@ -117,6 +117,18 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Marca las personas visibles o selecciona un archivo Excel/CSV.','Pulsa «Revisar bajas» o «Revisar archivo»; verifica nombres, errores y cupos.','Pulsa «Confirmar bajas masivas» y espera el resultado.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede usar esta operación. La baja retira el acceso empresarial y conserva el historial personal.']}]
  },
+ {slug:'recontratar-exempleados',audience:'administrador',title:'Cómo recontratar a una persona que ya trabajó en tu empresa',
+  summary:'Recontrata a un exempleado con su misma cuenta e historial, permisos mínimos y un contrato nuevo en su expediente.',
+  keywords:['recontratar','recontratación','reingreso','exempleado','volver a contratar','reactivar empleado','rehire'],
+  faqs:[
+   {q:'¿Cómo recontrato a una persona que ya trabajó en la empresa?',a:'En «Licencias y bajas» pulsa «Recontratación». Busca a la persona en «Exempleados», elige la fecha de inicio, escribe el puesto, elige el rol al volver y pulsa «Recontratar». La persona recibe una invitación en su correo verificado y vuelve cuando la acepta.'},
+   {q:'¿Qué conserva una persona recontratada?',a:'Vuelve con la misma cuenta, la misma ficha de asistencia y su historial. Al aceptar la invitación se abre un contrato nuevo en su expediente desde la fecha de inicio; los contratos anteriores se conservan.'},
+   {q:'¿Con qué permisos vuelve una persona recontratada?',a:'Con el rol que elijas entre Colaborador, Supervisor o Gerente, sin equipos ni reportes directos. Para darle permisos de administrador o equipos, cámbialos después de forma explícita.'},
+   {q:'¿Por qué no puedo recontratar a alguien?',a:'La fecha de inicio debe ser posterior a su última baja y al término de su contrato anterior, y debe haber una licencia disponible. Tampoco se puede si ya hay una recontratación pendiente o si la persona no tiene un correo verificado. El mensaje en pantalla indica la causa.'},
+   {q:'¿Cómo cancelo una recontratación pendiente?',a:'En «Recontratación», en «Recontrataciones pendientes de aceptar», pulsa «Cancelar recontratación». La invitación se revoca y la persona sigue como exempleado.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas» › «Recontratación».','Busca a la persona en «Exempleados» y revisa su expediente.','Elige fecha de inicio, puesto y rol al volver; pulsa «Recontratar».','Pide a la persona que acepte la invitación con su correo verificado.']},{heading:'Al dar de baja',paragraphs:['La baja cierra el contrato vigente del expediente con la fecha de baja y desactiva la ficha de asistencia. Si la persona vuelve, su ficha se reactiva al aceptar la invitación. Solo el responsable o un administrador de la empresa puede recontratar.']}]
+ },
  {slug:'rotacion-de-personal',audience:'administrador',title:'Cómo consultar la rotación de personal de tu empresa',
   summary:'Rotación mensual calculada con el expediente laboral, con comparación, desglose por departamento y la fórmula visible.',
   keywords:['rotación de personal','rotación','turnover','índice de rotación','bajas del mes','altas y bajas','reingresos','plantilla promedio'],
