@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useRef,useState} from "react";
+import { Button } from "../ui";
 
 /**
  * Local-only video export: three original same-origin branded PNG scenes.
@@ -114,11 +115,10 @@ export default function NaraVideoExport({scenes,topic,locale}:Props){
     }
   };
   return <div style={{display:"flex",flexDirection:"column",gap:8,marginTop:12}}>
-    <button type="button" className="btn secondary" disabled={status==="loading"||status==="recording"}
-      onClick={()=>void makeVideo()}>
+    <Button variant="secondary" disabled={status==="loading"||status==="recording"} onClick={()=>void makeVideo()}>
       {status==="loading"?"Preparando escenas…":
         status==="recording"?`Generando video… ${progress}%`:"Crear video vertical sin música"}
-    </button>
+    </Button>
     {status==="recording"&&<progress max={100} value={progress} aria-label="Progreso de exportación de video" />}
     {status==="ready"&&result&&
       <a href={result.url} download={`garciloga-nara-${topic}-${locale}.${result.extension}`}>

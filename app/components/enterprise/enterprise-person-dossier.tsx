@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type {PersonDossier} from '../../../lib/enterprise-person-dossier';
 import {meetingProviderLabel} from '../../../lib/growth-suite/one-on-one-model';
 import styles from './enterprise-person-dossier.module.css';
+import { Button } from "../../ui";
 const stateLabels:Record<string,string>={proposed:'Propuesta',accepted:'Confirmada',completed:'Terminada',cancelled:'Cancelada',draft:'Borrador',active:'Activo',closed:'Cerrado',commented:'Con comentarios'};
 export default function EnterprisePersonDossier({data,org,memberId}:{
  data:PersonDossier|null;org:string;memberId:string;
@@ -34,10 +35,9 @@ export default function EnterprisePersonDossier({data,org,memberId}:{
     {data.evidence.incomplete&&<p className={styles.warning} role="status">Consulta parcial por límite de registros; los resultados no representan el total del periodo.</p>}
     <div className={styles.monthScroll} tabIndex={0} role="region" aria-label="Evidencia mensual durante 24 meses">
      <div className={styles.months}>
-      {records.map(row=><button key={row.month} type="button" onClick={()=>setSelected(row.month)}
-       aria-pressed={row.month===month} aria-label={row.month+': '+row.reviews+' revisiones académicas'}>
+      {records.map(row=><Button variant="secondary" key={row.month} onClick={()=>setSelected(row.month)} aria-pressed={row.month===month} aria-label={row.month+': '+row.reviews+' revisiones académicas'}>
        <span className={styles.bar}><i style={{height:Math.max(0,Math.round(row.reviews/peak*100))+'%'}}/></span>
-       <small>{row.month.slice(5)}/{row.month.slice(2,4)}</small></button>)}
+       <small>{row.month.slice(5)}/{row.month.slice(2,4)}</small></Button>)}
      </div>
     </div>
     {active&&<p className={styles.monthDetail}><strong>{active.month}:</strong> {active.reviews} revisiones · {active.skills} competencias con evidencia · {active.types.project} proyectos · {active.types.deliverable} entregables · {active.types.capstone} integradoras · {active.types.exercise} ejercicios.</p>}

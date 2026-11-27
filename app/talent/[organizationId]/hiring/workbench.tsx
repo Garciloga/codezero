@@ -16,6 +16,7 @@ import type {
   OfferTerms,
 } from "../../../../lib/talent/hiring/contracts.ts";
 import "./hiring.css";
+import { Button } from "../../../ui";
 type Option = { id: string; label: string };
 type Catalog = {
   vacancies: Option[];
@@ -245,12 +246,9 @@ export default function Workbench({
         {status}
       </p>
       {pending.current ? (
-        <button
-          disabled={busy}
-          onClick={() => void mutate(pending.current, true)}
-        >
+        <Button variant="secondary" disabled={busy} onClick={() => void mutate(pending.current, true)}>
           {t.retry}
-        </button>
+        </Button>
       ) : null}
       <div id="hiring-content" aria-busy={busy}>
         {!candidate ? (
@@ -281,7 +279,7 @@ export default function Workbench({
                   ))}
                 </select>
               </label>
-              <button>{t.open}</button>
+              <Button variant="secondary" type="submit">{t.open}</Button>
             </form>
             <form
               onSubmit={async (e) => {
@@ -309,7 +307,7 @@ export default function Workbench({
                 label={t.vacancyId}
                 options={catalog.vacancies}
               />
-              <button disabled={busy}>{t.create}</button>
+              <Button variant="secondary" type="submit" disabled={busy}>{t.create}</Button>
             </form>
             {room ? (
               <>
@@ -342,7 +340,7 @@ export default function Workbench({
                       required
                     />
                   </label>
-                  <button disabled={busy}>{t.add}</button>
+                  <Button variant="secondary" type="submit" disabled={busy}>{t.add}</Button>
                 </form>
                 <form
                   onSubmit={(e) => {
@@ -368,7 +366,7 @@ export default function Workbench({
                       <input type="checkbox" name="enabled" />
                       {t.grant}
                     </label>
-                    <button disabled={busy}>{t.save}</button>
+                    <Button variant="secondary" type="submit" disabled={busy}>{t.save}</Button>
                   </fieldset>
                 </form>
                 {room.finalists.map((f) => (
@@ -437,7 +435,7 @@ export default function Workbench({
                       {t.reason}
                       <textarea required maxLength={4000} name="reason" />
                     </label>
-                    <button disabled={busy}>{t.opinion}</button>
+                    <Button variant="secondary" type="submit" disabled={busy}>{t.opinion}</Button>
                   </fieldset>
                 </form>
                 <form
@@ -479,7 +477,7 @@ export default function Workbench({
                       {t.reason}
                       <textarea name="reason" required maxLength={4000} />
                     </label>
-                    <button disabled={busy}>{t.decision}</button>
+                    <Button variant="secondary" type="submit" disabled={busy}>{t.decision}</Button>
                   </fieldset>
                 </form>
               </>
@@ -531,7 +529,7 @@ export default function Workbench({
                 {t.expiry}
                 <input name="expiresAt" type="datetime-local" required />
               </label>
-              <button disabled={busy}>{t.grantEvidence}</button>
+              <Button variant="secondary" type="submit" disabled={busy}>{t.grantEvidence}</Button>
             </form>
             <form
               onSubmit={(e) => {
@@ -553,7 +551,7 @@ export default function Workbench({
                   <input required name={k} />
                 </label>
               ))}
-              <button disabled={busy}>{t.revokeEvidence}</button>
+              <Button variant="secondary" type="submit" disabled={busy}>{t.revokeEvidence}</Button>
             </form>
           </section>
         )}
@@ -584,7 +582,7 @@ export default function Workbench({
                 ))}
               </select>
             </label>
-            <button>{t.open}</button>
+            <Button variant="secondary" type="submit">{t.open}</Button>
           </form>
           {offer ? (
             <article>
@@ -626,14 +624,9 @@ export default function Workbench({
                   ? ["accept", "decline"]
                   : ["review", "authorize", "publish", "withdraw", "expire"]
                 ).map((action) => (
-                  <button
-                    key={action}
-                    name="action"
-                    value={action}
-                    disabled={busy || (candidate && offer.status !== "sent")}
-                  >
+                  <Button variant="secondary" type="submit" key={action} name="action" value={action} disabled={busy || (candidate && offer.status !== "sent")}>
                     {t[action as "accept"]}
-                  </button>
+                  </Button>
                 ))}
               </form>
             </article>
@@ -714,15 +707,15 @@ export default function Workbench({
                   {t.reason}
                   <textarea name="reason" required maxLength={4000} />
                 </label>
-                <button disabled={busy}>{t.save}</button>
+                <Button variant="secondary" type="submit" disabled={busy}>{t.save}</Button>
               </fieldset>
             </form>
           ) : null}
         </section>
       </div>
-      <button disabled={busy} onClick={() => void refresh()}>
+      <Button variant="secondary" disabled={busy} onClick={() => void refresh()}>
         {t.refresh}
-      </button>
+      </Button>
     </Container>
   );
 }

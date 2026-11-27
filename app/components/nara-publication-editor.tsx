@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState, type FormEvent } from "react";
 import type { Target } from "../../lib/nara/publication-authoring";
+import { Button, DatePicker, Select } from "../ui";
 
 export type EditablePublication = {
   id: string; provider: string; channel: string; account_id: string;
@@ -78,15 +79,8 @@ export default function NaraPublicationEditor({
           </option>)}
         </select>
       </label>
-      <label>Idioma
-        <select className="input" value={locale} onChange={e=>setLocale(e.target.value as "es"|"en")} disabled={busy}>
-          <option value="es">Español</option><option value="en">English</option>
-        </select>
-      </label>
-      <label>Fecha y hora (zona horaria de tu equipo)
-        <input className="input" type="datetime-local" value={dueLocal}
-          onChange={e=>setDueLocal(e.target.value)} required disabled={busy}/>
-      </label>
+      <Select label="Idioma" value={locale} onChange={e=>setLocale(e as "es"|"en")} isDisabled={busy} options={[{ id: "es", label: "Español" }, { id: "en", label: "English" }]} />
+      <DatePicker label="Fecha y hora (zona horaria de tu equipo)" valueText={dueLocal} onTextChange={e=>setDueLocal(e)} isDisabled={busy} mark="required" withTime />
     </div>
     <label style={{display:"block",marginTop:12}}>Contenido
       <textarea className="input" style={{width:"100%",minHeight:160}} maxLength={5000}
@@ -104,10 +98,10 @@ export default function NaraPublicationEditor({
     {error&&<p role="alert">{error}</p>}
     {success&&<p role="status">{success}</p>}
     <div style={{display:"flex",flexWrap:"wrap",gap:10,marginTop:14}}>
-      <button className="btn" type="submit" disabled={busy||!valid}>
+      <Button type="submit" disabled={busy||!valid}>
         {busy?"Guardando…":initial?"Guardar nueva revisión":"Guardar borrador"}
-      </button>
-      {initial&&<button className="btn secondary" type="button" disabled={busy} onClick={onCancel}>Cancelar edición</button>}
+      </Button>
+      {initial&&<Button variant="secondary" disabled={busy} onClick={onCancel}>Cancelar edición</Button>}
     </div>
   </form>;
 }

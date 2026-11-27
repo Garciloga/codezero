@@ -1,6 +1,7 @@
 import type {CompanyMobileExperience} from '../../../lib/company-mobile-experience';
 import {mobileToolboxPaused} from '../../../lib/mobile-release';
 import styles from './company-mobile-mode.module.css';
+import { Button } from "../../ui";
 
 export default function CompanyMobileModeSetting({
  organizationId,companyName,current,returnTo='settings',status
@@ -45,7 +46,7 @@ export default function CompanyMobileModeSetting({
     </fieldset>
     <div className={styles.footer}>
      <p>Los empleados no podrán cambiar a Clásico mientras Pocket esté asignado. Los dueños y administradores conservan la gestión empresarial y pueden cambiar esta configuración. No modifica permisos, licencias, datos ni cobros.</p>
-     <button className="btn" type="submit">Guardar experiencia móvil</button>
+     <Button type="submit">Guardar experiencia móvil</Button>
     </div>
    </form>
   </section>;

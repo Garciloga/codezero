@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import type {EnterpriseCoursePanel} from '../../../lib/enterprise-course-operations';
 import styles from './enterprise-course-operations.module.css';
+import { Button, DatePicker, Select } from "../../ui";
 type Notice={kind:'assigned';count:number}|{kind:'error'}|null;
 const status:Record<EnterpriseCoursePanel['assignments'][number]['status'],string>={
  done:'Leído',in_progress:'En curso',not_started:'Sin iniciar',overdue:'Vencido',
@@ -39,13 +40,11 @@ export default function EnterpriseCourseOperations({org,data,enabled,notice,pref
          <option value="">Sin equipo</option>{data.teams.map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select></label>
        <label>Competencia prioritaria<select name="competency" required defaultValue=""><option value="" disabled>Elige una competencia</option>
          {dataCompetencies.map(c=><option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
-       <label>Intensidad<select name="emphasis" defaultValue="focused">
-         <option value="base">Base · practicar</option><option value="focused">Enfoque · reforzar</option><option value="intensive">Intensivo · práctica y revisión</option>
-       </select></label>
-       <label>Fecha objetivo<input name="due_date" type="date" min={data.today} required/></label>
+       <Select label="Intensidad" name="emphasis" defaultValue="focused" options={[{ id: "base", label: "Base · practicar" }, { id: "focused", label: "Enfoque · reforzar" }, { id: "intensive", label: "Intensivo · práctica y revisión" }]} />
+       <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
       </div>
       <p className={styles.note}>Elige una persona, un equipo o ambos. Solo se procesarán los destinatarios que la base de datos confirme como gestionables. Los duplicados se consolidan según la regla del módulo.</p>
-      <button type="submit" disabled={!person&&!team}>Asignar y guardar</button>
+      <Button variant="secondary" type="submit" disabled={!person&&!team}>Asignar y guardar</Button>
     </form>}
   </div>
   {enabled&&data&&<div className={styles.section}>

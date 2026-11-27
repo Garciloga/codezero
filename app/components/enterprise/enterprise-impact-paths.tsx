@@ -5,6 +5,7 @@ import {ArrowRight,GitBranch,Info,Link2,Route,ShieldCheck} from 'lucide-react';
 import type {ProvenanceAtlas} from '../../../lib/enterprise-provenance-atlas';
 import {buildEnterpriseImpactPaths,impactTraceExplanation,TRACE_KINDS} from '../../../lib/enterprise-impact-paths';
 import styles from './enterprise-impact-paths.module.css';
+import { Button } from "../../ui";
 
 type Props={atlas:ProvenanceAtlas;selectedId:string|null;onSelectNode:(id:string)=>void};
 const CLASS_NAME={registered_reference:'Referencia documentada',prisma_replay:'Arrastre interno de PRISMA'};
@@ -48,8 +49,7 @@ export default function EnterpriseImpactPaths({atlas,selectedId,onSelectNode}:Pr
           {id:'all',title:'Todas'},
           {id:'registered_reference',title:'Operativas'},
           {id:'prisma_replay',title:'PRISMA'},
-        ] as const).map(filter=><button key={filter.id} type="button" onClick={()=>setKind(filter.id)}
-          aria-pressed={kind===filter.id}>{filter.title}</button>)}
+        ] as const).map(filter=><Button variant="secondary" key={filter.id} onClick={()=>setKind(filter.id)} aria-pressed={kind===filter.id}>{filter.title}</Button>)}
       </div>
     </div>
     {result.traces.length>0?<div className={styles.trails}>
@@ -61,11 +61,11 @@ export default function EnterpriseImpactPaths({atlas,selectedId,onSelectNode}:Pr
             const node=nodes.get(id);
             const link=trace.kinds[j];
             return <div key={id+'-'+j} className={styles.step}>
-              <button type="button" onClick={()=>onSelectNode(id)} aria-label={'Inspeccionar '+(node?.title??'evento autorizado')}>
+              <Button variant="secondary" onClick={()=>onSelectNode(id)} aria-label={'Inspeccionar '+(node?.title??'evento autorizado')}>
                 <span className={styles.nodeType}>{node?.kind==='outcome'?'Cierre auditado':node?.kind==='prisma'?'PRISMA':node?.kind==='plan'?'Plan':node?.kind==='review'?'Evidencia':node?.kind==='skill'?'Competencia':'Registro operativo'}</span>
                 <strong>{node?.title??'Registro autorizado'}</strong>
                 <small>{node?.date?.slice(0,10)??'Sin fecha de calendario'}</small>
-              </button>
+              </Button>
               {link&&<div className={styles.edge}><ArrowRight size={14}/><span>{impactTraceExplanation(link)}</span></div>}
             </div>;
           })}

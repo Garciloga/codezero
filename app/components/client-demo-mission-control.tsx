@@ -6,6 +6,7 @@ import {DEMO_GROUPS, DEMO_MISSIONS, DEMO_PEOPLE, DEMO_SUITE,
   demoMean, demoProgressAt, demoSkillAt, type DemoAssignment} from "../../lib/prisma-demo-v2";
 import type {Command} from "../../lib/detroid/engine";
 import styles from "./client-demo-mission-control.module.css";
+import { Button } from "../ui";
 
 const journey=[
  {name:"Diagnosticar",module:"Inteligencia empresarial",task:"Contrastar las brechas de competencias y la cobertura antes de intervenir.",jump:"competencias"},
@@ -80,7 +81,7 @@ export function ClientDemoSuite({month,commands,assignments,role,jump}:SuiteProp
     <span><Target size={16}/> {commands.length} decisiones de ejemplo</span><span><CheckCircle2 size={16}/> {assignments.length} planes locales</span><span><Sparkles size={16}/> {progress}% avance ficticio</span></div>
   <div className={styles.moduleGrid}>{DEMO_SUITE.filter(item=>role!=="employee"||!["Harkat · Negocios"].includes(item.name)).map(module=><article className={styles.module} key={module.name}>
     <span className={styles.moduleHead}><Link2 size={16}/>{module.signal}</span><h4>{module.name}</h4><p>{module.description}</p>
-    <button type="button" onClick={()=>jump(role==="employee"&&!["equipo","competencias","decisiones","evolucion","suite"].includes(module.focus)?"equipo":module.focus)}>Ver su aportación en PRISMA <ArrowRight size={14}/></button>
+    <Button variant="secondary" onClick={()=>jump(role==="employee"&&!["equipo","competencias","decisiones","evolucion","suite"].includes(module.focus)?"equipo":module.focus)}>Ver su aportación en PRISMA <ArrowRight size={14}/></Button>
     <small>Ejemplo integrado · Ruta real: {module.href}</small>
   </article>)}</div>
   <p className={styles.fine}>No se intercambian registros empresariales con los módulos reales. Talent se muestra como búsqueda privada dirigida por Garciloga, nunca como bolsa de empleo ni registro de candidatos.</p>
