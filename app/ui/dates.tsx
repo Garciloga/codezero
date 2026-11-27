@@ -9,6 +9,7 @@ import {
   Dialog, Calendar, RangeCalendar, CalendarGrid, CalendarGridHeader, CalendarHeaderCell, CalendarGridBody, CalendarCell, Heading, I18nProvider,
   type DateValue, type TimeValue,
 } from 'react-aria-components';
+import { parseDate, parseDateTime, parseTime } from '@internationalized/date';
 import { useLanguage } from '../components/localization/provider';
 import { FieldLabel, FieldMessages, type FieldBaseProps } from './fields';
 import { OverlayPanel, useSheet } from './select';
@@ -40,20 +41,29 @@ function Segments() {
 
 type DateCommon = FieldBaseProps & { isDisabled?: boolean; minValue?: DateValue; maxValue?: DateValue; isDateUnavailable?: (date: DateValue) => boolean; name?: string };
 
-export function DatePicker({ label, hint, error, mark, className, value, defaultValue, onChange, withTime, ...rest }: DateCommon & {
-  value?: DateValue | null; defaultValue?: DateValue; onChange?: (value: DateValue | null) => void;
+const parseDay = (text: string, withTime?: boolean): DateValue | null => { try { return text ? (withTime ? parseDateTime(text) : parseDate(text.slice(0, 10))) : null; } catch { return null; } };
+
+export function DatePicker({ label, hint, error, mark, className, value, defaultValue, onChange, withTime, name, labelHidden, ...rest }: DateCommon & {
+  value?: DateValue | null;
+  /** A DateValue, or plain text from the server: «2026-11-26» (or «2026-11-26T09:00» with withTime). */
+  defaultValue?: DateValue | string; onChange?: (value: DateValue | null) => void;
   /** Adds hour and minute (12 h, a. m./p. m.) to the same field: use with CalendarDateTime values. */
-  withTime?: boolean;
+  withTime?: boolean; labelHidden?: boolean;
 }) {
   const locale = useDateLocale();
   const sheet = useSheet();
   const mounted = useMounted();
-  if (withTime && !mounted) return <div className={['gui-field', className].filter(Boolean).join(' ')}><span className="gui-label">{label}</span><div className="gui-box" aria-hidden="true"><IconCalendar /></div></div>;
-  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros {...rest} granularity={withTime ? 'minute' : undefined} hourCycle={withTime ? 12 : undefined} value={value} defaultValue={defaultValue} onChange={onChange} isInvalid={!!error} isRequired={mark === 'required'} className={['gui-field', className].filter(Boolean).join(' ')}>
-    <FieldLabel label={label} mark={mark} />
+  const [own, setOwn] = useState<DateValue | null>(() => typeof defaultValue === 'string' ? parseDay(defaultValue, withTime) : defaultValue ?? null);
+  const current = value !== undefined ? value : own;
+  const posted = current ? (withTime ? current.toString().slice(0, 16) : current.toString().slice(0, 10)) : '';
+  const hidden = name ? <input type="hidden" name={name} value={posted} disabled={rest.isDisabled} /> : null;
+  if (withTime && !mounted) return <div className={['gui-field', className].filter(Boolean).join(' ')}><span className="gui-label">{label}</span><div className="gui-box" aria-hidden="true"><IconCalendar /></div>{hidden}</div>;
+  return <I18nProvider locale={locale}><AriaDatePicker shouldForceLeadingZeros {...rest} granularity={withTime ? 'minute' : undefined} hourCycle={withTime ? 12 : undefined} value={current} onChange={next => { setOwn(next); onChange?.(next); }} isInvalid={!!error} isRequired={mark === 'required'} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
+    {labelHidden ? null : <FieldLabel label={label} mark={mark} />}
     <Group className="gui-box"><IconCalendar /><Segments /><AriaButton className="gui-icon-btn" aria-label={label as string}><IconCalendar /></AriaButton></Group>
     <FieldMessages hint={hint} error={error} />
     <OverlayPanel sheet={sheet}><Dialog className="gui-dialog"><Calendar firstDayOfWeek="mon" className="gui-calendar gui-calendar--single"><CalendarChrome /><Grid /></Calendar></Dialog></OverlayPanel>
+    {hidden}
   </AriaDatePicker></I18nProvider>;
 }
 
@@ -76,16 +86,24 @@ export function DateRangePicker({ label, hint, error, mark, className, value, de
 }
 
 /** Time in 12-hour format with a. m./p. m. everywhere on the platform. */
-export function TimeField({ label, hint, error, mark, className, value, defaultValue, onChange, isDisabled, name, minuteStep }: FieldBaseProps & {
-  value?: TimeValue | null; defaultValue?: TimeValue; onChange?: (value: TimeValue | null) => void; isDisabled?: boolean; name?: string; minuteStep?: number; end?: ReactNode;
+export function TimeField({ label, hint, error, mark, className, value, defaultValue, onChange, isDisabled, name, minuteStep, labelHidden }: FieldBaseProps & {
+  value?: TimeValue | null;
+  /** A TimeValue, or plain text from the server: «09:00». */
+  defaultValue?: TimeValue | string; onChange?: (value: TimeValue | null) => void; isDisabled?: boolean;
+  /** Posts «HH:MM» (24 h) in a hidden input: what the server already validates, while the person sees 12 h. */
+  name?: string; minuteStep?: number; end?: ReactNode; labelHidden?: boolean;
 }) {
   const locale = useDateLocale();
   const mounted = useMounted();
-  if (!mounted) return <div className={['gui-field', className].filter(Boolean).join(' ')}><span className="gui-label">{label}</span><div className="gui-box" aria-hidden="true"><IconClock /></div></div>;
-  return <I18nProvider locale={locale}><AriaTimeField value={value} defaultValue={defaultValue} onChange={onChange} isDisabled={isDisabled} name={name} hourCycle={12}
-    isInvalid={!!error} isRequired={mark === 'required'} className={['gui-field', className].filter(Boolean).join(' ')} data-minute-step={minuteStep}>
-    <FieldLabel label={label} mark={mark} />
+  const [own, setOwn] = useState<TimeValue | null>(() => { if (typeof defaultValue !== 'string') return defaultValue ?? null; try { return defaultValue ? parseTime(defaultValue) : null; } catch { return null; } });
+  const current = value !== undefined ? value : own;
+  const hidden = name ? <input type="hidden" name={name} value={current ? current.toString().slice(0, 5) : ''} disabled={isDisabled} /> : null;
+  if (!mounted) return <div className={['gui-field', className].filter(Boolean).join(' ')}>{labelHidden ? null : <span className="gui-label">{label}</span>}<div className="gui-box" aria-hidden="true"><IconClock /></div>{hidden}</div>;
+  return <I18nProvider locale={locale}><AriaTimeField value={current} onChange={next => { setOwn(next); onChange?.(next); }} isDisabled={isDisabled} hourCycle={12}
+    isInvalid={!!error} isRequired={mark === 'required'} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')} data-minute-step={minuteStep}>
+    {labelHidden ? null : <FieldLabel label={label} mark={mark} />}
     <div className="gui-box"><IconClock /><Segments /></div>
     <FieldMessages hint={hint} error={error} />
+    {hidden}
   </AriaTimeField></I18nProvider>;
 }
