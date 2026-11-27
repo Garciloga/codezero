@@ -6,6 +6,7 @@ import {supportSession} from '../../../../lib/support-session';
 import {loadLeadInbox} from '../../../../lib/crm-leads-server';
 import {channelLabel,contactMethod,productLabel} from '../../../../lib/crm-leads';
 import '../crm-premium.css';
+import './solicitudes.css';
 import { Button } from "../../../ui";
 import styles from './inbox.module.css';
 

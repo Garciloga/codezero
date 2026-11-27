@@ -9,6 +9,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import '../operador/operador.css';
+import '../head-hub.css';
 import { Button } from "../../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Agenda y SLA de headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -52,6 +53,7 @@ export default async function HarkatAgenda(){
    <article><strong>{overdue.length}</strong><span>Recordatorios vencidos</span></article>
    <article><strong>{urgent.length}</strong><span>Encargos con seguimiento SLA</span></article>
   </div>
+  <nav className="head-jumps" aria-label="Secciones de la agenda"><a href="#entrevistas">Entrevistas</a><a href="#alertas">Alertas SLA</a><a href="#recordatorios">Recordatorios</a></nav>
   {truncated&&<p role="alert" className="hh15-note">Algunos orígenes superaron el límite de lectura: el tablero es parcial, abre cada expediente para confirmar compromisos.</p>}
   <section className={`crm-card hh15-panel ${styles.panel}`}><h2>Calendario de entrevistas y ejercicios</h2>
    <p>Horario mostrado en Ciudad de México. La disponibilidad levantada en el briefing es orientativa: confírmala con cliente y candidato antes de enviar la convocatoria.</p>

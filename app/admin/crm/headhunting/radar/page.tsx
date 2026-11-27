@@ -51,6 +51,7 @@ export default async function HarkatDemandRadar(){
    <article><strong>{distinctCompanies}</strong><span>Empresas que solicitaron posiciones</span></article>
    <article><strong>{unmet==null?'No verificable':unmet}</strong><span>Competencias sin coincidencia declarada en red consentida</span></article>
   </div>
+  <nav className="head-jumps" aria-label="Secciones del radar"><a href="#demanda">Demanda por posición</a><a href="#lectura">Lectura comercial</a></nav>
   {!complete&&<p role="alert" className="hh15-note">Las fuentes alcanzaron el límite de lectura. Se ocultan estimaciones de cobertura y escasez para evitar conclusiones incorrectas; filtra el expediente en la fuente original.</p>}
   <section className={`crm-card hh15-panel ${styles.panel}`}><h2>Demanda observada por posición</h2>
    {!radar.length?<p>Sin solicitudes de headhunting en el período. Las oportunidades comerciales aparecerán cuando haya demanda registrada por empresas.</p>:
