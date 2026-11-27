@@ -1,0 +1,84 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5);
+  padding-block: var(--gds-space-6) var(--gds-space-8);
+  color: var(--gds-ink);
+}
+.narrow { max-width: 760px; }
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-5);
+  flex-wrap: wrap;
+}
+.header h1 { margin: 0; font-size: var(--gds-text-2xl); line-height: var(--gds-leading-tight); }
+.primaryAction, .secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--gds-space-2) var(--gds-space-4);
+  border: 1px solid var(--gds-primary);
+  border-radius: var(--gds-radius-sm);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primaryAction { background: var(--gds-primary); color: var(--gds-surface); }
+.primaryAction:hover { background: var(--gds-primary-strong); }
+.secondaryAction { background: var(--gds-surface); color: var(--gds-primary); }
+.secondaryAction:hover { background: var(--gds-primary-soft); }
+.primaryAction:focus-visible, .secondaryAction:focus-visible, .backLink:focus-visible,
+.teamList a:focus-visible, .field input:focus-visible {
+  outline: 2px solid var(--gds-primary);
+  outline-offset: 3px;
+}
+.backLink { width: fit-content; color: var(--gds-primary); }
+.teamList { display: grid; gap: var(--gds-space-3); padding: 0; margin: 0; list-style: none; }
+.teamList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 56px;
+  padding: var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.teamList a:hover { border-color: var(--gds-line-strong); box-shadow: var(--gds-shadow-1); }
+.teamList a span:last-child { flex: none; }
+.empty, .notice, .card {
+  margin: 0;
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+}
+.notice { border-color: var(--gds-accent); }
+.card { display: grid; gap: var(--gds-space-4); }
+.card h2, .card p { margin: 0; }
+.card h2 { font-size: var(--gds-text-xl); }
+.form { display: grid; gap: var(--gds-space-4); }
+.field { display: grid; gap: var(--gds-space-2); font-weight: 600; }
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font: inherit;
+  font-size: 16px;
+}
+@media (max-width: 600px) {
+  .header, .header .primaryAction, .form .primaryAction { width: 100%; }
+  .page { padding-block: var(--gds-space-5) var(--gds-space-8); }
+}

@@ -26,12 +26,12 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
  const supervisors=(members.data??[]).filter(m=>m.role!=='learner');
  const hidden=(action:string,user?:string)=><><input type="hidden" name="action" value={action}/>{user&&<input type="hidden" name="user_id" value={user}/>}</>;
  const route=`/api/teams/${org}/seats`;
- return <LocalizedContent><main className="wrap gds-app">
+ return <LocalizedContent><main className={`wrap gds-app ${styles.page}`}>
   <header className="gx-heading gds-app-heading-row"><div><p className="gx-eyebrow" translate="no">{session.company.name}</p><h1>Licencias y bajas</h1><p><Link href={`/teams/${org}`}>← Volver a mi compañía</Link></p></div><div className="gds-heading-actions"><Link className="btn secondary" href={`/teams/${org}/import`}>Alta masiva por Excel</Link><Link className="btn secondary" href={`/teams/${org}/evaluation`}>Informes de evaluación</Link><Link className="btn secondary" href={`/teams/${org}/departures`}>Bajas programadas y licencias reservadas</Link></div></header>
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':SEAT_ERROR_LABELS[result]??SEAT_ERROR_LABELS.FAILED}</p>}
   <section className="gds-kpis">
    <div className="card gds-kpi"><span className="gds-kpi-label">{internal?'Licencias internas':'Asientos contratados'}</span><div className="gds-kpi-value">{internal?'Sin límite':capacity.contract?.seat_limit??0}</div></div>
-   <div className="card gds-kpi"><span className="gds-kpi-label">En uso (miembros + invitaciones)</span><div className="gds-kpi-value">{capacity.used}</div><div className="bar"><i style={{width:Math.round(s.utilization*100)+'%'}}/></div></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">En uso (miembros + invitaciones)</span><div className="gds-kpi-value">{capacity.used}</div>{!internal&&<><div className="bar"><i style={{width:Math.round(s.utilization*100)+'%'}}/></div><span className={styles.utilization}>{Math.round(s.utilization*100)}%</span></>}</div>
    <div className="card gds-kpi"><span className="gds-kpi-label">Disponibles</span><div className="gds-kpi-value">{internal?'Sin límite':s.available}</div></div>
    <div className="card gds-kpi"><span className="gds-kpi-label">Vigencia</span><div className="gds-kpi-value">{internal?'Interna, sin cobro':s.daysLeft==null?'—':s.valid?s.daysLeft+' días':'Vencido'}</div></div>
   </section>
@@ -50,6 +50,6 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
     <label>Equipo<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teams.data?.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
     <Checkbox name="confirm" value="1" isRequired>Confirmo la baja de esta persona y la invitación a la nueva</Checkbox><Button type="submit">Reasignar licencia</Button></form></details>
   </section>)}
-  <section className="card"><h2>Historial reciente</h2>{events.data?.length?<ul>{events.data.map(e=><li key={e.id}>{e.created_at.slice(0,10)} · {e.action==='reassigned'?'Licencia reasignada':'Baja'} · <span translate="no">{members.data?.find(m=>m.user_id===e.target_id)?.display_name??'Exmiembro'}</span></li>)}</ul>:<p className="gds-empty-inline">Sin bajas registradas.</p>}</section>
+  <section className={`card ${styles.section}`}><h2>Historial reciente</h2>{events.data?.length?<ul>{events.data.map(e=><li key={e.id}>{e.created_at.slice(0,10)} · {e.action==='reassigned'?'Licencia reasignada':'Baja'} · <span translate="no">{members.data?.find(m=>m.user_id===e.target_id)?.display_name??'Exmiembro'}</span></li>)}</ul>:<p className="gds-empty-inline">Sin bajas registradas.</p>}</section>
  </main></LocalizedContent>;
 }
