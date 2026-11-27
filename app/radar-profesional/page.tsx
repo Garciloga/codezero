@@ -9,6 +9,7 @@ import {localeContext,serverTranslator} from '../../lib/localization/server';
 import {competencyProfile} from '../../lib/competency-matrix';
 import LocalizedContent from '../components/localization/server';
 import styles from './radar-profesional.module.css';
+import { Button } from "../ui";
 
 export const metadata:Metadata={title:'Radar de Futuro Profesional',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -94,7 +95,7 @@ export default async function FutureRadarPage({searchParams}:{searchParams:Promi
      <option value="" disabled>{c.choose}</option>
      {options.map(p=><option key={p.position_key} value={p.position_key} translate="no">{roleName(p.position_key)}</option>)}
     </select>
-    <button type="submit">{c.submit}</button>
+    <Button variant="secondary" type="submit">{c.submit}</Button>
    </form>:<p role="status">{c.noRoles}</p>}
   </section>
   {unavailable||!roleTrainingEnabled()||report.status==='unavailable'?<p role="status" className={styles.notice}>{c.missing}</p>:

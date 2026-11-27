@@ -4,6 +4,7 @@ import {freeOrganizationsForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../lib/
 import {platformInternalOrganizationForOwner} from '../../../lib/platform-internal-server';
 import LocalizedContent from '../../components/localization/server';
 import '../../design-system/app-components.css';
+import { Button } from "../../ui";
 
 export const metadata={title:'Organizaciones gratuitas · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -48,7 +49,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
      <input type="hidden" name="action" value="create"/>
      <label htmlFor="free-org-name">Nombre de tu empresa
       <input id="free-org-name" name="name" minLength={2} maxLength={120} placeholder="Mi organización" required/></label>
-     <button className="btn" type="submit">Crear mi organización</button>
+     <Button type="submit">Crear mi organización</Button>
      <p className="muted">Solo puedes crear una organización gratuita como responsable. Las invitaciones cuentan para el límite de 5 empleados.</p>
     </form>
    </aside>}

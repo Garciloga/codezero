@@ -5,6 +5,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {SKILL_ENDORSEMENT_TAGS} from '../../../../lib/orbit-skill-endorsements';
 import {orbitPeerEndorsementsEnabled} from '../../../../lib/orbit-peer-feature';
+import { Button, Checkbox } from "../../../ui";
 
 export const dynamic='force-dynamic';
 type TeamMember={team_id:string;user_id:string};
@@ -49,8 +50,8 @@ export default async function Endorsements({params,searchParams}:{params:Promise
   {q.status&&<p role="status">{q.status==='saved'?'Preferencia actualizada.':q.status==='sent'?'Reconocimiento registrado.':q.status==='existing'?'Ya habías reconocido esa habilidad en este equipo.':'No se pudo realizar la operación; verifica permisos y consentimiento.'}</p>}
   <section className="card"><h2>Mi privacidad</h2><p>Los respaldos recibidos solo se muestran en tu resumen privado. Puedes desactivar la participación y eliminar los respaldos recibidos.</p>
    <form action="/api/teams/endorsements" method="post"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="consent"/>
-    <label><input type="checkbox" name="enabled" value="yes" defaultChecked={Boolean(self.data?.enabled)}/> Acepto recibir reconocimientos de mis compañeros de equipo.</label>
-    <button type="submit" className="btn secondary">Guardar consentimiento</button>
+    <Checkbox defaultSelected={Boolean(self.data?.enabled)} name="enabled" value="yes">Acepto recibir reconocimientos de mis compañeros de equipo.</Checkbox>
+    <Button variant="secondary" type="submit">Guardar consentimiento</Button>
    </form>
   </section>
   <section className="card"><h2>Mis reconocimientos recibidos</h2>
@@ -65,7 +66,7 @@ export default async function Endorsements({params,searchParams}:{params:Promise
       <input type="hidden" name="action" value="give"/><input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="team_id" value={p.team_id}/><input type="hidden" name="subject_id" value={p.user_id}/>
       <label>Habilidad observada<select name="skill" required>{SKILL_ENDORSEMENT_TAGS.map(t=><option key={t.key} value={t.key}>{t.label}</option>)}</select></label>
-      <button className="btn" type="submit">Dar reconocimiento</button>
+      <Button type="submit">Dar reconocimiento</Button>
      </form>)}
     </div>}
   </section>

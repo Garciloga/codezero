@@ -2,6 +2,7 @@
 
 import {useState,type ChangeEvent} from "react";
 import Link from "next/link";
+import { Button } from "../ui";
 
 /** Formal screenshot upload to the EXISTING private support ticket pipeline.
  * It is not a competency or academic-evidence submission.
@@ -41,7 +42,7 @@ export default function MobileSupportEvidence({requestId}:{requestId:string}){
       </label>
       {fileName && <small role="status">Captura seleccionada: {fileName}</small>}
       {invalid && <small role="alert">{invalid}</small>}
-      <button type="submit" disabled={problem.trim().length<10||Boolean(invalid)}>Crear ticket privado</button>
+      <Button variant="secondary" type="submit" disabled={problem.trim().length<10||Boolean(invalid)}>Crear ticket privado</Button>
     </form>
     <small>Esta captura es evidencia de <strong>soporte</strong>, no entrega académica ni calificación. El servidor valida el archivo y el acceso a tu cuenta.</small>
     <Link href="/help/tickets">Ver mis tickets →</Link>

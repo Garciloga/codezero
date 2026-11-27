@@ -5,6 +5,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { revokeGuestInvitation } from "./actions";
 import s from "../desempeno.module.css";
+import { Button } from "../../ui";
 
 export function RevokeInvitationButton({ invitationId }: { invitationId: string }) {
   const { locale } = useLanguage();
@@ -14,7 +15,7 @@ export function RevokeInvitationButton({ invitationId }: { invitationId: string 
   const [error, setError] = useState("");
   return (
     <span>
-      <button type="button" className={s.btnGhost} disabled={pending} onClick={() => {
+      <Button variant="secondary" disabled={pending} onClick={() => {
         if (pending || !window.confirm(t("¿Revocar la invitación? El enlace dejará de funcionar."))) return;
         start(async () => {
           setError("");
@@ -22,7 +23,7 @@ export function RevokeInvitationButton({ invitationId }: { invitationId: string 
           if (!r.ok) { setError(t(r.error)); return; }
           router.refresh();
         });
-      }}>{pending ? t("Revocando…") : t("Revocar")}</button>
+      }}>{pending ? t("Revocando…") : t("Revocar")}</Button>
       {error && <span role="alert" className={s.bad}> {error}</span>}
     </span>
   );

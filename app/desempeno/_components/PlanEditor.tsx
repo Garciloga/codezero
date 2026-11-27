@@ -9,6 +9,7 @@ import { upsertPlan } from "../actions";
 import { label } from "../../../lib/perf/competencies";
 import type { GapRow, KeyResultInput } from "../../../lib/perf/types";
 import s from "../desempeno.module.css";
+import { Button } from "../../ui";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -71,14 +72,14 @@ export function PlanEditor(props: { organizationId: string; subjectId: string; c
           ))}
         </ul>
         {krs.length < 5 && (
-          <button type="button" className={s.addBtn} onClick={() => setKrs((a) => [...a, { description: "", target_value: 100, unit: "%" }])}>{t("+ Agregar resultado clave")}</button>
+          <Button onClick={() => setKrs((a) => [...a, { description: "", target_value: 100, unit: "%" }])}>{t("+ Agregar resultado clave")}</Button>
         )}
       </section>
 
       {error && <p role="alert" className={cx(s.status, s.err)}>{error}</p>}
       <div className={s.actions}>
-        <button type="button" onClick={() => save("draft")} disabled={pending} className={s.btnGhost}>{t("Guardar borrador")}</button>
-        <button type="button" onClick={() => save("active")} disabled={pending} className={s.btn}>{t("Activar plan")}</button>
+        <Button variant="secondary" onClick={() => save("draft")} disabled={pending}>{t("Guardar borrador")}</Button>
+        <Button onClick={() => save("active")} disabled={pending}>{t("Activar plan")}</Button>
       </div>
     </>
   );

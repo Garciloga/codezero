@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useRef,useState} from "react";
+import { Button } from "../ui";
 
 /** A bounded, device-local roleplay capture; no uploads, analysis or assessment. */
 const MAX_MS=60_000;
@@ -94,9 +95,9 @@ export default function MobileVideoRecorder(){
     }finally{starting.current=false;}
   }
   return <div className="mobile-video-recorder">
-    <button type="button" disabled={busy} onClick={recording?stop:start} aria-pressed={recording}>
+    <Button variant="secondary" disabled={busy} onClick={recording?stop:start} aria-pressed={recording}>
       {busy?"Preparando cámara…":recording?"Detener grabación":"Grabar una simulación (máximo 60 s)"}
-    </button>
+    </Button>
     <video ref={liveRef} muted autoPlay playsInline hidden={!recording} className="mobile-lab-preview" aria-label="Vista de cámara durante simulación"/>
     {preview&&<>
       <video controls playsInline src={preview} className="mobile-lab-preview" aria-label="Revisar simulación grabada"/>

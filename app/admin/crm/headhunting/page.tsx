@@ -9,6 +9,7 @@ import {headhuntingSignal} from '../../../../lib/harkat/headhunting-signal';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import './headhunting.css';
+import { Button } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Centro de negocios de Headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -92,7 +93,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
   </section>
   <form method="get" className="hh-filter"><label htmlFor="hh-company">Empresa cliente</label>
    <select name="company" id="hh-company" defaultValue={validOrg??''}><option value="">Todas las empresas</option>{allCompanies.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select>
-   <button type="submit">Aplicar filtro</button><Link href="/admin/crm/headhunting">Limpiar</Link>
+   <Button variant="secondary" type="submit">Aplicar filtro</Button><Link href="/admin/crm/headhunting">Limpiar</Link>
   </form>
   {cases.length===500||linksData.length===1500||acts.length===1500||invoicesData.length===1500||costsData.length===1500?<p role="alert" className="hh-data-note">La cartera supera el límite de esta vista resumida. Abre los expedientes para consultar los registros restantes; los totales no deben utilizarse como cierre contable.</p>:null}
   {rows.length===0?<section className="crm-card"><h2>Sin clientes con solicitudes o CRM vinculados</h2><p>Las empresas aparecen al relacionar su cuenta comercial o solicitar un servicio Talent.</p><p><Link className="hh-company-report-link" href="/admin/crm/headhunting/demostracion">Explorar una empresa ficticia con 15 módulos, perfiles y métricas completos <ArrowUpRight size={15} aria-hidden="true"/></Link></p></section>:

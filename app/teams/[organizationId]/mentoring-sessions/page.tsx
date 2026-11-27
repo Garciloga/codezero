@@ -7,6 +7,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {activeMentoringPair,type MentoringPair,type MentoringSession} from '../../../../lib/growth-suite/mentoring-sessions';
 import {localeContext} from '../../../../lib/localization/server';
 import styles from '../../../suite-desarrollo/suite.module.css';
+import { Button } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Sesiones de MentorMatch | Garciloga',robots:{index:false,follow:false}};
 const messages={
@@ -69,7 +70,7 @@ export default async function MentoringSessions({params,searchParams}:{params:Pr
        <button className={styles.primary} name="action" value="summarize">{t.save}</button>
       </form>}
       {row.state==='accepted'&&pair.mentee_id===me&&row.summary.trim().length>=10&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<button className={styles.primary} name="action" value="complete">{t.complete}</button></form>}
-      {['proposed','accepted'].includes(row.state)&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<button className="btn secondary" name="action" value="cancel">{t.cancel}</button></form>}
+      {['proposed','accepted'].includes(row.state)&&<form action="/api/teams/mentoring-sessions" method="post">{fields}<Button variant="secondary" type="submit" name="action" value="cancel">{t.cancel}</Button></form>}
      </li>;
     })}
    </ul>}

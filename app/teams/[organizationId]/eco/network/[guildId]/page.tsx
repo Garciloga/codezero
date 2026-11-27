@@ -6,6 +6,7 @@ import {ecoContext,ITEM_COLUMNS,orgPeople,type EcoItem} from '../../../../../../
 import {createServerSupabase} from '../../../../../../lib/supabase-server';
 import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Act,Body,Flash} from '../../ui';
+import { Button, TextArea, TextField } from "../../../../../ui";
 export const dynamic='force-dynamic';
 
 /**
@@ -40,7 +41,7 @@ export default async function NetworkGuild({params,searchParams}:{params:Promise
   {(guild.content as {body?:string}).body&&<section className="card"><Body text={(guild.content as {body:string}).body}/></section>}
   <section className="card eco-guild" aria-label="Conversación">
    <div className="eco-row">{joined.data?<Act org={guild.organization_id} action="guild_leave" module="guilds" item={guild.id} extra={extra} label="Salir" secondary/>:<Act org={guild.organization_id} action="guild_join" module="guilds" item={guild.id} extra={extra} label="Unirme"/>}</div>
-   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-pq">Buscar en la conversación</label><input id="eco-pq" name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><button className="btn secondary" type="submit">Buscar</button></form>
+   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-pq">Buscar en la conversación</label><input id="eco-pq" name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><Button variant="secondary" type="submit">Buscar</Button></form>
    {q.q&&!matches.size&&<p className="eco-empty">Sin resultados en esta comunidad.</p>}
    {list.filter(p=>!p.parent_id&&matches.has(p.id)).map(p=><article key={p.id} className="eco-post"><h2>{p.title??'Publicación'}</h2><p className="muted">{who(p)} · {new Date(p.created_at).toLocaleDateString('es-MX')}</p><Body text={p.body}/>
     {p.resource_url&&<p><a href={p.resource_url} target="_blank" rel="noopener noreferrer nofollow">Recurso</a></p>}
@@ -52,8 +53,8 @@ export default async function NetworkGuild({params,searchParams}:{params:Promise
    {!list.some(p=>!p.parent_id)&&<p className="eco-empty">Todavía no hay publicaciones.</p>}
    <form method="post" action="/api/teams/eco" className="eco-inline"><h2>Nueva publicación</h2>
     <input type="hidden" name="organization_id" value={guild.organization_id}/><input type="hidden" name="action" value="post"/><input type="hidden" name="module" value="guilds"/><input type="hidden" name="item_id" value={guild.id}/><input type="hidden" name="view_org" value={org}/>
-    <label>Título<input name="title" minLength={3} maxLength={200}/></label><label>Mensaje<textarea name="body" rows={4} required minLength={2} maxLength={8000}/></label>
-    <label>Enlace a recurso (https, opcional)<input name="resource_url" type="url" pattern="https://.*"/></label><button className="btn" type="submit">Publicar</button></form>
+    <TextField label="Título" name="title" maxLength={200} minLength={3} /><TextArea label="Mensaje" name="body" maxLength={8000} minLength={2} isRequired rows={4} />
+    <TextField label="Enlace a recurso (https, opcional)" name="resource_url" /><Button type="submit">Publicar</Button></form>
   </section>
   <p><Link className="btn secondary" href={`/teams/${org}/eco/guilds`}>Volver</Link></p>
  </main></LocalizedContent>;

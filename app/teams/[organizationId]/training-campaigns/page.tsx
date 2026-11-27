@@ -8,6 +8,7 @@ import {trainingCampaigns} from '../../../../lib/growth-suite/training-campaigns
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import styles from '../../../suite-desarrollo/suite.module.css';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
+import { Button } from "../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Training Campaigns | Garciloga',robots:{index:false,follow:false}};
 const copy={
@@ -99,7 +100,7 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
       <button className={styles.primary} name="action" value="reschedule">{changeText.save}</button>
      </form>}
 
-     {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><button className="btn secondary" name="action" value="cancel">{u.cancel}</button></form>}
+     {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><Button variant="secondary" type="submit" name="action" value="cancel">{u.cancel}</Button></form>}
     </li>)}</ul>:<p className={styles.muted}>{u.empty}</p>}
   </section>}
   <nav className={styles.actions}><Link href={'/teams/'+org+'/courses'} prefetch={false}>{t.manage}</Link><Link href={'/teams/'+org+'/plans'} prefetch={false}>{t.plans}</Link></nav>

@@ -7,6 +7,7 @@ import {lessonExists,lessonKey,parseLessonRef} from '../../../../../lib/publishe
 import {PLAYBOOK_STATES,playbookProgress,playbooksEnabled,type PlaybookState} from '../../../../../lib/company-playbooks';
 import {playbookContext,playbookTeamProgress} from '../../../../../lib/company-playbooks-server';
 import {PLAYBOOK_ERRORS} from '../errors';
+import { Button } from "../../../../ui";
 export const dynamic='force-dynamic';
 
 /** Lectura paso a paso de un playbook. Quien edita ve además acciones y el avance del equipo visible. */
@@ -40,7 +41,7 @@ export default async function Playbook({params,searchParams}:{params:Promise<{or
    <article className="card playbook-step" aria-labelledby="step-title">
     <p className="muted">Módulo {current.module+1} · {content.modules[current.module].title}</p><h2 id="step-title">{step.title}</h2><p className="muted">{step.minutes} min</p>
     <div className="playbook-body">{step.body.split(/\n{2,}/).map((para,i)=><p key={i}>{para}</p>)}</div>
-    {published&&!isRead&&<form method="post" action="/api/teams/playbooks"><input type="hidden" name="action" value="read"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="playbook_id" value={id}/><input type="hidden" name="module" value={current.module}/><input type="hidden" name="lesson" value={current.lesson}/><button className="btn">Marcar como leído</button></form>}
+    {published&&!isRead&&<form method="post" action="/api/teams/playbooks"><input type="hidden" name="action" value="read"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="playbook_id" value={id}/><input type="hidden" name="module" value={current.module}/><input type="hidden" name="lesson" value={current.lesson}/><Button type="submit">Marcar como leído</Button></form>}
     <nav className="playbook-pager" aria-label="Pasos">{flat[pos-1]&&<Link prefetch={false} className="btn secondary" href={href(flat[pos-1])}>Anterior</Link>}{flat[pos+1]&&<Link prefetch={false} className="btn" href={href(flat[pos+1])}>Siguiente</Link>}</nav>
    </article>
   </div>

@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setReviewCycleState } from "./actions";
 import s from "./desempeno.module.css";
+import { Button } from "../ui";
 
 export function CycleStatusButton({ cycleId, state }: { cycleId: string; state: string }) {
   const {locale}=useLanguage();
@@ -16,8 +17,7 @@ export function CycleStatusButton({ cycleId, state }: { cycleId: string; state: 
   if (state !== "open" && state !== "closed") return null;
   const next = state === "open" ? "closed" : "open";
   return <div>
-    <button type="button" className={s.btnGhost} disabled={pending}
-      onClick={() => {
+    <Button variant="secondary" disabled={pending} onClick={() => {
         if (next === "closed" && !window.confirm("Cerrar el ciclo impedirá guardar nuevas evaluaciones. ¿Continuar?")) return;
         start(async () => {
           setError("");
@@ -25,7 +25,7 @@ export function CycleStatusButton({ cycleId, state }: { cycleId: string; state: 
           if (!result.ok) {setError(result.error);return;}
           router.refresh();
         });
-      }}>{pending ? "Actualizando..." : next === "closed" ? "Cerrar período" : "Reabrir período"}</button>
+      }}>{pending ? "Actualizando..." : next === "closed" ? "Cerrar período" : "Reabrir período"}</Button>
     {error && <p role="alert" className={s.bad}>{error}</p>}
   </div>;
 }

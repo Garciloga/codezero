@@ -5,6 +5,7 @@ import {localeContext} from '../../lib/localization/server';
 import {workspaceUser} from '../../lib/workspace-server';
 import {RESOURCE_CENTER_COPY as COPY} from '../../lib/localization/resource-center';
 import {COLLABORATION_RULES, RESOURCE_GROUPS, searchResources} from '../../lib/expansion/resource-catalog.mjs';
+import { Button } from "../ui";
 
 export async function generateMetadata() {
   return translatedMetadata({title:'Centro de recursos profesionales',robots:{index:false,follow:false}});
@@ -35,7 +36,7 @@ export default async function ResourcesPage({searchParams}:{searchParams:Promise
             {RESOURCE_GROUPS.map(g=><option value={g} key={g}>{c.categories[g]}</option>)}
           </select>
         </label>
-        <button type="submit" className="btn">{c.find}</button>
+        <Button type="submit">{c.find}</Button>
         {(q||group!=='all')&&<Link href="/resources" className="btn secondary">{c.clear}</Link>}
       </form>
       <p className="muted" role="status" style={{marginBottom:0}}>{items.length} {c.results}</p>

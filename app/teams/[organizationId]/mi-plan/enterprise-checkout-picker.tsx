@@ -1,6 +1,7 @@
 'use client';
 
 import {useState,type FormEvent} from 'react';
+import { Button } from "../../../ui";
 
 type Offer={
  priceId:string;name:string;interval:'month'|'year';
@@ -72,9 +73,9 @@ export default function EnterpriseCheckoutPicker({
       onChange={e=>setAccepted(e.target.checked)} required/>
     Acepto la contratación recurrente, el periodo seleccionado y los impuestos que determine Stripe.
    </label>
-   <button className="btn" disabled={!accepted||loading||seats<5||seats>1000||!Number.isSafeInteger(seats)} type="submit">
+   <Button type="submit" disabled={!accepted||loading||seats<5||seats>1000||!Number.isSafeInteger(seats)}>
     {loading?'Abriendo pago seguro…':'Continuar al pago seguro'}
-   </button>
+   </Button>
    {error&&<p role="alert">{error}</p>}
   </form>
  </section>;

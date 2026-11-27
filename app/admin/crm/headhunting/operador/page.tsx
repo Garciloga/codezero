@@ -11,6 +11,7 @@ import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
 import './operador.css';
+import { Button, DatePicker, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Operador de búsqueda y evaluación',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -109,22 +110,21 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
    {!closed&&<form className="hh15-form" action="/api/admin/crm/headhunting/operador" method="post">
     <input type="hidden" name="action" value="brief"/><input type="hidden" name="requestId" value={caseId}/>
     <div className="hh15-grid">
-     <label>Remuneración mínima presupuestada para el puesto<input name="budgetMin" type="number" min="0" step=".01" max="999999999" defaultValue={peso(latest?.budget_min_cents)}/></label>
-     <label>Remuneración máxima presupuestada para el puesto<input name="budgetMax" type="number" min="0" step=".01" max="999999999" defaultValue={peso(latest?.budget_max_cents)}/></label>
+     <TextField label="Remuneración mínima presupuestada para el puesto" name="budgetMin" defaultValue={String(peso(latest?.budget_min_cents) ?? "")} inputMode="decimal" />
+     <TextField label="Remuneración máxima presupuestada para el puesto" name="budgetMax" defaultValue={String(peso(latest?.budget_max_cents) ?? "")} inputMode="decimal" />
      <label>Moneda<select name="currency" defaultValue={latest?.currency??'MXN'}>{currencies.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
      <label>Modalidad<select name="workMode" defaultValue={latest?.work_mode??'unspecified'}>{Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
      <label>Nivel<select name="seniority" defaultValue={latest?.seniority??'unspecified'}>{Object.entries(levels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
      <label>Urgencia<select name="urgency" defaultValue={latest?.urgency??'thirty_days'}>{Object.entries(urgency).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-     <label>Ubicación<input name="location" maxLength={180} defaultValue={latest?.location_text??''} placeholder="Ciudad, país o remoto"/></label>
-     <label>Responsable de decisión del cliente<input name="decisionMaker" maxLength={180} defaultValue={latest?.decision_maker_role??''} placeholder="Cargo, no contacto personal"/></label>
+     <TextField label="Ubicación" name="location" maxLength={180} placeholder="Ciudad, país o remoto" defaultValue={latest?.location_text??''} />
+     <TextField label="Responsable de decisión del cliente" name="decisionMaker" maxLength={180} placeholder="Cargo, no contacto personal" defaultValue={latest?.decision_maker_role??''} />
     </div>
-    <label>Competencias indispensables (una por línea)<textarea name="mustHave" rows={4} maxLength={3300} defaultValue={textValue(latest?.must_have??r.competencies)}/></label>
-    <label>Competencias deseables (una por línea)<textarea name="niceToHave" rows={3} maxLength={3300} defaultValue={textValue(latest?.nice_to_have)}/></label>
-    <label>Ventanas de entrevista y disponibilidad (hora y zona)<textarea name="interviewWindows" rows={2} maxLength={1200} defaultValue={latest?.interview_windows??''} placeholder="Martes 10–13 h CDMX, jueves 16–18 h CDMX"/></label>
-    <label>Levantamiento consultivo y preguntas aclaradas<textarea name="questionsAndNotes" minLength={20} maxLength={5000} rows={5} required defaultValue={latest?.questions_and_notes??''}
-     placeholder="Objetivos del puesto, resultados de 90 días, condiciones, criterios no negociables, metodología de entrevistas y riesgos"/></label>
+    <TextArea label="Competencias indispensables (una por línea)" name="mustHave" maxLength={3300} defaultValue={textValue(latest?.must_have??r.competencies)} rows={4} />
+    <TextArea label="Competencias deseables (una por línea)" name="niceToHave" maxLength={3300} defaultValue={textValue(latest?.nice_to_have)} rows={3} />
+    <TextArea label="Ventanas de entrevista y disponibilidad (hora y zona)" name="interviewWindows" maxLength={1200} placeholder="Martes 10–13 h CDMX, jueves 16–18 h CDMX" defaultValue={latest?.interview_windows??''} rows={2} />
+    <TextArea label="Levantamiento consultivo y preguntas aclaradas" name="questionsAndNotes" maxLength={5000} minLength={20} placeholder="Objetivos del puesto, resultados de 90 días, condiciones, criterios no negociables, metodología de entrevistas y riesgos" defaultValue={latest?.questions_and_notes??''} isRequired rows={5} />
     <p className="hh15-note">El rango anterior corresponde al presupuesto de remuneración del puesto, no a los honorarios comerciales de Garciloga. Guardado por versión; no sobrescribe el briefing previo. Datos de compensación solo para el propietario.</p>
-    <button type="submit">Guardar nueva versión del briefing</button>
+    <Button variant="secondary" type="submit">Guardar nueva versión del briefing</Button>
    </form>}
   </section>
   <section className="crm-card hh15-panel"><h2>05–07 · Entrevistas, scorecards y simulaciones</h2>
@@ -149,13 +149,13 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
         <input type="hidden" name="action" value="scorecard"/><input type="hidden" name="requestId" value={caseId}/><input type="hidden" name="sessionId" value={session.id}/>
         {[1,2,3,4,5,6].map(i=><fieldset className="hh15-criterion" key={i}>
          <legend>Criterio {i}{i===1?' (obligatorio)':' (opcional)'}</legend>
-         <label>Competencia o conducta observada<input name={'criterion'+i} maxLength={160} minLength={3} required={i===1} defaultValue={i===1?firstCriterion:undefined}/></label>
+         <TextField label="Competencia o conducta observada" name={'criterion'+i} maxLength={160} minLength={3} defaultValue={i===1?firstCriterion:undefined} isRequired />
          <label>Valoración humana<select name={'rating'+i} required={i===1} defaultValue=""><option value="">No calificado</option>{[1,2,3,4,5].map(v=><option value={v} key={v}>{v} / 5</option>)}</select></label>
-         <label>Evidencia concreta<textarea name={'evidence'+i} rows={2} minLength={10} maxLength={1200} required={i===1} placeholder="Situación, respuesta y comportamiento observado"/></label>
+         <TextArea label="Evidencia concreta" name={'evidence'+i} maxLength={1200} minLength={10} placeholder="Situación, respuesta y comportamiento observado" isRequired rows={2} />
         </fieldset>)}
-        <label>Síntesis profesional<textarea name="synthesis" minLength={20} maxLength={3000} required rows={3}/></label>
-        <label>Limitaciones de la evaluación<textarea name="limitations" minLength={10} maxLength={2000} required rows={2} placeholder="Qué quedó sin verificar o requeriría entrevista adicional"/></label>
-        <button type="submit">Guardar scorecard humano</button>
+        <TextArea label="Síntesis profesional" name="synthesis" maxLength={3000} minLength={20} isRequired rows={3} />
+        <TextArea label="Limitaciones de la evaluación" name="limitations" maxLength={2000} minLength={10} placeholder="Qué quedó sin verificar o requeriría entrevista adicional" isRequired rows={2} />
+        <Button variant="secondary" type="submit">Guardar scorecard humano</Button>
        </form>
       </details>}
      </article>;
@@ -173,11 +173,11 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
       {(moments.some(m=>m.eligible))&&<form action="/api/admin/crm/headhunting/operador" method="post" className="hh15-form">
        <input type="hidden" name="action" value="posthire"/><input type="hidden" name="requestId" value={caseId}/><input type="hidden" name="hireId" value={hire.id}/>
        <label>Hito observado<select name="checkpoint" required>{moments.filter(m=>m.eligible).map(m=><option key={m.checkpoint} value={m.checkpoint}>Día {m.checkpoint}{m.reviewed?' · Actualizar versión':''}</option>)}</select></label>
-       <label>Fecha real de observación<input type="date" name="observedOn" max={today} defaultValue={today} required/></label>
+       <DatePicker label="Fecha real de observación" name="observedOn" defaultValue={today} mark="required" />
        <label>Resultado<select name="outcome">{Object.entries(outcomes).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
-       <label>Observación comprobable<textarea name="observations" rows={3} minLength={20} maxLength={3000} required/></label>
-       <label>Próxima acción<input name="nextAction" maxLength={500} placeholder="Acuerdo concreto y responsable"/></label>
-       <button type="submit">Guardar revisión real</button>
+       <TextArea label="Observación comprobable" name="observations" maxLength={3000} minLength={20} isRequired rows={3} />
+       <TextField label="Próxima acción" name="nextAction" maxLength={500} placeholder="Acuerdo concreto y responsable" />
+       <Button variant="secondary" type="submit">Guardar revisión real</Button>
       </form>}
       {reviewHistory.filter(x=>x.hire_id===hire.id).map(x=><details key={x.id} className="hh15-history">
        <summary>Revisión día {x.checkpoint} · v{x.revision} · {x.observed_on}</summary>

@@ -5,6 +5,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import LocalizedContent from '../../../components/localization/server';
 import '../../../design-system/app-components.css';
+import { Button } from "../../../ui";
 
 export const metadata={title:'Aceptar invitación gratuita · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -43,7 +44,7 @@ export default async function FreeInvitationJoin({searchParams}:{searchParams:Pr
     <p>La invitación es para tu cuenta verificada. Podrás consultar el directorio básico de esta organización, sin acceso a módulos empresariales de pago.</p>
     <form action="/api/organizations/free/accept" method="post">
       <input type="hidden" name="invitation_id" value={id}/>
-      <button className="btn" type="submit">Aceptar invitación</button>
+      <Button type="submit">Aceptar invitación</Button>
     </form>
    </section>}
   <p><Link href="/organizations/free">Mis organizaciones gratuitas</Link></p>

@@ -5,6 +5,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { redactScreeningCase } from "../actions";
 import s from "../../desempeno/desempeno.module.css";
+import { Button } from "../../ui";
 
 export function RedactButton({ caseId }: { caseId: string }) {
   const { locale } = useLanguage();
@@ -14,7 +15,7 @@ export function RedactButton({ caseId }: { caseId: string }) {
   const [error, setError] = useState("");
   return (
     <div>
-      <button type="button" className={s.btnGhost} disabled={pending} onClick={() => {
+      <Button variant="secondary" disabled={pending} onClick={() => {
         if (pending || !window.confirm(t("¿Suprimir los datos personales y las evidencias de este caso? No se puede deshacer; la bitácora conserva qué ocurrió."))) return;
         start(async () => {
           setError("");
@@ -22,7 +23,7 @@ export function RedactButton({ caseId }: { caseId: string }) {
           if (!r.ok) { setError(t(r.error)); return; }
           router.refresh();
         });
-      }}>{pending ? t("Suprimiendo…") : t("Suprimir datos personales")}</button>
+      }}>{pending ? t("Suprimiendo…") : t("Suprimir datos personales")}</Button>
       {error && <p role="alert" className={s.bad}>{error}</p>}
     </div>
   );

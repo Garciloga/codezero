@@ -9,6 +9,7 @@ import {createAdminSupabase} from '../../../../../lib/admin';
 import {operationsStaff} from '../../../../../lib/operations-server';
 import {supportSession} from '../../../../../lib/support-session';
 import {isUuid} from '../../../../../lib/workspace-sandbox';
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Headhunting · Mesa de operaciones · Garciloga',robots:{index:false,follow:false},referrer:'no-referrer'};
 const stageLabel:Record<string,string>={sourced:'Identificado',contacted:'Contactado',screened:'Filtrado',evaluating:'En evaluación',presented:'Presentado',interviewing:'Entrevistas',finalist:'Finalista',selected:'Seleccionado',hired:'Contratado',rejected:'Descartado',withdrawn:'Retirado'};
@@ -80,20 +81,15 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    <section className="card" style={flex}><h2>1 · Prospección y seguimiento</h2>
     {canWork&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
       <input type="hidden" name="action" value="activity"/><input type="hidden" name="requestId" value={selected.id}/>
-      <label>Tipo de actividad<select name="kind">
-       <option value="sourcing">Búsqueda / prospección</option><option value="outreach">Contacto personal</option><option value="screening">Filtro inicial</option>
-       <option value="interview">Entrevista</option><option value="assessment">Evaluación</option><option value="roleplay">Roleplay</option>
-       <option value="reference">Referencias autorizadas</option><option value="client_meeting">Reunión empresarial</option>
-       <option value="negotiation">Negociación</option><option value="followup">Seguimiento</option>
-      </select></label>
+      <Select label="Tipo de actividad" name="kind" options={[{ id: "sourcing", label: "Búsqueda / prospección" }, { id: "outreach", label: "Contacto personal" }, { id: "screening", label: "Filtro inicial" }, { id: "interview", label: "Entrevista" }, { id: "assessment", label: "Evaluación" }, { id: "roleplay", label: "Roleplay" }, { id: "reference", label: "Referencias autorizadas" }, { id: "client_meeting", label: "Reunión empresarial" }, { id: "negotiation", label: "Negociación" }, { id: "followup", label: "Seguimiento" }]} />
       <label>Persona (opcional)<select name="linkId"><option value="">Actividad de todo el encargo</option>{(links.data??[]).map(l=><option key={l.id} value={l.id}>{byLink.get(l.id)}</option>)}</select></label>
-      <label>Estado<select name="status"><option value="planned">Programado</option><option value="in_progress">En proceso</option><option value="completed">Realizado</option></select></label>
-      <label>Resumen<input name="summary" minLength={8} maxLength={2000} required placeholder="Acción u observación verificable"/></label>
-      <label>Notas privadas<textarea name="privateDetails" rows={2} maxLength={3000} placeholder="Solo para ti; nunca se comparten a la empresa"/></label>
-      <label>Siguiente acción<input name="nextStep" maxLength={350}/></label>
-      <label>Fecha de compromiso<input type="date" name="dueAt"/></label>
-      <label>Tiempo real invertido (minutos; 0 si no se registró)<input type="number" name="minutesSpent" min={0} max={1440} defaultValue={0}/></label>
-      <button className="btn">Registrar actividad</button>
+      <Select label="Estado" name="status" options={[{ id: "planned", label: "Programado" }, { id: "in_progress", label: "En proceso" }, { id: "completed", label: "Realizado" }]} />
+      <TextField label="Resumen" name="summary" maxLength={2000} minLength={8} placeholder="Acción u observación verificable" isRequired />
+      <TextArea label="Notas privadas" name="privateDetails" maxLength={3000} placeholder="Solo para ti; nunca se comparten a la empresa" rows={2} />
+      <TextField label="Siguiente acción" name="nextStep" maxLength={350} />
+      <DatePicker label="Fecha de compromiso" name="dueAt" />
+      <TextField label="Tiempo real invertido (minutos; 0 si no se registró)" name="minutesSpent" defaultValue={String(0)} inputMode="numeric" />
+      <Button type="submit">Registrar actividad</Button>
     </form>}
     {(activities.data??[]).length===0?<p>Aún no hay actividad registrada.</p>:
       <div style={flex}>{(activities.data??[]).map(a=><article key={a.id} style={smallCard}>
@@ -112,7 +108,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
       <input type="hidden" name="action" value="stage"/><input type="hidden" name="requestId" value={selected.id}/>
       <input type="hidden" name="linkId" value={l.id}/>
       <label>Cambiar etapa<select name="stage" defaultValue={l.pipeline_stage}>{stageList.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-      <button className="btn secondary">Actualizar embudo</button>
+      <Button variant="secondary" type="submit">Actualizar embudo</Button>
      </form>}
     </article>)}</div>}
    </section>
@@ -129,14 +125,14 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
     {canWork&&candidateOptions.length>0&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
      <input type="hidden" name="action" value="offer"/><input type="hidden" name="requestId" value={selected.id}/>
      <label>Finalista<select name="linkId">{candidateOptions.map(c=><option key={c.id} value={c.id}>{c.label} · {stageLabel[c.stage]??c.stage}</option>)}</select></label>
-     <label>Posición de la oferta<input name="jobTitle" defaultValue={selected.position_title} required minLength={2} maxLength={160}/></label>
-     <label>Salario propuesto<input name="salary" type="number" step="0.01" min="0.01" required/></label>
-     <label>Moneda<select name="currency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label>
-     <label>Periodicidad<select name="salaryPeriod"><option value="month">Mensual</option><option value="year">Anual</option></select></label>
-     <label>Fecha tentativa de inicio<input name="startDate" type="date"/></label>
-     <label>Días de garantía de reemplazo (0 = sin garantía)<input name="guaranteeDays" type="number" min={0} max={365} defaultValue={0}/></label>
-     <label>Condiciones de la oferta<textarea name="terms" minLength={15} maxLength={6000} rows={4} required/></label>
-     <button className="btn">Preparar oferta</button>
+     <TextField label="Posición de la oferta" name="jobTitle" maxLength={160} minLength={2} defaultValue={selected.position_title} isRequired />
+     <TextField label="Salario propuesto" name="salary" isRequired inputMode="decimal" />
+     <Select label="Moneda" name="currency" options={[{ id: "MXN", label: "MXN" }, { id: "USD", label: "USD" }]} />
+     <Select label="Periodicidad" name="salaryPeriod" options={[{ id: "month", label: "Mensual" }, { id: "year", label: "Anual" }]} />
+     <DatePicker label="Fecha tentativa de inicio" name="startDate" />
+     <TextField label="Días de garantía de reemplazo (0 = sin garantía)" name="guaranteeDays" defaultValue={String(0)} inputMode="numeric" />
+     <TextArea label="Condiciones de la oferta" name="terms" maxLength={6000} minLength={15} isRequired rows={4} />
+     <Button type="submit">Preparar oferta</Button>
     </form>}
     {(offers.data??[]).length===0?<p>No hay ofertas todavía.</p>:(offers.data??[]).map(o=><article key={o.id} style={smallCard}>
       <h3>{o.job_title} · {byLink.get(o.link_id)}</h3>
@@ -145,13 +141,13 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
       {['draft','presented','authorized'].includes(o.status)&&<form action="/api/admin/crm/talent/operations" method="post">
        <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="offerId" value={o.id}/>
        <input type="hidden" name="action" value={o.status==='draft'?'publish_offer':'withdraw_offer'}/>
-       <button className="btn secondary">{o.status==='draft'?'Enviar oferta para autorización de empresa':'Retirar oferta'}</button>
+       <Button variant="secondary" type="submit">{o.status==='draft'?'Enviar oferta para autorización de empresa':'Retirar oferta'}</Button>
       </form>}
       {o.status==='authorized'&&o.candidate_decision==='accepted'&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
        <input type="hidden" name="action" value="hire"/><input type="hidden" name="requestId" value={selected.id}/>
        <input type="hidden" name="offerId" value={o.id}/>
-       <label>Fecha real de inicio<input name="startDate" type="date" defaultValue={o.proposed_start_date??undefined} required/></label>
-       <button className="btn">Confirmar contratación autorizada</button>
+       <DatePicker label="Fecha real de inicio" name="startDate" defaultValue={o.proposed_start_date??undefined} mark="required" />
+       <Button type="submit">Confirmar contratación autorizada</Button>
       </form>}
     </article>)}
    </section>
@@ -167,11 +163,11 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    {selected.quoted_fee_cents!=null&&canWork&&<form action="/api/admin/crm/talent/finance" method="post" style={{display:'grid',gap:10,maxWidth:670}}>
     <input type="hidden" name="action" value="plan"/><input type="hidden" name="requestId" value={selected.id}/>
     <input type="hidden" name="milestoneKey" value={randomUUID()}/>
-    <label>Concepto<select name="kind"><option value="fixed">Honorario fijo</option><option value="retainer">Anticipo / retainer</option><option value="interim">Entrega intermedia</option><option value="success">Honorario por contratación</option></select></label>
-    <label>Se vuelve exigible cuando<select name="dueWhen"><option value="accepted">La empresa acepta la propuesta</option><option value="search_started">Comienza la búsqueda</option><option value="hire_confirmed">Se confirma contratación</option><option value="manual">Se acuerda el hito manualmente</option></select></label>
-    <label>Descripción<input name="description" minLength={8} maxLength={350} required placeholder="Anticipo del servicio empresarial"/></label>
+    <Select label="Concepto" name="kind" options={[{ id: "fixed", label: "Honorario fijo" }, { id: "retainer", label: "Anticipo / retainer" }, { id: "interim", label: "Entrega intermedia" }, { id: "success", label: "Honorario por contratación" }]} />
+    <Select label="Se vuelve exigible cuando" name="dueWhen" options={[{ id: "accepted", label: "La empresa acepta la propuesta" }, { id: "search_started", label: "Comienza la búsqueda" }, { id: "hire_confirmed", label: "Se confirma contratación" }, { id: "manual", label: "Se acuerda el hito manualmente" }]} />
+    <TextField label="Descripción" name="description" maxLength={350} minLength={8} placeholder="Anticipo del servicio empresarial" isRequired />
     <label>Importe antes de impuestos ({selected.quoted_currency??'MXN'})<input name="amount" type="number" min="0.01" step="0.01" required/></label>
-    <button className="btn">Registrar hito sin cobrar</button>
+    <Button type="submit">Registrar hito sin cobrar</Button>
    </form>}
    {(fees.data??[]).length===0?<p>Todavía no hay hitos; la aceptación comercial no crea facturas automáticamente.</p>:
     <div style={{display:'grid',gap:16}}>{(fees.data??[]).map(fee=>{
@@ -182,19 +178,19 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
        {fee.status==='planned'&&<form action="/api/admin/crm/talent/finance" method="post">
         <input name="action" type="hidden" value="approve"/><input name="requestId" type="hidden" value={selected.id}/>
         <input name="milestoneId" type="hidden" value={fee.id}/>
-        <button className="btn secondary">Aprobar hito para facturar (validar vencimiento)</button>
+        <Button variant="secondary" type="submit">Aprobar hito para facturar (validar vencimiento)</Button>
        </form>}
        {billingMode&&fee.status==='approved'&&(!invoice||invoice.state==='preparing')&&<form action="/api/admin/crm/talent/finance" method="post" style={{display:'grid',gap:8}}>
         <input name="action" type="hidden" value="prepare"/><input name="requestId" type="hidden" value={selected.id}/>
         <input name="milestoneId" type="hidden" value={fee.id}/>
         <p><strong>Preparar factura en Stripe {billingMode==='test'?'TEST':'LIVE'}</strong>. El comprador solo recibe enlace después de finalizarla.</p>
-        <label>Razón social<input name="billingName" minLength={3} maxLength={150} required/></label>
-        <label>Correo de facturación<input name="billingEmail" type="email" maxLength={255} required/></label>
-        <label>Calle y número<input name="billingLine1" minLength={5} maxLength={160} required/></label>
-        <label>Ciudad<input name="billingCity" minLength={2} maxLength={90} required/></label>
-        <label>Estado<input name="billingState" minLength={2} maxLength={90} required/></label>
-        <label>Código postal de México<input name="billingPostalCode" pattern="[0-9]{5}" maxLength={5} required/></label>
-        <button className="btn secondary">Preparar borrador en Stripe {billingMode==='test'?'TEST':'LIVE'}</button>
+        <TextField label="Razón social" name="billingName" maxLength={150} minLength={3} isRequired />
+        <TextField label="Correo de facturación" name="billingEmail" maxLength={255} isRequired type="email" />
+        <TextField label="Calle y número" name="billingLine1" maxLength={160} minLength={5} isRequired />
+        <TextField label="Ciudad" name="billingCity" maxLength={90} minLength={2} isRequired />
+        <TextField label="Estado" name="billingState" maxLength={90} minLength={2} isRequired />
+        <TextField label="Código postal de México" name="billingPostalCode" maxLength={5} isRequired />
+        <Button variant="secondary" type="submit">Preparar borrador en Stripe {billingMode==='test'?'TEST':'LIVE'}</Button>
        </form>}
        {invoice&&<section style={{display:'grid',gap:8,paddingTop:8}}>
         <p>Factura <strong>{invoice.mode.toUpperCase()}</strong> · Estado Stripe: <strong>{invoice.state}</strong>
@@ -208,21 +204,21 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
           <input type="hidden" name="requestId" value={selected.id}/>
           <input type="hidden" name="milestoneId" value={fee.id}/>
           <input type="hidden" name="action" value="reconcile"/>
-          <button className="btn secondary">Consultar Stripe y conciliar estado</button>
+          <Button variant="secondary" type="submit">Consultar Stripe y conciliar estado</Button>
           <small>Solo lectura en Stripe. No crea nuevos cobros. Los reembolsos se confirman por webhook firmado.</small>
          </form>}
         {billingMode===invoice.mode&&['draft','open','payment_failed'].includes(invoice.state)&&<div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
          {invoice.state==='draft'&&<form method="post" action="/api/admin/crm/talent/finance">
           <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="milestoneId" value={fee.id}/><input type="hidden" name="action" value="finalize"/>
-          <button className="btn secondary">Finalizar con Stripe Tax</button>
+          <Button variant="secondary" type="submit">Finalizar con Stripe Tax</Button>
          </form>}
          {invoice.state==='open'&&!invoice.sent_at&&<form method="post" action="/api/admin/crm/talent/finance">
           <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="milestoneId" value={fee.id}/><input type="hidden" name="action" value="send"/>
-          <button className="btn secondary">Enviar factura al contacto de facturación</button>
+          <Button variant="secondary" type="submit">Enviar factura al contacto de facturación</Button>
          </form>}
          {['open','payment_failed'].includes(invoice.state)&&<form method="post" action="/api/admin/crm/talent/finance">
           <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="milestoneId" value={fee.id}/><input type="hidden" name="action" value="void"/>
-          <button className="btn secondary">Anular factura sin cobrar</button>
+          <Button variant="secondary" type="submit">Anular factura sin cobrar</Button>
          </form>}
         </div>}
        </section>}
@@ -239,21 +235,16 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
      <input name="action" type="hidden" value="hire_status"/><input name="requestId" type="hidden" value={selected.id}/>
      <input name="hireId" type="hidden" value={h.id}/>
      <label>Actualizar incorporación<select name="status">{followupStates[h.status].map(s=><option key={s} value={s}>{s}</option>)}</select></label>
-     <button className="btn secondary">Guardar estado</button>
+     <Button variant="secondary" type="submit">Guardar estado</Button>
     </form>}
     <form action="/api/admin/crm/talent/operations" method="post" style={flex}>
      <input name="action" type="hidden" value="hire_event"/><input name="requestId" type="hidden" value={selected.id}/>
      <input name="hireId" type="hidden" value={h.id}/>
-     <label>Tipo de seguimiento<select name="kind">
-      <option value="onboarding">Onboarding</option><option value="checkin">Revisión periódica</option>
-      <option value="feedback">Retroalimentación</option><option value="risk">Riesgo</option>
-      <option value="replacement_started">Inicio de reemplazo</option><option value="replacement_completed">Reemplazo concluido</option>
-      <option value="closure">Cierre</option>
-     </select></label>
-     <label>Resultado y próxima acción<textarea name="summary" minLength={8} maxLength={2000} rows={3} required/></label>
-     <label>Próxima fecha<input name="nextActionAt" type="date"/></label>
+     <Select label="Tipo de seguimiento" name="kind" options={[{ id: "onboarding", label: "Onboarding" }, { id: "checkin", label: "Revisión periódica" }, { id: "feedback", label: "Retroalimentación" }, { id: "risk", label: "Riesgo" }, { id: "replacement_started", label: "Inicio de reemplazo" }, { id: "replacement_completed", label: "Reemplazo concluido" }, { id: "closure", label: "Cierre" }]} />
+     <TextArea label="Resultado y próxima acción" name="summary" maxLength={2000} minLength={8} isRequired rows={3} />
+     <DatePicker label="Próxima fecha" name="nextActionAt" />
      <label><input name="visibleToEmployer" type="checkbox" value="yes"/> Compartir esta síntesis con la empresa (sin datos privados)</label>
-     <button className="btn secondary">Registrar seguimiento</button>
+     <Button variant="secondary" type="submit">Registrar seguimiento</Button>
     </form>
     {(events.data??[]).filter(e=>e.hire_id===h.id).map(e=><p key={e.id}><strong>{e.kind}</strong> · {e.summary} <small>{new Date(e.created_at).toLocaleDateString('es-MX')}</small></p>)}
    </article>)}</div>}

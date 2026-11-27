@@ -14,6 +14,7 @@ import {fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import styles from '../impacto/page.module.css';
 import local from './page.module.css';
+import { Button } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Banco de retos · Garciloga',robots:{index:false,follow:false}};
@@ -72,7 +73,7 @@ export default async function ChallengesPage({searchParams}:{searchParams:Promis
     {p.status==='accepted'&&<Link className="btn" prefetch={false} href={practice(c)}>{t.practice}</Link>}
     <Link prefetch={false} href="/mi-carrera">{t.career}</Link>
     {c.status==='open'&&(p.status==='invited'?['accepted','declined']:p.status==='accepted'?['withdrawn']:[]).map(r=><form key={r} method="post" action="/api/retos"><Hidden c={c}/><input type="hidden" name="action" value="respond"/><input type="hidden" name="response" value={r}/>
-     <button type="submit">{r==='accepted'?t.accept:r==='declined'?t.decline:t.withdraw}</button></form>)}
+     <Button variant="secondary" type="submit">{r==='accepted'?t.accept:r==='declined'?t.decline:t.withdraw}</Button></form>)}
    </div></Card>;})}</div></section>}
   <section><h2 className={local.h2}>{t.open}</h2>{list.filter(c=>c.status==='open').length?<div className={local.grid}>{list.filter(c=>c.status==='open').map(c=><Card key={c.id} c={c}/>)}</div>:<p className={styles.muted}>{t.empty}</p>}</section>
   {leader&&<section className={local.manage}><h2 className={local.h2}>{t.manage}</h2>
@@ -86,19 +87,19 @@ export default async function ChallengesPage({searchParams}:{searchParams:Promis
      <label>{t.fMax}<input type="number" name="max" min={1} max={200} defaultValue={10} required/></label>
      <label className={local.inline}><input type="checkbox" name="team_mode"/>{t.fTeam}</label>
      <label>{t.fDue}<input type="date" name="due"/></label>
-     <button className="btn" type="submit">{t.save}</button></form></details>
+     <Button type="submit">{t.save}</Button></form></details>
    <div className={local.grid}>{list.map(c=>{const s=challengeSummary(c,parts);return <Card key={c.id} c={c}>
     <p className={styles.muted}>{fill(t.summary,s.accepted,s.invited,s.declined)}</p>
-    <div className={local.actions}>{c.status!=='closed'&&<form method="post" action="/api/retos"><Hidden c={c}/><input type="hidden" name="action" value={c.status==='draft'?'open':'close'}/><button type="submit">{c.status==='draft'?t.publish:t.close}</button></form>}</div>
+    <div className={local.actions}>{c.status!=='closed'&&<form method="post" action="/api/retos"><Hidden c={c}/><input type="hidden" name="action" value={c.status==='draft'?'open':'close'}/><Button variant="secondary" type="submit">{c.status==='draft'?t.publish:t.close}</Button></form>}</div>
     {parts.some(p=>p.challenge_id===c.id&&p.status==='accepted')&&<details><summary>{t.participants}</summary><ul className={styles.support}>{parts.filter(p=>p.challenge_id===c.id&&p.status==='accepted').map(p=><li key={p.user_id}>
      <b translate="no">{(members.data??[]).find(m=>m.user_id===p.user_id)?.display_name??'—'}</b> · <small>{t.delivery[deliveryState(p.user_id,c.activity_key,submissions,reviewed)]}</small>
      {p.recognition?<span className={styles.badge}>★ {t.recognitions[p.recognition]}</span>:<form method="post" action="/api/retos" className={local.actions}><Hidden c={c}/><input type="hidden" name="action" value="recognize"/><input type="hidden" name="user" value={p.user_id}/>
-      <select name="recognition" aria-label={t.recognize}>{RECOGNITIONS.map(r=><option key={r} value={r}>{t.recognitions[r]}</option>)}</select><button type="submit">{t.recognize}</button></form>}</li>)}</ul></details>}
+      <select name="recognition" aria-label={t.recognize}>{RECOGNITIONS.map(r=><option key={r} value={r}>{t.recognitions[r]}</option>)}</select><Button variant="secondary" type="submit">{t.recognize}</Button></form>}</li>)}</ul></details>}
     {c.status==='open'&&(members.data??[]).length>0&&<details><summary>{t.invite}</summary><form method="post" action="/api/retos" className={local.form}><Hidden c={c}/><input type="hidden" name="action" value="invite"/>
      <p className={styles.muted}>{t.inviteHint}</p>
      <div className={local.checks}>{(members.data??[]).filter(m=>!parts.some(p=>p.challenge_id===c.id&&p.user_id===m.user_id)).map(m=><label key={m.user_id} translate="no"><input type="checkbox" name="users" value={m.user_id}/>{m.display_name}</label>)}</div>
      {c.team_mode&&<label>{t.teamLabel}<input name="team" maxLength={60}/></label>}
-     <button type="submit">{t.invite}</button></form></details>}
+     <Button variant="secondary" type="submit">{t.invite}</Button></form></details>}
    </Card>;})}</div>
   </section>}
   <footer className={styles.footnote}>{t.evidence}</footer>

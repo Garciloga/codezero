@@ -15,6 +15,7 @@ import {fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import styles from '../impacto/page.module.css';
 import local from '../retos/page.module.css';
+import { Button } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mercado de misiones · Garciloga',robots:{index:false,follow:false}};
@@ -71,7 +72,7 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
  const seatsLeft=(c:Mission)=>Math.max(0,c.max_participants-parts.filter(p=>p.challenge_id===c.id&&(p.status==='invited'||p.status==='accepted')).length);
  const Hidden=({c}:{c?:Mission})=><><input type="hidden" name="organization_id" value={org}/>{c&&<><input type="hidden" name="id" value={c.id}/><input type="hidden" name="revision" value={c.revision}/></>}</>;
  const Post=({c,action,children,extra}:{c:Mission;action:string;children:React.ReactNode;extra?:Record<string,string>})=><form method="post" action="/api/misiones"><Hidden c={c}/><input type="hidden" name="action" value={action}/>
-  {Object.entries(extra??{}).map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}<button type="submit">{children}</button></form>;
+  {Object.entries(extra??{}).map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}<Button variant="secondary" type="submit">{children}</Button></form>;
  const Rubric=()=><details><summary>{t.rubricTitle}</summary><ul className={styles.support}>{RUBRIC_CRITERIA.map(k=><li key={k}>{t.rubric[k]}</li>)}</ul><p className={styles.muted}>{t.rubricNote}</p></details>;
  const Card=({c,children}:{c:Mission;children?:React.ReactNode})=><article className={styles.card} data-status={c.status}>
   <div className={styles.row}><h2>{c.title}</h2><span className={styles.badge}>{t.challengeStatus[c.status]}</span></div>
@@ -97,7 +98,7 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
    return <Card key={c.id} c={c}><Rubric/>
     {state==='can_apply'&&<form method="post" action="/api/misiones" className={local.form}><Hidden c={c}/><input type="hidden" name="action" value="apply"/>
      <label>{t.motivation}<textarea name="motivation" required minLength={10} maxLength={500} rows={3}/></label>
-     <p className={styles.muted}>{fill(t.limitHint,MISSION_ACTIVE_LIMIT)}</p><button className="btn" type="submit">{t.apply}</button></form>}
+     <p className={styles.muted}>{fill(t.limitHint,MISSION_ACTIVE_LIMIT)}</p><Button type="submit">{t.apply}</Button></form>}
     {state==='applied'&&<p className={styles.badge}>{t.applied}</p>}{state==='participating'&&<p className={styles.badge}>{t.participating}</p>}{state==='declined'&&<p className={styles.muted}>{t.declinedNote}</p>}</Card>;})}</div>:<p className={styles.muted}>{t.empty}</p>}</section>
   {leader&&<section className={local.manage}><h2 className={local.h2}>{t.manage}</h2>
    <details className={styles.card}><summary>{t.create}</summary>
@@ -111,7 +112,7 @@ export default async function MissionsPage({searchParams}:{searchParams:Promise<
      <label>{t.fMode}<select name="mode" defaultValue="apply"><option value="apply">{t.modeApply}</option><option value="invite">{t.modeInvite}</option></select></label>
      <label>{t.fMax}<input type="number" name="max" min={1} max={200} defaultValue={3} required/></label>
      <label>{t.fDue}<input type="date" name="due"/></label>
-     <button className="btn" type="submit">{t.save}</button></form></details>
+     <Button type="submit">{t.save}</Button></form></details>
    <div className={local.grid}>{list.map(c=>{const s=applicationSummary(c.id,applications);const pending=applications.filter(a=>a.challenge_id===c.id&&a.status==='pending');
     const accepted=parts.filter(p=>p.challenge_id===c.id&&p.status==='accepted');return <Card key={c.id} c={c}>
      <p className={styles.muted}>{fill(t.applicantSummary,s.pending,s.selected,s.declined)}</p>

@@ -6,6 +6,7 @@ import {biMobileLabels,progressChartLabels} from '../../../lib/localization/mobi
 import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engine.mjs';
 import styles from './bi-dashboard.module.css';
 import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
+import { DatePicker, Select } from "../../ui";
 
 const biLabel=(measure:{key:MeasureKey;label:string})=>measure.key==='revenue_cents'?'Ingresos confirmados (MXN)':measure.label;
 const COMPARISON_REASONS={
@@ -48,14 +49,12 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
       <text x="728" y="225" textAnchor="end" fontSize="12" fill="currentColor">{report.bounds.to}</text>
     </svg>);
  const filtersForm=(<form method="get" className={styles.filters}>
-    <label>Desde (UTC)<input type="date" name="from" defaultValue={report.bounds.from} required/></label>
-    <label>Hasta (UTC)<input type="date" name="to" defaultValue={report.bounds.to} required/></label>
+    <DatePicker label="Desde (UTC)" name="from" defaultValue={report.bounds.from} mark="required" />
+    <DatePicker label="Hasta (UTC)" name="to" defaultValue={report.bounds.to} mark="required" />
     <label>Segmento<select name="segment" defaultValue={report.selectedSegment}>
       <option value="all">Todos</option>{report.segments.map(s=><option key={s} value={s}>{s}</option>)}
     </select></label>
-    <label>Origen<select name="mode" defaultValue={report.source}>
-      <option value="simulated">Demostración simulada</option><option value="live">Datos reales autorizados</option>
-    </select></label>
+    <Select label="Origen" name="mode" defaultValue={report.source} options={[{ id: "simulated", label: "Demostración simulada" }, { id: "live", label: "Datos reales autorizados" }]} />
     <button type="submit" className={styles.action}>Aplicar filtros</button>
    </form>);
  return <main className={'wrap '+styles.root}>

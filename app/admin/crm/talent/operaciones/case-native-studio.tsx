@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
+import { Button, TextArea } from "../../../../ui";
 type RubricCriterion={id:string;title:string;question:string;observable:string;anchors:string[];weight:number};
 type Rubric={title:string;version:string;criteria:RubricCriterion[]};
 type DecisionView={finished:boolean;stage:number;total:number;title?:string;node:string;choices:{id:string;label:string}[];consequence?:{triggered:number}|null};
@@ -60,23 +61,20 @@ export default function CaseNativeStudio({requestId,sessionId,kind}:{requestId:s
    {data.rubric.criteria.map(c=><fieldset key={c.id} style={{border:'1px solid var(--border,#a6b8ad)',padding:12,borderRadius:10}}>
     <legend><strong>{c.title}</strong> · peso {c.weight}</legend>
     <p>{c.question}</p><p><small>Observable: {c.observable}</small></p>
-    <label>Respuesta o evidencia observada<textarea rows={2} value={obs[c.id]?.response??''} required
-     onChange={e=>observe(c.id,{response:e.target.value})}/></label>
+    <TextArea label="Respuesta o evidencia observada" value={obs[c.id]?.response??''} onChange={e=>observe(c.id,{response:e})} isRequired rows={2} />
     <label>Ancla de puntuación<select value={obs[c.id]?.score??0} required
       onChange={e=>observe(c.id,{score:Number(e.target.value)})}>
      <option value={0}>Seleccionar ancla</option>
      {c.anchors.map((anchor,index)=><option key={index} value={index+1}>{index+1} · {anchor}</option>)}
     </select></label>
-    <label>Justificación humana<textarea rows={2} value={obs[c.id]?.justification??''} required
-     minLength={8} onChange={e=>observe(c.id,{justification:e.target.value})}/></label>
+    <TextArea label="Justificación humana" minLength={8} value={obs[c.id]?.justification??''} onChange={e=>observe(c.id,{justification:e})} isRequired rows={2} />
    </fieldset>)}
-   <label>Conclusión del evaluador<textarea rows={4} maxLength={4000} minLength={10}
-    value={recommendation} required onChange={e=>setRecommendation(e.target.value)}/></label>
-   <button className="btn" type="submit" disabled={busy}>Validar rúbrica y terminar sesión Talent05</button>
+   <TextArea label="Conclusión del evaluador" maxLength={4000} minLength={10} value={recommendation} onChange={e=>setRecommendation(e)} isRequired rows={4} />
+   <Button type="submit" disabled={busy}>Validar rúbrica y terminar sesión Talent05</Button>
   </form>}
   {data&&!done&&data.kind==='roleplay'&&<>
    <p><strong>{data.caseName}</strong></p>
-   {!data.ready&&<button className="btn" type="button" disabled={busy} onClick={()=>void send({action:'simulation_start'})}>Iniciar árbol de decisiones Talent06</button>}
+   {!data.ready&&<Button disabled={busy} onClick={()=>void send({action:'simulation_start'})}>Iniciar árbol de decisiones Talent06</Button>}
    {data.ready&&data.view&&!data.view.finished&&<form onSubmit={e=>{
     e.preventDefault();if(!choice||reason.trim().length<3)return;
     void send({action:'simulation_decide',command:{
@@ -89,17 +87,15 @@ export default function CaseNativeStudio({requestId,sessionId,kind}:{requestId:s
      <input type="radio" name={'choice-'+sessionId} checked={choice===c.id} onChange={()=>setChoice(c.id)} required/>
      <span>{c.label}</span>
     </label>)}
-    <label>Justifica tu decisión<textarea value={reason} minLength={3} maxLength={300} required rows={3}
-     onChange={e=>setReason(e.target.value)}/></label>
+    <TextArea label="Justifica tu decisión" maxLength={300} minLength={3} value={reason} onChange={e=>setReason(e)} isRequired rows={3} />
     <label>Confianza en la decisión: {confidence}%<input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/></label>
     {data.view.consequence&&<p><small>La decisión anterior afectó la evolución del caso. Consecuencias posteriores activadas: {data.view.consequence.triggered}.</small></p>}
-    <button className="btn" disabled={busy||!choice||reason.trim().length<3}>Registrar decisión y continuar</button>
+    <Button type="submit" disabled={busy||!choice||reason.trim().length<3}>Registrar decisión y continuar</Button>
    </form>}
    {data.ready&&data.view?.finished&&<form onSubmit={e=>{e.preventDefault();void send({action:'simulation_finish',rationale:rationale.trim()});}} style={{display:'grid',gap:10}}>
     <p>Árbol terminado. Registra tu revisión humana del desempeño en este caso ficticio. La calificación usa anclas del motor Talent06, no predice contratación.</p>
-    <label>Fundamento humano de la evaluación<textarea value={rationale} minLength={10} maxLength={600} rows={3} required
-     onChange={e=>setRationale(e.target.value)}/></label>
-    <button className="btn" disabled={busy||rationale.trim().length<10}>Finalizar simulación revisada y crear evidencia privada</button>
+    <TextArea label="Fundamento humano de la evaluación" maxLength={600} minLength={10} value={rationale} onChange={e=>setRationale(e)} isRequired rows={3} />
+    <Button type="submit" disabled={busy||rationale.trim().length<10}>Finalizar simulación revisada y crear evidencia privada</Button>
    </form>}
   </>}
  </section>;

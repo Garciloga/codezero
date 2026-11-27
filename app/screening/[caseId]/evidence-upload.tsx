@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import s from "../../desempeno/desempeno.module.css";
+import { Button } from "../../ui";
 
 const ERR: Record<string, string> = {
   SCREENING_INVALID_EVIDENCE: "Sube un PDF o una imagen (PNG, JPG o WEBP) de hasta 10 MB.",
@@ -34,9 +35,9 @@ export function EvidenceUpload({ caseId, checkType }: { caseId: string; checkTyp
             router.refresh();
           });
         }} />
-      <button type="button" className={s.btnGhost} disabled={pending} onClick={() => { if (!pending) input.current?.click(); }}>
+      <Button variant="secondary" disabled={pending} onClick={() => { if (!pending) input.current?.click(); }}>
         {pending ? t("Subiendo…") : t("Subir evidencia")}
-      </button>
+      </Button>
       {error && <span role="alert" className={s.bad}> {error}</span>}
     </span>
   );
