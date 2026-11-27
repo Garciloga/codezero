@@ -2,7 +2,7 @@
 import LocalizedContent from '../localization/client';
 import {useState} from 'react';
 import {IMPORT_ISSUE_LABELS,type ImportPreview} from '../../../lib/team-import';
-import { Button } from "../../ui";
+import { Button, FileDrop } from "../../ui";
 type StagedImportPreview=ImportPreview&{totalValid:number;totalIssues:number;totalSkipped:number;totalChunks:number;chunkHashes:string[]};
 const ERRORS:Record<string,string>={TOO_LARGE:'El archivo supera 6 MB o tiene demasiadas filas.',NOT_XLSX:'No pudimos leer el archivo. Usa .xlsx o .csv.',ENCRYPTED:'El archivo está protegido con contraseña.',UNSUPPORTED_COMPRESSION:'Guarda el archivo de nuevo desde Excel como .xlsx.',TOO_MANY_ROWS:'Máximo 5000 personas por archivo.',TOO_MANY_COLUMNS:'El archivo tiene más de 20 columnas. Elimina las columnas adicionales.',CELL_TOO_LONG:'Una celda supera 300 caracteres. Corrígela antes de importar.',MISSING_FILE:'Elige un archivo.',SEAT_LIMIT:'No hay asientos suficientes.',RATE_LIMITED:'Demasiados intentos. Espera unos minutos.',NOT_READY:'Corrige los errores antes de importar.',PREVIEW_CHANGED:'El archivo o los registros de la empresa cambiaron. Revisa el archivo otra vez antes de continuar.',STAGING_UNCONFIRMED:'No se confirmó el resultado de este lote. Reintenta con el mismo archivo; los lotes confirmados no se duplican.',DUPLICATE_PENDING:'Una persona de este lote ya está pendiente en otra importación. Revisa la lista.'};
 const SKIPPED={already_member:'ya es miembro',already_invited:'ya tiene invitación vigente',duplicate_in_file:'repetido en el archivo'} as const;
@@ -44,7 +44,7 @@ export default function TeamImport({org}:{org:string}){
  return <LocalizedContent><section className="card">
   <h2>Subir archivo</h2>
   <p><a className="btn secondary" href={`/api/teams/${org}/import/template`}>Descargar plantilla</a></p>
-  <label>Archivo de Excel (.xlsx) o CSV<input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange={e=>{setFile(e.target.files?.[0]??null);setRequestId(crypto.randomUUID());setPreview(null);setReady(false);setCompleted(0);setMessage('');}}/></label>
+  <FileDrop label="Archivo de Excel (.xlsx) o CSV" accept={['.xlsx','.csv']} maxBytes={6*1024*1024} files={file?[{id:'import',name:file.name}]:[]} onRemove={()=>{setFile(null);setRequestId('');setPreview(null);setReady(false);setCompleted(0);setMessage('');}} onFiles={files=>{setFile(files[0]??null);setRequestId(crypto.randomUUID());setPreview(null);setReady(false);setCompleted(0);setMessage('');}} />
   <Button disabled={!file||busy} onClick={()=>send('preview')}>Revisar archivo</Button>
   {message&&<p role="status">{message}</p>}
   {preview&&<div>

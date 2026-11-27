@@ -8,7 +8,7 @@ import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {FinanceNav} from './finance-nav';
-import { Button, Checkbox, DatePicker, Select, TextField } from "../../ui";
+import { Button, FileDrop, Checkbox, DatePicker, Select, TextField } from "../../ui";
 export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;receipt_ref?:string;receipt_id?:string;error?:string;saved?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;if(!access.permissions.has('finance.view'))redirect('/internal');
@@ -66,7 +66,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  <p>Adjunta la factura y registra el gasto en MXN en una sola operación. El archivo se mantiene privado. Para XML CFDI simple, el subtotal puede leerse automáticamente; para PDF o imagen debes indicarlo. Usa esta opción para gastos confirmados que no se hayan registrado previamente en FinOps.</p>
  <form action="/api/internal/finance/entries/with-document" method="post" encType="multipart/form-data" style={{display:'grid',gap:12,maxWidth:560}}>
  <input type="hidden" name="request_key" value={randomUUID()}/>
- <label>Factura (PDF, CFDI XML, PNG, JPG o WebP, máximo 5 MB)<input type="file" name="file" accept=".pdf,.xml,.png,.jpg,.jpeg,.webp" required/></label>
+ <FileDrop label="Factura (PDF, CFDI XML o imagen)" name="file" isRequired maxBytes={5 * 1024 * 1024} accept={['.pdf', '.xml', '.png', '.jpg', '.jpeg', '.webp']} />
  <DatePicker label="Fecha del gasto" name="operation_date" defaultValue={new Date().toISOString().slice(0,10)} mark="required" />
  <TextField label="Proveedor / concepto" name="description" maxLength={180} minLength={3} isRequired />
  <TextField label="Base antes de IVA en MXN (opcional con CFDI XML)" name="amount_net" inputMode="decimal" />
@@ -92,7 +92,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  {access.permissions.has('finance.write')&&<details><summary>Adjuntar factura a este movimiento</summary>
  <form method="post" action="/api/internal/finance/documents" encType="multipart/form-data">
  <input type="hidden" name="request_key" value={randomUUID()}/><input type="hidden" name="target_type" value="finance_entry"/><input type="hidden" name="target_id" value={e.id}/>
- <input type="file" name="file" accept=".pdf,.xml,.png,.jpg,.jpeg,.webp" required/>
+ <FileDrop label="Comprobante" name="file" isRequired maxBytes={5 * 1024 * 1024} accept={['.pdf', '.xml', '.png', '.jpg', '.jpeg', '.webp']} />
  <Button variant="secondary" type="submit">Adjuntar</Button></form></details>}</td><td data-label={t.base}>{mxn(e.amount_net)}</td><td data-label={t.vat}>{mxn(e.iva_amount)}</td><td data-label={t.isrWithheld}>{mxn(e.withheld_isr)}</td><td data-label={t.ivaWithheld}>{mxn(e.withheld_iva)}</td></tr>)}</tbody></table></div>{!entries.length&&<p className="muted">{t.noEntries}</p>}</section>
  <p className="muted">{t.taxSource}</p></main></LocalizedContent>;
 }

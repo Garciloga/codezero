@@ -10,7 +10,7 @@ import {advancedCopyFor,advancedScenarioText} from "../../lib/localization/advan
 import type {AdvancedInput,AdvancedMetrics} from "../../lib/advanced-assessment";
 import type {DevelopmentFeedback} from "../../lib/assessment-development-feedback";
 import AssessmentDevelopmentReport from "./assessment-development-report";
-import { Button } from "../ui";
+import { Button, RadioGroup } from "../ui";
 type ResponseState={debrief?:AssessmentDebrief;step:number;scene:string;metrics:AdvancedMetrics;complete:boolean;
  summary?:{objective:number;critical:number;readyForHumanReview:boolean;signals:Record<string,{count:number;indicative:number|null}>};
  recommendations?:string[];developmentFeedback?:DevelopmentFeedback};
@@ -84,12 +84,7 @@ export default function AdvancedAssessmentPlayer({locale,org,canSave}:{locale:st
     <p>{metrics.map(k=>t.metric[k]+": "+progress.metrics[k]).join(" · ")}</p>
     <Button onClick={()=>setFeedback(false)}>{t.move}</Button>
    </div>:<form onSubmit={e=>{e.preventDefault();void advance();}}>
-    <fieldset><legend><b>{t.choices}</b></legend>
-     {available.map((id,i)=><label key={id} style={{display:"flex",gap:10,alignItems:"flex-start",padding:"12px",marginBottom:8,border:"1px solid var(--vivo-border, #cbd5cf)",borderRadius:8}}>
-      <input name="option" type="radio" checked={choice===id} onChange={()=>setChoice(id)} required/>
-      <span>{text.choices[i]}</span>
-     </label>)}
-    </fieldset>
+    <RadioGroup label={t.choices} name="option" isRequired value={choice||undefined} onChange={setChoice} options={available.map((id,i)=>({ id, label: text.choices[i] }))} />
     <label><b>{t.facts}</b><textarea value={facts} onChange={e=>setFacts(e.target.value)} minLength={50} maxLength={650} rows={4} required/></label>
     <label><b>{t.tradeoff}</b><textarea value={tradeoff} onChange={e=>setTradeoff(e.target.value)} minLength={50} maxLength={650} rows={4} required/></label>
     <label><b>{t.verification}</b><textarea value={verification} onChange={e=>setVerification(e.target.value)} minLength={50} maxLength={650} rows={4} required/></label>

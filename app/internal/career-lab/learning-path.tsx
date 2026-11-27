@@ -10,7 +10,7 @@ import { ROLE_PRACTICES } from "../../../lib/career-lab-catalog";
 import DecisionPilot from "./decision-pilot";
 import { ROLE_WORKFLOWS, ROLE_DELIVERY_TEMPLATES } from "../../../lib/career-role-workflows";
 import CustomerSuccessCase from "./customer-success-case";
-import { Button } from "../../ui";
+import { Button, RadioGroup } from "../../ui";
 
 export default function LearningPathView({
   path, onDecision,
@@ -43,13 +43,9 @@ export default function LearningPathView({
       <h3>Primero: comprender el criterio</h3>
       <p>{guide.concept}</p>
       <p><b>Ejemplo:</b> {practice.example}</p>
-      <fieldset>
-        <legend><b>Comprueba tu comprensión:</b> {guide.question}</legend>
-        {guide.options.map((option, index) => <label className="lab-option" key={option.text}>
-          <input type="radio" name={"learning-" + path.position} checked={selected === index}
-            onChange={() => setSelected(index)} />{option.text}
-        </label>)}
-      </fieldset>
+      <RadioGroup label={<><b>Comprueba tu comprensión:</b> {guide.question}</>} name={"learning-" + path.position}
+        value={selected === null ? undefined : String(selected)} onChange={id => setSelected(Number(id))}
+        options={guide.options.map((option, index) => ({ id: String(index), label: option.text }))} />
       <Button disabled={selected === null} onClick={() => onDecision({ type: "answer", option: selected! })}>Ver consecuencia de la decisión</Button>
       {path.feedback && <div className="lab-section" role="status">
         <b>{path.feedback.correct ? "El criterio está bien aplicado." : "Conviene reforzar este criterio."}</b>

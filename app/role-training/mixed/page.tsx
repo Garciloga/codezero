@@ -16,7 +16,7 @@ import {isUuid} from '../../../lib/workspace-sandbox';
 import {codeRuntimeConfiguration} from '../../../lib/code-runtime-policy';
 import {serverTranslator} from '../../../lib/localization/server';
 import {positionLockEnabled} from '../../../lib/p0/position-lock-server';
-import { Button, Select, TextArea } from "../../ui";
+import { Button, RadioGroup, Select, TextArea } from "../../ui";
 export default async function MixedRoute({searchParams}:{searchParams:Promise<{unit?:string;step?:string;type?:string;organization_id?:string;result?:string}>}){
  if(!await mixedReleaseEnabled())notFound();const session=await roleTrainingSession();if(!session)redirect('/login');
  if(!hasCustomerSuccessCourse(session.profile))redirect('/role-training');
@@ -50,7 +50,7 @@ export default async function MixedRoute({searchParams}:{searchParams:Promise<{u
  <fieldset disabled={!ready}><legend>{step.title}</legend>
  {isTechnical?(runtime?<MixedCodeEditor key={step.key} initialCode={mixedStarter(unit,step,previous)} language={step.format as 'python'|'sql'} runtimeOrigin={runtime.runtimeOrigin} appOrigin={runtime.appOrigin}/>:<p role="alert">El motor aislado no está disponible. Intenta nuevamente.</p>):null}
  {step.format==='simulation'&&<section className="mixed-simulation"><h3>{step.category}</h3><p>Simulación propia de una categoría de herramienta. No conecta con servicios externos.</p>{(TOOL_FIELDS[step.category??'']??[]).map((field,i)=><label key={field}>{field}<textarea name={'tool_'+i} rows={2} maxLength={600} required/></label>)}</section>}
- {source.decisions.map((q,i)=><fieldset key={i}><legend>{q.prompt}</legend>{q.options.map((option,n)=><label key={n}><input type="radio" name={'decision_'+i} value={n} required/>{option}</label>)}</fieldset>)}
+ {source.decisions.map((q,i)=><RadioGroup key={i} label={q.prompt} name={'decision_'+i} isRequired options={q.options.map((option,n)=>({ id: String(n), label: option }))} />)}
  <TextArea label="Tu entregable, con datos ficticios" name="draft" maxLength={12000} minLength={120} placeholder={t(source.template)} isRequired rows={8} /><Select label="Apoyo usado" name="assistance" defaultValue="guided" options={[{ id: "guided", label: "Con guía" }, { id: "independent", label: "Sin guía" }]} /><fieldset><legend>Autoevaluación guiada por competencia (no es aprobación humana)</legend>{source.competencies.map(k=><label key={k}>{COMPETENCIES[k]}<select name={'score_'+k} required defaultValue=""><option value="" disabled>0–4</option>{[0,1,2,3,4].map(n=><option key={n} value={n}>{n} / 4</option>)}</select></label>)}</fieldset><Button type="submit" disabled={!!isTechnical&&!runtime}>Enviar para revisión humana</Button></fieldset>
  </form>{index<7&&<p><Link prefetch={false} href={base+'&step='+encodeURIComponent(unit.steps[index+1].key)}>Siguiente actividad</Link> · {unit.steps[index+1].title}</p>}
  </section>}

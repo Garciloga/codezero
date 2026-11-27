@@ -3,7 +3,7 @@ import LocalizedContent from "../../components/localization/client";
 
 import { useState } from "react";
 import { CS_CASE_METRICS, CS_CASE_STAGES, getCsDecisionFeedback } from "../../../lib/customer-success-practical-case";
-import { Button, TextArea } from "../../ui";
+import { Button, RadioGroup, TextArea } from "../../ui";
 
 export default function CustomerSuccessCase() {
   const [stageIndex, setStageIndex] = useState(0);
@@ -30,12 +30,9 @@ export default function CustomerSuccessCase() {
       <h4 id="cs-case-stage-title">{stage.title}</h4>
       <p><b>Objetivo:</b> {stage.goal}</p><p><b>Contexto:</b> {stage.context}</p>
       <p><b>Tu actividad:</b> {stage.task}</p>
-      <fieldset><legend>Elige una decisión y examina su consecuencia</legend>
-        {stage.choices.map(choice => <label className="lab-option" key={choice.key}>
-          <input type="radio" name="cs-case-decision" checked={decisions[stage.key] === choice.key}
-            onChange={() => setDecisions(previous => ({ ...previous, [stage.key]: choice.key }))} />{choice.label}
-        </label>)}
-      </fieldset>
+      <RadioGroup label="Elige una decisión y examina su consecuencia" name="cs-case-decision"
+        value={decisions[stage.key] ?? undefined} onChange={key => setDecisions(previous => ({ ...previous, [stage.key]: key }))}
+        options={stage.choices.map(choice => ({ id: choice.key, label: choice.label }))} />
       {feedback && <p role="status" aria-live="polite"><b>Consecuencia:</b> {feedback}</p>}
       <details><summary>Plantilla de entrega y ejemplo comentado</summary>
         <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{stage.template}</pre>

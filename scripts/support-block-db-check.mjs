@@ -104,6 +104,9 @@ try {
   assert.equal(result.status,'COMPLETED');assert.equal(result.rows.length,2);assert.equal(result.used_before,before);assert.equal(result.used_after,before-2);
   assert.deepEqual((await one('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb) value',params)).value,result);
   assert.equal(Number((await one('select count(*) n from company_bulk_departure_receipts where organization_id=$1',[org])).n),1);
+  const receipt=await one('select actor_id,request_rows,expected_used,result from company_bulk_departure_receipts where organization_id=$1 and request_id=$2',[org,request]);
+  assert.equal(receipt.actor_id,id(2));assert.equal(receipt.expected_used,before);assert.equal(receipt.request_rows.length,2);assert.deepEqual(receipt.result,result);
+  assert.equal(Number((await one("select count(*) n from pg_indexes where tablename='company_bulk_departure_receipts' and indexname='company_bulk_departure_receipts_org_created_idx'")).n),1);
   assert.equal(Number((await one('select count(*) n from organization_memberships where organization_id=$1 and user_id=any($2::uuid[]) and active',[org,[id(7),id(8)]])).n),0);
   await rejected(()=>rpc('select company_execute_bulk_departures($1,$2,$3,$4,$5::jsonb)',[org,id(2),request,before,JSON.stringify(departureRows.slice(0,1))]),'REQUEST_ID_CONFLICT');
  });

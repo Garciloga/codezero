@@ -11,7 +11,7 @@ import DetroidSubmission from './detroid-submission';
 import DetroidAttempts from './detroid-attempts';
 import {ArrowRight, Building2, Info, Play} from 'lucide-react';
 import './detroid-player.css';
-import { Button } from "../ui";
+import { Button, RadioGroup } from "../ui";
 
 export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=false,chapter=1}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy;experienceEnabled?:boolean;chapter?:number}){
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
@@ -81,7 +81,7 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
    <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company,...(chapter===1?{}:{chapter})});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><Button variant="secondary" type="submit">{t.rename}</Button></fieldset></form></details>
    {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p><DetroidSubmission key={attempt.id} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/><DetroidAnalysis key={attempt.id+':'+attempt.revision} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
     <legend tabIndex={-1}>{t.decision}</legend><p>{attempt.nodes.find(node=>node.id===attempt.current)?.title}</p>
-    {attempt.choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={prefix+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
+    <RadioGroup labelHidden label={t.decision} name={prefix+'-choice'} isRequired value={choice||undefined} onChange={setChoice} options={attempt.choices.map(option=>({ id: option.id, label: option.label }))} />
     <label htmlFor={prefix+'-reason'}>{t.reason}</label><textarea id={prefix+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} required minLength={10} maxLength={4000}/>
     <label htmlFor={prefix+'-confidence'}>{t.confidence}</label><input id={prefix+'-confidence'} type="number" min={0} max={100} step={1} required value={confidence} onChange={event=>setConfidence(event.target.value)}/>
     <label htmlFor={prefix+'-assistance'}>{t.assistance}</label><select id={prefix+'-assistance'} value={assistance} onChange={event=>setAssistance(event.target.value as 'independent'|'guided')}><option value="independent">{t.independent}</option><option value="guided">{t.guided}</option></select>

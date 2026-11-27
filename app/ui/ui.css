@@ -322,3 +322,6 @@ html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
 .gui-form:not(#\#) { display: grid; gap: 16px; align-content: start; }
 .gui-form:not(#\#) > .gui-btn { justify-self: start; }
 @media (max-width: 640px) { .gui-form:not(#\#) > .gui-btn { justify-self: stretch; } }
+
+/* FileDrop form mode: the real file field stays in the form (for posting and native required) but out of sight. */
+.gui-file-field:not(#\#) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0; pointer-events: none; }

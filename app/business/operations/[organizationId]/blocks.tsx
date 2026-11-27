@@ -2,7 +2,7 @@ import {addComment} from './actions';
 import {s,Hidden,Empty,fmtDate} from './ui';
 import {nameOf,type OpsContext,type Member,type ResourceType} from '../../../../lib/business-operations/server';
 import type {T} from '../../../../lib/business-operations/i18n';
-import { Button, TextArea, TextField } from "../../../ui";
+import { Button, FileDrop, TextArea, TextField } from "../../../ui";
 
 export function fileHref(org:string,path:string,name:string){return `/api/business/operations/${org}/files?path=${encodeURIComponent(path)}&name=${encodeURIComponent(name)}`;}
 
@@ -10,7 +10,7 @@ export function UploadForm({org,back,target,resourceType,resourceId,t,labelField
  return <form className={s.form} action={`/api/business/operations/${org}/files`} method="post" encType="multipart/form-data">
   <Hidden org={org} back={back} extra={{target,resource_type:resourceType,resource_id:resourceId}}/>
   {labelField&&<TextField label={labelField} name="label" maxLength={300} isRequired />}
-  <label>{t('common.attach')}<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" required/></label>
+  <FileDrop label={t('common.attach')} name="file" isRequired maxBytes={5 * 1024 * 1024} accept={['application/pdf', 'image/png', 'image/jpeg', 'image/webp']} />
   <div><button className={`${s.btn} ${s.ghost}`}>{t('common.upload')}</button></div>
  </form>;
 }

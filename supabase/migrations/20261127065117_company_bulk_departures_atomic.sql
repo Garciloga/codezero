@@ -11,6 +11,8 @@ create table public.company_bulk_departure_receipts (
  primary key(organization_id,request_id),
  check(jsonb_typeof(request_rows)='array' and jsonb_array_length(request_rows) between 1 and 100)
 );
+create index company_bulk_departure_receipts_org_created_idx
+ on public.company_bulk_departure_receipts(organization_id,created_at desc,request_id desc);
 alter table public.company_bulk_departure_receipts enable row level security;
 revoke all on public.company_bulk_departure_receipts from public,anon,authenticated,service_role;
 grant select,insert on public.company_bulk_departure_receipts to service_role;

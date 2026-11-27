@@ -7,7 +7,7 @@ import type { CareerPositionKey } from "../../../lib/career-guidance";
 import { startLearningPath, transitionLearningPath } from "../../../lib/career-learning-path";
 import type { LearningAction, LearningPath } from "../../../lib/career-learning-path";
 import LearningPathView from "./learning-path";
-import { Button, Checkbox, Select } from "../../ui";
+import { Button, Checkbox, RadioGroup, Select } from "../../ui";
 const band={preliminary:"Preliminar",medium:"Media",strong:"Alta"};
 const gate={ready_now:"Evidencia de experiencia suficiente en este escenario",near_ready:"Requiere ampliar evidencia",future_progression:"Progresión futura",insufficient_evidence:"Sin evidencia de experiencia"};
 export default function CareerLab({fixtures,version}:{fixtures:{key:string;label:string}[];version:string}){
@@ -56,7 +56,7 @@ export default function CareerLab({fixtures,version}:{fixtures:{key:string;label
  <div aria-live="polite" aria-busy={busy}>
  {data?.activity&&<section className="card lab-section"><p className="muted">Base: {data.completedBase} de 8 · Comparaciones: {data.completedExtra} de máximo 3</p><progress value={data.completedBase} max={8} aria-label="Actividades base completadas"/>
  <h2>{data.activity.title}</h2><p>{data.activity.scenario}</p>
- <fieldset disabled={busy}><legend>Decisión del personaje</legend>{data.activity.options.map((text,i)=><label className="lab-option" key={text}><input type="radio" name="decision" checked={option===i} onChange={()=>setOption(i)}/>{text}</label>)}</fieldset>
+ <RadioGroup label="Decisión del personaje" name="decision" isDisabled={busy} value={option===null?undefined:String(option)} onChange={id=>setOption(Number(id))} options={data.activity.options.map((text,i)=>({ id: String(i), label: text }))} />
  <Button disabled={option===null||busy} onClick={()=>run([...answers,{key:data.activity!.key,option:option!}])}>{busy?"Calculando…":"Confirmar decisión"}</Button>
  </section>}
  {data&&data.lessons.length>0&&<section className="card lab-section"><h2>Aprendizaje después de decidir</h2><p>{data.lessons[data.lessons.length-1].lesson}</p><details><summary>Repasar decisiones anteriores</summary><ol>{data.lessons.map(l=><li key={l.key}>{l.lesson}</li>)}</ol></details></section>}

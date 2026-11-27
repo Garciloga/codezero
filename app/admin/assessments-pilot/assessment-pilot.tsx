@@ -6,7 +6,7 @@ import {
   type PilotMetrics, type PilotSkill
 } from "../../../lib/assessment-decision-pilot";
 import { copyForPilot } from "../../../lib/localization/assessment-pilot";
-import { Button } from "../../ui";
+import { Button, RadioGroup } from "../../ui";
 
 type SceneContent = {title:string;context:string;question:string;choices:Record<string,readonly [string,string]>};
 
@@ -59,13 +59,7 @@ export default function AssessmentDecisionPilot({locale}:{locale:string}){
         <p>{scenes[feedback.scene].choices[feedback.choice][1]}</p>
         <Button onClick={()=>setFeedback(null)}>{t.continue}</Button>
       </div>:<form onSubmit={e=>{e.preventDefault();move();}}>
-        <fieldset><legend><b>{current.question}</b></legend>
-          <p className="muted">{t.select}</p>
-          {options.map(o=><label key={o.id} style={{display:"flex",gap:10,alignItems:"flex-start",padding:"12px",marginBottom:8,border:"1px solid var(--vivo-border, #d0d6d2)",borderRadius:8}}>
-            <input type="radio" name="decision" required checked={choice===o.id} onChange={()=>setChoice(o.id)}/>
-            <span>{current.choices[o.id][0]}</span>
-          </label>)}
-        </fieldset>
+        <RadioGroup label={current.question} hint={t.select} name="decision" isRequired value={choice||undefined} onChange={id=>setChoice(id as typeof choice)} options={options.map(o=>({ id: o.id, label: current.choices[o.id][0] }))} />
         <label><b>{t.reason}</b>
           <textarea rows={5} maxLength={2500} minLength={40} required value={reason} onChange={e=>setReason(e.target.value)} placeholder={t.placeholder}/>
         </label>

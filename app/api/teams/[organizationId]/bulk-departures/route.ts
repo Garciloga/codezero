@@ -9,6 +9,7 @@ import {previewBulkDepartures} from '../../../../../lib/workforce/bulk-departure
 import {commitAtomicBulkDeparture} from '../../../../../lib/workforce/bulk-departure-repository.mjs';
 import {readSpreadsheet,SPREADSHEET_LIMITS} from '../../../../../lib/spreadsheet-reader';
 import {parseBulkDepartureSheet} from '../../../../../lib/workforce/bulk-departure-import';
+import {csvResponse} from '../../../../../lib/crm-csv';
 
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 type Member={organization_id:string;user_id:string;display_name:string;role:string;active:boolean;reports_to:string|null;last_activated_at:string|null};
@@ -99,10 +100,29 @@ async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:s
 
 async function handleGET(req:Request,{params}:{params:Promise<{organizationId:string}>}){
  const {organizationId:org}=await params,session=await operationsCompany(org);if(!session)return json({error:'NOT_FOUND'},404);
- const requestId=new URL(req.url).searchParams.get('request_id');if(!isUuid(requestId))return json({error:'INVALID_REQUEST'},400);
- const {data,error}=await createAdminSupabase().from('company_bulk_departure_receipts').select('actor_id,result').eq('organization_id',org).eq('request_id',requestId).maybeSingle();
+ const query=new URL(req.url).searchParams,admin=createAdminSupabase();
+ if(query.get('history')==='1'){
+  const requestedPage=Number(query.get('page')??'1');
+  if(!Number.isSafeInteger(requestedPage)||requestedPage<1||requestedPage>100000)return json({error:'INVALID_PAGE'},400);
+  const start=(requestedPage-1)*50;
+  const result=await admin.from('company_bulk_departure_receipts').select('request_id,actor_id,result,created_at',{count:'exact'}).eq('organization_id',org).order('created_at',{ascending:false}).order('request_id',{ascending:false}).range(start,start+49);
+  if(result.error||result.count===null)return json({error:'RECEIPT_UNAVAILABLE'},503);
+  return json({page:requestedPage,total:result.count,receipts:(result.data??[]).map(r=>({requestId:r.request_id,actorId:r.actor_id,createdAt:r.created_at,count:Array.isArray(r.result?.rows)?r.result.rows.length:0,usedBefore:r.result?.used_before??null,usedAfter:r.result?.used_after??null}))});
+ }
+ const requestId=query.get('request_id');if(!isUuid(requestId))return json({error:'INVALID_REQUEST'},400);
+ const {data,error}=await admin.from('company_bulk_departure_receipts').select('actor_id,request_rows,result,created_at').eq('organization_id',org).eq('request_id',requestId).maybeSingle();
  if(error)return json({error:'RECEIPT_UNAVAILABLE'},503);
- if(!data||data.actor_id!==session.user.id)return json({error:'RECEIPT_NOT_FOUND'},404);
+ if(!data)return json({error:'RECEIPT_NOT_FOUND'},404);
+ if(query.get('format')==='csv'){
+  const requested=Array.isArray(data.request_rows)?data.request_rows:[],applied=Array.isArray(data.result?.rows)?data.result.rows:[];
+  const ids=requested.map((r:{target_id?:string})=>r.target_id).filter((id:unknown):id is string=>isUuid(id));
+  const memberRows=await admin.from('organization_memberships').select('user_id,display_name').eq('organization_id',org).in('user_id',ids);
+  if(memberRows.error)return json({error:'RECEIPT_UNAVAILABLE'},503);
+  const names=new Map((memberRows.data??[]).map(m=>[m.user_id,m.display_name]));
+  const statuses=new Map(applied.map((r:{target_id:string;status:string})=>[r.target_id,r.status]));
+  const rows=[['fila','fecha UTC','solicitud','actor','persona','nombre','motivo','sucesor','resultado','cupos antes','cupos después'],...requested.map((r:{target_id:string;reason:string;successor_id:string|null},i:number)=>[i+1,data.created_at,requestId,data.actor_id,r.target_id,names.get(r.target_id)??'',r.reason,r.successor_id??'',statuses.get(r.target_id)??'',data.result?.used_before??'',data.result?.used_after??''])];
+  return csvResponse(rows,`bajas-${requestId}.csv`);
+ }
  return json(data.result);
 }
 
