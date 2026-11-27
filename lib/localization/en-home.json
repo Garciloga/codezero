@@ -363,5 +363,8 @@
   "De 0 a 50.": "From 0 to 50.",
   "Resolución": "Resolution",
   "Motivo de revisión": "Review reason",
-  "Fecha de pago": "Payment date"
+  "Fecha de pago": "Payment date",
+  "Nombre de la nueva carpeta": "New folder name",
+  "Motivo para omitir": "Reason to skip",
+  "Buscar persona": "Search person"
 }
