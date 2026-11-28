@@ -75,9 +75,7 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
   {['owner','admin','manager','supervisor'].includes(data.viewerRole??'')&&<EnterpriseIntelligence data={data}/>}
 
   <div className="gx-talent-toolbar">
-   <label className="gx-talent-search">Buscar empleado o puesto
-    <input type="search" placeholder="Nombre, puesto o meta profesional…" value={query} onChange={e=>{setQuery(e.target.value);reset();}}/>
-   </label>
+   <TextField className="gx-talent-search" label="Buscar empleado o puesto" value={query} onChange={e=>{setQuery(e);reset();}} type="search" placeholder="Nombre, puesto o meta profesional…" />
    <Select label="Equipo" value={String(team)} isDisabled={unknownTeams} onChange={e=>{setTeam(e);reset();}} options={[{ id: String(""), label: "Todos los equipos visibles" }, ...data.teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
    <label>Puesto actual
     <select value={position} onChange={e=>{setPosition(e.target.value);reset();}}>

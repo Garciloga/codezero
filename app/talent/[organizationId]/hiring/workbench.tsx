@@ -467,10 +467,7 @@ export default function Workbench({
               }}
             >
               {["roomId", "applicationId", "presentationId"].map((k) => (
-                <label key={k}>
-                  {t[k as "roomId"]}
-                  <input required name={k} />
-                </label>
+                <TextField key={k} label={t[k as "roomId"]} isRequired name={k} />
               ))}
               <Button variant="secondary" type="submit" disabled={busy}>{t.revokeEvidence}</Button>
             </form>

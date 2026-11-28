@@ -10,6 +10,7 @@ import { KIND_LABEL, SCALE, label } from "../../../lib/perf/competencies";
 import type { Review } from "../../../lib/perf/types";
 import s from "../desempeno.module.css";
 import ui from "./ReviewForm.module.css";
+import { TextArea } from "../../ui";
 
 type Row = { competency_key: string; score: number | null; comment: string };
 const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(" ");
@@ -175,16 +176,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
               </fieldset>
 
               <div className={ui.evidence}>
-                <label htmlFor={evidenceId}>{t("Evidencia o ejemplo concreto (opcional)")}</label>
-                <textarea
-                  id={evidenceId}
-                  value={row.comment}
-                  onChange={(event) => set(competency.competency_key, { comment: event.target.value })}
-                  disabled={locked}
-                  maxLength={1000}
-                  rows={2}
-                  placeholder={t("Describe una situación observable...")}
-                />
+                <TextArea label={t("Evidencia o ejemplo concreto (opcional)")} value={row.comment} onChange={event=>set(competency.competency_key, { comment: event })} isDisabled={locked} maxLength={1000} rows={2} placeholder={t("Describe una situación observable...")} />
               </div>
             </section>
           );

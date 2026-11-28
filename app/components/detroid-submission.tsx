@@ -7,7 +7,7 @@ import type {AcademicEvidenceInput,AcademicEvidenceStatus} from '../../lib/detro
 import {DetroidRequestError,readSubmission,sendSubmission,type AttemptJourney,type FlowProblem} from '../../lib/detroid/client';
 
 import DetroidFeedback from './detroid-feedback';
-import { Button } from "../ui";
+import { Button, Select, TextArea } from "../ui";
 
 type Write={revision:number;submission:AcademicEvidenceInput};
 export default function DetroidSubmission({attempt,locale,copy:t,onAccessLost}:{attempt:AttemptJourney;locale:Locale;copy:DetroidCopy;onAccessLost:()=>void}){
@@ -60,8 +60,8 @@ export default function DetroidSubmission({attempt,locale,copy:t,onAccessLost}:{
   {existing&&<p role="status">{c.existing}</p>}
   {editable?<form onSubmit={submit}>
    <p>{c.guidance}</p><p>{c.volatile}</p>
-   <label htmlFor={prefix+'-draft'}>{c.draft}</label><textarea id={prefix+'-draft'} required value={draft} onChange={event=>setDraft(event.target.value)}/>
-   <label htmlFor={prefix+'-assistance'}>{t.assistance}</label><select id={prefix+'-assistance'} value={assistance} onChange={event=>setAssistance(event.target.value as 'independent'|'guided')}><option value="independent">{t.independent}</option><option value="guided">{t.guided}</option></select>
+   <TextArea label={c.draft} value={draft} onChange={event=>setDraft(event)} isRequired />
+   <Select label={t.assistance} value={String(assistance)} onChange={event=>setAssistance(event as 'independent'|'guided')} options={[{ id: String("independent"), label: t.independent }, { id: String("guided"), label: t.guided }]} />
    <Button variant="secondary" type="submit">{c.send}</Button>
   </form>:draft&&<><p>{c.volatile}</p><label htmlFor={prefix+'-copy'}>{c.copyDraft}</label><textarea id={prefix+'-copy'} readOnly value={draft}/></>}
  </section>;

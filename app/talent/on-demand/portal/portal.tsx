@@ -126,7 +126,7 @@ export default function Portal(){
       </div>
       {fieldGroups.map(group=><details className={styles.details} key={group.title} open={group.title==='Responsabilidades y evaluación'}>
        <summary>{group.title}</summary><div className={styles.fields}>{group.items.map(([key,label])=>
-        <label key={key}>{label}<textarea name={key} maxLength={2000} minLength={['responsibilities','requirements'].includes(key)?10:undefined} required={['responsibilities','requirements','competencies'].includes(key)} placeholder="Describe criterios observables y condiciones específicas…" rows={2}/></label>)}</div>
+        <TextArea key={key} label={label} name={key} maxLength={2000} minLength={['responsibilities','requirements'].includes(key)?10:undefined} isRequired placeholder="Describe criterios observables y condiciones específicas…" rows={2} />)}</div>
       </details>)}
       <p className={styles.check}><input type="checkbox" name="introAccepted" required/> Autorizo el análisis de viabilidad de esta solicitud. Entiendo que la búsqueda inicia después de que Garciloga confirma el inicio operativo, una vez aceptadas la cotización, alcance y condiciones de servicio; no existe compromiso de contratación garantizada.</p>
       <div className={styles.actions}><Button type="submit" disabled={busy||data.requests.filter(r=>!['closed','canceled'].includes(r.status)).length>=2}>Enviar solicitud para evaluación</Button></div>
