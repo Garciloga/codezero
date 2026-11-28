@@ -10,6 +10,8 @@ const MESSAGES: Record<string, string> = {
   OVERRIDE_REASON_TOO_SHORT: "El motivo debe tener al menos 10 caracteres.", SIGNATURE_STALE: "Las horas cambiaron después de la firma del empleado.",
   EMPLOYEE_DISPUTED: "El empleado disputó el periodo.", NOTHING_TO_SIGN: "No hay jornadas calculadas en el periodo.",
   CONCURRENT_OPEN_SESSION: "Ya hay una jornada abierta.",
+  PUNCH_BATCH_BUSY: "Se está registrando otra marca tuya en este momento. Reintentamos en unos segundos; no la repitas.",
+  PUNCH_LOCK_UNAVAILABLE: "No pudimos registrar la marca ahora. Intenta de nuevo en unos segundos.",
   TIMESHEET_APPROVED_REQUIRES_REJECTION: "La hoja ya fue aprobada; se debe retirar la aprobación antes de corregirla.",
   PERIOD_EDIT_GUARD_UNAVAILABLE: "No fue posible verificar el cierre y las firmas. No se aplicó ninguna corrección.",
   EMPLOYMENT_PERIOD_GUARD_UNAVAILABLE: "No fue posible verificar el contrato y el periodo. No se guardaron marcas.",

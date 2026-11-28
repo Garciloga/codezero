@@ -31,6 +31,7 @@ export function KioskPad({ organizationId, timeZone }: { organizationId: string;
     try {
       const r = await fetch("/api/v1/punches", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, kiosk: { employeeNumber: number.trim(), pin }, isOfflineSync: false, punches: [p] }) });
       const d = await r.json().catch(() => ({}));
+      if (d.error === "PUNCH_BATCH_BUSY") { setMsg({ ok: false, text: "Se está registrando otra marca tuya. Espera unos segundos y vuelve a checar." }); return; }
       if (!r.ok) { setMsg({ ok: false, text: d.error === "EMPLOYEE_INACTIVE" ? "Tu ficha está inactiva. Avisa a tu responsable." : String(d.error ?? "").startsWith("PRESENCE_") ? "Tu empresa exige verificar presencia para esta entrada." : staffMessage(d.error) }); return; }
       const res = (d.results ?? [])[0];
       if (res?.status === "ACCEPTED" || res?.status === "DUPLICATE") setMsg({ ok: true, text: `${DONE[action.type]} · ${now.toLocaleTimeString("es-MX", { timeStyle: "short", timeZone })}` });

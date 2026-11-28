@@ -4,6 +4,7 @@ import Link from "next/link";
 import LineIcon from "../components/line-icon";
 import { MAX_PUNCH_BATCH, reconcilePunchQueue } from "../../lib/time-tracking/web-punch-queue";
 import { isAccessLossError } from "../../lib/time-tracking/offline-recovery.mjs";
+import { busyRetryDelayMs } from "../../lib/time-tracking/punch-batch-recovery.mjs";
 import { explain } from "./api";
 import s from "./asistencia.module.css";
 import { Button, Checkbox, TextArea } from "../ui";
@@ -59,8 +60,8 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
     return { ok: r.ok, status: r.status, d };
   }, [employeeId, organizationId]);
 
-  const flush = useCallback(async () => {
-    if (flushing.current) return;
+  const busyAttempts = useRef(0);
+  const flushOnce = useCallback(async () => {
     const queue = read(queueKey);
     setQueued(queue.length);
     if (!queue.length || !navigator.onLine) return;
@@ -68,6 +69,13 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
     try {
       const batch = queue.slice(0, MAX_PUNCH_BATCH);
       const { ok, d } = await send(batch, true);
+      if (!ok && d.error === "PUNCH_BATCH_BUSY") {
+        // Otro envío de esta persona está en curso: la cola se conserva y se reintenta sola.
+        const delay = busyRetryDelayMs(busyAttempts.current++);
+        setTimeout(() => { void flushRef.current(); }, delay);
+        return;
+      }
+      busyAttempts.current = 0;
       if (!ok) {
         if (isAccessLossError(d.error)) setAccessLost(true);
         setMsg({ ok: false, text: isAccessLossError(d.error)
@@ -97,6 +105,16 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       flushing.current = false;
     }
   }, [queueKey, send, load]);
+  // Bloque 9: una sola pestaña envía la cola a la vez (Web Locks); las demás no la duplican.
+  const flush = useCallback(async () => {
+    if (flushing.current) return;
+    const locks = (navigator as Navigator & { locks?: { request: (name: string, opts: { ifAvailable: boolean }, cb: (lock: unknown) => Promise<void>) => Promise<void> } }).locks;
+    if (!locks) return flushOnce();
+    await locks.request("tt-flush:" + queueKey, { ifAvailable: true }, async lock => { if (lock) await flushOnce(); });
+  }, [flushOnce, queueKey]);
+  const flushRef = useRef(flush);
+  useEffect(() => { flushRef.current = flush; }, [flush]);
+  useEffect(() => { const v = () => { if (document.visibilityState === "visible" && read(queueKey).length) void flush(); }; document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, [flush, queueKey]);
 
   useEffect(()=>{
     const token=new URLSearchParams(window.location.search).get("presenceToken");
@@ -129,6 +147,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       const { ok, status: responseStatus, d } = await send([p], false);
       const res = Array.isArray(d.results) ? d.results.find((item: { clientPunchId?: string } | null) =>
         item?.clientPunchId === p.clientPunchId) : null;
+      if (d.error === "PUNCH_BATCH_BUSY") { setTimeout(() => { void flushRef.current(); }, busyRetryDelayMs(0)); throw new Error("busy"); }
       if (responseStatus >= 500 || responseStatus === 429 ||
         (ok && !["ACCEPTED", "DUPLICATE", "REJECTED"].includes(res?.status))) {
         throw new Error("unconfirmed");
