@@ -29,10 +29,12 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 | 12. Diseño y UX | 40 % (2/5) | Identidad visual existente y rediseños de `main` conservados | Acciones masivas, accesibilidad y QA responsiva de los nuevos flujos | NOT RUN integral |
 | 13. Seguridad | 40 % (2/5) | RLS base y autorización del servidor existentes | Matriz completa de roles, revocación, concurrencia y retención verificadas | QA integral NOT RUN |
 | 14. Escalabilidad | 40 % (2/5) | Paginación de licencias y contexto de importación; archivo de 5000 filas dividido en diez lotes | Concurrencia, exportación completa y benchmarks E2E | TypeScript PASS; prueba sintética 5000 PASS; DB/QA NOT RUN |
-| 15. Nara IA | 60 % (3/5) | Guías públicas de altas y bajas masivas, con cobertura de preguntas/rutas probada | Guías de presencia/transferencias/rotación, Pocket/Clásico y revisión integral | 17 pruebas PASS |
+| 15. Nara IA | 100 % (5/5) | Guías públicas de los 11 flujos del plan: altas, bajas, cupo de licencias, recontratación, personal sin correo, presencia multicentro, transferencias, rotación, sin conexión, **Pocket/Clásico para la empresa** (`experiencia-pocket-o-clasico`) y **Pocket para empleados** (`usar-garciloga-pocket`); prueba `nara-enterprise-860-guides` exige guía, 4–6 respuestas cortas y preguntas reales por flujo; etiquetas verificadas contra el código | Revisión humana de redacción con personas usuarias | Nara guías/preguntas/cobertura/etiquetas 18/18 + 2/2 PASS; archivos Nara con fallas previas sin cambio (17 antes y después) |
 | 16. Certificación | 40 % (2/5) | TypeScript y pruebas focales PASS; build optimizado de Next PASS | SQL/RLS/concurrencia integral, QA por rol, escenario 860 y Android | Integral NOT RUN |
 
 ## Evidencia de esta actualización
+
+- Bloque 15 (27 nov 2026): guías `experiencia-pocket-o-clasico` y `usar-garciloga-pocket`, 4 preguntas reales y prueba de cobertura de los flujos del plan. Sin migraciones. Avance global: 76.25 % (1220/1600).
 
 - Bloque 9 (27 nov 2026): migración `20261128010000_tt_punch_batch_serialization.sql` aplicada en QA y producción. Avance global: 73.75 % (1180/1600).
 
@@ -68,7 +70,7 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 12. UX: (1) sistema visual; (2) avances de `main` conservados; (3) acciones empresariales; (4) accesibilidad; (5) QA responsiva. **Cumplidos: 1–2.**
 13. Seguridad: (1) RLS base; (2) autorización server-side base; (3) todos los roles; (4) revocación y concurrencia; (5) auditoría/retención probadas. **Cumplidos: 1–2.**
 14. Escala: (1) lecturas paginadas; (2) importación >500; (3) concurrencia; (4) exportación 5000; (5) benchmarks E2E. **Cumplidos: 1–2.**
-15. Nara: (1) guías existentes; (2) cobertura de rutas/preguntas probada; (3) nuevas altas/bajas; (4) presencia/transferencias/rotación; (5) Pocket/Clásico y revisión final. **Cumplidos: 1–3.**
+15. Nara: (1) guías existentes; (2) cobertura de rutas/preguntas probada; (3) nuevas altas/bajas; (4) presencia/transferencias/rotación; (5) Pocket/Clásico y revisión final. **Cumplidos: 1–5** (revisión final automatizada; la revisión humana sigue pendiente).
 16. Certificación: (1) TypeScript y pruebas focales; (2) build; (3) SQL/RLS/concurrencia; (4) QA por rol y perfil; (5) escenario 860/Android. **Cumplidos: 1–2.**
 
 Porcentaje = criterios completos ÷ 5 × 100. Un porcentaje de 0 % significa que ninguno de los cinco entregables está integrado y verificado; puede existir código parcial. Estos porcentajes cambian solo con evidencia de código y pruebas, no con trabajo planeado.
