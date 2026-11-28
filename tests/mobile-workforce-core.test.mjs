@@ -104,7 +104,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
   assert.match(source,/readPocketWorkforceAccess\(organizationId\)/);
  }
  assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\} showUnavailable strictOrganization\/>/);
- assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} canViewTimeTracking=\{canViewTimeTracking\} canViewTimeOff=\{canViewTimeOff\} canRequestTimeOff=\{canRequestTimeOff\} canManageTimeOff=\{canManageTimeOff\} searchable\/>/);
+ assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} canViewTimeTracking=\{canViewTimeTracking\} canViewTimeOff=\{canViewTimeOff\} canRequestTimeOff=\{canRequestTimeOff\} canManageTimeOff=\{canManageTimeOff\} canEditTimeTracking=\{canEditTimeTracking\} teamRole=\{teamRole\} searchable\/>/);
  assert.match(catalogue,/type="search"/);
  assert.match(catalogue,/aria-disabled="true"/);
  assert.match(catalogue,/&origen=pocket/);
