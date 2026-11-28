@@ -48,7 +48,7 @@ async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:s
  try{preview=previewTeamImport(sheet,await companyImportContext(org));}
  catch{return json({error:'COMPANY_DATA_UNAVAILABLE'},503);}
  if(action==='errors'){
-  const SKIP:Record<string,string>={already_member:'Ya es miembro de la compañía.',already_invited:'Ya tiene una invitación pendiente.',duplicate_in_file:'Correo repetido en el archivo.'};
+  const SKIP:Record<string,string>={already_member:'Ya es miembro de la compañía.',already_invited:'Ya tiene una invitación pendiente.',duplicate_in_file:'Correo repetido en el archivo.',former_member:'Trabajó antes en la compañía: recontrátalo desde Recontratación para conservar su historial.'};
   const rows=[['fila','campo','error','explicación'],...preview.issues.map(i=>[String(i.row),i.field,i.code,IMPORT_ISSUE_LABELS[i.code]??'']),...preview.skipped.map(i=>[String(i.row),'correo',i.reason,SKIP[i.reason]??''])];
   return new Response(new Uint8Array(writeSpreadsheet(rows,{maxRows:30001})),{headers:{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Content-Disposition':'attachment; filename="errores-importacion.xlsx"','Cache-Control':'private, no-store'}});
  }
