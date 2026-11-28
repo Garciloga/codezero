@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_TRANSFER_BATCH, TRANSFER_MESSAGES, validTransferRequest } from "../../../lib/workforce/transfers.mjs";
 import s from "../asistencia.module.css";
-import { Button, Checkbox, Select } from "../../ui";
+import { Button, Checkbox, DatePicker, RadioGroup, Select, TextField } from "../../ui";
 
 export type TransferEmployee = { id: string; display_name: string; employee_number: string; branch_id: string | null; department_id: string | null };
 export type TransferRow = { id: string; employeeId: string; status: string; fromBranchId: string | null; fromDepartmentId: string | null; comment: string | null; selfApproved: boolean; revertSkipped: boolean };
@@ -55,7 +55,7 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
     <section className={s.panel} aria-labelledby="nueva-transferencia">
       <h2 id="nueva-transferencia">Nueva transferencia</h2>
       <p className={s.muted}>Marca hasta {MAX_TRANSFER_BATCH} personas. Todas irán al mismo destino con las mismas fechas.</p>
-      <label>Buscar persona <input value={filter} onChange={e => setFilter(e.target.value)} maxLength={80} /></label>
+      <TextField label="Buscar persona" value={filter} onChange={e=>setFilter(e)} maxLength={80} />
       <ul className={s.list} style={{ maxHeight: 320, overflow: "auto" }}>{visible.map(e => <li key={e.id}>
         <Checkbox isSelected={selected.has(e.id)} onChange={() => toggle(e.id)}>{e.display_name} ({e.employee_number})</Checkbox>
         <span className={s.muted}>{place(e.branch_id, e.department_id)}</span>
@@ -64,13 +64,11 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
       <div className={s.form}>
         <Select label="Sucursal de destino" value={String(form.toBranchId)} onChange={e=>setForm({ ...form, toBranchId: e })} options={[{ id: String(""), label: "Sin cambio" }, ...branches.map((b) => ({ id: String(b.id), label: b.name }))]} />
         <Select label="Departamento de destino" value={String(form.toDepartmentId)} onChange={e=>setForm({ ...form, toDepartmentId: e })} options={[{ id: String(""), label: "Sin cambio" }, ...Object.entries(departments).map(([id, name]) => ({ id: String(id), label: name }))]} />
-        <fieldset><legend>Tipo</legend>
-          <label><input type="radio" name="kind" checked={form.kind === "PERMANENT"} onChange={() => setForm({ ...form, kind: "PERMANENT" })} /> Permanente</label>{" "}
-          <label><input type="radio" name="kind" checked={form.kind === "TEMPORARY"} onChange={() => setForm({ ...form, kind: "TEMPORARY" })} /> Temporal</label>
-        </fieldset>
-        <label>Fecha de inicio <input type="date" value={form.effectiveOn} onChange={e => setForm({ ...form, effectiveOn: e.target.value })} /></label>
+        <RadioGroup label="Tipo" orientation="horizontal" name="kind" value={form.kind} onChange={kind => setForm({ ...form, kind: kind as typeof form.kind })}
+          options={[{ id: "PERMANENT", label: "Permanente" }, { id: "TEMPORARY", label: "Temporal" }]} />
+        <DatePicker label="Fecha de inicio" valueText={form.effectiveOn} onTextChange={e=>setForm({ ...form, effectiveOn: e })}  />
         {form.kind === "TEMPORARY" && <label>Último día de la temporal <input type="date" value={form.endsOn} min={form.effectiveOn} onChange={e => setForm({ ...form, endsOn: e.target.value })} /></label>}
-        <label>Motivo <input value={form.reason} maxLength={500} onChange={e => setForm({ ...form, reason: e.target.value })} placeholder="Ej. apertura de sucursal, cobertura temporal" /></label>
+        <TextField label="Motivo" value={form.reason} onChange={e=>setForm({ ...form, reason: e })} maxLength={500} placeholder="Ej. apertura de sucursal, cobertura temporal" />
         <Button disabled={busy || selected.size === 0} onClick={() => void submit()}>Solicitar transferencia</Button>
       </div>
     </section>

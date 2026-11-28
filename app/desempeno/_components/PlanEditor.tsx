@@ -9,7 +9,7 @@ import { upsertPlan } from "../actions";
 import { label } from "../../../lib/perf/competencies";
 import type { GapRow, KeyResultInput } from "../../../lib/perf/types";
 import s from "../desempeno.module.css";
-import { Button } from "../../ui";
+import { Button, DatePicker, Select, TextField } from "../../ui";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -48,10 +48,8 @@ export function PlanEditor(props: { organizationId: string; subjectId: string; c
   return (
     <>
       <section className={s.panel}>
-        <label className={s.label} htmlFor="objective">{t("Objetivo")}</label>
-        <input id="objective" className={s.input} value={objective} onChange={(e) => setObjective(e.target.value)} maxLength={300} />
-        <label className={s.label} htmlFor="due" style={{ marginTop: 16 }}>{t("Fecha límite")}</label>
-        <input id="due" type="date" className={s.input} style={{ maxWidth: 240 }} value={dueOn} onChange={(e) => setDueOn(e.target.value)} />
+        <TextField label={t("Objetivo")} value={objective} onChange={setObjective} maxLength={300} />
+        <div style={{ marginTop: 16, maxWidth: 240 }}><DatePicker label={t("Fecha límite")} valueText={dueOn} onTextChange={setDueOn} /></div>
       </section>
 
       <section className={s.panel}>
@@ -59,15 +57,13 @@ export function PlanEditor(props: { organizationId: string; subjectId: string; c
         <ul className={s.krs}>
           {krs.map((k, i) => (
             <li key={i} className={s.krGrid}>
-              <input className={cx(s.input, s.col12)} placeholder={t("Descripción medible")} aria-label="Descripción" value={k.description} onChange={(e) => upd(i, { description: e.target.value })} />
-              <select className={cx(s.input, s.col4)} aria-label={t("Competencia")} value={k.competency_key ?? ""} onChange={(e) => upd(i, { competency_key: e.target.value || null })}>
-                <option value="">{t("Sin competencia")}</option>
-                {props.gaps.map((g) => <option key={g.competency_key} value={g.competency_key}>{t(label(g.competency_key))}</option>)}
-              </select>
+              <TextField className={s.col12} labelHidden label={t("Descripción")} placeholder={t("Descripción medible")} value={k.description} onChange={(v) => upd(i, { description: v })} />
+              <Select className={s.col4} labelHidden label={t("Competencia")} value={k.competency_key ?? ""} onChange={(v) => upd(i, { competency_key: v || null })}
+                options={[{ id: "", label: t("Sin competencia") }, ...props.gaps.map((g) => ({ id: g.competency_key, label: t(label(g.competency_key)) }))]} />
               <input type="number" step="0.1" className={cx(s.input, s.col2)} aria-label={t("Valor inicial")} placeholder="Inicio" value={k.start_value ?? 0} onChange={(e) => upd(i, { start_value: Number(e.target.value) })} />
               <input type="number" step="0.1" className={cx(s.input, s.col2)} aria-label={t("Meta")} placeholder={t("Meta")} value={k.target_value} onChange={(e) => upd(i, { target_value: Number(e.target.value) })} />
-              <input className={cx(s.input, s.col2)} aria-label={t("Unidad")} placeholder={t("Unidad")} value={k.unit ?? ""} onChange={(e) => upd(i, { unit: e.target.value })} />
-              <button type="button" className={cx(s.danger, s.col2)} onClick={() => setKrs((a) => a.filter((_, j) => j !== i))} disabled={krs.length === 1}>{t("Quitar")}</button>
+              <TextField className={s.col2} labelHidden label={t("Unidad")} placeholder={t("Unidad")} value={k.unit ?? ""} onChange={(v) => upd(i, { unit: v })} />
+              <Button variant="danger" className={s.col2} onClick={() => setKrs((a) => a.filter((_, j) => j !== i))} disabled={krs.length === 1}>{t("Quitar")}</Button>
             </li>
           ))}
         </ul>

@@ -74,7 +74,7 @@ test('Only Free organization owners can select the restricted Enterprise Base of
  assert.match(page,/hasPlatformRole\?/);
  assert.match(page,/GARCILOGA_ENTERPRISE_BASE_DIRECT_UPGRADE==='1'/);
  assert.match(page,/enterpriseAvailable=\{enterpriseAvailable\}/);
- assert.match(form,/enterpriseAvailable&&<option value="enterprise"/);
+ assert.match(form,/\.\.\.\(enterpriseAvailable \? \[\{ id: 'enterprise'/); // Select de app/ui: Enterprise Base solo si enterpriseAvailable
  assert.match(form,/effectiveCurrency=plan==='enterprise'\?'mxn':currency/);
  assert.match(form,/name="payment_authorization"/);
  assert.match(form,/name="permissions_acknowledged"/);

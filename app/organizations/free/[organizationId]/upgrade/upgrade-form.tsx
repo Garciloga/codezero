@@ -1,7 +1,7 @@
 "use client";
 import {useState,type FormEvent} from 'react';
 import {monthlyAmount,type BillingCurrency} from '../../../../../lib/billing-currency';
-import { Button, TextField } from "../../../../ui";
+import { Button, Checkbox, Select, TextField } from "../../../../ui";
 
 const ERRORS:Record<string,string>={
  EMAIL_UNVERIFIED:'Verifica tu correo antes de contratar.',
@@ -54,27 +54,15 @@ export default function FreeUpgradeForm({organizationId,requestId,minimumSeats,a
    <input type="hidden" name="organization_id" value={organizationId}/>
    <input type="hidden" name="request_id" value={requestId}/>
    {plan==='enterprise'&&<input type="hidden" name="currency" value="mxn"/>}
-   <label>Plan
-    <select name="plan" value={plan} onChange={event=>{const next=event.target.value as 'starter'|'pro'|'enterprise';setPlan(next);if(next==='enterprise')setCurrency('mxn');}}>
-     <option value="starter">Starter</option><option value="pro">Pro</option>
-     {enterpriseAvailable&&<option value="enterprise">Enterprise Base · $40 MXN/empleado/mes</option>}
-    </select>
-   </label>
-   <label>Moneda
-    <select name="currency" value={effectiveCurrency} disabled={plan==='enterprise'} onChange={event=>setCurrency(event.target.value as BillingCurrency)}>
-     <option value="mxn">Pesos mexicanos (MXN)</option>
-     {allowUsd&&plan!=='enterprise'&&<option value="usd">Dólares estadounidenses (USD)</option>}
-    </select>
-   </label>
+   <Select label="Plan" name="plan" value={plan} onChange={value=>{const next=value as 'starter'|'pro'|'enterprise';setPlan(next);if(next==='enterprise')setCurrency('mxn');}}
+    options={[{ id: 'starter', label: 'Starter' }, { id: 'pro', label: 'Pro' }, ...(enterpriseAvailable ? [{ id: 'enterprise', label: 'Enterprise Base · $40 MXN/empleado/mes' }] : [])]} />
+   <Select label="Moneda" name="currency" value={effectiveCurrency} isDisabled={plan==='enterprise'} onChange={value=>setCurrency(value as BillingCurrency)}
+    options={[{ id: 'mxn', label: 'Pesos mexicanos (MXN)' }, ...(allowUsd&&plan!=='enterprise' ? [{ id: 'usd', label: 'Dólares estadounidenses (USD)' }] : [])]} />
    <TextField label="Usuarios totales (incluye al responsable)" name="seats" value={String(seats ?? "")} onChange={event=>setSeats(Number(event))} isRequired inputMode="numeric" />
    {plan==='enterprise'&&<p>Enterprise Base habilita el contrato empresarial y el cupo contratado. Los módulos premium adicionales (Nara, Harkat, Finanzas y bundles) no están incluidos.</p>}
    <p className="gds-callout gds-price-line"><strong>{Number.isSafeInteger(seats)&&seats>=minimumSeats?money(monthly):'Revisa los usuarios'} / mes</strong> antes de los impuestos aplicables, según la configuración de Stripe. Stripe confirmará el monto final.</p>
-   <label className="gds-check"><input name="payment_authorization" type="checkbox" value="1" required/>
-    Autorizo el cobro mensual recurrente correspondiente a {seats} usuarios, sujeto al total que muestre Stripe.
-   </label>
-   <label className="gds-check"><input name="permissions_acknowledged" type="checkbox" value="1" required/>
-    Entiendo que los roles y permisos empresariales se activan después del pago verificado, y que los módulos adicionales pueden tener precio independiente.
-   </label>
+   <Checkbox className="gds-check" name="payment_authorization" value="1" isRequired>Autorizo el cobro mensual recurrente correspondiente a {seats} usuarios, sujeto al total que muestre Stripe.</Checkbox>
+   <Checkbox className="gds-check" name="permissions_acknowledged" value="1" isRequired>Entiendo que los roles y permisos empresariales se activan después del pago verificado, y que los módulos adicionales pueden tener precio independiente.</Checkbox>
    <Button type="submit" disabled={busy||!Number.isSafeInteger(seats)||seats<minimumSeats}>
     {busy?'Preparando pago…':'Continuar con Stripe'}
    </Button>
