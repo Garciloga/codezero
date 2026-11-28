@@ -27,12 +27,14 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 | 10. Reportes | 40 % (2/5) | CSV/XLSX/PDF; generación asíncrona por partes | Filtros completos, acceso y descargas en QA, carga 5000 y privacidad certificada | QA integral NOT RUN |
 | 11. Pocket y Clásico | 40 % (2/5) | Fichaje personal y administración clásica existentes | Movilidad multifrente, altas/bajas/rotación por perfil y QA móvil | NOT RUN integral |
 | 12. Diseño y UX | 40 % (2/5) | Identidad visual existente y rediseños de `main` conservados | Acciones masivas, accesibilidad y QA responsiva de los nuevos flujos | NOT RUN integral |
-| 13. Seguridad | 40 % (2/5) | RLS base y autorización del servidor existentes | Matriz completa de roles, revocación, concurrencia y retención verificadas | QA integral NOT RUN |
+| 13. Seguridad | 80 % (4/5) | RLS y autorización base; **matriz de rutas del plan** (origen, sesión y rol mínimo antes de escribir) probada; funciones nuevas cerradas a `anon`/`authenticated` (verificado en producción); revocación por membresía inactiva (`tt_role`, `company_can_offboard`); concurrencia con candados de cupo y de marcas; **bitácora `organization_audit_log` inalterable** (sin editar, borrar ni vaciar) probada en QA y aplicada en producción; `search_path` fijo en reportes de asistencia | Pruebas con una cuenta real por rol; activar «leaked password protection» en Supabase Auth (ajuste del panel); 52 funciones antiguas `security definer` ejecutables por `authenticated` fuera del plan; política formal de plazo de retención | `security-enterprise-860` 5/5; Time Tracking 107/107 |
 | 14. Escalabilidad | 40 % (2/5) | Paginación de licencias y contexto de importación; archivo de 5000 filas dividido en diez lotes | Concurrencia, exportación completa y benchmarks E2E | TypeScript PASS; prueba sintética 5000 PASS; DB/QA NOT RUN |
 | 15. Nara IA | 100 % (5/5) | Guías públicas de los 11 flujos del plan: altas, bajas, cupo de licencias, recontratación, personal sin correo, presencia multicentro, transferencias, rotación, sin conexión, **Pocket/Clásico para la empresa** (`experiencia-pocket-o-clasico`) y **Pocket para empleados** (`usar-garciloga-pocket`); prueba `nara-enterprise-860-guides` exige guía, 4–6 respuestas cortas y preguntas reales por flujo; etiquetas verificadas contra el código | Revisión humana de redacción con personas usuarias | Nara guías/preguntas/cobertura/etiquetas 18/18 + 2/2 PASS; archivos Nara con fallas previas sin cambio (17 antes y después) |
 | 16. Certificación | 40 % (2/5) | TypeScript y pruebas focales PASS; build optimizado de Next PASS | SQL/RLS/concurrencia integral, QA por rol, escenario 860 y Android | Integral NOT RUN |
 
 ## Evidencia de esta actualización
+
+- Bloque 13 (28 nov 2026): migración `20261128020000_security_audit_retention.sql` aplicada en QA (sonda revertida: editar y borrar → `AUDIT_LOG_APPEND_ONLY`) y producción. Avisos del linter de Supabase revisados. Avance global: 78.75 % (1260/1600).
 
 - Bloque 15 (27 nov 2026): guías `experiencia-pocket-o-clasico` y `usar-garciloga-pocket`, 4 preguntas reales y prueba de cobertura de los flujos del plan. Sin migraciones. Avance global: 76.25 % (1220/1600).
 
@@ -68,7 +70,7 @@ Fecha: 2026-11-27. PR #781. Los porcentajes son **estimaciones conservadoras de 
 10. Reportes: (1) formatos; (2) cola asíncrona; (3) todos los filtros históricos; (4) autorización/descarga probada con roles; (5) escala y privacidad certificadas. **Cumplidos: 1–2.**
 11. Perfiles: (1) fichaje Pocket; (2) administración Clásico; (3) movilidad y políticas por perfil; (4) operaciones de personal completas; (5) QA móvil. **Cumplidos: 1–2.**
 12. UX: (1) sistema visual; (2) avances de `main` conservados; (3) acciones empresariales; (4) accesibilidad; (5) QA responsiva. **Cumplidos: 1–2.**
-13. Seguridad: (1) RLS base; (2) autorización server-side base; (3) todos los roles; (4) revocación y concurrencia; (5) auditoría/retención probadas. **Cumplidos: 1–2.**
+13. Seguridad: (1) RLS base; (2) autorización server-side base; (3) todos los roles; (4) revocación y concurrencia; (5) auditoría/retención probadas. **Cumplidos: 1, 2, 4 y 5; el 3 está probado para las rutas del plan, falta con cuentas reales por rol.**
 14. Escala: (1) lecturas paginadas; (2) importación >500; (3) concurrencia; (4) exportación 5000; (5) benchmarks E2E. **Cumplidos: 1–2.**
 15. Nara: (1) guías existentes; (2) cobertura de rutas/preguntas probada; (3) nuevas altas/bajas; (4) presencia/transferencias/rotación; (5) Pocket/Clásico y revisión final. **Cumplidos: 1–5** (revisión final automatizada; la revisión humana sigue pendiente).
 16. Certificación: (1) TypeScript y pruebas focales; (2) build; (3) SQL/RLS/concurrencia; (4) QA por rol y perfil; (5) escenario 860/Android. **Cumplidos: 1–2.**
