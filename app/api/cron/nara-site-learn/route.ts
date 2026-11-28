@@ -37,7 +37,7 @@ export async function GET(request:Request){
      process.env.GARCILOGA_NARA_SITE_AUTOLEARN_ENABLED!=='1')
     return respond({error:'NOT_FOUND'},404);
   if(!authorized(request))return respond({error:'FORBIDDEN'},403);
-  // Same boundary as the owner panel: no crawl and no table read outside QA.
+  // Same boundary as the owner panel: only explicitly approved Garciloga storage.
   if(!approvedSiteLearningStorage())return respond({error:'QA_STORAGE_REQUIRED'},503);
   try{
     const sitemap=await discoverSitePages({strict:true,timeoutMs:8000});
@@ -48,9 +48,9 @@ export async function GET(request:Request){
       .select('url,last_checked_at').order('url').limit(1001);
     if(result.error||!Array.isArray(result.data)||result.data.length>1000)
       return respond({error:'STORAGE_NOT_READY'},503);
-    // 12 = the planner's maximum per run; hourly, a first ingestion of ~100 public pages
-    // completes in under 9 runs and every page is re-verified roughly every 8 hours.
-    const selected=planDailySiteSync(sitemap,result.data,12,new Date());
+    // The shared sync service accepts at most five URLs per run. Five sequential
+    // fetches at 9 seconds each leave room for sitemap discovery and storage.
+    const selected=planDailySiteSync(sitemap,result.data,5,new Date());
     if(selected.length===0)return respond({
       indexed:0,discovered:sitemap.length,complete:false,externalModelUsed:false
     });
