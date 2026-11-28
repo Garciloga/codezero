@@ -2,7 +2,7 @@
 
 import {useState} from "react";
 import Link from "next/link";
-import { Button, FileDrop } from "../ui";
+import { Button, FileDrop, TextArea, TextField } from "../ui";
 
 /** Formal screenshot upload to the EXISTING private support ticket pipeline.
  * It is not a competency or academic-evidence submission.
@@ -29,13 +29,8 @@ export default function MobileSupportEvidence({requestId}:{requestId:string}){
       <input type="hidden" name="request_id" value={requestId}/>
       <input type="hidden" name="affected_module" value="android"/>
       <input type="hidden" name="category" value="tecnico"/>
-      <label className="mobile-lab-field">Asunto del problema
-        <input name="subject" minLength={3} maxLength={180} required defaultValue="Problema en Garciloga Mobile"/>
-      </label>
-      <label className="mobile-lab-field">Qué ocurrió (mínimo 10 caracteres)
-        <textarea name="description" value={problem} onChange={e=>setProblem(e.target.value)} minLength={10} maxLength={8000} required rows={3}
-          placeholder="Pantalla, acción, resultado esperado y qué ocurrió. No compartas contraseñas ni datos de terceros."/>
-      </label>
+      <TextField className="mobile-lab-field" label="Asunto del problema" name="subject" minLength={3} maxLength={180} isRequired defaultValue="Problema en Garciloga Mobile" />
+      <TextArea className="mobile-lab-field" label="Qué ocurrió (mínimo 10 caracteres)" value={problem} onChange={e=>setProblem(e)} name="description" minLength={10} maxLength={8000} isRequired rows={3} placeholder="Pantalla, acción, resultado esperado y qué ocurrió. No compartas contraseñas ni datos de terceros." />
       <FileDrop label="Captura opcional" name="evidence" accept={['image/jpeg','image/png','image/webp']} capture="environment" maxBytes={2*1024*1024}
         onFiles={files=>checkFile(files[0])} />
       {fileName && <small role="status">Captura seleccionada: {fileName}</small>}

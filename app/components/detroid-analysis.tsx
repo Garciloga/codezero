@@ -8,7 +8,7 @@ import type {Command} from '../../lib/detroid/engine';
 import {DetroidRequestError,readDebrief,requestExploration,type AttemptJourney,type DebriefView,type ExplorationView,type FlowProblem} from '../../lib/detroid/client';
 import DetroidJourney from './detroid-journey';
 import DetroidPracticeActions from './detroid-practice-actions';
-import { Button, RadioGroup } from "../ui";
+import { Button, RadioGroup, Select, TextArea } from "../ui";
 
 type Job={kind:'debrief'}|{kind:'branch';input:ExplorationInput};
 export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{attempt:AttemptJourney;locale:Locale;copy:DetroidCopy;onAccessLost:()=>void}){
@@ -70,9 +70,9 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
    <DetroidJourney key={branch.forkSequence+':'+commands.length} journey={branch.journey} company={attempt.company} labels={{...t.journey,title:a.branchTitle}} lang={locale}/>
    {!branch.journey.finished?<form onSubmit={step}><fieldset disabled={blocked}><legend>{a.step}</legend><p>{branch.journey.nodes.find(node=>node.id===branch.journey.current)?.title}</p>
     <RadioGroup labelHidden label={a.step} name={ids+'-choice'} isRequired value={choice||undefined} onChange={setChoice} options={choices.map(option=>({ id: option.id, label: option.label }))} />
-    <label htmlFor={ids+'-reason'}>{t.reason}</label><textarea id={ids+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} minLength={10} maxLength={4000} required/>
+    <TextArea label={t.reason} value={reason} onChange={event=>setReason(event)} minLength={10} maxLength={4000} isRequired />
     <label htmlFor={ids+'-confidence'}>{t.confidence}</label><input id={ids+'-confidence'} type="number" min={0} max={100} step={1} required value={confidence} onChange={event=>setConfidence(event.target.value)}/>
-    <label htmlFor={ids+'-assistance'}>{t.assistance}</label><select id={ids+'-assistance'} value={assistance} onChange={event=>setAssistance(event.target.value as 'independent'|'guided')}><option value="independent">{t.independent}</option><option value="guided">{t.guided}</option></select>
+    <Select label={t.assistance} value={String(assistance)} onChange={event=>setAssistance(event as 'independent'|'guided')} options={[{ id: String("independent"), label: t.independent }, { id: String("guided"), label: t.guided }]} />
     <Button variant="secondary" type="submit">{a.step}</Button><p>{a.pendingComparison}</p>
    </fieldset></form>:branch.comparison&&<div className="detroid-table"><table><caption>{a.comparison}</caption><thead><tr><th scope="col">{t.journey.unknownMetric}</th><th scope="col">{a.original}</th><th scope="col">{a.alternative}</th><th scope="col">{a.difference}</th></tr></thead><tbody>{branch.comparison.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{row.original}</td><td>{row.alternative}</td><td>{row.difference>0?'+':''}{row.difference}</td></tr>)}</tbody></table><p>{a.comparisonNotice}</p></div>}
   </section>}

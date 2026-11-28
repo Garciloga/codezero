@@ -14,7 +14,7 @@ import type { ApiLab, PracticeActivity } from "../../lib/practice-learning";
 import { EMPTY_PRACTICE_PROGRESS } from "../../lib/practice-progress";
 import type { PracticeProgress } from "../../lib/practice-progress";
 import { nextPracticeChoices, type PracticeApproach } from '../../lib/role-practice-cases';
-import { Button, Checkbox, DatePicker, RadioGroup, Select, TextArea } from "../ui";
+import { Button, Checkbox, DatePicker, RadioGroup, Select, TextArea, TextField } from "../ui";
 
 function Activity({ activity, onSuccess }: { activity: PracticeActivity; onSuccess: (id: string) => void }) {
   const [answer, setAnswer] = useState("");
@@ -33,7 +33,7 @@ function Activity({ activity, onSuccess }: { activity: PracticeActivity; onSucce
         <Button variant="secondary" disabled={index === 0} aria-label={`Subir: ${activity.options?.[Number(id)]}`} onClick={() => move(index, -1)}>↑</Button>{" "}
         <Button variant="secondary" disabled={index === order.length - 1} aria-label={`Bajar: ${activity.options?.[Number(id)]}`} onClick={() => move(index, 1)}>↓</Button>
       </li>)}</ol> : activity.kind === "find_error" ? <RadioGroup label="Elige la explicación" name={activity.id} isRequired value={answer || undefined} onChange={id => { setAnswer(id); setResult(null); }} options={(activity.options ?? []).map((option, index) => ({ id: String(index), label: option }))} />
-        : <label style={{ display: "block", marginBottom: 16 }}>Tu respuesta <input value={answer} maxLength={200} required onChange={event => { setAnswer(event.target.value); setResult(null); }} /></label>}
+        : <TextField label="Tu respuesta" value={answer} onChange={event=>{ setAnswer(event); setResult(null); }} maxLength={200} isRequired />}
       <Button type="submit">Comprobar práctica</Button>
     </form>
     {result !== null && <div role="status"><p><b>{result ? "Práctica resuelta." : "Revisa y vuelve a intentarlo."}</b> {activity.explanation}</p><p><b>Entrega sugerida:</b> {activity.evidence}</p></div>}
@@ -49,9 +49,9 @@ function ApiActivity({ lab, onSuccess }: { lab: ApiLab; onSuccess: (id: string) 
     <p>Contrato: <code>{lab.method} {lab.path}</code>. Token de prueba: <code>demo_reader</code>. Sin datos reales.</p>
     <form onSubmit={event => { event.preventDefault(); const result = simulateApi(lab, { method, path, token, body, resolution }); setResponse(result); if (result.diagnosed) onSuccess(lab.id); }} onChange={() => setResponse(null)}>
       <label style={{ display: "block", marginBottom: 12 }}>Método <select value={method} onChange={event => setMethod(event.target.value)}>{["GET", "POST", "PUT", "DELETE"].map(value => <option key={value}>{value}</option>)}</select></label>
-      <label style={{ display: "block", marginBottom: 12 }}>Endpoint ficticio <input value={path} maxLength={150} onChange={event => setPath(event.target.value)} required /></label>
-      <label style={{ display: "block", marginBottom: 12 }}>Token ficticio <input value={token} maxLength={40} onChange={event => setToken(event.target.value)} required autoComplete="off" /></label>
-      <label style={{ display: "block", marginBottom: 12 }}>Cuerpo JSON <textarea value={body} maxLength={4000} rows={3} onChange={event => setBody(event.target.value)} required /></label>
+      <TextField label="Endpoint ficticio" value={path} onChange={event=>setPath(event)} maxLength={150} isRequired />
+      <TextField label="Token ficticio" value={token} onChange={event=>setToken(event)} maxLength={40} isRequired autoComplete="off" />
+      <TextArea label="Cuerpo JSON" value={body} onChange={event=>setBody(event)} maxLength={4000} rows={3} isRequired />
       <RadioGroup label="Hipótesis de corrección" name={lab.id} value={resolution || undefined} onChange={setResolution} options={lab.choices.map((choice, i) => ({ id: String(i), label: choice }))} />
       <Button type="submit">Simular solicitud y diagnóstico</Button>
     </form>

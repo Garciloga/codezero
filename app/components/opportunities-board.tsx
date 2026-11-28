@@ -154,7 +154,7 @@ function Vacancies({ records, profile, stages, create, update, remove, act }: { 
           {view === "pending" && <Button variant="secondary" onClick={act(() => update(r, { status: "discarded" }, "Vacante descartada"))}>Descartar</Button>}
           {view !== "pending" && <Button variant="secondary" onClick={act(() => update(r, { status: "pending", appliedOn: undefined, stage: undefined }, "Regresó a por postular"))}>Regresar a por postular</Button>}
           <Button variant="secondary" onClick={act(() => update(r, { starred: !r.data.starred }))}>{r.data.starred ? "Quitar estrella" : "Destacar"}</Button>
-          <button type="button" className="opp-link" onClick={act(() => remove(r))}>Eliminar</button>
+          <Button variant="danger" size="sm" onClick={act(() => remove(r))}>Eliminar</Button>
         </div>
       </article>)}
     </div></div>)}
@@ -189,9 +189,9 @@ function Followups({ records, vacancies, stages, remindDays, language, create, u
       <div className="opp-actions">
         <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(followupMessage(r.data, language)).then(() => setCopied(r.id)).catch(() => setCopied("")); }}>{copied === r.id ? "Mensaje copiado" : "Copiar mensaje de seguimiento"}</Button>
         <Button variant="secondary" onClick={act(() => update(r, { turn: r.data.turn === "yo" ? "ellos" : "yo", lastContact: today() }, "Turno actualizado"))}>{r.data.turn === "yo" ? "Ya respondí" : "Me respondieron"}</Button>
-        <select aria-label="Cambiar etapa" value={r.data.stage ?? stages[0]} onChange={e => act(() => update(r, { stage: e.target.value }, "Etapa actualizada"))()}>{stages.map(s => <option key={s}>{s}</option>)}</select>
+        <Select labelHidden label="Cambiar etapa" value={r.data.stage ?? stages[0]} onChange={value => act(() => update(r, { stage: value }, "Etapa actualizada"))()} options={stages.map(st => ({ id: st, label: st }))} />
         <Button variant="secondary" onClick={act(() => update(r, { closed: true }, "Proceso cerrado"))}>Cerrar proceso</Button>
-        <button type="button" className="opp-link" onClick={act(() => remove(r))}>Eliminar</button>
+        <Button variant="danger" size="sm" onClick={act(() => remove(r))}>Eliminar</Button>
       </div>
     </article>; })}</div>
   </section>;
@@ -218,8 +218,8 @@ function Processes({ records, stages, update, act }: { records: Rec[]; stages: s
   if (records.length === 0) return <p className="opp-empty">Cuando marques una vacante como «Ya apliqué», aparecerá aquí.</p>;
   return <section className="opp-section"><div className="opp-pipeline">{stages.map(stage => { const items = records.filter(r => (r.data.stage ?? stages[0]) === stage); return <div key={stage} className="opp-column"><h2>{stage} <span>{items.length}</span></h2>
     {items.map(r => { const at = stages.indexOf(stage); return <article key={r.id} className="opp-chip"><strong>{r.data.company}</strong><span>{r.data.title}</span>
-      <div className="opp-actions">{at > 0 && <button type="button" className="opp-link" onClick={act(() => update(r, { stage: stages[at - 1] }, "Etapa actualizada"))}>← Atrás</button>}
-        {at < stages.length - 1 && <button type="button" className="opp-link" onClick={act(() => update(r, { stage: stages[at + 1], respondedOn: r.data.respondedOn ?? (at === 0 ? today() : undefined) }, "Etapa actualizada"))}>Avanzar →</button>}</div></article>; })}
+      <div className="opp-actions">{at > 0 && <Button variant="ghost" size="sm" onClick={act(() => update(r, { stage: stages[at - 1] }, "Etapa actualizada"))}>← Atrás</Button>}
+        {at < stages.length - 1 && <Button variant="ghost" size="sm" onClick={act(() => update(r, { stage: stages[at + 1], respondedOn: r.data.respondedOn ?? (at === 0 ? today() : undefined) }, "Etapa actualizada"))}>Avanzar →</Button>}</div></article>; })}
   </div>; })}</div></section>;
 }
 
@@ -259,7 +259,7 @@ function Offers({ records, create, update, remove, act }: { records: Rec[] } & O
         <dt>Fuente</dt><dd>{r.data.source ?? "Sin fuente"}</dd>
       </dl>
       {t.assumptions.length > 0 && <ul className="opp-assume">{t.assumptions.map(a => <li key={a}>{a}</li>)}</ul>}
-      <div className="opp-actions"><Button variant="secondary" onClick={() => setEditing(r)}>Editar</Button><button type="button" className="opp-link" onClick={act(() => remove(r))}>Eliminar</button></div>
+      <div className="opp-actions"><Button variant="secondary" onClick={() => setEditing(r)}>Editar</Button><Button variant="danger" size="sm" onClick={act(() => remove(r))}>Eliminar</Button></div>
     </article>; })}</div>
   </section>;
 }

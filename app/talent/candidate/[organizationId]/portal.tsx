@@ -586,21 +586,12 @@ function ProfileForm({
               ["summary", "Logros y evidencias", 800],
             ] as const
           ).map(([key, label, max]) => (
-            <label key={key}>
-              {label}
-              <input
-                value={item[key]}
-                maxLength={max}
-                required={key === "role" || key === "company"}
-                onChange={(e) =>
-                  setExperience((current) =>
+            <TextField key={key} label={label} value={item[key]} onChange={e=>setExperience((current) =>
                     current.map((row, i) =>
-                      i === index ? { ...row, [key]: e.target.value } : row,
+                      i === index ? { ...row, [key]: e } : row,
                     ),
                   )
-                }
-              />
-            </label>
+                } maxLength={max} isRequired />
           ))}
           <Button variant="secondary" onClick={() =>
               setExperience((current) => current.filter((_, i) => i !== index))
