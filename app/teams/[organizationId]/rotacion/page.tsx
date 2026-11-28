@@ -2,12 +2,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { companyContext } from "../../../../lib/company-server";
+import { Button, Select } from "../../../ui";
 import { departmentRows, previousPeriod, rotationDelta, rotationPeriod, summarizeRotationReadModel, type RotationPeriod, type RotationSummary } from "../../../../lib/workforce/rotation-report.mjs";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
+import "../team-governance.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Rotación de personal", robots: { index: false, follow: false } };
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/** Last 24 months (newest first) plus the selected one, as YYYY-MM values for the period form. */
+const monthOptions = (today: string, selected?: string | null) => {
+  const [y, m] = today.slice(0, 7).split("-").map(Number);
+  const out: { id: string; label: string }[] = [];
+  for (let i = 0; i < 24; i++) { const d = new Date(Date.UTC(y, m - 1 - i, 1)); const id = d.toISOString().slice(0, 7); out.push({ id, label: `${MONTHS[d.getUTCMonth()]} de ${d.getUTCFullYear()}` }); }
+  if (selected && !out.some(o => o.id === selected)) { const [sy, sm] = selected.split("-").map(Number); out.push({ id: selected, label: `${MONTHS[sm - 1]} de ${sy}` }); }
+  return out;
+};
 const pct = (n: number | null | undefined) => n == null ? "—" : `${n.toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`;
 const num = (n: number) => n.toLocaleString("es-MX", { maximumFractionDigits: 1 });
 const lastDay = (p: RotationPeriod) => new Date(Date.parse(p.to) - 86_400_000).toISOString().slice(0, 10);
@@ -43,16 +55,17 @@ export default async function RotacionPage({ params, searchParams }: {
   const departments = departmentRows(model);
   const missing = Number((model as { activeMembersWithoutContract?: number } | null)?.activeMembersWithoutContract ?? 0);
 
-  return <main className="wrap">
+  return <main className="wrap team-development-page gx-page gds-app team-governance team-rotation">
     <header className="gx-heading gds-app-heading-row"><div>
       <p className="gx-eyebrow" translate="no">{session.company.name}</p>
       <h1>Rotación de personal</h1>
-      <p><Link href={`/teams/${org}/licenses`}>← Licencias y bajas</Link></p>
+      <p>Bajas, altas y reingresos del periodo según el expediente laboral de cada persona.</p>
     </div></header>
+    <nav className="team-governance-nav" aria-label="Navegación"><Link href={`/teams/${org}/licenses`}>← Licencias y bajas</Link></nav>
 
-    <form className="card" method="get" aria-label="Periodo">
-      <label>Mes <input type="month" name="mes" defaultValue={period?.month ?? today.slice(0, 7)} max={today.slice(0, 7)} /></label>{" "}
-      <button className="btn secondary" type="submit">Ver periodo</button>
+    <form className="card gds-toolbar" method="get" aria-label="Periodo">
+      <Select label="Mes" name="mes" defaultValue={period?.month ?? today.slice(0, 7)} options={monthOptions(today, period?.month)} />
+      <Button variant="secondary" type="submit">Ver periodo</Button>
       <p className="muted">También puedes usar un rango de hasta 366 días con <code>?desde=AAAA-MM-DD&amp;hasta=AAAA-MM-DD</code>.</p>
     </form>
 
@@ -88,7 +101,7 @@ export default async function RotacionPage({ params, searchParams }: {
       <section className="card" aria-labelledby="por-departamento">
         <h2 id="por-departamento">Por departamento</h2>
         <p className="muted">Cada expediente cuenta en el departamento de su versión vigente al cierre del periodo o en su fecha de baja.</p>
-        {departments.length === 0 ? <p>No hay expedientes en este periodo.</p> : <div className="table-wrap"><table>
+        {departments.length === 0 ? <p>No hay expedientes en este periodo.</p> : <div className="vivo-table-scroll" tabIndex={0} role="region" aria-label="Rotación por departamento"><table>
           <thead><tr><th scope="col">Departamento</th><th scope="col">Inicial</th><th scope="col">Altas</th><th scope="col">Reingresos</th><th scope="col">Bajas</th><th scope="col">Final</th><th scope="col">Rotación</th></tr></thead>
           <tbody>{departments.map(d => <tr key={d.name}><th scope="row">{d.name}</th><td>{d.openingHeadcount}</td><td>{d.hires}</td><td>{d.rehires}</td><td>{d.departures}</td><td>{d.closingHeadcount}</td><td>{current.status === "AVAILABLE" ? pct(d.rotationPercent) : "—"}</td></tr>)}</tbody>
         </table></div>}
