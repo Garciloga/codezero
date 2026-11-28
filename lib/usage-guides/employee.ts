@@ -222,7 +222,7 @@ export const employeeGuides:UsageGuide[]=[
   ]},
  {slug:'modo-sin-conexion',audience:'empleado',title:'Qué pasa si me quedo sin conexión',
   summary:'Cómo se comporta Garciloga sin internet: tus marcas de asistencia y tu avance.',
-  keywords:['sin conexión','offline','sin internet','no hay conexión','marcas sin conexión','modo offline','sincronizar','recuperar marcas','marcas pendientes','baja de la empresa'],
+  keywords:['sin conexión','offline','sin internet','no hay conexión','marcas sin conexión','modo offline','sincronizar','recuperar marcas','marcas pendientes','baja de la empresa','dos dispositivos','otra marca en curso'],
   faqs:[
    {q:'¿Puedo checar entrada sin internet?',a:'Sí. Si te quedas sin conexión, Asistencia guarda tu marca en este dispositivo y la envía en cuanto vuelvas a estar en línea.'},
    {q:'¿Qué pasa con mis marcas sin conexión?',a:'Al reconectar se sincronizan y verás «Marcas sin conexión sincronizadas». Si alguna se rechaza, la pantalla te lo indica; las entradas provisionales quedan pendientes de revisión de Recursos Humanos.'},
@@ -233,6 +233,7 @@ export const employeeGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Asistencia sin conexión',paragraphs:['Registra tu entrada, descansos y salida como siempre. Si no hay red, la marca se guarda en este dispositivo y se envía al reconectar. Si tu empresa exige QR y ubicación, esas validaciones se revisan al sincronizar.']},
+   {heading:'¿Qué pasa si checo desde dos dispositivos o pestañas a la vez?',paragraphs:['Tus marcas se registran una por una, en orden. Si aparece «Se está registrando otra marca tuya en este momento», no repitas la marca: queda guardada en este dispositivo y se reintenta sola en unos segundos. Si tienes Asistencia abierta en varias pestañas, solo una envía las marcas pendientes, así que no se duplican. Si un envío se interrumpió, al reenviarlo se completan las marcas que faltaban y tu jornada se vuelve a calcular.']},
    {heading:'¿Cómo envío a Recursos Humanos las marcas que no se sincronizaron?',steps:['Inicia sesión en el navegador donde registraste las marcas.','Abre «Recuperar marcas sin conexión». Si Asistencia avisa que cambió tu acceso, también aparece el enlace en esa pantalla.','Revisa cuántas marcas hay y sus fechas, y pulsa «Enviar a Recursos Humanos».','Guarda el folio. Si aparece «Ya habías enviado estas marcas», el envío anterior sigue vigente.'],paragraphs:['Solo se envían las marcas registradas con tu cuenta. Enviarlas no registra entradas ni salidas. Si tu acceso sigue activo, abre Asistencia con conexión: las marcas se sincronizan de forma normal. Recursos Humanos registra una decisión con motivo; el envío no cambia tus horas por sí solo.']},
    {heading:'Aprendizaje sin conexión',paragraphs:['La pantalla «Sin conexión» ofrece ejercicios cortos de práctica pública mientras vuelve la red. Son orientativos y no cuentan como evaluaciones.']}
   ]},

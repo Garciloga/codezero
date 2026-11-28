@@ -9,6 +9,7 @@ import {readEmploymentGuard} from "../../../../lib/hr/employment-window-server";
 import {periodEditBlocker} from "../../../../lib/time-tracking/period-lock";
 import { MAX_PUNCH_BATCH } from "../../../../lib/time-tracking/web-punch-queue";
 import type { SessionState } from "../../../../lib/time-tracking/types";
+import { PUNCH_LOCK_SECONDS, PUNCH_LOCK_WAITS_MS, sessionsToRepair } from "../../../../lib/time-tracking/punch-batch-recovery.mjs";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -52,6 +53,17 @@ export async function POST(req: Request) {
   if (!Array.isArray(body.punches) || body.punches.length === 0 || body.punches.length > MAX_PUNCH_BATCH) return json({ error: "INVALID_BATCH", max: MAX_PUNCH_BATCH }, 400);
   for (const [i, p] of body.punches.entries()) { const code = validatePunchShape(p); if (code) return json({ error: code, index: i }, 400); }
   const punches = body.punches as IncomingPunch[];
+  // Bloque 9: un solo lote a la vez por persona. Dos dispositivos no validan contra el mismo estado viejo.
+  const lease = crypto.randomUUID();
+  let locked = false;
+  for (const wait of [0, ...PUNCH_LOCK_WAITS_MS]) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    const { data: got, error: lockError } = await a.admin.rpc("tt_acquire_punch_lock", { p_org: a.org, p_employee: employeeId, p_lease: lease, p_seconds: PUNCH_LOCK_SECONDS });
+    if (lockError) return json({ error: "PUNCH_LOCK_UNAVAILABLE" }, 503);
+    if (got === true) { locked = true; break; }
+  }
+  if (!locked) return json({ error: "PUNCH_BATCH_BUSY", retryAfterSeconds: 5 }, 409);
+  try {
   const isOffline = body.isOfflineSync === true;
   const uptime = Number.isSafeInteger(body.deviceUptimeAtSendMs) ? (body.deviceUptimeAtSendMs as number) : null;
   const bootId = typeof body.deviceBootId === "string" && body.deviceBootId.length <= 80 ? body.deviceBootId : null;
@@ -201,6 +213,15 @@ export async function POST(req: Request) {
     if (v.status === "ACCEPTED" && sessionId) { touched.add(sessionId); if (p.type === "CLOCK_OUT") { closed.push(sessionId); sessionId = null; } }
   }
 
+  // Un reenvío después de un fallo a la mitad: las marcas ya guardadas vuelven como DUPLICATE.
+  // Se reproyectan sus sesiones y se recalcula la jornada si alguna era salida.
+  const duplicateIds = verdicts.filter(v => v.status === "DUPLICATE").map(v => v.clientPunchId);
+  if (duplicateIds.length) {
+    const { data: saved } = await admin.from("tt_time_punches_raw").select("work_session_id,punch_type,verdict").eq("organization_id", a.org).eq("employee_id", employeeId).in("client_punch_id", duplicateIds);
+    const repair = sessionsToRepair(saved);
+    for (const sid of repair.touched) touched.add(sid);
+    for (const sid of repair.closed) if (!closed.includes(sid)) closed.push(sid);
+  }
   // Proyección del estado de cada sesión tocada a partir de sus marcas (fuente de verdad).
   for (const sid of touched) {
     const { data: rows } = await admin.from("tt_time_punches_raw").select("*").eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", sid).eq("verdict", "ACCEPTED");
@@ -219,4 +240,7 @@ export async function POST(req: Request) {
     results: verdicts.map(v => ({ clientPunchId:v.clientPunchId,status:v.status,code:v.code,
       flags:v.flags,presence:presenceProofs.get(v.clientPunchId)?.result??null })),
     calculations });
+  } finally {
+    await a.admin.rpc("tt_release_punch_lock", { p_org: a.org, p_employee: employeeId, p_lease: lease });
+  }
 }
