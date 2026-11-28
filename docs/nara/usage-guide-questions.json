@@ -2,6 +2,10 @@
   "description": "Preguntas con el vocabulario de personas usuarias y la guía de lib/usage-guides que debe responderlas. Las consulta tests/nara-usage-guides-questions.test.mjs (corre en npm test / CI). Agrega aquí cada pregunta real que Nara no pudo responder, junto con la guía que la cubre. \"mustAbstain\" son preguntas fuera de alcance o privadas que Nara debe seguir sin responder.",
   "cases": [
     {
+      "question": "¿Dónde veo las herramientas de mi equipo en Pocket?",
+      "guide": "usar-garciloga-pocket"
+    },
+    {
       "question": "¿Cómo filtro el reporte por el departamento que tenía la persona en esa fecha?",
       "guide": "asistencia-del-equipo"
     },
