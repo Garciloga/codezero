@@ -5,6 +5,9 @@ import {loadPersonProvenance} from '../../../../../lib/enterprise-provenance-atl
 import {isUuid,workspaceEnabled} from '../../../../../lib/workspace-sandbox';
 import LocalizedContent from '../../../../components/localization/server';
 import EnterpriseProvenanceGraph from '../../../../components/enterprise/enterprise-provenance-graph';
+import "../../../../design-system/tokens.css";
+import "../../../../design-system/app-components.css";
+import "../../team-governance.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Atlas de trazabilidad empresarial · Garciloga',robots:{index:false,follow:false}};
@@ -25,7 +28,7 @@ export default async function EnterpriseAtlasPage({params,searchParams}:{
   if(!command||!command.people.some(p=>p.id===integrante&&Boolean(p.href)))notFound();
   const result=await loadPersonProvenance(session,command,integrante,intento??null,new Date().toISOString());
   if(!result)notFound();
-  return <LocalizedContent><main className="wrap" style={{maxWidth:1650,paddingBlock:20}}>
+  return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-suite-wide team-suite-atlas">
     <EnterpriseProvenanceGraph
       organizationId={org}
       member={result.member}

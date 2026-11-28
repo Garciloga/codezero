@@ -8,6 +8,9 @@ import {groupBySection,itemsForMember} from '../../../../lib/company-academy';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import {localeContext} from '../../../../lib/localization/server';
 import { Button } from "../../../ui";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
+import "../team-governance.css";
 export const dynamic='force-dynamic';
 
 /** B3.3 · Academia privada: solo personas activas de la organización (RLS), filtrada por su puesto. */
@@ -41,22 +44,21 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
  const catalog=ids.length?(await session.supabase.from('learning_activity_catalog').select('id,title,content_key').in('id',ids)).data??[]:[];
  const byId=new Map(catalog.map(c=>[c.id,c]));
  const style=academy.data?.accent?{['--company-accent' as string]:academy.data.accent}:undefined;
- return <LocalizedContent><main className="wrap company-academy" style={style}>
-  {company.data.cover_version&&<img src={`/api/company/${org}/brand?kind=cover&v=${company.data.cover_version}`} alt="" decoding="async" style={{width:'100%',maxHeight:220,objectFit:'cover',borderRadius:16}}/>}
-  <p><span className="pill">{company.data.name} · con Garciloga</span>{membership.data.member_kind==='partner'&&<> <span className="pill">Academia de partners</span></>}</p>
-  {company.data.logo_version&&<img src={`/api/company/${org}/brand?kind=logo&v=${company.data.logo_version}`} alt={company.data.name} width={64} height={64} decoding="async" style={{objectFit:'contain'}}/>}
-  {advanced&&<section className="card" aria-label={t.progress} style={{marginTop:16}}>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance company-academy" style={style}>
+  {company.data.cover_version&&<img src={`/api/company/${org}/brand?kind=cover&v=${company.data.cover_version}`} alt="" decoding="async" className="team-academy-cover"/>}
+  <div className="team-academy-brand">{company.data.logo_version&&<img src={`/api/company/${org}/brand?kind=logo&v=${company.data.logo_version}`} alt={company.data.name} width={64} height={64} decoding="async" className="team-academy-logo"/>}<span className="pill">{company.data.name} · con Garciloga</span>{membership.data.member_kind==='partner'&&<span className="pill">Academia de partners</span>}</div>
+  {advanced&&<section className="card" aria-label={t.progress}>
    <h2>{t.progress}: {visible.filter(i=>viewed.has(i.id)).length}/{visible.length} · {progress}%</h2>
-   <progress max={visible.length||1} value={visible.filter(i=>viewed.has(i.id)).length} style={{width:'100%'}}/>
+   <progress max={visible.length||1} value={visible.filter(i=>viewed.has(i.id)).length}/>
    <p className="muted">{t.note}</p>
    {q.progress&&<p role="status">{t.saved}</p>}
   </section>}
-  {academy.data?<><header className="gx-heading"><h1>{academy.data.title}</h1></header><p style={{whiteSpace:'pre-wrap'}}>{academy.data.welcome}</p>
-   {groupBySection(visible).map(([section,list])=><section className="card" key={section} style={{marginTop:20}}><h2>{section}</h2><ul>{list.map(i=><li key={i.id} style={{marginBottom:12}}>
+  {academy.data?<><header className="gx-heading"><h1>{academy.data.title}</h1><p className="team-pre">{academy.data.welcome}</p></header>
+   {groupBySection(visible).map(([section,list])=><section className="card" key={section}><h2>{section}</h2><ul className="team-item-list">{list.map(i=><li key={i.id}>
     {i.kind==='activity'?<><Link prefetch={false} href={activityHref(org,byId.get(i.activity_id!)?.content_key??'')}>{byId.get(i.activity_id!)?.title??'Actividad del catálogo'}</Link> <span className="pill">Actividad Garciloga</span></>
      :i.kind==='resource'?<><a href={i.url!} target="_blank" rel="noopener noreferrer">{i.title}</a> <span className="pill">Recurso de la empresa</span>{i.body&&<p className="muted">{i.body}</p>}</>
-     :<><strong>{i.title}</strong><p style={{whiteSpace:'pre-wrap'}}>{i.body}</p></>}
-    {advanced&&<form method="post" action="/api/teams/academy/progress" style={{marginTop:8}}>
+     :<><strong>{i.title}</strong><p className="team-pre">{i.body}</p></>}
+    {advanced&&<form method="post" action="/api/teams/academy/progress" className="team-inline-form">
      <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={i.id}/>
      <Button variant="secondary" type="submit" name="action" value={viewed.has(i.id)?'unmark':'mark'}>
       {viewed.has(i.id)?t.undo:t.unread}
@@ -64,7 +66,7 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
     </form>}
    </li>)}</ul></section>)}
    {!visible.length&&<p>Tu empresa aún no agregó contenido para tu puesto.</p>}</>
-  :<><header className="gx-heading"><h1>Academia de {company.data.name}</h1></header><p>{editor?'Tu academia todavía no está publicada. Puedes prepararla y publicarla cuando esté lista.':'Tu empresa todavía no publica su academia.'}</p></>}
-  <p>{editor&&<Link className="btn" href={`/teams/${org}/academy/edit`}>Editar academia</Link>} {process.env.GARCILOGA_COMPANY_COURSES==='1'&&<Link className="btn" href={`/teams/${org}/company-courses`}>Cursos de la empresa</Link>} <Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+  :<><header className="gx-heading"><h1>Academia de {company.data.name}</h1><p>{editor?'Tu academia todavía no está publicada. Puedes prepararla y publicarla cuando esté lista.':'Tu empresa todavía no publica su academia.'}</p></header></>}
+  <div className="gds-app-actions">{editor&&<Link className="btn" href={`/teams/${org}/academy/edit`}>Editar academia</Link>}{process.env.GARCILOGA_COMPANY_COURSES==='1'&&<Link className="btn" href={`/teams/${org}/company-courses`}>Cursos de la empresa</Link>}<Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;
 }

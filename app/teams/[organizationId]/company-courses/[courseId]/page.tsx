@@ -8,6 +8,9 @@ import {companyCourseTeamOptions} from '../../../../../lib/company-course-teams-
 import {validateCompanyContent,MAX_COMPANY_LESSONS} from '../../../../../lib/company-course-content';
 import LocalizedContent from '../../../../components/localization/server';
 import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../ui";
+import "../../../../design-system/tokens.css";
+import "../../../../design-system/app-components.css";
+import "../../team-governance.css";
 export const dynamic='force-dynamic';
 export const metadata={title:'Curso de equipo | Garciloga',robots:{index:false,follow:false}};
 const MANAGERS=['owner','admin','manager','supervisor'];
@@ -66,19 +69,19 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
  const progress=content.lessons.length?Math.round(complete.size*100/content.lessons.length):0;
  const q=await searchParams;
  const base='/teams/'+org+'/company-courses';
- return <LocalizedContent><main className="wrap team-development-page">
-  <p><Link href={base} className="btn secondary">Todos los cursos</Link></p>
-  <header className="gx-heading"><p className="gx-eyebrow">Curso privado de empresa · {LABELS[course.status]??course.status}</p><h1>{content.title}</h1></header><p>{content.summary}</p>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-company-course">
+  <header className="gx-heading"><p className="gx-eyebrow">Curso privado de empresa · {LABELS[course.status]??course.status}</p><h1>{content.title}</h1><p>{content.summary}</p></header>
+  <nav className="team-governance-nav" aria-label="Navegación"><Link href={base}>Todos los cursos</Link></nav>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   {q.done&&<p role="status">{q.done==='assigned'?`Curso asignado a ${q.count??'0'} personas.`:q.done==='progress'?'Avance actualizado.':q.done==='revoked'?'Asignación retirada.':q.done==='publish'?'Curso publicado para la empresa.':q.done==='submit'?'Enviado a revisión.':q.done==='reject'?'Se solicitaron cambios.':'Cambios guardados.'}</p>}
   {course.status==='changes_requested'&&author&&course.review_note&&<section className="card"><h2>Correcciones solicitadas</h2><p>{course.review_note}</p></section>}
   {edit&&<section className="card"><h2>Editar curso</h2>
    <p>Agrega hasta {MAX_COMPANY_LESSONS} lecciones. Texto y recursos HTTPS; los recursos externos pueden incluir videos. Guarda antes de enviarlo a revisión.</p>
-   <form method="post" action="/api/teams/company-courses">
+   <form method="post" action="/api/teams/company-courses" className="gds-stack-form">
     <input type="hidden" name="action" value="save"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
     <TextField label="Título" name="title" maxLength={120} minLength={3} defaultValue={content.title} isRequired />
     <TextArea label="Objetivo y descripción" name="summary" maxLength={1200} minLength={20} defaultValue={content.summary} isRequired rows={4} />
-    {Array.from({length:MAX_COMPANY_LESSONS},(_,i)=>{const lesson=content.lessons[i];return <fieldset key={i} style={{marginBlock:12}}>
+    {Array.from({length:MAX_COMPANY_LESSONS},(_,i)=>{const lesson=content.lessons[i];return <fieldset key={i} className="team-lesson">
      <legend>Lección {i+1}{i===0?' · primera lección':''}</legend>
      <TextField label="Nombre" name="lesson_title" maxLength={160} placeholder="Ejemplo: cómo responder un ticket complejo" defaultValue={lesson?.title??''} />
      <TextArea label="Contenido" name="lesson_body" maxLength={8000} placeholder="Explica los pasos y ejemplos para el equipo." defaultValue={lesson?.body??''} rows={5} />
@@ -87,7 +90,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
     </fieldset>;})}
     <Button type="submit">Guardar borrador</Button>
    </form>
-   {content.lessons.length>0&&<form method="post" action="/api/teams/company-courses" style={{marginTop:12}}>
+   {content.lessons.length>0&&<form method="post" action="/api/teams/company-courses" className="gds-stack-form">
     <input type="hidden" name="action" value="submit"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
     <Button variant="secondary" type="submit">Enviar curso a revisión empresarial</Button>
    </form>}
@@ -95,11 +98,11 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
   {approver&&course.status==='in_review'&&<section className="card"><h2>Revisión empresarial</h2>
    <p>Solo un Owner o Admin de esta empresa, distinto del autor, puede aprobar y publicar el curso.</p>
    {!author&&<>
-    <form method="post" action="/api/teams/company-courses">
+    <form method="post" action="/api/teams/company-courses" className="gds-stack-form">
      <input type="hidden" name="action" value="publish"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
      <Button type="submit">Aprobar y publicar para la empresa</Button>
     </form>
-    <form method="post" action="/api/teams/company-courses">
+    <form method="post" action="/api/teams/company-courses" className="gds-stack-form">
      <input type="hidden" name="action" value="reject"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
      <TextArea label="Comentarios para el autor" name="note" maxLength={2000} minLength={20} isRequired rows={3} />
      <Button variant="secondary" type="submit">Solicitar correcciones</Button>
@@ -107,10 +110,10 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    {author&&<p className="muted">Esperando aprobación de otro administrador.</p>}
   </section>}
   {['published','in_review','changes_requested'].includes(course.status)&&<section className="card"><h2>Contenido del curso</h2>
-   {learning&&<p>Mi avance de lectura: <strong>{complete.size} de {content.lessons.length} lecciones · {progress}%</strong><progress value={complete.size} max={content.lessons.length||1} style={{width:'100%'}}/></p>}
-   <ol>{content.lessons.map((lesson,i)=><li key={i} style={{marginBottom:20}}>
+   {learning&&<p>Mi avance de lectura: <strong>{complete.size} de {content.lessons.length} lecciones · {progress}%</strong><progress value={complete.size} max={content.lessons.length||1}/></p>}
+   <ol className="team-lesson-list">{content.lessons.map((lesson,i)=><li key={i}>
     <strong>{lesson.title}</strong> · {lesson.minutes} min
-    {learning||isManager?<><p style={{whiteSpace:'pre-wrap'}}>{lesson.body}</p>
+    {learning||isManager?<><p className="team-pre">{lesson.body}</p>
       {lesson.resourceUrl&&<p><a href={lesson.resourceUrl} target="_blank" rel="noopener noreferrer">Abrir material de la lección</a></p>}
       {learning&&<form method="post" action="/api/teams/company-courses">
        <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={ownAssignment.data!.id}/><input type="hidden" name="lesson_index" value={i}/>
@@ -121,7 +124,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
   </section>}
   {eligibleToAssign&&<section className="card"><h2>Asignar al equipo</h2>
    <p>Selecciona a tus colaboradores autorizados o un equipo completo. Garciloga verifica los permisos de cada integrante antes de asignar.</p>
-   <form method="post" action="/api/teams/company-courses">
+   <form method="post" action="/api/teams/company-courses" className="gds-stack-form">
     <input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
     <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
     <Select label="Equipo completo (opcional)" name="team_id" defaultValue="" options={[{ id: "", label: "Sin equipo" }, ...teamOptions.map((t) => ({ id: String(t.id), label: String(t.name) }))]} />
@@ -131,9 +134,9 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
     <Button type="submit">Asignar curso</Button>
    </form>
    <h3>Asignaciones visibles · {(assignmentQuery.data??[]).length}</h3>
-   {(assignmentQuery.data??[]).length?<ul>{(assignmentQuery.data??[]).map(a=><li key={a.id}>
+   {(assignmentQuery.data??[]).length?<ul className="team-item-list">{(assignmentQuery.data??[]).map(a=><li key={a.id}>
     {teamContext?.names.get(a.user_id)??'Colaborador'} · {managedCounts.get(a.id)??0} de {content.lessons.length} lecciones leídas · fecha objetivo {new Date(a.due_at).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City'})}
-    <form method="post" action="/api/teams/company-courses" style={{display:'inline'}}>
+    <form method="post" action="/api/teams/company-courses" className="team-inline-form">
      <input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={a.id}/>
      <Button variant="secondary" type="submit">Retirar</Button>
     </form>

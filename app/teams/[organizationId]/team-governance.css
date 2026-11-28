@@ -64,3 +64,17 @@
   .team-governance > .card, .team-governance .gds-split .card { padding: 18px; }
   .team-governance .card > article { padding: 14px; }
 }
+
+/* Bloque B: rules that replace the inline styles of the remaining Teams screens. */
+.team-governance.team-suite-wide { max-width: 1600px; padding-block: 24px; }
+.team-governance.team-suite-wide.team-suite-atlas { max-width: 1650px; padding-block: 20px; }
+.team-governance .team-pre { white-space: pre-wrap; }
+.team-governance progress { width: 100%; }
+.team-governance .team-lesson-list { display: grid; gap: 20px; }
+.team-governance .team-item-list { display: grid; gap: 12px; padding-inline-start: 20px; }
+.team-governance .team-inline-form { display: inline-flex; margin-inline-start: 8px; vertical-align: middle; }
+.team-governance fieldset.team-lesson { display: grid; gap: 10px; margin: 0; padding: 14px 16px; border: 1px solid var(--governance-line); border-radius: 12px; }
+.team-governance form.gds-stack-form + form.gds-stack-form { margin-top: 12px; }
+.team-governance .team-academy-cover { width: 100%; max-height: 220px; object-fit: cover; border-radius: 16px; }
+.team-governance .team-academy-logo { object-fit: contain; }
+.team-governance .team-academy-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
