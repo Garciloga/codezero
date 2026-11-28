@@ -364,3 +364,42 @@ html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
 .gui-chip[data-focus-visible]:not(#\#) { outline: none; box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
 .gui-chip[data-disabled]:not(#\#) { opacity: .5; cursor: not-allowed; }
 @media (pointer: coarse) { .gui-chip:not(#\#) { min-height: var(--gui-touch); } }
+
+
+/* Field anatomy is independent of legacy form-label layout rules.
+ * A label INSIDE a vertical field must never inherit a row flex-basis
+ * intended for an old direct child of a horizontal form.
+ * Apply on all screen sizes, for every React Aria field including public forms.
+ */
+html[data-design] body .gui-field > .gui-label:not(#\#) {
+  flex: 0 0 auto !important;
+  min-block-size: 0 !important;
+  block-size: auto !important;
+  max-inline-size: 100%;
+  align-self: stretch;
+  overflow-wrap: break-word;
+}
+html[data-design] body .gui-field > :is(.gui-box, .gui-hint, .gui-error, .gui-rules) {
+  flex: 0 0 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+html[data-design] body .gui-field {
+  align-content: start;
+  min-block-size: 0;
+}
+@media screen and (max-width: 700px) {
+  html[data-design] body .gui-field > .gui-label:not(#\#) {
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: .875rem;
+    line-height: 1.35;
+  }
+  html[data-design] body .gui-field > .gui-box {
+    padding-inline: 12px;
+  }
+  html[data-design] body .gui-field > .gui-box > .gui-input:not(.gui-textarea):not(#\#) {
+    min-inline-size: 0;
+    font-size: 16px;
+  }
+}
