@@ -32,7 +32,7 @@ export default async function OnboardingDetail({params,searchParams}:Props){
        {x.evidence_path&&<a href={fileHref(org,x.evidence_path,x.evidence_name??'evidencia')}>📎 {x.evidence_name}</a>}
        {can(x)&&!x.done_at&&x.requires_evidence&&<details><summary>Subir evidencia</summary><UploadForm org={org} back={back} target="evidence" resourceType="onboarding_task" resourceId={x.id} t={t}/></details>}</div>
       <div className={s.inline}>{dl!=='none'&&<Pill value={dl} t={t} prefix="deadline"/>}
-       {can(x)&&<form action={toggleOnboardingTask}><Hidden org={org} back={back} extra={{id:x.id,done:x.done_at?'0':'1'}}/><button className={`${s.btn} ${x.done_at?'':s.ghost}`} aria-pressed={!!x.done_at}>{x.done_at?'✓ '+nameOf(members,x.done_by):'Completar'}</button></form>}</div>
+       {can(x)&&<form action={toggleOnboardingTask}><Hidden org={org} back={back} extra={{id:x.id,done:x.done_at?'0':'1'}}/><Button variant={(x.done_at)?'primary':'secondary'} type="submit" aria-pressed={!!x.done_at}>{x.done_at?'✓ '+nameOf(members,x.done_by):'Completar'}</Button></form>}</div>
      </li>;})}</ul>:<Empty t={t}/>}
     </Card>;})}
    </div>
@@ -43,7 +43,7 @@ export default async function OnboardingDetail({params,searchParams}:Props){
      {active&&c.lead&&o.employee_id!==me&&<form className={s.form} action={onboardingStatus}><Hidden org={org} back={back} extra={{id,status:'completed'}}/>
       <TextArea label="Nota de confirmación" name="confirmation_note" maxLength={1000} />
       <Button type="submit" disabled={!p.ready}>Confirmar integración</Button>{!p.ready&&<p className={s.muted}>Disponible al completar todas las tareas.</p>}</form>}
-     {active&&c.lead&&<form action={onboardingStatus} style={{marginTop:10}}><Hidden org={org} back={back} extra={{id,status:'cancelled'}}/><button className={`${s.btn} ${s.danger}`}>{t('action.cancelled')}</button></form>}
+     {active&&c.lead&&<form action={onboardingStatus} style={{marginTop:10}}><Hidden org={org} back={back} extra={{id,status:'cancelled'}}/><Button variant="danger" type="submit">{t('action.cancelled')}</Button></form>}
     </Card>
     <Comments c={c} type="onboarding" id={id} members={members} back={back} t={t}/>
     <Audit c={c} resourceIds={[id,...tasks.map(x=>x.id)]} members={members} t={t}/>

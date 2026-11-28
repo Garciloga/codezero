@@ -56,7 +56,7 @@ export default async function ArticlePage({params,searchParams}:Props){
    </div>
    <div style={{display:'grid',gap:16,alignContent:'start'}}>
     <Card title="Aprobación editorial" id="flow">
-     {actions.length?<div className={s.inline}>{actions.map(x=><form key={x} action={articleTransition}><Hidden org={org} back={back} extra={{id,status:x}}/><button className={`${s.btn} ${x==='archived'||x==='draft'?s.ghost:''}`}>{t('action.'+x)}</button></form>)}</div>:<p className={s.muted}>Sin acciones disponibles para tu rol.</p>}
+     {actions.length?<div className={s.inline}>{actions.map(x=><form key={x} action={articleTransition}><Hidden org={org} back={back} extra={{id,status:x}}/><Button variant={(x==='archived'||x==='draft')?'secondary':'primary'} type="submit">{t('action.'+x)}</Button></form>)}</div>:<p className={s.muted}>Sin acciones disponibles para tu rol.</p>}
     </Card>
     {versions.data&&versions.data.length>0&&<details className={s.card}><summary>Versiones ({versions.data.length})</summary><ul className={s.list}>{versions.data.map(v=><li key={v.version} className={s.row}><div><strong>v{v.version}</strong> · {v.title}<div className={s.muted}>{nameOf(members,v.edited_by)} · {fmtDate(v.created_at,c.ctx.locale)}</div></div></li>)}</ul></details>}
     <Comments c={c} type="article" id={id} members={members} back={back} t={t}/>

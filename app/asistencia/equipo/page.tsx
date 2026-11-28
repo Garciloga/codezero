@@ -11,6 +11,7 @@ import { asistenciaContext, CORRECTION_REASON_LABEL, EXCEPTION_LABEL, OPEN_SHIFT
 import { SignPeriod } from "../sign-period";
 import { CorrectionReview, ExceptionsBoard, PeriodForm, PeriodLock } from "./board";
 import s from "../asistencia.module.css";
+import { Button } from "../../ui";
 
 export const dynamic = "force-dynamic";
 const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
@@ -101,7 +102,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
           <DailyFilter label="Departamento actual" name="resDepartamento" value={dailyFilters.p_department ?? undefined} catalog={departments}/>
           <DailyFilter label="Equipo actual" name="resEquipo" value={dailyFilters.p_team ?? undefined} catalog={teams}/>
           <DailyFilter label="Supervisor directo actual" name="resSupervisor" value={dailyFilters.p_supervisor ?? undefined} catalog={supervisors}/>
-          <button className={s.btnGhost}>Filtrar indicadores</button>
+          <Button variant="secondary" type="submit">Filtrar indicadores</Button>
           <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}${period ? "&periodo=" + period.id : ""}#resumen-asistencia`}>Quitar filtros</Link>
         </form>
         {!validDailyFilters && <p role="alert">Revisa los filtros de los indicadores de hoy.</p>}

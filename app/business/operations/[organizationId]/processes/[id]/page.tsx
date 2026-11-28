@@ -44,7 +44,7 @@ export default async function WorkflowPage({params,searchParams}:Props){
       <Checkbox className={s.inline} name="requires_approval">Requiere aprobación</Checkbox>
       <Button type="submit">{t('common.create')}</Button></form>
     </Card>
-    <Card title="Cancelar proceso" id="cancel"><form action={cancelWorkflow}><Hidden org={org} back={back} extra={{id}}/><button className={`${s.btn} ${s.danger}`}>{t('action.cancelled')}</button></form></Card>
+    <Card title="Cancelar proceso" id="cancel"><form action={cancelWorkflow}><Hidden org={org} back={back} extra={{id}}/><Button variant="danger" type="submit">{t('action.cancelled')}</Button></form></Card>
    </div>}
   </div>
  </Shell>;

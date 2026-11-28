@@ -11,7 +11,7 @@ export function UploadForm({org,back,target,resourceType,resourceId,t,labelField
   <Hidden org={org} back={back} extra={{target,resource_type:resourceType,resource_id:resourceId}}/>
   {labelField&&<TextField label={labelField} name="label" maxLength={300} isRequired />}
   <FileDrop label={t('common.attach')} name="file" isRequired maxBytes={5 * 1024 * 1024} accept={['application/pdf', 'image/png', 'image/jpeg', 'image/webp']} />
-  <div><button className={`${s.btn} ${s.ghost}`}>{t('common.upload')}</button></div>
+  <div><Button variant="secondary" type="submit">{t('common.upload')}</Button></div>
  </form>;
 }
 
