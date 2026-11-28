@@ -10,7 +10,7 @@ import type {
 } from "../../../lib/talent/intelligence/engine";
 import type { recruitingIntelligence } from "../../../lib/talent/intelligence/engine";
 import styles from "./workforce.module.css";
-import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../ui";
 
 type Observation = ReturnType<typeof recruitingIntelligence>;
 type History = { id: string; created_at: string; engine_version: string };
@@ -485,15 +485,8 @@ export default function IntelligencePage() {
                 setReport(null);
               }} rows={12} />
         </details>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={authorized}
-            onChange={(e) => setAuthorized(e.target.checked)}
-          />
-          Confirmo autorización para usar estos datos agregados de la empresa
-          seleccionada.
-        </label>
+        <Checkbox className={styles.check} isSelected={authorized} onChange={e=>setAuthorized(e)}>Confirmo autorización para usar estos datos agregados de la empresa
+          seleccionada.</Checkbox>
         <div className={styles.actions}>
           <Button variant="secondary" disabled={busy || !authorized || !observed} onClick={() => run("simulate")}>
             Simular escenario
@@ -683,15 +676,8 @@ export default function IntelligencePage() {
       </section>
       <section id="history" className={styles.panel}>
         <h2>Historial y exportación autorizada</h2>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={exportAuthorized}
-            onChange={(e) => setExportAuthorized(e.target.checked)}
-          />
-          Autorizo exportar el reporte agregado para el uso empresarial
-          permitido.
-        </label>
+        <Checkbox className={styles.check} isSelected={exportAuthorized} onChange={e=>setExportAuthorized(e)}>Autorizo exportar el reporte agregado para el uso empresarial
+          permitido.</Checkbox>
         <p>
           Últimos 50 escenarios. La descarga registra un evento de auditoría.
         </p>

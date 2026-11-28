@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {createAdminSupabase,requireAdmin} from '../../../lib/admin';
 import {getServerUser} from '../../../lib/supabase-server';
 import LocalizedContent from '../../components/localization/server';
-import { Button, DatePicker, Select, TextField } from "../../ui";
+import { Button, Checkbox, DatePicker, Select, TextField } from "../../ui";
 const issueText:Record<string,string>={
  saved:'Cambios guardados.',
  invalid_contract:'No se creó la organización. La vigencia debe ser válida y estar vigente; el responsable debe tener una cuenta activa con ese correo verificado.',
@@ -36,6 +36,6 @@ export default async function CompanyAdmin({searchParams}:{searchParams:Promise<
   <Link className="btn" href={'/teams/'+c.id}>Abrir mi organización</Link>
   {' '}<Link className="btn secondary" href={'/teams/'+c.id+'/settings'}>Administrar integrantes y equipos</Link>
  </section>;
- return <section className="card" key={c.id}><h2 translate="no">{c.name}</h2><form action="/api/company/manage" method="post"><input type="hidden" name="action" value="contract_update"/><input type="hidden" name="organization_id" value={c.id}/>{fields(contract)}<label><input name="active" type="checkbox" value="1" defaultChecked={contract?.active??true}/>Contrato activo</label><Button type="submit">Actualizar contrato</Button></form><p><Link prefetch={false} href={'/admin/companies/setup?organization_id='+c.id}>Retomar configuración</Link></p><Link prefetch={false} href={'/admin/companies/'+c.id+'/invite'}>Invitar como administrador de plataforma</Link></section>;})}
+ return <section className="card" key={c.id}><h2 translate="no">{c.name}</h2><form action="/api/company/manage" method="post"><input type="hidden" name="action" value="contract_update"/><input type="hidden" name="organization_id" value={c.id}/>{fields(contract)}<Checkbox name="active" value="1" defaultSelected={contract?.active??true}>Contrato activo</Checkbox><Button type="submit">Actualizar contrato</Button></form><p><Link prefetch={false} href={'/admin/companies/setup?organization_id='+c.id}>Retomar configuración</Link></p><Link prefetch={false} href={'/admin/companies/'+c.id+'/invite'}>Invitar como administrador de plataforma</Link></section>;})}
  </main></LocalizedContent>;
 }

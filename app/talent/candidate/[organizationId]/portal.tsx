@@ -16,7 +16,7 @@ import {
 } from "../../../../lib/talent/candidate/model";
 import styles from "./portal.module.css";
 import dynamic from "next/dynamic";
-import { Button, Select, TextArea, TextField } from "../../../ui";
+import { Button, Checkbox, Select, TextArea, TextField } from "../../../ui";
 const CandidateOffers=dynamic(()=>import("../../[organizationId]/hiring/workbench"));
 const tabs = [
   "Mi perfil",
@@ -447,35 +447,17 @@ export default function CandidatePortal({
                     autorización se registra y se puede revocar.
                   </p>
                   {Object.entries(CONNECTIONS).map(([scope, c]) => (
-                    <label key={scope} className={styles.check}>
-                      <input
-                        type="checkbox"
-                        checked={!!preferences[scope as PreferenceScope]}
-                        disabled={busy}
-                        onChange={(e) =>
-                          void run("preference", {
+                    <Checkbox key={scope} className={styles.check} isSelected={!!preferences[scope as PreferenceScope]} isDisabled={busy} onChange={e=>void run("preference", {
                             scope,
-                            granted: e.target.checked,
+                            granted: e,
                           })
-                        }
-                      />
-                      Autorizar acceso desde el portal a {c.label}
-                    </label>
+                        }>Autorizar acceso desde el portal a {c.label}</Checkbox>
                   ))}
-                  <label className={styles.check}>
-                    <input
-                      type="checkbox"
-                      checked={!!preferences.communications}
-                      disabled={busy}
-                      onChange={(e) =>
-                        void run("preference", {
+                  <Checkbox className={styles.check} isSelected={!!preferences.communications} isDisabled={busy} onChange={e=>void run("preference", {
                           scope: "communications",
-                          granted: e.target.checked,
+                          granted: e,
                         })
-                      }
-                    />
-                    Autorizar comunicaciones externas opcionales del proceso
-                  </label>
+                      }>Autorizar comunicaciones externas opcionales del proceso</Checkbox>
                   <p>
                     Revocar una conexión bloquea su acceso desde este portal. No
                     elimina tus datos en el servicio conectado.
@@ -486,23 +468,14 @@ export default function CandidatePortal({
                     ["assessments", "Evaluaciones"],
                     ["marketing", "Marketing"],
                   ].map(([purpose, label]) => (
-                    <label className={styles.check} key={purpose}>
-                      <input
-                        type="checkbox"
-                        checked={
+                    <Checkbox key={purpose} className={styles.check} isSelected={
                           data.consents.find((c) => c.purpose === purpose)
                             ?.granted ?? false
-                        }
-                        disabled={busy}
-                        onChange={(e) =>
-                          void run("consent", {
+                        } isDisabled={busy} onChange={e=>void run("consent", {
                             purpose,
-                            granted: e.target.checked,
+                            granted: e,
                           })
-                        }
-                      />
-                      {label}
-                    </label>
+                        }>{label}</Checkbox>
                   ))}
                   <p>
                     Autorizar que Garciloga te considere en búsquedas privadas no autoriza que una empresa vea tu identidad,

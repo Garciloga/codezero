@@ -219,19 +219,12 @@ export default function Workbench({
         {!candidateOnly&&<a href={`/talent/${organizationId}/assessment`}>{t.committee}</a>}
       </nav>
       <p>{t.notice}</p>
-      {!candidateOnly&&<label>
-        <input
-          type="checkbox"
-          checked={candidate}
-          onChange={(e) => {
+      {!candidateOnly&&<Checkbox isSelected={candidate} onChange={e=>{
             generation.current++;
-            setCandidate(e.target.checked);
+            setCandidate(e);
             setOffer(null);
             setRoom(null);
-          }}
-        />
-        {t.candidate}
-      </label>}
+          }}>{t.candidate}</Checkbox>}
       <p role="status" aria-live="polite">
         {status}
       </p>
