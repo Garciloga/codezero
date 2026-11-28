@@ -33,6 +33,7 @@ const result = await build({
               && (opts.need!=="admin" || new URL(req.url).searchParams.get("fixtureRole")==="admin")
               ? {org,userId:"fixture-admin",isAdmin:new URL(req.url).searchParams.get("fixtureRole")==="admin",admin:{rpc(name,args,options){
                   if(name==="ops_enqueue"){globalThis.attendanceEnqueue=args;return {data:"10000000-0000-4000-8000-000000000001"};}
+                  if(name==="tt_report_departments_at"){globalThis.attendanceDepartmentsAt=args;return {data:(args.p_cards??[]).map(id=>({card_id:id,department_name:"Departamento histórico"}))};}
                   return {select:columns=>{
                     if(name==="tt_report_assignment_scope"){
                       globalThis.attendanceScopeArgs=args;
@@ -282,9 +283,9 @@ test("applies branch to the linked schedule and department to current employee d
   const {headers,rows,total}=await result.json();
   assert.equal(total,1);
   assert.deepEqual(headers.slice(9,11),["Sucursal del turno","Departamento actual"]);
-  assert.deepEqual(rows[0].slice(9,11),["Centro","Operaciones"]);
+  assert.deepEqual(rows[0].slice(9,12),["Centro","Operaciones","Departamento histórico"]);
   const csv=await request({...options,format:"csv"});
-  assert.match(await csv.text(),/"Centro","Operaciones","Sin evidencia vinculada"/);
+  assert.match(await csv.text(),/"Centro","Operaciones","Departamento histórico","Sin evidencia vinculada"/);
   const withoutShift=await request({...options,branchId:undefined,departmentId:undefined});
   assert.deepEqual((await withoutShift.json()).rows[0].slice(9,11),[null,"Operaciones"]);
   const unmatched=await request({...options,branchId:"10000000-0000-4000-8000-000000000099"});
@@ -306,7 +307,7 @@ test("reports the branch of matched, online entry evidence and preserves provisi
   ]) {
     const response=await request({...options,presence});
     assert.equal(response.status,200);
-    assert.deepEqual((await response.json()).rows[0].slice(11,13),expected);
+    assert.deepEqual((await response.json()).rows[0].slice(12,14),expected);
   }
   const csv=await request({...options,format:"csv",presence:"verified"});
   assert.match(await csv.text(),/"Verificada","Sucursal de evidencia"/);
@@ -347,12 +348,12 @@ test("reports original capture time, server receipt and device timezone even wit
     const response=await request({...options,presence});
     assert.equal(response.status,200);
     const {headers,rows}=await response.json();
-    assert.deepEqual(headers.slice(13,16),["Entrada original UTC","Recepción de entrada UTC","Zona horaria de entrada"]);
-    assert.deepEqual(rows[0].slice(13,16),times);
+    assert.deepEqual(headers.slice(14,17),["Entrada original UTC","Recepción de entrada UTC","Zona horaria de entrada"]);
+    assert.deepEqual(rows[0].slice(14,17),times);
   }
   for(const presence of ["missing","ambiguous"]){
     const response=await request({...options,presence});
-    assert.deepEqual((await response.json()).rows[0].slice(13,16),[null,null,null]);
+    assert.deepEqual((await response.json()).rows[0].slice(14,17),[null,null,null]);
   }
   const csv=await request({...options,format:"csv",presence:"verified"});
   assert.ok((await csv.text()).includes(times.map(value=>JSON.stringify(value)).join(",")));
@@ -368,7 +369,7 @@ test("keeps exit capture metadata separate from entry presence and rejects ambig
     const {headers,rows}=await response.json();
     assert.deepEqual(headers.slice(-3),["Salida original UTC","Recepción de salida UTC","Zona horaria de salida"]);
     assert.deepEqual(rows[0].slice(-3),presence==="ambiguous-exit"?[null,null,null]:times);
-    assert.equal(rows[0][11],presence==="exit-only"?"Sin evidencia vinculada":"Verificada");
+    assert.equal(rows[0][12],presence==="exit-only"?"Sin evidencia vinculada":"Verificada");
   }
 });
 
