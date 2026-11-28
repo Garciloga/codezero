@@ -37,7 +37,7 @@ export function StaffWithoutEmailBoard({ organizationId, staff, members }: { org
   const download = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([TEMPLATE], { type: "text/csv" })); a.download = "personal-sin-correo.csv"; a.click(); URL.revokeObjectURL(a.href); };
 
   return <>
-    {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+    {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <section className={s.panel} aria-labelledby="alta-masiva">
       <h2 id="alta-masiva">Alta masiva</h2>
       <p className={s.muted}>Sube un CSV con las columnas «numero» y «nombre» (y opcionalmente «sucursal» con su código, «departamento» y «fecha de ingreso» AAAA-MM-DD). Hasta 1000 filas; si una falla, no se da de alta ninguna. Desde Excel, guarda como «CSV UTF-8».</p>

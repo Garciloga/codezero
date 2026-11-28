@@ -52,7 +52,7 @@ export function MultisitePolicyEditor({ organizationId, branches, departments, e
   const load = (p: PolicyRow) => { setScope(p.scope); setTarget(p.department_id ?? p.employee_id ?? ""); setMode(p.mode); setPicked(new Set(p.authorized_branch_ids)); };
 
   return <>
-    {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+    {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <section className={s.panel} aria-labelledby="politicas-vigentes">
       <h2 id="politicas-vigentes">Políticas vigentes</h2>
       {policies.length === 0 ? <p className={s.empty}>Sin políticas: cada persona usa la sucursal base de su ficha.</p> :

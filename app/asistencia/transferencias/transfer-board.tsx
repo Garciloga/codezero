@@ -51,7 +51,7 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
       decision === "APPROVE" ? "Transferencia aprobada. Si ya entró en vigor, se aplicó; si es futura, se aplicará en su fecha." : decision === "REJECT" ? "Transferencia rechazada." : "Transferencia cancelada.");
 
   return <>
-    {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+    {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <section className={s.panel} aria-labelledby="nueva-transferencia">
       <h2 id="nueva-transferencia">Nueva transferencia</h2>
       <p className={s.muted}>Marca hasta {MAX_TRANSFER_BATCH} personas. Todas irán al mismo destino con las mismas fechas.</p>
@@ -60,6 +60,10 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
         <Checkbox isSelected={selected.has(e.id)} onChange={() => toggle(e.id)}>{e.display_name} ({e.employee_number})</Checkbox>
         <span className={s.muted}>{place(e.branch_id, e.department_id)}</span>
       </li>)}</ul>
+      <div className={s.row}>
+        <Button variant="secondary" disabled={busy || visible.length === 0} onClick={() => setSelected(prev => { const n = new Set(prev); for (const e of visible) { if (n.size >= MAX_TRANSFER_BATCH) break; n.add(e.id); } return n; })}>Seleccionar visibles</Button>
+        <Button variant="secondary" disabled={busy || selected.size === 0} onClick={() => setSelected(new Set())}>Quitar selección</Button>
+      </div>
       <p className={s.muted}>{selected.size} seleccionada(s){employees.length > visible.length ? ` · se muestran ${visible.length} de ${employees.length}; usa la búsqueda` : ""}.</p>
       <div className={s.form}>
         <Select label="Sucursal de destino" value={String(form.toBranchId)} onChange={e=>setForm({ ...form, toBranchId: e })} options={[{ id: String(""), label: "Sin cambio" }, ...branches.map((b) => ({ id: String(b.id), label: b.name }))]} />

@@ -42,7 +42,7 @@ export default function ResetPasswordPage() {
   return (
     <LocalizedContent><main className="access-page">
       <div className="access-card">
-        <p className="access-brand" aria-label="Garciloga"><BrandLogo /></p>
+        <p className="access-brand" role="img" aria-label="Garciloga"><BrandLogo /></p>
         <p className="access-eyebrow">SEGURIDAD</p>
         <h1>Nueva contraseña</h1>
         <form onSubmit={submit} className="access-form" noValidate aria-busy={busy}>
