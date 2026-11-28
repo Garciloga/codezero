@@ -29,12 +29,7 @@ export function CheckEditor({ caseId, type, state, source, summary }: { caseId: 
       });
     }}>
       <Select label={t("Estado")} className={s.label} name="state" defaultValue={state} options={[...SCREENING_CHECK_STATES.map((v) => ({ id: String(v), label: String(t(STATE_LABEL[v])) }))]} />
-      <label className={s.label}>{t("Fuente de la evidencia")}
-        <select className={s.input} name="source" defaultValue={source}>
-          <option value="">{t("Sin fuente")}</option>
-          {SCREENING_EVIDENCE_SOURCES.map(v => <option key={v} value={v}>{t(SOURCE_LABEL[v])}</option>)}
-        </select>
-      </label>
+      <Select label={t("Fuente de la evidencia")} className={s.label} name="source" defaultValue={String(source)} options={[{ id: String(""), label: t("Sin fuente") }, ...SCREENING_EVIDENCE_SOURCES.map((v) => ({ id: String(v), label: t(SOURCE_LABEL[v]) }))]} />
       <TextArea label={t("Resumen (sin copiar datos sensibles completos)")} className={s.label} name="summary" maxLength={400} defaultValue={summary} />
       <div className={s.actions}>
         <Button type="submit" disabled={pending}>{pending ? t("Guardando…") : t("Guardar")}</Button>

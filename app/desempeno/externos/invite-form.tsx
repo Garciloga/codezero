@@ -5,7 +5,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { createGuestInvitation } from "./actions";
 import s from "../desempeno.module.css";
-import { Button, TextField } from "../../ui";
+import { Button, Select, TextField } from "../../ui";
 
 export function GuestInviteForm({ cycleId, members }: { cycleId: string; members: { id: string; label: string }[] }) {
   const { locale } = useLanguage();
@@ -34,22 +34,9 @@ export function GuestInviteForm({ cycleId, members }: { cycleId: string; members
         router.refresh();
       });
     }}>
-      <label className={s.label}>{t("Persona evaluada")}
-        <select className={s.input} name="subject" required defaultValue="">
-          <option value="" disabled>{t("Selecciona")}</option>
-          {members.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
-        </select>
-      </label>
+      <Select label={t("Persona evaluada")} className={s.label} name="subject" mark="required" defaultValue="" options={[{ id: String(""), label: t("Selecciona"), disabled: true }, ...members.map((m) => ({ id: String(m.id), label: m.label }))]} />
       <TextField label={t("Correo de la persona invitada")} className={s.label} name="email" maxLength={254} isRequired type="email" />
-      <label className={s.label}>{t("Relación")}
-        <select className={s.input} name="type" defaultValue="client">
-          <option value="client">{t("Cliente")}</option>
-          <option value="vendor">{t("Proveedor")}</option>
-          <option value="consultant">{t("Consultor")}</option>
-          <option value="partner">{t("Socio")}</option>
-          <option value="other">{t("Otro")}</option>
-        </select>
-      </label>
+      <Select label={t("Relación")} className={s.label} name="type" defaultValue="client" options={[{ id: String("client"), label: t("Cliente") }, { id: String("vendor"), label: t("Proveedor") }, { id: String("consultant"), label: t("Consultor") }, { id: String("partner"), label: t("Socio") }, { id: String("other"), label: t("Otro") }]} />
       <TextField label={t("Vigencia (días)")} className={s.label} name="days" defaultValue={String(7)} isRequired inputMode="numeric" />
       <div className={s.actions}>
         <Button type="submit" disabled={pending}>{pending ? t("Creando…") : t("Crear invitación")}</Button>

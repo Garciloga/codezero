@@ -25,7 +25,7 @@ export default async function TeamCourses({params,searchParams}:{params:Promise<
    <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige competencia" }, ...ASSIGNABLE_COMPETENCIES.map((k) => ({ id: String(k), label: String(COMPETENCIES[k]) }))]} />
    <Select label="Intensidad" name="emphasis" defaultValue="focused" mark="required" options={[...Object.entries(EMPHASIS_LABELS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
    <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
-   <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{c.teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
+   <Select label="Equipo completo (opcional)" name="team_id" defaultValue="" options={[{ id: String(""), label: "Sin equipo" }, ...c.teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
    <fieldset className="team-courses-people"><legend>Personas (opcional si eliges un equipo)</legend>
     {c.people.length?c.people.map(p=><Checkbox key={p.user_id} name="target" value={String(p.user_id)}><span translate="no">{p.name}</span></Checkbox>):<p className="gds-empty-inline">No hay personas que puedas gestionar.</p>}</fieldset>
    <p className="muted">Solo se asigna a personas activas que puedes gestionar; con un equipo se incluyen sus integrantes. Repetir una asignación no la duplica y conserva el plazo más cercano.</p>

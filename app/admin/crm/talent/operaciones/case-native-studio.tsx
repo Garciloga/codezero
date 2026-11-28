@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
-import { Button, RadioGroup, Slider, TextArea } from "../../../../ui";
+import { Button, RadioGroup, Select, Slider, TextArea } from "../../../../ui";
 type RubricCriterion={id:string;title:string;question:string;observable:string;anchors:string[];weight:number};
 type Rubric={title:string;version:string;criteria:RubricCriterion[]};
 type DecisionView={finished:boolean;stage:number;total:number;title?:string;node:string;choices:{id:string;label:string}[];consequence?:{triggered:number}|null};
@@ -62,11 +62,7 @@ export default function CaseNativeStudio({requestId,sessionId,kind}:{requestId:s
     <legend><strong>{c.title}</strong> · peso {c.weight}</legend>
     <p>{c.question}</p><p><small>Observable: {c.observable}</small></p>
     <TextArea label="Respuesta o evidencia observada" value={obs[c.id]?.response??''} onChange={e=>observe(c.id,{response:e})} isRequired rows={2} />
-    <label>Ancla de puntuación<select value={obs[c.id]?.score??0} required
-      onChange={e=>observe(c.id,{score:Number(e.target.value)})}>
-     <option value={0}>Seleccionar ancla</option>
-     {c.anchors.map((anchor,index)=><option key={index} value={index+1}>{index+1} · {anchor}</option>)}
-    </select></label>
+    <Select label="Ancla de puntuación" value={String(obs[c.id]?.score??0)} mark="required" onChange={e=>observe(c.id,{score:Number(e)})} options={[{ id: String(0), label: "Seleccionar ancla" }, ...c.anchors.map((anchor,index) => ({ id: String(index+1), label: `${index+1} · ${anchor}` }))]} />
     <TextArea label="Justificación humana" minLength={8} value={obs[c.id]?.justification??''} onChange={e=>observe(c.id,{justification:e})} isRequired rows={2} />
    </fieldset>)}
    <TextArea label="Conclusión del evaluador" maxLength={4000} minLength={10} value={recommendation} onChange={e=>setRecommendation(e)} isRequired rows={4} />

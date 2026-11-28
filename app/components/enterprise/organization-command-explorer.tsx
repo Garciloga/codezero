@@ -78,12 +78,7 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
    <label className="gx-talent-search">Buscar empleado o puesto
     <input type="search" placeholder="Nombre, puesto o meta profesional…" value={query} onChange={e=>{setQuery(e.target.value);reset();}}/>
    </label>
-   <label>Equipo
-    <select aria-label="Equipo" value={team} disabled={unknownTeams} onChange={e=>{setTeam(e.target.value);reset();}}>
-     <option value="">Todos los equipos visibles</option>
-     {data.teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}
-    </select>
-   </label>
+   <Select label="Equipo" value={String(team)} isDisabled={unknownTeams} onChange={e=>{setTeam(e);reset();}} options={[{ id: String(""), label: "Todos los equipos visibles" }, ...data.teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
    <label>Puesto actual
     <select value={position} onChange={e=>{setPosition(e.target.value);reset();}}>
      <option value="">Todos los puestos</option>

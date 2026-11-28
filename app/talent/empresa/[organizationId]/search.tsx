@@ -4,7 +4,7 @@ import Link from 'next/link';
 import published from '../../../../lib/position-curricula/published.json';
 import styles from './search.module.css';
 import TalentCaseDetails from './case-details';
-import { Button, Checkbox, TextArea, TextField } from "../../../ui";
+import { Button, Checkbox, Select, TextArea, TextField } from "../../../ui";
 type Service='evaluation'|'presentation'|'both';
 type RequestRow={id:string;position_title:string;service_kind:Service;openings:number;status:string;created_at:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;quoted_fee_model:string|null};
 const modes:Record<Service,string>={evaluation:'Evaluación de talento reclutado por Garciloga',presentation:'Búsqueda y presentación de shortlist',both:'Headhunting integral · búsqueda, evaluación y presentación'};
@@ -82,7 +82,7 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
     <form onSubmit={submit}>
      <fieldset disabled={busy||!program||!!saved}>
       <TextField label="Posición solicitada" value={published.find(p=>p.key===program)?.title??'Selecciona una posición'} />
-      <label>Servicio<select value={service} onChange={e=>setService(e.target.value as Service)}><option value="both">{modes.both}</option><option value="presentation">{modes.presentation}</option><option value="evaluation">{modes.evaluation}</option></select></label>
+      <Select label="Servicio" value={String(service)} onChange={e=>setService(e as Service)} options={[{ id: String("both"), label: modes.both }, { id: String("presentation"), label: modes.presentation }, { id: String("evaluation"), label: modes.evaluation }]} />
       <TextField label="Número de contrataciones" name="openings" defaultValue="1" isRequired inputMode="numeric" />
       <TextArea label="Requisitos del puesto (uno por línea)" name="requirements" maxLength={12000} minLength={3} isRequired rows={3} />
       <TextArea label="Competencias esperadas (una por línea)" name="competencies" maxLength={12000} minLength={3} isRequired rows={3} />

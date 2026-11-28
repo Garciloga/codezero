@@ -133,7 +133,7 @@ function Vacancies({ records, profile, stages, create, update, remove, act }: { 
       <div className="opp-grid">
         <TextField label="Empresa" name="company" maxLength={120} isRequired /><TextField label="Puesto" name="title" maxLength={160} isRequired />
         <TextField label="Categoría" name="category" maxLength={80} /><TextField label="Ubicación" name="location" maxLength={120} />
-        <label>Fuente<select name="source" defaultValue="Indeed">{SOURCES.map(s => <option key={s}>{s}</option>)}</select></label><TextField label="Enlace" name="url" maxLength={500} />
+        <Select label="Fuente" name="source" defaultValue="Indeed" options={[...SOURCES.map((s) => ({ id: String(s), label: s }))]} /><TextField label="Enlace" name="url" maxLength={500} />
         <DatePicker label="Fecha de publicación" name="publishedOn" /><TextField label="Salario (si lo dice)" name="salary" maxLength={120} />
       </div>
       <datalist id="opp-categories">{(profile?.categories?.length ? profile.categories : profile?.targets ?? []).map(c => <option key={c} value={c} />)}</datalist>
@@ -176,7 +176,7 @@ function Followups({ records, vacancies, stages, remindDays, language, create, u
         <TextField label="Contacto" name="contact" maxLength={160} /><TextField label="Próximo paso" name="nextStep" maxLength={300} />
         <Select label="¿De quién es el turno?" name="turn" defaultValue="ellos" options={[{ id: "ellos", label: "De ellos" }, { id: "yo", label: "Mío" }]} />
         <DatePicker label="Fecha del próximo paso" name="nextDate" /><DatePicker label="Último contacto" name="lastContact" />
-        <label>Etapa<select name="stage" defaultValue={stages[0]}>{stages.map(s => <option key={s}>{s}</option>)}</select></label>
+        <Select label="Etapa" name="stage" defaultValue={String(stages[0])} options={[...stages.map((s) => ({ id: String(s), label: s }))]} />
       </div>
       <Button type="submit">Guardar proceso</Button>
     </form>}

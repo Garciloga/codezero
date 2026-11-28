@@ -15,7 +15,7 @@ import EnterpriseDevelopmentOperations from './enterprise-development-operations
 import EnterpriseLiveMissions from './enterprise-live-missions';
 type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
-import { Button, Slider, TextField } from "../../ui";
+import { Button, Select, Slider, TextField } from "../../ui";
 
 export type EnterpriseSuiteSection='resumen'|'misiones'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
@@ -121,11 +121,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      {NAV.map(({id,name,Icon})=><button key={id} type="button" onClick={()=>go(id)} aria-current={section===id?'page':undefined} className={section===id?styles.navSelected:''}><Icon size={16}/>{name}</button>)}
    </nav>
    {errors&&<div role="status" className={styles.notice}>Algunas fuentes de la organización no están disponibles. No se muestran valores inventados para sustituirlas.</div>}
-   <div className={styles.filters}><label>Equipo
-     <select value={team} onChange={e=>{setTeam(e.target.value);setPersonId(null);}}>
-       <option value="">Todos los equipos autorizados</option>
-       {data.teams.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}
-     </select></label>
+   <div className={styles.filters}><Select label="Equipo" value={String(team)} onChange={e=>{setTeam(e);setPersonId(null);}} options={[{ id: String(""), label: "Todos los equipos autorizados" }, ...data.teams.map((item) => ({ id: String(item.id), label: item.name }))]} />
      <label>Buscar persona o posición
        <span className={styles.search}><Search size={16}/><input value={query} onChange={e=>{setQuery(e.target.value);setPersonId(null);}} placeholder="Nombre, puesto, meta…"/></span>
      </label>

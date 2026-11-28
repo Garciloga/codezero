@@ -5,6 +5,7 @@ import {useLanguage} from './localization/provider';
 import {destinationMobility,personalMobility} from '../../lib/orbit-analytics-view';
 import type {JobProfile} from '../../lib/competency-matrix';
 import styles from './orbit-surface.module.css';
+import { Select } from "../ui";
 
 type Destination={key:string;title:string;expected:JobProfile['expected']};
 type Cells=Parameters<typeof personalMobility>[0];
@@ -26,12 +27,7 @@ export default function OrbitMobility({data,cells,destinations}:{
   <h2>{t('Objetivos y brechas observadas')}</h2>
   <p className={styles.muted}>{t('Consulta tus objetivos actuales o explora los de otro puesto como referencia editorial. Esta comparación orienta prácticas de aprendizaje: no mide empleabilidad, no asigna un puesto y no certifica competencias.')}</p>
   <div className={styles.filters}>
-   <label htmlFor="orbit-mobility-destination">{t('Puesto de referencia')}
-    <select id="orbit-mobility-destination" value={destinationKey} onChange={event=>setDestinationKey(event.target.value)}>
-     <option value="">{t('Mi puesto asignado')}</option>
-     {destinations.map(item=><option key={item.key} value={item.key}>{item.title}</option>)}
-    </select>
-   </label>
+   <Select label={t('Puesto de referencia')} value={String(destinationKey)} onChange={event=>setDestinationKey(event)} options={[{ id: String(""), label: t('Mi puesto asignado') }, ...destinations.map((item) => ({ id: String(item.key), label: item.title }))]} />
   </div>
   {destination&&<p className={styles.notice}>{t('Perfil editorial de referencia')}: {heading}. {t('Sus niveles objetivo no reemplazan los objetivos configurados por tu empresa y no cambian tu puesto.')}</p>}
   {shown===null?<p role="status">{t('Sin datos disponibles para comparar objetivos y evidencia.')}</p>:!shown.targets.length?<p role="status">{t('Sin objetivos disponibles para esta selección y los filtros actuales.')}</p>:<>

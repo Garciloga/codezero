@@ -9,7 +9,7 @@ import {localeContext,serverTranslator} from '../../lib/localization/server';
 import {competencyProfile} from '../../lib/competency-matrix';
 import LocalizedContent from '../components/localization/server';
 import styles from './radar-profesional.module.css';
-import { Button } from "../ui";
+import { Button, Select } from "../ui";
 
 export const metadata:Metadata={title:'Radar de Futuro Profesional',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -90,10 +90,7 @@ export default async function FutureRadarPage({searchParams}:{searchParams:Promi
   <section className={styles.choose} aria-label={c.compare}>
    <div><h2>{c.compare}: <span translate="no">{target?roleName(target.position_key):'—'}</span></h2><p>{originLabel}</p></div>
    {options.length?<form action="/radar-profesional" method="get">
-    <label>{c.choose}<select id="radar-role" name="position" defaultValue={target?.position_key??''} required>
-     <option value="" disabled>{c.choose}</option>
-     {options.map(p=><option key={p.position_key} value={p.position_key} translate="no">{roleName(p.position_key)}</option>)}
-    </select></label>
+    <Select label={c.choose} name="position" defaultValue={String(target?.position_key??'')} mark="required" options={[{ id: String(""), label: c.choose, disabled: true }, ...options.map((p) => ({ id: String(p.position_key), label: roleName(p.position_key) }))]} />
     <Button variant="secondary" type="submit">{c.submit}</Button>
    </form>:<p role="status">{c.noRoles}</p>}
   </section>

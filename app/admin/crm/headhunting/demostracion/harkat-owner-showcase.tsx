@@ -6,7 +6,7 @@ import {ArrowLeft,ArrowRight,BarChart3,BriefcaseBusiness,Building2,CalendarDays,
 import ClientDemoExperience from "../../../../components/client-demo-experience";
 import {HARKAT_MODULES,SHOWCASE_COMPANY,SHOWCASE_CASES,SHOWCASE_CANDIDATES,SHOWCASE_SKILLS,SHOWCASE_AGENDA,SHOWCASE_POSTHIRE,SHOWCASE_DEMAND,type HarkatCase} from "../../../../../lib/harkat/demo-showcase";
 import styles from "./showcase.module.css";
-import { Button } from "../../../../ui";
+import { Button, Select } from "../../../../ui";
 
 type Choice="interview"|"clarify"|"advance"|"reject"|null;
 const tracks=[
@@ -67,7 +67,7 @@ export default function HarkatOwnerShowcase(){
   ].map(k=><article className={styles.kpi} key={k.name}><k.Icon size={21}/><strong>{k.value}</strong><span>{k.name}</span><small>{k.small}</small></article>)}</section>
   <div className={tab==="client"?styles.fullShell:styles.shell}><aside className={styles.sidebar} aria-label="Navegación de la demostración">
    <div className={styles.company}><span>EMPRESA FICTICIA</span><strong>{SHOWCASE_COMPANY.name}</strong><small>{SHOWCASE_COMPANY.industry} · {SHOWCASE_COMPANY.size}</small></div>
-   <label className={styles.selector}>Seleccionar búsqueda<select value={caseId} onChange={e=>changeCase(e.target.value)}>{SHOWCASE_CASES.map(x=><option value={x.id} key={x.id}>{x.position}</option>)}</select></label>
+   <Select label="Seleccionar búsqueda" className={styles.selector} value={String(caseId)} onChange={e=>changeCase(e)} options={[...SHOWCASE_CASES.map((x) => ({ id: String(x.id), label: x.position }))]} />
    <nav className={styles.nav}><button type="button" className={tab==="overview"?styles.navActive:styles.navButton} onClick={()=>jump("overview")}><LayoutDashboard size={17}/> Visión general</button>
     {tracks.map(group=><div key={group.title} className={styles.navGroup}><strong>{group.title}</strong>{group.keys.map(key=>{const item=HARKAT_MODULES.find(x=>x.key===key)!;return <button type="button" key={key} aria-current={tab===key?"page":undefined} className={tab===key?styles.navActive:styles.navButton} onClick={()=>jump(key)}>
      <span className={styles.navIndex}>{String(item.id).padStart(2,"0")}</span>{item.label}<ChevronRight size={14}/></button>;})}</div>)}

@@ -197,31 +197,13 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         <DatePicker label="Hasta" name="hasta" isRequired />
         <label>Número de empleado <input name="employeeNumber" pattern="[A-Za-z0-9_.\-]{1,40}" maxLength={40}
           title="Número exacto. Conserva los ceros iniciales."/></label>
-        <label>Rotación del turno <select name="rotationPlanId" disabled={rotationPlans === null} defaultValue="">
-          <option value="">Todas</option>
-          {rotationPlans?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select></label>
+        <Select label="Rotación del turno" name="rotationPlanId" isDisabled={rotationPlans === null} defaultValue="" options={[{ id: String(""), label: "Todas" }, ...(rotationPlans?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Estado" name="status" defaultValue="" options={[{ id: "", label: "Todos" }, { id: "CALCULATED", label: "Calculada" }, { id: "NEEDS_REVIEW", label: "Requiere revisión" }, { id: "APPROVED", label: "Aprobada" }]} />
-        <label>Sucursal del turno <select name="branchId" disabled={branches === null} defaultValue="">
-          <option value="">Todas</option>
-          {branches?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select></label>
-        <label>Sucursal verificada de entrada <select name="verifiedBranchId" disabled={branches === null} defaultValue="">
-          <option value="">Todas</option>
-          {branches?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select></label>
-        <label>Departamento actual <select name="departmentId" disabled={departments === null} defaultValue="">
-          <option value="">Todos</option>
-          {departments?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select></label>
-        <label>Equipo actual <select name="teamId" disabled={teams === null} defaultValue="">
-          <option value="">Todos</option>
-          {teams?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select></label>
-        <label>Supervisor directo actual <select name="supervisorId" disabled={supervisors === null} defaultValue="">
-          <option value="">Todos</option>
-          {supervisors?.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select></label>
+        <Select label="Sucursal del turno" name="branchId" isDisabled={branches === null} defaultValue="" options={[{ id: String(""), label: "Todas" }, ...(branches?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
+        <Select label="Sucursal verificada de entrada" name="verifiedBranchId" isDisabled={branches === null} defaultValue="" options={[{ id: String(""), label: "Todas" }, ...(branches?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
+        <Select label="Departamento actual" name="departmentId" isDisabled={departments === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(departments?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
+        <Select label="Equipo actual" name="teamId" isDisabled={teams === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(teams?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
+        <Select label="Supervisor directo actual" name="supervisorId" isDisabled={supervisors === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(supervisors?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Incidencias" name="incidents" defaultValue="" options={[{ id: "", label: "Todas las tarjetas" }, { id: "PENDING", label: "Solo con incidencias pendientes" }]} />
         {queueEnabled && <label><input type="checkbox" checked={queued} onChange={event => setQueued(event.currentTarget.checked)}/> Generar en cola</label>}
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>

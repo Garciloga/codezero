@@ -11,7 +11,7 @@ test('all eligible recipients can be selected, and no 100-recipient cap remains 
  assert.match(route,/requestedLimit=fullAudience\?10000/);
  assert.match(route,/requestedLimit>10000/);
  assert.match(route,/getRemainingHarkatBatchPreview/);
- assert.match(ui,/option value="all"/);
+ assert.match(ui,/name="recipient_limit" defaultValue="all" options=\{\[\{ id: String\("all"\)/); // Select de app/ui: misma opción «all» y por defecto
  assert.match(ui,/Todos los elegibles/);
  assert.match(ui,/Hasta 5,000/);
  assert.match(ui,/Hasta 10,000/);

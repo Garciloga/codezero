@@ -4,9 +4,7 @@ import { Select, TextArea } from "../../../ui";
 export default function CaseStatusSelector({options}:{options:{value:string;label:string}[]}){
  const [status,setStatus]=useState(options[0]?.value??'');
  return <>
-  <label>Próxima etapa<select name="status" required value={status} onChange={e=>setStatus(e.target.value)}>
-   {options.map(o=><option value={o.value} key={o.value}>{o.label}</option>)}
-  </select></label>
+  <Select label="Próxima etapa" name="status" mark="required" value={String(status)} onChange={e=>setStatus(e)} options={[...options.map((o) => ({ id: String(o.value), label: o.label }))]} />
   {status==='completed'&&<section style={{display:'grid',gap:10,padding:14,border:'1px solid var(--border,#a6b8ad)',borderRadius:12}}>
    <h4>Cierre empresarial del encargo</h4>
    <p>El cierre no convierte prospectos en contratados ni registra cobros. Garciloga debe acreditar el resultado y cerrar ofertas pendientes antes de concluir.</p>

@@ -7,7 +7,7 @@ import {competencyPage, coverageCounts,
 import {validPublicCompetencySnapshot, type PublicCompetencyRow, type PublicCompetencyView} from './competency-public';
 import {copyForCompetencies} from './competency-copy';
 import styles from './competency-panel.module.css';
-import { Button } from "../../../ui";
+import { Button, Select } from "../../../ui";
 
 /** Read-only view. Its caller MUST authorize each canonical read and unmount on revoke. */
 export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompetencyView;locale: Locale}) {
@@ -44,11 +44,7 @@ export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompe
       <div className={styles.filters}>
         <label htmlFor={searchId}>{t.search}<input id={searchId} type="search" value={query} maxLength={120}
           placeholder={t.searchHint} onChange={e=>setQuery(e.target.value)}/></label>
-        <label htmlFor={filterId}>{t.filter}<select id={filterId} value={filter}
-          onChange={e=>setFilter(e.target.value as CompetencyFilter)}>
-          <option value="all">{t.all}</option><option value="sufficient">{t.sufficient}</option>
-          <option value="pending_review">{t.pending_review}</option><option value="insufficient">{t.insufficient}</option>
-        </select></label>
+        <Select label={t.filter} value={String(filter)} onChange={e=>setFilter(e as CompetencyFilter)} options={[{ id: String("all"), label: t.all }, { id: String("sufficient"), label: t.sufficient }, { id: String("pending_review"), label: t.pending_review }, { id: String("insufficient"), label: t.insufficient }]} />
       </div>
       {page.rows.length===0?<p role="status" className={styles.empty}>{t.noMatch}</p>:
         <ul className={styles.cards}>{page.rows.map(row=><li key={row.key} className={styles.card} data-coverage={row.coverageState}>

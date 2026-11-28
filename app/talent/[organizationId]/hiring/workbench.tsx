@@ -34,17 +34,7 @@ function ReferenceSelect({
   options: Option[];
 }) {
   return (
-    <label>
-      {label}
-      <select aria-label={label} name={name} required defaultValue="">
-        <option value="">—</option>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select label={label} name={name} mark="required" defaultValue="" options={[{ id: String(""), label: "—" }, ...options.map((o) => ({ id: String(o.id), label: o.label }))]} />
   );
 }
 type Card = {
@@ -260,25 +250,10 @@ export default function Workbench({
                 void refresh();
               }}
             >
-              <label>
-                {t.roomId}
-                <select
-                  aria-label={t.roomId}
-                  required
-                  value={roomId}
-                  onChange={(e) => {
-                    setRoomId(e.target.value);
+              <Select label={t.roomId} mark="required" value={String(roomId)} onChange={e=>{
+                    setRoomId(e);
                     setRoom(null);
-                  }}
-                >
-                  <option value="">—</option>
-                  {catalog.rooms.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  }} options={[{ id: String(""), label: "—" }, ...catalog.rooms.map((o) => ({ id: String(o.id), label: o.label }))]} />
               <Button variant="secondary" type="submit">{t.open}</Button>
             </form>
             <form
@@ -516,25 +491,10 @@ export default function Workbench({
               void refresh();
             }}
           >
-            <label>
-              {t.offerId}
-              <select
-                aria-label={t.offerId}
-                required
-                value={offerId}
-                onChange={(e) => {
-                  setOfferId(e.target.value);
+            <Select label={t.offerId} mark="required" value={String(offerId)} onChange={e=>{
+                  setOfferId(e);
                   setOffer(null);
-                }}
-              >
-                <option value="">—</option>
-                {catalog.offers.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                }} options={[{ id: String(""), label: "—" }, ...catalog.offers.map((o) => ({ id: String(o.id), label: o.label }))]} />
             <Button variant="secondary" type="submit">{t.open}</Button>
           </form>
           {offer ? (

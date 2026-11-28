@@ -10,7 +10,7 @@ import type {
 } from "../../../lib/talent/intelligence/engine";
 import type { recruitingIntelligence } from "../../../lib/talent/intelligence/engine";
 import styles from "./workforce.module.css";
-import { Button, DatePicker, TextArea, TextField } from "../../ui";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
 
 type Observation = ReturnType<typeof recruitingIntelligence>;
 type History = { id: string; created_at: string; engine_version: string };
@@ -373,19 +373,7 @@ export default function IntelligencePage() {
               <TextField label="Departamento" value={g.department ?? ""} onChange={(e) =>
                     updateGroup(i, { department: e })
                   } />
-              <label>
-                Posición
-                <select
-                  value={g.position ?? ""}
-                  onChange={(e) => updateGroup(i, { position: e.target.value })}
-                >
-                  {published.map((p) => (
-                    <option key={p.key} value={p.key}>
-                      {p.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select label="Posición" value={String(g.position ?? "")} onChange={e=>updateGroup(i, { position: e })} options={[...published.map((p) => ({ id: String(p.key), label: p.title }))]} />
               <TextField label="Personas actuales" value={String(g.headcount ?? 0)} onChange={(e) =>
                     updateGroup(i, { headcount: Number(e) })
                   } inputMode="numeric" />

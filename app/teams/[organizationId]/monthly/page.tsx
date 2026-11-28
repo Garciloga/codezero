@@ -1,10 +1,9 @@
-import {buttonClass} from '../../../ui';
+import { Button, buttonClass, Select } from '../../../ui';
 import styles from '../team-report.module.css';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {loadMonthlyReport} from '../../../../lib/monthly-report-server';
 import LocalizedContent from '../../../components/localization/server';
-import { Button } from "../../../ui";
 
 export default async function Monthly({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{month?:string;team?:string}>}){
  const {organizationId:org}=await params;
@@ -30,7 +29,7 @@ export default async function Monthly({params,searchParams}:{params:Promise<{org
   </header>
   <form method="get" className={styles.filters} aria-label="Filtrar reporte mensual">
    <label>Mes<input name="month" type="month" required defaultValue={month}/></label>
-   <label>Equipo<select name="team" defaultValue={q.team??''}><option value="">Todos los equipos</option>{teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
+   <Select label="Equipo" name="team" defaultValue={String(q.team??'')} options={[{ id: String(""), label: "Todos los equipos" }, ...teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
    <button className={buttonClass({})} type="submit">Ver reporte</button>
   </form>
   <section className={styles.section} aria-label="Indicadores del mes">

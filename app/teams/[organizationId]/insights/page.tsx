@@ -1,4 +1,4 @@
-import {buttonClass} from '../../../ui';
+import { Button, buttonClass, Select } from '../../../ui';
 import styles from '../team-report.module.css';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
@@ -6,7 +6,6 @@ import {loadMonthlyReport} from '../../../../lib/monthly-report-server';
 import {monthlyBounds} from '../../../../lib/monthly-team-report';
 import {teamImpactSummary,teamRecommendations} from '../../../../lib/skills-intelligence/recommendations';
 import LocalizedContent from '../../../components/localization/server';
-import { Button } from "../../../ui";
 
 export const dynamic = 'force-dynamic';
 export const metadata = {title:'Acciones de desarrollo del equipo · Garciloga',robots:{index:false,follow:false}};
@@ -36,10 +35,7 @@ export default async function TeamInsights({params,searchParams}:{
     </header>
     <form method="get" className={styles.filters} aria-label="Filtrar acciones del equipo">
       <label>Mes <input name="month" type="month" required defaultValue={month}/></label>
-      <label>Equipo <select name="team" defaultValue={q.team??''}>
-        <option value="">Todos los equipos visibles</option>
-        {teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}
-      </select></label>
+      <Select label="Equipo" name="team" defaultValue={String(q.team??'')} options={[{ id: String(""), label: "Todos los equipos visibles" }, ...teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
       <Button type="submit">Actualizar análisis</Button>
     </form>
     <section className={styles.section} aria-labelledby="impacto-equipo">

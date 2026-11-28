@@ -151,20 +151,7 @@ export default function SimulationStudio({
                 setToken("");
                 setReport(null);
               }} isRequired />
-          <label>
-            Puesto
-            <select
-              aria-label="Puesto"
-              value={caseId}
-              onChange={(e) => setCaseId(e.target.value as CaseKey)}
-            >
-              {cases.map((c) => (
-                <option value={c.key} key={c.key}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select label="Puesto" value={String(caseId)} onChange={e=>setCaseId(e as CaseKey)} options={[...cases.map((c) => ({ id: String(c.key), label: c.title }))]} />
           <Select label="Modalidad" value={mode} onChange={(e) => setMode(e)} options={[{ id: "individual", label: "Roleplay individual" }, { id: "team", label: "Team Scenario Simulator · decisión colectiva" }]} />
         </fieldset>
         <Button variant="secondary" disabled={

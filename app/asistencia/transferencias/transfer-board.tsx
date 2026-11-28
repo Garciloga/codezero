@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_TRANSFER_BATCH, TRANSFER_MESSAGES, validTransferRequest } from "../../../lib/workforce/transfers.mjs";
 import s from "../asistencia.module.css";
+import { Select } from "../../ui";
 
 export type TransferEmployee = { id: string; display_name: string; employee_number: string; branch_id: string | null; department_id: string | null };
 export type TransferRow = { id: string; employeeId: string; status: string; fromBranchId: string | null; fromDepartmentId: string | null; comment: string | null; selfApproved: boolean; revertSkipped: boolean };
@@ -61,8 +62,8 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
       </li>)}</ul>
       <p className={s.muted}>{selected.size} seleccionada(s){employees.length > visible.length ? ` · se muestran ${visible.length} de ${employees.length}; usa la búsqueda` : ""}.</p>
       <div className={s.form}>
-        <label>Sucursal de destino <select value={form.toBranchId} onChange={e => setForm({ ...form, toBranchId: e.target.value })}><option value="">Sin cambio</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label>Departamento de destino <select value={form.toDepartmentId} onChange={e => setForm({ ...form, toDepartmentId: e.target.value })}><option value="">Sin cambio</option>{Object.entries(departments).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+        <Select label="Sucursal de destino" value={String(form.toBranchId)} onChange={e=>setForm({ ...form, toBranchId: e })} options={[{ id: String(""), label: "Sin cambio" }, ...branches.map((b) => ({ id: String(b.id), label: b.name }))]} />
+        <Select label="Departamento de destino" value={String(form.toDepartmentId)} onChange={e=>setForm({ ...form, toDepartmentId: e })} options={[{ id: String(""), label: "Sin cambio" }, ...Object.entries(departments).map(([id, name]) => ({ id: String(id), label: name }))]} />
         <fieldset><legend>Tipo</legend>
           <label><input type="radio" name="kind" checked={form.kind === "PERMANENT"} onChange={() => setForm({ ...form, kind: "PERMANENT" })} /> Permanente</label>{" "}
           <label><input type="radio" name="kind" checked={form.kind === "TEMPORARY"} onChange={() => setForm({ ...form, kind: "TEMPORARY" })} /> Temporal</label>

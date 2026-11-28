@@ -91,10 +91,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
       <h2>{t.assign}</h2>
       {ticket.status!=='closed'&&<form action={action} method="post" style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'end'}}>
         {hidden()}<input type="hidden" name="action" value="assign"/>
-        <label>{t.assigned}<select name="assignee_id" defaultValue={ticket.assigned_to??''} style={fieldStyle}>
-          <option value="">{t.unassigned}</option>
-          {(staff??[]).map(p=><option key={p.id} value={p.id}>{p.full_name||p.email||p.id}</option>)}
-        </select></label><Button variant="secondary" type="submit">{t.save}</Button>
+        <Select label={t.assigned} name="assignee_id" defaultValue={String(ticket.assigned_to??'')} options={[{ id: String(""), label: t.unassigned }, ...(staff??[]).map((p) => ({ id: String(p.id), label: p.full_name||p.email||p.id }))]} /><Button variant="secondary" type="submit">{t.save}</Button>
       </form>}
       {ticket.status!=='closed'&&<form action={action} method="post" style={{display:'flex',flexWrap:'wrap',gap:12,marginTop:16}}>
         {hidden()}<input type="hidden" name="action" value="priority"/>
@@ -119,9 +116,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
       {!['closed','resolved'].includes(ticket.status)&&<form action={action} method="post" style={{display:'grid',gap:10,marginTop:20}}>
         {hidden()}<input type="hidden" name="request_id" value={randomUUID()}/><input type="hidden" name="action" value="reply"/>
         <h3>{t.reply}</h3><TextArea label={t.body} name="body" maxLength={8000} isRequired rows={5} />
-        <label>{t.status}<select name="status" defaultValue="waiting_user" style={fieldStyle}>
-          <option value="waiting_user">{t.waiting_user}</option><option value="in_progress">{t.in_progress}</option>
-        </select></label><Button type="submit">{t.send}</Button>
+        <Select label={t.status} name="status" defaultValue="waiting_user" options={[{ id: String("waiting_user"), label: t.waiting_user }, { id: String("in_progress"), label: t.in_progress }]} /><Button type="submit">{t.send}</Button>
       </form>}
     </section>
 

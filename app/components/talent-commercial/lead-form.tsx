@@ -27,7 +27,7 @@ export default function LeadForm({copy:c,locale,token,service='search',role='',i
       <input type="hidden" name="locale" value={locale}/><input type="hidden" name="token" value={token}/><input type="hidden" name="consentVersion" value={CONSENT_VERSION}/>
       <div hidden aria-hidden="true"><TextField label="Website" name="website" /></div>
       <div className={styles.formGrid}>
-        <label>{c.intent}<select name="intent" value={kind} onChange={e=>setKind(e.target.value as 'vacancy'|'quote')}><option value="quote">{c.quote}</option><option value="vacancy">{c.vacancy}</option></select></label>
+        <Select label={c.intent} name="intent" value={String(kind)} onChange={e=>setKind(e as 'vacancy'|'quote')} options={[{ id: String("quote"), label: c.quote }, { id: String("vacancy"), label: c.vacancy }]} />
         <Select label={c.service} name="service" defaultValue={service} options={[...SERVICES.map((s,i) => ({ id: String(s), label: String(SERVICE_NAMES[i]) }))]} />
         <TextField label={c.company} name="company" maxLength={160} minLength={2} isRequired />
         <TextField label={c.name} name="name" maxLength={120} minLength={2} isRequired />

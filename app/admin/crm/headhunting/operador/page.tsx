@@ -176,7 +176,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
        <input type="hidden" name="action" value="posthire"/><input type="hidden" name="requestId" value={caseId}/><input type="hidden" name="hireId" value={hire.id}/>
        <Select label="Hito observado" name="checkpoint" mark="required" options={[...moments.filter(m=>m.eligible).map((m) => ({ id: String(m.checkpoint), label: String(`Día ${m.checkpoint}${m.reviewed?' · Actualizar versión':''}`) }))]} />
        <DatePicker label="Fecha real de observación" name="observedOn" defaultValue={today} mark="required" />
-       <label>Resultado<select name="outcome">{Object.entries(outcomes).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
+       <Select label="Resultado" name="outcome" options={[...Object.entries(outcomes).map(([k,v]) => ({ id: String(k), label: v }))]} />
        <TextArea label="Observación comprobable" name="observations" maxLength={3000} minLength={20} isRequired rows={3} />
        <TextField label="Próxima acción" name="nextAction" maxLength={500} placeholder="Acuerdo concreto y responsable" />
        <Button variant="secondary" type="submit">Guardar revisión real</Button>

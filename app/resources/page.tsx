@@ -6,7 +6,7 @@ import {workspaceUser} from '../../lib/workspace-server';
 import {RESOURCE_CENTER_COPY as COPY} from '../../lib/localization/resource-center';
 import {COLLABORATION_RULES, RESOURCE_GROUPS, searchResources} from '../../lib/expansion/resource-catalog.mjs';
 import styles from './resources.module.css';
-import { Button } from "../ui";
+import { Button, Select } from "../ui";
 
 export async function generateMetadata() {
   return translatedMetadata({title:'Centro de recursos profesionales',robots:{index:false,follow:false}});
@@ -32,11 +32,7 @@ export default async function ResourcesPage({searchParams}:{searchParams:Promise
         <label htmlFor="resources-query" className={styles.query}>{c.query}
           <input id="resources-query" type="search" name="q" maxLength={120} defaultValue={q}/>
         </label>
-        <label htmlFor="resources-group" className={styles.group}>{c.group}
-          <select id="resources-group" name="group" defaultValue={group}>
-            {RESOURCE_GROUPS.map(g=><option value={g} key={g}>{c.categories[g]}</option>)}
-          </select>
-        </label>
+        <Select label={c.group} className={styles.group} name="group" defaultValue={String(group)} options={[...RESOURCE_GROUPS.map((g) => ({ id: String(g), label: c.categories[g] }))]} />
         <Button type="submit">{c.find}</Button>
         {(q||group!=='all')&&<Link href="/resources" className="btn secondary">{c.clear}</Link>}
       </form>
