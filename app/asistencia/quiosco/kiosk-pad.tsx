@@ -47,7 +47,7 @@ export function KioskPad({ organizationId, timeZone }: { organizationId: string;
       <label>PIN <input type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} autoComplete="off" /></label>
       <div className={s.row}>{ACTIONS.map(a => <button key={a.type} className={a.type === "CLOCK_IN" || a.type === "CLOCK_OUT" ? s.btn : s.btnGhost} type="button" disabled={busy} onClick={() => void punch(a)}>{a.label}</button>)}</div>
     </div>
-    {msg && <p role="status" aria-live="assertive" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+    {msg && <p role={msg.ok ? "status" : "alert"} aria-live="assertive" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <p className={s.muted}>Tras cada registro se borran el número y el PIN. Cinco PIN incorrectos seguidos bloquean a esa persona 15 minutos.</p>
   </section>;
 }

@@ -129,7 +129,7 @@ function LoginForm() {
   const positionOptions = publishedPositions.map(p => ({ id: p.key, label: p.title }));
   return <LocalizedContent><main className="access-page">
     <div className="access-card public-login-orbit">
-      <p className="access-brand" aria-label="Garciloga"><BrandLogo /></p>
+      <p className="access-brand" role="img" aria-label="Garciloga"><BrandLogo /></p>
       {confirmationEmail ? <section aria-labelledby="confirmation-title" className="access-confirm">
         <h1 id="confirmation-title">Revisa tu correo</h1>
         <p role="status">Revisa <b>{confirmationEmail}</b> y sigue las instrucciones de confirmación para continuar.</p>

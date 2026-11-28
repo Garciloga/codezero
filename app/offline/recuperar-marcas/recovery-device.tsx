@@ -86,7 +86,7 @@ export function OfflineRecoveryDevice() {
           </div>
           <Button onClick={() => void submit(q)} disabled={pending !== null}>{pending === q.key ? "Enviando…" : "Enviar a Recursos Humanos"}</Button>
         </li>)}</ul>}
-      {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+      {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <p className={s.muted}>Solo se envían las marcas registradas con tu cuenta. Recursos Humanos decide cómo se consideran; enviar no equivale a registrar una entrada o salida. No borres los datos del navegador hasta ver el folio.</p>
     </section>
     {receipts.length > 0 && <section className={s.panel} aria-labelledby="envios-recientes">
