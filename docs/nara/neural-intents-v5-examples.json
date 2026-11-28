@@ -1,0 +1,1421 @@
+{
+  "schema": 1,
+  "language": "es",
+  "authoring": "Synthetic topic examples authored by assistant; no verified factual answers. Fresh challenge authored and committed before V5 training, same author, not independent human test.",
+  "training": [
+    {
+      "categoryId": 1,
+      "question": "para que sirve la plataforma"
+    },
+    {
+      "categoryId": 1,
+      "question": "que ventaja tiene digitalizar recursos humanos"
+    },
+    {
+      "categoryId": 1,
+      "question": "que hace diferente a garciloga"
+    },
+    {
+      "categoryId": 1,
+      "question": "solucion de gestion del personal"
+    },
+    {
+      "categoryId": 1,
+      "question": "para quienes es el software"
+    },
+    {
+      "categoryId": 2,
+      "question": "crear mi cuenta de usuario"
+    },
+    {
+      "categoryId": 2,
+      "question": "activar mi registro por primera vez"
+    },
+    {
+      "categoryId": 2,
+      "question": "no llega el correo de activacion"
+    },
+    {
+      "categoryId": 2,
+      "question": "confirmar mi correo al registrarme"
+    },
+    {
+      "categoryId": 2,
+      "question": "darme de alta como usuario nuevo"
+    },
+    {
+      "categoryId": 3,
+      "question": "no puedo iniciar sesion"
+    },
+    {
+      "categoryId": 3,
+      "question": "olvide mi contrasena"
+    },
+    {
+      "categoryId": 3,
+      "question": "restablecer clave de acceso"
+    },
+    {
+      "categoryId": 3,
+      "question": "entrar con mi correo y clave"
+    },
+    {
+      "categoryId": 3,
+      "question": "recuperar acceso a mi cuenta"
+    },
+    {
+      "categoryId": 4,
+      "question": "cambiar mi foto de perfil"
+    },
+    {
+      "categoryId": 4,
+      "question": "editar mis datos personales"
+    },
+    {
+      "categoryId": 4,
+      "question": "actualizar mi nombre de usuario"
+    },
+    {
+      "categoryId": 4,
+      "question": "modificar mi informacion de contacto"
+    },
+    {
+      "categoryId": 4,
+      "question": "configurar mi perfil personal"
+    },
+    {
+      "categoryId": 5,
+      "question": "cambiar entre espacios de trabajo"
+    },
+    {
+      "categoryId": 5,
+      "question": "donde esta el menu principal"
+    },
+    {
+      "categoryId": 5,
+      "question": "volver al inicio de mi espacio"
+    },
+    {
+      "categoryId": 5,
+      "question": "navegar por los modulos"
+    },
+    {
+      "categoryId": 5,
+      "question": "alternar entre mi espacio y empresa"
+    },
+    {
+      "categoryId": 6,
+      "question": "crear una organizacion nueva"
+    },
+    {
+      "categoryId": 6,
+      "question": "registrar mi empresa por primera vez"
+    },
+    {
+      "categoryId": 6,
+      "question": "abrir otra organizacion"
+    },
+    {
+      "categoryId": 6,
+      "question": "convertirme en propietario de una empresa"
+    },
+    {
+      "categoryId": 6,
+      "question": "alta de una nueva compania"
+    },
+    {
+      "categoryId": 7,
+      "question": "editar datos fiscales de la empresa"
+    },
+    {
+      "categoryId": 7,
+      "question": "configurar sucursales y ubicaciones"
+    },
+    {
+      "categoryId": 7,
+      "question": "agregar centro de trabajo"
+    },
+    {
+      "categoryId": 7,
+      "question": "cambiar datos generales de organizacion"
+    },
+    {
+      "categoryId": 7,
+      "question": "administrar sedes de empresa"
+    },
+    {
+      "categoryId": 8,
+      "question": "dar de alta colaboradores"
+    },
+    {
+      "categoryId": 8,
+      "question": "invitar empleados con correo"
+    },
+    {
+      "categoryId": 8,
+      "question": "cargar nuevos trabajadores al equipo"
+    },
+    {
+      "categoryId": 8,
+      "question": "reenviar invitacion a empleado"
+    },
+    {
+      "categoryId": 8,
+      "question": "incorporar personal masivamente"
+    },
+    {
+      "categoryId": 9,
+      "question": "asignar permisos de administrador"
+    },
+    {
+      "categoryId": 9,
+      "question": "cambiar rol de usuario"
+    },
+    {
+      "categoryId": 9,
+      "question": "quien puede ver este modulo"
+    },
+    {
+      "categoryId": 9,
+      "question": "limitar acceso de un gerente"
+    },
+    {
+      "categoryId": 9,
+      "question": "configurar autorizaciones por rol"
+    },
+    {
+      "categoryId": 10,
+      "question": "buscar personas en directorio"
+    },
+    {
+      "categoryId": 10,
+      "question": "crear departamento de ventas"
+    },
+    {
+      "categoryId": 10,
+      "question": "organizar equipos de empleados"
+    },
+    {
+      "categoryId": 10,
+      "question": "asignar jefe directo"
+    },
+    {
+      "categoryId": 10,
+      "question": "consultar organigrama del personal"
+    },
+    {
+      "categoryId": 11,
+      "question": "consultar expediente laboral de colaborador"
+    },
+    {
+      "categoryId": 11,
+      "question": "actualizar ficha de empleado"
+    },
+    {
+      "categoryId": 11,
+      "question": "historial de movimientos del trabajador"
+    },
+    {
+      "categoryId": 11,
+      "question": "ver datos de un empleado"
+    },
+    {
+      "categoryId": 11,
+      "question": "administrar expediente individual"
+    },
+    {
+      "categoryId": 12,
+      "question": "subir contrato laboral firmado"
+    },
+    {
+      "categoryId": 12,
+      "question": "renovar contrato de trabajo"
+    },
+    {
+      "categoryId": 12,
+      "question": "consultar vencimiento de contrato"
+    },
+    {
+      "categoryId": 12,
+      "question": "modificar tipo de contrato"
+    },
+    {
+      "categoryId": 12,
+      "question": "guardar contrato de colaborador"
+    },
+    {
+      "categoryId": 13,
+      "question": "adjuntar archivo a carpeta"
+    },
+    {
+      "categoryId": 13,
+      "question": "descargar documento laboral"
+    },
+    {
+      "categoryId": 13,
+      "question": "compartir archivos con empleados"
+    },
+    {
+      "categoryId": 13,
+      "question": "firmar documento digital"
+    },
+    {
+      "categoryId": 13,
+      "question": "organizar carpetas de documentos"
+    },
+    {
+      "categoryId": 14,
+      "question": "usar modo pocket"
+    },
+    {
+      "categoryId": 14,
+      "question": "interfaz pocket para empleados"
+    },
+    {
+      "categoryId": 14,
+      "question": "cambiar vista clasica a pocket"
+    },
+    {
+      "categoryId": 14,
+      "question": "funciones de pocket"
+    },
+    {
+      "categoryId": 14,
+      "question": "activar perfil movil pocket"
+    },
+    {
+      "categoryId": 15,
+      "question": "marcar entrada al trabajo"
+    },
+    {
+      "categoryId": 15,
+      "question": "fichar salida de mi jornada"
+    },
+    {
+      "categoryId": 15,
+      "question": "hacer clock in o clock out"
+    },
+    {
+      "categoryId": 15,
+      "question": "olvide checar mi entrada"
+    },
+    {
+      "categoryId": 15,
+      "question": "registrar hora de llegada"
+    },
+    {
+      "categoryId": 16,
+      "question": "crear turno nocturno"
+    },
+    {
+      "categoryId": 16,
+      "question": "asignar horario de lunes a viernes"
+    },
+    {
+      "categoryId": 16,
+      "question": "programar rotacion de turnos"
+    },
+    {
+      "categoryId": 16,
+      "question": "modificar jornada semanal"
+    },
+    {
+      "categoryId": 16,
+      "question": "definir horario laboral"
+    },
+    {
+      "categoryId": 17,
+      "question": "marcar inicio de comida"
+    },
+    {
+      "categoryId": 17,
+      "question": "terminar descanso en el reloj"
+    },
+    {
+      "categoryId": 17,
+      "question": "registrar pausa durante trabajo"
+    },
+    {
+      "categoryId": 17,
+      "question": "cuanto dura mi descanso"
+    },
+    {
+      "categoryId": 17,
+      "question": "configurar tiempo de almuerzo"
+    },
+    {
+      "categoryId": 18,
+      "question": "validar ubicacion por gps"
+    },
+    {
+      "categoryId": 18,
+      "question": "checar con codigo qr"
+    },
+    {
+      "categoryId": 18,
+      "question": "configurar geocerca de asistencia"
+    },
+    {
+      "categoryId": 18,
+      "question": "presence shield radio permitido"
+    },
+    {
+      "categoryId": 18,
+      "question": "evitar fichajes fuera del centro"
+    },
+    {
+      "categoryId": 19,
+      "question": "fichar desde home office"
+    },
+    {
+      "categoryId": 19,
+      "question": "registrar asistencia sin internet"
+    },
+    {
+      "categoryId": 19,
+      "question": "trabajar en remoto"
+    },
+    {
+      "categoryId": 19,
+      "question": "sin conexion al marcar jornada"
+    },
+    {
+      "categoryId": 19,
+      "question": "sincronizar checada offline"
+    },
+    {
+      "categoryId": 20,
+      "question": "pedir autorizacion de horas extra"
+    },
+    {
+      "categoryId": 20,
+      "question": "solicitar tiempo adicional trabajado"
+    },
+    {
+      "categoryId": 20,
+      "question": "aprobar horas extraordinarias"
+    },
+    {
+      "categoryId": 20,
+      "question": "registrar sobretiempo"
+    },
+    {
+      "categoryId": 20,
+      "question": "consultar mis horas extra"
+    },
+    {
+      "categoryId": 21,
+      "question": "alertar si excede jornada"
+    },
+    {
+      "categoryId": 21,
+      "question": "avisos de falta de fichaje"
+    },
+    {
+      "categoryId": 21,
+      "question": "alerta de llegada tarde"
+    },
+    {
+      "categoryId": 21,
+      "question": "monitorizar tiempo trabajado"
+    },
+    {
+      "categoryId": 21,
+      "question": "detectar jornada fuera de limite"
+    },
+    {
+      "categoryId": 22,
+      "question": "configurar cadena de aprobacion"
+    },
+    {
+      "categoryId": 22,
+      "question": "quien autoriza solicitudes del equipo"
+    },
+    {
+      "categoryId": 22,
+      "question": "delegar responsable de aprobaciones"
+    },
+    {
+      "categoryId": 22,
+      "question": "asignar segundo aprobador"
+    },
+    {
+      "categoryId": 22,
+      "question": "cambiar flujo de autorizacion"
+    },
+    {
+      "categoryId": 23,
+      "question": "pedir dias de vacaciones"
+    },
+    {
+      "categoryId": 23,
+      "question": "solicitar vacaciones desde inicio"
+    },
+    {
+      "categoryId": 23,
+      "question": "cancelar solicitud de vacaciones"
+    },
+    {
+      "categoryId": 23,
+      "question": "consultar estado de mis vacaciones"
+    },
+    {
+      "categoryId": 23,
+      "question": "enviar solicitud de descanso anual"
+    },
+    {
+      "categoryId": 24,
+      "question": "configurar politica de vacaciones"
+    },
+    {
+      "categoryId": 24,
+      "question": "crear reglas de beneficios time off"
+    },
+    {
+      "categoryId": 24,
+      "question": "establecer dias de vacaciones por antiguedad"
+    },
+    {
+      "categoryId": 24,
+      "question": "asignar politica de ausencias"
+    },
+    {
+      "categoryId": 24,
+      "question": "editar reglas de vacaciones"
+    },
+    {
+      "categoryId": 25,
+      "question": "consultar dias disponibles de vacaciones"
+    },
+    {
+      "categoryId": 25,
+      "question": "ver saldo acumulado"
+    },
+    {
+      "categoryId": 25,
+      "question": "cuando vencen mis dias"
+    },
+    {
+      "categoryId": 25,
+      "question": "traspaso de saldo de vacaciones"
+    },
+    {
+      "categoryId": 25,
+      "question": "acumulacion de dias disponibles"
+    },
+    {
+      "categoryId": 26,
+      "question": "solicitar incapacidad medica"
+    },
+    {
+      "categoryId": 26,
+      "question": "registrar permiso por maternidad"
+    },
+    {
+      "categoryId": 26,
+      "question": "pedir permiso sin goce"
+    },
+    {
+      "categoryId": 26,
+      "question": "justificar ausencia especial"
+    },
+    {
+      "categoryId": 26,
+      "question": "crear licencia por enfermedad"
+    },
+    {
+      "categoryId": 27,
+      "question": "agregar dia festivo"
+    },
+    {
+      "categoryId": 27,
+      "question": "calendario de feriados"
+    },
+    {
+      "categoryId": 27,
+      "question": "configurar dias no laborables"
+    },
+    {
+      "categoryId": 27,
+      "question": "consultar festivos de sucursal"
+    },
+    {
+      "categoryId": 27,
+      "question": "definir calendario laboral"
+    },
+    {
+      "categoryId": 28,
+      "question": "ausencia aprobada y turno asignado"
+    },
+    {
+      "categoryId": 28,
+      "question": "vacaciones coinciden con asistencia"
+    },
+    {
+      "categoryId": 28,
+      "question": "que pasa si ficho estando de permiso"
+    },
+    {
+      "categoryId": 28,
+      "question": "ausencia solapada con jornada"
+    },
+    {
+      "categoryId": 28,
+      "question": "ajustar asistencia por ausencia aprobada"
+    },
+    {
+      "categoryId": 29,
+      "question": "exportar reporte de asistencia"
+    },
+    {
+      "categoryId": 29,
+      "question": "descargar horas trabajadas en excel"
+    },
+    {
+      "categoryId": 29,
+      "question": "informe mensual de checadas"
+    },
+    {
+      "categoryId": 29,
+      "question": "reporte de retardos del equipo"
+    },
+    {
+      "categoryId": 29,
+      "question": "reporte de control horario para nomina"
+    },
+    {
+      "categoryId": 30,
+      "question": "buscar cursos de capacitacion"
+    },
+    {
+      "categoryId": 30,
+      "question": "catalogo de formacion"
+    },
+    {
+      "categoryId": 30,
+      "question": "inscribirme a curso"
+    },
+    {
+      "categoryId": 30,
+      "question": "ver lecciones disponibles"
+    },
+    {
+      "categoryId": 30,
+      "question": "acceder a cursos de academia"
+    },
+    {
+      "categoryId": 31,
+      "question": "ruta de aprendizaje por cargo"
+    },
+    {
+      "categoryId": 31,
+      "question": "formacion requerida por puesto"
+    },
+    {
+      "categoryId": 31,
+      "question": "asignar itinerario de capacitacion"
+    },
+    {
+      "categoryId": 31,
+      "question": "plan de aprendizaje para mi rol"
+    },
+    {
+      "categoryId": 31,
+      "question": "cursos obligatorios segun puesto"
+    },
+    {
+      "categoryId": 32,
+      "question": "ver mis competencias"
+    },
+    {
+      "categoryId": 32,
+      "question": "mapa de habilidades de equipo"
+    },
+    {
+      "categoryId": 32,
+      "question": "identificar brecha de habilidades"
+    },
+    {
+      "categoryId": 32,
+      "question": "consultar nivel de competencia"
+    },
+    {
+      "categoryId": 32,
+      "question": "perfil de skills"
+    },
+    {
+      "categoryId": 33,
+      "question": "presentar examen de curso"
+    },
+    {
+      "categoryId": 33,
+      "question": "subir evidencia de aprendizaje"
+    },
+    {
+      "categoryId": 33,
+      "question": "evaluar proyecto de formacion"
+    },
+    {
+      "categoryId": 33,
+      "question": "ver calificacion de actividad"
+    },
+    {
+      "categoryId": 33,
+      "question": "validar resultados de capacitacion"
+    },
+    {
+      "categoryId": 34,
+      "question": "simulador de decisiones prisma"
+    },
+    {
+      "categoryId": 34,
+      "question": "comparar escenarios con prisma"
+    },
+    {
+      "categoryId": 34,
+      "question": "arbol de decisiones prisma"
+    },
+    {
+      "categoryId": 34,
+      "question": "simular impacto de decisiones"
+    },
+    {
+      "categoryId": 34,
+      "question": "analizar alternativas con evidencia"
+    },
+    {
+      "categoryId": 35,
+      "question": "buscar candidatos en talent"
+    },
+    {
+      "categoryId": 35,
+      "question": "contratar talento externo"
+    },
+    {
+      "categoryId": 35,
+      "question": "servicio de reclutamiento garciloga talent"
+    },
+    {
+      "categoryId": 35,
+      "question": "evaluar candidatos a vacante"
+    },
+    {
+      "categoryId": 35,
+      "question": "publicar una vacante en talent"
+    },
+    {
+      "categoryId": 36,
+      "question": "crear prospecto en harkat"
+    },
+    {
+      "categoryId": 36,
+      "question": "gestionar oportunidad comercial"
+    },
+    {
+      "categoryId": 36,
+      "question": "seguimiento de leads"
+    },
+    {
+      "categoryId": 36,
+      "question": "pipeline de ventas harkat"
+    },
+    {
+      "categoryId": 36,
+      "question": "registrar contacto prospecto"
+    },
+    {
+      "categoryId": 37,
+      "question": "administrar cartera de clientes harkat"
+    },
+    {
+      "categoryId": 37,
+      "question": "convertir prospecto en cliente"
+    },
+    {
+      "categoryId": 37,
+      "question": "gestionar cuenta de cliente activo"
+    },
+    {
+      "categoryId": 37,
+      "question": "seguimiento posventa de clientes"
+    },
+    {
+      "categoryId": 37,
+      "question": "ver ficha comercial de cliente"
+    },
+    {
+      "categoryId": 38,
+      "question": "enviar campana masiva"
+    },
+    {
+      "categoryId": 38,
+      "question": "segmentar destinatarios de comunicacion"
+    },
+    {
+      "categoryId": 38,
+      "question": "centro de comunicaciones"
+    },
+    {
+      "categoryId": 38,
+      "question": "crear envio comercial por lotes"
+    },
+    {
+      "categoryId": 38,
+      "question": "programar campana a prospectos"
+    },
+    {
+      "categoryId": 39,
+      "question": "configurar remitente de correo"
+    },
+    {
+      "categoryId": 39,
+      "question": "editar plantilla de email"
+    },
+    {
+      "categoryId": 39,
+      "question": "revisar rebotes de correo"
+    },
+    {
+      "categoryId": 39,
+      "question": "entregabilidad de correos"
+    },
+    {
+      "categoryId": 39,
+      "question": "dominio de envio y autenticacion"
+    },
+    {
+      "categoryId": 40,
+      "question": "que sabe nara"
+    },
+    {
+      "categoryId": 40,
+      "question": "preguntar al asistente nara"
+    },
+    {
+      "categoryId": 40,
+      "question": "de donde saca respuestas nara"
+    },
+    {
+      "categoryId": 40,
+      "question": "limites del conocimiento de nara"
+    },
+    {
+      "categoryId": 40,
+      "question": "nara no encuentra evidencia"
+    },
+    {
+      "categoryId": 41,
+      "question": "ver tablero de indicadores"
+    },
+    {
+      "categoryId": 41,
+      "question": "consultar metricas de empresa"
+    },
+    {
+      "categoryId": 41,
+      "question": "analitica de recursos humanos"
+    },
+    {
+      "categoryId": 41,
+      "question": "dashboard de direccion"
+    },
+    {
+      "categoryId": 41,
+      "question": "indicadores ejecutivos del personal"
+    },
+    {
+      "categoryId": 42,
+      "question": "abrir bandeja de notificaciones"
+    },
+    {
+      "categoryId": 42,
+      "question": "ver solicitudes pendientes en inbox"
+    },
+    {
+      "categoryId": 42,
+      "question": "leer avisos del sistema"
+    },
+    {
+      "categoryId": 42,
+      "question": "marcar notificaciones como leidas"
+    },
+    {
+      "categoryId": 42,
+      "question": "recibir avisos de solicitudes"
+    },
+    {
+      "categoryId": 43,
+      "question": "instalar aplicacion android"
+    },
+    {
+      "categoryId": 43,
+      "question": "descargar apk garciloga"
+    },
+    {
+      "categoryId": 43,
+      "question": "usar plataforma desde celular"
+    },
+    {
+      "categoryId": 43,
+      "question": "accesibilidad de la app movil"
+    },
+    {
+      "categoryId": 43,
+      "question": "actualizar aplicacion del telefono"
+    },
+    {
+      "categoryId": 44,
+      "question": "cambiar idioma de plataforma"
+    },
+    {
+      "categoryId": 44,
+      "question": "mostrar precios en otra moneda"
+    },
+    {
+      "categoryId": 44,
+      "question": "usar garciloga en otro pais"
+    },
+    {
+      "categoryId": 44,
+      "question": "configurar idioma ingles"
+    },
+    {
+      "categoryId": 44,
+      "question": "operar internacionalmente"
+    },
+    {
+      "categoryId": 45,
+      "question": "conectar sistema externo por api"
+    },
+    {
+      "categoryId": 45,
+      "question": "importar archivo csv"
+    },
+    {
+      "categoryId": 45,
+      "question": "exportar datos a otra plataforma"
+    },
+    {
+      "categoryId": 45,
+      "question": "integracion con software externo"
+    },
+    {
+      "categoryId": 45,
+      "question": "importacion y exportacion de registros"
+    },
+    {
+      "categoryId": 46,
+      "question": "proteger datos personales"
+    },
+    {
+      "categoryId": 46,
+      "question": "seguridad y privacidad de empresa"
+    },
+    {
+      "categoryId": 46,
+      "question": "quien accede a datos privados"
+    },
+    {
+      "categoryId": 46,
+      "question": "eliminar mis datos personales"
+    },
+    {
+      "categoryId": 46,
+      "question": "aislamiento de datos entre empresas"
+    },
+    {
+      "categoryId": 47,
+      "question": "comparar planes y precios"
+    },
+    {
+      "categoryId": 47,
+      "question": "que modulos incluye professional"
+    },
+    {
+      "categoryId": 47,
+      "question": "precio mensual por licencia"
+    },
+    {
+      "categoryId": 47,
+      "question": "plan gratuito y limites"
+    },
+    {
+      "categoryId": 47,
+      "question": "elegir suscripcion segun funciones"
+    },
+    {
+      "categoryId": 48,
+      "question": "pagar factura de garciloga"
+    },
+    {
+      "categoryId": 48,
+      "question": "actualizar tarjeta de pago"
+    },
+    {
+      "categoryId": 48,
+      "question": "descargar recibo de suscripcion"
+    },
+    {
+      "categoryId": 48,
+      "question": "cancelar renovacion de plan"
+    },
+    {
+      "categoryId": 48,
+      "question": "problema con cobro mensual"
+    },
+    {
+      "categoryId": 49,
+      "question": "abrir ticket de soporte"
+    },
+    {
+      "categoryId": 49,
+      "question": "reportar error en plataforma"
+    },
+    {
+      "categoryId": 49,
+      "question": "contactar ayuda tecnica"
+    },
+    {
+      "categoryId": 49,
+      "question": "pantalla no carga que hago"
+    },
+    {
+      "categoryId": 49,
+      "question": "solicitar asistencia tecnica"
+    },
+    {
+      "categoryId": 50,
+      "question": "migrar desde otro sistema de rh"
+    },
+    {
+      "categoryId": 50,
+      "question": "implementar garciloga en mi empresa"
+    },
+    {
+      "categoryId": 50,
+      "question": "trasladar datos historicos al comenzar"
+    },
+    {
+      "categoryId": 50,
+      "question": "plan de puesta en marcha"
+    },
+    {
+      "categoryId": 50,
+      "question": "exportar datos al terminar servicio"
+    }
+  ],
+  "challenge": [
+    {
+      "categoryId": 1,
+      "question": "somos una pyme, en que nos beneficia esto"
+    },
+    {
+      "categoryId": 1,
+      "question": "en pocas palabras que resuelve su producto"
+    },
+    {
+      "categoryId": 2,
+      "question": "me registre pero no he confirmado el email"
+    },
+    {
+      "categoryId": 2,
+      "question": "quiero ser usuario por primera vez"
+    },
+    {
+      "categoryId": 3,
+      "question": "se me perdio la clave para entrar"
+    },
+    {
+      "categoryId": 3,
+      "question": "me falla el acceso a una cuenta que ya tenia"
+    },
+    {
+      "categoryId": 4,
+      "question": "quiero corregir el telefono de mi ficha personal"
+    },
+    {
+      "categoryId": 4,
+      "question": "donde pongo una imagen de mi avatar"
+    },
+    {
+      "categoryId": 5,
+      "question": "como regreso del portal de empresa a mi espacio"
+    },
+    {
+      "categoryId": 5,
+      "question": "me pierdo entre las secciones del sistema"
+    },
+    {
+      "categoryId": 6,
+      "question": "quiero tener dos empresas separadas bajo mi cuenta"
+    },
+    {
+      "categoryId": 6,
+      "question": "necesito abrir mi primera organizacion"
+    },
+    {
+      "categoryId": 7,
+      "question": "abrimos una planta nueva y quiero configurarla"
+    },
+    {
+      "categoryId": 7,
+      "question": "donde modifico el domicilio de una sede"
+    },
+    {
+      "categoryId": 8,
+      "question": "llegan veinte trabajadores nuevos el lunes como los incorporo"
+    },
+    {
+      "categoryId": 8,
+      "question": "mi colaborador no recibio la invitacion"
+    },
+    {
+      "categoryId": 9,
+      "question": "no quiero que el supervisor tenga acceso a todo"
+    },
+    {
+      "categoryId": 9,
+      "question": "como hago que alguien sea administrador"
+    },
+    {
+      "categoryId": 10,
+      "question": "busco a alguien por departamento"
+    },
+    {
+      "categoryId": 10,
+      "question": "quiero agrupar a los trabajadores por area"
+    },
+    {
+      "categoryId": 11,
+      "question": "necesito consultar la ficha laboral de una persona"
+    },
+    {
+      "categoryId": 11,
+      "question": "donde esta el registro individual de un colaborador"
+    },
+    {
+      "categoryId": 12,
+      "question": "vence el acuerdo laboral de un trabajador"
+    },
+    {
+      "categoryId": 12,
+      "question": "puedo adjuntar el contrato de trabajo"
+    },
+    {
+      "categoryId": 13,
+      "question": "donde dejo un pdf para que lo firme un colaborador"
+    },
+    {
+      "categoryId": 13,
+      "question": "como recupero un archivo de mi carpeta"
+    },
+    {
+      "categoryId": 14,
+      "question": "quiero que el empleado vea solamente pocket"
+    },
+    {
+      "categoryId": 14,
+      "question": "puedo sustituir el modo clasico por pocket"
+    },
+    {
+      "categoryId": 15,
+      "question": "se me olvido poner que llegue a trabajar"
+    },
+    {
+      "categoryId": 15,
+      "question": "donde marco que ya me fui del trabajo"
+    },
+    {
+      "categoryId": 16,
+      "question": "mi equipo cambia de horario cada semana"
+    },
+    {
+      "categoryId": 16,
+      "question": "necesito un horario que atraviese medianoche"
+    },
+    {
+      "categoryId": 17,
+      "question": "ya termine de comer donde lo marco"
+    },
+    {
+      "categoryId": 17,
+      "question": "me sali a descansar un rato como lo indico"
+    },
+    {
+      "categoryId": 18,
+      "question": "el trabajador intento checar lejos de la obra"
+    },
+    {
+      "categoryId": 18,
+      "question": "se puede comprobar el sitio exacto con qr"
+    },
+    {
+      "categoryId": 19,
+      "question": "se fue la red justo al fichar"
+    },
+    {
+      "categoryId": 19,
+      "question": "hoy trabajo desde casa como marco mi jornada"
+    },
+    {
+      "categoryId": 20,
+      "question": "me quede dos horas mas y necesito autorizacion"
+    },
+    {
+      "categoryId": 20,
+      "question": "mi jefe debe revisar el sobretiempo que pedi"
+    },
+    {
+      "categoryId": 21,
+      "question": "quiero enterarme antes de que alguien se pase de su jornada"
+    },
+    {
+      "categoryId": 21,
+      "question": "me avisa si alguien olvida marcar la salida"
+    },
+    {
+      "categoryId": 22,
+      "question": "necesito que dos gerentes revisen una peticion en orden"
+    },
+    {
+      "categoryId": 22,
+      "question": "a quien le llega una solicitud para autorizarla"
+    },
+    {
+      "categoryId": 23,
+      "question": "quiero ausentarme por vacaciones la semana entrante"
+    },
+    {
+      "categoryId": 23,
+      "question": "como retiro una peticion de vacaciones que envie"
+    },
+    {
+      "categoryId": 24,
+      "question": "deseo dar mas vacaciones a quienes llevan cinco anos"
+    },
+    {
+      "categoryId": 24,
+      "question": "como establezco las reglas de descanso anual"
+    },
+    {
+      "categoryId": 25,
+      "question": "me quedan dias del ano pasado cuando caducan"
+    },
+    {
+      "categoryId": 25,
+      "question": "cuantos dias libres he juntado hasta hoy"
+    },
+    {
+      "categoryId": 26,
+      "question": "me dieron una baja por enfermedad como la registro"
+    },
+    {
+      "categoryId": 26,
+      "question": "necesito permiso especial por una emergencia familiar"
+    },
+    {
+      "categoryId": 27,
+      "question": "la planta cierra el dia de independencia donde lo pongo"
+    },
+    {
+      "categoryId": 27,
+      "question": "quiero marcar un festivo local"
+    },
+    {
+      "categoryId": 28,
+      "question": "si estoy de vacaciones puede aparecer una falta de asistencia"
+    },
+    {
+      "categoryId": 28,
+      "question": "que ocurre con el horario si ya me aprobaron una ausencia"
+    },
+    {
+      "categoryId": 29,
+      "question": "necesito descargar las checadas de todo el mes"
+    },
+    {
+      "categoryId": 29,
+      "question": "quiero un listado de horas para enviar a nominas"
+    },
+    {
+      "categoryId": 30,
+      "question": "quiero empezar una capacitacion disponible"
+    },
+    {
+      "categoryId": 30,
+      "question": "donde puedo encontrar el material de un curso"
+    },
+    {
+      "categoryId": 31,
+      "question": "que debo estudiar para mi cargo de supervisor"
+    },
+    {
+      "categoryId": 31,
+      "question": "quiero asignar formacion especifica a una posicion"
+    },
+    {
+      "categoryId": 32,
+      "question": "quiero saber en que habilidades tiene carencias el equipo"
+    },
+    {
+      "categoryId": 32,
+      "question": "donde consulto mi nivel de dominio de competencias"
+    },
+    {
+      "categoryId": 33,
+      "question": "entregue una practica donde veo su nota"
+    },
+    {
+      "categoryId": 33,
+      "question": "como demuestro que aprendi algo en la formacion"
+    },
+    {
+      "categoryId": 34,
+      "question": "quiero usar prisma para decidir entre dos alternativas"
+    },
+    {
+      "categoryId": 34,
+      "question": "puedo ver el resultado de un escenario simulado"
+    },
+    {
+      "categoryId": 35,
+      "question": "necesito encontrar aspirantes para un puesto vacante"
+    },
+    {
+      "categoryId": 35,
+      "question": "como solicito reclutamiento en talent"
+    },
+    {
+      "categoryId": 36,
+      "question": "tengo un posible comprador nuevo donde lo registro"
+    },
+    {
+      "categoryId": 36,
+      "question": "como avanzo un lead dentro del embudo"
+    },
+    {
+      "categoryId": 37,
+      "question": "ya compro el prospecto y quiero llevar su cuenta"
+    },
+    {
+      "categoryId": 37,
+      "question": "donde consulto el historial posventa"
+    },
+    {
+      "categoryId": 38,
+      "question": "quiero mandar un aviso a un grupo de empresas"
+    },
+    {
+      "categoryId": 38,
+      "question": "puedo seleccionar destinatarios de una campana"
+    },
+    {
+      "categoryId": 39,
+      "question": "mis mensajes regresan como no entregados"
+    },
+    {
+      "categoryId": 39,
+      "question": "puedo usar una plantilla para los emails"
+    },
+    {
+      "categoryId": 40,
+      "question": "nara de donde obtienes tu informacion"
+    },
+    {
+      "categoryId": 40,
+      "question": "que haces cuando no tienes una respuesta verificada"
+    },
+    {
+      "categoryId": 41,
+      "question": "necesito ver los kpi de direccion"
+    },
+    {
+      "categoryId": 41,
+      "question": "donde observo el resumen de resultados de la empresa"
+    },
+    {
+      "categoryId": 42,
+      "question": "tengo avisos nuevos donde aparecen"
+    },
+    {
+      "categoryId": 42,
+      "question": "donde veo lo que me falta atender en la bandeja"
+    },
+    {
+      "categoryId": 43,
+      "question": "como pongo la app en mi telefono android"
+    },
+    {
+      "categoryId": 43,
+      "question": "la pantalla del celular no se adapta"
+    },
+    {
+      "categoryId": 44,
+      "question": "necesito que la interfaz aparezca en otro idioma"
+    },
+    {
+      "categoryId": 44,
+      "question": "mi empresa opera con distintas divisas"
+    },
+    {
+      "categoryId": 45,
+      "question": "puedo conectar el programa que ya tenemos mediante una api"
+    },
+    {
+      "categoryId": 45,
+      "question": "quiero cargar registros usando una hoja csv"
+    },
+    {
+      "categoryId": 46,
+      "question": "como evitan que otra compania vea mis datos"
+    },
+    {
+      "categoryId": 46,
+      "question": "quiero conocer las medidas de privacidad"
+    },
+    {
+      "categoryId": 47,
+      "question": "cuanto cuesta el paquete que trae evaluaciones"
+    },
+    {
+      "categoryId": 47,
+      "question": "cuales funciones obtengo con essential"
+    },
+    {
+      "categoryId": 48,
+      "question": "necesito el comprobante de lo que pague"
+    },
+    {
+      "categoryId": 48,
+      "question": "me cobraron una renovacion que no reconozco"
+    },
+    {
+      "categoryId": 49,
+      "question": "el sistema me muestra una pantalla de error"
+    },
+    {
+      "categoryId": 49,
+      "question": "donde puedo solicitar ayuda de un tecnico"
+    },
+    {
+      "categoryId": 50,
+      "question": "vamos a cambiar de proveedor como hacemos la transicion"
+    },
+    {
+      "categoryId": 50,
+      "question": "que pasa con nuestra informacion si dejamos el servicio"
+    }
+  ],
+  "outOfScope": [
+    "como cocinar una lasana",
+    "cual es la capital de japon",
+    "quien gano el partido de ayer",
+    "explica la teoria de la relatividad",
+    "dime el precio de bitcoin",
+    "hazme una receta de pastel",
+    "como cambiar una llanta",
+    "escribe una cancion de amor",
+    "dame el pronostico del tiempo",
+    "como funciona un telescopio"
+  ]
+}
