@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import s from "../asistencia.module.css";
-import { Checkbox, DatePicker, Select } from "../../ui";
+import { Button, Checkbox, DatePicker, Select } from "../../ui";
 
 const endpoint = "/api/v1/timecards/history/export";
 const formats = { csv: "CSV", xlsx: "Excel", pdf: "PDF" } as const;
@@ -206,9 +206,9 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         <Select label="Supervisor directo actual" name="supervisorId" isDisabled={supervisors === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(supervisors?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Incidencias" name="incidents" defaultValue="" options={[{ id: "", label: "Todas las tarjetas" }, { id: "PENDING", label: "Solo con incidencias pendientes" }]} />
         {queueEnabled && <Checkbox isSelected={queued} onChange={event=>setQueued(event)}>Generar en cola</Checkbox>}
-        <button className={s.btnGhost} name="format" value="preview">Vista previa</button>
+        <Button variant="secondary" type="submit" name="format" value="preview">Vista previa</Button>
         {(Object.keys(formats) as Format[]).map(format =>
-          <button className={s.btnGhost} name="format" key={format} value={format}>{(queueEnabled && queued ? REQUEST_LABELS : EXPORT_LABELS)[format]}</button>)}
+          <Button variant="secondary" type="submit" name="format" key={format} value={format}>{(queueEnabled && queued ? REQUEST_LABELS : EXPORT_LABELS)[format]}</Button>)}
       </fieldset>
     </form>
     {pending && <p role="status">Consultando tarjetas de asistencia…</p>}
@@ -233,9 +233,9 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
     </>}
     <section aria-labelledby="historial-exportaciones">
       <h3 id="historial-exportaciones">Historial de exportaciones</h3>
-      <button type="button" className={s.btnGhost} disabled={historyBusy || pending} onClick={refreshReports}>
+      <Button variant="secondary" disabled={historyBusy || pending} onClick={refreshReports}>
         {reports === null ? "Consultar historial" : "Actualizar historial"}
-      </button>
+      </Button>
       {historyBusy && <p role="status">Procesando solicitud…</p>}
       {historyError && <p role="alert">{historyError}</p>}
       {historyNotice && <p role="status">{historyNotice}</p>}
@@ -246,15 +246,15 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         <tbody>{reports.map(report => <tr key={report.id}>
           <td>{report.from} a {report.to}</td><td>{formats[report.format]}</td><td>{reportStates[report.state] ?? report.state}</td>
           <td>{report.state === "dead" && (retriedReports.has(report.id) ? "Reintento solicitado" : queueEnabled &&
-            <button type="button" className={s.btnGhost} disabled={historyBusy || pending} onClick={() => retryReport(report)}>
+            <Button variant="secondary" disabled={historyBusy || pending} onClick={() => retryReport(report)}>
               Reintentar exportación
-            </button>)}
+            </Button>)}
           {report.state === "succeeded" && report.partCount !== null && <form onSubmit={event => downloadReport(event,report)}>
             <fieldset className={s.row + " " + s.reportFilters} disabled={historyBusy || pending}>
-              <button className={s.btnGhost} type="submit" value="manifest" formNoValidate>Descargar manifiesto</button>
+              <Button variant="secondary" type="submit" value="manifest" formNoValidate>Descargar manifiesto</Button>
               {report.partCount > 0 && <>
                 <label>Parte (de {report.partCount}) <input name="part" type="number" min={1} max={report.partCount} defaultValue={1} required/></label>
-                <button className={s.btnGhost} type="submit" value="part">Descargar parte</button>
+                <Button variant="secondary" type="submit" value="part">Descargar parte</Button>
               </>}
             </fieldset>
           </form>}</td>

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import s from "../asistencia.module.css";
-import { Checkbox } from "../../ui";
+import { Button, Checkbox } from "../../ui";
 
 export type PolicyRow = { scope: string; department_id: string | null; employee_id: string | null; mode: string; authorized_branch_ids: string[]; updated_at?: string };
 type Opt = { id: string; name: string };
@@ -58,7 +58,7 @@ export function MultisitePolicyEditor({ organizationId, branches, departments, e
       {policies.length === 0 ? <p className={s.empty}>Sin políticas: cada persona usa la sucursal base de su ficha.</p> :
         <ul className={s.list}>{policies.map(p => <li key={`${p.scope}:${p.department_id ?? p.employee_id ?? ""}`}>
           <span><strong>{who(p)}</strong> · {MODE[p.mode]}{p.mode === "REQUIRED" ? ` · centros: ${sites(p.authorized_branch_ids)}` : ""}</span>
-          <button className={s.btnGhost} type="button" onClick={() => load(p)}>Editar</button>
+          <Button variant="secondary" onClick={() => load(p)}>Editar</Button>
         </li>)}</ul>}
     </section>
 
@@ -77,8 +77,8 @@ export function MultisitePolicyEditor({ organizationId, branches, departments, e
             {b.name}{b.presenceEnabled ? "" : " · sin Presence Shield activo"}</Checkbox>)}
         </fieldset>}
         <div className={s.row}>
-          <button className={s.btn} type="button" disabled={busy} onClick={() => void send("set")}>Guardar política</button>
-          <button className={s.btnGhost} type="button" disabled={busy} onClick={() => void send("clear")}>Quitar política de este nivel</button>
+          <Button disabled={busy} onClick={() => void send("set")}>Guardar política</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => void send("clear")}>Quitar política de este nivel</Button>
         </div>
       </div>
     </section>

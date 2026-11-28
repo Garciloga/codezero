@@ -7,7 +7,7 @@ import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Shell,Card,Empty,Hidden,Pill,base,s,fmtDate} from '../../ui';
 import {Comments,Audit,UploadForm,fileHref} from '../../blocks';
 import {handoffTransition,addHandoffItem,toggleHandoffItem,removeHandoffItem} from '../../actions';
-import { DatePicker, TextArea, TextField } from "../../../../../ui";
+import { Button, DatePicker, TextArea, TextField } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const KIND:Record<string,string>={history:'Historial relevante',commitment:'Compromisos pendientes',checklist:'Checklist de transferencia',file:'Archivos autorizados'};
@@ -40,15 +40,15 @@ export default async function HandoffDetail({params,searchParams}:Props){
      {list.length?<ul className={s.list}>{list.map(i=><li key={i.id} className={s.row}>
       <div>{kind==='file'&&i.storage_path?<a href={fileHref(org,i.storage_path,i.file_name??'archivo')}>📎 {i.label}</a>:<strong>{i.label}</strong>}{i.detail&&<div className={s.muted}>{i.detail}</div>}{i.due_at&&<div className={s.muted}>{fmtDate(i.due_at,c.ctx.locale)}</div>}</div>
       <div className={s.inline}>
-       {(kind==='checklist'||kind==='commitment')&&<form action={toggleHandoffItem}><Hidden org={org} back={back} extra={{id:i.id,done:i.done?'0':'1'}}/><button className={`${s.btn} ${i.done?'':s.ghost}`} disabled={!canTick} aria-pressed={i.done}>{i.done?'✓ '+nameOf(members,i.done_by):'Marcar'}</button></form>}
-       {editable&&<form action={removeHandoffItem}><Hidden org={org} back={back} extra={{id:i.id}}/><button className={`${s.btn} ${s.danger}`} aria-label={'Eliminar '+i.label}>✕</button></form>}
+       {(kind==='checklist'||kind==='commitment')&&<form action={toggleHandoffItem}><Hidden org={org} back={back} extra={{id:i.id,done:i.done?'0':'1'}}/><Button variant={(i.done)?'primary':'secondary'} type="submit" disabled={!canTick} aria-pressed={i.done}>{i.done?'✓ '+nameOf(members,i.done_by):'Marcar'}</Button></form>}
+       {editable&&<form action={removeHandoffItem}><Hidden org={org} back={back} extra={{id:i.id}}/><Button variant="danger" type="submit" aria-label={'Eliminar '+i.label}>✕</Button></form>}
       </div></li>)}</ul>:<Empty t={t}/>}
      {editable&&kind!=='file'&&<form className={s.form} action={addHandoffItem} style={{marginTop:10}}>
       <Hidden org={org} back={back} extra={{handoff_id:id,kind}}/>
       <TextField label="Elemento" name="label" maxLength={300} isRequired />
       <TextField label="Detalle" name="detail" maxLength={2000} />
       {kind==='commitment'&&<DatePicker label={t('common.due')} name="due_at" />}
-      <div><button className={`${s.btn} ${s.ghost}`}>Agregar</button></div>
+      <div><Button variant="secondary" type="submit">Agregar</Button></div>
      </form>}
      {editable&&kind==='file'&&<UploadForm org={org} back={back} target="handoff_item" resourceType="handoff" resourceId={id} t={t} labelField="Descripción del archivo"/>}
     </Card>;})}
@@ -59,7 +59,7 @@ export default async function HandoffDetail({params,searchParams}:Props){
      {actions.length?<div style={{display:'grid',gap:10}}>{actions.map(a=><form key={a} className={s.form} action={handoffTransition}>
       <Hidden org={org} back={back} extra={{id,status:a}}/>
       {(a==='rejected'||a==='incomplete')&&<TextArea label={t('common.reason')} name="response_note" maxLength={2000} minLength={3} isRequired />}
-      <button className={`${s.btn} ${a==='cancelled'||a==='rejected'?s.danger:''}`}>{t('action.'+a)}</button>
+      <Button variant={(a==='cancelled'||a==='rejected')?'danger':'primary'} type="submit">{t('action.'+a)}</Button>
      </form>)}</div>:<p className={s.muted}>Sin acciones disponibles para tu rol en este estado.</p>}
     </Card>
     <Comments c={c} type="handoff" id={id} members={members} back={back} t={t}/>

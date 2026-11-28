@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_TRANSFER_BATCH, TRANSFER_MESSAGES, validTransferRequest } from "../../../lib/workforce/transfers.mjs";
 import s from "../asistencia.module.css";
-import { Checkbox, Select } from "../../ui";
+import { Button, Checkbox, Select } from "../../ui";
 
 export type TransferEmployee = { id: string; display_name: string; employee_number: string; branch_id: string | null; department_id: string | null };
 export type TransferRow = { id: string; employeeId: string; status: string; fromBranchId: string | null; fromDepartmentId: string | null; comment: string | null; selfApproved: boolean; revertSkipped: boolean };
@@ -71,7 +71,7 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
         <label>Fecha de inicio <input type="date" value={form.effectiveOn} onChange={e => setForm({ ...form, effectiveOn: e.target.value })} /></label>
         {form.kind === "TEMPORARY" && <label>Último día de la temporal <input type="date" value={form.endsOn} min={form.effectiveOn} onChange={e => setForm({ ...form, endsOn: e.target.value })} /></label>}
         <label>Motivo <input value={form.reason} maxLength={500} onChange={e => setForm({ ...form, reason: e.target.value })} placeholder="Ej. apertura de sucursal, cobertura temporal" /></label>
-        <button className={s.btn} type="button" disabled={busy || selected.size === 0} onClick={() => void submit()}>Solicitar transferencia</button>
+        <Button disabled={busy || selected.size === 0} onClick={() => void submit()}>Solicitar transferencia</Button>
       </div>
     </section>
 
@@ -85,9 +85,9 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
           <ul>{b.rows.map(r => <li key={r.id}>{names[r.employeeId] ?? "Persona"} · desde {place(r.fromBranchId, r.fromDepartmentId)} · <strong>{STATUS[r.status] ?? r.status}</strong>{r.selfApproved ? " · aprobada por la única persona administradora" : ""}{r.revertSkipped ? " · no se regresó al origen porque su asignación cambió durante la temporal" : ""}{r.comment ? ` · ${r.comment}` : ""}</li>)}</ul>
           {canDecide && cancellable && <div className={s.row}>
             <input aria-label="Comentario de la decisión" placeholder={pending ? "Comentario (obligatorio para rechazar)" : "Comentario"} maxLength={500} value={comments[b.batchId] ?? ""} onChange={e => setComments({ ...comments, [b.batchId]: e.target.value })} />
-            {pending && <button className={s.btn} type="button" disabled={busy} onClick={() => void decide(b, "APPROVE")}>Aprobar</button>}
-            {pending && <button className={s.btnGhost} type="button" disabled={busy} onClick={() => void decide(b, "REJECT")}>Rechazar</button>}
-            <button className={s.btnGhost} type="button" disabled={busy} onClick={() => void decide(b, "CANCEL")}>Cancelar</button>
+            {pending && <Button disabled={busy} onClick={() => void decide(b, "APPROVE")}>Aprobar</Button>}
+            {pending && <Button variant="secondary" disabled={busy} onClick={() => void decide(b, "REJECT")}>Rechazar</Button>}
+            <Button variant="secondary" disabled={busy} onClick={() => void decide(b, "CANCEL")}>Cancelar</Button>
           </div>}
           {!canDecide && pending && <p className={s.muted}>Un responsable o administrador de la empresa debe aprobarla.</p>}
         </li>;

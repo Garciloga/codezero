@@ -36,7 +36,7 @@ export default async function OpsHome({params,searchParams}:Props){
    <Card title={t('common.notifications')} id="notes">
     {notes.data?.length?<ul className={s.list}>{notes.data.map(n=><li key={n.id} className={s.row}>
      <div><Link href={`${back}/${LINK[n.resource_type]??''}${n.resource_type==='onboarding_task'?'':'/'+n.resource_id}`}>{n.title}</Link><div className={s.muted}>{fmtDate(n.created_at,c.ctx.locale)}</div></div>
-     <form action={markNotificationRead}><Hidden org={org} back={back} extra={{id:n.id}}/><button className={`${s.btn} ${s.ghost}`}>{t('common.markRead')}</button></form>
+     <form action={markNotificationRead}><Hidden org={org} back={back} extra={{id:n.id}}/><Button variant="secondary" type="submit">{t('common.markRead')}</Button></form>
     </li>)}</ul>:<Empty t={t}/>}
    </Card>
    <Card title="Módulos" id="mods">

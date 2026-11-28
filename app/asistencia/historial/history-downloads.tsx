@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import s from "../asistencia.module.css";
+import { Button } from "../../ui";
 
 type Format = "xlsx" | "pdf";
 
@@ -55,12 +56,12 @@ export function HistoryDownloads({ href, stem }: { href: string; stem: string })
   }
 
   return <>
-    <button className={s.btnGhost} type="button" disabled={pending !== null} onClick={() => void download("xlsx")}>
+    <Button variant="secondary" disabled={pending !== null} onClick={() => void download("xlsx")}>
       {pending === "xlsx" ? "Generando Excel…" : "Exportar Excel"}
-    </button>
-    <button className={s.btnGhost} type="button" disabled={pending !== null} onClick={() => void download("pdf")}>
+    </Button>
+    <Button variant="secondary" disabled={pending !== null} onClick={() => void download("pdf")}>
       {pending === "pdf" ? "Generando PDF…" : "Exportar PDF"}
-    </button>
+    </Button>
     {message && <span className={s.muted} role={failed ? "alert" : "status"}>{message}</span>}
   </>;
 }

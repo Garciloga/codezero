@@ -44,7 +44,7 @@ export default async function CoveragePage({params,searchParams}:Props){
        <td>{risks.length?<ul style={{margin:0,paddingLeft:16}}>{risks.map(k=><li key={k}>{RISK[k]}</li>)}</ul>:'—'}</td><td><Pill value={level} t={(k)=>({'status.high':'Alto','status.medium':'Medio','status.low':'Bajo','status.none':'Cubierto'} as Record<string,string>)[k]??k}/></td>
        {c.lead&&<td><div className={s.inline}><Link href={`${back}?edit=${r.id}#edit`}>Editar</Link>
         {r.holder_id&&r.backup_ids[0]&&<Link href={`${base(org)}/handoff?from=${r.holder_id}&to=${r.backup_ids[0]}#new`}>Transferir conocimiento</Link>}
-        <form action={deleteCriticalRole}><Hidden org={org} back={back} extra={{id:r.id}}/><button className={`${s.btn} ${s.danger}`} aria-label={'Eliminar '+r.name}>✕</button></form></div></td>}</tr>)}
+        <form action={deleteCriticalRole}><Hidden org={org} back={back} extra={{id:r.id}}/><Button variant="danger" type="submit" aria-label={'Eliminar '+r.name}>✕</Button></form></div></td>}</tr>)}
      </tbody></table></div>:<Empty t={t}/>}
      {c.lead&&<form action={evaluateCoverage} style={{marginTop:12}}><Hidden org={org} back={back}/><Button type="submit">Registrar alertas de continuidad</Button></form>}
      <p style={{marginTop:12}}><a href={`/api/business/operations/${org}/reports?module=coverage`}>{t('common.report')}</a></p>
@@ -52,7 +52,7 @@ export default async function CoveragePage({params,searchParams}:Props){
     <Card title="Ausencias registradas" id="abs">
      <p className={s.muted}>Este módulo de continuidad registra únicamente fechas y tipo operativo. No captura ni muestra diagnósticos, incapacidades o notas médicas; las solicitudes de salud deben gestionarse por un canal privado de RR. HH.</p>
      {absences.length?<ul className={s.list}>{absences.map(a=><li key={a.id} className={s.row}><div><strong>{nameOf(members,a.user_id)}</strong><div className={s.muted}>{fmtDate(a.starts_on,c.ctx.locale)} – {fmtDate(a.ends_on,c.ctx.locale)} · {a.kind}</div></div>
-      {(c.lead||a.created_by===c.ctx.actorId)&&<form action={deleteAbsence}><Hidden org={org} back={back} extra={{id:a.id}}/><button className={`${s.btn} ${s.ghost}`}>Eliminar</button></form>}</li>)}</ul>:<Empty t={t}/>}
+      {(c.lead||a.created_by===c.ctx.actorId)&&<form action={deleteAbsence}><Hidden org={org} back={back} extra={{id:a.id}}/><Button variant="secondary" type="submit">Eliminar</Button></form>}</li>)}</ul>:<Empty t={t}/>}
      <form className={s.form} action={recordAbsence} style={{marginTop:12}}><Hidden org={org} back={back}/>
       {c.lead?<MemberSelect name="user_id" members={members} label="Persona" value={c.ctx.actorId} optional={false} t={t}/>:<input type="hidden" name="user_id" value={c.ctx.actorId}/>}
       <div className={s.inline}><DatePicker label="Desde" name="starts_on" mark="required" /><DatePicker label="Hasta" name="ends_on" mark="required" /></div>
