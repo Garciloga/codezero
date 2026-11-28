@@ -5,6 +5,8 @@ import {ArrowRight,BookOpenCheck,CheckCircle2,ClipboardList,Compass,GitBranch,Gr
 import {requireOrganization} from '../../../../lib/organization-server';
 import LocalizedContent from '../../../components/localization/server';
 import styles from './my-trajectory.module.css';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mi trayectoria profesional 360 · Garciloga',robots:{index:false,follow:false}};

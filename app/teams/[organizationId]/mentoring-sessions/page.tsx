@@ -8,6 +8,8 @@ import {activeMentoringPair,type MentoringPair,type MentoringSession} from '../.
 import {localeContext} from '../../../../lib/localization/server';
 import styles from '../../../suite-desarrollo/suite.module.css';
 import { Button, DatePicker, Select, TextArea } from "../../../ui";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 export const metadata={title:'Sesiones de MentorMatch | Garciloga',robots:{index:false,follow:false}};
 const messages={

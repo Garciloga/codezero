@@ -21,7 +21,9 @@ import {loadEnterprisePersonDossier} from '../../../../../lib/enterprise-person-
 import EnterprisePerformanceDossier from '../../../../components/enterprise/enterprise-performance-dossier';
 import {loadEnterprisePerformanceDossier} from '../../../../../lib/enterprise-performance-dossier-server';
 import {draftCoursesActive} from '../../../../../lib/draft-course-assignment-policy';
-import { Button } from "../../../../ui";
+import { Button, Select } from "../../../../ui";
+import "../../../../design-system/tokens.css";
+import "../../../../design-system/app-components.css";
 export default async function PersonPage({
   params,
 }: {
@@ -172,7 +174,7 @@ export default async function PersonPage({
           <div className={styles.sectionHeading}><span className={styles.eyebrow}>PLAN DE APRENDIZAJE</span><h2>Perfil y ruta del puesto</h2></div>
           <div className={styles.formCard}><h3>Perfil del puesto para aprendizaje</h3>
             <form action="/api/role-training" method="post"><input type="hidden" name="action" value="position"/><input type="hidden" name="organization_id" value={organizationId}/><input type="hidden" name="user_id" value={userId}/>
-              <label>Puesto<select name="position" defaultValue={training.profile?.position_key??''} required><option value="" disabled>Elige un puesto</option>{Object.entries(ROLE_WORKFLOWS).map(([key,r])=><option key={key} value={key}>{r.title}</option>)}{training.profiles.some(p=>p.position_key==='product_specialist')&&<option value="product_specialist">Product Specialist</option>}</select></label>
+              <Select label="Puesto" name="position" mark="required" placeholder="Elige un puesto" defaultValue={training.profile?.position_key??undefined} options={[...Object.entries(ROLE_WORKFLOWS).map(([key,r])=>({id:key,label:String(r.title)})),...(training.profiles.some(p=>p.position_key==='product_specialist')?[{id:'product_specialist',label:'Product Specialist'}]:[])]}/>
               <Button type="submit">Guardar perfil de aprendizaje</Button>
             </form>
           </div>

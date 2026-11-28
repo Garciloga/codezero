@@ -22,7 +22,7 @@ export function Act({org,action,module,item,label,extra,secondary,children}:{org
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value={action}/>
   {module&&<input type="hidden" name="module" value={module}/>}{item&&<input type="hidden" name="item_id" value={item}/>}
   {Object.entries(extra??{}).map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}
-  {children}<button className={secondary?'btn secondary':'btn'} type="submit">{label}</button></form>;
+  {children}<Button variant={secondary?'secondary':'primary'} type="submit">{label}</Button></form>;
 }
 
 const local=(iso:string|null)=>iso?new Date(iso).toISOString().slice(0,16):'';

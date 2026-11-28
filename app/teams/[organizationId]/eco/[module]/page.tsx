@@ -4,9 +4,12 @@ import LocalizedContent from '../../../../components/localization/server';
 import {aiRecommendation,categoryTree,inCategory,languageLevel,ecosystemEnabled,KIND_LABELS,STATE_LABELS,buildTree,launchReadiness,moduleInfo,offlineStatus,pulseQueue,searchItems,studyStreak,type ItemState,type ModuleKey,type TreeNode} from '../../../../../lib/eco/ecosystem';
 import {ecoContext,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress,type EcoItem} from '../../../../../lib/eco/server';
 import {Act,Flash,ItemForm} from '../ui';
+import { Button, Select, TextField } from "../../../../ui";
 import OfflinePanel from '../offline-panel';
 import {workshopsEnabled} from '../../../../../lib/workshops';
 import {createServerSupabase} from '../../../../../lib/supabase-server';
+import "../../../../design-system/tokens.css";
+import "../../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;new?:string;q?:string;tag?:string;plan?:string;cat?:string};
 
@@ -23,8 +26,8 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
  const {organizationId:org,module:key}=await params;const info=moduleInfo(key);if(!ecosystemEnabled()||!info)notFound();
  const c=await ecoContext(org);if(!c)redirect('/dashboard');
  const mod=c.modules.find(m=>m.key===key)!;const q=await searchParams;
- if(!mod.enabled)return <LocalizedContent><main className="wrap eco"><header className="gx-heading"><h1>{info.name.es}</h1></header><p role="alert">Este módulo no está activo para tu organización{mod.planOk?'':' o tu plan no lo incluye'}.</p><p><Link className="btn secondary" href={`/teams/${org}/eco`}>Volver</Link></p></main></LocalizedContent>;
- if(c.partner&&['guilds','launchpad','live'].includes(key))return <LocalizedContent><main className="wrap eco"><header className="gx-heading"><h1>{info.name.es}</h1></header><p role="alert">Acceso denegado: este espacio es interno de la organización.</p></main></LocalizedContent>;
+ if(!mod.enabled)return <LocalizedContent><main className="wrap gx-page gds-app eco"><header className="gx-heading"><h1>{info.name.es}</h1></header><p role="alert">Este módulo no está activo para tu organización{mod.planOk?'':' o tu plan no lo incluye'}.</p><p><Link className="btn secondary" href={`/teams/${org}/eco`}>Volver</Link></p></main></LocalizedContent>;
+ if(c.partner&&['guilds','launchpad','live'].includes(key))return <LocalizedContent><main className="wrap gx-page gds-app eco"><header className="gx-heading"><h1>{info.name.es}</h1></header><p role="alert">Acceso denegado: este espacio es interno de la organización.</p></main></LocalizedContent>;
  const module=key as ModuleKey;
  const sourceModule:ModuleKey=module==='offline'?'studio':module;
  let items:EcoItem[]=[];let loadError=false;
@@ -52,7 +55,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
     <form method="post" action="/api/teams/eco" className="eco-inline"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="pulse_prefs"/>
      <label>Meta diaria<input type="number" name="daily_goal" min={1} max={20} defaultValue={goal}/></label>
      <label>Hora del recordatorio (0–23, vacío = sin recordatorio)<input type="number" name="reminder_hour" min={0} max={23} defaultValue={prefs.data?.reminder_hour??''}/></label>
-     <button className="btn secondary" type="submit">Guardar</button></form>
+     <Button variant="secondary" type="submit">Guardar</Button></form>
     </details>
    <p className="muted">Pulse complementa la microformación académica y Pocket Coach existentes: aquí solo viven las microlecciones propias de tu empresa.</p></section>;
  }
@@ -73,7 +76,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
       return <li key={x.id} data-status={x.status}><span className="pill">{x.phase} d</span> <strong>{x.title}</strong> · {x.owner==='manager'?'responsable: manager':'responsable: persona'} · vence {x.due_on}{x.depends_on!==null?` · depende de la tarea ${x.depends_on+1}`:''}
        {x.status==='blocked'&&<p role="note">Bloqueada: {x.blocked_reason}</p>}
        {mayAct&&selected.state==='active'&&<div className="eco-row">{x.status!=='done'&&<Act org={org} action="launch_task" item={selected.id} extra={{task_id:x.id,op:'done'}} label="Completar"/>}
-        {x.status==='pending'&&<Act org={org} action="launch_task" item={selected.id} extra={{task_id:x.id,op:'block'}} label="Reportar bloqueo" secondary><label className="sr-only" htmlFor={'r'+x.id}>Motivo</label><input id={'r'+x.id} name="reason" placeholder="Motivo del bloqueo" minLength={3} maxLength={500} required/></Act>}
+        {x.status==='pending'&&<Act org={org} action="launch_task" item={selected.id} extra={{task_id:x.id,op:'block'}} label="Reportar bloqueo" secondary><TextField label="Motivo" labelHidden name="reason" placeholder="Motivo del bloqueo" minLength={3} maxLength={500} isRequired/></Act>}
         {x.status!=='pending'&&<Act org={org} action="launch_task" item={selected.id} extra={{task_id:x.id,op:'reopen'}} label="Reabrir" secondary/>}</div>}
       </li>;})}</ol></>;})()}
   </section>;
@@ -128,14 +131,14 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
  }
 
  const isTree=module==='studio'||module==='partner';
- return <LocalizedContent><main className="wrap eco" data-module={module}><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name} · Módulo {info.number}</p><h1>{info.name.es}</h1></header><p>{info.tagline}</p>
+ return <LocalizedContent><main className="wrap gx-page gds-app eco" data-module={module}><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name} · Módulo {info.number}</p><h1>{info.name.es}</h1></header><p>{info.tagline}</p>
   <Flash q={q}/>{loadError&&<p role="alert">No pudimos cargar el contenido. Intenta de nuevo.</p>}
   {panel}
   {module!=='offline'&&<>
-   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-q">Buscar</label><input id="eco-q" name="q" type="search" placeholder="Buscar por título, resumen o etiqueta" defaultValue={q.q}/>
-    {tags.length>0&&<><label className="sr-only" htmlFor="eco-tag">Etiqueta</label><select id="eco-tag" name="tag" defaultValue={q.tag??''}><option value="">Todas las etiquetas</option>{tags.map(t=><option key={t} value={t}>{t}</option>)}</select></>}
-    {cats.length>0&&<><label className="sr-only" htmlFor="eco-cat">Categoría</label><select id="eco-cat" name="cat" defaultValue={q.cat??''}><option value="">Todas las categorías</option>{cats.map(x=><option key={x.path} value={x.path}>{'— '.repeat(x.depth)+x.label+' ('+x.count+')'}</option>)}</select></>}
-    <button className="btn secondary" type="submit">Buscar</button></form>
+   <form className="eco-search" role="search" method="get"><TextField label="Buscar" labelHidden name="q" type="search" placeholder="Buscar por título, resumen o etiqueta" defaultValue={q.q}/>
+    {tags.length>0&&<Select label="Etiqueta" labelHidden name="tag" defaultValue={q.tag??''} options={[{id:'',label:'Todas las etiquetas'},...tags.map(t=>({id:t,label:t}))]}/>}
+    {cats.length>0&&<Select label="Categoría" labelHidden name="cat" defaultValue={q.cat??''} options={[{id:'',label:'Todas las categorías'},...cats.map(x=>({id:x.path,label:'— '.repeat(x.depth)+x.label+' ('+x.count+')'}))]}/>}
+    <Button variant="secondary" type="submit">Buscar</Button></form>
    {c.editor&&<div className="eco-row">{info.kinds.map(k=><Link prefetch={false} key={k} className="btn secondary" href={`?new=${k}`}>Nuevo: {KIND_LABELS[k]}</Link>)}
     {(module==='ai_readiness'||module==='language')&&<Act org={org} action="install_starter" module={module} label="Instalar contenido inicial revisable" secondary/>}</div>}
    {c.editor&&newKind&&<ItemForm org={org} module={module} kind={newKind} kinds={info.kinds} parents={parents} teams={teams} credentials={module==='studio'?await orgCredentials(c):[]}/>}

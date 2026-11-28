@@ -19,3 +19,6 @@
 @media(max-width:700px){.page :is(.panel,.module){border-radius:12px}.page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.page :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.page :is(.panel,.module){border:1px solid CanvasText;box-shadow:none}}
+
+/* Outcome counters of a dispatched training campaign. */
+.outcomes { display: grid; gap: 3px; margin-top: 10px; }

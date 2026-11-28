@@ -7,6 +7,8 @@ import {createServerSupabase} from '../../../../../../lib/supabase-server';
 import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Act,Body,Flash} from '../../ui';
 import { Button, TextArea, TextField } from "../../../../../ui";
+import "../../../../../design-system/tokens.css";
+import "../../../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 
 /**
@@ -33,7 +35,7 @@ export default async function NetworkGuild({params,searchParams}:{params:Promise
  const extra={view_org:org};
  const list=posts.data??[];
  const matches=searchThreads(list,q.q??'');
- return <LocalizedContent><main className="wrap eco eco-item" data-module="guilds">
+ return <LocalizedContent><main className="wrap gx-page gds-app eco eco-item" data-module="guilds">
   <nav aria-label="Ruta"><Link prefetch={false} href={`/teams/${org}/eco`}>Academia 360°</Link> › <Link prefetch={false} href={`/teams/${org}/eco/guilds`}>Guilds</Link></nav>
   <header className="gx-heading"><p className="gx-eyebrow">Comunidad de la red</p><h1>{guild.title}</h1></header>{guild.summary&&<p className="eco-lead">{guild.summary}</p>}
   <Flash q={q}/>{posts.error&&<p role="alert">No pudimos cargar las publicaciones.</p>}
@@ -41,13 +43,13 @@ export default async function NetworkGuild({params,searchParams}:{params:Promise
   {(guild.content as {body?:string}).body&&<section className="card"><Body text={(guild.content as {body:string}).body}/></section>}
   <section className="card eco-guild" aria-label="Conversación">
    <div className="eco-row">{joined.data?<Act org={guild.organization_id} action="guild_leave" module="guilds" item={guild.id} extra={extra} label="Salir" secondary/>:<Act org={guild.organization_id} action="guild_join" module="guilds" item={guild.id} extra={extra} label="Unirme"/>}</div>
-   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-pq">Buscar en la conversación</label><input id="eco-pq" name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><Button variant="secondary" type="submit">Buscar</Button></form>
+   <form className="eco-search" role="search" method="get"><TextField label="Buscar en la conversación" labelHidden name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><Button variant="secondary" type="submit">Buscar</Button></form>
    {q.q&&!matches.size&&<p className="eco-empty">Sin resultados en esta comunidad.</p>}
    {list.filter(p=>!p.parent_id&&matches.has(p.id)).map(p=><article key={p.id} className="eco-post"><h2>{p.title??'Publicación'}</h2><p className="muted">{who(p)} · {new Date(p.created_at).toLocaleDateString('es-MX')}</p><Body text={p.body}/>
     {p.resource_url&&<p><a href={p.resource_url} target="_blank" rel="noopener noreferrer nofollow">Recurso</a></p>}
     <ul className="eco-replies">{list.filter(r=>r.parent_id===p.id).map(r=><li key={r.id}><strong>{who(r)}:</strong> {r.body}</li>)}</ul>
     <div className="eco-row">
-     <Act org={guild.organization_id} action="post" module="guilds" item={guild.id} extra={{...extra,parent_id:p.id}} label="Responder" secondary><label className="sr-only" htmlFor={'re'+p.id}>Respuesta</label><input id={'re'+p.id} name="body" required minLength={2} maxLength={8000} placeholder="Escribe una respuesta"/></Act>
+     <Act org={guild.organization_id} action="post" module="guilds" item={guild.id} extra={{...extra,parent_id:p.id}} label="Responder" secondary><TextField label="Respuesta" labelHidden name="body" isRequired minLength={2} maxLength={8000} placeholder="Escribe una respuesta"/></Act>
      <Act org={guild.organization_id} action="report" module="guilds" item={guild.id} extra={{...extra,post_id:p.id,reason:'Reportado desde la red'}} label="Reportar" secondary/></div>
    </article>)}
    {!list.some(p=>!p.parent_id)&&<p className="eco-empty">Todavía no hay publicaciones.</p>}

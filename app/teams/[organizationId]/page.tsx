@@ -11,6 +11,8 @@ import PresenceReport from '../../components/presence-report';
 import Link from 'next/link';
 import {prismaV2TeamEnabled} from '../../../lib/prisma-engine-v2/team-server';
 import styles from '../../components/orbit-surface.module.css';
+import "../../design-system/tokens.css";
+import "../../design-system/app-components.css";
 
 /** Stable historical URL now hosts the module; child tools keep their routes. */
 export default async function TeamHome({params,searchParams}:{
@@ -35,7 +37,7 @@ export default async function TeamHome({params,searchParams}:{
   result={typeof query.result==='string'?query.result:undefined} controls={controls}
   heroActions={management?<><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>{internal?'Acceso interno completo':'Ampliar plan y módulos'}</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link>{prismaV2TeamEnabled()&&<Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/simulador-prisma`}>Simulaciones compartidas · Prisma</Link>}</>:undefined}
   peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/>
-  {internal&&<div className="wrap" style={{paddingBottom:14}}>
+  {internal&&<div className={"wrap "+styles.hubNotice}>
   <div className="card"><h2>Garciloga · Organización interna Enterprise</h2>
    <p>Acceso sin cargo de Stripe y sin límites comerciales de personal. Las capacidades de cada integrante respetan sus roles y permisos.</p>
    <Link className="btn" href={`/teams/${organizationId}/ampliar`}>Abrir mi suite Enterprise interna</Link>
@@ -43,9 +45,9 @@ export default async function TeamHome({params,searchParams}:{
   </div>
  </div>}
   
-  {priorFree&&<div className="wrap" style={{paddingBottom:18}}>
+  {priorFree&&<div className={"wrap "+styles.hubHistory}>
    <Link className="btn secondary" href={`/organizations/free/${organizationId}/work`}>Consultar historial Clock In y Time Off del periodo gratuito</Link>
   </div>}
-  {['owner','admin'].includes(d.own.role)&&<div className="wrap" style={{paddingBottom:24}}><nav aria-label="Periodo de conexión" style={{display:"flex",gap:10,flexWrap:"wrap"}}>{[7,30,90].map(days=><Link className="btn secondary" prefetch={false} key={days} href={"/teams/"+organizationId+"?presencia="+days} aria-current={days===presenceDays?"page":undefined}>{days} días</Link>)}</nav><PresenceReport actorId={d.user.id} organizationId={organizationId} days={presenceDays}/></div>}
+  {['owner','admin'].includes(d.own.role)&&<div className={"wrap "+styles.hubPeriod}><nav aria-label="Periodo de conexión" className={styles.periodNav}>{[7,30,90].map(days=><Link className="btn secondary" prefetch={false} key={days} href={"/teams/"+organizationId+"?presencia="+days} aria-current={days===presenceDays?"page":undefined}>{days} días</Link>)}</nav><PresenceReport actorId={d.user.id} organizationId={organizationId} days={presenceDays}/></div>}
   </LocalizedContent>;
 }
