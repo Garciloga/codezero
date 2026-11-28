@@ -67,6 +67,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   const supervisorId = filters.get("supervisorId");
   const teamId = filters.get("teamId");
   const incidents = filters.get("incidents");
+  const departmentScope = filters.get("departmentScope") || null;
   if (!a.isAdmin) return json({error:"FORBIDDEN"},403);
   if (status && !Object.hasOwn(CARD_STATUS,status)) return json({error:"INVALID_STATUS"},400);
   if (branch && !isUuid(branch)) return json({error:"INVALID_BRANCH"},400);
@@ -76,6 +77,8 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (rotationPlanId && !isUuid(rotationPlanId)) return json({error:"INVALID_ROTATION_PLAN"},400);
   if ([supervisorId,teamId].some(value => value && !isUuid(value))) return json({error:"INVALID_REPORT_FILTER"},400);
   if (incidents && incidents !== "PENDING") return json({error:"INVALID_REPORT_FILTER"},400);
+  if (departmentScope && departmentScope !== "historical") return json({error:"INVALID_REPORT_FILTER"},400);
+  const historicalDepartment = departmentScope === "historical" && department ? department : null;
   const limit = REPORT_LIMITS[format];
   const shiftJoin = branch || rotationPlanId ? "!inner" : "";
   const columns = `id,work_session_id,employee_id,work_date_local,effective_start_utc,effective_end_utc,worked_minutes,regular_minutes,overtime_minutes,status,
@@ -84,12 +87,19 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
       session:tt_work_sessions!tt_calculated_timecards_organization_id_work_session_id_fkey${shiftJoin}(
         shift:tt_shifts_scheduled!tt_work_sessions_organization_id_scheduled_shift_id_fkey${shiftJoin}(
           branch:tt_branches!tt_shifts_scheduled_organization_id_branch_id_fkey(name)))` as const;
-  const assignmentScope = supervisorId || teamId || incidents
+  // Bloque 10: departamento que tenía la persona en la fecha de cada tarjeta (transferencias incluidas).
+  const departmentScopeQuery = historicalDepartment
+    ? a.admin.rpc("tt_report_department_scope",{
+      p_organization:a.org,p_from:range.from,p_to:range.to,p_department:historicalDepartment,
+      p_supervisor:supervisorId || null,p_team:teamId || null,p_verified_branch:verifiedBranch || null,
+      p_pending_incidents:incidents === "PENDING",
+    },{count:"exact"}).select(columns) : null;
+  const assignmentScope = departmentScopeQuery ?? (supervisorId || teamId || incidents
     ? a.admin.rpc("tt_report_assignment_scope",{
       p_organization:a.org,p_from:range.from,p_to:range.to,p_supervisor:supervisorId || null,
       p_team:teamId || null,p_verified_branch:verifiedBranch || null,
       ...(incidents ? {p_pending_incidents:true} : {}),
-    },{count:"exact"}).select(columns) : null;
+    },{count:"exact"}).select(columns) : null);
   let query = assignmentScope ?? (verifiedBranch
     ? a.admin.rpc("tt_report_verified_branch", {
       p_organization:a.org,p_branch:verifiedBranch,p_from:range.from,p_to:range.to,
@@ -97,7 +107,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
     : a.admin.from("tt_calculated_timecards").select(columns,{count:"exact"})
       .eq("organization_id",a.org).gte("work_date_local",range.from).lte("work_date_local",range.to));
   if (status) query=query.eq("status",status);
-  if (department) query=query.eq("tt_employees.department_id",department);
+  if (department && !historicalDepartment) query=query.eq("tt_employees.department_id",department);
   if (branch) query=query.eq("session.shift.branch_id",branch);
   if (employeeNumber) query=query.eq("tt_employees.employee_number",employeeNumber);
   if (rotationPlanId) query=query.eq("session.shift.rotation_plan_id",rotationPlanId);
@@ -106,8 +116,14 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
   if (data.length!==Math.min(count,limit)) return json({error:"EXPORT_ROW_LIMIT"},413);
   if (format!=="preview" && count>limit) return json({error:"EXPORT_ROW_LIMIT"},413);
   const presence = await loadReportPresence(a,data);
+  const atDate = new Map<string,string|null>();
+  if (data.length) {
+    const {data:history,error:historyError} = await a.admin.rpc("tt_report_departments_at",{p_org:a.org,p_cards:data.map(card=>card.id)});
+    if (historyError || !Array.isArray(history)) return json({error:"ATTENDANCE_REPORT_UNAVAILABLE"},503);
+    for (const row of history as {card_id:string;department_name:string|null}[]) atDate.set(row.card_id,row.department_name);
+  }
   const headers = ["Empleado","Número de empleado","Fecha local","Entrada efectiva UTC","Salida efectiva UTC",
-    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta","Sucursal del turno","Departamento actual","Presencia de entrada","Sucursal verificada de entrada",
+    "Minutos trabajados","Minutos ordinarios","Minutos extra calculados","Estado de la tarjeta","Sucursal del turno","Departamento actual","Departamento en la fecha","Presencia de entrada","Sucursal verificada de entrada",
     "Entrada original UTC","Recepción de entrada UTC","Zona horaria de entrada",
     "Salida original UTC","Recepción de salida UTC","Zona horaria de salida"];
   const rows: (string | number | null)[][] = [];
@@ -121,7 +137,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
     rows.push([employee.display_name,employee.employee_number,card.work_date_local,card.effective_start_utc,
       card.effective_end_utc,card.worked_minutes,card.regular_minutes,card.overtime_minutes,
       CARD_STATUS[card.status as keyof typeof CARD_STATUS] ?? card.status,
-      relation(shift?.branch)?.name ?? null,relation(employee.department)?.name ?? null,
+      relation(shift?.branch)?.name ?? null,relation(employee.department)?.name ?? null,atDate.get(card.id) ?? null,
       evidence?.status ?? "Sin evidencia vinculada",evidence?.branch ?? null,
       evidence?.entryTimes?.recorded_at_utc ?? null,evidence?.entryTimes?.received_at_utc ?? null,
       evidence?.entryTimes?.iana_timezone ?? null,evidence?.exitTimes?.recorded_at_utc ?? null,
@@ -136,6 +152,7 @@ async function exportOrganization(a: TtActor, range: Range, format: Format | "pr
     "Garciloga | Tarjetas de asistencia",[
       "Periodo: "+range.from+" a "+range.to,
       "Estado: "+(status ? CARD_STATUS[status as keyof typeof CARD_STATUS] : "Todos"),
+      ...(historicalDepartment ? ["Departamento: el que tenía la persona en la fecha de cada tarjeta"] : []),
       "Totales (min): "+totals[0]+" trabajados, "+totals[1]+" ordinarios, "+totals[2]+" extra",
       "Generado (UTC): "+new Date().toISOString(),
     ],{brand});
@@ -226,19 +243,21 @@ export async function POST(req: Request) {
   const requestKey = req.headers.get("Idempotency-Key");
   const range = parseRange(body?.from,body?.to);
   if (!body || !range || !requestKey || !isUuid(requestKey)) return json({error:"INVALID_REPORT_REQUEST"},400);
-  const {format,status,branchId,departmentId,verifiedBranchId,employeeNumber,rotationPlanId,supervisorId,teamId,incidents} = body;
+  const {format,status,branchId,departmentId,verifiedBranchId,employeeNumber,rotationPlanId,supervisorId,teamId,incidents,departmentScope} = body;
   if (format !== "csv" && format !== "xlsx" && format !== "pdf") return json({error:"INVALID_FORMAT"},400);
   if (status != null && (typeof status !== "string" || !Object.hasOwn(CARD_STATUS,status)))
     return json({error:"INVALID_STATUS"},400);
   if (employeeNumber != null && (typeof employeeNumber !== "string" || !EMPLOYEE_NUMBER.test(employeeNumber)))
     return json({error:"INVALID_EMPLOYEE_NUMBER"},400);
   if (incidents != null && incidents !== "PENDING") return json({error:"INVALID_REPORT_FILTER"},400);
+  if (departmentScope != null && departmentScope !== "historical") return json({error:"INVALID_REPORT_FILTER"},400);
   if ([branchId,departmentId,verifiedBranchId,rotationPlanId,supervisorId,teamId].some(value => value != null && !isUuid(value)))
     return json({error:"INVALID_REPORT_FILTER"},400);
   const payload = {organizationId:actor.org.toLowerCase(),...range,format,status:status ?? null,
     branchId:branchId ?? null,departmentId:departmentId ?? null,verifiedBranchId:verifiedBranchId ?? null,
     ...(employeeNumber != null ? {employeeNumber} : {}),...(rotationPlanId != null ? {rotationPlanId} : {}),
-    ...(supervisorId != null ? {supervisorId} : {}),...(teamId != null ? {teamId} : {}),...(incidents != null ? {incidents} : {})};
+    ...(supervisorId != null ? {supervisorId} : {}),...(teamId != null ? {teamId} : {}),...(incidents != null ? {incidents} : {}),
+    ...(departmentScope === "historical" && departmentId != null ? {departmentScope} : {})};
   return enqueueReport(actor,JSON.stringify([actor.userId,requestKey.toLowerCase(),payload]),payload);
 }
 
