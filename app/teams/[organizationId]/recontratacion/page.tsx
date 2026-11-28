@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { companyContext } from "../../../../lib/company-server";
 import { REHIRE_MESSAGES } from "../../../../lib/workforce/rehire.mjs";
-import { DatePicker, Select, TextField } from "../../../ui";
+import { Button, DatePicker, Select, TextField } from "../../../ui";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
+import "../team-governance.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Recontratación", robots: { index: false, follow: false } };
@@ -47,51 +50,49 @@ export default async function RecontratacionPage({ params, searchParams }: {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const total = count ?? 0;
 
-  return <main className="wrap">
+  return <main className="wrap team-development-page gx-page gds-app team-governance team-rehire">
     <header className="gx-heading gds-app-heading-row"><div>
       <p className="gx-eyebrow" translate="no">{session.company.name}</p>
       <h1>Recontratación</h1>
-      <p><Link href={`/teams/${org}/licenses`}>← Licencias y bajas</Link></p>
-    </div></header>
-    {result && <p role="status" className="card">{REHIRE_MESSAGES[result] ?? REHIRE_MESSAGES.failed}</p>}
-    <section className="card">
       <p>Recontratar conserva la misma cuenta, ficha de asistencia e historial de la persona. Se le envía una invitación a su correo verificado; al aceptarla vuelve con el rol elegido, sin equipos ni reportes directos, y se abre un contrato nuevo en su expediente desde la fecha de inicio. Usa una licencia disponible.</p>
-    </section>
+    </div></header>
+    <nav className="team-governance-nav" aria-label="Navegación"><Link href={`/teams/${org}/licenses`}>← Licencias y bajas</Link></nav>
+    {result && <p role="status" className="gds-callout">{REHIRE_MESSAGES[result] ?? REHIRE_MESSAGES.failed}</p>}
 
     {(pending ?? []).length > 0 && <section className="card" aria-labelledby="pendientes">
       <h2 id="pendientes">Recontrataciones pendientes de aceptar</h2>
       <ul>{(pending ?? []).map(r => <li key={r.id}>
         <strong>{names.get(r.user_id) ?? "Exempleado"}</strong> · {r.job_title} · {ROLE[r.role]} · inicio {dateOnly(r.contract_start)} · solicitada {day(r.created_at)}{" "}
-        <form method="post" action="/api/company/rehire" style={{ display: "inline" }}>
+        <form method="post" action="/api/company/rehire">
           <input type="hidden" name="organization_id" value={org} /><input type="hidden" name="action" value="cancel" /><input type="hidden" name="rehire_id" value={r.id} />
-          <button className="btn secondary" type="submit">Cancelar recontratación</button>
+          <Button variant="secondary" type="submit">Cancelar recontratación</Button>
         </form>
       </li>)}</ul>
     </section>}
 
     <section className="card" aria-labelledby="exempleados">
       <h2 id="exempleados">Exempleados ({total})</h2>
-      <form method="get"><TextField label="Buscar por nombre" name="q" defaultValue={search} maxLength={80} /> <button className="btn secondary" type="submit">Buscar</button></form>
+      <form method="get" className="gds-toolbar" role="search"><TextField label="Buscar por nombre" name="q" defaultValue={search} maxLength={80} /><Button variant="secondary" type="submit">Buscar</Button></form>
       {error ? <p role="alert">No fue posible cargar a los exempleados.</p> : (people ?? []).length === 0 ? <p>No hay exempleados{search ? " con ese nombre" : ""}.</p> :
-        <ul>{(people ?? []).map(p => {
+        <ul className="gds-row-list">{(people ?? []).map(p => {
           const periods = history.get(p.user_id) ?? [];
           const waiting = pendingBy.get(p.user_id);
-          return <li key={p.user_id} className="card">
+          return <li key={p.user_id}>
             <p><strong>{p.display_name}</strong> · último rol {ROLE[p.role] ?? p.role} · última baja {day(lastDeparture.get(p.user_id))}</p>
             <p className="muted">Expediente: {periods.length === 0 ? "sin contratos registrados" : periods.map(c => `${dateOnly(c.started_on)} – ${c.ended_on ? dateOnly(c.ended_on) : "abierto"}`).join(" · ")}{" "}
               <Link href={`/teams/${org}/person/${p.user_id}/contracts`}>Abrir contratos y documentos</Link></p>
             {waiting ? <p>Recontratación pendiente desde {day(waiting.created_at)}.</p> :
-              <form method="post" action="/api/company/rehire" className="gds-form-grid">
+              <form method="post" action="/api/company/rehire" className="gds-stack-form">
                 <input type="hidden" name="organization_id" value={org} /><input type="hidden" name="action" value="start" /><input type="hidden" name="user_id" value={p.user_id} />
                 <DatePicker label="Fecha de inicio" name="start_date" isRequired defaultValue={today} />
                 <TextField label="Puesto" name="job_title" isRequired minLength={2} maxLength={160} />
                 <Select label="Rol al volver" name="role" defaultValue="learner" options={[{ id: "learner", label: "Colaborador" }, { id: "supervisor", label: "Supervisor" }, { id: "manager", label: "Gerente" }]} />
-                <button className="btn" type="submit">Recontratar</button>
+                <Button type="submit">Recontratar</Button>
               </form>}
           </li>;
         })}</ul>}
-      <p>{page > 0 && <Link href={`?pagina=${page - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}>Anterior</Link>}{" "}
-        {(page + 1) * PAGE < total && <Link href={`?pagina=${page + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}>Siguiente</Link>}</p>
+      <nav className="team-governance-nav" aria-label="Paginación">{page > 0 && <Link href={`?pagina=${page - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}>Anterior</Link>}{" "}
+        {(page + 1) * PAGE < total && <Link href={`?pagina=${page + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}>Siguiente</Link>}</nav>
     </section>
   </main>;
 }
