@@ -11,6 +11,7 @@ import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import { Button, Checkbox, DatePicker, Select } from "../../../ui";
+import "../team-governance.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'GrowthPlan · Planes propuestos | Garciloga',robots:{index:false,follow:false}};
@@ -51,7 +52,7 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
  }[locale];
  const due=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
  const fmt=(n:number)=>String(n);
- return <LocalizedContent><main className="wrap team-development-page gx-page gds-app">
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance">
   <header className="gx-heading"><p className="gx-eyebrow">GARCILOGA · GrowthPlan</p><h1>{t.title}</h1><p>{t.description}</p></header>
   {q.done==='proposed'&&<p role="status">{t.proposed}</p>}{q.error&&<p role="alert">{t.invalid}</p>}
   <section className="card"><h2>{t.list}</h2>
@@ -64,9 +65,9 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
      <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="target" value={target}/>
      <input type="hidden" name="action" value="propose"/>
      <fieldset><legend>{t.goal} · máximo 3</legend>
-      {options.map(o=><Checkbox key={o.key} name="goal" value={String(o.key)}><span><strong>{o.name}</strong><small style={{display:'block',lineHeight:1.5}}>
+      {options.map(o=><Checkbox key={o.key} name="goal" value={String(o.key)}><span><strong>{o.name}</strong><small className="team-option-detail">
         {t.current}: {fmt(o.baseline)}/4 · {t.target}: {fmt(o.target)}/4 · {o.count} {t.evidence}
-        <span style={{display:'block'}}>{t.delivery}: {o.title}</span>
+        <span>{t.delivery}: {o.title}</span>
        </small></span></Checkbox>)}
      </fieldset>
      <DatePicker label={t.due} name="due" defaultValue={due} mark="required" />

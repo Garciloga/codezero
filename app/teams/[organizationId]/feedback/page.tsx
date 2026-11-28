@@ -8,6 +8,7 @@ import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {RELATION_LABELS,groupResults,hiddenGroups,pairState,type Pair,type Relation,type ResultRow} from '../../../../lib/feedback-mentoring';
 import { Button, Checkbox, RadioGroup, Select, TextArea, TextField } from "../../../ui";
+import "../team-governance.css";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_REQUEST:'Revisa la solicitud: un enfoque de 10 a 500 caracteres, de 7 a 30 días y, para 360°, de 3 a 12 colegas.',ALREADY_OPEN:'Ya tienes una solicitud abierta. Ciérrala antes de iniciar otra.',NO_MANAGER:'Necesitas tener un manager asignado para pedir feedback.',
  REVIEWERS_REQUIRED:'El 360° necesita al menos 3 colegas o personas que te reporten.',INVALID_REVIEWER:'Solo puedes invitar a colegas de tu equipo o línea de reporte.',INVALID_ANSWER:'Escribe fortalezas y aspectos a mejorar (10 a 3000 caracteres cada uno).',CLOSED:'Esa solicitud ya está cerrada.',NOT_INVITED:'No tienes invitación para esa solicitud.',
@@ -57,10 +58,10 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
   <TextArea label="Qué podría mejorar y cómo" name="improve" maxLength={3000} minLength={10} isRequired rows={3} />
   <TextArea label="Un ejemplo concreto (opcional)" name="example" maxLength={3000} rows={2} />
   <Button type="submit" name="action" value="answer">{label}</Button></form>;
- return <LocalizedContent><main className="wrap team-development-page gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">DESARROLLO</p><h1>Feedback y mentorías</h1>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><p className="gx-eyebrow">DESARROLLO</p><h1>Feedback y mentorías</h1>
   <p>Feedback cualitativo para tu desarrollo, siempre iniciado por ti. Las respuestas de colegas y de quienes te reportan son anónimas y solo se muestran si hay al menos 3. Tu manager solo ve los resultados si tú los compartes. No hay puntajes y no se usa para evaluar desempeño, sueldo ni ascensos.</p></header>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
-  {pending.length>0&&<section className="card"><h2>Te pidieron feedback · {pending.length}</h2>{pending.map(i=><article key={i.request_id} style={{marginBottom:20}}>
+  {pending.length>0&&<section className="card"><h2>Te pidieron feedback · {pending.length}</h2>{pending.map(i=><article key={i.request_id} className="team-feedback-item">
    <h3>{i.relation==='manager'?'Como manager de ':'Para '}<span translate="no">{names.get(i.feedback_requests.subject_id)??'una persona de tu equipo'}</span></h3><p>Enfoque: {i.feedback_requests.focus}</p><p className="muted">Cierra el {i.feedback_requests.closes_at.slice(0,10)}. {i.relation==='manager'?'Tu respuesta se muestra con tu rol de manager.':'Tu respuesta es anónima.'}</p>
    {answerForm(i.request_id,'Enviar feedback')}
    <form method="post" action="/api/teams/feedback"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="request_id" value={i.request_id}/><Button variant="secondary" type="submit" name="action" value="decline">No puedo responder</Button></form></article>)}</section>}
@@ -82,7 +83,7 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
    <Button type="submit" disabled={!boss}>Enviar solicitud</Button></form>}
   {sharedResults.length>0&&<section className="card"><h2>Compartido contigo</h2>{sharedResults.map(({s,rows,invited})=><details key={s.id}><summary><span translate="no">{names.get(s.subject_id)??'Persona'}</span> · {s.kind}° · {s.focus}</summary><Results rows={rows} invited={invited}/></details>)}</section>}
   <section className="card"><h2>Mentorías internas</h2>
-   {(pairs.data??[]).length?<ul>{((pairs.data??[]) as Pair[]).map(p=>{const st=pairState(p,me),other=p.mentor_id===me?p.mentee_id:p.mentor_id;return <li key={p.id} style={{marginBottom:12}}>
+   {(pairs.data??[]).length?<ul className="team-item-list">{((pairs.data??[]) as Pair[]).map(p=>{const st=pairState(p,me),other=p.mentor_id===me?p.mentee_id:p.mentor_id;return <li key={p.id}>
     {p.mentor_id===me?'Mentoras a ':'Te mentora '}<span translate="no">{names.get(other)??'una persona de tu equipo'}</span> · {PAIR[st]}<p className="muted">{p.goal}</p>
     {st!=='ended'&&<form method="post" action="/api/teams/feedback"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="pair_id" value={p.id}/>{st==='waiting_me'&&<Button type="submit" name="action" value="accept">Aceptar</Button>} <Button variant="secondary" type="submit" name="action" value="end">{st==='active'?'Terminar mentoría':'Rechazar o cancelar'}</Button></form>}</li>;})}</ul>:<p>No tienes mentorías internas.</p>}
    {names.size>0&&<form method="post" action="/api/teams/feedback"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
