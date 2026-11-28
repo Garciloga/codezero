@@ -105,6 +105,18 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Pasos',steps:['Descarga la plantilla y completa el archivo.','Pulsa «Revisar archivo» y descarga los errores si aparecen.','Pulsa «Guardar filas válidas como pendientes» y observa el progreso por lotes.','Abre «Invitaciones pendientes» para aprobar el envío con comprobación de cupos.']}]
  },
+ {slug:'experiencia-pocket-o-clasico',audience:'administrador',title:'Cómo elegir la experiencia Pocket o Clásico para tus empleados',
+  summary:'Asigna a los empleados de cada empresa la experiencia Clásico (la actual) o Pocket (Mi día, Clock In y módulos en el celular).',
+  keywords:['pocket','clásico','experiencia móvil','modalidad de acceso','app para empleados','cambiar a pocket'],
+  faqs:[
+   {q:'¿Cómo asigno Pocket o Clásico a mis empleados?',a:'Abre «Configuración de empresa y equipos» o tu perfil, en «Experiencia móvil para mis empresas». En «Asignar experiencia a empleados» elige «Clásico · Experiencia actual» o «Pocket · Nueva experiencia operativa» y pulsa «Guardar experiencia móvil».'},
+   {q:'¿Qué diferencia hay entre Pocket y Clásico?',a:'Clásico conserva el diseño y la navegación que ya conocen tus empleados. Pocket les da acceso directo a Inicio, Mi jornada, Módulos y Perfil, con Clock In para registrar entrada, descanso y salida.'},
+   {q:'¿Mis empleados pueden volver a Clásico si asigno Pocket?',a:'No. Mientras Pocket esté asignado, los empleados no pueden cambiar a Clásico. Los dueños y administradores conservan la gestión empresarial y pueden cambiar esta configuración.'},
+   {q:'¿La experiencia aplica a todas mis empresas?',a:'No. La elección es independiente para cada empresa y aplica a sus empleados en cualquier dispositivo. Las cuentas personales conservan sus preferencias.'},
+   {q:'¿Qué significa que la experiencia experimental está pausada?',a:'Si ves ese aviso, la selección Pocket se guarda pero surtirá efecto cuando se reactive. Mientras tanto tus empleados siguen con Clásico.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Configuración de empresa y equipos».','En «Asignar experiencia a empleados» elige Clásico o Pocket.','Pulsa «Guardar experiencia móvil» y espera «Se guardó la experiencia móvil para esta empresa».']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede cambiar la experiencia. No modifica permisos ni datos de los empleados.']}]
+ },
  {slug:'cupo-de-licencias',audience:'administrador',title:'Cómo se reparte el cupo de licencias de tu empresa',
   summary:'Consulta qué ocupa cada licencia (miembros, invitaciones, reservas y fichas sin cuenta) y el historial de movimientos del cupo.',
   keywords:['cupo de licencias','asientos ocupados','licencias disponibles','fichas sin cuenta','historial del cupo','reutilizar licencias'],
