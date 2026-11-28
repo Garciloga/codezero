@@ -18,7 +18,7 @@ export default async function PocketModulos(){
  const account=await accountNavigation();
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
- const {paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
+ const {paidTimeTracking,canViewTimeTracking,canEditTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,teamRole}=await readPocketWorkforceAccess(organizationId);
  return <main className="wrap mobile-lab-page">
   <div className={s.workday}>
    <header className={s.heading}>
@@ -28,7 +28,7 @@ export default async function PocketModulos(){
     <p>Encuentra las herramientas que necesitas. Los accesos empresariales respetan el plan, tu organización y tus permisos.</p>
    </header>
    <section className={s.modulesSection} aria-label="Explorar módulos de Garciloga">
-    <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} searchable/>
+    <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} canEditTimeTracking={canEditTimeTracking} teamRole={teamRole} searchable/>
    </section>
   </div>
  </main>;
