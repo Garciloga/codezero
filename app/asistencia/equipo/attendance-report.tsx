@@ -132,7 +132,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
     const format = submitter instanceof HTMLButtonElement ? submitter.value : "preview";
     const fields = new FormData(event.currentTarget);
     const params = new URLSearchParams({ organizationId, scope: "organization", format });
-    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId", "employeeNumber", "rotationPlanId", "teamId", "supervisorId", "incidents"]) params.set(field, String(fields.get(field) ?? ""));
+    for (const field of ["desde", "hasta", "status", "branchId", "departmentId", "verifiedBranchId", "employeeNumber", "rotationPlanId", "teamId", "supervisorId", "incidents", "departmentScope"]) params.set(field, String(fields.get(field) ?? ""));
     setPending(true);
     setError("");
     setNotice("");
@@ -144,7 +144,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
           departmentId:params.get("departmentId") || null,verifiedBranchId:params.get("verifiedBranchId") || null,
           employeeNumber:params.get("employeeNumber") || null,rotationPlanId:params.get("rotationPlanId") || null,
           teamId:params.get("teamId") || null,supervisorId:params.get("supervisorId") || null,
-          incidents:params.get("incidents") || null});
+          incidents:params.get("incidents") || null,departmentScope:params.get("departmentScope") || null});
         if (retryRequest.current?.body !== body) retryRequest.current = {body,key:crypto.randomUUID()};
         const response = await fetch(endpoint+"?"+organizationQuery,{
           method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":retryRequest.current.key},body,
@@ -201,7 +201,8 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         <Select label="Estado" name="status" defaultValue="" options={[{ id: "", label: "Todos" }, { id: "CALCULATED", label: "Calculada" }, { id: "NEEDS_REVIEW", label: "Requiere revisión" }, { id: "APPROVED", label: "Aprobada" }]} />
         <Select label="Sucursal del turno" name="branchId" isDisabled={branches === null} defaultValue="" options={[{ id: String(""), label: "Todas" }, ...(branches?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Sucursal verificada de entrada" name="verifiedBranchId" isDisabled={branches === null} defaultValue="" options={[{ id: String(""), label: "Todas" }, ...(branches?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
-        <Select label="Departamento actual" name="departmentId" isDisabled={departments === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(departments?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
+        <Select label="Departamento" name="departmentId" isDisabled={departments === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(departments?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
+        <Select label="Departamento según" name="departmentScope" defaultValue="" options={[{ id: "", label: "El actual de cada persona" }, { id: "historical", label: "El que tenía en la fecha de la tarjeta" }]} />
         <Select label="Equipo actual" name="teamId" isDisabled={teams === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(teams?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Supervisor directo actual" name="supervisorId" isDisabled={supervisors === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(supervisors?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Incidencias" name="incidents" defaultValue="" options={[{ id: "", label: "Todas las tarjetas" }, { id: "PENDING", label: "Solo con incidencias pendientes" }]} />
