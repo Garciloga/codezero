@@ -115,8 +115,8 @@ export const leaderGuides:UsageGuide[]=[
    {heading:'Importante',paragraphs:['Es solo una agenda privada: para registrar una evaluación, feedback o mentoría interna usa el módulo empresarial autorizado.']}
   ]},
  {slug:'offboarding-checklist',audience:'lider',title:'Cómo gestionar una salida con el checklist de offboarding',
-  summary:'Inicia el checklist de salida, comparte tareas con la persona y cierra la salida.',
-  keywords:['offboarding','salida','baja','checklist de salida','finiquito','traspaso','entrevista de salida'],
+  summary:'Inicia la salida de un empleado con el checklist de salida, comparte tareas con la persona y cierra la salida.',
+  keywords:['offboarding','salida','baja','salida de un empleado','iniciar una salida','checklist de salida','finiquito','traspaso','entrevista de salida'],
   faqs:[
    {q:'¿Cómo inicio la salida de una persona?',a:'En «Checklist de salida» pulsa «Iniciar una salida», elige a la persona y pulsa «Crear checklist con tareas sugeridas».'},
    {q:'¿Por qué no puedo iniciar una salida?',a:'Necesitas la concesión de bajas sobre tu equipo; un administrador puede dártela. Verás «Todavía no puedes gestionar la salida de nadie».'},

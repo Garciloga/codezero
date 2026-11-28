@@ -40,6 +40,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const [accessLost, setAccessLost] = useState(false);
   const [presenceEnabled,setPresenceEnabled]=useState(false);
   const [presenceQr,setPresenceQr]=useState(false);
+  const [presenceSites,setPresenceSites]=useState<string[]>([]);
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
   const flushing = useRef(false);
@@ -104,7 +105,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
     fetch("/api/v1/presence/settings?organizationId="+encodeURIComponent(organizationId),
      {credentials:"same-origin",cache:"no-store"})
      .then(r=>r.ok?r.json():null)
-     .then(j=>{if(active)setPresenceEnabled(j?.enabled===true);})
+     .then(j=>{if(active){setPresenceEnabled(j?.enabled===true);setPresenceSites(Array.isArray(j?.sites)?j.sites.filter((x:unknown)=>typeof x==="string").slice(0,50):[]);}})
      .catch(()=>{});
     return()=>{active=false;};
   },[organizationId]);
@@ -180,7 +181,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
         <JornadaTimeline shift={status?.shift} timezone={status?.timezone}/>
         <div className={s.homeClockActions}>
           {!open && presenceEnabled && <p className={s.muted}>
-            Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":"Escanea el QR de la oficina y activa la ubicación."}
+            Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":(presenceSites.length>1?`Escanea el QR del centro donde estás (${presenceSites.join(", ")}) y activa la ubicación.`:"Escanea el QR de la oficina y activa la ubicación.")}
           </p>}
           {!open && <Button size="lg" disabled={busy || !status}
             onClick={() => punch("CLOCK_IN")} icon={<LineIcon kind="checkin" size={20}/>}>Registrar entrada</Button>}
@@ -263,7 +264,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
       {!open && presenceEnabled&&<p className={s.muted}>
-        Presence Shield · {presenceQr?"QR de oficina leído; confirma dentro de su vigencia.":"Escanea primero el QR de la oficina y activa la ubicación."}
+        Presence Shield · {presenceQr?"QR de oficina leído; confirma dentro de su vigencia.":(presenceSites.length>1?`Escanea primero el QR del centro donde estás (${presenceSites.join(", ")}) y activa la ubicación.`:"Escanea primero el QR de la oficina y activa la ubicación.")}
       </p>}
       {!open && <Button size="lg" disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</Button>}
       {st === "WORKING" && !attest && (
@@ -299,6 +300,10 @@ const REJECT: Record<string, string> = {
   PRESENCE_GPS_INACCURATE:"No fue posible confirmar tu posición. Busca mejor señal de GPS.",
   PRESENCE_OUTSIDE_RADIUS:"Tu ubicación está fuera del radio permitido de esta oficina.",
   PRESENCE_OFFICE_LOCATION_MISSING:"La sucursal todavía no tiene un punto GPS autorizado.",
+  BRANCH_NOT_AUTHORIZED:"Ese centro no está autorizado para tus entradas. Escanea el QR de uno de tus centros autorizados.",
+  BRANCH_PRESENCE_NOT_CONFIGURED:"Ese centro todavía no tiene Presence Shield activo. Avisa a tu administrador.",
+  PRESENCE_POLICY_UNAVAILABLE:"Tu política de presencia no está configurada correctamente. Avisa a tu administrador.",
+  INVALID_AUTHORIZED_BRANCH:"Uno de tus centros autorizados ya no existe. Avisa a tu administrador.",
   OFFLINE_EVIDENCE_TOO_RECENT:"No se pudo demostrar que la marca ocurrió sin conexión.",
   CLOCK_IN_TOO_EARLY: "Aún es muy temprano para registrar tu entrada.", REST_PERIOD_NOT_MET: "No ha pasado el descanso mínimo desde tu última salida.",
   BREAK_LOCKOUT_ACTIVE: "Todavía no se cumple el tiempo mínimo de tu descanso.", OUTSIDE_GEOFENCE: "Estás fuera de la zona autorizada.", GPS_REQUIRED: "Activa tu ubicación para registrar.",

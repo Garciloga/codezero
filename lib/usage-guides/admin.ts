@@ -129,6 +129,18 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Pasos',steps:['Abre «Configuración» › «Empleados» › «Personal sin correo: alta masiva, PIN y vinculación».','Da de alta las fichas con la plantilla CSV.','Asigna un PIN a cada persona y entrégaselo en persona.','La persona checa en el «Quiosco de asistencia» de su responsable.']},{heading:'Quién puede usarlo',paragraphs:['El alta, los PIN y la vinculación los hace el responsable o un administrador. El quiosco lo abre un responsable, gerente o supervisor en su propio dispositivo; cada registro queda auditado como checada de quiosco identificada con PIN.']}]
  },
+ {slug:'presencia-multicentro',audience:'administrador',title:'Cómo autorizar varios centros de trabajo para checar',
+  summary:'Políticas de presencia por empresa, departamento o persona, con varios centros autorizados e historial de cambios.',
+  keywords:['multicentro','varios centros','multifrente','varias sucursales','checar en otra sucursal','presencia','geolocalización','Presence Shield','centros autorizados'],
+  faqs:[
+   {q:'¿Cómo permito que una persona cheque en varias sucursales?',a:'En Asistencia › «Configuración» pulsa «Presencia multicentro». En «Definir política» elige el nivel «Persona» o «Departamento», marca «Presencia GPS + QR obligatoria», selecciona los centros autorizados y pulsa «Guardar política». La persona escanea el QR del centro donde está y se valida con GPS.'},
+   {q:'¿Qué política se aplica si hay varias?',a:'La de la persona tiene prioridad sobre la de su departamento, y esta sobre la de toda la empresa. Si no hay ninguna, se usa la sucursal base de la ficha, como antes.'},
+   {q:'¿Por qué no puedo elegir una sucursal como centro autorizado?',a:'Para exigir presencia en un centro, ese centro debe tener Presence Shield activo con su punto GPS. Actívalo en «Configuración» › «Presence Shield» y vuelve a «Presencia multicentro».'},
+   {q:'¿Cómo exento a alguien de comprobar presencia?',a:'En «Definir política» elige su nivel, marca «Sin comprobación de presencia» y pulsa «Guardar política». Para volver a heredar la regla superior pulsa «Quitar política de este nivel».'},
+   {q:'¿Dónde veo quién cambió las políticas de presencia?',a:'En «Presencia multicentro», la sección «Historial de cambios» muestra cada cambio con su valor anterior y fecha. No se puede editar ni borrar.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Activa Presence Shield en cada centro que vayas a autorizar.','Abre «Configuración» › «Presencia multicentro».','Elige nivel, comprobación y centros; pulsa «Guardar política».','Revisa «Políticas vigentes» y «Historial de cambios».']},{heading:'Cómo se decide el centro',paragraphs:['El centro de cada entrada lo determina el servidor con el QR rotativo de la estación, no la persona. Si el QR es de un centro que no está autorizado, la entrada se rechaza con un mensaje claro. Solo el responsable o un administrador de la empresa puede cambiar estas políticas.']}]
+ },
  {slug:'recontratar-exempleados',audience:'administrador',title:'Cómo recontratar a una persona que ya trabajó en tu empresa',
   summary:'Recontrata a un exempleado con su misma cuenta e historial, permisos mínimos y un contrato nuevo en su expediente.',
   keywords:['recontratar','recontratación','reingreso','exempleado','volver a contratar','reactivar empleado','rehire'],
