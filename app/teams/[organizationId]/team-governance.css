@@ -78,3 +78,11 @@
 .team-governance .team-academy-cover { width: 100%; max-height: 220px; object-fit: cover; border-radius: 16px; }
 .team-governance .team-academy-logo { object-fit: contain; }
 .team-governance .team-academy-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Bloque D: rules that replace the inline styles of the last Teams screens. */
+.team-governance .team-scroll-list { max-height: 300px; overflow-y: auto; }
+.team-governance .team-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 44px; }
+.team-governance .team-stack-gap { display: grid; gap: 16px; padding-inline-start: 20px; }
+.team-governance .team-feedback-item + .team-feedback-item { margin-top: 20px; }
+.team-governance .team-option-detail { display: block; line-height: 1.5; }
+.team-governance .team-option-detail > span { display: block; }

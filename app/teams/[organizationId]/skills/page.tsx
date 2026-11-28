@@ -11,6 +11,7 @@ import {ROLE_WORKFLOWS} from '../../../../lib/career-role-workflows';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
 import {serverTranslator} from '../../../../lib/localization/server';
+import "../team-governance.css";
 
 const SKILLS=LAB_ENTRIES.filter(e=>e.level==='skill');
 /** Lote 5 · avance por puesto en la compañía: prioridades del puesto de cada miembro visible, solo con intentos hechos desde esta compañía. */
@@ -30,7 +31,7 @@ export default async function TeamSkills({params}:{params:Promise<{organizationI
  const positionOf=new Map((positions.data??[]).map(m=>[m.user_id,m.learning_position_key as string|null]));
  const view=people.map(p=>{const pos=positionOf.get(p.user_id)??null,keys=prioritySkillKeys(pos),done=new Set(rows.filter(r=>r.user_id===p.user_id&&r.mastered).map(r=>r.activity_key));
   return {...p,pos,priority:keys.length,priorityMastered:keys.filter(k=>done.has(k)).length};});
- return <LocalizedContent><main className="wrap gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">SKILLS INTELLIGENCE · EQUIPO</p><h1>Avance por puesto</h1>
+ return <LocalizedContent><main className="wrap gx-page gds-app team-governance"><header className="gx-heading"><p className="gx-eyebrow">SKILLS INTELLIGENCE · EQUIPO</p><h1>Avance por puesto</h1>
   <p>Habilidades prioritarias del puesto de cada persona, con práctica hecha desde esta compañía. Mide práctica, no desempeño laboral ni competencia validada.</p></header>
   <div className="gds-kpis"><div className="card gds-kpi"><span className="gds-kpi-label">Personas con práctica</span><strong className="gds-kpi-value">{view.length}</strong></div><div className="card gds-kpi"><span className="gds-kpi-label">Habilidades disponibles</span><strong className="gds-kpi-value">{SKILLS.length}</strong></div></div>
   <section className="card">

@@ -7,6 +7,7 @@ import {prismaV2TeamEnabled, teamResults} from '../../../../lib/prisma-engine-v2
 import type {CloseOutcome} from '../../../../lib/prisma-engine-v2/types';
 import '../../../design-system/app-components.css';
 import styles from './page.module.css';
+import "../team-governance.css";
 
 export const dynamic = 'force-dynamic';
 export const metadata = {title: 'Simulaciones compartidas · Prisma · Garciloga', robots: {index: false, follow: false}};
@@ -29,7 +30,7 @@ export default async function SharedSimulations({params}: {params: Promise<{orga
   if (!team) notFound();
   const outcomes = Object.entries(team.outcomes) as [CloseOutcome, number][];
 
-  return <main className="wrap gx-page gds-app">
+  return <main className="wrap gx-page gds-app team-governance">
     <header className="gx-heading gds-app-heading-row">
       <div><p className="gx-eyebrow">PRISMA · SIMULADOR DE TRABAJO</p><h1>Simulaciones compartidas por tu equipo</h1></div>
       <Link prefetch={false} className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link>
