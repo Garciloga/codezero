@@ -14,7 +14,7 @@ import type { ApiLab, PracticeActivity } from "../../lib/practice-learning";
 import { EMPTY_PRACTICE_PROGRESS } from "../../lib/practice-progress";
 import type { PracticeProgress } from "../../lib/practice-progress";
 import { nextPracticeChoices, type PracticeApproach } from '../../lib/role-practice-cases';
-import { Button, DatePicker, RadioGroup, Select, TextArea } from "../ui";
+import { Button, Checkbox, DatePicker, RadioGroup, Select, TextArea } from "../ui";
 
 function Activity({ activity, onSuccess }: { activity: PracticeActivity; onSuccess: (id: string) => void }) {
   const [answer, setAnswer] = useState("");
@@ -145,7 +145,7 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
       {startDay && !plan.length && <p>Revisa la fecha o elige otro objetivo. Completar las muestras no acredita dominio del puesto.</p>}
     </section>
     <section className="card" style={{ marginTop: 24 }}><h2>Tu primera semana</h2><p>Checklist de exploración; marcar una tarea no modifica tu avance oficial.</p>
-      {ONBOARDING_TASKS.map((task, i) => <label key={task} style={{ display: "block", margin: "12px 0" }}><input type="checkbox" checked={onboarding.includes(i)} onChange={event => setOnboarding(current => event.target.checked ? [...current, i] : current.filter(day => day !== i))} /> Día {i + 1}: {task}</label>)}
+      {ONBOARDING_TASKS.map((task, i) => <Checkbox key={task} isSelected={onboarding.includes(i)} onChange={event=>setOnboarding(current => event ? [...current, i] : current.filter(day => day !== i))}>Día {i + 1}: {task}</Checkbox>)}
     </section>
     <section className="card" style={{ marginTop: 24 }}><h2>Pulso al cerrar tu práctica</h2><form onSubmit={event => { event.preventDefault(); setPulseSaved(true); }}>
       <TextArea label="¿Qué te ayudó más o dónde te atoraste?" maxLength={500} value={pulse} onChange={event => { setPulse(event); setPulseSaved(false); }} isRequired />

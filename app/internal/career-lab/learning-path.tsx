@@ -10,7 +10,7 @@ import { ROLE_PRACTICES } from "../../../lib/career-lab-catalog";
 import DecisionPilot from "./decision-pilot";
 import { ROLE_WORKFLOWS, ROLE_DELIVERY_TEMPLATES } from "../../../lib/career-role-workflows";
 import CustomerSuccessCase from "./customer-success-case";
-import { Button, RadioGroup, Select } from "../../ui";
+import { Button, Checkbox, RadioGroup, Select } from "../../ui";
 
 export default function LearningPathView({
   path, onDecision,
@@ -62,10 +62,7 @@ export default function LearningPathView({
       <p className="muted">Reserva 20–30 minutos. Prepara tu respuesta fuera de esta pantalla con datos ficticios; el laboratorio no recibe entregas.</p>
       <fieldset>
         <legend>Autoevaluación de la misión</legend>
-        {reviewLabels.map((label, index) => <label className="lab-check" key={label}>
-          <input type="checkbox" checked={checks[index]} onChange={e => setChecks(previous => previous.map((checked, i) => i === index ? e.target.checked : checked))} />
-          {label}
-        </label>)}
+        {reviewLabels.map((label, index) => <Checkbox key={label} className="lab-check" isSelected={checks[index]} onChange={e=>setChecks(previous => previous.map((checked, i) => i === index ? e : checked))}>{label}</Checkbox>)}
       </fieldset>
       <Button disabled={!checks.every(Boolean)} onClick={() => onDecision({ type: "review", checks })}>Marcar autoevaluación revisada</Button>
       {path.reviewed.includes(path.goal) && <p role="status">Misión marcada como revisada por autoevaluación. Puedes repetirla, reforzar fundamentos o elegir el siguiente reto.</p>}

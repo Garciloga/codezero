@@ -111,8 +111,7 @@ export default function Workbench({org,role,templates,applications,runs:initialR
             <TextArea label="Notas internas" maxLength={12000} value={o.notes} onChange={e=>change(c.id,{notes:e})} />
             <TextArea label="Justificación observable" maxLength={12000} value={o.justification} onChange={e=>change(c.id,{justification:e})} />
             <label>Puntuación<Select label="Puntuación" labelHidden value={String(o.score??"")} onChange={e=>change(c.id,{score:e?Number(e):null})} options={[{ id: "", label: "Sin observar" }, ...[1,2,3,4].map((s) => ({ id: String(s), label: String(s) }))]} /></label>
-            <fieldset><legend>Vincular evidencias</legend>{room.documents.length?room.documents.map(d=><label key={d.id} className="t05-check">
-              <input type="checkbox" checked={o.evidenceIds.includes(d.id)} onChange={e=>change(c.id,{evidenceIds:e.target.checked?[...o.evidenceIds,d.id]:o.evidenceIds.filter(id=>id!==d.id)})}/>{d.name}</label>):<p>Aún no hay documentos. Puedes registrar la respuesta como evidencia.</p>}</fieldset>
+            <fieldset><legend>Vincular evidencias</legend>{room.documents.length?room.documents.map(d=><Checkbox key={d.id} className="t05-check" isSelected={o.evidenceIds.includes(d.id)} onChange={e=>change(c.id,{evidenceIds:e?[...o.evidenceIds,d.id]:o.evidenceIds.filter(id=>id!==d.id)})}>{d.name}</Checkbox>):<p>Aún no hay documentos. Puedes registrar la respuesta como evidencia.</p>}</fieldset>
             <small>Fuente: {c.source.path} · {c.source.key} · nivel {c.level}</small>
           </details>;
         })}
@@ -173,8 +172,7 @@ export default function Workbench({org,role,templates,applications,runs:initialR
       <ul>{room.committee.map(v=><li key={v.id}>{v.recommendation} · {v.rationale}<small>{v.created_by} · {v.created_at} · evaluación {v.revision_id}</small></li>)}</ul>
     </section></>:null}
     <section><h2>Comparar candidatos</h2><p>Solo se comparan postulaciones distintas de la misma vacante y con la misma versión de rúbrica. Se conserva el orden seleccionado.</p>
-      <fieldset disabled={busy}><legend>Seleccionar de 2 a 10 expedientes</legend>{runs.map(r=><label key={r.id} className="t05-check"><input type="checkbox" checked={compareIds.includes(r.id)} disabled={!compareIds.includes(r.id)&&compareIds.length>=10}
-        onChange={e=>setCompareIds(ids=>e.target.checked?[...ids,r.id]:ids.filter(id=>id!==r.id))}/>{applications.find(a=>a.id===r.application_id)?.name??r.application_id} · {r.id.slice(0,8)}</label>)}
+      <fieldset disabled={busy}><legend>Seleccionar de 2 a 10 expedientes</legend>{runs.map(r=><Checkbox key={r.id} className="t05-check" isSelected={compareIds.includes(r.id)} isDisabled={!compareIds.includes(r.id)&&compareIds.length>=10} onChange={e=>setCompareIds(ids=>e?[...ids,r.id]:ids.filter(id=>id!==r.id))}>{applications.find(a=>a.id===r.application_id)?.name??r.application_id} · {r.id.slice(0,8)}</Checkbox>)}
         <Button variant="secondary" disabled={compareIds.length<2} onClick={()=>task(async()=>{setComparison(await request("?action=compare&runs="+compareIds.join(",")));})}>Comparar evidencia</Button></fieldset>
       {comparison.length?<div className="t05-table" tabIndex={0} role="region" aria-label="Comparación"><table><thead><tr><th>Expediente</th><th>Estado</th><th>Resultado</th><th>Cobertura</th></tr></thead><tbody>
         {comparison.map(r=><tr key={r.applicationId}><th scope="row">{applications.find(a=>a.id===r.applicationId)?.name??r.applicationId}</th><td>{r.status}</td><td>{score(r.score)}</td><td>{pct(r.coverage)}</td></tr>)}</tbody></table>

@@ -8,7 +8,7 @@ test('enterprise module checkout requires explicit legal acceptance on both clie
  const route=read('app/api/commercial/checkout/route.ts');
  const server=read('lib/commercial-billing-server.ts');
  assert.match(ui,/const \[termsAccepted,setTermsAccepted\]=useState\(false\)/);
- assert.match(ui,/checked=\{termsAccepted\}/);
+ assert.match(ui,/<Checkbox[^>]*isSelected=\{termsAccepted\} onChange=\{e=>setTermsAccepted\(e\)\}/); // Checkbox de app/ui: misma aceptación explícita
  assert.match(ui,/href="\/terms"/);
  assert.match(ui,/href="\/refunds"/);
  assert.match(ui,/PUBLIC_TERMS_VERSION/);

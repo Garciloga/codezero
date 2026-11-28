@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_TRANSFER_BATCH, TRANSFER_MESSAGES, validTransferRequest } from "../../../lib/workforce/transfers.mjs";
 import s from "../asistencia.module.css";
-import { Select } from "../../ui";
+import { Checkbox, Select } from "../../ui";
 
 export type TransferEmployee = { id: string; display_name: string; employee_number: string; branch_id: string | null; department_id: string | null };
 export type TransferRow = { id: string; employeeId: string; status: string; fromBranchId: string | null; fromDepartmentId: string | null; comment: string | null; selfApproved: boolean; revertSkipped: boolean };
@@ -57,7 +57,7 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
       <p className={s.muted}>Marca hasta {MAX_TRANSFER_BATCH} personas. Todas irán al mismo destino con las mismas fechas.</p>
       <label>Buscar persona <input value={filter} onChange={e => setFilter(e.target.value)} maxLength={80} /></label>
       <ul className={s.list} style={{ maxHeight: 320, overflow: "auto" }}>{visible.map(e => <li key={e.id}>
-        <label><input type="checkbox" checked={selected.has(e.id)} onChange={() => toggle(e.id)} /> {e.display_name} ({e.employee_number})</label>
+        <Checkbox isSelected={selected.has(e.id)} onChange={() => toggle(e.id)}>{e.display_name} ({e.employee_number})</Checkbox>
         <span className={s.muted}>{place(e.branch_id, e.department_id)}</span>
       </li>)}</ul>
       <p className={s.muted}>{selected.size} seleccionada(s){employees.length > visible.length ? ` · se muestran ${visible.length} de ${employees.length}; usa la búsqueda` : ""}.</p>

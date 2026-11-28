@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import s from "../asistencia.module.css";
-import { DatePicker, Select } from "../../ui";
+import { Checkbox, DatePicker, Select } from "../../ui";
 
 const endpoint = "/api/v1/timecards/history/export";
 const formats = { csv: "CSV", xlsx: "Excel", pdf: "PDF" } as const;
@@ -205,7 +205,7 @@ export function AttendanceReport({ organizationId, branches, departments, rotati
         <Select label="Equipo actual" name="teamId" isDisabled={teams === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(teams?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Supervisor directo actual" name="supervisorId" isDisabled={supervisors === null} defaultValue="" options={[{ id: String(""), label: "Todos" }, ...(supervisors?.map((option) => ({ id: String(option.id), label: option.name })) ?? [])]} />
         <Select label="Incidencias" name="incidents" defaultValue="" options={[{ id: "", label: "Todas las tarjetas" }, { id: "PENDING", label: "Solo con incidencias pendientes" }]} />
-        {queueEnabled && <label><input type="checkbox" checked={queued} onChange={event => setQueued(event.currentTarget.checked)}/> Generar en cola</label>}
+        {queueEnabled && <Checkbox isSelected={queued} onChange={event=>setQueued(event)}>Generar en cola</Checkbox>}
         <button className={s.btnGhost} name="format" value="preview">Vista previa</button>
         {(Object.keys(formats) as Format[]).map(format =>
           <button className={s.btnGhost} name="format" key={format} value={format}>{(queueEnabled && queued ? REQUEST_LABELS : EXPORT_LABELS)[format]}</button>)}
