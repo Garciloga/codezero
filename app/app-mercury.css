@@ -136,3 +136,148 @@ html[data-design] body:not(:has(.public-site)):not(#\#) main .eyebrow {
   text-transform: uppercase;
   color: var(--gui-muted);
 }
+
+
+/* Responsive contract — 2026-11-28.
+ * Reflow, not page zoom: keep desktop, theme, roles and native safe areas intact.
+ * Shared by Classic, Pocket and public pages. Component-specific layouts keep
+ * their own breakpoints; wide tables and diagrams scroll inside their region.
+ */
+@media screen and (max-width: 900px),
+       screen and (min-width: 901px) and (max-width: 1250px) and (pointer: coarse) and (hover: none) {
+  html[data-design="vivo"] {
+    --gx-phone-gutter: clamp(10px, 3.2vw, 20px);
+    --gx-phone-card-padding: clamp(12px, 3.6vw, 20px);
+    --gx-phone-gap: clamp(10px, 3vw, 16px);
+    scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px));
+  }
+  html[data-design="vivo"] body :is(.vivo-shell, .vivo-content, .pocket-employee-shell, .pocket-employee-content, .public-site) {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  /* Prefer one page gutter over desktop margins and stacked outer padding. */
+  html[data-design="vivo"] body .vivo-shell > .vivo-content main:is(.wrap, .gx-page) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline: auto;
+    padding-left: max(var(--gx-phone-gutter), env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(var(--gx-phone-gutter), env(safe-area-inset-right, 0px)) !important;
+  }
+  html[data-design="vivo"] body .pocket-employee-content main:is(.wrap, .gx-page) {
+    width: 100%; min-width: 0; max-width: 100%;
+    padding-inline: var(--gx-phone-gutter);
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content, .public-site) :where(main, section, article, fieldset, .card, .panel, .gx-panel, .gx-dashboard-widget, .grid, .grid2, .grid3, .grid4, .form-grid, .g-form-grid, .gui-field) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) main :is(.card, .panel, .gx-panel, .gx-dashboard-widget) {
+    padding-inline: var(--gx-phone-card-padding);
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) main :is(.grid2, .grid3, .grid4, .form-grid, .g-form-grid) > * {
+    min-inline-size: 0;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content, .public-site) :where(img, video, iframe, canvas) {
+    max-inline-size: 100%;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content, .public-site) :where(h1,h2,h3,h4,p,label,legend,button) {
+    overflow-wrap: break-word;
+    min-inline-size: 0;
+  }
+  /* Mercury's desktop heading floor (36px) is unnecessarily large on phones. */
+  html[data-design] body:not(:has(.public-site)):not(#\#) main h1 {
+    font-size: clamp(1.625rem, 5.8vw, 2.25rem);
+    line-height: 1.15;
+  }
+  html[data-design] body:not(:has(.public-site)):not(#\#) main h2 {
+    font-size: clamp(1.25rem, 4.8vw, 1.65rem);
+    line-height: 1.2;
+  }
+  html[data-design] body:not(:has(.public-site)):not(#\#) main :is(.card, .panel) h2 {
+    font-size: clamp(1.1rem, 4.4vw, 1.35rem);
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content, .public-site) :where(input:not([type="checkbox"],[type="radio"],[type="range"]), select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) :where(.btn, .gui-btn) {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) :is(.vivo-table-scroll, .inicio-table, .crm-table-wrap, .usage-table, .competency-matrix-scroll) {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  /* Do not hide overflow on the entire document or disable pinch zoom. */
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-logo .brand-logo {
+    max-width: 100%;
+    height: auto;
+  }
+  html[data-design="vivo"] body :is(.vivo-shell, .pocket-employee-shell) .garciloga-mobile-tabs > :is(a,button,.gx-support-dock-slot) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  html[data-design="vivo"] body :is(.vivo-shell, .pocket-employee-shell) .garciloga-mobile-tabs :is(a,.gx-mobile-more,.gx-support-trigger) > span {
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.2;
+  }
+  html[data-design="vivo"] body .pocket-employee-header {
+    gap: 8px;
+    padding-inline: max(var(--gx-phone-gutter), env(safe-area-inset-left, 0px)) max(var(--gx-phone-gutter), env(safe-area-inset-right, 0px));
+  }
+  html[data-design="vivo"] body .pocket-employee-header > * { min-width: 0; }
+  /* Existing attendance component: compact nested glass without changing actions. */
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) section[data-jornada-state] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: clamp(8px, 2.3vw, 14px) !important;
+    gap: var(--gx-phone-gap) !important;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) section[data-jornada-state] [class*="jornadaPulseHero"] {
+    min-width: 0;
+    padding: clamp(10px, 3vw, 16px) !important;
+    gap: 10px !important;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) section[data-jornada-state] [class*="homeClockHead"] h2 {
+    font-size: clamp(1.35rem, 5.5vw, 1.75rem) !important;
+    line-height: 1.18 !important;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) section[data-jornada-state] [class*="homeClockTimer"] {
+    font-size: clamp(1.8rem, 8.4vw, 2.75rem) !important;
+    font-size: clamp(1.8rem, 13cqi, 2.75rem) !important;
+    line-height: 1.1 !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) section[data-jornada-state] [class*="homeClockActions"] :is(button,a) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    font-size: clamp(.9rem, 3.6vw, 1rem) !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+  }
+}
+@media screen and (max-width: 600px) {
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) main :is(.grid2, .grid3, .grid4, .form-grid, .g-form-grid) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gx-phone-gap);
+  }
+  html[data-design="vivo"] body :is(.vivo-content, .pocket-employee-content) main :is(.nav, .gx-heading) {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
+@media screen and (max-width: 900px) and (max-height: 500px) {
+  html[data-design="vivo"] { scroll-padding-top: calc(56px + env(safe-area-inset-top, 0px)); }
+}
