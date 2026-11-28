@@ -42,6 +42,11 @@ export async function companyImportContext(org:string){
   throw Error('COMPANY_DATA_TOO_LARGE');
  };
  const cutoff=new Date().toISOString();
+ const [former,branches,departments,linked]=await Promise.all([
+  readAll((start,end)=>admin.from('organization_memberships').select('user_id',{count:'exact'}).eq('organization_id',org).eq('active',false).order('user_id').range(start,end)),
+  readAll((start,end)=>admin.from('tt_branches').select('id,code',{count:'exact'}).eq('organization_id',org).eq('active',true).order('id').range(start,end)),
+  readAll((start,end)=>admin.from('tt_departments').select('id,name',{count:'exact'}).eq('organization_id',org).order('id').range(start,end)),
+  readAll((start,end)=>admin.from('tt_employees').select('id,employee_number',{count:'exact'}).eq('organization_id',org).not('user_id','is',null).order('id').range(start,end))]);
  const [members,invites,teams,capacity,staged]=await Promise.all([
   readAll((start,end)=>admin.from('organization_memberships').select('user_id,role',{count:'exact'}).eq('organization_id',org).eq('active',true).order('user_id').range(start,end)),
   readAll((start,end)=>admin.from('organization_invitations').select('id,email',{count:'exact'}).eq('organization_id',org).is('accepted_at',null).is('revoked_at',null).gt('expires_at',cutoff).order('id').range(start,end)),
@@ -49,10 +54,11 @@ export async function companyImportContext(org:string){
   companyCapacity(org),
   readAll((start,end)=>admin.from('company_import_rows').select('id,email',{count:'exact'}).eq('organization_id',org).in('state',['pending','queued','sending','failed','attention']).order('id').range(start,end))]);
  // Memberships reference auth.users. Resolve profile emails in bounded batches.
- const ids=members.map(m=>m.user_id);
+ const ids=members.map(m=>m.user_id),formerIds=former.map(m=>m.user_id);
  const emails=new Map<string,string>();
- for(let start=0;start<ids.length;start+=100){
-  const batch=ids.slice(start,start+100);
+ const allIds=[...ids,...formerIds];
+ for(let start=0;start<allIds.length;start+=100){
+  const batch=allIds.slice(start,start+100);
   const profiles=await admin.from('profiles').select('id,email').in('id',batch);
   if(profiles.error||!profiles.data||profiles.data.length!==batch.length)throw Error('COMPANY_DATA_UNAVAILABLE');
   for(const profile of profiles.data)emails.set(profile.id,String(profile.email??'').toLowerCase());
@@ -63,6 +69,10 @@ export async function companyImportContext(org:string){
   pendingEmails:[...invites.map(i=>i.email),...staged.map(i=>i.email)],
   teams:teams.map(t=>t.name),
   available:capacity.available,
+  formerEmails:formerIds.map(id=>emails.get(id)??'').filter(Boolean),
+  branchCodes:branches.map(b=>String(b.code??'')).filter(Boolean),
+  departments:departments.map(d=>String(d.name??'')).filter(Boolean),
+  linkedEmployeeNumbers:linked.map(e=>String(e.employee_number??'')).filter(Boolean),
  };
 }
 /** Daily job: compute and store retention alerts, then purge expired operational data. */
