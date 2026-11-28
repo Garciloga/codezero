@@ -307,6 +307,17 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿El buscador revisa mis documentos privados?',a:'No. Examina únicamente el catálogo editorial, nunca documentos privados, y cada recurso conserva sus permisos y límites de plan.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre el Centro de recursos profesionales.','Escribe tu búsqueda y elige la categoría.','Pulsa «Abrir recurso».']}]},
+ {slug:'usar-garciloga-pocket',audience:'empleado',title:'Cómo usar Garciloga Pocket',
+  summary:'Si tu empresa te asignó Pocket, tienes Inicio, Mi jornada, Módulos y Perfil para registrar tu jornada y abrir tus herramientas.',
+  keywords:['pocket','garciloga pocket','mi jornada','clock in','checar en pocket','módulos pocket'],
+  faqs:[
+   {q:'¿Cómo checo mi entrada en Garciloga Pocket?',a:'Toca «Mi jornada». En «Control de jornada» registra la entrada, el descanso y la salida sin salir de tu espacio móvil. Si tu empresa pide QR o ubicación, se solicitan al checar.'},
+   {q:'¿Dónde pido una ausencia en Pocket?',a:'En «Mi jornada» pulsa «Solicitar ausencia». Las reglas y aprobaciones dependen de la política de tu empresa.'},
+   {q:'¿Dónde veo mis módulos en Pocket?',a:'Toca «Módulos» en la navegación de Pocket. Ahí están las herramientas que tu empresa tiene activas.'},
+   {q:'¿Puedo cambiar de Pocket a la experiencia Clásico?',a:'No. Tu empresa asigna la experiencia a sus empleados. Si necesitas Clásico, pídeselo a tu responsable o administrador.'}
+  ],
+  sections:[{heading:'Navegación',steps:['«Inicio»: tu día y accesos rápidos.','«Mi jornada»: Clock In, historial y ausencias.','«Módulos»: herramientas activas de tu empresa.','«Perfil»: tus datos y preferencias.']},{heading:'Sin conexión',paragraphs:['Si checas sin internet, la marca se guarda en este dispositivo y se envía al reconectar, igual que en Asistencia.']}]
+ },
  {slug:'navegar-en-el-celular',audience:'empleado',title:'Cómo moverme por Garciloga en el celular',
   summary:'En el celular la barra inferior tiene Inicio, Aprender, Mi trabajo, Más y Soporte; tu foto de perfil está arriba a la derecha.',
   keywords:['celular','móvil','barra inferior','menú','más','módulos','foto de perfil','mi trabajo','aprender','navegación','jornada','firmas'],
