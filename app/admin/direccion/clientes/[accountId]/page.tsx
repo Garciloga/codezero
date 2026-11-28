@@ -17,7 +17,7 @@ import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success
 import {customerHealthSummary} from '../../../../../lib/crm-customer-health';
 import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
-import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 
@@ -317,7 +317,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
       <input type="hidden" name="account_id" value={a.id}/>
       <input type="hidden" name="action" value="customer_support_link"/>
       <TextField label="ID numérico del ticket de Soporte" name="ticket_id" isRequired inputMode="numeric" />
-      <label><input name="confirm_link" type="checkbox" value="yes" required/> Confirmo que revisé el ticket y que pertenece a esta cuenta empresarial.</label>
+      <Checkbox name="confirm_link" value="yes" isRequired>Confirmo que revisé el ticket y que pertenece a esta cuenta empresarial.</Checkbox>
       <Button variant="secondary" type="submit">Asociar ticket</Button>
      </form>
      <p className="crm-muted">Solo se permite asociar un ticket de un usuario con una única membresía empresarial activa en esta organización; no se admiten incidencias privadas ni asociaciones a dos cuentas diferentes. No se copian mensajes, adjuntos, nombres ni descripciones.</p>
@@ -398,7 +398,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
        <input type="hidden" name="email" value={c.email??''}/>
        <input type="hidden" name="phone" value={c.phone??''}/>
        <p className="crm-muted">Correo y teléfono conservan la identidad canónica del CRM.</p>
-       {Object.entries(CONTACT_ROLES).map(([role,label])=><label key={role}><input name="role" type="checkbox" value={role} defaultChecked={(c.relationship_roles??[]).includes(role)}/> {label}</label>)}
+       {Object.entries(CONTACT_ROLES).map(([role,label])=><Checkbox key={role} name="role" value={String(role)} defaultSelected={(c.relationship_roles??[]).includes(role)}>{label}</Checkbox>)}
        <Button variant="secondary" type="submit">Guardar responsabilidades</Button>
       </form>
      </details>}
@@ -412,7 +412,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
      <TextField label="Correo electrónico" name="email" maxLength={200} isRequired type="email" />
      <TextField label="Teléfono" name="phone" maxLength={25} />
      <p>Responsabilidades</p>
-     {Object.entries(CONTACT_ROLES).map(([role,label])=><label key={role}><input name="role" type="checkbox" value={role}/> {label}</label>)}
+     {Object.entries(CONTACT_ROLES).map(([role,label])=><Checkbox key={role} name="role" value={String(role)}>{label}</Checkbox>)}
      <Button type="submit">Agregar contacto</Button>
     </form>
    </details>}

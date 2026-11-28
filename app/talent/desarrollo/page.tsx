@@ -81,7 +81,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
               :!prior?<p>Primero registra la revisión anterior.</p>:due>d.today?<p>Programada. La fecha no acredita progreso.</p>
               :<Command org={org} id={bridge.id} version={bridge.version} action="review">
                 <input type="hidden" name="phase" value={phase}/><Select label="Adaptación" name="adaptation" options={[...Object.entries(reviewLabels).map(([key,label]) => ({ id: String(key), label: String(label) }))]} />
-                <label><input name="retained" type="checkbox"/>La persona continúa en la empresa</label>
+                <Checkbox name="retained">La persona continúa en la empresa</Checkbox>
                 <TextArea label="Progreso y siguiente actividad acordada" name="summary" maxLength={1000} isRequired />
                 <DatePicker label="Próxima revisión" name="next_review_on" mark="required" />
                 <p>Visible para la persona y el responsable autorizado. Evita información sensible.</p><Button variant="secondary" type="submit">Registrar revisión</Button>

@@ -9,7 +9,7 @@ import {getServerUser} from '../../../lib/supabase-server';
 import {companyContext} from '../../../lib/company-server';
 import {supportSession} from '../../../lib/support-session';
 import {createAdminSupabase} from '../../../lib/admin';
-import { Button, Select } from "../../ui";
+import { Button, Checkbox, Select } from "../../ui";
 
 export const dynamic='force-dynamic';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -77,7 +77,7 @@ export default async function CustomerFeedback({
       {Array.from({length:11},(_,n)=><option key={n} value={n}>{n}</option>)}
      </select>
     </label>
-    <label><input name="consent" type="checkbox" value="yes" required/> Acepto voluntariamente registrar mis dos calificaciones para análisis agregado de mejora del servicio.</label>
+    <Checkbox name="consent" value="yes" isRequired>Acepto voluntariamente registrar mis dos calificaciones para análisis agregado de mejora del servicio.</Checkbox>
     <Button type="submit">Enviar mi opinión</Button>
    </form>}
   </section>

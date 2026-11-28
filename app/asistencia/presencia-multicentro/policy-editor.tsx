@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import s from "../asistencia.module.css";
-import { Button, Checkbox } from "../../ui";
+import { Button, Checkbox, Select } from "../../ui";
 
 export type PolicyRow = { scope: string; department_id: string | null; employee_id: string | null; mode: string; authorized_branch_ids: string[]; updated_at?: string };
 type Opt = { id: string; name: string };
@@ -65,9 +65,9 @@ export function MultisitePolicyEditor({ organizationId, branches, departments, e
     <section className={s.panel} aria-labelledby="definir-politica">
       <h2 id="definir-politica">Definir política</h2>
       <div className={s.form}>
-        <label>Nivel <select value={scope} onChange={e => { setScope(e.target.value); setTarget(""); }}>{Object.entries(SCOPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        {scope === "DEPARTMENT" && <label>Departamento <select value={target} onChange={e => setTarget(e.target.value)}><option value="">Elige…</option>{departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
-        {scope === "EMPLOYEE" && <label>Persona <select value={target} onChange={e => setTarget(e.target.value)}><option value="">Elige…</option>{employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>}
+        <Select label="Nivel" value={String(scope)} onChange={e=>{ setScope(e); setTarget(""); }} options={[...Object.entries(SCOPE).map(([k, v]) => ({ id: String(k), label: v }))]} />
+        {scope === "DEPARTMENT" && <Select label="Departamento" value={String(target)} onChange={e=>setTarget(e)} options={[{ id: String(""), label: "Elige…" }, ...departments.map((d) => ({ id: String(d.id), label: d.name }))]} />}
+        {scope === "EMPLOYEE" && <Select label="Persona" value={String(target)} onChange={e=>setTarget(e)} options={[{ id: String(""), label: "Elige…" }, ...employees.map((e) => ({ id: String(e.id), label: e.name }))]} />}
         <fieldset><legend>Comprobación</legend>
           {Object.entries(MODE).map(([k, v]) => <label key={k}><input type="radio" name="mode" checked={mode === k} onChange={() => setMode(k)} /> {v}</label>)}
         </fieldset>

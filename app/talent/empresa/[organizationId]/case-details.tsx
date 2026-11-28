@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useState,type FormEvent} from 'react';
-import { Button, Select, TextArea } from "../../../ui";
+import { Button, Checkbox, Select, TextArea } from "../../../ui";
 type Shortlist={linkId:string;name:string;skills:string[]};
 type Offer={id:string;link_id:string;job_title:string;salary_cents:number;currency:string;salary_period:string;proposed_start_date:string|null;guarantee_days:number;terms:string;status:string;candidate_decision:'pending'|'accepted'|'declined'};
 type Hire={id:string;linkId:string|null;startDate:string;guaranteeEndAt:string|null;status:string;hiredAt:string};
@@ -112,7 +112,7 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
        event.preventDefault();const f=new FormData(event.currentTarget);
        void post({action:'accept_agreement',agreementId:a.id,termsSha:a.terms_sha,confirmed:f.get('confirmed')==='on'});
       }}>
-       <label><input name="confirmed" type="checkbox" required/> He leído y acepto expresamente estos términos en representación de mi empresa.</label>
+       <Checkbox name="confirmed" isRequired>He leído y acepto expresamente estos términos en representación de mi empresa.</Checkbox>
        <Button type="submit" disabled={busy}>Aceptar condiciones de servicio</Button>
       </form>}
       {index===0&&a.status==='proposed'&&<form style={{display:'grid',gap:10}} onSubmit={(event:FormEvent<HTMLFormElement>)=>{

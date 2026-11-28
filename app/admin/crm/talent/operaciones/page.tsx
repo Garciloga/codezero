@@ -9,7 +9,7 @@ import {createAdminSupabase} from '../../../../../lib/admin';
 import {operationsStaff} from '../../../../../lib/operations-server';
 import {supportSession} from '../../../../../lib/support-session';
 import {isUuid} from '../../../../../lib/workspace-sandbox';
-import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 export const dynamic='force-dynamic';
 export const metadata={title:'Headhunting · Mesa de operaciones · Garciloga',robots:{index:false,follow:false},referrer:'no-referrer'};
 const stageLabel:Record<string,string>={sourced:'Identificado',contacted:'Contactado',screened:'Filtrado',evaluating:'En evaluación',presented:'Presentado',interviewing:'Entrevistas',finalist:'Finalista',selected:'Seleccionado',hired:'Contratado',rejected:'Descartado',withdrawn:'Retirado'};
@@ -243,7 +243,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
      <Select label="Tipo de seguimiento" name="kind" options={[{ id: "onboarding", label: "Onboarding" }, { id: "checkin", label: "Revisión periódica" }, { id: "feedback", label: "Retroalimentación" }, { id: "risk", label: "Riesgo" }, { id: "replacement_started", label: "Inicio de reemplazo" }, { id: "replacement_completed", label: "Reemplazo concluido" }, { id: "closure", label: "Cierre" }]} />
      <TextArea label="Resultado y próxima acción" name="summary" maxLength={2000} minLength={8} isRequired rows={3} />
      <DatePicker label="Próxima fecha" name="nextActionAt" />
-     <label><input name="visibleToEmployer" type="checkbox" value="yes"/> Compartir esta síntesis con la empresa (sin datos privados)</label>
+     <Checkbox name="visibleToEmployer" value="yes">Compartir esta síntesis con la empresa (sin datos privados)</Checkbox>
      <Button variant="secondary" type="submit">Registrar seguimiento</Button>
     </form>
     {(events.data??[]).filter(e=>e.hire_id===h.id).map(e=><p key={e.id}><strong>{e.kind}</strong> · {e.summary} <small>{new Date(e.created_at).toLocaleDateString('es-MX')}</small></p>)}
