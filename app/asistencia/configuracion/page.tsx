@@ -73,6 +73,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
       </section>
       <nav aria-label="Secciones de configuración" className={s.sectionTabs}>{nav.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
 
+      {isAdmin && <p><Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/presencia-multicentro?empresa=${org}`}>Presencia multicentro: centros autorizados por persona, departamento o empresa</Link></p>}
       {isAdmin && <PresenceShieldSettings organizationId={org}
         branches={(branches??[]).filter(b=>b.active).map(b=>({
           id:b.id,name:b.name,
