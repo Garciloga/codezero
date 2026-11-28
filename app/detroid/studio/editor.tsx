@@ -96,8 +96,7 @@ export default function StudioEditor({organizations,templates,copy:t,orgTemplate
     {editError&&<p role="alert" className={styles.alert}>{editError}</p>}
     <TextArea label={t.sceneText} maxLength={1600} value={node.title} onChange={e=>edit(d=>updateNode(d,node.id,{title:e}))} rows={3} />
     {!anchored(node.id)&&<Checkbox className={styles.inline} isSelected={!!node.terminal} onChange={e=>edit(d=>updateNode(d,node.id,{terminal:e}))}>{t.isEnding}</Checkbox>}
-    <fieldset><legend>{t.whoDecides}</legend>{draft.actors.map(a=><label key={a.id} className={styles.inline}><input type="checkbox" checked={!!draft.bindings.nodeActors[node.id]?.includes(a.id)}
-     onChange={e=>edit(d=>setNodeActors(d,node.id,e.target.checked?[...(d.bindings.nodeActors[node.id]??[]),a.id]:(d.bindings.nodeActors[node.id]??[]).filter(x=>x!==a.id)))}/>{a.fictionalRole}</label>)}</fieldset>
+    <fieldset><legend>{t.whoDecides}</legend>{draft.actors.map(a=><Checkbox key={a.id} className={styles.inline} isSelected={!!draft.bindings.nodeActors[node.id]?.includes(a.id)} onChange={e=>edit(d=>setNodeActors(d,node.id,e?[...(d.bindings.nodeActors[node.id]??[]),a.id]:(d.bindings.nodeActors[node.id]??[]).filter(x=>x!==a.id)))}>{a.fictionalRole}</Checkbox>)}</fieldset>
     {!node.terminal&&<><h3>{t.choices}</h3>{node.choices.map(c=>{const locked=anchored(node.id,c.id);return <div key={c.id} className={styles.choice} data-locked={locked}>
      <TextField label={t.choiceText} maxLength={400} value={c.label} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{label:e}))} />
      <Select label={t.goesTo} value={c.next} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{next:e}))} isDisabled={locked} options={[...draft.scenario.nodes.filter(n=>n.id!==node.id).map((n) => ({ id: String(n.id), label: String(n.id) }))]} />

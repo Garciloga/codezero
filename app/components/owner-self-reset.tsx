@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import {ownerDemoCopy} from "../../lib/localization/owner-demo";
-import { Button, TextField } from "../ui";
+import { Button, Checkbox, TextField } from "../ui";
 
 export default function OwnerSelfReset({locale}:{locale:string}){
  const t=ownerDemoCopy(locale);
@@ -36,7 +36,7 @@ export default function OwnerSelfReset({locale}:{locale:string}){
   <form onSubmit={reset}>
    <TextField label={t.email} maxLength={254} value={email} onChange={e=>setEmail(e)} isRequired type="email" />
    <TextField label={t.phrase} maxLength={40} value={phrase} onChange={e=>setPhrase(e)} isRequired />
-   <label style={{display:"flex",alignItems:"flex-start",gap:8}}><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)} required/><span>{t.confirm}</span></label>
+   <Checkbox isSelected={ack} onChange={e=>setAck(e)} isRequired><span>{t.confirm}</span></Checkbox>
    <Button type="submit" disabled={!ack||phrase!=="REINICIAR MI PROGRESO"||busy}>{busy?t.resetBusy:t.resetButton}</Button>
   </form>
   {status&&<p role="status">{status}</p>}

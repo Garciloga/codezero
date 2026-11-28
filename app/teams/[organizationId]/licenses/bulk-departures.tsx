@@ -1,7 +1,7 @@
 'use client';
 import {useState,useRef,useEffect,useCallback} from 'react';
 import {useRouter} from 'next/navigation';
-import { Button, FileDrop, Select } from '../../../ui';
+import { Button, Checkbox, FileDrop, Select } from '../../../ui';
 
 type Person={user_id:string;display_name:string;role:string};
 type Row={target_id:string;successor_id:string|null;reason:string;expected_activated_at?:string|null};
@@ -63,7 +63,7 @@ export default function BulkDepartures({org,members,successors}:{org:string;memb
  }
  return <section className="card"><h2>Baja masiva</h2><p>Selecciona hasta 50 personas de esta página o importa hasta 100 mediante Excel/CSV. La revisión comprueba la jerarquía y los cupos actuales. La baja se confirma en una sola transacción.</p>
   <div className="card"><h3>Importar bajas por archivo</h3><p>Columnas: correo; motivo; sucesor_correo. Motivos: dejó la empresa, cambio de función u otro. El sucesor es opcional si nadie permanece a cargo de la persona.</p><a download="plantilla-bajas-masivas.csv" href="data:text/csv;charset=utf-8,%EF%BB%BFcorreo%3Bmotivo%3Bsucesor_correo%0A">Descargar plantilla CSV</a><FileDrop label="Archivo de bajas Excel o CSV" accept={['.xlsx','.csv']} maxBytes={6*1024*1024} isDisabled={busy||uncertain} files={file?[{id:'departure-file',name:file.name}]:[]} onFiles={files=>{setFile(files[0]??null);setImported(null);setImportedNames({});clear();}} onRemove={()=>{setFile(null);setImported(null);setImportedNames({});clear();}} /><p><Button variant="secondary" disabled={busy||uncertain||!file} onClick={importFile}>Revisar archivo</Button></p>{imported&&<p>{imported.length} personas del archivo listas para revisar. <Button variant="secondary" disabled={busy||uncertain} onClick={()=>{setFile(null);setImported(null);setImportedNames({});clear();}}>Limpiar archivo</Button></p>}</div>
-  <fieldset disabled={busy||uncertain||Boolean(imported)}><legend>Personas de esta página</legend>{members.map(m=><label key={m.user_id} style={{display:'block'}}><input type="checkbox" checked={selected.includes(m.user_id)} onChange={e=>{setSelected(current=>e.target.checked?[...current,m.user_id]:current.filter(id=>id!==m.user_id));clear();}}/> <span translate="no">{m.display_name}</span></label>)}</fieldset>
+  <fieldset disabled={busy||uncertain||Boolean(imported)}><legend>Personas de esta página</legend>{members.map(m=><Checkbox key={m.user_id} isSelected={selected.includes(m.user_id)} onChange={e=>{setSelected(current=>e?[...current,m.user_id]:current.filter(id=>id!==m.user_id));clear();}}><span translate="no">{m.display_name}</span></Checkbox>)}</fieldset>
   <Select label="Motivo" isDisabled={uncertain||Boolean(imported)} value={String(reason)} onChange={e=>{setReason(e);clear();}} options={[{ id: String("left_company"), label: "Dejó la empresa" }, { id: String("role_change"), label: "Cambio de función" }, { id: String("other"), label: "Otro motivo" }]} />
   <label>Sucesor de reportes directos <select disabled={uncertain||Boolean(imported)} value={successor} onChange={e=>{setSuccessor(e.target.value);clear();}}><option value="">Sin sucesor</option>{successors.filter(s=>!selected.includes(s.user_id)).map(s=><option key={s.user_id} value={s.user_id}>{s.display_name}</option>)}</select></label>
   <p><Button variant="secondary" disabled={busy||uncertain||!rows().length} onClick={()=>send('preview')}>Revisar bajas ({rows().length})</Button></p>

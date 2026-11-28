@@ -34,5 +34,5 @@ test('portal is linked from current plan and uses responsive contrast-aware styl
  assert.match(css,/@media\(forced-colors:active\)/);
  assert.match(css,/var\(--vivo-text\)/);
  assert.match(client,/aria-pressed/);
- assert.match(client,/type="checkbox"/);
+ assert.match(client,/<Checkbox key=\{m\.key\} className=\{styles\.module\} isSelected=\{checked\}/); // Checkbox de app/ui por módulo
 });

@@ -4,7 +4,7 @@ import styles from './season-player.module.css';
 import ExplorationPanel from './exploration-panel';
 import CausalGraphView from './causal-graph-view';
 import TeamShareControls from './team-share-controls';
-import { Button, Select, Slider, TextArea } from "../../ui";
+import { Button, Checkbox, Select, Slider, TextArea } from "../../ui";
 
 type Choice={id:string;label:string};
 type View={attemptId:string;revision:number;role:string;finishedChapters:{key:string;title:string}[];finishedArc:boolean;upcomingMonths:number[];
@@ -55,7 +55,7 @@ export default function SeasonPlayer(){
   <p className={styles.meta}>El puesto elegido define la perspectiva de la historia; no cambia tus permisos ni tu puesto real.</p>
   <Select label="Perspectiva" className={styles.field} value={role} onChange={e=>setRole(e)} options={[...ROLES.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
   <Select label="Experiencia" className={styles.field} value={band} onChange={e=>setBand(e)} options={[...BANDS.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
-  <label className={styles.meta} style={{display:'flex',gap:'.5rem',marginTop:'.9rem'}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Autorizo comparar este intento con otros intentos míos.</label>
+  <Checkbox className={styles.meta} isSelected={consent} onChange={e=>setConsent(e)}>Autorizo comparar este intento con otros intentos míos.</Checkbox>
   <Button disabled={busy} onClick={start}>Iniciar</Button>
   {error&&<p role="alert" className={styles.error}>{error}</p>}
  </section>;

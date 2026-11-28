@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import s from "../asistencia.module.css";
+import { Checkbox } from "../../ui";
 
 export type PolicyRow = { scope: string; department_id: string | null; employee_id: string | null; mode: string; authorized_branch_ids: string[]; updated_at?: string };
 type Opt = { id: string; name: string };
@@ -72,11 +73,8 @@ export function MultisitePolicyEditor({ organizationId, branches, departments, e
         </fieldset>
         {mode === "REQUIRED" && <fieldset><legend>Centros autorizados</legend>
           {branches.length === 0 && <p className={s.muted}>No hay sucursales activas.</p>}
-          {branches.map(b => <label key={b.id} style={{ display: "block" }}>
-            <input type="checkbox" checked={picked.has(b.id)} disabled={!b.presenceEnabled}
-              onChange={() => setPicked(prev => { const n = new Set(prev); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })} />{" "}
-            {b.name}{b.presenceEnabled ? "" : " · sin Presence Shield activo"}
-          </label>)}
+          {branches.map(b => <Checkbox key={b.id} isSelected={picked.has(b.id)} isDisabled={!b.presenceEnabled} onChange={() => setPicked(prev => { const n = new Set(prev); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })}>{" "}
+            {b.name}{b.presenceEnabled ? "" : " · sin Presence Shield activo"}</Checkbox>)}
         </fieldset>}
         <div className={s.row}>
           <button className={s.btn} type="button" disabled={busy} onClick={() => void send("set")}>Guardar política</button>

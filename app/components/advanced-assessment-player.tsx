@@ -10,7 +10,7 @@ import {advancedCopyFor,advancedScenarioText} from "../../lib/localization/advan
 import type {AdvancedInput,AdvancedMetrics} from "../../lib/advanced-assessment";
 import type {DevelopmentFeedback} from "../../lib/assessment-development-feedback";
 import AssessmentDevelopmentReport from "./assessment-development-report";
-import { Button, RadioGroup } from "../ui";
+import { Button, Checkbox, RadioGroup } from "../ui";
 type ResponseState={debrief?:AssessmentDebrief;step:number;scene:string;metrics:AdvancedMetrics;complete:boolean;
  summary?:{objective:number;critical:number;readyForHumanReview:boolean;signals:Record<string,{count:number;indicative:number|null}>};
  recommendations?:string[];developmentFeedback?:DevelopmentFeedback};
@@ -103,7 +103,7 @@ export default function AdvancedAssessmentPlayer({locale,org,canSave}:{locale:st
    {!progress.debrief&&progress.developmentFeedback&&<AssessmentDevelopmentReport feedback={progress.developmentFeedback} locale={locale}/> }
    <h3>{t.focus}</h3>
    {(progress.recommendations??[]).length>0?<ul>{(progress.recommendations??[]).map(k=><li key={k}>{t.skills[k as keyof typeof t.skills]}</li>)}</ul>:<p>{t.review}</p>}
-   {canSave?<>{org&&<label style={{display:"flex",alignItems:"flex-start",gap:10}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{t.consent}</span></label>}<Button onClick={()=>void save()} disabled={busy||saved||(org!==null&&!consent)}>{saved?t.saved:t.submit}</Button>
+   {canSave?<>{org&&<Checkbox isSelected={consent} onChange={e=>setConsent(e)}><span>{t.consent}</span></Checkbox>}<Button onClick={()=>void save()} disabled={busy||saved||(org!==null&&!consent)}>{saved?t.saved:t.submit}</Button>
     {saved&&<p role="status">{t.saved} · {t.review}</p>}</>:<p className="muted">{t.optional} · {t.more}</p>}
    <Button variant="secondary" onClick={reset} style={{marginLeft:10}}>{t.restart}</Button>
   </section>}
