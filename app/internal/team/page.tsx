@@ -68,7 +68,7 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  <p className="muted">{t.staffRange} {pager.first}–{pager.last} / {countResult.count}</p>
  {(staff??[]).map(s=><article className="admin-user" key={s.user_id}>
  <div><b>{names.get(s.user_id)||s.user_id}</b><p className="muted">{s.active?t.active:t.revoked} · {s.role_key}</p></div>
- <form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="role"/><input type="hidden" name="user_id" value={s.user_id}/><label>{t.role}<select name="role_key" defaultValue={s.role_key}>{Object.keys(INTERNAL_ROLES).map(key=><option value={key} key={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select></label><Button variant="secondary" type="submit">{s.active?t.saveRole:t.saveReactivate}</Button></form>
+ <form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="role"/><input type="hidden" name="user_id" value={s.user_id}/><Select label={t.role} name="role_key" defaultValue={String(s.role_key)} options={[...Object.keys(INTERNAL_ROLES).map((key) => ({ id: String(key), label: roleNames[key as keyof typeof INTERNAL_ROLES] }))]} /><Button variant="secondary" type="submit">{s.active?t.saveRole:t.saveReactivate}</Button></form>
  {s.active&&<details className="ops-revoke-confirm">
  <summary>{t.revoke} · {names.get(s.user_id)||s.user_id}</summary>
  <p className="muted">{t.revokeWarning}</p>
@@ -88,7 +88,7 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  {activeStaff.length>0 ? <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}>
  <input type="hidden" name="action" value="grant_role"/>
  <Select label={t.user} name="user_id" options={[...activeStaff.map((m) => ({ id: String(m.user_id), label: String(names.get(m.user_id)||m.user_id) }))]} />
- <label>{t.role}<select name="role_key">{Object.keys(INTERNAL_ROLES).map(key=><option value={key} key={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select></label>
+ <Select label={t.role} name="role_key" options={[...Object.keys(INTERNAL_ROLES).map((key) => ({ id: String(key), label: roleNames[key as keyof typeof INTERNAL_ROLES] }))]} />
  <Button type="submit">{t.addRole}</Button></form> : <p className="muted">{t.noActiveStaffOnPage}</p>}
  {(extraRoles??[]).map(g=><form key={g.user_id+g.role_key} method="post" action="/api/internal/staff" style={{display:'flex',gap:12,flexWrap:'wrap'}}>
  <input type="hidden" name="action" value="revoke_role"/><input type="hidden" name="user_id" value={g.user_id}/><input type="hidden" name="role_key" value={g.role_key}/>
@@ -96,8 +96,8 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  </section>
  <section className="card"><h2>{t.overrideTitle}</h2><p>{t.overrideIntro}</p>
  {permissionTargets.length>0 ? <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}><input type="hidden" name="action" value="permission"/>
- <label>{t.user}<select name="user_id">{permissionTargets.map(p=><option value={p.id} key={p.id}>{names.get(p.id)}</option>)}</select></label>
- <label>{t.permission}<select name="permission_key">{PERMISSIONS.map(p=><option value={p} key={p}>{p}</option>)}</select></label>
+ <Select label={t.user} name="user_id" options={[...permissionTargets.map((p) => ({ id: String(p.id), label: names.get(p.id) ?? String(p.id) }))]} />
+ <Select label={t.permission} name="permission_key" options={[...PERMISSIONS.map((p) => ({ id: String(p), label: p }))]} />
  <Select label={t.apply} name="effect" options={[{ id: "allow", label: t.allow }, { id: "deny", label: t.deny }, { id: "inherit", label: t.inherit }]} /><Button type="submit">{t.savePermission}</Button>
  </form> : <p className="muted">{t.noActiveStaffOnPage}</p>}<h3>{t.overrideList}</h3>{(overrides??[]).map((p,i)=><p className="muted" key={i}>{names.get(p.user_id)||p.user_id} · {p.permission_key} → {p.effect}</p>)}
  <p className="muted">{t.scopedStaffInfo}</p></section>

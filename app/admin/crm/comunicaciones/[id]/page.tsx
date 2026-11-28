@@ -225,14 +225,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
      <p>Disponibles sin repetir destinatarios de los lotes anteriores ({audiencePreview?.priorBatchRecipients??'sin verificar'} ya reservados en esta serie). Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes seleccionar <strong>toda la audiencia elegible</strong> en una campaña (hasta 10,000 contactos por operación). Si existen más registros, la selección segura se continúa en otra operación.</p>
-     <label>Destinatarios para esta campaña
-      <select name="recipient_limit" defaultValue="all">
-       <option value="all">Todos los elegibles ({audiencePreview?.eligible.length??'por verificar'})</option>
-       <option value="100">Hasta 100</option><option value="250">Hasta 250</option>
-       <option value="500">Hasta 500</option><option value="1000">Hasta 1,000</option>
-       <option value="5000">Hasta 5,000</option><option value="10000">Hasta 10,000</option>
-      </select>
-     </label>
+     <Select label="Destinatarios para esta campaña" name="recipient_limit" defaultValue="all" options={[{ id: String("all"), label: `Todos los elegibles (${audiencePreview?.eligible.length??'por verificar'})` }, { id: String("100"), label: "Hasta 100" }, { id: String("250"), label: "Hasta 250" }, { id: String("500"), label: "Hasta 500" }, { id: String("1000"), label: "Hasta 1,000" }, { id: String("5000"), label: "Hasta 5,000" }, { id: String("10000"), label: "Hasta 10,000" }]} />
      <p className="crm-muted">La selección no obliga a enviar mensajes. Se incluyen únicamente contactos válidos, no archivados, sin duplicados y con autorización comercial documentada. El envío real seguirá las cuotas del proveedor.</p>
      <Button type="submit" name="action" value="prepare" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</Button>
     </form>}

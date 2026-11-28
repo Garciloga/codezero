@@ -275,18 +275,8 @@ export default function CandidatePortal({
                             }
                           >
                             <TextArea label="Tu respuesta" name="response" maxLength={12000} isRequired />
-                            <label>
-                              Evidencia opcional (se compartirá con el equipo
-                              revisor)
-                              <select name="document_id">
-                                <option value="">Sin archivo</option>
-                                {data.documents.map((d) => (
-                                  <option key={d.id} value={d.id}>
-                                    {d.name}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
+                            <Select label="Evidencia opcional (se compartirá con el equipo
+                              revisor)" name="document_id" options={[{ id: String(""), label: "Sin archivo" }, ...data.documents.map((d) => ({ id: String(d.id), label: d.name }))]} />
                             <Button variant="secondary" type="submit" disabled={busy}>Entregar caso</Button>
                           </form>
                         )}
@@ -362,20 +352,7 @@ export default function CandidatePortal({
                   prácticas basadas en lo que declaras. No evalúan tu
                   empleabilidad ni garantizan un puesto.
                 </p>
-                <label>
-                  Puesto de referencia
-                  <select
-                    value={selected}
-                    onChange={(e) => setSelected(e.target.value)}
-                  >
-                    <option value="">Orientación general</option>
-                    {data.vacancies.map((v) => (
-                      <option key={v.vacancy_id} value={v.vacancy_id}>
-                        {v.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <Select label="Puesto de referencia" value={String(selected)} onChange={e=>setSelected(e)} options={[{ id: String(""), label: "Orientación general" }, ...data.vacancies.map((v) => ({ id: String(v.vacancy_id), label: v.title }))]} />
                 <div className={styles.actions}>
                   {[
                     ["interview", "Preparar entrevista"],

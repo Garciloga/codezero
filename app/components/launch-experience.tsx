@@ -6,7 +6,7 @@ import {translator} from '../../lib/localization/shared';
 import experienceMessages from '../../lib/skills-intelligence/experience-i18n.json';
 import Link from 'next/link';
 import {ENTRY_PATHS,REFLECTION_SKILLS,SELF_RATING_LABELS,EXAMPLE_TEAM,reflectionResult,type SkillKey} from '../../lib/skills-intelligence/public-experience';
-import { Button } from "../ui";
+import { Button, Select } from "../ui";
 
 type PathKey=keyof typeof ENTRY_PATHS;
 type Perspective='person'|'leader'|'company';
@@ -41,12 +41,7 @@ export default function LaunchExperience(){
     <div className="gl-reflection-grid">
       {REFLECTION_SKILLS.map(s=><fieldset className="gl-fieldset" key={s.key}>
        <legend>{s.title}</legend><p>{s.prompt}</p>
-       <label>Mi percepción actual
-         <select value={ratings[s.key]??''} onChange={e=>setRatings(old=>({...old,[s.key]:e.target.value===''?undefined:Number(e.target.value)}))}>
-          <option value="">Elegir una respuesta</option>
-          {SELF_RATING_LABELS.map((label,i)=><option value={i} key={label}>{label}</option>)}
-         </select>
-       </label>
+       <Select label="Mi percepción actual" value={String(ratings[s.key]??'')} onChange={e=>setRatings(old=>({...old,[s.key]:e===''?undefined:Number(e)}))} options={[{ id: String(""), label: "Elegir una respuesta" }, ...SELF_RATING_LABELS.map((label,i) => ({ id: String(i), label: label }))]} />
       </fieldset>)}
     </div>
     <div className="gl-result" aria-live="polite">

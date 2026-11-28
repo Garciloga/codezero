@@ -6,7 +6,7 @@ import {financeEnabled,financeSession} from '../../../../lib/finance-access';
 import {issuerFromEnv,REVIEW_LABELS,CFDI_USES,REGIMES} from '../../../../lib/cfdi';
 import {pacConfig} from '../../../../lib/cfdi-server';
 import {FinanceNav,Notice} from '../finance-nav';
-import { Button, FileDrop, Checkbox, Select, TextField } from "../../../ui";
+import { Button, Checkbox, FileDrop, Select, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const money=(c:number|string,currency='MXN')=>new Intl.NumberFormat('es-MX',{style:'currency',currency}).format(Number(c)/100);
 const sat={unverified:'Sin verificar',vigente:'Vigente en SAT',cancelado:'Cancelado en SAT',no_encontrado:'No encontrado en SAT',error:'SAT no respondió'} as Record<string,string>;
@@ -50,9 +50,9 @@ export default async function Cfdi({searchParams}:{searchParams:Promise<Record<s
    <form method="post" action="/api/internal/finance/cfdi"><Key action="draft"/>
     <TextField label="RFC del receptor" name="receiver_rfc" maxLength={13} minLength={12} isRequired />
     <TextField label="Nombre o razón social (como en su constancia)" name="receiver_name" maxLength={300} isRequired />
-    <label>Régimen fiscal del receptor<select name="receiver_regime" required>{[...REGIMES].map(r=><option key={r}>{r}</option>)}</select></label>
+    <Select label="Régimen fiscal del receptor" name="receiver_regime" mark="required" options={[...[...REGIMES].map((r) => ({ id: String(r), label: r }))]} />
     <TextField label="Código postal fiscal del receptor" name="receiver_zip" inputMode="numeric" isRequired />
-    <label>Uso CFDI<select name="cfdi_use" defaultValue="G03">{[...CFDI_USES].map(u=><option key={u}>{u}</option>)}</select></label>
+    <Select label="Uso CFDI" name="cfdi_use" defaultValue="G03" options={[...[...CFDI_USES].map((u) => ({ id: String(u), label: u }))]} />
     <Select label="Método de pago" name="payment_method" options={[{ id: "PUE", label: "PUE · una sola exhibición" }, { id: "PPD", label: "PPD · parcialidades o diferido" }]} />
     <Select label="Forma de pago (PPD usa 99)" name="payment_form" defaultValue="04" options={[{ id: "03", label: "03 · Transferencia" }, { id: "04", label: "04 · Tarjeta de crédito" }, { id: "28", label: "28 · Tarjeta de débito" }, { id: "99", label: "99 · Por definir" }]} />
     <TextField label="Serie (opcional)" name="series" maxLength={25} />

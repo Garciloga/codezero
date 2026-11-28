@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useMemo,useRef,useState} from 'react';
 import LocalizedContent from './localization/client';
 import {diagnosticResult,diagnosticStages,type DiagnosticStatus} from '../../lib/public-diagnostic';
-import { Button, RadioGroup } from "../ui";
+import { Button, RadioGroup, Select } from "../ui";
 
 type Program={key:string;title:string;lessons:number;projects:number;levels:{number:number;title:string}[]};
 const OPTIONS=['Todavía no lo he hecho','Lo he hecho con ayuda','Lo hago por mi cuenta','Lo hago y puedo enseñarlo'];
@@ -21,7 +21,7 @@ export default function PublicDiagnostic({programs,initial}:{programs:Program[];
  const reveal=()=>{setShown(true);requestAnimationFrame(()=>resultRef.current?.focus());};
  const register='/login?modo=registro&position='+encodeURIComponent(program.key);
  return <LocalizedContent>
-  <section className="card diagnostic-picker"><label>Elige tu programa<select id="diagnostic-program" value={program.key} onChange={e=>choose(e.target.value)}>{programs.map(p=><option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select></label></section>
+  <section className="card diagnostic-picker"><Select label="Elige tu programa" value={String(program.key)} onChange={e=>choose(e)} options={[...programs.map((p) => ({ id: String(p.key), label: p.title }))]} /></section>
   <form className="diagnostic-stages" onSubmit={e=>{e.preventDefault();if(complete)reveal();}}>
    {stages.map(stage=><fieldset className="card" key={program.key+stage.index}>
     <legend><span className="program-level"><span>Etapa</span> <span translate="no">{stage.index+1}</span></span> <span className="diagnostic-range"><span>Niveles</span> <span translate="no">{stage.from}–{stage.to}</span></span></legend>

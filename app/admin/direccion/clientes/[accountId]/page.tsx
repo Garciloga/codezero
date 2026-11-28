@@ -214,10 +214,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
       <form method="post" action="/api/admin/direccion/crm" className="crm-form">
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="move"/>
        <Select label="Etapa destino" name="stage" options={[...transitions.map((x) => ({ id: String(x), label: String(CRM_STAGE_LABELS[x]) }))]} />
-       <label>Motivo de pérdida (solo al seleccionar Perdido)<select name="lost_reason">
-        <option value="">Seleccionar cuando aplique</option>
-        {Object.entries(CRM_LOST_LABELS).map(([key,label])=><option value={key} key={key}>{label}</option>)}
-       </select></label>
+       <Select label="Motivo de pérdida (solo al seleccionar Perdido)" name="lost_reason" options={[{ id: String(""), label: "Seleccionar cuando aplique" }, ...Object.entries(CRM_LOST_LABELS).map(([key,label]) => ({ id: String(key), label: label }))]} />
        {a.stage==='proposal'&&<Select label="Organización asociada (al marcar Ganada)" name="organization_id" defaultValue={a.organization_id??''} options={[{ id: "", label: "Sin vínculo comercial verificado" }, ...companies.map((c) => ({ id: String(c.id), label: String(c.name) }))]} />}
        {companiesPartial&&<p role="alert">Lista limitada a 100 organizaciones. Valida el vínculo antes de cerrarla.</p>}
        <TextArea label="Justificación opcional" name="note" maxLength={2000} rows={2} />

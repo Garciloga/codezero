@@ -19,7 +19,7 @@ export default function DraftCourseAssignment({org,target,teams}:{org:string;tar
  <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige competencia" }, ...ASSIGNABLE_COMPETENCIES.map((k) => ({ id: String(k), label: String(COMPETENCIES[k]) }))]} />
  <Select label="Intensidad de refuerzo" name="emphasis" defaultValue="focused" mark="required" options={[{ id: "base", label: "Base · practicar" }, { id: "focused", label: "Enfoque · reforzar" }, { id: "intensive", label: "Intensivo · práctica y revisión" }]} />
  <DatePicker label="Fecha objetivo" name="due_at" mark="required" />
- <label>Equipo interno<select name="team_id" required={!target} defaultValue=""><option value="">Sin equipo / asignación individual</option>{teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
+ <Select label="Equipo interno" name="team_id" mark="required" defaultValue="" options={[{ id: String(""), label: "Sin equipo / asignación individual" }, ...teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
  </div>
  <p>La asignación a equipos solo alcanza integrantes activos del equipo autorizado. La prioridad cambia el plan de práctica, no inventa competencias ni elimina formación básica.</p>
  <Button type="submit">Guardar plan de prueba</Button>

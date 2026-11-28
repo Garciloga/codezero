@@ -7,11 +7,10 @@ import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-
 import {ORGANIZATION_ROLES,type OrganizationRole} from '../../../../lib/organization-metrics';
 import {seatStatus,OFFBOARDING_STEPS,SEAT_ERROR_LABELS} from '../../../../lib/seat-lifecycle';
 import LocalizedContent from '../../../components/localization/server';
-import {buttonClass} from '../../../ui';
+import { Button, buttonClass, Checkbox, Select, TextField } from '../../../ui';
 import styles from '../licensing.module.css';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
-import { Button, Checkbox, Select, TextField } from "../../../ui";
 import BulkDepartures from './bulk-departures';
 const REASONS={left_company:'Dejó la empresa',role_change:'Cambio de función',other:'Otro motivo'};
 /** BILL-SEAT-01 · LIC-02 · OFF-01: who uses each seat, safe offboarding and reassignment. */
@@ -61,7 +60,7 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
    <details><summary>Reasignar su licencia a otra persona</summary><form action={route} method="post">{hidden('reassign',m.user_id)}
     <TextField label="Correo de la nueva persona" name="email" maxLength={200} isRequired type="email" />
     <Select label="Rol" name="role" defaultValue="learner" options={[...(['learner','supervisor','manager','admin'] as const).map((r) => ({ id: String(r), label: String(ORGANIZATION_ROLES[r]) }))]} />
-    <label>Equipo<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teams.data?.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
+    <Select label="Equipo" name="team_id" defaultValue="" options={[{ id: String(""), label: "Sin equipo" }, ...teams.data?.map((t) => ({ id: String(t.id), label: t.name }))]} />
     <Checkbox name="confirm" value="1" isRequired>Confirmo la baja de esta persona y la invitación a la nueva</Checkbox><Button type="submit">Reasignar licencia</Button></form></details>
   </section>)}
   <nav aria-label="Páginas de personas">{page>1&&<Link className="btn secondary" href={`/teams/${org}/licenses?page=${page-1}&invitePage=${invitePage}`}>Anterior</Link>} {page<pages&&<Link className="btn secondary" href={`/teams/${org}/licenses?page=${page+1}&invitePage=${invitePage}`}>Siguiente</Link>}</nav>

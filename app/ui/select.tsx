@@ -53,17 +53,28 @@ export function Select({ label, hint, error, mark, className, options, placehold
 }) {
   const { t } = useLanguage();
   const sheet = useSheet();
+  // A required native <select> never accepts "": the empty option becomes the prompt and the form waits for a real choice.
+  const required = mark === 'required' && !!name;
+  const prompt = required ? options.find(option => option.id === '')?.label : undefined;
+  const choices = required ? options.filter(option => option.id !== '') : options;
+  const [missing, setMissing] = useState(false);
   // Like a native <select> inside a form: with a name and no default, the first option is chosen.
-  const [own, setOwn] = useState<string | null>(defaultValue ?? (name ? options.find(option => !option.disabled)?.id ?? null : null));
-  const current = value !== undefined ? value : own;
-  const items = options.map(option => ({ ...option, id: toKey(option.id) as string }));
-  return <AriaSelect selectedKey={toKey(current) ?? null} onSelectionChange={key => { if (key === null) return; const id = fromKey(key); setOwn(id); onChange?.(id); }} isDisabled={isDisabled} isInvalid={!!error}
-    isRequired={mark === 'required'} placeholder={placeholder ?? t('Selecciona una opción')} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
+  const [own, setOwn] = useState<string | null>(() => {
+    const initial = defaultValue ?? (name ? options.find(option => !option.disabled)?.id ?? null : null);
+    return required && initial === '' ? null : initial;
+  });
+  const current = value !== undefined ? (required && value === '' ? null : value) : own;
+  const items = choices.map(option => ({ ...option, id: toKey(option.id) as string }));
+  return <AriaSelect selectedKey={toKey(current) ?? null} onSelectionChange={key => { if (key === null) return; const id = fromKey(key); setOwn(id); setMissing(false); onChange?.(id); }} isDisabled={isDisabled} isInvalid={!!error || missing}
+    isRequired={mark === 'required'} placeholder={placeholder ?? prompt ?? t('Selecciona una opción')} aria-label={labelHidden && typeof label === 'string' ? label : undefined} className={['gui-field', className].filter(Boolean).join(' ')}>
     {labelHidden ? null : <FieldLabel label={label} mark={mark} />}
     <AriaButton className="gui-box gui-trigger"><SelectValue className="gui-trigger-value" /><IconChevronDown /></AriaButton>
-    <FieldMessages hint={hint} error={error} />
+    <FieldMessages hint={hint} error={error ?? (missing ? t('Elige una opción.') : undefined)} />
     <OverlayPanel sheet={sheet}><ListBox className="gui-listbox" items={items}>{option => <OptionRow option={option} />}</ListBox></OverlayPanel>
-    {name && <input type="hidden" name={name} value={current ?? ''} disabled={isDisabled} />}
+    {name && (required
+      ? <input className="gui-file-field" tabIndex={-1} aria-hidden="true" name={name} value={current ?? ''} required disabled={isDisabled} onChange={() => {}}
+          onInvalid={event => { event.preventDefault(); setMissing(true); }} />
+      : <input type="hidden" name={name} value={current ?? ''} disabled={isDisabled} />)}
   </AriaSelect>;
 }
 

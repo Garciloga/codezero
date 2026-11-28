@@ -54,7 +54,7 @@ export default function StudioEditor({organizations,templates,copy:t,orgTemplate
  if(!draft)return <section className={styles.card}>
   <div className={styles.fields}>
    <Select label={t.organization} value={org} onChange={e=>setOrg(e)} options={[...organizations.map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
-   <label>{t.team}<select value={team} onChange={e=>setTeam(e.target.value)}><option value="">{t.noTeam}</option>{teams.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+   <Select label={t.team} value={String(team)} onChange={e=>setTeam(e)} options={[{ id: String(""), label: t.noTeam }, ...teams.map((x) => ({ id: String(x.id), label: x.name }))]} />
    <Select label={t.template} value={templateKey} onChange={e=>setTemplateKey(e)} options={[...available.map((x) => ({ id: String(keyOf(x)), label: x.scope.kind==='global'?t.globalTemplate:`${t.companyTemplate} · ${x.id.replace(/^org-[0-9a-f]{12}-/,'')} v${x.version}` }))]} />
    <TextField label={t.caseId} placeholder="mi-caso-1" value={caseId} onChange={e=>setCaseId(e.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))} />
   </div>

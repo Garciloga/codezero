@@ -10,7 +10,7 @@ import { ROLE_PRACTICES } from "../../../lib/career-lab-catalog";
 import DecisionPilot from "./decision-pilot";
 import { ROLE_WORKFLOWS, ROLE_DELIVERY_TEMPLATES } from "../../../lib/career-role-workflows";
 import CustomerSuccessCase from "./customer-success-case";
-import { Button, RadioGroup } from "../../ui";
+import { Button, RadioGroup, Select } from "../../ui";
 
 export default function LearningPathView({
   path, onDecision,
@@ -30,11 +30,7 @@ export default function LearningPathView({
   ];
 
   return <LocalizedContent><div className="lab-section">
-    <label>¿Qué quiere aprender el personaje?
-      <select value={path.goal} onChange={e => onDecision({ type: "choose", goal: e.target.value as LearningPath["goal"] })}>
-        {LEARNING_GOALS.map(goal => <option value={goal} key={goal}>{GOAL_LABELS[goal]}</option>)}
-      </select>
-    </label>
+    <Select label="¿Qué quiere aprender el personaje?" value={String(path.goal)} onChange={e=>onDecision({ type: "choose", goal: e as LearningPath["goal"] })} options={[...LEARNING_GOALS.map((goal) => ({ id: String(goal), label: GOAL_LABELS[goal] }))]} />
     <p><b>{path.reviewed.length} de 3 misiones introductorias revisadas</b> · sesión temporal</p>
     <progress max={3} value={path.reviewed.length} aria-label="Misiones introductorias revisadas" />
     <p className="muted">La revisión registra una comprobación de comprensión o una autoevaluación. No certifica dominio profesional.</p>

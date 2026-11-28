@@ -62,14 +62,7 @@ export function AttendanceCompensationApply({
        <input type="hidden" name="case_id" value={caseId}/>
        <input type="hidden" name="proposal_id" value={proposalId}/>
        <Select label="Periodo de destino abierto" name="target_period_id" defaultValue="" mark="required" options={[{ id: "", label: "Seleccionar periodo" }, ...(options.targetPeriods?.map((p) => ({ id: String(p.id), label: String(`${p.startsOn} – ${p.endsOn}`) })) ?? [])]} />
-       <label>Categoría registrada en la tarjeta original
-         <select name="pay_bucket" required defaultValue="">
-           <option value="" disabled>Seleccionar categoría</option>
-           {options.categories?.map(x=><option value={x} key={x}>
-             {x.replaceAll("_"," ")}
-           </option>)}
-         </select>
-       </label>
+       <Select label="Categoría registrada en la tarjeta original" name="pay_bucket" mark="required" defaultValue="" options={[{ id: String(""), label: "Seleccionar categoría", disabled: true }, ...(options.categories?.map((x) => ({ id: String(x), label: x.replaceAll("_"," ") })) ?? [])]} />
        <p className={ui.muted}>Día original: {options.originalDay} · diferencia propuesta:
          {" "+deltaMinutes+" minutos"}. Se usará el periodo de destino,
          sin recalcular importes salariales.</p>

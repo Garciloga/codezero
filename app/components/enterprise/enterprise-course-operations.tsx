@@ -31,11 +31,9 @@ export default function EnterpriseCourseOperations({org,data,enabled,notice,pref
       <input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="return_to" value="suite360"/>
       <div className={styles.fields}>
-       <label>Curso publicado<select name="course_id" required defaultValue=""><option value="" disabled>Selecciona un curso</option>
-         {data.courses.map(c=><option value={c.id} key={c.id}>{c.title}</option>)}</select></label>
+       <Select label="Curso publicado" name="course_id" mark="required" defaultValue="" options={[{ id: String(""), label: "Selecciona un curso", disabled: true }, ...data.courses.map((c) => ({ id: String(c.id), label: c.title }))]} />
        <Select label="Persona destinataria" name="target" value={person} onChange={e=>setPerson(e)} options={[{ id: "", label: "Ninguna (usar equipo)" }, ...data.people.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
-       <label>Equipo destinatario<select name="team_id" value={team} onChange={e=>setTeam(e.target.value)}>
-         <option value="">Sin equipo</option>{data.teams.map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select></label>
+       <Select label="Equipo destinatario" name="team_id" value={String(team)} onChange={e=>setTeam(e)} options={[{ id: String(""), label: "Sin equipo" }, ...data.teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
        <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige una competencia" }, ...dataCompetencies.map((c) => ({ id: String(c.key), label: String(c.label) }))]} />
        <Select label="Intensidad" name="emphasis" defaultValue="focused" options={[{ id: "base", label: "Base · practicar" }, { id: "focused", label: "Enfoque · reforzar" }, { id: "intensive", label: "Intensivo · práctica y revisión" }]} />
        <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
