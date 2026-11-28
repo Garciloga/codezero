@@ -42,7 +42,7 @@ export default function OfflinePanel({org}:{org:string}){
   <Button onClick={sync} disabled={!online}>Sincronizar y descargar</Button>
   {msg&&<p className="muted">{msg}</p>}
   {valid.length>0&&<ul className="eco-list">{valid.map(p=><li key={p.id}><button type="button" className="linkish" aria-expanded={open===p.id} onClick={()=>setOpen(open===p.id?null:p.id)}>{p.title}</button>
-   {open===p.id&&<div className="eco-body"><p>{p.summary}</p><p style={{whiteSpace:'pre-wrap'}}>{p.content?.body}</p>
+   {open===p.id&&<div className="eco-body"><p>{p.summary}</p><p className="eco-pre">{p.content?.body}</p>
     {p.content?.high_integrity?<p role="note">Contenido de alta integridad: se acredita solo en línea.</p>:<Button variant="secondary" onClick={()=>complete(p.id)} disabled={state.queue.some(q=>q.item_id===p.id)}>Marcar como completado</Button>}</div>}</li>)}</ul>}
  </div>;
 }

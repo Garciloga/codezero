@@ -4,6 +4,8 @@ import LocalizedContent from '../../../components/localization/server';
 import {ecosystemEnabled} from '../../../../lib/eco/ecosystem';
 import {ecoContext} from '../../../../lib/eco/server';
 import {Flash} from './ui';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 
 /** Academia 360°: punto de entrada común a los diez módulos del Prompt 1. */
@@ -20,7 +22,7 @@ export default async function EcoHome({params,searchParams}:{params:Promise<{org
  const done=(progress.data??[]).filter(p=>p.status==='completed').length;
  const mine=(assigned.data??[]).filter(a=>(a.target_kind==='user'&&a.target===c.user.id)||(a.target_kind==='position'&&a.target===c.position));
  const visible=c.modules.filter(m=>m.enabled&&!(c.partner&&!['partner','studio','knowledge','pulse','ai_readiness','language','offline'].includes(m.key)));
- return <LocalizedContent><main className="wrap eco"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Academia 360°</h1></header>
+ return <LocalizedContent><main className="wrap gx-page gds-app eco"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Academia 360°</h1></header>
   <p>Todo el aprendizaje de tu organización en un solo lugar: cursos, conocimiento, incorporación, práctica diaria, sesiones en vivo y comunidades.</p>
   <Flash q={q}/>{failed&&<p role="alert">No pudimos cargar parte de tu resumen. Intenta de nuevo.</p>}
   <section className="gds-kpis eco-stats" aria-label="Tu resumen">

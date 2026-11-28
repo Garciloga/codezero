@@ -10,6 +10,8 @@ import {enterpriseTestSeatPreviewEnabled} from '../../../../lib/enterprise-test-
 import {enterpriseQaSeatRequestsEnabled} from '../../../../lib/enterprise-qa-seat-request-server';
 import ModularQuoteClient from './quote-client';
 import styles from './quote.module.css';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Cotizador modular · Garciloga',robots:{index:false,follow:false}};

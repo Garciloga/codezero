@@ -8,6 +8,8 @@ import ListenPanel from '../../listen-panel';
 import {activityHref} from '../../../../../../lib/company-academy-server';
 import {findTrainingActivity} from '../../../../../../lib/role-training-content';
 import { Button, DatePicker, FileDrop, RadioGroup, Select, TextArea, TextField } from "../../../../../ui";
+import "../../../../../design-system/tokens.css";
+import "../../../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;edit?:string;q?:string};
 const when=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short',timeZone:'America/Mexico_City'});
@@ -68,7 +70,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
  const editable=c.editor&&item.state!=='retired';
  const parents=c.editor&&q.edit?(await ecoItems(c,module)).filter(i=>!['lesson','micro','session','template','guild','case','scenario'].includes(i.kind)):[];
 
- return <LocalizedContent><main className="wrap eco eco-item" data-module={module} data-branded={accent?'true':undefined} style={accent&&/^#[0-9a-f]{6}$/.test(accent)?{['--eco-accent' as string]:accent}:undefined}>
+ return <LocalizedContent><main className="wrap gx-page gds-app eco eco-item" data-module={module} data-branded={accent?'true':undefined} style={accent&&/^#[0-9a-f]{6}$/.test(accent)?{['--eco-accent' as string]:accent}:undefined}>
   <nav aria-label="Ruta"><Link prefetch={false} href={`/teams/${org}/eco`}>Academia 360°</Link> › <Link prefetch={false} href={base}>{info.name.es}</Link></nav>
   <header className="gx-heading"><p className="gx-eyebrow">{KIND_LABELS[item.kind]}{c.editor?' · '+STATE_LABELS[item.state as ItemState]:''}{item.version?' · versión '+item.version:''}</p><h1>{item.title}</h1></header>{item.summary&&<p className="eco-lead">{item.summary}</p>}
   <Flash q={q}/>
@@ -132,7 +134,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   {module==='guilds'&&published&&<section className="card eco-guild" aria-label="Conversación">
    <p className="muted">{content.visibility==='private'?'Comunidad privada':'Comunidad corporativa'} · {(guildMembers.data??[]).length} miembros{myGuildRole?` · eres ${myGuildRole==='moderator'?'moderador(a)':'miembro'}`:''}</p>
    <div className="eco-row">{myGuildRole?<Act org={org} action="guild_leave" module={module} item={item.id} label="Salir" secondary/>:content.visibility!=='private'&&<Act org={org} action="guild_join" module={module} item={item.id} label="Unirme"/>}</div>
-   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-pq">Buscar en la conversación</label><input id="eco-pq" name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><Button variant="secondary" type="submit">Buscar</Button></form>
+   <form className="eco-search" role="search" method="get"><TextField label="Buscar en la conversación" labelHidden name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><Button variant="secondary" type="submit">Buscar</Button></form>
    {q.q&&!matches.size&&<p className="eco-empty">Sin resultados en esta comunidad.</p>}
    {(posts.data??[]).filter(p=>!p.parent_id&&matches.has(p.id)&&(p.state==='visible'||moderator)).map(p=><article key={p.id} className="eco-post" data-state={p.state}>
     <h3>{p.title??'Publicación'}</h3><p className="muted">{name.get(p.author_id)??'Persona'} · {new Date(p.created_at).toLocaleDateString('es-MX')}{p.state==='hidden'?' · oculta':''}</p><Body text={p.body}/>
@@ -140,7 +142,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     <ul className="eco-replies">{(posts.data??[]).filter(r=>r.parent_id===p.id&&(r.state==='visible'||moderator)).map(r=><li key={r.id} data-state={r.state}><strong>{name.get(r.author_id)??'Persona'}:</strong> {r.body}
      {moderator&&<Act org={org} action="moderate" module={module} item={item.id} extra={{post_id:r.id,hide:r.state==='hidden'?'0':'1'}} label={r.state==='hidden'?'Mostrar':'Ocultar'} secondary/>}</li>)}</ul>
     <div className="eco-row">
-     <Act org={org} action="post" module={module} item={item.id} extra={{parent_id:p.id}} label="Responder" secondary><label className="sr-only" htmlFor={'re'+p.id}>Respuesta</label><input id={'re'+p.id} name="body" required minLength={2} maxLength={8000} placeholder="Escribe una respuesta"/></Act>
+     <Act org={org} action="post" module={module} item={item.id} extra={{parent_id:p.id}} label="Responder" secondary><TextField label="Respuesta" labelHidden name="body" isRequired minLength={2} maxLength={8000} placeholder="Escribe una respuesta"/></Act>
      <Act org={org} action="report" module={module} item={item.id} extra={{post_id:p.id,reason:'Reportado desde la comunidad'}} label="Reportar" secondary/>
      {moderator&&<Act org={org} action="moderate" module={module} item={item.id} extra={{post_id:p.id,hide:p.state==='hidden'?'0':'1'}} label={p.state==='hidden'?'Mostrar':'Ocultar'} secondary/>}</div>
    </article>)}
@@ -198,7 +200,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   {c.manager&&(team.data??[]).length>0&&<section className="card eco-team"><h2>Avance del equipo</h2>
    <table><thead><tr><th scope="col">Persona</th><th scope="col">Estado</th><th scope="col">Puntaje</th>{rubric.length>0&&<th scope="col">Revisión</th>}</tr></thead><tbody>
     {(team.data??[]).map(p=>{const a=p.answers as {text?:string;graded_by?:string};return <tr key={p.user_id}><td>{name.get(p.user_id)??'Persona'}</td><td>{p.status==='completed'?'Completado':'En curso'}</td><td>{p.score??'—'}</td>
-     {rubric.length>0&&<td>{a.text&&<details><summary>Ver entrega</summary><p style={{whiteSpace:'pre-wrap'}}>{a.text}</p></details>}
+     {rubric.length>0&&<td>{a.text&&<details><summary>Ver entrega</summary><p className="eco-pre">{a.text}</p></details>}
       {p.user_id!==c.user.id&&<Act org={org} action="grade" module={module} item={item.id} extra={{user_id:p.user_id}} label={a.graded_by?'Recalificar':'Calificar'} secondary>
        {rubric.map((r,i)=><label key={r.name}>{r.name} (0–{r.max})<input type="number" name={'p'+i} min={0} max={r.max} required/></label>)}</Act>}</td>}</tr>;})}
    </tbody></table></section>}

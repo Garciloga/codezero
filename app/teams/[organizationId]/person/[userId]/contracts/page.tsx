@@ -10,6 +10,9 @@ import ui from "./contracts.module.css";
 import {ContractImpactPreview} from "./contract-impact-preview";
 import {ContractBoundaryImpact} from "./contract-boundary-impact";
 import {AttendanceCompensationApply} from "./attendance-compensation-apply";
+import {Button,Checkbox,DatePicker,FileDrop,Select,TextArea,TextField} from "../../../../../ui";
+import "../../../../../design-system/tokens.css";
+import "../../../../../design-system/app-components.css";
 
 export const dynamic="force-dynamic";
 const TYPES:Record<string,string>={
@@ -124,29 +127,26 @@ function Fields({defaults,mode}:{defaults?:Contract&{latest?:Terms};mode:"create
  const l=defaults?.latest;
  return <>
   <div className={ui.formGrid}>
-    <label>Puesto o posición<input name="job_title" defaultValue={l?.job_title??""} maxLength={160} required placeholder="Ej. Product Specialist"/></label>
-    <label>Tipo de contrato<select name="contract_type" defaultValue={defaults?.contract_type??"INDEFINITE"} required disabled={mode==="conditions"}>
-      {Object.entries(TYPES).map(([key,value])=><option key={key} value={key}>{value}</option>)}</select>
-      {mode==="conditions"&&<input type="hidden" name="contract_type" value={defaults?.contract_type}/>}</label>
-    <label>Fecha de inicio<input type="date" name="start_date" defaultValue={defaults?.started_on} required readOnly={mode==="conditions"}/></label>
-    <label>Fecha de finalización<input type="date" name="end_date" defaultValue={defaults?.ended_on??""} readOnly={mode==="conditions"}/></label>
+    <TextField label="Puesto o posición" name="job_title" defaultValue={l?.job_title??""} maxLength={160} isRequired placeholder="Ej. Product Specialist"/>
+    <Select label="Tipo de contrato" name="contract_type" defaultValue={defaults?.contract_type??"INDEFINITE"} mark="required" isDisabled={mode==="conditions"} options={Object.entries(TYPES).map(([key,value])=>({id:key,label:String(value)}))}/>
+    {mode==="conditions"&&<input type="hidden" name="contract_type" value={defaults?.contract_type}/>}
+    {mode==="conditions"?<TextField label="Fecha de inicio" name="start_date" value={defaults?.started_on??""} isReadOnly/>:<DatePicker label="Fecha de inicio" name="start_date" defaultValue={defaults?.started_on} isRequired/>}
+    {mode==="conditions"?<TextField label="Fecha de finalización" name="end_date" value={defaults?.ended_on??""} isReadOnly placeholder="Sin fecha de término"/>:<DatePicker label="Fecha de finalización" mark="optional" name="end_date" defaultValue={defaults?.ended_on??undefined}/>}
     {mode==="conditions"&&<label>Condiciones efectivas desde<input type="date" name="effective_date" min={defaults?.started_on} max={defaults?.ended_on??undefined} required/></label>}
-    {mode==="conditions"&&<label>Tipo de actualización<select name="change_type" defaultValue="CONDITIONS"><option value="CONDITIONS">Actualizar condiciones</option><option value="PROMOTION">Promover empleado</option></select></label>}
-    <label>País del contrato<input name="country_code" defaultValue={defaults?.country_code??"MX"} maxLength={2} required readOnly={mode==="conditions"}/></label>
-    <label>Nivel / categoría<input name="job_level" defaultValue={l?.job_level??""} maxLength={160}/></label>
-    <label>Departamento<input name="department" defaultValue={l?.department??""} maxLength={160}/></label>
-    <label>Entidad legal<input name="legal_entity" defaultValue={l?.legal_entity??""} maxLength={160}/></label>
-    <label>Centro o modalidad de trabajo<input name="work_location" defaultValue={l?.work_location??""} maxLength={160}/></label>
+    {mode==="conditions"&&<Select label="Tipo de actualización" name="change_type" defaultValue="CONDITIONS" options={[{id:"CONDITIONS",label:"Actualizar condiciones"},{id:"PROMOTION",label:"Promover empleado"}]}/>}
+    <TextField label="País del contrato" name="country_code" defaultValue={defaults?.country_code??"MX"} maxLength={2} isRequired isReadOnly={mode==="conditions"}/>
+    <TextField label="Nivel / categoría" mark="optional" name="job_level" defaultValue={l?.job_level??""} maxLength={160}/>
+    <TextField label="Departamento" mark="optional" name="department" defaultValue={l?.department??""} maxLength={160}/>
+    <TextField label="Entidad legal" mark="optional" name="legal_entity" defaultValue={l?.legal_entity??""} maxLength={160}/>
+    <TextField label="Centro o modalidad de trabajo" mark="optional" name="work_location" defaultValue={l?.work_location??""} maxLength={160}/>
     <label>Horas semanales contratadas<input type="number" name="hours_per_week" defaultValue={l?.working_hours_per_week??40} min={0} max={80} step="0.5"/></label>
-    <label>Días laborables (1=lunes, 7=domingo)<input name="working_days" defaultValue={l?.working_days?.join(",")??"1,2,3,4,5"} maxLength={40} required/></label>
-    <label>Fin del periodo de prueba<input type="date" name="probation_ends_on" defaultValue={l?.probation_ends_on??""}/></label>
+    <TextField label="Días laborables (1=lunes, 7=domingo)" name="working_days" defaultValue={l?.working_days?.join(",")??"1,2,3,4,5"} maxLength={40} isRequired/>
+    <DatePicker label="Fin del periodo de prueba" mark="optional" name="probation_ends_on" defaultValue={l?.probation_ends_on??undefined}/>
     <label>Compensación pactada (opcional)<input name="compensation_amount" type="number" min={0} step="0.01" defaultValue={l?.compensation_amount??""}/></label>
-    <label>Moneda<input name="compensation_currency" maxLength={3} defaultValue={l?.compensation_currency??"MXN"}/></label>
-    <label>Frecuencia<select name="compensation_frequency" defaultValue={l?.compensation_frequency??"MONTHLY"}>
-      <option value="MONTHLY">Mensual</option><option value="BIWEEKLY">Quincenal</option><option value="WEEKLY">Semanal</option>
-      <option value="HOURLY">Por hora</option><option value="ANNUAL">Anual</option></select></label>
+    <TextField label="Moneda" name="compensation_currency" maxLength={3} defaultValue={l?.compensation_currency??"MXN"}/>
+    <Select label="Frecuencia" name="compensation_frequency" defaultValue={l?.compensation_frequency??"MONTHLY"} options={[{id:"MONTHLY",label:"Mensual"},{id:"BIWEEKLY",label:"Quincenal"},{id:"WEEKLY",label:"Semanal"},{id:"HOURLY",label:"Por hora"},{id:"ANNUAL",label:"Anual"}]}/>
   </div>
-  <label>Notas contractuales<textarea name="notes" rows={3} maxLength={3000} defaultValue={l?.notes??""} placeholder="Cláusulas o condiciones particulares"/></label>
+  <TextArea label="Notas contractuales" mark="optional" name="notes" rows={3} maxLength={3000} defaultValue={l?.notes??""} placeholder="Cláusulas o condiciones particulares"/>
  </>;
 }
 export default async function EmployeeContractsPage({params,searchParams}:{
@@ -311,8 +311,8 @@ export default async function EmployeeContractsPage({params,searchParams}:{
         <form action={endpoint} method="post" encType="multipart/form-data">
          <input name="action" value="upload" type="hidden"/><input name="employee_user_id" value={userId} type="hidden"/>
          <input name="contract_id" value={contract.id} type="hidden"/>
-         <label>Archivo PDF o DOCX (máximo 10 MB)<input type="file" name="contract_file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required/></label>
-         <button type="submit" className="btn secondary">Guardar documento privado</button>
+         <FileDrop label="Archivo PDF o DOCX" name="contract_file" isRequired maxBytes={10*1024*1024} accept={[".pdf",".docx","application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document"]}/>
+         <Button variant="secondary" type="submit">Guardar documento privado</Button>
         </form>
        </details>}
        {canManage&&latest&&<details className={ui.details}><summary>Promover o actualizar condiciones</summary>
@@ -320,7 +320,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
          <input type="hidden" name="action" value="conditions"/><input type="hidden" name="employee_user_id" value={userId}/>
          <input type="hidden" name="contract_id" value={contract.id}/>
          <Fields defaults={{...contract,latest}} mode="conditions"/>
-         <button type="submit" className="btn">Guardar nueva versión contractual</button>
+         <Button type="submit">Guardar nueva versión contractual</Button>
         </form>
        </details>}
        {canManage&&pendingCases.length>0&&<section className={ui.status} aria-label="Solicitudes pendientes de conciliación">
@@ -393,11 +393,11 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                       <input type="hidden" name="contract_id" value={contract.id}/>
                       <input type="hidden" name="case_id" value={c.id}/>
                       <input type="hidden" name="proposal_id" value={p.id}/>
-                      <label><input type="checkbox" name="confirm_apply_ledger" required/>
+                      <Checkbox name="confirm_apply_ledger" value="on" isRequired>
                         Confirmo que revisé las reglas, el saldo vigente y que deseo
                         aplicar esta diferencia de {Number(p.delta_units).toLocaleString("es-MX")}
-                        {" unidades al libro de vacaciones."}</label>
-                      <button type="submit" className="btn">Aplicar ajuste autorizado en Time Off</button>
+                        {" unidades al libro de vacaciones."}</Checkbox>
+                      <Button type="submit">Aplicar ajuste autorizado en Time Off</Button>
                     </form>
                   </details>}
                 {!authorizationRows.some(a=>a.proposal_id===p.id)&&
@@ -410,21 +410,12 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                      <input type="hidden" name="contract_id" value={contract.id}/>
                      <input type="hidden" name="case_id" value={c.id}/>
                      <input type="hidden" name="proposal_id" value={p.id}/>
-                     <label>Decisión
-                       <select name="auth_decision" defaultValue="" required>
-                         <option value="" disabled>Selecciona una decisión</option>
-                         <option value="APPROVE">Autorizar para la siguiente etapa</option>
-                         <option value="REJECT">Rechazar propuesta</option>
-                       </select>
-                     </label>
-                     <label>Justificación independiente (10–500 caracteres)
-                       <textarea name="auth_reason" minLength={10} maxLength={500}
-                         rows={3} required placeholder="Describe la revisión de evidencia y política"/>
-                     </label>
-                     <label><input type="checkbox" name="confirm_no_posting" required/>
+                     <Select label="Decisión" name="auth_decision" mark="required" placeholder="Selecciona una decisión" options={[{id:"APPROVE",label:"Autorizar para la siguiente etapa"},{id:"REJECT",label:"Rechazar propuesta"}]}/>
+                     <TextArea label="Justificación independiente (10–500 caracteres)" name="auth_reason" minLength={10} maxLength={500} rows={3} isRequired placeholder="Describe la revisión de evidencia y política"/>
+                     <Checkbox name="confirm_no_posting" value="on" isRequired>
                        Confirmo que esta decisión es definitiva y no contabiliza días,
-                       minutos ni modifica fichajes.</label>
-                     <button className="btn secondary" type="submit">Guardar decisión inmutable</button>
+                       minutos ni modifica fichajes.</Checkbox>
+                     <Button variant="secondary" type="submit">Guardar decisión inmutable</Button>
                    </form>
                  </details>}
                 {!authorizationRows.some(a=>a.proposal_id===p.id)&&canAuthorize&&
@@ -459,19 +450,9 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                       <input type="hidden" name="case_id" value={c.id}/>
                       <input type="hidden" name="evidence_id" value={e.id}/>
                       <input type="hidden" name="action_code" value={a.code}/>
-                      <label>Decisión
-                        <select name="decision" required defaultValue="">
-                          <option value="" disabled>Elige una decisión</option>
-                          <option value="VERIFIED">Verificado</option>
-                          <option value="ADJUSTMENT_REQUIRED">Requiere ajuste</option>
-                          <option value="NOT_APPLICABLE">No aplica (justificar)</option>
-                        </select>
-                      </label>
-                      <label>Justificación (10–500 caracteres)
-                        <textarea name="review_note" rows={3} minLength={10} maxLength={500}
-                          placeholder="Describe la evidencia revisada y el motivo" required/>
-                      </label>
-                      <button type="submit" className="btn secondary">Guardar revisión auditada</button>
+                      <Select label="Decisión" name="decision" mark="required" placeholder="Elige una decisión" options={[{id:"VERIFIED",label:"Verificado"},{id:"ADJUSTMENT_REQUIRED",label:"Requiere ajuste"},{id:"NOT_APPLICABLE",label:"No aplica (justificar)"}]}/>
+                      <TextArea label="Justificación (10–500 caracteres)" name="review_note" rows={3} minLength={10} maxLength={500} placeholder="Describe la evidencia revisada y el motivo" isRequired/>
+                      <Button variant="secondary" type="submit">Guardar revisión auditada</Button>
                     </form>
                   </details>
                 </li>)}</ul>
@@ -484,11 +465,8 @@ export default async function EmployeeContractsPage({params,searchParams}:{
               <input type="hidden" name="employee_user_id" value={userId}/>
               <input type="hidden" name="contract_id" value={contract.id}/>
               <input type="hidden" name="case_id" value={c.id}/>
-              <label>Notas de revisión (10–500 caracteres)
-                <textarea name="review_note" rows={3} minLength={10} maxLength={500} required
-                  placeholder="Qué elementos se verificaron para el diagnóstico"/>
-              </label>
-              <button className="btn secondary" type="submit">Capturar diagnóstico inmutable</button>
+              <TextArea label="Notas de revisión (10–500 caracteres)" name="review_note" rows={3} minLength={10} maxLength={500} isRequired placeholder="Qué elementos se verificaron para el diagnóstico"/>
+              <Button variant="secondary" type="submit">Capturar diagnóstico inmutable</Button>
             </form>
           </details>
           <details className={ui.details}>
@@ -498,17 +476,14 @@ export default async function EmployeeContractsPage({params,searchParams}:{
               <input type="hidden" name="employee_user_id" value={userId}/>
               <input type="hidden" name="contract_id" value={contract.id}/>
               <input type="hidden" name="case_id" value={c.id}/>
-              <label>Motivo de la decisión (mínimo 10 caracteres)
-                <textarea name="resolution_note" minLength={10} maxLength={500} required rows={3}
-                  placeholder="Indica qué evidencia revisaste y el motivo de tu decisión"/>
-              </label>
+              <TextArea label="Motivo de la decisión (mínimo 10 caracteres)" name="resolution_note" minLength={10} maxLength={500} isRequired rows={3} placeholder="Indica qué evidencia revisaste y el motivo de tu decisión"/>
               <div className={ui.formActions}>
-                <button className="btn secondary" type="submit" name="resolution" value="RETRY_SAFE">
+                <Button variant="secondary" type="submit" name="resolution" value="RETRY_SAFE">
                   Revalidar y aplicar solo si es seguro
-                </button>
-                <button className="btn secondary" type="submit" name="resolution" value="REJECT">
+                </Button>
+                <Button variant="secondary" type="submit" name="resolution" value="REJECT">
                   Rechazar solicitud
-                </button>
+                </Button>
               </div>
             </form>
             <p className={ui.muted}>Revalidar no permite saltarse los bloqueos: si existen documentos firmados, fichajes o movimientos de vacaciones, la solicitud seguirá pendiente.</p>
@@ -589,7 +564,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
      {hasOpenEnded?<p>Existe un contrato sin fecha de fin. Evita registrar contratos solapados; utiliza una nueva versión de condiciones.</p>:
      <form action={endpoint} method="post">
       <input name="action" type="hidden" value="create"/><input name="employee_user_id" type="hidden" value={userId}/>
-      <Fields mode="create"/><button className="btn" type="submit">Crear contrato y primera versión</button>
+      <Fields mode="create"/><Button type="submit">Crear contrato y primera versión</Button>
      </form>}
     </div></section>}
   </>}

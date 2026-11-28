@@ -9,6 +9,8 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import styles from '../../../suite-desarrollo/suite.module.css';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 import { Button, Checkbox, DatePicker, Select, TextField } from "../../../ui";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 export const metadata={title:'Training Campaigns | Garciloga',robots:{index:false,follow:false}};
 const copy={
@@ -82,7 +84,7 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
    {registered&&'error' in registered&&registered.error?<p role="alert">{u.readError}</p>:
     (registered&&'data' in registered&&registered.data?.length)?<ul className={styles.focus}>{registered.data.map(row=><li key={row.id}>
      <strong>{row.title} · {u.state[row.state as keyof typeof u.state]??row.state}</strong><small>{row.starts_at.slice(0,16).replace('T',' ')} UTC · {row.recipient_ids.length} {u.people}</small>
-     {row.state==='dispatched'&&<div style={{display:'grid',gap:3,marginTop:10}}>
+     {row.state==='dispatched'&&<div className={styles.outcomes}>
       <small>{reportCopy.processed}: {campaignOutcomes(row.id).processed}/{row.recipient_ids.length}</small>
       <small>{reportCopy.internal}: {campaignOutcomes(row.id).internal}</small>
       <small>{reportCopy.notCreated}: {campaignOutcomes(row.id).notCreated}</small>
