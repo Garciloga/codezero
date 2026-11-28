@@ -94,15 +94,28 @@ export const adminGuides:UsageGuide[]=[
   ]},
  {slug:'importar-invitaciones-masivas',audience:'administrador',title:'Cómo cargar una plantilla de invitaciones masivas',
   summary:'Revisa un archivo de hasta 5000 personas y guarda las filas válidas como pendientes para aprobar su envío después.',
-  keywords:['alta masiva','importar invitaciones','plantilla de personal','lotes','errores por fila'],
+  keywords:['alta masiva','importar invitaciones','plantilla de personal','lotes','errores por fila','numero de empleado','sucursal al importar'],
   faqs:[
-   {q:'¿Cómo importo invitaciones de personal por Excel o CSV?',a:'En tu organización abre «Alta masiva por Excel» y pulsa «Descargar plantilla». Llena la columna «correo» y, si aplica, nombre, rol, puesto, equipo y correo del jefe directo. Selecciona un archivo .xlsx o .csv.'},
+   {q:'¿Cómo importo invitaciones de personal por Excel o CSV?',a:'En tu organización abre «Alta masiva por Excel» y pulsa «Descargar plantilla». Llena la columna «correo» y, si aplica, nombre, rol, puesto, equipo, correo del jefe directo, número de empleado, sucursal (su código), departamento y fecha de ingreso. Selecciona un archivo .xlsx o .csv.'},
    {q:'¿Cómo reviso el archivo antes de guardarlo?',a:'Pulsa «Revisar archivo». La pantalla muestra cuántas personas se pueden invitar, los asientos disponibles, errores por fila y las primeras 50 filas válidas. «Descargar errores en Excel» entrega el reporte completo de errores y duplicados.'},
    {q:'¿Cuántas personas puedo importar en un archivo?',a:'El archivo puede contener hasta 5000 personas y 6 MB. «Guardar filas válidas como pendientes» procesa lotes de hasta 500; la barra muestra cuántos lotes se guardaron.'},
    {q:'¿Qué hago si se interrumpe la importación?',a:'Con el mismo archivo aún seleccionado, vuelve a pulsar «Guardar filas válidas como pendientes». Los lotes ya confirmados se reconocen por su solicitud y no se duplican. Si el archivo o los registros cambiaron, usa «Revisar archivo» otra vez.'},
+   {q:'¿Cómo asigno sucursal y departamento a las personas que importo?',a:'Escribe su «numero de empleado» y, en la misma fila, la «sucursal», el «departamento» o la «fecha de ingreso». Cuando la persona acepta la invitación se crea su expediente de asistencia con esos datos; si ya existía una ficha sin correo con ese número, se vincula a su cuenta y conserva su historial. Quien ya trabajó en la compañía aparece como omitida: recontrátala desde «Recontratación».'},
    {q:'¿Guardar las filas pendientes envía correos o reserva licencias?',a:'No. Guardar deja filas pendientes sin enviar correos ni reservar asientos. En «Invitaciones pendientes» selecciona las personas y confirma el envío; allí se comprueban los cupos.'}
   ],
   sections:[{heading:'Pasos',steps:['Descarga la plantilla y completa el archivo.','Pulsa «Revisar archivo» y descarga los errores si aparecen.','Pulsa «Guardar filas válidas como pendientes» y observa el progreso por lotes.','Abre «Invitaciones pendientes» para aprobar el envío con comprobación de cupos.']}]
+ },
+ {slug:'cupo-de-licencias',audience:'administrador',title:'Cómo se reparte el cupo de licencias de tu empresa',
+  summary:'Consulta qué ocupa cada licencia (miembros, invitaciones, reservas y fichas sin cuenta) y el historial de movimientos del cupo.',
+  keywords:['cupo de licencias','asientos ocupados','licencias disponibles','fichas sin cuenta','historial del cupo','reutilizar licencias'],
+  faqs:[
+   {q:'¿Dónde veo qué está ocupando mis licencias?',a:'En tu organización abre «Licencias y bajas». La sección «De dónde sale el uso» muestra cuántos lugares ocupan los miembros activos, las invitaciones vigentes, las reservas y las fichas sin cuenta.'},
+   {q:'¿Las fichas de personal sin correo ocupan licencia?',a:'Sí. Cada ficha activa sin cuenta ocupa un lugar del mismo cupo que las licencias. Si el cupo está lleno, no se puede invitar, importar, reservar ni crear otra ficha sin correo hasta liberar un lugar o ampliar el contrato.'},
+   {q:'¿Cómo libero una licencia para reutilizarla?',a:'Da de baja a la persona, revoca una invitación vigente o desactiva una ficha sin cuenta. El lugar queda libre para otra alta. Cuando una ficha sin correo se vincula a la cuenta de la persona, sigue ocupando un solo lugar.'},
+   {q:'¿Dónde veo el historial de movimientos del cupo?',a:'En «Licencias y bajas», la sección «Historial del cupo» lista los últimos 30 movimientos: invitaciones, importaciones, bajas, recontrataciones, fichas sin correo y cambios de contrato, con si ocupan o liberan lugar.'},
+   {q:'¿Qué hago si dice «Expediente pendiente de revisar»?',a:'La persona aceptó su invitación, pero su número de empleado ya pertenecía a otra cuenta o ya tenía expediente. Su acceso funciona; revisa la ficha de asistencia y corrige el número manualmente.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Revisa «De dónde sale el uso» para ver qué ocupa el cupo.','Consulta «Historial del cupo» para ver altas y liberaciones recientes.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa ve esta pantalla. Las reglas de cupo dependen del contrato de tu empresa.']}]
  },
  {slug:'bajas-masivas-de-licencias',audience:'administrador',title:'Cómo dar de baja a varias personas de una empresa',
   summary:'Selecciona personas o importa un Excel/CSV, revisa el lote y confirma las bajas en una sola operación.',
