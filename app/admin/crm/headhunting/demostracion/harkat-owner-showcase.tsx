@@ -6,7 +6,7 @@ import {ArrowLeft,ArrowRight,BarChart3,BriefcaseBusiness,Building2,CalendarDays,
 import ClientDemoExperience from "../../../../components/client-demo-experience";
 import {HARKAT_MODULES,SHOWCASE_COMPANY,SHOWCASE_CASES,SHOWCASE_CANDIDATES,SHOWCASE_SKILLS,SHOWCASE_AGENDA,SHOWCASE_POSTHIRE,SHOWCASE_DEMAND,type HarkatCase} from "../../../../../lib/harkat/demo-showcase";
 import styles from "./showcase.module.css";
-import { Button, Select } from "../../../../ui";
+import { Button, Chip, Select } from "../../../../ui";
 
 type Choice="interview"|"clarify"|"advance"|"reject"|null;
 const tracks=[
@@ -173,7 +173,7 @@ export default function HarkatOwnerShowcase(){
     <div className={styles.steps}>{["Verificar contrato","Documentar incidencia","Validar cobertura","Iniciar reemplazo","Cerrar caso"].map((x,i)=><div key={x}><span className={i===0?styles.done:styles.nextStep}>{i+1}</span><b>{x}</b></div>)}</div></section>}
 
    {tab==="posthire"&&<section className={styles.panel}><Heading over="13 · INCORPORACIÓN 30 / 60 / 90" title="Evolución posterior a la contratación" detail="Estos hitos son ejemplos narrativos, no evaluaciones ejecutadas ni datos de una contratación real."/>
-    <div className={styles.chips}>{SHOWCASE_POSTHIRE.map(x=><button key={x.day} type="button" className={day===x.day?styles.chipOn:styles.chip} onClick={()=>setDay(x.day)}>Día {x.day}</button>)}</div>
+    <div className={styles.chips}>{SHOWCASE_POSTHIRE.map(x=><Chip key={x.day} isSelected={day===x.day} onChange={()=>setDay(x.day)}>Día {x.day}</Chip>)}</div>
     {SHOWCASE_POSTHIRE.filter(x=>x.day===day).map(x=><div className={styles.review} key={x.day}><span>{x.label}</span><h3>{x.outcome}</h3><p>{x.note}</p><small>Responsable previsto: {x.owner}</small>
     <div className={styles.callout}>Una revisión real solo se considera hecha cuando existe observación documentada, responsable y fecha registrada. No basta con el paso de los días.</div></div>)}</section>}
 

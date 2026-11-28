@@ -356,3 +356,11 @@ html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
 /* Buttons never spill out of a narrow card: long labels wrap inside, the 44 px minimum stays. */
 .gui-btn:not(#\#) { max-width: 100%; min-width: fit-content; }
 .gui-btn:not(#\#):not(.gui-btn--icon) { white-space: normal; height: auto; padding-block: 10px; line-height: 1.2; text-align: center; }
+
+/* Chip (fase 3): on/off pill. Selected = filled with the primary colour; 44 px touch target via min-height. */
+.gui-chip:not(#\#) { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: var(--gui-radius-pill); border: 1px solid var(--gui-line-strong); background: var(--gui-surface); color: var(--gui-ink, inherit); font: 600 14px/1.2 var(--gui-font); cursor: pointer; transition: background var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease), color var(--gui-fast) var(--gui-ease); }
+.gui-chip[data-hovered]:not(#\#) { border-color: var(--gui-primary); }
+.gui-chip[data-selected]:not(#\#) { background: var(--gui-primary); border-color: var(--gui-primary); color: var(--gui-on-primary); }
+.gui-chip[data-focus-visible]:not(#\#) { outline: none; box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+.gui-chip[data-disabled]:not(#\#) { opacity: .5; cursor: not-allowed; }
+@media (pointer: coarse) { .gui-chip:not(#\#) { min-height: var(--gui-touch); } }
