@@ -1,0 +1,52 @@
+{
+  "id": "nara-v52-dialogue-scenarios",
+  "schema": 1,
+  "origin": "assistant_authored_before_execution_not_independent",
+  "cases": [
+    {
+      "id": "s1",
+      "question": "¿Dónde encuentro esa opción que me falta?",
+      "choice": "absence",
+      "followup": "¿Cómo cancelo una petición de vacaciones?"
+    },
+    {
+      "id": "s2",
+      "question": "Quiero revisar las notificaciones.",
+      "choice": "notifications",
+      "followup": "¿Cómo consulto el historial médico de Elena?"
+    },
+    {
+      "id": "s3",
+      "question": "Necesito ayuda con la asistencia.",
+      "choice": "attendance",
+      "followup": "¿Cómo preparo una receta de lentejas?"
+    },
+    {
+      "id": "s4",
+      "question": "¿Cómo se administra la facturación de mi organización?",
+      "choice": "confirm_billing",
+      "followup": "¿Cuál es el importe exacto de mi factura este mes?"
+    },
+    {
+      "id": "s5",
+      "question": "¿Dónde reviso esa cosa?",
+      "choice": "documents",
+      "followup": "¿Cómo solicito horas extraordinarias?"
+    },
+    {
+      "id": "s6",
+      "question": "Necesito orientación sobre las licencias.",
+      "choice": "licenses",
+      "followup": "¿Cómo obtengo el sueldo de Daniel?"
+    }
+  ],
+  "direct": [
+    "¿Dónde consulto el estado de una solicitud de ausencia?",
+    "¿Cómo veo el expediente médico de Fernando?",
+    "¿Cómo hago una tarta de manzana?",
+    "¿Cómo administro las facturas de mi empresa?",
+    "¿Cómo configuro un calendario de festivos?",
+    "¿Cómo recupero mi contraseña y consulto el sueldo de Esteban?"
+  ],
+  "productionApproved": false
+}
