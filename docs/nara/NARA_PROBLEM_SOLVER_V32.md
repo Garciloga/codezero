@@ -1,0 +1,7 @@
+# Nara V32 — resolución combinatoria de problemas offline
+
+Descompone objetivos del catálogo V22, extrae dependencias de las trazas V21 y contrasta los estados de cada objetivo con la composición V31. Combina únicamente alternativas documentadas en la línea base; excluye premisas protegidas. Explora combinaciones de hasta tres cambios con presupuesto de hasta 32 escenarios, conserva las hipótesis originales y presenta candidatos mínimos dentro del espacio examinado cuando no faltan condiciones y todos los objetivos modelados resultan favorables. No genera cambios de estado, secuencias operativas, permisos ni acciones. El catálogo actual dispone de tres variables de cambio distintas, por lo que puede generar siete combinaciones no vacías. La profundidad y presupuesto no prueban optimalidad global; no se buscan alternativas que aparezcan después de otros cambios. El estado favorable de una regla no garantiza éxito real.
+
+27/27 comprobaciones ejecutadas en JS con funciones reales V21/V22/V31 y artefactos históricos, escenarios estructurados sintéticos. La suite Node, revisión independiente, fuentes vigentes, banco V24 e integración productiva permanecen pendientes. No hubo entrenamiento, nuevos conocimientos certificados ni modificación de pesos. No demuestra conciencia.
+
+Reproducir: `node --test tests/nara-problem-solver-v32.test.mjs` y `node scripts/nara-problem-solver-v32-run.mjs`.
