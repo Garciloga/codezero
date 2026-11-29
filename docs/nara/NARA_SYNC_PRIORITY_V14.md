@@ -15,3 +15,6 @@ Revisión de solo lectura previa: 384/392 FAQ coincidentes; las cuatro páginas 
 
 ## Pendiente antes de liberar
 Ejecutar Node/CI y revisar la vigencia de la solicitud prioritaria al preparar la versión. Tras una autorización separada de despliegue, verificar logs de sincronización e índice real; repetir la comparación de los 392 pares FAQ con evidencia de fuente actualizada. Mantener bloqueos donde no coincidan. No aumentar artificialmente la cobertura ni utilizar texto del repositorio como prueba de publicación. La cobertura experimental V13 permanece en 51/1000; V14 cambia el planificador, no el motor de respuestas ni los pesos neuronales.
+
+## Preparación de publicación V72
+El candidato de planificación V14 queda aislado en `scripts/lib/nara-site-sync-plan-v14.mjs`; la prueba V14 importa ese candidato. Se conserva el planificador activo de main sin cambios. El candidato no se activa en producción.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planDailySiteSync} from '../lib/nara/site-sync-plan.mjs';
+import {planDailySiteSync} from '../scripts/lib/nara-site-sync-plan-v14.mjs';
 const PRIORITY=Object.freeze({"requestedAt":"2026-11-28T00:00:00Z","expiresAt":"2026-12-06T00:00:00Z","urls":["https://garciloga.com/guias/panel-principal","https://garciloga.com/guias/politicas-time-off","https://garciloga.com/guias/registrar-asistencia","https://garciloga.com/guias/simulador-prisma"]});
 const normal=Array.from({length:17},(_,i)=>'https://garciloga.com/page'+i);
 test("legacy unseen rotation",()=>{const x=planDailySiteSync([...normal,"https://evil.example.com/admin"],[],6,"2026-11-12"),y=planDailySiteSync(normal,[],6,"2026-11-13");assert.equal(x.length,6);assert.equal(y.length,6);assert.ok(x.some(u=>!y.includes(u)));});
