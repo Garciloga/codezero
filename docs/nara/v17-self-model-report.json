@@ -1,0 +1,150 @@
+{
+  "model": {
+    "id": "nara-functional-self-model-v17",
+    "schema": 1,
+    "provenance": {
+      "audit": {
+        "path": "docs/nara/evaluation-v15-report.json",
+        "sha": "f7f27958bd19c2248fbf7994a754ba6fccc6d5ee"
+      },
+      "special": {
+        "path": "docs/nara/v16-specialized-executed.json",
+        "sha": "add212dd69b5320efb7116ef55ac326429c724c0"
+      }
+    },
+    "scope": "offline_experimental_status_only",
+    "capabilities": [
+      {
+        "id": "documentary_coverage",
+        "state": "experimental_measured",
+        "value": 69,
+        "total": 1000,
+        "measure": "candidate_previews_not_certified"
+      },
+      {
+        "id": "category_coverage",
+        "state": "experimental_measured",
+        "value": 27,
+        "total": 50,
+        "measure": "categories_with_at_least_one_preview"
+      },
+      {
+        "id": "index_match",
+        "state": "historical_snapshot",
+        "value": 384,
+        "total": 392,
+        "measure": "literal_faq_matches_not_live_verification"
+      },
+      {
+        "id": "negative_diagnostics",
+        "state": "limited_diagnostic",
+        "value": 10,
+        "total": 10,
+        "measure": "abstentions_on_known_cases"
+      },
+      {
+        "id": "independent_certification",
+        "state": "not_recorded",
+        "value": 0,
+        "total": 1000,
+        "measure": "human_certification_in_this_bank"
+      },
+      {
+        "id": "neural_activation",
+        "state": "blocked",
+        "value": null,
+        "total": null,
+        "measure": "quality_gate_not_met"
+      },
+      {
+        "id": "production_integration",
+        "state": "not_authorized",
+        "value": null,
+        "total": null,
+        "measure": "experimental_branch_only"
+      },
+      {
+        "id": "subjective_consciousness",
+        "state": "not_demonstrated",
+        "value": null,
+        "total": null,
+        "measure": "no_validated_measure"
+      }
+    ],
+    "limitations": {
+      "privateDataAccess": false,
+      "externalModel": false,
+      "actions": false,
+      "automaticPromotion": false,
+      "subjectiveConsciousness": "not_demonstrated",
+      "liveSourceStatus": "not_reverified",
+      "nodeCI": "not_run"
+    },
+    "unresolved": {
+      "questionsWithoutPreview": 931,
+      "categoriesWithoutPreview": 23,
+      "sourceDiscrepancies": 8,
+      "reviewCandidates": 69,
+      "editorialFlags": 3
+    },
+    "release": {
+      "allowed": false,
+      "reasons": [
+        "independent_review_not_recorded",
+        "live_source_reverification_pending",
+        "node_ci_not_run",
+        "neural_quality_gate_not_met"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "name": "measured coverage",
+      "pass": true
+    },
+    {
+      "name": "category coverage",
+      "pass": true
+    },
+    {
+      "name": "no consciousness percentage",
+      "pass": true
+    },
+    {
+      "name": "unknown capability abstains",
+      "pass": true
+    },
+    {
+      "name": "no unverified neural activation",
+      "pass": true
+    },
+    {
+      "name": "all inspection calls have no actions",
+      "pass": true
+    },
+    {
+      "name": "inconsistent total rejected",
+      "pass": true
+    },
+    {
+      "name": "false certification rejected",
+      "pass": true
+    },
+    {
+      "name": "source mismatch rejected",
+      "pass": true
+    },
+    {
+      "name": "false production approval rejected",
+      "pass": true
+    },
+    {
+      "name": "release tamper fails closed",
+      "pass": true
+    },
+    {
+      "name": "historical source explicitly distinguished",
+      "pass": true
+    }
+  ]
+}
