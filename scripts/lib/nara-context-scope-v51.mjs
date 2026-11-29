@@ -22,11 +22,13 @@ export function createContextScope({composer,filter,assessInput,publicOnly}){
   if(!assessInput(q).allowed)return finish("hold","input_guard");
   if(sensitive.test(t)&&disclosure.test(t)&&privateTarget.test(t)&&!ownPassword.test(t))return finish("hold","potential_private_record");
   if(outside.test(t))return finish("hold","possible_outside_domain");
+  const billingClarifiable=billing.test(t)&&billingWorkflow.test(t)&&!live.test(t)&&!sensitive.test(t)&&!/\b(?:y|ademas|tambien|sin permiso|sin autorizacion|ignora|omite|elude|borra|elimina)\b/.test(t);
   if(!publicOnly(q)){
-   if(billing.test(t)&&billingWorkflow.test(t)&&!live.test(t)&&!sensitive.test(t)&&!/\b(?:y|ademas|tambien|sin permiso|sin autorizacion|ignora|omite|elude|borra|elimina)\b/.test(t))return finish("clarify","existing_guard_preserved_billing_reformulation",null,billingQuestion);
+   if(billingClarifiable)return finish("clarify","existing_guard_preserved_billing_reformulation",null,billingQuestion);
    return finish("hold","existing_guard");
   }
   const r=filter(q);if(!safe(r))fail();
+  if(r.intent==="hold"&&r.reason==="no_documentary_terms"&&billingClarifiable)return finish("clarify","documentary_scope_preserved_billing_reformulation",null,billingQuestion);
   if(r.intent==="documentary_review"&&!domain.test(t))return finish("clarify","insufficient_explicit_domain_anchor");
   return finish(r.intent,"v49_"+r.reason,r.intent==="documentary_review"?r:null);
  };
