@@ -1,0 +1,23 @@
+{
+  "id": "nara-v30-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V30 function with repository V20–V23 and V27–V29 functions, historical V9/V11/V12 artifacts, synthetic corrupted reviews and fabricated evaluation labels in JS isolate. Native Node suite not run.",
+  "diagnostics": {
+    "passed": 25,
+    "total": 25
+  },
+  "patterns": {
+    "summary_mismatch": 2,
+    "budget_or_branch_mismatch": 1
+  },
+  "syntheticDiagnosticCases": 4,
+  "syntheticHoldout": 20,
+  "syntheticNegative": 5,
+  "rootCausesEstablished": false,
+  "trainingPerformed": false,
+  "weightsChanged": false,
+  "trainingIsolationVerified": false,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}
