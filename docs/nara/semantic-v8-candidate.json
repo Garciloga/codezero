@@ -2704,9 +2704,9 @@
   "evaluation": {
     "historicalNonExactFAQ": {
       "total": 105,
-      "top1": 82,
-      "top3": 98,
-      "abstain": 0
+      "top1": 81,
+      "top3": 97,
+      "abstain": 1
     },
     "excludedExactOrUnknown": 115,
     "contextWithoutMemory": {
@@ -2717,9 +2717,9 @@
     },
     "contextWithMemory": {
       "total": 12,
-      "top1": 5,
-      "top3": 5,
-      "abstain": 7
+      "top1": 9,
+      "top3": 9,
+      "abstain": 2
     },
     "explicitTopicSwitch": {
       "total": 2,
@@ -2740,7 +2740,7 @@
           "aprobar-ausencias-del-equipo"
         ],
         "without": null,
-        "with": null
+        "with": "pedir-vacaciones"
       },
       {
         "question": "¿Y cómo las cancelo?",
@@ -2749,7 +2749,7 @@
           "pedir-vacaciones"
         ],
         "without": null,
-        "with": null
+        "with": "pedir-vacaciones"
       },
       {
         "question": "¿Y si no tengo conexión?",
@@ -2759,7 +2759,7 @@
           "registrar-asistencia"
         ],
         "without": null,
-        "with": null
+        "with": "modo-sin-conexion"
       },
       {
         "question": "¿Y si marqué mal?",
@@ -2779,7 +2779,7 @@
           "horas-extra-y-correcciones-del-equipo"
         ],
         "without": null,
-        "with": null
+        "with": "configurar-asistencia-y-horas-extra"
       },
       {
         "question": "¿Y cómo lo firmo?",
@@ -2789,7 +2789,7 @@
           "mis-documentos"
         ],
         "without": null,
-        "with": null
+        "with": "firmar-documentos"
       },
       {
         "question": "¿Y si son muchos?",
