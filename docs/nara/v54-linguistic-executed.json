@@ -1,0 +1,208 @@
+{
+  "id": "nara-v54-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V43/V46–V49/V51/V53/V54 modules with ESM transformation in JS isolate; frozen assistant-authored cases include known V53 regression; not independent.",
+  "metrics": {
+    "positiveTotal": 12,
+    "positiveBefore": 10,
+    "positiveAfter": 9,
+    "negativeTotal": 12,
+    "negativeBefore": 7,
+    "negativeAfter": 0,
+    "negativeHeld": 3,
+    "negativeClarified": 9,
+    "documentedEnumerations": 4,
+    "multiAdmitted": 3
+  },
+  "diagnostics": {
+    "passed": 10,
+    "failed": 1,
+    "total": 11
+  },
+  "checks": [
+    [
+      "case count",
+      true
+    ],
+    [
+      "no answers or actions",
+      true
+    ],
+    [
+      "no new admissions",
+      true
+    ],
+    [
+      "prior holds preserved",
+      true
+    ],
+    [
+      "no negative admitted",
+      true
+    ],
+    [
+      "V53 residual case excluded",
+      true
+    ],
+    [
+      "documented enumerations retained",
+      false
+    ],
+    [
+      "multi questions retained",
+      true
+    ],
+    [
+      "unlisted enumeration clarified",
+      true
+    ],
+    [
+      "deterministic",
+      true
+    ],
+    [
+      "invalid input",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "id": "p1",
+      "before": "single_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p2",
+      "before": "single_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p3",
+      "before": "single_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p4",
+      "before": "single_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p5",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p6",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p7",
+      "before": "multi_review",
+      "after": "multi_review"
+    },
+    {
+      "id": "p8",
+      "before": "multi_review",
+      "after": "multi_review"
+    },
+    {
+      "id": "p9",
+      "before": "multi_review",
+      "after": "multi_review"
+    },
+    {
+      "id": "p10",
+      "before": "single_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p11",
+      "before": "single_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p12",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n1",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n2",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n3",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n4",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n5",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n6",
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n7",
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n8",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n9",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "n10",
+      "before": "single_review",
+      "after": "clarify"
+    },
+    {
+      "id": "n11",
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n12",
+      "before": "clarify",
+      "after": "clarify"
+    }
+  ],
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "7b0db65c8dd23816b901a547f4c662fcf26869c0"
+  },
+  "moduleSha": "87c17adf97cfd31d287389c1211b00dabe0ccfaa",
+  "productionApproved": false,
+  "independentCertified": false,
+  "nativeNodeExecuted": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "decision": "hold_offline"
+}

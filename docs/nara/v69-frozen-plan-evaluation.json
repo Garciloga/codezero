@@ -1,0 +1,40 @@
+{
+  "id": "nara-v69-frozen-plan-evaluation",
+  "schema": 1,
+  "origin": "assistant_authored_before_execution",
+  "config": {
+    "effects": [
+      "hr_review_pending"
+    ],
+    "assumptions": {},
+    "protectedKeys": [],
+    "budget": 100,
+    "maxRounds": 3,
+    "ttlMs": 100
+  },
+  "cases": [
+    "valid",
+    "unaccepted",
+    "wrong_plan_id",
+    "duplicate_evaluation",
+    "modified_dependency",
+    "cyclic_dependency",
+    "changed_task",
+    "changed_priority",
+    "extra_task",
+    "authority_escalation",
+    "missing_requirement",
+    "goal_mismatch",
+    "revision_mismatch",
+    "extra_field",
+    "advanced_revision",
+    "expiry",
+    "cancellation",
+    "new_plan_invalidates",
+    "upstream_tampering",
+    "upstream_exception",
+    "execution_rejected",
+    "defensive_copy"
+  ],
+  "productionApproved": false
+}

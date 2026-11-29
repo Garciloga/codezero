@@ -1,0 +1,25 @@
+{
+  "id": "nara-v20-executed-diagnostic",
+  "schema": 1,
+  "method": "Planner executed in JS isolate over V19 row projection reconstructed from V15/V16 historical artifacts and checked against V19 stored counts. Regression gate exercised with synthetic outcomes, not trained models. Node CI not executed.",
+  "plan": {
+    "eligibleReviewTasks": 930,
+    "selected": 30,
+    "categories": 30,
+    "lanes": {
+      "source_drift_review": 26,
+      "source_review": 4
+    },
+    "heldForGuardReview": 1,
+    "heldForCandidateReview": 69
+  },
+  "diagnostics": {
+    "passed": 18,
+    "total": 18
+  },
+  "newTrainingExamples": 0,
+  "modelWeightsChanged": false,
+  "productionApproved": false,
+  "automaticPromotion": false,
+  "liveVerified": false
+}

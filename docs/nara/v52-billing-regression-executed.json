@@ -1,0 +1,35 @@
+{
+  "id": "nara-v52-billing-regression",
+  "schema": 1,
+  "method": "Separate actual V43/V46–V52 execution with transformed ESM in JS isolate, known V51 regression question; not an independent test.",
+  "moduleSha": "20ebe52bc3ecfdc35d5a736e872090f0eeae87a3",
+  "diagnostics": {
+    "passed": 4,
+    "total": 4
+  },
+  "checks": [
+    [
+      "known billing clarification",
+      true
+    ],
+    [
+      "confirmation reviewed",
+      true
+    ],
+    [
+      "confirmation replay rejected",
+      true
+    ],
+    [
+      "no factual output",
+      true
+    ]
+  ],
+  "statuses": [
+    "billing_confirmation_required",
+    "documentary_review_only",
+    "stale_or_missing_context"
+  ],
+  "productionApproved": false,
+  "independentCertified": false
+}

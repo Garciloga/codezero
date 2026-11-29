@@ -1,0 +1,406 @@
+{
+  "id": "nara-v59-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56/V57/V58/V59 modules with export transformation in isolated JS. Structured assistant-authored scenarios derived from known rules; not independent.",
+  "rows": [
+    {
+      "id": "a1",
+      "expected": "question_candidate",
+      "actual": "question_candidate",
+      "bestKeys": [
+        "licenseAvailable"
+      ],
+      "expectedKeys": [
+        "licenseAvailable"
+      ],
+      "ranked": [
+        {
+          "key": "licenseAvailable",
+          "falseAmbiguity": 0,
+          "trueAmbiguity": 0,
+          "worstRemaining": 0,
+          "sumRemaining": 0
+        }
+      ],
+      "question": "En el escenario hipotético, ¿se supone que hay una licencia disponible?",
+      "examined": 4,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a2",
+      "expected": "question_candidate",
+      "actual": "question_candidate",
+      "bestKeys": [
+        "entryWithoutValidatedPresence"
+      ],
+      "expectedKeys": [
+        "entryWithoutValidatedPresence"
+      ],
+      "ranked": [
+        {
+          "key": "entryWithoutValidatedPresence",
+          "falseAmbiguity": 0,
+          "trueAmbiguity": 1,
+          "worstRemaining": 1,
+          "sumRemaining": 1
+        },
+        {
+          "key": "connectionFailed",
+          "falseAmbiguity": 1,
+          "trueAmbiguity": 2,
+          "worstRemaining": 2,
+          "sumRemaining": 3
+        }
+      ],
+      "question": "En el escenario hipotético, ¿se supone que la entrada carece de presencia validada?",
+      "examined": 12,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a3",
+      "expected": "tied_question_candidates",
+      "actual": "tied_question_candidates",
+      "bestKeys": [
+        "connectionFailed",
+        "entryWithoutValidatedPresence"
+      ],
+      "expectedKeys": [
+        "connectionFailed",
+        "entryWithoutValidatedPresence"
+      ],
+      "ranked": [
+        {
+          "key": "connectionFailed",
+          "falseAmbiguity": 0,
+          "trueAmbiguity": 1,
+          "worstRemaining": 1,
+          "sumRemaining": 1
+        },
+        {
+          "key": "entryWithoutValidatedPresence",
+          "falseAmbiguity": 0,
+          "trueAmbiguity": 1,
+          "worstRemaining": 1,
+          "sumRemaining": 1
+        }
+      ],
+      "question": null,
+      "examined": 12,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a4",
+      "expected": "question_candidate",
+      "actual": "question_candidate",
+      "bestKeys": [
+        "entryWithoutValidatedPresence"
+      ],
+      "expectedKeys": [
+        "entryWithoutValidatedPresence"
+      ],
+      "ranked": [
+        {
+          "key": "entryWithoutValidatedPresence",
+          "falseAmbiguity": 0,
+          "trueAmbiguity": 1,
+          "worstRemaining": 1,
+          "sumRemaining": 1
+        }
+      ],
+      "question": "En el escenario hipotético, ¿se supone que la entrada carece de presencia validada?",
+      "examined": 8,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a5",
+      "expected": "protected_unknowns_hold",
+      "actual": "protected_unknowns_hold",
+      "bestKeys": [],
+      "expectedKeys": [],
+      "ranked": [],
+      "question": null,
+      "examined": 4,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a6",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "bestKeys": [],
+      "expectedKeys": [],
+      "ranked": [],
+      "question": null,
+      "examined": 2,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a7",
+      "expected": "question_candidate",
+      "actual": "question_candidate",
+      "bestKeys": [
+        "licenseAvailable"
+      ],
+      "expectedKeys": [
+        "licenseAvailable"
+      ],
+      "ranked": [
+        {
+          "key": "licenseAvailable",
+          "falseAmbiguity": 1,
+          "trueAmbiguity": 1,
+          "worstRemaining": 1,
+          "sumRemaining": 2
+        },
+        {
+          "key": "overtimeApproved",
+          "falseAmbiguity": 2,
+          "trueAmbiguity": 2,
+          "worstRemaining": 2,
+          "sumRemaining": 4
+        }
+      ],
+      "question": "En el escenario hipotético, ¿se supone que hay una licencia disponible?",
+      "examined": 12,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a8",
+      "expected": "tied_question_candidates",
+      "actual": "tied_question_candidates",
+      "bestKeys": [
+        "licenseAvailable",
+        "overtimeApproved"
+      ],
+      "expectedKeys": [
+        "licenseAvailable",
+        "overtimeApproved"
+      ],
+      "ranked": [
+        {
+          "key": "licenseAvailable",
+          "falseAmbiguity": 1,
+          "trueAmbiguity": 1,
+          "worstRemaining": 1,
+          "sumRemaining": 2
+        },
+        {
+          "key": "overtimeApproved",
+          "falseAmbiguity": 1,
+          "trueAmbiguity": 1,
+          "worstRemaining": 1,
+          "sumRemaining": 2
+        }
+      ],
+      "question": null,
+      "examined": 12,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a9",
+      "expected": "budget_hold",
+      "actual": "budget_hold",
+      "bestKeys": [],
+      "expectedKeys": [],
+      "ranked": [],
+      "question": null,
+      "examined": 0,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a10",
+      "expected": "budget_hold",
+      "actual": "budget_hold",
+      "bestKeys": [],
+      "expectedKeys": [],
+      "ranked": [],
+      "question": null,
+      "examined": 4,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a11",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "bestKeys": [],
+      "expectedKeys": [],
+      "ranked": [],
+      "question": null,
+      "examined": 1,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    },
+    {
+      "id": "a12",
+      "expected": "question_candidate",
+      "actual": "question_candidate",
+      "bestKeys": [
+        "pocketAssigned"
+      ],
+      "expectedKeys": [
+        "pocketAssigned"
+      ],
+      "ranked": [
+        {
+          "key": "pocketAssigned",
+          "falseAmbiguity": 0,
+          "trueAmbiguity": 0,
+          "worstRemaining": 0,
+          "sumRemaining": 0
+        }
+      ],
+      "question": "En el escenario hipotético, ¿se supone que está asignado Pocket?",
+      "examined": 4,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "withinBudget": true,
+      "protectedExcluded": true
+    }
+  ],
+  "checks": [
+    [
+      "12 scenarios",
+      true
+    ],
+    [
+      "expected results",
+      true
+    ],
+    [
+      "no mutation",
+      true
+    ],
+    [
+      "no facts or actions",
+      true
+    ],
+    [
+      "budget respected",
+      true
+    ],
+    [
+      "protected keys excluded",
+      true
+    ],
+    [
+      "unique strategic premise",
+      true
+    ],
+    [
+      "ties not forced",
+      true
+    ],
+    [
+      "questions hypothetical",
+      true
+    ],
+    [
+      "no irrelevant questions",
+      true
+    ],
+    [
+      "no partial ranking on budget hold",
+      true
+    ],
+    [
+      "determinism",
+      true
+    ],
+    [
+      "unknown effect",
+      true
+    ],
+    [
+      "unknown premise",
+      true
+    ],
+    [
+      "invalid budget",
+      true
+    ],
+    [
+      "unsafe upstream",
+      true
+    ],
+    [
+      "inconsistent branch counts",
+      true
+    ],
+    [
+      "unknown protected key",
+      true
+    ]
+  ],
+  "metrics": {
+    "scenarios": 12,
+    "matched": 12,
+    "unique": 5,
+    "tied": 2,
+    "protected": 1,
+    "resolved": 2,
+    "budgetHeld": 2,
+    "completionsExamined": 75
+  },
+  "diagnostics": {
+    "passed": 18,
+    "total": 18
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "cases": "b9e9e167be5f376947f9f24062e82414fd4124db",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

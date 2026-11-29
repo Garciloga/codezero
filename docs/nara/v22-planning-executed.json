@@ -1,0 +1,214 @@
+{
+  "id": "nara-v22-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed V22 planner functions in JS isolate using V21 rule projection from repository artifacts, with exact FAQ and historical index checks. Synthetic goal conditions. Not Node suite.",
+  "sources": {
+    "causalV21": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "c19e597dc5bc44ab06d4384a93de81266c881fc0"
+  },
+  "goals": 7,
+  "relations": 12,
+  "diagnostics": {
+    "passed": 26,
+    "total": 26,
+    "scenarios": 17,
+    "integrityAndBoundaryCases": 9
+  },
+  "cases": [
+    {
+      "name": "import blocked",
+      "goal": "bulk_import",
+      "assumptions": {
+        "licenseAvailable": false
+      },
+      "expected": "modeled_blocker_present",
+      "alternatives": 1,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "import capacity available",
+      "goal": "bulk_import",
+      "assumptions": {
+        "licenseAvailable": true
+      },
+      "expected": "modeled_blocker_not_established",
+      "alternatives": 0,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "import unknown",
+      "goal": "bulk_import",
+      "assumptions": {},
+      "expected": "more_information_required",
+      "alternatives": 0,
+      "missing": 1,
+      "passed": true
+    },
+    {
+      "name": "rehire blocked",
+      "goal": "rehire",
+      "assumptions": {
+        "licenseAvailable": false
+      },
+      "expected": "modeled_blocker_present",
+      "alternatives": 1,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "bulk blocked",
+      "goal": "bulk_offboarding",
+      "assumptions": {
+        "bulkOffboarding": true,
+        "openShift": true
+      },
+      "expected": "modeled_blocker_present",
+      "alternatives": 1,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "bulk unknown",
+      "goal": "bulk_offboarding",
+      "assumptions": {
+        "bulkOffboarding": true
+      },
+      "expected": "more_information_required",
+      "alternatives": 0,
+      "missing": 1,
+      "passed": true
+    },
+    {
+      "name": "bulk condition not met",
+      "goal": "bulk_offboarding",
+      "assumptions": {
+        "bulkOffboarding": true,
+        "openShift": false
+      },
+      "expected": "modeled_blocker_not_established",
+      "alternatives": 0,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "center blocked",
+      "goal": "center_presence",
+      "assumptions": {
+        "requireCenterPresence": true,
+        "centerPresenceShieldActive": false
+      },
+      "expected": "modeled_blocker_present",
+      "alternatives": 1,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "center unknown",
+      "goal": "center_presence",
+      "assumptions": {
+        "requireCenterPresence": true
+      },
+      "expected": "more_information_required",
+      "alternatives": 0,
+      "missing": 1,
+      "passed": true
+    },
+    {
+      "name": "pocket no bypass",
+      "goal": "switch_classic",
+      "assumptions": {
+        "pocketAssigned": true,
+        "employeeRole": true
+      },
+      "expected": "modeled_blocker_present",
+      "alternatives": 0,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "pocket role unknown",
+      "goal": "switch_classic",
+      "assumptions": {
+        "pocketAssigned": true
+      },
+      "expected": "more_information_required",
+      "alternatives": 0,
+      "missing": 1,
+      "passed": true
+    },
+    {
+      "name": "receipt completed",
+      "goal": "signature_receipt",
+      "assumptions": {
+        "signatureDocumentCompleted": true
+      },
+      "expected": "documented_effect_conditional",
+      "alternatives": 0,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "receipt incomplete",
+      "goal": "signature_receipt",
+      "assumptions": {
+        "signatureDocumentCompleted": false
+      },
+      "expected": "documented_effect_not_established",
+      "alternatives": 0,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "receipt unknown",
+      "goal": "signature_receipt",
+      "assumptions": {},
+      "expected": "more_information_required",
+      "alternatives": 0,
+      "missing": 1,
+      "passed": true
+    },
+    {
+      "name": "review chain",
+      "goal": "provisional_review",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true,
+        "connectionFailed": true
+      },
+      "expected": "documented_effect_conditional",
+      "alternatives": 0,
+      "missing": 0,
+      "passed": true
+    },
+    {
+      "name": "review incomplete",
+      "goal": "provisional_review",
+      "assumptions": {
+        "connectionFailed": true
+      },
+      "expected": "more_information_required",
+      "alternatives": 0,
+      "missing": 1,
+      "passed": true
+    },
+    {
+      "name": "review condition not met",
+      "goal": "provisional_review",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true,
+        "connectionFailed": false
+      },
+      "expected": "documented_effect_not_established",
+      "alternatives": 0,
+      "missing": 0,
+      "passed": true
+    }
+  ],
+  "productionApproved": false,
+  "liveVerified": false,
+  "automaticExecution": false,
+  "neuralWeightsChanged": false
+}

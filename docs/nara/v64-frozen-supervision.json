@@ -1,0 +1,34 @@
+{
+  "id": "nara-v64-frozen-supervision",
+  "schema": 1,
+  "origin": "assistant_authored_before_execution",
+  "config": {
+    "effects": [
+      "hr_review_pending"
+    ],
+    "assumptions": {},
+    "protectedKeys": [],
+    "budget": 100,
+    "maxRounds": 3,
+    "ttlMs": 300000
+  },
+  "replies": [
+    {
+      "key": "connectionFailed",
+      "value": true
+    },
+    {
+      "key": "entryWithoutValidatedPresence",
+      "value": true
+    }
+  ],
+  "faults": [
+    "revision_jump",
+    "budget_increase",
+    "round_jump",
+    "unsafe_result",
+    "exception",
+    "repeated_premise"
+  ],
+  "productionApproved": false
+}

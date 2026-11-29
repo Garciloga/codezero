@@ -1,0 +1,23 @@
+{
+  "id": "nara-v33-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V33 function and repository V17 self-model with five historical repository artifacts fetched by blob SHA, plus synthetic tamper checks, in JS isolate. Node suite not run.",
+  "diagnostics": {
+    "passed": 26,
+    "total": 26
+  },
+  "historicalCoverage": {
+    "candidate": 69,
+    "total": 1000,
+    "categories": 27,
+    "categoryTotal": 50,
+    "independentCertified": 0
+  },
+  "identityOrigin": "configured_functional_identity",
+  "capabilityReports": 3,
+  "pinnedArtifacts": 5,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "consciousnessPercent": null
+}

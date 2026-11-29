@@ -1,0 +1,35 @@
+{
+  "id": "nara-v19-executed-diagnostic",
+  "schema": 1,
+  "source": {
+    "audit": "f7f27958bd19c2248fbf7994a754ba6fccc6d5ee",
+    "special": "add212dd69b5320efb7116ef55ac326429c724c0"
+  },
+  "method": "Executed buildReflection in JavaScript isolate over actual historical V15 and V16 repository artifacts. Not an execution of the V18 full bank or Node CI.",
+  "summary": {
+    "total": 1000,
+    "candidatesBefore": 51,
+    "candidatesAfter": 69,
+    "newCandidates": 18,
+    "unresolvedRetained": 931,
+    "independentCertified": 0,
+    "categoriesWithNoCandidate": 23
+  },
+  "lanes": {
+    "source_review": 574,
+    "knowledge_scope_review": 156,
+    "candidate_review": 66,
+    "source_drift_review": 189,
+    "ambiguity_review": 11,
+    "guard_review_no_override": 1,
+    "scope_review": 3
+  },
+  "diagnostics": {
+    "passed": 16,
+    "total": 16
+  },
+  "productionApproved": false,
+  "automaticLearning": false,
+  "liveVerified": false,
+  "v18BankExecuted": false
+}

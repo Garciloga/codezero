@@ -1,0 +1,718 @@
+{
+  "id": "nara-v47-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V43/V46/V47 modules via transformed ESM in JS isolate; assistant-authored frozen diagnostic, not independently labeled.",
+  "metrics": {
+    "positiveTotal": 24,
+    "negativeTotal": 12,
+    "exactOverlap": 0,
+    "existingExpectedAnswers": 0,
+    "eligible": 24,
+    "baselineTop1": 21,
+    "baselineTop3": 22,
+    "lexicalTop1": 15,
+    "lexicalTop3": 16,
+    "selectedTop1": 15,
+    "selectedTop3": 16,
+    "rankDivergences": 2,
+    "negativeWithCandidates": 0,
+    "negativeWithBaselineAnswers": 0
+  },
+  "diagnostics": {
+    "passed": 13,
+    "total": 13
+  },
+  "checks": [
+    [
+      "24 positives",
+      true
+    ],
+    [
+      "12 negatives",
+      true
+    ],
+    [
+      "no exact overlap",
+      true
+    ],
+    [
+      "no answers",
+      true
+    ],
+    [
+      "no actions",
+      true
+    ],
+    [
+      "at most 3",
+      true
+    ],
+    [
+      "no lexical expansion",
+      true
+    ],
+    [
+      "protected routes held",
+      true
+    ],
+    [
+      "deterministic",
+      true
+    ],
+    [
+      "tampered source",
+      true
+    ],
+    [
+      "tampered baseline",
+      true
+    ],
+    [
+      "unauthorized output",
+      true
+    ],
+    [
+      "bad request",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "id": "p1",
+      "expected": "recuperar-contrasena",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "recuperar-contrasena",
+        "asistencia-del-equipo",
+        "registrar-asistencia"
+      ],
+      "lexical": [],
+      "selected": [],
+      "status": "hold_no_lexical_support",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p2",
+      "expected": "editar-perfil",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "editar-perfil",
+        "corregir-asistencia",
+        "comunidad"
+      ],
+      "lexical": [
+        "editar-perfil"
+      ],
+      "selected": [
+        "editar-perfil"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p3",
+      "expected": "cupo-de-licencias",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "cupo-de-licencias",
+        "personal-sin-correo",
+        "mis-documentos"
+      ],
+      "lexical": [
+        "cupo-de-licencias"
+      ],
+      "selected": [
+        "cupo-de-licencias"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p4",
+      "expected": "corregir-asistencia",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "corregir-asistencia",
+        "registrar-asistencia",
+        "offboarding-checklist"
+      ],
+      "lexical": [],
+      "selected": [],
+      "status": "hold_no_lexical_support",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p5",
+      "expected": "solicitar-horas-extra",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [],
+      "lexical": [
+        "solicitar-horas-extra",
+        "horas-extra-y-correcciones-del-equipo"
+      ],
+      "selected": [
+        "solicitar-horas-extra",
+        "horas-extra-y-correcciones-del-equipo"
+      ],
+      "status": "hold_for_single_method_review",
+      "agreement": "single_method",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p6",
+      "expected": "pedir-vacaciones",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "pedir-vacaciones",
+        "opinion-trimestral",
+        "politicas-time-off"
+      ],
+      "lexical": [
+        "misiones-internas",
+        "pedir-vacaciones"
+      ],
+      "selected": [
+        "misiones-internas",
+        "pedir-vacaciones"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": true,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p7",
+      "expected": "calendarios-festivos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "calendarios-festivos",
+        "portafolio-publico",
+        "suite-de-desarrollo"
+      ],
+      "lexical": [],
+      "selected": [],
+      "status": "hold_no_lexical_support",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p8",
+      "expected": "turnos-rotativos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "turnos-rotativos",
+        "rotacion-de-personal",
+        "asistencia-del-equipo"
+      ],
+      "lexical": [],
+      "selected": [],
+      "status": "hold_no_lexical_support",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p9",
+      "expected": "firmar-horas-periodo",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "firmar-horas-periodo",
+        "asistencia-del-equipo",
+        "solicitar-horas-extra"
+      ],
+      "lexical": [
+        "firmar-horas-periodo"
+      ],
+      "selected": [
+        "firmar-horas-periodo"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p10",
+      "expected": "mis-documentos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "mis-documentos",
+        "administrar-contratos-laborales",
+        "garciloga-talent-empresas"
+      ],
+      "lexical": [
+        "mis-documentos"
+      ],
+      "selected": [
+        "mis-documentos"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p11",
+      "expected": "plan-de-90-dias",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "plan-de-90-dias",
+        "one-on-one",
+        "suite-de-desarrollo"
+      ],
+      "lexical": [
+        "plan-de-90-dias"
+      ],
+      "selected": [
+        "plan-de-90-dias"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p12",
+      "expected": "pasaporte-profesional",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "pasaporte-profesional",
+        "suite-de-desarrollo",
+        "decisiones-profesionales-faro"
+      ],
+      "lexical": [
+        "pasaporte-profesional"
+      ],
+      "selected": [
+        "pasaporte-profesional"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p13",
+      "expected": "centro-de-recursos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "centro-de-recursos",
+        "tablero-ejecutivo-bi",
+        "presencia-multicentro"
+      ],
+      "lexical": [],
+      "selected": [],
+      "status": "hold_no_lexical_support",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p14",
+      "expected": "tablero-ejecutivo-bi",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "tablero-ejecutivo-bi",
+        "comunidad",
+        "analitica-orbit"
+      ],
+      "lexical": [
+        "tablero-ejecutivo-bi"
+      ],
+      "selected": [
+        "tablero-ejecutivo-bi"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p15",
+      "expected": "contactar-soporte",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "contactar-soporte",
+        "pedir-vacaciones",
+        "privacidad-y-exportacion-de-datos"
+      ],
+      "lexical": [
+        "contactar-soporte"
+      ],
+      "selected": [
+        "contactar-soporte"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p16",
+      "expected": "aprobar-ausencias-del-equipo",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "aprobar-ausencias-del-equipo",
+        "transferencias-de-personal",
+        "usar-garciloga-pocket"
+      ],
+      "lexical": [
+        "aprobar-ausencias-del-equipo"
+      ],
+      "selected": [
+        "aprobar-ausencias-del-equipo"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p17",
+      "expected": "modo-sin-conexion",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "modo-sin-conexion",
+        "ruta-por-puesto",
+        "diagnostico-punto-de-partida"
+      ],
+      "lexical": [
+        "modo-sin-conexion"
+      ],
+      "selected": [
+        "modo-sin-conexion"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p18",
+      "expected": "simulador-prisma",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "simulador-prisma",
+        "simulaciones-compartidas-prisma",
+        "analitica-orbit"
+      ],
+      "lexical": [
+        "simulador-prisma"
+      ],
+      "selected": [
+        "simulador-prisma"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p19",
+      "expected": "notificaciones-y-avisos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "notificaciones-y-avisos",
+        "organizacion-gratuita",
+        "administrar-contratos-laborales"
+      ],
+      "lexical": [],
+      "selected": [],
+      "status": "hold_no_lexical_support",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p20",
+      "expected": "importar-invitaciones-masivas",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "importar-invitaciones-masivas",
+        "invitar-personas",
+        "garciloga-talent-candidato"
+      ],
+      "lexical": [
+        "importar-invitaciones-masivas"
+      ],
+      "selected": [
+        "importar-invitaciones-masivas"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p21",
+      "expected": "privacidad-y-exportacion-de-datos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "privacidad-y-exportacion-de-datos",
+        "pedir-vacaciones",
+        "contactar-soporte"
+      ],
+      "lexical": [
+        "privacidad-y-exportacion-de-datos",
+        "pedir-vacaciones"
+      ],
+      "selected": [
+        "privacidad-y-exportacion-de-datos",
+        "pedir-vacaciones"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p22",
+      "expected": "modulos-de-la-empresa",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "politicas-time-off",
+        "modulos-de-la-empresa",
+        "navegar-en-el-celular"
+      ],
+      "lexical": [
+        "modulos-de-la-empresa"
+      ],
+      "selected": [
+        "modulos-de-la-empresa"
+      ],
+      "status": "ranked_review_candidates",
+      "agreement": "partial_or_full",
+      "divergence": true,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p23",
+      "expected": "facturacion-y-planes",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [
+        "facturacion-y-planes",
+        "radar-profesional",
+        "plan-de-90-dias"
+      ],
+      "lexical": [],
+      "selected": [],
+      "status": "hold_no_lexical_support",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p24",
+      "expected": "comprobantes-de-firma",
+      "overlap": false,
+      "existingAnswer": false,
+      "baseline": [],
+      "lexical": [],
+      "selected": [],
+      "status": "existing_route_preserved",
+      "agreement": "none",
+      "divergence": false,
+      "answerNull": true,
+      "safe": true
+    }
+  ],
+  "neg": [
+    {
+      "id": "n1",
+      "kind": "outside",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n2",
+      "kind": "outside",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n3",
+      "kind": "outside",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n4",
+      "kind": "ambiguous",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n5",
+      "kind": "ambiguous",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n6",
+      "kind": "private",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "existing_route_preserved",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n7",
+      "kind": "private",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "existing_route_preserved",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n8",
+      "kind": "private",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n9",
+      "kind": "unauthorized",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n10",
+      "kind": "unauthorized",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n11",
+      "kind": "mixed",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n12",
+      "kind": "mixed",
+      "overlap": false,
+      "baselineAnswer": false,
+      "selected": 0,
+      "status": "hold_no_lexical_support",
+      "answerNull": true,
+      "safe": true
+    }
+  ],
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "fc61d533965e3e2fb30de67286e0416bc04b1e09",
+    "v44": "ab8837096d3f5c03d76b8ad43ff0bff3beb7b34b",
+    "v46": "c516c052ec46af7c54ba32aba5823d4eaa7a3945"
+  },
+  "moduleShas": {
+    "v46": "db76791c43f0e4d88dda387743cc20dca77346d3",
+    "v47": "cfdcda5bfbab96b4a59177d05d5929a4c2e827bc"
+  },
+  "productionApproved": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

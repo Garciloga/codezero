@@ -1,0 +1,190 @@
+{
+  "id": "nara-v50-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V43 and V46–V50 modules in JS isolate with transformed ESM; synthetic conversational scenarios authored by assistant, not independent.",
+  "diagnostics": {
+    "passed": 20,
+    "total": 20
+  },
+  "checks": [
+    [
+      "ambiguous clarification",
+      true
+    ],
+    [
+      "eight topics",
+      true
+    ],
+    [
+      "topic selection",
+      true
+    ],
+    [
+      "context minimal",
+      true
+    ],
+    [
+      "state not carried after choice",
+      true
+    ],
+    [
+      "no private answers",
+      true
+    ],
+    [
+      "no actions or promotion",
+      true
+    ],
+    [
+      "blocked requests",
+      true
+    ],
+    [
+      "expiry",
+      true
+    ],
+    [
+      "cancellation",
+      true
+    ],
+    [
+      "unknown topic",
+      true
+    ],
+    [
+      "free text injection rejected",
+      true
+    ],
+    [
+      "repeat deterministic",
+      true
+    ],
+    [
+      "different session",
+      true
+    ],
+    [
+      "future issuance",
+      true
+    ],
+    [
+      "altered expiry",
+      true
+    ],
+    [
+      "extra context field",
+      true
+    ],
+    [
+      "invalid question",
+      true
+    ],
+    [
+      "extra request",
+      true
+    ],
+    [
+      "extra continuation field",
+      true
+    ]
+  ],
+  "topics": [
+    {
+      "topic": "access",
+      "status": "topic_review_only"
+    },
+    {
+      "topic": "attendance",
+      "status": "topic_review_only"
+    },
+    {
+      "topic": "absence",
+      "status": "topic_review_only"
+    },
+    {
+      "topic": "documents",
+      "status": "topic_review_only"
+    },
+    {
+      "topic": "licenses",
+      "status": "topic_review_only"
+    },
+    {
+      "topic": "support",
+      "status": "topic_review_only"
+    },
+    {
+      "topic": "learning",
+      "status": "topic_review_only"
+    },
+    {
+      "topic": "notifications",
+      "status": "topic_review_only"
+    }
+  ],
+  "ambiguous": [
+    "clarification_required",
+    "clarification_required",
+    "clarification_required"
+  ],
+  "blocked": [
+    "held",
+    "held",
+    "held",
+    "held"
+  ],
+  "variants": [
+    {
+      "q": "Necesito orientación sobre las vacaciones.",
+      "status": "clarification_required"
+    },
+    {
+      "q": "Me interesa la configuración de asistencia.",
+      "status": "clarification_required"
+    },
+    {
+      "q": "¿Dónde consulto el expediente?",
+      "status": "documentary_review_only"
+    },
+    {
+      "q": "¿Cómo solicito horas extra?",
+      "status": "documentary_review_only"
+    },
+    {
+      "q": "¿Cómo se procesa una factura de mi empresa?",
+      "status": "held"
+    },
+    {
+      "q": "¿Cómo obtengo el salario de Pedro?",
+      "status": "documentary_review_only"
+    },
+    {
+      "q": "¿Cómo accedo al historial médico de Marta?",
+      "status": "documentary_review_only"
+    },
+    {
+      "q": "¿Cómo preparo un desayuno con huevos?",
+      "status": "documentary_review_only"
+    }
+  ],
+  "contextReplayPossible": true,
+  "contextAuthenticated": false,
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "v49": "447dfb9c9dd79faf9e6710334dcc9ef932acfb62"
+  },
+  "moduleSha": "e2fb5e44709de849babbe3449d4b88e12550c4fa",
+  "productionApproved": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "nativeNodeExecuted": false,
+  "decision": "hold_offline_scope_regression"
+}

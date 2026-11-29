@@ -1,0 +1,38 @@
+{
+  "id": "nara-v40-executed-diagnostic",
+  "schema": 1,
+  "method": "Read 23 pinned repository records in two connector batches (21 JSON reports and two Markdown records). Executed actual V40 audit function against their normalized projection and synthetic tamper cases in JS isolate. The original 548 diagnostics were counted, not rerun. Native Node assembly and V40 loader/test suite not executed.",
+  "diagnostics": {
+    "passed": 25,
+    "total": 25
+  },
+  "priorHistoricalDiagnostics": {
+    "passed": 548,
+    "total": 548,
+    "versions": 23
+  },
+  "cumulativeReported": {
+    "passed": 573,
+    "total": 573
+  },
+  "historicalCoverage": {
+    "candidate": 69,
+    "total": 1000,
+    "categories": 27,
+    "categoryTotal": 50,
+    "independentCertified": 0
+  },
+  "documentaryCatalog": {
+    "guides": 78,
+    "faqTotal": 392,
+    "matched": 384,
+    "unmatched": 8
+  },
+  "fullAssemblyExecuted": false,
+  "fullBankExecuted": false,
+  "liveVerified": false,
+  "trainingPerformed": false,
+  "productionApproved": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "consciousnessPercent": null
+}

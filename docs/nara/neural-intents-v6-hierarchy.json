@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "authoring": "Synthetic diagnostic challenge authored by assistant before V6 fitting; not independent or blind human evaluation. Groups are proposed editorial ontology, not product entitlements.",
+  "groups": [
+    {
+      "id": 1,
+      "name": "Cuenta, acceso y navegación",
+      "topics": [
+        2,
+        3,
+        4,
+        5,
+        43
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Organización, personal y permisos",
+      "topics": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Asistencia, jornada y presencia",
+      "topics": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        29
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Ausencias, vacaciones y aprobaciones",
+      "topics": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Formación, talento y decisiones",
+      "topics": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    {
+      "id": 6,
+      "name": "CRM y comunicaciones",
+      "topics": [
+        36,
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Soporte, inteligencia y analítica",
+      "topics": [
+        40,
+        41,
+        42,
+        49
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Comercial, facturación e implementación",
+      "topics": [
+        1,
+        44,
+        45,
+        46,
+        47,
+        48,
+        50
+      ]
+    }
+  ],
+  "challenge": [
+    {
+      "categoryId": 1,
+      "question": "que ganaria mi negocio usando esta suite"
+    },
+    {
+      "categoryId": 2,
+      "question": "acabo de registrarme y falta validar mi usuario"
+    },
+    {
+      "categoryId": 3,
+      "question": "la contraseña ya no me sirve para entrar"
+    },
+    {
+      "categoryId": 4,
+      "question": "donde cambio la imagen de mi cuenta"
+    },
+    {
+      "categoryId": 5,
+      "question": "como salto de un espacio a otro"
+    },
+    {
+      "categoryId": 6,
+      "question": "quiero registrar una segunda empresa"
+    },
+    {
+      "categoryId": 7,
+      "question": "hay una sucursal nueva que debo configurar"
+    },
+    {
+      "categoryId": 8,
+      "question": "como incorporo al personal que acaba de llegar"
+    },
+    {
+      "categoryId": 9,
+      "question": "quiero quitar privilegios a un administrador"
+    },
+    {
+      "categoryId": 10,
+      "question": "donde asigno el departamento de cada persona"
+    },
+    {
+      "categoryId": 11,
+      "question": "busco el historial individual de un empleado"
+    },
+    {
+      "categoryId": 12,
+      "question": "se acerca la fecha final del contrato laboral"
+    },
+    {
+      "categoryId": 13,
+      "question": "quiero guardar un documento para firma"
+    },
+    {
+      "categoryId": 14,
+      "question": "mi gente solo debe usar pocket"
+    },
+    {
+      "categoryId": 15,
+      "question": "se me paso hacer clock out"
+    },
+    {
+      "categoryId": 16,
+      "question": "como reparto los turnos de noche"
+    },
+    {
+      "categoryId": 17,
+      "question": "ya volvi de mi descanso donde aviso"
+    },
+    {
+      "categoryId": 18,
+      "question": "el gps indica que estoy lejos del centro"
+    },
+    {
+      "categoryId": 19,
+      "question": "no tengo wifi para registrar mi llegada"
+    },
+    {
+      "categoryId": 20,
+      "question": "me autorizaran el tiempo extra de ayer"
+    },
+    {
+      "categoryId": 21,
+      "question": "quiero aviso si un empleado trabaja demasiado"
+    },
+    {
+      "categoryId": 22,
+      "question": "necesito que un segundo jefe apruebe la peticion"
+    },
+    {
+      "categoryId": 23,
+      "question": "puedo pedir descanso anual para diciembre"
+    },
+    {
+      "categoryId": 24,
+      "question": "como cambio las reglas de vacaciones de la empresa"
+    },
+    {
+      "categoryId": 25,
+      "question": "me van a caducar los dias que acumule"
+    },
+    {
+      "categoryId": 26,
+      "question": "necesito ausentarme por licencia medica"
+    },
+    {
+      "categoryId": 27,
+      "question": "agregar un feriado local al calendario"
+    },
+    {
+      "categoryId": 28,
+      "question": "si me aprobaron vacaciones por que figura una jornada"
+    },
+    {
+      "categoryId": 29,
+      "question": "bajar las horas fichadas de toda la quincena"
+    },
+    {
+      "categoryId": 30,
+      "question": "me interesa inscribirme a una capacitacion"
+    },
+    {
+      "categoryId": 31,
+      "question": "que cursos corresponden al puesto que ocupo"
+    },
+    {
+      "categoryId": 32,
+      "question": "donde veo las brechas de competencias"
+    },
+    {
+      "categoryId": 33,
+      "question": "me falta entregar evidencia del curso"
+    },
+    {
+      "categoryId": 34,
+      "question": "usar prisma para comparar posibles decisiones"
+    },
+    {
+      "categoryId": 35,
+      "question": "busco candidatos para cubrir una vacante"
+    },
+    {
+      "categoryId": 36,
+      "question": "un posible cliente me escribio donde lo agrego"
+    },
+    {
+      "categoryId": 37,
+      "question": "quiero consultar una cuenta que ya nos compro"
+    },
+    {
+      "categoryId": 38,
+      "question": "enviar un comunicado a muchos contactos"
+    },
+    {
+      "categoryId": 39,
+      "question": "mis emails rebotan y no llegan"
+    },
+    {
+      "categoryId": 40,
+      "question": "nara puede contestar cosas ajenas a garciloga"
+    },
+    {
+      "categoryId": 41,
+      "question": "quiero visualizar los indicadores de direccion"
+    },
+    {
+      "categoryId": 42,
+      "question": "donde estan los avisos pendientes de leer"
+    },
+    {
+      "categoryId": 43,
+      "question": "como descargo la apk en el movil"
+    },
+    {
+      "categoryId": 44,
+      "question": "puedo usar la interfaz en ingles"
+    },
+    {
+      "categoryId": 45,
+      "question": "subir una hoja csv de otro sistema"
+    },
+    {
+      "categoryId": 46,
+      "question": "pueden otras empresas consultar mis registros"
+    },
+    {
+      "categoryId": 47,
+      "question": "dime que trae cada plan contratado"
+    },
+    {
+      "categoryId": 48,
+      "question": "necesito cambiar mi metodo de pago"
+    },
+    {
+      "categoryId": 49,
+      "question": "aparece un fallo a quien le pido ayuda"
+    },
+    {
+      "categoryId": 50,
+      "question": "vamos a trasladar nuestra informacion desde otro proveedor"
+    }
+  ],
+  "outOfScope": [
+    "que ingredientes lleva el mole",
+    "cuantos planetas tiene el sistema solar",
+    "haz una reseña de una pelicula",
+    "donde compro un coche usado",
+    "como preparar una inversion en acciones",
+    "escribe un cuento de piratas",
+    "como reparar una lavadora",
+    "dame los resultados del futbol",
+    "explica la fotosintesis",
+    "que temperatura hace en paris"
+  ]
+}

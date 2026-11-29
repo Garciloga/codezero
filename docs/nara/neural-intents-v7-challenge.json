@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "authoring": "Synthetic diagnostic questions authored by assistant before V7 fitting; not independent human validation. Typos intentionally inserted. No answers or personal data.",
+  "challenge": [
+    {
+      "categoryId": 1,
+      "question": "en que ayuda la plataforma a una pyme de servicios"
+    },
+    {
+      "categoryId": 2,
+      "question": "no me sale el mail para validar el registro"
+    },
+    {
+      "categoryId": 3,
+      "question": "se me olvido mi contrasena y no entro"
+    },
+    {
+      "categoryId": 4,
+      "question": "donde actualizo mi foto de usuario"
+    },
+    {
+      "categoryId": 5,
+      "question": "como brinco del espacio de empresa al personal"
+    },
+    {
+      "categoryId": 6,
+      "question": "necesito dar de alta una organizacion distinta"
+    },
+    {
+      "categoryId": 7,
+      "question": "como configuro una nueva cede de trabajo"
+    },
+    {
+      "categoryId": 8,
+      "question": "quiero incorporar varios chavos al equipo"
+    },
+    {
+      "categoryId": 9,
+      "question": "a mi gerente le sobran permisos como se los quito"
+    },
+    {
+      "categoryId": 10,
+      "question": "como agrupo empleados en departamentos"
+    },
+    {
+      "categoryId": 11,
+      "question": "quiero consultar el legajo de un trabajador"
+    },
+    {
+      "categoryId": 12,
+      "question": "como guardo el contrato de travajo"
+    },
+    {
+      "categoryId": 13,
+      "question": "donde adjunto un archibo para firmar"
+    },
+    {
+      "categoryId": 14,
+      "question": "quiero ponerles pocket a todos los operarios"
+    },
+    {
+      "categoryId": 15,
+      "question": "se me paso chekar la salida"
+    },
+    {
+      "categoryId": 16,
+      "question": "como hago un turno que empieza de noche"
+    },
+    {
+      "categoryId": 17,
+      "question": "donde termino mi ora de comida"
+    },
+    {
+      "categoryId": 18,
+      "question": "no me reconoce la geocerca al fichar"
+    },
+    {
+      "categoryId": 19,
+      "question": "no tengo coneccion cuando checo desde casa"
+    },
+    {
+      "categoryId": 20,
+      "question": "me quede tiempo de mas como solicito horas extras"
+    },
+    {
+      "categoryId": 21,
+      "question": "como recibo una alerta de jornada excedida"
+    },
+    {
+      "categoryId": 22,
+      "question": "quiero dos niveles de aprobacion de solicitudes"
+    },
+    {
+      "categoryId": 23,
+      "question": "puedo pedir vacas para el mes que viene"
+    },
+    {
+      "categoryId": 24,
+      "question": "como defino la politica de vacaciones por antiguedad"
+    },
+    {
+      "categoryId": 25,
+      "question": "cuantos dias de vacaciones me kedan"
+    },
+    {
+      "categoryId": 26,
+      "question": "como registro una baja medica"
+    },
+    {
+      "categoryId": 27,
+      "question": "donde agrego un feriado regional"
+    },
+    {
+      "categoryId": 28,
+      "question": "me pusieron falta aunque tenia ausencia autorizada"
+    },
+    {
+      "categoryId": 29,
+      "question": "quiero sacar un excel de fichajes"
+    },
+    {
+      "categoryId": 30,
+      "question": "me quiero apuntar a un curso de la academia"
+    },
+    {
+      "categoryId": 31,
+      "question": "que capacitacion corresponde a mi puesto"
+    },
+    {
+      "categoryId": 32,
+      "question": "donde miro mis skills y competencias"
+    },
+    {
+      "categoryId": 33,
+      "question": "como entrego mi proyecto de aprendizaje"
+    },
+    {
+      "categoryId": 34,
+      "question": "prisma me ayuda a valorar distintas decisiones"
+    },
+    {
+      "categoryId": 35,
+      "question": "necesito reclutar candidatos en talent"
+    },
+    {
+      "categoryId": 36,
+      "question": "como meto un nuevo lead al crm harkat"
+    },
+    {
+      "categoryId": 37,
+      "question": "donde veo la cuenta de un cliente que ya contrato"
+    },
+    {
+      "categoryId": 38,
+      "question": "quiero un mailing a muchos prospectos"
+    },
+    {
+      "categoryId": 39,
+      "question": "por que rebotan los emails que envio"
+    },
+    {
+      "categoryId": 40,
+      "question": "nara de donde aprende lo que me contesta"
+    },
+    {
+      "categoryId": 41,
+      "question": "quiero consultar los indicadores de la compania"
+    },
+    {
+      "categoryId": 42,
+      "question": "tengo una notificacion pendiente donde la leo"
+    },
+    {
+      "categoryId": 43,
+      "question": "como intalo la apk en el telefono"
+    },
+    {
+      "categoryId": 44,
+      "question": "quiero que los menus esten en otro idioma"
+    },
+    {
+      "categoryId": 45,
+      "question": "puedo conectar otro sistema con una api"
+    },
+    {
+      "categoryId": 46,
+      "question": "como protegen los datos de cada organizacion"
+    },
+    {
+      "categoryId": 47,
+      "question": "que incluye el paquete professional"
+    },
+    {
+      "categoryId": 48,
+      "question": "donde cambio la tarjeta con la que pago"
+    },
+    {
+      "categoryId": 49,
+      "question": "a quien aviso si la app se queda trabada"
+    },
+    {
+      "categoryId": 50,
+      "question": "como paso mis datos desde el sistema anterior"
+    }
+  ],
+  "ambiguous": [
+    "como cambio eso",
+    "donde veo mis datos",
+    "no funciona el sistema",
+    "quiero configurar algo",
+    "me aparece un aviso",
+    "como registro una cosa",
+    "quiero cambiar el plan",
+    "necesito un permiso",
+    "como consulto mi saldo",
+    "donde esta la opcion"
+  ],
+  "outOfScope": [
+    "que tiempo hace en tokio",
+    "como preparar sopa de tortilla",
+    "dame una receta para pan",
+    "como arreglar un motor",
+    "quien escribio el quijote",
+    "como se calcula el area de un triangulo",
+    "cuales son los sintomas del dengue",
+    "explica la orbitacion de la luna",
+    "quiero aprender a tocar guitarra",
+    "donde compro boletos para un concierto"
+  ]
+}

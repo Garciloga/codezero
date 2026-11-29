@@ -1,0 +1,99 @@
+{
+  "environment": "isolated JavaScript",
+  "lowerLayer": "synthetic V71 fixture",
+  "nativeNode": "not run",
+  "results": [
+    {
+      "name": "running incomplete",
+      "pass": true
+    },
+    {
+      "name": "completed objective",
+      "pass": true
+    },
+    {
+      "name": "obstacle",
+      "pass": true
+    },
+    {
+      "name": "requested stop",
+      "pass": true
+    },
+    {
+      "name": "stale revision",
+      "pass": true
+    },
+    {
+      "name": "restart",
+      "pass": true
+    },
+    {
+      "name": "replacement",
+      "pass": true
+    },
+    {
+      "name": "protocol fault",
+      "pass": true
+    },
+    {
+      "name": "false completion",
+      "pass": true
+    },
+    {
+      "name": "changed task",
+      "pass": true
+    },
+    {
+      "name": "changed dependency",
+      "pass": true
+    },
+    {
+      "name": "out of order result",
+      "pass": true
+    },
+    {
+      "name": "rejected decision",
+      "pass": true
+    },
+    {
+      "name": "wrong identifier",
+      "pass": true
+    },
+    {
+      "name": "no operational authority",
+      "pass": true
+    },
+    {
+      "name": "wrapper without run",
+      "pass": true
+    },
+    {
+      "name": "wrapper complete",
+      "pass": true
+    },
+    {
+      "name": "wrapper wrong ID",
+      "pass": true
+    },
+    {
+      "name": "wrapper changed record",
+      "pass": true
+    },
+    {
+      "name": "wrapper unsafe state",
+      "pass": true
+    },
+    {
+      "name": "wrapper unobserved run",
+      "pass": true
+    },
+    {
+      "name": "wrapper forbids execution",
+      "pass": true
+    },
+    {
+      "name": "wrapper defensive copy",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createPreview,evaluatePreview} from './lib/nara-orchestrator-v12.mjs';
+const root=new URL('../docs/nara/',import.meta.url);
+const read=p=>readFileSync(new URL(p,root));
+const load=p=>JSON.parse(read(p));
+const bytes=read('answers-v11-candidate.json');
+const candidateSha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+const get=createPreview({a:JSON.parse(bytes),graph:load('semantic-v8-candidate.json'),neural:load('neural-intents-v7-candidate.json'),learning:load('learning-v10-candidate.json'),manifest:load('v12-index-comparison.json'),candidateSha});
+const e=evaluatePreview(get,load('customer-questions-1000.json'),load('usage-guide-questions.json'),load('answers-v11-challenge.json'),load('semantic-v8-graph-design.json'));
+const dir=new URL('../.cache/',import.meta.url);
+mkdirSync(dir,{recursive:true});
+writeFileSync(new URL('nara-orchestrator-v12.json',dir),JSON.stringify(e,null,2)+'\n',{mode:0o600});
+console.log(JSON.stringify({...e,cases:undefined},null,2));
