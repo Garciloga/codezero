@@ -895,6 +895,10 @@
     {
       "question": "¿Qué significan los indicadores de Firmas y acuses?",
       "guide": "firmar-documentos"
+    },
+    {
+      "question": "¿Dónde está el laboratorio experimental de Nara?",
+      "guide": "laboratorio-experimental-nara"
     }
   ],
   "mustAbstain": [

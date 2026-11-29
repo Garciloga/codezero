@@ -7,6 +7,13 @@ import type {UsageGuide} from './types.ts';
  * no qué valores usar.
  */
 export const adminGuides:UsageGuide[]=[
+ {slug:'laboratorio-experimental-nara',audience:'administrador',title:'Cómo usar el laboratorio experimental de Nara',summary:'Prueba escenarios ficticios de razonamiento y autoevaluación de Nara en el panel reservado al propietario.',keywords:['laboratorio experimental nara','V72','simulación hipotética','autoevaluación'],faqs:[
+ {q:'¿Dónde está el laboratorio experimental de Nara?',a:'Si el módulo de conocimiento está habilitado y tienes acceso de propietario, abre Aprendizaje de Garciloga en Administración y busca «Laboratorio de razonamiento».'},
+ {q:'¿Cómo pruebo el laboratorio experimental de Nara?',a:'Elige un escenario y pulsa «Aceptar revisión y simular». El laboratorio muestra las tareas ficticias y su autoevaluación.'},
+ {q:'¿Cómo pruebo un obstáculo en el laboratorio de Nara?',a:'Elige «Obstáculo en tarea 2» y pulsa «Aceptar revisión y simular». Revisa las desviaciones y las propuestas de revisión.'},
+ {q:'¿La simulación experimental de Nara cambia datos reales?',a:'No. La aceptación es solo para la simulación, sin acciones operativas ni cambios de permisos. El motor de soporte permanece separado.'}
+ ],sections:[{heading:'Pasos',steps:['Abre Aprendizaje de Garciloga como propietario.','Selecciona un escenario en Laboratorio de razonamiento.','Pulsa «Aceptar revisión y simular».','Consulta tareas, desviaciones y propuestas de revisión.']}]},
+
  {slug:'politicas-time-off',audience:'administrador',title:'Cómo crear y asignar políticas de Time Off',
   summary:'Crea políticas de vacaciones y ausencias propias de tu empresa y asígnalas a las personas.',
   keywords:['política de vacaciones','políticas time off','constructor de políticas','saldo','asignar política','antigüedad','días personales'],

@@ -2,6 +2,7 @@ import {notFound,redirect} from 'next/navigation';
 import {createServerSupabase} from '../../../lib/supabase-server';
 import {requireOwner} from '../../../lib/admin';
 import NativeSiteKnowledgeAdmin from './client';
+import ExperimentalLab from './experimental-lab';
 import styles from './site-brain-admin.module.css';
 
 export const dynamic='force-dynamic';
@@ -21,6 +22,7 @@ export default async function NativeSiteKnowledgeAdminPage(){
       </div>
       <a className="btn secondary" href="/admin">Administración</a>
     </div>
+    <ExperimentalLab/>
     <NativeSiteKnowledgeAdmin/>
   </main>;
 }
