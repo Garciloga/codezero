@@ -1,0 +1,666 @@
+{
+  "schema": 1,
+  "id": "nara-v13-editorial-paraphrases-001",
+  "candidateBlobSha": "be1996bfddaa753f1ed05fd1c021439f42012441",
+  "scope": "Exact input aliases to existing FAQ evidence, assistant editorial selection only; no human certification or automatic generalization. Bank cases are now development data for these aliases.",
+  "entries": [
+    {
+      "id": 4,
+      "question": "¿Puedo utilizar Garciloga si mi empresa tiene menos de cinco empleados?",
+      "slug": "organizacion-gratuita",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cuál es el cupo gratuito de empleados de la organización gratuita?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    },
+    {
+      "id": 43,
+      "question": "¿Cómo recupero una contraseña olvidada?",
+      "slug": "recuperar-contrasena",
+      "faqIndex": 0,
+      "faqQuestion": "¿Olvidé mi contraseña, qué hago?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 44,
+      "question": "¿Qué hago si el enlace de recuperación ya expiró?",
+      "slug": "recuperar-contrasena",
+      "faqIndex": 3,
+      "faqQuestion": "¿Por qué el enlace de recuperación no funciona?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 56,
+      "question": "¿Qué requisitos debe cumplir una nueva contraseña?",
+      "slug": "recuperar-contrasena",
+      "faqIndex": 2,
+      "faqQuestion": "¿Qué requisitos tiene la nueva contraseña?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 61,
+      "question": "¿Dónde encuentro mi perfil personal?",
+      "slug": "editar-perfil",
+      "faqIndex": 1,
+      "faqQuestion": "¿Dónde está mi perfil?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 62,
+      "question": "¿Cómo cambio mi nombre visible en Garciloga?",
+      "slug": "editar-perfil",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo cambio mi nombre o el nombre de mi perfil?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 71,
+      "question": "¿Cómo elijo el modo claro u oscuro para mi perfil?",
+      "slug": "editar-perfil",
+      "faqIndex": 4,
+      "faqQuestion": "¿Dónde cambio apariencia y avisos?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 76,
+      "question": "¿Dónde consulto los documentos asociados con mi persona?",
+      "slug": "mis-documentos",
+      "faqIndex": 0,
+      "faqQuestion": "¿Dónde están mis documentos?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 93,
+      "question": "¿Dónde está la opción para solicitar días libres?",
+      "slug": "pedir-vacaciones",
+      "faqIndex": 2,
+      "faqQuestion": "¿Dónde pido días libres o un permiso?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 122,
+      "question": "¿Cómo agrego una nueva sucursal o centro de trabajo?",
+      "slug": "configurar-asistencia-y-horas-extra",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo agrego una sucursal?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 141,
+      "question": "¿Cómo invito a un nuevo empleado a Garciloga?",
+      "slug": "invitar-personas",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo invito a una persona a mi empresa?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 142,
+      "question": "¿Puedo invitar varios empleados en una sola operación?",
+      "slug": "importar-invitaciones-masivas",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo importo invitaciones de personal por Excel o CSV?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    },
+    {
+      "id": 153,
+      "question": "¿Se puede importar una lista de empleados desde una hoja de cálculo?",
+      "slug": "importar-invitaciones-masivas",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo importo invitaciones de personal por Excel o CSV?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 162,
+      "question": "¿Quién puede otorgar permisos de edición en Garciloga?",
+      "slug": "roles-y-permisos",
+      "faqIndex": 5,
+      "faqQuestion": "¿Quién puede cambiar permisos?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    },
+    {
+      "id": 175,
+      "question": "¿Cómo se auditan los cambios de roles y accesos?",
+      "slug": "roles-y-permisos",
+      "faqIndex": 2,
+      "faqQuestion": "¿Dónde cambio el rol o la jerarquía de una persona?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 188,
+      "question": "¿Dónde consulto el organigrama de mi empresa?",
+      "slug": "roles-y-permisos",
+      "faqIndex": 4,
+      "faqQuestion": "¿Dónde veo el organigrama?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 241,
+      "question": "¿Dónde subo documentos personales o laborales?",
+      "slug": "mis-documentos",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo subo un documento?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 247,
+      "question": "¿Quién puede ver un documento que acabo de subir?",
+      "slug": "mis-documentos",
+      "faqIndex": 5,
+      "faqQuestion": "¿Quién puede ver los documentos que subo?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 264,
+      "question": "¿Puede un empleado cambiar de Pocket a la vista completa por su cuenta?",
+      "slug": "usar-garciloga-pocket",
+      "faqIndex": 4,
+      "faqQuestion": "¿Puedo cambiar de Pocket a la experiencia Clásico?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 267,
+      "question": "¿Cómo registro mi entrada sin salir de Pocket?",
+      "slug": "usar-garciloga-pocket",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo checo mi entrada en Garciloga Pocket?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 269,
+      "question": "¿Cómo solicito vacaciones desde Pocket?",
+      "slug": "usar-garciloga-pocket",
+      "faqIndex": 1,
+      "faqQuestion": "¿Dónde pido una ausencia en Pocket?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 281,
+      "question": "¿Cómo registro el inicio de mi jornada?",
+      "slug": "registrar-asistencia",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo checo mi entrada?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 283,
+      "question": "¿Cómo finalizo mi jornada con Clock Out?",
+      "slug": "registrar-asistencia",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo registro mi salida?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 286,
+      "question": "¿Qué hago si olvidé fichar al comenzar mi turno?",
+      "slug": "registrar-asistencia",
+      "faqIndex": 2,
+      "faqQuestion": "¿Qué hago si olvidé checar?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 292,
+      "question": "¿Quién puede aprobar una corrección de asistencia?",
+      "slug": "corregir-asistencia",
+      "faqIndex": 1,
+      "faqQuestion": "¿Quién aprueba mi corrección de asistencia?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 303,
+      "question": "¿Cómo asigno turnos rotativos a los empleados?",
+      "slug": "turnos-rotativos",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo creo una rotación de turnos?",
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 321,
+      "question": "¿Cómo inicio una pausa dentro de mi jornada?",
+      "slug": "registrar-asistencia",
+      "faqIndex": 3,
+      "faqQuestion": "¿Cómo marco mi hora de comida?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    },
+    {
+      "id": 322,
+      "question": "¿Dónde registro el regreso de mi descanso?",
+      "slug": "registrar-asistencia",
+      "faqIndex": 3,
+      "faqQuestion": "¿Cómo marco mi hora de comida?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 330,
+      "question": "¿Puedo registrar una pausa desde Pocket?",
+      "slug": "usar-garciloga-pocket",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo checo mi entrada en Garciloga Pocket?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 344,
+      "question": "¿Se pueden exigir GPS y QR en el mismo registro?",
+      "slug": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo exijo QR y ubicación para checar entrada?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 345,
+      "question": "¿Cómo configuro un radio de fichaje de 50 metros?",
+      "slug": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "faqIndex": 4,
+      "faqQuestion": "¿Qué radio puedo configurar?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 364,
+      "question": "¿Qué ocurre si no tengo internet al intentar fichar?",
+      "slug": "modo-sin-conexion",
+      "faqIndex": 0,
+      "faqQuestion": "¿Puedo checar entrada sin internet?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 365,
+      "question": "¿Puedo guardar un registro provisional sin conexión?",
+      "slug": "modo-sin-conexion",
+      "faqIndex": 0,
+      "faqQuestion": "¿Puedo checar entrada sin internet?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 367,
+      "question": "¿Quién valida los fichajes provisionales cuando vuelve internet?",
+      "slug": "modo-sin-conexion",
+      "faqIndex": 1,
+      "faqQuestion": "¿Qué pasa con mis marcas sin conexión?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 381,
+      "question": "¿Cómo solicito autorización para trabajar tiempo extra?",
+      "slug": "solicitar-horas-extra",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo pido horas extra?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 382,
+      "question": "¿Dónde revisa el responsable una solicitud de horas extra?",
+      "slug": "horas-extra-y-correcciones-del-equipo",
+      "faqIndex": 0,
+      "faqQuestion": "¿Dónde autorizo las horas extra de mi equipo?",
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 385,
+      "question": "¿Quién aprueba o rechaza una solicitud de tiempo extra?",
+      "slug": "solicitar-horas-extra",
+      "faqIndex": 2,
+      "faqQuestion": "¿Quién autoriza mis horas extra?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 425,
+      "question": "¿Cómo configuro un suplente temporal para aprobar solicitudes?",
+      "slug": "aprobar-ausencias-del-equipo",
+      "faqIndex": 2,
+      "faqQuestion": "¿Cómo delego mis aprobaciones si me ausento?",
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 429,
+      "question": "¿Cómo rechazo una solicitud indicando el motivo?",
+      "slug": "aprobar-ausencias-del-equipo",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo rechazo una solicitud de ausencia?",
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 441,
+      "question": "¿Dónde está la opción para pedir vacaciones?",
+      "slug": "pedir-vacaciones",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo pido vacaciones?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 442,
+      "question": "¿Cómo selecciono las fechas de inicio y fin de mis vacaciones?",
+      "slug": "pedir-vacaciones",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo pido vacaciones?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 446,
+      "question": "¿Cómo veo mis días disponibles antes de hacer la solicitud?",
+      "slug": "pedir-vacaciones",
+      "faqIndex": 3,
+      "faqQuestion": "¿Dónde consulto mi saldo de vacaciones?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    },
+    {
+      "id": 450,
+      "question": "¿Quién recibe mi petición de vacaciones?",
+      "slug": "pedir-vacaciones",
+      "faqIndex": 4,
+      "faqQuestion": "¿Quién aprueba mis vacaciones?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 453,
+      "question": "¿Cómo cancelo vacaciones ya aprobadas?",
+      "slug": "pedir-vacaciones",
+      "faqIndex": 5,
+      "faqQuestion": "¿Cómo cancelo unas vacaciones que ya pedí?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    },
+    {
+      "id": 462,
+      "question": "¿Puedo ofrecer más días de los establecidos por la ley?",
+      "slug": "politicas-time-off",
+      "faqIndex": 4,
+      "faqQuestion": "¿Puedo dar más días que la ley?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 463,
+      "question": "¿Dónde cambio la política asignada a un empleado?",
+      "slug": "politicas-time-off",
+      "faqIndex": 2,
+      "faqQuestion": "¿Cómo asigno una política a mis empleados?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 503,
+      "question": "¿Qué tipos de permisos distintos de vacaciones se pueden solicitar?",
+      "slug": "pedir-vacaciones",
+      "faqIndex": 2,
+      "faqQuestion": "¿Dónde pido días libres o un permiso?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    }
+  ]
+}
