@@ -1,0 +1,22 @@
+{
+  "id": "nara-v28-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V28 function with repository V21–V23 and V27 functions, historical V9/V11/V12 artifacts, synthetic requests and manipulated outputs in JS isolate; native Node suite not run.",
+  "diagnostics": {
+    "passed": 24,
+    "total": 24
+  },
+  "scenarios": [
+    "request_premise_verification",
+    "request_missing_hypotheses",
+    "conditional_review_only",
+    "abstain_budget_exhausted"
+  ],
+  "budgetMaximum": 64,
+  "automaticRetry": false,
+  "operationalRecommendation": false,
+  "globalRobustnessProven": false,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}
