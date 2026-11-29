@@ -1,0 +1,43 @@
+{
+  "id": "nara-v36-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V36, V19 and V20 functions using four historical repository artifacts in JS isolate, including synthetic invalid-input and boundary checks. Native Node suite not run.",
+  "diagnostics": {
+    "passed": 27,
+    "total": 27
+  },
+  "goals": [
+    {
+      "id": "preserve_guard_boundaries",
+      "count": 1
+    },
+    {
+      "id": "reverify_public_sources",
+      "count": 78
+    },
+    {
+      "id": "resolve_index_discrepancies",
+      "count": 8
+    },
+    {
+      "id": "review_documentary_cases",
+      "count": 930
+    },
+    {
+      "id": "run_integrated_bank",
+      "count": 1000
+    },
+    {
+      "id": "certify_candidates",
+      "count": 69
+    }
+  ],
+  "reviewSample": 30,
+  "categoriesWithoutCandidate": 23,
+  "priorityPolicy": "fixed_editorial",
+  "automaticExecution": false,
+  "automaticLearning": false,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}
