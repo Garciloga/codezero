@@ -4,6 +4,7 @@ import {requireOwner} from '../../../lib/admin';
 import NativeSiteKnowledgeAdmin from './client';
 import ExperimentalLab from './experimental-lab';
 import V100Lab from './v100-lab';
+import V100Conversation from './v100-conversation';
 import styles from './site-brain-admin.module.css';
 
 export const dynamic='force-dynamic';
@@ -24,6 +25,7 @@ export default async function NativeSiteKnowledgeAdminPage(){
       <a className="btn secondary" href="/admin">Administración</a>
     </div>
     {process.env.GARCILOGA_NARA_V100_LAB_ENABLED==='1'&&<V100Lab/>}
+    {process.env.GARCILOGA_NARA_V100_CONVERSATION_ENABLED==='1'&&<V100Conversation/>}
     <ExperimentalLab/>
     <NativeSiteKnowledgeAdmin/>
   </main>;

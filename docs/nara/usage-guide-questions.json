@@ -903,6 +903,10 @@
     {
       "question": "¿Cómo ejecuto un escenario V100 de Nara?",
       "guide": "laboratorio-cognitivo-nara-v100"
+    },
+    {
+      "question": "¿Cómo converso con el núcleo cognitivo V100?",
+      "guide": "conversacion-cognitiva-nara-v100"
     }
   ],
   "mustAbstain": [
