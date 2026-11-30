@@ -899,6 +899,10 @@
     {
       "question": "¿Dónde está el laboratorio experimental de Nara?",
       "guide": "laboratorio-experimental-nara"
+    },
+    {
+      "question": "¿Cómo ejecuto un escenario V100 de Nara?",
+      "guide": "laboratorio-cognitivo-nara-v100"
     }
   ],
   "mustAbstain": [
