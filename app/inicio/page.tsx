@@ -44,6 +44,9 @@ import {readCompanyMobileExperience} from '../../lib/company-mobile-experience';
 import {employeePocketRequired} from '../../lib/pocket/employee-experience';
 import {mobileToolboxPaused} from '../../lib/mobile-release';
 import InicioTimeOff from './time-off-entry';
+import LineIcon from '../components/line-icon';
+import {readPocketWorkforceAccess} from '../../lib/pocket/workforce-access';
+import {documentsActor,resolveAccess} from '../../lib/employee-documents/server';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -101,11 +104,13 @@ export default async function Inicio({searchParams}: PageProps) {
     competency:typeof params.competencia==='string'?params.competencia:undefined};
 
   let content: React.ReactNode = null;
+  let mobileNotices: Pick<StudentHomeData,'notices'|'unread'>|null = null;
 
   if (view === 'alumno') {
     const insightPromise=loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters);
     const data=await studentData(user.id, orgId, firstName, hello, dateLabel);
     data.canViewTeam=views.includes('manager');
+    mobileNotices={notices:data.notices,unread:data.unread};
     content=<StudentHome translate={translate} data={data} userId={user.id} evidence={<Suspense fallback={<p role="status">Cargando tus herramientas de desarrollo…</p>}><StudentInsightPanel insightPromise={insightPromise} data={data} userId={user.id} filters={filters} base={base} locale={pageLocale}/></Suspense>}/>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
@@ -157,6 +162,8 @@ export default async function Inicio({searchParams}: PageProps) {
         <ActivationReturn userId={user.id}/>
         <IntroDesktopLinks userId={user.id}/>
         <div className="inicio">
+          <MobileHrWelcome name={firstName} dateLabel={dateLabel} locale={pageLocale}/>
+
           {views.length > 1 && (
             <nav className="inicio-tabs" aria-label="Vista por rol">
               {views.map((v: HomeView) => (
@@ -170,11 +177,62 @@ export default async function Inicio({searchParams}: PageProps) {
           <Suspense fallback={null}>
             <InicioTimeOff organizationId={orgId}/>
           </Suspense>
+          <Suspense fallback={null}>
+            <MobileHrShortcuts organizationId={orgId} userId={user.id} locale={pageLocale}/>
+          </Suspense>
+          <MobileHrNotices snapshot={mobileNotices} locale={pageLocale}/>
           {content ?? <p className="inicio-empty">No pudimos cargar esta vista. Intenta de nuevo en unos minutos.</p>}
         </div>
       </main>
     </LocalizedContent>
   );
+}
+
+type MobileHrLocale='es'|'en'|'pt'|'fr';
+const mobileHrCopy={
+ es:{hello:'Hola',welcome:'Tu espacio de trabajo, en un solo lugar.',help:'Pregúntale a Nara',support:'Centro de soporte',shortcuts:'Accesos rápidos',all:'Ver todos',attendance:'Mi asistencia',attendanceDetail:'Historial y registros',leave:'Mis ausencias',leaveDetail:'Saldos y solicitudes',docs:'Mis documentos',docsDetail:'Archivero y firmas',profile:'Mi perfil',profileDetail:'Cuenta y preferencias',notices:'Alertas y avisos',empty:'No tienes avisos sin leer.',unknown:'Consulta tus avisos en el centro de notificaciones.'},
+ en:{hello:'Hello',welcome:'Your workspace, all in one place.',help:'Ask Nara',support:'Support center',shortcuts:'Quick access',all:'View all',attendance:'My attendance',attendanceDetail:'History and records',leave:'My time off',leaveDetail:'Balances and requests',docs:'My documents',docsDetail:'Archive and signatures',profile:'My profile',profileDetail:'Account and preferences',notices:'Alerts and notices',empty:'You have no unread notices.',unknown:'Check your notices in the notification center.'},
+ pt:{hello:'Olá',welcome:'Seu espaço de trabalho em um só lugar.',help:'Pergunte à Nara',support:'Central de suporte',shortcuts:'Acessos rápidos',all:'Ver todos',attendance:'Minha presença',attendanceDetail:'Histórico e registros',leave:'Minhas ausências',leaveDetail:'Saldos e solicitações',docs:'Meus documentos',docsDetail:'Arquivo e assinaturas',profile:'Meu perfil',profileDetail:'Conta e preferências',notices:'Alertas e avisos',empty:'Você não tem avisos não lidos.',unknown:'Consulte seus avisos na central de notificações.'},
+ fr:{hello:'Bonjour',welcome:'Votre espace de travail au même endroit.',help:'Demander à Nara',support:'Centre d’assistance',shortcuts:'Accès rapides',all:'Tout afficher',attendance:'Ma présence',attendanceDetail:'Historique et registres',leave:'Mes absences',leaveDetail:'Soldes et demandes',docs:'Mes documents',docsDetail:'Archives et signatures',profile:'Mon profil',profileDetail:'Compte et préférences',notices:'Alertes et notifications',empty:'Vous n’avez aucun avis non lu.',unknown:'Consultez vos avis dans le centre de notifications.'},
+} as const;
+function MobileHrWelcome({name,dateLabel,locale}:{name:string;dateLabel:string;locale:MobileHrLocale}){
+ const t=mobileHrCopy[locale];
+ const knowledge=process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1';
+ const nara=process.env.NEXT_PUBLIC_NARA_02_ENABLED==='true';
+ return <section className="inicio-hr-mobile inicio-hr-welcome" aria-label={t.welcome}>
+  {(knowledge||nara)&&<img src="/nara-avatar-face.jpg" alt="" width={54} height={54}/>}
+  <div style={knowledge||nara?undefined:{gridColumn:'1/-1'}}><h2>{t.hello}, <span translate="no">{name}</span></h2><p>{t.welcome}</p><time>{dateLabel}</time></div>
+  <Link prefetch={false} href={knowledge?'/help#nara-conocimiento':nara?'/help#nara':'/help'}><LineIcon kind="support"/>{knowledge||nara?t.help:t.support}</Link>
+ </section>;
+}
+async function MobileHrShortcuts({organizationId,userId,locale}:{organizationId:string|null;userId:string;locale:MobileHrLocale}){
+ const t=mobileHrCopy[locale];
+ const [access,documents]=await Promise.all([
+  readPocketWorkforceAccess(organizationId),
+  organizationId?optional(async()=>{
+   const actor=await documentsActor(null,organizationId,{mutating:false});
+   return !('error' in actor)&&Boolean(await resolveAccess(actor,userId));
+  },false):Promise.resolve(false),
+ ]);
+ const query=organizationId?'?empresa='+encodeURIComponent(organizationId):'';
+ const items=[
+  ...(organizationId&&access.canViewTimeTracking?[{href:'/asistencia'+query,label:t.attendance,detail:t.attendanceDetail,icon:'clock'}]:[]),
+  ...(organizationId&&access.canViewTimeOff?[{href:'/time-off'+query,label:t.leave,detail:t.leaveDetail,icon:'approval'}]:[]),
+  ...(organizationId&&documents?[{href:'/documentos'+query,label:t.docs,detail:t.docsDetail,icon:'library'}]:[]),
+  {href:'/profile',label:t.profile,detail:t.profileDetail,icon:'person'},
+ ];
+ return <section className="inicio-hr-mobile inicio-hr-shortcuts" aria-label={t.shortcuts}>
+  <div className="inicio-hr-section-head"><h2>{t.shortcuts}</h2></div>
+  <div className="inicio-hr-grid">{items.map(item=><Link key={item.href} prefetch={false} href={item.href}><span><LineIcon kind={item.icon}/></span><strong>{item.label}</strong><small>{item.detail}</small></Link>)}</div>
+ </section>;
+}
+function MobileHrNotices({snapshot,locale}:{snapshot:Pick<StudentHomeData,'notices'|'unread'>|null;locale:MobileHrLocale}){
+ const t=mobileHrCopy[locale];
+ const available=snapshot!==null&&snapshot.unread!==null;
+ return <section className="inicio-hr-mobile inicio-hr-notices" aria-label={t.notices}>
+  <div className="inicio-hr-section-head"><h2>{t.notices}{available?' ('+snapshot.unread+')':''}</h2><Link prefetch={false} href="/notifications">{t.all}</Link></div>
+  {available&&snapshot.notices.length>0?<ul>{snapshot.notices.slice(0,3).map(n=><li key={n.id}><Link prefetch={false} href={n.href}><LineIcon kind="bell"/><span>{n.title}</span><LineIcon kind="navigate" size={16}/></Link></li>)}</ul>:<p>{available?t.empty:t.unknown}</p>}
+ </section>;
 }
 
 async function StudentInsightPanel({insightPromise,data,userId,filters,base,locale}:{
