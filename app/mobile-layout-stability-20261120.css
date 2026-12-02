@@ -266,3 +266,28 @@
     min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere;
   }
 }
+
+/* HR mobile option 2: existing employee module permission cards. */
+@media screen and (max-width:767px){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados{
+  min-width:0;max-width:100%;padding:12px;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados > div > div{
+  grid-template-columns:minmax(0,1fr)!important;gap:8px!important;min-width:0;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados > div > div > div{
+  min-width:0;max-width:100%;box-sizing:border-box;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados :is(label,[role="checkbox"]){
+  min-height:44px;max-width:100%;white-space:normal;line-height:1.4;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados button{
+  width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados summary{
+  min-height:44px;line-height:1.4;cursor:pointer;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados details ul{
+  padding-inline-start:20px;overflow-wrap:anywhere;
+ }
+}
