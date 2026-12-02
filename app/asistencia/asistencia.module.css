@@ -1132,3 +1132,20 @@
  :global(.inicio-page) .jornadaPulse .jornadaPulseHero .state {justify-self:start;max-width:100%}
  :global(.inicio-page) .jornadaPulse .commandBento {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Mobile HR option 2: classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;box-sizing:border-box;gap:12px;min-width:0;padding:12px 12px calc(110px + env(safe-area-inset-bottom,0px))}
+ :global(html[data-mobile-experience="classic"]) .page>.hero{padding:14px;border-radius:16px;border:1px solid var(--line)}
+ :global(html[data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.4rem,6vw,1.85rem);overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .lead{font-size:.86rem;line-height:1.5}
+ :global(html[data-mobile-experience="classic"]) .page .panel{padding:12px;border-radius:14px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .page .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .metrics>div{padding:10px;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .page .row{gap:8px}
+ :global(html[data-mobile-experience="classic"]) .page .row>a{max-width:100%;min-height:44px;white-space:normal;text-align:center}
+ :global(html[data-mobile-experience="classic"]) .tableWrap{max-width:100%;min-width:0;overflow-x:auto}
+ :global(html[data-mobile-experience="classic"]) .page .policyAccordion>summary{padding:12px;gap:8px;min-height:52px}
+ :global(html[data-mobile-experience="classic"]) .page .policyHowTo>div{padding:10px}
+ :global(html[data-mobile-experience="classic"]) .page .patternRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+}
