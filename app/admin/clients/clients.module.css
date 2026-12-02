@@ -68,3 +68,14 @@
   }
   .page > form > :global(.gui-btn) { width: 100%; min-height: 44px; justify-self: stretch; }
 }
+
+/* Mobile HR option 2: classic administration. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .clients{grid-template-columns:minmax(0,1fr);gap:8px}
+ :global(html[data-mobile-experience="classic"]) .clients>article{padding:12px;border-radius:14px;gap:6px}
+ :global(html[data-mobile-experience="classic"]) .clients h2{font-size:1.08rem}
+ :global(html[data-mobile-experience="classic"]) .clients p{font-size:.85rem}
+ :global(html[data-mobile-experience="classic"]) .page>details{padding:12px}
+}
