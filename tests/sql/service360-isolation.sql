@@ -37,6 +37,8 @@ declare
   ticket uuid;
   brand uuid;
   foreign_brand uuid;
+  unit_a uuid;
+  department_a uuid;
   agent constant uuid := '20000000-0000-4000-8000-000000000003';
   admin_b constant uuid := '20000000-0000-4000-8000-000000000002';
 begin
@@ -48,8 +50,11 @@ begin
   perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000005','agent');
   perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000005','supervisor');
   insert into public.service360_brands(organization_id,name) values(a,'Fixture brand A') returning id into brand;
-  insert into public.service360_tickets(organization_id,brand_id,subject,description)
-    values(a,brand,'Fixture restricted A','Fixture body A') returning id into ticket;
+  insert into public.service360_business_units(organization_id,name) values(a,'Unit A') returning id into unit_a;
+  insert into public.service360_departments(organization_id,business_unit_id,name)
+    values(a,unit_a,'Department A') returning id into department_a;
+  insert into public.service360_tickets(organization_id,brand_id,department_id,subject,description)
+    values(a,brand,department_a,'Fixture restricted A','Fixture body A') returning id into ticket;
   insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Fixture internal note A');
   update public.service360_tickets set status='closed',priority='urgent' where organization_id=a and id=ticket and revision=1;
   if not exists(select 1 from public.service360_tickets where organization_id=a and id=ticket and revision=2) then
@@ -72,9 +77,22 @@ begin
     or exists(select 1 from public.service360_notes where ticket_id=ticket)
     or exists(select 1 from public.service360_audit where ticket_id=ticket)
     or exists(select 1 from public.service360_staff where organization_id=a)
-    or exists(select 1 from public.service360_brands where id=brand) then
+    or exists(select 1 from public.service360_brands where id=brand)
+    or exists(select 1 from public.service360_business_units where id=unit_a)
+    or exists(select 1 from public.service360_departments where id=department_a) then
     raise exception 'B admin read records in A';
   end if;
+  begin
+    insert into public.service360_departments(organization_id,business_unit_id,name) values(b,unit_a,'Forbidden');
+    raise exception 'cross-tenant business unit foreign key is missing';
+  exception when foreign_key_violation then null;
+  end;
+  begin
+    insert into public.service360_tickets(organization_id,department_id,subject,description)
+      values(b,department_a,'Forbidden','Forbidden');
+    raise exception 'cross-tenant department foreign key is missing';
+  exception when foreign_key_violation then null;
+  end;
   update public.service360_tickets set status='pending' where id=ticket;
   if found then raise exception 'B admin updated an A ticket'; end if;
   begin

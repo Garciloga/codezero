@@ -1,7 +1,7 @@
 const es = {
   operations: "Centro de operaciones", backlog: "Tickets pendientes", urgentBacklog: "Urgentes pendientes", myBacklog: "Mis tickets pendientes", assignment: "Asignación", assignedToMe: "Asignados a mí",
   queue: "Bandeja de tickets", create: "Crear ticket", subject: "Asunto", description: "Descripción",
-  priority: "Prioridad", status: "Estado", brand: "Marca", noBrand: "Sin marca", search: "Buscar por asunto",
+  priority: "Prioridad", status: "Estado", brand: "Marca", noBrand: "Sin marca", unit: "Unidad de negocio", department: "Departamento", noDepartment: "Sin departamento", addUnit: "Agregar unidad", addDepartment: "Agregar departamento", search: "Buscar por asunto",
   filter: "Filtrar", all: "Todos", empty: "No hay tickets que coincidan.", details: "Detalle del ticket",
   notes: "Notas internas", note: "Escribir nota interna", addNote: "Agregar nota", noNotes: "Aún no hay notas.",
   save: "Guardar cambios", settings: "Configuración", addBrand: "Agregar marca", name: "Nombre",
@@ -21,7 +21,7 @@ type Copy = typeof es;
 const en: Copy = {
   operations: "Operations center", backlog: "Backlog", urgentBacklog: "Urgent backlog", myBacklog: "My open tickets", assignment: "Assignment", assignedToMe: "Assigned to me",
   queue: "Ticket inbox", create: "Create ticket", subject: "Subject", description: "Description",
-  priority: "Priority", status: "Status", brand: "Brand", noBrand: "No brand", search: "Search subject",
+  priority: "Priority", status: "Status", brand: "Brand", noBrand: "No brand", unit: "Business unit", department: "Department", noDepartment: "No department", addUnit: "Add business unit", addDepartment: "Add department", search: "Search subject",
   filter: "Filter", all: "All", empty: "No matching tickets.", details: "Ticket details",
   notes: "Internal notes", note: "Write an internal note", addNote: "Add note", noNotes: "No notes yet.",
   save: "Save changes", settings: "Settings", addBrand: "Add brand", name: "Name",
@@ -40,7 +40,7 @@ const en: Copy = {
 const pt: Copy = {
   operations: "Centro de operações", backlog: "Chamados pendentes", urgentBacklog: "Urgentes pendentes", myBacklog: "Meus chamados pendentes", assignment: "Atribuição", assignedToMe: "Atribuídos a mim",
   queue: "Caixa de chamados", create: "Criar chamado", subject: "Assunto", description: "Descrição",
-  priority: "Prioridade", status: "Status", brand: "Marca", noBrand: "Sem marca", search: "Pesquisar por assunto",
+  priority: "Prioridade", status: "Status", brand: "Marca", noBrand: "Sem marca", unit: "Unidade de negócio", department: "Departamento", noDepartment: "Sem departamento", addUnit: "Adicionar unidade", addDepartment: "Adicionar departamento", search: "Pesquisar por assunto",
   filter: "Filtrar", all: "Todos", empty: "Nenhum chamado encontrado.", details: "Detalhes do chamado",
   notes: "Notas internas", note: "Escrever nota interna", addNote: "Adicionar nota", noNotes: "Ainda não há notas.",
   save: "Salvar alterações", settings: "Configurações", addBrand: "Adicionar marca", name: "Nome",
@@ -59,7 +59,7 @@ const pt: Copy = {
 const fr: Copy = {
   operations: "Centre des opérations", backlog: "Tickets en attente", urgentBacklog: "Tickets urgents en attente", myBacklog: "Mes tickets en attente", assignment: "Attribution", assignedToMe: "Qui me sont attribués",
   queue: "File des tickets", create: "Créer un ticket", subject: "Objet", description: "Description",
-  priority: "Priorité", status: "Statut", brand: "Marque", noBrand: "Sans marque", search: "Rechercher par objet",
+  priority: "Priorité", status: "Statut", brand: "Marque", noBrand: "Sans marque", unit: "Unité opérationnelle", department: "Service", noDepartment: "Sans service", addUnit: "Ajouter une unité", addDepartment: "Ajouter un service", search: "Rechercher par objet",
   filter: "Filtrer", all: "Tous", empty: "Aucun ticket correspondant.", details: "Détails du ticket",
   notes: "Notes internes", note: "Rédiger une note interne", addNote: "Ajouter une note", noNotes: "Aucune note.",
   save: "Enregistrer les modifications", settings: "Paramètres", addBrand: "Ajouter une marque", name: "Nom",

@@ -11,11 +11,11 @@ export const adminGuides:UsageGuide[]=[
   summary:'Abre la bandeja de atención de tu organización para registrar tickets y gestionar su seguimiento.',
   keywords:['Service 360','bandeja de tickets','notas internas','reabrir ticket','atención al cliente'],
   faqs:[
-    {q:'¿Cómo creo un ticket en Garciloga Service 360°?',a:'Abre Garciloga Service 360° desde el equipo de tu organización. En «Crear ticket», escribe el asunto y la descripción, elige la prioridad y, si aplica, la marca. Pulsa «Crear ticket».'},
+    {q:'¿Cómo creo un ticket en Garciloga Service 360°?',a:'Abre Garciloga Service 360° desde el equipo de tu organización. En «Crear ticket», escribe el asunto y la descripción, elige la prioridad y, si aplica, la marca y el departamento. Pulsa «Crear ticket».'},
     {q:'¿Cómo encuentro un ticket en Service 360°?',a:'En «Bandeja de tickets», escribe parte del asunto en «Buscar por asunto» o elige un estado o prioridad. Pulsa «Filtrar» y abre el ticket en la lista.'},
     {q:'¿Cómo agrego una nota interna a un ticket de Service 360°?',a:'Abre el ticket y escribe tu comentario en «Escribir nota interna». Pulsa «Agregar nota». La nota aparece en el historial interno del ticket.'},
     {q:'¿Cómo cierro o reabro un ticket en Service 360°?',a:'En el detalle del ticket cambia el campo «Estado» a «Cerrado» para cerrar o a «Abierto» para reabrir. Pulsa «Guardar cambios». Si supervisas la bandeja, elige un agente en «Agente responsable» y pulsa «Guardar asignación» para transferir el caso.'},
-    {q:'¿Dónde gestiono las marcas y el personal de Service 360°?',a:'Si administras la organización, abre «Configuración». Usa «Agregar marca» para registrar una marca y «Acceso del personal» para elegir el miembro y su rol. Pulsa «Aplicar acceso».'},
+    {q:'¿Dónde gestiono las marcas y el personal de Service 360°?',a:'Si administras la organización, abre «Configuración». Usa «Agregar marca», «Agregar unidad» o «Agregar departamento» para organizar la atención. Usa «Acceso del personal» para elegir el miembro y su rol. Pulsa «Aplicar acceso».'},
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},

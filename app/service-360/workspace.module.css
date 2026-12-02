@@ -9,6 +9,9 @@
   padding-block: clamp(1rem, 3vw, 3rem);
 }
 
+:global(html[data-appearance="light"]) .workspace { color-scheme: light; }
+:global(html[data-appearance="dark"]) .workspace { color-scheme: dark; }
+
 .heading, .languages, .fields {
   display: flex;
   align-items: center;

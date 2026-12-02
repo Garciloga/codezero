@@ -6,7 +6,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 
 | Bloque | Entrega de esta fase | Dependencias y trabajo pendiente |
 | --- | --- | --- |
-| 1. Arquitectura | Organizaciones existentes, marcas y roles de atención gestionados localmente | Unidades, departamentos, equipos, sucursales, horarios, agentes externos y permisos personalizados |
+| 1. Arquitectura | Organizaciones existentes, marcas, unidades de negocio, departamentos y roles de atención gestionados localmente | Equipos, sucursales, horarios, agentes externos y permisos personalizados |
 | 2. Omnicanal | Pendiente | Identidades verificadas, cuentas por marca, adaptadores por proveedor, cola de entregas y credenciales de sandbox |
 | 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, conversaciones, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación, transferencia y devolución a la cola desde el ticket por supervisores autorizados | Turnos, reglas de habilidades, capacidad, señales de asistencia y enrutamiento automático |
@@ -27,9 +27,9 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 
 ## Operación inicial
 
-- **Administración.** Un propietario o administrador de la organización con el derecho `service_360` vigente puede añadir marcas y dar a un miembro activo acceso de agente, supervisor o lectura. Si el derecho requiere asiento, el miembro también debe tenerlo asignado mediante el sistema comercial.
+- **Administración.** Un propietario o administrador de la organización con el derecho `service_360` vigente puede añadir marcas, unidades de negocio y departamentos, y dar a un miembro activo acceso de agente, supervisor o lectura. Si el derecho requiere asiento, el miembro también debe tenerlo asignado mediante el sistema comercial.
 - **Supervisión.** Abre un ticket para revisar su estado, prioridad, notas y el historial de cambios. Usa «Guardar asignación» para transferirlo a un agente elegible o devolverlo a la cola con «Sin asignar». Los eventos se registran en la misma transacción que el cambio y excluyen el texto de los tickets y notas.
-- **Agentes.** Abre la bandeja, usa «Crear ticket», o selecciona un caso para actualizar estado y prioridad y agregar una nota. Para reabrirlo, cambia su estado a «Abierto». Las notas son visibles para el personal autorizado de esa organización.
+- **Agentes.** Abre la bandeja, usa «Crear ticket», selecciona la marca y el departamento cuando se conozcan, o selecciona un caso para actualizar estado y prioridad y agregar una nota. Para reabrirlo, cambia su estado a «Abierto». Las notas son visibles para el personal autorizado de esa organización.
 - **Nara.** La guía pública de esta fase describe únicamente el manejo de tickets. El flujo no envía conversaciones ni notas a Nara.
 
 ## Indicadores operativos
@@ -42,6 +42,37 @@ Los recuentos se calculan sobre todo el conjunto de tickets autorizado por RLS p
 | Sin asignar | Ticket abierto o pendiente con agente responsable vacío |
 | Urgentes pendientes | Ticket abierto o pendiente y con prioridad urgente |
 | Mis tickets pendientes | Ticket abierto o pendiente asignado a la persona que inició sesión |
+
+### Contrato de indicadores históricos
+
+Las definiciones siguientes guían la instrumentación pendiente. Los períodos se evalúan como intervalos semiabiertos en la zona de la organización. Cada resultado debe conservar ventana, filtros, tamaño de muestra y versión de la fórmula. Una media, índice o porcentaje con denominador cero se muestra como «sin datos». Los recuentos pueden ser cero cuando la instrumentación de esa población está disponible.
+
+| Indicador | Población, fórmula y denominador |
+| --- | --- |
+| FRT | Conversaciones cuyo primer contacto del cliente ocurre en el período y tiene primera respuesta humana. Suma de minutos desde el contacto hasta esa respuesta dividida por conversaciones con respuesta observada. |
+| ART | Turnos de cliente respondidos en el período. Un turno agrupa sus mensajes consecutivos hasta la siguiente respuesta humana. Suma de minutos desde el primer mensaje del turno hasta la respuesta dividida por turnos respondidos. |
+| AHT | Interacciones completadas en el período con medición de trabajo. Suma de minutos activos de conversación, espera atendida y trabajo posterior dividida por interacciones medidas. Los intervalos solapados de una interacción se cuentan una vez. |
+| TTR | Tickets resueltos en el período. Suma de minutos desde apertura hasta última resolución registrada dividida por tickets resueltos con ambos instantes. |
+| FCR | Tickets resueltos cuya ventana de siete días de observación ya cerró. Porcentaje resuelto en la primera interacción sin reapertura ni nuevo contacto por la misma incidencia durante la ventana. Denominador: tickets resueltos observados durante la ventana completa. |
+| CSAT | Porcentaje de respuestas válidas con 4 o 5 sobre 5. Denominador: respuestas válidas únicas de la encuesta CSAT recibidas en el período. |
+| NPS | Porcentaje de respuestas válidas 9–10 menos porcentaje 0–6. Denominador común: respuestas válidas únicas 0–10 recibidas en el período. |
+| CES | Suma de puntuaciones válidas de facilidad 1–7 dividida por respuestas válidas únicas. La escala va de 1, mucho esfuerzo, a 7, poco esfuerzo. |
+| Cumplimiento SLA | Obligaciones con vencimiento o resultado final en el período y resultado conocido. Porcentaje cumplido dentro del plazo según su calendario y política registrados. Denominador: obligaciones cumplidas o incumplidas evaluadas. |
+| Tasa de abandono | Porcentaje de entradas elegibles en una cola de atención síncrona que el cliente termina antes de la respuesta. Denominador: entradas en esa cola con resultado conocido, servidas o abandonadas. |
+| Tasa de reapertura | Porcentaje de tickets resueltos de la cohorte con al menos una reapertura dentro de siete días. Denominador: tickets resueltos con los siete días de observación completos. |
+| Conversaciones atendidas | Conversaciones distintas con al menos una respuesta humana saliente en el período. |
+| Tickets resueltos | Tickets distintos con una transición a resuelto o cerrado en el período que finaliza su atención. |
+| Tickets pendientes en el tiempo | Tickets en estado de trabajo abierto o pendiente al cierre de la ventana, reconstruidos a partir de los cambios registrados. |
+| Productividad | Tickets distintos resueltos y atribuidos al agente que ejecutó la resolución divididos por sus horas disponibles para el servicio durante el período. |
+| Ocupación | Minutos ocupados en atención y trabajo posterior divididos por minutos conectados y habilitados para recibir atención. Un minuto solapado del mismo agente se cuenta una vez. |
+| Disponibilidad | Minutos habilitados para atender divididos por minutos programados de atención, descontando pausas y ausencias aprobadas de ambos conjuntos. |
+| Carga de trabajo | Número de tickets abiertos o pendientes asignados al agente al cerrar la ventana. Cuando se muestre utilización de capacidad, se divide por el máximo simultáneo configurado. |
+| Calidad de atención | Promedio de las puntuaciones finales de evaluaciones aprobadas. Cada formulario normaliza a 100 con suma de criterio normalizado por peso dividida por suma de pesos aplicables. Denominador del promedio: evaluaciones aprobadas. |
+| Backlog | Tickets abiertos o pendientes al corte, incluidos los casos sin asignar. |
+| Volumen por canal | Conversaciones distintas ingresadas en el período por el canal de inicio. Un cambio posterior de canal conserva el origen. |
+| Coste por interacción | Suma de costes atribuibles registrados, en una moneda y ventana comunes, dividida por interacciones completadas con cobertura de costes suficiente según la política del reporte. |
+
+Medir tiempos naturales por defecto. Las métricas dentro de horario laboral se publicarán como series explícitas que conservan el calendario aplicado a cada medición. Una conversación sin trazas de respuesta humana, una encuesta sin puntuación válida o una interacción sin cobertura de costes queda fuera del denominador correspondiente. Cada panel debe mostrar el tamaño de muestra.
 
 ## Simulador empresarial
 

@@ -21,11 +21,13 @@ export async function createTicket(org: string, language: Service360Locale, form
   const description = field(form, "description", 8000);
   const priority = form.get("priority");
   const brand = form.get("brand");
-  if (!subject || !description || !isOption(PRIORITY, priority) || (brand !== "" && !isService360Id(brand))) {
+  const department = form.get("department");
+  if (!subject || !description || !isOption(PRIORITY, priority) ||
+      (brand !== "" && !isService360Id(brand)) || (department !== "" && !isService360Id(department))) {
     finish(org, language, "invalid");
   }
   const { data, error } = await supabase.from("service360_tickets").insert({
-    organization_id: org, subject, description, priority, brand_id: brand || null,
+    organization_id: org, subject, description, priority, brand_id: brand || null, department_id: department || null,
   }).select("id").single();
   if (error) finish(org, language, "failed");
   finish(org, language, "saved", data.id);
@@ -73,11 +75,21 @@ export async function addNote(org: string, language: Service360Locale, ticket: s
   finish(org, language, error ? "failed" : "saved", ticket);
 }
 
-export async function createBrand(org: string, language: Service360Locale, form: FormData) {
+export async function createStructure(org: string, language: Service360Locale, form: FormData) {
   const { supabase } = await requireService360(org, "configure");
   const name = field(form, "name", 120);
-  if (!name) finish(org, language, "invalid");
-  const { error } = await supabase.from("service360_brands").insert({ organization_id: org, name });
+  const kind = form.get("kind");
+  if (!name || !isOption(["brand", "unit", "department"], kind)) finish(org, language, "invalid");
+  if (kind === "department") {
+    const unit = form.get("unit");
+    if (!isService360Id(unit)) finish(org, language, "invalid");
+    const { error } = await supabase.from("service360_departments").insert({
+      organization_id: org, business_unit_id: unit, name,
+    });
+    finish(org, language, error ? "failed" : "saved");
+  }
+  const { error } = await supabase.from(kind === "brand" ? "service360_brands" : "service360_business_units")
+    .insert({ organization_id: org, name });
   finish(org, language, error ? "failed" : "saved");
 }
 

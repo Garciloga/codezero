@@ -17,10 +17,30 @@ create table public.service360_brands (
 );
 create unique index service360_brand_name_idx on public.service360_brands (organization_id, lower(btrim(name)));
 
+create table public.service360_business_units (
+  organization_id uuid not null references public.organizations(id),
+  id uuid not null default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 120),
+  primary key (organization_id, id)
+);
+create unique index service360_unit_name_idx on public.service360_business_units (organization_id, lower(btrim(name)));
+
+create table public.service360_departments (
+  organization_id uuid not null,
+  id uuid not null default gen_random_uuid(),
+  business_unit_id uuid not null,
+  name text not null check (char_length(btrim(name)) between 1 and 120),
+  primary key (organization_id, id),
+  foreign key (organization_id, business_unit_id) references public.service360_business_units(organization_id, id)
+);
+create unique index service360_department_name_idx
+  on public.service360_departments (organization_id, business_unit_id, lower(btrim(name)));
+
 create table public.service360_tickets (
   organization_id uuid not null references public.organizations(id),
   id uuid not null default gen_random_uuid(),
   brand_id uuid,
+  department_id uuid,
   assigned_to uuid,
   subject text not null check (char_length(btrim(subject)) between 1 and 200),
   description text not null check (char_length(btrim(description)) between 1 and 8000),
@@ -32,11 +52,13 @@ create table public.service360_tickets (
   revision integer not null default 1 check (revision > 0),
   primary key (organization_id, id),
   foreign key (organization_id, brand_id) references public.service360_brands(organization_id, id),
+  foreign key (organization_id, department_id) references public.service360_departments(organization_id, id),
   foreign key (organization_id, assigned_to) references public.organization_memberships(organization_id, user_id)
     on delete set null (assigned_to)
 );
 create index service360_ticket_recent_idx on public.service360_tickets (organization_id, updated_at desc, id);
 create index service360_ticket_status_idx on public.service360_tickets (organization_id, status, updated_at desc, id);
+create index service360_ticket_department_idx on public.service360_tickets (organization_id, department_id, updated_at desc, id);
 
 create table public.service360_notes (
   organization_id uuid not null,
@@ -154,17 +176,23 @@ grant execute on function public.service360_queue_summary(uuid) to authenticated
 
 alter table public.service360_staff enable row level security;
 alter table public.service360_brands enable row level security;
+alter table public.service360_business_units enable row level security;
+alter table public.service360_departments enable row level security;
 alter table public.service360_tickets enable row level security;
 alter table public.service360_notes enable row level security;
 alter table public.service360_audit enable row level security;
 
-revoke all on public.service360_staff, public.service360_brands, public.service360_tickets,
+revoke all on public.service360_staff, public.service360_brands, public.service360_business_units,
+  public.service360_departments, public.service360_tickets,
   public.service360_notes, public.service360_audit from public, anon, authenticated, service_role;
-grant select on public.service360_staff, public.service360_brands, public.service360_tickets,
+grant select on public.service360_staff, public.service360_brands, public.service360_business_units,
+  public.service360_departments, public.service360_tickets,
   public.service360_notes, public.service360_audit to authenticated;
 grant insert (organization_id, user_id, role), update (role), delete on public.service360_staff to authenticated;
 grant insert (organization_id, name), update (name) on public.service360_brands to authenticated;
-grant insert (organization_id, brand_id, subject, description, priority),
+grant insert (organization_id, name), update (name) on public.service360_business_units to authenticated;
+grant insert (organization_id, business_unit_id, name), update (name) on public.service360_departments to authenticated;
+grant insert (organization_id, brand_id, department_id, subject, description, priority),
   update (status, priority, assigned_to) on public.service360_tickets to authenticated;
 grant insert (organization_id, ticket_id, body) on public.service360_notes to authenticated;
 
@@ -179,6 +207,18 @@ create policy service360_brand_read on public.service360_brands for select to au
 create policy service360_brand_add on public.service360_brands for insert to authenticated
   with check (codezero_private.service360_can(organization_id, 'configure'));
 create policy service360_brand_edit on public.service360_brands for update to authenticated
+  using (codezero_private.service360_can(organization_id, 'configure'))
+  with check (codezero_private.service360_can(organization_id, 'configure'));
+
+create policy service360_unit_read on public.service360_business_units for select to authenticated
+  using (codezero_private.service360_can(organization_id, 'read'));
+create policy service360_unit_configure on public.service360_business_units for all to authenticated
+  using (codezero_private.service360_can(organization_id, 'configure'))
+  with check (codezero_private.service360_can(organization_id, 'configure'));
+
+create policy service360_department_read on public.service360_departments for select to authenticated
+  using (codezero_private.service360_can(organization_id, 'read'));
+create policy service360_department_configure on public.service360_departments for all to authenticated
   using (codezero_private.service360_can(organization_id, 'configure'))
   with check (codezero_private.service360_can(organization_id, 'configure'));
 
@@ -246,7 +286,9 @@ begin
   case tg_table_name
     when 'service360_staff' then fields := array['role'];
     when 'service360_brands' then fields := array[]::text[];
-    when 'service360_tickets' then fields := array['status','priority','brand_id','assigned_to','revision'];
+    when 'service360_business_units' then fields := array[]::text[];
+    when 'service360_departments' then fields := array['business_unit_id'];
+    when 'service360_tickets' then fields := array['status','priority','brand_id','department_id','assigned_to','revision'];
     when 'service360_notes' then fields := array[]::text[];
     else raise exception 'SERVICE360_AUDIT_SOURCE';
   end case;
@@ -265,6 +307,10 @@ revoke all on function codezero_private.service360_record_audit() from public, a
 create trigger service360_staff_audit after insert or update or delete on public.service360_staff
   for each row execute function codezero_private.service360_record_audit();
 create trigger service360_brands_audit after insert or update on public.service360_brands
+  for each row execute function codezero_private.service360_record_audit();
+create trigger service360_business_units_audit after insert or update on public.service360_business_units
+  for each row execute function codezero_private.service360_record_audit();
+create trigger service360_departments_audit after insert or update on public.service360_departments
   for each row execute function codezero_private.service360_record_audit();
 create trigger service360_tickets_audit after insert or update on public.service360_tickets
   for each row execute function codezero_private.service360_record_audit();
