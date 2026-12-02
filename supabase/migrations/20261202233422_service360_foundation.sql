@@ -21,6 +21,7 @@ create table public.service360_tickets (
   organization_id uuid not null references public.organizations(id),
   id uuid not null default gen_random_uuid(),
   brand_id uuid,
+  assigned_to uuid,
   subject text not null check (char_length(btrim(subject)) between 1 and 200),
   description text not null check (char_length(btrim(description)) between 1 and 8000),
   status text not null default 'open' check (status in ('open', 'pending', 'resolved', 'closed')),
@@ -30,7 +31,9 @@ create table public.service360_tickets (
   updated_at timestamptz not null default now(),
   revision integer not null default 1 check (revision > 0),
   primary key (organization_id, id),
-  foreign key (organization_id, brand_id) references public.service360_brands(organization_id, id)
+  foreign key (organization_id, brand_id) references public.service360_brands(organization_id, id),
+  foreign key (organization_id, assigned_to) references public.organization_memberships(organization_id, user_id)
+    on delete set null (assigned_to)
 );
 create index service360_ticket_recent_idx on public.service360_tickets (organization_id, updated_at desc, id);
 create index service360_ticket_status_idx on public.service360_tickets (organization_id, status, updated_at desc, id);
@@ -87,6 +90,40 @@ $$;
 revoke all on function codezero_private.service360_can(uuid,text) from public, anon, authenticated;
 grant execute on function codezero_private.service360_can(uuid,text) to authenticated;
 
+create function codezero_private.service360_assignment_target(p_org uuid, p_user uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select codezero_private.service360_can(p_org, 'supervise')
+    and codezero_private.org_module_access(p_org, p_user, 'service_360')
+    and exists (
+      select 1 from public.service360_staff s
+      where s.organization_id = p_org and s.user_id = p_user and s.role in ('agent','supervisor')
+    )
+$$;
+revoke all on function codezero_private.service360_assignment_target(uuid,uuid) from public, anon, authenticated;
+grant execute on function codezero_private.service360_assignment_target(uuid,uuid) to authenticated;
+
+create function codezero_private.service360_assignment_options(p_org uuid)
+returns table(user_id uuid, display_name text)
+language sql stable security definer set search_path = '' as $$
+  select m.user_id, m.display_name
+  from public.service360_staff s
+  join public.organization_memberships m using (organization_id,user_id)
+  where s.organization_id = p_org and codezero_private.service360_can(p_org, 'supervise')
+    and s.role in ('agent','supervisor')
+    and codezero_private.org_module_access(p_org, m.user_id, 'service_360')
+  order by m.display_name, m.user_id
+$$;
+revoke all on function codezero_private.service360_assignment_options(uuid) from public, anon, authenticated;
+grant execute on function codezero_private.service360_assignment_options(uuid) to authenticated;
+
+create function public.service360_assignment_options(p_org uuid)
+returns table(user_id uuid, display_name text)
+language sql stable security invoker set search_path = '' as $$
+  select * from codezero_private.service360_assignment_options(p_org)
+$$;
+revoke all on function public.service360_assignment_options(uuid) from public, anon, authenticated;
+grant execute on function public.service360_assignment_options(uuid) to authenticated;
+
 create function public.service360_access(p_org uuid)
 returns jsonb language sql stable security invoker set search_path = '' as $$
   select jsonb_build_object(
@@ -98,6 +135,22 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
 $$;
 revoke all on function public.service360_access(uuid) from public, anon, authenticated;
 grant execute on function public.service360_access(uuid) to authenticated;
+
+-- Operating snapshot of the current organization under the caller's RLS.
+create function public.service360_queue_summary(p_org uuid)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select case when codezero_private.service360_can(p_org, 'read') then
+    jsonb_build_object(
+      'backlog', count(*) filter (where status in ('open','pending')),
+      'unassigned', count(*) filter (where status in ('open','pending') and assigned_to is null),
+      'urgent', count(*) filter (where status in ('open','pending') and priority = 'urgent'),
+      'mine', count(*) filter (where status in ('open','pending') and assigned_to = (select auth.uid()))
+    ) end
+  from public.service360_tickets
+  where organization_id = p_org
+$$;
+revoke all on function public.service360_queue_summary(uuid) from public, anon, authenticated;
+grant execute on function public.service360_queue_summary(uuid) to authenticated;
 
 alter table public.service360_staff enable row level security;
 alter table public.service360_brands enable row level security;
@@ -112,7 +165,7 @@ grant select on public.service360_staff, public.service360_brands, public.servic
 grant insert (organization_id, user_id, role), update (role), delete on public.service360_staff to authenticated;
 grant insert (organization_id, name), update (name) on public.service360_brands to authenticated;
 grant insert (organization_id, brand_id, subject, description, priority),
-  update (status, priority) on public.service360_tickets to authenticated;
+  update (status, priority, assigned_to) on public.service360_tickets to authenticated;
 grant insert (organization_id, ticket_id, body) on public.service360_notes to authenticated;
 
 create policy service360_staff_read on public.service360_staff for select to authenticated
@@ -160,7 +213,15 @@ grant execute on function public.service360_set_staff(uuid,uuid,text) to authent
 create function codezero_private.service360_ticket_revision()
 returns trigger language plpgsql security invoker set search_path = '' as $$
 begin
-  if (new.status, new.priority) is not distinct from (old.status, old.priority) then
+  -- Clear a deleted membership through the FK trigger without blocking account removal.
+  if new.assigned_to is distinct from old.assigned_to and not (new.assigned_to is null and pg_trigger_depth() > 1) then
+    if not codezero_private.service360_can(new.organization_id, 'supervise')
+      or (new.assigned_to is not null and not codezero_private.service360_assignment_target(new.organization_id, new.assigned_to))
+    then
+      raise exception using errcode = '42501', message = 'SERVICE360_ASSIGNMENT_FORBIDDEN';
+    end if;
+  end if;
+  if (new.status, new.priority, new.assigned_to) is not distinct from (old.status, old.priority, old.assigned_to) then
     return null;
   end if;
   new.revision := old.revision + 1;
@@ -185,7 +246,7 @@ begin
   case tg_table_name
     when 'service360_staff' then fields := array['role'];
     when 'service360_brands' then fields := array[]::text[];
-    when 'service360_tickets' then fields := array['status','priority','brand_id','revision'];
+    when 'service360_tickets' then fields := array['status','priority','brand_id','assigned_to','revision'];
     when 'service360_notes' then fields := array[]::text[];
     else raise exception 'SERVICE360_AUDIT_SOURCE';
   end case;

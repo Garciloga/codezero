@@ -31,20 +31,35 @@ export async function createTicket(org: string, language: Service360Locale, form
   finish(org, language, "saved", data.id);
 }
 
+async function currentTicket(org: string, language: Service360Locale, ticket: string, revision: number,
+  supabase: Awaited<ReturnType<typeof requireService360>>["supabase"]) {
+  if (!isService360Id(ticket) || !Number.isSafeInteger(revision) || revision < 1) finish(org, language, "invalid");
+  const { data, error } = await supabase.from("service360_tickets")
+    .select("status,priority,assigned_to,revision").eq("organization_id", org).eq("id", ticket).maybeSingle();
+  if (error) finish(org, language, "failed", ticket);
+  if (!data || data.revision !== revision) finish(org, language, "conflict", ticket);
+  return data;
+}
+
 export async function updateTicket(org: string, language: Service360Locale, ticket: string, revision: number, form: FormData) {
   const { supabase } = await requireService360(org, "write");
   const status = form.get("status");
   const priority = form.get("priority");
-  if (!isService360Id(ticket) || !Number.isSafeInteger(revision) || revision < 1 ||
-      !isOption(STATUS, status) || !isOption(PRIORITY, priority)) {
-    finish(org, language, "invalid");
-  }
-  const { data: current, error: readError } = await supabase.from("service360_tickets")
-    .select("status,priority,revision").eq("organization_id", org).eq("id", ticket).maybeSingle();
-  if (readError) finish(org, language, "failed", ticket);
-  if (!current || current.revision !== revision) finish(org, language, "conflict", ticket);
+  if (!isOption(STATUS, status) || !isOption(PRIORITY, priority)) finish(org, language, "invalid");
+  const current = await currentTicket(org, language, ticket, revision, supabase);
   if (current.status === status && current.priority === priority) finish(org, language, "saved", ticket);
   const { data, error } = await supabase.from("service360_tickets").update({ status, priority })
+    .eq("organization_id", org).eq("id", ticket).eq("revision", revision).select("id").maybeSingle();
+  finish(org, language, error ? "failed" : data ? "saved" : "conflict", ticket);
+}
+
+export async function assignTicket(org: string, language: Service360Locale, ticket: string, revision: number, form: FormData) {
+  const { supabase } = await requireService360(org, "supervise");
+  const assignee = form.get("assignee");
+  if (assignee !== "" && !isService360Id(assignee)) finish(org, language, "invalid");
+  const current = await currentTicket(org, language, ticket, revision, supabase);
+  if (current.assigned_to === (assignee || null)) finish(org, language, "saved", ticket);
+  const { data, error } = await supabase.from("service360_tickets").update({ assigned_to: assignee || null })
     .eq("organization_id", org).eq("id", ticket).eq("revision", revision).select("id").maybeSingle();
   finish(org, language, error ? "failed" : data ? "saved" : "conflict", ticket);
 }

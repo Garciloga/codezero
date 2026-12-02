@@ -66,3 +66,38 @@
 @media (min-width: 900px) {
   .layout { grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.65fr); }
 }
+
+.demoBanner {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  margin-block: 0 1rem;
+  padding: .65rem .85rem;
+  border-radius: .55rem;
+  background: light-dark(#fae7ae, #684d16);
+  color: light-dark(#4d350c, #fff5da);
+  font-weight: 700;
+}
+.demoRoster, .metricGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem;
+}
+.metricGrid dd { margin: .2rem 0 0; font-size: 1.45rem; font-weight: 700; }
+.demoTickets { max-height: 36rem; overflow: auto; }
+.demoTickets button {
+  display: grid;
+  width: 100%;
+  gap: .25rem;
+  padding: .65rem .4rem;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: transparent;
+  cursor: pointer;
+}
+.demoTickets [aria-pressed="true"] {
+  border-inline-start: .25rem solid var(--service-accent);
+  background: light-dark(#eaf7f0, #1b382f);
+}

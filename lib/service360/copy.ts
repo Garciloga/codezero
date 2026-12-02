@@ -1,4 +1,5 @@
 const es = {
+  operations: "Centro de operaciones", backlog: "Tickets pendientes", urgentBacklog: "Urgentes pendientes", myBacklog: "Mis tickets pendientes", assignment: "Asignación", assignedToMe: "Asignados a mí",
   queue: "Bandeja de tickets", create: "Crear ticket", subject: "Asunto", description: "Descripción",
   priority: "Prioridad", status: "Estado", brand: "Marca", noBrand: "Sin marca", search: "Buscar por asunto",
   filter: "Filtrar", all: "Todos", empty: "No hay tickets que coincidan.", details: "Detalle del ticket",
@@ -13,10 +14,12 @@ const es = {
   open: "Abierto", pending: "Pendiente", resolved: "Resuelto", closed: "Cerrado",
   low: "Baja", normal: "Normal", high: "Alta", urgent: "Urgente",
   supervisor: "Supervisor", agent: "Agente", viewer: "Solo lectura",
+  assignee: "Agente responsable", unassigned: "Sin asignar", assign: "Guardar asignación", unavailableAssignee: "Responsable no disponible",
   ticketCreated: "Ticket creado", ticketUpdated: "Ticket actualizado", noteAdded: "Nota interna agregada",
 };
 type Copy = typeof es;
 const en: Copy = {
+  operations: "Operations center", backlog: "Backlog", urgentBacklog: "Urgent backlog", myBacklog: "My open tickets", assignment: "Assignment", assignedToMe: "Assigned to me",
   queue: "Ticket inbox", create: "Create ticket", subject: "Subject", description: "Description",
   priority: "Priority", status: "Status", brand: "Brand", noBrand: "No brand", search: "Search subject",
   filter: "Filter", all: "All", empty: "No matching tickets.", details: "Ticket details",
@@ -31,9 +34,11 @@ const en: Copy = {
   open: "Open", pending: "Pending", resolved: "Resolved", closed: "Closed",
   low: "Low", normal: "Normal", high: "High", urgent: "Urgent",
   supervisor: "Supervisor", agent: "Agent", viewer: "Read only",
+  assignee: "Assigned agent", unassigned: "Unassigned", assign: "Save assignment", unavailableAssignee: "Assignee unavailable",
   ticketCreated: "Ticket created", ticketUpdated: "Ticket updated", noteAdded: "Internal note added",
 };
 const pt: Copy = {
+  operations: "Centro de operações", backlog: "Chamados pendentes", urgentBacklog: "Urgentes pendentes", myBacklog: "Meus chamados pendentes", assignment: "Atribuição", assignedToMe: "Atribuídos a mim",
   queue: "Caixa de chamados", create: "Criar chamado", subject: "Assunto", description: "Descrição",
   priority: "Prioridade", status: "Status", brand: "Marca", noBrand: "Sem marca", search: "Pesquisar por assunto",
   filter: "Filtrar", all: "Todos", empty: "Nenhum chamado encontrado.", details: "Detalhes do chamado",
@@ -48,9 +53,11 @@ const pt: Copy = {
   open: "Aberto", pending: "Pendente", resolved: "Resolvido", closed: "Fechado",
   low: "Baixa", normal: "Normal", high: "Alta", urgent: "Urgente",
   supervisor: "Supervisor", agent: "Agente", viewer: "Somente leitura",
+  assignee: "Agente responsável", unassigned: "Sem atribuição", assign: "Salvar atribuição", unavailableAssignee: "Responsável indisponível",
   ticketCreated: "Chamado criado", ticketUpdated: "Chamado atualizado", noteAdded: "Nota interna adicionada",
 };
 const fr: Copy = {
+  operations: "Centre des opérations", backlog: "Tickets en attente", urgentBacklog: "Tickets urgents en attente", myBacklog: "Mes tickets en attente", assignment: "Attribution", assignedToMe: "Qui me sont attribués",
   queue: "File des tickets", create: "Créer un ticket", subject: "Objet", description: "Description",
   priority: "Priorité", status: "Statut", brand: "Marque", noBrand: "Sans marque", search: "Rechercher par objet",
   filter: "Filtrer", all: "Tous", empty: "Aucun ticket correspondant.", details: "Détails du ticket",
@@ -65,6 +72,7 @@ const fr: Copy = {
   open: "Ouvert", pending: "En attente", resolved: "Résolu", closed: "Fermé",
   low: "Faible", normal: "Normale", high: "Élevée", urgent: "Urgente",
   supervisor: "Superviseur", agent: "Agent", viewer: "Lecture seule",
+  assignee: "Agent responsable", unassigned: "Non attribué", assign: "Enregistrer l’attribution", unavailableAssignee: "Responsable indisponible",
   ticketCreated: "Ticket créé", ticketUpdated: "Ticket mis à jour", noteAdded: "Note interne ajoutée",
 };
 

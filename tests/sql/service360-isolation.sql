@@ -37,6 +37,8 @@ declare
   ticket uuid;
   brand uuid;
   foreign_brand uuid;
+  agent constant uuid := '20000000-0000-4000-8000-000000000003';
+  admin_b constant uuid := '20000000-0000-4000-8000-000000000002';
 begin
   if public.service360_access(a)->>'configure' <> 'true' or public.service360_access(b)->>'read' <> 'false' then
     raise exception 'invalid access matrix for A admin';
@@ -56,6 +58,10 @@ begin
   update public.service360_tickets set status='pending' where organization_id=a and id=ticket and revision=1;
   if found then raise exception 'stale update modified ticket'; end if;
   update public.service360_tickets set status='open' where organization_id=a and id=ticket and revision=2;
+  if public.service360_queue_summary(a) is distinct from '{"backlog":1,"unassigned":1,"urgent":1,"mine":0}'::jsonb
+    or public.service360_queue_summary(b) is not null then
+    raise exception 'invalid operating counts or tenant summary isolation';
+  end if;
   if (select count(*) from public.service360_audit where organization_id=a and ticket_id=ticket) <> 4 then
     raise exception 'missing transactional audit events';
   end if;
@@ -96,6 +102,11 @@ begin
     raise exception 'invalid agent access matrix';
   end if;
   begin
+    update public.service360_tickets set assigned_to=agent where organization_id=a and id=ticket;
+    raise exception 'agent assigned a ticket';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000003','supervisor');
     raise exception 'agent promoted their own role';
   exception when insufficient_privilege then null;
@@ -115,6 +126,25 @@ begin
   if (select count(*) from public.service360_audit where ticket_id=ticket) <> 4 then
     raise exception 'supervisor cannot read audit log';
   end if;
+  if (select count(*) from public.service360_assignment_options(a)) <> 2
+    or exists(select 1 from public.service360_assignment_options(b)) then
+    raise exception 'assignment list crossed a tenant boundary or exposed a viewer';
+  end if;
+  begin
+    update public.service360_tickets set assigned_to=admin_b where organization_id=a and id=ticket;
+    raise exception 'supervisor assigned a foreign member';
+  exception when insufficient_privilege then null;
+  end;
+  update public.service360_tickets set assigned_to=agent where organization_id=a and id=ticket and revision=3;
+  if not exists(select 1 from public.service360_audit where organization_id=a and ticket_id=ticket
+    and changes->'assigned_to'->>'after'=agent::text) then
+    raise exception 'missing assignment audit event';
+  end if;
+  perform set_config('request.jwt.claim.sub',agent::text,true);
+  if public.service360_queue_summary(a) is distinct from '{"backlog":1,"unassigned":0,"urgent":1,"mine":1}'::jsonb then
+    raise exception 'assignment did not update the queue summary';
+  end if;
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000005',true);
   begin
     delete from public.service360_audit where ticket_id=ticket;
     raise exception 'supervisor deleted audit history';
@@ -129,6 +159,16 @@ end
 $$;
 
 reset role;
+delete from public.organization_memberships
+where organization_id='10000000-0000-4000-8000-000000000001'
+  and user_id='20000000-0000-4000-8000-000000000003';
+do $$
+begin
+  if exists(select 1 from public.service360_tickets where assigned_to is not null) then
+    raise exception 'membership removal left a dangling assignment';
+  end if;
+end
+$$;
 update public.organization_module_entitlements set valid_until=now()-interval '1 second'
 where organization_id='10000000-0000-4000-8000-000000000001';
 update public.organization_module_entitlements set seat_limit=1

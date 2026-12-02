@@ -2,8 +2,8 @@ import Link from "next/link";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, createBrand, createTicket, setStaff, updateTicket } from "./actions";
-import styles from "./workspace.module.css";
+import { addNote, assignTicket, createBrand, createTicket, setStaff, updateTicket } from "./actions";
+import styles from "../workspace.module.css";
 
 const PAGE_SIZE = 30;
 const RESULTS = ["saved", "invalid", "conflict", "failed"] as const;
@@ -14,19 +14,20 @@ export default async function Service360Page({ params, searchParams }: {
   searchParams: Promise<Query>;
 }) {
   const [{ organizationId: org }, query] = await Promise.all([params, searchParams]);
-  const { supabase, locale, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
+  const { supabase, locale, userId, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
   const route = service360Route(org);
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
   const status = isOption(STATUS, query.status) ? query.status : "";
   const priority = isOption(PRIORITY, query.priority) ? query.priority : "";
+  const assignment = isOption(["mine", "unassigned"], query.assignment) ? query.assignment : "";
   const ticketId = isService360Id(query.ticket) ? query.ticket : "";
   const requestedPage = Number(query.page);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
   const date = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
   function href(change: Record<string, string>) {
-    const entries = Object.entries({ lang: language, q, status, priority, ticket: ticketId, page: String(page), ...change });
+    const entries = Object.entries({ lang: language, q, status, priority, assignment, ticket: ticketId, page: String(page), ...change });
     return `${route}?${new URLSearchParams(entries.filter(([, value]) => value))}`;
   }
 
@@ -35,11 +36,13 @@ export default async function Service360Page({ params, searchParams }: {
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   if (status) queue = queue.eq("status", status);
   if (priority) queue = queue.eq("priority", priority);
+  if (assignment === "mine") queue = queue.eq("assigned_to", userId);
+  if (assignment === "unassigned") queue = queue.is("assigned_to", null);
   // PostgREST treats * as an alias for %. Remove it and escape SQL wildcard input.
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, selected, notes, audit, staff, members] = await Promise.all([
+  const [tickets, brands, selected, notes, audit, staff, members, assignees, summary] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_tickets").select("*").eq("organization_id", org).eq("id", ticketId).maybeSingle() : null,
@@ -50,11 +53,22 @@ export default async function Service360Page({ params, searchParams }: {
     canConfigure ? supabase.from("service360_staff").select("user_id,role").eq("organization_id", org) : null,
     canConfigure ? supabase.from("organization_memberships").select("user_id,display_name")
       .eq("organization_id", org).eq("active", true).order("display_name").limit(500) : null,
+    ticketId && canSupervise ? supabase.rpc("service360_assignment_options", { p_org: org }) : null,
+    supabase.rpc("service360_queue_summary", { p_org: org }),
   ]);
-  if ([tickets, brands, selected, notes, audit, staff, members].some((result) => result?.error)) {
+  if ([tickets, brands, selected, notes, audit, staff, members, assignees, summary].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
+  const counts = summary.data;
+  const operationCards = counts ? [
+    { label: t.backlog, count: counts.backlog },
+    { label: t.unassigned, count: counts.unassigned },
+    { label: t.urgentBacklog, count: counts.urgent },
+    { label: t.myBacklog, count: counts.mine },
+  ] : [];
+  const availableAssignees: { user_id: string; display_name: string }[] = assignees?.data ?? [];
+  const staleAssignee = ticket?.assigned_to && !availableAssignees.some((member) => member.user_id === ticket.assigned_to);
   const roster = new Map(staff?.data?.map(({ user_id, role }) => [user_id, role]));
   const result = isOption(RESULTS, query.result) ? query.result : null;
 
@@ -67,6 +81,12 @@ export default async function Service360Page({ params, searchParams }: {
       </nav>
     </header>
     {result && <p className={styles.feedback} role={result === "saved" ? "status" : "alert"}>{t[result]}</p>}
+    {operationCards.length > 0 && <section aria-labelledby="service360-operations">
+      <h2 id="service360-operations">{t.operations}</h2>
+      <dl className={styles.metricGrid}>
+        {operationCards.map(({ label, count }) => <div className={styles.panel} key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+      </dl>
+    </section>}
     <div className={styles.layout}>
       <section className={styles.panel} aria-labelledby="service360-inbox">
         <h2 id="service360-inbox">{t.queue}</h2>
@@ -83,6 +103,11 @@ export default async function Service360Page({ params, searchParams }: {
               {PRIORITY.map((item) => <option key={item} value={item}>{t[item]}</option>)}
             </select></label>
           </div>
+          <label>{t.assignment}<select name="assignment" defaultValue={assignment}>
+            <option value="">{t.all}</option>
+            <option value="unassigned">{t.unassigned}</option>
+            <option value="mine">{t.assignedToMe}</option>
+          </select></label>
           <button type="submit">{t.filter}</button>
         </form>
         {tickets.data?.length ? <ul className={styles.tickets}>
@@ -116,6 +141,14 @@ export default async function Service360Page({ params, searchParams }: {
             </div>
             <button type="submit">{t.save}</button>
           </form>}
+          {canSupervise && <form className={styles.form} action={assignTicket.bind(null, org, language, ticket.id, ticket.revision)}>
+            <label>{t.assignee}<select name="assignee" defaultValue={ticket.assigned_to ?? ""}>
+              <option value="">{t.unassigned}</option>
+              {staleAssignee && <option value={ticket.assigned_to} disabled>{t.unavailableAssignee}</option>}
+              {availableAssignees.map((member) => <option key={member.user_id} value={member.user_id}>{member.display_name}</option>)}
+            </select></label>
+            <button type="submit">{t.assign}</button>
+          </form>}
           <h3>{t.notes}</h3>
           {canWrite && <form className={styles.form} action={addNote.bind(null, org, language, ticket.id)}>
             <label>{t.note}<textarea name="note" required maxLength={4000} rows={3} /></label>
@@ -137,7 +170,12 @@ export default async function Service360Page({ params, searchParams }: {
                   <time dateTime={event.created_at}>{date.format(new Date(event.created_at))} UTC</time>
                   <p>{event.entity === "service360_notes" ? t.noteAdded : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>
                   {isOption(STATUS, changedStatus) && <span>{t.status} · {t[changedStatus]} </span>}
-                  {isOption(PRIORITY, changedPriority) && <span>{t.priority} · {t[changedPriority]}</span>}
+                  {isOption(PRIORITY, changedPriority) && <span>{t.priority} · {t[changedPriority]} </span>}
+                  {event.changes?.assigned_to && event.action === "UPDATE" && <span>
+                    {t.assignee} · {event.changes.assigned_to.after
+                      ? availableAssignees.find((member) => member.user_id === event.changes.assigned_to.after)?.display_name ?? t.unavailableAssignee
+                      : t.unassigned}
+                  </span>}
                 </li>;
               })}
             </ul> : <p>{t.noAudit}</p>}
