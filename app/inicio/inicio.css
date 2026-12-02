@@ -434,3 +434,17 @@ html[data-design="vivo"] .inicio-page .inicio-hero .inicio-btn:not(.ghost) {
  .inicio-hr-mobile a:focus-visible{outline:2px solid var(--vivo-primary);outline-offset:2px}
 }
 @media screen and (max-width:340px){.inicio-hr-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Mobile HR · favorites editor and collapsed module browser */
+@media screen and (max-width:767px){
+ .inicio-hr-edit{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:5px 8px;border:1px solid var(--g-border);border-radius:10px;background:var(--vivo-surface);color:var(--vivo-text);font-size:.78rem;font-weight:700;cursor:pointer}
+ .inicio-hr-favorite-editor,.inicio-hr-all{min-width:0;padding:10px;border:1px solid var(--g-border);border-radius:13px;background:var(--vivo-surface);color:var(--vivo-text)}
+ .inicio-hr-favorite-editor p,.inicio-hr-empty{font-size:.8rem;line-height:1.4;color:var(--vivo-muted);margin:0 0 8px}
+ .inicio-hr-favorite-editor label{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--g-border);font-size:.84rem;cursor:pointer}
+ .inicio-hr-favorite-editor input{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--vivo-primary)}
+ .inicio-hr-all summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:.84rem;font-weight:700;cursor:pointer;list-style:none}
+ .inicio-hr-all summary::-webkit-details-marker{display:none}
+ .inicio-hr-all[open] summary{margin-bottom:8px}
+ .inicio-hr-mobile :is(button,summary,input):focus-visible{outline:2px solid var(--vivo-primary);outline-offset:2px}
+}
