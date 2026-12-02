@@ -136,7 +136,17 @@ try {
   await page
     .getByLabel("Fuente empresarial verificable")
     .fill(source.reference);
-  await page.getByLabel("Fecha de observación").fill(source.observedAt);
+  // React Aria exposes date segments, not a native input[type=date].
+  const [year,month,day]=source.observedAt.split("-");
+  for (const [part,value] of [["año",year],["mes",month],["día",day]]) {
+    const segment=page.getByRole("spinbutton",{name:new RegExp("^"+part+", Fecha de observación$")});
+    await segment.focus();
+    for (const digit of value) await segment.press(digit);
+  }
+  for (const [part,value] of [["año",year],["mes",month],["día",day]]) {
+    const segment=page.getByRole("spinbutton",{name:new RegExp("^"+part+", Fecha de observación$")});
+    assert.equal(Number(await segment.getAttribute("aria-valuenow")),Number(value));
+  }
   await page.getByLabel("Limitaciones de los datos").fill(source.limitations);
   await page
     .getByText("Importar estructura, competencias y costos agregados", {
