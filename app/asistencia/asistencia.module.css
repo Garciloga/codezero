@@ -1064,3 +1064,90 @@
 .fieldTrio{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:640px){.fieldPair,.fieldTrio{grid-template-columns:1fr}}
 .mono textarea{font-family:var(--gui-font-mono);font-size:14px}
+
+
+/* Mobile HR · opción 2. Presentation only; existing punches, timeline,
+   permissions and accessible state announcements remain unchanged. */
+@media screen and (max-width: 767px) and (forced-colors: none) {
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse {
+  min-width:0; box-sizing:border-box; padding:10px; gap:10px; border-radius:18px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero {
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"intro status" "timer timer" "action action" "timeline timeline";
+  align-items:start; gap:10px; padding:12px; border-radius:14px; min-width:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockHead h2 {
+  font-size:clamp(1.25rem,5.4vw,1.55rem); line-height:1.2; margin:3px 0 4px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockHead .muted {
+  font-size:.8rem; line-height:1.4; margin:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockEyebrow {
+  font-size:.62rem; line-height:1.3; letter-spacing:.035em;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .state {
+  justify-self:end; align-self:start; white-space:normal; max-width:112px;
+  font-size:.72rem; line-height:1.25; padding:6px 8px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .jornadaPulseTime {
+  width:100%; min-width:0; padding:10px 12px; box-sizing:border-box;
+  border:1px solid var(--jp-outline); border-radius:12px; background:var(--jp-tile);
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .jornadaPulseTimeLabel {
+  font-size:.68rem; letter-spacing:.035em;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockTimer {
+  font-size:clamp(1.9rem,9vw,2.8rem); line-height:1.1; margin:4px 0 0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions {
+  display:flex; flex-direction:row; flex-wrap:wrap; gap:8px;
+  align-items:stretch; width:100%; min-width:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a) {
+  flex:1 1 130px; width:auto; height:auto; min-height:48px; max-height:none;
+  padding:8px 10px; margin:0; white-space:normal; border-radius:12px;
+  line-height:1.25; font-size:.83rem;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions .muted {
+  flex:1 0 100%; min-width:0; overflow-wrap:anywhere;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandTimeline {
+  padding:8px 0 0; border-top:1px solid var(--jp-outline); gap:6px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandCardHeading {font-size:.82rem;gap:6px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandMuted {font-size:.78rem;line-height:1.45}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandBento {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandTile {padding:10px;gap:6px;border-radius:12px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .homeClockFooter {padding-top:6px;gap:8px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .homeClockFooter a {min-height:48px;padding:8px;font-size:.82rem}
+}
+@media screen and (max-width: 359px) and (forced-colors: none) {
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"intro" "status" "timer" "action" "timeline";
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .state {justify-self:start;max-width:100%}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandBento {grid-template-columns:minmax(0,1fr)}
+}
+
+
+@media screen and (max-width:900px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse{
+  --jp-outline:#397962;--jp-tile:#143b30;
+  padding:0;gap:8px;border-radius:22px;border:1px solid #397962;background:linear-gradient(155deg,#153e32,#0b2620);color:#f1fff8;overflow:hidden;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro status" "timer timer" "action action" "timeline timeline";
+  gap:10px;padding:14px;background:transparent;color:#f1fff8;border:0;border-radius:0;min-width:0
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .jornadaPulseTime{background:#0a2820;border:1px solid #397962;border-radius:15px;text-align:center;padding:12px}
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .homeClockTimer{font-size:clamp(2rem,10vw,3.2rem);font-variant-numeric:tabular-nums;color:#f1fff8;letter-spacing:-.045em}
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .homeClockHead h2{color:#f1fff8;font-size:1.35rem}
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .homeClockActions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .homeClockActions :is(button,a){flex:1 1 120px;min-height:48px;white-space:normal;border-radius:12px}
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .commandBento{padding:0 12px 12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"] .inicio-page[data-mobile-home="emerald-orbit"]) .jornadaPulse .homeClockFooter{padding:0 12px 12px}
+}

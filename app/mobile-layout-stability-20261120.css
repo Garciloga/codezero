@@ -161,3 +161,33 @@
 @media(prefers-reduced-motion:reduce){
   html[data-design="vivo"] .inicio-page .inicio-tabs{scroll-behavior:auto}
 }
+
+/* HR mobile option 2 · preserve every workspace destination and support dock. */
+@media screen and (max-width:767px){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .garciloga-mobile-tabs.gx-hr-classic-tabs{
+  grid-auto-columns:minmax(0,1fr)!important;gap:2px!important;
+  padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px))!important;
+  border-top:1px solid color-mix(in srgb,var(--vivo-primary) 24%,transparent)!important;
+  background:var(--vivo-surface)!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more){
+  min-height:54px!important;min-width:0!important;padding:4px 1px!important;gap:4px!important;
+  color:var(--vivo-muted)!important;border-radius:12px!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more)>svg{
+  width:36px!important;height:30px!important;padding:5px 8px!important;box-sizing:border-box!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more)>span{
+  font-size:clamp(9px,2.6vw,11px)!important;line-height:1.15!important;white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;text-align:center!important;overflow-wrap:anywhere;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]{
+  color:var(--vivo-text)!important;background:color-mix(in srgb,var(--vivo-primary) 15%,var(--vivo-surface))!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]>svg{
+  background:#81f3bd!important;color:#073329!important;
+ }
+}
+@media(forced-colors:active) and (max-width:767px){
+ html[data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]{outline:2px solid Highlight!important}
+}

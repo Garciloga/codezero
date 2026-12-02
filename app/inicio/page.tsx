@@ -44,6 +44,13 @@ import {readCompanyMobileExperience} from '../../lib/company-mobile-experience';
 import {employeePocketRequired} from '../../lib/pocket/employee-experience';
 import {mobileToolboxPaused} from '../../lib/mobile-release';
 import InicioTimeOff from './time-off-entry';
+import LineIcon from '../components/line-icon';
+import {readPocketWorkforceAccess} from '../../lib/pocket/workforce-access';
+import {documentsActor,resolveAccess} from '../../lib/employee-documents/server';
+import MobileHrFavorites from './mobile-hr-favorites';
+import MobileHrDashboard from './mobile-hr-dashboard';
+import {performanceReviewsEnabled} from '../../lib/perf/feature';
+import {screeningEnabled} from '../../lib/screening/feature';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -101,11 +108,15 @@ export default async function Inicio({searchParams}: PageProps) {
     competency:typeof params.competencia==='string'?params.competencia:undefined};
 
   let content: React.ReactNode = null;
+  let mobileNotices: Pick<StudentHomeData,'notices'|'unread'>|null = null;
+  let mobileStudent: StudentHomeData|null = null;
 
   if (view === 'alumno') {
     const insightPromise=loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters);
     const data=await studentData(user.id, orgId, firstName, hello, dateLabel);
     data.canViewTeam=views.includes('manager');
+    mobileNotices={notices:data.notices,unread:data.unread};
+    mobileStudent=data;
     content=<StudentHome translate={translate} data={data} userId={user.id} evidence={<Suspense fallback={<p role="status">Cargando tus herramientas de desarrollo…</p>}><StudentInsightPanel insightPromise={insightPromise} data={data} userId={user.id} filters={filters} base={base} locale={pageLocale}/></Suspense>}/>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
@@ -151,12 +162,21 @@ export default async function Inicio({searchParams}: PageProps) {
     content = allowed ? <OrbitPlatformHome locale={pageLocale} data={await platformData(firstName, hello, platformRole === 'owner')}/> : null;
   }
 
+  if(view!=='alumno'){
+    const notices=await optional(loadNotices,null);
+    if(notices&&!notices.unavailable.length){
+      const unread=notices.notices.filter(n=>!n.read);
+      mobileNotices={unread:unread.length,notices:unread.slice(0,3).map(n=>({id:n.id,title:n.title,href:n.href,at:n.at}))};
+    }
+  }
   return (
     <LocalizedContent>
-      <main className="wrap inicio-page">
+      <main className="wrap inicio-page" data-mobile-home="emerald-orbit">
         <ActivationReturn userId={user.id}/>
         <IntroDesktopLinks userId={user.id}/>
         <div className="inicio">
+          <MobileHrWelcome name={firstName} dateLabel={dateLabel} locale={pageLocale}/>
+
           {views.length > 1 && (
             <nav className="inicio-tabs" aria-label="Vista por rol">
               {views.map((v: HomeView) => (
@@ -170,11 +190,102 @@ export default async function Inicio({searchParams}: PageProps) {
           <Suspense fallback={null}>
             <InicioTimeOff organizationId={orgId}/>
           </Suspense>
-          {content ?? <p className="inicio-empty">No pudimos cargar esta vista. Intenta de nuevo en unos minutos.</p>}
+          {mobileStudent&&<MobileHrOverview data={mobileStudent} locale={pageLocale}/>}
+          <Suspense fallback={null}>
+            <MobileHrShortcuts organizationId={orgId} userId={user.id} locale={pageLocale}/>
+          </Suspense>
+          <MobileHrNotices snapshot={mobileNotices} locale={pageLocale}/>
+          <MobileHrDashboard compact={view==="alumno"} locale={pageLocale}>{content ?? <p className="inicio-empty">No pudimos cargar esta vista. Intenta de nuevo en unos minutos.</p>}</MobileHrDashboard>
         </div>
       </main>
     </LocalizedContent>
   );
+}
+
+type MobileHrLocale='es'|'en'|'pt'|'fr';
+const mobileHrCopy={
+ es:{hello:'Hola',welcome:'Tu espacio de trabajo, en un solo lugar.',help:'Pregúntale a Nara',support:'Centro de soporte',shortcuts:'Accesos rápidos',all:'Ver todos',attendance:'Mi asistencia',attendanceDetail:'Historial y registros',leave:'Mis ausencias',leaveDetail:'Saldos y solicitudes',docs:'Mis documentos',docsDetail:'Archivero y firmas',profile:'Mi perfil',profileDetail:'Cuenta y preferencias',notices:'Alertas y avisos',empty:'No tienes avisos sin leer.',unknown:'Consulta tus avisos en el centro de notificaciones.'},
+ en:{hello:'Hello',welcome:'Your workspace, all in one place.',help:'Ask Nara',support:'Support center',shortcuts:'Quick access',all:'View all',attendance:'My attendance',attendanceDetail:'History and records',leave:'My time off',leaveDetail:'Balances and requests',docs:'My documents',docsDetail:'Archive and signatures',profile:'My profile',profileDetail:'Account and preferences',notices:'Alerts and notices',empty:'You have no unread notices.',unknown:'Check your notices in the notification center.'},
+ pt:{hello:'Olá',welcome:'Seu espaço de trabalho em um só lugar.',help:'Pergunte à Nara',support:'Central de suporte',shortcuts:'Acessos rápidos',all:'Ver todos',attendance:'Minha presença',attendanceDetail:'Histórico e registros',leave:'Minhas ausências',leaveDetail:'Saldos e solicitações',docs:'Meus documentos',docsDetail:'Arquivo e assinaturas',profile:'Meu perfil',profileDetail:'Conta e preferências',notices:'Alertas e avisos',empty:'Você não tem avisos não lidos.',unknown:'Consulte seus avisos na central de notificações.'},
+ fr:{hello:'Bonjour',welcome:'Votre espace de travail au même endroit.',help:'Demander à Nara',support:'Centre d’assistance',shortcuts:'Accès rapides',all:'Tout afficher',attendance:'Ma présence',attendanceDetail:'Historique et registres',leave:'Mes absences',leaveDetail:'Soldes et demandes',docs:'Mes documents',docsDetail:'Archives et signatures',profile:'Mon profil',profileDetail:'Compte et préférences',notices:'Alertes et notifications',empty:'Vous n’avez aucun avis non lu.',unknown:'Consultez vos avis dans le centre de notifications.'},
+} as const;
+function MobileHrWelcome({name,dateLabel,locale}:{name:string;dateLabel:string;locale:MobileHrLocale}){
+ const t=mobileHrCopy[locale];
+ const knowledge=process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1';
+ const nara=process.env.NEXT_PUBLIC_NARA_02_ENABLED==='true';
+ return <section className="inicio-hr-mobile inicio-hr-welcome" aria-label={t.welcome}>
+  <div className="inicio-hr-welcome-copy"><span className="inicio-hr-brand">GARCILOGA <i aria-hidden="true"/></span><h2>{t.hello}, <span translate="no">{name}</span>.</h2><p>{t.welcome}</p><time>{dateLabel}</time></div>
+  <div className="inicio-hr-avatar"><img src="/nara-avatar-face.jpg" alt="Nara" width={80} height={80}/></div>
+  <Link prefetch={false} href={knowledge?'/help#nara-conocimiento':nara?'/help#nara':'/help'}><LineIcon kind="support"/>{knowledge||nara?t.help:t.support}</Link>
+ </section>;
+}
+function MobileHrOverview({data,locale}:{data:StudentHomeData;locale:MobileHrLocale}){
+ const copy={
+  es:{title:'Mi resumen',lessons:'Lecciones',certificates:'Certificados',skills:'Fortalezas',notices:'Avisos',route:'Mi ruta',next:'Continuar aprendizaje',unavailable:'No disponible'},
+  en:{title:'My overview',lessons:'Lessons',certificates:'Certificates',skills:'Strengths',notices:'Notices',route:'My path',next:'Continue learning',unavailable:'Unavailable'},
+  pt:{title:'Meu resumo',lessons:'Lições',certificates:'Certificados',skills:'Pontos fortes',notices:'Avisos',route:'Minha rota',next:'Continuar aprendendo',unavailable:'Indisponível'},
+  fr:{title:'Mon résumé',lessons:'Leçons',certificates:'Certificats',skills:'Points forts',notices:'Avis',route:'Mon parcours',next:'Continuer à apprendre',unavailable:'Indisponible'},
+ }[locale];
+ const position=data.position;
+ const percent=position?.percent;
+ const progress=typeof percent==='number'&&Number.isFinite(percent)&&percent>=0&&percent<=100?percent:null;
+ const route=position?.nextHref??data.pickPositionHref;
+ const stats=[
+  {label:copy.lessons,value:position?.done==null?'—':position.done+'/'+position.total,href:route,icon:'learning'},
+  {label:copy.certificates,value:data.certificates??'—',href:'/certificates',icon:'certificate'},
+  {label:copy.skills,value:data.evidenceUnavailable?'—':data.strengths.length,href:'/competencies',icon:'competency'},
+  {label:copy.notices,value:data.unread??'—',href:'/notifications',icon:'bell'},
+ ];
+ return <section className="inicio-hr-mobile inicio-hr-overview" aria-label={copy.title}>
+  <div className="inicio-hr-section-head"><h2>{copy.title}</h2></div>
+  <div className="inicio-hr-stats">{stats.map(stat=><Link key={stat.label} prefetch={false} href={stat.href} className="inicio-hr-stat"><LineIcon kind={stat.icon} size={18}/><strong>{stat.value}</strong><small>{stat.label}</small></Link>)}</div>
+  <Link prefetch={false} href={route} className="inicio-hr-route"><span className="inicio-hr-route-icon"><LineIcon kind="route" size={24}/></span><span><small>{copy.route}</small><strong>{position?.title??copy.next}</strong><span className="inicio-hr-route-track" role="img" aria-label={progress===null?copy.unavailable:progress+'%'}>{progress!==null&&<i style={{width:progress+'%'}}/>}</span></span><b>{progress===null?'—':progress+'%'}</b><LineIcon kind="navigate" size={16}/></Link>
+ </section>;
+}
+async function MobileHrShortcuts({organizationId,userId,locale}:{organizationId:string|null;userId:string;locale:MobileHrLocale}){
+ const t=mobileHrCopy[locale];
+ const [access,documents,extra]=await Promise.all([
+  readPocketWorkforceAccess(organizationId),
+  organizationId?optional(async()=>{
+   const actor=await documentsActor(null,organizationId,{mutating:false});
+   return !('error' in actor)&&Boolean(await resolveAccess(actor,userId));
+  },false):Promise.resolve(false),
+  organizationId?optional(async()=>{
+   const db=await createServerSupabase();
+   const [membership,performance]=await Promise.all([
+    db.from('organization_memberships').select('role').eq('organization_id',organizationId).eq('user_id',userId).eq('active',true).maybeSingle(),
+    performanceReviewsEnabled()?db.rpc('has_module_access',{p_org:organizationId,p_entitlement:'performance_reviews'}):Promise.resolve({data:false,error:null}),
+   ]);
+   if(membership.error||!membership.data)return {performance:false,screening:false};
+   return {performance:!performance.error&&performance.data===true,screening:screeningEnabled()&&['owner','admin'].includes(membership.data.role)};
+  },{performance:false,screening:false}):Promise.resolve({performance:false,screening:false}),
+ ]);
+ const query=organizationId?'?empresa='+encodeURIComponent(organizationId):'';
+ const additional={
+  es:{performance:'Evaluaciones',performanceDetail:'Desempeño y carrera',screening:'Screening',screeningDetail:'Verificación de antecedentes',notices:'Notificaciones',noticesDetail:'Tareas y avisos'},
+  en:{performance:'Reviews',performanceDetail:'Performance and career',screening:'Screening',screeningDetail:'Background checks',notices:'Notifications',noticesDetail:'Tasks and notices'},
+  pt:{performance:'Avaliações',performanceDetail:'Desempenho e carreira',screening:'Screening',screeningDetail:'Verificação de antecedentes',notices:'Notificações',noticesDetail:'Tarefas e avisos'},
+  fr:{performance:'Évaluations',performanceDetail:'Performance et carrière',screening:'Screening',screeningDetail:'Vérification des antécédents',notices:'Notifications',noticesDetail:'Tâches et avis'},
+ }[locale];
+ const items=[
+  ...(organizationId&&access.canViewTimeTracking?[{href:'/asistencia'+query,label:t.attendance,detail:t.attendanceDetail,icon:'clock'}]:[]),
+  ...(organizationId&&access.canViewTimeOff?[{href:'/time-off'+query,label:t.leave,detail:t.leaveDetail,icon:'approval'}]:[]),
+  ...(organizationId&&documents?[{href:'/documentos'+query,label:t.docs,detail:t.docsDetail,icon:'library'}]:[]),
+  ...(organizationId&&extra.performance?[{href:'/desempeno'+query,label:additional.performance,detail:additional.performanceDetail,icon:'competency'}]:[]),
+  ...(organizationId&&extra.screening?[{href:'/screening'+query,label:additional.screening,detail:additional.screeningDetail,icon:'administration'}]:[]),
+  {href:'/notifications',label:additional.notices,detail:additional.noticesDetail,icon:'bell'},
+  {href:'/profile',label:t.profile,detail:t.profileDetail,icon:'person'},
+ ];
+ const storageKey='garciloga.mobile.hr.favorites.v1:'+userId+':'+(organizationId??'personal');
+ return <MobileHrFavorites key={storageKey} items={items} storageKey={storageKey} locale={locale}/>;
+}
+function MobileHrNotices({snapshot,locale}:{snapshot:Pick<StudentHomeData,'notices'|'unread'>|null;locale:MobileHrLocale}){
+ const t=mobileHrCopy[locale];
+ const available=snapshot!==null&&snapshot.unread!==null;
+ return <section className="inicio-hr-mobile inicio-hr-notices" aria-label={t.notices}>
+  <div className="inicio-hr-section-head"><h2>{t.notices}{available?' ('+snapshot.unread+')':''}</h2><Link prefetch={false} href="/notifications">{t.all}</Link></div>
+  {available&&snapshot.notices.length>0?<ul>{snapshot.notices.slice(0,3).map(n=><li key={n.id}><Link prefetch={false} href={n.href}><LineIcon kind="bell"/><span>{n.title}</span><LineIcon kind="navigate" size={16}/></Link></li>)}</ul>:<p>{available?t.empty:t.unknown}</p>}
+ </section>;
 }
 
 async function StudentInsightPanel({insightPromise,data,userId,filters,base,locale}:{
