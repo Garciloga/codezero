@@ -159,3 +159,39 @@ html[data-design="vivo"] .gx-org-command.gx-talent-map .gx-talent-pages button{f
 .gx-talent-map .gx-command-scene-person .gx-talent-track,.gx-talent-map .gx-command-scene-person .gx-talent-track>span{display:block;-webkit-line-clamp:unset;overflow:hidden}
 .gx-talent-map .gx-command-scene-person .gx-talent-eyebrow,.gx-talent-map .gx-command-scene-person .gx-talent-goal-name{display:block;-webkit-line-clamp:2}
 .gx-talent-map .gx-command-scene-person .gx-talent-person-identity strong,.gx-talent-map .gx-command-scene-person .gx-talent-person-identity>span{display:block;-webkit-line-clamp:1}
+
+
+/* HR mobile option 2: organization explorer controls; canvas dimensions and graph interactions unchanged. */
+@media screen and (max-width:767px){
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-org-command{
+  min-width:0;max-width:100%;margin-top:8px;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-workspace{
+  grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-toolbar{
+  grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-toolbar .gx-talent-search{grid-column:auto;min-width:0}
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-toolbar :is(input,select){
+  width:100%;min-width:0;max-width:100%;min-height:44px;font-size:16px;box-sizing:border-box;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-stats{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-stats article{min-width:0;padding:10px;overflow-wrap:anywhere}
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-main{min-width:0;max-width:100%}
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-detail{
+  position:static;max-height:none;min-width:0;max-width:100%;box-sizing:border-box;padding:12px;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-detail-head > div{min-width:0;overflow-wrap:anywhere}
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-detail-tabs{
+  min-width:0;max-width:100%;overflow-x:auto;margin-inline:0;padding-inline:0;overscroll-behavior-inline:contain;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-org-command.gx-talent-map .gx-talent-detail-tabs button{
+  flex:1 0 auto;min-height:44px;white-space:nowrap;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .gx-organization-page .gx-talent-table-wrap{
+  max-width:100%;overscroll-behavior-inline:contain;
+ }
+}
