@@ -75,3 +75,42 @@
 .phaseList p { margin: 5px 0; }
 @media (max-width: 900px) { .phaseGrid { grid-template-columns: 1fr; } .permissionRow { grid-template-columns: 1fr 1fr; } .permissionRow strong { grid-column: 1 / -1; } }
 @media (max-width: 700px) { .page { padding-block: 18px 48px; } .hero { display: block; padding: 24px; } .hero .actions { margin-top: 20px; } .metrics, .introGrid, .next { grid-template-columns: 1fr; } .permissionRow { grid-template-columns: 1fr; } .steps > li { padding: 74px 20px 20px; } }
+
+/* HR mobile option 2: company configuration and permission rows. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid){
+  grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;padding-block:12px 24px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) > :global(.gds-app-heading-row){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) :global(.gds-heading-actions){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) :global(.gds-heading-actions) a{
+  min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) .panel{
+  padding:12px;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionGrid{gap:8px;margin-top:12px;min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow{
+  grid-template-columns:minmax(0,1fr);gap:6px;padding:12px;min-width:0;align-items:stretch;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow strong{grid-column:auto;overflow-wrap:anywhere;padding-bottom:5px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow label{
+  display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:10px;min-height:44px;line-height:1.4;font-size:.9rem;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow input[type="checkbox"]{
+  width:20px;height:20px;min-width:20px;margin:0;accent-color:var(--vivo-primary);
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow button[type="submit"]{
+  width:100%;min-height:44px;white-space:normal;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page .panel form[action="/api/company/manage"]:not(.permissionRow){
+  display:grid;gap:10px;grid-template-columns:minmax(0,1fr);
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page .panel form[action="/api/company/manage"] input:not([type="hidden"]):not([type="checkbox"]){
+  width:100%;max-width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box;
+ }
+}
