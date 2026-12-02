@@ -47,6 +47,9 @@ import InicioTimeOff from './time-off-entry';
 import LineIcon from '../components/line-icon';
 import {readPocketWorkforceAccess} from '../../lib/pocket/workforce-access';
 import {documentsActor,resolveAccess} from '../../lib/employee-documents/server';
+import MobileHrFavorites from './mobile-hr-favorites';
+import {performanceReviewsEnabled} from '../../lib/perf/feature';
+import {screeningEnabled} from '../../lib/screening/feature';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -156,6 +159,13 @@ export default async function Inicio({searchParams}: PageProps) {
     content = allowed ? <OrbitPlatformHome locale={pageLocale} data={await platformData(firstName, hello, platformRole === 'owner')}/> : null;
   }
 
+  if(view!=='alumno'){
+    const notices=await optional(loadNotices,null);
+    if(notices&&!notices.unavailable.length){
+      const unread=notices.notices.filter(n=>!n.read);
+      mobileNotices={unread:unread.length,notices:unread.slice(0,3).map(n=>({id:n.id,title:n.title,href:n.href,at:n.at}))};
+    }
+  }
   return (
     <LocalizedContent>
       <main className="wrap inicio-page">
@@ -207,24 +217,40 @@ function MobileHrWelcome({name,dateLabel,locale}:{name:string;dateLabel:string;l
 }
 async function MobileHrShortcuts({organizationId,userId,locale}:{organizationId:string|null;userId:string;locale:MobileHrLocale}){
  const t=mobileHrCopy[locale];
- const [access,documents]=await Promise.all([
+ const [access,documents,extra]=await Promise.all([
   readPocketWorkforceAccess(organizationId),
   organizationId?optional(async()=>{
    const actor=await documentsActor(null,organizationId,{mutating:false});
    return !('error' in actor)&&Boolean(await resolveAccess(actor,userId));
   },false):Promise.resolve(false),
+  organizationId?optional(async()=>{
+   const db=await createServerSupabase();
+   const [membership,performance]=await Promise.all([
+    db.from('organization_memberships').select('role').eq('organization_id',organizationId).eq('user_id',userId).eq('active',true).maybeSingle(),
+    performanceReviewsEnabled()?db.rpc('has_module_access',{p_org:organizationId,p_entitlement:'performance_reviews'}):Promise.resolve({data:false,error:null}),
+   ]);
+   if(membership.error||!membership.data)return {performance:false,screening:false};
+   return {performance:!performance.error&&performance.data===true,screening:screeningEnabled()&&['owner','admin'].includes(membership.data.role)};
+  },{performance:false,screening:false}):Promise.resolve({performance:false,screening:false}),
  ]);
  const query=organizationId?'?empresa='+encodeURIComponent(organizationId):'';
+ const additional={
+  es:{performance:'Evaluaciones',performanceDetail:'Desempeño y carrera',screening:'Screening',screeningDetail:'Verificación de antecedentes',notices:'Notificaciones',noticesDetail:'Tareas y avisos'},
+  en:{performance:'Reviews',performanceDetail:'Performance and career',screening:'Screening',screeningDetail:'Background checks',notices:'Notifications',noticesDetail:'Tasks and notices'},
+  pt:{performance:'Avaliações',performanceDetail:'Desempenho e carreira',screening:'Screening',screeningDetail:'Verificação de antecedentes',notices:'Notificações',noticesDetail:'Tarefas e avisos'},
+  fr:{performance:'Évaluations',performanceDetail:'Performance et carrière',screening:'Screening',screeningDetail:'Vérification des antécédents',notices:'Notifications',noticesDetail:'Tâches et avis'},
+ }[locale];
  const items=[
   ...(organizationId&&access.canViewTimeTracking?[{href:'/asistencia'+query,label:t.attendance,detail:t.attendanceDetail,icon:'clock'}]:[]),
   ...(organizationId&&access.canViewTimeOff?[{href:'/time-off'+query,label:t.leave,detail:t.leaveDetail,icon:'approval'}]:[]),
   ...(organizationId&&documents?[{href:'/documentos'+query,label:t.docs,detail:t.docsDetail,icon:'library'}]:[]),
+  ...(organizationId&&extra.performance?[{href:'/desempeno'+query,label:additional.performance,detail:additional.performanceDetail,icon:'competency'}]:[]),
+  ...(organizationId&&extra.screening?[{href:'/screening'+query,label:additional.screening,detail:additional.screeningDetail,icon:'administration'}]:[]),
+  {href:'/notifications',label:additional.notices,detail:additional.noticesDetail,icon:'bell'},
   {href:'/profile',label:t.profile,detail:t.profileDetail,icon:'person'},
  ];
- return <section className="inicio-hr-mobile inicio-hr-shortcuts" aria-label={t.shortcuts}>
-  <div className="inicio-hr-section-head"><h2>{t.shortcuts}</h2></div>
-  <div className="inicio-hr-grid">{items.map(item=><Link key={item.href} prefetch={false} href={item.href}><span><LineIcon kind={item.icon}/></span><strong>{item.label}</strong><small>{item.detail}</small></Link>)}</div>
- </section>;
+ const storageKey='garciloga.mobile.hr.favorites.v1:'+userId+':'+(organizationId??'personal');
+ return <MobileHrFavorites key={storageKey} items={items} storageKey={storageKey} locale={locale}/>;
 }
 function MobileHrNotices({snapshot,locale}:{snapshot:Pick<StudentHomeData,'notices'|'unread'>|null;locale:MobileHrLocale}){
  const t=mobileHrCopy[locale];
