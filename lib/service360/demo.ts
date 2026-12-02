@@ -1,19 +1,9 @@
 import type { PRIORITY, STATUS } from "./values.ts";
 
-export const demoCompany = {
-  name: "Grupo Brévela",
-  brands: ["Brévela Hogar", "Clara Nodo", "Ruta Nimbo"],
-  departments: ["Pedidos", "Facturación", "Asistencia", "Garantías", "Experiencia"],
-  supervisors: ["Daniela Vela", "Lucía Prado", "Bruno Solís"],
-  agents: [
-    "Ana Ríos", "Mario Luna", "Sofía Vidal", "Iván Mora", "Sara Gil",
-    "Hugo Rey", "Lina Paz", "Joel León", "Emma Cruz", "Luis Lago",
-    "Noa Roca", "Diana Cano", "Raúl Sáez", "Nora Alba", "Pablo Vera",
-    "Julia Pons", "Eric Mena", "Inés Sanz", "Rosa Abril", "Leo Navas",
-  ],
-  channels: ["WhatsApp Business", "Correo electrónico", "Facebook Messenger", "Instagram Direct",
-    "Chat web", "Formulario", "SMS", "Telegram", "Telefonía", "API"],
-} as const;
+import fixtures from "./demo-fixtures.json" with { type: "json" };
+
+// Fictional names and customer messages use the language of the source scenario.
+export const demoCompany = fixtures.company;
 
 type DemoStatus = typeof STATUS[number];
 type DemoPriority = typeof PRIORITY[number];
@@ -35,21 +25,13 @@ type DemoTicket = {
   quality: number | null;
 };
 
-const cases = [
-  ["Seguimiento de pedido", "Todavía no recibí el pedido. ¿Pueden revisar la entrega?", "Confirma la dirección y revisa el último evento del envío."],
-  ["Cargo duplicado", "Veo dos movimientos con el mismo importe en mi estado de cuenta.", "Comprueba si un movimiento es una autorización y el otro un cargo confirmado."],
-  ["Ayuda para conectar el servicio", "El equipo nuevo no aparece en la aplicación.", "Pide la versión de la aplicación y comprueba la guía de configuración."],
-  ["Reemplazo de un producto", "El producto llegó con un daño visible.", "Solicita una foto y verifica los plazos de garantía antes de prometer un reemplazo."],
-  ["Cambio de contacto", "¿Puedo actualizar el correo al que envían las notificaciones?", "Verifica la identidad y confirma el canal preferido antes de actualizarlo."],
-] as const;
-
 const priorities = ["normal", "high", "low", "urgent"] as const;
 const statuses = ["open", "pending", "resolved", "closed"] as const;
 export const DEMO_MINUTE = 720;
 
 export function createDemoTickets(): DemoTicket[] {
   return demoCompany.agents.map((_, i) => {
-    const [subject, conversation, recommendation] = cases[i % cases.length];
+    const [subject, conversation, recommendation] = fixtures.cases[i % fixtures.cases.length];
     const opened = 480 + i * 10;
     const status = statuses[i % statuses.length];
     return {

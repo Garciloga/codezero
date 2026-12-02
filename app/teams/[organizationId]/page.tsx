@@ -60,5 +60,5 @@ async function Service360Entry({organizationId}:{organizationId:string}){
  const {data}=await (await createServerSupabase()).rpc('service360_access',{p_org:organizationId});
  if(data?.read!==true)return null;
  return <div className={"wrap "+styles.hubHistory}><Link className="btn secondary" prefetch={false}
-  href={service360Route(organizationId)}>Garciloga Service 360°</Link></div>;
+  href={service360Route(organizationId)} translate="no">Garciloga Service 360°</Link></div>;
 }

@@ -26,7 +26,7 @@ export default async function Service360Page({ params, searchParams }: {
   const ticketId = isService360Id(query.ticket) ? query.ticket : "";
   const requestedPage = Number(query.page);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
-  const date = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+  const date = new Intl.DateTimeFormat(language, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
   function href(change: Record<string, string>) {
     const entries = Object.entries({ lang: language, q, status, priority, department, assignment, ticket: ticketId, page: String(page), ...change });
     return `${route}?${new URLSearchParams(entries.filter(([, value]) => value))}`;
@@ -83,7 +83,7 @@ export default async function Service360Page({ params, searchParams }: {
 
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <header className={styles.heading}>
-      <h1>Garciloga Service 360°</h1>
+      <h1 translate="no">Garciloga Service 360°</h1>
       <nav aria-label={t.language} className={styles.languages}>
         {LOCALES.map((key) => <Link key={key} href={href({ lang: key })} hrefLang={key}
           aria-current={language === key ? "true" : undefined}>{LANGUAGES[key]}</Link>)}
@@ -147,7 +147,7 @@ export default async function Service360Page({ params, searchParams }: {
             .filter(Boolean).join(" · ") || t.noBrand}</p>
           <p className={styles.content}>{ticket.description}</p>
           {ticket.resolution_due_at && <p>{t.dueBy} <time dateTime={ticket.resolution_due_at}>
-            {date.format(new Date(ticket.resolution_due_at))} UTC
+            {date.format(new Date(ticket.resolution_due_at))}
           </time></p>}
           {canWrite && <form className={styles.form} action={updateTicket.bind(null, org, language, ticket.id, ticket.revision)}>
             <div className={styles.fields}>
@@ -175,7 +175,7 @@ export default async function Service360Page({ params, searchParams }: {
           </form>}
           {notes?.data?.length ? <ul className={styles.history}>
             {notes.data.map((note) => <li key={note.id}>
-              <time dateTime={note.created_at}>{date.format(new Date(note.created_at))} UTC</time>
+              <time dateTime={note.created_at}>{date.format(new Date(note.created_at))}</time>
               <p className={styles.content}>{note.body}</p>
             </li>)}
           </ul> : <p>{t.noNotes}</p>}
@@ -186,7 +186,7 @@ export default async function Service360Page({ params, searchParams }: {
                 const changedStatus = event.changes?.status?.after;
                 const changedPriority = event.changes?.priority?.after;
                 return <li key={event.id}>
-                  <time dateTime={event.created_at}>{date.format(new Date(event.created_at))} UTC</time>
+                  <time dateTime={event.created_at}>{date.format(new Date(event.created_at))}</time>
                   <p>{event.entity === "service360_notes" ? t.noteAdded : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>
                   {isOption(STATUS, changedStatus) && <span>{t.status} · {t[changedStatus]} </span>}
                   {isOption(PRIORITY, changedPriority) && <span>{t.priority} · {t[changedPriority]} </span>}
@@ -241,7 +241,7 @@ export default async function Service360Page({ params, searchParams }: {
             {slaRules?.data?.map((rule) => isOption(PRIORITY, rule.priority)
               ? <li key={rule.priority}>
                 <form className={styles.fields} action={removeResolutionSla.bind(null, org, language, rule.priority)}>
-                  <span>{t[rule.priority]} · {rule.resolution_minutes} min</span>
+                  <span>{t[rule.priority]} · {new Intl.NumberFormat(language, { style: "unit", unit: "minute", unitDisplay: "short" }).format(rule.resolution_minutes)}</span>
                   <button type="submit" aria-label={`${t.removeSla} · ${t[rule.priority]}`}>{t.removeSla}</button>
                 </form>
               </li> : null)}

@@ -43,7 +43,7 @@ export default function DemoWorkspace() {
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <p className={styles.demoBanner}>{demo}</p>
     <header className={styles.heading}>
-      <h1>Garciloga Service 360°</h1>
+      <h1 translate="no">Garciloga Service 360°</h1>
       <label>{t.language} <select disabled={!interactive} value={language} onChange={(event) => {
         const value = event.currentTarget.value;
         if (isOption(LOCALES, value)) setLanguage(value);
