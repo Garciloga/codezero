@@ -29,7 +29,7 @@ try{
     resolve:{extensions:['.tsx','.ts','.js','.json'],modules:[join(root,'node_modules'),'node_modules']},
     module:{rules:[{test:/\.tsx?$/,use:loader},{test:/\.css$/,use:loader}]},
   },(error,stats)=>error?reject(error):stats.hasErrors()?reject(new Error(stats.toString({all:false,errors:true}))):resolvePromise()));
-  const css=readFileSync('app/talent/[organizationId]/assessment/assessment.css','utf8');
+  const css=readFileSync('app/ui/ui.css','utf8')+'\n'+readFileSync('app/talent/[organizationId]/assessment/assessment.css','utf8');
   server=createServer((req,res)=>{
     res.setHeader('Cache-Control','no-store');
     if(req.url==='/bundle.js'){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.end(readFileSync(join(temp,'bundle.js')));}
@@ -38,7 +38,9 @@ try{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
   page=await browser.newPage();const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{errors.push(e.message);console.error('QA browser error:',e.message);});
+  // The standalone bundle has no Next.js bootstrap. Supply only synthetic browser flags.
+  await page.addInitScript(()=>{globalThis.process??={env:{NODE_ENV:'development'},browser:true};});
   await page.route('**/api/talent/**',async route=>{
     const request=route.request();
     if(request.method()==='GET')return route.fulfill({json:room});
@@ -62,7 +64,8 @@ try{
   const first=page.locator('.t05-editor details').first();
   await first.getByLabel('Respuesta',{exact:true}).fill('Respuesta observada de prueba');
   await first.getByLabel('Justificación observable',{exact:true}).fill('Fuente de evidencia QA');
-  await first.getByLabel('Puntuación',{exact:true}).selectOption('3');
+  await first.getByRole('button',{name:/Puntuación/}).click();
+  await page.getByRole('option',{name:'3',exact:true}).click();
   await first.locator('select').first().selectOption(String(rubric.criteria[0].knowledgeCheck.correctIndex));
   await page.getByRole('button',{name:'Guardar preliminar',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Borrador preliminar guardado'}).waitFor();

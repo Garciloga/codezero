@@ -13,7 +13,7 @@ await mkdir(artifacts, { recursive: true });
 const bundle = await build({
   stdin: {
     contents:
-      "import React from 'react';import {createRoot} from 'react-dom/client';import Page from './app/talent/inteligencia/page';createRoot(document.getElementById('root')).render(React.createElement(Page));",
+      "import React from 'react';import './app/ui/ui.css';import {createRoot} from 'react-dom/client';import Page from './app/talent/inteligencia/page';createRoot(document.getElementById('root')).render(React.createElement(Page));",
     resolveDir: process.cwd(),
     loader: "tsx",
   },
@@ -21,7 +21,7 @@ const bundle = await build({
   write: false,
   outfile: "/tmp/talent-ui.js",
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env": '{"NODE_ENV":"production"}', "process.browser": "true" },
 });
 const js = bundle.outputFiles.find((f) => f.path.endsWith(".js")).text,
   css = bundle.outputFiles.find((f) => f.path.endsWith(".css")).text;
