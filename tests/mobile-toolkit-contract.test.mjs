@@ -61,24 +61,33 @@ test("Mobile toolkit has no insecure JS-to-native bridge or background private c
   assert.match(ui,/La foto permanece local/);
 });
 
-test("Authenticated Inicio links to mobile toolkit while five tabs retain course and route access",()=>{
+test("Authenticated Inicio keeps classic work, learning, and role-filtered dock destinations distinct from Pocket",()=>{
   const home=file("app/inicio/focus-home.tsx");
   const css=file("app/adaptive-workspace-mobile-20261023.css");
-  const tabs=file("app/components/mobile-tabs.tsx");
   assert.match(home,/href="\/mobile"/);
   assert.match(css,/\.gx-mobile-hub-entry/);
-  const html=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,teamTabAllowed:true,orgId:'00000000-0000-4000-8000-000000000001'});
-  // Four links plus the docked Support slot fill the five-column bar.
-  assert.equal((html.match(/<a /g)??[]).length,4);
-  assert.match(html,/gx-support-dock-slot/);
-  assert.match(html,/href="\/courses"/);
-  // Organization accounts use the Orbit X Teams tab; individual routes remain available.
-  assert.ok(html.includes('href="/teams/00000000-0000-4000-8000-000000000001"'));
-  assert.match(html,/aria-label="Equipos"/);
+  const orgId='00000000-0000-4000-8000-000000000001';
+  const personal=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,teamTabAllowed:true,orgId});
+  assert.equal((personal.match(/<a /g)??[]).length,3);
+  assert.match(personal,/gx-hr-classic-tabs/);
+  assert.match(personal,/gx-support-dock-slot/);
+  assert.match(personal,/href="\/courses"/);
+  assert.match(personal,/href="\/mi-trabajo"/);
+  assert.match(personal,/<button[^>]*gx-mobile-more/);
+  assert.ok(!personal.includes('href="/teams/'));
+  const denied=renderMobileTabs({orgId,workspace:'team',teamTabAllowed:false});
+  assert.ok(!denied.includes('href="/teams/'));
+  const team=renderMobileTabs({orgId,workspace:'team',teamTabAllowed:true});
+  assert.equal((team.match(/<a /g)??[]).length,4);
+  assert.ok(team.includes('href="/teams/'+orgId+'"'));
+  assert.match(team,/aria-label="Equipo"/);
   const individual=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,orgId:null});
   assert.ok(individual.includes('href="/positions'));
   assert.ok(!individual.includes('href="/teams/'));
-  assert.match(html,/href="\/community"/);
+  const pocket=renderMobileTabs({orgId,mobileCenterEnabled:true});
+  assert.equal((pocket.match(/<a /g)??[]).length,4);
+  for(const href of ['/mobile','/mobile/jornada','/mobile/modulos','/profile'])assert.ok(pocket.includes('href="'+href+'"'),href);
+  assert.doesNotMatch(pocket,/gx-hr-classic-tabs/);
 });
 
 test("Pocket Coach uses current account-scoped self-practice with honest fallback",()=>{
