@@ -43,3 +43,13 @@
 .page :is(a, button, input):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
 @media (max-width: 760px) { .organizations { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .page { gap: var(--gds-space-4, 16px); } .page :global(.card) { padding: var(--gds-space-4, 16px); } .form > :global(.btn) { width: 100%; justify-self: stretch; } }
+
+/* Mobile HR option 2 · classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .page > header h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .organizations{grid-template-columns:minmax(0,1fr);gap:8px}
+ :global(html[data-mobile-experience="classic"]) .page :global(.card){padding:12px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .form{gap:8px}
+ :global(html[data-mobile-experience="classic"]) .audit li{font-size:.85rem}
+}
