@@ -57,8 +57,14 @@ try{
       assert.equal(await page.locator('main a[href="/talent/empresa"]').count(),1,'employer entry is present');
       assert.equal(await page.locator('[data-talent-commercial],select[name="intent"],input[name="email"]').count(),0,'legacy intake is retired');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${locale} ${width}: overflow`);
+      if(process.env.AXE_PATH){
+        await page.addScriptTag({path:process.env.AXE_PATH});
+        const audit=await page.evaluate(async()=>window.axe.run('main',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
+        writeFileSync(`${output}/axe-${locale}-${width}.json`,JSON.stringify(audit,null,2));
+        assert.deepEqual(audit.violations.map(x=>({id:x.id,impact:x.impact})),[]);
+      }
       if(width===360||width===1440)await page.screenshot({path:`${output}/${locale}-${width}.png`,fullPage:true});
-      results.push({locale,width,status:'PASS',route:'current public Talent'});
+      results.push({requestedLocale:locale,width,status:'PASS',route:'current public Talent',axe:process.env.AXE_PATH?'PASS':'BLOCKED: set AXE_PATH'});
       console.log(`PASS ${locale} ${width}`);
     }
   }
