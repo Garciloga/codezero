@@ -346,3 +346,51 @@ html[data-design="vivo"] .inicio-page .inicio-hero .inicio-btn:not(.ghost) {
 .inicio-timeoff-entry .inicio-timeoff-kicker{font-size:.74rem;letter-spacing:.07em;font-weight:750;color:var(--i-muted)}
 .inicio-timeoff-entry .inicio-btn{flex-shrink:0}
 @media(max-width:580px){.inicio-timeoff-entry{flex-direction:column;align-items:stretch}.inicio-timeoff-entry .inicio-btn{width:100%}}
+
+
+/* Mobile HR · opción 2: compact cards and role switcher.
+   Scoped to authenticated Inicio on phones, not desktop or Pocket. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ html[data-design="vivo"] .vivo-content main.wrap.inicio-page{
+  box-sizing:border-box; width:100%; min-width:0; max-width:100%;
+  padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))!important;
+ }
+ html[data-design="vivo"] .inicio-page .inicio{width:100%;min-width:0;gap:12px;padding-block-start:8px}
+ html[data-design="vivo"] .inicio-page .inicio-tabs{
+  display:flex; flex-wrap:wrap; align-self:stretch; width:100%; box-sizing:border-box;
+  min-width:0; gap:4px; padding:4px; border-radius:14px; overflow:visible;
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 23%,transparent);
+  background:var(--vivo-surface);
+ }
+ html[data-design="vivo"] .inicio-page .inicio-tabs a{
+  flex:1 1 80px; min-width:0; min-height:44px; box-sizing:border-box;
+  justify-content:center; text-align:center; white-space:normal; overflow-wrap:anywhere;
+  font-size:.82rem; line-height:1.25; padding:6px 8px; border-radius:10px;
+ }
+ html[data-design="vivo"] .inicio-page .inicio-tabs a[aria-current="page"]{
+  background:#81f3bd; color:#073329; font-weight:750;
+ }
+ html[data-design="vivo"] .inicio-page .inicio-tabs a:focus-visible{
+  outline:2px solid var(--vivo-primary); outline-offset:2px;
+ }
+ html[data-design="vivo"] .inicio-page .inicio-timeoff-entry{
+  display:flex; flex-direction:row; align-items:center; flex-wrap:wrap;
+  gap:10px; min-width:0; padding:12px; border-radius:14px;
+ }
+ html[data-design="vivo"] .inicio-page .inicio-timeoff-entry>div{flex:1 1 160px;min-width:0}
+ html[data-design="vivo"] .inicio-page .inicio-timeoff-entry h2{font-size:1rem;margin:4px 0}
+ html[data-design="vivo"] .inicio-page .inicio-timeoff-entry p{font-size:.79rem;line-height:1.45}
+ html[data-design="vivo"] .inicio-page .inicio-timeoff-entry .inicio-timeoff-kicker{font-size:.65rem;letter-spacing:.025em}
+ html[data-design="vivo"] .inicio-page .inicio-timeoff-entry .inicio-btn{
+  flex:1 1 120px;width:auto;min-width:0;min-height:44px;white-space:normal;text-align:center;
+ }
+ html[data-design="vivo"] .inicio-page [data-smart-welcome]{
+  box-sizing:border-box; min-width:0; border-radius:14px; overflow-wrap:anywhere;
+ }
+ html[data-design="vivo"] .inicio-page :is(.inicio-kpi,.inicio-card){min-width:0;overflow-wrap:anywhere}
+ html[data-design="vivo"] .inicio-page .inicio-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-design="vivo"] .inicio-page .inicio-kpi{padding:12px; border-radius:12px}
+}
+@media screen and (max-width:359px){
+ html[data-design="vivo"] .inicio-page .inicio-kpis{grid-template-columns:minmax(0,1fr)}
+}
