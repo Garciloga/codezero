@@ -15,3 +15,19 @@
 .chev{font-size:1.4rem;color:var(--vivo-muted)}
 html[data-appearance="dark"] .tile{background:var(--vivo-sidebar);color:#81f3bd}
 html[data-appearance="dark"] .row{border-color:rgba(129,243,189,.12)}
+
+
+/* Mobile HR option 2: shared work area, without changing desktop/Pocket. */
+@media screen and (max-width:767px){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;min-width:0;box-sizing:border-box;padding:12px max(12px,env(safe-area-inset-right,0px)) calc(104px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:14px}
+ :global(html[data-mobile-experience="classic"]) .head{min-width:0;padding:12px;border:1px solid var(--g-border);border-radius:16px;background:var(--vivo-surface)}
+ :global(html[data-mobile-experience="classic"]) .head h1{font-size:1.4rem;line-height:1.25}
+ :global(html[data-mobile-experience="classic"]) .lead{font-size:.85rem;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .card{min-width:0;border:1px solid var(--g-border);border-radius:16px}
+ :global(html[data-mobile-experience="classic"]) .list{padding:4px 10px;border:1px solid var(--g-border);border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .row{gap:9px;min-height:60px;padding-block:6px}
+ :global(html[data-mobile-experience="classic"]) .tile{width:36px;height:36px;border-radius:10px}
+ :global(html[data-mobile-experience="classic"]) .rowText{overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .rowText strong{font-size:.88rem}
+ :global(html[data-mobile-experience="classic"]) .rowText small{font-size:.78rem;line-height:1.4}
+}
