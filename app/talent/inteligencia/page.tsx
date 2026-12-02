@@ -249,7 +249,7 @@ export default function IntelligencePage() {
         <a href="#dashboard">Dashboard</a>
         <a href="#twin">Workforce Twin</a>
         <a href="#radar">Demand Radar</a>
-        <a href="#market">Salary & Market</a>
+        <a href="#market">Salary &amp; Market</a>
         <a href="#history">Historial</a>
       </nav>
       <section id="dashboard" className={styles.panel}>
@@ -607,7 +607,7 @@ export default function IntelligencePage() {
         )}
       </section>
       <section id="market" className={styles.panel}>
-        <h2>Salary & Market Intelligence</h2>
+        <h2>Salary &amp; Market Intelligence</h2>
         <p>
           Rangos publicados por esta empresa; moneda separada y periodicidad no
           informada. No equivalen a salarios del mercado.

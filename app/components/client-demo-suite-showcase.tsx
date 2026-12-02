@@ -96,7 +96,7 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
   const moduleCount=suite.reduce((count,item)=>count+item.modules.length,0);
   return <section className={styles.root} aria-label="Catálogo interactivo de soluciones Garciloga">
     <div className={styles.lead}>
-      <div><span className={styles.kicker}><Layers3 size={15}/> WORKFORCE DEVELOPMENT & SKILLS INTELLIGENCE SUITE</span>
+      <div><span className={styles.kicker}><Layers3 size={15}/> WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</span>
         <h2>Mucho más que un dashboard. Una suite conectada.</h2>
         <p>Recorre formación, árboles de decisiones, inteligencia de habilidades, acompañamiento, analítica, carrera, Nara, Talent y la operación de servicios Harkat.</p>
         <div className={styles.pitchActions}>
