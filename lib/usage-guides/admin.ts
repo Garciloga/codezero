@@ -7,6 +7,17 @@ import type {UsageGuide} from './types.ts';
  * no qué valores usar.
  */
 export const adminGuides:UsageGuide[]=[
+ {slug:'garciloga-service-360-tickets',audience:'administrador',title:'Cómo gestionar tickets en Garciloga Service 360°',
+  summary:'Abre la bandeja de atención de tu organización para registrar tickets y gestionar su seguimiento.',
+  keywords:['Service 360','bandeja de tickets','notas internas','reabrir ticket','atención al cliente'],
+  faqs:[
+    {q:'¿Cómo creo un ticket en Garciloga Service 360°?',a:'Abre Garciloga Service 360° desde el equipo de tu organización. En «Crear ticket», escribe el asunto y la descripción, elige la prioridad y, si aplica, la marca. Pulsa «Crear ticket».'},
+    {q:'¿Cómo encuentro un ticket en Service 360°?',a:'En «Bandeja de tickets», escribe parte del asunto en «Buscar por asunto» o elige un estado o prioridad. Pulsa «Filtrar» y abre el ticket en la lista.'},
+    {q:'¿Cómo agrego una nota interna a un ticket de Service 360°?',a:'Abre el ticket y escribe tu comentario en «Escribir nota interna». Pulsa «Agregar nota». La nota aparece en el historial interno del ticket.'},
+    {q:'¿Cómo cierro o reabro un ticket en Service 360°?',a:'En el detalle del ticket cambia el campo «Estado» a «Cerrado» para cerrar o a «Abierto» para reabrir. Pulsa «Guardar cambios».'},
+    {q:'¿Dónde gestiono las marcas y el personal de Service 360°?',a:'Si administras la organización, abre «Configuración». Usa «Agregar marca» para registrar una marca y «Acceso del personal» para elegir el miembro y su rol. Pulsa «Aplicar acceso».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
   {slug:'laboratorio-cognitivo-nara-v100',audience:'administrador',title:'Cómo ejecutar escenarios del núcleo cognitivo experimental V100',summary:'Laboratorio reservado al propietario; disponible si está habilitado.',keywords:['núcleo cognitivo experimental','escenarios V100','Nara V100'],faqs:[{q:'¿Cómo ejecuto un escenario V100 de Nara?',a:'Como propietario, abre Aprendizaje de Garciloga. Si está habilitado el Núcleo cognitivo experimental, elige un escenario y pulsa «Ejecutar escenario V100».'},{q:'¿El núcleo V100 utiliza datos de clientes?',a:'No. Usa escenarios sintéticos fijos y pesos preparados fuera de línea.'},{q:'¿Puedo activar ciclos persistentes con el laboratorio V100?',a:'No. La activación persistente permanece bloqueada y las operaciones reales no están autorizadas.'},{q:'¿Qué significan las métricas del núcleo cognitivo V100?',a:'Son resultados de evaluación sintética, no certificación independiente ni precisión del soporte.'}],sections:[{heading:'Pasos',steps:['Abre Aprendizaje de Garciloga como propietario.','Selecciona un escenario en Núcleo cognitivo experimental.','Pulsa «Ejecutar escenario V100».','Revisa las métricas y advertencias del resultado.']}]},
 {slug:'laboratorio-experimental-nara',audience:'administrador',title:'Cómo usar el laboratorio experimental de Nara',summary:'Prueba escenarios ficticios de razonamiento y autoevaluación de Nara en el panel reservado al propietario.',keywords:['laboratorio experimental nara','V72','simulación hipotética','autoevaluación'],faqs:[
  {q:'¿Dónde está el laboratorio experimental de Nara?',a:'Si el módulo de conocimiento está habilitado y tienes acceso de propietario, abre Aprendizaje de Garciloga en Administración y busca «Laboratorio de razonamiento».'},

@@ -1,0 +1,79 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
+import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, type Service360Locale } from "../../../lib/service360/values";
+
+function field(form: FormData, name: string, max: number) {
+  const entry = form.get(name);
+  return typeof entry === "string" && entry.trim().length <= max ? entry.trim() : "";
+}
+
+function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed", ticketId?: string): never {
+  const query = new URLSearchParams({ result, lang: isOption(LOCALES, language) ? language : "es" });
+  if (ticketId) query.set("ticket", ticketId);
+  redirect(`${service360Route(org)}?${query}`);
+}
+
+export async function createTicket(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "write");
+  const subject = field(form, "subject", 200);
+  const description = field(form, "description", 8000);
+  const priority = form.get("priority");
+  const brand = form.get("brand");
+  if (!subject || !description || !isOption(PRIORITY, priority) || (brand !== "" && !isService360Id(brand))) {
+    finish(org, language, "invalid");
+  }
+  const { data, error } = await supabase.from("service360_tickets").insert({
+    organization_id: org, subject, description, priority, brand_id: brand || null,
+  }).select("id").single();
+  if (error) finish(org, language, "failed");
+  finish(org, language, "saved", data.id);
+}
+
+export async function updateTicket(org: string, language: Service360Locale, ticket: string, revision: number, form: FormData) {
+  const { supabase } = await requireService360(org, "write");
+  const status = form.get("status");
+  const priority = form.get("priority");
+  if (!isService360Id(ticket) || !Number.isSafeInteger(revision) || revision < 1 ||
+      !isOption(STATUS, status) || !isOption(PRIORITY, priority)) {
+    finish(org, language, "invalid");
+  }
+  const { data: current, error: readError } = await supabase.from("service360_tickets")
+    .select("status,priority,revision").eq("organization_id", org).eq("id", ticket).maybeSingle();
+  if (readError) finish(org, language, "failed", ticket);
+  if (!current || current.revision !== revision) finish(org, language, "conflict", ticket);
+  if (current.status === status && current.priority === priority) finish(org, language, "saved", ticket);
+  const { data, error } = await supabase.from("service360_tickets").update({ status, priority })
+    .eq("organization_id", org).eq("id", ticket).eq("revision", revision).select("id").maybeSingle();
+  finish(org, language, error ? "failed" : data ? "saved" : "conflict", ticket);
+}
+
+export async function addNote(org: string, language: Service360Locale, ticket: string, form: FormData) {
+  const { supabase } = await requireService360(org, "write");
+  if (!isService360Id(ticket)) finish(org, language, "invalid");
+  const body = field(form, "note", 4000);
+  if (!body) finish(org, language, "invalid", ticket);
+  const { error } = await supabase.from("service360_notes").insert({ organization_id: org, ticket_id: ticket, body });
+  finish(org, language, error ? "failed" : "saved", ticket);
+}
+
+export async function createBrand(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const name = field(form, "name", 120);
+  if (!name) finish(org, language, "invalid");
+  const { error } = await supabase.from("service360_brands").insert({ organization_id: org, name });
+  finish(org, language, error ? "failed" : "saved");
+}
+
+export async function setStaff(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const user = form.get("user");
+  const role = form.get("role");
+  if (!isService360Id(user) || (!isOption(STAFF_ROLE, role) && role !== "remove")) finish(org, language, "invalid");
+  const staff = supabase.from("service360_staff");
+  const { error } = role === "remove"
+    ? await staff.delete().eq("organization_id", org).eq("user_id", user)
+    : await supabase.rpc("service360_set_staff", { p_org: org, p_user: user, p_role: role });
+  finish(org, language, error ? "failed" : "saved");
+}

@@ -1,0 +1,158 @@
+-- Run against a disposable PostgreSQL database after loading the Service 360° migration.
+begin;
+insert into public.organizations (id,name) values
+ ('10000000-0000-4000-8000-000000000001','Fixture A'),
+ ('10000000-0000-4000-8000-000000000002','Fixture B'),
+ ('10000000-0000-4000-8000-000000000003','Fixture internal');
+
+insert into public.profiles(id,status,role) values
+ ('20000000-0000-4000-8000-000000000001','active','learner'),
+ ('20000000-0000-4000-8000-000000000002','active','learner'),
+ ('20000000-0000-4000-8000-000000000003','active','learner'),
+ ('20000000-0000-4000-8000-000000000004','active','learner'),
+ ('20000000-0000-4000-8000-000000000005','active','learner'),
+ ('20000000-0000-4000-8000-000000000006','active','learner');
+
+insert into public.organization_memberships(organization_id,user_id,display_name,role) values
+ ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','A admin','admin'),
+ ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003','A agent','learner'),
+ ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000004','A viewer','learner'),
+ ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000005','A supervisor','learner'),
+ ('10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','B admin','admin'),
+ ('10000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000006','Internal admin','admin');
+
+insert into public.platform_internal_organizations(organization_id,internal_key)
+ values ('10000000-0000-4000-8000-000000000003','garciloga_platform');
+
+insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources)
+ select id,'service_360',0,now()+interval '1 day',array['service360_fixture'] from public.organizations;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+
+do $$
+declare
+  a constant uuid := '10000000-0000-4000-8000-000000000001';
+  b constant uuid := '10000000-0000-4000-8000-000000000002';
+  ticket uuid;
+  brand uuid;
+  foreign_brand uuid;
+begin
+  if public.service360_access(a)->>'configure' <> 'true' or public.service360_access(b)->>'read' <> 'false' then
+    raise exception 'invalid access matrix for A admin';
+  end if;
+  perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000003','agent');
+  perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000004','viewer');
+  perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000005','agent');
+  perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000005','supervisor');
+  insert into public.service360_brands(organization_id,name) values(a,'Fixture brand A') returning id into brand;
+  insert into public.service360_tickets(organization_id,brand_id,subject,description)
+    values(a,brand,'Fixture restricted A','Fixture body A') returning id into ticket;
+  insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Fixture internal note A');
+  update public.service360_tickets set status='closed',priority='urgent' where organization_id=a and id=ticket and revision=1;
+  if not exists(select 1 from public.service360_tickets where organization_id=a and id=ticket and revision=2) then
+    raise exception 'ticket revision did not advance';
+  end if;
+  update public.service360_tickets set status='pending' where organization_id=a and id=ticket and revision=1;
+  if found then raise exception 'stale update modified ticket'; end if;
+  update public.service360_tickets set status='open' where organization_id=a and id=ticket and revision=2;
+  if (select count(*) from public.service360_audit where organization_id=a and ticket_id=ticket) <> 4 then
+    raise exception 'missing transactional audit events';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+  insert into public.service360_brands(organization_id,name) values(b,'Fixture brand B') returning id into foreign_brand;
+  if exists(select 1 from public.service360_tickets where id=ticket)
+    or exists(select 1 from public.service360_notes where ticket_id=ticket)
+    or exists(select 1 from public.service360_audit where ticket_id=ticket)
+    or exists(select 1 from public.service360_staff where organization_id=a)
+    or exists(select 1 from public.service360_brands where id=brand) then
+    raise exception 'B admin read records in A';
+  end if;
+  update public.service360_tickets set status='pending' where id=ticket;
+  if found then raise exception 'B admin updated an A ticket'; end if;
+  begin
+    insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Forbidden');
+    raise exception 'B admin wrote a note in A';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.service360_notes(organization_id,ticket_id,body) values(b,ticket,'Forbidden');
+    raise exception 'cross-tenant note foreign key is missing';
+  exception when foreign_key_violation then null;
+  end;
+
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+  begin
+    insert into public.service360_tickets(organization_id,brand_id,subject,description)
+      values(a,foreign_brand,'Forbidden','Forbidden');
+    raise exception 'cross-tenant brand foreign key is missing';
+  exception when foreign_key_violation then null;
+  end;
+
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+  if public.service360_access(a)->>'write' <> 'true' or public.service360_access(a)->>'configure' <> 'false'
+    or exists(select 1 from public.service360_audit where ticket_id=ticket) then
+    raise exception 'invalid agent access matrix';
+  end if;
+  begin
+    perform public.service360_set_staff(a,'20000000-0000-4000-8000-000000000003','supervisor');
+    raise exception 'agent promoted their own role';
+  exception when insufficient_privilege then null;
+  end;
+
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000004',true);
+  if not exists(select 1 from public.service360_tickets where id=ticket) then raise exception 'viewer cannot read'; end if;
+  update public.service360_tickets set status='pending' where id=ticket;
+  if found then raise exception 'viewer modified a ticket'; end if;
+  begin
+    insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Forbidden');
+    raise exception 'viewer created a note';
+  exception when insufficient_privilege then null;
+  end;
+
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000005',true);
+  if (select count(*) from public.service360_audit where ticket_id=ticket) <> 4 then
+    raise exception 'supervisor cannot read audit log';
+  end if;
+  begin
+    delete from public.service360_audit where ticket_id=ticket;
+    raise exception 'supervisor deleted audit history';
+  exception when insufficient_privilege then null;
+  end;
+
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000006',true);
+  if public.service360_access('10000000-0000-4000-8000-000000000003')->>'read' <> 'false' then
+    raise exception 'internal platform organization gained access';
+  end if;
+end
+$$;
+
+reset role;
+update public.organization_module_entitlements set valid_until=now()-interval '1 second'
+where organization_id='10000000-0000-4000-8000-000000000001';
+update public.organization_module_entitlements set seat_limit=1
+where organization_id='10000000-0000-4000-8000-000000000002';
+set local role authenticated;
+do $$
+begin
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+  if exists(select 1 from public.service360_tickets) then raise exception 'expired license read tickets'; end if;
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+  if public.service360_access('10000000-0000-4000-8000-000000000002')->>'read' <> 'false' then
+    raise exception 'seat required but not assigned';
+  end if;
+end
+$$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform 1 from public.service360_tickets;
+    raise exception 'anonymous role could query tickets';
+  exception when insufficient_privilege then null;
+  end;
+end
+$$;
+rollback;

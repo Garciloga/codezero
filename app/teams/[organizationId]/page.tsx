@@ -9,6 +9,8 @@ import TeamPeerVisibilityControl from '../../components/experience/team-peer-vis
 import PeerProgressSection from '../../components/experience/peer-progress-section';
 import PresenceReport from '../../components/presence-report';
 import Link from 'next/link';
+import {createServerSupabase} from '../../../lib/supabase-server';
+import {service360Route} from '../../../lib/service360/access';
 import {prismaV2TeamEnabled} from '../../../lib/prisma-engine-v2/team-server';
 import styles from '../../components/orbit-surface.module.css';
 import "../../design-system/tokens.css";
@@ -45,9 +47,18 @@ export default async function TeamHome({params,searchParams}:{
   </div>
  </div>}
   
+  {!internal&&<Suspense fallback={null}><Service360Entry organizationId={organizationId}/></Suspense>}
   {priorFree&&<div className={"wrap "+styles.hubHistory}>
    <Link className="btn secondary" href={`/organizations/free/${organizationId}/work`}>Consultar historial Clock In y Time Off del periodo gratuito</Link>
   </div>}
   {['owner','admin'].includes(d.own.role)&&<div className={"wrap "+styles.hubPeriod}><nav aria-label="Periodo de conexión" className={styles.periodNav}>{[7,30,90].map(days=><Link className="btn secondary" prefetch={false} key={days} href={"/teams/"+organizationId+"?presencia="+days} aria-current={days===presenceDays?"page":undefined}>{days} días</Link>)}</nav><PresenceReport actorId={d.user.id} organizationId={organizationId} days={presenceDays}/></div>}
   </LocalizedContent>;
+}
+
+
+async function Service360Entry({organizationId}:{organizationId:string}){
+ const {data}=await (await createServerSupabase()).rpc('service360_access',{p_org:organizationId});
+ if(data?.read!==true)return null;
+ return <div className={"wrap "+styles.hubHistory}><Link className="btn secondary" prefetch={false}
+  href={service360Route(organizationId)}>Garciloga Service 360°</Link></div>;
 }

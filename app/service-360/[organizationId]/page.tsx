@@ -1,0 +1,191 @@
+import Link from "next/link";
+import { COPY, LANGUAGES } from "../../../lib/service360/copy";
+import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
+import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
+import { addNote, createBrand, createTicket, setStaff, updateTicket } from "./actions";
+import styles from "./workspace.module.css";
+
+const PAGE_SIZE = 30;
+const RESULTS = ["saved", "invalid", "conflict", "failed"] as const;
+type Query = Record<string, string | string[] | undefined>;
+
+export default async function Service360Page({ params, searchParams }: {
+  params: Promise<{ organizationId: string }>;
+  searchParams: Promise<Query>;
+}) {
+  const [{ organizationId: org }, query] = await Promise.all([params, searchParams]);
+  const { supabase, locale, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
+  const language = isOption(LOCALES, query.lang) ? query.lang : locale;
+  const t = COPY[language];
+  const route = service360Route(org);
+  const q = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
+  const status = isOption(STATUS, query.status) ? query.status : "";
+  const priority = isOption(PRIORITY, query.priority) ? query.priority : "";
+  const ticketId = isService360Id(query.ticket) ? query.ticket : "";
+  const requestedPage = Number(query.page);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
+  const date = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+  function href(change: Record<string, string>) {
+    const entries = Object.entries({ lang: language, q, status, priority, ticket: ticketId, page: String(page), ...change });
+    return `${route}?${new URLSearchParams(entries.filter(([, value]) => value))}`;
+  }
+
+  let queue = supabase.from("service360_tickets").select("id,subject,status,priority,updated_at")
+    .eq("organization_id", org).order("updated_at", { ascending: false }).order("id")
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  if (status) queue = queue.eq("status", status);
+  if (priority) queue = queue.eq("priority", priority);
+  // PostgREST treats * as an alias for %. Remove it and escape SQL wildcard input.
+  const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
+  if (search) queue = queue.ilike("subject", `%${search}%`);
+
+  const [tickets, brands, selected, notes, audit, staff, members] = await Promise.all([
+    queue,
+    supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
+    ticketId ? supabase.from("service360_tickets").select("*").eq("organization_id", org).eq("id", ticketId).maybeSingle() : null,
+    ticketId ? supabase.from("service360_notes").select("id,body,created_at").eq("organization_id", org)
+      .eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
+    ticketId && canSupervise ? supabase.from("service360_audit").select("id,entity,action,created_at,changes")
+      .eq("organization_id", org).eq("ticket_id", ticketId).order("id", { ascending: false }).limit(50) : null,
+    canConfigure ? supabase.from("service360_staff").select("user_id,role").eq("organization_id", org) : null,
+    canConfigure ? supabase.from("organization_memberships").select("user_id,display_name")
+      .eq("organization_id", org).eq("active", true).order("display_name").limit(500) : null,
+  ]);
+  if ([tickets, brands, selected, notes, audit, staff, members].some((result) => result?.error)) {
+    throw new Error("SERVICE360_DATA_UNAVAILABLE");
+  }
+  const ticket = selected?.data;
+  const roster = new Map(staff?.data?.map(({ user_id, role }) => [user_id, role]));
+  const result = isOption(RESULTS, query.result) ? query.result : null;
+
+  return <main className={`wrap ${styles.workspace}`} lang={language}>
+    <header className={styles.heading}>
+      <h1>Garciloga Service 360°</h1>
+      <nav aria-label={t.language} className={styles.languages}>
+        {LOCALES.map((key) => <Link key={key} href={href({ lang: key })} hrefLang={key}
+          aria-current={language === key ? "true" : undefined}>{LANGUAGES[key]}</Link>)}
+      </nav>
+    </header>
+    {result && <p className={styles.feedback} role={result === "saved" ? "status" : "alert"}>{t[result]}</p>}
+    <div className={styles.layout}>
+      <section className={styles.panel} aria-labelledby="service360-inbox">
+        <h2 id="service360-inbox">{t.queue}</h2>
+        <form className={styles.form} action={route}>
+          <input name="lang" type="hidden" value={language} />
+          <label>{t.search}<input name="q" type="search" defaultValue={q} maxLength={120} /></label>
+          <div className={styles.fields}>
+            <label>{t.status}<select name="status" defaultValue={status}>
+              <option value="">{t.all}</option>
+              {STATUS.map((item) => <option key={item} value={item}>{t[item]}</option>)}
+            </select></label>
+            <label>{t.priority}<select name="priority" defaultValue={priority}>
+              <option value="">{t.all}</option>
+              {PRIORITY.map((item) => <option key={item} value={item}>{t[item]}</option>)}
+            </select></label>
+          </div>
+          <button type="submit">{t.filter}</button>
+        </form>
+        {tickets.data?.length ? <ul className={styles.tickets}>
+          {tickets.data.slice(0, PAGE_SIZE).map((item) => <li key={item.id}>
+            <Link href={href({ ticket: item.id })} aria-current={ticketId === item.id ? "true" : undefined}>
+              <strong>{item.subject}</strong>
+              <span>{isOption(STATUS, item.status) && t[item.status]} · {isOption(PRIORITY, item.priority) && t[item.priority]}</span>
+            </Link>
+          </li>)}
+        </ul> : <p>{t.empty}</p>}
+        <nav className={styles.fields}>
+          {page > 1 && <Link href={href({ page: String(page - 1), ticket: "" })}>{t.previous}</Link>}
+          {(tickets.data?.length ?? 0) > PAGE_SIZE && <Link href={href({ page: String(page + 1), ticket: "" })}>{t.next}</Link>}
+        </nav>
+      </section>
+
+      <div className={styles.column}>
+        {ticketId && !ticket && <p role="alert">{t.unavailable}</p>}
+        {ticket && <section className={styles.panel} aria-label={t.details}>
+          <h2>{ticket.subject}</h2>
+          <p>{brands.data?.find((item) => item.id === ticket.brand_id)?.name ?? t.noBrand}</p>
+          <p className={styles.content}>{ticket.description}</p>
+          {canWrite && <form className={styles.form} action={updateTicket.bind(null, org, language, ticket.id, ticket.revision)}>
+            <div className={styles.fields}>
+              <label>{t.status}<select name="status" defaultValue={ticket.status}>
+                {STATUS.map((item) => <option key={item} value={item}>{t[item]}</option>)}
+              </select></label>
+              <label>{t.priority}<select name="priority" defaultValue={ticket.priority}>
+                {PRIORITY.map((item) => <option key={item} value={item}>{t[item]}</option>)}
+              </select></label>
+            </div>
+            <button type="submit">{t.save}</button>
+          </form>}
+          <h3>{t.notes}</h3>
+          {canWrite && <form className={styles.form} action={addNote.bind(null, org, language, ticket.id)}>
+            <label>{t.note}<textarea name="note" required maxLength={4000} rows={3} /></label>
+            <button type="submit">{t.addNote}</button>
+          </form>}
+          {notes?.data?.length ? <ul className={styles.history}>
+            {notes.data.map((note) => <li key={note.id}>
+              <time dateTime={note.created_at}>{date.format(new Date(note.created_at))} UTC</time>
+              <p className={styles.content}>{note.body}</p>
+            </li>)}
+          </ul> : <p>{t.noNotes}</p>}
+          {audit && <details>
+            <summary>{t.audit}</summary>
+            {audit.data?.length ? <ul className={styles.history}>
+              {audit.data.map((event) => {
+                const changedStatus = event.changes?.status?.after;
+                const changedPriority = event.changes?.priority?.after;
+                return <li key={event.id}>
+                  <time dateTime={event.created_at}>{date.format(new Date(event.created_at))} UTC</time>
+                  <p>{event.entity === "service360_notes" ? t.noteAdded : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>
+                  {isOption(STATUS, changedStatus) && <span>{t.status} · {t[changedStatus]} </span>}
+                  {isOption(PRIORITY, changedPriority) && <span>{t.priority} · {t[changedPriority]}</span>}
+                </li>;
+              })}
+            </ul> : <p>{t.noAudit}</p>}
+          </details>}
+        </section>}
+        {canWrite && <section className={styles.panel}>
+          <h2>{t.create}</h2>
+          <form className={styles.form} action={createTicket.bind(null, org, language)}>
+            <label>{t.subject}<input name="subject" required maxLength={200} /></label>
+            <label>{t.description}<textarea name="description" required maxLength={8000} rows={4} /></label>
+            <div className={styles.fields}>
+              <label>{t.brand}<select name="brand">
+                <option value="">{t.noBrand}</option>
+                {brands.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select></label>
+              <label>{t.priority}<select name="priority" defaultValue="normal">
+                {PRIORITY.map((item) => <option key={item} value={item}>{t[item]}</option>)}
+              </select></label>
+            </div>
+            <button type="submit">{t.create}</button>
+          </form>
+        </section>}
+        {canConfigure && <details className={styles.panel}>
+          <summary>{t.settings}</summary>
+          <h3>{t.brand}</h3>
+          <form className={styles.form} action={createBrand.bind(null, org, language)}>
+            <label>{t.name}<input name="name" required maxLength={120} /></label>
+            <button type="submit">{t.addBrand}</button>
+          </form>
+          <h3>{t.staff}</h3>
+          <form className={styles.form} action={setStaff.bind(null, org, language)}>
+            <label>{t.member}<select name="user" required defaultValue="">
+              <option value="" disabled>{t.member}</option>
+              {members?.data?.map((member) => {
+                const role = roster.get(member.user_id);
+                return <option key={member.user_id} value={member.user_id}>
+                  {member.display_name}{isOption(STAFF_ROLE, role) ? ` · ${t[role]}` : ""}
+                </option>;
+              })}
+            </select></label>
+            <label>{t.role}<select name="role" defaultValue="agent">
+              {STAFF_ROLE.map((item) => <option key={item} value={item}>{t[item]}</option>)}
+              <option value="remove">{t.remove}</option>
+            </select></label>
+            <button type="submit">{t.apply}</button>
+          </form>
+        </details>}
+      </div>
+    </div>
+  </main>;
+}
