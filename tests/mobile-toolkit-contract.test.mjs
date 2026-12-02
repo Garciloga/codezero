@@ -131,3 +131,17 @@ test("Mobile notice inbox is explicit refresh, same-origin and without backgroun
   assert.match(toolkit,/<MobileNotices\/>/);
   assert.doesNotMatch(inbox,/setInterval\(|localStorage|PushManager/);
 });
+
+
+test("Classic HR dock keeps compact landscape geometry and yields to the keyboard",()=>{
+  const css=file("app/mobile-layout-stability-20261120.css");
+  const marker=css.indexOf("HR mobile option 2: compact landscape dock");
+  assert.ok(marker>=0);
+  const finalRules=css.slice(marker);
+  assert.match(finalRules,/@media screen and \(max-width:767px\) and \(max-height:500px\)/);
+  assert.match(finalRules,/\[data-mobile-experience="classic"\][^\n]*\.gx-hr-classic-tabs/);
+  assert.match(finalRules,/min-height:44px!important/);
+  assert.match(finalRules,/\[data-mobile-keyboard="true"\][^\n]*\.gx-hr-classic-tabs\s*\{\s*display:none!important/);
+  assert.match(finalRules,/\.gx-support-dock-slot\s*\{\s*min-width:0/);
+  assert.match(finalRules,/:focus-visible/);
+});
