@@ -86,7 +86,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
       <LineIcon kind={item.icon}/><span>{item.label}</span>
     </Link>)}
     <button type="button" className="gx-mobile-more" onClick={()=>{softTap();openShellMenu();}}
-      aria-label={({es:"Más: todos los módulos",en:"More: all modules",pt:"Mais: todos os módulos",fr:"Plus : tous les modules"}[locale]??"Más")}>
+      aria-label={mobileCenterEnabled?({es:"Más: todos los módulos",en:"More: all modules",pt:"Mais: todos os módulos",fr:"Plus : tous les modules"}[locale]??"Más"):({es:"Módulos: abrir todos los accesos",en:"Modules: open all shortcuts",pt:"Módulos: abrir todos os acessos",fr:"Modules : ouvrir tous les accès"}[locale]??modulesLabel)}>
       <LineIcon kind="modules"/><span>{mobileCenterEnabled?({es:"Más",en:"More",pt:"Mais",fr:"Plus"}[locale]??"Más"):modulesLabel}</span>
     </button>
     {/* The SupportLauncher owns this dedicated slot. No floating overlay on mobile. */}
