@@ -191,3 +191,78 @@
 @media(forced-colors:active) and (max-width:767px){
  html[data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]{outline:2px solid Highlight!important}
 }
+
+
+/* HR mobile option 2 · account and notice center.
+ * Layout only: keep form actions, permissions, data and Pocket unchanged. */
+@media screen and (max-width:767px){
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.profile-page.gds-app{
+    min-width:0;max-width:100%;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > .gds-app-heading-row{
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > .grid.grid2{
+    grid-template-columns:minmax(0,1fr);gap:12px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page :is(.card,.profile-photo-settings,#preferencias-moviles){
+    min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page :is(.card,.profile-photo-settings) :is(p,label){
+    line-height:1.45;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page :is(.btn,button[type="submit"]):not([role="switch"]){
+    min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > .gds-app-heading-row > .btn,
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page form[action="/api/profile/update"] > :is(input,button){
+    width:100%;min-width:0;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page form[action="/api/profile/update"] > input{
+    font-size:16px;min-height:44px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > nav[aria-label="Periodo de tiempo de uso"]{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page .vivo-table-scroll{
+    max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-toolbar{
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;min-width:0;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .gds-toolbar > .action-center-views{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .action-center-views > a{
+    display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:7px 4px;
+    font-size:clamp(11px,3.4vw,14px);line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-toolbar > form > button{
+    width:100%;min-height:44px;white-space:normal;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-groups{
+    gap:14px;min-width:0;max-width:100%;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card{
+    padding:12px;gap:10px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+    border-radius:14px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card header > .pill{
+    max-width:100%;white-space:normal;line-height:1.35;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card footer{
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:6px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card footer :is(a,button){
+    min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card footer form > button{
+    width:100%;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-app-actions{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-app-actions > a{
+    min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere;
+  }
+}
