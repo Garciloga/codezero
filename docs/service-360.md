@@ -12,7 +12,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 4. Distribución | Asignación, transferencia y devolución a la cola desde el ticket por supervisores autorizados | Turnos, reglas de habilidades, capacidad, señales de asistencia y enrutamiento automático |
 | 5. Customer 360° | Pendiente | Identidad y contratos de datos de Harkat autorizados por organización, sin lectura de CRM interno |
 | 6. Analítica | Recuentos operativos de backlog, urgentes pendientes, pendientes sin asignar y pendientes propios | Eventos de respuesta, atención, SLA, operación e instrumentos de satisfacción. Cada KPI requerirá fórmula, denominador, ventana y reglas de exclusión |
-| 7. SLA y automatizaciones | Pendiente | Calendarios, eventos de ticket, versiones de reglas, cola idempotente y presupuesto de ejecución |
+| 7. SLA y automatizaciones | Plazo de resolución por prioridad, auditoría de reglas y alertas en el centro de operaciones | Calendarios laborales, otras dimensiones, envío de alertas, escalamiento y constructor de automatizaciones |
 | 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
 | 9. Calidad | Pendiente | Conversaciones, formularios versionados y contratos autorizados con Prisma y Evaluaciones 360° |
 | 10. Workforce | Pendiente | Tiempo de operación, demanda y contratos con Time Tracking, Time Off y Presence Shield |
@@ -31,6 +31,12 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 - **Supervisión.** Abre un ticket para revisar su estado, prioridad, notas y el historial de cambios. Usa «Guardar asignación» para transferirlo a un agente elegible o devolverlo a la cola con «Sin asignar». Los eventos se registran en la misma transacción que el cambio y excluyen el texto de los tickets y notas.
 - **Agentes.** Abre la bandeja, usa «Crear ticket», selecciona la marca y el departamento cuando se conozcan, o selecciona un caso para actualizar estado y prioridad y agregar una nota. Para reabrirlo, cambia su estado a «Abierto». Las notas son visibles para el personal autorizado de esa organización.
 - **Nara.** La guía pública de esta fase describe únicamente el manejo de tickets. El flujo no envía conversaciones ni notas a Nara.
+
+## SLA de resolución
+
+La administración fija o retira un plazo por prioridad desde «Configuración». El ticket congela su vencimiento al abrirse, usando minutos naturales y la regla vigente en ese momento. Cambiar la prioridad del ticket conserva su vencimiento. Editar o retirar una regla afecta únicamente a altas futuras. Una reapertura recupera la obligación de resolver el mismo ticket con su vencimiento original. Los tickets sin regla de origen quedan sin vencimiento.
+
+El centro de operaciones cuenta como alertas los casos abiertos o pendientes vencidos o a 30 minutos del vencimiento. El plazo individual aparece en el detalle del ticket. No se envían alertas ni se escalan casos automáticamente en esta fase.
 
 ## Indicadores operativos
 

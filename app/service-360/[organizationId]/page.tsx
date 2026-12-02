@@ -2,7 +2,7 @@ import Link from "next/link";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, assignTicket, createStructure, createTicket, setStaff, updateTicket } from "./actions";
+import { addNote, assignTicket, createStructure, createTicket, removeResolutionSla, setResolutionSla, setStaff, updateTicket } from "./actions";
 import styles from "../workspace.module.css";
 
 const PAGE_SIZE = 30;
@@ -44,7 +44,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -59,8 +59,9 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).eq("active", true).order("display_name").limit(500) : null,
     ticketId && canSupervise ? supabase.rpc("service360_assignment_options", { p_org: org }) : null,
     supabase.rpc("service360_queue_summary", { p_org: org }),
+    canConfigure ? supabase.from("service360_sla_rules").select("priority,resolution_minutes").eq("organization_id", org) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -73,6 +74,7 @@ export default async function Service360Page({ params, searchParams }: {
     { label: t.unassigned, count: counts.unassigned },
     { label: t.urgentBacklog, count: counts.urgent },
     { label: t.myBacklog, count: counts.mine },
+    { label: t.slaAlerts, count: counts.sla_alerts },
   ] : [];
   const availableAssignees: { user_id: string; display_name: string }[] = assignees?.data ?? [];
   const staleAssignee = ticket?.assigned_to && !availableAssignees.some((member) => member.user_id === ticket.assigned_to);
@@ -144,6 +146,9 @@ export default async function Service360Page({ params, searchParams }: {
           <p>{[brands.data?.find((item) => item.id === ticket.brand_id)?.name, departmentLabels.get(ticket.department_id)]
             .filter(Boolean).join(" · ") || t.noBrand}</p>
           <p className={styles.content}>{ticket.description}</p>
+          {ticket.resolution_due_at && <p>{t.dueBy} <time dateTime={ticket.resolution_due_at}>
+            {date.format(new Date(ticket.resolution_due_at))} UTC
+          </time></p>}
           {canWrite && <form className={styles.form} action={updateTicket.bind(null, org, language, ticket.id, ticket.revision)}>
             <div className={styles.fields}>
               <label>{t.status}<select name="status" defaultValue={ticket.status}>
@@ -231,6 +236,25 @@ export default async function Service360Page({ params, searchParams }: {
                 <button type="submit">{label}</button>
               </form>
             </section>)}
+          <h3>{t.sla}</h3>
+          {Boolean(slaRules?.data?.length) && <ul>
+            {slaRules?.data?.map((rule) => isOption(PRIORITY, rule.priority)
+              ? <li key={rule.priority}>
+                <form className={styles.fields} action={removeResolutionSla.bind(null, org, language, rule.priority)}>
+                  <span>{t[rule.priority]} · {rule.resolution_minutes} min</span>
+                  <button type="submit" aria-label={`${t.removeSla} · ${t[rule.priority]}`}>{t.removeSla}</button>
+                </form>
+              </li> : null)}
+          </ul>}
+          <form className={styles.form} action={setResolutionSla.bind(null, org, language)}>
+            <div className={styles.fields}>
+              <label>{t.priority}<select name="priority" defaultValue="normal">
+                {PRIORITY.map((item) => <option key={item} value={item}>{t[item]}</option>)}
+              </select></label>
+              <label>{t.slaMinutes}<input name="minutes" type="number" required min={1} max={43200} step={1} /></label>
+            </div>
+            <button type="submit">{t.saveSla}</button>
+          </form>
           <h3>{t.staff}</h3>
           <form className={styles.form} action={setStaff.bind(null, org, language)}>
             <label>{t.member}<select name="user" required defaultValue="">

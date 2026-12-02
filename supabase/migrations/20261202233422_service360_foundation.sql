@@ -36,6 +36,13 @@ create table public.service360_departments (
 create unique index service360_department_name_idx
   on public.service360_departments (organization_id, business_unit_id, lower(btrim(name)));
 
+create table public.service360_sla_rules (
+  organization_id uuid not null references public.organizations(id),
+  priority text not null check (priority in ('low', 'normal', 'high', 'urgent')),
+  resolution_minutes integer not null check (resolution_minutes between 1 and 43200),
+  primary key (organization_id, priority)
+);
+
 create table public.service360_tickets (
   organization_id uuid not null references public.organizations(id),
   id uuid not null default gen_random_uuid(),
@@ -49,6 +56,8 @@ create table public.service360_tickets (
   created_by uuid not null default auth.uid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  resolution_due_at timestamptz,
+  resolved_at timestamptz,
   revision integer not null default 1 check (revision > 0),
   primary key (organization_id, id),
   foreign key (organization_id, brand_id) references public.service360_brands(organization_id, id),
@@ -58,6 +67,8 @@ create table public.service360_tickets (
 );
 create index service360_ticket_recent_idx on public.service360_tickets (organization_id, updated_at desc, id);
 create index service360_ticket_status_idx on public.service360_tickets (organization_id, status, updated_at desc, id);
+create index service360_ticket_sla_idx on public.service360_tickets (organization_id, resolution_due_at)
+  where status in ('open', 'pending') and resolution_due_at is not null;
 create index service360_ticket_department_idx on public.service360_tickets (organization_id, department_id, updated_at desc, id);
 
 create table public.service360_notes (
@@ -76,7 +87,7 @@ create table public.service360_audit (
   organization_id uuid not null references public.organizations(id),
   id bigint generated always as identity primary key,
   entity text not null,
-  entity_id uuid not null,
+  entity_id text not null,
   ticket_id uuid,
   action text not null check (action in ('INSERT', 'UPDATE', 'DELETE')),
   actor_id uuid,
@@ -166,7 +177,8 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
       'backlog', count(*) filter (where status in ('open','pending')),
       'unassigned', count(*) filter (where status in ('open','pending') and assigned_to is null),
       'urgent', count(*) filter (where status in ('open','pending') and priority = 'urgent'),
-      'mine', count(*) filter (where status in ('open','pending') and assigned_to = (select auth.uid()))
+      'mine', count(*) filter (where status in ('open','pending') and assigned_to = (select auth.uid())),
+      'sla_alerts', count(*) filter (where status in ('open','pending') and resolution_due_at <= now() + interval '30 minutes')
     ) end
   from public.service360_tickets
   where organization_id = p_org
@@ -178,20 +190,22 @@ alter table public.service360_staff enable row level security;
 alter table public.service360_brands enable row level security;
 alter table public.service360_business_units enable row level security;
 alter table public.service360_departments enable row level security;
+alter table public.service360_sla_rules enable row level security;
 alter table public.service360_tickets enable row level security;
 alter table public.service360_notes enable row level security;
 alter table public.service360_audit enable row level security;
 
 revoke all on public.service360_staff, public.service360_brands, public.service360_business_units,
-  public.service360_departments, public.service360_tickets,
+  public.service360_departments, public.service360_sla_rules, public.service360_tickets,
   public.service360_notes, public.service360_audit from public, anon, authenticated, service_role;
 grant select on public.service360_staff, public.service360_brands, public.service360_business_units,
-  public.service360_departments, public.service360_tickets,
+  public.service360_departments, public.service360_sla_rules, public.service360_tickets,
   public.service360_notes, public.service360_audit to authenticated;
 grant insert (organization_id, user_id, role), update (role), delete on public.service360_staff to authenticated;
 grant insert (organization_id, name), update (name) on public.service360_brands to authenticated;
 grant insert (organization_id, name), update (name) on public.service360_business_units to authenticated;
 grant insert (organization_id, business_unit_id, name), update (name) on public.service360_departments to authenticated;
+grant insert (organization_id, priority, resolution_minutes), update (resolution_minutes), delete on public.service360_sla_rules to authenticated;
 grant insert (organization_id, brand_id, department_id, subject, description, priority),
   update (status, priority, assigned_to) on public.service360_tickets to authenticated;
 grant insert (organization_id, ticket_id, body) on public.service360_notes to authenticated;
@@ -222,6 +236,22 @@ create policy service360_department_configure on public.service360_departments f
   using (codezero_private.service360_can(organization_id, 'configure'))
   with check (codezero_private.service360_can(organization_id, 'configure'));
 
+create policy service360_sla_read on public.service360_sla_rules for select to authenticated
+  using (codezero_private.service360_can(organization_id, 'read'));
+create policy service360_sla_configure on public.service360_sla_rules for all to authenticated
+  using (codezero_private.service360_can(organization_id, 'configure'))
+  with check (codezero_private.service360_can(organization_id, 'configure'));
+
+create function public.service360_set_resolution_sla(p_org uuid, p_priority text, p_minutes integer)
+returns void language sql security invoker set search_path = '' as $$
+  insert into public.service360_sla_rules (organization_id, priority, resolution_minutes)
+  values (p_org, p_priority, p_minutes)
+  on conflict (organization_id, priority) do update set resolution_minutes = excluded.resolution_minutes
+  where service360_sla_rules.resolution_minutes <> excluded.resolution_minutes
+$$;
+revoke all on function public.service360_set_resolution_sla(uuid,text,integer) from public, anon, authenticated;
+grant execute on function public.service360_set_resolution_sla(uuid,text,integer) to authenticated;
+
 create policy service360_ticket_read on public.service360_tickets for select to authenticated
   using (codezero_private.service360_can(organization_id, 'read'));
 create policy service360_ticket_add on public.service360_tickets for insert to authenticated
@@ -250,6 +280,20 @@ $$;
 revoke all on function public.service360_set_staff(uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.service360_set_staff(uuid,uuid,text) to authenticated;
 
+create function codezero_private.service360_ticket_set_due()
+returns trigger language plpgsql security invoker set search_path = '' as $$
+begin
+  select new.created_at + make_interval(mins => rule.resolution_minutes)
+    into new.resolution_due_at
+    from public.service360_sla_rules rule
+    where rule.organization_id = new.organization_id and rule.priority = new.priority;
+  return new;
+end
+$$;
+revoke all on function codezero_private.service360_ticket_set_due() from public, anon, authenticated;
+create trigger service360_ticket_set_due before insert on public.service360_tickets
+  for each row execute function codezero_private.service360_ticket_set_due();
+
 create function codezero_private.service360_ticket_revision()
 returns trigger language plpgsql security invoker set search_path = '' as $$
 begin
@@ -266,6 +310,11 @@ begin
   end if;
   new.revision := old.revision + 1;
   new.updated_at := clock_timestamp();
+  if new.status in ('open','pending') then
+    new.resolved_at := null;
+  elsif old.resolved_at is null then
+    new.resolved_at := new.updated_at;
+  end if;
   return new;
 end
 $$;
@@ -288,7 +337,8 @@ begin
     when 'service360_brands' then fields := array[]::text[];
     when 'service360_business_units' then fields := array[]::text[];
     when 'service360_departments' then fields := array['business_unit_id'];
-    when 'service360_tickets' then fields := array['status','priority','brand_id','department_id','assigned_to','revision'];
+    when 'service360_sla_rules' then fields := array['resolution_minutes'];
+    when 'service360_tickets' then fields := array['status','priority','brand_id','department_id','assigned_to','revision','resolution_due_at','resolved_at'];
     when 'service360_notes' then fields := array[]::text[];
     else raise exception 'SERVICE360_AUDIT_SOURCE';
   end case;
@@ -297,7 +347,7 @@ begin
     where previous_row->k is distinct from current_row->k;
   insert into public.service360_audit (organization_id, entity, entity_id, ticket_id, action, actor_id, changes)
     values ((subject_row->>'organization_id')::uuid, tg_table_name,
-      coalesce(subject_row->>'id', subject_row->>'user_id')::uuid,
+      coalesce(subject_row->>'id', subject_row->>'user_id', subject_row->>'priority'),
       (case when tg_table_name = 'service360_tickets' then subject_row->>'id' else subject_row->>'ticket_id' end)::uuid,
       tg_op, (select auth.uid()), safe_changes);
   return null;
@@ -311,6 +361,8 @@ create trigger service360_brands_audit after insert or update on public.service3
 create trigger service360_business_units_audit after insert or update on public.service360_business_units
   for each row execute function codezero_private.service360_record_audit();
 create trigger service360_departments_audit after insert or update on public.service360_departments
+  for each row execute function codezero_private.service360_record_audit();
+create trigger service360_sla_audit after insert or update or delete on public.service360_sla_rules
   for each row execute function codezero_private.service360_record_audit();
 create trigger service360_tickets_audit after insert or update on public.service360_tickets
   for each row execute function codezero_private.service360_record_audit();

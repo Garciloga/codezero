@@ -93,6 +93,24 @@ export async function createStructure(org: string, language: Service360Locale, f
   finish(org, language, error ? "failed" : "saved");
 }
 
+export async function setResolutionSla(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const priority = form.get("priority");
+  const rawMinutes = form.get("minutes");
+  const minutes = typeof rawMinutes === "string" && /^\d{1,5}$/.test(rawMinutes) ? Number(rawMinutes) : 0;
+  if (!isOption(PRIORITY, priority) || minutes < 1 || minutes > 43200) finish(org, language, "invalid");
+  const { error } = await supabase.rpc("service360_set_resolution_sla", { p_org: org, p_priority: priority, p_minutes: minutes });
+  finish(org, language, error ? "failed" : "saved");
+}
+
+export async function removeResolutionSla(org: string, language: Service360Locale, priority: string) {
+  const { supabase } = await requireService360(org, "configure");
+  if (!isOption(PRIORITY, priority)) finish(org, language, "invalid");
+  const { error } = await supabase.from("service360_sla_rules").delete()
+    .eq("organization_id", org).eq("priority", priority);
+  finish(org, language, error ? "failed" : "saved");
+}
+
 export async function setStaff(org: string, language: Service360Locale, form: FormData) {
   const { supabase } = await requireService360(org, "configure");
   const user = form.get("user");

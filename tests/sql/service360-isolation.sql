@@ -53,17 +53,23 @@ begin
   insert into public.service360_business_units(organization_id,name) values(a,'Unit A') returning id into unit_a;
   insert into public.service360_departments(organization_id,business_unit_id,name)
     values(a,unit_a,'Department A') returning id into department_a;
+  perform public.service360_set_resolution_sla(a,'normal',20);
   insert into public.service360_tickets(organization_id,brand_id,department_id,subject,description)
     values(a,brand,department_a,'Fixture restricted A','Fixture body A') returning id into ticket;
   insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Fixture internal note A');
+  perform public.service360_set_resolution_sla(a,'normal',60);
+  if not exists(select 1 from public.service360_tickets where organization_id=a and id=ticket
+    and resolution_due_at=created_at+interval '20 minutes') then
+    raise exception 'ticket did not freeze the SLA deadline at intake';
+  end if;
   update public.service360_tickets set status='closed',priority='urgent' where organization_id=a and id=ticket and revision=1;
-  if not exists(select 1 from public.service360_tickets where organization_id=a and id=ticket and revision=2) then
+  if not exists(select 1 from public.service360_tickets where organization_id=a and id=ticket and revision=2 and resolved_at is not null) then
     raise exception 'ticket revision did not advance';
   end if;
   update public.service360_tickets set status='pending' where organization_id=a and id=ticket and revision=1;
   if found then raise exception 'stale update modified ticket'; end if;
   update public.service360_tickets set status='open' where organization_id=a and id=ticket and revision=2;
-  if public.service360_queue_summary(a) is distinct from '{"backlog":1,"unassigned":1,"urgent":1,"mine":0}'::jsonb
+  if public.service360_queue_summary(a) is distinct from '{"backlog":1,"unassigned":1,"urgent":1,"mine":0,"sla_alerts":1}'::jsonb
     or public.service360_queue_summary(b) is not null then
     raise exception 'invalid operating counts or tenant summary isolation';
   end if;
@@ -79,7 +85,8 @@ begin
     or exists(select 1 from public.service360_staff where organization_id=a)
     or exists(select 1 from public.service360_brands where id=brand)
     or exists(select 1 from public.service360_business_units where id=unit_a)
-    or exists(select 1 from public.service360_departments where id=department_a) then
+    or exists(select 1 from public.service360_departments where id=department_a)
+    or exists(select 1 from public.service360_sla_rules where organization_id=a) then
     raise exception 'B admin read records in A';
   end if;
   begin
@@ -120,6 +127,11 @@ begin
     raise exception 'invalid agent access matrix';
   end if;
   begin
+    perform public.service360_set_resolution_sla(a,'normal',30);
+    raise exception 'agent changed the SLA rule';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     update public.service360_tickets set assigned_to=agent where organization_id=a and id=ticket;
     raise exception 'agent assigned a ticket';
   exception when insufficient_privilege then null;
@@ -159,7 +171,7 @@ begin
     raise exception 'missing assignment audit event';
   end if;
   perform set_config('request.jwt.claim.sub',agent::text,true);
-  if public.service360_queue_summary(a) is distinct from '{"backlog":1,"unassigned":0,"urgent":1,"mine":1}'::jsonb then
+  if public.service360_queue_summary(a) is distinct from '{"backlog":1,"unassigned":0,"urgent":1,"mine":1,"sla_alerts":1}'::jsonb then
     raise exception 'assignment did not update the queue summary';
   end if;
   perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000005',true);
@@ -172,6 +184,12 @@ begin
   perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000006',true);
   if public.service360_access('10000000-0000-4000-8000-000000000003')->>'read' <> 'false' then
     raise exception 'internal platform organization gained access';
+  end if;
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+  delete from public.service360_sla_rules where organization_id=a and priority='normal';
+  if not exists(select 1 from public.service360_tickets where id=ticket and resolution_due_at is not null)
+    or exists(select 1 from public.service360_sla_rules where organization_id=a) then
+    raise exception 'policy removal unexpectedly changed an existing obligation';
   end if;
 end
 $$;
