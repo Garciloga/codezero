@@ -3989,5 +3989,6 @@
   "¿Cómo asigno un agente responsable a un cliente en Service 360°?": "How do I assign a responsible agent to a customer in Service 360°?",
   "Si supervisas la atención, abre el expediente en «Clientes». Elige un agente en «Agente responsable» y pulsa «Guardar responsable».": "If you supervise support, open the record under “Customers”. Choose an agent under “Responsible agent” and select “Save responsible agent”.",
   "¿Cómo registro y completo un compromiso de cliente en Service 360°?": "How do I add and complete a customer commitment in Service 360°?",
-  "En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.": "In the record, enter the commitment and its due date. Select “Add commitment”. Open the commitment under “Pending” and select “Mark as completed”. You can reopen it under “Completed”."
+  "En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.": "In the record, enter the commitment and its due date. Select “Add commitment”. Open the commitment under “Pending” and select “Mark as completed”. You can reopen it under “Completed”.",
+  "Telefonía": "Telephony"
 }
