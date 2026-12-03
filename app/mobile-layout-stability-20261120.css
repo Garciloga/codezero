@@ -313,3 +313,26 @@
   display:none!important;
  }
 }
+
+/* Emerald HR native-style navigation, classic only. The shell still owns
+   workspace links, support, safe-area padding and the keyboard override. */
+@media screen and (max-width:767px) and (min-height:501px) and (forced-colors:none){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .garciloga-mobile-tabs.gx-hr-classic-tabs{
+  background:var(--vivo-surface)!important;border-top:1px solid var(--vivo-border)!important;
+  box-shadow:0 -10px 30px -18px #0b382d80!important;gap:3px!important;
+  padding-block-start:8px!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more){
+  border-radius:16px!important;min-height:58px!important;gap:3px!important;background:transparent!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]{
+  background:transparent!important;color:#087d59!important;font-weight:800!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]>svg{
+  background:#087d59!important;color:#fff!important;width:44px!important;height:31px!important;border-radius:16px!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"][data-appearance="dark"] body .gx-hr-classic-tabs>a[aria-current="page"]{
+  color:#a6efc2!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"][data-mobile-keyboard="true"] body .garciloga-mobile-tabs.gx-hr-classic-tabs{display:none!important}
+}
