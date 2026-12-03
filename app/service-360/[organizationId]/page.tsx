@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
 import { customerRoute } from "../../../lib/service360/customers";
+import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
@@ -105,7 +106,10 @@ export default async function Service360Page({ params, searchParams }: {
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <header className={styles.heading}>
       <h1 translate="no">Garciloga Service 360°</h1>
-      {canWrite && <Link href={customerHref}>{customerCopy.title}</Link>}
+      <div className={styles.fields}>
+        {canWrite && <Link href={customerHref}>{customerCopy.title}</Link>}
+        {canSupervise && <Link href={`${route}/routing?lang=${language}`}>{ROUTING_COPY[language].title}</Link>}
+      </div>
       <nav aria-label={t.language} className={styles.languages}>
         {LOCALES.map((key) => <Link key={key} href={href({ lang: key })} hrefLang={key}
           aria-current={language === key ? "true" : undefined}>{LANGUAGES[key]}</Link>)}

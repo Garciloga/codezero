@@ -3990,5 +3990,21 @@
   "Si supervisas la atención, abre el expediente en «Clientes». Elige un agente en «Agente responsable» y pulsa «Guardar responsable».": "If you supervise support, open the record under “Customers”. Choose an agent under “Responsible agent” and select “Save responsible agent”.",
   "¿Cómo registro y completo un compromiso de cliente en Service 360°?": "How do I add and complete a customer commitment in Service 360°?",
   "En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.": "In the record, enter the commitment and its due date. Select “Add commitment”. Open the commitment under “Pending” and select “Mark as completed”. You can reopen it under “Completed”.",
-  "Telefonía": "Telephony"
+  "Telefonía": "Telephony",
+  "Cómo distribuir tickets automáticamente en Service 360°": "How to route tickets automatically in Service 360°",
+  "Configura la capacidad de los agentes y distribuye los tickets de la cola.": "Set agent capacity and distribute the tickets in the backlog.",
+  "distribución automática": "automatic routing",
+  "capacidad de agentes": "agent capacity",
+  "¿Cómo activo la distribución automática en Service 360°?": "How do I enable automatic routing in Service 360°?",
+  "Si supervisas la atención, abre «Distribución automática» y pulsa «Activar distribución». Los tickets nuevos pueden asignarse a los agentes disponibles que tengan capacidad.": "If you supervise support, open “Automatic routing” and select “Enable routing”. New tickets can be assigned to available agents with capacity.",
+  "¿Cómo configuro la disponibilidad de un agente en Service 360°?": "How do I set an agent’s availability in Service 360°?",
+  "En «Disponibilidad de agentes», despliega su nombre. Indica la «Capacidad máxima», elige la ventana en «Disponibilidad» y pulsa «Guardar cambios». Selecciona «No disponible» para pausar el reparto a ese agente.": "Under “Agent availability”, expand their name. Set “Maximum capacity”, choose a window under “Availability”, and select “Save changes”. Choose “Unavailable” to pause routing to that agent.",
+  "¿Cómo distribuyo la cola de tickets en Service 360°?": "How do I route the ticket backlog in Service 360°?",
+  "Abre «Distribución automática» y pulsa «Distribuir cola». Se atienden primero los tickets de mayor prioridad. Los tickets siguen en la cola si se agota la capacidad disponible.": "Open “Automatic routing” and select “Route backlog”. Higher-priority tickets are handled first. Tickets stay in the backlog when available capacity runs out.",
+  "¿Cómo pauso la distribución automática de tickets en Service 360°?": "How do I pause automatic ticket routing in Service 360°?",
+  "En «Distribución automática», pulsa «Desactivar distribución». Los agentes conservan los tickets que ya tienen asignados.": "Under “Automatic routing”, select “Disable routing”. Agents keep the tickets already assigned to them.",
+  "Configura la capacidad y disponibilidad de los agentes.": "Set agent capacity and availability.",
+  "Activa la distribución desde la bandeja.": "Enable routing from the ticket inbox.",
+  "Distribuye la cola para asignar tickets pendientes.": "Route the backlog to assign waiting tickets.",
+  "Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.": "Open /service-360/demo and confirm that “Demo · fictional data” appears. Filter by brand or channel, open a ticket, and change its status to see the metrics update. Under “Simulate provider”, choose a channel to test messages and replies, or choose “Phone” and select “Simulate incoming call”. The inbox creates a fictional ticket. Open it to see the agent selected by department, channel, availability, and workload, or “Unassigned” when capacity is unavailable. The call status updates when you end it or mark it as missed. Select “Reset simulation” to return to the initial scenario."
 }

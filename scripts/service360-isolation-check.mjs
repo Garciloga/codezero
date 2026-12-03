@@ -76,6 +76,7 @@ try {
     read(migrations + "20261203061250_service360_web_channels.sql"),
     read(migrations + "20261203062831_service360_customer_directory.sql"),
     read(migrations + "20261203072258_service360_customer_follow_up.sql"),
+    read(migrations + "20261203080115_service360_ticket_routing.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -88,6 +89,8 @@ try {
   docker(psql, read("tests/sql/service360-web.sql"));
   docker(psql, read("tests/sql/service360-customers.sql"));
   docker(psql, read("tests/sql/service360-customer-follow-up.sql"));
+  docker(psql, read("tests/sql/service360-routing.sql"));
+  console.log("PASS Service 360° routing: opt-in, availability, active load, queue priority, tenant boundaries and audit.");
   console.log("PASS Service 360° customer follow-up: assignment permissions, commitment lifecycle, revision checks and isolated audit.");
   console.log("PASS Service 360° customers: tenant permissions, version checks, contact deduplication, ticket history and consented Harkat aggregates.");
   console.log("PASS Service 360° web: configuration, private transcripts, response state and revocation.");
@@ -329,6 +332,25 @@ try {
       },
     });
   }
+  docker(psql, `
+    set role authenticated;
+    select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+    select public.service360_set_staff('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003','agent');
+    select public.service360_set_routing_agent('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003',1,2);
+    select public.service360_set_routing('30000000-0000-4000-8000-000000000001',true);
+  `);
+  await Promise.all(Array.from({ length: 8 }, (_, index) => deliver("docker", [...psql, "-qAt", "-c", `
+    set role authenticated;
+    select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+    insert into public.service360_tickets (organization_id,subject,description)
+      values ('30000000-0000-4000-8000-000000000001','routing-parallel-${index}','Availability contention test');
+  `], { timeout: 20000 })));
+  const routingCount = docker([...psql,"-qAt"], `
+    select count(*) || '|' || count(assigned_to) from public.service360_tickets
+      where organization_id='30000000-0000-4000-8000-000000000001' and subject like 'routing-parallel-%';
+  `).trim();
+  if (routingCount !== "8|1") throw new Error("Concurrent automatic routing exceeded the agent's capacity.");
+  console.log("PASS Service 360° routing: eight simultaneous tickets competed for one slot.");
 } finally {
   if (started) docker(["rm", "--force", name]);
 }

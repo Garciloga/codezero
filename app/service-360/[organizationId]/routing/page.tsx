@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { requireService360, service360Route } from "../../../../lib/service360/access";
+import { COPY } from "../../../../lib/service360/copy";
+import { AVAILABILITY_HOURS } from "../../../../lib/service360/routing";
+import { ROUTING_COPY } from "../../../../lib/service360/routing-copy";
+import { isOption, LOCALES } from "../../../../lib/service360/values";
+import styles from "../../workspace.module.css";
+import { routeBacklog, setRouting, setRoutingAgent } from "./actions";
+
+type Agent = { id: string; name: string; maxActive: number | null; availableUntil: string | null; active: number };
+const RESULTS = ["saved", "invalid", "failed", "rateLimited", "distributed"] as const;
+
+export default async function RoutingPage({ params, searchParams }: {
+  params: Promise<{ organizationId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ organizationId: org }, query] = await Promise.all([params, searchParams]);
+  const { supabase, locale } = await requireService360(org, "supervise");
+  const language = isOption(LOCALES, query.lang) ? query.lang : locale;
+  const t = ROUTING_COPY[language];
+  const common = COPY[language];
+  const { data, error } = await supabase.rpc("service360_routing_snapshot", { p_org: org });
+  if (error || !data || !Array.isArray(data.agents)) throw new Error("SERVICE360_ROUTING_UNAVAILABLE");
+
+  const enabled = data.enabled === true;
+  const roster: Agent[] = data.agents;
+  const result = isOption(RESULTS, query.result) ? query.result : null;
+  const count = typeof query.count === "string" && /^(?:[0-9]|1[0-9]|2[0-5])$/.test(query.count) ? Number(query.count) : 0;
+  const date = new Intl.DateTimeFormat(language, {
+    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short",
+  });
+  const duration = new Intl.NumberFormat(language, { style: "unit", unit: "hour", unitDisplay: "long" });
+  const now = Date.now();
+
+  return <main className={`wrap ${styles.workspace}`} lang={language}>
+    <header className={styles.heading}>
+      <h1>{t.title}</h1>
+      <nav className={styles.fields}>
+        <Link href={`${service360Route(org)}?lang=${language}`}>{common.queue}</Link>
+        <Link href="/guias/garciloga-service-360-distribucion">{t.guide}</Link>
+      </nav>
+    </header>
+    {result && <p className={styles.feedback} role={result === "saved" || result === "distributed" ? "status" : "alert"}>
+      {result === "distributed" ? count > 0 ? <>{t.assigned} · {count}</> : t.noAssignments : common[result]}
+    </p>}
+    <div className={styles.layout}>
+      <section className={styles.panel}>
+        <h2>{enabled ? t.enabled : t.disabled}</h2>
+        <p>{t.description}</p>
+        <form className={styles.form} action={setRouting.bind(null, org, language, !enabled)}>
+          <button type="submit">{enabled ? t.disable : t.enable}</button>
+        </form>
+        {enabled && <form className={styles.form} action={routeBacklog.bind(null, org, language)}>
+          <button type="submit">{t.distribute}</button>
+        </form>}
+      </section>
+      <section className={styles.panel}>
+        <h2>{t.agents}</h2>
+        {roster.length ? <ul className={styles.history}>
+          {roster.map((agent) => {
+            const expires = agent.availableUntil ? Date.parse(agent.availableUntil) : 0;
+            return <li key={agent.id}>
+              <details>
+                <summary><strong>{agent.name}</strong> · {t.active} · {agent.active}{agent.maxActive === null ? "" : ` / ${agent.maxActive}`}</summary>
+                <p>{agent.maxActive === null ? t.unset : expires > now
+                  ? <>{t.available} <time dateTime={agent.availableUntil ?? undefined}>{date.format(expires)}</time>
+                    {agent.active >= agent.maxActive && <> · {t.full}</>}</> : t.unavailable}</p>
+                <form className={styles.form} action={setRoutingAgent.bind(null, org, language, agent.id)}>
+                  <label>{t.capacity}<input name="capacity" type="number" min={1} max={100} defaultValue={agent.maxActive ?? 5} required /></label>
+                  <label>{t.availability}<select name="availability" defaultValue="">
+                    <option value="">{t.keep}</option><option value="0">{t.unavailable}</option>
+                    {AVAILABILITY_HOURS.map((hours) => <option key={hours} value={hours}>{duration.format(hours)}</option>)}
+                  </select></label>
+                  <button type="submit">{common.save}</button>
+                </form>
+              </details>
+            </li>;
+          })}
+        </ul> : <p>{t.empty}</p>}
+      </section>
+    </div>
+  </main>;
+}
