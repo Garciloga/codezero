@@ -63,6 +63,10 @@ export async function checkWebBrowser({ exchange, enqueue, chat, form }) {
     assert.equal(sent.status(), 201, await sent.text());
     await mobile.getByRole("listitem").getByText("Pregunta inicial", { exact: true }).waitFor();
     await enqueue();
+    const refreshResponse = mobile.waitForResponse((response) => response.url().endsWith("/" + chat)
+      && response.request().postDataJSON()?.action === "read");
+    await mobile.getByRole("button", { name: "Consultar respuestas" }).click();
+    assert.equal((await refreshResponse).status(), 200);
     await mobile.getByText("Respuesta del agente", { exact: true }).waitFor();
     await mobile.getByLabel("Mensaje", { exact: true }).fill("Seguimiento del chat");
     await mobile.getByRole("button", { name: "Enviar mensaje" }).click();

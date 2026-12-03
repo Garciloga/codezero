@@ -1,5 +1,6 @@
 export const WEB_COPY = {
   es: {
+    refresh: "Consultar respuestas", refreshing: "Consultando…",
     channels: "Chat web y formularios", guide: "Guía de chat web y formularios", chat: "Chat web", form: "Formulario de contacto", create: "Publicar canal web",
     open: "Abrir enlace público", pause: "Desactivar enlace público", kind: "Tipo de canal", unavailable: "Este canal no está disponible.",
     subject: "Asunto", message: "Mensaje", send: "Enviar mensaje", sending: "Enviando…", reset: "Iniciar otra solicitud",
@@ -10,6 +11,7 @@ export const WEB_COPY = {
     limit: "Espera un minuto antes de volver a intentarlo.", storage: "Permite el almacenamiento del navegador para poder consultar las respuestas.",
   },
   en: {
+    refresh: "Check for replies", refreshing: "Checking…",
     channels: "Web chat and forms", guide: "Web chat and forms guide", chat: "Web chat", form: "Contact form", create: "Publish web channel",
     open: "Open public link", pause: "Disable public link", kind: "Channel type", unavailable: "This channel is unavailable.",
     subject: "Subject", message: "Message", send: "Send message", sending: "Sending…", reset: "Start another request",
@@ -20,6 +22,7 @@ export const WEB_COPY = {
     limit: "Wait a minute before trying again.", storage: "Allow browser storage to check for replies.",
   },
   pt: {
+    refresh: "Consultar respostas", refreshing: "Consultando…",
     channels: "Chat web e formulários", guide: "Guia de chat web e formulários", chat: "Chat web", form: "Formulário de contato", create: "Publicar canal web",
     open: "Abrir link público", pause: "Desativar link público", kind: "Tipo de canal", unavailable: "Este canal está indisponível.",
     subject: "Assunto", message: "Mensagem", send: "Enviar mensagem", sending: "Enviando…", reset: "Iniciar outra solicitação",
@@ -30,6 +33,7 @@ export const WEB_COPY = {
     limit: "Aguarde um minuto antes de tentar novamente.", storage: "Permita o armazenamento no navegador para consultar respostas.",
   },
   fr: {
+    refresh: "Consulter les réponses", refreshing: "Consultation…",
     channels: "Chat web et formulaires", guide: "Guide du chat web et des formulaires", chat: "Chat web", form: "Formulaire de contact", create: "Publier le canal web",
     open: "Ouvrir le lien public", pause: "Désactiver le lien public", kind: "Type de canal", unavailable: "Ce canal est indisponible.",
     subject: "Objet", message: "Message", send: "Envoyer le message", sending: "Envoi en cours…", reset: "Créer une autre demande",

@@ -24,11 +24,13 @@ export default function Conversation({ channelId, kind, language }: {
   const [body, setBody] = useState("");
   const [conversation, setConversation] = useState(false);
   const [messages, setMessages] = useState<(Message & { visitor: boolean })[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<"error" | "expired" | "limit" | "storage" | "unavailable" | "">("");
   const [resetConfirm, setResetConfirm] = useState(false);
   const submission = useRef<Submission | null>(null);
   const generation = useRef(0);
+  const readSequence = useRef(0);
   const exchange = useCallback(async (access: string, data: object): Promise<Exchange> => {
     const response = await fetch(`/api/service-360/web/${channelId}`, {
       method: "POST", headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" },
@@ -47,11 +49,12 @@ export default function Conversation({ channelId, kind, language }: {
     setReady(true);
   }, [storageKey]);
 
-  const read = useCallback(async (access: string) => {
+  const read = useCallback(async (access: string, manual = false) => {
     const current = generation.current;
+    const sequence = ++readSequence.current;
     try {
       const result = await exchange(access, { action: "read" });
-      if (current !== generation.current) return;
+      if (current !== generation.current || sequence !== readSequence.current) return;
       if (result.status === "conversation") {
         const incoming = (result.incoming ?? []).map((message) => ({ ...message, visitor: true }));
         const replies = (result.replies ?? []).map((message) => ({ ...message, visitor: false }));
@@ -60,19 +63,23 @@ export default function Conversation({ channelId, kind, language }: {
         setNotice((value) => value === "limit" || value === "unavailable" ? "" : value);
       } else if (result.status === "expired") setNotice("expired");
       else if (result.status === "unavailable") setNotice("unavailable");
+      else if (manual && result.status === "rate_limited") setNotice("limit");
+      else if (manual && result.status !== "empty") setNotice("error");
     } catch {
-      // Poll again when the browser is online.
+      if (manual && current === generation.current && sequence === readSequence.current) setNotice("error");
     }
   }, [exchange]);
 
+  const readBlocked = notice === "expired" || notice === "unavailable";
+
   useEffect(() => {
-    if (!token || notice === "expired" || notice === "unavailable") return;
+    if (!token || readBlocked) return;
     void read(token);
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void read(token);
     }, 15_000);
     return () => window.clearInterval(timer);
-  }, [notice, read, token]);
+  }, [read, readBlocked, token]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -113,6 +120,17 @@ export default function Conversation({ channelId, kind, language }: {
     }
   }
 
+  async function refresh() {
+    if (!token || refreshing || busy || readBlocked) return;
+    setRefreshing(true);
+    setNotice("");
+    try {
+      await read(token, true);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
   function reset() {
     if (!resetConfirm && notice !== "expired") {
       setResetConfirm(true);
@@ -147,7 +165,10 @@ export default function Conversation({ channelId, kind, language }: {
       <button disabled={!ready || busy} type="submit">{busy ? copy.sending : copy.send}</button>
     </form>}
     {(conversation || notice === "expired") && <div className={styles.controls}>
-      <button disabled={busy} className={styles.secondary} type="button" onClick={reset}>{resetConfirm ? copy.confirmReset : copy.reset}</button>
+      {conversation && !readBlocked && <button disabled={busy || refreshing} className={styles.secondary} type="button" onClick={refresh}>
+        {refreshing ? copy.refreshing : copy.refresh}
+      </button>}
+      <button disabled={busy || refreshing} className={styles.secondary} type="button" onClick={reset}>{resetConfirm ? copy.confirmReset : copy.reset}</button>
       {resetConfirm && <button className={styles.secondary} type="button" onClick={() => setResetConfirm(false)}>{copy.cancel}</button>}
     </div>}
   </>;

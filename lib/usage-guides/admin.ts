@@ -59,6 +59,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo publico el chat web de Service 360°?',a:'En Configuración, ve a «Chat web y formularios». Escribe un nombre, elige la marca y selecciona «Chat web». Pulsa «Publicar canal web» y luego «Abrir enlace público» para compartir la página.'},
     {q:'¿Cómo publico un formulario de contacto de Service 360°?',a:'En «Chat web y formularios», selecciona el tipo «Formulario de contacto» y una marca. Pulsa «Publicar canal web». Cada visitante puede enviar una solicitud y consultar las respuestas en el mismo navegador.'},
     {q:'¿Cómo respondo a un mensaje del chat web de Service 360°?',a:'Filtra la bandeja por el canal web y abre el ticket. Escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta aparece en el navegador donde se inició la conversación.'},
+    {q:'¿Cómo consulto las respuestas de mi solicitud en el portal web de Service 360°?',a:'Abre el enlace del chat web o formulario en el navegador donde enviaste la solicitud. Pulsa «Consultar respuestas» para actualizar la conversación durante los siete días de acceso.'},
     {q:'¿Cómo desactivo un enlace público en Service 360°?',a:'En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.'}
   ],
   sections:[{heading:'Pasos',steps:['Elige la marca y el tipo de canal web.','Publica el canal y comparte su enlace.','Consulta y responde los mensajes en la bandeja.']}]},
