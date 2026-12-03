@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { customerField, harkatSupportCounts } from "../lib/service360/customers.ts";
+import { customerField, harkatSupportCounts, isCommitmentDate } from "../lib/service360/customers.ts";
 
 test("accepts only consistent non-negative Harkat counts and strips unrelated fields", () => {
   assert.deepEqual(harkatSupportCounts({ total: 4, open: 1, resolved: 3, subject: "internal" }),
@@ -22,4 +22,12 @@ test("customer field validation preserves blank optional values and rejects inva
   assert.equal(customerField(form, "company", 3), null);
   assert.equal(customerField(form, "email", 254), null);
   assert.equal(customerField(form, "missing", 10), null);
+});
+
+test("commitment date validation rejects invalid or noncanonical calendar dates", () => {
+  assert.equal(isCommitmentDate("2028-02-29"), true);
+  assert.equal(isCommitmentDate("2000-01-01"), true);
+  for (const value of ["2027-02-29", "2026-04-31", "2026-13-01", "1999-12-31", "2026-1-09", "2026-12-03T00:00Z", null]) {
+    assert.equal(isCommitmentDate(value), false);
+  }
 });

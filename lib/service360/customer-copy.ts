@@ -1,5 +1,9 @@
 export const CUSTOMER_COPY = {
   es: {
+    responsible: "Agente responsable", assignResponsible: "Guardar responsable",
+    commitments: "Compromisos", pending: "Pendientes", completed: "Completados", noCommitments: "No hay compromisos en esta vista.",
+    subject: "Compromiso", dueOn: "Fecha límite", createCommitment: "Registrar compromiso",
+    finishCommitment: "Marcar como completado", reopenCommitment: "Reabrir compromiso", overdue: "Vencido",
     title: "Clientes", dossier: "Expediente del cliente", directory: "Buscar clientes", create: "Registrar cliente",
     name: "Nombre", company: "Empresa", email: "Correo", phone: "Teléfono", preferred: "Canal preferido",
     none: "Sin preferencia", emailChannel: "Correo", phoneChannel: "Teléfono", whatsappChannel: "WhatsApp", webChannel: "Web",
@@ -11,6 +15,10 @@ export const CUSTOMER_COPY = {
     harkat: "Garciloga Service 360°", harkatPeriod: "Tickets creados en los últimos 30 días", total: "Total",
   },
   en: {
+    responsible: "Responsible agent", assignResponsible: "Save responsible agent",
+    commitments: "Commitments", pending: "Pending", completed: "Completed", noCommitments: "There are no commitments in this view.",
+    subject: "Commitment", dueOn: "Due date", createCommitment: "Add commitment",
+    finishCommitment: "Mark as completed", reopenCommitment: "Reopen commitment", overdue: "Overdue",
     title: "Customers", dossier: "Customer record", directory: "Find customers", create: "Add customer",
     name: "Name", company: "Company", email: "Email", phone: "Phone", preferred: "Preferred channel",
     none: "No preference", emailChannel: "Email", phoneChannel: "Phone", whatsappChannel: "WhatsApp", webChannel: "Web",
@@ -22,6 +30,10 @@ export const CUSTOMER_COPY = {
     harkat: "Garciloga Service 360°", harkatPeriod: "Tickets created in the last 30 days", total: "Total",
   },
   pt: {
+    responsible: "Agente responsável", assignResponsible: "Salvar responsável",
+    commitments: "Compromissos", pending: "Pendentes", completed: "Concluídos", noCommitments: "Não há compromissos nesta visualização.",
+    subject: "Compromisso", dueOn: "Prazo", createCommitment: "Registrar compromisso",
+    finishCommitment: "Marcar como concluído", reopenCommitment: "Reabrir compromisso", overdue: "Em atraso",
     title: "Clientes", dossier: "Cadastro do cliente", directory: "Buscar clientes", create: "Cadastrar cliente",
     name: "Nome", company: "Empresa", email: "E-mail", phone: "Telefone", preferred: "Canal preferido",
     none: "Sem preferência", emailChannel: "E-mail", phoneChannel: "Telefone", whatsappChannel: "WhatsApp", webChannel: "Web",
@@ -33,6 +45,10 @@ export const CUSTOMER_COPY = {
     harkat: "Garciloga Service 360°", harkatPeriod: "Chamados criados nos últimos 30 dias", total: "Total",
   },
   fr: {
+    responsible: "Agent responsable", assignResponsible: "Enregistrer le responsable",
+    commitments: "Engagements", pending: "En attente", completed: "Terminés", noCommitments: "Aucun engagement dans cette vue.",
+    subject: "Engagement", dueOn: "Échéance", createCommitment: "Enregistrer un engagement",
+    finishCommitment: "Marquer comme terminé", reopenCommitment: "Rouvrir l’engagement", overdue: "En retard",
     title: "Clients", dossier: "Fiche client", directory: "Rechercher des clients", create: "Ajouter un client",
     name: "Nom", company: "Entreprise", email: "Courriel", phone: "Téléphone", preferred: "Canal préféré",
     none: "Aucune préférence", emailChannel: "Courriel", phoneChannel: "Téléphone", whatsappChannel: "WhatsApp", webChannel: "Web",

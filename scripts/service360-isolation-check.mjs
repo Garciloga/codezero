@@ -75,6 +75,7 @@ try {
     read(migrations + "20261203013019_service360_resend.sql"),
     read(migrations + "20261203061250_service360_web_channels.sql"),
     read(migrations + "20261203062831_service360_customer_directory.sql"),
+    read(migrations + "20261203072258_service360_customer_follow_up.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -86,6 +87,8 @@ try {
   docker(psql, read("tests/sql/service360-resend.sql"));
   docker(psql, read("tests/sql/service360-web.sql"));
   docker(psql, read("tests/sql/service360-customers.sql"));
+  docker(psql, read("tests/sql/service360-customer-follow-up.sql"));
+  console.log("PASS Service 360° customer follow-up: assignment permissions, commitment lifecycle, revision checks and isolated audit.");
   console.log("PASS Service 360° customers: tenant permissions, version checks, contact deduplication, ticket history and consented Harkat aggregates.");
   console.log("PASS Service 360° web: configuration, private transcripts, response state and revocation.");
   console.log("PASS Service 360° Resend: isolated aliases, RFC threading, idempotence, ordered receipts and sender suppression.");

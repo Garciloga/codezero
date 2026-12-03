@@ -3985,5 +3985,9 @@
   "Si administras la organización, abre «Clientes» y busca «Compartir recuentos con Harkat». Pulsa «Compartir recuentos». Usa «Dejar de compartir» para retirar el acceso al resumen.": "Se você administra a organização, abra «Clientes» e procure «Compartilhar contagens com o Harkat». Clique em «Compartilhar contagens». Use «Parar de compartilhar» para revogar o acesso ao resumo.",
   "Abre Clientes y elige un expediente.": "Abra Clientes e selecione um cadastro.",
   "Vincula el cliente desde el ticket.": "Vincule o cliente pelo chamado.",
-  "Consulta el historial en el expediente.": "Consulte o histórico no cadastro."
+  "Consulta el historial en el expediente.": "Consulte o histórico no cadastro.",
+  "¿Cómo asigno un agente responsable a un cliente en Service 360°?": "Como atribuo um agente responsável a um cliente no Service 360°?",
+  "Si supervisas la atención, abre el expediente en «Clientes». Elige un agente en «Agente responsable» y pulsa «Guardar responsable».": "Se você supervisiona o atendimento, abra o cadastro em «Clientes». Escolha um agente em «Agente responsável» e clique em «Salvar responsável».",
+  "¿Cómo registro y completo un compromiso de cliente en Service 360°?": "Como registro e concluo um compromisso com um cliente no Service 360°?",
+  "En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.": "No cadastro, informe o compromisso e o prazo. Clique em «Registrar compromisso». Abra o compromisso em «Pendentes» e clique em «Marcar como concluído». Você pode reabri-lo em «Concluídos»."
 }

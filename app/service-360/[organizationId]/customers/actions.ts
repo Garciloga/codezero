@@ -2,15 +2,16 @@
 
 import { redirect } from "next/navigation";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
-import { CUSTOMER_CHANNELS, customerField, customerRoute, type CustomerSearch } from "../../../../lib/service360/customers";
+import { COMMITMENT_STATUS, CUSTOMER_CHANNELS, customerField, customerRoute, isCommitmentDate, type CommitmentStatus, type CustomerSearch } from "../../../../lib/service360/customers";
 import { isOption, isService360Id, LOCALES, type Service360Locale } from "../../../../lib/service360/values";
 
 const RESULTS = ["saved", "invalid", "duplicate", "conflict", "failed", "rateLimited"] as const;
 
-function finish(org: string, language: Service360Locale, result: typeof RESULTS[number], customer?: string | null, ticket?: string | null): never {
+function finish(org: string, language: Service360Locale, result: typeof RESULTS[number], customer?: string | null, ticket?: string | null, status?: CommitmentStatus): never {
   const query = new URLSearchParams({ lang: isOption(LOCALES, language) ? language : "es", result });
   if (customer) query.set("customer", customer);
   if (ticket) query.set("ticket", ticket);
+  if (status) query.set("commitments", status);
   redirect(`${customerRoute(org)}?${query}`);
 }
 
@@ -59,4 +60,36 @@ export async function setHarkatSharing(org: string, language: Service360Locale, 
   if (typeof enabled !== "boolean") finish(org, language, "invalid");
   const { error } = await supabase.rpc("service360_set_harkat_sharing", { p_org: org, p_enabled: enabled });
   finish(org, language, error ? "failed" : "saved");
+}
+
+
+export async function assignResponsible(org: string, language: Service360Locale, customer: string, revision: number,
+  ticket: string | null, form: FormData) {
+  const { supabase } = await requireService360(org, "supervise");
+  const agent = form.get("agent");
+  if (!isService360Id(customer) || !Number.isSafeInteger(revision) || revision < 1 ||
+      (ticket !== null && !isService360Id(ticket)) || (agent !== "" && !isService360Id(agent))) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_set_customer_responsible", {
+    p_org: org, p_customer: customer, p_agent: agent || null, p_revision: revision,
+  });
+  const result = error?.message === "SERVICE360_RATE_LIMIT" ? "rateLimited" : isOption(RESULTS, data) ? data : "failed";
+  finish(org, language, result, customer, ticket);
+}
+
+export async function saveCommitment(org: string, language: Service360Locale, customer: string, ticket: string | null,
+  task: string, revision: number | null, view: CommitmentStatus, form: FormData) {
+  const { supabase } = await requireService360(org, "write");
+  const title = customerField(form, "title", 240);
+  const due = form.get("due");
+  const status = form.get("status");
+  if (!isService360Id(customer) || !isService360Id(task) || (ticket !== null && !isService360Id(ticket)) ||
+      (revision !== null && (!Number.isSafeInteger(revision) || revision < 1)) ||
+      !title || !isCommitmentDate(due) || !isOption(COMMITMENT_STATUS, status) || !isOption(COMMITMENT_STATUS, view)) {
+    finish(org, language, "invalid", isService360Id(customer) ? customer : null, isService360Id(ticket) ? ticket : null);
+  }
+  const { data, error } = await supabase.rpc("service360_save_customer_commitment", {
+    p_org: org, p_customer: customer, p_commitment: task, p_revision: revision, p_title: title, p_due: due, p_status: status,
+  });
+  const result = error?.message === "SERVICE360_RATE_LIMIT" ? "rateLimited" : isOption(RESULTS, data) ? data : "failed";
+  finish(org, language, result, customer, ticket, revision === null && result === "saved" ? "pending" : view);
 }
