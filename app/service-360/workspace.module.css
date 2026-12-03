@@ -90,6 +90,12 @@
 }
 .metricGrid dd, .metricValue { margin: .2rem 0 0; font-size: 1.45rem; font-weight: 700; }
 .metricDates { margin: .25rem 0 0; }
+.historyBars { display: flex; gap: 1px; height: 6rem; border-bottom: 1px solid var(--service-line); }
+.historyBars > div { flex: 1; min-width: 0; display: flex; align-items: end; }
+.historyBars span { width: 100%; min-height: 2px; background: var(--service-accent); }
+.historyDates { display: flex; justify-content: space-between; gap: .5rem; }
+.metricsTable { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
+.metricsTable :is(th, td) { text-align: start; vertical-align: top; padding: .45rem .25rem; border-bottom: 1px solid var(--service-line); }
 .demoTickets { max-height: 36rem; overflow: auto; }
 .demoTickets button {
   display: grid;

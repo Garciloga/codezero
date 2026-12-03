@@ -3,17 +3,11 @@ import { notFound } from "next/navigation";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
 import { COPY } from "../../../../lib/service360/copy";
 import { METRICS_COPY } from "../../../../lib/service360/metrics-copy";
+import { metricsReportCsv, type MetricsReport } from "../../../../lib/service360/metrics-report";
 import { isOption, isService360Id, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
 
 const WINDOWS = ["7", "30", "90"] as const;
-type Measurement = { minutes: number | null; sample: number };
-type PeriodMetrics = {
-  periodStart: string;
-  periodEnd: string;
-  firstResponse: Measurement & { eligible: number };
-  resolution: Measurement;
-};
 
 export default async function IndicatorsPage({ params, searchParams }: {
   params: Promise<{ organizationId: string }>;
@@ -36,11 +30,13 @@ export default async function IndicatorsPage({ params, searchParams }: {
     supabase.from("service360_external_channels").select("id,name").eq("organization_id", org).order("name").order("id"),
   ]);
   if (comparison.error?.code === "22023") notFound();
-  if (comparison.error || brands.error || channels.error || !comparison.data?.current || !comparison.data?.previous) {
+  if (comparison.error || brands.error || channels.error || !comparison.data?.current || !comparison.data?.previous
+    || !Array.isArray(comparison.data.history) || !comparison.data.history.length) {
     throw new Error("SERVICE360_METRICS_UNAVAILABLE");
   }
 
-  const { current, previous }: { current: PeriodMetrics; previous: PeriodMetrics } = comparison.data;
+  const report: MetricsReport = comparison.data;
+  const { current, previous, history } = report;
   const t = METRICS_COPY[language];
   const common = COPY[language];
   const route = service360Route(org);
@@ -52,12 +48,14 @@ export default async function IndicatorsPage({ params, searchParams }: {
   const period = new Intl.DateTimeFormat(language, {
     timeZone: "UTC", dateStyle: "medium", timeStyle: "short",
   });
+  const day = new Intl.DateTimeFormat(language, { timeZone: "UTC", day: "numeric", month: "short" });
   const periods = [{ label: t.current, data: current }, { label: t.previous, data: previous }];
   const cards = [
     { key: "firstResponse", label: t.firstResponse, hint: t.responseHint },
     { key: "resolution", label: t.resolution, hint: t.resolutionHint },
   ] as const;
   const formatMinutes = (value: number | null) => value === null ? t.empty : minutes.format(value);
+  const download = `data:text/csv;charset=utf-8,${encodeURIComponent(metricsReportCsv(report, brand, channel))}`;
 
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <header className={styles.heading}>
@@ -114,6 +112,45 @@ export default async function IndicatorsPage({ params, searchParams }: {
           </article>;
         })}
       </div>
+    </section>
+    <section className={styles.panel} aria-labelledby="service360-metrics-history">
+      <header className={styles.heading}>
+        <h2 id="service360-metrics-history">{t.history}</h2>
+        <a href={download} download="service-360-metrics.csv">{t.exportCsv}</a>
+      </header>
+      <div className={styles.metricGrid}>
+        {cards.map(({ key, label }) => {
+          const max = Math.max(0, ...history.map((point) => point[key].minutes ?? 0));
+          const hasData = history.some((point) => point[key].sample > 0);
+          return <div className={styles.panel} key={key}>
+            <h3>{label}</h3>
+            {hasData ? <>
+              <p>{t.maximum} · {minutes.format(max)}</p>
+              <div className={styles.historyBars} aria-hidden="true">
+                {history.map((point) => <div key={point.periodStart}>
+                  {point[key].minutes !== null && <span style={{
+                    height: max > 0 ? `${point[key].minutes / max * 100}%` : 0,
+                  }} />}
+                </div>)}
+              </div>
+              <p className={styles.historyDates}>{day.format(new Date(current.periodStart))}
+                <span>{day.format(new Date(history[history.length - 1].periodStart))}</span></p>
+            </> : <p>{t.empty}</p>}
+          </div>;
+        })}
+      </div>
+      <details>
+        <summary>{t.historyTable}</summary>
+        <table className={styles.metricsTable}>
+          <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.firstResponse}</th><th scope="col">{t.resolution}</th></tr></thead>
+          <tbody>{history.map((point) => <tr key={point.periodStart}>
+            <th scope="row"><time dateTime={point.periodStart}>{period.format(new Date(point.periodStart))}</time></th>
+            <td>{formatMinutes(point.firstResponse.minutes)}<br />{t.sample} · {number.format(point.firstResponse.sample)}
+              <br />{t.contacts} · {number.format(point.firstResponse.eligible)}</td>
+            <td>{formatMinutes(point.resolution.minutes)}<br />{t.sample} · {number.format(point.resolution.sample)}</td>
+          </tr>)}</tbody>
+        </table>
+      </details>
     </section>
   </main>;
 }

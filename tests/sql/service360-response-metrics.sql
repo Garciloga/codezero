@@ -210,10 +210,23 @@ begin
     or report#>>'{current,resolution,sample}' is distinct from '2' then
     raise exception 'Incorrect filtered comparison: %',report;
   end if;
+  if jsonb_array_length(report->'history') is distinct from 7
+    or report#>>'{history,0,periodStart}' is distinct from report#>>'{current,periodStart}'
+    or report#>>'{history,6,periodEnd}' is distinct from report#>>'{current,periodEnd}'
+    or (select sum((day#>>'{firstResponse,eligible}')::integer) from jsonb_array_elements(report->'history') day)<>2
+    or (select sum((day#>>'{resolution,sample}')::integer) from jsonb_array_elements(report->'history') day)<>2
+    or not exists (select 1 from jsonb_array_elements(report->'history') day
+      where day->'resolution'='{"minutes":null,"sample":0}'::jsonb) then
+    raise exception 'History did not preserve the current rollup or show empty days: %',report;
+  end if;
   report:=public.service360_compare_response_metrics(org,7,p_channel=>second_channel);
   if report#>'{current,firstResponse}' is distinct from '{"minutes":0,"sample":1,"eligible":1}'::jsonb
     or report#>>'{current,resolution,sample}' is distinct from '0' then
     raise exception 'Channel filter included other channels or manual tickets: %',report;
+  end if;
+  if not exists (select 1 from jsonb_array_elements(report->'history') day
+    where day->'firstResponse'='{"minutes":0,"sample":1,"eligible":1}'::jsonb) then
+    raise exception 'History lost a measured zero response time';
   end if;
   report:=public.service360_compare_response_metrics(org,7,second_brand);
   if report#>>'{current,firstResponse,sample}' is distinct from '1'
