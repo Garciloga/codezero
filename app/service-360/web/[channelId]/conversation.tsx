@@ -49,6 +49,20 @@ export default function Conversation({ channelId, kind, language }: {
     setReady(true);
   }, [storageKey]);
 
+  const endConversation = useCallback((reason: "expired" | "unavailable") => {
+    generation.current++;
+    submission.current = null;
+    // The server already ended access. Storage failure must not leave the transcript visible.
+    try { localStorage.removeItem(storageKey); } catch {}
+    setToken("");
+    setMessages([]);
+    setConversation(false);
+    setSubject("");
+    setBody("");
+    setResetConfirm(false);
+    setNotice(reason);
+  }, [storageKey]);
+
   const read = useCallback(async (access: string, manual = false) => {
     const current = generation.current;
     const sequence = ++readSequence.current;
@@ -61,14 +75,13 @@ export default function Conversation({ channelId, kind, language }: {
         setMessages([...incoming, ...replies].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)));
         setConversation(true);
         setNotice((value) => value === "limit" || value === "unavailable" ? "" : value);
-      } else if (result.status === "expired") setNotice("expired");
-      else if (result.status === "unavailable") setNotice("unavailable");
+      } else if (result.status === "expired" || result.status === "unavailable") endConversation(result.status);
       else if (manual && result.status === "rate_limited") setNotice("limit");
       else if (manual && result.status !== "empty") setNotice("error");
     } catch {
       if (manual && current === generation.current && sequence === readSequence.current) setNotice("error");
     }
-  }, [exchange]);
+  }, [endConversation, exchange]);
 
   const readBlocked = notice === "expired" || notice === "unavailable";
 
@@ -95,6 +108,7 @@ export default function Conversation({ channelId, kind, language }: {
         return;
       }
     }
+    const current = generation.current;
     setBusy(true);
     setNotice("");
     const previous = submission.current;
@@ -104,17 +118,17 @@ export default function Conversation({ channelId, kind, language }: {
     submission.current = draft;
     try {
       const result = await exchange(access, { action: "send", ...draft });
+      if (current !== generation.current) return;
       if (result.status === "accepted" || result.status === "duplicate" || (result.status === "conflict" && kind === "form")) {
         setConversation(true);
         setBody("");
         submission.current = null;
         await read(access);
-      } else if (result.status === "expired") setNotice("expired");
+      } else if (result.status === "expired" || result.status === "unavailable") endConversation(result.status);
       else if (result.status === "rate_limited") setNotice("limit");
-      else if (result.status === "unavailable") setNotice("unavailable");
       else setNotice("error");
     } catch {
-      setNotice("error");
+      if (current === generation.current) setNotice("error");
     } finally {
       setBusy(false);
     }

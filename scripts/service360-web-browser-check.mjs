@@ -76,6 +76,15 @@ export async function checkWebBrowser({ exchange, enqueue, chat, form }) {
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
     assert.deepEqual(errors, []);
 
+    await mobile.route(`**/api/service-360/web/${chat}`, (route) =>
+      route.fulfill({ status: 410, json: { status: "expired" } }));
+    await mobile.getByRole("button", { name: "Consultar respuestas" }).click();
+    await mobile.getByText("El acceso a esta conversación ha vencido.", { exact: true }).waitFor();
+    assert.equal(await mobile.getByText("Respuesta del agente", { exact: true }).count(), 0);
+    assert.equal(await mobile.evaluate((id) => localStorage.getItem(`garciloga.service360.web.${id}`), chat), null);
+    await mobile.getByRole("button", { name: "Iniciar otra solicitud" }).click();
+    await mobile.getByLabel("Asunto", { exact: true }).waitFor();
+
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
     await desktop.goto(`${address}/service-360/web/${chat}?lang=en`);
     await desktop.getByRole("heading", { name: "Browser QA Chat" }).waitFor();
