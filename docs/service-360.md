@@ -11,7 +11,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación manual y automática por disponibilidad configurada, turnos o asistencia y capacidad. Distribución por prioridad, departamento, habilidades e idioma desde supervisión. El simulador conserva sus reglas ficticias | Unidades de negocio, historial del cliente y procesamiento programado de la cola |
 | 5. Customer 360° | Expediente de contacto, empresa y canal preferido, vínculo manual e historial de tickets. Agente responsable, compromisos e intercambio opcional de recuentos hacia Harkat | Identidad verificada, productos, documentos, satisfacción y escalamiento |
-| 6. Analítica | Recuentos operativos, comparativa e historial diario de FRT y TTR, filtros por marca y canal, tamaños de muestra y exportación CSV | Más KPI, dimensiones, calendarios de atención y mapas de calor |
+| 6. Analítica | Recuentos operativos, comparativa e historial diario de FRT, TTR y cumplimiento del SLA, filtros por marca y canal, muestras y CSV | Más KPI, dimensiones, calendarios de atención y mapas de calor |
 | 7. SLA y automatizaciones | Plazo de resolución por prioridad, auditoría de reglas y alertas en el centro de operaciones | Calendarios laborales, otras dimensiones, envío de alertas, escalamiento y constructor de automatizaciones |
 | 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
 | 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1 y registro de auditoría | Formularios configurables, aprobación separada y contratos autorizados con Prisma y Evaluaciones 360° |
@@ -171,6 +171,10 @@ La administración fija o retira un plazo por prioridad desde «Configuración»
 
 El centro de operaciones cuenta como alertas los casos abiertos o pendientes vencidos o a 30 minutos del vencimiento. El plazo individual aparece en el detalle del ticket. No se envían alertas ni se escalan casos automáticamente en esta fase.
 
+En **Indicadores**, cada ticket con plazo fijo pertenece al tramo en que vence. Una auditoría de resolución al llegar ese instante, incluido el vencimiento exacto, cuenta como **Cumplido** si el ticket estaba resuelto o cerrado. Una resolución tardía, un ticket aún pendiente o una reapertura anterior al vencimiento que no se resolvió a tiempo cuentan como **Incumplido**. Las reaperturas posteriores al vencimiento conservan el resultado del indicador. Los tickets sin SLA o cuyo vencimiento aún no llega quedan fuera del denominador.
+
+El porcentaje es `100 × cumplidos ÷ (cumplidos + incumplidos)`. Se muestra **Sin datos** cuando el denominador es cero. La comparativa usa las ventanas de 7, 30 o 90 días, conserva los filtros de marca y canal y expresa el cambio en puntos porcentuales. El historial y el CSV conservan cada porcentaje y sus recuentos.
+
 ## Calidad de atención
 
 Desde un ticket resuelto o cerrado, una persona con permiso de supervisión registra una revisión con el Formulario v1. Los criterios tienen escala de 0 a 4 y pesan 40 % para Claridad, 40 % para Resolución y 20 % para Protocolo. El sistema guarda una revisión inalterable por ticket y versión del formulario, con la revisión del ticket que se evaluó y el evento de auditoría correspondiente. La puntuación queda disponible en el detalle para supervisión.
@@ -211,7 +215,7 @@ Las definiciones siguientes también guían la instrumentación pendiente. Las f
 | CSAT | Porcentaje de respuestas válidas con 4 o 5 sobre 5. Denominador: respuestas válidas únicas de la encuesta CSAT recibidas en el período. |
 | NPS | Porcentaje de respuestas válidas 9–10 menos porcentaje 0–6. Denominador común: respuestas válidas únicas 0–10 recibidas en el período. |
 | CES | Suma de puntuaciones válidas de facilidad 1–7 dividida por respuestas válidas únicas. La escala va de 1, mucho esfuerzo, a 7, poco esfuerzo. |
-| Cumplimiento SLA | Obligaciones con vencimiento o resultado final en el período y resultado conocido. Porcentaje cumplido dentro del plazo según su calendario y política registrados. Denominador: obligaciones cumplidas o incumplidas evaluadas. |
+| Cumplimiento SLA | Porcentaje de tickets con vencimiento de resolución en el período que estaban resueltos o cerrados al vencer, según auditoría. El denominador incluye cumplidos más incumplidos y cada ticket cuenta una vez. |
 | Tasa de abandono | Porcentaje de entradas elegibles en una cola de atención síncrona que el cliente termina antes de la respuesta. Denominador: entradas en esa cola con resultado conocido, servidas o abandonadas. |
 | Tasa de reapertura | Porcentaje de tickets resueltos de la cohorte con al menos una reapertura dentro de siete días. Denominador: tickets resueltos con los siete días de observación completos. |
 | Conversaciones atendidas | Conversaciones distintas con al menos una respuesta humana saliente en el período. |
@@ -252,6 +256,7 @@ Ejecutar la certificación por revisión del PR y adjuntar el SHA comprobado.
 - [ ] En QA, habilitar «Considerar ausencias aprobadas» en una empresa de prueba. Verificar la capacidad y la asignación durante una vacación, al inicio y al fin de un permiso parcial y tras su cancelación. Revisar que la misma persona en otra empresa conserve su disponibilidad y que el panel omita los datos de la solicitud.
 - [ ] Con dos organizaciones de QA, comprobar los indicadores en períodos de 7, 30 y 90 días. Comparar los promedios, denominadores y variación con envíos confirmados y resoluciones, aplicar filtros por marca, canal y alta manual. Verificar el estado «Sin datos», la exclusión de respuestas posteriores al corte y el acceso de supervisión.
 - [ ] Crear un SLA de resolución, abrir un ticket, modificar el SLA y comprobar que el vencimiento del ticket conserva la regla de ingreso. Cerrar, reabrir y confirmar el recuento de alertas.
+- [ ] Verificar el porcentaje de cumplimiento con resoluciones antes, durante y después del vencimiento, tickets pendientes y reaperturas a ambos lados del corte. Contrastar el panel y el CSV en ambas ventanas.
 - [ ] Con Next.js en el puerto 3000 e instalado Playwright en `sandbox-runtime`, ejecutar `node scripts/service360-demo-browser-check.mjs`. `SERVICE360_CHROMIUM_PATH` permite usar un binario local. Verificar también las rutas autenticadas en web, tablet y Android con ambas apariencias.
 - [ ] Validar el aislamiento entre canales, portal y expedientes después de integrar cada punto de entrada. Mantener credenciales de sandbox y producción separadas.
 - [ ] Con cuentas de prueba de dos organizaciones, registrar el mismo correo en cada una, vincular un ticket, intentar modificar un expediente ajeno y comprobar que un lector no abre Clientes. Habilitar y revocar los recuentos en una sola organización y verificar el panel privado de Harkat.

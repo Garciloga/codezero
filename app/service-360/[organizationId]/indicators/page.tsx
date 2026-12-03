@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
 import { COPY } from "../../../../lib/service360/copy";
 import { METRICS_COPY } from "../../../../lib/service360/metrics-copy";
-import { metricsReportCsv, type MetricsReport } from "../../../../lib/service360/metrics-report";
+import { metricsReportCsv, type MetricsReport, type PeriodMetrics } from "../../../../lib/service360/metrics-report";
 import { isOption, isService360Id, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
 
@@ -45,6 +45,8 @@ export default async function IndicatorsPage({ params, searchParams }: {
   const change = new Intl.NumberFormat(language, {
     style: "unit", unit: "minute", maximumFractionDigits: 2, signDisplay: "exceptZero",
   });
+  const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
+  const points = new Intl.NumberFormat(language, { maximumFractionDigits: 2, signDisplay: "exceptZero" });
   const period = new Intl.DateTimeFormat(language, {
     timeZone: "UTC", dateStyle: "medium", timeStyle: "short",
   });
@@ -55,6 +57,12 @@ export default async function IndicatorsPage({ params, searchParams }: {
     { key: "resolution", label: t.resolution, hint: t.resolutionHint },
   ] as const;
   const formatMinutes = (value: number | null) => value === null ? t.empty : minutes.format(value);
+  const formatSla = (value: number | null) => value === null ? t.empty : percent.format(value / 100);
+  const slaDelta = current.sla.percent === null || previous.sla.percent === null ? null : current.sla.percent - previous.sla.percent;
+  const plots = [
+    ...cards.map(({ key, label }) => ({ label, read: (data: PeriodMetrics) => data[key].minutes, format: formatMinutes })),
+    { label: t.sla, read: (data: PeriodMetrics) => data.sla.percent, format: formatSla },
+  ];
   const download = `data:text/csv;charset=utf-8,${encodeURIComponent(metricsReportCsv(report, brand, channel))}`;
 
   return <main className={`wrap ${styles.workspace}`} lang={language}>
@@ -111,6 +119,17 @@ export default async function IndicatorsPage({ params, searchParams }: {
             <p>{t.delta} · {delta === null ? t.empty : change.format(delta)}</p>
           </article>;
         })}
+        <article className={styles.panel}>
+          <h2>{t.sla}</h2>
+          <p>{t.slaHint}</p>
+          {periods.map(({ label, data }) => <section key={label} aria-label={label}>
+            <h3>{label}</h3>
+            <p className={styles.metricValue}>{formatSla(data.sla.percent)}</p>
+            <p>{t.sample} · {number.format(data.sla.sample)}</p>
+            <p>{t.slaMet} · {number.format(data.sla.met)}<br />{t.slaBreached} · {number.format(data.sla.breached)}</p>
+          </section>)}
+          <p>{t.slaDelta} · {slaDelta === null ? t.empty : points.format(slaDelta)}</p>
+        </article>
       </div>
     </section>
     <section className={styles.panel} aria-labelledby="service360-metrics-history">
@@ -119,17 +138,18 @@ export default async function IndicatorsPage({ params, searchParams }: {
         <a href={download} download="service-360-metrics.csv">{t.exportCsv}</a>
       </header>
       <div className={styles.metricGrid}>
-        {cards.map(({ key, label }) => {
-          const max = Math.max(0, ...history.map((point) => point[key].minutes ?? 0));
-          const hasData = history.some((point) => point[key].sample > 0);
-          return <div className={styles.panel} key={key}>
+        {plots.map(({ label, read, format }) => {
+          const values = history.map(read);
+          const max = Math.max(0, ...values.map((value) => value ?? 0));
+          const hasData = values.some((value) => value !== null);
+          return <div className={styles.panel} key={label}>
             <h3>{label}</h3>
             {hasData ? <>
-              <p>{t.maximum} · {minutes.format(max)}</p>
+              <p>{t.maximum} · {format(max)}</p>
               <div className={styles.historyBars} aria-hidden="true">
-                {history.map((point) => <div key={point.periodStart}>
-                  {point[key].minutes !== null && <span style={{
-                    height: max > 0 ? `${point[key].minutes / max * 100}%` : 0,
+                {values.map((value, index) => <div key={history[index].periodStart}>
+                  {value !== null && <span style={{
+                    height: max > 0 ? `${value / max * 100}%` : 0,
                   }} />}
                 </div>)}
               </div>
@@ -142,12 +162,15 @@ export default async function IndicatorsPage({ params, searchParams }: {
       <details>
         <summary>{t.historyTable}</summary>
         <table className={styles.metricsTable}>
-          <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.firstResponse}</th><th scope="col">{t.resolution}</th></tr></thead>
+          <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.firstResponse}</th><th scope="col">{t.resolution}</th><th scope="col">{t.sla}</th></tr></thead>
           <tbody>{history.map((point) => <tr key={point.periodStart}>
             <th scope="row"><time dateTime={point.periodStart}>{period.format(new Date(point.periodStart))}</time></th>
             <td>{formatMinutes(point.firstResponse.minutes)}<br />{t.sample} · {number.format(point.firstResponse.sample)}
               <br />{t.contacts} · {number.format(point.firstResponse.eligible)}</td>
             <td>{formatMinutes(point.resolution.minutes)}<br />{t.sample} · {number.format(point.resolution.sample)}</td>
+            <td>{formatSla(point.sla.percent)}<br />{t.sample} · {number.format(point.sla.sample)}
+              <br />{t.slaMet} · {number.format(point.sla.met)}
+              <br />{t.slaBreached} · {number.format(point.sla.breached)}</td>
           </tr>)}</tbody>
         </table>
       </details>

@@ -5,6 +5,7 @@ export type PeriodMetrics = {
   periodEnd: string;
   firstResponse: { minutes: number | null; sample: number; eligible: number };
   resolution: { minutes: number | null; sample: number };
+  sla: { percent: number | null; sample: number; met: number; breached: number };
 };
 
 export type MetricsReport = {
@@ -17,6 +18,7 @@ export function metricsReportCsv(report: MetricsReport, brand: string, channel: 
   const rows: unknown[][] = [[
     "scope", "start_utc", "end_utc", "brand_id", "channel_id",
     "frt_minutes", "frt_sample", "frt_eligible", "ttr_minutes", "ttr_sample",
+    "sla_percent", "sla_sample", "sla_met", "sla_breached",
   ]];
   const periods = [
     { scope: "current", data: report.current },
@@ -29,6 +31,7 @@ export function metricsReportCsv(report: MetricsReport, brand: string, channel: 
       brand || "all", channel || "all",
       data.firstResponse.minutes, data.firstResponse.sample, data.firstResponse.eligible,
       data.resolution.minutes, data.resolution.sample,
+      data.sla.percent, data.sla.sample, data.sla.met, data.sla.breached,
     ]);
   }
   return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";

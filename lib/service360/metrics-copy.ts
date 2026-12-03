@@ -1,5 +1,7 @@
 export const METRICS_COPY = {
   es: {
+    sla: "Cumplimiento del SLA de resolución", slaHint: "Porcentaje de tickets con plazo que estaban resueltos o cerrados al vencimiento.",
+    slaMet: "Cumplidos", slaBreached: "Incumplidos", slaDelta: "Variación en puntos porcentuales",
     history: "Historial diario", exportCsv: "Exportar CSV", historyTable: "Ver tabla diaria", date: "Inicio del tramo (UTC)", maximum: "Máximo",
     current: "Período actual", previous: "Período anterior", delta: "Variación en minutos",
     title: "Indicadores", guide: "Guía de indicadores", periods: "Período", dayWindows: { "7": "7 días", "30": "30 días", "90": "90 días" },
@@ -9,6 +11,8 @@ export const METRICS_COPY = {
     resolutionHint: "Desde la apertura hasta la última resolución registrada en el período, por ticket.",
   },
   en: {
+    sla: "Resolution SLA compliance", slaHint: "Percentage of tickets with a deadline that were resolved or closed when it expired.",
+    slaMet: "Met", slaBreached: "Breached", slaDelta: "Change in percentage points",
     history: "Daily history", exportCsv: "Export CSV", historyTable: "View daily table", date: "Start of window (UTC)", maximum: "Maximum",
     current: "Current period", previous: "Previous period", delta: "Change in minutes",
     title: "Metrics", guide: "Metrics guide", periods: "Period", dayWindows: { "7": "7 days", "30": "30 days", "90": "90 days" },
@@ -18,6 +22,8 @@ export const METRICS_COPY = {
     resolutionHint: "From opening to the last resolution recorded in the period, per ticket.",
   },
   pt: {
+    sla: "Cumprimento do SLA de resolução", slaHint: "Percentual de chamados com prazo que estavam resolvidos ou fechados no vencimento.",
+    slaMet: "Cumpridos", slaBreached: "Descumpridos", slaDelta: "Variação em pontos percentuais",
     history: "Histórico diário", exportCsv: "Exportar CSV", historyTable: "Ver tabela diária", date: "Início da janela (UTC)", maximum: "Máximo",
     current: "Período atual", previous: "Período anterior", delta: "Variação em minutos",
     title: "Indicadores", guide: "Guia de indicadores", periods: "Período", dayWindows: { "7": "7 dias", "30": "30 dias", "90": "90 dias" },
@@ -27,6 +33,8 @@ export const METRICS_COPY = {
     resolutionHint: "Da abertura até a última resolução registrada no período, por chamado.",
   },
   fr: {
+    sla: "Respect du SLA de résolution", slaHint: "Pourcentage de tickets assortis d’une échéance qui étaient résolus ou clos à son expiration.",
+    slaMet: "Respectés", slaBreached: "Non respectés", slaDelta: "Écart en points de pourcentage",
     history: "Historique quotidien", exportCsv: "Exporter le CSV", historyTable: "Voir le tableau quotidien", date: "Début de la période (UTC)", maximum: "Maximum",
     current: "Période actuelle", previous: "Période précédente", delta: "Écart en minutes",
     title: "Indicateurs", guide: "Guide des indicateurs", periods: "Période", dayWindows: { "7": "7 jours", "30": "30 jours", "90": "90 jours" },
