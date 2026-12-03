@@ -1,12 +1,11 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { localeContext } from "../localization/server";
+import { isService360Id } from "./values";
+
+export { isService360Id } from "./values";
 
 export const service360Route = (organizationId: string) => `/service-360/${organizationId}`;
-
-export function isService360Id(value: unknown): value is string {
-  return typeof value === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
-}
 
 export async function requireService360(organizationId: string, permission: "read" | "write" | "supervise" | "configure") {
   if (!isService360Id(organizationId)) notFound();

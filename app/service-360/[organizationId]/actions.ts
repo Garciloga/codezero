@@ -126,3 +126,27 @@ export async function setStaff(org: string, language: Service360Locale, form: Fo
     : await supabase.rpc("service360_set_staff", { p_org: org, p_user: user, p_role: role });
   finish(org, language, error ? "failed" : "saved");
 }
+
+export async function configureExternalChannel(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const operation = form.get("operation");
+  const brand = form.get("brand");
+  const channel = form.get("channel");
+  const name = field(form, "name", 120);
+  const digest = field(form, "digest", 64).toLowerCase();
+  if (!isOption(["create", "rotate", "revoke"], operation) ||
+      (operation === "create" && (!isService360Id(brand) || !name)) ||
+      (operation !== "create" && !isService360Id(channel)) ||
+      (operation !== "revoke" && !/^[0-9a-f]{64}$/.test(digest))) {
+    finish(org, language, "invalid");
+  }
+
+  const { data, error } = await supabase.rpc("service360_configure_channel", {
+    p_org: org,
+    p_channel: operation === "create" ? null : channel,
+    p_brand: operation === "create" ? brand : null,
+    p_name: operation === "create" ? name : null,
+    p_digest: operation === "revoke" ? null : digest,
+  });
+  finish(org, language, !error && isService360Id(data) ? "saved" : "failed");
+}

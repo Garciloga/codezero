@@ -3919,5 +3919,20 @@
   "Retención contractual y por jurisdicción pendiente de activar": "Retenção contratual e por jurisdição pendente de ativação",
   "Hasta la baja del rol o de la membresía": "Até a remoção da função ou do vínculo",
   "Retención contractual pendiente de activar": "Retenção contratual pendente de ativação",
-  "Retención de auditoría por jurisdicción pendiente de activar": "Retenção de auditoria por jurisdição pendente de ativação"
+  "Retención de auditoría por jurisdicción pendiente de activar": "Retenção de auditoria por jurisdição pendente de ativação",
+  "Cómo configurar la API de canales externos de Service 360°": "Como configurar a API de canais externos do Service 360°",
+  "Crea una cuenta de entrada por marca y consulta sus mensajes en la bandeja de tickets.": "Crie uma conta de entrada por marca e consulte suas mensagens na caixa de chamados.",
+  "API de canales externos": "API de canais externos",
+  "cuenta de canal": "conta de canal",
+  "¿Cómo agrego una cuenta de la API de canales externos de Service 360°?": "Como adiciono uma conta da API de canais externos do Service 360°?",
+  "En Configuración, abre «API de canales externos». Escribe el nombre de la cuenta, selecciona la marca y pega la huella SHA-256 de la credencial de tu integración. Pulsa «Agregar cuenta de canal» y despliega la cuenta para copiar su ruta.": "Em Configurações, abra “API de canais externos”. Informe o nome da conta, selecione a marca e cole a impressão SHA-256 da credencial da integração. Selecione “Adicionar conta de canal” e expanda a conta para copiar seu caminho.",
+  "¿Cómo encuentro los mensajes de un canal en la bandeja de Service 360°?": "Como encontro as mensagens de um canal na caixa de chamados do Service 360°?",
+  "En «Bandeja de tickets», elige la cuenta en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para ver los mensajes del hilo en «Mensajes recibidos».": "Na “Caixa de chamados”, escolha a conta no filtro “Canal” e selecione “Filtrar”. Abra o chamado para ver a conversa em “Mensagens recebidas”.",
+  "¿Cómo cambio la credencial de un canal externo de Service 360°?": "Como troco a credencial de um canal externo do Service 360°?",
+  "Despliega la cuenta en «API de canales externos», pega la huella de una nueva credencial y pulsa «Cambiar credencial». Configura la nueva credencial en el sistema emisor.": "Expanda a conta em “API de canais externos”, cole a impressão da nova credencial e selecione “Trocar credencial”. Configure a nova credencial no sistema emissor.",
+  "¿Cómo detengo la recepción de un canal externo de Service 360°?": "Como interrompo o recebimento em um canal externo do Service 360°?",
+  "Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.": "Abra a conta em “API de canais externos” e selecione “Revogar credencial”. Os chamados e as mensagens continuam disponíveis na caixa de chamados.",
+  "Registra la cuenta con su marca y la huella de la credencial.": "Registre a conta com a marca e a impressão da credencial.",
+  "Copia la ruta que muestra la cuenta configurada.": "Copie o caminho exibido para a conta configurada.",
+  "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filtre a caixa de chamados pelo canal para revisar os chamados recebidos."
 }

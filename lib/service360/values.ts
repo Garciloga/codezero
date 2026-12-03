@@ -8,3 +8,7 @@ export const STAFF_ROLE = ["supervisor", "agent", "viewer"] as const;
 export function isOption<T extends string>(options: readonly T[], value: unknown): value is T {
   return options.some((option) => option === value);
 }
+
+export function isService360Id(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}

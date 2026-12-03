@@ -1,6 +1,9 @@
-import { spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { execFile, spawnSync } from "node:child_process";
+import { promisify } from "node:util";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+
+import { handleExternalIngress } from "../lib/service360/external-ingress.ts";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -58,10 +61,58 @@ try {
     bootstrap,
     read(migrations + "034_add_api_rate_limits.sql"),
     read(migrations + "20261202233422_service360_foundation.sql"),
+    read(migrations + "20261203001103_service360_external_channel.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
   console.log("PASS Service 360°: schema, ticket revisions, audit, tenant boundaries, roles, license, seats, SLA, write quotas and anonymous access.");
+  const psql = ["exec", "-i", name, "psql", "-h", "127.0.0.1", "-U", "postgres", "-X", "-v", "ON_ERROR_STOP=1"];
+  docker(psql, read("tests/sql/service360-external-ingress.sql"));
+
+  const deliver = promisify(execFile);
+  const concurrent = await Promise.all(Array.from({ length: 8 }, async () => {
+    const { stdout } = await deliver("docker", [...psql, "-qAt", "-c", `
+      set role service_role;
+      select public.service360_receive_external('32000000-0000-4000-8000-000000000001',
+        repeat('e',64),'concurrent-event','concurrent-thread','Subject','Body');
+    `], { timeout: 20000 });
+    return JSON.parse(stdout);
+  }));
+  if (concurrent.filter(({ status }) => status === "accepted").length !== 1 ||
+      concurrent.filter(({ status }) => status === "duplicate").length !== 7 ||
+      new Set(concurrent.map(({ ticketId }) => ticketId)).size !== 1) {
+    throw new Error("Concurrent ingress did not converge on a single ticket and event.");
+  }
+  console.log("PASS Service 360° external ingress: credential scope, rotation, revocation, licensing, quota and eight concurrent retries.");
+  const channelId = "32000000-0000-4000-8000-000000000001";
+  const token = "s360_" + "f".repeat(64);
+  const digest = createHash("sha256").update(token).digest("hex");
+  docker(psql, `update public.service360_external_channels set credential_digest = '${digest}' where id = '${channelId}';`);
+  function integrationRequest() {
+    return new Request("https://service360.example.test/events", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ eventId: "transport-event", threadId: "transport-thread", subject: "Request", body: "Incoming message" }),
+    });
+  }
+  async function postgresIngress(delivery) {
+    const encoded = Buffer.from(JSON.stringify(delivery)).toString("base64");
+    return JSON.parse(docker([...psql, "-qAt"], `
+      set role service_role;
+      with request as (select convert_from(decode('${encoded}','base64'),'UTF8')::jsonb as payload)
+      select public.service360_receive_external((payload->>'channelId')::uuid,payload->>'digest',payload->>'eventId',
+        payload->>'threadId',payload->>'subject',payload->>'body') from request;
+    `));
+  }
+  const first = await handleExternalIngress(integrationRequest(), channelId, postgresIngress);
+  const replay = await handleExternalIngress(integrationRequest(), channelId, postgresIngress);
+  const [accepted, duplicate] = await Promise.all([first.json(), replay.json()]);
+  if (first.status !== 201 || replay.status !== 200 || accepted.ticketId !== duplicate.ticketId) {
+    throw new Error("HTTP ingress and PostgreSQL did not preserve retry semantics.");
+  }
+  console.log("PASS Service 360° integration: HTTP bearer and payload validation through PostgreSQL persistence.");
+
+
 } finally {
   if (started) docker(["rm", "--force", name]);
 }

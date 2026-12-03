@@ -7,8 +7,8 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | Bloque | Entrega de esta fase | Dependencias y trabajo pendiente |
 | --- | --- | --- |
 | 1. Arquitectura | Organizaciones existentes, marcas, unidades de negocio, departamentos y roles de atención gestionados localmente | Equipos, sucursales, horarios, agentes externos y permisos personalizados |
-| 2. Omnicanal | Pendiente | Identidades verificadas, cuentas por marca, adaptadores por proveedor, cola de entregas y credenciales de sandbox |
-| 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, conversaciones, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
+| 2. Omnicanal | API de entrada externa por marca, canal y conversación. Credencial revocable, deduplicación, cuota e historial | Identidades verificadas, adaptadores por proveedor, respuestas salientes, estados de entrega y credenciales de sandbox |
+| 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, respuestas salientes, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación, transferencia y devolución a la cola desde el ticket por supervisores autorizados | Turnos, reglas de habilidades, capacidad, señales de asistencia y enrutamiento automático |
 | 5. Customer 360° | Pendiente | Identidad y contratos de datos de Harkat autorizados por organización, sin lectura de CRM interno |
 | 6. Analítica | Recuentos operativos de backlog, urgentes pendientes, pendientes sin asignar y pendientes propios | Eventos de respuesta, atención, SLA, operación e instrumentos de satisfacción. Cada KPI requerirá fórmula, denominador, ventana y reglas de exclusión |
@@ -31,6 +31,37 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 - **Supervisión.** Abre un ticket para revisar su estado, prioridad, notas y el historial de cambios. Usa «Guardar asignación» para transferirlo a un agente elegible o devolverlo a la cola con «Sin asignar». Los eventos se registran en la misma transacción que el cambio y excluyen el texto de los tickets y notas.
 - **Agentes.** Abre la bandeja, usa «Crear ticket», selecciona la marca y el departamento cuando se conozcan, o selecciona un caso para actualizar estado y prioridad y agregar una nota. Para reabrirlo, cambia su estado a «Abierto». Las notas son visibles para el personal autorizado de esa organización.
 - **Nara.** La guía pública de esta fase describe únicamente el manejo de tickets. El flujo no envía conversaciones ni notas a Nara.
+
+## API de canales externos
+
+Cada cuenta está vinculada a una marca. Un administrador la registra en **Configuración → API de canales externos**. El backend valida la licencia vigente y obtiene la organización, marca e hilo de la cuenta autenticada. Los eventos pueden crear tickets o añadir mensajes a un ticket existente. El nuevo mensaje actualiza la posición del ticket en la bandeja y conserva su estado. Los primeros 50 mensajes más recientes se muestran en el detalle. Esta API recibe eventos y carece de envío de respuestas en esta fase.
+
+1. Genera una credencial aleatoria de 256 bits en el entorno de la integración y conserva el valor en su gestor de secretos. Para obtener la huella en una terminal con OpenSSL:
+
+   ```sh
+   service360_token="s360_$(openssl rand -hex 32)"
+   printf '%s' "$service360_token" | openssl dgst -sha256
+   ```
+
+2. En Service 360°, registra el nombre, la marca y los 64 caracteres hexadecimales de la huella. Despliega la cuenta y copia la ruta. El valor de la credencial permanece en el emisor. La huella permanece fuera de las lecturas de usuarios.
+3. Envía un `POST /api/service-360/channels/<id>/events` por HTTPS, con `Authorization: Bearer <credencial>` y `Content-Type: application/json`. Ejemplo de cuerpo:
+
+   ```json
+   {"eventId":"event-001","threadId":"conversation-042","subject":"Solicitud de entrega","body":"Quisiera confirmar la fecha de entrega."}
+   ```
+
+   Los identificadores aceptan hasta 128 caracteres alfanuméricos, guion, guion bajo, punto y dos puntos. El cuerpo HTTP tiene un máximo de 64 KiB. El asunto admite 200 unidades UTF-16 y el mensaje 8.000. Usa una cuenta y un despliegue de QA para datos de prueba.
+
+| HTTP | Significado y tratamiento |
+| --- | --- |
+| 201 | Evento aceptado y persistido. Devuelve el ID del ticket. |
+| 200 | La misma cuenta ya recibió ese evento con el mismo contenido. Devuelve el mismo ticket. |
+| 409 | El identificador de evento ya existe con un hilo o contenido diferente. Corregir el identificador o la carga antes de repetir. |
+| 429 | Se alcanzó el límite de 120 eventos nuevos por minuto por cuenta. Esperar el valor de `Retry-After` y repetir con el mismo identificador. |
+| 503 | Error transitorio. Repetir con espera progresiva y el mismo identificador. |
+| 400, 401, 413, 415 | Revisar el esquema, la autorización, el tamaño o el tipo de contenido antes de repetir. |
+
+Cambiar la credencial invalida la anterior. Revocar la cuenta detiene el ingreso y conserva sus tickets y mensajes. La recepción y el registro de auditoría se confirman en la misma transacción.
 
 ## SLA de resolución
 

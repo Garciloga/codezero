@@ -3919,5 +3919,20 @@
   "Retención contractual y por jurisdicción pendiente de activar": "Contractual and jurisdictional retention pending activation",
   "Hasta la baja del rol o de la membresía": "Until the role or membership is removed",
   "Retención contractual pendiente de activar": "Contractual retention pending activation",
-  "Retención de auditoría por jurisdicción pendiente de activar": "Jurisdictional audit retention pending activation"
+  "Retención de auditoría por jurisdicción pendiente de activar": "Jurisdictional audit retention pending activation",
+  "Cómo configurar la API de canales externos de Service 360°": "How to configure the Service 360° external channel API",
+  "Crea una cuenta de entrada por marca y consulta sus mensajes en la bandeja de tickets.": "Create an inbound account per brand and view its messages in the ticket inbox.",
+  "API de canales externos": "External channel API",
+  "cuenta de canal": "channel account",
+  "¿Cómo agrego una cuenta de la API de canales externos de Service 360°?": "How do I add a Service 360° external channel API account?",
+  "En Configuración, abre «API de canales externos». Escribe el nombre de la cuenta, selecciona la marca y pega la huella SHA-256 de la credencial de tu integración. Pulsa «Agregar cuenta de canal» y despliega la cuenta para copiar su ruta.": "In Settings, open “External channel API”. Enter the account name, select the brand, and paste the SHA-256 fingerprint of your integration credential. Select “Add channel account”, then expand the account to copy its path.",
+  "¿Cómo encuentro los mensajes de un canal en la bandeja de Service 360°?": "How do I find channel messages in the Service 360° inbox?",
+  "En «Bandeja de tickets», elige la cuenta en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para ver los mensajes del hilo en «Mensajes recibidos».": "In “Ticket inbox”, select the account in the “Channel” filter and select “Filter”. Open the ticket to view the thread in “Received messages”.",
+  "¿Cómo cambio la credencial de un canal externo de Service 360°?": "How do I rotate the credential for a Service 360° external channel?",
+  "Despliega la cuenta en «API de canales externos», pega la huella de una nueva credencial y pulsa «Cambiar credencial». Configura la nueva credencial en el sistema emisor.": "Expand the account in “External channel API”, paste the fingerprint of a new credential, and select “Rotate credential”. Configure the new credential in the sending system.",
+  "¿Cómo detengo la recepción de un canal externo de Service 360°?": "How do I stop receiving messages from a Service 360° external channel?",
+  "Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.": "Open the account in “External channel API” and select “Revoke credential”. Its tickets and messages remain available in the inbox.",
+  "Registra la cuenta con su marca y la huella de la credencial.": "Register the account with its brand and credential fingerprint.",
+  "Copia la ruta que muestra la cuenta configurada.": "Copy the path shown for the configured account.",
+  "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filter the inbox by channel to review incoming tickets."
 }
