@@ -2,11 +2,12 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
 import { customerRoute } from "../../../lib/service360/customers";
+import { QUALITY_COPY } from "../../../lib/service360/quality-copy";
 import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, assignTicket, createStructure, createTicket, queueExternalReply, removeResolutionSla, setResolutionSla, setStaff, updateTicket } from "./actions";
+import { addNote, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removeResolutionSla, setResolutionSla, setStaff, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
 
@@ -25,6 +26,7 @@ export default async function Service360Page({ params, searchParams }: {
   const { supabase, locale, userId, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
+  const quality = QUALITY_COPY[language];
   const customerCopy = CUSTOMER_COPY[language];
   const customerHref = `${customerRoute(org)}?lang=${language}`;
   const route = service360Route(org);
@@ -57,7 +59,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -80,8 +82,11 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
     ticketId && canWrite ? supabase.from("service360_customer_tickets").select("customer_id")
       .eq("organization_id", org).eq("ticket_id", ticketId).maybeSingle() : null,
+    ticketId && canSupervise ? supabase.from("service360_quality_reviews")
+      .select("clarity,resolution,protocol,score")
+      .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -100,6 +105,7 @@ export default async function Service360Page({ params, searchParams }: {
   ] : [];
   const availableAssignees: { user_id: string; display_name: string }[] = assignees?.data ?? [];
   const staleAssignee = ticket?.assigned_to && !availableAssignees.some((member) => member.user_id === ticket.assigned_to);
+  const review = qualityReview?.data;
   const roster = new Map(staff?.data?.map(({ user_id, role }) => [user_id, role]));
   const result = isOption(RESULTS, query.result) ? query.result : null;
 
@@ -218,6 +224,23 @@ export default async function Service360Page({ params, searchParams }: {
             </div>
             <button type="submit">{t.save}</button>
           </form>}
+          {canSupervise && (review || ticket.status === "resolved" || ticket.status === "closed") && <section>
+            <h3>{quality.title}</h3>
+            <p>{quality.rubric}</p>
+            {review ? <>
+              <p>{quality.saved} · {review.score}/100</p>
+              <dl>{(["clarity", "resolution", "protocol"] as const).map((key) =>
+                <div key={key}><dt>{quality[key]}</dt><dd>{review[key]}/4</dd></div>)}</dl>
+            </> : <form className={styles.form} action={recordQualityReview.bind(null, org, language, ticket.id, ticket.revision)}>
+              <p>{quality.scale}</p>
+              <div className={styles.fields}>{(["clarity", "resolution", "protocol"] as const).map((key) =>
+                <label key={key}>{quality[key]}<select required name={key} defaultValue="">
+                  <option disabled value="">—</option>
+                  {[0, 1, 2, 3, 4].map((score) => <option key={score} value={score}>{score}</option>)}
+                </select></label>)}</div>
+              <button type="submit">{quality.save}</button>
+            </form>}
+          </section>}
           {canSupervise && <form className={styles.form} action={assignTicket.bind(null, org, language, ticket.id, ticket.revision)}>
             <label>{t.assignee}<select name="assignee" defaultValue={ticket.assigned_to ?? ""}>
               <option value="">{t.unassigned}</option>
@@ -245,7 +268,9 @@ export default async function Service360Page({ params, searchParams }: {
                 const changedPriority = event.changes?.priority?.after;
                 return <li key={event.id}>
                   <time dateTime={event.created_at}>{date.format(new Date(event.created_at))}</time>
-                  <p>{event.entity === "service360_notes" ? t.noteAdded : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>
+                  <p>{event.entity === "service360_quality_reviews" ? quality.saved
+                    : event.entity === "service360_notes" ? t.noteAdded
+                    : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>
                   {isOption(STATUS, changedStatus) && <span>{t.status} · {t[changedStatus]} </span>}
                   {isOption(PRIORITY, changedPriority) && <span>{t.priority} · {t[changedPriority]} </span>}
                   {event.changes?.assigned_to && event.action === "UPDATE" && <span>

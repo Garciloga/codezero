@@ -941,6 +941,10 @@
       "guide": "laboratorio-cognitivo-nara-v100"
     },
     {
+      "question": "¿Cómo registro una revisión de calidad de atención en Service 360°?",
+      "guide": "garciloga-service-360-calidad"
+    },
+    {
       "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
       "guide": "garciloga-service-360-tickets"
     }

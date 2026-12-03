@@ -19,6 +19,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-calidad',audience:'administrador',title:'Cómo revisar la calidad de atención en Service 360°',
+  summary:'Registra y consulta una revisión de calidad por ticket resuelto o cerrado.',
+  keywords:['Service 360','calidad de atención','revisión de calidad','formulario v1'],
+  faqs:[
+    {q:'¿Cómo registro una revisión de calidad de atención en Service 360°?',a:'Con acceso de supervisión, abre un ticket resuelto o cerrado. En «Calidad de atención», selecciona un valor del 0 al 4 en Claridad, Resolución y Protocolo. Pulsa «Registrar revisión».'},
+    {q:'¿Dónde veo la puntuación de una revisión de calidad?',a:'Abre el ticket y ve a «Calidad de atención». «Revisión registrada» muestra el total sobre 100 y el detalle de cada criterio sobre 4.'},
+    {q:'¿Cómo se calcula el resultado del Formulario v1?',a:'Claridad y Resolución pueden aportar hasta 40 puntos cada una. Protocolo aporta hasta 20 puntos. El formulario suma los tres resultados.'},
+    {q:'¿Cómo cambio una revisión de calidad ya registrada?',a:'El ticket conserva una sola revisión para el Formulario v1. Al abrirlo de nuevo se muestra el resultado registrado.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre un ticket resuelto o cerrado.','Evalúa Claridad, Resolución y Protocolo.','Pulsa «Registrar revisión» y consulta la puntuación.']}]},
  {slug:'garciloga-service-360-canales-externos',audience:'administrador',title:'Cómo configurar la API de canales externos de Service 360°',
   summary:'Crea una cuenta de entrada por marca y consulta sus mensajes en la bandeja de tickets.',
   keywords:['Service 360','API de canales externos','cuenta de canal','huella SHA-256','mensajes recibidos'],

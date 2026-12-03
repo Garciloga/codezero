@@ -174,3 +174,15 @@ export async function queueExternalReply(org: string, language: Service360Locale
   });
   finish(org, language, error ? writeError(error) : data === "queued" ? "queued" : data === "conflict" ? "conflict" : "failed", ticket);
 }
+
+export async function recordQualityReview(org: string, language: Service360Locale, ticket: string, revision: number, form: FormData) {
+  const { supabase } = await requireService360(org, "supervise");
+  const scores = ["clarity", "resolution", "protocol"].map((criterion) => field(form, criterion, 1));
+  if (!isService360Id(ticket) || !Number.isSafeInteger(revision) || revision < 1 ||
+      scores.some((score) => !/^[0-4]$/.test(score))) finish(org, language, "invalid");
+  const [clarity, resolution, protocol] = scores.map(Number);
+  const { data, error } = await supabase.rpc("service360_record_quality_review", {
+    p_org: org, p_ticket: ticket, p_revision: revision, p_clarity: clarity, p_resolution: resolution, p_protocol: protocol,
+  });
+  finish(org, language, error ? "failed" : data === true ? "saved" : "conflict", ticket);
+}

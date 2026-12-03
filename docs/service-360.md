@@ -14,7 +14,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 6. Analítica | Recuentos operativos de backlog, urgentes pendientes, pendientes sin asignar y pendientes propios | Eventos de respuesta, atención, SLA, operación e instrumentos de satisfacción. Cada KPI requerirá fórmula, denominador, ventana y reglas de exclusión |
 | 7. SLA y automatizaciones | Plazo de resolución por prioridad, auditoría de reglas y alertas en el centro de operaciones | Calendarios laborales, otras dimensiones, envío de alertas, escalamiento y constructor de automatizaciones |
 | 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
-| 9. Calidad | Pendiente | Conversaciones, formularios versionados y contratos autorizados con Prisma y Evaluaciones 360° |
+| 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1 y registro de auditoría | Formularios configurables, aprobación separada y contratos autorizados con Prisma y Evaluaciones 360° |
 | 10. Workforce | Pendiente | Tiempo de operación, demanda y contratos con Time Tracking, Time Off y Presence Shield |
 | 11. Formación | Pendiente | Calidad revisada, competencias y rutas existentes de Prisma. Conservar procedencia de la evidencia |
 | 12. Portal | Creación de una solicitud y consulta de respuestas durante siete días desde el navegador de origen | Identidad de cliente, membresía limitada al expediente, archivos privados, conocimiento publicado y marca |
@@ -158,6 +158,10 @@ Los tickets nuevos, manuales o recibidos por un canal, se pueden asignar al entr
 La administración fija o retira un plazo por prioridad desde «Configuración». El ticket congela su vencimiento al abrirse, usando minutos naturales y la regla vigente en ese momento. Cambiar la prioridad del ticket conserva su vencimiento. Editar o retirar una regla afecta únicamente a altas futuras. Una reapertura recupera la obligación de resolver el mismo ticket con su vencimiento original. Los tickets sin regla de origen quedan sin vencimiento.
 
 El centro de operaciones cuenta como alertas los casos abiertos o pendientes vencidos o a 30 minutos del vencimiento. El plazo individual aparece en el detalle del ticket. No se envían alertas ni se escalan casos automáticamente en esta fase.
+
+## Calidad de atención
+
+Desde un ticket resuelto o cerrado, una persona con permiso de supervisión registra una revisión con el Formulario v1. Los criterios tienen escala de 0 a 4 y pesan 40 % para Claridad, 40 % para Resolución y 20 % para Protocolo. El sistema guarda una revisión inalterable por ticket y versión del formulario, con la revisión del ticket que se evaluó y el evento de auditoría correspondiente. La puntuación queda disponible en el detalle para supervisión.
 
 ## Indicadores operativos
 
