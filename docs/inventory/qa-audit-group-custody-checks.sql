@@ -14,7 +14,7 @@ begin
  insert into public.organization_module_seats(organization_id,entitlement_key,user_id,assigned_by) values(o,'inventory_assets',u,u),(o,'inventory_assets',v,u),(o,'inventory_assets',e,u);
  perform set_config('request.jwt.claim.sub',u::text,true);execute 'set local role authenticated';
  perform public.inventory_submit(o,gen_random_uuid(),'attach',jsonb_build_object('parent_id',lap,'child_id',ch,'reason','QA'));
- 
+
  snapshot:=public.inventory_group_snapshot(o,a,lap);
  if jsonb_array_length(snapshot)<>2 or not exists(select 1 from jsonb_array_elements(snapshot) as reviewed(item) where item->>'id'=ch::text and item->>'parent_id'=lap::text and item->>'version'='1') then raise exception 'snapshot incorrect %',snapshot;end if;n:=n+1;
  cmd:=jsonb_build_object('asset_id',lap,'location_id',a,'custodian_id',e,'expected_version',1,'reason','QA group');

@@ -403,7 +403,7 @@ export const adminGuides:UsageGuide[]=[
   summary:'Registra órdenes con varios productos, envíalas a revisión, obtén la autorización de otra persona y recibe la mercancía por partes.',
   keywords:['orden de compra','compras','autorizar orden','recibir mercancía','recepciones','recepción parcial','proveedor','cantidad mínima','tamaño de empaque','tiempo de entrega'],
   faqs:[
-   {q:'¿Cómo creo una orden de compra con varios productos?',a:'En Inventory 360° abre «Compras» y pulsa «Nueva orden». Elige proveedor y moneda, usa «Agregar producto» para cada partida y pulsa «Guardar borrador». Garciloga no envía la orden al proveedor ni hace pagos.'},
+   {q:'¿Cómo hago una orden de compra con varios productos?',a:'En Inventory 360° abre «Compras» y pulsa «Nueva orden». Elige proveedor y moneda, usa «Agregar producto» para cada partida y pulsa «Guardar borrador». Garciloga no envía la orden al proveedor ni hace pagos.'},
    {q:'¿Cómo envío una orden a autorización?',a:'Abre la orden en «Compras» y pulsa «Enviar a revisión». Mientras sea borrador puedes cambiar o quitar partidas con «Guardar partida» y «Quitar».'},
    {q:'¿Quién puede autorizar una orden de compra?',a:'Otra persona con permiso de aprobación y acceso a costos, usando «Autorizar orden». Quien creó la orden no puede autorizarla. Los responsables dependen de la configuración de tu empresa.'},
    {q:'¿Cómo recibo mercancía de una orden por partes?',a:'Abre la orden autorizada en «Recepciones» o «Compras» de la ubicación activa. En «Recibir mercancía», elige la partida, escribe la cantidad, el lote si aplica y la referencia de entrega, y pulsa «Registrar recepción». Cada recepción actualiza las existencias y queda en «Historial de recepciones».'},
