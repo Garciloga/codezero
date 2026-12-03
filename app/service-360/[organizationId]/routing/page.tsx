@@ -6,7 +6,7 @@ import { ROUTING_COPY } from "../../../../lib/service360/routing-copy";
 import { isOption, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
 import { AgentEligibility, RoutingRules, type Eligibility } from "./eligibility";
-import { routeBacklog, setAvailabilitySource, setRouting, setRoutingAgent } from "./actions";
+import { routeBacklog, setAvailabilitySource, setRouting, setRoutingAgent, setTimeOffAvailability } from "./actions";
 
 type Agent = { id: string; name: string; maxActive: number | null; availableUntil: string | null; available: boolean; active: number };
 const RESULTS = ["saved", "invalid", "failed", "rateLimited", "distributed"] as const;
@@ -33,6 +33,8 @@ export default async function RoutingPage({ params, searchParams }: {
   const availabilitySource: unknown = data.availabilitySource;
   const source = isOption(AVAILABILITY_SOURCES, availabilitySource) ? availabilitySource : "manual";
   const workforceEnabled = data.timeTrackingEnabled === true;
+  const respectTimeOff = data.respectTimeOff === true;
+  const timeOffEnabled = data.timeOffEnabled === true;
   const sourceLabels = {
     manual: t.manualSource, shift: t.shiftSource, attendance: t.attendanceSource, presence: t.presenceSource,
   };
@@ -90,6 +92,19 @@ export default async function RoutingPage({ params, searchParams }: {
         </form> : <p>{sourceLabels[source]}</p>}
         {!workforceEnabled && (canConfigure || source !== "manual") && <p>{t.timeTrackingRequired}</p>}
       </section>
+      {(canConfigure || (respectTimeOff && timeOffEnabled)) && <section className={styles.panel}>
+        <h2>{t.timeOff}</h2>
+        <p>{t.timeOffHint}</p>
+        {canConfigure && (timeOffEnabled || respectTimeOff) &&
+          <form className={styles.form} action={setTimeOffAvailability.bind(null, org, language)}>
+            <label>{t.timeOff}<select name="respectTimeOff" defaultValue={respectTimeOff ? "on" : "off"}>
+              <option value="off">{t.timeOffOff}</option>
+              <option value="on" disabled={!timeOffEnabled}>{t.timeOffOn}</option>
+            </select></label>
+            <button type="submit">{common.save}</button>
+          </form>}
+        {!timeOffEnabled && <p>{t.timeOffRequired}</p>}
+      </section>}
       <section className={styles.panel}>
         <h2>{t.agents}</h2>
         {roster.length ? <ul className={styles.history}>

@@ -120,6 +120,34 @@ end
 $$;
 
 reset role;
+insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources)
+  values (current_setting('test.workforce_org')::uuid,'time_off',0,now()+interval '1 day',array['fixture']);
+insert into public.leave_requests (
+  id,tenant_id,employee_id,start_date,end_date,status,start_day_portion,end_day_portion
+) values ('94000000-0000-4000-8000-000000000001',current_setting('test.workforce_org')::uuid,
+  current_setting('test.workforce_employee')::uuid,(now() at time zone 'UTC')::date,(now() at time zone 'UTC')::date,
+  'APPROVED','HALF_DAY_PM','HALF_DAY_PM');
+insert into public.leave_request_intervals values (current_setting('test.workforce_org')::uuid,
+  current_setting('test.workforce_employee')::uuid,'94000000-0000-4000-8000-000000000001',
+  now()-interval '1 minute',now()+interval '1 hour');
+set local role authenticated;
+select public.service360_set_time_off_availability(current_setting('test.workforce_org')::uuid,true);
+do $$
+declare org uuid := current_setting('test.workforce_org')::uuid;
+        source text;
+begin
+  foreach source in array array['shift','attendance','presence'] loop
+    if public.service360_set_availability_source(org,source) is distinct from 'saved'
+      or (public.service360_routing_snapshot(org)->'agents'->0->>'available')::boolean is distinct from false then
+      raise exception 'Approved partial leave did not override % availability',source;
+    end if;
+  end loop;
+end $$;
+insert into public.service360_tickets (organization_id,subject,description)
+values (current_setting('test.workforce_org')::uuid,'Partial leave overrides verified presence blocked','fixture');
+select public.service360_set_time_off_availability(current_setting('test.workforce_org')::uuid,false);
+
+reset role;
 update public.tt_work_sessions set state='COMPLETED',clock_out_utc=now() where id=current_setting('test.workforce_session')::uuid;
 set local role authenticated;
 insert into public.service360_tickets (organization_id,subject,description)

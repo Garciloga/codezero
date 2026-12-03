@@ -82,3 +82,11 @@ export async function setAvailabilitySource(org: string, language: Service360Loc
   const { data, error } = await supabase.rpc("service360_set_availability_source", { p_org: org, p_source: source });
   finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
 }
+
+export async function setTimeOffAvailability(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const enabled = form.get("respectTimeOff");
+  if (enabled !== "on" && enabled !== "off") finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_set_time_off_availability", { p_org: org, p_enabled: enabled === "on" });
+  finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
+}

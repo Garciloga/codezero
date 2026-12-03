@@ -1,5 +1,8 @@
 export const ROUTING_COPY = {
   es: {
+    timeOff: "Ausencias de Time Off", timeOffOn: "Considerar ausencias aprobadas", timeOffOff: "Ignorar ausencias en la distribución",
+    timeOffHint: "Las ausencias aprobadas afectan la disponibilidad en cualquier modo. El panel solo muestra la disponibilidad.",
+    timeOffRequired: "Se requiere una licencia vigente de Time Off para aplicar esta regla.",
     availabilitySource: "Fuente de disponibilidad", manualSource: "Ventana manual", shiftSource: "Turno programado",
     attendanceSource: "Turno y asistencia activa", presenceSource: "Turno y entrada verificada por Presence Shield",
     availableNow: "Disponible", timeTrackingRequired: "Se requiere una licencia vigente de Time Tracking para usar turnos o asistencia.",
@@ -21,6 +24,9 @@ export const ROUTING_COPY = {
     workloadHint: "Los cupos se calculan antes de aplicar los requisitos de cada ticket.",
   },
   en: {
+    timeOff: "Time Off absences", timeOffOn: "Include approved absences", timeOffOff: "Ignore absences in routing",
+    timeOffHint: "Approved absences affect availability in every mode. The panel only shows availability.",
+    timeOffRequired: "An active Time Off license is required to apply this rule.",
     availabilitySource: "Availability source", manualSource: "Manual window", shiftSource: "Scheduled shift",
     attendanceSource: "Shift and active attendance", presenceSource: "Shift and Presence Shield-verified clock-in",
     availableNow: "Available", timeTrackingRequired: "An active Time Tracking license is required to use shifts or attendance.",
@@ -42,6 +48,9 @@ export const ROUTING_COPY = {
     workloadHint: "Slots are counted before applying each ticket’s requirements.",
   },
   pt: {
+    timeOff: "Ausências do Time Off", timeOffOn: "Considerar ausências aprovadas", timeOffOff: "Ignorar ausências na distribuição",
+    timeOffHint: "As ausências aprovadas afetam a disponibilidade em todos os modos. O painel mostra apenas a disponibilidade.",
+    timeOffRequired: "É necessária uma licença ativa do Time Off para aplicar esta regra.",
     availabilitySource: "Fonte de disponibilidade", manualSource: "Janela manual", shiftSource: "Turno programado",
     attendanceSource: "Turno e presença ativa", presenceSource: "Turno e entrada verificada pelo Presence Shield",
     availableNow: "Disponível", timeTrackingRequired: "É necessária uma licença ativa do Time Tracking para usar turnos ou presença.",
@@ -63,6 +72,9 @@ export const ROUTING_COPY = {
     workloadHint: "As vagas são contadas antes de aplicar os requisitos de cada chamado.",
   },
   fr: {
+    timeOff: "Absences de Time Off", timeOffOn: "Prendre en compte les absences approuvées", timeOffOff: "Ignorer les absences dans la répartition",
+    timeOffHint: "Les absences approuvées influent sur la disponibilité dans tous les modes. Le tableau affiche uniquement la disponibilité.",
+    timeOffRequired: "Une licence Time Off active est nécessaire pour appliquer cette règle.",
     availabilitySource: "Source de disponibilité", manualSource: "Période manuelle", shiftSource: "Quart planifié",
     attendanceSource: "Quart et présence active", presenceSource: "Quart et arrivée vérifiée par Presence Shield",
     availableNow: "Disponible", timeTrackingRequired: "Une licence Time Tracking active est requise pour utiliser les quarts ou la présence.",
