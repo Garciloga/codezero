@@ -95,10 +95,10 @@ const translations: Record<string, {en:string;pt:string;fr:string}> = {
     "pt": "Avaliações 360° da minha organização",
     "fr": "Évaluations à 360° de mon entreprise"
   },
-  "Los resultados de pares se muestran agregados únicamente cuando existen dos o más evaluaciones enviadas. No se comparten las evaluaciones individuales con la persona evaluada.": {
-    "en": "Peer results are aggregated only when at least two reviews have been submitted. Individual feedback is never shared with the person reviewed.",
-    "pt": "Os resultados dos pares são agregados apenas com duas ou mais avaliações enviadas. As respostas individuais não são compartilhadas com a pessoa avaliada.",
-    "fr": "Les retours des pairs sont agrégés uniquement après au moins deux évaluations. Les réponses individuelles ne sont pas communiquées à la personne évaluée."
+  "Los resultados de pares y reportes directos se muestran agregados solo con tres o más evaluaciones enviadas y, en ciclos 360°, hasta que el ciclo se cierra. No se comparten las evaluaciones individuales con la persona evaluada.": {
+    "en": "Peer and direct-report results are aggregated only with three or more submitted reviews and, in 360° cycles, only after the cycle closes. Individual feedback is never shared with the person reviewed.",
+    "pt": "Os resultados de pares e subordinados diretos são agregados apenas com três ou mais avaliações enviadas e, em ciclos 360°, somente após o encerramento do ciclo. As respostas individuais não são compartilhadas com a pessoa avaliada.",
+    "fr": "Les retours des pairs et des collaborateurs directs sont agrégés uniquement à partir de trois évaluations et, pour les cycles 360°, après la clôture du cycle. Les réponses individuelles ne sont pas communiquées à la personne évaluée."
   },
   "Compañero": {
     "en": "Colleague",

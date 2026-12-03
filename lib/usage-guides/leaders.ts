@@ -171,5 +171,21 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Qué veo de cada simulación compartida?',a:'El escenario y el puesto, cómo terminó, el punto de no retorno, la industria, la dificultad, la situación de la industria y las competencias practicadas. No ves cada respuesta.'},
    {q:'¿Las simulaciones compartidas sirven para evaluar el desempeño?',a:'No. Son práctica: sirven para conversar sobre decisiones y no cuentan como evidencia de competencia. Cada consulta queda registrada.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre la página de tu equipo.','Pulsa «Simulaciones compartidas · Prisma».','Revisa el resumen del equipo y las simulaciones de cada persona.']}]}
+  sections:[{heading:'Pasos',steps:['Abre la página de tu equipo.','Pulsa «Simulaciones compartidas · Prisma».','Revisa el resumen del equipo y las simulaciones de cada persona.']}]},
+ {slug:'evaluacion-de-desempeno',audience:'lider',title:'Cómo usar la evaluación de desempeño',
+  summary:'Autoevaluación, evaluación de tu equipo, evaluaciones 360° entre compañeros, brechas de competencias y plan de desarrollo.',
+  keywords:['evaluación de desempeño','autoevaluación','evaluar a mi equipo','evaluación 360','evaluación entre pares','skills gap','brechas de competencias','plan de desarrollo','abrir período de evaluación','ciclo de evaluación'],
+  faqs:[
+   {q:'¿Cómo hago mi autoevaluación de desempeño?',a:'En Evaluación de desempeño, tarjeta «Mi autoevaluación», pulsa «Iniciar evaluación». Califica cada competencia de tu puesto, agrega evidencia si quieres y usa «Guardar borrador» o «Enviar evaluación». Solo se puede mientras el ciclo esté abierto.'},
+   {q:'¿Cómo evalúo a las personas de mi equipo?',a:'En «Mi equipo» aparece cada persona que te reporta. Pulsa «Iniciar evaluación» junto a su nombre, califica sus competencias y pulsa «Enviar evaluación». Si ya la empezaste, pulsa «Continuar».'},
+   {q:'¿Cómo funcionan las evaluaciones 360° entre compañeros?',a:'Si el ciclo incluye 360°, en «Evaluaciones 360° de mi organización» puedes evaluar a compañeros autorizados y dar retroalimentación ascendente a tu líder. Los resultados de pares y reportes directos se muestran agregados al cerrar el ciclo cuando la categoría tiene al menos tres respuestas. Las respuestas individuales son confidenciales.'},
+   {q:'¿Dónde veo mis brechas de competencias?',a:'Al enviar tu autoevaluación aparece «Ver mi Skills Gap». El análisis compara tu nivel actual (líder 50% · auto 20% · 360° 30%) con el nivel requerido por el puesto y marca las brechas críticas.'},
+   {q:'¿Cómo creo un plan de desarrollo después de la evaluación?',a:'Desde «Mi plan de carrera» pulsa «Ver objetivos y resultados clave →» y luego «Nuevo objetivo». Define el objetivo, sus resultados clave con valor inicial y fecha límite, y pulsa «Activar plan».'},
+   {q:'¿Cómo abro un período de evaluación para mi empresa?',a:'Solo responsables autorizados: en «Administrar ciclos de evaluación» escribe el «Nombre del período», las fechas y si corresponde invitar pares o reportes directos, y pulsa «Abrir período». Para terminarlo usa «Cerrar período»; cerrar el ciclo impide guardar nuevas evaluaciones. Quién administra los ciclos depende de la política de tu empresa.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Evaluación de desempeño y elige el ciclo.','Haz tu autoevaluación y, si lideras un equipo, evalúa a cada persona.','Completa las evaluaciones 360° que te correspondan.','Revisa tu Skills Gap y crea tu plan de desarrollo.']},
+   {heading:'¿Cómo asigno un curso de Academia a partir de una brecha?',paragraphs:['En la vista de brechas de una persona de tu equipo, revisa «Formación sugerida» y pulsa «Asignar curso de Academia». En Cursos asignados, revisa la competencia y las personas, elige un curso publicado y pulsa «Asignar curso».']},
+   {heading:'Importante',paragraphs:['Cada evaluación usa las competencias del puesto asignado. Las fechas, quién evalúa a quién y si hay 360° dependen de cómo tu empresa configure el ciclo.']}
+  ]},
 ];

@@ -8,6 +8,15 @@ import {serverReadiness,commercialEnabled} from '../../../../lib/commercial-bill
 import {COMMERCIAL_MATRIX_ROWS,PLAN_ORDER,PLAN_CELL_LABELS,catalogPlanCell,matrixAudit,verifyCompanyPlan} from '../../../../lib/plan-capability-matrix.ts';
 import {type CatalogItem,type BaseKey} from '../../../../lib/commercial-catalog.ts';
 import styles from './mi-plan.module.css';
+import {proposedPlan} from '../../../../lib/plan-layout-catalog.ts';
+import pricingCatalog from '../../../../lib/commercial/pricing-360-v2.json';
+import {proposedPlansPreview} from '../../../../lib/plan-layout-preview.ts';
+import {readPlanLayoutContext} from '../../../../lib/plan-layout-server.ts';
+import {catalogItem} from '../../../../lib/commercial-catalog.ts';
+import type {PlanLayoutServerContext} from '../../../../lib/plan-layout-context.ts';
+import {composeLayout} from '../../../../lib/plan-layout-composer.ts';
+import {layoutLabel} from '../../../../lib/plan-layout-i18n.ts';
+import {isProposedPlanKey} from '../../../../lib/plan-layout-catalog.ts';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
 import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
 import "../../../design-system/tokens.css";
@@ -30,7 +39,9 @@ const labels:Readonly<Record<BaseKey,string>>={free:'Free',starter:'Starter',pro
 export default async function CompanyPlan({params}:{params:Promise<{organizationId:string}>}){
  const {organizationId:org}=await params;
  const ctx=await companyContext(org);
- if(!ctx||!ctx.manager)notFound();
+ if(!ctx)notFound();
+ // Colaboradores: vista de solo lectura con los derechos que su sesión puede leer (RLS). Sin contrato, precios ni compras.
+ if(!ctx.manager)return <MemberPlanView org={org} company={ctx.company.name} member={await readPlanLayoutContext(ctx.supabase,org,ctx.user.id)}/>;
  const internal=await isPlatformInternalOrganization(org);
  const offers=internal?[]:await certifiedEnterpriseOffers();
  const contract=internal?null:await ctx.supabase.from('organization_contracts')
@@ -73,6 +84,34 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     <p>{audit.exactLinks} vinculadas a un producto comercial de forma estricta; {audit.pendingReconciliation} pendientes de conciliación y {audit.planned} planificadas.</p>
    </article>
   </section>
+  {proposedPlansPreview(process.env)&&!internal&&await (async()=>{
+   // Ampliaciones: solo para un plan 360° verificado (RLS); mismo compositor que el menú. Nunca concede nada.
+   const owned=await readPlanLayoutContext(ctx.supabase,org,ctx.user.id);
+   if(!owned||owned.contract!=='verified'||!owned.plan||!isProposedPlanKey(owned.plan))return null;
+   const ups=composeLayout([],{session:'resolved',organizationId:org,...owned,role:'owner',flags:{},locale:'es-MX',theme:'system',proposedPlansActive:true}).upgrades;
+   if(!ups.length)return null;
+   return <section className="card" aria-labelledby="ampliar-360">
+    <h2 id="ampliar-360">Ampliar tu plan</h2>
+    <p className="muted">Lo que agregaría cada plan superior. Cualquier cambio requiere tu confirmación y conserva tu contrato hasta entonces.</p>
+    <ul>{ups.map(u=><li key={u.plan}><strong>{u.name}</strong>: {u.adds.map(m=>layoutLabel('es-MX',m)).join(', ')}</li>)}</ul>
+   </section>;
+  })()}
+  {proposedPlansPreview(process.env)&&!internal&&<section className="card" aria-labelledby="propuesta-360">
+    <h2 id="propuesta-360">Nuevos planes Garciloga 360°</h2>
+    <p>Precios en MXN por usuario al mes, antes de impuestos. La anualidad se paga por adelantado y aplica un {pricingCatalog.annualDiscountPercent}% de descuento. Tu contrato vigente conserva sus condiciones.</p>
+    <div className={styles.scroller} role="region" tabIndex={0} aria-label="Nuevos planes, desplazable horizontalmente">
+     <table className={styles.matrix}>
+      <caption>Precios por usuario</caption>
+      <thead><tr><th scope="col">Plan</th><th scope="col">Anual (equivalente mensual)</th><th scope="col">Mensual flexible</th></tr></thead>
+      <tbody>{pricingCatalog.plans.map(plan=>{
+       const mxn=(cents:number)=>(cents/100).toLocaleString('es-MX',{style:'currency',currency:pricingCatalog.currency});
+       const prefix=plan.customQuote?'Desde ':'';
+       return <tr key={plan.key}><th scope="row">{plan.label}</th><td>{prefix}{mxn(plan.annualMonthlyCents)}</td><td>{prefix}{mxn(plan.monthlyCents)}</td></tr>;
+      })}</tbody>
+     </table>
+    </div>
+    <Link href="/planes#planes-empresariales">Ver los planes empresariales</Link>
+   </section>}
   {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">
    <h2>¿Qué incluye cada plan?</h2>
@@ -115,6 +154,35 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
    <p className="muted">{offers.length>0?
     'La compra requiere confirmación expresa en Stripe; ningún módulo se asigna por regresar del pago.':
     'Esta página solo informa; no asigna módulos, no cambia el plan y no inicia cobros.'}</p>
+  </section>
+ </main></LocalizedContent>;
+}
+
+const memberPlanName:Readonly<Record<string,string>>={free:'Free',starter:'Starter',pro:'Pro',enterprise:'Enterprise'};
+/** Read-only plan summary for collaborators: only verified rows their own session can read. */
+function MemberPlanView({org,company,member}:{org:string;company:string;member:PlanLayoutServerContext|null}){
+ const verified=member?.contract==='verified';
+ const modules=verified?member!.entitlements.filter(k=>!k.startsWith('plan_')).map(k=>catalogItem(k)?.name??k):[];
+ return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
+  <nav aria-label="Ruta de mi plan" className={styles.breadcrumbs}>
+   <Link href={'/teams/'+org}>Mi empresa</Link><span aria-hidden="true">/</span><strong>Mi plan</strong>
+  </nav>
+  <header className="gx-heading"><p className="gx-eyebrow">{company}</p><h1>Mi plan y mis módulos</h1></header>
+  <section className={styles.summary} aria-label="Resumen del plan de tu empresa">
+   <article className="card">
+    <p className="muted">Plan de tu empresa</p>
+    <h2>{verified?(member!.plan?(memberPlanName[member!.plan]??proposedPlan(member!.plan)?.name??'Plan administrado por tu empresa'):'Plan administrado por tu empresa'):'Plan por verificar'}</h2>
+    <p>{verified?'Lo administra tu empresa. Para cambios, habla con tu administrador.':'No pudimos verificar el plan desde esta sesión; no significa que hayas perdido acceso.'}</p>
+   </article>
+   <article className="card">
+    <p className="muted">Tu seat</p>
+    <h2>{!verified?'—':member!.seats.userHasSeat?'Asignado':'Sin seat asignado'}</h2>
+    <p>{verified&&!member!.seats.userHasSeat?'Pide a tu administrador que te asigne un seat para usar los módulos de tu empresa.':'Lo que ves también depende de tu rol y de los permisos de tu empresa.'}</p>
+   </article>
+  </section>
+  <section className="card" aria-labelledby="modulos-activos">
+   <h2 id="modulos-activos">Módulos activos de tu empresa</h2>
+   {modules.length?<ul>{modules.map(m=><li key={m}>{m}</li>)}</ul>:<p className="muted">{verified?'Tu empresa no tiene módulos adicionales activos.':'Sin información verificada por ahora.'}</p>}
   </section>
  </main></LocalizedContent>;
 }

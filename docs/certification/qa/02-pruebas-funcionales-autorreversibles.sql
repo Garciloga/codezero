@@ -25,7 +25,7 @@ declare
   adminB uuid := gen_random_uuid(); empB uuid := gen_random_uuid();
   orgA uuid := gen_random_uuid(); orgB uuid := gen_random_uuid();
   cycleA uuid; r text; tok text; tok2 text; inv uuid; case1 jsonb; pass int := 0; fail int := 0; log text := '';
-  u uuid; i int;
+  u uuid; i int; xu uuid; legacy_roster uuid[] := '{}'::uuid[]; legacy_credit uuid;
 begin
   -- ---------- Datos ficticios (dominio .invalid) ----------
   foreach u in array array[adminA,empA,subjA,adminB,empB] loop
@@ -41,10 +41,53 @@ begin
   insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values
     (orgA,adminA,'Admin A','owner',true),(orgA,empA,'Empleado A','learner',true),(orgA,subjA,'Evaluado A','learner',true),
     (orgB,adminB,'Admin B','owner',true),(orgB,empB,'Empleado B','learner',true);
+  -- El guard de QA anterior exige un roster real de 12 antes de abrir el ciclo.
+  if to_regprocedure('codezero_private.perf_360_cycle_guard()') is not null
+     and to_regclass('public.perf_360_cycle_credits') is not null then
+    for i in 1..9 loop
+      xu := gen_random_uuid();
+      insert into auth.users(id,email,aud,role,email_confirmed_at)
+        values(xu,xu||'@cert.invalid','authenticated','authenticated',now());
+      insert into public.profiles(id,email,role,status) values(xu,xu||'@cert.invalid','user','active') on conflict (id) do update set status='active';
+      insert into public.organization_memberships(organization_id,user_id,display_name,role,active)
+        values(orgA,xu,'Fixture legado '||i,'learner',true);
+      legacy_roster := array_append(legacy_roster,xu);
+    end loop;
+  end if;
   perform public.rebuild_organization_access(orgA); perform public.rebuild_organization_access(orgB);
+  -- Licencia de operador de Screening (20261121090000) para A y B.
+  insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources)
+   select o,'screening',0,'infinity'::timestamptz,true,array['manual_cert'] from unnest(array[orgA,orgB]) o
+   on conflict (organization_id,entitlement_key) do update set active=true,valid_until='infinity',sources=array['manual_cert'];
   -- performance_reviews lo concede el trigger de 20261104112000 a cada organización nueva.
-  insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
-    values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'open',adminA,'360') returning id into cycleA;
+  -- En QA puede existir el guard anterior: exige un crédito LEGADO consumido
+  -- antes de abrir el ciclo 360. Solo se crea como fixture ficticia y se revierte
+  -- con la excepción CERT_RESULT. En producción sin guard se usa la ruta original.
+  if to_regprocedure('codezero_private.perf_360_cycle_guard()') is not null
+     and to_regclass('public.perf_360_cycle_credits') is not null then
+    insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
+      values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'draft',adminA,'360') returning id into cycleA;
+    r := pg_temp.try(adminA,'authenticated',
+      format('select public.perf_360_set_roster(%L,%L::uuid[])::text',
+        cycleA,array[adminA,empA,subjA]||legacy_roster));
+    if r <> 'OK:12' then raise exception 'CERT_FIXTURE_ROSTER: %', r; end if;
+    execute format($legacy$
+      insert into public.perf_360_cycle_credits
+        (organization_id,source,package_key,capacity,period_year,status)
+      values (%L,'purchase_managed','team',12,extract(year from now())::integer,'available')
+      returning id
+    $legacy$, orgA) into legacy_credit;
+    r := pg_temp.try(adminA,'authenticated',
+      format('select public.perf_360_open_cycle(%L,%L)::text', cycleA,legacy_credit));
+    if r not like 'OK:%' then raise exception 'CERT_FIXTURE_OPEN: %', r; end if;
+    -- Volvemos a 3 miembros activos para probar que no se puede fingir un roster de 30.
+    update public.organization_memberships set active=false
+      where organization_id=orgA and user_id=any(legacy_roster);
+    perform public.rebuild_organization_access(orgA);
+  else
+    insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode)
+      values(orgA,'CERT ciclo 360',current_date-1,current_date+10,'open',adminA,'360') returning id into cycleA;
+  end if;
 
   -- ---------- Evaluaciones externas ----------
   r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_external_invite_create(%L,%L,'cliente1@cert.invalid','client',7)::text$q$,cycleA,subjA));
@@ -147,16 +190,29 @@ begin
   r := pg_temp.try(adminA,'authenticated',format($q$select candidate_name from public.screening_cases where id=%L$q$,case1->>'caseId'));
   if r = 'OK:Datos retirados' then pass:=pass+1; else fail:=fail+1; log:=log||' [identidad suprimida] '||r; end if;
 
-  -- ---------- Ciclos 360 incluidos en el plan (20261120101000) ----------
+  -- ---------- Ciclos 360: roster real, créditos y licencia (20261121090000) ----------
   update public.organization_contracts set plan_name='growth', seat_limit=50 where organization_id=orgA;
-  r := pg_temp.try(adminA,'authenticated',format($q$select (public.perf_360_claim_included_cycle(%L,30))->>'charge'$q$,cycleA));
-  if r = 'OK:false' then pass:=pass+1; else fail:=fail+1; log:=log||' [Growth incluye ciclo sin cobro] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_360_claim_included_cycle(%L,30)::text$q$,cycleA));
+  if r like 'ERR:%360_GROUP_MIN_12%' then pass:=pass+1; else fail:=fail+1; log:=log||' [roster real de 3 personas: mínimo 12, se ignora el 30 escrito] '||r; end if;
+  for i in 1..27 loop
+    xu := gen_random_uuid();
+    insert into auth.users(id,email,aud,role,email_confirmed_at) values(xu, xu||'@cert.invalid','authenticated','authenticated',now());
+    insert into public.profiles(id,email,role,status) values(xu,xu||'@cert.invalid','user','active') on conflict (id) do update set status='active';
+    insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values(orgA,xu,'Roster '||i,'learner',true);
+  end loop;
+  perform public.rebuild_organization_access(orgA);
+  r := pg_temp.try(adminA,'authenticated',format($q$select x->>'charge'||':'||(x->>'evaluated')||':'||(x->>'source') from public.perf_360_claim_included_cycle(%L,99) x$q$,cycleA));
+  if r = 'OK:false:30:plan' then pass:=pass+1; else fail:=fail+1; log:=log||' [Growth incluye ciclo sin cobro con roster 30] '||r; end if;
   r := pg_temp.try(adminA,'authenticated',format($q$select (public.perf_360_claim_included_cycle(%L,30))->>'reason'$q$,cycleA));
   if r = 'OK:already_claimed' then pass:=pass+1; else fail:=fail+1; log:=log||' [sin doble consumo] '||r; end if;
-  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_360_claim_included_cycle(%L,11)::text$q$,cycleA));
-  if r like 'ERR:%360_GROUP_MIN_12%' then pass:=pass+1; else fail:=fail+1; log:=log||' [mínimo 12] '||r; end if;
   r := pg_temp.try(adminB,'authenticated',format($q$select public.perf_360_claim_included_cycle(%L,30)::text$q$,cycleA));
   if r like 'ERR:%FEEDBACK_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [org B no reclama ciclo de A] '||r; end if;
+  r := pg_temp.try(adminA,'authenticated',format($q$select public.perf_360_credit_grant(%L,'corporate','manual_owner','cert-credit-1')::text$q$,orgA));
+  if r like 'ERR:%permission denied%' then pass:=pass+1; else fail:=fail+1; log:=log||' [créditos: alta solo service_role] '||r; end if;
+  update public.organization_module_entitlements set active=false where organization_id=orgB and entitlement_key='screening';
+  r := pg_temp.try(adminB,'authenticated',format($q$select public.screening_case_create(%L,'Sin Licencia','sl@cert.invalid','Analista')::text$q$,orgB));
+  if r like 'ERR:%SCREENING_FORBIDDEN%' then pass:=pass+1; else fail:=fail+1; log:=log||' [admin sin licencia de Screening bloqueado] '||r; end if;
+  update public.organization_module_entitlements set active=true where organization_id=orgB and entitlement_key='screening';
   r := pg_temp.try(adminA,'authenticated',$q$select array_length(public.commercial_plan_effective_entitlements('complete'),1)::text$q$);
   if r = 'OK:7' then pass:=pass+1; else fail:=fail+1; log:=log||' [Complete hereda 7 derechos] '||r; end if;
   r := pg_temp.try(adminA,'authenticated',$q$select public.screening_retention_sweep(30,50)::text$q$);

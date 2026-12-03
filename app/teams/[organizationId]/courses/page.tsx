@@ -14,24 +14,28 @@ const ERRORS:Record<string,string>={INVALID_ASSIGNMENT:'Revisa el curso, la comp
 const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
 
 /** Asignar cursos publicados completos por competencia, intensidad y equipo, con seguimiento de lectura. */
-export default async function TeamCourses({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{error?:string;done?:string;n?:string}>}){
+export default async function TeamCourses({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{error?:string;done?:string;n?:string;competencia?:string;intensidad?:string;persona?:string}>}){
  const {organizationId:org}=await params;if(!isUuid(org)||!courseAssignmentsEnabled())notFound();
  const c=await courseAssignmentContext(org);if(!c)redirect('/dashboard');
- const q=await searchParams,today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+ const q=await searchParams;
+ // Optional prefill from a performance gap; only whitelisted values and people this manager can already see.
+ const preCompetency=(ASSIGNABLE_COMPETENCIES as readonly string[]).includes(q.competencia??'')?q.competencia!:'';
+ const preEmphasis=q.intensidad&&Object.hasOwn(EMPHASIS_LABELS,q.intensidad)?q.intensidad:'focused';
+ const prePerson=c.people.some(p=>p.user_id===q.persona)?q.persona!:'';
  return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-courses"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Cursos asignados</h1>
   <p>Asigna cursos publicados completos a personas o equipos, con una competencia prioritaria, una intensidad y una fecha objetivo. El avance muestra lecciones leídas: no evalúa desempeño, no certifica y no decide ascensos.</p></header>
   <nav className="team-governance-nav" aria-label="Navegación"><Link href={`/teams/${org}`}>Volver al equipo</Link><Link href={`/teams/${org}/plans`}>Planes de formación</Link></nav>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
-  {q.done==='assign'&&<p role="status">Curso asignado a {q.n??'0'} personas.</p>}{q.done==='revoke'&&<p role="status">Asignación retirada. Se conserva el historial.</p>}
+  {q.done==='assign'&&<p role="status">Curso asignado a {q.n??'0'} personas.</p>}{preCompetency&&<p role="status">Sugerencia desde una brecha de desempeño. Revisa los campos y elige el curso antes de asignarlo.</p>}{q.done==='revoke'&&<p role="status">Asignación retirada. Se conserva el historial.</p>}
   {c.courses.length?<form className="card team-courses-form gds-stack-form" method="post" action="/api/teams/course-assignments">
    <h2>Nueva asignación</h2><input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/>
    <Select label="Curso" name="course_id" defaultValue="" mark="required" options={[{ id: "", label: "Selecciona un curso" }, ...c.courses.map((x) => ({ id: String(x.id), label: String(x.title) }))]} />
-   <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige competencia" }, ...ASSIGNABLE_COMPETENCIES.map((k) => ({ id: String(k), label: String(COMPETENCIES[k]) }))]} />
-   <Select label="Intensidad" name="emphasis" defaultValue="focused" mark="required" options={[...Object.entries(EMPHASIS_LABELS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
-   <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
+   <Select label="Competencia prioritaria" name="competency" defaultValue={preCompetency} mark="required" options={[{ id: "", label: "Elige competencia" }, ...ASSIGNABLE_COMPETENCIES.map((k) => ({ id: String(k), label: String(COMPETENCIES[k]) }))]} />
+   <Select label="Intensidad" name="emphasis" defaultValue={preEmphasis} mark="required" options={[...Object.entries(EMPHASIS_LABELS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
+   <DatePicker label="Fecha objetivo" name="due_date" mark="required" isRequired />
    <Select label="Equipo completo (opcional)" name="team_id" defaultValue="" options={[{ id: String(""), label: "Sin equipo" }, ...c.teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
    <fieldset className="team-courses-people"><legend>Personas (opcional si eliges un equipo)</legend>
-    {c.people.length?c.people.map(p=><Checkbox key={p.user_id} name="target" value={String(p.user_id)}><span translate="no">{p.name}</span></Checkbox>):<p className="gds-empty-inline">No hay personas que puedas gestionar.</p>}</fieldset>
+    {c.people.length?c.people.map(p=><Checkbox key={p.user_id} name="target" value={String(p.user_id)} defaultSelected={p.user_id===prePerson}><span translate="no">{p.name}</span></Checkbox>):<p className="gds-empty-inline">No hay personas que puedas gestionar.</p>}</fieldset>
    <p className="muted">Solo se asigna a personas activas que puedes gestionar; con un equipo se incluyen sus integrantes. Repetir una asignación no la duplica y conserva el plazo más cercano.</p>
    <Button type="submit">Asignar curso</Button>
   </form>:<section className="card"><p>Todavía no hay cursos publicados para asignar.</p></section>}

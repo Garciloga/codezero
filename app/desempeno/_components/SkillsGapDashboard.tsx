@@ -54,7 +54,7 @@ export async function SkillsGapDashboard({ rows, planHref }: { rows: GapRow[]; p
                 </div>
                 <p className={s.detail}>
                   Actual {fmt(r.current_level)} · Requerido {r.required_level} · Auto {fmt(r.self_score)} · Líder {fmt(r.manager_score)} · 360°{" "}
-                  {r.peer_score != null ? `${fmt(r.peer_score)} (${r.peer_count})` : r.peer_count ? `— (${r.peer_count}, mín. 2)` : "—"}
+                  {r.peer_score != null ? `${fmt(r.peer_score)} (${r.peer_count})` : "— (mín. 3; en 360° al cerrar)"}
                 </p>
               </li>
             ))}

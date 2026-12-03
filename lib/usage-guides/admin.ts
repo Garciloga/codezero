@@ -54,6 +54,7 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo autorizo una red Wi‑Fi?',a:'Al agregar la geocerca escribe el BSSID de la red en «Wi-Fi autorizadas (BSSID, opcional)». También puedes indicar rangos de IP pública.'},
    {q:'¿Dónde muestro el QR de la oficina?',a:'Con la validación activa aparece el botón «Pantalla QR» en la sucursal; ábrelo en una pantalla de la oficina. El QR es temporal.'},
    {q:'¿Qué radio puedo configurar?',a:'En Presence Shield el radio permitido va de 25 a 300 metros (inicia en 50). Cada geocerca también define su propio radio.'},
+   {q:'¿GPS y QR garantizan que la persona está en la oficina?',a:'No. Presence Shield reduce marcaciones a distancia combinando GPS y un QR temporal, pero ninguna verificación es infalible: la precisión del GPS varía y un dispositivo puede manipularse. Las marcas que no cumplen quedan para revisión de RH.'},
    {q:'¿Qué pasa si alguien registra su entrada sin presencia validada?',a:'La marca queda para revisión y, si la conexión falló, se conserva como provisional. Activa «Avisar a RH de marcaciones sin presencia validada» para recibir el aviso.'}
   ],
   sections:[
@@ -221,6 +222,7 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cuál es el mínimo de usuarios?',a:'El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía.'},
    {q:'¿Cómo se cobra un cambio de usuarios?',a:'La ampliación se factura proporcionalmente y no afecta renovaciones futuras; verifica el importe en la factura de Stripe. El cambio se habilita después de confirmar el pago.'},
    {q:'¿Dónde veo precios de los planes?',a:'En la página pública de Planes, busca «Planes empresariales Garciloga 360°». Compara el pago mensual y el equivalente mensual si pagas el año por adelantado. Las tarifas por usuario se muestran en MXN antes de impuestos. Cada tarjeta enumera los módulos que agrega el plan. Pulsa el nombre de un módulo para leer qué puedes hacer con él. Abre el grupo de módulos de los planes anteriores para consultar también los heredados. Free muestra los módulos con acceso limitado. La propuesta comercial confirma la disponibilidad, los límites y el importe final. Enterprise requiere cotización personalizada.'},
+   {q:'¿Dónde veo los nuevos planes Garciloga 360°?',a:'Si tu organización tiene habilitada la vista previa, el propietario o un administrador los ve en «Mi plan y mis módulos», en la sección «Nuevos planes Garciloga 360°», para comparar precios mensuales y equivalentes con anualidad, en MXN por usuario antes de impuestos. Abre «Ver los planes empresariales» para consultar sus módulos. Tu contrato vigente conserva sus condiciones.'},
    {q:'¿Dónde se administra la facturación de una organización?',a:'En la sección Facturación de la organización; si aún no tiene cuenta de facturación vinculada, se indica y tu suscripción personal se administra por separado.'},
    {q:'¿Cómo contrato Enterprise Base con cinco empleados?',a:'La oferta empresarial está en transición. Abre Planes y pulsa «Solicitar una propuesta comercial». Indica cuántos usuarios necesitas y qué módulos te interesan. Si ya tienes Enterprise Base, consulta las condiciones de tu contrato en Facturación.'}
   ],
@@ -304,5 +306,35 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Dónde reviso la trazabilidad del cambio de etapa?',a:'El propietario de Garciloga consulta Harkat, su pipeline y las actividades de la cuenta. La actividad indica la etapa anterior, la nueva y la evidencia de envío o respuesta; el Centro de comunicaciones es privado del propietario.'}
   ],
   sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]},
-
+ {slug:'retroalimentacion-externa',audience:'administrador',title:'Cómo pedir retroalimentación externa a clientes y proveedores',
+  summary:'Invita a clientes, proveedores o consultores a evaluar a una persona del equipo con un enlace de un solo uso; ves solo promedios.',
+  keywords:['retroalimentación externa','evaluación externa','revocar invitación de evaluación externa','invitar cliente','invitar proveedor','evaluador externo','360 externo','enlace de un solo uso','revocar invitación','resultados agregados','ciclo 360 incluido'],
+  faqs:[
+   {q:'¿Cómo invito a un cliente o proveedor a evaluar a alguien de mi equipo?',a:'En Evaluación de desempeño abre «Retroalimentación externa». En «Invitar a una persona externa» elige la «Persona evaluada», escribe el «Correo de la persona invitada», la «Relación» (cliente, proveedor, consultor, socio u otro) y la «Vigencia (días)», de 1 a 14. Pulsa «Crear invitación».'},
+   {q:'¿Cómo le envío el enlace de evaluación a la persona externa?',a:'Al crear la invitación aparece un «Enlace de un solo uso». Cópialo con «Copiar enlace» y envíalo tú: por seguridad no se vuelve a mostrar ni se guarda. Garciloga no envía el correo por ti.'},
+   {q:'¿Cómo revoco una invitación de evaluación externa?',a:'Sí. En «Invitaciones» pulsa «Revocar» en una invitación pendiente. El enlace deja de funcionar de inmediato.'},
+   {q:'¿Dónde veo los resultados de la retroalimentación externa?',a:'En «Resultados agregados». Las respuestas son confidenciales: solo se muestran promedios de comunicación, colaboración, entrega y profesionalismo cuando el ciclo está cerrado y hay al menos 3 respuestas por persona. Nadie ve respuestas individuales.'},
+   {q:'¿Las personas externas ocupan una licencia?',a:'No. Los invitados externos no ocupan licencia ni ven datos de la empresa; solo responden cuatro preguntas sobre la persona evaluada.'},
+   {q:'¿Cómo uso el ciclo 360 incluido en mi plan?',a:'Desde Retroalimentación externa, pulsa «Ir a Ciclos 360° de equipo». Elige al menos 12 personas con licencia y pulsa «Guardar grupo», incluso si cambiaste integrantes sin cambiar el total. Luego pulsa «Usar ciclo incluido en mi plan» o selecciona un paquete contratado y pulsa «Abrir ciclo 360°».'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Evaluación de desempeño › Retroalimentación externa.','Elige el ciclo y, en «Invitar a una persona externa», completa persona evaluada, correo, relación y vigencia.','Pulsa «Crear invitación», copia el enlace y envíalo tú a la persona externa.','Cierra el ciclo para ver los «Resultados agregados».']},
+   {heading:'Privacidad',paragraphs:['Solo los responsables autorizados de la empresa pueden invitar y ver resultados. Los promedios aparecen únicamente con el ciclo cerrado y al menos 3 respuestas, para que nadie pueda deducir una respuesta individual. Depende de la política de tu empresa quién puede administrar los ciclos.']}
+  ]},
+ {slug:'verificacion-de-antecedentes',audience:'administrador',title:'Cómo verificar antecedentes de una persona candidata',
+  summary:'Abre un caso de verificación, obtén el consentimiento de la persona candidata y documenta cada control con evidencia.',
+  keywords:['verificación de antecedentes','hacer verificación de antecedentes','screening','IMSS','background check','candidato','suprimir datos del candidato','consentimiento','controles','CURP','NSS','referencias','evidencia','suprimir datos'],
+  faqs:[
+   {q:'¿Cómo hago una verificación de antecedentes a un candidato?',a:'En «Verificación de antecedentes», sección «Nuevo caso», escribe el «Nombre de la persona candidata», su «Correo» y el «Puesto», y pulsa «Crear caso». Copia el «Enlace de consentimiento (válido 14 días)» y envíalo tú a la persona candidata.'},
+   {q:'¿Puedo empezar la verificación antes de que el candidato autorice?',a:'No. Hasta que la persona candidata pulsa «Autorizo» el caso queda en «Esperando consentimiento» y no se puede actualizar ningún control.'},
+   {q:'¿Qué controles incluye la verificación de antecedentes?',a:'Identidad, CURP, NSS, semanas cotizadas IMSS, historial laboral, referencias, estudios, cédula profesional, certificaciones, permiso para trabajar, domicilio declarado y aclaraciones. En cada uno pulsa «Actualizar» para registrar estado, fuente de la evidencia y un resumen, o «Subir evidencia» (PDF o imagen de hasta 10 MB).'},
+   {q:'¿Garciloga consulta el IMSS u otras autoridades por mí en el screening?',a:'No. Garciloga no consulta autoridades ni terceros por ti: cada control lo revisa y documenta una persona de tu equipo. Para marcar un control como verificado debes indicar la fuente y un resumen.'},
+   {q:'¿Dónde consulto CURP, IMSS, cédula profesional y Maps para un screening?',a:'En Verificación de antecedentes abre el expediente del caso. Cuando la persona candidata haya otorgado su consentimiento, en «Fuentes oficiales de consulta» puedes abrir «Consultar CURP», «Semanas cotizadas IMSS», «Cédula profesional SEP» y «Google Maps (búsqueda manual)». Garciloga no consulta estos portales automáticamente y el mapa no demuestra residencia.'},
+   {q:'¿Cómo cierro una verificación de antecedentes?',a:'Cuando la identidad esté verificada y ningún control quede pendiente o en disputa, pulsa «Cerrar revisión». Después ya no se pueden modificar los controles.'},
+   {q:'¿Cómo suprimo los datos de un candidato que retiró su consentimiento?',a:'El caso se cancela. Con «Suprimir datos personales» borras nombre, correo, resúmenes y archivos; si no lo haces, se suprimen automáticamente 30 días después. La bitácora conserva solo qué ocurrió y cuándo.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre Verificación de antecedentes y crea el caso.','Envía tú el enlace de consentimiento a la persona candidata.','Cuando autorice, documenta cada control con su fuente, resumen y evidencia.','Pulsa «Cerrar revisión» al terminar.']},
+   {heading:'Importante',paragraphs:['Solo el owner o los admins de la empresa ven los casos y las evidencias; cada descarga queda en la bitácora. Qué controles aplican a cada puesto depende de la política de tu empresa.']}
+  ]},
 ];

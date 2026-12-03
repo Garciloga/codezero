@@ -28,7 +28,9 @@ const LABELS={
   fr:["Accueil","Cours","Mon parcours","Communauté"],
 } as const;
 
-export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false,companyTabAllowed=false,platformTabAllowed=false,mobileCenterEnabled=false,workspace='personal'}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean;companyTabAllowed?:boolean;platformTabAllowed?:boolean;mobileCenterEnabled?:boolean;workspace?:WorkspaceId}) {
+export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false,companyTabAllowed=false,platformTabAllowed=false,mobileCenterEnabled=false,workspace='personal',adaptTabs}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean;companyTabAllowed?:boolean;platformTabAllowed?:boolean;mobileCenterEnabled?:boolean;workspace?:WorkspaceId;
+  /** GARCILOGA_ADAPTIVE_NAV only: drops tabs outside the verified plan/role; never adds or reorders. */
+  adaptTabs?:<T extends {href:string;label:string}>(tabs:T[])=>T[]}) {
   const pathname=usePathname();
   const {locale}=useLanguage();
   const labels=LABELS[locale as keyof typeof LABELS]??LABELS.es;
@@ -81,7 +83,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   ]:personal)];
   const modulesLabel=({es:"Módulos",en:"Modules",pt:"Módulos",fr:"Modules"}[locale]??"Módulos");
   return <nav className={"garciloga-mobile-tabs"+(mobileCenterEnabled?"":" gx-hr-classic-tabs")} aria-label={mobileNavigationLabels[locale]}>
-    {links.map(item=><Link prefetch={false} key={item.href} href={item.href} onClick={event=>{if(event.detail>0)softTap();}}
+    {(adaptTabs?adaptTabs(links):links).map(item=><Link prefetch={false} key={item.href} href={item.href} onClick={event=>{if(event.detail>0)softTap();}}
       aria-label={item.label} title={item.label} aria-current={item.selected?"page":undefined}>
       <LineIcon kind={item.icon}/><span>{item.label}</span>
     </Link>)}

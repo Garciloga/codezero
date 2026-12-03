@@ -903,6 +903,78 @@
     {
       "question": "¿Cómo ejecuto un escenario V100 de Nara?",
       "guide": "laboratorio-cognitivo-nara-v100"
+    },
+    {
+      "question": "¿Cómo invito a un cliente a evaluar a un empleado?",
+      "guide": "retroalimentacion-externa"
+    },
+    {
+      "question": "¿Dónde veo los promedios de la retroalimentación externa?",
+      "guide": "retroalimentacion-externa"
+    },
+    {
+      "question": "¿Cómo revoco una invitación de evaluación externa?",
+      "guide": "retroalimentacion-externa"
+    },
+    {
+      "question": "¿Dónde consulto CURP, IMSS, cédula profesional y Maps para un screening?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Cómo hago una verificación de antecedentes a un candidato?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Garciloga consulta el IMSS por mí en el screening?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Cómo suprimo los datos de un candidato que retiró su consentimiento?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Me invitaron a evaluar a alguien, cómo respondo?",
+      "guide": "responder-retroalimentacion-externa"
+    },
+    {
+      "question": "¿Es anónima mi respuesta de evaluación externa?",
+      "guide": "responder-retroalimentacion-externa"
+    },
+    {
+      "question": "¿Cómo cancelo la verificación de antecedentes que ya autoricé?",
+      "guide": "consentimiento-verificacion-antecedentes"
+    },
+    {
+      "question": "¿Qué revisa la empresa cuando autorizo la verificación de antecedentes?",
+      "guide": "consentimiento-verificacion-antecedentes"
+    },
+    {
+      "question": "¿Cómo hago mi autoevaluación de desempeño?",
+      "guide": "evaluacion-de-desempeno"
+    },
+    {
+      "question": "¿Cómo evalúo a mi equipo en el ciclo de desempeño?",
+      "guide": "evaluacion-de-desempeno"
+    },
+    {
+      "question": "¿Dónde veo mi skills gap?",
+      "guide": "evaluacion-de-desempeno"
+    },
+    {
+      "question": "¿Dónde veo los nuevos planes Garciloga 360°?",
+      "guide": "facturacion-y-planes"
+    },
+    {
+      "question": "¿Dónde veo qué incluye el plan de mi empresa?",
+      "guide": "panel-principal"
+    },
+    {
+      "question": "¿El GPS y el QR garantizan que el empleado está en la oficina?",
+      "guide": "reglas-de-asistencia-qr-ubicacion-wifi"
+    },
+    {
+      "question": "¿Cómo asigno un curso de Academia a partir de una brecha?",
+      "guide": "evaluacion-de-desempeno"
     }
   ],
   "mustAbstain": [

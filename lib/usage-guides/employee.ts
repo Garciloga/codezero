@@ -241,15 +241,15 @@ export const employeeGuides:UsageGuide[]=[
   summary:'Nara es el asistente automático de Garciloga: responde con páginas públicas verificadas y cita su fuente.',
   keywords:['nara','asistente','preguntar a nara','me sirvió','no me sirvió','calificar respuesta','fuente'],
   faqs:[
-   {q:'¿Cómo le pregunto algo a Nara?',a:'En Soporte › Centro de ayuda, abre Nara AI y escribe tu pregunta (hasta 280 caracteres) en «Escribe tu pregunta a Nara…». Pulsa «Enviar». También puedes tocar una tarjeta como «Solicitar vacaciones» o una pregunta sugerida. Necesitas iniciar sesión.'},
+   {q:'¿Cómo le pregunto algo a Nara?',a:'En el Centro de ayuda escribe tu pregunta en el campo de Nara (hasta 280 caracteres) y pulsa «Preguntar». También puedes elegir una de las preguntas sugeridas. Necesitas iniciar sesión.'},
    {q:'¿Qué es Nara y de dónde saca sus respuestas?',a:'Nara es un asistente automático de Garciloga. Responde con páginas públicas verificadas del sitio, cita la fuente de cada respuesta y no inventa datos.'},
    {q:'¿Nara puede ver mis datos o los de mi empresa?',a:'No. Nara solo consulta contenido público: no ve tu cuenta, tus solicitudes, tus documentos ni los datos de tu empresa. No escribas contraseñas ni datos de pago en la pregunta.'},
-   {q:'¿Qué hago si Nara no encuentra la respuesta?',a:'Nara indica «Sin evidencia», puede mostrar páginas relacionadas y ofrece abrir un ticket en Soporte. El panel «Guías rápidas» enlaza a manuales públicos y «Nueva conversación» limpia las preguntas de la sesión.'},
+   {q:'¿Qué hago si Nara no encuentra la respuesta?',a:'Nara te lo dice con claridad, puede sugerirte páginas cercanas y te ofrece abrir un ticket en Soporte.'},
    {q:'¿Cómo califico una respuesta de Nara?',a:'Debajo de cada respuesta pulsa «Me sirvió» o «No me sirvió». Solo se guarda tu voto y la fuente que se mostró, sin tu nombre, tu empresa ni tu pregunta.'},
    {q:'¿Nara aprende de mis preguntas?',a:'Solo de forma anónima: guarda las preguntas que no pudo responder sin nombres, correos ni números, sin tu usuario ni tu empresa, y las borra a más tardar a los 90 días. Esos datos solo sirven para proponer nuevas guías; el equipo de Garciloga aprueba cualquier cambio.'}
   ],
   sections:[
-   {heading:'Pasos',steps:['Abre Soporte › Centro de ayuda e inicia sesión.','En Nara AI escribe tu pregunta y pulsa «Enviar», o elige una tarjeta o pregunta sugerida.','Lee la respuesta y abre la fuente citada; pulsa «Me sirvió» o «No me sirvió».','Para consultar otra duda, utiliza el mismo campo; «Nueva conversación» reinicia la sesión sin guardar el historial.']},
+   {heading:'Pasos',steps:['Abre el Centro de ayuda e inicia sesión.','Escribe tu pregunta y pulsa «Preguntar».','Lee la respuesta y abre la fuente citada; pulsa «Me sirvió» o «No me sirvió».']},
    {heading:'Qué no hace Nara',paragraphs:['Nara es un programa, no un ser humano; no conoce las políticas internas de tu empresa (esas las define Recursos Humanos) y no garantiza resultados. Todo lo que sabe y aprende vive en Garciloga.']}
   ]},
  {slug:'contactar-soporte',audience:'empleado',title:'Cómo contactar a soporte',
@@ -292,6 +292,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Qué veo en Inicio?',a:'Tus herramientas de desarrollo según tu rol y lo que tu empresa tenga activo: por ejemplo «Mis rutas», «Mis evidencias», «Desarrollo integral» y el «Radar de futuro profesional».'},
    {q:'¿Cómo registro mi entrada desde Inicio?',a:'En «Mi jornada», pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, abre Jornada para usar el mismo control.'},
    {q:'¿Por qué no aparece mi contador de horas en Inicio?',a:'El contador aparece al habilitar el registro de jornada para tu cuenta y empresa; no se muestran horas simuladas. Si ves «Solo consulta», tu administrador desactivó el registro y las modificaciones.'},
+   {q:'¿Dónde veo qué incluye el plan de mi empresa?',a:'En Mi empresa abre «Mi plan y mis módulos». Como colaborador ves, en solo lectura, el plan de tu empresa, si tienes un seat asignado y los módulos activos. Los cambios de plan y de seats los hace tu administrador.'},
    {q:'¿Qué significa el avance del turno en Mi jornada?',a:'La tarjeta «Turno asignado» muestra el horario previsto y cuánto ha avanzado en el reloj del dispositivo. No equivale a las horas trabajadas; para estas consulta «Mi tiempo». Si no tienes turno asignado, se muestran las marcas disponibles.'},
    {q:'¿Qué ve un manager en Inicio?',a:'Un «Resumen del equipo»: avance promedio, actividades pendientes, «Semáforo del equipo», «Mapa de calor de brechas» y los botones «Asignar aprendizaje» y «Reporte mensual».'},
    {q:'¿Qué ve el administrador de la empresa en Inicio?',a:'Un «Resumen de la empresa»: avance promedio, competencias medidas, «Avance por puesto», «Accesos rápidos» y botones como «Invitar personas» y «Exportar reporte».'}

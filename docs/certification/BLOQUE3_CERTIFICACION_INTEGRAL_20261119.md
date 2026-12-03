@@ -120,3 +120,20 @@ De 12 áreas certificables (8 módulos + planes + 360/precios + Stripe + experie
 2. Aprobar los precios 360 (Team $2,990 … Enterprise $22,990 MXN sin IVA) y definir cómo se consume un ciclo incluido en Growth/Complete sin doble cobro.
 3. Autorizar la creación del catálogo en **Stripe Test** (Live sin cambios).
 4. Validación legal MX de Screening y la política de retención y supresión tras el retiro del consentimiento.
+
+## 7. Decisiones del propietario registradas (2026-11-20)
+- **Validación legal de Screening Background:** el propietario la da por **validada** («tómalo como validado legalmente»). Es su decisión y responsabilidad; este reporte no la presenta como dictamen de un abogado. Deja de bloquear la activación de `GARCILOGA_SCREENING_BACKGROUND`.
+- **Guías de Nara:** publicadas en `lib/usage-guides` para Retroalimentación externa (admin y persona invitada) y Verificación de antecedentes (admin y persona candidata). Las rutas `retro`, `screening` y `consentimiento` pasan a `guided`. `/planes-empresa` sigue exenta: es checkout de **prueba** y no se anuncia como compra real.
+
+## 8. Endurecimiento comercial (2026-11-21, observaciones del propietario)
+Producción: el propietario aplicó las 7 migraciones (verificado en solo lectura: 11/11 tablas con RLS, 11/11 funciones, trigger, bucket privado, 31 derechos previos intactos). El propietario **no certifica el Bloque 2 para uso comercial** por tres faltantes, ahora resueltos en `20261121090000` (pendiente de aplicar en QA y producción):
+
+| Observación | Corrección | Evidencia |
+|---|---|---|
+| Ciclos 360 incluidos no usaban el roster real | `perf_360_claim_included_cycle` cuenta miembros activos con `performance_reviews`; ignora el número escrito | SQL: roster 30 aunque se escriba 99; inactivos no cuentan; <12 rechazado |
+| Screening sin licencia por operador | `screening_is_admin` exige además `org_module_access(...,'screening')`; pantallas solo para admins con licencia | SQL: admin sin licencia no crea ni ve casos; con licencia sí |
+| No existía la tabla de créditos 360 comprados | `perf_360_cycle_credits` (Team 12 / Business 21 / Corporate 45 / Enterprise 100); alta solo `service_role`, idempotente; consumo único del paquete más pequeño que cubre el roster, después del cupo del plan | SQL: idempotencia, referencia reutilizada rechazada, paquete pequeño no se usa, sin doble consumo, vencidos ignorados |
+
+**Defecto encontrado por las pruebas y corregido en la misma migración:** el checkout de planes (`20261120120000`) autorizaba con `screening_is_admin`; con la licencia por operador, un admin sin Screening no podría comprar el plan que se la da. Ahora usa `commercial_org_admin` (owner/admin activo).
+
+Pruebas: reproducción completa **416/416 · 78/78 PASS**; script QA (ensayo) **41/41 PASS**; `npm test` 0 fallos nuevos; TypeScript PASS.
