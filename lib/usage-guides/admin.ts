@@ -38,6 +38,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo publico un artículo de ayuda en el portal de Service 360°?',a:'Con permiso de configuración, abre «Artículos de ayuda» en Service 360°. Despliega «Nuevo artículo», completa Título y Contenido, marca «Publicar en el portal» y guarda.'},
     {q:'¿Cómo guardo un artículo de ayuda como borrador?',a:'Escribe el título y el contenido y guarda con «Publicar en el portal» desmarcado. El artículo aparece como «Borrador» en la lista de administración.'},
     {q:'¿Cómo retiro un artículo de ayuda del portal?',a:'Abre el artículo publicado en «Artículos de ayuda», desmarca «Publicar en el portal» y guarda. El sistema conserva el borrador para editarlo.'},
+    {q:'¿Cómo busco artículos de ayuda en el portal de Service 360°?',a:'En «Mis solicitudes de Service 360°», abre «Artículos de ayuda», escribe una palabra o frase en «Buscar artículos» y pulsa «Filtrar». La búsqueda revisa el título y el contenido. Pulsa «Limpiar búsqueda» para volver a la lista.'},
     {q:'¿Dónde leo los artículos de ayuda de la empresa?',a:'Entra con tu cuenta verificada en «Mis solicitudes de Service 360°» y abre «Artículos de ayuda». Selecciona un título para leerlo. La empresa debe haberte concedido acceso a su portal.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre «Artículos de ayuda».','Escribe un título y un contenido en texto simple.','Marca «Publicar en el portal» si quieres compartirlo con clientes y guarda.']}]},

@@ -13,10 +13,12 @@ type PortalCase = { ticket_id: string; organization_name: string; status: string
 
 type PortalArticle = { article_id: string; organization_name: string; title: string; body: string };
 
-export default async function Service360Portal() {
-  const { supabase, locale, user } = await localeContext();
+export default async function Service360Portal({ searchParams }: { searchParams: Promise<{ article?: string | string[] }> }) {
+  const [{ supabase, locale, user }, { article }] = await Promise.all([localeContext(), searchParams]);
+  const search = typeof article === "string" ? article.trim().slice(0, 120) : "";
   const t = PORTAL_COPY[locale];
   const common = COPY[locale];
+  const articleCopy = KNOWLEDGE_COPY[locale];
 
   const help = <section className={styles.panel} aria-labelledby="portal-help">
     <h2 id="portal-help">{t.support}</h2>
@@ -34,7 +36,7 @@ export default async function Service360Portal() {
 
   const [requests, knowledge] = await Promise.all([
     supabase.rpc("service360_portal_cases"),
-    supabase.rpc("service360_list_portal_articles"),
+    search ? supabase.rpc("service360_search_portal_articles", { p_query: search }) : supabase.rpc("service360_list_portal_articles"),
   ]);
   if (requests.error || knowledge.error) throw new Error("SERVICE360_PORTAL_UNAVAILABLE");
   const cases: PortalCase[] = requests.data ?? [];
@@ -52,8 +54,14 @@ export default async function Service360Portal() {
         <time dateTime={item.created_at}>{date.format(new Date(item.created_at))}</time>
       </li>)}</ul>
     </section> : <p>{t.empty}</p>}
-    {articles.length > 0 && <section className={styles.panel} aria-labelledby="portal-knowledge">
-      <h2 id="portal-knowledge">{KNOWLEDGE_COPY[locale].title}</h2>
+    {(articles.length > 0 || search) && <section className={styles.panel} aria-labelledby="portal-knowledge">
+      <h2 id="portal-knowledge">{articleCopy.title}</h2>
+      <form className={styles.fields} action="/service-360/portal#portal-knowledge" method="get">
+        <label>{articleCopy.search}<input type="search" name="article" maxLength={120} defaultValue={search} /></label>
+        <button type="submit">{common.filter}</button>
+        {search && <Link href="/service-360/portal#portal-knowledge">{articleCopy.clear}</Link>}
+      </form>
+      {articles.length === 0 && <p role="status">{articleCopy.noResults}</p>}
       {articles.map((article) => <details key={article.article_id}>
         <summary>{article.title} · {article.organization_name}</summary>
         <p className={styles.content}>{article.body}</p>

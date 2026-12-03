@@ -89,6 +89,7 @@ try {
     read(migrations + "20261203193500_service360_metrics_history.sql"),
     read(migrations + "20261203212406_service360_portal_knowledge.sql"),
     read(migrations + "20261203212900_service360_sla_metrics.sql"),
+    read(migrations + "20261203213437_service360_portal_article_search.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");

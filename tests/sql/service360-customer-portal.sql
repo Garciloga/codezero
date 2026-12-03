@@ -52,6 +52,14 @@ begin
       where p.ticket_id=ticket and p.status='open' and p.brand_name='Portal fixture brand') or
     not exists (select 1 from public.service360_portal_cases() p where p.ticket_id=no_brand_ticket and p.brand_name is null)
     then raise exception 'Missing scoped case'; end if;
+  if (select count(*) from public.service360_search_portal_articles('PUBLIC-FACING')) <> 1 or
+    (select count(*) from public.service360_search_portal_articles('  Published help  ')) <> 1 or
+    exists (select 1 from public.service360_search_portal_articles('Draft')) or
+    exists (select 1 from public.service360_search_portal_articles('Foreign article')) or
+    exists (select 1 from public.service360_search_portal_articles('%')) or
+    exists (select 1 from public.service360_search_portal_articles(repeat('x',121))) then
+    raise exception 'Article search did not preserve scope and literal matching';
+  end if;
   if (select count(*) from public.service360_list_portal_articles()) <> 1 or
     not exists (select 1 from public.service360_list_portal_articles() a where a.article_id=article and a.title='Published help') or
     exists (select 1 from public.service360_portal_articles) then raise exception 'Portal article access is not scoped'; end if;
