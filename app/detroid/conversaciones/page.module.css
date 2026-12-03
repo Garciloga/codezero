@@ -40,3 +40,17 @@
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row button{min-height:40px;border-radius:10px;padding:0 10px}
 .issues{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+
+/* Mobile HR option 2: classic Prisma experience. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;min-width:0;box-sizing:border-box}
+ :global(html[data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .cards{grid-template-columns:minmax(0,1fr);gap:8px}
+ :global(html[data-mobile-experience="classic"]) .card,:global(html[data-mobile-experience="classic"]) .option{padding:12px;min-width:0;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .stage{grid-template-columns:minmax(0,1fr);gap:10px}
+ :global(html[data-mobile-experience="classic"]) .them,:global(html[data-mobile-experience="classic"]) .me{max-width:92%;padding:10px}
+ :global(html[data-mobile-experience="classic"]) .replyForm{min-width:0;padding:12px}
+ :global(html[data-mobile-experience="classic"]) .replyForm textarea{font-size:16px;max-width:100%}
+ :global(html[data-mobile-experience="classic"]) .side{position:static;padding:12px}
+}

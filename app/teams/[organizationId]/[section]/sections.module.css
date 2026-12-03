@@ -29,3 +29,64 @@
 .page > :global(.card) :is(table, tr, th, td) { border-color: var(--gui-line); }
 @media (max-width: 800px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .page { padding-block: 16px 48px; } .hero { padding: 22px; } .metrics { grid-template-columns: 1fr 1fr; } .page > :global(.card) form { grid-template-columns: 1fr; } .actions > * { width: 100%; } .actions :global(.gui-btn), .actions a { width: 100%; } }
+
+
+/* HR mobile option 2: dynamic team sections.
+ * Retain hierarchy, visibility and graph layout. Only reflow the surrounding UI. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page{
+  grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;max-width:100%;padding-block:12px 24px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero{
+  padding:14px;min-width:0;max-width:100%;box-sizing:border-box;border-radius:14px;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero h1{
+  font-size:clamp(1.4rem,5.8vw,2rem);line-height:1.2;margin:5px 0 8px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero p{font-size:.88rem;line-height:1.5}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metrics{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metric{
+  padding:11px;min-width:0;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metric strong{font-size:clamp(1.25rem,5vw,1.65rem)}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metric p{font-size:.8rem;line-height:1.4}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid{grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person){
+  min-width:0;max-width:100%;padding:12px;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person-header){gap:10px;min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person-header) > div{min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person) > a{
+  min-height:44px;max-width:100%;width:100%;box-sizing:border-box;text-align:center;white-space:normal;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .actions{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .actions :is(a,button){
+  min-width:0;width:100%;min-height:44px;box-sizing:border-box;white-space:normal;justify-content:center;text-align:center;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card){
+  padding:12px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card) form{
+  grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card) form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){
+  max-width:100%;min-width:0;font-size:16px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card) form > button{
+  min-height:44px;max-width:100%;white-space:normal;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page :global(.vivo-organigram){
+  min-width:0;max-width:100%;padding-inline-start:0;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page :global(.vivo-organigram) > li{
+  margin-inline-start:min(calc(var(--depth,0px) / 2),48px)!important;
+  min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box;line-height:1.45;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page :global(.vivo-table-scroll){
+  min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+ }
+}

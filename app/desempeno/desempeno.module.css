@@ -132,3 +132,21 @@ form.page.narrow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width
 }
 @media (prefers-reduced-motion:reduce){.page *{scroll-behavior:auto}}
 @media (forced-colors:active){.panel{border:1px solid CanvasText}}
+
+/* Mobile HR option 2: classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;box-sizing:border-box;min-width:0;padding:12px 12px calc(110px + env(safe-area-inset-bottom,0px));gap:12px}
+ :global(html[data-mobile-experience="classic"]) .page .hero{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+ :global(html[data-mobile-experience="classic"]) .hero h1,:global(html[data-mobile-experience="classic"]) .title{font-size:clamp(1.4rem,6vw,1.85rem);line-height:1.2}
+ :global(html[data-mobile-experience="classic"]) .lead{font-size:.86rem;line-height:1.5;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .page .panel{padding:12px;border:1px solid var(--line);border-radius:14px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .rowActions{flex-wrap:wrap;gap:8px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .rowActions a{min-height:44px;display:inline-flex;align-items:center;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .list>li{padding:10px;gap:8px;align-items:flex-start;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .scale{gap:4px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .option{min-height:56px;padding:8px 2px;min-width:0;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .option small{font-size:.68rem}
+ :global(html[data-mobile-experience="classic"]) .legend{flex-wrap:wrap;gap:8px}
+ :global(html[data-mobile-experience="classic"]) .sticky{padding:10px;top:calc(68px + env(safe-area-inset-top,0px))}
+ :global(html[data-mobile-experience="classic"]) .planHead{flex-wrap:wrap}
+}

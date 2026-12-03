@@ -500,3 +500,38 @@
 .hubHistory { padding-bottom: 18px; }
 .hubPeriod { padding-bottom: 24px; }
 .periodNav { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* HR mobile option 2: team hub only, not other orbit surfaces. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .surface:has(.hubTiles){
+  min-width:0;max-width:100%;gap:12px;padding-block:12px 20px!important;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .surface:has(.hubTiles) > :is(.hero,.panel){
+  min-width:0;max-width:100%;padding:14px;box-sizing:border-box;overflow-wrap:anywhere;border-radius:14px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .surface:has(.hubTiles) .hero h1{
+  font-size:clamp(1.45rem,6vw,2rem);line-height:1.2;letter-spacing:-.025em;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .surface:has(.hubTiles) .metrics{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .surface:has(.hubTiles) .metric{
+  padding:10px;min-width:0;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .surface:has(.hubTiles) .heroActions{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .surface:has(.hubTiles) .heroActions > :global(.btn){
+  width:100%;min-width:0;min-height:44px;box-sizing:border-box;white-space:normal;text-align:center;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hubTiles{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hubTile{
+  grid-template-columns:36px minmax(0,1fr) auto;min-height:56px;gap:10px;padding:10px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hubTile:hover{transform:none}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hubTileIcon{width:36px;height:36px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hubTileLabel{overflow-wrap:anywhere}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .periodNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .periodNav > a{min-width:0;min-height:44px;white-space:normal;text-align:center}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) :is(.hubNotice,.hubHistory) :global(.btn){max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+}

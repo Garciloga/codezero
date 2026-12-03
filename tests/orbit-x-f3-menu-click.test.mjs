@@ -11,6 +11,9 @@ const start=source.indexOf(marker);
 const end=source.indexOf('            }}>',start);
 assert.ok(start>=0&&end>start,'Could not locate actual mobile menu click handler');
 const body=source.slice(start+marker.length,end);
+const query=source.match(/const MOBILE_SHELL_QUERY = ("[^"\n]+");/);
+assert.ok(query,'Actual mobile viewport query is required');
+const MOBILE_SHELL_QUERY=JSON.parse(query[1]);
 
 class MockElement{
  constructor(link=true){this.link=link}
@@ -21,11 +24,13 @@ function run(event={},options={}){
  const menu={current:{open:true}};
  let focusCount=0;
  const document={getElementById:id=>id==='main-content'?{focus(){focusCount++}}:null};
- const context={menu,document,Element:MockElement,
-  matchMedia:()=>({matches:options.mobile!==false})};
+ const path='/inicio';
+ const menuNavigationFromPath={current:null};
+ const context={menu,document,Element:MockElement,path,menuNavigationFromPath,MOBILE_SHELL_QUERY,
+  matchMedia:(value)=>{assert.equal(value,MOBILE_SHELL_QUERY);return {matches:options.mobile!==false}}};
  const click=runInNewContext('(function(event){'+body+'})',context,{timeout:1000});
  click({button:0,defaultPrevented:false,target:new MockElement(options.link!==false),...event});
- return {open:menu.current.open,focusCount};
+ return {open:menu.current.open,focusCount,fromPath:menuNavigationFromPath.current};
 }
 
 const closes=[
@@ -33,8 +38,8 @@ const closes=[
  ['keyboard activation without pointer detail',{detail:0}],
 ];
 for(const [label,event] of closes){
- test('F3 mobile menu: '+label+' closes and moves focus once',()=>{
-  assert.deepEqual(run(event),{open:false,focusCount:1});
+ test('F3 mobile menu: '+label+' closes and defers focus until route commit',()=>{
+  assert.deepEqual(run(event),{open:false,focusCount:0,fromPath:'/inicio'});
  });
 }
 
@@ -48,13 +53,13 @@ const ignored=[
 ];
 for(const [label,event] of ignored){
  test('F3 mobile menu: '+label+' preserves menu and focus',()=>{
-  assert.deepEqual(run(event),{open:true,focusCount:0});
+  assert.deepEqual(run(event),{open:true,focusCount:0,fromPath:null});
  });
 }
 
 test('F3 mobile menu: clicks without a linked ancestor do not collapse the panel',()=>{
- assert.deepEqual(run({}, {link:false}),{open:true,focusCount:0});
+ assert.deepEqual(run({}, {link:false}),{open:true,focusCount:0,fromPath:null});
 });
 test('F3 mobile menu: clicks on desktop do not collapse the disclosure',()=>{
- assert.deepEqual(run({}, {mobile:false}),{open:true,focusCount:0});
+ assert.deepEqual(run({}, {mobile:false}),{open:true,focusCount:0,fromPath:null});
 });

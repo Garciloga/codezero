@@ -346,3 +346,105 @@ html[data-design="vivo"] .inicio-page .inicio-hero .inicio-btn:not(.ghost) {
 .inicio-timeoff-entry .inicio-timeoff-kicker{font-size:.74rem;letter-spacing:.07em;font-weight:750;color:var(--i-muted)}
 .inicio-timeoff-entry .inicio-btn{flex-shrink:0}
 @media(max-width:580px){.inicio-timeoff-entry{flex-direction:column;align-items:stretch}.inicio-timeoff-entry .inicio-btn{width:100%}}
+
+
+/* Mobile HR · opción 2: compact cards and role switcher.
+   Scoped to authenticated Inicio on phones, not desktop or Pocket. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ html[data-design="vivo"][data-mobile-experience="classic"] .vivo-content main.wrap.inicio-page{
+  box-sizing:border-box; width:100%; min-width:0; max-width:100%;
+  padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio{width:100%;min-width:0;gap:12px;padding-block-start:8px}
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-tabs{
+  display:flex; flex-wrap:wrap; align-self:stretch; width:100%; box-sizing:border-box;
+  min-width:0; gap:4px; padding:4px; border-radius:14px; overflow:visible;
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 23%,transparent);
+  background:var(--vivo-surface);
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-tabs a{
+  flex:1 1 80px; min-width:0; min-height:44px; box-sizing:border-box;
+  justify-content:center; text-align:center; white-space:normal; overflow-wrap:anywhere;
+  font-size:.82rem; line-height:1.25; padding:6px 8px; border-radius:10px;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-tabs a[aria-current="page"]{
+  background:#81f3bd; color:#073329; font-weight:750;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-tabs a:focus-visible{
+  outline:2px solid var(--vivo-primary); outline-offset:2px;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-timeoff-entry{
+  display:flex; flex-direction:row; align-items:center; flex-wrap:wrap;
+  gap:10px; min-width:0; padding:12px; border-radius:14px;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-timeoff-entry>div{flex:1 1 160px;min-width:0}
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-timeoff-entry h2{font-size:1rem;margin:4px 0}
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-timeoff-entry p{font-size:.79rem;line-height:1.45}
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-timeoff-entry .inicio-timeoff-kicker{font-size:.65rem;letter-spacing:.025em}
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-timeoff-entry .inicio-btn{
+  flex:1 1 120px;width:auto;min-width:0;min-height:44px;white-space:normal;text-align:center;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page [data-smart-welcome]{
+  box-sizing:border-box; min-width:0; border-radius:14px; overflow-wrap:anywhere;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page :is(.inicio-kpi,.inicio-card){min-width:0;overflow-wrap:anywhere}
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-kpi{padding:12px; border-radius:12px}
+}
+@media screen and (max-width:359px){
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-kpis{grid-template-columns:minmax(0,1fr)}
+}
+
+
+/* Mobile HR · option 2: welcome, authorized shortcuts and unread notices.
+   Hidden by default, including desktop and Pocket. */
+.inicio-hr-mobile{display:none}
+@media screen and (max-width:767px){
+ html[data-design="vivo"][data-mobile-experience="classic"] .inicio-page .inicio-hr-mobile{
+  display:grid;gap:10px;min-width:0;box-sizing:border-box;
+ }
+ .inicio-page .inicio-hr-welcome{
+  grid-template-columns:auto minmax(0,1fr);align-items:center;
+  padding:12px 14px;border:1px solid color-mix(in srgb,var(--vivo-primary) 25%,transparent);
+  border-radius:16px;background:var(--vivo-surface);color:var(--vivo-text);
+ }
+ .inicio-hr-welcome img{width:54px;height:54px;object-fit:cover;border-radius:15px;border:1px solid var(--vivo-primary)}
+ .inicio-hr-welcome h2{font-size:1.22rem;line-height:1.25;margin:0;color:inherit;overflow-wrap:anywhere}
+ .inicio-hr-welcome p{font-size:.83rem;line-height:1.4;margin:3px 0;color:var(--vivo-muted)}
+ .inicio-hr-welcome time{font-size:.72rem;color:var(--vivo-muted)}
+ .inicio-hr-welcome a{grid-column:1/-1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:11px;background:color-mix(in srgb,var(--vivo-primary) 12%,var(--vivo-surface));color:var(--vivo-text);font-size:.84rem;font-weight:700;text-decoration:none}
+ .inicio-hr-mobile .inicio-hr-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+ .inicio-hr-mobile .inicio-hr-section-head h2{margin:0;font-size:1.06rem;line-height:1.3;color:var(--vivo-text)}
+ .inicio-hr-mobile .inicio-hr-section-head a{min-height:44px;display:flex;align-items:center;color:var(--vivo-primary);font-size:.78rem;font-weight:700;text-decoration:none}
+ .inicio-hr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+ .inicio-hr-grid a{display:grid;align-content:start;gap:5px;min-width:0;min-height:84px;padding:10px;box-sizing:border-box;
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 22%,transparent);border-radius:13px;background:var(--vivo-surface);
+  color:var(--vivo-text);text-decoration:none;overflow-wrap:anywhere}
+ .inicio-hr-grid a>span:first-child{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;
+  background:color-mix(in srgb,var(--vivo-primary) 15%,var(--vivo-surface));color:var(--vivo-text)}
+ .inicio-hr-grid strong{font-size:.88rem;line-height:1.25}
+ .inicio-hr-grid small{color:var(--vivo-muted);font-size:.75rem;line-height:1.4}
+ .inicio-hr-notices ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+ .inicio-hr-notices li>a{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;box-sizing:border-box;
+  color:var(--vivo-text);background:var(--vivo-surface);border:1px solid color-mix(in srgb,var(--vivo-primary) 20%,transparent);border-radius:11px;text-decoration:none}
+ .inicio-hr-notices li>a>span{min-width:0;flex:1;font-size:.83rem;overflow-wrap:anywhere}
+ .inicio-hr-notices li svg{flex:none;color:var(--vivo-primary)}
+ .inicio-hr-notices p{margin:0;color:var(--vivo-muted);font-size:.82rem;line-height:1.4}
+ .inicio-hr-mobile a:focus-visible{outline:2px solid var(--vivo-primary);outline-offset:2px}
+}
+@media screen and (max-width:340px){.inicio-hr-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Mobile HR · favorites editor and collapsed module browser */
+@media screen and (max-width:767px){
+ .inicio-hr-edit{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:5px 8px;border:1px solid var(--g-border);border-radius:10px;background:var(--vivo-surface);color:var(--vivo-text);font-size:.78rem;font-weight:700;cursor:pointer}
+ .inicio-hr-favorite-editor,.inicio-hr-all{min-width:0;padding:10px;border:1px solid var(--g-border);border-radius:13px;background:var(--vivo-surface);color:var(--vivo-text)}
+ .inicio-hr-favorite-editor p,.inicio-hr-empty{font-size:.8rem;line-height:1.4;color:var(--vivo-muted);margin:0 0 8px}
+ .inicio-hr-favorite-editor label{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--g-border);font-size:.84rem;cursor:pointer}
+ .inicio-hr-favorite-editor input{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--vivo-primary)}
+ .inicio-hr-all summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:.84rem;font-weight:700;cursor:pointer;list-style:none}
+ .inicio-hr-all summary::-webkit-details-marker{display:none}
+ .inicio-hr-all[open] summary{margin-bottom:8px}
+ .inicio-hr-mobile :is(button,summary,input):focus-visible{outline:2px solid var(--vivo-primary);outline-offset:2px}
+}

@@ -82,3 +82,18 @@
   .header, .header .primaryAction, .form .primaryAction { width: 100%; }
   .page { padding-block: var(--gds-space-5) var(--gds-space-8); }
 }
+
+/* HR mobile option 2: team directory entry, classic only. */
+@media screen and (max-width:767px){
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page{
+    grid-template-columns:minmax(0,1fr);gap:12px;padding-block:12px 24px;min-width:0;
+  }
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :is(p,section,ul){min-width:0;max-width:100%;overflow-wrap:anywhere}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > p > :global(.btn){width:100%;box-sizing:border-box;min-height:44px;white-space:normal;text-align:center}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .teamList{gap:8px}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .teamList a{min-height:56px;padding:12px 14px;box-sizing:border-box;min-width:0}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .teamList a span:last-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page form[action="/api/teams/password"]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page form[action="/api/teams/password"] label{display:grid;gap:6px;min-width:0}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page form[action="/api/teams/password"] :is(input,button){width:100%;min-width:0;min-height:44px;box-sizing:border-box;font-size:16px}
+}
