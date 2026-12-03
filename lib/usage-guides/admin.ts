@@ -19,6 +19,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-alertas-sla',audience:'administrador',title:"Cómo consultar las alertas del SLA de resolución en Service 360°",
+  summary:"Revisa los tickets próximos a vencer o vencidos y abre el caso desde su alerta.",
+  keywords:['Service 360','SLA',"alertas de vencimiento",'vencidas'],
+  faqs:[
+    {q:"¿Dónde veo las alertas de vencimiento del SLA en Service 360°?",a:"Con permiso de supervisión, pulsa «Alertas SLA» en el centro de operaciones. En «Vencidas» aparecen los tickets cuyo plazo ya venció. En «Próximas a vencer» aparecen los avisos de los 30 minutos previos al vencimiento."},
+    {q:"¿Cómo actualizo las alertas SLA de Service 360°?",a:"En «Alertas SLA», pulsa «Actualizar alertas». La revisión registra avisos o vencimientos que aún no tienen una alerta y mantiene la pestaña que tienes abierta."},
+    {q:"¿Cómo abro un ticket desde una alerta SLA?",a:"En «Alertas SLA», pulsa el asunto del ticket. El enlace abre el detalle del caso en la bandeja. La lista muestra el plazo y la hora de registro de la alerta en UTC."},
+    {q:"¿Dónde veo el historial de una alerta SLA tras cerrar un ticket?",a:"Abre el ticket y consulta «Historial de cambios». Al cerrar o resolver el ticket, la alerta sale de la lista activa y su registro sigue en el historial. Reabrir el caso recupera el plazo original."}
+  ],
+  sections:[{heading:'Pasos',steps:["Elige el tipo de alerta y abre el ticket correspondiente."]}]},
  {slug:'garciloga-service-360-indicadores',audience:'administrador',title:"Cómo consultar los indicadores de Service 360°",
   summary:"Consulta los tiempos de primera respuesta y resolución y cuántos casos se usaron para calcularlos.",
   keywords:['Service 360','FRT','TTR',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],

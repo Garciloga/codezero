@@ -7,6 +7,7 @@ import { METRICS_COPY } from "../../../lib/service360/metrics-copy";
 import { qualityTrainingRecommendations } from "../../../lib/service360/quality-training";
 import { QUALITY_COPY } from "../../../lib/service360/quality-copy";
 import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
+import { SLA_ALERT_KINDS, SLA_ALERTS_COPY } from "../../../lib/service360/sla-alerts-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
@@ -107,7 +108,7 @@ export default async function Service360Page({ params, searchParams }: {
     { label: t.unassigned, count: counts.unassigned },
     { label: t.urgentBacklog, count: counts.urgent },
     { label: t.myBacklog, count: counts.mine },
-    { label: t.slaAlerts, count: counts.sla_alerts },
+    { label: t.slaAlerts, count: counts.sla_alerts, href: canSupervise ? `${route}/sla-alerts?lang=${language}` : null },
   ] : [];
   const availableAssignees: { user_id: string; display_name: string }[] = assignees?.data ?? [];
   const staleAssignee = ticket?.assigned_to && !availableAssignees.some((member) => member.user_id === ticket.assigned_to);
@@ -134,7 +135,8 @@ export default async function Service360Page({ params, searchParams }: {
     {operationCards.length > 0 && <section aria-labelledby="service360-operations">
       <h2 id="service360-operations">{t.operations}</h2>
       <dl className={styles.metricGrid}>
-        {operationCards.map(({ label, count }) => <div className={styles.panel} key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+        {operationCards.map(({ label, count, href }) =>
+          <div className={styles.panel} key={label}><dt>{href ? <Link href={href}>{label}</Link> : label}</dt><dd>{count}</dd></div>)}
       </dl>
     </section>}
     <div className={styles.layout}>
@@ -297,9 +299,11 @@ export default async function Service360Page({ params, searchParams }: {
               {audit.data.map((event) => {
                 const changedStatus = event.changes?.status?.after;
                 const changedPriority = event.changes?.priority?.after;
+                const alertKind: unknown = event.entity === "service360_sla_alert" ? event.changes?.kind : null;
                 return <li key={event.id}>
                   <time dateTime={event.created_at}>{date.format(new Date(event.created_at))}</time>
-                  <p>{event.entity === "service360_quality_reviews" ? quality.saved
+                  <p>{isOption(SLA_ALERT_KINDS, alertKind) ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language][alertKind]}`
+                    : event.entity === "service360_quality_reviews" ? quality.saved
                     : event.entity === "service360_notes" ? t.noteAdded
                     : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>
                   {isOption(STATUS, changedStatus) && <span>{t.status} · {t[changedStatus]} </span>}
