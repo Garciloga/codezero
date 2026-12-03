@@ -9,7 +9,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ doc
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("service360_download_portal_document", { p_id: documentId }).maybeSingle();
   if (error) return new Response(null, { status: 503, headers });
-  if (!data || typeof data.payload !== "string") return new Response(null, { status: 404, headers });
+  if (!data || typeof data !== "object" || !("payload" in data) || typeof data.payload !== "string") return new Response(null, { status: 404, headers });
 
   return new Response(new Uint8Array(Buffer.from(data.payload, "base64")), {
     headers: {
