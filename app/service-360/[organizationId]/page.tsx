@@ -244,6 +244,21 @@ export default async function Service360Page({ params, searchParams }: {
               <button type="submit">{quality.save}</button>
             </form>}
           </section>}
+          {ticketLanguage && <p>{routingCopy.routingLanguage} · {LANGUAGES[ticketLanguage]}</p>}
+          {canSupervise && !ticket.assigned_to && (ticket.status === "open" || ticket.status === "pending") && <details>
+            <summary>{routingCopy.ticketEligibility}</summary>
+            <form className={styles.form} action={setTicketEligibility.bind(null, org, language, ticket.id, ticket.revision)}>
+              <label>{t.department}<select name="department" defaultValue={ticket.department_id ?? ""}>
+                <option value="">{routingCopy.anyDepartment}</option>
+                {[...departmentLabels].map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select></label>
+              <label>{routingCopy.routingLanguage}<select name="routingLanguage" defaultValue={ticketLanguage ?? ""}>
+                <option value="">{routingCopy.useDefault}</option>
+                {LOCALES.map((code) => <option key={code} value={code}>{LANGUAGES[code]}</option>)}
+              </select></label>
+              <button type="submit">{t.save}</button>
+            </form>
+          </details>}
           {canSupervise && <form className={styles.form} action={assignTicket.bind(null, org, language, ticket.id, ticket.revision)}>
             <label>{t.assignee}<select name="assignee" defaultValue={ticket.assigned_to ?? ""}>
               <option value="">{t.unassigned}</option>
