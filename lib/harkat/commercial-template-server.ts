@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {personalizeCommercialTemplate} from './commercial-template-content.mjs';
 import template from '../../assets/harkat-commercial/template.json';
+import {legacyEnterprisePromotion} from './commercial-transition-guard.mjs';
 import {createAdminSupabase} from '../admin';
 import {HARKAT_ATTACHMENT_BUCKET,matchingFileSignature} from './communications-email.mjs';
 
@@ -20,6 +21,8 @@ export async function loadCommercialTemplate(email?:string){
 }
 /** Only authenticated owner routes call this; never accepts browser-authored content. */
 export async function prepareCommercialTemplate(actor:string,account:string,email:string){
+ if(legacyEnterprisePromotion({category:'marketing',subject:template.subject,body:template.body,attachments:template.files}).length)
+  throw Error('HARKAT_LEGACY_COMMERCIAL_REVIEW_REQUIRED');
  const source=await loadCommercialTemplate(email);
  const admin=createAdminSupabase();
  const reserved=await admin.rpc('harkat_commercial_template_campaign',{
@@ -62,6 +65,8 @@ export async function prepareCommercialTemplate(actor:string,account:string,emai
  return {id,status:'draft'};
 }
 export async function queueCommercialTemplate(actor:string,id:string,email:string){
+ if(legacyEnterprisePromotion({category:'marketing',subject:template.subject,body:template.body,attachments:template.files}).length)
+  throw Error('HARKAT_LEGACY_COMMERCIAL_REVIEW_REQUIRED');
  const source=await loadCommercialTemplate(email);
  const admin=createAdminSupabase();
  const r=await admin.rpc('harkat_finalize_commercial_template',{

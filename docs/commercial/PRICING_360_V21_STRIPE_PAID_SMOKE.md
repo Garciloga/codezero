@@ -1,0 +1,8 @@
+# Resultado de pago aislado Stripe Test — 26 noviembre 2026
+Caso gc-v21-smoke-20261126-001. Pago ficticio completado por el propietario mediante Checkout. Verificación independiente API Test:
+- Session cs_test_a0cAQQaWeAGZhBsQ8wCqa7FuNfKbhK6if1UyNXvM2xAjlnQk5wc9rVHpvy: complete, paid, livemode=false, MXN 715200 centavos, sin descuentos.
+- Customer cus_VhN9eAp8XhKRy9.
+- Subscription sub_1UfyQX2M1CexOW4y5XCk9br1: active, livemode=false, cancel_at_period_end=false; un item, 5 licencias anuales, price_1UfyKq2M1CexOW4yxrm7K9KL, 143040 centavos por licencia, periodo Unix 1795683191 a 1827219191.
+- Invoice in_1UfyQW2M1CexOW4yk42LOJp6 (KMIFWXQM-0001): paid, livemode=false, amount_due=amount_paid=715200, amount_remaining=0, billing_reason=subscription_create, mismo cliente/suscripción/precio/cantidad/periodo; un item. Stripe Tax complete, amount_tax=0 y taxability_reason=not_collecting. No certificación fiscal.
+- Eventos Stripe Test: checkout.session.completed evt_1UfyQY2M1CexOW4yODz2qOsX (pending_webhooks=1 en la lectura); customer.subscription.created evt_1UfyQY2M1CexOW4yKt6DL6Dw (0); invoice.paid evt_1UfyQY2M1CexOW4yG5GBLDLs (0). Generación verificada, no recepción firmada ni procesamiento en Garciloga.
+Alcance aislado: metadata scope=gc_v21_isolated_checkout_smoke, no_entitlements=true; no order_id ni organization_id; no conciliar ni conceder permisos. Suscripción Test permanece activa para futuras pruebas; sin cobro real. No se modificó Stripe Live, Supabase ni producción en esta comprobación. Pendientes: checkout nativo, endpoint y firma webhook, conciliación integrada y permisos efectivos, ciclo de renovación con Test Clock cuando sea posible, fiscalidad y build integral.

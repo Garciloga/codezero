@@ -1,0 +1,12 @@
+import type {QaOrderStatus} from '../../../../lib/commercial/pricing-360-v21-order-status.mjs';
+import styles from './quote.module.css';
+const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
+const labels:Record<string,string>={essential:'Essential',professional:'Professional','360':'360°'};
+const messages:Record<QaOrderStatus['kind'],string>={empty:'No hay una orden de prueba. La selección de planes todavía es una estimación.',unavailable:'No fue posible verificar la contratación. No se iniciará ningún cobro.',paid_tax_review:'Pago de prueba observado en Stripe. Pendiente de conciliación fiscal y recepción del webhook. No se han activado licencias.',paid_pending_activation:'Recibo de prueba conciliado. La activación de módulos sigue pendiente.',paid_awaiting_review:'Stripe informa un pago de prueba completado. Falta registrar y conciliar el recibo.',awaiting_payment:'Orden vinculada. Puedes continuar con la sesión de pago de prueba existente.',session_unverified:'Existe una orden, pero no se pudo verificar una sesión de pago disponible.',reserved:'Orden reservada. Pendiente de vincular la sesión de Stripe.',payment_failed:'Pago de prueba pendiente de revisión.',canceled:'Orden cancelada.',expired:'La sesión de prueba caducó. No se creará otra automáticamente.'};
+export default function Pricing360QaStatus({status}:{status:QaOrderStatus|null}){
+ if(!status)return null;
+ return <section className={styles.panel} aria-labelledby="pricing-qa-status"><p className={styles.eyebrow}>Entorno QA · Sin dinero real</p><h2 id="pricing-qa-status">Estado de contratación de prueba</h2><p role="status">{messages[status.kind]}</p>
+ {status.plan&&<dl className={styles.qaStatusDetails}><div><dt>Plan de la orden</dt><dd>Garciloga {labels[status.plan]??status.plan}</dd></div><div><dt>Licencias solicitadas</dt><dd>{status.seats}</dd></div><div><dt>Base {status.interval==='year'?'anual':'mensual'}</dt><dd>{money(status.baseCents??0)} MXN</dd></div>{status.paidCents!==undefined&&<div><dt>Pago observado o conciliado</dt><dd>{money(status.paidCents)} MXN</dd></div>}<div><dt>Activación de licencias</dt><dd>No habilitada</dd></div></dl>}
+ {status.kind==='awaiting_payment'&&status.url&&<a className={styles.qaCheckoutLink} href={status.url} rel="noreferrer">Continuar pago de prueba en Stripe</a>}
+ <p className={styles.muted}>Esta sección no crea una orden nueva ni modifica contratos o accesos. Recarga para consultar el estado actualizado.</p></section>
+}

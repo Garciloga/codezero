@@ -1,0 +1,67 @@
+{
+  "version": "2026-11-26-v2.1",
+  "publicationStatus": "draft_release_blocked",
+  "pricePromotionEnabled": false,
+  "checkoutEnabled": false,
+  "source": "lib/commercial/pricing-360-v2.json",
+  "currency": "MXN",
+  "taxIncluded": false,
+  "annualPrepaid": true,
+  "annualDiscountPercent": 20,
+  "publicTransitionCTA": "Solicitar una propuesta comercial",
+  "publicTransitionURL": "https://garciloga.com/contact",
+  "independentOffers": "individual_training_and_talent_keep_separate",
+  "prices": [
+    {
+      "key": "free",
+      "monthlyCents": 0,
+      "annualMonthlyCents": 0,
+      "annualTotalCents": 0,
+      "minSeats": 1,
+      "maxSeats": 5,
+      "customQuote": false
+    },
+    {
+      "key": "essential",
+      "monthlyCents": 5900,
+      "annualMonthlyCents": 4720,
+      "annualTotalCents": 56640,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "professional",
+      "monthlyCents": 9900,
+      "annualMonthlyCents": 7920,
+      "annualTotalCents": 95040,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "360",
+      "monthlyCents": 14900,
+      "annualMonthlyCents": 11920,
+      "annualTotalCents": 143040,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": false
+    },
+    {
+      "key": "enterprise",
+      "monthlyCents": 19900,
+      "annualMonthlyCents": 15920,
+      "annualTotalCents": 191040,
+      "minSeats": 5,
+      "maxSeats": null,
+      "customQuote": true
+    }
+  ],
+  "allowedTransitionCopy": {
+    "es": "Conoce la nueva estructura de planes empresariales de Garciloga. Solicita una propuesta comercial según las necesidades de tu organización.",
+    "en": "Explore Garciloga’s new business plan structure. Request a commercial proposal tailored to your organization.",
+    "pt": "Conheça a nova estrutura de planos empresariais da Garciloga. Solicite uma proposta comercial para sua organização.",
+    "fr": "Découvrez la nouvelle structure des offres entreprises de Garciloga. Demandez une proposition commerciale adaptée à votre organisation."
+  }
+}

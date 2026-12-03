@@ -133,6 +133,10 @@
       "guide": "facturacion-y-planes"
     },
     {
+      "question": "¿Cómo contrato más usuarios para mi organización si veo Nuevos planes empresariales?",
+      "guide": "facturacion-y-planes"
+    },
+    {
       "question": "¿Dónde veo qué módulos abarca cada plan empresarial de Garciloga?",
       "guide": "facturacion-y-planes"
     },
@@ -903,6 +907,22 @@
     {
       "question": "¿Cómo ejecuto un escenario V100 de Nara?",
       "guide": "laboratorio-cognitivo-nara-v100"
+    },
+    {
+      "question": "¿Cómo uso el nuevo cotizador empresarial 360?",
+      "guide": "cotizador-empresarial-360"
+    },
+    {
+      "question": "¿El nuevo cotizador empresarial genera un cobro?",
+      "guide": "cotizador-empresarial-360"
+    },
+    {
+      "question": "¿Dónde reviso el estado de una contratación de prueba del cotizador 360?",
+      "guide": "cotizador-empresarial-360"
+    },
+    {
+      "question": "¿Cómo continúo a Stripe desde el cotizador empresarial 360?",
+      "guide": "cotizador-empresarial-360"
     }
   ],
   "mustAbstain": [

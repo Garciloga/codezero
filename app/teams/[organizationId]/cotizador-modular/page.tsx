@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
+import {getPricingV21CheckoutReadiness} from '../../../../lib/commercial/pricing-360-v21-checkout-readiness-server';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {enterpriseModularQuoteViewerEnabled} from '../../../../lib/enterprise-modular-preview-server';
 import {enterpriseModularProductionReadOnlyAllowed} from '../../../../lib/enterprise-modular-readonly-policy';
@@ -9,6 +10,10 @@ import {enterpriseStripeTestCheckoutEnabled} from '../../../../lib/enterprise-st
 import {enterpriseTestSeatPreviewEnabled} from '../../../../lib/enterprise-test-seat-amendment-preview-server';
 import {enterpriseQaSeatRequestsEnabled} from '../../../../lib/enterprise-qa-seat-request-server';
 import ModularQuoteClient from './quote-client';
+import Pricing360Preview from './pricing-360-preview';
+import {qaCheckoutConfigured} from '../../../../lib/commercial/pricing-360-v21-qa-checkout-store.mjs';
+import Pricing360QaStatus from './pricing-360-qa-status';
+import {getPricingV21QaStatus} from '../../../../lib/commercial/pricing-360-v21-order-status-server';
 import styles from './quote.module.css';
 import "../../../design-system/tokens.css";
 import "../../../design-system/app-components.css";
@@ -16,14 +21,18 @@ import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 export const metadata={title:'Cotizador modular · Garciloga',robots:{index:false,follow:false}};
 
-/** Authorized organization managers only. No server billing operations. */
-export default async function ModularQuotePage({params}:{params:Promise<{organizationId:string}>}){
+/** Read checkout eligibility after verifying the organization manager. */
+export default async function ModularQuotePage({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{pago?:string}>}){
  if(!enterpriseModularQuoteViewerEnabled())notFound();
  const productionReadOnly=enterpriseModularProductionReadOnlyAllowed();
- const {organizationId}=await params;
+ const [{organizationId},{pago}]=await Promise.all([params,searchParams]);
  const ctx=await companyContext(organizationId);
  if(!ctx||!ctx.manager)notFound();
  const internal=await isPlatformInternalOrganization(organizationId);
+ const qaStatus=!internal&&!productionReadOnly?await getPricingV21QaStatus(organizationId):null;
+ const {liveCheckoutEnabled,customerSetupAvailable}=internal
+  ?{liveCheckoutEnabled:false,customerSetupAvailable:false}
+  :await getPricingV21CheckoutReadiness(organizationId,ctx.user.id);
  return <main className={styles.page}>
    <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
      <Link href={'/teams/'+organizationId}>Mi empresa</Link>
@@ -33,16 +42,17 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
      <strong>Cotizador modular</strong>
    </nav>
    <header className={styles.hero}>
-     <p className={styles.eyebrow}>Garciloga · Enterprise Modular</p>
+     <p className={styles.eyebrow}>Garciloga · Cotizador 360°</p>
      <header className="gx-heading"><h1>Diseña tu plataforma, a tu medida</h1></header>
-     <p>{productionReadOnly?'Compara precios orientativos y módulos. Esta simulación no constituye una oferta vinculante ni habilita pagos o licencias.':'Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.'}</p>
+     <p>{liveCheckoutEnabled?'Revisa el precio de tu plan y el periodo de facturación.':productionReadOnly?'Compara precios orientativos y módulos. Esta simulación no constituye una oferta vinculante ni habilita pagos o licencias.':'Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.'}</p>
    </header>
+   {!internal&&pago==='procesando'&&<p className={styles.notice} role="status">Si completaste el pago en Stripe, Garciloga comprobará la factura antes de habilitar las licencias.</p>}
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
-     <ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
+     <><Pricing360QaStatus status={qaStatus}/><Pricing360Preview organizationId={organizationId} liveCheckoutEnabled={liveCheckoutEnabled} customerSetupAvailable={customerSetupAvailable} qaCheckoutEnabled={qaCheckoutConfigured(process.env)&&(qaStatus?.kind==='empty'||qaStatus?.kind==='reserved')}/>{!productionReadOnly&&<details className={styles.panel}><summary>Herramientas de prueba del catálogo anterior (solo QA)</summary><ModularQuoteClient organizationId={organizationId} productionReadOnly={productionReadOnly}
        customerActionsEnabled={!productionReadOnly&&enterpriseQuoteCustomerActionsEnabled()}
        testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}
        testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}
-       qaSeatRequestsEnabled={enterpriseQaSeatRequestsEnabled()}/>}
-   <p className={styles.disclaimer}>Vista de simulación, pendiente de aprobación del propietario, validación operativa y configuración de cobros. Tu acceso vigente no cambia.</p>
+       qaSeatRequestsEnabled={enterpriseQaSeatRequestsEnabled()}/></details>}</>}
+   {!liveCheckoutEnabled&&<p className={styles.disclaimer}>Vista de simulación del nuevo catálogo. Tu acceso vigente conserva sus condiciones.</p>}
  </main>;
 }

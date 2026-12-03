@@ -1,0 +1,1 @@
+export function legacyEnterprisePromotion(input: { category?: string | null; subject?: string | null; body?: string | null; attachments?: readonly {filename?: string | null}[] | null } | null | undefined): string[];

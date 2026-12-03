@@ -1,0 +1,72 @@
+{
+  "catalogVersion": "2026-11-26-v2.1",
+  "account": "acct_1UNXye2M1CexOW4y",
+  "livemode": true,
+  "status": "staged_not_sellable",
+  "checkoutEnabled": false,
+  "grantsEntitlements": false,
+  "currency": "mxn",
+  "taxBehavior": "exclusive",
+  "taxCode": "txcd_10103001",
+  "verifiedDate": "2026-11-26",
+  "activeTaxRegistrationCountries": [
+    "MX"
+  ],
+  "taxCollectionCertified": false,
+  "prices": [
+    {
+      "plan": "essential",
+      "productId": "prod_GCV21Essential",
+      "interval": "month",
+      "unitAmountCents": 5900,
+      "priceId": "price_1UfzeZ2M1CexOW4ywiirVng4",
+      "lookupKey": "gc_360_v2_1_essential_mxn_month",
+      "active": false
+    },
+    {
+      "plan": "essential",
+      "productId": "prod_GCV21Essential",
+      "interval": "year",
+      "unitAmountCents": 56640,
+      "priceId": "price_1Ufzeb2M1CexOW4ykAiodvNL",
+      "lookupKey": "gc_360_v2_1_essential_mxn_year",
+      "active": false
+    },
+    {
+      "plan": "professional",
+      "productId": "prod_GCV21Professional",
+      "interval": "month",
+      "unitAmountCents": 9900,
+      "priceId": "price_1Ufzed2M1CexOW4yCEuUSCE2",
+      "lookupKey": "gc_360_v2_1_professional_mxn_month",
+      "active": false
+    },
+    {
+      "plan": "professional",
+      "productId": "prod_GCV21Professional",
+      "interval": "year",
+      "unitAmountCents": 95040,
+      "priceId": "price_1Ufzeg2M1CexOW4yxSbmnc9W",
+      "lookupKey": "gc_360_v2_1_professional_mxn_year",
+      "active": false
+    },
+    {
+      "plan": "360",
+      "productId": "prod_GCV21360",
+      "interval": "month",
+      "unitAmountCents": 14900,
+      "priceId": "price_1Ufzei2M1CexOW4yzXF3EGtq",
+      "lookupKey": "gc_360_v2_1_360_mxn_month",
+      "active": false
+    },
+    {
+      "plan": "360",
+      "productId": "prod_GCV21360",
+      "interval": "year",
+      "unitAmountCents": 143040,
+      "priceId": "price_1Ufzek2M1CexOW4y9sfGdow1",
+      "lookupKey": "gc_360_v2_1_360_mxn_year",
+      "active": false
+    }
+  ]
+}

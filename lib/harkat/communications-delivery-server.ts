@@ -5,6 +5,7 @@ import {
  HARKAT_FILES_MAX_TOTAL,matchingFileSignature
 } from './communications-email.mjs';
 import {sendApprovedHarkatMessage} from './communications-resend-adapter.mjs';
+import {legacyEnterprisePromotion} from './commercial-transition-guard.mjs';
 import {lookupHarkatOutboundMessageId} from './communications-pipeline.mjs';
 import {harkatUnsubscribeUrl} from './communications-unsubscribe.mjs';
 
@@ -61,6 +62,9 @@ export async function processHarkatEmailBatch(scope?:{campaignId:string;actorId:
     throw Error('LOOKUP_UNAVAILABLE');
    if(c.data.status!=='queued'){disposition='suppressed';errorCode='CAMPAIGN_NOT_QUEUED';}
    else{
+    // Retired commercial material is a pre-dispatch review failure, not a network attempt.
+    if(legacyEnterprisePromotion({category:c.data.category,subject:c.data.subject,body:c.data.body,attachments:files.data}).length)
+     throw Error('HARKAT_LEGACY_COMMERCIAL_REVIEW_REQUIRED');
     if(files.data.length>HARKAT_FILES_MAX_COUNT||
       files.data.reduce((n:number,f:FileRow)=>n+f.file_size,0)>HARKAT_FILES_MAX_TOTAL)
      throw Error('ATTACHMENT_QUOTA_EXCEEDED');
