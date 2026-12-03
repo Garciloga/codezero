@@ -91,6 +91,8 @@ export default async function Service360Page({ params, searchParams }: {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
+  const selectedRoutingLanguage: unknown = ticket?.routing_language;
+  const ticketLanguage = isOption(LOCALES, selectedRoutingLanguage) ? selectedRoutingLanguage : null;
   const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active);
   const channelNames = new Map(channels.data?.map(({ id, name }) => [id, name]));
   const unitNames = new Map(units.data?.map((unit) => [unit.id, unit.name]));
