@@ -94,9 +94,24 @@ La demostración usa memoria del navegador y un reloj fijo. Los filtros por marc
 
 Cuando el denominador es cero, la vista muestra un guion. Estas fórmulas se aplican al simulador y no certifican los indicadores de producción.
 
-## Validación y reversión
+## Lista de certificación
 
-1. Ejecutar pruebas de tipos, guía, integración de datos y compilación sobre la rama. La prueba local de aislamiento se ejecuta con `node scripts/service360-isolation-check.mjs` y usa Docker sin red. Con Next.js en el puerto 3000 e instalado Playwright en `sandbox-runtime`, ejecutar `node scripts/service360-demo-browser-check.mjs` para comprobar el simulador. `SERVICE360_CHROMIUM_PATH` permite usar un binario local.
-2. En QA, verificar la matriz con sesiones independientes de administrador, supervisor, agente, lector y organización ajena. Comprobar la expiración de licencia y la ausencia de acceso anónimo.
-3. Antes de producción, verificar la activación de licencia, los casos de privacidad y el funcionamiento en web y Android.
-4. Para detener el acceso en operación, revocar o expirar el derecho comercial `service_360` de las organizaciones activadas. Preservar tickets y auditoría durante el diagnóstico. Para una retirada de esquema se requiere respaldo verificado, control de dependencias y una migración de reversión revisada.
+Ejecutar la certificación por revisión del PR y adjuntar el SHA comprobado.
+
+- [ ] Ejecutar `npm run typecheck`, `npm run lint`, `npm run build` y `npm test`. Separar fallos reproducidos en `main` de regresiones del módulo.
+- [ ] Validar la migración con `node scripts/service360-isolation-check.mjs`. El script usa PostgreSQL 17 en Docker sin red y revierte sus datos. Repetir el historial completo de migraciones en un proyecto Supabase de QA desechable.
+- [ ] En QA, iniciar sesiones independientes de administrador, supervisor, agente y lector en la empresa A y un administrador en la empresa B. Comprobar listas, filtros, enlaces directos, notas, unidades, departamentos, asignaciones, recuentos y auditoría. Confirmar que la ruta queda fuera del alcance de una cuenta anónima, una licencia vencida y un asiento ausente.
+- [ ] Crear un SLA de resolución, abrir un ticket, modificar el SLA y comprobar que el vencimiento del ticket conserva la regla de ingreso. Cerrar, reabrir y confirmar el recuento de alertas.
+- [ ] Con Next.js en el puerto 3000 e instalado Playwright en `sandbox-runtime`, ejecutar `node scripts/service360-demo-browser-check.mjs`. `SERVICE360_CHROMIUM_PATH` permite usar un binario local. Verificar también las rutas autenticadas en web, tablet y Android con ambas apariencias.
+- [ ] Validar el aislamiento entre canales, portal y expedientes después de integrar cada punto de entrada. Mantener credenciales de sandbox y producción separadas.
+- [ ] Validar consentimiento, exportación y eliminación autorizada, retención por jurisdicción, cifrado de contenido y acceso a grabaciones antes de usar datos de clientes.
+- [ ] Reconciliar en Stripe Test las altas, cambios de cupo, renovaciones y bajas antes de vincular suscripciones reales.
+- [ ] Verificar la procedencia de las recomendaciones de Nara, el acceso a la base de conocimiento de cada empresa y la aprobación humana antes de enviar respuestas.
+
+## Plan de reversión
+
+1. **Contención.** Retirar el derecho `service_360` en la fuente comercial que lo concede y comprobar que la recomputación conserva su estado inactivo. Verificar con sesiones autorizadas previamente que el acceso a la ruta, las tablas y las operaciones de escritura queda denegado.
+2. **Preservación.** Guardar evidencias y un respaldo verificado de las tablas afectadas con acceso restringido. Documentar organizaciones, ventana de impacto, revisión de aplicación y migración aplicada. Mantener los registros de auditoría durante el diagnóstico.
+3. **Reversión de aplicación.** Si el código ya se publicó mediante un proceso autorizado, restaurar la revisión anterior según el procedimiento de despliegue de Garciloga. Mantener el esquema aditivo durante la reversión.
+4. **Reversión de datos.** Si hay que retirar el esquema, preparar una migración específica con inventario de dependencias. Ensayar recuperación del respaldo y restauración de permisos en QA. Registrar la aprobación antes de ejecutar la retirada.
+5. **Recuperación.** Rehabilitar primero en QA y comprobar licencias, lecturas, escrituras, ausencia de accesos cruzados y recuentos. Activar organizaciones de forma escalonada con aprobación del responsable.
