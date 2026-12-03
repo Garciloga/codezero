@@ -52,7 +52,6 @@ export const leaderGuides:UsageGuide[]=[
   keywords:['asistencia del equipo','quién está en turno','anomalías','historial de asistencia','periodo de nómina','cierre de periodo','equipo'],
   faqs:[
    {q:'¿Dónde veo la asistencia de mi equipo?',a:'En «Asistencia del equipo»: muestra quién está en turno, las anomalías por resolver, las correcciones pendientes y el cierre de nómina.'},
-   {q:'¿Dónde veo la cobertura de turnos de hoy?',a:'En «Resumen de asistencia de la empresa», consulta «Cobertura de turnos de hoy»: muestra los turnos iniciados según su horario, los que tienen entrada registrada, los que están en curso y los que están por iniciar.'},
    {q:'¿Cómo reviso las horas de una persona a mi cargo?',a:'En el tablero del equipo, en la lista de personas con historial, pulsa «Ver historial» junto a su nombre.'},
    {q:'¿Cómo resuelvo una anomalía de asistencia?',a:'En la lista de anomalías pendientes selecciona las que corresponda y resuélvelas con «Justificar», «Aprobar y pagar», «Aprobar sin pago» o «Rechazar». Las que dicen «Bloquea aprobación» deben resolverse antes del cierre.'},
    {q:'¿Cómo cierro el periodo y descargo su reporte?',a:'En «Periodo de nómina» pulsa «Cerrar periodo y exportar». El cierre es definitivo: después solo habrá ajustes retroactivos. Para el reporte pulsa «Descargar CSV»; si falló la exportación, usa «Reintentar exportación».'},
