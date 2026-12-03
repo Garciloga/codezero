@@ -27,6 +27,16 @@ test('quote portal uses only draft proposal calculation and no billing mutations
  assert.doesNotMatch(client,/stripe\.checkout|checkout\.sessions|new Stripe\(|STRIPE_SECRET_KEY|STRIPE_TEST_SECRET_KEY|createAdminSupabase|service_role|\.insert\(|\.upsert\(|\.update\(/i);
  assert.doesNotMatch(page,/stripe\.checkout|checkout\.sessions|new Stripe\(|STRIPE_SECRET_KEY|STRIPE_TEST_SECRET_KEY|createAdminSupabase|service_role|\.insert\(|\.upsert\(|\.update\(/i);
 });
+test('quote page checks checkout readiness through a read-only server helper', () => {
+ const readiness = read('lib/commercial/pricing-360-v21-checkout-readiness-server.ts');
+ assert.match(page, /if\(!ctx\|\|!ctx\.manager\)notFound\(\)[\s\S]+await getPricingV21CheckoutReadiness\(organizationId,ctx\.user\.id\)/);
+ assert.match(readiness, /import 'server-only'/);
+ assert.deepEqual([...readiness.matchAll(/\.rpc\('([^']+)'/g)].map(([,name]) => name), [
+  'pricing_v21_live_checkout_ready',
+  'pricing_v21_live_customer_setup_available',
+ ]);
+ assert.doesNotMatch(readiness, /new Stripe\(|\.(insert|upsert|update|delete)\(/);
+});
 test('portal is linked from current plan and uses responsive contrast-aware styles',()=>{
  assert.match(plan,/cotizador-modular/);
  assert.match(css,/@media\(max-width:980px\)/);

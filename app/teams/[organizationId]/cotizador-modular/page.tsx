@@ -1,9 +1,7 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
-import {createAdminSupabase} from '../../../../lib/admin';
-import {liveCustomerSetupConfigured} from '../../../../lib/commercial/pricing-360-v21-live-customer.mjs';
-import {liveCheckoutConfigured} from '../../../../lib/commercial/pricing-360-v21-live-checkout.mjs';
+import {getPricingV21CheckoutReadiness} from '../../../../lib/commercial/pricing-360-v21-checkout-readiness-server';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {enterpriseModularQuoteViewerEnabled} from '../../../../lib/enterprise-modular-preview-server';
 import {enterpriseModularProductionReadOnlyAllowed} from '../../../../lib/enterprise-modular-readonly-policy';
@@ -32,14 +30,9 @@ export default async function ModularQuotePage({params,searchParams}:{params:Pro
  if(!ctx||!ctx.manager)notFound();
  const internal=await isPlatformInternalOrganization(organizationId);
  const qaStatus=!internal&&!productionReadOnly?await getPricingV21QaStatus(organizationId):null;
- const readiness=!internal&&liveCheckoutConfigured(process.env)
-  ?await createAdminSupabase().rpc('pricing_v21_live_checkout_ready',{p_org:organizationId,p_actor:ctx.user.id})
-  :null;
- const liveCheckoutEnabled=readiness?.data===true&&!readiness.error;
- const setup=!internal&&!liveCheckoutEnabled&&liveCustomerSetupConfigured(process.env)
-  ?await createAdminSupabase().rpc('pricing_v21_live_customer_setup_available',{p_org:organizationId,p_actor:ctx.user.id})
-  :null;
- const customerSetupAvailable=setup?.data===true&&!setup.error;
+ const {liveCheckoutEnabled,customerSetupAvailable}=internal
+  ?{liveCheckoutEnabled:false,customerSetupAvailable:false}
+  :await getPricingV21CheckoutReadiness(organizationId,ctx.user.id);
  return <main className={styles.page}>
    <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
      <Link href={'/teams/'+organizationId}>Mi empresa</Link>
