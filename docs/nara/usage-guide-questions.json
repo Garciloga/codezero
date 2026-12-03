@@ -985,14 +985,6 @@
       "guide": "nara-inventory-intelligence"
     },
     {
-      "question": "¿Cómo veo todos los productos que Nara analiza para abastecimiento?",
-      "guide": "nara-inventory-intelligence"
-    },
-    {
-      "question": "¿Por qué Nara muestra una cobertura parcial de productos?",
-      "guide": "nara-inventory-intelligence"
-    },
-    {
       "question": "¿Cómo veo quién tiene permisos en un almacén?",
       "guide": "ajustes-de-inventario"
     },
@@ -1019,46 +1011,6 @@
     {
       "question": "¿Dónde veo el historial de órdenes recibidas o canceladas?",
       "guide": "compras-de-inventario"
-    },
-    {
-      "guide": "inventario-importacion-exportacion-csv",
-      "question": "¿Cómo importo productos con un archivo CSV?"
-    },
-    {
-      "guide": "inventario-importacion-exportacion-csv",
-      "question": "¿Qué pasa si mi archivo CSV tiene errores?"
-    },
-    {
-      "guide": "inventario-importacion-exportacion-csv",
-      "question": "¿Cómo exporto el inventario y dónde veo quién lo exportó?"
-    },
-    {
-      "guide": "auditoria-patrimonial-de-inventario",
-      "question": "¿Cómo planifico una auditoría patrimonial del inventario?"
-    },
-    {
-      "guide": "auditoria-patrimonial-de-inventario",
-      "question": "¿Dónde veo los activos sin uso de la empresa?"
-    },
-    {
-      "guide": "operaciones-fallidas-de-inventario",
-      "question": "¿Dónde veo las operaciones de inventario que fallaron y cómo las resuelvo?"
-    },
-    {
-      "question": "¿Cómo guardo un movimiento de inventario sin conexión?",
-      "guide": "inventario-borradores-sin-conexion"
-    },
-    {
-      "question": "¿Qué hago si un borrador de inventario entra en conflicto al sincronizar?",
-      "guide": "inventario-borradores-sin-conexion"
-    },
-    {
-      "question": "¿Cómo ejecuto una producción con un kit y qué pasa si falta un componente?",
-      "guide": "inventario-kits-recetas"
-    },
-    {
-      "question": "¿Cómo veo más alertas si Nara detecta más de 200?",
-      "guide": "nara-inventory-intelligence"
     }
   ],
   "mustAbstain": [

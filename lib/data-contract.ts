@@ -14,10 +14,6 @@ const RULES:Rule[]=[
  {match:/^public\.inventory_(assets|purchase_orders|purchase_lines|purchase_receipts|maintenance_jobs)$/,c:{domain:'operations',pii:'financial',role:'truth',retention:R.company}},
  {match:/^public\.inventory_(reservations|transfers|stock_balances)$/,c:{domain:'operations',pii:'none',role:'derived',retention:R.company}},
  {match:/^public\.inventory_(asset_documents|asset_evidence|asset_incidents|count_sessions|responsibility_documents|retirement_requests)$/,c:{domain:'operations',pii:'sensitive',role:'truth',retention:R.company}},
- {match:/^public\.inventory_(kits|kit_versions|kit_lines)$/,c:{domain:'operations',pii:'none',role:'truth',retention:R.company}},
- {match:/^public\.inventory_(patrimonial_audits|patrimonial_audit_lines)$/,c:{domain:'operations',pii:'sensitive',role:'truth',retention:R.company}},
- {match:/^public\.inventory_(csv_import_batches|csv_import_rows)$/,c:{domain:'operations',pii:'personal',role:'queue',retention:R.queue}},
- {match:/^public\.inventory_(kit_productions|export_audit|command_failures|responsiva_intents)$/,c:{domain:'operations',pii:'sensitive',role:'log',retention:R.audit}},
  {match:/^public\.inventory_(accessory_events|asset_events|command_receipts|count_reconciliations|settings_audit|stock_events)$/,c:{domain:'operations',pii:'sensitive',role:'log',retention:R.audit}},
  // Prepared Prisma relations added after the production snapshot. This is a
  // classification of candidate schemas, not a claim of remote installation.

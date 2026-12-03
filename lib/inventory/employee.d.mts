@@ -1,15 +1,7 @@
 type Rpc=(name:string,args:Record<string,unknown>)=>PromiseLike<{data:unknown;error?:{code?:string}|null}>;
 export const INCIDENT_KINDS:readonly string[];
-export const DOSSIER_SECTIONS:readonly ("assets"|"documents"|"incidents")[];
-export type Dossier={assets:{id:string;tag:string;name:string;serial:string|null;status:string;condition:string;due_at?:string|null;location_id?:string;parent_id:string|null}[];documents:{asset_id:string;asset_tag:string;kind:string;created_at:string;signature_status:string;signature_kind?:string}[];incidents:{id:string;asset_tag:string;kind:string;description:string;created_at:string}[]};
-export type DossierSection="assets"|"documents"|"incidents";
-export type EquipmentItem=Dossier["assets"][number]|Dossier["documents"][number]|Dossier["incidents"][number];
-export type EquipmentPage={section:DossierSection;items:EquipmentItem[];total:number;nextCursor:string|null};
-export type MergedDossier={dossier:Dossier;totals:{assets:number;documents:number;incidents:number};shown:{assets:number;documents:number;incidents:number};hasMore:boolean};
+export type Dossier={assets:{id:string;tag:string;name:string;serial:string|null;status:string;condition:string;parent_id:string|null}[];documents:{asset_id:string;asset_tag:string;kind:string;created_at:string;signature_status:string}[];incidents:{id:string;asset_tag:string;kind:string;description:string;created_at:string}[]};
 export type ChecklistItem={key:string;label:string;detail:string;status:"done"|"pending"|"attention"};
 export function reportIncident(rpc:Rpc,org:string,input:{asset_id:string;kind:string;description:string},requestId:string):Promise<{ok:true}|{ok:false;message:string}>;
 export function parseDossier(data:unknown):Dossier;
-export function parseEquipmentPage(data:unknown,section:DossierSection,limit?:number):EquipmentPage;
-export function mergeEquipmentPages(pages:{assets:EquipmentPage;documents:EquipmentPage;incidents:EquipmentPage}):MergedDossier;
-export function loadEquipmentPage(rpc:Rpc,org:string,employee:string,section:DossierSection,after?:string|null,limit?:number):Promise<EquipmentPage>;
 export function buildChecklist(mode:"onboarding"|"offboarding",dossier:unknown):{items:ChecklistItem[];open:number;note:string};

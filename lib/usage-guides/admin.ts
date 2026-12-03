@@ -320,51 +320,6 @@ export const adminGuides:UsageGuide[]=[
    {heading:'Primeros pasos',steps:['Abre Inventory 360° desde el menú lateral.','Elige «Inventario de oficina» o «Inventario comercial».','Selecciona la «Ubicación activa».','Recorre «Resumen», «Activos» o «Existencias», «Operaciones», «Transferencias», «Auditorías» y «Nara Intelligence».']},
    {heading:'Permisos',paragraphs:['El acceso depende de los módulos contratados, de tu asiento de licencia y de los permisos por ubicación que defina tu empresa. El servidor comprueba los permisos en cada consulta y operación, aunque la pantalla muestre un botón.']}
   ]},
-
-  {slug:'inventario-borradores-sin-conexion',audience:'administrador',title:'Cómo guardar borradores de inventario sin conexión y sincronizarlos',
-   summary:'Guarda movimientos, conteos y recepciones como borradores cuando no tienes conexión y sincronízalos al recuperarla; nada se descuenta hasta que el servidor lo confirma.',
-   keywords:['borrador sin conexión','offline inventario','sincronizar inventario','sin conexión','pendiente de sincronizar','conflicto de inventario','sincronizar ahora'],
-   faqs:[
-    {q:'¿Cómo guardo un movimiento de inventario sin conexión?',a:'Registra el movimiento como siempre en «Operaciones». Sin conexión, la pantalla lo guarda como borrador en este dispositivo y muestra «Pendiente de sincronizar». El borrador no descuenta existencias hasta que el servidor lo confirma.'},
-    {q:'¿Dónde veo mis borradores pendientes de sincronizar?',a:'En Inventory 360° abre «Borradores sin conexión». Ahí ves cuántos hay pendientes, en conflicto o fallidos, con la fecha en que se guardó cada uno y sus intentos.'},
-    {q:'¿Cómo sincronizo los borradores cuando vuelve la conexión?',a:'Con conexión, pulsa «Sincronizar ahora» en «Borradores sin conexión». Cada borrador se envía con su identificador y el servidor lo confirma una sola vez, aunque el envío se repita.'},
-    {q:'¿Qué hago si un borrador entra en conflicto?',a:'Si las existencias cambiaron en el servidor desde que guardaste el borrador, verás «Conflicto: revisa antes de sincronizar» con el saldo anterior y el actual. Pulsa «Reintentar con saldo actual» para aceptar el saldo del servidor, o «Descartar borrador» para eliminarlo. Nada se aplica sin que elijas.'},
-    {q:'¿Puedo editar o eliminar un borrador sin conexión?',a:'Sí, mientras no esté sincronizado: usa «Editar borrador» o «Eliminar borrador» en la lista. Al editarlo cambia su identificador de envío y vuelve a quedar pendiente. Un borrador sincronizado ya no se edita: el historial no se borra.'},
-    {q:'¿Qué pasa si la sincronización falla a medias?',a:'El borrador queda como «Falló: reintenta sin cambiar los datos» con el motivo. Vuelve a pulsar «Sincronizar ahora»: el mismo identificador evita que el servidor lo aplique dos veces.'}
-   ],
-   sections:[
-    {heading:'Pasos',steps:['Sin conexión, registra el movimiento, conteo o recepción: queda guardado como borrador en este dispositivo.','Abre «Borradores sin conexión» y revisa los pendientes.','Con conexión, pulsa «Sincronizar ahora».','Si aparece un conflicto, elige «Reintentar con saldo actual» o «Descartar borrador».']},
-    {heading:'Importante',paragraphs:['Los borradores no contabilizan: las existencias solo cambian cuando el servidor confirma la sincronización.','Los borradores viven en este dispositivo y no se comparten con otros dispositivos.']}
-   ]},
-  {slug:'inventario-kits-recetas',audience:'administrador',title:'Cómo definir kits y producir con consumo de componentes',
-   summary:'Define kits con sus componentes y cantidades, produce varios kits en una sola operación transaccional y revierte una producción si hace falta.',
-   keywords:['kit inventario','receta inventario','producir kit','componentes kit','revertir producción','versión de kit','consumo de componentes'],
-   faqs:[
-    {q:'¿Cómo defino un kit o receta de inventario?',a:'En Inventory 360° abre «Kits y recetas» y usa «Definir kit»: escribe el «Nombre del kit», añade cada componente con «Agregar componente» y su «Cantidad por kit», y pulsa «Guardar kit». El kit se guarda como borrador (versión 1).'},
-    {q:'¿Puedo cambiar un kit después de crearlo?',a:'No se edita una versión guardada: cada cambio crea una versión nueva del kit y la anterior conserva su historial. Produce siempre con la versión activa que muestra la pantalla.'},
-    {q:'¿Cómo ejecuto una producción con un kit?',a:'En «Ejecutar producción» elige el kit activo, escribe la «Cantidad de kits» y el «Motivo» y pulsa «Producir». La pantalla muestra cuánto se consume de cada componente y si alcanza; si falta un componente, no se descuenta ninguno.'},
-    {q:'¿Qué pasa si no hay existencias suficientes para producir?',a:'La producción se rechaza entera antes de descontar nada: verás qué componente falta y cuánto hay. Es todo o nada; ningún componente queda descontado a medias.'},
-    {q:'¿Cómo revierto una producción?',a:'En «Producciones» busca la producción y pulsa «Revertir» indicando el motivo. Los componentes vuelven a existencias y la producción queda marcada como «Revertida»; el historial conserva la producción y su reversión.'},
-    {q:'¿Los kits tienen precios?',a:'No. Un kit solo define componentes y cantidades; no lleva precios ni costos. Los precios comerciales los define tu empresa aparte.'}
-   ],
-   sections:[
-    {heading:'Pasos',steps:['Define el kit en «Kits y recetas» con «Guardar kit».','Activa la versión desde Ajustes de inventario.','En «Ejecutar producción» elige el kit, la cantidad y el motivo, y pulsa «Producir».','Para deshacerla, usa «Revertir» en «Producciones» con su motivo.']},
-    {heading:'Importante',paragraphs:['La producción es transaccional: si un componente no alcanza, no se descuenta ninguno.','La reversión no borra historial: añade los movimientos compensatorios y deja constancia.']}
-   ]},
- {slug:'inventario-importacion-exportacion-csv',audience:'administrador',title:'Cómo importar y exportar el inventario con CSV',
-  summary:'Importa productos y movimientos con un archivo CSV (con simulación y errores por fila) y exporta el inventario con registro de auditoría.',
-  keywords:['importar csv','importación csv','exportar inventario','exportación auditada','exportar csv','plantilla csv','simulación csv'],
-  faqs:[
-   {q:'¿Cómo importo productos con un archivo CSV?',a:'En Inventory 360° abre «Importación CSV» y elige la plantilla «Alta de productos». Pulsa «Descargar plantilla», llena el archivo con SKU, nombre, categoría, unidad, decimales y control por lotes, y elige el archivo. Pulsa «Simular importación»: si hay errores, la pantalla los lista por fila. Solo cuando no hay errores aparece «Confirmar y aplicar lote».'},
-   {q:'¿Cómo importo movimientos de existencias con un archivo CSV?',a:'En «Importación CSV» elige la plantilla «Movimientos de existencias». El archivo lleva SKU, código de ubicación, tipo de movimiento (entrada, venta, consumo, merma o devolución), cantidad y motivo. Simula primero: el servidor comprueba el producto, la ubicación, el lote y que haya existencias suficientes. Sin errores, confirma con «Confirmar y aplicar lote».'},
-   {q:'¿Qué pasa si mi archivo CSV tiene errores?',a:'La simulación lista cada error con su fila y columna, por ejemplo, en la fila 4, «SKU requerido». No se aplica nada hasta que corrijas el archivo y la simulación salga sin errores: la importación es completa o no se aplica. Si reintentas con el mismo archivo, el lote no se duplica.'},
-   {q:'¿Cómo exporto el inventario y dónde veo quién lo exportó?',a:'En «Exportaciones auditadas» elige el tipo (catálogo, movimientos u órdenes), la ubicación, la categoría y el periodo, y pulsa «Exportar CSV». Cada exportación queda registrada en el «Historial de exportaciones» con fecha, quién la pidió, filas y el hash del archivo. Las columnas de costo solo aparecen si tu permiso incluye ver costos.'},
-   {q:'¿Cómo descargo un resumen en PDF de la exportación?',a:'En «Exportaciones auditadas», con los mismos filtros, pulsa «Exportar resumen en PDF». El PDF trae el tipo, los filtros, el número de filas y el hash SHA-256 del archivo CSV, y una línea por fila. Es un resumen auditable; el archivo de datos es el CSV.'}
-  ],
-  sections:[
-   {heading:'Importar en dos pasos',steps:['Descarga la plantilla y llena el archivo (máx. 1 MB y 1.000 filas).','Pulsa «Simular importación» y corrige los errores por fila.','Pulsa «Confirmar y aplicar lote» solo cuando no haya errores.']},
-   {heading:'Exportar con auditoría',paragraphs:['Cada exportación queda registrada con actor, fecha, filtros, filas y hash. Sin permiso de costos, la exportación de órdenes omite la columna de costo.']}
-  ]},
  {slug:'inventario-seguimiento-de-activos',audience:'administrador',title:'Cómo dar seguimiento a equipos: ficha, mantenimiento, préstamos y bajas',
   summary:'Consulta la ficha completa de un equipo y atiende mantenimientos, préstamos, garantías, bajas y reservas desde Inventory 360°.',
   keywords:['ficha del activo','historial de custodia','mantenimiento de equipo','baja de equipo','dar de baja','dar de baja una laptop','baja de laptop','garantía','préstamo vencido','reservas','accesorios vinculados','carta responsiva','responsiva de equipo','carta responsiva de laptop','hacer carta responsiva','acta de daños','acuse de devolución'],
@@ -435,17 +390,15 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Incorporación y salida',steps:['Abre «Personas» en Inventory 360°.','Elige «Incorporación» o «Salida» y busca al colaborador.','Registra entregas o devoluciones en «Activos» y genera la responsiva o el acuse desde la ficha.']}]},
  {slug:'nara-inventory-intelligence',audience:'administrador',title:'Cómo leer las recomendaciones de Nara en el inventario',
   summary:'Entiende las alertas de abastecimiento, riesgo de desabasto, excedentes, baja rotación y diferencias que calcula Inventory 360°.',
-  keywords:['recomendaciones de inventario','abastecimiento','riesgo de desabasto','punto de reorden','baja rotación','exceso de inventario','productos más consumidos','cuánto comprar','nara inventario','cobertura parcial','cargar más productos','ver más alertas'],
+  keywords:['recomendaciones de inventario','abastecimiento','riesgo de desabasto','punto de reorden','baja rotación','exceso de inventario','productos más consumidos','cuánto comprar','nara inventario'],
   faqs:[
    {q:'¿Cómo sé qué productos tengo que volver a comprar?',a:'En Inventory 360° abre «Nara Intelligence». La sección «Abastecimiento inteligente» muestra por producto «Transferir antes de comprar», «Considerar compra», exceso o «Baja rotación». Pulsa «Ver cálculo» para ver los datos usados.'},
    {q:'¿Cómo calcula Nara cuánto comprar?',a:'Usa el consumo real de la ubicación (venta, consumo y surtido, sin ajustes ni traslados), el tiempo de entrega y el stock de seguridad de la política, lo que viene en camino por compras o transferencias, y redondea al mínimo y al empaque del proveedor. Sin historial suficiente lo indica y no inventa demanda.'},
    {q:'¿Por qué Nara recomienda transferir antes de comprar?',a:'Si otra ubicación que puedes ver tiene existencias sobre su objetivo que cubren la necesidad, aparece «Transferir antes de comprar» con la ubicación y la cantidad. La transferencia la solicitas tú en «Transferencias».'},
    {q:'¿Nara puede comprar mercancía automáticamente?',a:'No. Nara recomienda, explica y alerta. Las compras y transferencias solo ocurren cuando una persona con permiso las registra. No usa modelos generativos externos ni usa datos de tu empresa para su conocimiento público.'},
-   {q:'¿Qué significa «Posibles inconsistencias» o «Diferencias de conteo por aprobar»?',a:'Inconsistencia: el saldo no coincide con la suma de movimientos o la reserva supera lo físico. Diferencia de conteo: un conteo enviado que no coincide con el sistema y espera aprobación. Revísalo con un conteo; nada se corrige automáticamente.'},
-   {q:'¿Cómo veo todos los productos que Nara analiza para abastecimiento?',a:'En «Nara Intelligence» la sección «Abastecimiento inteligente» muestra el contador de productos elegibles cargados y el total. Si la cobertura es parcial, pulsa «Cargar más productos» hasta completar la lectura; las cifras y el ranking son parciales hasta entonces.'},
-   {q:'¿Por qué Nara muestra una cobertura parcial de productos?',a:'Porque analiza los productos por páginas y aún no terminó de leerlos todos. Las cifras y el ranking corresponden solo a los productos cargados. Pulsa «Cargar más productos» hasta ver «Cobertura completa». Si los datos cambian durante la lectura, te pedirá volver a cargar.'}
+   {q:'¿Qué significa «Posibles inconsistencias» o «Diferencias de conteo por aprobar»?',a:'Inconsistencia: el saldo no coincide con la suma de movimientos o la reserva supera lo físico. Diferencia de conteo: un conteo enviado que no coincide con el sistema y espera aprobación. Revísalo con un conteo; nada se corrige automáticamente.'}
   ],
-  sections:[{heading:'Leer las recomendaciones',steps:['Abre «Nara Intelligence» en la ubicación activa.','Usa «Solo recomendaciones» o «Todos los productos».','Si la cobertura es parcial, pulsa «Cargar más productos» hasta ver «Cobertura completa».','Pulsa «Ver cálculo» para ver la fórmula y los datos.','Actúa desde «Transferencias» o «Compras» si procede.'],paragraphs:['Los productos más consumidos se agrupan por unidad de medida; no se comparan unidades distintas.','Las cifras y el ranking son parciales hasta completar la lectura.','Las garantías por vencer se avisan con el plazo configurado en tu empresa («Aviso de garantía (días)» en «Alertas y parámetros» de «Ajustes de inventario»); el título de la sección muestra ese número de días. Si no lo cambias, el aviso es de 30 días.','En «Nara Intelligence» la sección «Inteligencia operativa» muestra primero las 200 alertas principales. Si Nara detecta más de 200, la sección indica cuántas alertas se muestran del total. Pulsa «Ver más alertas» para cargar las siguientes; las alertas se ordenan por prioridad y las ya cargadas se conservan.']}]},
+  sections:[{heading:'Leer las recomendaciones',steps:['Abre «Nara Intelligence» en la ubicación activa.','Usa «Solo recomendaciones» o «Todos los productos».','Pulsa «Ver cálculo» para ver la fórmula y los datos.','Actúa desde «Transferencias» o «Compras» si procede.'],paragraphs:['Los productos más consumidos se agrupan por unidad de medida; no se comparan unidades distintas.']}]},
  {slug:'ajustes-de-inventario',audience:'administrador',title:'Cómo configurar ubicaciones, responsables y permisos del inventario',
   summary:'Crea y edita ubicaciones, asigna responsables y suplentes, revisa y cambia permisos por ubicación y consulta el historial de cambios.',
   keywords:['ajustes de inventario','permisos de inventario','responsable de almacén','suplente','desactivar ubicación','historial de cambios inventario','política de reposición','permisos por ubicación'],
@@ -457,32 +410,4 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo configuro con cuántos días se avisa la caducidad de un lote?',a:'En «Alertas y parámetros» escribe los días de aviso de caducidad y pulsa «Guardar parámetros». Nara Intelligence usará ese valor. En el inventario de oficina también puedes guardar «Aviso de garantía (días)» y «Anticipación de mantenimiento (días)» para los avisos de «Seguimiento».'}
   ],
   sections:[{heading:'Configurar',steps:['Abre «Ajustes de inventario».','Crea ubicaciones, categorías, permisos o reposición con el formulario superior.','En «Administración» revisa «Permisos vigentes», «Responsables y ubicación», «Políticas de reposición» e «Historial de cambios».'],paragraphs:['Solo propietario y administración con licencia del módulo configuran. Los permisos solo se otorgan a personas con asiento y nunca a otra persona administradora.']}]},
-{slug:'auditoria-patrimonial-de-inventario',audience:'administrador',title:'Cómo hacer una auditoría patrimonial del inventario',
-  summary:'Planifica una auditoría por ubicación y custodio, cuenta los equipos, concilia faltantes y sobrantes y ciérrala con aprobación de otra persona.',
-  keywords:['auditoría patrimonial','auditoría de inventario','auditar equipos','faltantes','sobrantes','activos sin uso','cierre de auditoría','conciliar inventario','valor estimado','depreciación estimada'],
-  faqs:[
-   {q:'¿Cómo planifico una auditoría patrimonial del inventario?',a:'En Inventory 360° abre «Auditoría patrimonial» y en «Planificar auditoría» escribe el título y el motivo. Si la auditoría es de una persona, escribe su identificador en «Custodio»; vacío significa toda la ubicación. Pulsa «Planificar auditoría». Se crea una línea por equipo en resguardo con su costo histórico.'},
-   {q:'¿Cómo registro el conteo de un equipo en la auditoría?',a:'Abre la auditoría en «Sesiones» y pulsa «Ver detalle». Con la auditoría en «Contando», en cada línea elige la «Condición contada» (por ejemplo «Perdido» si no aparece), escribe una nota si hace falta y pulsa «Registrar conteo».'},
-   {q:'¿Cómo vinculo un conteo ciego de existencias a la auditoría?',a:'En el detalle de la auditoría escribe el identificador de la sesión de conteo ciego en «Vincular conteo» y confirma. Las existencias se concilian desde ese conteo ya aprobado; no se vuelven a contar aquí.'},
-   {q:'¿Cómo concilio faltantes y sobrantes y cierro la auditoría?',a:'Cuando todas las líneas tienen conteo, pulsa «Enviar a conciliación» y revisa faltantes, sobrantes y dañados. Después pulsa «Cerrar auditoría», escribe el motivo y confirma. El cierre lo aprueba una persona distinta de quien planificó, y las líneas quedan congeladas.'},
-   {q:'¿Dónde veo los activos sin uso?',a:'En «Auditoría patrimonial» abre la pestaña «Activos sin uso» y elige durante cuántos días sin actividad. Muestra los equipos en resguardo sin ningún evento registrado en ese periodo y sin incidencia abierta.'},
-   {q:'¿El valor estimado de un equipo es su valor contable?',a:'No. Si la auditoría usa valoración lineal, el valor estimado es solo una estimación opcional a partir del costo histórico, la fecha de adquisición y la vida útil que configures. No es contabilidad oficial y no fija precios. Los valores solo se muestran si tu permiso incluye costos.'}
-  ],
-  sections:[
-   {heading:'Pasos',steps:['Abre «Auditoría patrimonial» y planifica la sesión con título y motivo.','Pulsa «Abrir auditoría» y después «Iniciar conteo».','Registra la condición contada de cada equipo y vincula los conteos ciegos de existencias.','Pulsa «Enviar a conciliación», revisa faltantes y sobrantes y cierra con aprobación de otra persona.']},
-   {heading:'Importante',paragraphs:['El cierre lo aprueba una persona distinta de quien planificó. Una auditoría cerrada no se edita: cualquier corrección posterior es un evento nuevo, no un cambio del historial.']}
-  ]},
- {slug:'operaciones-fallidas-de-inventario',audience:'administrador',title:'Cómo revisar y resolver operaciones fallidas del inventario',
-  summary:'Consulta los comandos de inventario que el servidor rechazó, reinténtalos desde su pantalla original y marca el resultado como resuelto o muerto.',
-  keywords:['operación fallida','error de inventario','reintentar operación','comando fallido','operaciones pendientes','marcar como resuelto','solicitud rechazada'],
-  faqs:[
-   {q:'¿Dónde veo las operaciones de inventario que fallaron?',a:'En Inventory 360° abre «Operaciones fallidas». Cada fila muestra el tipo de comando, el estado (Pendiente, Reintentando, Muerto o Resuelto), el código de error, cuántos intentos lleva y quién lo intentó. Usa los filtros por estado para encontrar las pendientes.'},
-   {q:'¿Cómo reintento una operación fallida?',a:'Desde «Operaciones fallidas» no se re-ejecuta el comando. Repite la operación desde su pantalla original sin cambiar los datos: el mismo identificador de solicitud recupera el resultado si ya se había aplicado. El panel solo registra el fallo y su resolución.'},
-   {q:'¿Cómo marco una operación fallida como resuelta?',a:'En «Operaciones fallidas» pulsa «Resolver…» en la fila, escribe cómo se resolvió y pulsa «Marcar como resuelto». Solo puede hacerlo una persona con permiso de aprobación.'},
-   {q:'¿Qué significa marcar una operación como muerta?',a:'Significa que se abandona y ya no se reintentará. Pulsa «Resolver…», escribe por qué se abandona y pulsa «Marcar como muerto». Si el mismo envío vuelve a fallar después, se reabre como pendiente.'}
-  ],
-  sections:[
-   {heading:'Pasos',steps:['Abre «Operaciones fallidas» y filtra por «Pendiente».','Lee el código de error y los intentos de la fila.','Repite la operación desde su pantalla original sin cambiar los datos.','Vuelve y marca la fila como resuelta, o como muerta si se abandona.']},
-   {heading:'Importante',paragraphs:['El panel guarda solo un hash del envío, no sus datos, para reconocer reintentos del mismo comando. El reintento con el mismo identificador nunca aplica dos veces la misma operación.']}
-  ]},
 ];
