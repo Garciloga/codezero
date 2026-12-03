@@ -1223,3 +1223,16 @@
 @media screen and (max-width:767px) and (forced-colors:none){
  :global(html[data-design="vivo"][data-mobile-experience="classic"][data-glass-effects="opaque"] body .vivo-content main.inicio-page) .jornadaPulse{background:#103d2d;backdrop-filter:none}
 }
+
+/* Emerald Compact: compact live clock on the Classic home only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse{padding:12px;gap:9px;border-radius:20px;background:linear-gradient(145deg,#174c3e,#092c25);border-color:#4f9878}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseHero{gap:9px;padding:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseTime{padding:9px 12px;justify-items:start;text-align:left;background:#ffffff09}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockTimer{font-size:clamp(2rem,8vw,2.8rem);letter-spacing:-.035em}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions{display:flex;flex-direction:row;flex-wrap:wrap;gap:7px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions :is(button,a){flex:1 1 42%;min-width:0;width:auto;min-height:44px;font-size:.78rem;padding:8px;border-radius:12px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions .btn{background:linear-gradient(135deg,#0ac78a,#087652);color:#fff}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter{display:flex;flex-wrap:wrap;gap:7px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter a{flex:1 1 42%;min-width:0}
+}
