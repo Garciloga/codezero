@@ -55,6 +55,8 @@
   color: var(--service-button-ink);
   cursor: pointer;
 }
+.form label.routingChoice { display: flex; align-items: center; gap: .45rem; }
+.form .routingChoice input[type="checkbox"] { width: 1.1rem; min-height: 1.1rem; margin: 0; }
 .workspace :focus-visible { outline: 2px solid var(--service-accent); outline-offset: 3px; }
 .tickets, .history { list-style: none; padding: 0; }
 .tickets li, .history li { border-top: 1px solid var(--service-line); }

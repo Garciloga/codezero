@@ -5,6 +5,7 @@ import { AVAILABILITY_HOURS } from "../../../../lib/service360/routing";
 import { ROUTING_COPY } from "../../../../lib/service360/routing-copy";
 import { isOption, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
+import { AgentEligibility, RoutingRules, type Eligibility } from "./eligibility";
 import { routeBacklog, setRouting, setRoutingAgent } from "./actions";
 
 type Agent = { id: string; name: string; maxActive: number | null; availableUntil: string | null; active: number };
@@ -19,8 +20,13 @@ export default async function RoutingPage({ params, searchParams }: {
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = ROUTING_COPY[language];
   const common = COPY[language];
-  const { data, error } = await supabase.rpc("service360_routing_snapshot", { p_org: org });
-  if (error || !data || !Array.isArray(data.agents)) throw new Error("SERVICE360_ROUTING_UNAVAILABLE");
+  const [{ data, error }, { data: eligibilityData, error: eligibilityError }] = await Promise.all([
+    supabase.rpc("service360_routing_snapshot", { p_org: org }),
+    supabase.rpc("service360_eligibility_snapshot", { p_org: org }),
+  ]);
+  if (error || eligibilityError || !Array.isArray(data?.agents) || !eligibilityData) throw new Error("SERVICE360_ROUTING_UNAVAILABLE");
+  const eligibility: Eligibility = eligibilityData;
+  const qualifications = new Map(eligibility.qualifications.map((item) => [item.id, item]));
 
   const enabled = data.enabled === true;
   const roster: Agent[] = data.agents;
@@ -73,11 +79,15 @@ export default async function RoutingPage({ params, searchParams }: {
                   </select></label>
                   <button type="submit">{common.save}</button>
                 </form>
+                <h3>{t.eligibility}</h3>
+                <AgentEligibility org={org} language={language} agent={agent.id}
+                  departments={eligibility.departments} qualification={qualifications.get(agent.id)} />
               </details>
             </li>;
           })}
         </ul> : <p>{t.empty}</p>}
       </section>
+      <RoutingRules org={org} language={language} eligibility={eligibility} />
     </div>
   </main>;
 }

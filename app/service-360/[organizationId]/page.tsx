@@ -7,7 +7,7 @@ import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removeResolutionSla, setResolutionSla, setStaff, updateTicket } from "./actions";
+import { addNote, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removeResolutionSla, setResolutionSla, setStaff, setTicketEligibility, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
 
@@ -27,6 +27,7 @@ export default async function Service360Page({ params, searchParams }: {
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
   const quality = QUALITY_COPY[language];
+  const routingCopy = ROUTING_COPY[language];
   const customerCopy = CUSTOMER_COPY[language];
   const customerHref = `${customerRoute(org)}?lang=${language}`;
   const route = service360Route(org);
@@ -114,7 +115,7 @@ export default async function Service360Page({ params, searchParams }: {
       <h1 translate="no">Garciloga Service 360°</h1>
       <div className={styles.fields}>
         {canWrite && <Link href={customerHref}>{customerCopy.title}</Link>}
-        {canSupervise && <Link href={`${route}/routing?lang=${language}`}>{ROUTING_COPY[language].title}</Link>}
+        {canSupervise && <Link href={`${route}/routing?lang=${language}`}>{routingCopy.title}</Link>}
       </div>
       <nav aria-label={t.language} className={styles.languages}>
         {LOCALES.map((key) => <Link key={key} href={href({ lang: key })} hrefLang={key}
@@ -300,6 +301,10 @@ export default async function Service360Page({ params, searchParams }: {
             <label>{t.department}<select name="department">
               <option value="">{t.noDepartment}</option>
               {[...departmentLabels].map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select></label>
+            <label>{routingCopy.routingLanguage}<select name="routingLanguage" defaultValue="">
+              <option value="">{routingCopy.useDefault}</option>
+              {LOCALES.map((code) => <option key={code} value={code}>{LANGUAGES[code]}</option>)}
             </select></label>
             <button type="submit">{t.create}</button>
           </form>

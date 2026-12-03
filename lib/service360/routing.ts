@@ -7,3 +7,10 @@ export function parseRoutingAgent(capacity: unknown, availability: unknown) {
   }
   return { capacity: Number(capacity), hours: availability === "" ? null : Number(availability) };
 }
+
+export function parseSkillCodes(input: unknown) {
+  if (typeof input !== "string" || input.length > 500) return null;
+  const codes = input.trim() ? input.toLowerCase().split(",").map((code) => code.trim()) : [];
+  if (codes.length > 12 || codes.some((code) => !/^[a-z0-9][a-z0-9_-]{0,31}$/.test(code))) return null;
+  return [...new Set(codes)];
+}

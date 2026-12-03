@@ -78,6 +78,7 @@ try {
     read(migrations + "20261203072258_service360_customer_follow_up.sql"),
     read(migrations + "20261203080115_service360_ticket_routing.sql"),
     read(migrations + "20261203082558_service360_quality_reviews.sql"),
+    read(migrations + "20261203082603_service360_routing_eligibility.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -93,6 +94,8 @@ try {
   docker(psql, read("tests/sql/service360-routing.sql"));
   docker(psql, read("tests/sql/service360-quality-reviews.sql"));
   console.log("PASS Service 360° quality: weighted scoring, authorization, stale revisions and immutable one-time reviews.");
+  docker(psql, read("tests/sql/service360-routing-eligibility.sql"));
+  console.log("PASS Service 360° routing eligibility: department, all skills, language overrides and safe queue ordering.");
   console.log("PASS Service 360° routing: opt-in, availability, active load, queue priority, tenant boundaries and audit.");
   console.log("PASS Service 360° customer follow-up: assignment permissions, commitment lifecycle, revision checks and isolated audit.");
   console.log("PASS Service 360° customers: tenant permissions, version checks, contact deduplication, ticket history and consented Harkat aggregates.");

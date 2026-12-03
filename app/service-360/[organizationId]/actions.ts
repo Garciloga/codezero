@@ -26,12 +26,15 @@ export async function createTicket(org: string, language: Service360Locale, form
   const priority = form.get("priority");
   const brand = form.get("brand");
   const department = form.get("department");
+  const routingLanguage = form.get("routingLanguage");
   if (!subject || !description || !isOption(PRIORITY, priority) ||
-      (brand !== "" && !isService360Id(brand)) || (department !== "" && !isService360Id(department))) {
+      (brand !== "" && !isService360Id(brand)) || (department !== "" && !isService360Id(department)) ||
+      (routingLanguage !== "" && routingLanguage !== null && !isOption(LOCALES, routingLanguage))) {
     finish(org, language, "invalid");
   }
   const { data, error } = await supabase.from("service360_tickets").insert({
     organization_id: org, subject, description, priority, brand_id: brand || null, department_id: department || null,
+    routing_language: routingLanguage || null,
   }).select("id").single();
   if (error) finish(org, language, writeError(error));
   finish(org, language, "saved", data.id);
@@ -68,6 +71,20 @@ export async function assignTicket(org: string, language: Service360Locale, tick
   const { data, error } = await supabase.from("service360_tickets").update({ assigned_to: assignee || null })
     .eq("organization_id", org).eq("id", ticket).eq("revision", revision).select("id").maybeSingle();
   finish(org, language, error ? writeError(error) : data ? "saved" : "conflict", ticket);
+}
+
+export async function setTicketEligibility(org: string, language: Service360Locale, ticket: string, revision: number, form: FormData) {
+  const { supabase } = await requireService360(org, "supervise");
+  const department = form.get("department");
+  const routingLanguage = form.get("routingLanguage");
+  if (!isService360Id(ticket) || !Number.isSafeInteger(revision) || revision < 1 ||
+      (department !== "" && !isService360Id(department)) || (routingLanguage !== "" && !isOption(LOCALES, routingLanguage))) {
+    finish(org, language, "invalid");
+  }
+  const { data, error } = await supabase.rpc("service360_set_ticket_eligibility", {
+    p_org: org, p_ticket: ticket, p_revision: revision, p_department: department || null, p_language: routingLanguage || null,
+  });
+  finish(org, language, error ? writeError(error) : isOption(["saved", "invalid", "conflict"], data) ? data : "failed", ticket);
 }
 
 export async function addNote(org: string, language: Service360Locale, ticket: string, form: FormData) {
