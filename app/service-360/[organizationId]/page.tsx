@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
 import { customerRoute } from "../../../lib/service360/customers";
+import { DOCUMENTS_COPY } from "../../../lib/service360/documents-copy";
 import { KNOWLEDGE_COPY } from "../../../lib/service360/knowledge-copy";
 import { METRICS_COPY } from "../../../lib/service360/metrics-copy";
 import { qualityTrainingRecommendations } from "../../../lib/service360/quality-training";
@@ -11,7 +12,7 @@ import { SLA_ALERT_KINDS, SLA_ALERTS_COPY } from "../../../lib/service360/sla-al
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removeResolutionSla, setResolutionSla, setStaff, setTicketEligibility, updateTicket } from "./actions";
+import { addNote, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
 
@@ -31,6 +32,7 @@ export default async function Service360Page({ params, searchParams }: {
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
   const quality = QUALITY_COPY[language];
+  const documentCopy = DOCUMENTS_COPY[language];
   const routingCopy = ROUTING_COPY[language];
   const customerCopy = CUSTOMER_COPY[language];
   const customerHref = `${customerRoute(org)}?lang=${language}`;
@@ -64,7 +66,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -90,8 +92,9 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canSupervise ? supabase.from("service360_quality_reviews")
       .select("clarity,resolution,protocol,score,ticket_revision")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
+    ticketId && canSupervise ? supabase.rpc("service360_ticket_documents", { p_org: org, p_ticket: ticketId }) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -235,6 +238,18 @@ export default async function Service360Page({ params, searchParams }: {
             </div>
             <button type="submit">{t.save}</button>
           </form>}
+          {canSupervise && (customerLink?.data || (ticketDocuments?.data?.length ?? 0) > 0) && <section aria-label={documentCopy.title}>
+            <h3>{documentCopy.title}</h3>
+            {customerLink?.data && <form className={styles.form} action={sharePortalDocument.bind(null, org, language, ticket.id, customerLink.data.customer_id, randomUUID())}>
+              <label>{documentCopy.file}<input type="file" name="document" accept="application/pdf,.pdf" required /></label>
+              <button type="submit">{documentCopy.share}</button>
+            </form>}
+            <ul>{ticketDocuments?.data?.map((item: { id: string; filename: string }) => <li key={item.id}>
+              <form className={styles.fields} action={removePortalDocument.bind(null, org, language, ticket.id, item.id)}>
+                <span>{item.filename}</span><button type="submit">{documentCopy.remove}</button>
+              </form>
+            </li>)}</ul>
+          </section>}
           {canSupervise && (review || ticket.status === "resolved" || ticket.status === "closed") && <section>
             <h3>{quality.title}</h3>
             <p>{quality.rubric}</p>
@@ -303,6 +318,7 @@ export default async function Service360Page({ params, searchParams }: {
                 return <li key={event.id}>
                   <time dateTime={event.created_at}>{date.format(new Date(event.created_at))}</time>
                   <p>{isOption(SLA_ALERT_KINDS, alertKind) ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language][alertKind]}`
+                    : event.entity === "service360_portal_documents" ? (event.action === "DELETE" ? documentCopy.remove : documentCopy.share)
                     : event.entity === "service360_quality_reviews" ? quality.saved
                     : event.entity === "service360_notes" ? t.noteAdded
                     : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>

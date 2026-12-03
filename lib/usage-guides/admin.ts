@@ -41,6 +41,16 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo filtro los indicadores de Service 360° por marca y canal?",a:"En «Indicadores», elige «Marca», «Canal» o ambos y pulsa «Filtrar». Los dos períodos usan la misma selección. En «Canal», «Alta manual» muestra el tiempo de resolución de los tickets registrados manualmente."}
   ],
   sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador."]}]},
+ {slug:'garciloga-service-360-documentos-portal',audience:'administrador',title:'Cómo compartir documentos privados en el portal de Service 360°',
+  summary:'Comparte y retira archivos PDF vinculados a la solicitud de un cliente.',
+  keywords:['Service 360','documentos compartidos','PDF','portal de clientes'],
+  faqs:[
+    {q:'¿Cómo comparto un PDF con un cliente en el portal de Service 360°?',a:'Con permiso de supervisión, abre un ticket vinculado al expediente del cliente. En «Documentos compartidos», selecciona un PDF de hasta 512 KiB y pulsa «Compartir con el cliente».'},
+    {q:'¿Dónde descargo un documento que me compartieron?',a:'Inicia sesión en «Mis solicitudes de Service 360°». Busca la solicitud y pulsa «Descargar PDF» junto al nombre del documento.'},
+    {q:'¿Cómo retiro un documento del portal de Service 360°?',a:'Abre el ticket y pulsa «Retirar documento» junto al PDF en «Documentos compartidos». El enlace deja de servir nuevas descargas.'},
+    {q:'¿Cómo compruebo quién puede bajar el PDF?',a:'El portal comprueba el acceso de la cuenta verificada al expediente que estaba vinculado al compartir el PDF. Si revocas ese acceso o desvinculas el ticket, el portal deja de entregar el archivo.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket vinculado.','Selecciona el PDF y compártelo.','El cliente puede descargarlo desde su solicitud.']}]},
  {slug:'garciloga-service-360-articulos-portal',audience:'administrador',title:'Cómo publicar artículos de ayuda en el portal de Service 360°',
   summary:'Prepara y publica artículos de ayuda para las cuentas con acceso al portal de tu empresa.',
   keywords:['Service 360','artículos de ayuda','publicar en el portal','borrador de ayuda'],

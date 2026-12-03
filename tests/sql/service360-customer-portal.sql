@@ -14,6 +14,8 @@ declare
   no_brand_ticket uuid;
   brand uuid;
   article uuid;
+  document constant uuid := '42000000-0000-4000-8000-000000000499';
+  encoded constant text := encode(convert_to('%PDF-fixture','UTF8'),'base64');
 begin
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', admin, true);
@@ -43,10 +45,19 @@ begin
   if public.service360_set_portal_access(org,customer,2,true) <> 'conflict' then raise exception 'Stale grant'; end if;
   if public.service360_set_portal_access(org,customer,1,true) <> 'saved' then raise exception 'Could not grant access'; end if;
 
+  if not public.service360_share_portal_document(org,ticket,customer,document,'fixture.pdf',encoded) or
+    not public.service360_share_portal_document(org,ticket,customer,document,'fixture.pdf',encoded) or
+    public.service360_share_portal_document(org,ticket,customer,gen_random_uuid(),'bad.pdf','dGV4dCBmaWxl')
+    then raise exception 'Document validation failed'; end if;
+
   perform set_config('request.jwt.claim.sub', other, true);
   if exists (select 1 from public.service360_portal_cases()) or exists (select 1 from public.service360_list_portal_articles())
     then raise exception 'Access crossed accounts'; end if;
+  if exists(select 1 from public.service360_download_portal_document(document)) then raise exception 'Foreign download'; end if;
   perform set_config('request.jwt.claim.sub', visitor, true);
+  if (select count(*) from public.service360_portal_documents()) <> 1 or
+    not exists(select 1 from public.service360_download_portal_document(document) d where d.payload=encoded)
+    then raise exception 'Authorized document is unavailable'; end if;
   if (select count(*) from public.service360_portal_cases()) <> 2 or
     not exists (select 1 from public.service360_portal_cases() p
       where p.ticket_id=ticket and p.status='open' and p.brand_name='Portal fixture brand') or
@@ -84,6 +95,17 @@ begin
   set local role authenticated;
 
   perform set_config('request.jwt.claim.sub', admin, true);
+  if public.service360_link_customer(org,ticket,null,customer) <> 'saved' then raise exception 'Could not unlink ticket'; end if;
+  perform set_config('request.jwt.claim.sub',visitor,true);
+  if exists(select 1 from public.service360_download_portal_document(document)) then raise exception 'Unlinked download'; end if;
+  perform set_config('request.jwt.claim.sub',admin,true);
+  if public.service360_link_customer(org,ticket,customer,null) <> 'saved' then raise exception 'Could not relink ticket'; end if;
+  if not public.service360_remove_portal_document(org,ticket,document) then raise exception 'Could not remove file'; end if;
+  perform set_config('request.jwt.claim.sub',visitor,true);
+  if exists(select 1 from public.service360_download_portal_document(document)) then raise exception 'Removed download'; end if;
+  perform set_config('request.jwt.claim.sub',admin,true);
+  if not public.service360_share_portal_document(org,ticket,customer,document,'fixture.pdf',encoded)
+    then raise exception 'Could not replace file before testing revocation'; end if;
   if public.service360_save_portal_article(org,article,1,'Published help','Public-facing text',false) <> 'saved'
     then raise exception 'Could not withdraw article'; end if;
   perform set_config('request.jwt.claim.sub',visitor,true);
@@ -91,6 +113,7 @@ begin
   perform set_config('request.jwt.claim.sub',admin,true);
   if public.service360_set_portal_access(org,customer,1,false) <> 'saved' then raise exception 'Could not revoke'; end if;
   perform set_config('request.jwt.claim.sub', visitor, true);
+  if exists(select 1 from public.service360_download_portal_document(document)) then raise exception 'Revoked download'; end if;
   if exists (select 1 from public.service360_portal_cases()) then raise exception 'Revocation failed'; end if;
 end
 $$;

@@ -203,3 +203,24 @@ export async function recordQualityReview(org: string, language: Service360Local
   });
   finish(org, language, error ? "failed" : data === true ? "saved" : "conflict", ticket);
 }
+
+export async function sharePortalDocument(org: string, language: Service360Locale, ticket: string, customer: string, id: string, form: FormData) {
+  const { supabase } = await requireService360(org, "supervise");
+  const file = form.get("document");
+  if (![ticket, customer, id].every(isService360Id) || !(file instanceof File) ||
+      file.size < 5 || file.size > 524288 || !/\.pdf$/i.test(file.name) ||
+      file.name.length > 120 || /[\u0000-\u001f\u007f]/.test(file.name)) finish(org, language, "invalid", ticket);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (bytes.subarray(0, 5).toString("ascii") !== "%PDF-") finish(org, language, "invalid", ticket);
+  const { data, error } = await supabase.rpc("service360_share_portal_document", {
+    p_org: org, p_ticket: ticket, p_customer: customer, p_id: id, p_filename: file.name, p_payload: bytes.toString("base64"),
+  });
+  finish(org, language, error ? "failed" : data === true ? "saved" : "invalid", ticket);
+}
+
+export async function removePortalDocument(org: string, language: Service360Locale, ticket: string, id: string) {
+  const { supabase } = await requireService360(org, "supervise");
+  if (!isService360Id(ticket) || !isService360Id(id)) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_remove_portal_document", { p_org: org, p_ticket: ticket, p_id: id });
+  finish(org, language, !error && data === true ? "saved" : "failed", ticket);
+}

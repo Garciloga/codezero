@@ -193,6 +193,9 @@ set local role authenticated;
 update public.service360_tickets set status='resolved'
 where (organization_id,id)=(current_setting('test.metrics_org')::uuid,'35300000-0000-4000-8000-000000000007');
 
+-- Advance past the fixture's resolution before sampling the half-open window.
+select pg_sleep(0.01);
+
 do $$
 declare
   org uuid := current_setting('test.metrics_org')::uuid;
