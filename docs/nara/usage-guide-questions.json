@@ -38,6 +38,10 @@
       "guide": "garciloga-service-360-chat-formularios"
     },
     {
+      "question": "¿Cómo concedo acceso al portal autenticado de clientes de Service 360°?",
+      "guide": "garciloga-service-360-portal"
+    },
+    {
       "question": "¿Cómo consulto las respuestas del portal de Service 360° si venció el acceso?",
       "guide": "garciloga-service-360-chat-formularios"
     },

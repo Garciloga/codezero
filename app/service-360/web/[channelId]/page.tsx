@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { PORTAL_COPY } from "../../../../lib/service360/portal-copy";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { isOption, isService360Id, LOCALES } from "../../../../lib/service360/values";
 import { WEB_COPY } from "../../../../lib/service360/web-copy";
@@ -33,6 +35,7 @@ export default async function WebChannel({ params, searchParams }: {
       {channel ? <>
         <p className={styles.kind}>{copy[channel.kind]}</p>
         <h1>{channel.name}</h1>
+        <p><Link href="/service-360/portal">{PORTAL_COPY[language].title}</Link></p>
         <Conversation key={channelId} channelId={channelId.toLowerCase()} kind={channel.kind} language={language} />
       </> : <h1>{copy.unavailable}</h1>}
     </div>

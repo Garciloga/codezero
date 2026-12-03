@@ -32,7 +32,7 @@ function definition(source, start) {
 
 const bootstrap = [
   "create role anon; create role authenticated; create role service_role; create schema auth; create schema codezero_private;",
-  "create table auth.users(id uuid primary key, email_confirmed_at timestamptz);",
+  "create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz);",
   "create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;",
   "grant usage on schema auth, codezero_private to authenticated;",
   "create table public.profiles(id uuid primary key, status text not null, role text not null);",
@@ -83,6 +83,7 @@ try {
     read(migrations + "20261203125958_service360_workforce_availability.sql"),
     read(migrations + "20261203140500_service360_time_off_availability.sql"),
     read(migrations + "20261203162500_service360_response_metrics.sql"),
+    read(migrations + "20261203173446_service360_customer_portal.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -93,6 +94,7 @@ try {
   docker(psql, read("tests/sql/service360-whatsapp.sql"));
   docker(psql, read("tests/sql/service360-resend.sql"));
   docker(psql, read("tests/sql/service360-web.sql"));
+  docker(psql, read("tests/sql/service360-customer-portal.sql"));
   docker(psql, read("tests/sql/service360-customers.sql"));
   docker(psql, read("tests/sql/service360-customer-follow-up.sql"));
   docker(psql, read("tests/sql/service360-routing.sql"));

@@ -93,3 +93,14 @@ export async function saveCommitment(org: string, language: Service360Locale, cu
   const result = error?.message === "SERVICE360_RATE_LIMIT" ? "rateLimited" : isOption(RESULTS, data) ? data : "failed";
   finish(org, language, result, customer, ticket, revision === null && result === "saved" ? "pending" : view);
 }
+
+export async function setPortalAccess(org: string, language: Service360Locale, customer: string, revision: number, enabled: boolean) {
+  const { supabase } = await requireService360(org, "supervise");
+  if (!isService360Id(customer) || !Number.isSafeInteger(revision) || revision < 1 || typeof enabled !== "boolean") {
+    finish(org, language, "invalid");
+  }
+  const { data, error } = await supabase.rpc("service360_set_portal_access", {
+    p_org: org, p_customer: customer, p_revision: revision, p_enable: enabled,
+  });
+  finish(org, language, !error && isOption(RESULTS, data) ? data : "failed", customer);
+}

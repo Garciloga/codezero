@@ -29,6 +29,16 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo interpreto el tamaño de muestra en los indicadores de Service 360°?",a:"El tamaño de muestra indica cuántas conversaciones con respuesta o tickets con resolución intervienen en el promedio. El FRT también muestra cuántas conversaciones iniciaron en el período. Si el tamaño de muestra es cero, el indicador muestra «Sin datos»."}
   ],
   sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador."]}]},
+ {slug:'garciloga-service-360-portal',audience:'administrador',title:'Cómo gestionar el portal autenticado de clientes de Service 360°',
+  summary:'Comparte con una cuenta verificada el estado de los tickets vinculados a su expediente.',
+  keywords:['Service 360','portal autenticado','correo verificado','mis solicitudes'],
+  faqs:[
+    {q:'¿Cómo concedo acceso al portal autenticado de clientes de Service 360°?',a:'Con permiso de supervisión, abre el expediente en Clientes y guarda el correo que coincide con la cuenta verificada del cliente. En «Acceso al portal», pulsa «Conceder acceso».'},
+    {q:'¿Dónde veo mis solicitudes en el portal autenticado de Service 360°?',a:'Abre /service-360/portal y entra con la cuenta a la que la empresa concedió acceso. En «Mis solicitudes de Service 360°» aparecen hasta 50 solicitudes recientes con referencia y estado.'},
+    {q:'¿Cómo revoco el acceso al portal autenticado de un cliente?',a:'Desde el expediente del cliente, abre «Acceso al portal» y pulsa «Revocar acceso».'},
+    {q:'¿Cómo comparto un ticket con un cliente que ya tiene acceso al portal?',a:'Vincula el ticket al expediente del cliente. El portal muestra su referencia y estado a la cuenta verificada con acceso a ese expediente.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Guarda el correo en el expediente.','Pulsa «Conceder acceso».','El cliente puede abrir «Mis solicitudes de Service 360°» con su cuenta verificada.']}]},
  {slug:'garciloga-service-360-calidad',audience:'administrador',title:'Cómo revisar la calidad de atención en Service 360°',
   summary:'Registra y consulta una revisión de calidad por ticket resuelto o cerrado.',
   keywords:['Service 360','calidad de atención','revisión de calidad','formulario v1'],

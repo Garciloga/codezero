@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PORTAL_COPY } from "../../../../lib/service360/portal-copy";
 import { COPY } from "../../../../lib/service360/copy";
 import { CUSTOMER_COPY } from "../../../../lib/service360/customer-copy";
 import { COMMITMENT_STATUS, CUSTOMER_CHANNELS, customerRoute } from "../../../../lib/service360/customers";
@@ -7,7 +8,7 @@ import { isOption, isService360Id, LOCALES, STATUS } from "../../../../lib/servi
 import styles from "../../workspace.module.css";
 import CustomerFollowUp, { type Commitment } from "./follow-up";
 import CustomerSearch from "./search";
-import { linkCustomer, saveCustomer, setHarkatSharing } from "./actions";
+import { linkCustomer, saveCustomer, setHarkatSharing, setPortalAccess } from "./actions";
 
 const PAGE_SIZE = 30;
 const COMMITMENT_PAGE_SIZE = 15;
@@ -22,6 +23,7 @@ export default async function CustomersPage({ params, searchParams }: {
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = CUSTOMER_COPY[language];
   const common = COPY[language];
+  const portal = PORTAL_COPY[language];
   const customerId = isService360Id(query.customer) ? query.customer : null;
   const ticketId = isService360Id(query.ticket) ? query.ticket : null;
   const result = isOption(RESULTS, query.result) ? query.result : null;
@@ -118,6 +120,19 @@ export default async function CustomersPage({ params, searchParams }: {
             ticket={ticket?.id ?? null} language={language} agentId={customer.responsible_agent_id}
             agentName={typeof agent?.data === "string" ? agent.data : null} options={canSupervise ? options?.data ?? [] : null}
             commitments={followUpItems} status={commitmentStatus} page={commitmentPage} pageSize={COMMITMENT_PAGE_SIZE} href={href} />}
+          {customer && canSupervise && <section aria-label={portal.access}>
+            <h3>{portal.access}</h3>
+            <p>{portal.help}</p>
+            <div className={styles.fields}>
+              <form action={setPortalAccess.bind(null, org, language, customer.id, customer.revision, true)}>
+                <button disabled={!customer.email} type="submit">{portal.enable}</button>
+              </form>
+              <form action={setPortalAccess.bind(null, org, language, customer.id, customer.revision, false)}>
+                <button type="submit">{portal.disable}</button>
+              </form>
+            </div>
+            <Link href="/service-360/portal">{portal.title}</Link>
+          </section>}
           {customer && <section aria-label={t.history}>
             <h3>{t.history}</h3>
             {items.length ? <ul className={styles.tickets}>{items.map((item) => <li key={item.id}>
