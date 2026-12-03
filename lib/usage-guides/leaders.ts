@@ -118,7 +118,7 @@ export const leaderGuides:UsageGuide[]=[
   summary:'Inicia la salida de un empleado con el checklist de salida, comparte tareas con la persona y cierra la salida.',
   keywords:['offboarding','salida','baja','salida de un empleado','iniciar una salida','checklist de salida','finiquito','traspaso','entrevista de salida'],
   faqs:[
-   {q:'¿Cómo inicio la salida de una persona?',a:'En «Checklist de salida» pulsa «Iniciar una salida», elige a la persona y pulsa «Crear checklist con tareas sugeridas».'},
+   {q:'¿Cómo inicio la salida de un empleado?',a:'En «Checklist de salida» pulsa «Iniciar una salida», elige a la persona y pulsa «Crear checklist con tareas sugeridas».'},
    {q:'¿Por qué no puedo iniciar una salida?',a:'Necesitas la concesión de bajas sobre tu equipo; un administrador puede dártela. Verás «Todavía no puedes gestionar la salida de nadie».'},
    {q:'¿La persona ve el checklist de inmediato?',a:'No. Queda en preparación hasta que pulses «Compartir con la persona»; entonces verá solo las tareas que le tocan y no podrás deshacerlo.'},
    {q:'¿Cómo marco una tarea del checklist?',a:'Pulsa «Marcar hecha». Si no aplica, usa «Omitir tarea» con un «Motivo para omitir».'},

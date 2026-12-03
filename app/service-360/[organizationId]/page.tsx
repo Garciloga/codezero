@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
 import { customerRoute } from "../../../lib/service360/customers";
+import { METRICS_COPY } from "../../../lib/service360/metrics-copy";
 import { qualityTrainingRecommendations } from "../../../lib/service360/quality-training";
 import { QUALITY_COPY } from "../../../lib/service360/quality-copy";
 import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
@@ -120,6 +121,7 @@ export default async function Service360Page({ params, searchParams }: {
       <div className={styles.fields}>
         {canWrite && <Link href={customerHref}>{customerCopy.title}</Link>}
         {canSupervise && <Link href={`${route}/routing?lang=${language}`}>{routingCopy.title}</Link>}
+        {canSupervise && <Link href={`${route}/indicators?lang=${language}`}>{METRICS_COPY[language].title}</Link>}
       </div>
       <nav aria-label={t.language} className={styles.languages}>
         {LOCALES.map((key) => <Link key={key} href={href({ lang: key })} hrefLang={key}

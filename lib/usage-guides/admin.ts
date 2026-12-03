@@ -19,6 +19,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-indicadores',audience:'administrador',title:"Cómo consultar los indicadores de Service 360°",
+  summary:"Consulta los tiempos de primera respuesta y resolución y cuántos casos se usaron para calcularlos.",
+  keywords:['Service 360','FRT','TTR',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],
+  faqs:[
+    {q:"¿Dónde veo el tiempo de primera respuesta en Service 360°?",a:"Si supervisas la atención, abre «Indicadores» desde la bandeja. «Tiempo de primera respuesta (FRT)» muestra los minutos medios desde el primer contacto hasta el primer envío confirmado de una respuesta humana."},
+    {q:"¿Cómo se calcula el tiempo de resolución en Service 360°?",a:"En «Indicadores», el tiempo de resolución (TTR) mide los minutos desde la apertura hasta la última resolución registrada en el período. Cada ticket con una resolución registrada en el período cuenta una vez en el promedio."},
+    {q:"¿Cómo cambio el período de los indicadores de Service 360°?",a:"En «Indicadores», elige «7 días», «30 días» o «90 días». La fecha de inicio y la de corte se muestran en UTC."},
+    {q:"¿Cómo interpreto el tamaño de muestra en los indicadores de Service 360°?",a:"El tamaño de muestra indica cuántas conversaciones con respuesta o tickets con resolución intervienen en el promedio. El FRT también muestra cuántas conversaciones iniciaron en el período. Si el tamaño de muestra es cero, el indicador muestra «Sin datos»."}
+  ],
+  sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador."]}]},
  {slug:'garciloga-service-360-calidad',audience:'administrador',title:'Cómo revisar la calidad de atención en Service 360°',
   summary:'Registra y consulta una revisión de calidad por ticket resuelto o cerrado.',
   keywords:['Service 360','calidad de atención','revisión de calidad','formulario v1'],

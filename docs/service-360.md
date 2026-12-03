@@ -11,7 +11,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación manual y automática por disponibilidad configurada, turnos o asistencia y capacidad. Distribución por prioridad, departamento, habilidades e idioma desde supervisión. El simulador conserva sus reglas ficticias | Unidades de negocio, historial del cliente y procesamiento programado de la cola |
 | 5. Customer 360° | Expediente de contacto, empresa y canal preferido, vínculo manual e historial de tickets. Agente responsable, compromisos e intercambio opcional de recuentos hacia Harkat | Identidad verificada, productos, documentos, satisfacción y escalamiento |
-| 6. Analítica | Recuentos operativos de backlog, urgentes pendientes, pendientes sin asignar y pendientes propios | Eventos de respuesta, atención, SLA, operación e instrumentos de satisfacción. Cada KPI requerirá fórmula, denominador, ventana y reglas de exclusión |
+| 6. Analítica | Recuentos operativos más panel de FRT y TTR con eventos registrados, períodos de 7, 30 y 90 días y tamaño de muestra | Más KPI, dimensiones, comparativas, calendarios de atención, tendencias y exportación |
 | 7. SLA y automatizaciones | Plazo de resolución por prioridad, auditoría de reglas y alertas en el centro de operaciones | Calendarios laborales, otras dimensiones, envío de alertas, escalamiento y constructor de automatizaciones |
 | 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
 | 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1 y registro de auditoría | Formularios configurables, aprobación separada y contratos autorizados con Prisma y Evaluaciones 360° |
@@ -186,9 +186,16 @@ Los recuentos se calculan sobre todo el conjunto de tickets autorizado por RLS p
 | Urgentes pendientes | Ticket abierto o pendiente y con prioridad urgente |
 | Mis tickets pendientes | Ticket abierto o pendiente asignado a la persona que inició sesión |
 
+### Primera respuesta y resolución
+
+Supervisión y administración pueden abrir **Indicadores** desde la bandeja. El panel usa ventanas móviles de 7, 30 o 90 días de 24 horas, con inicio inclusivo y corte exclusivo en UTC. Cada tarjeta muestra su denominador. Cuando es cero, la media aparece como **Sin datos**. La consulta emplea los permisos de lectura del solicitante y devuelve únicamente agregados de su organización.
+
+- **FRT.** Se incluye cada conversación cuyo primer mensaje entrante se registró en la ventana. Se toma el primer envío de una respuesta humana confirmado por el canal y registrado en auditoría antes del corte. En el chat y formulario web, la confirmación se registra cuando la respuesta se sirve al visitante. El promedio en minutos incluye solo conversaciones con primer envío observado. El panel también muestra cuántas conversaciones iniciaron en el período. Los reintentos, los acuses posteriores, las notas internas y los tickets manuales sin mensajes de canal no añaden observaciones.
+- **TTR.** Se incluyen los tickets con un evento de resolución auditado en la ventana. Para cada ticket se restan los instantes de apertura y de la última resolución registrada en ese período. El promedio en minutos divide la suma entre los tickets con ambos instantes válidos. Un cierre posterior a una resolución conserva la misma observación. Una reapertura conserva el evento histórico y una nueva resolución posterior dentro de la ventana reemplaza a la anterior.
+
 ### Contrato de indicadores históricos
 
-Las definiciones siguientes guían la instrumentación pendiente. Los períodos se evalúan como intervalos semiabiertos en la zona de la organización. Cada resultado debe conservar ventana, filtros, tamaño de muestra y versión de la fórmula. Una media, índice o porcentaje con denominador cero se muestra como «sin datos». Los recuentos pueden ser cero cuando la instrumentación de esa población está disponible.
+Las definiciones siguientes también guían la instrumentación pendiente. Las futuras ventanas de calendario usarán intervalos semiabiertos en la zona de la organización. Cada resultado debe conservar ventana, filtros, tamaño de muestra y versión de la fórmula. Una media, índice o porcentaje con denominador cero se muestra como «sin datos». Los recuentos pueden ser cero cuando la instrumentación de esa población está disponible.
 
 | Indicador | Población, fórmula y denominador |
 | --- | --- |
@@ -239,6 +246,7 @@ Ejecutar la certificación por revisión del PR y adjuntar el SHA comprobado.
 - [ ] Validar la migración con `node scripts/service360-isolation-check.mjs`. El script usa PostgreSQL 17 en Docker sin red y revierte sus datos. Repetir el historial completo de migraciones en un proyecto Supabase de QA desechable.
 - [ ] En QA, iniciar sesiones independientes de administrador, supervisor, agente y lector en la empresa A y un administrador en la empresa B. Comprobar listas, filtros, enlaces directos, notas, unidades, departamentos, asignaciones, recuentos y auditoría. Confirmar que la ruta queda fuera del alcance de una cuenta anónima, una licencia vencida y un asiento ausente.
 - [ ] En QA, habilitar «Considerar ausencias aprobadas» en una empresa de prueba. Verificar la capacidad y la asignación durante una vacación, al inicio y al fin de un permiso parcial y tras su cancelación. Revisar que la misma persona en otra empresa conserve su disponibilidad y que el panel omita los datos de la solicitud.
+- [ ] Con dos organizaciones de QA, comprobar los indicadores en períodos de 7, 30 y 90 días. Comparar los promedios y denominadores con el historial de envíos confirmados y resoluciones. Verificar el estado «Sin datos» y el acceso de supervisión.
 - [ ] Crear un SLA de resolución, abrir un ticket, modificar el SLA y comprobar que el vencimiento del ticket conserva la regla de ingreso. Cerrar, reabrir y confirmar el recuento de alertas.
 - [ ] Con Next.js en el puerto 3000 e instalado Playwright en `sandbox-runtime`, ejecutar `node scripts/service360-demo-browser-check.mjs`. `SERVICE360_CHROMIUM_PATH` permite usar un binario local. Verificar también las rutas autenticadas en web, tablet y Android con ambas apariencias.
 - [ ] Validar el aislamiento entre canales, portal y expedientes después de integrar cada punto de entrada. Mantener credenciales de sandbox y producción separadas.
