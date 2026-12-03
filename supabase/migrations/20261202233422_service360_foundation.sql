@@ -280,6 +280,37 @@ $$;
 revoke all on function public.service360_set_staff(uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.service360_set_staff(uuid,uuid,text) to authenticated;
 
+-- Limit interactive writes across both Next.js and direct authenticated Data API calls.
+create function codezero_private.service360_limit_write()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  actor uuid := (select auth.uid());
+  bucket text;
+  window_start timestamptz := date_trunc('minute', statement_timestamp());
+  consumed integer;
+begin
+  if tg_op = 'UPDATE' and pg_trigger_depth() > 1 then return new; end if;
+  if actor is null or not codezero_private.service360_can(new.organization_id, 'write') then
+    raise exception using errcode = '42501', message = 'SERVICE360_WRITE_FORBIDDEN';
+  end if;
+  bucket := 'service360:write:' || encode(sha256(convert_to(new.organization_id::text || ':' || actor::text, 'UTF8')), 'hex');
+  insert into public.api_rate_limits (bucket_key, bucket_start, request_count) values (bucket, window_start, 1)
+    on conflict (bucket_key, bucket_start) do update
+    set request_count = api_rate_limits.request_count + 1
+    where api_rate_limits.request_count < 60
+    returning request_count into consumed;
+  if consumed is null then
+    raise exception using errcode = 'P0001', message = 'SERVICE360_RATE_LIMIT';
+  end if;
+  return new;
+end
+$$;
+revoke all on function codezero_private.service360_limit_write() from public, anon, authenticated, service_role;
+create trigger service360_limit_tickets before insert or update on public.service360_tickets
+  for each row execute function codezero_private.service360_limit_write();
+create trigger service360_limit_notes before insert on public.service360_notes
+  for each row execute function codezero_private.service360_limit_write();
+
 create function codezero_private.service360_ticket_set_due()
 returns trigger language plpgsql security invoker set search_path = '' as $$
 begin

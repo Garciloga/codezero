@@ -20,7 +20,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 12. Portal | Pendiente | Identidad de cliente, membresía limitada al expediente, archivos privados, conocimiento publicado y marca |
 | 13. Telefonía | Pendiente | Adaptador, proveedor autorizado, consentimiento, almacenamiento privado y transcripción |
 | 14. Interfaz | Centro de operaciones, bandeja y administración inicial, diseño adaptable y textos en ES, EN, PT y FR | Resto de vistas, prueba visual de temas y dispositivos, entorno Android |
-| 15. Seguridad | RLS por organización, permisos, FK compuestas y auditoría de cambios de estado, prioridad y asignación | Límites de solicitudes, retención, cifrado de contenido, privacidad por país y pruebas de canales, portal y grabaciones |
+| 15. Seguridad | RLS por organización, permisos, FK compuestas, auditoría y límite de escritura de tickets y notas por actor y empresa | Límites de canales externos, retención, cifrado de contenido, privacidad por país y pruebas de canales, portal y grabaciones |
 | 16. Comercial | Derecho existente como mecanismo de activación y asignación de asientos | Alta en catálogo comercial, capacidades licenciables y reconciliación de Stripe en ambiente de prueba |
 | 17. Simulador | Una empresa ficticia con tres marcas, cinco departamentos, veinte agentes, tres supervisores, diez canales, evaluaciones, alertas SLA y recomendaciones de Nara simuladas | Interacciones locales en `/service-360/demo`, sin dependencias de identidad, datos ni proveedores de la operación |
 | 18. Certificación | Guía de uso, prueba SQL aislada y reversión operativa inicial | Suite completa, fixtures de integración, QA multinavegador, Android y evidencia de sandbox |

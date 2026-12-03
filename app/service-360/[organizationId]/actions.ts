@@ -9,7 +9,11 @@ function field(form: FormData, name: string, max: number) {
   return typeof entry === "string" && entry.trim().length <= max ? entry.trim() : "";
 }
 
-function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed", ticketId?: string): never {
+function writeError(error: { message: string }) {
+  return error.message === "SERVICE360_RATE_LIMIT" ? "rateLimited" : "failed";
+}
+
+function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed" | "rateLimited", ticketId?: string): never {
   const query = new URLSearchParams({ result, lang: isOption(LOCALES, language) ? language : "es" });
   if (ticketId) query.set("ticket", ticketId);
   redirect(`${service360Route(org)}?${query}`);
@@ -29,7 +33,7 @@ export async function createTicket(org: string, language: Service360Locale, form
   const { data, error } = await supabase.from("service360_tickets").insert({
     organization_id: org, subject, description, priority, brand_id: brand || null, department_id: department || null,
   }).select("id").single();
-  if (error) finish(org, language, "failed");
+  if (error) finish(org, language, writeError(error));
   finish(org, language, "saved", data.id);
 }
 
@@ -52,7 +56,7 @@ export async function updateTicket(org: string, language: Service360Locale, tick
   if (current.status === status && current.priority === priority) finish(org, language, "saved", ticket);
   const { data, error } = await supabase.from("service360_tickets").update({ status, priority })
     .eq("organization_id", org).eq("id", ticket).eq("revision", revision).select("id").maybeSingle();
-  finish(org, language, error ? "failed" : data ? "saved" : "conflict", ticket);
+  finish(org, language, error ? writeError(error) : data ? "saved" : "conflict", ticket);
 }
 
 export async function assignTicket(org: string, language: Service360Locale, ticket: string, revision: number, form: FormData) {
@@ -63,7 +67,7 @@ export async function assignTicket(org: string, language: Service360Locale, tick
   if (current.assigned_to === (assignee || null)) finish(org, language, "saved", ticket);
   const { data, error } = await supabase.from("service360_tickets").update({ assigned_to: assignee || null })
     .eq("organization_id", org).eq("id", ticket).eq("revision", revision).select("id").maybeSingle();
-  finish(org, language, error ? "failed" : data ? "saved" : "conflict", ticket);
+  finish(org, language, error ? writeError(error) : data ? "saved" : "conflict", ticket);
 }
 
 export async function addNote(org: string, language: Service360Locale, ticket: string, form: FormData) {
@@ -72,7 +76,7 @@ export async function addNote(org: string, language: Service360Locale, ticket: s
   const body = field(form, "note", 4000);
   if (!body) finish(org, language, "invalid", ticket);
   const { error } = await supabase.from("service360_notes").insert({ organization_id: org, ticket_id: ticket, body });
-  finish(org, language, error ? "failed" : "saved", ticket);
+  finish(org, language, error ? writeError(error) : "saved", ticket);
 }
 
 export async function createStructure(org: string, language: Service360Locale, form: FormData) {

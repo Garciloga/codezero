@@ -56,11 +56,12 @@ try {
   docker(["exec", name, "sh", "-ec", "for i in $(seq 1 60); do pg_isready -h 127.0.0.1 -U postgres && exit 0; sleep 0.5; done; exit 1"]);
   const result = docker(["exec", "-i", name, "psql", "-h", "127.0.0.1", "-U", "postgres", "-X", "-v", "ON_ERROR_STOP=1"], [
     bootstrap,
+    read(migrations + "034_add_api_rate_limits.sql"),
     read(migrations + "20261202233422_service360_foundation.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
-  console.log("PASS Service 360°: schema, ticket revisions, audit, tenant boundaries, roles, license, seat and anonymous access.");
+  console.log("PASS Service 360°: schema, ticket revisions, audit, tenant boundaries, roles, license, seats, SLA, write quotas and anonymous access.");
 } finally {
   if (started) docker(["rm", "--force", name]);
 }

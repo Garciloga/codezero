@@ -185,7 +185,18 @@ begin
   if public.service360_access('10000000-0000-4000-8000-000000000003')->>'read' <> 'false' then
     raise exception 'internal platform organization gained access';
   end if;
+  perform set_config('request.jwt.claim.sub',agent::text,true);
+  for i in 1..60 loop
+    insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Quota fixture');
+  end loop;
+  begin
+    insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Over limit');
+    raise exception 'quota accepted a sixty-first write';
+  exception when raise_exception then
+    if sqlerrm <> 'SERVICE360_RATE_LIMIT' then raise; end if;
+  end;
   perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+  insert into public.service360_notes(organization_id,ticket_id,body) values(a,ticket,'Independent quota');
   delete from public.service360_sla_rules where organization_id=a and priority='normal';
   if not exists(select 1 from public.service360_tickets where id=ticket and resolution_due_at is not null)
     or exists(select 1 from public.service360_sla_rules where organization_id=a) then

@@ -6,7 +6,7 @@ import { addNote, assignTicket, createStructure, createTicket, removeResolutionS
 import styles from "../workspace.module.css";
 
 const PAGE_SIZE = 30;
-const RESULTS = ["saved", "invalid", "conflict", "failed"] as const;
+const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited"] as const;
 type Query = Record<string, string | string[] | undefined>;
 
 export default async function Service360Page({ params, searchParams }: {
