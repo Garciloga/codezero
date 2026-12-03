@@ -8,6 +8,7 @@ import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
 
 const PAGE_SIZE = 30;
+const WHATSAPP_STATES = ["sent", "delivered", "read", "failed"] as const;
 const DELIVERY_STATES = ["pending", "leased", "sent", "failed"] as const;
 const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited", "queued"] as const;
 type Query = Record<string, string | string[] | undefined>;
@@ -69,7 +70,7 @@ export default async function Service360Page({ params, searchParams }: {
     supabase.from("service360_external_channels").select("id,name,brand_id,active").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_inbound_messages").select("event_id,subject,body,received_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
-    ticketId ? supabase.from("service360_outbound_messages").select("id,body,created_at,state")
+    ticketId ? supabase.from("service360_outbound_messages").select("id,body,created_at,state,whatsapp_state")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
   ]);
   if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound].some((result) => result?.error)) {
@@ -178,6 +179,7 @@ export default async function Service360Page({ params, searchParams }: {
               {outbound.data.map((message) => <li key={message.id}>
                 <time dateTime={message.created_at}>{date.format(new Date(message.created_at))}</time>
                 {isOption(DELIVERY_STATES, message.state) && <span> · {t.deliveryState[message.state]}</span>}
+                {isOption(WHATSAPP_STATES, message.whatsapp_state) && <span> · {t.whatsappState[message.whatsapp_state]}</span>}
                 <p className={styles.content}>{message.body}</p>
               </li>)}
             </ul> : <p>{t.noOutbound}</p>}

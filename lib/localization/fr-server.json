@@ -3936,5 +3936,7 @@
   "Copia la ruta que muestra la cuenta configurada.": "Copiez le chemin indiqué pour le compte configuré.",
   "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filtrez la file par canal pour consulter les tickets reçus.",
   "¿Cómo respondo un ticket de un canal externo de Service 360°?": "Comment répondre à un ticket d’un canal externe de Service 360° ?",
-  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Ouvrez le ticket et saisissez votre texte dans « Rédiger une réponse ». Sélectionnez « Mettre la réponse en file ». Dans « Réponses sortantes », consultez le statut indiqué par l’intégration."
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Ouvrez le ticket et saisissez votre texte dans « Rédiger une réponse ». Sélectionnez « Mettre la réponse en file ». Dans « Réponses sortantes », consultez le statut indiqué par l’intégration.",
+  "¿Dónde veo los estados de WhatsApp en Service 360°?": "Où voir les statuts WhatsApp dans Service 360° ?",
+  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Ouvrez le ticket du compte WhatsApp et consultez « Réponses sortantes ». Lorsque Meta confirme le statut du message, il apparaît à côté du statut de la file et peut indiquer envoyé, livré, lu ou échec."
 }

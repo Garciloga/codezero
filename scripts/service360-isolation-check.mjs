@@ -1,10 +1,12 @@
 import { execFile, spawnSync } from "node:child_process";
 import { promisify } from "node:util";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { handleExternalDelivery } from "../lib/service360/external-delivery.ts";
 import { handleExternalIngress } from "../lib/service360/external-ingress.ts";
+import { handleWhatsAppWebhook, parseWhatsAppConfig, whatsAppChannelDigest } from "../lib/service360/whatsapp.ts";
+import { sendNextWhatsAppReply } from "../lib/service360/whatsapp-send.ts";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -64,6 +66,7 @@ try {
     read(migrations + "20261202233422_service360_foundation.sql"),
     read(migrations + "20261203001103_service360_external_channel.sql"),
     read(migrations + "20261203001813_service360_external_deliveries.sql"),
+    read(migrations + "20261203011234_service360_whatsapp.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -71,6 +74,8 @@ try {
   const psql = ["exec", "-i", name, "psql", "-h", "127.0.0.1", "-U", "postgres", "-X", "-v", "ON_ERROR_STOP=1"];
   docker(psql, read("tests/sql/service360-external-ingress.sql"));
   docker(psql, read("tests/sql/service360-external-deliveries.sql"));
+  docker(psql, read("tests/sql/service360-whatsapp.sql"));
+  console.log("PASS Service 360° WhatsApp: isolated routing, replay, send window, reservation fencing and receipt order.");
   console.log("PASS Service 360° delivery: idempotent enqueue, scoped leases, retry timing, terminal state and audited acknowledgements.");
 
   const deliver = promisify(execFile);
@@ -148,6 +153,77 @@ try {
     throw new Error("Provider HTTP delivery did not preserve the leased reply or acknowledgement.");
   }
   console.log("PASS Service 360° integration: outbound reply lease and acknowledgement through PostgreSQL persistence.");
+  const whatsapp = parseWhatsAppConfig(JSON.stringify({ sandbox: {
+    appSecret: "fixture-meta-secret-not-for-production", verifyToken: "fixture-verification-token-123",
+    routingKey: "a".repeat(64), accounts: [{ wabaId: "1081", phoneNumberId: "2031", channelId, channelToken: token }],
+  } })).get("sandbox");
+  const whatsappAccount = whatsapp.accounts[0];
+  const signatures = {
+    service360_whatsapp_receive: ["p_channel:uuid","p_digest","p_phone_number","p_event","p_thread","p_recipient","p_body","p_received:timestamptz"],
+    service360_whatsapp_receipt: ["p_channel:uuid","p_digest","p_hash","p_state","p_observed:timestamptz"],
+    service360_whatsapp_prepare: ["p_channel:uuid","p_digest","p_phone_number","p_delivery:uuid","p_lease:uuid"],
+    service360_whatsapp_finish: ["p_channel:uuid","p_digest","p_delivery:uuid","p_lease:uuid","p_outcome","p_hash"],
+    service360_external_delivery: ["p_channel:uuid","p_digest","p_action","p_delivery:uuid","p_lease:uuid","p_outcome"],
+  };
+  async function whatsappRpc(method, input) {
+    const encoded = Buffer.from(JSON.stringify(input)).toString("base64");
+    const args = signatures[method].map((item) => {
+      const [key, cast] = item.split(":");
+      return cast ? `(payload->>'${key}')::${cast}` : `payload->>'${key}'`;
+    });
+    return JSON.parse(docker([...psql, "-qAt"], `
+      set role service_role;
+      with request as (select convert_from(decode('${encoded}','base64'),'UTF8')::jsonb as payload)
+      select to_jsonb(public.${method}(${args.join(",")})) from request;
+    `));
+  }
+  function whatsappRequest(content) {
+    const raw = JSON.stringify({ object: "whatsapp_business_account", entry: [{ id: "1081", changes: [{
+      field: "messages", value: { messaging_product: "whatsapp", metadata: { phone_number_id: "2031" }, ...content },
+    }] }] });
+    return new Request("https://service360.example.test/api/service-360/whatsapp/sandbox", { method: "POST",
+      headers: { "content-type": "application/json",
+        "x-hub-signature-256": "sha256=" + createHmac("sha256", whatsapp.appSecret).update(raw).digest("hex") },
+      body: raw });
+  }
+  const now = Math.floor(Date.now() / 1000).toString();
+  let destinationThread;
+  const incomingWhatsApp = await handleWhatsAppWebhook(whatsappRequest({ messages: [{
+    id: "wamid.FixtureIncoming=", type:"text", from:"15550000001", timestamp: now, text:{ body:"WhatsApp integration fixture" },
+  }] }), whatsapp, async (account, event) => {
+    destinationThread = event.threadId;
+    return whatsappRpc("service360_whatsapp_receive", {
+      p_channel: account.channelId, p_digest: whatsAppChannelDigest(account), p_phone_number: account.phoneNumberId,
+      p_event: event.eventId, p_thread: event.threadId, p_recipient: event.encryptedRecipient, p_body: event.body, p_received: event.timestamp,
+    });
+  });
+  if (incomingWhatsApp.status !== 200 || !/^wa:[a-f0-9]{64}$/.test(destinationThread)) throw new Error("WhatsApp webhook persistence failed.");
+  const whatsappTicket = docker([...psql,"-qAt"], `select ticket_id from public.service360_external_threads where organization_id='30000000-0000-4000-8000-000000000001' and external_id='${destinationThread}';`).trim();
+  if (!/^[0-9a-f-]{36}$/.test(whatsappTicket)) throw new Error("WhatsApp ticket missing.");
+  docker(psql, `
+    set role authenticated;
+    select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+    select public.service360_enqueue_reply('30000000-0000-4000-8000-000000000001','${whatsappTicket}',
+      '42000000-0000-4000-8000-000000000008','WhatsApp integration reply');
+  `);
+  let graphCalls = 0;
+  const resultWhatsApp = await sendNextWhatsAppReply(whatsappAccount, whatsapp.routingKey, { version: "v27.0", accessToken: "fixture" }, whatsappRpc, async (_url, req) => {
+    graphCalls += 1;
+    if (JSON.parse(req.body).to !== "15550000001") throw new Error("Wrong decrypted WhatsApp destination.");
+    return Response.json({ messages: [{ id: "wamid.FixtureOutbound=" }] });
+  });
+  const receipt = await handleWhatsAppWebhook(whatsappRequest({ statuses: [{
+    id: "wamid.FixtureOutbound=", status: "delivered", timestamp: now,
+  }] }), whatsapp, (account,event) => whatsappRpc("service360_whatsapp_receipt", {
+    p_channel:account.channelId, p_digest:whatsAppChannelDigest(account),p_hash:event.messageId,
+    p_state:event.status,p_observed:event.timestamp,
+  }));
+  const displayed = docker([...psql,"-qAt"], "select whatsapp_state from public.service360_outbound_messages where id='42000000-0000-4000-8000-000000000008'").trim();
+  if (resultWhatsApp !== "accepted" || graphCalls !== 1 || receipt.status !== 200 || displayed !== "delivered") {
+    throw new Error("WhatsApp transport contract did not reach the terminal display state.");
+  }
+  console.log("PASS Service 360° WhatsApp: signed HTTP, PostgreSQL, a mocked Graph response, and signed delivery acknowledgement.");
+
 
 
 

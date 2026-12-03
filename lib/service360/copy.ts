@@ -1,5 +1,6 @@
 export const COPY = {
   es: {
+    whatsappState: {"sent": "WhatsApp: enviado", "delivered": "WhatsApp: entregado", "read": "WhatsApp: leído", "failed": "WhatsApp: fallido"},
     outbound: "Respuestas salientes",
     reply: "Escribe una respuesta",
     queueReply: "Poner respuesta en cola",
@@ -91,6 +92,7 @@ export const COPY = {
     noteAdded: "Nota interna agregada",
   },
   en: {
+    whatsappState: {"sent": "WhatsApp: sent", "delivered": "WhatsApp: delivered", "read": "WhatsApp: read", "failed": "WhatsApp: failed"},
     outbound: "Outbound replies",
     reply: "Write a reply",
     queueReply: "Queue reply",
@@ -182,6 +184,7 @@ export const COPY = {
     noteAdded: "Internal note added",
   },
   pt: {
+    whatsappState: {"sent": "WhatsApp: enviado", "delivered": "WhatsApp: entregue", "read": "WhatsApp: lido", "failed": "WhatsApp: falhou"},
     outbound: "Respostas enviadas",
     reply: "Escreva uma resposta",
     queueReply: "Colocar resposta na fila",
@@ -273,6 +276,7 @@ export const COPY = {
     noteAdded: "Nota interna adicionada",
   },
   fr: {
+    whatsappState: {"sent": "WhatsApp : envoyé", "delivered": "WhatsApp : livré", "read": "WhatsApp : lu", "failed": "WhatsApp : échec"},
     outbound: "Réponses sortantes",
     reply: "Rédiger une réponse",
     queueReply: "Mettre la réponse en file",

@@ -3936,5 +3936,7 @@
   "Copia la ruta que muestra la cuenta configurada.": "Copie o caminho exibido para a conta configurada.",
   "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filtre a caixa de chamados pelo canal para revisar os chamados recebidos.",
   "¿Cómo respondo un ticket de un canal externo de Service 360°?": "Como respondo a um chamado de um canal externo do Service 360°?",
-  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Abra o chamado e digite sua mensagem em “Escreva uma resposta”. Selecione “Colocar resposta na fila”. Em “Respostas enviadas”, veja o status confirmado pela integração."
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Abra o chamado e digite sua mensagem em “Escreva uma resposta”. Selecione “Colocar resposta na fila”. Em “Respostas enviadas”, veja o status confirmado pela integração.",
+  "¿Dónde veo los estados de WhatsApp en Service 360°?": "Onde vejo os status do WhatsApp no Service 360°?",
+  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Abra o chamado da conta do WhatsApp e confira “Respostas enviadas”. Quando a Meta confirma o status da mensagem, ele aparece junto ao status da fila e pode indicar enviado, entregue, lido ou falhou."
 }

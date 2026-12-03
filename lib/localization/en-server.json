@@ -3936,5 +3936,7 @@
   "Copia la ruta que muestra la cuenta configurada.": "Copy the path shown for the configured account.",
   "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filter the inbox by channel to review incoming tickets.",
   "¿Cómo respondo un ticket de un canal externo de Service 360°?": "How do I reply to a Service 360° external channel ticket?",
-  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Open the ticket and enter your text in “Write a reply”. Select “Queue reply”. Under “Outbound replies”, you can see the status reported by the integration."
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Open the ticket and enter your text in “Write a reply”. Select “Queue reply”. Under “Outbound replies”, you can see the status reported by the integration.",
+  "¿Dónde veo los estados de WhatsApp en Service 360°?": "Where do I see WhatsApp delivery statuses in Service 360°?",
+  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Open the ticket for the WhatsApp account and check “Outbound replies”. When Meta confirms the message status, it appears next to the queue status and can show sent, delivered, read, or failed."
 }

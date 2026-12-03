@@ -7,7 +7,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | Bloque | Entrega de esta fase | Dependencias y trabajo pendiente |
 | --- | --- | --- |
 | 1. Arquitectura | Organizaciones existentes, marcas, unidades de negocio, departamentos y roles de atención gestionados localmente | Equipos, sucursales, horarios, agentes externos y permisos personalizados |
-| 2. Omnicanal | API externa bidireccional por marca, canal e hilo. Credencial revocable, deduplicación, cuota, historial y cola de respuestas con confirmación | Identidades verificadas, adaptadores por proveedor, recibos de entrega al destinatario y credenciales de sandbox |
+| 2. Omnicanal | API externa bidireccional por marca, canal e hilo y adaptador de texto para WhatsApp Business Cloud API con webhooks firmados y estados del proveedor | Identidades verificadas, adaptadores para otros proveedores, multimedia y certificación con credenciales de sandbox |
 | 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación, transferencia y devolución a la cola desde el ticket por supervisores autorizados | Turnos, reglas de habilidades, capacidad, señales de asistencia y enrutamiento automático |
 | 5. Customer 360° | Pendiente | Identidad y contratos de datos de Harkat autorizados por organización, sin lectura de CRM interno |
@@ -76,6 +76,40 @@ El conector usa la misma credencial para enviar dos tipos de `POST` a `/api/serv
 
 Usa `deliveryId` como clave de idempotencia en el proveedor o en un registro duradero del conector. El identificador se conserva en cada reintento. Si el proveedor pudo aceptar el mensaje antes de perder la confirmación, reconcilia el resultado antes de repetir el envío. Tras un fallo temporal, la cola usa esperas de 15, 30, 60 y 120 segundos y deja la respuesta sin confirmar al agotarse cinco intentos. La cuota de entrega es de 240 solicitudes por minuto por cuenta. Tras HTTP 429 se aplica `Retry-After`.
 
+
+## WhatsApp Business Cloud API
+
+El adaptador recibe mensajes de texto y eventos de estado de Meta en `/api/service-360/whatsapp/<appKey>`. El webhook verifica el desafío y el HMAC del cuerpo original. En un mismo lote se pueden recibir eventos de varias cuentas. Cada una se resuelve por la pareja WABA y número de negocio registrada en el despliegue. La identidad del remitente usada para responder se cifra con AES-256-GCM y el hilo usa un ID opaco. Mantén estable la clave de enrutamiento para conservar la continuidad de los hilos. [Webhooks de Meta](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/) · [Mensajes de WhatsApp](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages)
+
+En QA, registra en **Configuración → API de canales externos** una cuenta dedicada por número de negocio. Configura `SERVICE360_WHATSAPP_CONFIG` como secreto del servidor. Cada propiedad de primer nivel corresponde a un `appKey`. La estructura de ejemplo usa valores de marcador:
+
+```json
+{
+  "sandbox": {
+    "appSecret": "<secreto de la aplicación Meta>",
+    "verifyToken": "<token de verificación elegido>",
+    "routingKey": "<32 bytes aleatorios en 64 caracteres hexadecimales>",
+    "accounts": [
+      {
+        "wabaId": "<ID de WhatsApp Business Account>",
+        "phoneNumberId": "<ID del número de negocio>",
+        "channelId": "<UUID de la cuenta en Service 360°>",
+        "channelToken": "<credencial s360_ de esa cuenta>"
+      }
+    ]
+  }
+}
+```
+
+Usa la cuenta solo para el adaptador. Repite la configuración con un nuevo canal al cambiar de número. Registra la URL del webhook y el token de verificación en Meta y suscribe el campo `messages` de las cuentas de prueba. Define el secreto de Supabase del entorno de QA en el servidor. El adaptador procesa texto con número de remitente y los estados enviado, entregado, leído y fallido. Los demás tipos de contenido están pendientes de integración.
+
+Una persona autorizada pone la respuesta en cola en el ticket. El envío de texto queda limitado a 24 horas desde el último mensaje del usuario. El proceso de trabajo opera una entrega por ejecución y exige una versión Graph y un token del número configurado. Para una prueba explícita con un destinatario de QA, configura `SERVICE360_WHATSAPP_GRAPH_VERSION`, `SERVICE360_WHATSAPP_ACCESS_TOKEN` y los secretos del entorno, y ejecuta:
+
+```sh
+node scripts/service360-whatsapp-send-once.mjs sandbox <channelId> --send
+```
+
+La base de datos reserva el intento antes de la llamada a Graph. Un HTTP 429 devuelve la entrega a la política de reintentos de la cola. Una respuesta ambigua queda sin confirmar para evitar repetir un envío que Meta pudo haber aceptado. Las confirmaciones firmadas de Meta se asocian al mensaje y aparecen junto al estado de salida de Service 360°. Los estados de lectura y entrega prevalecen frente a notificaciones anteriores. [API Graph de WhatsApp](https://developers.facebook.com/documentation/business-messaging/whatsapp/reference/whatsapp-business-phone-number/message-api) · [Política de WhatsApp Business](https://business.whatsapp.com/policy)
 
 ## SLA de resolución
 
