@@ -21,6 +21,7 @@ import {getRemainingHarkatBatchPreview} from '../../../../../lib/harkat/communic
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
+import { Button, DatePicker, FileDrop, RadioGroup, Select, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
@@ -98,7 +99,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  const jobCounts=Object.fromEntries(states.map((state,i)=>[state,stateResults[i]?.count??0])) as Record<string,number>;
  const incompleteJobCounts=stateResults.some(row=>Boolean(row.error));
  const testEnabled=harkatSelfTestQaEnvironment()&&Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
- return <main className="wrap crm-x crm-owner-ui">
+ return <main className="wrap crm-x crm-owner-ui crm-communications">
   <header className="crm-head">
    <div className="gx-heading"><p className="gx-eyebrow">Harkat · Mensaje privado</p><h1>Editar correo</h1>
     <p className="crm-sub">Redacta correos naturales con imágenes y adjuntos. Cada etapa indica si el contenido es borrador, está preparado o tiene un trabajo de entrega programado.</p></div>
@@ -150,22 +151,13 @@ export default async function HarkatDraft({params,searchParams}:Params){
    {frozen?<div><p className="crm-muted">El mensaje está bloqueado. Solo una lista preparada, todavía sin encolar, puede devolverse a borrador para editar.</p><p><strong>Asunto:</strong> {d.subject}</p><p style={{whiteSpace:'pre-wrap'}}>{d.body}</p></div>:<form action="/api/admin/crm/comunicaciones" method="post" className="grid">
     <input type="hidden" name="action" value="update"/>
     <input type="hidden" name="campaign_id" value={id}/>
-    <label>Nombre interno<input name="title" defaultValue={d.title} required minLength={3} maxLength={160}/></label>
-    <label>País para esta campaña
-     <select name="target_country_code" defaultValue={d.target_country_code??''}>
-      <option value="">Todos los países identificados</option>
-      {harkatCountryOptions().map(c=><option key={c.code} value={c.code}>{c.name}</option>)}
-     </select>
-    </label>
-    <label>Idioma del asunto y mensaje
-     <select name="target_locale" defaultValue={isHarkatMailLanguage(d.target_locale)?d.target_locale:'es'}>
-      {HARKAT_MAIL_LANGUAGES.map(c=><option key={c} value={c}>{HARKAT_MAIL_LANGUAGE_NAMES[c]}</option>)}
-     </select>
-    </label>
+    <TextField label="Nombre interno" name="title" maxLength={160} minLength={3} defaultValue={d.title} isRequired />
+    <Select label="País para esta campaña" name="target_country_code" defaultValue={d.target_country_code??''} options={[{ id: "", label: "Todos los países identificados" }, ...harkatCountryOptions().map((c) => ({ id: String(c.code), label: String(c.name) }))]} />
+    <Select label="Idioma del asunto y mensaje" name="target_locale" defaultValue={isHarkatMailLanguage(d.target_locale)?d.target_locale:'es'} options={[...HARKAT_MAIL_LANGUAGES.map((c) => ({ id: String(c), label: String(HARKAT_MAIL_LANGUAGE_NAMES[c]) }))]} />
     <p className="crm-muted">Redacta manualmente el mensaje en el idioma indicado. Cambiar este filtro no traduce el contenido existente. El motor solo enviará a contactos del mismo idioma y país verificados.</p>
-    <label>Asunto<input name="subject" defaultValue={d.subject} required minLength={3} maxLength={180}/></label>
+    <TextField label="Asunto" name="subject" maxLength={180} minLength={3} defaultValue={d.subject} isRequired />
     <HarkatEmailEditor initial={d.body} inlineImages={signed}/>
-    <div><button type="submit" className="btn">Guardar cambios (sin enviar)</button></div>
+    <div><Button type="submit">Guardar cambios (sin enviar)</Button></div>
    </form>}
   </section>
   <section className="crm-card">
@@ -184,19 +176,19 @@ export default async function HarkatDraft({params,searchParams}:Params){
    {!frozen&&<div className="grid grid2">
     <form method="post" action="/api/admin/crm/comunicaciones/adjuntos" encType="multipart/form-data" className="grid">
      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="placement" value="attachment"/>
-     <label>Agregar archivo adjunto<input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.docx,.xlsx,.pptx"/></label>
-     <button type="submit" className="btn secondary" disabled={files.length>=10}>Guardar archivo</button>
+     <FileDrop label="Agregar archivo adjunto" name="file" isRequired maxBytes={3 * 1024 * 1024} accept={['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.txt', '.csv', '.docx', '.xlsx', '.pptx']} />
+     <Button variant="secondary" type="submit" disabled={files.length>=10}>Guardar archivo</Button>
     </form>
     <form method="post" action="/api/admin/crm/comunicaciones/adjuntos" encType="multipart/form-data" className="grid">
      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="placement" value="inline"/>
-     <label>Insertar imagen en el cuerpo<input type="file" name="file" required accept=".png,.jpg,.jpeg,.gif,.webp" /></label>
-     <button type="submit" className="btn secondary" disabled={files.length>=10}>Guardar imagen</button>
+     <FileDrop label="Insertar imagen en el cuerpo" name="file" isRequired maxBytes={3 * 1024 * 1024} accept={['.png', '.jpg', '.jpeg', '.gif', '.webp']} />
+     <Button variant="secondary" type="submit" disabled={files.length>=10}>Guardar imagen</Button>
     </form>
    </div>}
    {files.length>0&&<div style={{overflowX:'auto'}}><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Tamaño</th><th></th></tr></thead><tbody>
     {files.map(x=><tr key={x.id}><td>{x.filename}</td><td>{x.is_inline?'Imagen en el cuerpo':'Adjunto'}</td><td>{Math.round(x.file_size/1024)} KB</td><td>
      {!frozen&&<form method="post" action="/api/admin/crm/comunicaciones/adjuntos">
-      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="attachment_id" value={x.id}/><button className="btn secondary" name="action" value="remove">Eliminar</button>
+      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="attachment_id" value={x.id}/><Button variant="secondary" type="submit" name="action" value="remove">Eliminar</Button>
      </form>}
     </td></tr>)}
    </tbody></table></div>}
@@ -227,22 +219,15 @@ export default async function HarkatDraft({params,searchParams}:Params){
      <p><strong>{recipientCount?.error?'Conteo no disponible':recipientCount?.count??0}</strong> destinatarios de esta campaña. Estado: <strong>{d.status==='prepared'?'Preparada, sin enviar':d.status==='queued'?'En cola':d.status}</strong>.</p>
      {prepared&&<form action="/api/admin/crm/comunicaciones/preparar" method="post">
       <input type="hidden" name="campaign_id" value={id}/>
-      <button className="btn secondary" name="action" value="reset" type="submit">Cancelar preparación y volver a borrador</button>
+      <Button variant="secondary" type="submit" name="action" value="reset">Cancelar preparación y volver a borrador</Button>
      </form>}
     </>:
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
      <p>Disponibles sin repetir destinatarios de los lotes anteriores ({audiencePreview?.priorBatchRecipients??'sin verificar'} ya reservados en esta serie). Admisibles para el idioma <strong>{isHarkatMailLanguage(d.target_locale)?HARKAT_MAIL_LANGUAGE_NAMES[d.target_locale]:'Sin asignar'}</strong> y país seleccionado, con consentimiento verificado: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>. Puedes seleccionar <strong>toda la audiencia elegible</strong> en una campaña (hasta 10,000 contactos por operación). Si existen más registros, la selección segura se continúa en otra operación.</p>
-     <label>Destinatarios para esta campaña
-      <select name="recipient_limit" defaultValue="all">
-       <option value="all">Todos los elegibles ({audiencePreview?.eligible.length??'por verificar'})</option>
-       <option value="100">Hasta 100</option><option value="250">Hasta 250</option>
-       <option value="500">Hasta 500</option><option value="1000">Hasta 1,000</option>
-       <option value="5000">Hasta 5,000</option><option value="10000">Hasta 10,000</option>
-      </select>
-     </label>
+     <Select label="Destinatarios para esta campaña" name="recipient_limit" defaultValue="all" options={[{ id: String("all"), label: `Todos los elegibles (${audiencePreview?.eligible.length??'por verificar'})` }, { id: String("100"), label: "Hasta 100" }, { id: String("250"), label: "Hasta 250" }, { id: String("500"), label: "Hasta 500" }, { id: String("1000"), label: "Hasta 1,000" }, { id: String("5000"), label: "Hasta 5,000" }, { id: String("10000"), label: "Hasta 10,000" }]} />
      <p className="crm-muted">La selección no obliga a enviar mensajes. Se incluyen únicamente contactos válidos, no archivados, sin duplicados y con autorización comercial documentada. El envío real seguirá las cuotas del proveedor.</p>
-     <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</button>
+     <Button type="submit" name="action" value="prepare" disabled={!audiencePreview?.eligible.length}>Preparar lista sin enviar</Button>
     </form>}
   </section>
   <section className="crm-card">
@@ -251,12 +236,9 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <p className="crm-muted">Puedes programar la audiencia seleccionada sin dividirla manualmente en lotes de 100. Cada correo es individual y se entrega gradualmente, respetando el cupo diario disponible de Resend. Preparar no envía nada.</p>
     {queueEnabled?<form method="post" action="/api/admin/crm/comunicaciones/cola" className="grid">
      <input name="campaign_id" type="hidden" value={id}/>
-     <div className="grid grid2">
-      <label><input type="radio" name="mode" value="now" defaultChecked/> Iniciar cuando el motor esté habilitado</label>
-      <label><input type="radio" name="mode" value="later"/> Programar fecha</label>
-     </div>
-     <label>Fecha y hora en Ciudad de México<input type="datetime-local" name="scheduled_at"/></label>
-     <button className="btn" type="submit" name="action" value="queue">Confirmar campaña y programar destinatarios seleccionados</button>
+     <RadioGroup label="Inicio del envío" orientation="horizontal" name="mode" defaultValue="now" options={[{ id: "now", label: "Iniciar cuando el motor esté habilitado" }, { id: "later", label: "Programar fecha" }]} />
+     <DatePicker label="Fecha y hora en Ciudad de México" name="scheduled_at" withTime />
+     <Button type="submit" name="action" value="queue">Confirmar campaña y programar destinatarios seleccionados</Button>
     </form>:<p className="crm-muted" role="status">La programación está desactivada hasta que se habilite expresamente HARKAT_BULK_QUEUE_ENABLED. Preparar listas no envía correos.</p>}
    </>:d.status==='queued'||d.status==='paused'||d.status==='completed'?<>
     <p>Programación: <strong>{d.run_after?new Date(d.run_after).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'No disponible'}</strong></p>
@@ -269,14 +251,14 @@ export default async function HarkatDraft({params,searchParams}:Params){
     {['queued','completed'].includes(d.status)&&d.batch_number<100000&&
     <form method="post" action="/api/admin/crm/comunicaciones/siguiente-lote">
      <input type="hidden" name="source_campaign_id" value={id}/>
-     <button type="submit" className="btn secondary">Crear siguiente segmento de destinatarios</button>
+     <Button variant="secondary" type="submit">Crear siguiente segmento de destinatarios</Button>
      <p className="crm-muted">Crea un borrador con el mismo mensaje, idioma, país e imágenes/adjuntos privados. Excluye los correos ya reservados en campañas anteriores de la misma serie. No programa ni envía mensajes automáticamente.</p>
     </form>}
    {['queued','paused'].includes(d.status)&&<form method="post" action="/api/admin/crm/comunicaciones/pausar">
      <input type="hidden" name="campaign_id" value={id}/>
-     <button className="btn secondary" name="action" value={d.status==='queued'?'pause':'resume'} type="submit">
+     <Button variant="secondary" type="submit" name="action" value={d.status==='queued'?'pause':'resume'}>
       {d.status==='queued'?'Pausar esta campaña':'Reanudar esta campaña'}
-     </button>
+     </Button>
      <p className="crm-muted">Pausar detiene nuevas selecciones del motor de entrega. No revierte correos ya aceptados ni garantiza cancelar una solicitud que esté en tránsito.</p>
     </form>}
    </>:<p className="crm-muted">Primero prepara una lista de destinatarios verificados.</p>}
@@ -309,7 +291,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <form method="post" action="/api/admin/crm/comunicaciones/prueba">
      <input type="hidden" name="action" value="send_test"/>
      <input type="hidden" name="campaign_id" value={id}/>
-     <button type="submit" className="btn">Enviar una prueba a mi correo</button>
+     <Button type="submit">Enviar una prueba a mi correo</Button>
     </form>:
     <p role="status" className="crm-muted">El envío de prueba sigue desactivado hasta verificar la credencial de servidor y activar expresamente la política de envíos de prueba. Los borradores funcionan independientemente.</p>}
   </section>

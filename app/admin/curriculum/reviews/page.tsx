@@ -6,6 +6,7 @@ import {POSITION_PROGRAMS} from "../../../../lib/position-curriculum";
 import {editorialFingerprint,effectiveEditorialState,type EditorialRow} from "../../../../lib/editorial-review";
 import {localeContext} from "../../../../lib/localization/server";
 import LocalizedContent from "../../../components/localization/server";
+import { Button, TextArea } from "../../../ui";
 export const dynamic="force-dynamic";
 type Props={searchParams:Promise<{program?:string;filter?:string}>};
 export default async function OwnerEditorialReviews({searchParams}:Props){
@@ -40,8 +41,8 @@ export default async function OwnerEditorialReviews({searchParams}:Props){
       <Link className="btn secondary" href={"/admin/curriculum?position="+encodeURIComponent(program.key)+"&level="+item.level+"&item="+encodeURIComponent(item.key)}>Leer en inspector</Link></div>
     <form className="owner-editorial-form" action="/api/admin/curriculum/reviews" method="post">
       <input type="hidden" name="program" value={program.key}/><input type="hidden" name="lesson" value={item.key}/><input type="hidden" name="hash" value={hash}/>
-      <label>Nota editorial (máximo 500 caracteres)<textarea name="note" rows={2} maxLength={500} defaultValue={note} placeholder="Explica el cambio necesario; no incluyas datos personales de estudiantes."/></label>
-      <div className="public-actions"><button type="submit" className="btn" name="state" value="reviewed">Marcar revisada</button><button type="submit" className="btn secondary" name="state" value="observation">Guardar observación</button></div>
+      <TextArea label="Nota editorial (máximo 500 caracteres)" name="note" maxLength={500} placeholder="Explica el cambio necesario; no incluyas datos personales de estudiantes." defaultValue={note} rows={2} />
+      <div className="public-actions"><Button type="submit" name="state" value="reviewed">Marcar revisada</Button><Button variant="secondary" type="submit" name="state" value="observation">Guardar observación</Button></div>
     </form>
    </article>)}
    {!shown.length&&<p className="card">No hay lecciones para este filtro.</p>}

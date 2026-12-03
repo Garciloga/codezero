@@ -9,6 +9,7 @@ import {getServerUser} from '../../../lib/supabase-server';
 import {companyContext} from '../../../lib/company-server';
 import {supportSession} from '../../../lib/support-session';
 import {createAdminSupabase} from '../../../lib/admin';
+import { Button, Checkbox, Select } from "../../ui";
 
 export const dynamic='force-dynamic';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -63,30 +64,21 @@ export default async function CustomerFeedback({
     <form action="/api/customer-feedback" method="post" className="crm-form">
      <input type="hidden" name="organization_id" value={organizationId}/>
      <input type="hidden" name="action" value="withdraw"/>
-     <button className="btn secondary" type="submit">Retirar mi respuesta de este trimestre</button>
+     <Button variant="secondary" type="submit">Retirar mi respuesta de este trimestre</Button>
     </form>
    </div>:<form action="/api/customer-feedback" method="post" className="crm-form">
     <input type="hidden" name="organization_id" value={organizationId}/>
     <input type="hidden" name="action" value="submit"/>
     <input type="hidden" name="notice_version" value={notice}/>
-    <label>¿Qué tan satisfecho estás con Garciloga?
-     <select name="csat" required defaultValue="">
-      <option value="" disabled>Selecciona del 1 al 5</option>
-      <option value="1">1 — Muy insatisfecho</option>
-      <option value="2">2 — Insatisfecho</option>
-      <option value="3">3 — Ni satisfecho ni insatisfecho</option>
-      <option value="4">4 — Satisfecho</option>
-      <option value="5">5 — Muy satisfecho</option>
-     </select>
-    </label>
+    <Select label="¿Qué tan satisfecho estás con Garciloga?" name="csat" defaultValue="" mark="required" options={[{ id: "", label: "Selecciona del 1 al 5" }, { id: "1", label: "1 — Muy insatisfecho" }, { id: "2", label: "2 — Insatisfecho" }, { id: "3", label: "3 — Ni satisfecho ni insatisfecho" }, { id: "4", label: "4 — Satisfecho" }, { id: "5", label: "5 — Muy satisfecho" }]} />
     <label>¿Qué tan probable es que recomiendes Garciloga? (0 a 10)
      <select name="nps" required defaultValue="">
       <option value="" disabled>Selecciona del 0 al 10</option>
       {Array.from({length:11},(_,n)=><option key={n} value={n}>{n}</option>)}
      </select>
     </label>
-    <label><input name="consent" type="checkbox" value="yes" required/> Acepto voluntariamente registrar mis dos calificaciones para análisis agregado de mejora del servicio.</label>
-    <button className="btn" type="submit">Enviar mi opinión</button>
+    <Checkbox name="consent" value="yes" isRequired>Acepto voluntariamente registrar mis dos calificaciones para análisis agregado de mejora del servicio.</Checkbox>
+    <Button type="submit">Enviar mi opinión</Button>
    </form>}
   </section>
   <section className="crm-card">

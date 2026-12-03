@@ -3,6 +3,7 @@ import {useState} from "react";
 import {report,preliminary,type Rubric,type Review,type Observation} from "../../../../lib/talent/assessment/domain.ts";
 import type {dossier} from "../../../../lib/talent/assessment/server";
 import "./assessment.css";
+import { Button, Checkbox, DatePicker, FileDrop, Select, TextArea, TextField } from "../../../ui";
 
 type Room=Awaited<ReturnType<typeof dossier>>;
 type Run={id:string;application_id:string;rubric_id:string;created_at:string};
@@ -85,13 +86,13 @@ export default function Workbench({org,role,templates,applications,runs:initialR
       <p>Las propuestas automáticas son preliminares. Una persona valida la evidencia y las recomendaciones siempre se pueden revisar.</p></header>
     <p role="status" aria-live="polite" className="t05-status">{busy?"Procesando…":message}</p>
     <fieldset disabled={busy} className="t05-controls"><legend>Abrir o crear evaluación</legend>
-      <label>Postulación<select value={app} onChange={e=>setApp(e.target.value)}>{applications.map(a=><option key={a.id} value={a.id}>{a.name} · {a.id.slice(0,8)}</option>)}</select></label>
-      <label>Programa oficial<select value={program} onChange={e=>setProgram(e.target.value)}>{templates.map(t=><option key={t.program} value={t.program}>{t.title}</option>)}</select></label>
-      <button disabled={!app||!staff} onClick={()=>task(()=>create())}>Crear con plantilla oficial</button>
-      <label>Rúbrica publicada<select value={customRubric} onChange={e=>setCustomRubric(e.target.value)}><option value="">Seleccionar</option>{rubrics.map(r=><option key={r.id} value={r.id}>{r.program} · {r.version}</option>)}</select></label>
-      <button disabled={!app||!customRubric} onClick={()=>task(()=>create(true))}>Usar esta versión</button>
-      <label>Expediente<select value={run} onChange={e=>setRun(e.target.value)}><option value="">Seleccionar</option>{runs.map(r=><option key={r.id} value={r.id}>{applications.find(a=>a.id===r.application_id)?.name??r.application_id} · {r.id.slice(0,8)}</option>)}</select></label>
-      <button disabled={!run} onClick={()=>task(()=>load(run))}>Cargar expediente</button>
+      <Select label="Postulación" value={app} onChange={e=>setApp(e)} options={[...applications.map((a) => ({ id: String(a.id), label: String(`${a.name} · ${a.id.slice(0,8)}`) }))]} />
+      <Select label="Programa oficial" value={program} onChange={e=>setProgram(e)} options={[...templates.map((t) => ({ id: String(t.program), label: String(t.title) }))]} />
+      <Button variant="secondary" disabled={!app||!staff} onClick={()=>task(()=>create())}>Crear con plantilla oficial</Button>
+      <Select label="Rúbrica publicada" value={customRubric} onChange={e=>setCustomRubric(e)} options={[{ id: "", label: "Seleccionar" }, ...rubrics.map((r) => ({ id: String(r.id), label: String(`${r.program} · ${r.version}`) }))]} />
+      <Button variant="secondary" disabled={!app||!customRubric} onClick={()=>task(()=>create(true))}>Usar esta versión</Button>
+      <Select label="Expediente" value={run} onChange={e=>setRun(e)} options={[{ id: "", label: "Seleccionar" }, ...runs.map((r) => ({ id: String(r.id), label: String(`${applications.find(a=>a.id===r.application_id)?.name??r.application_id} · ${r.id.slice(0,8)}`) }))]} />
+      <Button variant="secondary" disabled={!run} onClick={()=>task(()=>load(run))}>Cargar expediente</Button>
       <small>Se muestran las 100 postulaciones y expedientes más recientes con acceso.</small>
     </fieldset>
     {room&&draft?<><section aria-labelledby="t05-room-title"><h2 id="t05-room-title">{room.candidate.full_name} · {room.rubric.title}</h2>
@@ -106,23 +107,21 @@ export default function Workbench({org,role,templates,applications,runs:initialR
               onChange={e=>change(c.id,{answerIndex:e.target.value?Number(e.target.value):null})}><option value="">Sin responder</option>
               {c.knowledgeCheck.options.map((option,i)=><option key={i} value={i}>{option}</option>)}</select></label>:null}
             <ol>{c.anchors.map((a,i)=><li key={i}>{a}</li>)}</ol>
-            <label>Respuesta<textarea aria-label="Respuesta" value={o.response} maxLength={12000} onChange={e=>change(c.id,{response:e.target.value})}/></label>
-            <label>Notas internas<textarea aria-label="Notas internas" value={o.notes} maxLength={12000} onChange={e=>change(c.id,{notes:e.target.value})}/></label>
-            <label>Justificación observable<textarea aria-label="Justificación observable" value={o.justification} maxLength={12000} onChange={e=>change(c.id,{justification:e.target.value})}/></label>
-            <label>Puntuación<select aria-label="Puntuación" value={o.score??""} onChange={e=>change(c.id,{score:e.target.value?Number(e.target.value):null})}><option value="">Sin observar</option>{[1,2,3,4].map(s=><option key={s} value={s}>{s}</option>)}</select></label>
-            <fieldset><legend>Vincular evidencias</legend>{room.documents.length?room.documents.map(d=><label key={d.id} className="t05-check">
-              <input type="checkbox" checked={o.evidenceIds.includes(d.id)} onChange={e=>change(c.id,{evidenceIds:e.target.checked?[...o.evidenceIds,d.id]:o.evidenceIds.filter(id=>id!==d.id)})}/>{d.name}</label>):<p>Aún no hay documentos. Puedes registrar la respuesta como evidencia.</p>}</fieldset>
+            <TextArea label="Respuesta" maxLength={12000} value={o.response} onChange={e=>change(c.id,{response:e})} />
+            <TextArea label="Notas internas" maxLength={12000} value={o.notes} onChange={e=>change(c.id,{notes:e})} />
+            <TextArea label="Justificación observable" maxLength={12000} value={o.justification} onChange={e=>change(c.id,{justification:e})} />
+            <label>Puntuación<Select label="Puntuación" labelHidden value={String(o.score??"")} onChange={e=>change(c.id,{score:e?Number(e):null})} options={[{ id: "", label: "Sin observar" }, ...[1,2,3,4].map((s) => ({ id: String(s), label: String(s) }))]} /></label>
+            <fieldset><legend>Vincular evidencias</legend>{room.documents.length?room.documents.map(d=><Checkbox key={d.id} className="t05-check" isSelected={o.evidenceIds.includes(d.id)} onChange={e=>change(c.id,{evidenceIds:e?[...o.evidenceIds,d.id]:o.evidenceIds.filter(id=>id!==d.id)})}>{d.name}</Checkbox>):<p>Aún no hay documentos. Puedes registrar la respuesta como evidencia.</p>}</fieldset>
             <small>Fuente: {c.source.path} · {c.source.key} · nivel {c.level}</small>
           </details>;
         })}
-        <label>Recomendación revisable<textarea aria-label="Recomendación revisable" value={draft.recommendation} maxLength={4000} onChange={e=>setDraft({...draft,recommendation:e.target.value})}/></label>
-        <div className="t05-actions"><button onClick={()=>task(()=>save("preliminary"))}>Guardar preliminar</button>
-          <button onClick={()=>task(()=>save("human_validated"))}>Validar como persona evaluadora</button></div>
+        <TextArea label="Recomendación revisable" maxLength={4000} value={draft.recommendation} onChange={e=>setDraft({...draft,recommendation:e})} />
+        <div className="t05-actions"><Button variant="secondary" onClick={()=>task(()=>save("preliminary"))}>Guardar preliminar</Button>
+          <Button variant="secondary" onClick={()=>task(()=>save("human_validated"))}>Validar como persona evaluadora</Button></div>
       </fieldset>
     </section>
     <section><h2>Expediente y resultados</h2>
-      <label>Versión consultada<select value={history??""} onChange={e=>setHistory(e.target.value?Number(e.target.value):null)}><option value="">Última versión</option>
-        {room.revisions.map(r=><option key={r.id} value={r.version}>v{r.version} · {r.review.status} · {r.created_at}</option>)}</select></label>
+      <Select label="Versión consultada" value={String(history??"")} onChange={e=>setHistory(e?Number(e):null)} options={[{ id: "", label: "Última versión" }, ...room.revisions.map((r) => ({ id: String(r.version), label: String(`v${r.version} · ${r.review.status} · ${r.created_at}`) }))]} />
       {result?<><p>{result.status==="human_validated"?"Validado por persona evaluadora":"Preliminar, pendiente de validación humana"} · {score(result.score)} · Cobertura {pct(result.coverage)}</p>
         <p>Calificación automática preliminar de conocimientos: {result.automaticPreliminary.score===null?"Sin respuestas":result.automaticPreliminary.score.toFixed(1)+" / 100"} · Cobertura {pct(result.automaticPreliminary.coverage)}. No valida habilidades observables.</p>
         <div className="t05-table" tabIndex={0} role="region" aria-label="Resultados por competencia"><table><thead><tr><th>Competencia</th><th>Resultado</th><th>Cobertura</th></tr></thead>
@@ -135,16 +134,16 @@ export default function Workbench({org,role,templates,applications,runs:initialR
           {result.results.map(r=><article key={r.criterionId}><h3>{r.title} · {score(r.score)}</h3><p>{r.response||"Sin respuesta registrada"}</p><p>{r.observation||"Sin observación registrada"}</p>
             <p>Evidencias: {r.evidenceIds.map(id=>room.documents.find(d=>d.id===id)?.name??id).join(", ")||"Ningún adjunto vinculado"}</p></article>)}</details>
       </>:<p>Guarda la primera versión para generar resultados.</p>}
-      <button disabled={busy||!staff||displayed?.review.status!=="human_validated"} onClick={()=>task(downloadExport)}>Exportar esta versión para cliente con consentimiento</button>
+      <Button variant="secondary" disabled={busy||!staff||displayed?.review.status!=="human_validated"} onClick={()=>task(downloadExport)}>Exportar esta versión para cliente con consentimiento</Button>
     </section>
     <section><h2>Talent Evidence Room</h2><p>Documentos internos protegidos. PDF, texto, PNG o JPEG, hasta 5 MiB. Se descargan como adjuntos.</p>
       <fieldset disabled={busy}><legend>Adjuntar evidencia</legend>
-        <label>Documento<input type="file" accept="application/pdf,text/plain,image/png,image/jpeg" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
-        {staff?<label className="t05-check"><input type="checkbox" checked={share} onChange={e=>setShare(e.target.checked)}/>Autorizar metadatos en el expediente para cliente</label>:null}
-        <button disabled={!file} onClick={()=>task(async()=>{
+        <FileDrop label="Documento" accept={['application/pdf','text/plain','image/png','image/jpeg']} maxBytes={5*1024*1024} files={file?[{id:'doc',name:file.name}]:[]} onRemove={()=>setFile(null)} onFiles={files=>setFile(files[0]??null)} />
+        {staff?<Checkbox className="t05-check" isSelected={share} onChange={e=>setShare(e)}>Autorizar metadatos en el expediente para cliente</Checkbox>:null}
+        <Button variant="secondary" disabled={!file} onClick={()=>task(async()=>{
           const body=new FormData();body.set("file",file!);body.set("applicationId",room.app.id);body.set("shareable",String(share));
           await request("",body);await load(room.run.id,true);setMessage("Documento protegido guardado.");
-        })}>Subir documento</button>
+        })}>Subir documento</Button>
       </fieldset>
       <ul>{room.documents.map(d=><li key={d.id}><a href={api+"?action=document&id="+d.id}>{d.name}</a> · {d.byte_size} bytes
         <small>SHA-256: {d.sha256}</small></li>)}</ul>
@@ -157,26 +156,24 @@ export default function Workbench({org,role,templates,applications,runs:initialR
       </article>):<p>No hay simulaciones revisadas con consentimiento vigente para mostrar.</p>}
     </section>
     <section><h2>Calendario de entrevistas</h2><a href={api+"?action=calendar&run="+room.run.id}>Descargar calendario ICS</a>
-      {staff?<fieldset disabled={busy}><legend>Programar entrevista</legend><label>Fecha y hora local<input type="datetime-local" value={date} onChange={e=>setDate(e.target.value)}/></label>
+      {staff?<fieldset disabled={busy}><legend>Programar entrevista</legend><DatePicker label="Fecha y hora local" valueText={date} onTextChange={e=>setDate(e)} withTime />
         <p>La hora se convierte a UTC desde la zona del navegador al guardar.</p>
-        <label>Duración en minutos<input type="number" min={15} max={240} value={duration} onChange={e=>setDuration(Number(e.target.value))}/></label>
-        <button disabled={!date} onClick={()=>task(async()=>{await request("",{action:"schedule",applicationId:room.app.id,date:new Date(date).toISOString(),duration});await load(room.run.id,true);})}>Programar</button></fieldset>:null}
+        <TextField label="Duración en minutos" value={String(duration ?? "")} onChange={e=>setDuration(Number(e))} inputMode="numeric" />
+        <Button variant="secondary" disabled={!date} onClick={()=>task(async()=>{await request("",{action:"schedule",applicationId:room.app.id,date:new Date(date).toISOString(),duration});await load(room.run.id,true);})}>Programar</Button></fieldset>:null}
       <ul>{room.interviews.map(i=><li key={i.id}>{i.scheduled_at} · {i.duration_minutes} min · {i.status}
-        {staff?<select aria-label={"Estado de entrevista "+i.scheduled_at} disabled={busy} value={i.status} onChange={e=>task(async()=>{await request("",{action:"interview_status",interviewId:i.id,status:e.target.value});await load(room.run.id,true);})}>
-          <option value="scheduled">Programada</option><option value="completed">Completada</option><option value="cancelled">Cancelada</option><option value="no_show">No asistió</option></select>:null}</li>)}</ul>
+        {staff?<Select label={"Estado de entrevista "+i.scheduled_at} labelHidden value={i.status} onChange={e=>task(async()=>{await request("",{action:"interview_status",interviewId:i.id,status:e});await load(room.run.id,true);})} isDisabled={busy} options={[{ id: "scheduled", label: "Programada" }, { id: "completed", label: "Completada" }, { id: "cancelled", label: "Cancelada" }, { id: "no_show", label: "No asistió" }]} />:null}</li>)}</ul>
     </section>
     <section><h2>Hiring Committee</h2><p>La nueva opinión se vincula a la última versión: v{room.revisions[0]?.version??0}. No cambia automáticamente la etapa de la postulación.</p>
       <fieldset disabled={busy||room.revisions[0]?.review.status!=="human_validated"}><legend>Registrar recomendación</legend>
-        <label>Recomendación<select value={vote} onChange={e=>setVote(e.target.value)}><option value="hold">Mantener en revisión</option><option value="advance">Avanzar</option><option value="request_evidence">Solicitar evidencia</option><option value="decline">No recomendar, sujeto a revisión</option></select></label>
-        <label>Justificación<textarea value={rationale} maxLength={4000} onChange={e=>setRationale(e.target.value)}/></label>
-        <button disabled={!rationale.trim()} onClick={()=>task(async()=>{await request("",{action:"committee",revisionId:room.revisions[0].id,recommendation:vote,rationale});await load(room.run.id,true);setRationale("");})}>Registrar opinión</button>
+        <Select label="Recomendación" value={vote} onChange={e=>setVote(e)} options={[{ id: "hold", label: "Mantener en revisión" }, { id: "advance", label: "Avanzar" }, { id: "request_evidence", label: "Solicitar evidencia" }, { id: "decline", label: "No recomendar, sujeto a revisión" }]} />
+        <TextArea label="Justificación" maxLength={4000} value={rationale} onChange={e=>setRationale(e)} />
+        <Button variant="secondary" disabled={!rationale.trim()} onClick={()=>task(async()=>{await request("",{action:"committee",revisionId:room.revisions[0].id,recommendation:vote,rationale});await load(room.run.id,true);setRationale("");})}>Registrar opinión</Button>
       </fieldset>
       <ul>{room.committee.map(v=><li key={v.id}>{v.recommendation} · {v.rationale}<small>{v.created_by} · {v.created_at} · evaluación {v.revision_id}</small></li>)}</ul>
     </section></>:null}
     <section><h2>Comparar candidatos</h2><p>Solo se comparan postulaciones distintas de la misma vacante y con la misma versión de rúbrica. Se conserva el orden seleccionado.</p>
-      <fieldset disabled={busy}><legend>Seleccionar de 2 a 10 expedientes</legend>{runs.map(r=><label key={r.id} className="t05-check"><input type="checkbox" checked={compareIds.includes(r.id)} disabled={!compareIds.includes(r.id)&&compareIds.length>=10}
-        onChange={e=>setCompareIds(ids=>e.target.checked?[...ids,r.id]:ids.filter(id=>id!==r.id))}/>{applications.find(a=>a.id===r.application_id)?.name??r.application_id} · {r.id.slice(0,8)}</label>)}
-        <button disabled={compareIds.length<2} onClick={()=>task(async()=>{setComparison(await request("?action=compare&runs="+compareIds.join(",")));})}>Comparar evidencia</button></fieldset>
+      <fieldset disabled={busy}><legend>Seleccionar de 2 a 10 expedientes</legend>{runs.map(r=><Checkbox key={r.id} className="t05-check" isSelected={compareIds.includes(r.id)} isDisabled={!compareIds.includes(r.id)&&compareIds.length>=10} onChange={e=>setCompareIds(ids=>e?[...ids,r.id]:ids.filter(id=>id!==r.id))}>{applications.find(a=>a.id===r.application_id)?.name??r.application_id} · {r.id.slice(0,8)}</Checkbox>)}
+        <Button variant="secondary" disabled={compareIds.length<2} onClick={()=>task(async()=>{setComparison(await request("?action=compare&runs="+compareIds.join(",")));})}>Comparar evidencia</Button></fieldset>
       {comparison.length?<div className="t05-table" tabIndex={0} role="region" aria-label="Comparación"><table><thead><tr><th>Expediente</th><th>Estado</th><th>Resultado</th><th>Cobertura</th></tr></thead><tbody>
         {comparison.map(r=><tr key={r.applicationId}><th scope="row">{applications.find(a=>a.id===r.applicationId)?.name??r.applicationId}</th><td>{r.status}</td><td>{score(r.score)}</td><td>{pct(r.coverage)}</td></tr>)}</tbody></table>
         <table><caption>Resultados por competencia, con cobertura de evidencia</caption><thead><tr><th>Competencia</th>{comparison.map(r=><th key={r.applicationId}>{applications.find(a=>a.id===r.applicationId)?.name??r.applicationId}</th>)}</tr></thead><tbody>
@@ -186,19 +183,19 @@ export default function Workbench({org,role,templates,applications,runs:initialR
           })}</tr>)}</tbody></table></div>:null}
     </section>
     {staff?<section><h2>Editar rúbrica y publicar otra versión</h2><p>Las versiones existentes permanecen intactas. Puedes modificar criterios, pesos y anclajes conservando las referencias oficiales.</p>
-      <fieldset disabled={busy}><legend>Editor autorizado</legend><button onClick={()=>{
+      <fieldset disabled={busy}><legend>Editor autorizado</legend><Button variant="secondary" onClick={()=>{
         const source=templates.find(t=>t.program===program)!;setEditableRubric({...structuredClone(source),version:source.version+"-custom-1"});
-      }}>Copiar plantilla seleccionada</button>
-        {editableRubric?<><label>Identificador de la nueva versión<input value={editableRubric.version} maxLength={100} onChange={e=>setEditableRubric({...editableRubric,version:e.target.value})}/></label>
+      }}>Copiar plantilla seleccionada</Button>
+        {editableRubric?<><TextField label="Identificador de la nueva versión" maxLength={100} value={editableRubric.version} onChange={e=>setEditableRubric({...editableRubric,version:e})} />
           {editableRubric.criteria.map(c=><details key={c.id}><summary>{c.title}</summary>
-            <label>Peso del criterio<input type="number" min={0.01} max={100} step={0.01} value={c.weight} onChange={e=>setEditableRubric({...editableRubric,criteria:editableRubric.criteria.map(x=>x.id===c.id?{...x,weight:Number(e.target.value)}:x)})}/></label>
-            <label>Complejidad<select value={c.complexity} onChange={e=>setEditableRubric({...editableRubric,criteria:editableRubric.criteria.map(x=>x.id===c.id?{...x,complexity:e.target.value}:x)})}><option value="fundamental">Fundamental</option><option value="applied">Aplicada</option><option value="strategic">Estratégica</option></select></label>
+            <TextField label="Peso del criterio" value={String(c.weight ?? "")} onChange={e=>setEditableRubric({...editableRubric,criteria:editableRubric.criteria.map(x=>x.id===c.id?{...x,weight:Number(e)}:x)})} inputMode="decimal" />
+            <Select label="Complejidad" value={c.complexity} onChange={e=>setEditableRubric({...editableRubric,criteria:editableRubric.criteria.map(x=>x.id===c.id?{...x,complexity:e}:x)})} options={[{ id: "fundamental", label: "Fundamental" }, { id: "applied", label: "Aplicada" }, { id: "strategic", label: "Estratégica" }]} />
             <label>Pregunta de entrevista<textarea value={c.question} onChange={e=>setEditableRubric({...editableRubric,criteria:editableRubric.criteria.map(x=>x.id===c.id?{...x,question:e.target.value}:x)})}/></label>
             <label>Evidencia observable esperada<textarea value={c.observable} onChange={e=>setEditableRubric({...editableRubric,criteria:editableRubric.criteria.map(x=>x.id===c.id?{...x,observable:e.target.value}:x)})}/></label>
             {c.anchors.map((anchor,index)=><label key={index}>Anclaje {index+1}<textarea value={anchor} onChange={e=>setEditableRubric({...editableRubric,criteria:editableRubric.criteria.map(x=>x.id===c.id?{...x,anchors:x.anchors.map((a,i)=>i===index?e.target.value:a)}:x)})}/></label>)}
             <p>Competencias y procedencia oficial: {c.competencies.join(", ")} · nivel {c.source.level}.</p>
           </details>)}
-          <button disabled={!editableRubric.version.trim()} onClick={()=>task(async()=>{await request("",{action:"rubric",definition:editableRubric});setMessage("Nueva versión publicada. Recarga la página para seleccionarla.");})}>Publicar nueva versión</button></>:null}
+          <Button variant="secondary" disabled={!editableRubric.version.trim()} onClick={()=>task(async()=>{await request("",{action:"rubric",definition:editableRubric});setMessage("Nueva versión publicada. Recarga la página para seleccionarla.");})}>Publicar nueva versión</Button></>:null}
       </fieldset>
     </section>:null}
   </main>;

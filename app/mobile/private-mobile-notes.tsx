@@ -3,6 +3,7 @@
 import {useEffect,useState} from "react";
 import {decryptMobileNote,encryptMobileNote,type EncryptedMobileNote} from "../../lib/mobile-offline-crypto";
 import {deleteEncryptedMobileNote,readEncryptedMobileNote,saveEncryptedMobileNote} from "../../lib/mobile-offline-store";
+import { Button, TextArea } from "../ui";
 
 /**
  * Small optional offline study-note vault. Never stores academic grades,
@@ -63,20 +64,17 @@ export default function PrivateMobileNotes({accountId}:{accountId:string}){
     <p>Guarda una nota de estudio privada en este dispositivo durante siete días, protegida con una frase de acceso.</p>
     <small>No se sincroniza ni acredita actividades. Requiere haber abierto este Centro móvil: si cierras la app sin red y no puede cargar la página, no podrás abrir el apunte hasta recuperar la conexión. Si pierdes la frase o borras los datos de la app, no podrás recuperarlo.</small>
     {!loaded ? <p role="status">Consultando almacenamiento…</p> : <>
-      <label className="mobile-lab-field">Apunte personal
-        <textarea rows={4} maxLength={5000} value={note} onChange={event=>setNote(event.target.value)}
-          placeholder="¿Qué aprendiste? Evita incluir contraseñas, tokens o datos de otras personas."/>
-      </label>
+      <TextArea className="mobile-lab-field" label="Apunte personal" value={note} onChange={event=>setNote(event)} rows={4} maxLength={5000} placeholder="¿Qué aprendiste? Evita incluir contraseñas, tokens o datos de otras personas." />
       <label className="mobile-lab-field">Frase de acceso (mínimo 12 caracteres)
         <input type="password" minLength={12} maxLength={256} autoComplete="off" value={passphrase}
           onChange={event=>setPassphrase(event.target.value)} placeholder="No es tu contraseña de Garciloga"/>
       </label>
-      <button type="button" disabled={busy||!note.trim()||passphrase.length<12} onClick={store}>
+      <Button variant="secondary" disabled={busy||!note.trim()||passphrase.length<12} onClick={store}>
         {record?"Actualizar apunte cifrado":"Guardar apunte cifrado"}
-      </button>
+      </Button>
       {record && <>
-        <button type="button" disabled={busy||passphrase.length<12} onClick={unlock}>Desbloquear apunte</button>
-        <button type="button" disabled={busy} onClick={remove}>Borrar apunte local</button>
+        <Button variant="secondary" disabled={busy||passphrase.length<12} onClick={unlock}>Desbloquear apunte</Button>
+        <Button variant="secondary" disabled={busy} onClick={remove}>Borrar apunte local</Button>
         <small>El apunte guardado expira el {new Date(record.expiresAt).toLocaleDateString()}.</small>
       </>}
     </>}

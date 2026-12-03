@@ -1,0 +1,81 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5, 24px);
+  min-width: 0;
+  padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px);
+  color: var(--gds-ink, var(--vivo-text));
+}
+.page > * { min-width: 0; }
+.page > p { max-width: 80ch; margin: 0; line-height: 1.6; }
+.page > header h1 { margin: 0; }
+.page > a { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; }
+.page > form, .page > details, .clients > article {
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+  box-shadow: var(--gds-shadow-1);
+}
+.page > form { display: flex; align-items: end; flex-wrap: wrap; gap: var(--gds-space-3, 12px); }
+.page > form > label { display: grid; flex: 1 1 240px; gap: 8px; min-width: 0; font-weight: 600; }
+.page > form input:not(:global(.gui-input)) { width: 100%; min-width: 0; min-height: 48px; padding: 12px; border: 1px solid var(--gds-line-strong, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); background: var(--gds-surface, var(--vivo-surface)); color: var(--gds-ink, var(--vivo-text)); font: inherit; font-size: 16px; }
+.page :global(.btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.clients { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-4, 16px); }
+.clients > article { display: grid; align-content: start; gap: 8px; }
+.clients h2, .clients p { margin: 0; overflow-wrap: anywhere; }
+.clients h2 { font-size: var(--gds-text-xl, 1.5rem); }
+.clients p { line-height: 1.5; }
+.clients :global(.pill) { justify-self: start; }
+.page > nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.page > details summary { min-height: 44px; cursor: pointer; font-weight: 700; }
+.page > details dl { display: grid; gap: var(--gds-space-3, 12px); margin: 0; }
+.page > details dl > div { padding-block: 8px; border-top: 1px solid var(--gds-line, var(--vivo-border)); }
+.page > details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.page :is(a, button, input, summary):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 700px) { .clients { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .page { gap: var(--gds-space-4, 16px); } .page > form, .page > details, .clients > article { padding: var(--gds-space-4, 16px); } .page > form > :global(.btn) { width: 100%; } }
+
+/* React Aria: the field wrapper, not the nested label, owns the layout. */
+.page > form:has(> :global(.gui-field)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  align-content: start;
+  height: auto;
+  min-height: 0;
+}
+.page > form > :global(.gui-field) { min-width: 0; width: 100%; }
+@media (max-width: 700px) {
+  :global(html[data-design="vivo"]) .page { gap: 12px; align-content: start; }
+  :global(html[data-design="vivo"]) .page > header h1 {
+    font-size: clamp(1.45rem, 5.6vw, 1.85rem) !important;
+    line-height: 1.18 !important;
+  }
+  :global(html[data-design="vivo"]) .page > p {
+    font-size: .9375rem;
+    line-height: 1.45;
+  }
+  :global(html[data-design="vivo"]) .page > form:has(> :global(.gui-field)) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 14px;
+    margin-block: 0;
+    min-height: 0;
+    height: auto;
+  }
+  .page > form > :global(.gui-btn) { width: 100%; min-height: 44px; justify-self: stretch; }
+}
+
+/* Mobile HR option 2: classic administration. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .clients{grid-template-columns:minmax(0,1fr);gap:8px}
+ :global(html[data-mobile-experience="classic"]) .clients>article{padding:12px;border-radius:14px;gap:6px}
+ :global(html[data-mobile-experience="classic"]) .clients h2{font-size:1.08rem}
+ :global(html[data-mobile-experience="classic"]) .clients p{font-size:.85rem}
+ :global(html[data-mobile-experience="classic"]) .page>details{padding:12px}
+}

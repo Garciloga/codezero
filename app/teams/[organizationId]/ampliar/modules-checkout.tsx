@@ -1,4 +1,6 @@
 "use client";
+import { Button, buttonClass, Checkbox } from '../../../ui';
+import styles from '../licensing.module.css';
 import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {PUBLIC_TERMS_VERSION} from '../../../../lib/legal-document-version';
@@ -48,11 +50,11 @@ export default function CompanyModulesCheckout({organizationId,offers,current=[]
   }catch{setMessage('No pudimos confirmar la solicitud. Consulta tu facturación antes de reintentar.');}
   finally{setBusy(false);}
  }
- return <section className="card">
+ return <section className={styles.panel}>
   <h2>Módulos adicionales disponibles</h2>
   <p>Elige los módulos que necesitas. Su precio se agrega a tu plan empresarial y Stripe confirmará el total con impuestos antes de pagar. Las licencias solo se activan tras el cobro verificado.</p>
-  <form onSubmit={checkout} style={{display:'grid',gap:14}}>
-   {offers.map(o=><label key={o.key} style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+  <form onSubmit={checkout} className={styles.checkoutForm}>
+   {offers.map(o=><label key={o.key} className={styles.offer}>
     <input type="checkbox" checked={Boolean(selected[o.key])} onChange={e=>{setPreview(null);setTermsAccepted(false);setSelected(v=>({...v,[o.key]:e.target.checked?o.minSeats:0}));}}/>
     <strong>{o.name}</strong>
     <span>{new Intl.NumberFormat('es-MX',{style:'currency',currency:o.currency.toUpperCase()}).format(o.priceCents/100)} / mes{o.seatBased?' por licencia':''}</span>
@@ -63,17 +65,14 @@ export default function CompanyModulesCheckout({organizationId,offers,current=[]
    <p><strong>Total estimado de los módulos: {new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(total/100)} / mes, antes de impuestos.</strong></p>
    {current.length>0&&<p>Los {current.length} módulos contratados previamente se conservan. Este cambio agrega los seleccionados.</p>}
    {preview&&<p role="status"><strong>Cargo proporcional estimado ahora: {new Intl.NumberFormat("es-MX",{style:"currency",currency:preview.currency.toUpperCase()}).format(preview.amountDueNowCents/100)}.</strong> El valor definitivo dependerá de Stripe y sus impuestos.</p>}
-   {(current.length===0||preview!==null)&&<label style={{display:'flex',gap:10,alignItems:'flex-start'}}>
-      <input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)}/>
-      <span>He leído y acepto los <Link href="/terms">Términos</Link> (versión {PUBLIC_TERMS_VERSION})
+   {(current.length===0||preview!==null)&&<Checkbox className={styles.offer} isSelected={termsAccepted} onChange={e=>setTermsAccepted(e)}><span>He leído y acepto los <Link href="/terms">Términos</Link> (versión {PUBLIC_TERMS_VERSION})
        y las <Link href="/refunds">condiciones de cancelación y reembolsos</Link>.
        Comprendo que los módulos se cobran mensualmente y se renuevan hasta su cancelación.
        {preview!==null?' Confirmo el cambio y el posible cargo proporcional indicado arriba.':''}
-      </span>
-   </label>}
-   <button className="btn" type="submit" disabled={busy||!selection.length||((current.length===0||preview!==null)&&!termsAccepted)||selection.some(s=>!Number.isSafeInteger(s.quantity)||s.quantity<(offers.find(o=>o.key===s.key)?.minSeats??1))}>
+      </span></Checkbox>}
+   <Button type="submit" disabled={busy||!selection.length||((current.length===0||preview!==null)&&!termsAccepted)||selection.some(s=>!Number.isSafeInteger(s.quantity)||s.quantity<(offers.find(o=>o.key===s.key)?.minSeats??1))}>
     {busy?'Procesando…':current.length>0?(preview?'Confirmar modificación':'Cotizar módulos adicionales'):'Contratar módulos seleccionados'}
-   </button>
+   </Button>
   </form>
   <p role="status">{message}</p>
  </section>;

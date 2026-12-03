@@ -6,6 +6,7 @@ import type {AcademicEvidenceReceipt} from '../../lib/detroid/academic-evidence'
 import type {AcademicFeedback} from '../../lib/detroid/academic-feedback';
 import {DetroidRequestError,readFeedback,type FlowProblem} from '../../lib/detroid/client';
 import DetroidFeedbackRecords from './detroid-feedback-records';
+import { Button } from "../ui";
 
 export default function DetroidFeedback({attemptId,revision,receipt,locale,copy:t,onAccessLost}:{attemptId:string;revision:number;receipt:AcademicEvidenceReceipt;locale:Locale;copy:FeedbackCopy;onAccessLost:()=>void}){
  const [page,setPage]=useState<AcademicFeedback|null>(null),[older,setOlder]=useState(false),[before,setBefore]=useState<string|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null);
@@ -28,8 +29,8 @@ export default function DetroidFeedback({attemptId,revision,receipt,locale,copy:
   <h4 ref={heading} id={prefix+'-title'} tabIndex={-1}>{t.title}</h4><p>{t.notice}</p>
   <p role="status" aria-live="polite">{busy?t.loading:''}</p>
   {problem&&<p role="alert">{t.failed}</p>}
-  {problem&&<button type="button" disabled={busy} onClick={()=>void run(before)}>{t.retry}</button>}
-  <button type="button" disabled={busy} onClick={()=>void run(null)}>{page||problem?t.refresh:t.load}</button>
-  {page&&<><DetroidFeedbackRecords reviews={page.reviews} older={older} locale={locale} copy={t}/>{page.nextCursor&&<button type="button" disabled={busy} onClick={()=>void run(page.nextCursor)}>{t.older}</button>}</>}
+  {problem&&<Button variant="secondary" disabled={busy} onClick={()=>void run(before)}>{t.retry}</Button>}
+  <Button variant="secondary" disabled={busy} onClick={()=>void run(null)}>{page||problem?t.refresh:t.load}</Button>
+  {page&&<><DetroidFeedbackRecords reviews={page.reviews} older={older} locale={locale} copy={t}/>{page.nextCursor&&<Button variant="secondary" disabled={busy} onClick={()=>void run(page.nextCursor)}>{t.older}</Button>}</>}
  </section>;
 }

@@ -1,0 +1,9 @@
+# V69 — evaluación estructural de planes
+
+Prototipo offline sobre V68. Valida el catálogo, esquema exacto, tareas, dependencias secuenciales, prioridad, requisitos, límites y vínculo con la decisión de revisión vigente. Conserva una copia local del candidato y contrasta el contenido recibido con ella. Una evaluación exitosa consume su identificador local. Una nueva emisión, cambio de revisión, caducidad o cancelación invalida el candidato previo. Las alteraciones del candidato se rechazan; una salida inválida del planificador o una excepción cierra la capa de evaluación. El resultado estructural no autoriza ejecución, no equivale a aprobación humana del plan ni establece viabilidad operativa.
+
+22/22 escenarios congelados aprobados con fuentes reales V21/V56–V59/V61–V64/V66–V69 y transformación de exports en aislado JavaScript. Incluyen diez alteraciones de candidato, escenarios de vigencia, errores internos y rechazo de ejecución. Evidencia: v69-plan-evaluation-executed.json. Suite nativa preparada, no ejecutada. Acumulado histórico 968/973 (946/951 más 22/22), no tasa de exactitud.
+
+Límites: validación de secuencias fijas de tres tareas, no planificación general ni comprobación de grafos arbitrarios. La comparación JSON es sensible al orden de propiedades; no es firma criptográfica. Pruebas concentradas en el objetivo de premisas faltantes, no los seis tipos de plan. No hay autenticación, persistencia distribuida, evaluación independiente ni garantía contra replay entre instancias. Se confía en los componentes inferiores y sus decisiones observadas. No se ejecutaron tareas, entrenaron pesos ni desplegaron cambios. Conciencia subjetiva, autoconciencia, voluntad propia y aprendizaje autónomo no demostrados.
+
+Reproducir: `node --test tests/nara-plan-evaluator-v69.test.mjs`. V70: decisión explícita de revisión sobre planes estructuralmente válidos, vinculada a una sesión vigente, sin autorización de ejecución.

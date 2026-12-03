@@ -54,7 +54,7 @@ html[data-design="vivo"] .public-site .public-login{
   width:min(100%,520px);max-width:520px;
   padding:clamp(20px,3vw,36px);
   border:1px solid var(--gl-outline);
-  border-radius:22px;box-shadow:var(--gl-elevation);
+  border-radius:12px;box-shadow:var(--gl-elevation);
 }
 html[data-design="vivo"] .public-site .public-login :is(h1,h2){
   line-height:1.15;letter-spacing:-.025em;

@@ -1,4 +1,5 @@
 import {ttActor,readJson,isUuid,json} from "../../../../../lib/time-tracking/server";
+import {effectivePresencePolicy} from "../../../../../lib/time-tracking/multisite-presence";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 
@@ -7,6 +8,16 @@ export async function GET(req:Request){
  const a=await ttActor(req,u.searchParams.get("organizationId"),{mutating:false,need:"member",rate:["presence-read",180]});
  if("error" in a)return a.error;
  if(!a.employeeId)return json({enabled:false,radiusMeters:50});
+ // Multi-site policy wins over the home branch; the response only lists the sites the person may use.
+ let policy;
+ try{policy=await effectivePresencePolicy(a.admin,a.org,a.employeeId);}catch{return json({error:"PRESENCE_UNAVAILABLE"},503);}
+ if(policy){
+  if(policy.mode==="NOT_REQUIRED")return json({enabled:false,radiusMeters:50,multisite:true});
+  const {data:sites,error:sitesError}=await a.admin.from("tt_branches").select("id,name").eq("organization_id",a.org)
+   .in("id",policy.authorizedBranchIds).eq("active",true).order("name");
+  if(sitesError)return json({error:"PRESENCE_UNAVAILABLE"},503);
+  return json({enabled:true,radiusMeters:50,multisite:true,sites:(sites??[]).map(x=>x.name)});
+ }
  const {data:employee,error:employeeError}=await a.admin.from("tt_employees")
   .select("branch_id").eq("organization_id",a.org).eq("id",a.employeeId).eq("active",true).maybeSingle();
  if(employeeError)return json({error:"PRESENCE_UNAVAILABLE"},503);

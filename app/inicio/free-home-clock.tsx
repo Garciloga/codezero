@@ -3,6 +3,8 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import LineIcon from '../components/line-icon';
 import s from '../asistencia/asistencia.module.css';
+import {JornadaTimeline,JornadaBento,JornadaTile} from '../asistencia/jornada-command';
+import { Button } from "../ui";
 
 export type FreeWidgetSession={
  clock_in_at:string;clock_out_at:string|null;break_started_at:string|null;break_seconds:number;
@@ -63,24 +65,32 @@ export default function FreeHomeClock({organizationId,organizationName,initialSe
   }finally{setBusy(false)}
  }
  return <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={pause?"ON_BREAK":active?"WORKING":"OUT_OF_SHIFT"} aria-label="Mi asistencia del plan gratuito" aria-busy={busy}>
+  <div className={s.jornadaPulseHero}>
   <header className={s.homeClockHead}>
    <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>MI JORNADA · PLAN FREE</p>
-    <h2>Control de jornada</h2><p className={s.muted}>Organización: <span translate="no">{organizationName}</span></p></div>
+    <h2>Mi jornada</h2><p className={s.muted}>Organización: <span translate="no">{organizationName}</span></p></div>
    <span className={s.state} role="status">{state}</span>
   </header>
   <div className={s.homeClockMain}>
    <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO REGISTRADO HOY</span>
     <p className={s.homeClockTimer} aria-live="off">{elapsed(session,now)}</p></div>
+   <JornadaTimeline events={session?[{label:"Entrada registrada",at:session.clock_in_at},...(session.break_started_at?[{label:"Inicio de pausa",at:session.break_started_at}]:[]),...(session.clock_out_at?[{label:"Salida registrada",at:session.clock_out_at}]:[])]:[]}/>
    <div className={s.homeClockActions}>
-    {!active?<button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_in')}>Registrar entrada</button>:
-     pause?<button type="button" className={s.btn} disabled={busy} onClick={()=>clock('break_end')}>Finalizar descanso</button>:
-     <><button type="button" className={s.btnGhost} disabled={busy} onClick={()=>clock('break_start')}>Iniciar pausa / descanso</button>
-     <button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_out')}>Registrar salida</button></>}
+    {!active?<Button disabled={busy} onClick={()=>clock('clock_in')}><LineIcon kind="checkin" size={20}/>Registrar entrada</Button>:
+     pause?<Button disabled={busy} onClick={()=>clock('break_end')}><LineIcon kind="resume" size={20}/>Finalizar descanso</Button>:
+     <><Button variant="secondary" disabled={busy} onClick={()=>clock('break_start')}><LineIcon kind="break" size={20}/>Iniciar pausa / descanso</Button>
+     <Button disabled={busy} onClick={()=>clock('clock_out')}><LineIcon kind="checkout" size={20}/>Registrar salida</Button></>}
    </div>
   </div>
+  </div>
   {message&&<p role="status" className={message.ok?s.ok:s.bad}>{message.text}</p>}
+  <JornadaBento>
+   <JornadaTile title="Mi tiempo" icon="clock"><p className={s.commandValue}>{elapsed(session,now)}</p><p className={s.commandMuted}>Tiempo neto de la sesión registrada.</p></JornadaTile>
+   <JornadaTile title="Descansos" icon="break"><p className={s.commandValue}>{session?Math.floor(session.break_seconds/60)+" min":"—"}</p><p className={s.commandMuted}>{pause?"Pausa en curso; el total muestra descansos ya finalizados.":"Descansos finalizados de la sesión."}</p></JornadaTile>
+   <JornadaTile title="Mis registros" icon="history"><p className={s.commandMuted}>Revisa tus entradas, salidas y descansos.</p><Link href={'/organizations/free/'+organizationId+'/work'}>Consultar mis jornadas</Link></JornadaTile>
+  </JornadaBento>
   <footer className={s.homeClockFooter}>
-   <Link href={'/organizations/free/'+organizationId+'/work'}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mis jornadas</span></Link>
+   <Link href={'/organizations/free/'+organizationId+'/work'}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mis jornadas</span><LineIcon kind="navigate" size={16}/></Link>
   </footer>
  </section>;
 }

@@ -13,7 +13,7 @@ await mkdir(artifacts, { recursive: true });
 const bundle = await build({
   stdin: {
     contents:
-      "import React from 'react';import {createRoot} from 'react-dom/client';import Page from './app/talent/inteligencia/page';createRoot(document.getElementById('root')).render(React.createElement(Page));",
+      "import React from 'react';import './app/ui/ui.css';import {createRoot} from 'react-dom/client';import Page from './app/talent/inteligencia/page';createRoot(document.getElementById('root')).render(React.createElement(Page));",
     resolveDir: process.cwd(),
     loader: "tsx",
   },
@@ -21,7 +21,7 @@ const bundle = await build({
   write: false,
   outfile: "/tmp/talent-ui.js",
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env": '{"NODE_ENV":"production"}', "process.browser": "true" },
 });
 const js = bundle.outputFiles.find((f) => f.path.endsWith(".js")).text,
   css = bundle.outputFiles.find((f) => f.path.endsWith(".css")).text;
@@ -136,7 +136,17 @@ try {
   await page
     .getByLabel("Fuente empresarial verificable")
     .fill(source.reference);
-  await page.getByLabel("Fecha de observación").fill(source.observedAt);
+  // React Aria exposes date segments, not a native input[type=date].
+  const [year,month,day]=source.observedAt.split("-");
+  for (const [part,value] of [["año",year],["mes",month],["día",day]]) {
+    const segment=page.getByRole("spinbutton",{name:new RegExp("^"+part+", Fecha de observación$")});
+    await segment.focus();
+    for (const digit of value) await segment.press(digit);
+  }
+  for (const [part,value] of [["año",year],["mes",month],["día",day]]) {
+    const segment=page.getByRole("spinbutton",{name:new RegExp("^"+part+", Fecha de observación$")});
+    assert.equal(Number(await segment.getAttribute("aria-valuenow")),Number(value));
+  }
   await page.getByLabel("Limitaciones de los datos").fill(source.limitations);
   await page
     .getByText("Importar estructura, competencias y costos agregados", {

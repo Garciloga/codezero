@@ -1,0 +1,53 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5, 24px);
+  min-width: 0;
+  padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px);
+  color: var(--gds-ink, var(--vivo-text));
+}
+.page > header { max-width: 76ch; }
+.page > header p { margin: 0; color: var(--gds-muted, var(--vivo-muted)); line-height: 1.6; }
+.panel {
+  min-width: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+}
+.tableWrap { max-width: 100%; overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tableWrap caption { text-align: left; padding-block-end: 12px; font-weight: 700; }
+.tableWrap th, .tableWrap td { padding: 12px 16px; border-bottom: 1px solid var(--gds-line, var(--vivo-border)); text-align: left; vertical-align: top; }
+.tableWrap th:last-child, .tableWrap td:last-child { text-align: right; }
+.tableWrap thead { background: var(--gds-tint, var(--vivo-soft)); }
+.tableWrap tbody tr:last-child td { border-bottom: 0; }
+.tableWrap tbody tr:hover { background: var(--gds-tint, var(--vivo-soft)); }
+.tableWrap td { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .page { gap: var(--gds-space-4, 16px); }
+  .panel { padding: var(--gds-space-3, 12px); }
+  .tableWrap { overflow: visible; }
+  .tableWrap table, .tableWrap tbody, .tableWrap tr, .tableWrap td { display: block; width: 100%; }
+  .tableWrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableWrap tbody { display: grid; gap: 12px; }
+  .tableWrap tbody tr {
+    padding: 12px;
+    border: 1px solid var(--gds-line, var(--vivo-border));
+    border-radius: var(--gds-radius-sm, 10px);
+  }
+  .tableWrap td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; text-align: right; }
+  .tableWrap td::before { content: attr(data-label); flex: none; color: var(--gds-muted, var(--vivo-muted)); font-weight: 600; text-align: left; }
+  .tableWrap td:last-child { text-align: right; }
+}
+@media (forced-colors: active) { .panel, .tableWrap tbody tr { border-color: CanvasText; } }
+
+/* Mobile HR option 2: classic administration. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-block:12px 24px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .page>header h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .panel{padding:10px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .tableWrap{min-width:0;max-width:100%}
+ :global(html[data-mobile-experience="classic"]) .tableWrap td{font-size:.83rem;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .tableWrap tbody tr{box-sizing:border-box}
+}

@@ -22,7 +22,10 @@ test("360 cycles use a real group instead of user-entered headcount", () => {
   const group = src("app/desempeno/360/page.tsx");
   assert.match(claim, /\/desempeno\/360\?ciclo=/);
   assert.doesNotMatch(claim, /name="evaluated"/);
-  assert.match(group, /360/);
+  assert.match(group, /key=\{selected\?\.id \?\? org\}/);
+  const manager = src("app/desempeno/360/group-360-manager.tsx");
+  assert.match(manager, /props\.initialRoster\.every\(id => roster\.has\(id\)\)/);
+  assert.equal((manager.match(/disabled=\{pending[^}]+!rosterSaved\}/g) ?? []).length, 2);
 });
 
 test("integrated Screening links are consent-only and Nara covers them", () => {

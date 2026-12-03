@@ -59,7 +59,7 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-tabs,.crm-table-wr
   overscroll-behavior-inline:contain;
 }
 html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-table-wrap {
-  border-radius:14px;
+  border-radius:12px;
   border:1px solid var(--gv2-enterprise-line);
 }
 html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-table :is(th,td) {

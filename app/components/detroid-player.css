@@ -40,7 +40,7 @@
  display:flex;align-items:center;gap:.75rem;width:100%;min-height:50px;padding:.8rem 1rem;
  background:color-mix(in srgb,var(--detroid-ui-surface) 96%,var(--detroid-ui-accent));
  border:1px solid color-mix(in srgb,var(--detroid-ui-accent) 30%,var(--detroid-ui-surface));
- color:var(--detroid-ui-ink);border-radius:14px;font-weight:650;text-align:start;
+ color:var(--detroid-ui-ink);border-radius:12px;font-weight:650;text-align:start;
 }
 .detroid-history-action>span{flex:1}
 .detroid-history-action svg{flex:none}
@@ -53,7 +53,7 @@
  display:grid;gap:.7rem;min-width:0;margin:1.2rem 0;
  padding:clamp(1rem,3vw,1.7rem);
  border:1px solid color-mix(in srgb,var(--detroid-ui-accent) 35%,var(--detroid-ui-surface));
- border-radius:20px;
+ border-radius:12px;
  background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--detroid-ui-accent) 12%,transparent),transparent 70%),var(--detroid-ui-surface);
  box-shadow:0 12px 30px -26px var(--detroid-ui-ink);
 }
@@ -62,11 +62,11 @@
  padding:0 .25rem;font:700 clamp(1.15rem,2.4vw,1.45rem)/1.3 var(--font-orbit-heading),sans-serif;
  letter-spacing:-.01em;
 }
-.detroid-start-legend-icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--detroid-ui-accent) 14%,var(--detroid-ui-surface));color:var(--detroid-ui-accent)}
+.detroid-start-legend-icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--detroid-ui-accent) 14%,var(--detroid-ui-surface));color:var(--detroid-ui-accent)}
 .detroid-start-description{color:var(--detroid-ui-muted);font-size:.92rem;line-height:1.45;margin:0 0 .55rem}
 .detroid-player .detroid-start-label{font-size:.91rem;font-weight:700;margin:0}
 .detroid-player .detroid-start-form input{
- min-height:50px;padding:.72rem 1rem;border-radius:13px;
+ min-height:50px;padding:.72rem 1rem;border-radius:12px;
  border:1px solid color-mix(in srgb,var(--detroid-ui-accent) 35%,var(--detroid-ui-muted));
  background:color-mix(in srgb,var(--detroid-ui-surface) 94%,var(--detroid-ui-accent));
  font-size:1rem;line-height:1.3;color:var(--detroid-ui-ink);
@@ -76,7 +76,7 @@
 .detroid-start-hint svg{flex:none}
 .detroid-player .detroid-start-button{
  display:flex;align-items:center;justify-content:center;gap:.75rem;
- min-height:52px;width:100%;padding:.75rem 1rem;border-radius:13px;
+ min-height:52px;width:100%;padding:.75rem 1rem;border-radius:12px;
  border:1px solid color-mix(in srgb,var(--detroid-ui-accent) 70%,transparent);
  /* Keep the background and ink as one accessible brand pair.
     Using --vivo-positive with hardcoded dark ink caused black-on-dark-green
@@ -94,7 +94,7 @@
  .detroid-player{padding-inline:0;font-size:.94rem;overflow-wrap:normal}
  .detroid-start-header h1{font-size:clamp(1.5rem,6vw,1.85rem);max-width:22ch}
  .detroid-start-header>p{font-size:.9rem;line-height:1.45}
- .detroid-player .detroid-start-form fieldset{border-radius:17px;padding:1rem;gap:.65rem}
+ .detroid-player .detroid-start-form fieldset{border-radius:12px;padding:1rem;gap:.65rem}
  .detroid-player .detroid-start-form legend{font-size:1.13rem}
  .detroid-player :is(input,textarea,select){font-size:16px}
  .detroid-start-description{font-size:.86rem}

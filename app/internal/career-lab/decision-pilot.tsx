@@ -5,6 +5,7 @@ import LocalizedContent from "../../components/localization/client";
 import { useEffect, useRef } from "react";
 import { DECISION_PILOT, PILOT_CHECK_LABELS } from "../../../lib/career-decision-pilot";
 import type { PilotAction, PilotState } from "../../../lib/career-decision-pilot";
+import { Button } from "../../ui";
 
 export default function DecisionPilot({ state, onDecision }: {
   state: PilotState; onDecision: (action: PilotAction) => void;
@@ -31,9 +32,8 @@ export default function DecisionPilot({ state, onDecision }: {
       <p>Este cierre registra exploración; las comprobaciones pendientes siguen pendientes. No certifica competencia profesional.</p>
     </> : <PilotDecision key={state.node} node={node} feedback={state.feedback} onDecision={onDecision} />}
     <div className="lab-actions lab-section">
-      <button type="button" className="btn secondary" disabled={!state.back.length}
-        onClick={() => onDecision({ type: "back" })}>Volver al paso anterior</button>
-      <button type="button" className="btn secondary" onClick={() => onDecision({ type: "restart" })}>Reiniciar solo el piloto</button>
+      <Button variant="secondary" disabled={!state.back.length} onClick={() => onDecision({ type: "back" })}>Volver al paso anterior</Button>
+      <Button variant="secondary" onClick={() => onDecision({ type: "restart" })}>Reiniciar solo el piloto</Button>
     </div>
     <p className="muted">Al cambiar de misión o posición conservas este piloto durante la sesión. Recargar o reiniciar todo el laboratorio elimina sus decisiones.</p>
     {state.history.length > 0 && <details className="lab-section">
@@ -54,13 +54,12 @@ function PilotDecision({ node, feedback, onDecision }: {
     <fieldset disabled={feedback !== null}>
       <legend>{node.question}</legend>
       <p className="muted">Elige una opción para ver su consecuencia antes de avanzar.</p>
-      <div className="lab-actions">{node.choices.map(choice => <button type="button" className="btn secondary" key={choice.key}
-        onClick={() => onDecision({ type: "answer", choice: choice.key })}>{choice.text}</button>)}</div>
+      <div className="lab-actions">{node.choices.map(choice => <Button variant="secondary" key={choice.key} onClick={() => onDecision({ type: "answer", choice: choice.key })}>{choice.text}</Button>)}</div>
     </fieldset>
     {feedback && <div className="lab-section">
       <div role="status"><b>Consecuencia en el caso ficticio</b><p>{feedback.consequence}</p></div>
       <p><b>Próximo paso:</b> {DECISION_PILOT[feedback.next].title}</p>
-      <button type="button" className="btn" onClick={() => onDecision({ type: "continue" })}>Continuar por este camino</button>
+      <Button onClick={() => onDecision({ type: "continue" })}>Continuar por este camino</Button>
     </div>}
   </></LocalizedContent>;
 }

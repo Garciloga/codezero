@@ -14,6 +14,7 @@ import {impactCopy} from '../../lib/localization/impact-center';
 import {fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import styles from './page.module.css';
+import { Button } from "../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Centro de impacto · Garciloga',robots:{index:false,follow:false}};
@@ -78,7 +79,7 @@ export default async function ImpactPage({searchParams}:{searchParams:Promise<Re
     <form className={styles.simForm}><input type="hidden" name="organization_id" value={org!}/>
      {(['a','b'] as const).map(s=>{const current=simParams(s);return <fieldset key={s}><legend>{s==='a'?t.scenarioA:t.scenarioB} · {t.peopleToTrain}</legend>
       {KEYS.map(k=><label key={k}>{names[k]}<input type="number" min={0} max={10000} inputMode="numeric" name={`${s}_${k}`} defaultValue={current.find(i=>i.key===k)?.people??''}/></label>)}</fieldset>;})}
-     <button className="btn" type="submit">{t.simulate}</button>
+     <Button type="submit">{t.simulate}</Button>
     </form>
     {scenarios.length>0&&<a className={styles.export} download href={'/api/impacto/export'+q(Object.fromEntries(Object.entries(params).filter(([k,v])=>/^[ab]_[a-z]+$/.test(k)&&typeof v==='string')) as Record<string,string>)}>{t.exportScenario}</a>}
     {scenarios.length>0&&<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th/><th>{t.baseline}</th>{scenarios.map(s=><th key={s!.id}>{s!.result!.label} · {t.projected}</th>)}</tr></thead>

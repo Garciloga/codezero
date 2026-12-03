@@ -8,6 +8,7 @@ import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {FinanceNav} from './finance-nav';
+import { Button, Checkbox, DatePicker, FileDrop, Select, TextField } from "../../ui";
 export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;receipt_ref?:string;receipt_id?:string;error?:string;saved?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;if(!access.permissions.has('finance.view'))redirect('/internal');
@@ -38,7 +39,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  ] as const;
  return <LocalizedContent><main className="wrap finops-page finance-page"><FinanceNav current="ledger"/>
  <div className="nav"><div><header className="gx-heading"><p className="gx-eyebrow">{t.financeBadge}</p><h1>{t.financeTitle}</h1></header><p className="muted">{t.financeIntro}</p></div><a className="btn secondary" href="/admin">{t.center}</a></div>
- <section className="card"><form method="get"><label>{t.period}<input type="month" name="month" defaultValue={month}/></label><button className="btn secondary">{t.query}</button></form>
+ <section className="card"><form method="get"><label>{t.period}<input type="month" name="month" defaultValue={month}/></label><Button variant="secondary" type="submit">{t.query}</Button></form>
  {params.created&&<p role="status">{t.saved}</p>}{params.saved==='document'&&<p role="status">Comprobante privado adjuntado al movimiento.</p>}
  {params.receipt==='verified'&&<p role="status">Factura y gasto verificados en el libro y sus comprobantes. {params.receipt_id&&<a href={'#entry-'+params.receipt_id}>Ver movimiento registrado</a>}</p>}
  {params.receipt==='check'&&<p role="alert">El registro fue procesado, pero no se pudo verificar de inmediato la asociación entre la factura y el movimiento. No lo registres otra vez: revisa el libro o solicita una revisión. {params.receipt_ref&&<>Referencia: <code>{params.receipt_ref}</code>.</>}</p>}
@@ -65,33 +66,33 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  <p>Adjunta la factura y registra el gasto en MXN en una sola operación. El archivo se mantiene privado. Para XML CFDI simple, el subtotal puede leerse automáticamente; para PDF o imagen debes indicarlo. Usa esta opción para gastos confirmados que no se hayan registrado previamente en FinOps.</p>
  <form action="/api/internal/finance/entries/with-document" method="post" encType="multipart/form-data" style={{display:'grid',gap:12,maxWidth:560}}>
  <input type="hidden" name="request_key" value={randomUUID()}/>
- <label>Factura (PDF, CFDI XML, PNG, JPG o WebP, máximo 5 MB)<input type="file" name="file" accept=".pdf,.xml,.png,.jpg,.jpeg,.webp" required/></label>
- <label>Fecha del gasto<input type="date" name="operation_date" defaultValue={new Date().toISOString().slice(0,10)} required/></label>
- <label>Proveedor / concepto<input name="description" minLength={3} maxLength={180} required/></label>
- <label>Base antes de IVA en MXN (opcional con CFDI XML)<input type="number" name="amount_net" min="0.01" max="999999999" step="0.01"/></label>
- <label>IVA según comprobante<select name="iva_rate"><option value="0.16">16%</option><option value="0">0%</option></select></label>
- <label><input type="checkbox" name="iva_creditable" value="1"/>IVA acreditable (solo si fue verificado)</label>
- <label><input type="checkbox" name="confirmed" value="1" required/>Confirmo que es un gasto realizado y que no está contabilizado en otra sección.</label>
- <button className="btn">Adjuntar factura y registrar gasto</button>
+ <FileDrop label="Factura (PDF, CFDI XML o imagen)" name="file" isRequired maxBytes={5 * 1024 * 1024} accept={['.pdf', '.xml', '.png', '.jpg', '.jpeg', '.webp']} />
+ <DatePicker label="Fecha del gasto" name="operation_date" defaultValue={new Date().toISOString().slice(0,10)} mark="required" />
+ <TextField label="Proveedor / concepto" name="description" maxLength={180} minLength={3} isRequired />
+ <TextField label="Base antes de IVA en MXN (opcional con CFDI XML)" name="amount_net" inputMode="decimal" />
+ <Select label="IVA según comprobante" name="iva_rate" options={[{ id: "0.16", label: "16%" }, { id: "0", label: "0%" }]} />
+ <Checkbox name="iva_creditable" value="1">IVA acreditable (solo si fue verificado)</Checkbox>
+ <Checkbox name="confirmed" value="1" isRequired>Confirmo que es un gasto realizado y que no está contabilizado en otra sección.</Checkbox>
+ <Button type="submit">Adjuntar factura y registrar gasto</Button>
  </form>
  <p className="muted">Las facturas pendientes de pago se registran como cuentas por pagar en «Gastos y renovaciones». Adjuntarlas aquí contabiliza el gasto; no efectúa pagos.</p>
  </section>}
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.addEntry}</h2><p>{t.entryIntro}</p>
  <form action="/api/internal/finance/entries" method="post" style={{display:'grid',gap:12,maxWidth:560}}>
- <input type="hidden" name="request_key" value={randomUUID()}/><label>{t.date}<input name="operation_date" type="date" required defaultValue={new Date().toISOString().slice(0,10)}/></label>
- <label>{t.movement}<select name="kind"><option value="income">{t.income}</option><option value="expense">{t.expense}</option></select></label>
- <label>{t.concept}<input name="description" required minLength={3} maxLength={180}/></label>
- <label>{t.baseMXN}<input name="amount_net" type="number" step="0.01" min="0.01" max="999999999" required/></label>
- <label>{t.vat}<select name="iva_rate"><option value="0.16">16%</option><option value="0">{t.vatZero}</option></select></label>
- <label><input type="checkbox" name="iva_creditable" value="1"/>{t.credit}</label>
- <label>{t.retention}<select name="retention_code"><option value="none">{t.none}</option><option value="professional_general">{t.generalRet}</option><option value="professional_resico">{t.resicoRet}</option></select></label>
- <button className="btn">{t.register}</button></form></section>}
+ <input type="hidden" name="request_key" value={randomUUID()}/><DatePicker label={t.date} name="operation_date" defaultValue={new Date().toISOString().slice(0,10)} mark="required" />
+ <Select label={t.movement} name="kind" options={[{ id: "income", label: t.income }, { id: "expense", label: t.expense }]} />
+ <TextField label={t.concept} name="description" maxLength={180} minLength={3} isRequired />
+ <TextField label={t.baseMXN} name="amount_net" isRequired inputMode="decimal" />
+ <Select label={t.vat} name="iva_rate" options={[{ id: "0.16", label: "16%" }, { id: "0", label: t.vatZero }]} />
+ <Checkbox name="iva_creditable" value="1">{t.credit}</Checkbox>
+ <Select label={t.retention} name="retention_code" options={[{ id: "none", label: t.none }, { id: "professional_general", label: t.generalRet }, { id: "professional_resico", label: t.resicoRet }]} />
+ <Button type="submit">{t.register}</Button></form></section>}
  <section className="card"><h2>{t.entries} ({s.entriesCount})</h2><div style={{overflowX:'auto'}}><table className="finance-ledger"><thead><tr><th scope="col">{t.date}</th><th scope="col">{t.type}</th><th scope="col">{t.concept}</th><th scope="col">{t.base}</th><th scope="col">{t.vat}</th><th scope="col">{t.isrWithheld}</th><th scope="col">{t.ivaWithheld}</th></tr></thead><tbody>{entries.map((e,i)=><tr id={'entry-'+e.id} key={e.id}><td data-label={t.date}>{e.operation_date}</td><td data-label={t.type}>{e.kind==='income'?t.income:t.expense}</td><td data-label={t.concept}><span translate="no">{e.description}</span>
  {(docsByEntry.get(e.id)??[]).map(d=><p key={d.id}><a href={'/api/internal/finance/documents/'+d.id}>Ver factura: <span translate="no">{d.original_name}</span></a></p>)}
  {access.permissions.has('finance.write')&&<details><summary>Adjuntar factura a este movimiento</summary>
  <form method="post" action="/api/internal/finance/documents" encType="multipart/form-data">
  <input type="hidden" name="request_key" value={randomUUID()}/><input type="hidden" name="target_type" value="finance_entry"/><input type="hidden" name="target_id" value={e.id}/>
- <input type="file" name="file" accept=".pdf,.xml,.png,.jpg,.jpeg,.webp" required/>
- <button className="btn secondary">Adjuntar</button></form></details>}</td><td data-label={t.base}>{mxn(e.amount_net)}</td><td data-label={t.vat}>{mxn(e.iva_amount)}</td><td data-label={t.isrWithheld}>{mxn(e.withheld_isr)}</td><td data-label={t.ivaWithheld}>{mxn(e.withheld_iva)}</td></tr>)}</tbody></table></div>{!entries.length&&<p className="muted">{t.noEntries}</p>}</section>
+ <FileDrop label="Comprobante" name="file" isRequired maxBytes={5 * 1024 * 1024} accept={['.pdf', '.xml', '.png', '.jpg', '.jpeg', '.webp']} />
+ <Button variant="secondary" type="submit">Adjuntar</Button></form></details>}</td><td data-label={t.base}>{mxn(e.amount_net)}</td><td data-label={t.vat}>{mxn(e.iva_amount)}</td><td data-label={t.isrWithheld}>{mxn(e.withheld_isr)}</td><td data-label={t.ivaWithheld}>{mxn(e.withheld_iva)}</td></tr>)}</tbody></table></div>{!entries.length&&<p className="muted">{t.noEntries}</p>}</section>
  <p className="muted">{t.taxSource}</p></main></LocalizedContent>;
 }

@@ -6,6 +6,7 @@ import {integrationEnabled} from '../../../../lib/talent/integration/policy';
 import {notFound} from 'next/navigation';
 import {networkEnvironmentEnabled} from '../../../../lib/talent/network/policy';
 import type {Metadata} from 'next';
+import { Button, Checkbox } from "../../../ui";
 export const metadata:Metadata={title:'Invitación a postular',robots:{index:false,follow:false}};
 /** Página pública de la invitación: la persona decide; sin aceptación no hay candidatura. */
 export default async function TalentInvitationPage({searchParams}:{searchParams:Promise<{token?:string;result?:string}>}){
@@ -29,12 +30,12 @@ export default async function TalentInvitationPage({searchParams}:{searchParams:
    <div style={{display:'flex',flexWrap:'wrap',gap:12}}>
     {recipient?<form action="/api/talent/invitation" method="post"><h2>{recipient.vacancy}</h2><p>Empresa destinataria: {recipient.company}</p><input type="hidden" name="token" value={token}/><input type="hidden" name="decision" value="accept"/><fieldset><legend>Permisos para esta postulación · candidate-v1</legend>
      <p>Inicia sesión con el correo confirmado al que se dirigió la invitación. Puedes retirar estos permisos en tu portal.</p>
-     <label><input type="checkbox" name="processing" required/>Autorizo tratar mis datos para esta postulación.</label>
-     <label><input type="checkbox" name="sharing" required/>Autorizo compartir mi candidatura con la empresa de esta vacante.</label>
-     <label><input type="checkbox" name="assessments"/>Autorizo participar en las evaluaciones de este proceso.</label>
-     <label><input type="checkbox" name="talent_pool"/>Autorizo conservar mi perfil en la bolsa de talento de esta empresa.</label>
-     </fieldset><button className="btn" style={{minHeight:44}}>Aceptar y postular</button></form>:<p><a href={"/login?next="+encodeURIComponent("/talento/invitacion?token="+token)}>Inicia sesión con el correo confirmado de la invitación</a> para revisar la empresa y la vacante antes de autorizar tu postulación.</p>}
-    <form action="/api/talent/invitation" method="post"><input type="hidden" name="token" value={token}/><input type="hidden" name="decision" value="decline"/><button className="btn secondary" style={{minHeight:44}}>No me interesa</button></form>
+     <Checkbox name="processing" isRequired>Autorizo tratar mis datos para esta postulación.</Checkbox>
+     <Checkbox name="sharing" isRequired>Autorizo compartir mi candidatura con la empresa de esta vacante.</Checkbox>
+     <Checkbox name="assessments">Autorizo participar en las evaluaciones de este proceso.</Checkbox>
+     <Checkbox name="talent_pool">Autorizo conservar mi perfil en la bolsa de talento de esta empresa.</Checkbox>
+     </fieldset><Button type="submit">Aceptar y postular</Button></form>:<p><a href={"/login?next="+encodeURIComponent("/talento/invitacion?token="+token)}>Inicia sesión con el correo confirmado de la invitación</a> para revisar la empresa y la vacante antes de autorizar tu postulación.</p>}
+    <form action="/api/talent/invitation" method="post"><input type="hidden" name="token" value={token}/><input type="hidden" name="decision" value="decline"/><Button variant="secondary" type="submit">No me interesa</Button></form>
    </div></>:<p>Falta el enlace de invitación.</p>}
  </main>;
 }

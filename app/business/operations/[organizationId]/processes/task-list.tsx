@@ -4,6 +4,7 @@ import {nameOf,type OpsContext,type Member} from '../../../../../lib/business-op
 import type {T} from '../../../../../lib/business-operations/i18n';
 import {Hidden,Pill,Empty,s,fmtDate} from '../ui';
 import {taskTransition,reassignTask} from '../actions';
+import { Button, TextField } from "../../../../ui";
 
 export type TaskRow={id:string;title:string;description:string|null;status:string;priority:string;assignee_id:string|null;created_by:string|null;due_at:string|null;requires_approval:boolean;depends_on:string[];parent_id:string|null;blocked_reason:string|null;escalation_level:number;workflow_id:string|null;approved_by:string|null};
 export function TaskList({c,tasks,all,members,back,t,detailBase}:{c:OpsContext;tasks:TaskRow[];all:TaskRow[];members:Member[];back:string;t:T;detailBase:string}){
@@ -25,11 +26,11 @@ export function TaskList({c,tasks,all,members,back,t,detailBase}:{c:OpsContext;t
     <Pill value={task.priority} t={t} prefix="priority"/><Pill value={task.status} t={t}/>{dl!=='done'&&dl!=='none'&&<Pill value={dl} t={t} prefix="deadline"/>}
     {actions.map(a=><form key={a} action={taskTransition} className={s.inline}><Hidden org={c.ctx.organizationId} back={back} extra={{id:task.id,status:a}}/>
      {a==='blocked'&&<input className={s.input} name="blocked_reason" placeholder={t('common.reason')} required minLength={3} maxLength={500} aria-label={t('common.reason')}/>}
-     <button className={`${s.btn} ${s.ghost}`}>{t('action.'+a)}</button></form>)}
+     <Button variant="secondary" type="submit">{t('action.'+a)}</Button></form>)}
     {c.lead&&!['done','cancelled'].includes(task.status)&&<details><summary>Reasignar</summary><form action={reassignTask} className={s.form}>
      <Hidden org={c.ctx.organizationId} back={back} extra={{id:task.id}}/>
      <label>Nuevo responsable<select name="assignee_id" required defaultValue="">{[<option key="" value="" disabled>—</option>,...members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)]}</select></label>
-     <label>{t('common.reason')}<input name="reason" maxLength={500}/></label><button className={s.btn}>{t('common.save')}</button></form></details>}
+     <TextField label={t('common.reason')} name="reason" maxLength={500} /><Button type="submit">{t('common.save')}</Button></form></details>}
    </div>
   </li>;})}</ul>;
 }

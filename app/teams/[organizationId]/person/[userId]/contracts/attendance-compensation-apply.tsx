@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import ui from "./contracts.module.css";
+import { Button, Checkbox, Select } from "../../../../../ui";
 
 type OptionsResponse={
  status:string;
@@ -38,9 +39,9 @@ export function AttendanceCompensationApply({
    <p className={ui.muted}>Este ajuste no cambia la tarjeta, los fichajes ni la
      aprobación del periodo original; crea un movimiento retroactivo con
      <strong> importe monetario nulo</strong>.</p>
-   <button type="button" className="btn secondary" disabled={loading} onClick={inspect}>
+   <Button variant="secondary" disabled={loading} onClick={inspect}>
      {loading?"Revisando periodos…":"Consultar categorías y periodos elegibles"}
-   </button>
+   </Button>
    {error&&<p role="alert" className={ui.impactError}>{error}</p>}
    {options&&options.status!=="READY"&&
      <p role="status" className={ui.muted}>No es posible aplicar esta propuesta:
@@ -60,30 +61,14 @@ export function AttendanceCompensationApply({
        <input type="hidden" name="contract_id" value={contractId}/>
        <input type="hidden" name="case_id" value={caseId}/>
        <input type="hidden" name="proposal_id" value={proposalId}/>
-       <label>Periodo de destino abierto
-         <select name="target_period_id" required defaultValue="">
-           <option value="" disabled>Seleccionar periodo</option>
-           {options.targetPeriods?.map(p=>
-             <option key={p.id} value={p.id}>{p.startsOn} – {p.endsOn}</option>)}
-         </select>
-       </label>
-       <label>Categoría registrada en la tarjeta original
-         <select name="pay_bucket" required defaultValue="">
-           <option value="" disabled>Seleccionar categoría</option>
-           {options.categories?.map(x=><option value={x} key={x}>
-             {x.replaceAll("_"," ")}
-           </option>)}
-         </select>
-       </label>
+       <Select label="Periodo de destino abierto" name="target_period_id" defaultValue="" mark="required" options={[{ id: "", label: "Seleccionar periodo" }, ...(options.targetPeriods?.map((p) => ({ id: String(p.id), label: String(`${p.startsOn} – ${p.endsOn}`) })) ?? [])]} />
+       <Select label="Categoría registrada en la tarjeta original" name="pay_bucket" mark="required" defaultValue="" options={[{ id: String(""), label: "Seleccionar categoría", disabled: true }, ...(options.categories?.map((x) => ({ id: String(x), label: x.replaceAll("_"," ") })) ?? [])]} />
        <p className={ui.muted}>Día original: {options.originalDay} · diferencia propuesta:
          {" "+deltaMinutes+" minutos"}. Se usará el periodo de destino,
          sin recalcular importes salariales.</p>
-       <label>
-         <input type="checkbox" name="confirm_apply_attendance" required/>
-         Confirmo que revisé los fichajes, categoría, minutos y periodo
-         de destino, y autorizo registrar el ajuste retroactivo sin nómina.
-       </label>
-       <button className="btn" type="submit">Aplicar ajuste retroactivo autorizado</button>
+       <Checkbox name="confirm_apply_attendance" isRequired>Confirmo que revisé los fichajes, categoría, minutos y periodo
+         de destino, y autorizo registrar el ajuste retroactivo sin nómina.</Checkbox>
+       <Button type="submit">Aplicar ajuste retroactivo autorizado</Button>
      </form>}
  </details>;
 }

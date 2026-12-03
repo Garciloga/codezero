@@ -35,7 +35,7 @@ html[data-design="vivo"] .public-site .public-news .editorial-callout{
  }
  html[data-design="vivo"] .public-site .public-news .editorial-hero{
   padding:clamp(20px,5vw,26px) clamp(16px,4vw,22px);
-  border-radius:24px;gap:14px;max-width:100%;
+  border-radius:12px;gap:14px;max-width:100%;
  }
  html[data-design="vivo"] .public-site .public-news .editorial-hero h1{
   font-size:clamp(1.85rem,7.8vw,2.6rem);
@@ -60,7 +60,7 @@ html[data-design="vivo"] .public-site .public-news .editorial-callout{
   padding:13px 14px;font-size:clamp(.91rem,3.65vw,1rem);
   line-height:1.4;text-align:center;white-space:normal;
   overflow-wrap:break-word;word-break:normal;hyphens:none;
-  border-radius:16px;
+  border-radius:12px;
  }
  html[data-design="vivo"] .public-site .public-news .editorial-section{
   display:grid;grid-template-columns:minmax(0,1fr);min-width:0;

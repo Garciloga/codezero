@@ -3,6 +3,7 @@ import {notFound} from 'next/navigation';
 import {requireOps} from '../../../../../lib/business-operations/server';
 import {s,Card,Kpi,fmtDate} from '../../../operations/[organizationId]/ui';
 import {addQualityReview,addCustomerObservation,addTalentOpportunity,expressTalentInterest,closeTalentOpportunity,addVoiceFeedback,addServiceRequest,updateServiceRequest} from '../actions';
+import { Button, Checkbox, Select, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string;module:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 type Row=Record<string,any>;
@@ -59,32 +60,32 @@ export default async function IntelligenceModule({params,searchParams}:Props){
    </div><Card title="Alcance y límites"><p className={s.muted}>Las cifras proceden de tareas empresariales visibles para tu organización. No equivalen a satisfacción, productividad individual ni retorno financiero.</p></Card></>}
   {module==='quality'&&c.lead&&<Card title="Registrar revisión verificable">
     {(tasksQuery?.data??[]).length?<form action={addQualityReview} className={s.form}><H org={org}/>
-      <label>Tarea observada<select name="task_id" required>{(tasksQuery?.data??[]).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
-      <label>Resultado<select name="result"><option value="not_assessed">Sin evaluar</option><option value="passed">Cumple criterio</option><option value="needs_improvement">Requiere mejora</option></select></label>
-      <label>Evidencia o motivo<textarea name="notes" required minLength={5} maxLength={4000}/></label>
-      <button className={s.btn}>Guardar revisión</button></form>:<p className={s.muted}>Primero registra una tarea en Business Operations.</p>}
+      <Select label="Tarea observada" name="task_id" mark="required" options={[...(tasksQuery?.data??[]).map((t) => ({ id: String(t.id), label: String(t.title) }))]} />
+      <Select label="Resultado" name="result" options={[{ id: "not_assessed", label: "Sin evaluar" }, { id: "passed", label: "Cumple criterio" }, { id: "needs_improvement", label: "Requiere mejora" }]} />
+      <TextArea label="Evidencia o motivo" name="notes" maxLength={4000} minLength={5} isRequired />
+      <Button type="submit">Guardar revisión</Button></form>:<p className={s.muted}>Primero registra una tarea en Business Operations.</p>}
    </Card>}
   {module==='customer-health'&&c.lead&&<Card title="Registrar señal de cliente"><form action={addCustomerObservation} className={s.form}><H org={org}/>
-   <label>Referencia de cliente<input name="client_ref" required minLength={2} maxLength={160}/></label>
-   <label>Situación documentada<select name="status"><option value="unknown">Sin evaluar</option><option value="stable">Estable (revisión humana)</option><option value="attention">Requiere atención</option><option value="critical">Crítica</option></select></label>
-   <label>Evidencia o fuente<textarea name="evidence_note" required minLength={5} maxLength={4000}/></label>
-   <button className={s.btn}>Registrar observación</button></form></Card>}
+   <TextField label="Referencia de cliente" name="client_ref" maxLength={160} minLength={2} isRequired />
+   <Select label="Situación documentada" name="status" options={[{ id: "unknown", label: "Sin evaluar" }, { id: "stable", label: "Estable (revisión humana)" }, { id: "attention", label: "Requiere atención" }, { id: "critical", label: "Crítica" }]} />
+   <TextArea label="Evidencia o fuente" name="evidence_note" maxLength={4000} minLength={5} isRequired />
+   <Button type="submit">Registrar observación</Button></form></Card>}
   {module==='talent-match'&&c.lead&&<Card title="Crear oportunidad de desarrollo"><form action={addTalentOpportunity} className={s.form}><H org={org}/>
-   <label>Nombre de la oportunidad<input name="title" required minLength={3} maxLength={160}/></label>
-   <label>Puesto (clave opcional)<input name="position_key" pattern="[a-zA-Z0-9_-]{2,64}"/></label>
-   <label>Habilidades solicitadas (separadas por comas)<input name="skills" maxLength={1000}/></label>
-   <label>Contexto<textarea name="description" maxLength={4000}/></label>
-   <button className={s.btn}>Publicar oportunidad interna</button></form></Card>}
+   <TextField label="Nombre de la oportunidad" name="title" maxLength={160} minLength={3} isRequired />
+   <TextField label="Puesto (clave opcional)" name="position_key" />
+   <TextField label="Habilidades solicitadas (separadas por comas)" name="skills" maxLength={1000} />
+   <TextArea label="Contexto" name="description" maxLength={4000} />
+   <Button type="submit">Publicar oportunidad interna</Button></form></Card>}
   {module==='voice'&&<Card title="Expresar una observación"><p className={s.muted}>Tu autoría queda registrada. Si no marcas compartir, solamente tú podrás leerla. No se analizan emociones ni características personales.</p>
    <form action={addVoiceFeedback} className={s.form}><H org={org}/>
-    <label>Comentario<textarea name="body" required minLength={10} maxLength={4000}/></label>
-    <label><input type="checkbox" name="share_with_lead"/> Compartir explícitamente con líderes de mi organización</label>
-    <button className={s.btn}>Guardar comentario</button></form></Card>}
+    <TextArea label="Comentario" name="body" maxLength={4000} minLength={10} isRequired />
+    <Checkbox name="share_with_lead">Compartir explícitamente con líderes de mi organización</Checkbox>
+    <Button type="submit">Guardar comentario</Button></form></Card>}
   {module==='services'&&<Card title="Solicitar servicio empresarial"><form action={addServiceRequest} className={s.form}><H org={org}/>
-    <label>Tipo de solicitud<select name="category"><option value="process">Proceso</option><option value="training">Formación</option><option value="integration">Integración</option><option value="other">Otro</option></select></label>
-    <label>Asunto<input name="title" required minLength={3} maxLength={160}/></label>
-    <label>Necesidad y alcance<textarea name="details" required minLength={10} maxLength={4000}/></label>
-    <button className={s.btn}>Crear solicitud</button></form>
+    <Select label="Tipo de solicitud" name="category" options={[{ id: "process", label: "Proceso" }, { id: "training", label: "Formación" }, { id: "integration", label: "Integración" }, { id: "other", label: "Otro" }]} />
+    <TextField label="Asunto" name="title" maxLength={160} minLength={3} isRequired />
+    <TextArea label="Necesidad y alcance" name="details" maxLength={4000} minLength={10} isRequired />
+    <Button type="submit">Crear solicitud</Button></form>
     <p className={s.muted}>Registrar la solicitud no genera un cobro, contrato, SLA ni autorización de compra.</p>
    </Card>}
   {module!=='process-intelligence'&&<Card title="Historial registrado">
@@ -94,9 +95,9 @@ export default async function IntelligenceModule({params,searchParams}:Props){
     <small className={s.muted}>{fmtDate(r.created_at,c.ctx.locale)} · {module==='voice'?(r.share_with_lead?'Compartido con líderes':'Privado'):status(r.status??r.result)}</small>
     {module==='talent-match'&&<p className={s.muted}>Habilidades: {Array.isArray(r.required_skills)?r.required_skills.join(', '):'—'} · {c.lead?'Intereses registrados: '+interests.filter(i=>i.opportunity_id===r.id).length:interests.some(i=>i.opportunity_id===r.id&&i.user_id===c.ctx.actorId)?'Interés registrado':'Sin interés registrado'}</p>}
    </div>
-   {module==='talent-match'&&r.status==='open'&&!interests.some(i=>i.opportunity_id===r.id&&i.user_id===c.ctx.actorId)&&<form action={expressTalentInterest}><H org={org}/><input type="hidden" name="opportunity_id" value={r.id}/><button className={s.btn}>Me interesa</button></form>}
-   {module==='talent-match'&&r.status==='open'&&c.lead&&<form action={closeTalentOpportunity}><H org={org}/><input type="hidden" name="opportunity_id" value={r.id}/><button className={s.btn}>Cerrar</button></form>}
-   {module==='services'&&c.lead&&r.status!=='resolved'&&<form action={updateServiceRequest} className={s.inline}><H org={org}/><input type="hidden" name="record_id" value={r.id}/><select name="status" className={s.input} aria-label="Actualizar servicio"><option value="in_progress">En curso</option><option value="resolved">Resuelta</option></select><button className={s.btn}>Actualizar</button></form>}
+   {module==='talent-match'&&r.status==='open'&&!interests.some(i=>i.opportunity_id===r.id&&i.user_id===c.ctx.actorId)&&<form action={expressTalentInterest}><H org={org}/><input type="hidden" name="opportunity_id" value={r.id}/><Button type="submit">Me interesa</Button></form>}
+   {module==='talent-match'&&r.status==='open'&&c.lead&&<form action={closeTalentOpportunity}><H org={org}/><input type="hidden" name="opportunity_id" value={r.id}/><Button type="submit">Cerrar</Button></form>}
+   {module==='services'&&c.lead&&r.status!=='resolved'&&<form action={updateServiceRequest} className={s.inline}><H org={org}/><input type="hidden" name="record_id" value={r.id}/><Select label="Actualizar servicio" labelHidden name="status" options={[{ id: "in_progress", label: "En curso" }, { id: "resolved", label: "Resuelta" }]} /><Button type="submit">Actualizar</Button></form>}
    </li>)}</ul>:<p className={s.empty}>Aún no hay registros autorizados. No se muestran estadísticas simuladas.</p>}
   </Card>}
   <p className={s.muted}>Vista empresarial basada en datos autorizados de tu organización. Los resultados requieren validación humana y no automatizan decisiones sobre personas ni facturación.</p>

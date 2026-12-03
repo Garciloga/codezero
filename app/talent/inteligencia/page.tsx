@@ -10,6 +10,7 @@ import type {
 } from "../../../lib/talent/intelligence/engine";
 import type { recruitingIntelligence } from "../../../lib/talent/intelligence/engine";
 import styles from "./workforce.module.css";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../ui";
 
 type Observation = ReturnType<typeof recruitingIntelligence>;
 type History = { id: string; created_at: string; engine_version: string };
@@ -228,32 +229,18 @@ export default function IntelligencePage() {
       <section className={styles.panel} aria-labelledby="scope-title">
         <h2 id="scope-title">Empresa autorizada</h2>
         <div className={styles.grid}>
-          <label>
-            Organización (UUID)
-            <input
-              value={org}
-              onChange={(e) => {
+          <TextField label="Organización (UUID)" value={org} onChange={(e) => {
                 resetScope();
-                setOrg(e.target.value);
-              }}
-              autoComplete="off"
-            />
-          </label>
-          <label>
-            Cliente CRM (UUID)
-            <input
-              value={client}
-              onChange={(e) => {
+                setOrg(e);
+              }} />
+          <TextField label="Cliente CRM (UUID)" value={client} onChange={(e) => {
                 resetScope();
-                setClient(e.target.value);
-              }}
-              autoComplete="off"
-            />
-          </label>
+                setClient(e);
+              }} />
         </div>
-        <button disabled={busy || !org || !client} onClick={() => void call()}>
+        <Button variant="secondary" disabled={busy || !org || !client} onClick={() => void call()}>
           Consultar dashboard e historial
-        </button>
+        </Button>
         <p role="status" aria-live="polite">
           {message}
         </p>
@@ -262,7 +249,7 @@ export default function IntelligencePage() {
         <a href="#dashboard">Dashboard</a>
         <a href="#twin">Workforce Twin</a>
         <a href="#radar">Demand Radar</a>
-        <a href="#market">Salary & Market</a>
+        <a href="#market">Salary &amp; Market</a>
         <a href="#history">Historial</a>
       </nav>
       <section id="dashboard" className={styles.panel}>
@@ -350,29 +337,9 @@ export default function IntelligencePage() {
           Las capacidades deben compartir la misma unidad y período.
         </p>
         <div className={styles.grid}>
-          <label>
-            Fuente empresarial verificable
-            <input
-              value={reference}
-              onChange={(e) => setReference(e.target.value)}
-              placeholder="Referencia del informe autorizado"
-            />
-          </label>
-          <label>
-            Fecha de observación
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </label>
-          <label>
-            Limitaciones de los datos
-            <input
-              value={limitations}
-              onChange={(e) => setLimitations(e.target.value)}
-            />
-          </label>
+          <TextField label="Fuente empresarial verificable" placeholder="Referencia del informe autorizado" value={reference} onChange={(e) => setReference(e)} />
+          <DatePicker label="Fecha de observación" valueText={date} onTextChange={(e) => setDate(e)} />
+          <TextField label="Limitaciones de los datos" value={limitations} onChange={(e) => setLimitations(e)} />
         </div>
         <details>
           <summary>Posiciones oficiales y formato</summary>
@@ -403,115 +370,45 @@ export default function IntelligencePage() {
           <fieldset className={styles.group} key={i}>
             <legend>Grupo {i + 1}</legend>
             <div className={styles.grid}>
-              <label>
-                Departamento
-                <input
-                  value={g.department ?? ""}
-                  onChange={(e) =>
-                    updateGroup(i, { department: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Posición
-                <select
-                  value={g.position ?? ""}
-                  onChange={(e) => updateGroup(i, { position: e.target.value })}
-                >
-                  {published.map((p) => (
-                    <option key={p.key} value={p.key}>
-                      {p.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Personas actuales
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={g.headcount ?? 0}
-                  onChange={(e) =>
-                    updateGroup(i, { headcount: e.target.valueAsNumber })
-                  }
-                />
-              </label>
-              <label>
-                Carga del período
-                <input
-                  type="number"
-                  min="0"
-                  value={g.demand ?? 0}
-                  onChange={(e) =>
-                    updateGroup(i, { demand: e.target.valueAsNumber })
-                  }
-                />
-              </label>
-              <label>
-                Capacidad por persona
-                <input
-                  type="number"
-                  min="0.001"
-                  step="any"
-                  value={g.capacityPerPerson ?? 1}
-                  onChange={(e) =>
+              <TextField label="Departamento" value={g.department ?? ""} onChange={(e) =>
+                    updateGroup(i, { department: e })
+                  } />
+              <Select label="Posición" value={String(g.position ?? "")} onChange={e=>updateGroup(i, { position: e })} options={[...published.map((p) => ({ id: String(p.key), label: p.title }))]} />
+              <TextField label="Personas actuales" value={String(g.headcount ?? 0)} onChange={(e) =>
+                    updateGroup(i, { headcount: Number(e) })
+                  } inputMode="numeric" />
+              <TextField label="Carga del período" value={String(g.demand ?? 0)} onChange={(e) =>
+                    updateGroup(i, { demand: Number(e) })
+                  } inputMode="numeric" />
+              <TextField label="Capacidad por persona" value={String(g.capacityPerPerson ?? 1)} onChange={(e) =>
                     updateGroup(i, {
-                      capacityPerPerson: e.target.valueAsNumber,
+                      capacityPerPerson: Number(e),
                     })
-                  }
-                />
-              </label>
-              <label>
-                Talento disponible declarado
-                <input
-                  type="number"
-                  min="0"
-                  value={g.available ?? ""}
-                  onChange={(e) =>
+                  } inputMode="numeric" />
+              <TextField label="Talento disponible declarado" value={String(g.available ?? "")} onChange={(e) =>
                     updateGroup(i, {
                       available:
-                        e.target.value === "" ? null : e.target.valueAsNumber,
+                        e === "" ? null : Number(e),
                     })
-                  }
-                />
-              </label>
-              <label>
-                Personas que pueden capacitarse
-                <input
-                  type="number"
-                  min="0"
-                  max={g.headcount}
-                  value={g.trainable ?? ""}
-                  onChange={(e) =>
+                  } inputMode="numeric" />
+              <TextField label="Personas que pueden capacitarse" value={String(g.trainable ?? "")} onChange={(e) =>
                     updateGroup(i, {
                       trainable:
-                        e.target.value === "" ? null : e.target.valueAsNumber,
+                        e === "" ? null : Number(e),
                     })
-                  }
-                />
-              </label>
-              <label>
-                Meses de capacitación
-                <input
-                  type="number"
-                  min="0"
-                  value={g.trainingMonths ?? ""}
-                  onChange={(e) =>
+                  } inputMode="numeric" />
+              <TextField label="Meses de capacitación" value={String(g.trainingMonths ?? "")} onChange={(e) =>
                     updateGroup(i, {
                       trainingMonths:
-                        e.target.value === "" ? null : e.target.valueAsNumber,
+                        e === "" ? null : Number(e),
                     })
-                  }
-                />
-              </label>
+                  } inputMode="numeric" />
             </div>
             <p>
               Clave para movimientos: {g.key}. Costos y evidencia de
               competencias se pueden importar en los datos avanzados.
             </p>
-            <button
-              onClick={() => {
+            <Button variant="secondary" onClick={() => {
                 setCells(
                   JSON.stringify(
                     groups.filter((_, n) => n !== i),
@@ -520,14 +417,12 @@ export default function IntelligencePage() {
                   ),
                 );
                 setReport(null);
-              }}
-            >
+              }}>
               Quitar grupo {i + 1}
-            </button>
+            </Button>
           </fieldset>
         ))}
-        <button
-          onClick={() => {
+        <Button variant="secondary" onClick={() => {
             setCells(
               JSON.stringify(
                 [...groups, { ...blankCell, key: crypto.randomUUID() }],
@@ -536,27 +431,17 @@ export default function IntelligencePage() {
               ),
             );
             setReport(null);
-          }}
-        >
+          }}>
           Añadir departamento y posición
-        </button>
+        </Button>
         <details>
           <summary>
             Importar estructura, competencias y costos agregados
           </summary>
-          <label>
-            Estructura empresarial
-            <textarea
-              aria-label="Estructura empresarial"
-              rows={16}
-              value={cells}
-              onChange={(e) => {
-                setCells(e.target.value);
+          <TextArea label="Estructura empresarial" value={cells} onChange={(e) => {
+                setCells(e);
                 setReport(null);
-              }}
-              spellCheck={false}
-            />
-          </label>
+              }} rows={16} />
         </details>
         <details>
           <summary>
@@ -572,101 +457,43 @@ export default function IntelligencePage() {
             observedAt y limitations. No incluir personas; conserva null cuando
             no haya datos.
           </p>
-          <label>
-            Agregados con procedencia
-            <textarea
-              aria-label="Agregados con procedencia"
-              rows={10}
-              value={signals}
-              onChange={(e) => {
-                setSignals(e.target.value);
+          <TextArea label="Agregados con procedencia" value={signals} onChange={(e) => {
+                setSignals(e);
                 setReport(null);
-              }}
-              spellCheck={false}
-            />
-          </label>
+              }} rows={10} />
         </details>
         <div className={styles.actions}>
-          <button onClick={() => preset(1, "Situación actual")}>Base</button>
-          <button onClick={() => preset(2, "Duplicar clientes")}>
+          <Button variant="secondary" onClick={() => preset(1, "Situación actual")}>Base</Button>
+          <Button variant="secondary" onClick={() => preset(2, "Duplicar clientes")}>
             Duplicar clientes
-          </button>
-          <button
-            onClick={() => preset(1.25, "Incremento de demanda del 25 %")}
-          >
+          </Button>
+          <Button variant="secondary" onClick={() => preset(1.25, "Incremento de demanda del 25 %")}>
             Demanda +25 %
-          </button>
+          </Button>
         </div>
         <div className={styles.grid}>
-          <label>
-            Nombre del escenario
-            <input
-              value={plan?.name ?? ""}
-              onChange={(e) => updatePlan({ name: e.target.value })}
-            />
-          </label>
-          <label>
-            Horizonte en meses
-            <input
-              type="number"
-              min="1"
-              max="60"
-              value={plan?.months ?? 12}
-              onChange={(e) => updatePlan({ months: e.target.valueAsNumber })}
-            />
-          </label>
-          <label>
-            Multiplicador de demanda
-            <input
-              type="number"
-              min="0"
-              max="20"
-              step="0.05"
-              value={plan?.demandMultiplier ?? 1}
-              onChange={(e) =>
-                updatePlan({ demandMultiplier: e.target.valueAsNumber })
-              }
-            />
-          </label>
+          <TextField label="Nombre del escenario" value={plan?.name ?? ""} onChange={(e) => updatePlan({ name: e })} />
+          <TextField label="Horizonte en meses" value={String(plan?.months ?? 12)} onChange={(e) => updatePlan({ months: Number(e) })} inputMode="numeric" />
+          <TextField label="Multiplicador de demanda" value={String(plan?.demandMultiplier ?? 1)} onChange={(e) =>
+                updatePlan({ demandMultiplier: Number(e) })
+              } inputMode="decimal" />
         </div>
         <details>
           <summary>Movimientos, promociones, pérdidas y automatización</summary>
-          <label>
-            Supuestos del escenario
-            <textarea
-              aria-label="Supuestos del escenario"
-              rows={12}
-              value={scenarioText}
-              onChange={(e) => {
-                setScenarioText(e.target.value);
+          <TextArea label="Supuestos del escenario" value={scenarioText} onChange={(e) => {
+                setScenarioText(e);
                 setReport(null);
-              }}
-              spellCheck={false}
-            />
-          </label>
+              }} rows={12} />
         </details>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={authorized}
-            onChange={(e) => setAuthorized(e.target.checked)}
-          />
-          Confirmo autorización para usar estos datos agregados de la empresa
-          seleccionada.
-        </label>
+        <Checkbox className={styles.check} isSelected={authorized} onChange={e=>setAuthorized(e)}>Confirmo autorización para usar estos datos agregados de la empresa
+          seleccionada.</Checkbox>
         <div className={styles.actions}>
-          <button
-            disabled={busy || !authorized || !observed}
-            onClick={() => run("simulate")}
-          >
+          <Button variant="secondary" disabled={busy || !authorized || !observed} onClick={() => run("simulate")}>
             Simular escenario
-          </button>
-          <button
-            disabled={busy || !authorized || !observed}
-            onClick={() => run("save")}
-          >
+          </Button>
+          <Button variant="secondary" disabled={busy || !authorized || !observed} onClick={() => run("save")}>
             Simular y guardar en historial
-          </button>
+          </Button>
         </div>
       </section>
       <section id="radar" className={styles.panel}>
@@ -780,7 +607,7 @@ export default function IntelligencePage() {
         )}
       </section>
       <section id="market" className={styles.panel}>
-        <h2>Salary & Market Intelligence</h2>
+        <h2>Salary &amp; Market Intelligence</h2>
         <p>
           Rangos publicados por esta empresa; moneda separada y periodicidad no
           informada. No equivalen a salarios del mercado.
@@ -849,15 +676,8 @@ export default function IntelligencePage() {
       </section>
       <section id="history" className={styles.panel}>
         <h2>Historial y exportación autorizada</h2>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={exportAuthorized}
-            onChange={(e) => setExportAuthorized(e.target.checked)}
-          />
-          Autorizo exportar el reporte agregado para el uso empresarial
-          permitido.
-        </label>
+        <Checkbox className={styles.check} isSelected={exportAuthorized} onChange={e=>setExportAuthorized(e)}>Autorizo exportar el reporte agregado para el uso empresarial
+          permitido.</Checkbox>
         <p>
           Últimos 50 escenarios. La descarga registra un evento de auditoría.
         </p>
@@ -871,15 +691,10 @@ export default function IntelligencePage() {
                 {h.engine_version}
               </p>
               <div className={styles.actions}>
-                <button
-                  disabled={busy}
-                  onClick={() => void call({ action: "replay", id: h.id })}
-                >
+                <Button variant="secondary" disabled={busy} onClick={() => void call({ action: "replay", id: h.id })}>
                   Revisar escenario
-                </button>
-                <button
-                  disabled={busy || !exportAuthorized}
-                  onClick={() =>
+                </Button>
+                <Button variant="secondary" disabled={busy || !exportAuthorized} onClick={() =>
                     void call(
                       {
                         action: "export",
@@ -888,10 +703,9 @@ export default function IntelligencePage() {
                       },
                       true,
                     )
-                  }
-                >
+                  }>
                   Exportar JSON
-                </button>
+                </Button>
               </div>
             </article>
           ))

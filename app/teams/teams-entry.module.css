@@ -1,0 +1,99 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5);
+  padding-block: var(--gds-space-6) var(--gds-space-8);
+  color: var(--gds-ink);
+}
+.narrow { max-width: 760px; }
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-5);
+  flex-wrap: wrap;
+}
+.header h1 { margin: 0; font-size: var(--gds-text-2xl); line-height: var(--gds-leading-tight); }
+.primaryAction, .secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--gds-space-2) var(--gds-space-4);
+  border: 1px solid var(--gds-primary);
+  border-radius: var(--gds-radius-sm);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primaryAction { background: var(--gds-primary); color: var(--gds-surface); }
+.primaryAction:hover { background: var(--gds-primary-strong); }
+.secondaryAction { background: var(--gds-surface); color: var(--gds-primary); }
+.secondaryAction:hover { background: var(--gds-primary-soft); }
+.primaryAction:focus-visible, .secondaryAction:focus-visible, .backLink:focus-visible,
+.teamList a:focus-visible, .field input:focus-visible {
+  outline: 2px solid var(--gds-primary);
+  outline-offset: 3px;
+}
+.backLink { width: fit-content; color: var(--gds-primary); }
+.teamList { display: grid; gap: var(--gds-space-3); padding: 0; margin: 0; list-style: none; }
+.teamList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 56px;
+  padding: var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.teamList a:hover { border-color: var(--gds-line-strong); box-shadow: var(--gds-shadow-1); }
+.teamList a span:last-child { flex: none; }
+.empty, .notice, .card {
+  margin: 0;
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+}
+.notice { border-color: var(--gds-accent); }
+.card { display: grid; gap: var(--gds-space-4); }
+.card h2, .card p { margin: 0; }
+.card h2 { font-size: var(--gds-text-xl); }
+.form { display: grid; gap: var(--gds-space-4); }
+.field { display: grid; gap: var(--gds-space-2); font-weight: 600; }
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font: inherit;
+  font-size: 16px;
+}
+@media (max-width: 600px) {
+  .header, .header .primaryAction, .form .primaryAction { width: 100%; }
+  .page { padding-block: var(--gds-space-5) var(--gds-space-8); }
+}
+
+/* HR mobile option 2: team directory entry, classic only. */
+@media screen and (max-width:767px){
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page{
+    grid-template-columns:minmax(0,1fr);gap:12px;padding-block:12px 24px;min-width:0;
+  }
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :is(p,section,ul){min-width:0;max-width:100%;overflow-wrap:anywhere}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > p > :global(.btn){width:100%;box-sizing:border-box;min-height:44px;white-space:normal;text-align:center}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .teamList{gap:8px}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .teamList a{min-height:56px;padding:12px 14px;box-sizing:border-box;min-width:0}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .teamList a span:last-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page form[action="/api/teams/password"]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page form[action="/api/teams/password"] label{display:grid;gap:6px;min-width:0}
+  :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page form[action="/api/teams/password"] :is(input,button){width:100%;min-width:0;min-height:44px;box-sizing:border-box;font-size:16px}
+}

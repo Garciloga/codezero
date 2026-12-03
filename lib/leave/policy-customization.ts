@@ -7,6 +7,7 @@
  */
 import { mxStatutoryDays } from "./engine.ts";
 import {validateCycleSetting} from "./cycles.ts";
+import {findAbsencePreset} from "./absence-presets.ts";
 
 type Objectish = Record<string, unknown>;
 const obj = (v: unknown): v is Objectish => !!v && typeof v === "object" && !Array.isArray(v);
@@ -30,6 +31,22 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
   const errors: string[] = [];
   const c = input.policyConfig;
   if (!obj(c)) return ["policyConfig:OBJECT"];
+  // Catalog metadata is not an automatic grant, entitlement or approval.
+  if (c.absence_type !== undefined) {
+    if (!obj(c.absence_type)) errors.push("absence_type:OBJECT");
+    else {
+      const type = c.absence_type;
+      const name = type.name;
+      if (typeof name !== "string" || name.trim() !== name ||
+          name.length < 3 || name.length > 150) errors.push("absence_type.name:INVALID");
+      if (type.origin === "PRESET") {
+        const preset = typeof type.key === "string" ? findAbsencePreset(type.key) : undefined;
+        if (!preset || preset.category !== input.category) errors.push("absence_type:PRESET_CATEGORY_MISMATCH");
+      } else if (type.origin === "CUSTOM") {
+        if (type.key !== "custom") errors.push("absence_type:INVALID_CUSTOM_KEY");
+      } else errors.push("absence_type.origin:INVALID");
+    }
+  }
   // Cycle configuration is future-facing metadata for historical views and preview.
   // It never grants leave on its own or replaces the statutory accrual ledger.
   if(c.allowance_cycle!==undefined){

@@ -538,6 +538,50 @@ Object.assign(translations,{
 "completed":{en:"Completed",pt:"Concluído",fr:"Terminé"},
 "cancelled":{en:"Cancelled",pt:"Cancelado",fr:"Annulé"}
 });
+
+// Textos de la interfaz Emerald Premium para evaluaciones.
+Object.assign(translations, {
+  "Ruta de navegación": { en: "Breadcrumb", pt: "Navegação", fr: "Fil d'Ariane" },
+  "Califica cada competencia del 1 al 5. Puedes agregar ejemplos concretos.": {
+    en: "Rate each competency from 1 to 5. You can add specific examples.",
+    pt: "Avalie cada competência de 1 a 5. Você pode incluir exemplos concretos.",
+    fr: "Évaluez chaque compétence de 1 à 5. Vous pouvez ajouter des exemples concrets."
+  },
+  "Competencias evaluadas": { en: "Competencies rated", pt: "Competências avaliadas", fr: "Compétences évaluées" },
+  "Lista para enviar": { en: "Ready to submit", pt: "Pronta para enviar", fr: "Prête à envoyer" },
+  "En progreso": { en: "In progress", pt: "Em andamento", fr: "En cours" },
+  "Competencias del puesto": { en: "Role competencies", pt: "Competências do cargo", fr: "Compétences du poste" },
+  "competencias": { en: "competencies", pt: "competências", fr: "compétences" },
+  "Calificada": { en: "Rated", pt: "Avaliada", fr: "Évaluée" },
+  "Pendiente": { en: "Not rated", pt: "Pendente", fr: "À évaluer" },
+  "Nivel esperado": { en: "Target level", pt: "Nível esperado", fr: "Niveau attendu" },
+  "Selecciona el nivel observado": {
+    en: "Select the observed level", pt: "Selecione o nível observado", fr: "Choisissez le niveau observé"
+  },
+  "Describe una situación observable...": {
+    en: "Describe an observable example...", pt: "Descreva uma situação observável...", fr: "Décrivez une situation observable..."
+  },
+  "Para finalizar": { en: "To finish", pt: "Para finalizar", fr: "Pour terminer" },
+  "Observaciones adicionales (opcional)": {
+    en: "Additional observations (optional)", pt: "Observações adicionais (opcional)", fr: "Observations complémentaires (facultatif)"
+  },
+  "Resume fortalezas, oportunidades y próximos pasos...": {
+    en: "Summarize strengths, growth opportunities and next steps...",
+    pt: "Resuma pontos fortes, oportunidades e próximos passos...",
+    fr: "Résumez les points forts, les axes d'amélioration et les prochaines étapes..."
+  },
+  "Completa todas las competencias para enviar.": {
+    en: "Rate every competency before submitting.",
+    pt: "Avalie todas as competências antes de enviar.",
+    fr: "Évaluez toutes les compétences avant l'envoi."
+  },
+  "Revisa tus respuestas antes de enviar.": {
+    en: "Review your answers before submitting.",
+    pt: "Revise suas respostas antes de enviar.",
+    fr: "Vérifiez vos réponses avant l'envoi."
+  }
+});
+
 export function performanceText(locale: string, spanish: string): string {
   return locale==='es' ? spanish : translations[spanish]?.[locale as 'en'|'pt'|'fr'] ?? spanish;
 }

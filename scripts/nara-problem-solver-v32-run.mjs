@@ -1,0 +1,11 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {RELATIONS,buildCausalModel,simulateCausal} from './lib/nara-causal-v21.mjs';
+import {GOALS,createPlanner} from './lib/nara-planning-v22.mjs';
+import {createCompositionalReasoner} from './lib/nara-composition-v31.mjs';
+import {createProblemSolver} from './lib/nara-problem-solver-v32.mjs';
+const root=new URL('../docs/nara/',import.meta.url),load=f=>JSON.parse(readFileSync(new URL(f,root))),b=readFileSync(new URL('answers-v11-candidate.json',root)),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const model=buildCausalModel(RELATIONS,load('reasoning-v9-candidate.json'),JSON.parse(b),load('v12-index-comparison.json'),sha),plan=createPlanner(model,GOALS),compose=createCompositionalReasoner(model,simulateCausal),solve=createProblemSolver(plan,compose,GOALS,model.inputs);
+const q=(goals,assumptions={},protectedKeys=[],maxChanges=3,budget=32)=>({goals,assumptions,protectedKeys,maxChanges,budget});
+const shared=q(['bulk_import','rehire','bulk_offboarding'],{licenseAvailable:false,bulkOffboarding:true,openShift:true}),a=solve(shared),b=solve({...shared,maxChanges:1}),d=solve({...shared,budget:1}),e=solve({...shared,protectedKeys:['licenseAvailable']}),f=solve(q(['bulk_import','switch_classic'],{licenseAvailable:false,pocketAssigned:true})),g=solve(q(['bulk_import','rehire','bulk_offboarding','center_presence'],{licenseAvailable:false,bulkOffboarding:true,openShift:true,requireCenterPresence:true,centerPresenceShieldActive:false}));
+if(a.status!=='combined_review_candidates'||a.examined!==3||g.examined!==7||g.reviewCandidates[0].length!==3||d.status!=='budget_exhausted'||f.status!=='requires_more_information'||[a,b,d,e,f,g].some(r=>r.productionApproved||r.actions.length))throw Error('V32_REGRESSION');console.log(JSON.stringify({id:'nara-v32-problem-demo',synthetic:true,examples:[a,b,d,e,f,g]},null,2));

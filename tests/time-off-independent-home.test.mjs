@@ -20,7 +20,7 @@ test('Inicio exposes a separate Time Off shortcut without changing Clock In',()=
  assert.match(entry,/#leave-new-title/);
  assert.match(entry,/Solicitar días/);
  assert.match(css,/\.inicio-timeoff-entry/);
- assert.match(widget,/<Checada organizationId=\{organizationId\} compact/);
+ assert.match(widget,/<Checada organizationId=\{organizationId\} employeeId=\{employeeId\} compact/);
 });
 
 test('Pocket keeps the same surface and offers Time Off before the attendance clock',()=>{

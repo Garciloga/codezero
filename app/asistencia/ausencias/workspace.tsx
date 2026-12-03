@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useState } from "react";
 import s from "./leave.module.css";
 import {LeaveManagerDelegations} from "./manager-delegations";
+import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
 
 type Policy={id:string;name:string;category:string;jurisdiction_code:string;is_paid:boolean;
- policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean}}};
+ policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean};absence_type?:{key?:string;name?:string}}};
 type RequestRow={id:string;start_date:string;end_date:string;status:string;net_deductible_units:number;
  employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string;
  approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN";team_concurrency_warning_triggered?:boolean};
@@ -21,6 +22,8 @@ const CATEGORIES:Record<string,string>={
  BEREAVEMENT:"Duelo",UNPAID_LEAVE:"Permiso sin goce",COMP_TIME_USED:"Tiempo compensatorio",
  JURY_DUTY_CIVIC:"Deber cívico"
 };
+// New tenant-authored absence labels take precedence over the legacy category.
+const absenceLabel=(p:Policy)=>p.policy_config?.absence_type?.name?.trim() || CATEGORIES[p.category] || p.name;
 const STATUS:Record<string,string>={PENDING_APPROVAL:"Pendiente",APPROVED:"Aprobada",REJECTED:"Rechazada",
  CANCELLED:"Cancelada",INTERRUPTED_BY_SICK_LEAVE:"Interrumpida por incapacidad"};
 const PARTIAL_BLOCKER_LABELS:Record<string,string>={
@@ -184,7 +187,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
      <div className={s.balanceGrid}>{policies.map(p=>{
       const b=balances[p.id],count=b?.availableUnits??0,unit=p.policy_config?.unit_settings?.tracking_unit??"DAYS";
       return <div key={p.id} className={s.balance}>
-       <span>{CATEGORIES[p.category]??p.name}</span>
+       <span>{absenceLabel(p)}</span>
        <strong>{pretty(count,unit)}</strong>
        <small>{p.name} · {p.jurisdiction_code}</small>
       </div>;
@@ -194,29 +197,19 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    {canEdit&&<section className={s.panel} aria-labelledby="leave-new-title">
     <p className={s.eyebrow}>02 · PLANEA TU TIEMPO</p><h2 id="leave-new-title">Nueva solicitud</h2>
     <div className={s.form}>
-     <label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview(null);}}>
-      {policies.map(p=><option key={p.id} value={p.id}>{CATEGORIES[p.category]??p.name} · {p.name}</option>)}
-     </select></label>
+     <Select label="Tipo de ausencia" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+" · "+p.name }))} />
      <div className={s.two}>
-      <label>Desde<input type="date" value={start} onChange={e=>{setStart(e.target.value);setPreview(null);}} /></label>
-      <label>Hasta<input type="date" min={start||undefined} value={end} onChange={e=>{setEnd(e.target.value);setPreview(null);}} /></label>
+      <DatePicker label="Desde" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />
+      <DatePicker label="Hasta" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />
      </div>
      <div className={s.two}>
-      <label>Porción<select value={portion} onChange={e=>{setPortion(e.target.value);setPreview(null);}}>
-       <option value="FULL_DAY">Día completo</option>
-       <option value="HALF_DAY_AM">Medio día · mañana</option>
-       <option value="HALF_DAY_PM">Medio día · tarde</option>
-       {allowedHours&&<option value="HOURLY">Por horas</option>}
-      </select></label>
-      {portion==="HOURLY"&&<label>Horas de ausencia<input type="number" step="0.25" min="0.25" max="24" value={hours} onChange={e=>{setHours(e.target.value);setPreview(null);}} /></label>}
+      <Select label="Porción" value={portion} onChange={v=>{setPortion(v);setPreview(null);}} options={[{ id: "FULL_DAY", label: "Día completo" }, { id: "HALF_DAY_AM", label: "Medio día · mañana" }, { id: "HALF_DAY_PM", label: "Medio día · tarde" }, { id: "HOURLY", label: "Por horas" }, ...(allowedHours ? [{ id: "HOURLY", label: "Por horas" }] : [])]} />
+      {portion==="HOURLY"&&<TextField label="Horas de ausencia" value={hours} onChange={e=>{setHours(e);setPreview(null);}} inputMode="decimal" />}
      </div>
-     {portion==="HOURLY"&&<label>Comienzo del permiso: horas desde el inicio de tu turno programado
-       <input type="number" step="0.25" min="0" max="23.75" value={offsetHours} onChange={e=>{setOffsetHours(e.target.value);setPreview(null);}}/>
-       <span className={s.muted}>Ejemplo: 2 significa que el permiso inicia dos horas después del comienzo del turno. Se admite un solo día y turno sin descanso no localizado. Los tramos intermedios requieren conciliar las sesiones de trabajo.</span>
-     </label>}
-     <label>Motivo (privado)<textarea value={reason} onChange={e=>setReason(e.target.value)} rows={3} maxLength={4000} /></label>
-     {selected?.category==="SICK_LEAVE_SOCIAL_SECURITY"&&<label>Folio de incapacidad<input value={folio} maxLength={64} onChange={e=>setFolio(e.target.value)} placeholder="Folio IMSS / Seguridad social" /></label>}
-     <button type="button" className={s.primary} disabled={busy||!start||!end||!policyId} onClick={doPreview}>Simular días y saldo</button>
+     {portion==="HOURLY"&&<TextField label="Comienzo del permiso: horas desde el inicio de tu turno programado" inputMode="decimal" value={offsetHours} onChange={v=>{setOffsetHours(v);setPreview(null);}} hint="Ejemplo: 2 significa que el permiso inicia dos horas después del comienzo del turno. Se admite un solo día y turno sin descanso no localizado. Los tramos intermedios requieren conciliar las sesiones de trabajo." />}
+     <TextArea label="Motivo (privado)" maxLength={4000} value={reason} onChange={e=>setReason(e)} rows={3} />
+     {selected?.category==="SICK_LEAVE_SOCIAL_SECURITY"&&<TextField label="Folio de incapacidad" maxLength={64} placeholder="Folio IMSS / Seguridad social" value={folio} onChange={e=>setFolio(e)} />}
+     <Button onClick={doPreview} disabled={busy||!start||!end||!policyId}>Simular días y saldo</Button>
     </div>
     {preview&&<div className={s.preview}>
      <p className={s.eyebrow}>Proyección</p>
@@ -239,10 +232,10 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
      {!preview.projectedSufficient&&<p className={s.warning}>Saldo insuficiente en las fechas seleccionadas.</p>}
      {(preview.policyWarnings??[]).map(code=><p className={s.warning} key={code}>{POLICY_WARNING_LABELS[code]??code}</p>)}
      <div className={s.actions}>
-      <button className={s.primary} type="button" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>
-      {preview.canQueueFuture&&<button type="button" disabled={busy} onClick={queueFuture}>
+      <Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>
+      {preview.canQueueFuture&&<Button variant="secondary" onClick={queueFuture} disabled={busy}>
        Registrar intención futura (sin aprobación)
-      </button>}
+      </Button>}
      </div>
     </div>}
    </section>}
@@ -257,7 +250,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
      <div className={s.actions}>
        <span className={s.tag}>{STATUS[r.status]??r.status}</span>
        {canEdit&&["PENDING_APPROVAL","APPROVED"].includes(r.status)&&
-         <button type="button" disabled={busy} onClick={()=>void cancel(r.id)}>Cancelar</button>}
+         <Button variant="secondary" onClick={()=>void cancel(r.id)} disabled={busy}>Cancelar</Button>}
       </div>
     </article>)}</div>
    )}
@@ -273,9 +266,8 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
       <span className={s.tag}>{FUTURE_STATUS[r.status]??r.status}</span>
     </div>
     {canEdit&&r.status==="WAITING_ACCRUAL"&&<div className={s.actions}>
-      <button type="button" disabled={busy||new Date().toISOString().slice(0,10)<r.projected_grant_date}
-        onClick={()=>void convertFuture(r.id)}>Convertir en solicitud</button>
-      <button type="button" disabled={busy} onClick={()=>void cancelFuture(r.id)}>Cancelar intención</button>
+      <Button variant="secondary" onClick={()=>void convertFuture(r.id)} disabled={busy||new Date().toISOString().slice(0,10)<r.projected_grant_date}>Convertir en solicitud</Button>
+      <Button variant="secondary" onClick={()=>void cancelFuture(r.id)} disabled={busy}>Cancelar intención</Button>
     </div>}
    </article>)}</div>
   </section>}
@@ -290,8 +282,8 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
         {" · Etapa "+String(r.approvalStage??1)}</p>
         {r.team_concurrency_warning_triggered&&<p className={s.warning}>Advertencia de cobertura: RR. HH. debe revisar disponibilidad del equipo.</p>}</div>
       <div className={s.actions}>
-       {canEdit&&<button type="button" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</button>}
-       {canEdit&&<button type="button" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</button>}
+       {canEdit&&<Button variant="secondary" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</Button>}
+       {canEdit&&<Button variant="secondary" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</Button>}
       </div>
      </article>)}</div>
     )}

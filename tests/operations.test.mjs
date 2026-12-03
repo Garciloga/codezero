@@ -28,7 +28,7 @@ test('xlsx reader reads shared, rich, inline and numeric cells from the first sh
 test('csv reader detects semicolons, quotes and BOM; content sniffing ignores the file name',()=>{
  assert.deepEqual(readCsv('﻿correo;nombre\r\n"a@b.com";"Pérez; ""Ana"""\r\n'),[['correo','nombre'],['a@b.com','Pérez; "Ana"']]);
  assert.deepEqual(readCsv('email,role\nx@y.com,learner'),[['email','role'],['x@y.com','learner']]);
- assert.deepEqual(readSpreadsheet(Buffer.from(IMPORT_TEMPLATE_CSV))[0],['correo','nombre','rol','puesto','equipo','reporta a']);
+ assert.deepEqual(readSpreadsheet(Buffer.from(IMPORT_TEMPLATE_CSV))[0],['correo','nombre','rol','puesto','equipo','reporta a','numero de empleado','sucursal','departamento','fecha de ingreso']);
 });
 test('spreadsheet reader refuses oversized, encrypted, bomb-like and malformed files',()=>{
  assert.throws(()=>readSpreadsheet(Buffer.alloc(SPREADSHEET_LIMITS.fileBytes+1,'a')),SpreadsheetError);

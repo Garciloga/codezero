@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
+import { Button, DatePicker, Select, TextArea } from "../../ui";
 
 type Member={user_id:string;display_name:string;role:string};
 type Delegate={id:string;delegatorId:string;delegateId:string;delegateName:string;
@@ -76,32 +77,18 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
       <p className={s.muted}>{d.revoked?"Revocada":d.delegateId===actor?"Asignada a ti":"Delegación programada o vigente"}</p>
      </div>
      {!d.revoked&&(isAdmin||d.delegatorId===actor)&&
-      <button type="button" disabled={busy} onClick={()=>void revoke(d)}>Revocar</button>}
+      <Button variant="secondary" onClick={()=>void revoke(d)} disabled={busy}>Revocar</Button>}
     </article>)}
   </div>
   <div className={s.form}>
-   {isAdmin&&<label>Responsable que delega
-    <select value={delegator} onChange={e=>setDelegator(e.target.value)}>
-     {members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name} · {m.role}</option>)}
-    </select>
-   </label>}
-   <label>Persona delegada
-    <select value={delegate} onChange={e=>setDelegate(e.target.value)}>
-     <option value="">Selecciona un responsable de la empresa</option>
-     {members.filter(m=>m.user_id!==targetId).map(m=>
-      <option key={m.user_id} value={m.user_id}>{m.display_name} · {m.role}</option>)}
-    </select>
-   </label>
+   {isAdmin&&<Select label="Responsable que delega" value={delegator} onChange={setDelegator} options={members.map(m=>({ id: m.user_id, label: `${m.display_name} · ${m.role}` }))} />}
+   <Select label="Persona delegada" placeholder="Selecciona un responsable de la empresa" value={delegate||null} onChange={setDelegate} options={members.filter(m=>m.user_id!==targetId).map(m=>({ id: m.user_id, label: `${m.display_name} · ${m.role}` }))} />
    <div className={s.two}>
-    <label>Comienza<input type="datetime-local" value={startsAt}
-     onChange={e=>setStartsAt(e.target.value)}/></label>
-    <label>Termina<input type="datetime-local" value={endsAt}
-     onChange={e=>setEndsAt(e.target.value)}/></label>
+    <DatePicker label="Comienza" valueText={startsAt} onTextChange={e=>setStartsAt(e)} withTime />
+    <DatePicker label="Termina" valueText={endsAt} onTextChange={e=>setEndsAt(e)} withTime />
    </div>
-   <label>Motivo<textarea value={reason} rows={2}
-    onChange={e=>setReason(e.target.value)}/></label>
-   <button type="button" className={s.primary} disabled={busy||!valid}
-    onClick={()=>void create()}>Registrar delegación</button>
+   <TextArea label="Motivo" value={reason} onChange={e=>setReason(e)} rows={2} />
+   <Button onClick={()=>void create()} disabled={busy||!valid}>Registrar delegación</Button>
   </div>
   {notice&&<p className={s.notice} role="status">{notice}</p>}
  </section>;

@@ -217,7 +217,7 @@ html[data-design="vivo"] .vivo-content main table:not([class]) {
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--vivo-border, #dfe4e0);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--vivo-surface, #fff);
   font-size: var(--gds-text-sm, .875rem);
   font-variant-numeric: tabular-nums;
@@ -313,7 +313,7 @@ html[data-design="vivo"]:root .vivo-content .lesson-prose ol li::marker { color:
 html[data-design="vivo"]:root .vivo-content .lesson-prose ul li::marker { color: var(--vivo-primary); }
 html[data-design="vivo"]:root .vivo-content .lesson-prose hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--vivo-border, #e3e7e4); }
 html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section {
-  display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--vivo-border, #e3e7e4); border-radius: 14px; background: var(--vivo-surface, #fff);
+  display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--vivo-border, #e3e7e4); border-radius: 12px; background: var(--vivo-surface, #fff);
 }
 html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0;

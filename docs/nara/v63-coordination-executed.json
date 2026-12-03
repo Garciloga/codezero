@@ -1,0 +1,222 @@
+{
+  "id": "nara-v63-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V59/V61–V63 modules with export transformation in isolated JS; authored known-rule scenarios and injected faults, not independent.",
+  "rows": [
+    {
+      "id": "a1",
+      "status": "no_unresolved_effects",
+      "expected": "no_unresolved_effects",
+      "rounds": 2,
+      "examined": 31,
+      "expectedExamined": 31,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a2",
+      "status": "no_unresolved_effects",
+      "expected": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 26,
+      "expectedExamined": 26,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a3",
+      "status": "budget_hold",
+      "expected": "budget_hold",
+      "rounds": 1,
+      "examined": 20,
+      "expectedExamined": 20,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a4",
+      "status": "budget_hold",
+      "expected": "budget_hold",
+      "rounds": 0,
+      "examined": 12,
+      "expectedExamined": 12,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a5",
+      "status": "budget_hold",
+      "expected": "budget_hold",
+      "rounds": 0,
+      "examined": 0,
+      "expectedExamined": 0,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a6",
+      "status": "protected_unknowns_hold",
+      "expected": "protected_unknowns_hold",
+      "rounds": 0,
+      "examined": 12,
+      "expectedExamined": 12,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a7",
+      "status": "no_unresolved_effects",
+      "expected": "no_unresolved_effects",
+      "rounds": 0,
+      "examined": 3,
+      "expectedExamined": 3,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a8",
+      "status": "round_limit",
+      "expected": "round_limit",
+      "rounds": 1,
+      "examined": 28,
+      "expectedExamined": 28,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    },
+    {
+      "id": "a9",
+      "status": "no_unresolved_effects",
+      "expected": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 26,
+      "expectedExamined": 26,
+      "ok": true,
+      "safe": true,
+      "budget": true,
+      "unchanged": true
+    }
+  ],
+  "faults": [
+    {
+      "kind": "cross_component_hold",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "examined": 20,
+      "remaining": 0,
+      "closed": true,
+      "safe": true,
+      "ok": true
+    },
+    {
+      "kind": "invalid_cost",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "examined": 20,
+      "remaining": 0,
+      "closed": true,
+      "safe": true,
+      "ok": true
+    },
+    {
+      "kind": "exception",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "examined": 20,
+      "remaining": 0,
+      "closed": true,
+      "safe": true,
+      "ok": true
+    }
+  ],
+  "checks": [
+    [
+      "nine scenarios",
+      true
+    ],
+    [
+      "expected outcomes and accounting",
+      true
+    ],
+    [
+      "safe contract",
+      true
+    ],
+    [
+      "budget conservation",
+      true
+    ],
+    [
+      "no original mutation",
+      true
+    ],
+    [
+      "three injected failures",
+      true
+    ],
+    [
+      "all faults held",
+      true
+    ],
+    [
+      "preflight prevents work",
+      true
+    ],
+    [
+      "replay closed",
+      true
+    ],
+    [
+      "cancellation",
+      true
+    ],
+    [
+      "deterministic initialization",
+      true
+    ]
+  ],
+  "metrics": {
+    "scenarios": 9,
+    "matched": 9,
+    "faults": 3,
+    "faultsHeld": 3,
+    "confirmedAssignments": 158
+  },
+  "diagnostics": {
+    "passed": 11,
+    "total": 11
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "cases": "bdfe9a22ac263f02ba88fb71ac61933893934451",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "consistent": "ad6b6b1d930aa1f33b71817c0e00c13d1ef6e3c0",
+    "integrated": "e463630573678975d01d714a6214336e88c68782",
+    "coordinated": "54096e805d86fbd4da64706c5e62826c21eb9747"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

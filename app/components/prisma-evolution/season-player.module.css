@@ -1,4 +1,4 @@
-.card{border:1px solid var(--user-border,#cbd5e1);border-radius:14px;background:var(--user-surface,#fff);color:var(--user-text,#152033);padding:1rem;margin-block:.75rem;min-width:0}
+.card{border:1px solid var(--user-border,#cbd5e1);border-radius:12px;background:var(--user-surface,#fff);color:var(--user-text,#152033);padding:1rem;margin-block:.75rem;min-width:0}
 .meta{font-size:.8rem;color:var(--user-muted,#475467);margin:0 0 .5rem}
 .title{font-size:1.05rem;line-height:1.45;margin:0 0 1rem}
 .choices{display:grid;gap:.5rem}

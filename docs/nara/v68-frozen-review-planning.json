@@ -1,0 +1,35 @@
+{
+  "id": "nara-v68-frozen-review-planning",
+  "schema": 1,
+  "origin": "assistant_authored_before_execution",
+  "config": {
+    "effects": [
+      "hr_review_pending"
+    ],
+    "assumptions": {},
+    "protectedKeys": [],
+    "budget": 100,
+    "maxRounds": 3,
+    "ttlMs": 100
+  },
+  "cases": [
+    "accepted",
+    "not_reviewed",
+    "rejected",
+    "wrong_ticket",
+    "wrong_revision",
+    "task_limit",
+    "advanced_revision",
+    "expired",
+    "cancelled",
+    "protected_limit",
+    "budget_limit",
+    "resolved",
+    "round_limit",
+    "unsafe_decision",
+    "forged_decision",
+    "execute_rejected",
+    "defensive_copy"
+  ],
+  "productionApproved": false
+}

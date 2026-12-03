@@ -80,6 +80,8 @@ export default async function SettingsHome({searchParams}:{searchParams:Promise<
    role:'owner',flags:{},locale:'es-MX',theme:'system',proposedPlansActive:false}).map(l=>l.href));
   return {...g,links:g.links.filter(l=>kept.has(l.href))};
  }).filter(g=>g.links.length>0):catalogGroups;
+ const quickPolicyLinks=groups.flatMap(group=>group.links).filter(item=>
+   item.key==='politicas-ausencias'||item.key==='horarios');
  const organizationName=ctx?.company.name??null;
  return <LocalizedContent><main className="wrap settings-hub">
   <header className="settings-hub-hero">
@@ -106,6 +108,26 @@ export default async function SettingsHome({searchParams}:{searchParams:Promise<
    </p></div>
    {canManageOrg&&<Link className="btn secondary" href={'/teams/'+encodeURIComponent(org!)}>
     Ir al panel operativo</Link>}
+  </section>}
+  {quickPolicyLinks.length>0&&<section className="settings-policy-shortcuts" aria-labelledby="settings-policy-heading">
+    <div className="settings-policy-shortcuts-head">
+      <span className="pill">CONFIGURA EN 3 PASOS</span>
+      <h2 id="settings-policy-heading">Tus políticas, sin complicaciones</h2>
+      <p>Selecciona un área, ajusta las reglas que necesites y guarda. Los permisos y registros históricos permanecen protegidos.</p>
+    </div>
+    <div className="settings-policy-cards">
+      {quickPolicyLinks.map(item=><Link className="settings-policy-card" href={item.href} key={item.key} prefetch={false}>
+        <span className="settings-policy-icon" aria-hidden="true">{item.key==='politicas-ausencias'?'🌿':'◷'}</span>
+        <span className="settings-policy-copy">
+          <strong>{item.key==='politicas-ausencias'?'Vacaciones y ausencias':'Mi jornada y Time Tracking'}</strong>
+          <span>{item.key==='politicas-ausencias'
+            ?'Selecciona tipos de ausencia y agrégalos a las políticas. Personaliza días y aprobaciones.'
+            :'Define horarios, retardos, descansos y horas extra con ajustes agrupados.'}</span>
+          <em>Configurar políticas</em>
+        </span>
+        <span className="settings-entry-arrow" aria-hidden="true">›</span>
+      </Link>)}
+    </div>
   </section>}
   <nav className="settings-hub-shortcuts" aria-label="Categorías de ajustes">
    {groups.map(g=><a key={g.id} href={'#'+g.id}>{g.title}</a>)}

@@ -24,8 +24,8 @@ html[data-design="vivo"] .published-course-card[data-assigned="true"]{border-blo
 html[data-design="vivo"] .published-course-assigned{white-space:normal;text-align:start;line-height:1.5;}
 html[data-design="vivo"] .playbook-card[data-state="draft"]{border-style:dashed;}
 html[data-design="vivo"] .playbook-card[data-state="published"]{border-block-start:4px solid var(--vivo-positive);}
-html[data-design="vivo"] :is(.published-courses-empty,.playbooks-empty,.inicio-empty){padding:32px 24px;border:1px dashed var(--ds-line-color);border-radius:16px;background:var(--vivo-surface);color:var(--vivo-muted);line-height:1.7;}
-html[data-design="vivo"] :is(.published-course-header,.playbook-header){padding:clamp(20px,3vw,36px);margin-block:16px 24px;border:1px solid var(--p6-line);border-inline-start:4px solid var(--vivo-primary);border-radius:16px;background:linear-gradient(120deg,var(--p6-surface),color-mix(in srgb,var(--p6-soft) 45%,var(--p6-surface)));}
+html[data-design="vivo"] :is(.published-courses-empty,.playbooks-empty,.inicio-empty){padding:32px 24px;border:1px dashed var(--ds-line-color);border-radius:12px;background:var(--vivo-surface);color:var(--vivo-muted);line-height:1.7;}
+html[data-design="vivo"] :is(.published-course-header,.playbook-header){padding:clamp(20px,3vw,36px);margin-block:16px 24px;border:1px solid var(--p6-line);border-inline-start:4px solid var(--vivo-primary);border-radius:12px;background:linear-gradient(120deg,var(--p6-surface),color-mix(in srgb,var(--p6-soft) 45%,var(--p6-surface)));}
 html[data-design="vivo"] :is(.published-course-header,.playbook-header) h1{max-width:28ch;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.15;margin-block:16px;}
 html[data-design="vivo"] :is(.published-course-header,.playbook-header)>p{max-width:75ch;}
 html[data-design="vivo"] :is(.published-course-meta,.playbook-meta){font-size:.875rem;color:var(--vivo-muted);font-variant-numeric:tabular-nums;}
@@ -35,7 +35,7 @@ html[data-design="vivo"] :is(.published-course-progress,.playbook-progress) prog
 html[data-design="vivo"] :is(.published-course-progress,.playbook-progress) progress::-webkit-progress-value{background:var(--vivo-primary);border-radius:999px;}
 html[data-design="vivo"] :is(.published-course-progress,.playbook-progress) progress::-moz-progress-bar{background:var(--vivo-primary);border-radius:999px;}
 html[data-design="vivo"] :is(.published-course-layout,.playbook-layout){display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,2fr);gap:24px;align-items:start;margin-block:24px;}
-html[data-design="vivo"] .learning-outline{position:sticky;top:24px;min-width:0;border:1px solid var(--p6-line);border-radius:16px;background:var(--p6-surface);overflow:hidden;}
+html[data-design="vivo"] .learning-outline{position:sticky;top:24px;min-width:0;border:1px solid var(--p6-line);border-radius:12px;background:var(--p6-surface);overflow:hidden;}
 html[data-design="vivo"] .learning-outline>summary{padding:16px 20px;font-weight:650;cursor:pointer;background:var(--p6-soft);line-height:1.5;}
 html[data-design="vivo"] :is(.published-course-index,.playbook-index){max-height:65dvh;overflow:auto;padding:8px 16px 20px;scrollbar-color:var(--vivo-muted) var(--p6-soft);}
 html[data-design="vivo"] :is(.published-course-index,.playbook-index) ol{padding:0;list-style:none;margin:0;}
@@ -102,15 +102,15 @@ html[data-design="vivo"] .mobility-page .card h2{max-width:35ch;}
 /* 10. Small hooks share the same rhythm; existing page layouts remain in control. */
 html[data-design="vivo"] .company-public-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;}
 html[data-design="vivo"] :is(.public-companies,.program-detail){padding-block:clamp(24px,5vw,56px);}
-html[data-design="vivo"] :is(.company-marketing-path,.technical-addon-spotlight){padding:clamp(20px,3vw,32px);border:1px solid var(--ds-line-color);border-radius:16px;background:var(--vivo-soft);}
+html[data-design="vivo"] :is(.company-marketing-path,.technical-addon-spotlight){padding:clamp(20px,3vw,32px);border:1px solid var(--ds-line-color);border-radius:12px;background:var(--vivo-soft);}
 html[data-design="vivo"] .program-catalog{gap:24px;}
 html[data-design="vivo"] .program-diagnostic-link{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:650;}
 html[data-design="vivo"] .editorial-meta{display:flex;flex-wrap:wrap;gap:8px 20px;padding-block:16px;color:var(--vivo-muted);font-size:.875rem;border-block:1px solid var(--ds-line-color);}
 html[data-design="vivo"] .diploma-page{max-width:1100px;padding-block:32px;}
 html[data-design="vivo"] .diploma-controls{margin-block:20px;}
-html[data-design="vivo"] :is(.gx-passport-hero,.gx-practice-hero){padding:clamp(20px,4vw,36px);border:1px solid var(--ds-line-color);border-inline-start:4px solid var(--vivo-primary);border-radius:16px;}
+html[data-design="vivo"] :is(.gx-passport-hero,.gx-practice-hero){padding:clamp(20px,4vw,36px);border:1px solid var(--ds-line-color);border-inline-start:4px solid var(--vivo-primary);border-radius:12px;}
 html[data-design="vivo"] .usage-page :is(.stat,strong){font-variant-numeric:tabular-nums;}
-html[data-design="vivo"] .academic-draft-deep{margin-block:20px;padding:clamp(16px,3vw,28px);border:1px solid var(--ds-line-color);border-radius:16px;background:var(--vivo-surface);}
+html[data-design="vivo"] .academic-draft-deep{margin-block:20px;padding:clamp(16px,3vw,28px);border:1px solid var(--ds-line-color);border-radius:12px;background:var(--vivo-surface);}
 /* 7. A full language name plus the native arrow, including translated labels and zoom. */
 html[data-design="vivo"] .public-site .public-header-inner .language-selector{min-width:0;max-width:100%;padding:0;}
 html[data-design="vivo"] .public-site .public-header-inner .language-selector select{width:auto;min-width:190px;max-width:100%;padding-inline:12px 30px;font-size:1rem;text-overflow:clip;}

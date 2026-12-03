@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
+import { Button } from "../ui";
 
 type Observation={
   provider:"buffer"|"metricool";
@@ -55,8 +56,7 @@ export default function NaraConnectorObservations(){
     <p className="muted">Estados informados por los conectores de ChatGPT.
       Se conservan como observaciones, no como comprobantes de envío.
       No autorizan una transferencia de publicador.</p>
-    <button type="button" className="btn secondary" disabled={loading}
-      onClick={()=>void refresh()}>{loading?"Consultando…":"Actualizar observaciones"}</button>
+    <Button variant="secondary" disabled={loading} onClick={()=>void refresh()}>{loading?"Consultando…":"Actualizar observaciones"}</Button>
     {error&&<p role="alert">{error}</p>}
     {!loading&&!error&&data&&<>
       {data.observations.length===0

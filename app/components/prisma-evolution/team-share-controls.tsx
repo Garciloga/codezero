@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import styles from './season-player.module.css';
+import { Button } from "../../ui";
 
 type Org={id:string;name:string;enabled:boolean};
 export default function TeamShareControls({attemptId}:{attemptId:string}){
@@ -47,10 +48,9 @@ export default function TeamShareControls({attemptId}:{attemptId:string}){
   <p className={styles.meta}>Tu historial de decisiones es privado. Puedes autorizar a los responsables de una empresa a ver únicamente las decisiones que realmente tomaste y las alternativas sin contenido. No se comparte tu justificación, confianza ni respuestas de otros caminos. Puedes revocarlo cuando quieras.</p>
   {organizations.map(org=><div key={org.id} style={{display:'flex',gap:12,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',padding:'10px 0'}}>
     <div><strong>{org.name}</strong><p className={styles.meta}>{org.enabled?'Compartido con líderes autorizados':'Solo tú puedes verlo'}</p></div>
-    <button type="button" disabled={!!busy} aria-pressed={org.enabled}
-      onClick={()=>void update(org)}>
+    <Button variant="secondary" disabled={!!busy} aria-pressed={org.enabled} onClick={()=>void update(org)}>
       {busy===org.id?'Actualizando…':org.enabled?'Revocar acceso':'Autorizar a la empresa'}
-    </button>
+    </Button>
    </div>)}
   {available&&!organizations.length&&<p className={styles.meta}>No hay empresas activas vinculadas a tu perfil.</p>}
   {error&&<p role="alert" className={styles.error}>{error}</p>}

@@ -93,6 +93,7 @@ export default async function Group360Page({ searchParams }: { searchParams: Pro
     </section>}
 
     <Group360Manager
+      key={selected?.id ?? org}
       organizationId={org}
       minimum={REVIEW_360_MIN_EVALUATED}
       cycles={(cycles ?? []).map(c => ({ id: c.id, name: c.name, startsOn: c.starts_on, endsOn: c.ends_on, state: c.state }))}

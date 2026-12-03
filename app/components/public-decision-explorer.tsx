@@ -5,6 +5,7 @@ import {choiceEligible,replay,type Command,type Scenario} from '../../lib/detroi
 import {publicDemoCommands,publicTreeCounts} from '../../lib/prisma-public-demo';
 import {PUBLIC_EXPANDED_PRESETS,PUBLIC_NODE_COMPETENCIES,publicCompetencyScores,publicImpactSignals} from '../../lib/prisma-public-expanded';
 import './public-decision-explorer.css';
+import { Button } from "../ui";
 
 type Props={scenario:Scenario;layout:Record<string,{x:number;y:number;title:string;description:string}>;copy:Record<string,string>};
 const WIDTH=2040,HEIGHT=1000,NODE_W=190,NODE_H=138;
@@ -34,8 +35,8 @@ export default function PublicDecisionExplorer({scenario,layout,copy:t}:Props){
  return <section id="arbol-interactivo" className="public-prisma-tree" aria-labelledby="public-prisma-tree-title">
   <header className="ppt-heading"><span className="ppt-badge">{t.badge}</span><h2 id="public-prisma-tree-title">{t.title}</h2><p>{t.intro}</p><p className="ppt-note">{t.note}</p></header>
   <div className="ppt-toolbar"><div className="ppt-presets" role="group" aria-label={t.history}>
-   <button type="button" onClick={()=>preset('investigate')}>{t.investigate}</button><button type="button" onClick={()=>preset('promise')}>{t.promise}</button><button type="button" onClick={()=>preset('recover')}>{t.recover}</button><button type="button" onClick={reset}>{t.reset}</button>
-  </div><div className="ppt-zoom" role="group" aria-label={t.fit}><button type="button" onClick={()=>setZoom(z=>Math.max(.15,z-.15))} aria-label={t.zoomOut}>−</button><output>{Math.round(zoom*100)}%</output><button type="button" onClick={()=>setZoom(z=>Math.min(1.5,z+.15))} aria-label={t.zoomIn}>+</button><button type="button" onClick={fit}>{t.fit}</button></div></div>
+   <Button variant="secondary" onClick={()=>preset('investigate')}>{t.investigate}</Button><Button variant="secondary" onClick={()=>preset('promise')}>{t.promise}</Button><Button variant="secondary" onClick={()=>preset('recover')}>{t.recover}</Button><Button variant="secondary" onClick={reset}>{t.reset}</Button>
+  </div><div className="ppt-zoom" role="group" aria-label={t.fit}><Button variant="secondary" onClick={()=>setZoom(z=>Math.max(.15,z-.15))} aria-label={t.zoomOut}>−</Button><output>{Math.round(zoom*100)}%</output><Button variant="secondary" onClick={()=>setZoom(z=>Math.min(1.5,z+.15))} aria-label={t.zoomIn}>+</Button><Button variant="secondary" onClick={fit}>{t.fit}</Button></div></div>
   <p className="ppt-hint">{t.hint}</p>
   <div ref={viewport} className="ppt-viewport" tabIndex={0} role="region" aria-label={t.canvas}>
    <div style={{width:WIDTH*zoom,height:HEIGHT*zoom}}><div className="ppt-board" style={{width:WIDTH,height:HEIGHT,transform:`scale(${zoom})`}}>
@@ -51,9 +52,9 @@ export default function PublicDecisionExplorer({scenario,layout,copy:t}:Props){
   <div className="ppt-legend"><span><i className="mint"/>{t.chosen}</span><span><i/>{t.alternative}</span><span><i className="coral"/>{t.delayed}</span><span><i className="gold"/>{t.recovery}</span></div>
   <div className="ppt-body"><div className="ppt-player" aria-live="polite" aria-atomic="false">
    <small>{state.finished?t.finished:t.current}</small><h3>{current.title}</h3>
-   {!state.finished?<fieldset><legend>{t.choices}</legend>{current.choices.map(c=><button key={c.id} type="button" disabled={!choiceEligible(c,state.metrics)} onClick={()=>decide(c.id)}>{c.label}{!choiceEligible(c,state.metrics)&&<small>{t.locked}</small>}</button>)}</fieldset>:<><p>{t.conclusion}</p><button type="button" onClick={reset}>{t.newAttempt}</button></>}
+   {!state.finished?<fieldset><legend>{t.choices}</legend>{current.choices.map(c=><Button variant="secondary" key={c.id} disabled={!choiceEligible(c,state.metrics)} onClick={()=>decide(c.id)}>{c.label}{!choiceEligible(c,state.metrics)&&<small>{t.locked}</small>}</Button>)}</fieldset>:<><p>{t.conclusion}</p><Button variant="secondary" onClick={reset}>{t.newAttempt}</Button></>}
    {error&&<p role="alert">{t.error}</p>}
-   {selected&&<aside className="ppt-inspection"><strong>{t.inspect}</strong><p>{inspected.title}</p><p>{layout[inspected.id].description}</p><p><b>{t.skills}:</b> {(PUBLIC_NODE_COMPETENCIES[inspected.id]??[]).join(' · ')}</p><button type="button" onClick={()=>setSelected(null)}>{t.close}</button></aside>}
+   {selected&&<aside className="ppt-inspection"><strong>{t.inspect}</strong><p>{inspected.title}</p><p>{layout[inspected.id].description}</p><p><b>{t.skills}:</b> {(PUBLIC_NODE_COMPETENCIES[inspected.id]??[]).join(' · ')}</p><Button variant="secondary" onClick={()=>setSelected(null)}>{t.close}</Button></aside>}
   </div><aside className="ppt-results"><h3>{t.metrics}</h3><div className="ppt-metrics">{(['trust','capacity','risk'] as const).map(k=>{const delta=state.metrics[k]-scenario.initial[k];return <div key={k}><span>{t[k]}</span><strong>{state.metrics[k]}</strong><small className="ppt-metric-delta" title={t.summary}>Δ {delta>0?'+':''}{delta}</small></div>;})}</div>
    <p>{commands.length===0?t.choices:state.events.some(e=>e.triggered.length)?t.future:state.pending.length?t.waiting:t.noEffects}</p>
    <div className="ppt-impact-signals"><div><span>{t.teamSignal}</span><strong>{impact.team}/100</strong></div><div><span>{t.businessSignal}</span><strong>{impact.business}/100</strong></div></div>

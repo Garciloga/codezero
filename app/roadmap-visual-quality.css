@@ -16,7 +16,7 @@
   font-family: var(--fuente-cuerpo);
   line-height: 1.6;
 }
-:root[data-design="vivo"] :is(button, input, select, textarea) { font-family: inherit; }
+:root[data-design="vivo"] :is(button, input, select, textarea) { font-family:var(--fuente-cuerpo); }
 :root[data-design="vivo"] :is(h1, h2, h3) {
   font-family: var(--fuente-titulo);
   line-height: 1.2;
@@ -109,7 +109,7 @@
     gap: 4px;
     background: var(--vivo-surface);
     border: 1px solid var(--visual-border);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow: 0 8px 24px #0003;
     animation: none;
     transform: none;
@@ -141,7 +141,7 @@
     contain: layout paint;
     padding: 12px;
     border: 1px solid var(--vivo-sidebar-muted);
-    border-radius: 16px;
+    border-radius: 12px;
     background: var(--vivo-sidebar);
     box-shadow: 0 8px 24px #0003;
   }

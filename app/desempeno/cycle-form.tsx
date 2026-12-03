@@ -6,6 +6,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createReviewCycle } from "./actions";
 import s from "./desempeno.module.css";
+import { parseDate } from "@internationalized/date";
+import { Button, Checkbox, DatePicker, Select, TextField } from "../ui";
 
 export function CycleForm({ organizations }: { organizations: { id: string; label: string }[] }) {
   const {locale}=useLanguage();
@@ -27,14 +29,12 @@ export function CycleForm({ organizations }: { organizations: { id: string; labe
       router.refresh();
     });
   }}>
-    <label>Empresa<select className={s.input} value={organizationId} onChange={e=>setOrganizationId(e.target.value)}>
-      {organizations.map(org => <option key={org.id} value={org.id}>{org.label}</option>)}
-    </select></label>
-    <label>Nombre del período<input className={s.input} maxLength={120} required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Evaluación anual 2026" /></label>
-    <label>Inicio<input className={s.input} type="date" required value={startsOn} onChange={e=>setStartsOn(e.target.value)}/></label>
-    <label>Fin<input className={s.input} type="date" min={startsOn || undefined} required value={endsOn} onChange={e=>setEndsOn(e.target.value)}/></label>
-    <label className={s.cycleToggle}><input type="checkbox" checked={includesPeers} onChange={e=>setIncludesPeers(e.target.checked)} /> Incluir evaluación de pares o de reportes directos (una de las dos, hasta 270°). El 360° se abre por ciclo de equipo de 12 o más personas.</label>
+    <Select label="Empresa" value={organizationId} onChange={e=>setOrganizationId(e)} options={[...organizations.map((org) => ({ id: String(org.id), label: String(org.label) }))]} />
+    <TextField label="Nombre del período" maxLength={120} minLength={2} placeholder="Evaluación anual 2026" value={name} onChange={e=>setName(e)} isRequired />
+    <DatePicker label="Inicio" valueText={startsOn} onTextChange={e=>setStartsOn(e)} mark="required" />
+    <DatePicker label="Fin" minValue={startsOn ? parseDate(startsOn) : undefined} valueText={endsOn} onTextChange={e=>setEndsOn(e)} mark="required" />
+    <Checkbox className={s.cycleToggle} isSelected={includesPeers} onChange={e=>setIncludesPeers(e)}>Incluir evaluación de pares o de reportes directos (una de las dos)</Checkbox>
     {error && <p role="alert" className={s.bad}>{error}</p>}
-    <button className={s.btn} disabled={pending || !organizationId || !name.trim() || !startsOn || !endsOn} type="submit">{pending ? "Creando..." : "Abrir período"}</button>
+    <Button type="submit" disabled={pending || !organizationId || !name.trim() || !startsOn || !endsOn}>{pending ? "Creando..." : "Abrir período"}</Button>
   </form>;
 }

@@ -60,7 +60,7 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-head h1{
 .crm-owner-ui .crm-tabs{
   display:flex;overflow-x:auto;gap:5px;
   background:var(--crm-glass);border:1px solid var(--crm-line);
-  border-radius:16px;padding:6px;box-shadow:0 6px 20px rgb(0 0 0 / .04);backdrop-filter:none;
+  border-radius:12px;padding:6px;box-shadow:0 6px 20px rgb(0 0 0 / .04);backdrop-filter:none;
 }
 .crm-owner-ui .crm-tabs a{font-size:.9rem;min-height:44px;justify-content:center;padding:11px 17px;border-radius:11px;color:var(--crm-ink);font-weight:650}
 .crm-owner-ui .crm-tabs a:hover:not([aria-current="page"]){background:var(--crm-soft)}
@@ -71,7 +71,7 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-tabs a[aria-current="p
 }
 .crm-owner-ui .crm-card,.crm-owner-ui .crm-kpi{
   background:var(--crm-glass);color:var(--crm-ink);
-  border:1px solid var(--crm-line);border-radius:18px;
+  border:1px solid var(--crm-line);border-radius:12px;
   box-shadow:0 9px 22px rgb(0 0 0 / .045);
   backdrop-filter:none;min-width:0;
 }
@@ -91,7 +91,7 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-tabs a[aria-current="p
 }
 .crm-owner-ui .crm-talent-icon{
   width:66px;height:66px;flex:0 0 auto;display:grid;place-items:center;
-  border-radius:17px;background:var(--crm-acc);color:var(--crm-on-accent);
+  border-radius:12px;background:var(--crm-acc);color:var(--crm-on-accent);
   box-shadow:0 9px 17px rgb(0 0 0 / .09);
 }
 .crm-owner-ui .crm-talent-copy{flex:1 1 270px;min-width:0;position:relative;z-index:1}
@@ -207,6 +207,23 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-head,.crm-section-
 html[data-design="vivo"] .vivo-content .crm-owner-ui :is(a,button,input,select,textarea):focus-visible{
  outline:3px solid var(--v3all-accent);outline-offset:3px;
 }
-@media(max-width:700px){html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-card,.crm-kpi){border-radius:17px}}
+@media(max-width:700px){html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-card,.crm-kpi){border-radius:12px}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-content .crm-owner-ui :is(a,button){transition:none}}
 @media(forced-colors:active){html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-card,.crm-kpi){border:1px solid CanvasText;box-shadow:none}}
+
+/* Mobile HR option 2 · Harkat owner workspace. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ html[data-mobile-experience="classic"][data-design="vivo"] .vivo-content .crm-x.crm-owner-ui{padding:12px 12px calc(100px + env(safe-area-inset-bottom,0px));gap:12px;min-width:0}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-head{gap:10px}
+ html[data-mobile-experience="classic"] .crm-owner-ui h1{font-size:clamp(1.45rem,6vw,2rem);overflow-wrap:anywhere}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-links{justify-content:flex-start}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-links a{min-height:44px;white-space:normal}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-tabs{max-width:100%;min-width:0}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-kpi{min-width:0;min-height:100px;padding:10px;overflow-wrap:anywhere}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-card{padding:12px;border-radius:14px;min-width:0}
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-talent-banner{padding:12px;gap:10px}
+}
+@media screen and (max-width:359px){
+ html[data-mobile-experience="classic"] .crm-owner-ui .crm-kpis{grid-template-columns:minmax(0,1fr)}
+}

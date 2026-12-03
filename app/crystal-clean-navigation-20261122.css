@@ -1,0 +1,156 @@
+/*
+ * GARCILOGA Crystal Clean · navegación privada (desktop).
+ *
+ * Barra superior y sidebar comparten un cristal óptico, sin aplicar opacity
+ * a sus hijos. No altera jerarquía del menú, posiciones, Pocket ni navegación
+ * móvil. Las paletas personalizadas mantienen su apariencia propia.
+ */
+@media screen and (min-width: 1251px),
+       screen and (min-width: 901px) and (pointer: fine) {
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell {
+    --crystal-nav-fill: color-mix(in srgb, var(--vivo-surface) 72%, transparent);
+    --crystal-nav-scrolled: color-mix(in srgb, var(--vivo-surface) 89%, transparent);
+    --crystal-nav-line: color-mix(in srgb, var(--vivo-text) 13%, transparent);
+    --crystal-nav-highlight: color-mix(in srgb, var(--vivo-surface) 86%, transparent);
+    --crystal-nav-shadow: 0 12px 35px -27px color-mix(in srgb, var(--vivo-text) 38%, transparent),
+      inset 0 1px 0 var(--crystal-nav-highlight);
+    --crystal-nav-blur: 22px;
+  }
+
+  html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-shell {
+    --crystal-nav-fill: color-mix(in srgb, var(--vivo-surface) 78%, transparent);
+    --crystal-nav-scrolled: color-mix(in srgb, var(--vivo-surface) 93%, transparent);
+    --crystal-nav-line: color-mix(in srgb, var(--vivo-text) 17%, transparent);
+    --crystal-nav-highlight: color-mix(in srgb, var(--vivo-text) 12%, transparent);
+    --crystal-nav-shadow: 0 18px 38px -25px #0009,
+      inset 0 1px 0 var(--crystal-nav-highlight);
+  }
+
+  /* El sidebar claro deja de ser un bloque verde sólido. Los tokens locales
+     se heredan también por los componentes existentes y su estado de foco. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+    --vivo-sidebar: var(--vivo-surface);
+    --vivo-sidebar-card: color-mix(in srgb, var(--vivo-primary) 10%, var(--vivo-surface));
+    --vivo-sidebar-text: var(--vivo-text);
+    --vivo-sidebar-muted: var(--vivo-muted);
+    color: var(--vivo-sidebar-text);
+    background: var(--vivo-surface);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--vivo-surface) 11%, transparent),
+      transparent 62%
+    ), var(--crystal-nav-fill);
+    border: 1px solid var(--crystal-nav-line);
+    border-radius: 12px;
+    box-shadow: var(--crystal-nav-shadow);
+    -webkit-backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);
+    backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);
+  }
+
+  /* La toolbar conserva sticky, sus controles y sus dimensiones funcionales.
+     Solo se separa ligeramente del lienzo para que se lea como cristal. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-content > .vivo-toolbar {
+    width: calc(100% - 24px);
+    margin: 10px 12px 0;
+    color: var(--vivo-text);
+    background: var(--vivo-surface);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--vivo-surface) 10%, transparent),
+      transparent 65%
+    ), var(--crystal-nav-fill);
+    border: 1px solid var(--crystal-nav-line);
+    border-radius: 12px;
+    box-shadow: var(--crystal-nav-shadow);
+    -webkit-backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);
+    backdrop-filter: blur(var(--crystal-nav-blur)) saturate(120%);
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+
+  /* Al hacer scroll, la opacidad aumenta sin desvanecer texto ni iconos.
+     La regla específica vence el fondo !important de Orbit X. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell[data-mobile-compact="true"] > .vivo-content > .vivo-toolbar {
+    background: var(--crystal-nav-scrolled) !important;
+  }
+
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar
+    :is(.vivo-logo, .vivo-menu-toggle, .vivo-position, .vivo-account) {
+    color: var(--vivo-sidebar-text);
+  }
+
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar
+    :is(.vivo-navigation-group > summary, .vivo-suite-explore > summary) {
+    color: var(--vivo-sidebar-text);
+  }
+
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar nav a {
+    color: var(--vivo-sidebar-text);
+  }
+
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar nav a[aria-current="page"],
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar
+    .vivo-navigation-group > summary[data-active="true"] {
+    color: var(--vivo-sidebar-text);
+    background: color-mix(in srgb, var(--vivo-primary) 15%, var(--crystal-nav-fill));
+    border-color: color-mix(in srgb, var(--vivo-primary) 22%, transparent);
+    box-shadow: inset 3px 0 0 var(--vivo-primary);
+  }
+
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar nav a:hover:not([aria-current="page"]),
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar
+    :is(.vivo-navigation-group > summary, .vivo-suite-explore > summary):hover {
+    background: color-mix(in srgb, var(--vivo-primary) 9%, transparent);
+  }
+
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar
+    :is(.vivo-logo, a, button, summary):focus-visible {
+    outline: 3px solid var(--vivo-primary);
+    outline-offset: 2px;
+  }
+
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar .vivo-position {
+    background: color-mix(in srgb, var(--vivo-surface) 78%, transparent);
+    border-color: var(--crystal-nav-line);
+  }
+
+  /* Preferencias de accesibilidad y equipos de bajos recursos. */
+  html[data-design="vivo"][data-glass-effects="subtle"]:not([data-custom-palette="true"]) .vivo-shell {
+    --crystal-nav-fill: color-mix(in srgb, var(--vivo-surface) 88%, transparent);
+    --crystal-nav-blur: 0px;
+  }
+
+  html[data-design="vivo"][data-glass-effects="opaque"]:not([data-custom-palette="true"]) .vivo-shell {
+    --crystal-nav-fill: var(--vivo-surface);
+    --crystal-nav-scrolled: var(--vivo-surface);
+    --crystal-nav-blur: 0px;
+  }
+}
+
+@media screen and (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+    transition: none;
+  }
+}
+
+@media screen and (min-width: 901px) and (prefers-reduced-transparency: reduce),
+       screen and (min-width: 901px) and (prefers-contrast: more),
+       screen and (min-width: 901px) and (forced-colors: active),
+       print {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar,
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+    background: var(--vivo-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media screen and (min-width: 1251px),
+       screen and (min-width: 901px) and (pointer: fine) {
+    html[data-design="vivo"] .vivo-shell > .vivo-sidebar,
+    html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+      background: var(--vivo-surface) !important;
+    }
+  }
+}

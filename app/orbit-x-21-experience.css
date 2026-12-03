@@ -16,13 +16,13 @@
  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"]>.vivo-sidebar .vivo-mobile-navigation>summary{min-height:44px;height:44px}
  /* Keep safe-area; the help button is smaller and no longer dominates content. */
  .gx-support{--support-size:42px;--support-gap:8px}
- .gx-support-trigger{border-radius:15px;box-shadow:0 5px 16px #062b2037}
+ .gx-support-trigger{border-radius:12px;box-shadow:0 5px 16px #062b2037}
  .gx-support-trigger svg{width:21px;height:21px}
  .gx-support-panel{right:8px}
 }
 .ox21-team-overview{display:grid;gap:10px}
 .ox21-team-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
-.ox21-team-metric{border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 16%,transparent));border-radius:16px;padding:13px;display:grid;gap:8px;background:var(--vivo-surface)}
+.ox21-team-metric{border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 16%,transparent));border-radius:12px;padding:13px;display:grid;gap:8px;background:var(--vivo-surface)}
 .ox21-team-metric strong{font:750 clamp(1.3rem,3vw,1.7rem)/1.1 var(--fuente-titulo,sans-serif);font-variant-numeric:tabular-nums}
 .ox21-team-metric small{color:var(--vivo-muted);line-height:1.4}
 .ox21-team-metric progress{width:100%;height:7px;accent-color:var(--vivo-primary)}

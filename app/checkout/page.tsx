@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {monthlyAmount,type BillingCurrency} from '../../lib/billing-currency';
 import {PUBLIC_TERMS_VERSION} from '../../lib/legal-document-version';
+import { Button, Checkbox } from "../ui";
 
 const labels: Record<string, string> = {
   starter: "Starter · $249 MXN/mes",
@@ -128,42 +129,30 @@ export default function CheckoutPage() {
           La suscripción se gestionará mediante Stripe.
         </p>
 
-        <label style={{display:"flex",gap:10,alignItems:"flex-start",margin:"18px 0",fontSize:14}}>
-          <input
-            type="checkbox"
-            checked={paymentAuthorization}
-            onChange={(e) => setPaymentAuthorization(e.target.checked)}
-            style={{marginTop:3}}
-          />
+        <div style={{margin:"18px 0"}}><Checkbox isSelected={paymentAuthorization} onChange={setPaymentAuthorization}>
           <span>
             Confirmo que soy mayor de 18 años o que cuento con autorización del adulto responsable,
             y que tengo autorización para usar el método de pago.
           </span>
-        </label>
+        </Checkbox></div>
 
         <p className="muted" style={{fontSize:13}}>
           Revisa los <Link href="/terms">Términos</Link>, el <Link href="/privacy">Aviso de privacidad</Link> y
           {" "}<Link href="/refunds">Cancelaciones y reembolsos</Link> antes de continuar.
         </p>
-        <label style={{display:"flex",gap:10,alignItems:"flex-start",margin:"18px 0",fontSize:14}}>
-          <input
-            type="checkbox"
-            checked={termsAccepted}
-            onChange={(e) => setTermsAccepted(e.target.checked)}
-            style={{marginTop:3}}
-          />
+        <div style={{margin:"18px 0"}}><Checkbox isSelected={termsAccepted} onChange={setTermsAccepted}>
           <span>
             He leído y acepto los Términos (versión {PUBLIC_TERMS_VERSION}) y las condiciones
             de cancelación. Entiendo que la suscripción se renueva automáticamente
             {annual ? " cada año" : " cada mes"} hasta que la cancele.
           </span>
-        </label>
+        </Checkbox></div>
 
         {error && <p role="alert">{error}</p>}
 
-        <button className="btn" onClick={startCheckout} disabled={loading}>
+        <Button onClick={startCheckout} disabled={loading}>
           {loading ? "Preparando pago..." : "Continuar al pago"}
-        </button>
+        </Button>
       </div>
     </main></LocalizedContent>
   );

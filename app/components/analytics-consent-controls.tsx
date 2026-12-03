@@ -8,6 +8,7 @@ import {
   writeAnalyticsChoice,
   type AnalyticsChoice
 } from "../../lib/analytics-consent";
+import { Button } from "../ui";
 
 export default function AnalyticsConsentControls({mode="banner"}:{mode?:"banner"|"settings"}) {
   const [choice,setChoice]=useState<AnalyticsChoice|null>(null);
@@ -39,12 +40,12 @@ export default function AnalyticsConsentControls({mode="banner"}:{mode?:"banner"
     {mode==="settings"&&<p>Elección actual: <strong>{choice==="accepted"?"Aceptada":choice==="rejected"?"Rechazada":"Sin elegir"}</strong>.</p>}
     </div>
     <div className="consent-actions" style={{display:"flex",flexWrap:"wrap",gap:10}}>
-      <button className="btn secondary" type="button" onClick={()=>choose("rejected")}>
+      <Button variant="secondary" onClick={()=>choose("rejected")}>
         Rechazar medición opcional
-      </button>
-      <button className="btn" type="button" onClick={()=>choose("accepted")}>
+      </Button>
+      <Button onClick={()=>choose("accepted")}>
         Aceptar medición opcional
-      </button>
+      </Button>
     </div>
   </section>;
 }

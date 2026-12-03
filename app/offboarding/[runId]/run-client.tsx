@@ -6,6 +6,7 @@ import type {RunView, TaskView} from "../../../lib/offboarding/server";
 import {AREAS, AREA_LABEL, OFFBOARDING_ERRORS, type Area} from "../../../lib/offboarding/policy";
 import s from "../../documentos/documentos.module.css";
 import o from "../offboarding.module.css";
+import { Button, Checkbox, DatePicker, Select, TextField } from "../../ui";
 
 const say = (code: unknown) => OFFBOARDING_ERRORS[typeof code === "string" ? code : ""] ?? "No pudimos completar la acción. Inténtalo de nuevo.";
 const fmtDay = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("es-MX", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
@@ -50,10 +51,9 @@ export function RunClient({org, run}: {org: string; run: RunView}) {
       {run.status === "CANCELLED" && <p className={s.muted}>Esta salida se canceló. Las tareas quedan como historial.</p>}
       {status && <p role={status.kind === "error" ? "alert" : "status"} className={status.kind === "error" ? s.bad : s.ok}>{status.text}</p>}
       {manage && open && <div className={s.heroActions} style={{marginTop: 0}}>
-        {!run.subjectVisible && <button type="button" className={s.btnGhost} disabled={busy}
-          onClick={() => { if (window.confirm("¿Compartir este checklist con " + run.subjectName + "? Verá solo las tareas que le tocan a ella y no podrás deshacerlo.")) post({action: "share"}, "Checklist compartido con la persona."); }}>Compartir con la persona</button>}
-        <button type="button" className={s.btn} disabled={busy || !run.canClose} onClick={() => { if (window.confirm("¿Cerrar esta salida? Ya no podrá editarse.")) post({action: "complete"}, "Salida cerrada."); }}>Cerrar salida</button>
-        <button type="button" className={s.linkBtn} disabled={busy} onClick={() => { if (window.confirm("¿Cancelar esta salida? Ya no podrá editarse.")) post({action: "cancel"}, "Salida cancelada."); }}>Cancelar salida</button>
+        {!run.subjectVisible && <Button variant="secondary" onClick={() => { if (window.confirm("¿Compartir este checklist con " + run.subjectName + "? Verá solo las tareas que le tocan a ella y no podrás deshacerlo.")) post({action: "share"}, "Checklist compartido con la persona."); }} disabled={busy}>Compartir con la persona</Button>}
+        <Button onClick={() => { if (window.confirm("¿Cerrar esta salida? Ya no podrá editarse.")) post({action: "complete"}, "Salida cerrada."); }} disabled={busy || !run.canClose}>Cerrar salida</Button>
+        <Button variant="secondary" className={s.linkBtn} onClick={() => { if (window.confirm("¿Cancelar esta salida? Ya no podrá editarse.")) post({action: "cancel"}, "Salida cancelada."); }} disabled={busy}>Cancelar salida</Button>
       </div>}
       {manage && open && !run.canClose && <p className={s.muted}>Para cerrar la salida resuelve o justifica las tareas obligatorias pendientes.</p>}
     </section>
@@ -70,14 +70,13 @@ export function RunClient({org, run}: {org: string; run: RunView}) {
           {t.overdue && open && <span className={s.pillWarn}>Vencida</span>}
           {t.status === "DONE" && <span className={s.pillDone}>Hecha</span>}
           {t.status === "SKIPPED" && <span className={s.pillHidden}>Omitida</span>}
-          {t.canMarkDone && t.status === "PENDING" && <button type="button" className={s.btn} disabled={busy} onClick={() => resolve(t, "DONE")}>Marcar hecha</button>}
-          {manage && open && t.status === "PENDING" && <button type="button" className={s.btnGhost} disabled={busy} onClick={() => { setSkipping(skipping === t.id ? null : t.id); setReason(""); }}>Omitir</button>}
-          {manage && open && t.status !== "PENDING" && <button type="button" className={s.iconBtn} disabled={busy} onClick={() => resolve(t, "PENDING")} aria-label={"Reabrir " + t.title}><RotateCcw size={16}/></button>}
+          {t.canMarkDone && t.status === "PENDING" && <Button onClick={() => resolve(t, "DONE")} disabled={busy}>Marcar hecha</Button>}
+          {manage && open && t.status === "PENDING" && <Button variant="secondary" onClick={() => { setSkipping(skipping === t.id ? null : t.id); setReason(""); }} disabled={busy}>Omitir</Button>}
+          {manage && open && t.status !== "PENDING" && <Button onClick={() => resolve(t, "PENDING")} disabled={busy} aria-label={"Reabrir " + t.title}><RotateCcw size={16}/></Button>}
         </span>
         {skipping === t.id && <form className={o.skipForm} onSubmit={e => { e.preventDefault(); skip(t); }}>
-          <label className={s.srOnly} htmlFor={"reason-" + t.id}>Motivo para omitir</label>
-          <input id={"reason-" + t.id} className={s.input} value={reason} maxLength={500} onChange={e => setReason(e.target.value)} placeholder="¿Por qué se omite? (obligatorio)" required minLength={3}/>
-          <button type="submit" className={s.btn} disabled={busy || reason.trim().length < 3}>Omitir tarea</button>
+          <TextField id={"reason-" + t.id} label="Motivo para omitir" labelHidden value={reason} maxLength={500} onChange={setReason} placeholder="¿Por qué se omite? (obligatorio)" isRequired minLength={3}/>
+          <Button type="submit" disabled={busy || reason.trim().length < 3}>Omitir tarea</Button>
         </form>}
       </div>)}
     </section>)}
@@ -85,16 +84,13 @@ export function RunClient({org, run}: {org: string; run: RunView}) {
     {manage && open && <section className={s.panel} aria-label="Agregar tarea">
       <form className={s.sigForm} onSubmit={e => { e.preventDefault(); addTask(); }}>
         <b>Agregar una tarea</b>
-        <label className={s.field}>Qué hay que hacer
-          <input value={form.title} maxLength={160} onChange={e => setForm({...form, title: e.target.value})} required minLength={2}/></label>
+        <TextField label="Qué hay que hacer" className={s.field} maxLength={160} minLength={2} value={form.title} onChange={e => setForm({...form, title: e})} isRequired />
         <div className={s.formGrid}>
-          <label className={s.field}>Responsable
-            <select value={form.area} onChange={e => setForm({...form, area: e.target.value as Area})}>{AREAS.map(a => <option key={a} value={a}>{AREA_LABEL[a]}</option>)}</select></label>
-          <label className={s.field}>Fecha
-            <input type="date" value={form.dueOn} onChange={e => setForm({...form, dueOn: e.target.value})} required/></label>
+          <Select label="Responsable" className={s.field} value={form.area} onChange={e => setForm({...form, area: e as Area})} options={[...AREAS.map((a) => ({ id: String(a), label: String(AREA_LABEL[a]) }))]} />
+          <DatePicker label="Fecha" className={s.field} valueText={form.dueOn} onTextChange={e => setForm({...form, dueOn: e})} mark="required" />
         </div>
-        <label className={s.sigConsent}><input type="checkbox" checked={form.required} onChange={e => setForm({...form, required: e.target.checked})}/><span>Es obligatoria para poder cerrar la salida</span></label>
-        <div><button type="submit" className={s.btn} disabled={busy || form.title.trim().length < 2}>Agregar tarea</button></div>
+        <Checkbox className={s.sigConsent} isSelected={form.required} onChange={required => setForm({...form, required})}>Es obligatoria para poder cerrar la salida</Checkbox>
+        <div><Button type="submit" disabled={busy || form.title.trim().length < 2}>Agregar tarea</Button></div>
       </form>
     </section>}
   </>;

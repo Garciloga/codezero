@@ -2,11 +2,11 @@
 :global(html[data-appearance="dark"]) .root{--pa-pending:var(--vivo-warning,#f2c46d);--pa-observed:var(--vivo-positive,var(--orbit-accent))}
 .root *{box-sizing:border-box;min-width:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{padding:14px 16px;border:1px solid var(--orbit-border);border-radius:18px;background:var(--orbit-paper);display:grid;gap:4px}
+.card{padding:14px 16px;border:1px solid var(--orbit-border);border-radius:12px;background:var(--orbit-paper);display:grid;gap:4px}
 .card span{font-size:.82rem;color:var(--vivo-muted)}
 .card strong{font:600 clamp(1.4rem,2.6vw,2rem)/1.1 var(--font-orbit-heading),sans-serif;font-variant-numeric:tabular-nums}
 .card small{font-size:.78rem;color:var(--vivo-muted)}
-.panel{padding:clamp(16px,3vw,24px);border:1px solid var(--orbit-border);border-radius:22px;background:var(--orbit-paper);display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
+.panel{padding:clamp(16px,3vw,24px);border:1px solid var(--orbit-border);border-radius:12px;background:var(--orbit-paper);display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
 .panel h2{margin:0;font-size:clamp(1.1rem,1.8vw,1.45rem)}
 .panel>p{margin:0;color:var(--vivo-muted);line-height:1.55}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
@@ -27,9 +27,9 @@
 .track{height:10px;border-radius:999px;background:color-mix(in srgb,var(--orbit-border) 70%,transparent);overflow:hidden}
 .fill{height:100%;border-radius:inherit;background:var(--pa-validated)}
 .list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.list li{padding:10px 12px;border:1px solid var(--orbit-border);border-radius:14px;display:grid;gap:4px}
+.list li{padding:10px 12px;border:1px solid var(--orbit-border);border-radius:12px;display:grid;gap:4px}
 .list small{color:var(--vivo-muted)}
-.notice{padding:12px 14px;border-radius:14px;border:1px dashed var(--orbit-border);font-size:.88rem;color:var(--vivo-muted)}
+.notice{padding:12px 14px;border-radius:12px;border:1px dashed var(--orbit-border);font-size:.88rem;color:var(--vivo-muted)}
 .delta{font-weight:600}.up{color:var(--pa-validated)}.down{color:var(--pa-pending)}
 .root details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .root table caption{text-align:left;font-size:.8rem;color:var(--vivo-muted);padding-bottom:6px}
@@ -55,7 +55,7 @@
 @media screen and (min-width:1100px){.root{max-width:100%; }}
 @media screen and (max-width:700px){
  .root{min-width:0}
- .root :is(.card,.panel){border-radius:17px}
+ .root :is(.card,.panel){border-radius:12px}
  .root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;max-width:100%}
  .root :is(.scroll){-webkit-overflow-scrolling:touch}
 }

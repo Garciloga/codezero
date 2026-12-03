@@ -29,7 +29,7 @@ try{
     resolve:{extensions:['.tsx','.ts','.js','.json'],modules:[join(root,'node_modules'),'node_modules']},
     module:{rules:[{test:/\.tsx?$/,use:loader},{test:/\.css$/,use:loader}]},
   },(error,stats)=>error?reject(error):stats.hasErrors()?reject(new Error(stats.toString({all:false,errors:true}))):resolvePromise()));
-  const css=readFileSync('app/talent/[organizationId]/assessment/assessment.css','utf8');
+  const css=readFileSync('app/ui/ui.css','utf8')+'\n'+readFileSync('app/talent/[organizationId]/assessment/assessment.css','utf8');
   server=createServer((req,res)=>{
     res.setHeader('Cache-Control','no-store');
     if(req.url==='/bundle.js'){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.end(readFileSync(join(temp,'bundle.js')));}
@@ -38,7 +38,9 @@ try{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
   page=await browser.newPage();const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{errors.push(e.message);console.error('QA browser error:',e.message);});
+  // The standalone bundle has no Next.js bootstrap. Supply only synthetic browser flags.
+  await page.addInitScript(()=>{globalThis.process??={env:{NODE_ENV:'development'},browser:true};});
   await page.route('**/api/talent/**',async route=>{
     const request=route.request();
     if(request.method()==='GET')return route.fulfill({json:room});
@@ -60,17 +62,18 @@ try{
   await page.getByRole('button',{name:'Cargar expediente',exact:true}).click();
   await page.getByRole('heading',{name:'Candidatura de prueba QA · Customer Success'}).waitFor();
   const first=page.locator('.t05-editor details').first();
-  await first.getByLabel('Respuesta',{exact:true}).fill('Respuesta observada de prueba');
-  await first.getByLabel('Justificación observable',{exact:true}).fill('Fuente de evidencia QA');
-  await first.getByLabel('Puntuación',{exact:true}).selectOption('3');
-  await first.locator('select').first().selectOption(String(rubric.criteria[0].knowledgeCheck.correctIndex));
+  await first.getByRole('textbox',{name:/^Respuesta(?:\s|$)/}).fill('Respuesta observada de prueba');
+  await first.getByRole('textbox',{name:/^Justificación observable(?:\s|$)/}).fill('Fuente de evidencia QA');
+  await first.getByRole('button',{name:/Puntuación/}).click();
+  await page.getByRole('option',{name:'3',exact:true}).click();
+  await first.getByLabel(/^Comprobación de conocimientos:/).selectOption(String(rubric.criteria[0].knowledgeCheck.correctIndex));
   await page.getByRole('button',{name:'Guardar preliminar',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Borrador preliminar guardado'}).waitFor();
   assert.equal(room.revisions.length,1);assert.equal(room.revisions[0].review.status,'preliminary');
   const second=page.locator('.t05-editor details').nth(1);
   await second.locator('summary').click();
-  await second.getByLabel('Justificación observable',{exact:true}).fill('Sin evidencia suficiente para observar este criterio');
-  await page.getByLabel('Recomendación revisable',{exact:true}).fill('Solicitar evidencia adicional y revisar con el comité.');
+  await second.getByRole('textbox',{name:/^Justificación observable(?:\s|$)/}).fill('Sin evidencia suficiente para observar este criterio');
+  await page.getByRole('textbox',{name:/^Recomendación revisable(?:\s|$)/}).fill('Solicitar evidencia adicional y revisar con el comité.');
   await page.getByRole('button',{name:'Validar como persona evaluadora',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Validación humana guardada'}).waitFor({timeout:10000}).catch(async e=>{
     console.error('Browser status:',await page.getByRole('status').textContent());
@@ -80,11 +83,14 @@ try{
   });
   assert.equal(room.revisions[0].version,2);assert.equal(room.revisions[0].review.status,'human_validated');
   assert.equal(room.revisions[0].review.observations[1].score,null);
-  await first.getByLabel('Notas internas',{exact:true}).fill('Borrador sin guardar: conservar al subir evidencia');
-  await page.getByLabel('Documento',{exact:true}).setInputFiles({name:'evidencia-qa.txt',mimeType:'text/plain',buffer:Buffer.from('evidencia')});
+  await first.getByRole('textbox',{name:/^Notas internas(?:\s|$)/}).fill('Borrador sin guardar: conservar al subir evidencia');
+  const chooserPromise=page.waitForEvent('filechooser');
+  await page.getByRole('button',{name:'Arrastra o toca para subir',exact:true}).click();
+  const chooser=await chooserPromise;
+  await chooser.setFiles({name:'evidencia-qa.txt',mimeType:'text/plain',buffer:Buffer.from('evidencia')});
   await page.getByRole('button',{name:'Subir documento',exact:true}).click();
   await page.getByRole('link',{name:'evidencia-qa.txt',exact:true}).waitFor();
-  assert.equal(await first.getByLabel('Notas internas',{exact:true}).inputValue(),'Borrador sin guardar: conservar al subir evidencia');
+  assert.equal(await first.getByRole('textbox',{name:/^Notas internas(?:\s|$)/}).inputValue(),'Borrador sin guardar: conservar al subir evidencia');
   await page.getByRole('button',{name:'Copiar plantilla seleccionada',exact:true}).click();
   await page.getByLabel('Identificador de la nueva versión',{exact:true}).fill('qa-edited-v2');
   const editor=page.locator('section').filter({has:page.getByRole('heading',{name:'Editar rúbrica y publicar otra versión',exact:true})});

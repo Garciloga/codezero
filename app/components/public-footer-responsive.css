@@ -50,7 +50,7 @@ html[data-design="vivo"] .public-site .public-footer-links h2{
  html[data-design="vivo"] .public-site .public-footer .public-footer-social nav a{
   display:flex;align-items:center;justify-content:flex-start;width:100%;
   min-width:0;min-height:54px;padding:10px 13px;
-  border-radius:15px;box-sizing:border-box;
+  border-radius:12px;box-sizing:border-box;
  }
  html[data-design="vivo"] .public-site .public-footer-base{
   padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px));

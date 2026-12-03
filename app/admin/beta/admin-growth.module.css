@@ -1,0 +1,61 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5, 24px);
+  min-width: 0;
+  padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px);
+  color: var(--gds-ink, var(--vivo-text));
+}
+.page > * { min-width: 0; }
+.page > header h1 { margin: 0; }
+.page > p { max-width: 76ch; margin: 0; line-height: 1.6; }
+.page > p[role="status"] { max-width: none; padding: var(--gds-space-4, 16px); border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-md, 16px); background: var(--gds-surface, var(--vivo-surface)); }
+.page > :global(.card), .stats > :global(.card), .tableWrap {
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+  box-shadow: var(--gds-shadow-1);
+}
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gds-space-3, 12px); }
+.stats > :global(.card) { display: grid; gap: 8px; }
+.stats :global(.stat) { font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.page :global(.card) h2 { margin-top: 0; font-size: var(--gds-text-xl, 1.5rem); }
+.page :global(.card) p { max-width: 76ch; line-height: 1.6; }
+.page :global(.card) ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.page :global(.card) li { min-width: 0; padding: var(--gds-space-3, 12px) 0; border-top: 1px solid var(--gds-line, var(--vivo-border)); overflow-wrap: anywhere; }
+.page :global(.card) li:first-child { border-top: 0; }
+.page :global(.card) li p { margin-bottom: 0; }
+.page form { display: grid; gap: var(--gds-space-3, 12px); max-width: 620px; }
+.page form label { display: grid; gap: 8px; font-weight: 600; }
+.page form input:not([type="hidden"]) { width: 100%; min-height: 48px; padding: 12px; border: 1px solid var(--gds-line-strong, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); background: var(--gds-surface, var(--vivo-surface)); color: var(--gds-ink, var(--vivo-text)); font: inherit; font-size: 16px; }
+.page :global(.btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.page form > :global(.btn) { justify-self: start; }
+.page :global(.btn):disabled { opacity: .45; cursor: not-allowed; }
+.page .inlineActions { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; max-width: none; margin-inline-start: 8px; }
+.tableWrap { max-width: 100%; overflow-x: auto; }
+.tableWrap table { width: 100%; min-width: 820px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tableWrap th, .tableWrap td { padding: 12px 14px; border-bottom: 1px solid var(--gds-line, var(--vivo-border)); text-align: left; vertical-align: top; }
+.tableWrap thead { background: var(--gds-tint, var(--vivo-soft)); }
+.tableWrap tbody tr:last-child > * { border-bottom: 0; }
+.tableWrap tbody tr:hover { background: var(--gds-tint, var(--vivo-soft)); }
+.tableWrap td { text-align: right; }
+.page :is(a, button, input):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 950px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .page { gap: var(--gds-space-4, 16px); }
+  .page > :global(.card), .stats > :global(.card), .tableWrap { padding: var(--gds-space-4, 16px); }
+  .page form > :global(.btn) { width: 100%; }
+  .page .inlineActions { display: flex; margin: 8px 0 0; }
+  .page .inlineActions > :global(.btn) { flex: 1 1 140px; }
+  .tableWrap { overflow: visible; }
+  .tableWrap table, .tableWrap tbody, .tableWrap tr, .tableWrap tbody th, .tableWrap td { display: block; width: 100%; min-width: 0; }
+  .tableWrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableWrap tbody { display: grid; gap: 12px; }
+  .tableWrap tbody tr { padding: 12px; border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); }
+  .tableWrap tbody th { padding: 0 0 8px; border-bottom: 1px solid var(--gds-line, var(--vivo-border)); }
+  .tableWrap td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; overflow-wrap: anywhere; }
+  .tableWrap td::before { content: attr(data-label); flex: 1 1 55%; color: var(--gds-muted, var(--vivo-muted)); font-weight: 600; text-align: left; }
+}
+@media (forced-colors: active) { .tableWrap tbody tr { border-color: CanvasText; } }

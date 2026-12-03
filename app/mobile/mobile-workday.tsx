@@ -5,10 +5,11 @@ import InicioTimeClock from '../inicio/time-clock-widget';
 import LineIcon from "../components/line-icon";
 import s from './mobile-workday.module.css';
 import PocketModules from './pocket-modules';
+import type {PocketTeamRole} from '../../lib/pocket/team-modules.mjs';
 import PocketLeavePreview from './pocket-leave-preview';
 
-export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,firstName}:{
- organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;firstName:string;
+export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,canEditTimeTracking=false,teamRole=null,firstName}:{
+ organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;canEditTimeTracking?:boolean;teamRole?:PocketTeamRole|null;firstName:string;
 }){
  // A visible card is not an entitlement: the existing server-side attendance
  // and leave pages enforce membership, employee identity and module access.
@@ -81,7 +82,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
   <section className={s.modulesSection} aria-labelledby="pocket-modules-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>Tu espacio</span><h2 id="pocket-modules-title">Módulos</h2></div></div>
    <p className={s.modulesIntro}>Tus accesos de Garciloga en un solo lugar. Los módulos empresariales conservan sus validaciones de acceso.</p>
-   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff}/>
+   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} canEditTimeTracking={canEditTimeTracking} teamRole={teamRole}/>
   </section>
  </div>;
 }

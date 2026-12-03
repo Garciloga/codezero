@@ -18,7 +18,7 @@
   word-break:normal;
   overscroll-behavior:contain;
   padding:18px !important;
-  border-radius:18px;
+  border-radius:12px;
   border:1px solid var(--vivo-border,var(--vivo-soft));
   background:var(--vivo-surface);
   color:var(--vivo-text);

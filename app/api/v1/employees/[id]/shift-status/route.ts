@@ -63,8 +63,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
    }catch{return json({error:"LEAVE_RECONCILIATION_UNAVAILABLE"},503);}
   }
   let worked = 0;
+  let recentActivity: { type: string; at: string }[] | null = null;
   if (open) {
-    const { data: rows } = await a.admin.from("tt_time_punches_raw").select("*").eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", open.id).eq("verdict", "ACCEPTED");
+    const { data: rows, error: activityError } = await a.admin.from("tt_time_punches_raw").select("*").eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", open.id).eq("verdict", "ACCEPTED");
+    // Expose only the accepted activity type/time from this already-authorized session.
+    // Never include GPS, device evidence or attestation content.
+    if (!activityError) recentActivity = (rows ?? [])
+      .map(r => rowToPunch(r as never))
+      .filter(r => ["CLOCK_IN","BREAK_START","BREAK_END","CLOCK_OUT"].includes(r.type))
+      .sort((a,b) => Date.parse(a.recordedAtUtc)-Date.parse(b.recordedAtUtc))
+      .slice(-12).map(r=>({type:r.type,at:r.recordedAtUtc}));
     // Cálculo provisional al instante (no se persiste) para el cronómetro de minutos pagables.
     worked = calculateDailyTimecard({ employeeId, sessionId: open.id, timezone: ctx.timezone, punches: (rows ?? []).map(r => rowToPunch(r as never)), shift, policy: ctx.policy, approvedLeaveIntervals, holidays: [], weekToDate: week, overtimePreApprovedMinutes: Number.MAX_SAFE_INTEGER, overtimeDestination: "PAY", compBankBalanceMinutes: 0, previousClockOutUtc: null, hourlyRateCents: null, nowUtc: now }).workedMinutes;
   }
@@ -76,7 +84,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   return json({
     employeeId, sessionId: open?.id ?? null, ...status, timezone: ctx.timezone, todayLocal: today, shift,
     approvedLeaveIntervals,approvedFullDayLeave,attendanceShift,leaveReconciliation,
-    week: { workedMinutes: week.workedMinutes, overtimeMinutes: week.overtimeMinutes, doubleOvertimeMinutesUsed: week.doubleMinutesUsed },
+    recentActivity,
+    week: { workedMinutes: week.workedMinutes, overtimeMinutes: week.overtimeMinutes, doubleOvertimeMinutesUsed: week.doubleMinutesUsed, targetMinutes: p.workSchedule.targetWeeklyMinutes },
     rules: {
       earlyClockInLimitMins: p.punchWindow.earlyClockInLimitMins, earlyClockInAction: p.punchWindow.earlyClockInAction, gracePeriodMins: p.gracePeriod.gracePeriodMins,
       breaks: p.breakMeal.types.map(b => ({ code: b.code, kind: b.kind, minMinutes: b.minMinutes, maxMinutes: b.maxMinutes, window: [b.windowStartAfterMins, b.windowEndAfterMins], required: b.required, lockoutEarlyReturn: b.lockoutEarlyReturn })),

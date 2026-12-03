@@ -228,7 +228,7 @@ test('Mi plan: proposed 360 section is off by default, simulation-only and docum
  assert.equal(proposedPlansPreview({}),false);assert.equal(proposedPlansPreview({GARCILOGA_360_PROPOSAL_PREVIEW:'1'}),true);
  const page=src('app/teams/[organizationId]/mi-plan/page.tsx');
  assert.match(page,/proposedPlansPreview\(process\.env\)&&!internal/);
- assert.match(page,/aún no disponibles para cobro/);assert.doesNotMatch(page,/checkout\.sessions|stripe\.prices/i);
+ assert.match(page,/Tu contrato vigente conserva sus condiciones/);assert.doesNotMatch(page,/checkout\.sessions|stripe\.prices/i);
  assert.match(page,/Nuevos planes Garciloga 360°/);
  assert.match(src('lib/usage-guides/admin.ts'),/«Nuevos planes Garciloga 360°»/);
 });
@@ -268,11 +268,14 @@ test('Screening appears only with its server flag and an authorized link',()=>{
   assert.match(serverLayout,/screeningActive=\{screeningActive\}/,'verified state reaches the shell');
   assert.doesNotMatch(serverLayout,/screeningActive=\{process\.env\.GARCILOGA_SCREENING_BACKGROUND/,'flag alone cannot reveal the module');
 });
-test('Mi plan simulator is local-only: no fetch, checkout or Stripe',()=>{
+test('legacy simulator stays local-only and Mi plan uses the canonical MXN catalog',()=>{
  const c=src('app/teams/[organizationId]/mi-plan/proposed-quote.tsx');
  assert.match(c,/recommendPlan\(/);assert.match(c,/IVA \(16 %\)/);assert.match(c,/aria-live="polite"/);
  assert.doesNotMatch(c,/fetch\(|checkout|stripe|actions'|"use server"/i);
- assert.match(src('app/teams/[organizationId]/mi-plan/page.tsx'),/<ProposedQuote initialSeats=\{seats\}\/>/);
+ const page=src('app/teams/[organizationId]/mi-plan/page.tsx');
+ assert.match(page,/pricing-360-v2\.json/);
+ assert.match(page,/pricingCatalog\.plans\.map/);
+ assert.doesNotMatch(page,/<ProposedQuote|quote\(/);
 });
 test('Ajustes narrows by plan only when the contract is verified',()=>{
  const p=src('app/ajustes/page.tsx');
@@ -293,8 +296,8 @@ test('plan comes from the DB catalog (PR #747): plan:<plan_name> sources, whole-
  assert.equal(planContextFromRows([{entitlement_key:'x',seat_limit:0,valid_until:'2000-01-01T00:00:00Z',active:true,sources:['plan:growth']}],[],'u',false).plan,null,'expired rows never decide the plan');
  assert.match(src('lib/plan-layout-server.ts'),/entitlement_key,seat_limit,valid_until,active,sources/);
 });
-test('Mi plan links to the official /planes-empresa test checkout (no duplicate checkout)',()=>{
+test('Mi plan links the official business catalog without a duplicate checkout',()=>{
  const p=src('app/teams/[organizationId]/mi-plan/page.tsx');
- assert.match(p,/planTestCheckoutEnabled\(\)&&<p><Link className="btn secondary" href=\{'\/planes-empresa\?empresa='/);
+ assert.match(p,/href="\/planes#planes-empresariales"/);
  for(const f of ['lib/plan-360-checkout.ts','lib/plan-360-webhook.ts','app/api/garciloga-360/test-webhook/route.ts'])assert.ok(!fs.existsSync(f),'removed duplicate: '+f);
 });

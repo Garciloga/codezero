@@ -1,0 +1,47 @@
+.page { display: grid; gap: 24px; min-width: 0; padding-block: 32px 48px; color: var(--gui-ink); }
+.page > * { min-width: 0; margin-block: 0; }
+.header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 20px; }
+.header :global(.gx-heading) { display: grid; gap: 8px; max-width: 75ch; }
+.header :global(.gx-heading) h1, .header :global(.gx-heading) p { margin: 0; }
+.header :global(.gx-heading) h1 { font-family: var(--gui-font-display); font-weight: 500; }
+.header :global(.gui-btn) { height: auto; min-height: var(--gui-touch); white-space: normal; text-align: center; }
+.statusGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.statusCard, .section, .summary { min-width: 0; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.statusCard { display: grid; align-content: start; gap: 12px; border-top: 3px solid var(--gui-primary); }
+.statusCard h2, .section h2 { margin: 0; font-family: var(--gui-font-display); font-weight: 500; }
+.statusCard p, .section p, .summary p { margin: 0; line-height: 1.6; }
+.statusCard strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+.section, .summary { display: grid; align-content: start; gap: 16px; }
+.section :global(.muted), .statusCard :global(.muted), .summary :global(.muted) { color: var(--gui-muted); }
+.linkList { display: grid; gap: 12px; margin: 0; padding-inline-start: 22px; line-height: 1.5; }
+.linkList a { overflow-wrap: anywhere; text-underline-offset: 3px; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; color: var(--gui-muted); font-size: .9rem; }
+.breadcrumb a { color: var(--gui-ink); text-underline-offset: 3px; }
+.count { font-family: var(--gui-font-display); font-size: clamp(2rem, 5vw, 3rem); font-variant-numeric: tabular-nums; line-height: 1; }
+.recordList { display: grid; gap: 12px; }
+.record { min-width: 0; padding: 18px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.record h3 { margin: 0 0 16px; font-family: var(--gui-font-display); font-weight: 500; }
+.record dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.record dl > div { min-width: 0; }
+.record dt { color: var(--gui-muted); font-size: .85rem; }
+.record dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.reference { margin-top: 16px !important; color: var(--gui-muted); font-size: .85rem; }
+.reference code { overflow-wrap: anywhere; }
+.empty { padding: 18px; border: 1px dashed var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); color: var(--gui-muted); }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pagination :global(.gui-btn) { min-height: var(--gui-touch); }
+.page :is(a, button):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 900px) { .statusGrid { grid-template-columns: minmax(0, 1fr); } .record dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .page { gap: 16px; } .statusCard, .section, .summary { padding: 18px; } .record dl { grid-template-columns: minmax(0, 1fr); } .header :global(.gui-btn) { width: 100%; } }
+
+/* Mobile HR option 2: classic administration. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-block:12px 24px}
+ :global(html[data-mobile-experience="classic"]) .header{gap:10px}
+ :global(html[data-mobile-experience="classic"]) .header :global(.gx-heading) h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .statusCard,:global(html[data-mobile-experience="classic"]) .section,:global(html[data-mobile-experience="classic"]) .summary{padding:12px;border-radius:14px;gap:10px}
+ :global(html[data-mobile-experience="classic"]) .record{padding:12px}
+ :global(html[data-mobile-experience="classic"]) .record dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .pagination{gap:8px}
+}

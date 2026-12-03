@@ -8,6 +8,7 @@ import {APPLICATION_STAGES,type ApplicationStage} from '../../../lib/talent/core
 import type {Command,VacancyAction} from '../../../lib/talent/operations/commands';
 import type {WorkspaceData,Vacancy} from '../../../lib/talent/operations/ui-types';
 import styles from './panel.module.css';
+import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
 
 const empty:WorkspaceData={clients:[],accounts:[],vacancies:[],briefs:[],candidates:[],applications:[],audit:[],activities:[],truncated:false};
 const blank={title:'',openings:'1',salary_min_cents:'',salary_max_cents:'',currency:'MXN',program_key:'',requirements:'',competencies:'',responsibilities:'',observableCriteria:''};
@@ -72,52 +73,52 @@ export default function OperationsPanel({organizationId,initialData,localeOverri
  return <main className={styles.panel} aria-busy={busy} lang={localeOverride??locale}>
   <h1>{t.title}</h1><nav className={styles.nav} aria-label={t.title}><a href="/inicio">{t.back}</a><a href="/talent/operaciones">{t.workspace}</a><a href={"/talent/empresa/"+organizationId}>Explorar talento por puesto</a><a href="#crm">{t.crm}</a><a href="#vacancies">{t.vacancies}</a><a href="#pipeline">{t.pipeline}</a></nav>
   <p>{t.separate}</p><p role={failed?'alert':'status'} aria-live="polite">{busy?t.loading:message}</p>
-  {failed&&pending.current&&<button type="button" disabled={busy} onClick={()=>void send(pending.current!)}>{t.retry}</button>}
+  {failed&&pending.current&&<Button variant="secondary" disabled={busy} onClick={()=>void send(pending.current!)}>{t.retry}</Button>}
   {data.truncated&&<p role="status">{t.truncated}</p>}
   <section className={styles.section}><h2>{t.clients}</h2>
-   <label>{t.selectClient}<select value={clientId} disabled={busy} onChange={e=>void selectClient(e.target.value)}><option value="">—</option>{data.clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+   <Select label={t.selectClient} value={clientId} onChange={e=>void selectClient(e)} isDisabled={busy} options={[{ id: "", label: "—" }, ...data.clients.map((c) => ({ id: String(c.id), label: String(c.name) }))]} />
    <form onSubmit={e=>{e.preventDefault();void send({action:'link_client',accountId,contactId:contactId||null});}}>
-    <label>{t.account}<select required value={accountId} disabled={busy} onChange={e=>{setAccountId(e.target.value);setContactId('');}}><option value="">—</option>{data.accounts.filter(a=>a.can_operate).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+    <Select label={t.account} value={accountId} onChange={e=>{setAccountId(e);setContactId('');}} isDisabled={busy} mark="required" options={[{ id: "", label: "—" }, ...data.accounts.filter(a=>a.can_operate).map((a) => ({ id: String(a.id), label: String(a.name) }))]} />
     <label>{t.contact}<select value={contactId} disabled={busy} onChange={e=>setContactId(e.target.value)}><option value="">{t.none}</option>{data.accounts.find(a=>a.id===accountId)?.crm_contacts.map(c=><option value={c.id} key={c.id}>{c.full_name??c.id}</option>)}</select></label>
-    <button disabled={busy||!accountId}>{t.link}</button>
+    <Button variant="secondary" type="submit" disabled={busy||!accountId}>{t.link}</Button>
    </form>
   </section>
   {client&&<>
    <section id="crm" className={styles.section}><h2>{t.crm} · {client.name}</h2><p>{t.stage}: {t.commercial[account?.stage as keyof typeof t.commercial]??'—'}</p>
     <p>{t.next}: {account?.next_step??'—'} · {account?.next_step_at?new Date(account.next_step_at).toLocaleString(locale):'—'}</p>
     {account?.can_operate&&<form onSubmit={(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const f=new FormData(e.currentTarget),at=String(f.get('at')??'');void send({action:'followup',accountId:client.crm_account_id,requestId:crypto.randomUUID(),body:String(f.get('body')??''),next:String(f.get('next')??''),at:at?new Date(at).toISOString():null});}}>
-     <label>{t.note}<textarea name="body" required maxLength={2000}/></label><div className={styles.grid}><label>{t.next}<input name="next" maxLength={300}/></label><label>{t.date}<input name="at" type="datetime-local"/></label></div><button disabled={busy}>{t.followup}</button>
+     <TextArea label={t.note} name="body" maxLength={2000} isRequired /><div className={styles.grid}><TextField label={t.next} name="next" maxLength={300} /><DatePicker label={t.date} name="at" withTime /></div><Button variant="secondary" type="submit" disabled={busy}>{t.followup}</Button>
     </form>}
     <ul>{data.activities.map(a=><li key={a.id}>{a.body??t.crm} · <time dateTime={a.created_at}>{new Date(a.created_at).toLocaleString(locale)}</time></li>)}</ul>
    </section>
    <section id="vacancies" className={styles.section}><h2>{t.vacancies}</h2>
-    <ul>{data.vacancies.map(v=><li key={v.id}><button type="button" disabled={busy} onClick={()=>fill(v)}>{v.title}</button> · {t.phases[data.briefs.find(b=>b.vacancy_id===v.id)?.phase as keyof typeof t.phases]??v.status}</li>)}</ul>
-    {account?.can_operate&&<button type="button" disabled={busy} onClick={()=>{setVacancyId('');setDraft(blank);pending.current=null;newId.current=null;}}>{t.newVacancy}</button>}
+    <ul>{data.vacancies.map(v=><li key={v.id}><Button variant="secondary" disabled={busy} onClick={()=>fill(v)}>{v.title}</Button> · {t.phases[data.briefs.find(b=>b.vacancy_id===v.id)?.phase as keyof typeof t.phases]??v.status}</li>)}</ul>
+    {account?.can_operate&&<Button variant="secondary" disabled={busy} onClick={()=>{setVacancyId('');setDraft(blank);pending.current=null;newId.current=null;}}>{t.newVacancy}</Button>}
     {(vacancy||account?.can_operate)&&<>
      <h3>{vacancy?.title??t.newVacancy}</h3>{brief&&<p>{t.phases[brief.phase as keyof typeof t.phases]} · v{vacancy?.version} · {t.responsible}: <span translate="no">{brief.responsible_id}</span></p>}
      <form onSubmit={e=>{e.preventDefault();vacancyCommand(vacancy?'save':'create');}}>
       <fieldset disabled={busy||!account?.can_operate||!!vacancy&&vacancy.status!=='draft'}><div className={styles.grid}>
        {(['title','openings','salary_min_cents','salary_max_cents','currency'] as const).map(k=><label key={k}>{label(k)}<input value={draft[k]} onChange={e=>setDraft(d=>({...d,[k]:e.target.value}))} required={['title','openings','currency'].includes(k)} type={['openings','salary_min_cents','salary_max_cents'].includes(k)?'number':'text'} min={k==='openings'?1:0} max={k==='openings'?500:undefined} maxLength={k==='title'?160:k==='currency'?3:undefined}/></label>)}
-       <label>{t.program}<select value={draft.program_key} onChange={e=>setDraft(d=>({...d,program_key:e.target.value}))}><option value="">—</option>{published.map(p=><option key={p.key} value={p.key}>{p.title}</option>)}</select></label>
-      </div><p>{t.lines}</p><div className={styles.grid}>{(['requirements','competencies','responsibilities','observableCriteria'] as const).map(k=><label key={k}>{label(k)}<textarea required maxLength={20040} value={draft[k]} onChange={e=>setDraft(d=>({...d,[k]:e.target.value}))}/></label>)}</div><button>{t.save}</button></fieldset>
+       <Select label={t.program} value={draft.program_key} onChange={e=>setDraft(d=>({...d,program_key:e}))} options={[{ id: "", label: "—" }, ...published.map((p) => ({ id: String(p.key), label: String(p.title) }))]} />
+      </div><p>{t.lines}</p><div className={styles.grid}>{(['requirements','competencies','responsibilities','observableCriteria'] as const).map(k=><TextArea key={k} label={label(k)} value={draft[k]} onChange={e=>setDraft(d=>({...d,[k]:e}))} isRequired maxLength={20040} />)}</div><Button variant="secondary" type="submit">{t.save}</Button></fieldset>
      </form>
-     {vacancy&&<button type="button" disabled={busy} onClick={()=>{setBusy(true);void load().then(d=>{const v=d.vacancies.find(x=>x.id===vacancy.id);if(v)fill(v,d);}).catch(e=>{fail(e.message);}).finally(()=>setBusy(false));}}>{t.refresh}</button>}
+     {vacancy&&<Button variant="secondary" disabled={busy} onClick={()=>{setBusy(true);void load().then(d=>{const v=d.vacancies.find(x=>x.id===vacancy.id);if(v)fill(v,d);}).catch(e=>{fail(e.message);}).finally(()=>setBusy(false));}}>{t.refresh}</Button>}
      {vacancy&&account?.can_operate&&<div className={styles.actions}>
-      {brief?.phase==='draft'&&<button disabled={busy} onClick={()=>vacancyCommand('submit')}>{t.submit}</button>}
-      {brief?.phase==='review'&&<><button disabled={busy} onClick={()=>vacancyCommand('review')}>{t.review}</button>{account.can_authorize&&<form onSubmit={e=>{e.preventDefault();vacancyCommand('authorize');}}><label>{t.evidence}<input disabled={busy} required minLength={5} maxLength={500} value={evidence} onChange={e=>setEvidence(e.target.value)}/></label><button disabled={busy}>{t.authorize}</button></form>}</>}
-      {brief?.phase==='authorized'&&<><button disabled={busy} onClick={()=>vacancyCommand('publish')}>{t.publish}</button><button disabled={busy} onClick={()=>vacancyCommand('revoke')}>{t.revoke}</button></>}
-      {brief?.phase==='published'&&<button disabled={busy} onClick={()=>vacancyCommand('revoke')}>{t.revoke}</button>}
-      {brief&&brief.phase!=='closed'&&<button disabled={busy} onClick={()=>vacancyCommand('close')}>{t.close}</button>}
+      {brief?.phase==='draft'&&<Button variant="secondary" disabled={busy} onClick={()=>vacancyCommand('submit')}>{t.submit}</Button>}
+      {brief?.phase==='review'&&<><Button variant="secondary" disabled={busy} onClick={()=>vacancyCommand('review')}>{t.review}</Button>{account.can_authorize&&<form onSubmit={e=>{e.preventDefault();vacancyCommand('authorize');}}><TextField label={t.evidence} maxLength={500} minLength={5} value={evidence} onChange={e=>setEvidence(e)} isDisabled={busy} isRequired /><Button variant="secondary" type="submit" disabled={busy}>{t.authorize}</Button></form>}</>}
+      {brief?.phase==='authorized'&&<><Button variant="secondary" disabled={busy} onClick={()=>vacancyCommand('publish')}>{t.publish}</Button><Button variant="secondary" disabled={busy} onClick={()=>vacancyCommand('revoke')}>{t.revoke}</Button></>}
+      {brief?.phase==='published'&&<Button variant="secondary" disabled={busy} onClick={()=>vacancyCommand('revoke')}>{t.revoke}</Button>}
+      {brief&&brief.phase!=='closed'&&<Button variant="secondary" disabled={busy} onClick={()=>vacancyCommand('close')}>{t.close}</Button>}
      </div>}
     </>}
    </section>
    <section id="pipeline" className={styles.section}><h2>{t.pipeline}</h2>
     {account?.can_operate&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void send({action:'apply',clientId,vacancyId:String(f.get('vacancy')),candidateId:String(f.get('candidate'))});}}>
-     <label>{t.vacancy}<select required name="vacancy" aria-label={t.vacancy}><option value="">—</option>{data.vacancies.filter(v=>v.status==='open').map(v=><option key={v.id} value={v.id}>{v.title}</option>)}</select></label>
-     <label>{t.candidate}<select required name="candidate" aria-label={t.candidate}><option value="">—</option>{data.candidates.map(c=><option key={c.candidate_id} value={c.candidate_id}>{c.full_name}</option>)}</select></label><button disabled={busy}>{t.apply}</button>
+     <label>{t.vacancy}<Select label={t.vacancy} labelHidden name="vacancy" mark="required" options={[{ id: "", label: "—" }, ...data.vacancies.filter(v=>v.status==='open').map((v) => ({ id: String(v.id), label: String(v.title) }))]} /></label>
+     <label>{t.candidate}<Select label={t.candidate} labelHidden name="candidate" mark="required" options={[{ id: "", label: "—" }, ...data.candidates.map((c) => ({ id: String(c.candidate_id), label: String(c.full_name) }))]} /></label><Button variant="secondary" type="submit" disabled={busy}>{t.apply}</Button>
     </form>}
     <ul>{data.applications.map(a=><li key={a.id}>{data.candidates.find(c=>c.candidate_id===a.candidate_id)?.full_name??t.candidate} · {data.vacancies.find(v=>v.id===a.vacancy_id)?.title} · {t.stages[a.stage as ApplicationStage]}
-     {account?.can_operate&&APPLICATION_STAGES.some(s=>canTransition(a.stage as ApplicationStage,s))&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void send({action:'move',clientId,applicationId:a.id,expectedVersion:a.version,requestId:crypto.randomUUID(),toStage:String(f.get('stage')) as ApplicationStage});}}><label>{t.stage}<select key={a.version} required defaultValue="" name="stage" aria-label={t.stage}><option value="">—</option>{APPLICATION_STAGES.filter(s=>canTransition(a.stage as ApplicationStage,s)).map(s=><option key={s} value={s}>{t.stages[s]}</option>)}</select></label><button disabled={busy}>{t.move}</button></form>}
+     {account?.can_operate&&APPLICATION_STAGES.some(s=>canTransition(a.stage as ApplicationStage,s))&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void send({action:'move',clientId,applicationId:a.id,expectedVersion:a.version,requestId:crypto.randomUUID(),toStage:String(f.get('stage')) as ApplicationStage});}}><label>{t.stage}<Select label={t.stage} labelHidden name="stage" defaultValue="" mark="required" options={[{ id: "", label: "—" }, ...APPLICATION_STAGES.filter(s=>canTransition(a.stage as ApplicationStage,s)).map((s) => ({ id: String(s), label: String(t.stages[s]) }))]} /></label><Button variant="secondary" type="submit" disabled={busy}>{t.move}</Button></form>}
     </li>)}</ul>{!data.applications.length&&<p>{t.empty}</p>}
    </section>
    <section className={styles.section}><h2>{t.audit}</h2><ul>{data.audit.map(a=>{const state=String(a.summary.phase??a.summary.status??'');const phase=({open:'published',on_hold:'published',filled:'closed',cancelled:'closed'} as Record<string,string>)[state]??state;return <li key={a.id}>{data.vacancies.find(v=>v.id===a.entity_id)?.title??client.name} · {t.phases[phase as keyof typeof t.phases]??t.saved} · <time dateTime={a.occurred_at}>{new Date(a.occurred_at).toLocaleString(locale)}</time></li>;})}</ul></section>

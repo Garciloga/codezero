@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { SUITE_SOLUTIONS, TALENT_SERVICES } from "../../lib/public-suite";
 import styles from "./client-demo-suite-showcase.module.css";
+import { Button } from "../ui";
 
 type Destination = "organigrama"|"equipo"|"competencias"|"decisiones"|"evolucion"|"estrategia"|"acciones"|"reporte";
 type Perspective = "leader"|"employee"|"admin";
@@ -20,7 +21,7 @@ const suite:Capability[] = [
   ...SUITE_SOLUTIONS.map((solution,index)=>({
     id:solution.id,title:solution.title,audience:solution.audience,benefit:solution.benefit,
     modules:solution.modules.map(item=>({name:item.name,detail:item.detail})),
-    dest:destinations[index],Icon:Icons[index],tag:["FORMACIÓN","SIMULACIÓN","EVIDENCIA","DESARROLLO","INTELIGENCIA","CARRERA","ASISTENCIA"][index],
+    dest:destinations[index],Icon:Icons[index]??Layers3,tag:["FORMACIÓN","SIMULACIÓN","EVIDENCIA","DESARROLLO","INTELIGENCIA","CARRERA","ASISTENCIA"][index],
   })),
   {id:"talent",title:"Garciloga Talent",audience:"Empresas · búsqueda gestionada por Garciloga",
     benefit:"Un servicio empresarial especializado: Garciloga identifica prospectos, realiza filtros y presenta únicamente candidatos autorizados.",
@@ -95,12 +96,12 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
   const moduleCount=suite.reduce((count,item)=>count+item.modules.length,0);
   return <section className={styles.root} aria-label="Catálogo interactivo de soluciones Garciloga">
     <div className={styles.lead}>
-      <div><span className={styles.kicker}><Layers3 size={15}/> WORKFORCE DEVELOPMENT & SKILLS INTELLIGENCE SUITE</span>
+      <div><span className={styles.kicker}><Layers3 size={15}/> WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</span>
         <h2>Mucho más que un dashboard. Una suite conectada.</h2>
         <p>Recorre formación, árboles de decisiones, inteligencia de habilidades, acompañamiento, analítica, carrera, Nara, Talent y la operación de servicios Harkat.</p>
         <div className={styles.pitchActions}>
-          <button type="button" className={styles.primary} onClick={()=>onNavigate("decisiones")}><Workflow size={16}/> Explorar red causal avanzada <ArrowRight size={15}/></button>
-          <button type="button" className={styles.secondary} onClick={()=>onNavigate("organigrama")}><UsersRound size={16}/> Entrar como Team Leader</button>
+          <Button onClick={()=>onNavigate("decisiones")}><Workflow size={16}/> Explorar red causal avanzada <ArrowRight size={15}/></Button>
+          <Button variant="secondary" onClick={()=>onNavigate("organigrama")}><UsersRound size={16}/> Entrar como Team Leader</Button>
         </div>
       </div>
       <div className={styles.miniMap} aria-label="Resumen de servicios conectados">
@@ -137,9 +138,9 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
       <div className={styles.detail}>
         <span className={styles.kicker}><BadgeCheck size={15}/> EXPLORADOR DE SOLUCIONES</span>
         <h3>{current.title}</h3><p>{current.benefit}</p><span className={styles.audience}><Target size={15}/> {current.audience}</span>
-        <button type="button" className={styles.primary} onClick={()=>onNavigate(current.dest)}>
+        <Button onClick={()=>onNavigate(current.dest)}>
           Explorar experiencia relacionada <ArrowRight size={15}/>
-        </button>
+        </Button>
       </div>
       <div className={styles.moduleList}><h4>Capacidades que mostramos</h4>{current.modules.map(item=><div key={item.name} className={styles.moduleRow}>
         <CheckCircle2 size={17}/><span><strong>{item.name}</strong><small>{item.detail}</small></span></div>)}</div>
@@ -148,7 +149,7 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
     <div className={styles.sectionHead}><div><span className={styles.kicker}>DEL PROBLEMA AL RESULTADO</span><h3>Cinco historias que puede vivir el prospecto</h3>
       <p>Cada historia enlaza varios módulos: deja de ser una exhibición de pantallas sueltas.</p></div></div>
     <div className={styles.journeys} role="group" aria-label="Historias empresariales">
-      {journeys.map(item=><button key={item.id} type="button" aria-pressed={story===item.id} onClick={()=>selectStory(item.id)}>{item.title}</button>)}
+      {journeys.map(item=><Button variant="secondary" key={item.id} aria-pressed={story===item.id} onClick={()=>selectStory(item.id)}>{item.title}</Button>)}
     </div>
     <div className={styles.story}>
       <div className={styles.storyHead}>
@@ -156,20 +157,19 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
           <h4>{currentJourney.title}</h4><p>{currentJourney.challenge}</p></div>
         <span className={styles.storyIndex}>Etapa {stage+1}/5</span>
       </div>
-      <div className={styles.steps}>{currentJourney.steps.map((item,index)=><button key={item.title} type="button" aria-current={stage===index?"step":undefined}
-        onClick={()=>setStage(index)}><span>{String(index+1).padStart(2,"0")}</span><strong>{item.title}</strong><small>{item.solution}</small></button>)}</div>
+      <div className={styles.steps}>{currentJourney.steps.map((item,index)=><Button variant="secondary" key={item.title} aria-current={stage===index?"step":undefined} onClick={()=>setStage(index)}><span>{String(index+1).padStart(2,"0")}</span><strong>{item.title}</strong><small>{item.solution}</small></Button>)}</div>
       <div className={styles.activeStep}><div><span className={styles.kicker}><ClipboardList size={15}/> {currentStep.solution}</span>
         <h4>{currentStep.title}</h4><p>{currentStep.detail}</p></div>
         <div className={styles.stepActions}>
-          <button type="button" className={styles.secondary} onClick={()=>onNavigate(currentStep.dest)}>Abrir módulo simulado <ArrowRight size={15}/></button>
-          <button type="button" className={styles.primary} onClick={()=>setStage(prev=>(prev+1)%currentJourney.steps.length)}>Siguiente etapa <ArrowRight size={15}/></button>
+          <Button variant="secondary" onClick={()=>onNavigate(currentStep.dest)}>Abrir módulo simulado <ArrowRight size={15}/></Button>
+          <Button onClick={()=>setStage(prev=>(prev+1)%currentJourney.steps.length)}>Siguiente etapa <ArrowRight size={15}/></Button>
         </div></div>
     </div>
 
     <div className={styles.outro}>
       <div><Sparkles size={22}/><strong>En esta demostración el visitante participa, no solo observa.</strong>
         <p>Puede investigar personas, simular una decisión, revisar sus consecuencias meses después, crear acciones de práctica y consultar un informe.</p></div>
-      <button type="button" onClick={()=>onNavigate(perspective==="employee"?"equipo":"reporte")}>Ver la evidencia simulada <ArrowRight size={15}/></button>
+      <Button variant="secondary" onClick={()=>onNavigate(perspective==="employee"?"equipo":"reporte")}>Ver la evidencia simulada <ArrowRight size={15}/></Button>
     </div>
     <p className={styles.disclaimer}><ShieldCheck size={15}/> Todas las historias, cifras y personas de esta experiencia son ficticias. La disponibilidad real de funciones depende del plan, permisos, configuración y servicio contratado. Harkat es un sistema interno de Garciloga, no un portal para prospectos ni empleados.</p>
   </section>;

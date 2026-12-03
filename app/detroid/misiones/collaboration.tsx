@@ -5,6 +5,7 @@ import MissionReviewPanel from './mission-review-panel';
 import type {CollaborationSummary} from '../../../lib/evolution/cooperative-mission';
 import type {MissionCopy} from '../../../lib/localization/scenario-studio';
 import styles from '../studio/page.module.css';
+import { Button, Select, TextField } from "../../ui";
 
 type Org={id:string;name:string};
 const fill=(s:string,...v:(string|number)[])=>s.replace(/\{(\d+)\}/g,(_,i)=>String(v[Number(i)]??''));
@@ -22,10 +23,10 @@ export default function MissionCollaboration({organizations,copy:t,labels,locale
  const metrics=(m:Record<string,number>)=>Object.keys(m).length?Object.entries(m).map(([k,v])=>`${labels.metricNames[k]??k} ${v>0?'+':''}${v}`).join(' · '):t.none;
  return <div className={styles.side}>
   <form className={`${styles.card} ${styles.fields}`} onSubmit={load}>
-   <label>{labels.organization}<select value={org} onChange={e=>{invalidate();setOrg(e.target.value);}}>{organizations.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
-   <label>{labels.team}<select value={team} onChange={e=>{invalidate();setTeam(e.target.value);}} required>{teams.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-   <label>{t.assignment}<input value={assignment} onChange={e=>{invalidate();setAssignment(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100));}} required/></label>
-   <button className="btn" disabled={busy||!team||!assignment}>{t.load}</button>
+   <Select label={labels.organization} value={org} onChange={e=>{invalidate();setOrg(e);}} options={[...organizations.map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
+   <Select label={labels.team} value={team} onChange={e=>{invalidate();setTeam(e);}} mark="required" options={[...teams.map((x) => ({ id: String(x.id), label: String(x.name) }))]} />
+   <TextField label={t.assignment} value={assignment} onChange={e=>{invalidate();setAssignment(e.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100));}} isRequired />
+   <Button type="submit" disabled={busy||!team||!assignment}>{t.load}</Button>
   </form>
   {error&&<p role="alert" className={styles.alert}>{t.error}</p>}
   {data&&<>

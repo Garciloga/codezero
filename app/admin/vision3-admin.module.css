@@ -50,7 +50,7 @@
   align-items:stretch;
   padding:clamp(18px,2.2vw,28px);
   border:1px solid var(--v3-admin-line);
-  border-radius:24px;
+  border-radius:12px;
   background:var(--v3-admin-paper);
   box-shadow:var(--v3-admin-shadow);
   margin-block-end:20px;
@@ -80,7 +80,7 @@
   min-height:127px;
   padding:16px;
   border:1px solid var(--v3-admin-line);
-  border-radius:17px;
+  border-radius:12px;
   background:var(--v3-admin-soft);
   color:var(--v3-admin-ink);
   text-decoration:none;
@@ -98,7 +98,7 @@
   padding:clamp(14px,1.5vw,22px);
   margin-block-end:20px;
   border:1px solid var(--v3-admin-line);
-  border-radius:20px;
+  border-radius:12px;
   background:var(--v3-admin-paper);
   box-shadow:var(--v3-admin-shadow);
 }
@@ -132,7 +132,7 @@
   min-height:145px;
   overflow:hidden;
   border:1px solid var(--v3-admin-line);
-  border-radius:20px;
+  border-radius:12px;
   padding:clamp(16px,1.5vw,24px);
   background:var(--v3-admin-paper);
   box-shadow:var(--v3-admin-shadow);
@@ -193,4 +193,20 @@
  .metricGrid > :global(.card){min-height:110px;padding:16px}
  .metricGrid :global(.stat){font-size:clamp(1.8rem,8vw,2.3rem)}
  .commandLink{min-height:74px}
+}
+
+/* Mobile HR option 2: classic administration. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .workspace{min-width:0;box-sizing:border-box;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .hero{padding:14px;gap:10px;border-radius:16px}
+ :global(html[data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.4rem,6vw,1.85rem);overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .command{padding:12px;gap:10px}
+ :global(html[data-mobile-experience="classic"]) .commandNav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .commandLink{padding:10px;min-height:80px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .commandLink strong{font-size:.88rem}
+ :global(html[data-mobile-experience="classic"]) .metricGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .metricGrid > :global(.card){padding:12px;min-height:92px}
+ :global(html[data-mobile-experience="classic"]) .metricGrid :global(.stat){font-size:clamp(1.35rem,6vw,2rem)}
+ :global(html[data-mobile-experience="classic"]) .accountAnchor{scroll-margin-top:90px}
 }

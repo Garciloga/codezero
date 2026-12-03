@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Button, Checkbox } from "../ui";
 
 export type AutonomyPolicyView = {
   enabled: boolean;
@@ -72,11 +73,7 @@ export default function NaraAutonomySettings({
       Nara prepara y programa publicaciones orgánicas sin tu aprobación individual.
       Puedes cambiar las reglas o pausar su autonomía. Los gastos publicitarios siempre permanecen desautorizados.
     </p>
-    <label style={{display:"flex",gap:10,alignItems:"center",marginBottom:12}}>
-      <input type="checkbox" checked={enabled} disabled={busy}
-        onChange={e=>setEnabled(e.target.checked)}/>
-      Delegar decisiones editoriales y programación a Nara
-    </label>
+    <Checkbox isSelected={enabled} isDisabled={busy} onChange={e=>setEnabled(e)}>Delegar decisiones editoriales y programación a Nara</Checkbox>
     <label style={{display:"block",marginBottom:12}}>
       Máximo de publicaciones autónomas por día (todas las redes)
       <select className="input" value={maxDaily} onChange={e=>setMaxDaily(Number(e.target.value))} disabled={busy}>
@@ -86,14 +83,10 @@ export default function NaraAutonomySettings({
     <fieldset style={{border:0,padding:0,margin:0}}>
       <legend>Redes autorizadas</legend>
       <div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>
-        {supportedChannels.map(channel=><label key={channel} style={{display:"flex",gap:6,alignItems:"center"}}>
-          <input type="checkbox" disabled={busy || (!configuredChannels.includes(channel) && !channels.includes(channel))}
-            checked={channels.includes(channel)} onChange={event=>setChannels(current=>
-              event.target.checked ? [...current.filter(c=>c!==channel),channel]
+        {supportedChannels.map(channel=><Checkbox key={channel} isDisabled={busy || (!configuredChannels.includes(channel) && !channels.includes(channel))} isSelected={channels.includes(channel)} onChange={event=>setChannels(current=>
+              event ? [...current.filter(c=>c!==channel),channel]
                 : current.filter(c=>c!==channel)
-            )}/>
-          {channel}{!configuredChannels.includes(channel)?" (sin conexión verificada)":""}
-        </label>)}
+            )}>{channel}{!configuredChannels.includes(channel)?" (sin conexión verificada)":""}</Checkbox>)}
       </div>
     </fieldset>
     {configuredChannels.length===0&&<p className="muted">
@@ -106,9 +99,9 @@ export default function NaraAutonomySettings({
     </p>}
     {error&&<p role="alert">{error}</p>}
     {notice&&<p role="status">{notice}</p>}
-    <button type="submit" className="btn" disabled={busy ||
+    <Button type="submit" disabled={busy ||
       (enabled&&(!available||channels.length===0||channels.some(c=>!configuredChannels.includes(c))))}>
       {busy?"Guardando…":enabled?"Guardar autonomía de Nara":"Guardar pausa de Nara"}
-    </button>
+    </Button>
   </form>;
 }

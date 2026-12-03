@@ -53,7 +53,7 @@ html[data-design="vivo"] .vivo-content :is(
   .card:not(.primary):not(.accent):not(.destructive),
   .inicio-card:not(.board):not(.accent)
 ) {
-  border-radius: 20px;
+  border-radius: 12px;
 }
 html[data-design="vivo"] .vivo-content .card :is(h2,h3) + p {
   margin-block-start: .6rem;
@@ -174,7 +174,7 @@ html[data-design="vivo"] .vivo-content .stat {
     padding: clamp(21px, 1.6vw, 28px);
   }
   html[data-design="vivo"] .vivo-content .settings-entry {
-    border-radius: 18px;
+    border-radius: 12px;
   }
   html[data-design="vivo"] .vivo-sidebar nav a {
     transition: background-color 180ms var(--gv2-motion, ease), border-color 180ms var(--gv2-motion, ease),

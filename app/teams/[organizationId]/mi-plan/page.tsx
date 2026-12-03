@@ -8,19 +8,20 @@ import {serverReadiness,commercialEnabled} from '../../../../lib/commercial-bill
 import {COMMERCIAL_MATRIX_ROWS,PLAN_ORDER,PLAN_CELL_LABELS,catalogPlanCell,matrixAudit,verifyCompanyPlan} from '../../../../lib/plan-capability-matrix.ts';
 import {type CatalogItem,type BaseKey} from '../../../../lib/commercial-catalog.ts';
 import styles from './mi-plan.module.css';
-import {PROPOSED_PLANS,proposedPlan} from '../../../../lib/plan-layout-catalog.ts';
-import {quote} from '../../../../lib/plan-quote.ts';
+import {proposedPlan} from '../../../../lib/plan-layout-catalog.ts';
+import pricingCatalog from '../../../../lib/commercial/pricing-360-v2.json';
 import {proposedPlansPreview} from '../../../../lib/plan-layout-preview.ts';
 import {readPlanLayoutContext} from '../../../../lib/plan-layout-server.ts';
 import {catalogItem} from '../../../../lib/commercial-catalog.ts';
 import type {PlanLayoutServerContext} from '../../../../lib/plan-layout-context.ts';
-import ProposedQuote from './proposed-quote';
 import {composeLayout} from '../../../../lib/plan-layout-composer.ts';
 import {layoutLabel} from '../../../../lib/plan-layout-i18n.ts';
 import {isProposedPlanKey} from '../../../../lib/plan-layout-catalog.ts';
-import {planTestCheckoutEnabled} from '../../../../lib/commercial/plan-test-checkout-server';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
 import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
+import "../team-governance.css";
 
 
 
@@ -55,14 +56,13 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
  const core=COMMERCIAL_MATRIX_ROWS.filter(i=>i.product==='company'||i.product==='learning');
  const external=COMMERCIAL_MATRIX_ROWS.filter(i=>i.product==='talent'||i.product==='opportunities');
  const state=(it:CatalogItem,base:BaseKey)=>PLAN_CELL_LABELS[catalogPlanCell(it,base,ready,billingEnabled)];
- return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-plan">
   <nav aria-label="Ruta de mi plan" className={styles.breadcrumbs}>
    <Link href={'/teams/'+org}>Mi empresa</Link><span aria-hidden="true">/</span>
    <Link href={'/teams/'+org+'/modules'}>Módulos</Link><span aria-hidden="true">/</span>
    <strong>Mi plan</strong>
   </nav>
-  <header className="editorial-hero">
-   <header className="gx-heading"><p className="gx-eyebrow">Garciloga 360° · Matriz comercial</p><h1>Mi plan y mis módulos</h1></header>
+  <header className="gx-heading"><p className="gx-eyebrow">Garciloga 360° · Matriz comercial</p><h1>Mi plan y mis módulos</h1>
    <p>Compara las declaraciones del catálogo por plan y consulta los productos complementarios, sin perder tus condiciones contratadas.</p>
   </header>
   <section className={styles.summary} aria-label="Resumen de contrato">
@@ -96,23 +96,22 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     <ul>{ups.map(u=><li key={u.plan}><strong>{u.name}</strong>: {u.adds.map(m=>layoutLabel('es-MX',m)).join(', ')}</li>)}</ul>
    </section>;
   })()}
-  {proposedPlansPreview(process.env)&&!internal&&(()=>{
-   const seats=Math.max(verified.seatLimit??5,5);
-   const mxn=(c:number)=>(c/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
-   return <section className="card" aria-labelledby="propuesta-360">
+  {proposedPlansPreview(process.env)&&!internal&&<section className="card" aria-labelledby="propuesta-360">
     <h2 id="propuesta-360">Nuevos planes Garciloga 360°</h2>
-    <p><strong>Precios aprobados, aún no disponibles para cobro:</strong> se habilitarán después de la certificación. Tu contrato vigente conserva su precio y derechos; ningún cambio se aplica sin tu consentimiento. Precios en MXN por seat al mes, antes de IVA (16 %). Mínimo 5 seats de pago.</p>
+    <p>Precios en MXN por usuario al mes, antes de impuestos. La anualidad se paga por adelantado y aplica un {pricingCatalog.annualDiscountPercent}% de descuento. Tu contrato vigente conserva sus condiciones.</p>
     <div className={styles.scroller} role="region" tabIndex={0} aria-label="Nuevos planes, desplazable horizontalmente">
      <table className={styles.matrix}>
-      <caption>Simulación para {seats} seats con facturación anual</caption>
-      <thead><tr><th scope="col">Plan</th><th scope="col">Anual (equivalente mensual)</th><th scope="col">Mensual flexible</th><th scope="col">Total anual con IVA</th></tr></thead>
-      <tbody>{PROPOSED_PLANS.filter(p=>p.audience==='company').map(p=>
-       <tr key={p.key}><th scope="row">{p.name}</th><td>{mxn(p.annualMonthlyEquivalentCents)}</td><td>{mxn(p.monthlyCents)}</td><td>{p.monthlyCents?mxn(quote(p.key,seats,'annual').totalCents):'—'}</td></tr>)}</tbody>
+      <caption>Precios por usuario</caption>
+      <thead><tr><th scope="col">Plan</th><th scope="col">Anual (equivalente mensual)</th><th scope="col">Mensual flexible</th></tr></thead>
+      <tbody>{pricingCatalog.plans.map(plan=>{
+       const mxn=(cents:number)=>(cents/100).toLocaleString('es-MX',{style:'currency',currency:pricingCatalog.currency});
+       const prefix=plan.customQuote?'Desde ':'';
+       return <tr key={plan.key}><th scope="row">{plan.label}</th><td>{prefix}{mxn(plan.annualMonthlyCents)}</td><td>{prefix}{mxn(plan.monthlyCents)}</td></tr>;
+      })}</tbody>
      </table>
     </div>
-    <ProposedQuote initialSeats={seats}/>
-    {planTestCheckoutEnabled()&&<p><Link className="btn secondary" href={'/planes-empresa?empresa='+encodeURIComponent(org)}>Probar la compra (modo prueba)</Link></p>}
-   </section>;})()}
+    <Link href="/planes#planes-empresariales">Ver los planes empresariales</Link>
+   </section>}
   {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">
    <h2>¿Qué incluye cada plan?</h2>

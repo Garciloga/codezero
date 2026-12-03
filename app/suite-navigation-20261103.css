@@ -17,7 +17,7 @@ html[data-design="vivo"] .public-site .suite-mega > summary {
   list-style:none; display:flex; align-items:center; gap:9px;
   min-height:46px; padding:9px 15px; cursor:pointer;
   border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);
-  border-radius:14px; background:color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface));
+  border-radius:12px; background:color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface));
   color:var(--vivo-text); font-size:.9rem; font-weight:750;
   white-space:nowrap; transition:background-color .17s ease,border-color .17s ease;
 }
@@ -37,7 +37,7 @@ html[data-design="vivo"] .public-site .suite-mega-panel {
   position:absolute; top:calc(100% + 13px); left:50%;
   transform:translateX(-50%); z-index:150; width:min(710px,calc(100vw - 40px));
   max-height:min(76dvh,720px);overflow-y:auto;overscroll-behavior:contain;
-  padding:22px; border-radius:23px;
+  padding:22px; border-radius:12px;
   background:var(--vivo-surface); color:var(--vivo-text);
   border:1px solid color-mix(in srgb,var(--vivo-text) 15%,transparent);
   box-shadow:0 24px 58px -20px rgba(2,44,32,.36),0 4px 16px -10px rgba(2,44,32,.2);
@@ -56,7 +56,7 @@ html[data-design="vivo"] .public-site .suite-mega-cards {
 }
 html[data-design="vivo"] .public-site .suite-mega .suite-mega-card {
   display:flex;align-items:center;gap:12px;min-width:0;min-height:90px;
-  padding:13px;border-radius:16px;
+  padding:13px;border-radius:12px;
   background:color-mix(in srgb,var(--vivo-primary) 5%,var(--vivo-surface));
   border:1px solid color-mix(in srgb,var(--vivo-text) 10%,transparent);
   text-decoration:none;white-space:normal;
@@ -69,7 +69,7 @@ html[data-design="vivo"] .public-site .suite-mega-card:focus-visible {
 }
 html[data-design="vivo"] .public-site .suite-mega-card-icon {
   display:grid;place-items:center;flex:none;width:42px;height:42px;
-  border-radius:13px;color:var(--vivo-primary);
+  border-radius:12px;color:var(--vivo-primary);
   background:color-mix(in srgb,var(--vivo-primary) 14%,var(--vivo-surface));
 }
 html[data-design="vivo"] .public-site .suite-mega-card > span:nth-child(2) {flex:1;min-width:0}

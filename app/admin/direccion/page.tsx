@@ -12,6 +12,8 @@ import {
   type OwnerDeal,type OwnerLedgerEntry,
 } from '../../../lib/owner-command';
 import LocalizedContent from '../../components/localization/server';
+import {Button} from '../../ui';
+import styles from './direction-dashboard.module.css';
 
 export const dynamic='force-dynamic';
 
@@ -55,16 +57,18 @@ export default async function Direccion(){
   const latestSync=(sync?.data??[])[0]??null;
   const show=(ok:boolean,partial:boolean,text:string)=>ok&&!partial?text:'—';
 
-  return <LocalizedContent><main className="wrap admin-workspace">
-    <div className="nav">
+  return <LocalizedContent><main className={`wrap admin-workspace ${styles.page}`}>
+    <div className={`nav ${styles.heading}`}>
       <div className="gx-heading">
         <p className="gx-eyebrow">Solo propietario · Garciloga</p><h1>Dirección general</h1>
         <p className="muted">Harkat y finanzas conectados por indicadores, sin confundir oportunidades con ingresos ni el libro con el dinero disponible.</p>
       </div>
-      {workspaceSandboxEnabled()&&<Link className="btn secondary" href="/admin/direccion/cotizaciones">Cotizaciones modulares · QA</Link>}
-      <Link className="btn secondary" href="/admin">Administración</Link>
+      <div className={styles.actions}>
+        {workspaceSandboxEnabled()&&<Button variant="secondary" href="/admin/direccion/cotizaciones">Cotizaciones modulares · QA</Button>}
+        <Button variant="secondary" href="/admin">Administración</Button>
+      </div>
     </div>
-    {(!commercialReady||!financialReady||commercialPartial||financialPartial)&&<section className="card" role="status">
+    {(!commercialReady||!financialReady||commercialPartial||financialPartial)&&<section className={`card ${styles.notice}`} role="status">
       <b>Calidad de información</b>
       <p className="muted">
         {!commercialReady?'Harkat no disponible o desactivado. ':''}
@@ -74,7 +78,7 @@ export default async function Direccion(){
         Ningún total parcial se presenta como definitivo.
       </p>
     </section>}
-    <section aria-label="Resumen comercial y financiero" className="grid grid4">
+    <section aria-label="Resumen comercial y financiero" className={`grid grid4 ${styles.metrics}`}>
       <article className="card"><div className="muted">Oportunidades activas</div>
         <div className="stat">{show(commercialReady,commercialPartial,String(commercial.active))}</div>
         <small className="muted">Prospectos hasta propuesta</small>
@@ -92,49 +96,49 @@ export default async function Direccion(){
         <small className="muted">Libro confirmado · antes de IVA</small>
       </article>
     </section>
-    <section className="grid grid2">
-      <article className="card">
+    <section className={`grid grid2 ${styles.mainGrid}`}>
+      <article className={`card ${styles.panel}`}>
         <h2>Actividad comercial</h2>
         <p className="muted">Abre cada etapa para dar seguimiento a las oportunidades.</p>
-        {commercialReady&&!commercialPartial?<div className="grid grid2">
-          {OWNER_STAGES.map(stage=><div key={stage} style={{border:'1px solid color-mix(in srgb,currentColor 13%,transparent)',borderRadius:14,padding:14}}>
+        {commercialReady&&!commercialPartial?<div className={styles.stageGrid}>
+          {OWNER_STAGES.map(stage=><div key={stage} className={styles.stageCard}>
             <span className="muted">{OWNER_STAGE_LABELS[stage]}</span>
             <div className="stat">{commercial.byStage[stage]}</div>
-            <Link href={`/admin/crm?stage=${stage}`}>Ver etapa</Link>
+            <Button variant="ghost" size="sm" href={`/admin/crm?stage=${stage}`}>Ver etapa</Button>
           </div>)}
         </div>:<p role="status">Sin datos comerciales completos.</p>}
         <p className="muted">Cierres: {show(commercialReady,commercialPartial,String(commercial.won))} · Tasa de cierre: {commercialReady&&!commercialPartial&&commercial.winRate!==null?Math.round(commercial.winRate*100)+'%':'—'}</p>
-        {commercialOn&&<Link className="btn secondary" href="/admin/crm">Abrir Harkat</Link>}
+        {commercialOn&&<Button variant="secondary" href="/admin/crm">Abrir Harkat</Button>}
       </article>
-      <article className="card">
+      <article className={`card ${styles.panel}`}>
         <h2>Control financiero</h2>
         <div className="muted">Resultado registrado del mes (ingresos − gastos, antes de IVA)</div>
         <div className="stat">{show(financialReady,financialPartial,formatOwnerMxn(financial.marginCents))}</div>
         <p className="muted">No equivale a saldo bancario, MRR, flujo de caja ni utilidad fiscal. Los cobros Stripe se concilian por separado para evitar duplicidades.</p>
         {financialReady&&<p className="muted">Movimientos confirmados consultados: {financial.entriesCount}</p>}
-        {financialOn&&<div style={{display:'flex',flexWrap:'wrap',gap:8}}>
-          <Link className="btn secondary" href="/internal/finance">Libro y facturas</Link>
-          <Link className="btn secondary" href="/internal/finance/finops">Proveedores</Link>
-          <Link className="btn secondary" href="/internal/finance/stripe">Stripe</Link>
-          <Link className="btn secondary" href="/internal/finance/alerts">Alertas</Link>
-          <Link className="btn" href="/admin/direccion/finanzas">Compromisos y renovaciones</Link>
+        {financialOn&&<div className={styles.actions}>
+          <Button variant="secondary" href="/internal/finance">Libro y facturas</Button>
+          <Button variant="secondary" href="/internal/finance/finops">Proveedores</Button>
+          <Button variant="secondary" href="/internal/finance/stripe">Stripe</Button>
+          <Button variant="secondary" href="/internal/finance/alerts">Alertas</Button>
+          <Button href="/admin/direccion/finanzas">Compromisos y renovaciones</Button>
         </div>}
         <p className="muted">Última conciliación: {sync?.error?'no disponible':latestSync?String(latestSync.state)+' · '+(latestSync.finished_at?new Date(latestSync.finished_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'sin finalizar'):'sin registros'}</p>
       </article>
     </section>
-    <section className="card">
+    <section className={`card ${styles.panel}`}>
       <h2>Seguimientos comerciales vencidos</h2>
       <p className="muted">Acciones de venta más urgentes. No incluye oportunidades cerradas.</p>
       {!commercialReady||commercialPartial?<p>Información incompleta.</p>:
        !commercial.overdue.length?<p>Sin seguimientos vencidos.</p>:
-       <div style={{overflowX:'auto'}}><table><thead><tr><th>Empresa</th><th>Próxima acción</th><th>Fecha vencida</th></tr></thead>
+       <div className={styles.tableScroll} role="region" aria-label="Seguimientos comerciales vencidos" tabIndex={0}><table><thead><tr><th scope="col">Empresa</th><th scope="col">Próxima acción</th><th scope="col">Fecha vencida</th></tr></thead>
         <tbody>{commercial.overdue.slice(0,10).map(d=><tr key={d.id}>
           <td><Link href={'/admin/direccion/clientes/'+d.id}>{d.name}</Link></td><td>{d.next_step||'Definir siguiente paso'}</td>
           <td>{d.next_step_at?.slice(0,10)}</td>
         </tr>)}</tbody></table></div>}
       {commercialReady&&!commercialPartial&&commercial.overdue.length>10&&<p className="muted">Mostrando los diez más antiguos. Abre Harkat para revisar todos.</p>}
     </section>
-    <section className="card">
+    <section className={`card ${styles.panel}`}>
       <h2>Siguientes integraciones</h2>
       <p>La versión inicial usa datos existentes sin crear cargos ni modificar Stripe. La siguiente fase añadirá ficha 360°, presupuestos y rentabilidad por suscripción, con fuentes conciliadas y controles de acceso específicos.</p>
     </section>

@@ -23,14 +23,14 @@ html[data-design="vivo"] .vivo-content :is(
 ){
   min-width:0;
   border:1px solid var(--oxp-stroke);
-  border-radius:18px;
+  border-radius:12px;
   box-shadow:var(--oxp-elevated);
 }
 /* Premium button hierarchy. Preserve inherited contrast tokens, state and behavior. */
 html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn,button[type="submit"].btn){
   display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
   min-height:44px;max-width:100%;padding:.65rem 1rem;
-  border-radius:13px;font-weight:700;line-height:1.35;
+  border-radius:12px;font-weight:700;line-height:1.35;
   text-align:center;text-decoration:none;white-space:normal;overflow-wrap:normal;
   transition:box-shadow .18s ease,filter .18s ease,background-color .18s ease,border-color .18s ease;
 }
@@ -55,7 +55,7 @@ html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"]):not([type=
 }
 html[data-design="vivo"] .vivo-content :is(fieldset){
   min-width:0;max-width:100%;
-  border-color:var(--oxp-stroke);border-radius:15px;
+  border-color:var(--oxp-stroke);border-radius:12px;
 }
 html[data-design="vivo"] .vivo-content :is(legend,label){overflow-wrap:break-word}
 /* Accessible native disclosure: substantive information is not removed. */
@@ -64,7 +64,7 @@ html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,.gx-dash
 }
 html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro){
   min-width:0;border:1px solid var(--oxp-stroke);background:var(--oxp-surface);
-  border-radius:14px;padding:.25rem .9rem;margin:.6rem 0;
+  border-radius:12px;padding:.25rem .9rem;margin:.6rem 0;
 }
 html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro)>summary{
   display:flex;align-items:center;gap:.55rem;min-height:44px;
@@ -86,7 +86,7 @@ html[data-design="vivo"] .vivo-content .oxp-section-label{
 }
 html[data-design="vivo"] .vivo-content .oxp-empty{
   display:grid;justify-items:center;text-align:center;gap:.65rem;
-  border:1px solid var(--oxp-stroke);border-radius:18px;
+  border:1px solid var(--oxp-stroke);border-radius:12px;
   background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--oxp-accent) 9%,transparent),transparent 70%),var(--oxp-surface);
   padding:clamp(20px,4vw,34px);
 }
@@ -108,7 +108,7 @@ html[data-design="vivo"] .vivo-content .oxp-empty p{max-width:42ch;font-size:.89
  html[data-design="vivo"] .vivo-shell .vivo-mobile-menu-account .vivo-mobile-profile-shortcut{
    display:flex;align-items:center;gap:10px;min-height:58px;text-decoration:none;
    padding:8px;border:1px solid color-mix(in srgb,#fff 23%,transparent);
-   border-radius:14px;color:var(--vivo-sidebar-text,#fff);
+   border-radius:12px;color:var(--vivo-sidebar-text,#fff);
    background:color-mix(in srgb,#fff 7%,transparent);
  }
  html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut .vivo-avatar{
@@ -120,7 +120,7 @@ html[data-design="vivo"] .vivo-content .oxp-empty p{max-width:42ch;font-size:.89
  html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut small{font-size:.75rem;color:var(--vivo-sidebar-muted)}
  html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut svg{flex:none}
  html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,.gx-dashboard-widget,.gx-mission,.published-course-card){
-   border-radius:17px;
+   border-radius:12px;
  }
  html[data-design="vivo"] .vivo-content main.wrap > :is(h1,h2){
    line-height:1.2;overflow-wrap:break-word;

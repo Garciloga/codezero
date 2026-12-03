@@ -42,9 +42,9 @@ export const VIVO_CSS_VARIABLES = {
   "--vivo-hover": "color-mix(in srgb,var(--vivo-primary) 88%,#000)",
   "--fuente-cuerpo": 'var(--font-ui,Inter),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   "--fuente-titulo": 'var(--font-orbit-heading,var(--font-ui,Inter)),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
-  "--radio-tarjeta": "20px",
-  "--radio-bloque": "24px",
-  "--radio-control": "999px",
+  "--radio-tarjeta": "12px",
+  "--radio-bloque": "12px",
+  "--radio-control": "10px",
   "--radio-pill": "999px",
   "--vivo-progress-height": "10px",
 };

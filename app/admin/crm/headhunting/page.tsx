@@ -1,5 +1,7 @@
 import 'server-only';
 import Link from 'next/link';
+import {buttonClass} from '../../../ui';
+import styles from './operations.module.css';
 import {notFound} from 'next/navigation';
 import {AlertTriangle,ArrowUpRight,Building2,CalendarClock,ClipboardCheck,Wallet,UsersRound} from 'lucide-react';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -9,6 +11,7 @@ import {headhuntingSignal} from '../../../../lib/harkat/headhunting-signal';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import './headhunting.css';
+import { Button, Select } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Centro de negocios de Headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -79,20 +82,19 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
  }).sort((a,b)=>b.maxPriority-a.maxPriority||a.org.name.localeCompare(b.org.name,'es'));
  const red=rows.filter(x=>x.maxPriority===3).length;
  const amber=rows.filter(x=>x.maxPriority===2).length;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter">
-  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Centro de negocios de Headhunting</h1>
+ return <main className={`wrap crm-x crm-owner-ui harkat-headhunter ${styles.page}`}>
+  <header className={`hh-hero ${styles.hero}`}><div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Centro de negocios de Headhunting</h1>
    <p>Una vista empresarial del circuito Harkat → Talent → Evaluaciones. Semáforo basado en solicitudes, seguimientos y cobranza reales, no en decisiones automatizadas de contratación.</p></div>
-   <nav aria-label="Secciones relacionadas"><Link href="/admin/crm">Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link href="/admin/crm/evaluaciones">Evaluaciones</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link href="/admin/crm/headhunting/radar">Radar de demanda</Link><Link href="/admin/crm/headhunting/demostracion">Explorar demo completa · 15 módulos</Link></nav>
+   <nav className={styles.nav} aria-label="Secciones relacionadas"><Link className={buttonClass({variant:'secondary'})} href="/admin/crm">Harkat</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/evaluaciones">Evaluaciones</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting/radar">Radar de demanda</Link><Link className={buttonClass({variant:'secondary'})} href="/admin/crm/headhunting/demostracion">Explorar demo completa · 15 módulos</Link></nav>
   </header>
-  <section className="hh-kpis" aria-label="Resumen del centro">
+  <section className={`hh-kpis ${styles.metrics}`} aria-label="Resumen del centro">
    <article><Building2 aria-hidden="true"/><strong>{allCompanies.length}</strong><span>Empresas con actividad comercial o Talent</span></article>
    <article><AlertTriangle aria-hidden="true"/><strong>{red}</strong><span>Empresas con intervención prioritaria {validOrg?'en vista filtrada':''}</span></article>
    <article><CalendarClock aria-hidden="true"/><strong>{amber}</strong><span>Empresas con seguimiento requerido</span></article>
    <article><ClipboardCheck aria-hidden="true"/><strong>{cases.filter(c=>active.has(c.status)).length}</strong><span>Encargos abiertos en la cartera consultada</span></article>
   </section>
-  <form method="get" className="hh-filter"><label htmlFor="hh-company">Empresa cliente</label>
-   <select name="company" id="hh-company" defaultValue={validOrg??''}><option value="">Todas las empresas</option>{allCompanies.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select>
-   <button type="submit">Aplicar filtro</button><Link href="/admin/crm/headhunting">Limpiar</Link>
+  <form method="get" className="hh-filter"><Select label="Empresa cliente" name="company" defaultValue={validOrg??''} options={[{ id: "", label: "Todas las empresas" }, ...allCompanies.map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
+   <Button variant="secondary" type="submit">Aplicar filtro</Button><Link href="/admin/crm/headhunting">Limpiar</Link>
   </form>
   {cases.length===500||linksData.length===1500||acts.length===1500||invoicesData.length===1500||costsData.length===1500?<p role="alert" className="hh-data-note">La cartera supera el límite de esta vista resumida. Abre los expedientes para consultar los registros restantes; los totales no deben utilizarse como cierre contable.</p>:null}
   {rows.length===0?<section className="crm-card"><h2>Sin clientes con solicitudes o CRM vinculados</h2><p>Las empresas aparecen al relacionar su cuenta comercial o solicitar un servicio Talent.</p><p><Link className="hh-company-report-link" href="/admin/crm/headhunting/demostracion">Explorar una empresa ficticia con 15 módulos, perfiles y métricas completos <ArrowUpRight size={15} aria-hidden="true"/></Link></p></section>:

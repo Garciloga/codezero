@@ -4,6 +4,7 @@ import {useState} from 'react';
 import type {NaraReply} from '../../../lib/nara-career/router';
 import type {NaraCareerCopy} from '../../../lib/localization/nara-career';
 import styles from '../../detroid/conversaciones/page.module.css';
+import { Button, TextArea } from "../../ui";
 
 type Turn={id:number;from:'you'|'nara';text:string;links?:NaraReply['links']};
 const fill=(s:string,v:(string|number)[])=>s.replace(/\{(\d+)\}/g,(_,i)=>String(v[Number(i)]??''));
@@ -26,8 +27,8 @@ export default function NaraCareerChat({copy:t,locale}:{copy:NaraCareerCopy;loca
   </div>)}
   <div className={styles.cards}>{t.suggestions.map(s=><button key={s} type="button" className={styles.option} onClick={()=>ask(s)} disabled={busy}>{s}</button>)}</div>
   <form className={styles.replyForm} onSubmit={e=>{e.preventDefault();ask(text);}}>
-   <label>{t.placeholder}<textarea value={text} onChange={e=>setText(e.target.value)} maxLength={500} rows={2}/></label>
-   <button className="btn" type="submit" disabled={busy||!text.trim()}>{busy?t.sending:t.send}</button>
+   <TextArea label={t.placeholder} maxLength={500} value={text} onChange={e=>setText(e)} rows={2} />
+   <Button type="submit" disabled={busy||!text.trim()}>{busy?t.sending:t.send}</Button>
   </form>
  </section>;
 }

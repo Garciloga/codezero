@@ -1,0 +1,175 @@
+{
+  "id": "nara-v56-frozen-proof-diagnostic",
+  "schema": 1,
+  "origin": "assistant_authored_from_existing_rules_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "assumptions": {
+        "licenseAvailable": false
+      },
+      "effect": "bulk_import_blocked",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a2",
+      "assumptions": {
+        "licenseAvailable": true
+      },
+      "effect": "bulk_import_blocked",
+      "status": "incompatible_premises",
+      "steps": 0
+    },
+    {
+      "id": "a3",
+      "assumptions": {},
+      "effect": "bulk_import_blocked",
+      "status": "insufficient_premises",
+      "steps": 0
+    },
+    {
+      "id": "a4",
+      "assumptions": {
+        "licenseAvailable": false
+      },
+      "effect": "rehire_prerequisite_missing",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a5",
+      "assumptions": {
+        "bulkOffboarding": true,
+        "openShift": true
+      },
+      "effect": "bulk_offboarding_rejected_without_partial_changes",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a6",
+      "assumptions": {
+        "bulkOffboarding": true
+      },
+      "effect": "bulk_offboarding_rejected_without_partial_changes",
+      "status": "insufficient_premises",
+      "steps": 0
+    },
+    {
+      "id": "a7",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true,
+        "connectionFailed": true
+      },
+      "effect": "hr_review_pending",
+      "status": "conditional_support",
+      "steps": 2
+    },
+    {
+      "id": "a8",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true
+      },
+      "effect": "hr_review_pending",
+      "status": "insufficient_premises",
+      "steps": 0
+    },
+    {
+      "id": "a9",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true,
+        "connectionFailed": false
+      },
+      "effect": "hr_review_pending",
+      "status": "incompatible_premises",
+      "steps": 0
+    },
+    {
+      "id": "a10",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true
+      },
+      "effect": "attendance_review_required",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a11",
+      "assumptions": {
+        "pocketAssigned": true,
+        "employeeRole": true
+      },
+      "effect": "employee_self_switch_to_classic_blocked",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a12",
+      "assumptions": {
+        "pocketAssigned": false,
+        "employeeRole": true
+      },
+      "effect": "employee_self_switch_to_classic_blocked",
+      "status": "incompatible_premises",
+      "steps": 0
+    },
+    {
+      "id": "a13",
+      "assumptions": {
+        "overtimeApproved": true
+      },
+      "effect": "actual_clock_in_out_still_required",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a14",
+      "assumptions": {
+        "signatureDocumentCompleted": true
+      },
+      "effect": "receipt_control_documented",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a15",
+      "assumptions": {
+        "cancelAbsence": true,
+        "absenceStarted": true
+      },
+      "effect": "request_hr_attendance_reconciliation",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a16",
+      "assumptions": {
+        "overtimeApprovalConfigChanged": true
+      },
+      "effect": "approval_config_applies_to_new_requests_only",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a17",
+      "assumptions": {
+        "requireCenterPresence": true,
+        "centerPresenceShieldActive": false
+      },
+      "effect": "center_presence_prerequisite_missing",
+      "status": "conditional_support",
+      "steps": 1
+    },
+    {
+      "id": "a18",
+      "assumptions": {
+        "requireCenterPresence": true
+      },
+      "effect": "center_presence_prerequisite_missing",
+      "status": "insufficient_premises",
+      "steps": 0
+    }
+  ],
+  "productionApproved": false
+}

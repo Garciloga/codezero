@@ -1,0 +1,45 @@
+.page { display: grid; gap: var(--gds-space-5, 24px); min-width: 0; padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px); color: var(--gds-ink, var(--vivo-text)); }
+.page > * { min-width: 0; }
+.page > header h1 { margin: 0; }
+.backLink { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; font-weight: 600; }
+.section { display: grid; gap: var(--gds-space-4, 16px); min-width: 0; margin: 0; padding: var(--gds-space-5, 24px); border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-md, 16px); background: var(--gds-surface, var(--vivo-surface)); box-shadow: var(--gds-shadow-1); }
+.section h2 { margin: 0; font-size: var(--gds-text-xl, 1.5rem); }
+.section p { margin: 0; line-height: 1.6; }
+.sectionHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gds-space-3, 12px); }
+.badge { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: var(--gds-tint, var(--vivo-soft)); font-size: var(--gds-text-sm, .875rem); font-weight: 700; white-space: nowrap; }
+.callout, .notice, .empty { margin: 0; padding: var(--gds-space-4, 16px); border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); background: var(--gds-tint, var(--vivo-soft)); line-height: 1.6; }
+.error { border-color: var(--gds-danger, #c0392b); }
+.actionForm { display: grid; justify-items: start; gap: var(--gds-space-3, 12px); }
+.confirm { display: flex; align-items: start; gap: 12px; line-height: 1.5; cursor: pointer; }
+.confirm input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--gds-primary, var(--vivo-primary)); }
+.actionForm :global(.btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.copyList { display: grid; gap: var(--gds-space-4, 16px); }
+.copy { display: grid; gap: var(--gds-space-4, 16px); min-width: 0; padding: var(--gds-space-4, 16px); border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); }
+.copyDetails { display: grid; gap: var(--gds-space-3, 12px); min-width: 0; }
+.copyDetails code { overflow-wrap: anywhere; }
+.copyDetails dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-3, 12px); margin: 0; }
+.copyDetails dl > div { min-width: 0; }
+.copyDetails dt { color: var(--gds-ink-muted, var(--vivo-muted)); font-size: var(--gds-text-sm, .875rem); }
+.copyDetails dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.alertList { display: grid; margin: 0; padding: 0; list-style: none; }
+.alertList li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: var(--gds-space-3, 12px) 0; border-top: 1px solid var(--gds-line, var(--vivo-border)); }
+.alertList li:first-child { border-top: 0; }
+.alertList li > span { display: grid; gap: 2px; }
+.alertList small { color: var(--gds-ink-muted, var(--vivo-muted)); }
+.tableScroll { max-width: 100%; overflow-x: auto; }
+.tableScroll table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; }
+.tableScroll th, .tableScroll td { padding: 12px; border-bottom: 1px solid var(--gds-line, var(--vivo-border)); vertical-align: top; white-space: nowrap; }
+.tableScroll thead th { color: var(--gds-ink-muted, var(--vivo-muted)); font-size: var(--gds-text-sm, .875rem); }
+.steps { display: grid; gap: 10px; margin: 0; padding-inline-start: 24px; line-height: 1.6; }
+.page :is(a, button, input, .tableScroll):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 560px) { .page { gap: var(--gds-space-4, 16px); } .section { padding: var(--gds-space-4, 16px); } .copyDetails dl { grid-template-columns: minmax(0, 1fr); } .actionForm, .actionForm :global(.btn) { width: 100%; } }
+
+/* Mobile HR option 2 · classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-inline:12px;padding-block:12px 24px}
+ :global(html[data-mobile-experience="classic"]) .page > header h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .section{padding:12px;gap:10px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .copyList{gap:8px}
+ :global(html[data-mobile-experience="classic"]) .copy{padding:10px;gap:8px}
+ :global(html[data-mobile-experience="classic"]) .copyDetails dl{grid-template-columns:minmax(0,1fr);gap:8px}
+}

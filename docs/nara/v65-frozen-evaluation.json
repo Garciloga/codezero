@@ -1,0 +1,64 @@
+{
+  "id": "nara-v65-frozen-evaluation",
+  "schema": 1,
+  "origin": "deterministic exhaustive structured assignments defined before execution; same curated rules, not independent",
+  "groups": [
+    [
+      "bulk_import_blocked"
+    ],
+    [
+      "rehire_prerequisite_missing"
+    ],
+    [
+      "bulk_offboarding_rejected_without_partial_changes"
+    ],
+    [
+      "attendance_review_required"
+    ],
+    [
+      "provisional_entry"
+    ],
+    [
+      "hr_review_pending"
+    ],
+    [
+      "employee_self_switch_to_classic_blocked"
+    ],
+    [
+      "actual_clock_in_out_still_required"
+    ],
+    [
+      "receipt_control_documented"
+    ],
+    [
+      "request_hr_attendance_reconciliation"
+    ],
+    [
+      "approval_config_applies_to_new_requests_only"
+    ],
+    [
+      "center_presence_prerequisite_missing"
+    ],
+    [
+      "bulk_import_blocked",
+      "rehire_prerequisite_missing"
+    ],
+    [
+      "attendance_review_required",
+      "hr_review_pending"
+    ],
+    [
+      "actual_clock_in_out_still_required",
+      "receipt_control_documented"
+    ],
+    [
+      "request_hr_attendance_reconciliation",
+      "center_presence_prerequisite_missing"
+    ]
+  ],
+  "expiryProbe": {
+    "expectedCachedAudit": "awaiting_hypothesis",
+    "expectedInspect": "expired"
+  },
+  "productionApproved": false
+}

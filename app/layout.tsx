@@ -34,6 +34,7 @@ import "./dashboard-360.css";
 import "./organization-command.css";
 import "./orbit-x-mobile-finish-20261028.css";
 import GlassEffects from './components/glass-effects';
+import ResponsiveTables from './components/responsive-tables';
 import "./glass-enterprise.css";
 import MobileViewport from './components/mobile-viewport';
 import NavigationFeedback from './components/navigation-feedback';
@@ -139,6 +140,12 @@ import './mobile-readable-spacing-20261111.css';
 import './mobile-redesign-a-20261118.css';
 import './adaptive-context-bar-20261121.css';
 import './mobile-layout-stability-20261120.css';
+import './crystal-clean-navigation-20261122.css';
+import './stable-cards-visual-polish-20261122.css';
+import './design-system/refresh-2026.css';
+import './ui/ui.css';
+import './app-mercury.css';
+import './ui/native-skin.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
@@ -226,7 +233,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
         <VivoShell adaptiveNavigation={adaptiveNavigation} planContext={planContext} screeningActive={screeningActive} pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
-        <GlassEffects/>
+        <GlassEffects/><ResponsiveTables/>
         <MobileViewport/>
         <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} naraKnowledge={process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>
       </LanguageProvider>

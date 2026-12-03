@@ -6,6 +6,7 @@ import {DEMO_GROUPS, DEMO_MISSIONS, DEMO_PEOPLE, DEMO_SUITE,
   demoMean, demoProgressAt, demoSkillAt, type DemoAssignment} from "../../lib/prisma-demo-v2";
 import type {Command} from "../../lib/detroid/engine";
 import styles from "./client-demo-mission-control.module.css";
+import { Button, TextField } from "../ui";
 
 const journey=[
  {name:"Diagnosticar",module:"Inteligencia empresarial",task:"Contrastar las brechas de competencias y la cobertura antes de intervenir.",jump:"competencias"},
@@ -34,8 +35,7 @@ export default function ClientDemoMissionControl({missionIndex,setMissionIndex,m
     <p>Elige una misión, investiga a las personas involucradas y observa los mismos datos sintéticos en cinco módulos de la suite.</p></div>
     <span className={styles.count}>{DEMO_MISSIONS.length} misiones ficticias</span></div>
   <div className={styles.layout}>
-   <aside className={styles.catalog}><label htmlFor="prisma2-mission-search">Buscar una misión</label>
-    <input id="prisma2-mission-search" value={filter} onChange={event=>setFilter(event.target.value)} placeholder="Cliente, talento, academia..."/>
+   <aside className={styles.catalog}><TextField label="Buscar una misión" placeholder="Cliente, talento, academia..." value={filter} onChange={event=>setFilter(event)} />
     <div className={styles.missionList}>{shown.map(item=><button type="button" key={item.id} className={missionIndex===item.index?styles.missionActive:styles.missionButton}
       onClick={()=>choose(item.index)}><strong>{item.index+1}. {item.title}</strong><small>{item.department} · {item.module}</small></button>)}</div>
     {shown.length===0&&<p className="gds-empty-inline">No hay coincidencias para esta búsqueda.</p>}
@@ -59,8 +59,8 @@ export default function ClientDemoMissionControl({missionIndex,setMissionIndex,m
       <p>{journey[missionStep].task}</p><p><strong>Objetivo del caso:</strong> {mission.expected}.</p>
       <div className={styles.nara}><Sparkles size={17}/><span>Nara · ejemplo guiado: {missionStep===0?"Busca causas y evidencia antes de decidir.":missionStep===1?"Consulta competencias del equipo, no supongas aptitud por un porcentaje.":missionStep===2?"Contrasta otra rama y observa sus consecuencias diferidas.":missionStep===3?"Diseña una práctica y solicita revisión humana.":"Verifica qué cambió realmente dentro del supuesto antes de recomendar próximos pasos."}</span></div>
       <div className={styles.actions}>
-       <button className={styles.secondary} type="button" onClick={()=>{onTeam(mission.team);jump(journey[missionStep].jump);}}><Compass size={15}/> Explorar {journey[missionStep].module}</button>
-       <button className={styles.primary} type="button" onClick={()=>setMissionStep((missionStep+1)%journey.length)}>Siguiente etapa <ArrowRight size={15}/></button>
+       <Button variant="secondary" onClick={()=>{onTeam(mission.team);jump(journey[missionStep].jump);}}><Compass size={15}/> Explorar {journey[missionStep].module}</Button>
+       <Button onClick={()=>setMissionStep((missionStep+1)%journey.length)}>Siguiente etapa <ArrowRight size={15}/></Button>
       </div>
       {role==="employee"&&<p className={styles.fine}>Esta perspectiva solo muestra su expediente ficticio. Las acciones sobre equipos corresponden a una simulación y no habilitan acceso empresarial.</p>}
     </div><div className={styles.timeline}>{journey.map((s,index)=><span key={s.name} className={index<=missionStep?styles.completed:""}><CheckCircle2 size={14}/>{s.module}</span>)}</div>
@@ -80,7 +80,7 @@ export function ClientDemoSuite({month,commands,assignments,role,jump}:SuiteProp
     <span><Target size={16}/> {commands.length} decisiones de ejemplo</span><span><CheckCircle2 size={16}/> {assignments.length} planes locales</span><span><Sparkles size={16}/> {progress}% avance ficticio</span></div>
   <div className={styles.moduleGrid}>{DEMO_SUITE.filter(item=>role!=="employee"||!["Harkat · Negocios"].includes(item.name)).map(module=><article className={styles.module} key={module.name}>
     <span className={styles.moduleHead}><Link2 size={16}/>{module.signal}</span><h4>{module.name}</h4><p>{module.description}</p>
-    <button type="button" onClick={()=>jump(role==="employee"&&!["equipo","competencias","decisiones","evolucion","suite"].includes(module.focus)?"equipo":module.focus)}>Ver su aportación en PRISMA <ArrowRight size={14}/></button>
+    <Button variant="secondary" onClick={()=>jump(role==="employee"&&!["equipo","competencias","decisiones","evolucion","suite"].includes(module.focus)?"equipo":module.focus)}>Ver su aportación en PRISMA <ArrowRight size={14}/></Button>
     <small>Ejemplo integrado · Ruta real: {module.href}</small>
   </article>)}</div>
   <p className={styles.fine}>No se intercambian registros empresariales con los módulos reales. Talent se muestra como búsqueda privada dirigida por Garciloga, nunca como bolsa de empleo ni registro de candidatos.</p>

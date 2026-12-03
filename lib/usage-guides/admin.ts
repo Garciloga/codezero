@@ -7,19 +7,30 @@ import type {UsageGuide} from './types.ts';
  * no qué valores usar.
  */
 export const adminGuides:UsageGuide[]=[
+  {slug:'laboratorio-cognitivo-nara-v100',audience:'administrador',title:'Cómo ejecutar escenarios del núcleo cognitivo experimental V100',summary:'Laboratorio reservado al propietario; disponible si está habilitado.',keywords:['núcleo cognitivo experimental','escenarios V100','Nara V100'],faqs:[{q:'¿Cómo ejecuto un escenario V100 de Nara?',a:'Como propietario, abre Aprendizaje de Garciloga. Si está habilitado el Núcleo cognitivo experimental, elige un escenario y pulsa «Ejecutar escenario V100».'},{q:'¿El núcleo V100 utiliza datos de clientes?',a:'No. Usa escenarios sintéticos fijos y pesos preparados fuera de línea.'},{q:'¿Puedo activar ciclos persistentes con el laboratorio V100?',a:'No. La activación persistente permanece bloqueada y las operaciones reales no están autorizadas.'},{q:'¿Qué significan las métricas del núcleo cognitivo V100?',a:'Son resultados de evaluación sintética, no certificación independiente ni precisión del soporte.'}],sections:[{heading:'Pasos',steps:['Abre Aprendizaje de Garciloga como propietario.','Selecciona un escenario en Núcleo cognitivo experimental.','Pulsa «Ejecutar escenario V100».','Revisa las métricas y advertencias del resultado.']}]},
+{slug:'laboratorio-experimental-nara',audience:'administrador',title:'Cómo usar el laboratorio experimental de Nara',summary:'Prueba escenarios ficticios de razonamiento y autoevaluación de Nara en el panel reservado al propietario.',keywords:['laboratorio experimental nara','V72','simulación hipotética','autoevaluación'],faqs:[
+ {q:'¿Dónde está el laboratorio experimental de Nara?',a:'Si el módulo de conocimiento está habilitado y tienes acceso de propietario, abre Aprendizaje de Garciloga en Administración y busca «Laboratorio de razonamiento».'},
+ {q:'¿Cómo pruebo el laboratorio experimental de Nara?',a:'Elige un escenario y pulsa «Aceptar revisión y simular». El laboratorio muestra las tareas ficticias y su autoevaluación.'},
+ {q:'¿Cómo pruebo un obstáculo en el laboratorio de Nara?',a:'Elige «Obstáculo en tarea 2» y pulsa «Aceptar revisión y simular». Revisa las desviaciones y las propuestas de revisión.'},
+ {q:'¿La simulación experimental de Nara cambia datos reales?',a:'No. La aceptación es solo para la simulación, sin acciones operativas ni cambios de permisos. El motor de soporte permanece separado.'}
+ ],sections:[{heading:'Pasos',steps:['Abre Aprendizaje de Garciloga como propietario.','Selecciona un escenario en Laboratorio de razonamiento.','Pulsa «Aceptar revisión y simular».','Consulta tareas, desviaciones y propuestas de revisión.']}]},
+
  {slug:'politicas-time-off',audience:'administrador',title:'Cómo crear y asignar políticas de Time Off',
   summary:'Crea políticas de vacaciones y ausencias propias de tu empresa y asígnalas a las personas.',
   keywords:['política de vacaciones','políticas time off','constructor de políticas','saldo','asignar política','antigüedad','días personales'],
   faqs:[
-   {q:'¿Cómo creo una política de vacaciones?',a:'En Time Off abre el «Constructor de políticas Time Off», elige «Seleccionar plantilla existente» o crea una nueva, define el nombre (de 3 a 150 caracteres) y las reglas, y guárdala.'},
+   {q:'¿Cómo creo una política de vacaciones?',a:'En Time Off › Configuración selecciona «Vacaciones» en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas», o elige «Personalizar sus reglas» y después «Guardar y agregar a políticas». La creación no asigna empleados ni concede saldos.'},
    {q:'¿Cómo personalizo una política existente?',a:'Pulsa «Copiar para personalizar». Se crea una política nueva y la anterior conserva su historial; asigna la nueva cuando esté lista.'},
    {q:'¿Cómo asigno una política a mis empleados?',a:'Los derechos y saldos solo se aplican al asignarla y contabilizarlos. Hazlo desde «Administración de Time Off»; la asignación queda registrada en auditoría.'},
-   {q:'¿Qué reglas puedo configurar en una política?',a:'Medios días, permisos por horas, contar días calendario, excluir festivos, excluir días de descanso, antigüedad mínima y rangos de fechas bloqueadas, entre otras.'},
+   {q:'¿Qué reglas puedo configurar en una política?',a:'Configura medios días, permisos por horas y calendario directamente. Abre «Derechos y acumulación», «Ciclos y prorrateos», «Transferencia y vencimientos», «Solicitudes y comprobantes» o «Aprobaciones y equipo» solo si necesitas cambiar esas reglas.'},
    {q:'¿Puedo dar más días que la ley?',a:'Sí. La normativa es una referencia mínima; tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas. La revisión legal es responsabilidad de cada empresa.'},
-   {q:'¿Puedo configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración abre el «Constructor de políticas Time Off» y elige el tipo de permiso. En «Cómo se acumula el beneficio» selecciona una frecuencia de acumulación para beneficios con saldo o «Sin saldo acumulable / sin límite anual» para permisos sin devengo. Pulsa «Crear política personalizada». Guardar las reglas no concede saldos; debes asignar la política y contabilizar los derechos que correspondan.'}
+   {q:'¿Puedo agregar varias ausencias y configurar permisos con o sin saldo?',a:'Sí. En Time Off › Configuración marca varias casillas en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas»: cada tipo se crea como una política independiente y asignable. Para definir un saldo, entra en «Personalizar sus reglas», abre «Derechos y acumulación» y elige cómo se acumula; «Sin saldo acumulable / sin límite anual» no devenga automáticamente días. Asigna los derechos que correspondan desde administración.'},
+   {q:'¿Puedo configurar permisos con o sin saldo?',a:'En Time Off › Configuración abre «Personalizar sus reglas» y después «Derechos y acumulación». En «Cómo se acumula el beneficio» elige la modalidad de saldo o «Sin saldo acumulable / sin límite anual». Pulsa «Guardar y agregar a políticas». Crear la política no concede saldos.'}
   ],
   sections:[
-   {heading:'Pasos',steps:['Abre Time Off › Configuración y entra al constructor de políticas.','Elige una plantilla o crea la política y define sus reglas.','Guarda y asigna la política a las personas que correspondan.']},
+   {heading:'¿Cómo agrego varios tipos de ausencia directamente a las políticas de mi empresa?',paragraphs:['Abre Time Off › Configuración. En «Tipos de ausencia disponibles» marca las casillas y pulsa «Agregar seleccionadas a políticas». Cada tipo queda como una política independiente y asignable.']},
+
+   {heading:'Pasos',steps:['Abre Time Off › Configuración y selecciona los tipos de ausencia que tu organización necesita.','Pulsa «Agregar seleccionadas a políticas» o personaliza uno mediante «Personalizar sus reglas».','Guarda y asigna cada política a las personas que correspondan; guardar no concede saldos.']},
    {heading:'Importante',paragraphs:['Los saldos, aprobadores y plazos dependen de la política que configures. Garciloga no define esos valores por tu empresa.']}
   ]},
  {slug:'calendarios-festivos',audience:'administrador',title:'Cómo configurar calendarios de festivos',
@@ -58,7 +69,8 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo agrego una sucursal?',a:'En Configuración de asistencia pulsa «Agregar sucursal» y define su zona horaria.'},
    {q:'¿Cómo configuro quién aprueba las horas extra?',a:'En «Horas extra · Alertas y flujos de aprobación» elige los niveles (responsable directo, responsable de ausencias o RH, o sin aprobaciones) y pulsa «Guardar alertas y aprobadores». Solo aplica a solicitudes nuevas.'},
    {q:'¿La aprobación de horas extra tiene varios niveles?',a:'Sí, es secuencial: pasa al siguiente nivel solo cuando el anterior aprueba, y un rechazo termina el flujo.'},
-   {q:'¿Cómo defino la frecuencia de nómina y la zona horaria?',a:'En los ajustes generales de asistencia: «Zona horaria (IANA)», «La semana inicia» y «Frecuencia de nómina»; luego «Guardar ajustes».'}
+   {q:'¿Cómo defino la frecuencia de nómina y la zona horaria?',a:'En los ajustes generales de asistencia: «Zona horaria (IANA)», «La semana inicia» y «Frecuencia de nómina»; luego «Guardar ajustes».'},
+   {q:'¿Dónde configuro la política de entrada, descansos y horas extra?',a:'En Asistencia › Configuración baja a «Políticas de asistencia». Crea la política indicando el nombre y «País y plantilla de referencia», luego abre «Entrada, salida y retardos», «Comida y descansos», «Horas extra y banco de tiempo» o «Verificación y controles» para ajustar las reglas. Después guarda y asigna la política a empresa, sucursal o empleado.'}
   ],
   sections:[
    {heading:'Quién puede configurar',paragraphs:['Como supervisor puedes programar turnos; el resto lo configura un administrador. Las reglas laborales dependen de la política y la jurisdicción de tu empresa, y su revisión legal es responsabilidad de cada empresa.']}
@@ -83,11 +95,110 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Quién puede invitar personas?',a:'Solo el responsable de la compañía y los administradores.'},
    {q:'¿Cómo recibe la invitación la persona?',a:'Recibe un correo si el proveedor lo acepta; si no está confirmado, comparte el enlace. La persona debe iniciar sesión con el correo invitado y pulsar «Aceptar invitación».'},
    {q:'¿Cuántas personas puedo invitar?',a:'Depende del plan y de los usuarios contratados. La organización gratuita admite hasta 5 empleados; para más, contrata usuarios.'},
-   {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'}
+   {q:'¿El puesto que escribo cambia los permisos de la persona?',a:'No. El puesto actual no equivale al rol de acceso; el objetivo de carrera es una aspiración, no un ascenso.'},
+   {q:'¿Cómo encuentro a una persona cuando hay muchas licencias?',a:'En «Licencias y bajas» consulta «Personas disponibles para gestionar» y usa «Anterior» o «Siguiente» para recorrer páginas de 50 personas. «Invitaciones que reservan asiento» tiene sus propias páginas de 50 invitaciones vigentes.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre tu organización › «Invitar personas».','Escribe correo, puesto y rol de acceso.','Pulsa «Preparar invitación» y comparte el enlace si el correo no está confirmado.']}
   ]},
+ {slug:'importar-invitaciones-masivas',audience:'administrador',title:'Cómo cargar una plantilla de invitaciones masivas',
+  summary:'Revisa un archivo de hasta 5000 personas y guarda las filas válidas como pendientes para aprobar su envío después.',
+  keywords:['alta masiva','importar invitaciones','plantilla de personal','lotes','errores por fila','numero de empleado','sucursal al importar'],
+  faqs:[
+   {q:'¿Cómo importo invitaciones de personal por Excel o CSV?',a:'En tu organización abre «Alta masiva por Excel» y pulsa «Descargar plantilla». Llena la columna «correo» y, si aplica, nombre, rol, puesto, equipo, correo del jefe directo, número de empleado, sucursal (su código), departamento y fecha de ingreso. Selecciona un archivo .xlsx o .csv.'},
+   {q:'¿Cómo reviso el archivo antes de guardarlo?',a:'Pulsa «Revisar archivo». La pantalla muestra cuántas personas se pueden invitar, los asientos disponibles, errores por fila y las primeras 50 filas válidas. «Descargar errores en Excel» entrega el reporte completo de errores y duplicados.'},
+   {q:'¿Cuántas personas puedo importar en un archivo?',a:'El archivo puede contener hasta 5000 personas y 6 MB. «Guardar filas válidas como pendientes» procesa lotes de hasta 500; la barra muestra cuántos lotes se guardaron.'},
+   {q:'¿Qué hago si se interrumpe la importación?',a:'Con el mismo archivo aún seleccionado, vuelve a pulsar «Guardar filas válidas como pendientes». Los lotes ya confirmados se reconocen por su solicitud y no se duplican. Si el archivo o los registros cambiaron, usa «Revisar archivo» otra vez.'},
+   {q:'¿Cómo asigno sucursal y departamento a las personas que importo?',a:'Escribe su «numero de empleado» y, en la misma fila, la «sucursal», el «departamento» o la «fecha de ingreso». Cuando la persona acepta la invitación se crea su expediente de asistencia con esos datos; si ya existía una ficha sin correo con ese número, se vincula a su cuenta y conserva su historial. Quien ya trabajó en la compañía aparece como omitida: recontrátala desde «Recontratación».'},
+   {q:'¿Guardar las filas pendientes envía correos o reserva licencias?',a:'No. Guardar deja filas pendientes sin enviar correos ni reservar asientos. En «Invitaciones pendientes» selecciona las personas y confirma el envío; allí se comprueban los cupos.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Descarga la plantilla y completa el archivo.','Pulsa «Revisar archivo» y descarga los errores si aparecen.','Pulsa «Guardar filas válidas como pendientes» y observa el progreso por lotes.','Abre «Invitaciones pendientes» para aprobar el envío con comprobación de cupos.']}]
+ },
+ {slug:'experiencia-pocket-o-clasico',audience:'administrador',title:'Cómo elegir la experiencia Pocket o Clásico para tus empleados',
+  summary:'Asigna a los empleados de cada empresa la experiencia Clásico (la actual) o Pocket (Mi día, Clock In y módulos en el celular).',
+  keywords:['pocket','clásico','experiencia móvil','modalidad de acceso','app para empleados','cambiar a pocket'],
+  faqs:[
+   {q:'¿Cómo asigno Pocket o Clásico a mis empleados?',a:'Abre «Configuración de empresa y equipos» o tu perfil, en «Experiencia móvil para mis empresas». En «Asignar experiencia a empleados» elige «Clásico · Experiencia actual» o «Pocket · Nueva experiencia operativa» y pulsa «Guardar experiencia móvil».'},
+   {q:'¿Qué diferencia hay entre Pocket y Clásico?',a:'Clásico conserva el diseño y la navegación que ya conocen tus empleados. Pocket les da acceso directo a Inicio, Mi jornada, Módulos y Perfil, con Clock In para registrar entrada, descanso y salida.'},
+   {q:'¿Mis empleados pueden volver a Clásico si asigno Pocket?',a:'No. Mientras Pocket esté asignado, los empleados no pueden cambiar a Clásico. Los dueños y administradores conservan la gestión empresarial y pueden cambiar esta configuración.'},
+   {q:'¿La experiencia aplica a todas mis empresas?',a:'No. La elección es independiente para cada empresa y aplica a sus empleados en cualquier dispositivo. Las cuentas personales conservan sus preferencias.'},
+   {q:'¿Qué significa que la experiencia experimental está pausada?',a:'Si ves ese aviso, la selección Pocket se guarda pero surtirá efecto cuando se reactive. Mientras tanto tus empleados siguen con Clásico.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Configuración de empresa y equipos».','En «Asignar experiencia a empleados» elige Clásico o Pocket.','Pulsa «Guardar experiencia móvil» y espera «Se guardó la experiencia móvil para esta empresa».']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede cambiar la experiencia. No modifica permisos ni datos de los empleados.']}]
+ },
+ {slug:'cupo-de-licencias',audience:'administrador',title:'Cómo se reparte el cupo de licencias de tu empresa',
+  summary:'Consulta qué ocupa cada licencia (miembros, invitaciones, reservas y fichas sin cuenta) y el historial de movimientos del cupo.',
+  keywords:['cupo de licencias','asientos ocupados','licencias disponibles','fichas sin cuenta','historial del cupo','reutilizar licencias'],
+  faqs:[
+   {q:'¿Dónde veo qué está ocupando mis licencias?',a:'En tu organización abre «Licencias y bajas». La sección «De dónde sale el uso» muestra cuántos lugares ocupan los miembros activos, las invitaciones vigentes, las reservas y las fichas sin cuenta.'},
+   {q:'¿Las fichas de personal sin correo ocupan licencia?',a:'Sí. Cada ficha activa sin cuenta ocupa un lugar del mismo cupo que las licencias. Si el cupo está lleno, no se puede invitar, importar, reservar ni crear otra ficha sin correo hasta liberar un lugar o ampliar el contrato.'},
+   {q:'¿Cómo libero una licencia para reutilizarla?',a:'Da de baja a la persona, revoca una invitación vigente o desactiva una ficha sin cuenta. El lugar queda libre para otra alta. Cuando una ficha sin correo se vincula a la cuenta de la persona, sigue ocupando un solo lugar.'},
+   {q:'¿Dónde veo el historial de movimientos del cupo?',a:'En «Licencias y bajas», la sección «Historial del cupo» lista los últimos 30 movimientos: invitaciones, importaciones, bajas, recontrataciones, fichas sin correo y cambios de contrato, con si ocupan o liberan lugar.'},
+   {q:'¿Qué hago si dice «Expediente pendiente de revisar»?',a:'La persona aceptó su invitación, pero su número de empleado ya pertenecía a otra cuenta o ya tenía expediente. Su acceso funciona; revisa la ficha de asistencia y corrige el número manualmente.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Revisa «De dónde sale el uso» para ver qué ocupa el cupo.','Consulta «Historial del cupo» para ver altas y liberaciones recientes.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa ve esta pantalla. Las reglas de cupo dependen del contrato de tu empresa.']}]
+ },
+ {slug:'bajas-masivas-de-licencias',audience:'administrador',title:'Cómo dar de baja a varias personas de una empresa',
+  summary:'Selecciona personas o importa un Excel/CSV, revisa el lote y confirma las bajas en una sola operación.',
+  keywords:['baja masiva','bajas de empleados','importar bajas por Excel','liberar varias licencias','dar de baja varias personas','recibo de bajas'],
+  faqs:[
+   {q:'¿Cómo doy de baja a varias personas a la vez?',a:'En «Licencias y bajas», marca hasta 50 personas de la página visible en «Baja masiva», elige el motivo y pulsa «Revisar bajas». Comprueba los nombres y los cupos; después pulsa «Confirmar bajas masivas».'},
+   {q:'¿Dónde veo el historial y descargo el resultado de una baja masiva?',a:'En «Licencias y bajas» abre «Historial de bajas masivas». Usa «Anterior» o «Siguiente» para recorrer lotes de 50 y «Descargar resultado CSV» para guardar las filas, el motivo, el sucesor y el resultado del lote. Pulsa «Actualizar historial» si acabas de confirmar una baja.'},
+   {q:'¿Cómo importo bajas de empleados por Excel o CSV?',a:'En «Baja masiva» descarga la plantilla CSV o elige un archivo .xlsx o .csv con las columnas correo, motivo y sucesor_correo. Admite hasta 100 personas por lote. Pulsa «Revisar archivo»; si hay errores por fila, pulsa «Descargar errores CSV», corrige el archivo y vuelve a revisarlo antes de confirmar.'},
+   {q:'¿Qué hago si una persona tiene reportes directos?',a:'Elige un responsable en «Sucesor de reportes directos». Si hay reportes que permanecerán activos y no eliges sucesor, la revisión rechaza el lote.'},
+   {q:'¿Se dan de baja algunas personas si falla una fila?',a:'La confirmación aplica todas las bajas en una sola transacción. Si una fila cambió o alguien tiene una jornada de asistencia abierta, el lote se rechaza sin bajas parciales. Recursos Humanos debe revisar y cerrar la jornada antes de volver a confirmar.'},
+   {q:'¿Qué hago si se pierde la conexión al confirmar bajas masivas?',a:'La pantalla intenta consultar el recibo con la misma solicitud. Si aún no puede confirmar el resultado, conserva el identificador mostrado y pide revisar ese recibo antes de repetir la operación.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Marca las personas visibles o selecciona un archivo Excel/CSV.','Pulsa «Revisar bajas» o «Revisar archivo»; verifica nombres, errores y cupos.','Pulsa «Confirmar bajas masivas» y espera el resultado.']},{heading:'Acceso',paragraphs:['Solo el responsable o un administrador de la empresa puede usar esta operación. La baja retira el acceso empresarial y conserva el historial personal.']}]
+ },
+ {slug:'personal-sin-correo',audience:'administrador',title:'Cómo registrar la asistencia de personal sin correo',
+  summary:'Alta masiva de fichas sin cuenta, PIN personal para el quiosco, vinculación posterior y cupo del contrato.',
+  keywords:['personal sin correo','empleados sin correo','sin cuenta','quiosco','kiosco','PIN','checar sin celular','alta masiva de empleados','vincular cuenta'],
+  faqs:[
+   {q:'¿Cómo doy de alta a personas que no tienen correo?',a:'En Asistencia abre «Configuración» › «Empleados» y pulsa «Personal sin correo: alta masiva, PIN y vinculación». Pulsa «Descargar plantilla CSV», llena número y nombre (y si quieres sucursal, departamento y fecha de ingreso), elige el archivo y pulsa «Dar de alta». Si una fila falla, no se da de alta ninguna.'},
+   {q:'¿Cómo checa una persona sin correo?',a:'Un responsable abre «Quiosco de asistencia» desde «Asistencia del equipo». La persona escribe su número de empleado y su PIN de 6 dígitos y pulsa «Entrada», «Inicio de comida», «Fin de comida» o «Salida».'},
+   {q:'¿Cómo asigno o cambio el PIN del quiosco?',a:'En «Personal sin correo», junto a la ficha escribe un PIN de 6 dígitos y pulsa «Asignar PIN» o «Cambiar PIN». Entrégalo en persona. No se aceptan secuencias ni números repetidos, y tras cinco PIN incorrectos seguidos la persona queda bloqueada 15 minutos; cambiar el PIN la desbloquea.'},
+   {q:'¿Cómo vinculo una ficha sin correo con su cuenta?',a:'Cuando la persona ya aceptó una invitación a la empresa, en «Personal sin correo» elige su cuenta en «Vincular con una cuenta…» y pulsa «Vincular cuenta». Conserva su número, su historial de asistencia y su expediente.'},
+   {q:'¿El personal sin correo ocupa licencias?',a:'Sí. Cada ficha activa sin cuenta ocupa un lugar del contrato además de las licencias usadas. «Cupo del contrato» muestra las licencias usadas, las fichas sin cuenta y el límite; si no hay cupo, el alta se rechaza completa.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Configuración» › «Empleados» › «Personal sin correo: alta masiva, PIN y vinculación».','Da de alta las fichas con la plantilla CSV.','Asigna un PIN a cada persona y entrégaselo en persona.','La persona checa en el «Quiosco de asistencia» de su responsable.']},{heading:'Quién puede usarlo',paragraphs:['El alta, los PIN y la vinculación los hace el responsable o un administrador. El quiosco lo abre un responsable, gerente o supervisor en su propio dispositivo; cada registro queda auditado como checada de quiosco identificada con PIN.']}]
+ },
+ {slug:'presencia-multicentro',audience:'administrador',title:'Cómo autorizar varios centros de trabajo para checar',
+  summary:'Políticas de presencia por empresa, departamento o persona, con varios centros autorizados e historial de cambios.',
+  keywords:['multicentro','varios centros','multifrente','varias sucursales','checar en otra sucursal','presencia','geolocalización','Presence Shield','centros autorizados'],
+  faqs:[
+   {q:'¿Cómo permito que una persona cheque en varias sucursales?',a:'En Asistencia › «Configuración» pulsa «Presencia multicentro». En «Definir política» elige el nivel «Persona» o «Departamento», marca «Presencia GPS + QR obligatoria», selecciona los centros autorizados y pulsa «Guardar política». La persona escanea el QR del centro donde está y se valida con GPS.'},
+   {q:'¿Qué política se aplica si hay varias?',a:'La de la persona tiene prioridad sobre la de su departamento, y esta sobre la de toda la empresa. Si no hay ninguna, se usa la sucursal base de la ficha, como antes.'},
+   {q:'¿Por qué no puedo elegir una sucursal como centro autorizado?',a:'Para exigir presencia en un centro, ese centro debe tener Presence Shield activo con su punto GPS. Actívalo en «Configuración» › «Presence Shield» y vuelve a «Presencia multicentro».'},
+   {q:'¿Cómo exento a alguien de comprobar presencia?',a:'En «Definir política» elige su nivel, marca «Sin comprobación de presencia» y pulsa «Guardar política». Para volver a heredar la regla superior pulsa «Quitar política de este nivel».'},
+   {q:'¿Dónde veo quién cambió las políticas de presencia?',a:'En «Presencia multicentro», la sección «Historial de cambios» muestra cada cambio con su valor anterior y fecha. No se puede editar ni borrar.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Activa Presence Shield en cada centro que vayas a autorizar.','Abre «Configuración» › «Presencia multicentro».','Elige nivel, comprobación y centros; pulsa «Guardar política».','Revisa «Políticas vigentes» y «Historial de cambios».']},{heading:'Cómo se decide el centro',paragraphs:['El centro de cada entrada lo determina el servidor con el QR rotativo de la estación, no la persona. Si el QR es de un centro que no está autorizado, la entrada se rechaza con un mensaje claro. Solo el responsable o un administrador de la empresa puede cambiar estas políticas.']}]
+ },
+ {slug:'recontratar-exempleados',audience:'administrador',title:'Cómo recontratar a una persona que ya trabajó en tu empresa',
+  summary:'Recontrata a un exempleado con su misma cuenta e historial, permisos mínimos y un contrato nuevo en su expediente.',
+  keywords:['recontratar','recontratación','reingreso','exempleado','volver a contratar','reactivar empleado','rehire'],
+  faqs:[
+   {q:'¿Cómo recontrato a una persona que ya trabajó en la empresa?',a:'En «Licencias y bajas» pulsa «Recontratación». Busca a la persona en «Exempleados», elige la fecha de inicio, escribe el puesto, elige el rol al volver y pulsa «Recontratar». La persona recibe una invitación en su correo verificado y vuelve cuando la acepta.'},
+   {q:'¿Qué conserva una persona recontratada?',a:'Vuelve con la misma cuenta, la misma ficha de asistencia y su historial. Al aceptar la invitación se abre un contrato nuevo en su expediente desde la fecha de inicio; los contratos anteriores se conservan.'},
+   {q:'¿Con qué permisos vuelve una persona recontratada?',a:'Con el rol que elijas entre Colaborador, Supervisor o Gerente, sin equipos ni reportes directos. Para darle permisos de administrador o equipos, cámbialos después de forma explícita.'},
+   {q:'¿Por qué no puedo recontratar a alguien?',a:'La fecha de inicio debe ser posterior a su última baja y al término de su contrato anterior, y debe haber una licencia disponible. Tampoco se puede si ya hay una recontratación pendiente o si la persona no tiene un correo verificado. El mensaje en pantalla indica la causa.'},
+   {q:'¿Cómo cancelo una recontratación pendiente?',a:'En «Recontratación», en «Recontrataciones pendientes de aceptar», pulsa «Cancelar recontratación». La invitación se revoca y la persona sigue como exempleado.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas» › «Recontratación».','Busca a la persona en «Exempleados» y revisa su expediente.','Elige fecha de inicio, puesto y rol al volver; pulsa «Recontratar».','Pide a la persona que acepte la invitación con su correo verificado.']},{heading:'Al dar de baja',paragraphs:['La baja cierra el contrato vigente del expediente con la fecha de baja y desactiva la ficha de asistencia. Si la persona vuelve, su ficha se reactiva al aceptar la invitación. Solo el responsable o un administrador de la empresa puede recontratar.']}]
+ },
+ {slug:'rotacion-de-personal',audience:'administrador',title:'Cómo consultar la rotación de personal de tu empresa',
+  summary:'Rotación mensual calculada con el expediente laboral, con comparación, desglose por departamento y la fórmula visible.',
+  keywords:['rotación de personal','rotación','turnover','índice de rotación','bajas del mes','altas y bajas','reingresos','plantilla promedio'],
+  faqs:[
+   {q:'¿Dónde veo la rotación de personal de mi empresa?',a:'En «Licencias y bajas» pulsa «Rotación de personal». Elige el mes y pulsa «Ver periodo». Verás la rotación, las bajas, las altas, los reingresos y la plantilla promedio, además de la comparación con el mes anterior.'},
+   {q:'¿Cómo se calcula la rotación de personal?',a:'Rotación = bajas del periodo ÷ plantilla promedio × 100. La plantilla promedio es la plantilla inicial más la final, entre dos. Las altas, reingresos y bajas salen de las fechas de inicio y término del expediente laboral de cada persona; los borradores y los cambios dentro del mismo expediente no cuentan.'},
+   {q:'¿Por qué la rotación aparece como no disponible?',a:'Porque hay personas activas sin expediente laboral vigente o porque las cifras no cuadran. En ese caso no se muestra 0 %. Abre la ficha de cada persona, pulsa «Abrir contratos y documentos» y registra su contrato; después vuelve a consultar el periodo.'},
+   {q:'¿Cómo veo la rotación por departamento?',a:'En «Rotación de personal», la sección «Por departamento» muestra plantilla inicial, altas, reingresos, bajas, plantilla final y rotación de cada departamento. Cada persona cuenta en el departamento de su contrato vigente al cierre del periodo o en su fecha de baja.'},
+   {q:'¿Quién puede ver la rotación de personal?',a:'Solo el responsable o un administrador de la empresa. Gerentes, supervisores y colaboradores no tienen acceso a esta pantalla.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre tu organización › «Licencias y bajas».','Pulsa «Rotación de personal».','Elige el mes y pulsa «Ver periodo».','Revisa «Resumen», «Cómo se calcula» y «Por departamento».']},{heading:'Qué cuenta como alta, reingreso y baja',paragraphs:['Alta: un expediente que empieza en el periodo. Reingreso: igual, pero la persona ya tuvo un expediente anterior en la empresa. Baja: un expediente cuya fecha de término cae en el periodo. Antes de mostrar el porcentaje se comprueba que plantilla inicial + altas + reingresos − bajas = plantilla final.']}]
+ },
  {slug:'roles-y-permisos',audience:'administrador',title:'Cómo funcionan los roles y permisos de la organización',
   summary:'Qué puede ver y hacer cada rol y dónde cambiar puestos y permisos.',
   keywords:['roles','permisos','puestos y permisos','responsable de compañía','administrador','gerente','supervisor','colaborador','organigrama'],
@@ -107,16 +218,16 @@ export const adminGuides:UsageGuide[]=[
   summary:'Contrata o ajusta los usuarios de tu organización y entiende qué incluye cada plan.',
   keywords:['facturación','planes','seats','usuarios','suscripción','stripe','contratar usuarios','factura','cambiar plan'],
   faqs:[
-   {q:'¿Cómo contrato más usuarios para mi organización?',a:'En «Contratar usuarios para tu organización» escribe el nombre de la organización, los usuarios totales (incluida tu cuenta), acepta el cobro mensual y los términos, y confirma.'},
+   {q:'¿Cómo contrato más usuarios para mi organización?',a:'Para una nueva contratación, abre Planes y pulsa «Solicitar una propuesta comercial». Para usuarios ya contratados, consulta la Facturación de tu organización y las condiciones de tu contrato.'},
    {q:'¿Cuál es el mínimo de usuarios?',a:'El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía.'},
    {q:'¿Cómo se cobra un cambio de usuarios?',a:'La ampliación se factura proporcionalmente y no afecta renovaciones futuras; verifica el importe en la factura de Stripe. El cambio se habilita después de confirmar el pago.'},
-   {q:'¿Dónde veo precios de los planes?',a:'En la página pública de Planes. Los precios y qué incluye cada plan están publicados ahí.'},
-   {q:'¿Dónde veo los nuevos planes Garciloga 360°?',a:'Si tu organización tiene habilitada la vista previa, el propietario o un administrador los ve en «Mi plan y mis módulos», en la sección «Nuevos planes Garciloga 360°», con un simulador por seat que recomienda el plan y muestra IVA y ahorro anual. Son precios propuestos, todavía no autorizados para cobro ni activación; tu contrato vigente conserva su precio y derechos.'},
+   {q:'¿Dónde veo precios de los planes?',a:'En la página pública de Planes, busca «Planes empresariales Garciloga 360°». Compara el pago mensual y el equivalente mensual si pagas el año por adelantado. Las tarifas por usuario se muestran en MXN antes de impuestos. Cada tarjeta enumera los módulos que agrega el plan. Pulsa el nombre de un módulo para leer qué puedes hacer con él. Abre el grupo de módulos de los planes anteriores para consultar también los heredados. Free muestra los módulos con acceso limitado. La propuesta comercial confirma la disponibilidad, los límites y el importe final. Enterprise requiere cotización personalizada.'},
+   {q:'¿Dónde veo los nuevos planes Garciloga 360°?',a:'Si tu organización tiene habilitada la vista previa, el propietario o un administrador los ve en «Mi plan y mis módulos», en la sección «Nuevos planes Garciloga 360°», para comparar precios mensuales y equivalentes con anualidad, en MXN por usuario antes de impuestos. Abre «Ver los planes empresariales» para consultar sus módulos. Tu contrato vigente conserva sus condiciones.'},
    {q:'¿Dónde se administra la facturación de una organización?',a:'En la sección Facturación de la organización; si aún no tiene cuenta de facturación vinculada, se indica y tu suscripción personal se administra por separado.'},
-   {q:'¿Cómo contrato Enterprise Base con cinco empleados?',a:'Abre Planes y entra en «Contratar Enterprise Base». Inicia sesión, escribe el nombre de tu empresa, selecciona Enterprise Base y al menos cinco usuarios totales, acepta el cobro y las condiciones y continúa a Stripe. Los módulos premium se solicitan por separado y no se activan con esta compra.'}
+   {q:'¿Cómo contrato Enterprise Base con cinco empleados?',a:'La oferta empresarial está en transición. Abre Planes y pulsa «Solicitar una propuesta comercial». Indica cuántos usuarios necesitas y qué módulos te interesan. Si ya tienes Enterprise Base, consulta las condiciones de tu contrato en Facturación.'}
   ],
   sections:[
-   {heading:'Pasos',steps:['Abre Mis equipos › «Contratar usuarios» (seats).','Elige los usuarios totales y revisa la estimación.','Acepta el cobro mensual y confirma; consulta tu factura en Stripe.']},
+   {heading:'Pasos',steps:['Abre la página pública de Planes.','Pulsa «Solicitar una propuesta comercial» e indica las necesidades de tu organización.','Si ya tienes una suscripción, revisa tu contrato y las facturas en Facturación.']},
    {heading:'Importante',paragraphs:['Debes asignar roles y configurar permisos de visibilidad en tu organización después de contratar. Las cuotas de ejercicios, exámenes y proyectos se mantienen por persona según el plan elegido.']}
   ]},
  {slug:'privacidad-y-exportacion-de-datos',audience:'administrador',title:'Cómo gestionar privacidad y exportación de datos',
@@ -204,7 +315,7 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo revoco una invitación de evaluación externa?',a:'Sí. En «Invitaciones» pulsa «Revocar» en una invitación pendiente. El enlace deja de funcionar de inmediato.'},
    {q:'¿Dónde veo los resultados de la retroalimentación externa?',a:'En «Resultados agregados». Las respuestas son confidenciales: solo se muestran promedios de comunicación, colaboración, entrega y profesionalismo cuando el ciclo está cerrado y hay al menos 3 respuestas por persona. Nadie ve respuestas individuales.'},
    {q:'¿Las personas externas ocupan una licencia?',a:'No. Los invitados externos no ocupan licencia ni ven datos de la empresa; solo responden cuatro preguntas sobre la persona evaluada.'},
-   {q:'¿Cómo uso el ciclo 360 incluido en mi plan?',a:'En un ciclo 360° aparece «Ciclo 360° de grupo». Indica las «Personas evaluadas en este ciclo» (mínimo 12) y pulsa «Usar ciclo incluido en mi plan». Si tu plan no lo cubre, verás el paquete de grupo sugerido y su precio; desde ahí no se cobra nada.'}
+   {q:'¿Cómo uso el ciclo 360 incluido en mi plan?',a:'Desde Retroalimentación externa, pulsa «Ir a Ciclos 360° de equipo». Elige al menos 12 personas con licencia y pulsa «Guardar grupo», incluso si cambiaste integrantes sin cambiar el total. Luego pulsa «Usar ciclo incluido en mi plan» o selecciona un paquete contratado y pulsa «Abrir ciclo 360°».'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Evaluación de desempeño › Retroalimentación externa.','Elige el ciclo y, en «Invitar a una persona externa», completa persona evaluada, correo, relación y vigencia.','Pulsa «Crear invitación», copia el enlace y envíalo tú a la persona externa.','Cierra el ciclo para ver los «Resultados agregados».']},

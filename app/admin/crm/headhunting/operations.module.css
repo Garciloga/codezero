@@ -1,0 +1,31 @@
+.page { display: grid; gap: 20px; min-width: 0; padding-block: 32px 48px; color: var(--gui-ink); }
+.page > * { min-width: 0; margin-block: 0; }
+.hero { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 18px; min-width: 0; padding: 28px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.hero :global(.gx-heading) { display: grid; gap: 8px; max-width: 78ch; }
+.hero :global(.gx-heading) :is(h1, p) { margin: 0; }
+.hero :global(.gx-heading) h1 { font-family: var(--gui-font-display); font-weight: 500; }
+.hero p, .panel p { line-height: 1.6; }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hero .nav :global(.gui-btn) { height: auto; min-height: var(--gui-touch); max-width: 100%; padding-block: 10px; white-space: normal; text-align: center; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metrics article { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 18px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.metrics article strong { font-family: var(--gui-font-display); font-size: clamp(1.5rem, 2.5vw, 2.1rem); font-variant-numeric: tabular-nums; line-height: 1.1; overflow-wrap: anywhere; }
+.metrics article span, .metrics article small { line-height: 1.45; }
+.panel { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.panel :is(h2, h3, p) { margin-block: 0; }
+.panel h2 { font-family: var(--gui-font-display); font-weight: 500; }
+.panel :global(.hh15-cards) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.panel :global(.hh15-subcard) { min-width: 0; padding: 18px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.filter, .costForm { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; min-width: 0; }
+.filter label, .costForm label { display: grid; gap: 8px; min-width: min(100%, 220px); font-weight: 600; }
+.filter select, .costForm :is(input, select) { min-width: 0; min-height: var(--gui-control-h); padding: 10px 12px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); font: inherit; font-size: 16px; }
+.filter :global(.gui-btn), .costForm :global(.gui-btn), .inlineForm :global(.gui-btn) { height: auto; min-height: var(--gui-touch); white-space: normal; }
+.inlineForm { display: inline-flex; margin-inline-start: 8px; vertical-align: middle; }
+.tableScroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.tableScroll table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+.tableScroll :is(th, td) { padding: 12px; border-bottom: 1px solid var(--gui-line-soft); vertical-align: top; overflow-wrap: anywhere; }
+.tableScroll thead th { color: var(--gui-muted); font-size: .875rem; }
+.tableScroll tbody tr:last-child td { border-bottom: 0; }
+.page :is(a, button, input, select, .tableScroll):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .page { gap: 16px; } .hero, .panel { padding: 18px; } .metrics { grid-template-columns: minmax(0, 1fr); } .hero .nav, .hero .nav :global(.gui-btn), .filter :global(.gui-btn), .costForm :global(.gui-btn) { width: 100%; } }

@@ -81,14 +81,15 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
     {href:base+'/progress',label:t.progress,icon:'progress',selected:is(base+'/progress')},
     {href:'/inicio?vista=alumno',label:t.personal,icon:'home',selected:false}
   ]:personal)];
-  return <nav className="garciloga-mobile-tabs" aria-label={mobileNavigationLabels[locale]}>
+  const modulesLabel=({es:"Módulos",en:"Modules",pt:"Módulos",fr:"Modules"}[locale]??"Módulos");
+  return <nav className={"garciloga-mobile-tabs"+(mobileCenterEnabled?"":" gx-hr-classic-tabs")} aria-label={mobileNavigationLabels[locale]}>
     {(adaptTabs?adaptTabs(links):links).map(item=><Link prefetch={false} key={item.href} href={item.href} onClick={event=>{if(event.detail>0)softTap();}}
       aria-label={item.label} title={item.label} aria-current={item.selected?"page":undefined}>
       <LineIcon kind={item.icon}/><span>{item.label}</span>
     </Link>)}
     <button type="button" className="gx-mobile-more" onClick={()=>{softTap();openShellMenu();}}
-      aria-label={({es:"Más: todos los módulos",en:"More: all modules",pt:"Mais: todos os módulos",fr:"Plus : tous les modules"}[locale]??"Más")}>
-      <LineIcon kind="modules"/><span>{({es:"Más",en:"More",pt:"Mais",fr:"Plus"}[locale]??"Más")}</span>
+      aria-label={mobileCenterEnabled?({es:"Más: todos los módulos",en:"More: all modules",pt:"Mais: todos os módulos",fr:"Plus : tous les modules"}[locale]??"Más"):({es:"Módulos: abrir todos los accesos",en:"Modules: open all shortcuts",pt:"Módulos: abrir todos os acessos",fr:"Modules : ouvrir tous les accès"}[locale]??modulesLabel)}>
+      <LineIcon kind="modules"/><span>{mobileCenterEnabled?({es:"Más",en:"More",pt:"Mais",fr:"Plus"}[locale]??"Más"):modulesLabel}</span>
     </button>
     {/* The SupportLauncher owns this dedicated slot. No floating overlay on mobile. */}
     <div className="gx-support-dock-slot" aria-hidden={false}/>

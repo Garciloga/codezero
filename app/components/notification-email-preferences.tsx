@@ -2,6 +2,7 @@ import {createServerSupabase} from '../../lib/supabase-server';
 import {createAdminSupabase} from '../../lib/admin';
 import {localeContext} from '../../lib/localization/server';
 import {EMAIL_NOTICE_TYPES,notificationEmailEnabled} from '../../lib/notification-email-policy.mjs';
+import { Button, Checkbox } from "../ui";
 
 const words={
  es:{blocked:'Los correos automáticos están suspendidos después de un rebote o una queja. No se enviarán nuevos mensajes hasta una revisión autorizada.',title:'Correos automáticos',intro:'Opcional: recibe por correo únicamente los tipos seleccionados. Nunca incluimos mensajes, calificaciones ni datos personales en los avisos.',opt:'Quiero recibir correos automáticos',save:'Guardar correos',note:'Los correos de seguridad y recuperación de cuenta son independientes.',ok:'Preferencias de correo guardadas.',error:'No pudimos guardar las preferencias de correo.',labels:['Asignaciones','Revisiones','Casos semanales','Invitaciones','Soporte','Mensajes de compañía','Mentorías','Novedades']},
@@ -25,17 +26,11 @@ export default async function NotificationEmailPreferences({userId,status}:{user
   {suppression.data&&<p role="alert">{w.blocked}</p>}
   {!error&&!suppression.error&&<form action="/api/notifications/email-preferences" method="post">
    <input name="action" type="hidden" value="save_email"/>
-   <label className="notice-preference">
-    <input type="checkbox" name="opt_in" value="1" defaultChecked={Boolean(data?.opted_in)}/>
-    {w.opt}
-   </label>
+   <Checkbox className="notice-preference" defaultSelected={Boolean(data?.opted_in)} name="opt_in" value="1">{w.opt}</Checkbox>
    <fieldset><legend>{w.title}</legend>
-    {EMAIL_NOTICE_TYPES.map((type,i)=><label className="notice-preference" key={type}>
-     <input type="checkbox" name="enabled" value={type} defaultChecked={Boolean(data?.enabled_types?.includes(type))}/>
-     {w.labels[i]}
-    </label>)}
+    {EMAIL_NOTICE_TYPES.map((type,i)=><Checkbox key={type} className="notice-preference" name="enabled" value={String(type)} defaultSelected={Boolean(data?.enabled_types?.includes(type))}>{w.labels[i]}</Checkbox>)}
    </fieldset>
-   <button className="btn" type="submit">{w.save}</button>
+   <Button type="submit">{w.save}</Button>
   </form>}
   <p className="muted">{w.note}</p>
  </section>;

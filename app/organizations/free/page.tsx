@@ -1,9 +1,11 @@
+import styles from './free-organizations.module.css';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {freeOrganizationsForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../lib/free-organization-server';
 import {platformInternalOrganizationForOwner} from '../../../lib/platform-internal-server';
 import LocalizedContent from '../../components/localization/server';
 import '../../design-system/app-components.css';
+import { Button } from "../../ui";
 
 export const metadata={title:'Organizaciones gratuitas · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -21,7 +23,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
  const params=await searchParams;
  const internal=data?.session.profile.role==='owner'
   ?await platformInternalOrganizationForOwner(data.session.user.id):null;
- return <LocalizedContent><main className="wrap gx-page gds-app">
+ return <LocalizedContent><main className={`wrap gx-page gds-app ${styles.page}`}>
   <header className="gx-heading"><p className="gx-eyebrow">Garciloga · Organizaciones gratis</p><h1>Tu empresa puede empezar sin pagar</h1>
    <p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>
   </header>
@@ -48,7 +50,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
      <input type="hidden" name="action" value="create"/>
      <label htmlFor="free-org-name">Nombre de tu empresa
       <input id="free-org-name" name="name" minLength={2} maxLength={120} placeholder="Mi organización" required/></label>
-     <button className="btn" type="submit">Crear mi organización</button>
+     <Button type="submit">Crear mi organización</Button>
      <p className="muted">Solo puedes crear una organización gratuita como responsable. Las invitaciones cuentan para el límite de 5 empleados.</p>
     </form>
    </aside>}

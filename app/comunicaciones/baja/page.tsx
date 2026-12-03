@@ -1,4 +1,5 @@
 import {verifyHarkatUnsubscribe} from '../../../lib/harkat/communications-unsubscribe.mjs';
+import { Button } from "../../ui";
 export const metadata={title:'Preferencias de correo · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
 type Search={rid?:string;token?:string;done?:string};
@@ -17,7 +18,7 @@ export default async function EmailOptOut({searchParams}:{searchParams:Promise<S
     <p>¿Quieres dejar de recibir correos comerciales y novedades de Garciloga? Esta acción no cancela tu cuenta ni los avisos operativos necesarios.</p>
     <input type="hidden" name="rid" value={q.rid}/>
     <input type="hidden" name="token" value={q.token}/>
-    <button className="btn" type="submit">Cancelar suscripción</button>
+    <Button type="submit">Cancelar suscripción</Button>
    </form>:<p role="alert">Este enlace no es válido o ya no está disponible. Puedes comunicarte directamente con nuestro equipo para solicitar la baja.</p>}
   </section>
  </main>;

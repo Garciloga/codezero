@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {commercialFeedback,type CommercialDiagnostics} from '../../../lib/harkat/commercial-send-feedback.mjs';
+import { Button } from '../../ui/button';
 
 type Props={requestId:string;requestDay:string;ready:boolean;blockedCode?:string;initialCode?:string;initialDiagnostics?:CommercialDiagnostics};
 export default function CommercialNextForm({requestId,requestDay,ready,blockedCode,initialCode,initialDiagnostics}:Props){
@@ -52,7 +53,7 @@ export default function CommercialNextForm({requestId,requestDay,ready,blockedCo
    <input type="hidden" name="action" value="send_next"/>
    <input type="hidden" name="request_id" value={token.id}/>
    <input type="hidden" name="request_day" value={token.day}/>
-   <button className="btn" type="submit" disabled={!ready||pending||unconfirmed||outcomeBlocked}>{pending?'Comprobando y enviando…':'Enviar al siguiente prospecto'}</button>
+   <Button type="submit" disabled={!ready||pending||unconfirmed||outcomeBlocked} loading={pending} loadingText="Comprobando y enviando…">Enviar al siguiente prospecto</Button>
   </form>
   <nav className="crm-links" aria-label="Preparar destinatarios y revisar envíos">
    <a href="/admin/crm/comunicaciones/preferencias">Registrar permisos reales</a>

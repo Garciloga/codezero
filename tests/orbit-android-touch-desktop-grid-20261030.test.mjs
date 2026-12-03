@@ -28,5 +28,5 @@ test('main actions and progress cards stay readable, with two cards per row or o
 test('mobile-only signout is retained inside account menu and full-width desktop logout is removed',()=>{
  assert.match(signout,/\.desktop\{display:none!important\}/);
  assert.match(signout,/\.mobile\{display:block!important\}/);
- assert.match(wizard,/\.wizard\{padding:19px 17px;border-radius:18px\}/);
+ assert.match(wizard,/\.wizard\{padding:19px 17px;border-radius:12px\}/);
 });

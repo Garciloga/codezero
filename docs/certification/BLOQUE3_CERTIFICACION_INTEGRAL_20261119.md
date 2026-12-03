@@ -137,4 +137,3 @@ Producción: el propietario aplicó las 7 migraciones (verificado en solo lectur
 **Defecto encontrado por las pruebas y corregido en la misma migración:** el checkout de planes (`20261120120000`) autorizaba con `screening_is_admin`; con la licencia por operador, un admin sin Screening no podría comprar el plan que se la da. Ahora usa `commercial_org_admin` (owner/admin activo).
 
 Pruebas: reproducción completa **416/416 · 78/78 PASS**; script QA (ensayo) **41/41 PASS**; `npm test` 0 fallos nuevos; TypeScript PASS.
-

@@ -7,6 +7,9 @@ import {Act,Body,Flash,ItemForm} from '../../ui';
 import ListenPanel from '../../listen-panel';
 import {activityHref} from '../../../../../../lib/company-academy-server';
 import {findTrainingActivity} from '../../../../../../lib/role-training-content';
+import { Button, DatePicker, FileDrop, RadioGroup, Select, TextArea, TextField } from "../../../../../ui";
+import "../../../../../design-system/tokens.css";
+import "../../../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;edit?:string;q?:string};
 const when=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short',timeZone:'America/Mexico_City'});
@@ -67,7 +70,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
  const editable=c.editor&&item.state!=='retired';
  const parents=c.editor&&q.edit?(await ecoItems(c,module)).filter(i=>!['lesson','micro','session','template','guild','case','scenario'].includes(i.kind)):[];
 
- return <LocalizedContent><main className="wrap eco eco-item" data-module={module} data-branded={accent?'true':undefined} style={accent&&/^#[0-9a-f]{6}$/.test(accent)?{['--eco-accent' as string]:accent}:undefined}>
+ return <LocalizedContent><main className="wrap gx-page gds-app eco eco-item" data-module={module} data-branded={accent?'true':undefined} style={accent&&/^#[0-9a-f]{6}$/.test(accent)?{['--eco-accent' as string]:accent}:undefined}>
   <nav aria-label="Ruta"><Link prefetch={false} href={`/teams/${org}/eco`}>Academia 360°</Link> › <Link prefetch={false} href={base}>{info.name.es}</Link></nav>
   <header className="gx-heading"><p className="gx-eyebrow">{KIND_LABELS[item.kind]}{c.editor?' · '+STATE_LABELS[item.state as ItemState]:''}{item.version?' · versión '+item.version:''}</p><h1>{item.title}</h1></header>{item.summary&&<p className="eco-lead">{item.summary}</p>}
   <Flash q={q}/>
@@ -94,10 +97,10 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   </section>}
 
   {module==='pulse'&&published?<section className="card eco-pulse-card"><Body text={content.body??''} org={org}/>
-   {content.question&&(content.options??[]).length>0&&<form method="post" action="/api/teams/eco"><fieldset><legend>{content.question}</legend>
+   {content.question&&(content.options??[]).length>0&&<form method="post" action="/api/teams/eco" className="gui-form">
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="pulse_answer"/><input type="hidden" name="module" value="pulse"/><input type="hidden" name="item_id" value={item.id}/>
-    {(content.options??[]).map((o,i)=><label className="eco-option" key={i}><input type="radio" name="option" value={i} required/> {o}</label>)}
-    <button className="btn" type="submit">Responder</button></fieldset></form>}
+    <RadioGroup label={content.question} name="option" isRequired options={(content.options??[]).map((o,i)=>({ id: String(i), label: o }))} />
+    <Button type="submit">Responder</Button></form>}
    {!content.question&&<div className="eco-row" aria-label="¿Qué tan bien lo recordaste?">{[['Lo olvidé','1'],['Me costó','3'],['Fácil','5']].map(([l,v])=><Act key={v} org={org} action="pulse_review" module="pulse" item={item.id} extra={{quality:v}} label={l} secondary={v!=='5'}/>)}</div>}
   </section>:module!=='live'&&content.body?<section className="card">{module==='language'&&<><ListenPanel text={content.body} language={content.language??'en'}/><p className="muted">La lectura usa la voz de tu dispositivo. La práctica de pronunciación con evaluación sigue pendiente hasta contar con un servicio comprobado.</p></>}<Body text={content.body} org={org}/></section>:module==='live'&&content.body?<section className="card"><h2>Materiales</h2><Body text={content.body} org={org}/></section>:null}
 
@@ -109,29 +112,29 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
    {progress?<p className="pill eco-ok">{progress.status==='completed'?'Completado':'En curso'}{progress.score!=null?` · ${progress.score}%`:''}</p>:<p className="gds-empty-inline">Aún no registras avance.</p>}
    {progress?.status!=='completed'&&<form method="post" action="/api/teams/eco" className="eco-inline">
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="progress"/><input type="hidden" name="module" value={module}/><input type="hidden" name="item_id" value={item.id}/>
-    {module==='live'&&<label>¿Qué aplicarás de esta sesión y qué mejorarías?<textarea name="answer" rows={4} maxLength={8000} required/></label>}
-    {rubric.length>0&&<label>Tu entrega<textarea name="answer" rows={6} maxLength={8000} required/></label>}
-    <button className="btn" name="status" value="completed" type="submit">{module==='live'?'Enviar evaluación':rubric.length?'Enviar entrega':'Marcar como completado'}</button>
-    {!rubric.length&&module!=='live'&&<button className="btn secondary" name="status" value="in_progress" type="submit">Lo estoy haciendo</button>}</form>}
+    {module==='live'&&<TextArea label="¿Qué aplicarás de esta sesión y qué mejorarías?" name="answer" maxLength={8000} isRequired rows={4} />}
+    {rubric.length>0&&<TextArea label="Tu entrega" name="answer" maxLength={8000} isRequired rows={6} />}
+    <Button type="submit" name="status" value="completed">{module==='live'?'Enviar evaluación':rubric.length?'Enviar entrega':'Marcar como completado'}</Button>
+    {!rubric.length&&module!=='live'&&<Button variant="secondary" type="submit" name="status" value="in_progress">Lo estoy haciendo</Button>}</form>}
    {content.high_integrity&&<p role="note">Alta integridad: solo se acredita en línea y nunca desde la copia sin conexión.</p>}
    {c.modules.find(m=>m.key==='offline')?.enabled&&module!=='live'&&<Act org={org} action="offline_grant" module={module} item={item.id} label="Disponible sin conexión" secondary/>}
   </section>}
 
   {(assets.length>0||c.editor)&&<section className="card eco-assets" aria-label="Archivos"><h2>Archivos</h2>
    {assets.length?<ul className="eco-list">{assets.map(a=><li key={a.id}><a href={`/api/teams/eco/assets?organization_id=${org}&asset_id=${a.id}`}>{a.name}</a> <span className="muted">{a.mime==='application/pdf'?'PDF':'Imagen'} · {Math.max(1,Math.round(a.bytes/1024))} KB</span>
-    {c.editor&&<form method="post" action="/api/teams/eco/assets" className="eco-act"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/><input type="hidden" name="action" value="remove"/><input type="hidden" name="asset_id" value={a.id}/><button className="btn secondary" type="submit">Quitar</button></form>}</li>)}</ul>
+    {c.editor&&<form method="post" action="/api/teams/eco/assets" className="eco-act"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/><input type="hidden" name="action" value="remove"/><input type="hidden" name="asset_id" value={a.id}/><Button variant="secondary" type="submit">Quitar</Button></form>}</li>)}</ul>
     :<p className="gds-empty-inline">Sin archivos.</p>}
    {c.editor&&item.state!=='retired'&&<form method="post" action="/api/teams/eco/assets" encType="multipart/form-data" className="eco-inline">
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/>
-    <label>Subir PDF o imagen (máx. 4 MB)<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" required/></label>
+    <FileDrop label="Subir PDF o imagen" name="file" isRequired maxBytes={4 * 1024 * 1024} accept={['application/pdf', 'image/png', 'image/jpeg', 'image/webp']} />
     <p className="muted">Las imágenes se convierten a WebP sin metadatos; los PDF con scripts, formularios o adjuntos se rechazan. Para video o audio usa un enlace https a tu proveedor.</p>
-    <button className="btn secondary" type="submit">Subir</button></form>}</section>}
+    <Button variant="secondary" type="submit">Subir</Button></form>}</section>}
   {visibleChildren.length>0&&<section className="card"><h2>Contenido</h2><ul className="eco-list">{visibleChildren.map(ch=><li key={ch.id}><Link prefetch={false} href={`${base}/${ch.id}`}>{KIND_LABELS[ch.kind]}: {ch.title}</Link>{c.editor&&ch.state!=='published'&&<span className="pill"> {STATE_LABELS[ch.state as ItemState]}</span>}</li>)}</ul></section>}
 
   {module==='guilds'&&published&&<section className="card eco-guild" aria-label="Conversación">
    <p className="muted">{content.visibility==='private'?'Comunidad privada':'Comunidad corporativa'} · {(guildMembers.data??[]).length} miembros{myGuildRole?` · eres ${myGuildRole==='moderator'?'moderador(a)':'miembro'}`:''}</p>
    <div className="eco-row">{myGuildRole?<Act org={org} action="guild_leave" module={module} item={item.id} label="Salir" secondary/>:content.visibility!=='private'&&<Act org={org} action="guild_join" module={module} item={item.id} label="Unirme"/>}</div>
-   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-pq">Buscar en la conversación</label><input id="eco-pq" name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><button className="btn secondary" type="submit">Buscar</button></form>
+   <form className="eco-search" role="search" method="get"><TextField label="Buscar en la conversación" labelHidden name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><Button variant="secondary" type="submit">Buscar</Button></form>
    {q.q&&!matches.size&&<p className="eco-empty">Sin resultados en esta comunidad.</p>}
    {(posts.data??[]).filter(p=>!p.parent_id&&matches.has(p.id)&&(p.state==='visible'||moderator)).map(p=><article key={p.id} className="eco-post" data-state={p.state}>
     <h3>{p.title??'Publicación'}</h3><p className="muted">{name.get(p.author_id)??'Persona'} · {new Date(p.created_at).toLocaleDateString('es-MX')}{p.state==='hidden'?' · oculta':''}</p><Body text={p.body}/>
@@ -139,25 +142,25 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     <ul className="eco-replies">{(posts.data??[]).filter(r=>r.parent_id===p.id&&(r.state==='visible'||moderator)).map(r=><li key={r.id} data-state={r.state}><strong>{name.get(r.author_id)??'Persona'}:</strong> {r.body}
      {moderator&&<Act org={org} action="moderate" module={module} item={item.id} extra={{post_id:r.id,hide:r.state==='hidden'?'0':'1'}} label={r.state==='hidden'?'Mostrar':'Ocultar'} secondary/>}</li>)}</ul>
     <div className="eco-row">
-     <Act org={org} action="post" module={module} item={item.id} extra={{parent_id:p.id}} label="Responder" secondary><label className="sr-only" htmlFor={'re'+p.id}>Respuesta</label><input id={'re'+p.id} name="body" required minLength={2} maxLength={8000} placeholder="Escribe una respuesta"/></Act>
+     <Act org={org} action="post" module={module} item={item.id} extra={{parent_id:p.id}} label="Responder" secondary><TextField label="Respuesta" labelHidden name="body" isRequired minLength={2} maxLength={8000} placeholder="Escribe una respuesta"/></Act>
      <Act org={org} action="report" module={module} item={item.id} extra={{post_id:p.id,reason:'Reportado desde la comunidad'}} label="Reportar" secondary/>
      {moderator&&<Act org={org} action="moderate" module={module} item={item.id} extra={{post_id:p.id,hide:p.state==='hidden'?'0':'1'}} label={p.state==='hidden'?'Mostrar':'Ocultar'} secondary/>}</div>
    </article>)}
    {!(posts.data??[]).some(p=>!p.parent_id)&&<p className="eco-empty">Todavía no hay publicaciones.</p>}
    <form method="post" action="/api/teams/eco" className="eco-inline"><h3>Nueva publicación</h3>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="post"/><input type="hidden" name="module" value={module}/><input type="hidden" name="item_id" value={item.id}/>
-    <label>Título<input name="title" minLength={3} maxLength={200}/></label><label>Mensaje<textarea name="body" rows={4} required minLength={2} maxLength={8000}/></label>
-    <label>Enlace a recurso (https, opcional)<input name="resource_url" type="url" pattern="https://.*"/></label><button className="btn" type="submit">Publicar</button></form>
+    <TextField label="Título" name="title" maxLength={200} minLength={3} /><TextArea label="Mensaje" name="body" maxLength={8000} minLength={2} isRequired rows={4} />
+    <TextField label="Enlace a recurso (https, opcional)" name="resource_url" /><Button type="submit">Publicar</Button></form>
    {moderator&&<details><summary>Agregar personas</summary><Act org={org} action="guild_add" module={module} item={item.id} label="Agregar">
-    <label>Persona<select name="user_id" required>{people.filter(p=>p.member_kind==='employee').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
-    {c.editor&&<label>Rol<select name="role"><option value="member">Miembro</option><option value="moderator">Moderador(a)</option></select></label>}</Act></details>}
+    <Select label="Persona" name="user_id" mark="required" options={[...people.filter(p=>p.member_kind==='employee').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
+    {c.editor&&<Select label="Rol" name="role" options={[{ id: "member", label: "Miembro" }, { id: "moderator", label: "Moderador(a)" }]} />}</Act></details>}
   </section>}
 
   {module==='launchpad'&&published&&c.manager&&<section className="card"><h2>Crear plan desde esta plantilla</h2>
    <Act org={org} action="launch_start" module={module} item={item.id} label="Crear plan 30/60/90">
-    <label>Persona<select name="user_id" required>{people.filter(p=>p.member_kind==='employee').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
-    <label>Manager responsable<select name="manager_id"><option value="">—</option>{people.filter(p=>p.member_kind==='employee'&&p.role!=='learner').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
-    <label>Fecha de inicio<input type="date" name="start_on"/></label></Act>
+    <Select label="Persona" name="user_id" mark="required" options={[...people.filter(p=>p.member_kind==='employee').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
+    <Select label="Manager responsable" name="manager_id" options={[{ id: "", label: "—" }, ...people.filter(p=>p.member_kind==='employee'&&p.role!=='learner').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
+    <DatePicker label="Fecha de inicio" name="start_on" /></Act>
    {c.editor&&item.position_keys.length>0&&<div className="eco-row"><p className="muted">{item.auto_assign?'Autoasignación activa: se crea el plan cada vez que entra alguien con estos puestos.':'Autoasignación desactivada.'}</p>
     <Act org={org} action="auto_assign" module={module} item={item.id} extra={{on:item.auto_assign?'0':'1'}} label={item.auto_assign?'Desactivar autoasignación':'Activar autoasignación'} secondary/></div>}
    {item.position_keys.length>0&&<p className="muted">Sugerida para los puestos: {item.position_keys.join(', ')}. Personas con ese puesto: {people.filter(p=>item.position_keys.includes(p.learning_position_key??'')).map(p=>p.display_name).join(', ')||'ninguna'}.</p>}
@@ -171,12 +174,12 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     <p>{portalReport.people} partners · {portalReport.active} con actividad · {portalReport.completed} de {portalReport.items*portalReport.people} completados</p>
     <ul className="eco-list">{portalReport.cohorts.map(([k,v])=><li key={k||'none'}><span>{k?(visibleChildren.find(x=>x.id===k)?.title??'Cohorte'):'Sin cohorte'}</span><span className="pill">{v.n} partners · {portalReport.items?Math.round(100*v.done/(v.n*portalReport.items)):0}% de avance</span></li>)}</ul></div>}
    {published&&<Act org={org} action="invite_partner" module={module} item={item.id} label="Invitar por correo" secondary>
-    <label>Correo del partner<input type="email" name="email" required maxLength={200} autoComplete="off"/></label>
-    <label>Cohorte<select name="cohort_id"><option value="">—</option>{visibleChildren.filter(x=>x.kind==='cohort').map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label></Act>}
+    <TextField label="Correo del partner" name="email" maxLength={200} isRequired type="email" />
+    <Select label="Cohorte" name="cohort_id" options={[{ id: "", label: "—" }, ...visibleChildren.filter(x=>x.kind==='cohort').map((x) => ({ id: String(x.id), label: String(x.title) }))]} /></Act>}
    {pendingInvites.length>0&&<p className="muted">{pendingInvites.length} invitaciones pendientes de aceptar; al aceptarlas, la persona entra como partner a este portal.</p>}
    <Act org={org} action="portal_member" module={module} item={item.id} label="Agregar al portal">
-    <label>Partner<select name="user_id" required>{people.filter(p=>p.member_kind==='partner').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
-    <label>Cohorte<select name="cohort_id"><option value="">—</option>{visibleChildren.filter(x=>x.kind==='cohort').map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label></Act>
+    <Select label="Partner" name="user_id" mark="required" options={[...people.filter(p=>p.member_kind==='partner').map((p) => ({ id: String(p.user_id), label: String(p.display_name) }))]} />
+    <Select label="Cohorte" name="cohort_id" options={[{ id: "", label: "—" }, ...visibleChildren.filter(x=>x.kind==='cohort').map((x) => ({ id: String(x.id), label: String(x.title) }))]} /></Act>
   </section>}
 
   {module==='live'&&(c.manager||item.owner_id===c.user.id)&&registered.length>0&&<section className="card"><h2>Participantes y asistencia</h2>
@@ -185,10 +188,10 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
 
   {c.manager&&published&&!['guilds','partner'].includes(module)&&<section className="card"><h2>Asignar</h2>
    <Act org={org} action="assign" module={module} item={item.id} label="Asignar">
-    <label>A<select name="target_kind"><option value="user">Persona</option><option value="team">Equipo</option><option value="position">Puesto (clave)</option></select></label>
-    <label>Destino<input name="target" list="eco-targets" required maxLength={120} placeholder="Identificador de persona/equipo o clave de puesto"/></label>
+    <Select label="A" name="target_kind" options={[{ id: "user", label: "Persona" }, { id: "team", label: "Equipo" }, { id: "position", label: "Puesto (clave)" }]} />
+    <TextField label="Destino" name="target" maxLength={120} placeholder="Identificador de persona/equipo o clave de puesto" isRequired />
     <datalist id="eco-targets">{people.filter(p=>p.member_kind==='employee').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}{teams.map(t=><option key={t.id} value={t.id}>{'Equipo: '+t.name}</option>)}{[...new Set(people.map(p=>p.learning_position_key).filter(Boolean))].map(k=><option key={k!} value={k!}>{'Puesto: '+k}</option>)}</datalist>
-    <label>Fecha límite<input type="date" name="due_on"/></label></Act></section>}
+    <DatePicker label="Fecha límite" name="due_on" /></Act></section>}
 
   {credentialName&&<section className="card eco-credential" aria-label="Credencial"><h2>Credencial: {credentialName}</h2>
    <p className="muted">Completar el curso hace elegible a la persona; una persona gestora que la acompaña otorga la credencial. No cambia puesto, sueldo ni permisos.</p>
@@ -197,7 +200,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   {c.manager&&(team.data??[]).length>0&&<section className="card eco-team"><h2>Avance del equipo</h2>
    <table><thead><tr><th scope="col">Persona</th><th scope="col">Estado</th><th scope="col">Puntaje</th>{rubric.length>0&&<th scope="col">Revisión</th>}</tr></thead><tbody>
     {(team.data??[]).map(p=>{const a=p.answers as {text?:string;graded_by?:string};return <tr key={p.user_id}><td>{name.get(p.user_id)??'Persona'}</td><td>{p.status==='completed'?'Completado':'En curso'}</td><td>{p.score??'—'}</td>
-     {rubric.length>0&&<td>{a.text&&<details><summary>Ver entrega</summary><p style={{whiteSpace:'pre-wrap'}}>{a.text}</p></details>}
+     {rubric.length>0&&<td>{a.text&&<details><summary>Ver entrega</summary><p className="eco-pre">{a.text}</p></details>}
       {p.user_id!==c.user.id&&<Act org={org} action="grade" module={module} item={item.id} extra={{user_id:p.user_id}} label={a.graded_by?'Recalificar':'Calificar'} secondary>
        {rubric.map((r,i)=><label key={r.name}>{r.name} (0–{r.max})<input type="number" name={'p'+i} min={0} max={r.max} required/></label>)}</Act>}</td>}</tr>;})}
    </tbody></table></section>}

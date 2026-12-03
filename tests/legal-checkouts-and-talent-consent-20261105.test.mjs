@@ -30,7 +30,9 @@ test('Opportunities requires payment authorization and separate terms acceptance
   const ui = read('app/components/opportunity-purchase.tsx');
   const api = read('app/api/opportunities/checkout/route.ts');
   assert.match(ui, /\[termsAccepted,setTermsAccepted\]=useState\(false\)/);
-  assert.match(ui, /checked=\{termsAccepted\}/);
+  // Rediseño fase 3: Checkbox de app/ui (casilla nativa accesible por dentro), sin cambio de lógica.
+  assert.match(ui, /<Checkbox isSelected=\{termsAccepted\} onChange=\{setTermsAccepted\}>/);
+  assert.match(ui, /<Checkbox isSelected=\{consent\} onChange=\{setConsent\}>/);
   assert.match(ui, /disabled=\{!consent\|\|!termsAccepted\|\|busy\}/);
   assert.match(ui, /href="\/terms"/);
   assert.match(ui, /href="\/refunds"/);

@@ -42,7 +42,8 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo registro mi salida?',a:'En Asistencia, pulsa «Registrar salida» al terminar tu jornada y confirma. Si tomaste tus descansos, marca «Tomé mis descansos» y pulsa «Confirmar salida».'},
    {q:'¿Qué hago si olvidé checar?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.'},
    {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.'},
-   {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus registros, el detalle diario y los avisos.'}
+   {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus registros, el detalle diario y los avisos.'},
+   {q:'¿Cómo exporto mi historial de asistencia a Excel o PDF?',a:'En Asistencia, abre «Historial mensual», selecciona el periodo y pulsa «Exportar Excel» o «Exportar PDF». En el PDF, «Firmas y revisión del periodo» muestra el estado registrado cuando hay un periodo aplicable. Si aparece un espacio de firma, úsalo para revisión en papel. La firma o aprobación electrónica se registra en Asistencia. Si hay caracteres incompatibles, usa «Exportar Excel».'}
   ],
   sections:[
    {heading:'Registrar entrada y salida',steps:[
@@ -50,6 +51,10 @@ export const employeeGuides:UsageGuide[]=[
     'Pulsa «Registrar entrada» al iniciar tu jornada. Durante el día puedes iniciar y finalizar tu comida o pausa.',
     'Al terminar, pulsa «Registrar salida» y confirma. Si hubo un incidente o trabajaste tiempo sin registrar, indícalo en la confirmación para que Recursos Humanos lo revise.'
    ],paragraphs:['Si tu empresa lo exige, tendrás que escanear el código QR vigente de tu oficina, activar la ubicación del teléfono o conectarte a la red Wi‑Fi autorizada.']},
+   {heading:'Si pierdo la conexión',paragraphs:[
+    'Si Asistencia confirma que guardó tu marca en el dispositivo, vuelve a abrir Asistencia con la misma cuenta y conexión para sincronizar. Una entrada provisional puede requerir revisión de Recursos Humanos.',
+    'Si aparece un aviso de marcas anteriores sin cuenta identificada, consulta a Recursos Humanos para revisar las marcas faltantes.'
+   ]},
    {heading:'Si olvidé checar',paragraphs:['Desde Asistencia, en «¿Olvidaste registrar?», envía una solicitud de corrección indicando el motivo (olvidé registrar, falla del dispositivo, sin conexión, proyecto equivocado u otro). La revisa tu supervisor y hay un límite mensual de correcciones.']},
    {heading:'Ver mi historial',paragraphs:['En el historial mensual de Asistencia ves tus registros y horarios. Tu team leader y el administrador de tu empresa también pueden consultarlos.']}
   ]},
@@ -99,6 +104,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo firmo mis horas del periodo?',a:'En Asistencia, en «Firma de periodo», pulsa «Firmar mis horas» cuando revises que tus horas son correctas.'},
    {q:'¿Qué hago si mis horas no coinciden?',a:'En «Firma de periodo» pulsa «No coinciden» y escribe qué no coincide con tus horas. El periodo queda como Disputado para que lo revisen.'},
    {q:'¿Dónde reviso mi hoja de horas y mis horas trabajadas del mes?',a:'En «Historial mensual» de Asistencia, tu hoja de horas: el resumen del periodo muestra horas trabajadas, horas previstas, saldo, horas extra calculadas y ausencias aprobadas.'},
+   {q:'¿Dónde reviso el estado de firma de mi hoja de horas en PDF?',a:'En Asistencia, abre «Historial mensual» y pulsa «Exportar PDF». Cuando hay un periodo aplicable, «Firmas y revisión del periodo» muestra su estado y las fechas registradas. Si el PDF ofrece un espacio de firma para revisión en papel, usa «Firma de periodo» en Asistencia para registrar la firma electrónica.'},
    {q:'¿Qué significa que mi periodo esté Aprobado?',a:'Que tu supervisor ya aprobó tus horas después de tu firma. Si hay que corregir algo, el supervisor reabre la hoja con un motivo y tú debes volver a firmar.'}
   ],
   sections:[
@@ -216,16 +222,19 @@ export const employeeGuides:UsageGuide[]=[
   ]},
  {slug:'modo-sin-conexion',audience:'empleado',title:'Qué pasa si me quedo sin conexión',
   summary:'Cómo se comporta Garciloga sin internet: tus marcas de asistencia y tu avance.',
-  keywords:['sin conexión','offline','sin internet','no hay conexión','marcas sin conexión','modo offline','sincronizar'],
+  keywords:['sin conexión','offline','sin internet','no hay conexión','marcas sin conexión','modo offline','sincronizar','recuperar marcas','marcas pendientes','baja de la empresa','dos dispositivos','otra marca en curso'],
   faqs:[
    {q:'¿Puedo checar entrada sin internet?',a:'Sí. Si te quedas sin conexión, Asistencia guarda tu marca en este dispositivo y la envía en cuanto vuelvas a estar en línea.'},
    {q:'¿Qué pasa con mis marcas sin conexión?',a:'Al reconectar se sincronizan y verás «Marcas sin conexión sincronizadas». Si alguna se rechaza, la pantalla te lo indica; las entradas provisionales quedan pendientes de revisión de Recursos Humanos.'},
    {q:'¿Puedo estudiar sin internet?',a:'Necesitas conexión para estudiar y guardar avance. Sin conexión verás un aviso y una pantalla con ejercicios públicos de práctica que no cuentan como progreso académico.'},
    {q:'¿Se pierde mi avance si se va el internet?',a:'Los avances confirmados por el servidor permanecen en tu cuenta. Los formularios que no se hayan enviado deben revisarse al recuperar la conexión.'},
-   {q:'¿Garciloga guarda mis páginas privadas en el teléfono?',a:'No. Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones para protegerte.'}
+   {q:'¿Garciloga guarda mis páginas privadas en el teléfono?',a:'No. Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones para protegerte.'},
+   {q:'¿Qué pasa con mis marcas sin conexión si terminó mi acceso a la empresa?',a:'Las marcas pendientes siguen guardadas en ese dispositivo. Inicia sesión en el mismo navegador, abre «Recuperar marcas sin conexión» y pulsa «Enviar a Recursos Humanos». Verás un folio. No borres los datos del navegador antes de verlo. No se aceptan fichajes nuevos con una ficha de empleado inactiva.'}
   ],
   sections:[
    {heading:'Asistencia sin conexión',paragraphs:['Registra tu entrada, descansos y salida como siempre. Si no hay red, la marca se guarda en este dispositivo y se envía al reconectar. Si tu empresa exige QR y ubicación, esas validaciones se revisan al sincronizar.']},
+   {heading:'¿Qué pasa si checo desde dos dispositivos o pestañas a la vez?',paragraphs:['Tus marcas se registran una por una, en orden. Si aparece «Se está registrando otra marca tuya en este momento», no repitas la marca: queda guardada en este dispositivo y se reintenta sola en unos segundos. Si tienes Asistencia abierta en varias pestañas, solo una envía las marcas pendientes, así que no se duplican. Si un envío se interrumpió, al reenviarlo se completan las marcas que faltaban y tu jornada se vuelve a calcular.']},
+   {heading:'¿Cómo envío a Recursos Humanos las marcas que no se sincronizaron?',steps:['Inicia sesión en el navegador donde registraste las marcas.','Abre «Recuperar marcas sin conexión». Si Asistencia avisa que cambió tu acceso, también aparece el enlace en esa pantalla.','Revisa cuántas marcas hay y sus fechas, y pulsa «Enviar a Recursos Humanos».','Guarda el folio. Si aparece «Ya habías enviado estas marcas», el envío anterior sigue vigente.'],paragraphs:['Solo se envían las marcas registradas con tu cuenta. Enviarlas no registra entradas ni salidas. Si tu acceso sigue activo, abre Asistencia con conexión: las marcas se sincronizan de forma normal. Recursos Humanos registra una decisión con motivo; el envío no cambia tus horas por sí solo.']},
    {heading:'Aprendizaje sin conexión',paragraphs:['La pantalla «Sin conexión» ofrece ejercicios cortos de práctica pública mientras vuelve la red. Son orientativos y no cuentan como evaluaciones.']}
   ]},
  {slug:'preguntarle-a-nara',audience:'empleado',title:'Cómo preguntarle a Nara y calificar sus respuestas',
@@ -262,7 +271,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo dejo de recibir correos de novedades de Garciloga?',a:'Abre el enlace de baja del correo y pulsa «Cancelar suscripción» en «Comunicaciones por correo».'},
    {q:'¿Cancelar la suscripción cierra mi cuenta?',a:'No. Esta acción no cancela tu cuenta ni los avisos operativos necesarios.'},
    {q:'¿Seguiré recibiendo avisos de mi servicio?',a:'Las notificaciones estrictamente relacionadas con un servicio activo se gestionan por separado.'},
-   {q:'¿Cómo confirmo que me di de baja?',a:'Verás que tu solicitud de baja quedó registrada y que no recibirás más campañas de novedades ni mensajes promocionales en esa dirección.'}
+   {q:'¿Cómo confirmo que me di de baja de los correos comerciales?',a:'Verás que tu solicitud de baja quedó registrada y que no recibirás más campañas de novedades ni mensajes promocionales en esa dirección.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre el enlace de baja de un correo de Garciloga.','Pulsa «Cancelar suscripción».']}]},
  {slug:'opinion-trimestral',audience:'empleado',title:'Cómo responder la evaluación trimestral de experiencia',
@@ -281,13 +290,14 @@ export const employeeGuides:UsageGuide[]=[
   keywords:['inicio','panel','home','clock in','resumen del equipo','resumen de la empresa','mis rutas'],
   faqs:[
    {q:'¿Qué veo en Inicio?',a:'Tus herramientas de desarrollo según tu rol y lo que tu empresa tenga activo: por ejemplo «Mis rutas», «Mis evidencias», «Desarrollo integral» y el «Radar de futuro profesional».'},
-   {q:'¿Cómo registro mi entrada desde Inicio?',a:'Con el widget «Clock In · Time Tracking», si tu empresa activó el registro de jornada y tienes una ficha de empleado activa.'},
+   {q:'¿Cómo registro mi entrada desde Inicio?',a:'En «Mi jornada», pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, abre Jornada para usar el mismo control.'},
    {q:'¿Por qué no aparece mi contador de horas en Inicio?',a:'El contador aparece al habilitar el registro de jornada para tu cuenta y empresa; no se muestran horas simuladas. Si ves «Solo consulta», tu administrador desactivó el registro y las modificaciones.'},
    {q:'¿Dónde veo qué incluye el plan de mi empresa?',a:'En Mi empresa abre «Mi plan y mis módulos». Como colaborador ves, en solo lectura, el plan de tu empresa, si tienes un seat asignado y los módulos activos. Los cambios de plan y de seats los hace tu administrador.'},
+   {q:'¿Qué significa el avance del turno en Mi jornada?',a:'La tarjeta «Turno asignado» muestra el horario previsto y cuánto ha avanzado en el reloj del dispositivo. No equivale a las horas trabajadas; para estas consulta «Mi tiempo». Si no tienes turno asignado, se muestran las marcas disponibles.'},
    {q:'¿Qué ve un manager en Inicio?',a:'Un «Resumen del equipo»: avance promedio, actividades pendientes, «Semáforo del equipo», «Mapa de calor de brechas» y los botones «Asignar aprendizaje» y «Reporte mensual».'},
    {q:'¿Qué ve el administrador de la empresa en Inicio?',a:'Un «Resumen de la empresa»: avance promedio, competencias medidas, «Avance por puesto», «Accesos rápidos» y botones como «Invitar personas» y «Exportar reporte».'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Inicio.','Usa las tarjetas de tu rol para entrar a cada herramienta.','Si tu empresa activó el registro de jornada, marca tu entrada desde el widget de Clock In.']}]},
+  sections:[{heading:'Pasos',steps:['Abre Inicio.','Usa las tarjetas de tu rol para entrar a cada herramienta. En Inicio móvil clásico, «Accesos rápidos» muestra asistencia, ausencias y documentos cuando tienes permiso; también puedes abrir tu perfil. Pulsa «Personalizar» para elegir hasta cuatro favoritos, guardados en este dispositivo; «Todos mis accesos» muestra las demás herramientas disponibles. En la barra inferior, «Módulos» abre el menú de navegación. En «Alertas y avisos», pulsa «Ver todos» para entrar al centro de notificaciones. Si Nara está habilitada, el saludo incluye «Pregúntale a Nara».','Si tu empresa activó el registro de jornada, marca tu entrada desde el widget de Clock In.']}]},
  {slug:'centro-de-recursos',audience:'empleado',title:'Cómo buscar en el Centro de recursos profesionales',
   summary:'Busca recursos de Garciloga por tema y categoría y ábrelos desde un solo lugar.',
   keywords:['recursos','centro de recursos','buscar recursos','categoría','catálogo editorial'],
@@ -298,6 +308,18 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿El buscador revisa mis documentos privados?',a:'No. Examina únicamente el catálogo editorial, nunca documentos privados, y cada recurso conserva sus permisos y límites de plan.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre el Centro de recursos profesionales.','Escribe tu búsqueda y elige la categoría.','Pulsa «Abrir recurso».']}]},
+ {slug:'usar-garciloga-pocket',audience:'empleado',title:'Cómo usar Garciloga Pocket',
+  summary:'Si tu empresa te asignó Pocket, tienes Inicio, Mi jornada, Módulos y Perfil para registrar tu jornada y abrir tus herramientas.',
+  keywords:['pocket','garciloga pocket','mi jornada','clock in','checar en pocket','módulos pocket','mi equipo en pocket'],
+  faqs:[
+   {q:'¿Cómo checo mi entrada en Garciloga Pocket?',a:'Toca «Mi jornada». En «Control de jornada» registra la entrada, el descanso y la salida sin salir de tu espacio móvil. Si tu empresa pide QR o ubicación, se solicitan al checar.'},
+   {q:'¿Dónde pido una ausencia en Pocket?',a:'En «Mi jornada» pulsa «Solicitar ausencia». Las reglas y aprobaciones dependen de la política de tu empresa.'},
+   {q:'¿Dónde veo mis módulos en Pocket?',a:'Toca «Módulos» en la navegación de Pocket. Ahí están las herramientas que tu empresa tiene activas.'},
+   {q:'¿Dónde veo las herramientas de mi equipo en Pocket?',a:'Si supervisas o diriges personal, abre «Módulos» y elige la categoría «Mi equipo». Según tu rol verás «Asistencia del equipo», «Quiosco», «Transferencias» y «Turnos rotativos»; quien administra la empresa ve también licencias, recontratación y rotación de personal. Cada pantalla vuelve a revisar tus permisos.'},
+   {q:'¿Puedo cambiar de Pocket a la experiencia Clásico?',a:'No. Tu empresa asigna la experiencia a sus empleados. Si necesitas Clásico, pídeselo a tu responsable o administrador.'}
+  ],
+  sections:[{heading:'Navegación',steps:['«Inicio»: tu día y accesos rápidos.','«Mi jornada»: Clock In, historial y ausencias.','«Módulos»: herramientas activas de tu empresa.','«Perfil»: tus datos y preferencias.']},{heading:'Sin conexión',paragraphs:['Si checas sin internet, la marca se guarda en este dispositivo y se envía al reconectar, igual que en Asistencia.']}]
+ },
  {slug:'navegar-en-el-celular',audience:'empleado',title:'Cómo moverme por Garciloga en el celular',
   summary:'En el celular la barra inferior tiene Inicio, Aprender, Mi trabajo, Más y Soporte; tu foto de perfil está arriba a la derecha.',
   keywords:['celular','móvil','barra inferior','menú','más','módulos','foto de perfil','mi trabajo','aprender','navegación','jornada','firmas'],

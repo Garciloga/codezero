@@ -5211,5 +5211,7 @@
   "Usa Stripe en modo prueba: no se cobra dinero real y no se activan módulos.": "Uses Stripe in test mode: no real money is charged and no modules are activated.",
   "Ir a pagar en modo prueba": "Go to test-mode checkout",
   "Abriendo Stripe…": "Opening Stripe…",
-  "Tus módulos": "Your modules"
+  "Tus módulos": "Your modules",
+  "Desarrollo profesional con la precisión de un buen sistema.": "Professional development with the precision of a well-built system.",
+  "Tu equipo, con la claridad de un estado de cuenta.": "Your team, with the clarity of a bank statement."
 }

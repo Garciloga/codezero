@@ -3,6 +3,7 @@ import LocalizedContent from "../../components/localization/client";
 
 import { useState } from "react";
 import { assignedProgress, canViewEmployeeLearning, type OrganizationMember } from "../../../lib/enterprise-learning";
+import { Select } from "../../ui";
 const roster: (OrganizationMember & {name:string; completed:string[]; skill:string; errors:number})[] = [
   {organizationId:"demo",userId:"owner",role:"owner",reportsTo:null,active:true,name:"Dirección",completed:["handoff","adoption"],skill:"Gestión de cuentas",errors:0},
   {organizationId:"demo",userId:"manager",role:"manager",reportsTo:"owner",active:true,name:"Manager de Customer Success",completed:["handoff","adoption"],skill:"Gestión de cuentas",errors:1},
@@ -18,7 +19,7 @@ export default function EnterpriseLab() {
     <p className="muted">Datos ficticios. Este selector simula permisos para revisión; no cambia tu rol real ni conecta empleados. Activación de invitaciones, datos y RLS pendiente de autorización.</p>
     <section className="card"><h2>Jerarquía propuesta</h2><ul><li>Dirección<ul><li>Manager de Customer Success<ul><li>Supervisión de onboarding<ul><li>Colaborador de onboarding</li></ul></li></ul></li><li>Colaborador de otra área</li></ul></li></ul></section>
     <section className="card" style={{marginTop:16}}><h2>Vista por responsabilidad</h2>
-      <label htmlFor="demo-viewer">Simular vista de </label><select id="demo-viewer" value={viewer} onChange={event=>setViewer(event.target.value)}>{roster.map(member=><option key={member.userId} value={member.userId} translate="no">{member.name}</option>)}</select>
+      <Select label="Simular vista de" value={String(viewer)} onChange={event=>setViewer(event)} options={[...roster.map((member) => ({ id: String(member.userId), label: member.name }))]} />
       <p>Managers: descendientes. Supervisores: reportes directos. Colaboradores: su propio avance.</p>
       {visible.map(member=>{
         const progress = assignedProgress(["handoff","adoption"],member.completed)!;

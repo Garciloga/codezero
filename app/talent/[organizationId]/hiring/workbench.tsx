@@ -16,6 +16,7 @@ import type {
   OfferTerms,
 } from "../../../../lib/talent/hiring/contracts.ts";
 import "./hiring.css";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../ui";
 type Option = { id: string; label: string };
 type Catalog = {
   vacancies: Option[];
@@ -33,17 +34,7 @@ function ReferenceSelect({
   options: Option[];
 }) {
   return (
-    <label>
-      {label}
-      <select aria-label={label} name={name} required defaultValue="">
-        <option value="">—</option>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select label={label} name={name} mark="required" defaultValue="" options={[{ id: String(""), label: "—" }, ...options.map((o) => ({ id: String(o.id), label: o.label }))]} />
   );
 }
 type Card = {
@@ -228,29 +219,19 @@ export default function Workbench({
         {!candidateOnly&&<a href={`/talent/${organizationId}/assessment`}>{t.committee}</a>}
       </nav>
       <p>{t.notice}</p>
-      {!candidateOnly&&<label>
-        <input
-          type="checkbox"
-          checked={candidate}
-          onChange={(e) => {
+      {!candidateOnly&&<Checkbox isSelected={candidate} onChange={e=>{
             generation.current++;
-            setCandidate(e.target.checked);
+            setCandidate(e);
             setOffer(null);
             setRoom(null);
-          }}
-        />
-        {t.candidate}
-      </label>}
+          }}>{t.candidate}</Checkbox>}
       <p role="status" aria-live="polite">
         {status}
       </p>
       {pending.current ? (
-        <button
-          disabled={busy}
-          onClick={() => void mutate(pending.current, true)}
-        >
+        <Button variant="secondary" disabled={busy} onClick={() => void mutate(pending.current, true)}>
           {t.retry}
-        </button>
+        </Button>
       ) : null}
       <div id="hiring-content" aria-busy={busy}>
         {!candidate ? (
@@ -262,26 +243,11 @@ export default function Workbench({
                 void refresh();
               }}
             >
-              <label>
-                {t.roomId}
-                <select
-                  aria-label={t.roomId}
-                  required
-                  value={roomId}
-                  onChange={(e) => {
-                    setRoomId(e.target.value);
+              <Select label={t.roomId} mark="required" value={String(roomId)} onChange={e=>{
+                    setRoomId(e);
                     setRoom(null);
-                  }}
-                >
-                  <option value="">—</option>
-                  {catalog.rooms.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button>{t.open}</button>
+                  }} options={[{ id: String(""), label: "—" }, ...catalog.rooms.map((o) => ({ id: String(o.id), label: o.label }))]} />
+              <Button variant="secondary" type="submit">{t.open}</Button>
             </form>
             <form
               onSubmit={async (e) => {
@@ -309,7 +275,7 @@ export default function Workbench({
                 label={t.vacancyId}
                 options={catalog.vacancies}
               />
-              <button disabled={busy}>{t.create}</button>
+              <Button variant="secondary" type="submit" disabled={busy}>{t.create}</Button>
             </form>
             {room ? (
               <>
@@ -342,7 +308,7 @@ export default function Workbench({
                       required
                     />
                   </label>
-                  <button disabled={busy}>{t.add}</button>
+                  <Button variant="secondary" type="submit" disabled={busy}>{t.add}</Button>
                 </form>
                 <form
                   onSubmit={(e) => {
@@ -360,15 +326,9 @@ export default function Workbench({
                 >
                   <fieldset>
                     <legend>{t.scope}</legend>
-                    <label>
-                      {t.user}
-                      <input name="userId" required />
-                    </label>
-                    <label>
-                      <input type="checkbox" name="enabled" />
-                      {t.grant}
-                    </label>
-                    <button disabled={busy}>{t.save}</button>
+                    <TextField label={t.user} name="userId" isRequired />
+                    <Checkbox name="enabled">{t.grant}</Checkbox>
+                    <Button variant="secondary" type="submit" disabled={busy}>{t.save}</Button>
                   </fieldset>
                 </form>
                 {room.finalists.map((f) => (
@@ -418,26 +378,10 @@ export default function Workbench({
                 >
                   <fieldset>
                     <legend>{t.committee}</legend>
-                    <label>
-                      {t.revision}
-                      <input required name="revisionId" />
-                    </label>
-                    <label>
-                      {t.opinion}
-                      <select name="recommendation">
-                        <option value="advance">{t.advance}</option>
-                        <option value="hold">{t.hold}</option>
-                        <option value="request_evidence">
-                          {t.request_evidence}
-                        </option>
-                        <option value="decline">{t.declineDecision}</option>
-                      </select>
-                    </label>
-                    <label>
-                      {t.reason}
-                      <textarea required maxLength={4000} name="reason" />
-                    </label>
-                    <button disabled={busy}>{t.opinion}</button>
+                    <TextField label={t.revision} isRequired name="revisionId" />
+                    <Select label={t.opinion} name="recommendation" options={[{ id: "advance", label: t.advance }, { id: "hold", label: t.hold }, { id: "request_evidence", label: t.request_evidence }, { id: "decline", label: t.declineDecision }]} />
+                    <TextArea label={t.reason} isRequired maxLength={4000} name="reason" />
+                    <Button variant="secondary" type="submit" disabled={busy}>{t.opinion}</Button>
                   </fieldset>
                 </form>
                 <form
@@ -463,23 +407,10 @@ export default function Workbench({
                       label={t.applicationId}
                       options={catalog.applications}
                     />
-                    <label>
-                      {t.committeeId}
-                      <input name="committeeId" required />
-                    </label>
-                    <label>
-                      {t.decision}
-                      <select name="decision">
-                        <option value="advance">{t.advance}</option>
-                        <option value="hold">{t.hold}</option>
-                        <option value="decline">{t.declineDecision}</option>
-                      </select>
-                    </label>
-                    <label>
-                      {t.reason}
-                      <textarea name="reason" required maxLength={4000} />
-                    </label>
-                    <button disabled={busy}>{t.decision}</button>
+                    <TextField label={t.committeeId} name="committeeId" isRequired />
+                    <Select label={t.decision} name="decision" options={[{ id: "advance", label: t.advance }, { id: "hold", label: t.hold }, { id: "decline", label: t.declineDecision }]} />
+                    <TextArea label={t.reason} name="reason" isRequired maxLength={4000} />
+                    <Button variant="secondary" type="submit" disabled={busy}>{t.decision}</Button>
                   </fieldset>
                 </form>
               </>
@@ -516,22 +447,10 @@ export default function Workbench({
                 label={t.applicationId}
                 options={catalog.applications}
               />
-              <label>
-                {t.source}
-                <select name="source">
-                  <option>05</option>
-                  <option>06</option>
-                </select>
-              </label>
-              <label>
-                {t.sourceId}
-                <input name="sourceId" required />
-              </label>
-              <label>
-                {t.expiry}
-                <input name="expiresAt" type="datetime-local" required />
-              </label>
-              <button disabled={busy}>{t.grantEvidence}</button>
+              <Select label={t.source} name="source" options={[{ id: "05", label: "05" }, { id: "06", label: "06" }]} />
+              <TextField label={t.sourceId} name="sourceId" isRequired />
+              <DatePicker label={t.expiry} withTime name="expiresAt" isRequired />
+              <Button variant="secondary" type="submit" disabled={busy}>{t.grantEvidence}</Button>
             </form>
             <form
               onSubmit={(e) => {
@@ -548,12 +467,9 @@ export default function Workbench({
               }}
             >
               {["roomId", "applicationId", "presentationId"].map((k) => (
-                <label key={k}>
-                  {t[k as "roomId"]}
-                  <input required name={k} />
-                </label>
+                <TextField key={k} label={t[k as "roomId"]} isRequired name={k} />
               ))}
-              <button disabled={busy}>{t.revokeEvidence}</button>
+              <Button variant="secondary" type="submit" disabled={busy}>{t.revokeEvidence}</Button>
             </form>
           </section>
         )}
@@ -565,26 +481,11 @@ export default function Workbench({
               void refresh();
             }}
           >
-            <label>
-              {t.offerId}
-              <select
-                aria-label={t.offerId}
-                required
-                value={offerId}
-                onChange={(e) => {
-                  setOfferId(e.target.value);
+            <Select label={t.offerId} mark="required" value={String(offerId)} onChange={e=>{
+                  setOfferId(e);
                   setOffer(null);
-                }}
-              >
-                <option value="">—</option>
-                {catalog.offers.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button>{t.open}</button>
+                }} options={[{ id: String(""), label: "—" }, ...catalog.offers.map((o) => ({ id: String(o.id), label: o.label }))]} />
+            <Button variant="secondary" type="submit">{t.open}</Button>
           </form>
           {offer ? (
             <article>
@@ -618,22 +519,14 @@ export default function Workbench({
                   offerAction(action, val(f, "reason"));
                 }}
               >
-                <label>
-                  {t.reason}
-                  <textarea name="reason" required maxLength={4000} />
-                </label>
+                <TextArea label={t.reason} name="reason" isRequired maxLength={4000} />
                 {(candidate
                   ? ["accept", "decline"]
                   : ["review", "authorize", "publish", "withdraw", "expire"]
                 ).map((action) => (
-                  <button
-                    key={action}
-                    name="action"
-                    value={action}
-                    disabled={busy || (candidate && offer.status !== "sent")}
-                  >
+                  <Button variant="secondary" type="submit" key={action} name="action" value={action} disabled={busy || (candidate && offer.status !== "sent")}>
                     {t[action as "accept"]}
-                  </button>
+                  </Button>
                 ))}
               </form>
             </article>
@@ -675,54 +568,22 @@ export default function Workbench({
                   label={t.applicationId}
                   options={catalog.applications}
                 />
-                <label>
-                  {t.salary}
-                  <input
-                    name="salary"
-                    required
-                    type="number"
-                    min="0"
-                    step="1"
-                  />
-                </label>
-                <label>
-                  {t.currency}
-                  <input
-                    name="currency"
-                    required
-                    pattern="[A-Z]{3}"
-                    defaultValue="MXN"
-                  />
-                </label>
-                <label>
-                  {t.start}
-                  <input name="start" required type="date" />
-                </label>
-                <label>
-                  {t.expiry}
-                  <input name="expiry" required type="datetime-local" />
-                </label>
-                <label>
-                  {t.conditions}
-                  <textarea name="conditions" maxLength={12000} />
-                </label>
-                <label>
-                  {t.legal}
-                  <input name="legal" required maxLength={120} />
-                </label>
-                <label>
-                  {t.reason}
-                  <textarea name="reason" required maxLength={4000} />
-                </label>
-                <button disabled={busy}>{t.save}</button>
+                <TextField label={t.salary} inputMode="numeric" pattern="[0-9]+" name="salary" isRequired />
+                <TextField label={t.currency} name="currency" isRequired pattern="[A-Z]{3}" defaultValue="MXN" />
+                <DatePicker label={t.start} name="start" isRequired />
+                <DatePicker label={t.expiry} withTime name="expiry" isRequired />
+                <TextArea label={t.conditions} name="conditions" maxLength={12000} />
+                <TextField label={t.legal} name="legal" isRequired maxLength={120} />
+                <TextArea label={t.reason} name="reason" isRequired maxLength={4000} />
+                <Button variant="secondary" type="submit" disabled={busy}>{t.save}</Button>
               </fieldset>
             </form>
           ) : null}
         </section>
       </div>
-      <button disabled={busy} onClick={() => void refresh()}>
+      <Button variant="secondary" disabled={busy} onClick={() => void refresh()}>
         {t.refresh}
-      </button>
+      </Button>
     </Container>
   );
 }

@@ -10,7 +10,7 @@
 .harkat-headhunter.hh-evaluation .hh-eval-candidate{padding:clamp(17px,2vw,28px);display:grid;gap:17px;min-width:0}
 .harkat-headhunter.hh-evaluation .hh-eval-candidate>header{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
 .harkat-headhunter.hh-evaluation .hh-eval-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.harkat-headhunter.hh-evaluation .hh-eval-compare section,.harkat-headhunter.hh-evaluation .hh-eval-evidence,.harkat-headhunter.hh-evaluation .hh-eval-recommend{padding:17px;border:1px solid var(--vivo-border);border-radius:14px;background:var(--vivo-surface);min-width:0}
+.harkat-headhunter.hh-evaluation .hh-eval-compare section,.harkat-headhunter.hh-evaluation .hh-eval-evidence,.harkat-headhunter.hh-evaluation .hh-eval-recommend{padding:17px;border:1px solid var(--vivo-border);border-radius:12px;background:var(--vivo-surface);min-width:0}
 .harkat-headhunter.hh-evaluation .hh-eval-compare section:first-child{background:color-mix(in srgb,var(--vivo-primary) 6%,var(--vivo-surface))}
 .harkat-headhunter.hh-evaluation h3{font-size:1rem;color:var(--vivo-text);margin:0 0 11px}
 .harkat-headhunter.hh-evaluation ul{padding-left:21px;margin:8px 0}

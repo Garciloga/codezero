@@ -1,0 +1,125 @@
+{
+  "id": "nara-v48-executed-diagnostic",
+  "schema": 1,
+  "method": "Two actual JS isolate executions using real V43/V46/V47/V48 source modules transformed from ESM. Prior analysis separately executed on pinned V47 report after initial connector call limit. New frozen assistant-authored diagnostic not independent.",
+  "metrics": {
+    "positiveTotal": 20,
+    "negativeTotal": 12,
+    "exactOverlap": 0,
+    "existingPositiveAnswers": 1,
+    "eligible": 19,
+    "baselineTop3": 16,
+    "v47Top3": 9,
+    "reviewUnion": 16,
+    "baselineLost": 0,
+    "addedExpected": 0,
+    "negativeOriginalHints": 5,
+    "negativeAdditionalHints": 0,
+    "negativeBaselineAnswers": 0
+  },
+  "diagnostics": {
+    "passed": 13,
+    "total": 13
+  },
+  "checks": [
+    [
+      "20 positives",
+      true
+    ],
+    [
+      "12 negatives",
+      true
+    ],
+    [
+      "no exact overlap",
+      true
+    ],
+    [
+      "no original loss",
+      true
+    ],
+    [
+      "no duplicate lanes",
+      true
+    ],
+    [
+      "no answers",
+      true
+    ],
+    [
+      "no writes or promotion",
+      true
+    ],
+    [
+      "bounded",
+      true
+    ],
+    [
+      "no new negative hints",
+      true
+    ],
+    [
+      "protected routes held",
+      true
+    ],
+    [
+      "determinism",
+      true
+    ],
+    [
+      "unsafe selection",
+      true
+    ],
+    [
+      "invalid question",
+      true
+    ]
+  ],
+  "priorAnalysis": {
+    "retained": 15,
+    "lost": 7,
+    "gained": 1,
+    "unresolved": 1,
+    "lexicalFilterLosses": 7,
+    "rootCauseIndependentlyVerified": false
+  },
+  "missedPositiveIds": [
+    "p9",
+    "p13",
+    "p17"
+  ],
+  "existingPreviewId": "p6",
+  "additionalCandidateWithoutExpectedGain": {
+    "id": "p11",
+    "slug": "usar-garciloga-pocket"
+  },
+  "negativeOriginalHintIds": [
+    "n4",
+    "n9",
+    "n10",
+    "n11",
+    "n12"
+  ],
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "edb7c597d05f6d23195e63d195bbbd0b502edb39",
+    "v44": "ab8837096d3f5c03d76b8ad43ff0bff3beb7b34b",
+    "v46": "c516c052ec46af7c54ba32aba5823d4eaa7a3945",
+    "v47": "fc61d533965e3e2fb30de67286e0416bc04b1e09",
+    "priorReport": "98cfd51405c0fa6b84098fbaa3192c04a9340fe3"
+  },
+  "moduleSha": "5a5b7c99a5045d0d0042f46dfe7122a31925f3d3",
+  "nativeNodeExecuted": false,
+  "productionApproved": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "decision": "retain_original_and_hold_v48_offline"
+}

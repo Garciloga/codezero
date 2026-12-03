@@ -5,6 +5,7 @@ import {
  CRM_STAGES,CRM_MAIN_FLOW,CRM_ALTERNATE_STAGES,CRM_STAGE_LABELS,
  CRM_LOST_REASONS,CRM_LOST_LABELS,crmCanMove,type CrmStage
 } from '../../../lib/crm';
+import { Button, DatePicker, Select, TextField } from "../../ui";
 
 type Company={id:string;name:string};
 
@@ -37,28 +38,12 @@ export default function ProspectStageForm({
    </select>
   </label>
   {special&&<p className="crm-muted" role="status">Esta etapa mantiene el prospecto abierto. Define qué harás y cuándo lo retomarás.</p>}
-  {lost&&<label>Motivo de pérdida
-   <select name="lost_reason" required defaultValue="">
-    <option value="">Seleccionar motivo</option>
-    {CRM_LOST_REASONS.map(reason=><option key={reason} value={reason}>{CRM_LOST_LABELS[reason]}</option>)}
-   </select>
-  </label>}
-  {won&&<label>Compañía cliente al cerrar (opcional)
-   <select name="organization_id" defaultValue="">
-    <option value="">Sin vincular</option>
-    {organizations.map(org=><option key={org.id} value={org.id} translate="no">{org.name}</option>)}
-   </select>
-  </label>}
-  {!lost&&!won&&<><label>Próxima acción{special?' (obligatoria)':''}
-   <input name="next_step" maxLength={300} required={special} placeholder="Ej.: retomar llamada, enviar información"/>
-  </label>
-  <label>Fecha de seguimiento{special?' (obligatoria)':''}
-   <input name="next_step_at" type="date" required={special}/>
-  </label></>}
-  <label>Nota de cambio (opcional)
-   <input name="note" maxLength={2000} placeholder="Contexto de la decisión"/>
-  </label>
+  {lost&&<Select label="Motivo de pérdida" name="lost_reason" mark="required" placeholder="Seleccionar motivo" defaultValue="" options={[{ id: "", label: "Seleccionar motivo", disabled: true }, ...CRM_LOST_REASONS.map(reason=>({ id: reason, label: CRM_LOST_LABELS[reason] }))]} />}
+  {won&&<Select label="Compañía cliente al cerrar" mark="optional" name="organization_id" defaultValue="" options={[{ id: "", label: "Sin vincular" }, ...organizations.map(org=>({ id: org.id, label: org.name }))]} />}
+  {!lost&&!won&&<><TextField key={special?'next-required':'next-optional'} label="Próxima acción" mark={special?'required':'optional'} name="next_step" maxLength={300} isRequired={special} placeholder="Ej.: retomar llamada, enviar información" />
+  <DatePicker label="Fecha de seguimiento" mark={special?'required':'optional'} name="next_step_at" /></>}
+  <TextField label="Nota de cambio (opcional)" name="note" maxLength={2000} placeholder="Contexto de la decisión" />
   {destination==='won'&&!allowed&&<p className="crm-muted" role="status">La venta solo puede cerrarse desde Propuesta enviada o Negociación.</p>}
-  <button className="btn secondary" disabled={!allowed}>Actualizar etapa</button>
+  <Button variant="secondary" type="submit" disabled={!allowed}>Actualizar etapa</Button>
  </form>;
 }

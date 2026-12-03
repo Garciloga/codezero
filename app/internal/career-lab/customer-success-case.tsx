@@ -3,6 +3,7 @@ import LocalizedContent from "../../components/localization/client";
 
 import { useState } from "react";
 import { CS_CASE_METRICS, CS_CASE_STAGES, getCsDecisionFeedback } from "../../../lib/customer-success-practical-case";
+import { Button, RadioGroup, TextArea } from "../../ui";
 
 export default function CustomerSuccessCase() {
   const [stageIndex, setStageIndex] = useState(0);
@@ -23,27 +24,21 @@ export default function CustomerSuccessCase() {
       <p>Una observación por semana. La última semana incluye depuración de una muestra; falta comprobar que la mejora sea sostenida y que los periodos sean comparables.</p>
     </details>
     <nav aria-label="Etapas del caso Customer Success" className="lab-actions">
-      {CS_CASE_STAGES.map((item, index) => <button type="button" className="btn secondary" key={item.key}
-        aria-pressed={index === stageIndex} onClick={() => setStageIndex(index)}>{item.title}</button>)}
+      {CS_CASE_STAGES.map((item, index) => <Button variant="secondary" key={item.key} aria-pressed={index === stageIndex} onClick={() => setStageIndex(index)}>{item.title}</Button>)}
     </nav>
     <section aria-labelledby="cs-case-stage-title">
       <h4 id="cs-case-stage-title">{stage.title}</h4>
       <p><b>Objetivo:</b> {stage.goal}</p><p><b>Contexto:</b> {stage.context}</p>
       <p><b>Tu actividad:</b> {stage.task}</p>
-      <fieldset><legend>Elige una decisión y examina su consecuencia</legend>
-        {stage.choices.map(choice => <label className="lab-option" key={choice.key}>
-          <input type="radio" name="cs-case-decision" checked={decisions[stage.key] === choice.key}
-            onChange={() => setDecisions(previous => ({ ...previous, [stage.key]: choice.key }))} />{choice.label}
-        </label>)}
-      </fieldset>
+      <RadioGroup label="Elige una decisión y examina su consecuencia" name="cs-case-decision"
+        value={decisions[stage.key] ?? undefined} onChange={key => setDecisions(previous => ({ ...previous, [stage.key]: key }))}
+        options={stage.choices.map(choice => ({ id: choice.key, label: choice.label }))} />
       {feedback && <p role="status" aria-live="polite"><b>Consecuencia:</b> {feedback}</p>}
       <details><summary>Plantilla de entrega y ejemplo comentado</summary>
         <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{stage.template}</pre>
         <p><b>Ejemplo posible, no respuesta única:</b> {stage.example}</p>
       </details>
-      <label htmlFor="cs-case-draft">Tu borrador ficticio (opcional, hasta 4,000 caracteres)</label>
-      <textarea id="cs-case-draft" rows={6} maxLength={4000} value={drafts[stage.key] ?? ""}
-        aria-describedby="cs-case-draft-help" onChange={event => setDrafts(previous => ({ ...previous, [stage.key]: event.target.value.slice(0, 4000) }))} />
+      <TextArea label="Tu borrador ficticio (opcional, hasta 4,000 caracteres)" maxLength={4000} value={drafts[stage.key] ?? ""} onChange={event => setDrafts(previous => ({ ...previous, [stage.key]: event.slice(0, 4000) }))} rows={6} />
       <p id="cs-case-draft-help" className="muted">Copia tu trabajo antes de salir si quieres conservarlo. No ingreses nombres, correos, tokens ni información de clientes reales.</p>
       <h4>Revisa tu entrega</h4><ul>{stage.review.map(item => <li key={item}>{item}</li>)}</ul>
       <p>Identifica qué evidencia falta y prueba otra decisión. Esta revisión es orientativa y no califica automáticamente el borrador.</p>

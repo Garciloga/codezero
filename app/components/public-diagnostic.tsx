@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {useMemo,useRef,useState} from 'react';
 import LocalizedContent from './localization/client';
 import {diagnosticResult,diagnosticStages,type DiagnosticStatus} from '../../lib/public-diagnostic';
+import { Button, RadioGroup, Select } from "../ui";
 
 type Program={key:string;title:string;lessons:number;projects:number;levels:{number:number;title:string}[]};
 const OPTIONS=['Todavía no lo he hecho','Lo he hecho con ayuda','Lo hago por mi cuenta','Lo hago y puedo enseñarlo'];
@@ -20,16 +21,15 @@ export default function PublicDiagnostic({programs,initial}:{programs:Program[];
  const reveal=()=>{setShown(true);requestAnimationFrame(()=>resultRef.current?.focus());};
  const register='/login?modo=registro&position='+encodeURIComponent(program.key);
  return <LocalizedContent>
-  <section className="card diagnostic-picker"><label htmlFor="diagnostic-program">Elige tu programa</label>
-   <select id="diagnostic-program" value={program.key} onChange={e=>choose(e.target.value)}>{programs.map(p=><option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select></section>
+  <section className="card diagnostic-picker"><Select label="Elige tu programa" value={String(program.key)} onChange={e=>choose(e)} options={[...programs.map((p) => ({ id: String(p.key), label: p.title }))]} /></section>
   <form className="diagnostic-stages" onSubmit={e=>{e.preventDefault();if(complete)reveal();}}>
    {stages.map(stage=><fieldset className="card" key={program.key+stage.index}>
     <legend><span className="program-level"><span>Etapa</span> <span translate="no">{stage.index+1}</span></span> <span className="diagnostic-range"><span>Niveles</span> <span translate="no">{stage.from}–{stage.to}</span></span></legend>
     <ul className="diagnostic-topics">{stage.levels.map(l=><li key={l.number} translate="no">{l.title}</li>)}</ul>
     <p className="diagnostic-question">¿Qué tan cómodo te sientes hoy con estos temas?</p>
-    <div className="diagnostic-options">{OPTIONS.map((label,value)=><label key={value}><input type="radio" name={'stage-'+stage.index} value={value} checked={ratings[stage.index]===value} onChange={()=>{setRatings(r=>({...r,[stage.index]:value}));setShown(false);}}/><span>{label}</span></label>)}</div>
+    <RadioGroup variant="cards" labelHidden label="¿Qué tan cómodo te sientes hoy con estos temas?" name={'stage-'+stage.index} value={ratings[stage.index]===undefined?undefined:String(ratings[stage.index])} onChange={id=>{setRatings(r=>({...r,[stage.index]:Number(id)}));setShown(false);}} options={OPTIONS.map((label,value)=>({ id: String(value), label }))} />
    </fieldset>)}
-   <div className="public-actions"><button className="btn accent" type="submit" disabled={!complete}>Ver mi punto de partida</button></div>
+   <div className="public-actions"><Button type="submit" disabled={!complete}>Ver mi punto de partida</Button></div>
    {!complete&&<p className="public-field-help">Responde todas las etapas para ver tu resultado.</p>}
   </form>
   <section className="card diagnostic-result" ref={resultRef} tabIndex={-1} aria-live="polite" hidden={!result}>
@@ -44,7 +44,7 @@ export default function PublicDiagnostic({programs,initial}:{programs:Program[];
      <span className="diagnostic-status">{STATUS[status]}</span>
      <span translate="no">{stage.levels.map(l=>l.title).join(' · ')}</span></li>;})}</ol>
     <div className="program-quick-facts"><span><span translate="no">{program.levels.length}</span> <span>niveles</span></span><span><span translate="no">{program.lessons}</span> <span>lecciones</span></span><span><span translate="no">{program.projects}</span> <span>proyectos</span></span></div>
-    <div className="public-actions"><Link className="btn accent" href={register}>Empezar gratis con este programa</Link><Link className="btn secondary" href={'/programas/'+program.key}>Ver el temario completo</Link><button className="btn secondary" type="button" onClick={()=>{setRatings({});setShown(false);}}>Volver a responder</button></div>
+    <div className="public-actions"><Link className="btn accent" href={register}>Empezar gratis con este programa</Link><Link className="btn secondary" href={'/programas/'+program.key}>Ver el temario completo</Link><Button variant="secondary" onClick={()=>{setRatings({});setShown(false);}}>Volver a responder</Button></div>
    </>}
   </section>
  </LocalizedContent>;

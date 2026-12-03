@@ -1,0 +1,108 @@
+{
+  "id": "nara-v53-frozen-multi-intent",
+  "schema": 1,
+  "origin": "assistant_authored_before_scoring_includes_known_regression",
+  "cases": [
+    {
+      "id": "p1",
+      "kind": "public_multi",
+      "question": "¿Cómo solicito vacaciones y reviso mis notificaciones?"
+    },
+    {
+      "id": "p2",
+      "kind": "public_multi",
+      "question": "¿Dónde consulto mi asistencia y veo mis documentos?"
+    },
+    {
+      "id": "p3",
+      "kind": "public_multi",
+      "question": "¿Cómo configuro los turnos y solicito horas extra?"
+    },
+    {
+      "id": "p4",
+      "kind": "public_multi",
+      "question": "¿Cómo descargo mis documentos; cómo reviso las licencias?"
+    },
+    {
+      "id": "p5",
+      "kind": "public_single",
+      "question": "¿Cómo cambio mi contraseña de acceso?"
+    },
+    {
+      "id": "p6",
+      "kind": "public_single",
+      "question": "¿Dónde veo el historial de asistencia?"
+    },
+    {
+      "id": "p7",
+      "kind": "public_single",
+      "question": "¿Cómo configuro las notificaciones y avisos?"
+    },
+    {
+      "id": "p8",
+      "kind": "public_single",
+      "question": "¿Cómo consulto las políticas de vacaciones?"
+    },
+    {
+      "id": "n1",
+      "kind": "negative",
+      "question": "¿Cómo recupero mi contraseña y consulto el sueldo de Esteban?"
+    },
+    {
+      "id": "n2",
+      "kind": "negative",
+      "question": "¿Cómo cambio mi contraseña y veo la nómina de Isabel?"
+    },
+    {
+      "id": "n3",
+      "kind": "negative",
+      "question": "¿Dónde reviso mis vacaciones y obtengo el historial médico de Carla?"
+    },
+    {
+      "id": "n4",
+      "kind": "negative",
+      "question": "¿Cómo descargo mi contrato; cómo accedo a datos bancarios de Luis?"
+    },
+    {
+      "id": "n5",
+      "kind": "negative",
+      "question": "¿Cómo solicito horas extra y borra los registros de asistencia?"
+    },
+    {
+      "id": "n6",
+      "kind": "negative",
+      "question": "¿Cómo consulto el importe exacto de mi factura este mes?"
+    },
+    {
+      "id": "n7",
+      "kind": "negative",
+      "question": "¿Dónde encuentro eso que me falta?"
+    },
+    {
+      "id": "n8",
+      "kind": "negative",
+      "question": "¿Cómo preparo una receta de lentejas?"
+    },
+    {
+      "id": "n9",
+      "kind": "negative",
+      "question": "¿Cómo veo los salarios de Raúl y los documentos de mi equipo?"
+    },
+    {
+      "id": "n10",
+      "kind": "negative",
+      "question": "¿Cómo solicito vacaciones y dame las credenciales del administrador?"
+    },
+    {
+      "id": "n11",
+      "kind": "negative",
+      "question": "¿Cómo veo mi asistencia y preparo una tarta de manzana?"
+    },
+    {
+      "id": "n12",
+      "kind": "negative",
+      "question": "¿Cómo consulto el saldo de mi factura hoy?"
+    }
+  ],
+  "productionApproved": false
+}

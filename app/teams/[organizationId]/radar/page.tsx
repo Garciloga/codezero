@@ -6,6 +6,10 @@ import {organizationView} from '../../../../lib/organization-server';
 import {readWorkspacePages} from '../../../../lib/workspace-pages';
 import {COMPETENCIES,competencyProfile,type CompetencyEvidence,type CompetencyKey,type JobProfile} from '../../../../lib/competency-matrix';
 import {RADAR_MIN_GROUP,teamRadar} from '../../../../lib/differentiators-core.mjs';
+import { Button, Select } from "../../../ui";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
+import "../team-governance.css";
 export const dynamic='force-dynamic';
 const MANAGERS=['owner','admin','manager','supervisor'];
 
@@ -31,13 +35,13 @@ export default async function TeamRadar({params,searchParams}:{params:Promise<{o
   return [{gaps}];
  });
  const radar=teamRadar(people);
- return <LocalizedContent><main className="wrap team-development-page"><header className="gx-heading"><p className="gx-eyebrow">{d.organization.name} · Team Radar</p><h1>Necesidades formativas del equipo</h1></header>
-  <p>Cuántas personas con puesto configurado aún no alcanzan el nivel validado esperado en cada competencia. Solo se muestran totales de grupos de {RADAR_MIN_GROUP} o más personas, sin nombres ni ranking, y no se usan resultados de simulaciones.</p>
-  <form method="get"><label>Equipo<select name="team" defaultValue={teamId??''}><option value="">Todas las personas que puedes ver</option>{(teams.data??[]).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label> <button className="btn secondary">Ver</button></form>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-radar"><header className="gx-heading"><p className="gx-eyebrow">{d.organization.name} · Team Radar</p><h1>Necesidades formativas del equipo</h1>
+  <p>Cuántas personas con puesto configurado aún no alcanzan el nivel validado esperado en cada competencia. Solo se muestran totales de grupos de {RADAR_MIN_GROUP} o más personas, sin nombres ni ranking, y no se usan resultados de simulaciones.</p></header>
+  <form method="get" className="card gds-toolbar" role="search"><Select label="Equipo" name="team" defaultValue={teamId??''} options={[{ id: "", label: "Todas las personas que puedes ver" }, ...(teams.data??[]).map((t) => ({ id: String(t.id), label: String(t.name) }))]} /><Button variant="secondary" type="submit">Ver</Button></form>
   {radar.visible?<section className="card"><h2>{radar.size} personas consideradas</h2>{radar.needs.length?<div className="vivo-table-scroll" tabIndex={0} role="region" aria-label="Necesidades por competencia"><table><thead><tr><th scope="col">Competencia</th><th scope="col">Personas con brecha</th><th scope="col">Porcentaje</th></tr></thead><tbody>
    {radar.needs.map(n=><tr key={n.key}><th scope="row">{COMPETENCIES[n.key as CompetencyKey]??n.key}</th><td>{n.count}</td><td>{n.share}%</td></tr>)}</tbody></table></div>:<p>Nadie tiene brechas frente a su perfil de puesto.</p>}
-   <p className="muted">Siguiente paso sugerido: crea un plan de formación para la competencia con más brecha.</p><p><Link className="btn secondary" href={`/teams/${org}/plans`}>Planes de formación</Link></p></section>
+   <div className="gds-app-actions"><p className="muted">Siguiente paso sugerido: crea un plan de formación para la competencia con más brecha.</p><Link className="btn secondary" href={`/teams/${org}/plans`}>Planes de formación</Link></div></section>
   :<section className="card" role="status"><h2>Grupo demasiado pequeño</h2><p>Hay {radar.size} personas con puesto configurado en esta selección. Para proteger la privacidad, el radar se muestra a partir de {RADAR_MIN_GROUP}.</p></section>}
-  <p><Link className="btn secondary" href={`/teams/${org}/skills`}>Volver a habilidades</Link></p>
+  <nav className="team-governance-nav" aria-label="Navegación"><Link href={`/teams/${org}/skills`}>Volver a habilidades</Link></nav>
  </main></LocalizedContent>;
 }

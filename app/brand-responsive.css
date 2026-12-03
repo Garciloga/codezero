@@ -13,7 +13,7 @@ body { line-height: 1.55; }
 .vivo-content fieldset label select { margin-left: auto; }
 .brand-story { max-width: 75ch; }
 .brand-story p { line-height: 1.8; }
-.seat-summary { padding: 16px; border-radius: 18px; background: var(--vivo-soft); }
+.seat-summary { padding: 16px; border-radius: 12px; background: var(--vivo-soft); }
 .seat-form, .owner-user-form { display: grid !important; gap: 18px; max-width: 760px; }
 .owner-user-form label, .seat-form label { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
 .owner-user-form select, .seat-form select { width: 100%; min-width: 0; max-width: 100%; }
@@ -22,7 +22,7 @@ body { line-height: 1.55; }
 /* Entrance and state feedback remain short and never hide pending content. */
 @media (prefers-reduced-motion: no-preference) {
   .btn, .vivo-sidebar nav a, .card, .public-nav a { transition: box-shadow .18s, transform .18s; }
-  .bar > i { transition: width .45s ease-out; }
+  .bar > i { transition: width 250ms ease-out; }
   .btn:active { transform: scale(.98); }
   @media (hover: hover) { .btn:hover { transform: translateY(-2px); } .grid > .card:hover, .vivo-person:hover { box-shadow: 0 8px 24px rgb(43 27 90 / 10%); } }
 }

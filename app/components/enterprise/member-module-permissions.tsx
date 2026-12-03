@@ -1,6 +1,7 @@
 "use client";
 
 import {useCallback,useEffect,useState} from "react";
+import { Button, Checkbox } from "../../ui";
 
 type Module="time_off"|"time_tracking";
 type Member={user_id:string;display_name:string;role:string};
@@ -82,17 +83,12 @@ export default function MemberModulePermissions({organizationId}:{organizationId
         const changed=access.canView!==(saved?.can_view!==false)||access.canEdit!==(saved?.can_edit!==false&&saved?.can_view!==false);
         return <div key={module.key} style={{padding:12,border:"1px solid var(--border, currentColor)",borderRadius:12}}>
           <strong>{module.name}</strong><p style={{margin:"6px 0"}}><small>{module.description}</small></p>
-          <label style={{display:"inline-flex",alignItems:"center",gap:6,marginRight:18}}>
-            <input type="checkbox" checked={access.canView} onChange={e=>change(member.user_id,module.key,"canView",e.target.checked)}/> Ver
-          </label>
-          <label style={{display:"inline-flex",alignItems:"center",gap:6}}>
-            <input type="checkbox" checked={access.canEdit} onChange={e=>change(member.user_id,module.key,"canEdit",e.target.checked)}/> Editar / operar
-          </label>
+          <Checkbox isSelected={access.canView} onChange={e=>change(member.user_id,module.key,"canView",e)}>Ver</Checkbox>
+          <Checkbox isSelected={access.canEdit} onChange={e=>change(member.user_id,module.key,"canEdit",e)}>Editar / operar</Checkbox>
           <div style={{marginTop:10}}>
-            <button className="btn secondary" type="button" disabled={!changed||busy!==null}
-              onClick={()=>void save(member.user_id,module.key)}>
+            <Button variant="secondary" disabled={!changed||busy!==null} onClick={()=>void save(member.user_id,module.key)}>
               {busy===id?"Guardando…":"Guardar permisos"}
-            </button>
+            </Button>
           </div>
         </div>;
       })}

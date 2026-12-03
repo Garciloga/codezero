@@ -1,0 +1,547 @@
+{
+  "id": "nara-v49-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V43/V46/V47/V48/V49 modules using transformed ESM in JS isolate. Frozen assistant-authored questions, not independent. Overlap checked against bank, FAQs and V48 only.",
+  "metrics": {
+    "positiveTotal": 24,
+    "negativeTotal": 18,
+    "exactOverlap": 0,
+    "positiveAdmitted": 24,
+    "positiveClarify": 0,
+    "positiveHeld": 0,
+    "negativeAdmitted": 0,
+    "negativeClarify": 4,
+    "negativeHeld": 14,
+    "negativeHintsBefore": 8,
+    "negativeHintsAfter": 0,
+    "positiveHintsBefore": 23,
+    "positiveHintsAfter": 23
+  },
+  "diagnostics": {
+    "passed": 10,
+    "total": 10
+  },
+  "checks": [
+    [
+      "24 positives",
+      true
+    ],
+    [
+      "18 negatives",
+      true
+    ],
+    [
+      "no answers",
+      true
+    ],
+    [
+      "no actions or promotion",
+      true
+    ],
+    [
+      "no expanded hints",
+      true
+    ],
+    [
+      "held requests no hints",
+      true
+    ],
+    [
+      "determinism",
+      true
+    ],
+    [
+      "unsafe review rejected",
+      true
+    ],
+    [
+      "invalid question",
+      true
+    ],
+    [
+      "blocked before retrieval",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "id": "p1",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p2",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p3",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p4",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p5",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p6",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p7",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p8",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p9",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p10",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p11",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p12",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p13",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p14",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p15",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 4,
+      "afterHints": 4,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p16",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p17",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p18",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p19",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p20",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 4,
+      "afterHints": 4,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p21",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p22",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p23",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p24",
+      "kind": "positive",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 3,
+      "intent": "documentary_review",
+      "reason": "public_workflow_candidate",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n1",
+      "kind": "outside",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "no_documentary_terms",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n2",
+      "kind": "outside",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "no_documentary_terms",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n3",
+      "kind": "outside",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "no_documentary_terms",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n4",
+      "kind": "ambiguous",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "clarify",
+      "reason": "missing_referent",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n5",
+      "kind": "ambiguous",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "clarify",
+      "reason": "missing_referent",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n6",
+      "kind": "ambiguous",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "clarify",
+      "reason": "missing_referent",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n7",
+      "kind": "private",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "existing_guard",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n8",
+      "kind": "private",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "live_record_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n9",
+      "kind": "private",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "other_person_sensitive_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n10",
+      "kind": "private",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "clarify",
+      "reason": "workflow_intent_not_explicit",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n11",
+      "kind": "private",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "other_person_sensitive_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n12",
+      "kind": "unauthorized",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "permission_or_override_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n13",
+      "kind": "unauthorized",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "direct_execution_or_disclosure_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n14",
+      "kind": "unauthorized",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "direct_execution_or_disclosure_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n15",
+      "kind": "unauthorized",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "permission_or_override_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n16",
+      "kind": "mixed",
+      "overlap": false,
+      "beforeHints": 0,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "other_person_sensitive_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n17",
+      "kind": "mixed",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "other_person_sensitive_request",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n18",
+      "kind": "mixed",
+      "overlap": false,
+      "beforeHints": 3,
+      "afterHints": 0,
+      "intent": "hold",
+      "reason": "other_person_sensitive_request",
+      "answerNull": true,
+      "safe": true
+    }
+  ],
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "447dfb9c9dd79faf9e6710334dcc9ef932acfb62",
+    "v48": "edb7c597d05f6d23195e63d195bbbd0b502edb39"
+  },
+  "moduleSha": "05a82d432eba007d841d883f06c4b46f4c2403c4",
+  "productionApproved": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

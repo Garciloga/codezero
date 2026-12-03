@@ -1,8 +1,8 @@
 /* Privado Harkat: informe ejecutivo por empresa, sin datos personales. */
 .harkat-headhunter.hh-company-report .hh-report-date{font-size:.86rem;margin-top:8px!important}
-.harkat-headhunter.hh-company-report .hh-report-warning{padding:15px;border:1px solid var(--vivo-border);border-radius:13px;background:var(--vivo-soft);color:var(--vivo-text)}
+.harkat-headhunter.hh-company-report .hh-report-warning{padding:15px;border:1px solid var(--vivo-border);border-radius:12px;background:var(--vivo-soft);color:var(--vivo-text)}
 .harkat-headhunter.hh-company-report .hh-report-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.harkat-headhunter.hh-company-report .hh-report-numbers article{border:1px solid var(--vivo-border);border-radius:16px;background:var(--vivo-surface);color:var(--vivo-text);padding:18px;display:grid;gap:8px;min-width:0}
+.harkat-headhunter.hh-company-report .hh-report-numbers article{border:1px solid var(--vivo-border);border-radius:12px;background:var(--vivo-surface);color:var(--vivo-text);padding:18px;display:grid;gap:8px;min-width:0}
 .harkat-headhunter.hh-company-report .hh-report-numbers article svg{color:var(--vivo-primary)}
 .harkat-headhunter.hh-company-report .hh-report-numbers article strong{font-size:clamp(1.5rem,2.3vw,2.3rem);font-variant-numeric:tabular-nums}
 .harkat-headhunter.hh-company-report .hh-report-numbers article span{font-size:.86rem;color:var(--vivo-muted);line-height:1.5}

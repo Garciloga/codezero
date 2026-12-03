@@ -11,7 +11,7 @@ html[data-appearance] .bar {background:var(--user-border)}
 html[data-appearance] .bar>i {background:var(--user-accent)}
 html[data-appearance] input,html[data-appearance] textarea,html[data-appearance] select {background:var(--user-surface);color:var(--user-text);border-color:var(--user-border);accent-color:var(--user-accent)}
 html[data-appearance] :focus-visible {outline-color:var(--user-accent)}
-html[data-appearance="dark"] .public-dark {background:#0b1220;color:var(--user-text)}
+html[data-appearance="dark"] .public-dark {background:var(--vivo-sidebar);color:var(--user-text)}
 html[data-appearance="dark"] .public-close {background:#344054;color:var(--user-text)}
 html[data-appearance="dark"] .public-dark p,html[data-appearance="dark"] .public-dark li {color:var(--user-muted)}
 html[data-appearance="dark"] .public-site .btn.secondary {background:var(--user-tint);color:var(--user-text)}

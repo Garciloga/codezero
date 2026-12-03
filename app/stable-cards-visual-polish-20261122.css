@@ -1,0 +1,217 @@
+/*
+ * GARCILOGA · Stable surfaces & organization polish · 2026-11-22
+ * Global visual-only layer. The mouse must not lift or tilt cards.
+ * Keep functional graph/drag transforms intact: never target
+ * .gx-command-canvas, .gx-command-scene-person, sortable or draggable nodes.
+ */
+
+/* One consistent card language without changing semantic colors or data. */
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card:not(.primary):not(.accent):not(.positive):not(.negative):not(.destructive):not(.alert),
+  .gx-panel,.gx-dashboard-widget,.gx-dashboard-settings,.gx-kpi,.inicio-kpi,
+  .inicio-card,.gx-mission,.orbit-panel,.published-course-card,
+  .g26-certificate-card,.gx-function-card
+) {
+  /* Preserve per-module top border accents and alert/state semantics. */
+  border-inline-color:color-mix(in srgb,var(--vivo-text) 12%,var(--vivo-surface));
+  border-bottom-color:color-mix(in srgb,var(--vivo-text) 12%,var(--vivo-surface));
+  box-shadow:0 2px 5px -4px color-mix(in srgb,var(--vivo-text) 12%,transparent),
+    0 14px 32px -26px color-mix(in srgb,var(--vivo-text) 26%,transparent);
+}
+
+/* Never animate a card's position in response to mouse hover.
+ * Restrict to normal-flow surfaces: 2D/3D graph canvas positions and
+ * sortable cards must remain interactive and move under user control. */
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card,.gx-panel,.gx-kpi,.inicio-kpi,.inicio-card,
+  .gx-dashboard-widget,.gx-dashboard-settings,.gx-mission,.orbit-panel,
+  .published-course-card,.g26-certificate-card,.gx-function-card,
+  .gx-destinations > a,.gx-executive-links > a,.g26-team-list a,
+  .public-paths > article,.garciloga-3d-card
+):not([draggable="true"]):not([data-dragging="true"]):not([data-sortable="true"]) {
+  transition-property:background-color,border-color,box-shadow,color !important;
+}
+
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card,.gx-panel,.gx-kpi,.inicio-kpi,.inicio-card,
+  .gx-dashboard-widget,.gx-dashboard-settings,.gx-mission,.orbit-panel,
+  .published-course-card,.g26-certificate-card,.gx-function-card,
+  .gx-destinations > a,.gx-executive-links > a,.g26-team-list a,
+  .public-paths > article,.garciloga-3d-card
+):not([draggable="true"]):not([data-dragging="true"]):not([data-sortable="true"]):hover {
+  transform:none !important;
+}
+
+/* Old angled public showcase is now a static, clean card at rest too. */
+html[data-design="vivo"] .public-home .garciloga-3d-card {
+  transform:none !important;
+  transform-style:flat;
+}
+
+/* Do not move in-content cards during press or selection.
+ * Their affordance is a border/shadow, not a position change. */
+html[data-design="vivo"] :is(.vivo-content,.public-site)
+  :is(.card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-dashboard-widget)
+  :not([draggable="true"]):not([data-dragging="true"]):not([data-sortable="true"]):active {
+  transform:none !important;
+}
+
+/* The talent-map node's outer transform is deliberately NOT touched:
+ * it is used for pan, zoom, 2D and 3D map coordinates. */
+html[data-design="vivo"] .gx-org-command.gx-talent-map button.gx-talent-person:hover {
+  transform:none !important;
+}
+
+/* Organigrama page: reduce dead space and establish a clear title/CTA rhythm. */
+html[data-design="vivo"] .vivo-content main.wrap.gx-organization-page {
+  padding-top:clamp(22px,2.5vw,36px);
+  padding-bottom:clamp(32px,4vw,58px);
+}
+html[data-design="vivo"] .vivo-content .gx-organization-page > header.gx-heading {
+  min-height:0;
+  margin:0 0 5px;
+  padding:0;
+  background:none;
+  border:0;
+  box-shadow:none;
+}
+html[data-design="vivo"] .vivo-content .gx-organization-page > header.gx-heading h1 {
+  margin:0;
+  line-height:1.14;
+  letter-spacing:-.035em;
+  font-size:clamp(1.85rem,2.55vw,2.5rem);
+}
+html[data-design="vivo"] .vivo-content .gx-organization-page > header.gx-heading + p {
+  margin:6px 0 18px;
+  font-size:.95rem;
+  line-height:1.5;
+  color:var(--vivo-muted);
+}
+html[data-design="vivo"] .vivo-content .gx-organization-page > .btn.secondary {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  font-weight:650;
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 30%,var(--vivo-surface));
+  background:color-mix(in srgb,var(--vivo-primary) 6%,var(--vivo-surface));
+  color:var(--vivo-text);
+}
+
+/* The main talent map is one crisp editorial panel with readable hierarchy. */
+html[data-design="vivo"] .vivo-content .gx-org-command.gx-talent-map {
+  margin-top:clamp(18px,2.4vw,30px);
+  padding:clamp(17px,2vw,30px);
+  background:linear-gradient(
+    150deg,
+    color-mix(in srgb,var(--vivo-primary) 3%,var(--vivo-surface)),
+    var(--vivo-surface) 45%
+  );
+  border:1px solid color-mix(in srgb,var(--vivo-text) 14%,var(--vivo-surface));
+  border-radius:clamp(18px,1.7vw,24px);
+  box-shadow:0 16px 40px -32px color-mix(in srgb,var(--vivo-text) 28%,transparent);
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-header {
+  align-items:center;
+  padding-bottom:clamp(16px,1.5vw,24px);
+  margin-bottom:16px;
+  border-bottom:1px solid color-mix(in srgb,var(--vivo-text) 10%,var(--vivo-surface));
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-header h2 {
+  margin:3px 0;
+  font-size:clamp(1.35rem,2vw,1.85rem);
+  font-weight:750;
+  color:var(--vivo-text);
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-mark {
+  border-radius:12px;
+  box-shadow:0 8px 20px -15px color-mix(in srgb,var(--vivo-primary) 60%,transparent);
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-stats {
+  gap:clamp(10px,1.2vw,16px);
+  margin:0 0 20px;
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-stats article {
+  min-height:119px;
+  padding:clamp(15px,1.45vw,21px);
+  background:var(--vivo-surface);
+  border:1px solid color-mix(in srgb,var(--vivo-text) 12%,var(--vivo-surface));
+  border-radius:12px;
+  box-shadow:0 9px 25px -24px color-mix(in srgb,var(--vivo-text) 33%,transparent);
+  align-content:center;
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-stats :is(span,small) {
+  line-height:1.4;
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-stats strong {
+  line-height:1.12;
+  letter-spacing:-.035em;
+}
+html[data-design="vivo"] .gx-talent-map :is(.gx-talent-main,.gx-talent-detail,.gx-talent-toolbar) {
+  border-color:color-mix(in srgb,var(--vivo-text) 14%,var(--vivo-surface));
+  border-radius:12px;
+  box-shadow:0 9px 26px -27px color-mix(in srgb,var(--vivo-text) 34%,transparent);
+}
+html[data-design="vivo"] .gx-talent-map .gx-talent-label {
+  border-color:color-mix(in srgb,var(--vivo-primary) 25%,transparent);
+  background:color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface));
+  color:var(--vivo-text);
+}
+
+/* The giant decorative G in the screenshot is too dominant near page titles. */
+@media screen and (min-width:901px) {
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"] {
+    --garciloga-global-g-opacity:.06;
+    --garciloga-global-g-glow:color-mix(in srgb,var(--vivo-primary) 4%,transparent);
+  }
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"]::before {
+    width:clamp(230px,29vw,410px);
+    top:clamp(100px,14vh,170px);
+    right:clamp(-12px,3vw,55px);
+  }
+  html[data-design="vivo"][data-appearance="dark"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"] {
+    --garciloga-global-g-opacity:.09;
+    --garciloga-global-g-glow:color-mix(in srgb,var(--vivo-primary) 8%,transparent);
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar .vivo-position {
+    border-radius:12px;
+    box-shadow:none;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav a {
+    letter-spacing:0;
+    line-height:1.4;
+  }
+}
+
+@media (max-width:900px) {
+  html[data-design="vivo"] .vivo-content .gx-org-command.gx-talent-map {padding:14px;}
+  html[data-design="vivo"] .gx-talent-map .gx-talent-stats article {min-height:98px;padding:13px;}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+  :is(.card,.gx-panel,.gx-kpi,.inicio-kpi,.inicio-card,.gx-dashboard-widget,.gx-function-card) {
+    transition:none!important;
+  }
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .gx-org-command.gx-talent-map,
+  html[data-design="vivo"] .gx-talent-map .gx-talent-stats article {
+    background:Canvas;
+    color:CanvasText;
+    border-color:CanvasText;
+    box-shadow:none;
+  }
+}
+
+/* Custom appearance and assistive contrast are never replaced by a gradient. */
+html[data-design="vivo"]:is([data-custom-palette="true"],[data-glass-effects="opaque"])
+  .vivo-content .gx-org-command.gx-talent-map {
+  background:var(--vivo-surface);
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), print {
+  html[data-design="vivo"] .vivo-content .gx-org-command.gx-talent-map {
+    background:var(--vivo-surface);
+    box-shadow:none;
+  }
+}

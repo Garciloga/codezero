@@ -5,6 +5,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { createGuestInvitation } from "./actions";
 import s from "../desempeno.module.css";
+import { Button, Select, TextField } from "../../ui";
 
 export function GuestInviteForm({ cycleId, members }: { cycleId: string; members: { id: string; label: string }[] }) {
   const { locale } = useLanguage();
@@ -33,38 +34,21 @@ export function GuestInviteForm({ cycleId, members }: { cycleId: string; members
         router.refresh();
       });
     }}>
-      <label className={s.label}>{t("Persona evaluada")}
-        <select className={s.input} name="subject" required defaultValue="">
-          <option value="" disabled>{t("Selecciona")}</option>
-          {members.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
-        </select>
-      </label>
-      <label className={s.label}>{t("Correo de la persona invitada")}
-        <input className={s.input} name="email" type="email" required maxLength={254} autoComplete="off" />
-      </label>
-      <label className={s.label}>{t("Relación")}
-        <select className={s.input} name="type" defaultValue="client">
-          <option value="client">{t("Cliente")}</option>
-          <option value="vendor">{t("Proveedor")}</option>
-          <option value="consultant">{t("Consultor")}</option>
-          <option value="partner">{t("Socio")}</option>
-          <option value="other">{t("Otro")}</option>
-        </select>
-      </label>
-      <label className={s.label}>{t("Vigencia (días)")}
-        <input className={s.input} name="days" type="number" min={1} max={14} defaultValue={7} required />
-      </label>
+      <Select label={t("Persona evaluada")} className={s.label} name="subject" mark="required" defaultValue="" options={[{ id: String(""), label: t("Selecciona"), disabled: true }, ...members.map((m) => ({ id: String(m.id), label: m.label }))]} />
+      <TextField label={t("Correo de la persona invitada")} className={s.label} name="email" maxLength={254} isRequired type="email" />
+      <Select label={t("Relación")} className={s.label} name="type" defaultValue="client" options={[{ id: String("client"), label: t("Cliente") }, { id: String("vendor"), label: t("Proveedor") }, { id: String("consultant"), label: t("Consultor") }, { id: String("partner"), label: t("Socio") }, { id: String("other"), label: t("Otro") }]} />
+      <TextField label={t("Vigencia (días)")} className={s.label} name="days" defaultValue={String(7)} isRequired inputMode="numeric" />
       <div className={s.actions}>
-        <button type="submit" className={s.btn} disabled={pending}>{pending ? t("Creando…") : t("Crear invitación")}</button>
+        <Button type="submit" disabled={pending}>{pending ? t("Creando…") : t("Crear invitación")}</Button>
       </div>
       {error && <p role="alert" className={s.bad}>{error}</p>}
       {link && (
         <div className={s.callout} role="status">
           <p><strong>{t("Enlace de un solo uso.")}</strong> {t("Cópialo ahora y envíalo tú a la persona invitada: por seguridad no se vuelve a mostrar ni se guarda.")}</p>
           <p className={s.num} style={{ wordBreak: "break-all" }}>{link}</p>
-          <button type="button" className={s.btnGhost} onClick={async () => {
+          <Button variant="secondary" onClick={async () => {
             try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setCopied(false); }
-          }}>{copied ? t("Copiado") : t("Copiar enlace")}</button>
+          }}>{copied ? t("Copiado") : t("Copiar enlace")}</Button>
         </div>
       )}
     </form>

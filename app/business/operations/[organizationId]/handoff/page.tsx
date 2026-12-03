@@ -4,6 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {deadlineState} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Empty,Hidden,MemberSelect,Pill,base,s,fmtDate} from '../ui';
 import {createHandoff} from '../actions';
+import { Button, DatePicker, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function HandoffPage({params,searchParams}:Props){
@@ -34,15 +35,15 @@ export default async function HandoffPage({params,searchParams}:Props){
    <Card title="Nueva transferencia" id="new">
     <form className={s.form} action={createHandoff}>
      <Hidden org={org} back={back}/>
-     <label>Título<input name="title" required minLength={3} maxLength={160}/></label>
-     <label>Cliente o cuenta (opcional)<input name="client_ref" maxLength={160}/></label>
+     <TextField label="Título" name="title" maxLength={160} minLength={3} isRequired />
+     <TextField label="Cliente o cuenta (opcional)" name="client_ref" maxLength={160} />
      {c.lead?<MemberSelect name="from_user" members={members} label="Responsable saliente" value={preFrom??c.ctx.actorId} optional={false} t={t}/>:<input type="hidden" name="from_user" value={c.ctx.actorId}/>}
-     <label>Departamento saliente<input name="from_department" maxLength={80}/></label>
+     <TextField label="Departamento saliente" name="from_department" maxLength={80} />
      <MemberSelect name="to_user" members={members.filter(m=>m.user_id!==c.ctx.actorId||c.lead)} label="Responsable entrante" value={pre} optional={false} t={t}/>
-     <label>Departamento entrante<input name="to_department" maxLength={80}/></label>
-     <label>Historial relevante<textarea name="history_summary" maxLength={8000}/></label>
-     <label>{t('common.due')}<input type="date" name="due_at"/></label>
-     <button className={s.btn}>{t('common.create')}</button>
+     <TextField label="Departamento entrante" name="to_department" maxLength={80} />
+     <TextArea label="Historial relevante" name="history_summary" maxLength={8000} />
+     <DatePicker label={t('common.due')} name="due_at" />
+     <Button type="submit">{t('common.create')}</Button>
     </form>
    </Card>
   </div>

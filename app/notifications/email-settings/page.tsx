@@ -7,6 +7,7 @@ import {createAdminSupabase} from '../../../lib/admin';
 import {EMAIL_NOTICE_TYPES} from '../../../lib/notification-email-policy.mjs';
 import {localeContext} from '../../../lib/localization/server';
 import '../../design-system/app-components.css';
+import { Button } from "../../ui";
 
 export const dynamic='force-dynamic';
 
@@ -46,7 +47,7 @@ export default async function NotificationEmailSettings({searchParams}:{searchPa
     <form action="/api/notifications/email-schedule" method="post">
      <input type="hidden" name="action" value="cancel"/>
      <input type="hidden" name="id" value={item.id}/>
-     <button className="btn secondary" type="submit">{w.cancel}</button>
+     <Button variant="secondary" type="submit">{w.cancel}</Button>
     </form>
    </li>)}</ul>}
   </section>}

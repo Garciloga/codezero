@@ -33,7 +33,7 @@ html[data-design="vivo"] .inicio-page .inicio-hero {
   min-height: 232px;
   background: linear-gradient(112deg,#081D19 0%,#10392E 53%,#071C18 100%);
   border: 1px solid color-mix(in srgb,var(--vivo-primary) 34%,#1A4538);
-  border-radius: 24px;
+  border-radius: 12px;
   box-shadow: 0 20px 50px -35px rgba(0,25,18,.6);
 }
 html[data-design="vivo"] .inicio-page .inicio-hero::before {
@@ -67,7 +67,7 @@ html[data-design="vivo"] .inicio-page .inicio-next {
   background:rgba(5,23,18,.62);
   border:1px solid rgba(142,208,178,.36);
   color:#F2FFF9;
-  border-radius:19px;
+  border-radius:12px;
   box-shadow:inset 0 1px rgba(255,255,255,.04);
 }
 html[data-design="vivo"] .inicio-page .inicio-next :is(h2,.inicio-muted) {color:#F0FBF5}
@@ -86,7 +86,7 @@ html[data-design="vivo"] .inicio-page .inicio-btn.ghost {
 html[data-design="vivo"] .inicio-page .inicio-card,
 html[data-design="vivo"] .inicio-page .inicio-kpi {
   border:1px solid var(--orbit-edge)!important;
-  border-radius:20px!important;
+  border-radius:12px!important;
   box-shadow:var(--orbit-lift);
 }
 html[data-design="vivo"] .inicio-page .inicio-kpi.accent {
@@ -122,7 +122,7 @@ html[data-design="vivo"] .inicio-page .orbit-panel {
   background:var(--vivo-surface);
   color:var(--vivo-text);
   border:1px solid var(--orbit-edge);
-  border-radius:20px;
+  border-radius:12px;
   box-shadow:var(--orbit-lift);
 }
 html[data-design="vivo"] .inicio-page .orbit-panel-head {
@@ -183,7 +183,7 @@ html[data-design="vivo"] .inicio-page .orbit-quicklinks {
 html[data-design="vivo"] .inicio-page .orbit-quicklinks a {
   min-width:0;min-height:76px;padding:12px 8px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
-  border:1px solid var(--orbit-edge);border-radius:14px;
+  border:1px solid var(--orbit-edge);border-radius:12px;
   background:color-mix(in srgb,var(--vivo-primary) 6%,var(--vivo-surface));
   font-size:.79rem;font-weight:700;text-align:center;text-decoration:none;
 }
@@ -244,14 +244,14 @@ html[data-design="vivo"] .inicio-page :is(.orbit-quicklinks a,.orbit-progress-de
   html[data-design="vivo"] .inicio-page .orbit-panel {padding:17px 15px;gap:16px}
   html[data-design="vivo"] .inicio-page .orbit-quicklinks a {min-height:70px}
   html[data-design="vivo"] .inicio-page .inicio-hero {
-    padding:19px 15px;border-radius:20px;
+    padding:19px 15px;border-radius:12px;
   }
   html[data-design="vivo"] .inicio-page .inicio-next {padding:17px 15px}
   html[data-design="vivo"] .inicio-page .inicio-kpis {
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
   }
   html[data-design="vivo"] .inicio-page .inicio-kpis .inicio-kpi {
-    padding:14px 12px;min-width:0;border-radius:16px!important;
+    padding:14px 12px;min-width:0;border-radius:12px!important;
   }
   html[data-design="vivo"] .inicio-page .inicio-kpi-value {
     font-size:clamp(1.32rem,5vw,1.8rem);

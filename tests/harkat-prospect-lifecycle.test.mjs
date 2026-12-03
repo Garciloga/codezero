@@ -48,8 +48,10 @@ test('Harkat lifecycle UI contains every dropdown option and contextual followup
  for(const field of ['CRM_MAIN_FLOW','CRM_ALTERNATE_STAGES','CRM_STAGE_LABELS','CRM_LOST_REASONS','crmCanMove','name="next_step"','name="next_step_at"','name="stage"']){
   assert.ok(component.includes(field),field);
  }
- assert.match(component,/required=\{special\}/);
- assert.match(component,/required defaultValue=""/);
+ // Rediseño fase 3: componentes de app/ui con las mismas reglas de obligatoriedad.
+ assert.match(component,/isRequired=\{special\}/);
+ assert.match(component,/name="lost_reason" mark="required"/);
+ assert.match(component,/<select name="stage" required value=\{destination\}/);
  assert.match(page,/<ProspectStageForm/);
  assert.match(page,/crm-lifecycle/);
 });

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type {DevelopmentPanel} from '../../../lib/enterprise-development-operations';
 import {meetingProviderLabel} from '../../../lib/growth-suite/one-on-one-model';
 import styles from './enterprise-development-operations.module.css';
+import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
 type Notice={op:'meeting'|'mentor'|'plan';ok:boolean}|null;
 export default function EnterpriseDevelopmentOperations({org,data,growth,notice}:{
  org:string;data:DevelopmentPanel|null;growth:boolean;notice:Notice;
@@ -30,13 +31,11 @@ export default function EnterpriseDevelopmentOperations({org,data,growth,notice}
      <input name="organization_id" type="hidden" value={org}/>
      <input name="action" type="hidden" value="propose"/>
      <input name="return_to" type="hidden" value="suite360"/>
-     <label>Persona<select name="other_id" required value={other} onChange={e=>setOther(e.target.value)}>
-       <option value="">Selecciona integrante</option>{data!.meetingCandidates.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-     </select></label>
-     <label>Fecha y hora (UTC)<input type="datetime-local" name="starts_at" required/></label>
-     <label>Agenda<textarea name="agenda" required minLength={10} maxLength={2000} placeholder="Objetivos y puntos a conversar"/></label>
-     <label>Enlace opcional de reunión<input name="meeting_url" type="url" maxLength={3000} placeholder="https://meet.google.com/..."/></label>
-     <button type="submit" disabled={!other}>Proponer 1:1</button>
+     <Select label="Persona" name="other_id" value={other} onChange={e=>setOther(e)} mark="required" options={[{ id: "", label: "Selecciona integrante" }, ...data!.meetingCandidates.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
+     <DatePicker label="Fecha y hora (UTC)" name="starts_at" mark="required" withTime />
+     <TextArea label="Agenda" name="agenda" maxLength={2000} minLength={10} placeholder="Objetivos y puntos a conversar" isRequired />
+     <TextField label="Enlace opcional de reunión" name="meeting_url" maxLength={3000} placeholder="https://meet.google.com/..." />
+     <Button variant="secondary" type="submit" disabled={!other}>Proponer 1:1</Button>
     </form>:<p className={styles.muted}>No hay reportes directos para proponer una nueva reunión desde esta vista.</p>}
     {data!.meetings.length?<ul aria-label="Reuniones 1:1 registradas">
      {data!.meetings.slice(0,5).map(row=><li key={row.id}>
@@ -59,12 +58,10 @@ export default function EnterpriseDevelopmentOperations({org,data,growth,notice}
       <input name="organization_id" type="hidden" value={org}/>
       <input name="action" type="hidden" value="propose"/>
       <input name="return_to" type="hidden" value="suite360"/>
-      <label>Mentoría activa<select name="pair_id" value={pair} required onChange={e=>setPair(e.target.value)}>
-       <option value="">Selecciona una mentoría</option>{data!.mentorPairs.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
-      </select></label>
-      <label>Fecha y hora (UTC)<input type="datetime-local" name="scheduled_at" required/></label>
-      <label>Objetivo<textarea name="agenda" required minLength={10} maxLength={1800}/></label>
-      <button type="submit" disabled={!pair}>Proponer sesión</button>
+      <Select label="Mentoría activa" name="pair_id" value={pair} onChange={e=>setPair(e)} mark="required" options={[{ id: "", label: "Selecciona una mentoría" }, ...data!.mentorPairs.map((p) => ({ id: String(p.id), label: String(p.label) }))]} />
+      <DatePicker label="Fecha y hora (UTC)" name="scheduled_at" mark="required" withTime />
+      <TextArea label="Objetivo" name="agenda" maxLength={1800} minLength={10} isRequired />
+      <Button variant="secondary" type="submit" disabled={!pair}>Proponer sesión</Button>
      </form>:<p className={styles.muted}>No tienes acuerdos de mentoría aceptados.</p>}
      {data!.sessions.length?<ul aria-label="Sesiones de mentoría registradas">
       {data!.sessions.slice(0,5).map(row=><li key={row.id}><strong>{row.scheduled_at.slice(0,16).replace('T',' ')} UTC · {row.state}</strong><small>{row.agenda}</small></li>)}
@@ -83,16 +80,12 @@ export default function EnterpriseDevelopmentOperations({org,data,growth,notice}
       <input name="action" type="hidden" value="save"/>
       <input name="return_to" type="hidden" value="suite360"/>
       <input name="owner_id" type="hidden" value={data!.viewerId}/>
-      <label>Nombre<input name="name" required minLength={3} maxLength={120}/></label>
-      <label>Objetivo<textarea name="objective" required minLength={10} maxLength={1500}/></label>
-      <label>Actividad<select name="activity" required value={activity} onChange={e=>setActivity(e.target.value)}>
-        <option value="">Elige una actividad</option>{data!.activities.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}
-      </select></label>
-      <label>Persona destinataria<select name="target" required value={target} onChange={e=>setTarget(e.target.value)}>
-       <option value="">Selecciona persona</option>{data!.planPeople.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-      </select></label>
-      <label>Fecha límite<input name="due_date" type="date" min={data!.today} required/></label>
-      <button type="submit" disabled={!activity||!target}>Guardar borrador de plan</button>
+      <TextField label="Nombre" name="name" maxLength={120} minLength={3} isRequired />
+      <TextArea label="Objetivo" name="objective" maxLength={1500} minLength={10} isRequired />
+      <Select label="Actividad" name="activity" value={activity} onChange={e=>setActivity(e)} mark="required" options={[{ id: "", label: "Elige una actividad" }, ...data!.activities.map((a) => ({ id: String(a.id), label: String(a.title) }))]} />
+      <Select label="Persona destinataria" name="target" value={target} onChange={e=>setTarget(e)} mark="required" options={[{ id: "", label: "Selecciona persona" }, ...data!.planPeople.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
+      <DatePicker label="Fecha límite" name="due_date" mark="required" />
+      <Button variant="secondary" type="submit" disabled={!activity||!target}>Guardar borrador de plan</Button>
      </form>:<p className={styles.muted}>Se necesita una actividad activa y una persona gestionable para crear un plan.</p>}
      {data!.plans&&data!.plans.length>0&&<ul aria-label="Planes guardados por ti">
        {data!.plans.slice(0,5).map(p=><li key={p.id}>

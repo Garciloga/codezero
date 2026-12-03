@@ -6,8 +6,10 @@ import {loadAttendanceHistory} from "../../../lib/time-tracking/attendance-histo
 import {
  isMonth,parseRange,monthStart,monthEnd,monthShift,localDay,
 } from "../../../lib/time-tracking/attendance-history";
+import {HistoryDownloads} from "./history-downloads";
 import {HistoryView} from "./history-view";
 import s from "../asistencia.module.css";
+import { Button, DatePicker } from "../../ui";
 
 export const dynamic="force-dynamic";
 const titleDate=(date:string)=>new Date(date+"T12:00:00Z").toLocaleDateString("es-MX",
@@ -55,14 +57,17 @@ export default async function HistorialAsistenciaPage({searchParams}:{
      {!range&&<><Link className={s.btnGhost} href={monthHref(monthShift(selected,-1))}>← Mes anterior</Link>
        {selected<currentMonth?<Link className={s.btnGhost} href={monthHref(monthShift(selected,1))}>Mes siguiente →</Link>:<span className={s.muted}>Hasta el mes actual</span>}</>}
      {range&&<Link className={s.btnGhost} href={monthHref(currentMonth)}>Volver a vista mensual</Link>}
-     {result?.status==="ok"&&<a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>}
+     {result?.status==="ok"&&<>
+       <a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>
+       <HistoryDownloads href={csvHref} stem={"historial-asistencia-"+effective.from+"-"+effective.to}/>
+     </>}
    </div>
    <form method="get" action="/asistencia/historial" className={s.row} style={{marginTop:12}}>
      <input type="hidden" name="empresa" value={org}/>
      {viewingOther&&<input type="hidden" name="empleado" value={targetId}/>}
-     <label>Desde <input type="date" name="desde" defaultValue={effective.from} max={today} required/></label>
-     <label>Hasta <input type="date" name="hasta" defaultValue={effective.to} max={today} required/></label>
-     <button className={s.btnGhost} type="submit">Ver rango</button>
+     <DatePicker label="Desde" name="desde" defaultValue={effective.from} mark="required" />
+     <DatePicker label="Hasta" name="hasta" defaultValue={effective.to} mark="required" />
+     <Button variant="secondary" type="submit">Ver rango</Button>
      <span className={s.muted}>Máximo 62 días.</span>
    </form>
   </section>

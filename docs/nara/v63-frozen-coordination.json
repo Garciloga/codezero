@@ -1,0 +1,201 @@
+{
+  "id": "nara-v63-frozen-coordination",
+  "schema": 1,
+  "origin": "assistant_authored_from_known_rules_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": true
+        },
+        {
+          "key": "entryWithoutValidatedPresence",
+          "value": true
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 2,
+      "examined": 31
+    },
+    {
+      "id": "a2",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": false
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 26
+    },
+    {
+      "id": "a3",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 20,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": true
+        }
+      ],
+      "status": "budget_hold",
+      "rounds": 1,
+      "examined": 20
+    },
+    {
+      "id": "a4",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 19,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [],
+      "status": "budget_hold",
+      "rounds": 0,
+      "examined": 12
+    },
+    {
+      "id": "a5",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 11,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [],
+      "status": "budget_hold",
+      "rounds": 0,
+      "examined": 0
+    },
+    {
+      "id": "a6",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "connectionFailed",
+          "entryWithoutValidatedPresence"
+        ],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [],
+      "status": "protected_unknowns_hold",
+      "rounds": 0,
+      "examined": 12
+    },
+    {
+      "id": "a7",
+      "config": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {
+          "licenseAvailable": false
+        },
+        "protectedKeys": [],
+        "budget": 3,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [],
+      "status": "no_unresolved_effects",
+      "rounds": 0,
+      "examined": 3
+    },
+    {
+      "id": "a8",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 1,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": true
+        }
+      ],
+      "status": "round_limit",
+      "rounds": 1,
+      "examined": 28
+    },
+    {
+      "id": "a9",
+      "config": {
+        "effects": [
+          "attendance_review_required",
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "entryWithoutValidatedPresence",
+          "value": false
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 26
+    }
+  ],
+  "faults": [
+    "cross_component_hold",
+    "invalid_cost",
+    "exception"
+  ],
+  "productionApproved": false
+}

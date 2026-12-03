@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useState} from "react";
 import {OfficeQr} from "./qr-code";
 import s from "../asistencia.module.css";
+import { Button } from "../../ui";
 type Code={token:string;url:string;expiresAt:string};
 export function PresenceStation({organizationId,branchId,branchName}:{organizationId:string;branchId:string;branchName:string}){
  const [code,setCode]=useState<Code|null>(null),[error,setError]=useState("");
@@ -36,7 +37,7 @@ export function PresenceStation({organizationId,branchId,branchName}:{organizati
    <a href={code.url} className={s.btnGhost}>Abrir enlace de prueba en este dispositivo</a>
   </div>:<p role="status" className={s.muted}>{error||"Preparando código…"}</p>}
   <div className={s.row} style={{justifyContent:"center"}}>
-   <button type="button" className={s.btnGhost} disabled={updating} onClick={()=>void refresh()}>Renovar QR</button>
+   <Button variant="secondary" onClick={()=>void refresh()} disabled={updating}>Renovar QR</Button>
   </div>
   <p className={s.muted}>Esta pantalla debe permanecer bajo control de la empresa. No muestra datos personales de empleados.</p>
  </section>;

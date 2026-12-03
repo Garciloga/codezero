@@ -56,7 +56,9 @@ html[data-design="vivo"] .vivo-content :is(.inicio-chart,.gx-chart) > svg {
 }
 
 /* Precise hover and focus on mouse/keyboard, never geometry-changing on touch.
- * Avoid transition:all and permanent will-change (both waste resources). */
+ * Avoid transition:opacity and permanent will-change (both waste resources). */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) ,transform and permanent will-change (both waste resources). */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) ,color and permanent will-change (both waste resources). */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
     .btn,.gx-button,.inicio-btn

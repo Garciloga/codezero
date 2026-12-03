@@ -1,6 +1,7 @@
 import 'server-only';
 import {createServerSupabase} from '../supabase-server';
 import {readWorkforcePermission} from '../workforce-permissions-server';
+import {pocketTeamRole,type PocketTeamRole} from './team-modules.mjs';
 
 /**
  * Presentation-only capability snapshot for the CURRENT selected organization.
@@ -15,6 +16,8 @@ export type PocketWorkforceAccess={
   canRequestTimeOff:boolean;
   canManageTimeOff:boolean;
   needsEmployeeRecord:boolean;
+  /** Bloque 11: perfil para mostrar las operaciones de personal en Pocket. */
+  teamRole:PocketTeamRole|null;
 };
 
 const unavailable: PocketWorkforceAccess={
@@ -25,6 +28,7 @@ const unavailable: PocketWorkforceAccess={
   canRequestTimeOff:false,
   canManageTimeOff:false,
   needsEmployeeRecord:false,
+  teamRole:null,
 };
 
 export async function readPocketWorkforceAccess(organizationId:string|null):Promise<PocketWorkforceAccess>{
@@ -56,6 +60,7 @@ export async function readPocketWorkforceAccess(organizationId:string|null):Prom
       canRequestTimeOff:timeOff.canView&&timeOff.canEdit&&hasEmployee,
       canManageTimeOff:isAdmin,
       needsEmployeeRecord:!hasEmployee,
+      teamRole:pocketTeamRole(role),
     };
   }catch{
     // A failed RLS / RPC check must never be interpreted as an entitlement.

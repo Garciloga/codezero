@@ -9,6 +9,6 @@ export async function GET(req:Request){
  const {data:settings,error}=await a.admin.from("tt_organization_settings")
   .select("default_timezone").eq("organization_id",a.org).maybeSingle();
  if(error)return json({error:"OVERTIME_SETTINGS_UNAVAILABLE"},503);
- try{return json(await loadOvertimeMetrics(a.admin,a.org,settings?.default_timezone??"America/Mexico_City"));}
+ try{return json(await loadOvertimeMetrics(a,settings?.default_timezone??"America/Mexico_City"));}
  catch{return json({error:"OVERTIME_METRICS_UNAVAILABLE"},503);}
 }

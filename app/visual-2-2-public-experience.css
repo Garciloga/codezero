@@ -181,7 +181,7 @@ html[data-design="vivo"] .public-site :is(
   border-radius:clamp(17px,1.3vw,22px);
 }
 html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn){
-  min-height:48px;border-radius:13px;letter-spacing:-.008em;font-weight:700;
+  min-height:48px;border-radius:12px;letter-spacing:-.008em;font-weight:700;
 }
 html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn):focus-visible{
   outline:3px solid var(--g3-public-accent);outline-offset:3px;

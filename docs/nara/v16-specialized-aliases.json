@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "id": "nara-v16-specialized-aliases-001",
+  "candidateBlobSha": "be1996bfddaa753f1ed05fd1c021439f42012441",
+  "scope": "Editorial exact aliases, existing FAQ only, no generalization or human certification. Focus on previously zero-preview categories. Product questions become development cases.",
+  "entries": [
+    {
+      "id": 781,
+      "question": "¿Quién es Nara dentro de Garciloga?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 1,
+      "faqQuestion": "¿Qué es Nara y de dónde saca sus respuestas?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 785,
+      "question": "¿De dónde obtiene Nara la información de sus respuestas?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 1,
+      "faqQuestion": "¿Qué es Nara y de dónde saca sus respuestas?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 786,
+      "question": "¿Nara conoce el contenido de páginas privadas de mi organización?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 2,
+      "faqQuestion": "¿Nara puede ver mis datos o los de mi empresa?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 788,
+      "question": "¿Qué sucede cuando Nara no encuentra evidencia suficiente?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 3,
+      "faqQuestion": "¿Qué hago si Nara no encuentra la respuesta?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 795,
+      "question": "¿Puedo señalar que una respuesta de Nara es incorrecta?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 4,
+      "faqQuestion": "¿Cómo califico una respuesta de Nara?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 821,
+      "question": "¿Dónde se encuentra mi bandeja de notificaciones?",
+      "slug": "notificaciones-y-avisos",
+      "faqIndex": 0,
+      "faqQuestion": "¿Dónde veo mis notificaciones y avisos pendientes?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 825,
+      "question": "¿Cómo marco un aviso como leído?",
+      "slug": "notificaciones-y-avisos",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo marco mis avisos como leídos?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 830,
+      "question": "¿Puedo silenciar notificaciones no urgentes?",
+      "slug": "notificaciones-y-avisos",
+      "faqIndex": 2,
+      "faqQuestion": "¿Cómo quito o apago las notificaciones?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 841,
+      "question": "¿Puedo utilizar Garciloga directamente desde Android?",
+      "slug": "instalar-app-android",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo instalo la app en Android?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 921,
+      "question": "¿Garciloga ofrece una opción gratuita para empresas pequeñas?",
+      "slug": "organizacion-gratuita",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cuál es el cupo gratuito de empleados de la organización gratuita?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 922,
+      "question": "¿Cuántos empleados pueden utilizar el plan gratuito?",
+      "slug": "organizacion-gratuita",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cuál es el cupo gratuito de empleados de la organización gratuita?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 923,
+      "question": "¿Qué funciones básicas incluye la modalidad sin costo?",
+      "slug": "organizacion-gratuita",
+      "faqIndex": 4,
+      "faqQuestion": "¿Qué incluye la operación básica gratuita?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 924,
+      "question": "¿El registro de asistencia funciona en el plan gratuito?",
+      "slug": "organizacion-gratuita",
+      "faqIndex": 4,
+      "faqQuestion": "¿Qué incluye la operación básica gratuita?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 927,
+      "question": "¿Existe un mínimo de usuarios para contratar un plan empresarial?",
+      "slug": "facturacion-y-planes",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cuál es el mínimo de usuarios?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 941,
+      "question": "¿Cómo contrato un plan de pago en Garciloga?",
+      "slug": "facturacion-y-planes",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo contrato más usuarios para mi organización?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 950,
+      "question": "¿Cómo se cobra una ampliación de empleados a mitad del periodo?",
+      "slug": "facturacion-y-planes",
+      "faqIndex": 2,
+      "faqQuestion": "¿Cómo se cobra un cambio de usuarios?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 961,
+      "question": "¿Cómo contacto al equipo de soporte de Garciloga?",
+      "slug": "contactar-soporte",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo contacto a soporte?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 963,
+      "question": "¿Dónde consulto el estado de una incidencia que reporté?",
+      "slug": "contactar-soporte",
+      "faqIndex": 3,
+      "faqQuestion": "¿Dónde veo el estado de mi ticket?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    }
+  ]
+}

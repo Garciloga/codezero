@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import { Button, Select } from "../../../ui";
 
 const LANG:Record<string,string>={es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'};
 /**
@@ -18,8 +19,8 @@ export default function ListenPanel({text,language}:{text:string;language:string
  if(ok===null)return null;
  if(!ok)return <p className="muted">Tu navegador no ofrece lectura en voz alta para este idioma.</p>;
  return <div className="eco-row" aria-label="Escuchar">
-  {speaking?<button type="button" className="btn secondary" onClick={()=>{speechSynthesis.cancel();setSpeaking(false);}}>Detener</button>
-   :<button type="button" className="btn secondary" onClick={play}>Escuchar en voz alta</button>}
-  <label>Velocidad<select value={rate} onChange={e=>setRate(Number(e.target.value))}><option value={0.8}>Lenta</option><option value={1}>Normal</option><option value={1.15}>Rápida</option></select></label>
+  {speaking?<Button variant="secondary" onClick={()=>{speechSynthesis.cancel();setSpeaking(false);}}>Detener</Button>
+   :<Button variant="secondary" onClick={play}>Escuchar en voz alta</Button>}
+  <Select label="Velocidad" value={String(rate)} onChange={e=>setRate(Number(e))} options={[{ id: String(0.8), label: "Lenta" }, { id: String(1), label: "Normal" }, { id: String(1.15), label: "Rápida" }]} />
  </div>;
 }

@@ -104,12 +104,13 @@ test('login and registration use the same Orbit X access surface with genuine si
   assert.match(page,/legalAccepted/);
   assert.match(page,/supabase\.auth\.signUp/);
   assert.match(page,/\/api\/auth\/login/);
-  assert.match(css,/\.brand-logo-leaf/);
-  assert.match(css,/rgba\(96,240,177,\.28\)/);
-  assert.match(css,/--access-primary-text:#ffffff/);
-  assert.match(css,/--access-primary-text:#05251c/);
-  assert.match(css,/prefers-reduced-motion/);
-  assert.match(css,/forced-colors/);
+  // Rediseño fase 2: colores desde tokens --gui-* y componentes de app/ui (movimiento reducido y alto contraste viven en ui.css).
+  assert.match(page,/from "\.\.\/\.\.\/ui"/);
+  assert.match(css,/var\(--gui-surface\)/);
+  assert.doesNotMatch(css,/#[0-9a-fA-F]{3,8}\b/);
+  const ui=read('app/ui/ui.css');
+  assert.match(ui,/prefers-reduced-motion/);
+  assert.match(ui,/forced-colors/);
 });
 
 
