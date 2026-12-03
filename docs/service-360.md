@@ -16,7 +16,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
 | 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1 y registro de auditoría | Formularios configurables, aprobación separada y contratos autorizados con Prisma y Evaluaciones 360° |
 | 10. Workforce | Vista de carga y capacidad con disponibilidad calculada mediante turnos, descansos, fichaje activo y Presence Shield de Time Tracking | Ausencias, vacaciones, pronóstico, necesidades de personal e histórico de cobertura |
-| 11. Formación | Pendiente | Calidad revisada, competencias y rutas existentes de Prisma. Conservar procedencia de la evidencia |
+| 11. Formación | Sugerencias desde la revisión registrada de Calidad, con enlaces al programa público Customer Support y referencia al formulario y a la revisión del ticket | Asignación autorizada de formación, progreso y contratos con Prisma y Evaluaciones 360° |
 | 12. Portal | Creación de una solicitud y consulta de respuestas durante siete días desde el navegador de origen | Identidad de cliente, membresía limitada al expediente, archivos privados, conocimiento publicado y marca |
 | 13. Telefonía | Adaptador simulado con llamada entrante, atención, finalización y pérdida, conectado a la bandeja de demostración | Adaptador de proveedor real, consentimiento, almacenamiento privado y transcripción |
 | 14. Interfaz | Centro de operaciones, bandeja y administración inicial, diseño adaptable y textos en ES, EN, PT y FR | Resto de vistas, prueba visual de temas y dispositivos, entorno Android |

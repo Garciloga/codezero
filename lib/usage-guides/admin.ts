@@ -26,6 +26,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo registro una revisión de calidad de atención en Service 360°?',a:'Con acceso de supervisión, abre un ticket resuelto o cerrado. En «Calidad de atención», selecciona un valor del 0 al 4 en Claridad, Resolución y Protocolo. Pulsa «Registrar revisión».'},
     {q:'¿Dónde veo la puntuación de una revisión de calidad?',a:'Abre el ticket y ve a «Calidad de atención». «Revisión registrada» muestra el total sobre 100 y el detalle de cada criterio sobre 4.'},
     {q:'¿Cómo se calcula el resultado del Formulario v1?',a:'Claridad y Resolución pueden aportar hasta 40 puntos cada una. Protocolo aporta hasta 20 puntos. El formulario suma los tres resultados.'},
+    {q:'¿Dónde veo la formación recomendada tras una revisión de calidad en Service 360°?',a:'Abre la revisión registrada del ticket. Si Claridad, Resolución o Protocolo tiene 2 puntos o menos sobre 4, aparece «Formación recomendada» con la versión del ticket evaluada y enlaces a los niveles correspondientes del programa Customer Support. Pulsa un enlace para consultar el temario.'},
     {q:'¿Cómo cambio una revisión de calidad ya registrada?',a:'El ticket conserva una sola revisión para el Formulario v1. Al abrirlo de nuevo se muestra el resultado registrado.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre un ticket resuelto o cerrado.','Evalúa Claridad, Resolución y Protocolo.','Pulsa «Registrar revisión» y consulta la puntuación.']}]},

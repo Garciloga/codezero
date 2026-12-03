@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
 import { customerRoute } from "../../../lib/service360/customers";
+import { qualityTrainingRecommendations } from "../../../lib/service360/quality-training";
 import { QUALITY_COPY } from "../../../lib/service360/quality-copy";
 import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
@@ -84,7 +85,7 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canWrite ? supabase.from("service360_customer_tickets").select("customer_id")
       .eq("organization_id", org).eq("ticket_id", ticketId).maybeSingle() : null,
     ticketId && canSupervise ? supabase.from("service360_quality_reviews")
-      .select("clarity,resolution,protocol,score")
+      .select("clarity,resolution,protocol,score,ticket_revision")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
   ]);
   if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview].some((result) => result?.error)) {
@@ -109,6 +110,7 @@ export default async function Service360Page({ params, searchParams }: {
   const availableAssignees: { user_id: string; display_name: string }[] = assignees?.data ?? [];
   const staleAssignee = ticket?.assigned_to && !availableAssignees.some((member) => member.user_id === ticket.assigned_to);
   const review = qualityReview?.data;
+  const training = review ? qualityTrainingRecommendations(review) : [];
   const roster = new Map(staff?.data?.map(({ user_id, role }) => [user_id, role]));
   const result = isOption(RESULTS, query.result) ? query.result : null;
 
@@ -234,6 +236,13 @@ export default async function Service360Page({ params, searchParams }: {
               <p>{quality.saved} · {review.score}/100</p>
               <dl>{(["clarity", "resolution", "protocol"] as const).map((key) =>
                 <div key={key}><dt>{quality[key]}</dt><dd>{review[key]}/4</dd></div>)}</dl>
+              {training.length > 0 && <section aria-labelledby="quality-training">
+                <h4 id="quality-training">{quality.training}</h4>
+                <p>{quality.rubric} · {quality.ticketRevision} {review.ticket_revision}</p>
+                <ul>{training.map(({ criterion, href }) => <li key={criterion}>
+                  <Link href={href} prefetch={false}>{quality.practice[criterion]}</Link> · {review[criterion]}/4
+                </li>)}</ul>
+              </section>}
             </> : <form className={styles.form} action={recordQualityReview.bind(null, org, language, ticket.id, ticket.revision)}>
               <p>{quality.scale}</p>
               <div className={styles.fields}>{(["clarity", "resolution", "protocol"] as const).map((key) =>
