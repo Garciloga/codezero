@@ -39,6 +39,11 @@ create table public.service360_resend_dispatch (
     references public.service360_resend_threads(organization_id, channel_id, thread_id)
 );
 
+create index service360_resend_threads_sender_idx
+  on public.service360_resend_threads (organization_id, channel_id, sender_hash);
+create index service360_resend_dispatch_thread_idx
+  on public.service360_resend_dispatch (organization_id, channel_id, thread_id);
+
 alter table public.service360_resend_threads enable row level security;
 alter table public.service360_resend_references enable row level security;
 alter table public.service360_resend_dispatch enable row level security;
