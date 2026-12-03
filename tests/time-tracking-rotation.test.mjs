@@ -60,3 +60,23 @@ test("migración: RLS de supervisor y columna aditiva en turnos programados", ()
   assert.match(sql, /add column rotation_plan_id uuid;/);
   assert.doesNotMatch(sql, /drop (table|column)/i);
 });
+
+test("las solicitudes conservan sus tipos y totales por fecha y persona", async () => {
+  const { isRotationRequestDate, isRotationRequestType, ROTATION_REQUEST_TYPES, summarizeRotationRequests } =
+    await import("../lib/time-tracking/rotation-requests.ts");
+  assert.equal(ROTATION_REQUEST_TYPES.EMERGENCY, "Emergencia");
+  assert.equal(ROTATION_REQUEST_TYPES.SICK_LEAVE, "Incapacidad/enfermedad");
+  assert.equal(isRotationRequestType("toString"), false);
+  assert.equal(isRotationRequestType("EMERGENCY"), true);
+  assert.equal(isRotationRequestDate("2026-02-30"), false);
+  assert.equal(isRotationRequestDate("2028-02-29"), true);
+  const requests = [
+    { employee_id: "a", request_date: "2026-12-08", request_type: "EMERGENCY" },
+    { employee_id: "b", request_date: "2026-12-08", request_type: "SICK_LEAVE" },
+    { employee_id: "a", request_date: "2026-12-09", request_type: "PERMISSION" },
+  ];
+  const summary = summarizeRotationRequests(requests);
+  assert.deepEqual(summary.byDate.get("2026-12-08"), requests.slice(0, 2));
+  assert.deepEqual([...summary.byEmployee], [["a", 2], ["b", 1]]);
+  assert.deepEqual(summary.byType, { PERMISSION: 1, VACATION: 0, EMERGENCY: 1, SICK_LEAVE: 1 });
+});

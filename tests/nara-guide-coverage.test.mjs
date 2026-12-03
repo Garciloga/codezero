@@ -44,6 +44,10 @@ test('the manifest has no stale or duplicated entries',()=>{
 
 test('guided routes point to existing guides and public pages are classified',()=>{
  for(const [route,slug] of Object.entries(manifest.guided))assert.ok(slugs.has(slug),`${route} → missing guide ${slug}`);
+ for(const [route,slug] of Object.entries(manifest.guidedSubroutes??{})){
+  assert.ok(route.includes('/')&&hasPage(join(root,'app',route)),`${route} → missing subroute`);
+  assert.ok(slugs.has(slug),`${route} → missing guide ${slug}`);
+ }
  const publicRoutes=readdirSync(join(root,'app/(public)')).filter(n=>statSync(join(root,'app/(public)',n)).isDirectory()&&hasPage(join(root,'app/(public)',n)));
  assert.deepEqual(publicRoutes.filter(r=>!(r in manifest.public)),[],'public page not classified');
  for(const [route,value] of Object.entries(manifest.public)){

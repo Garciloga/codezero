@@ -4,7 +4,8 @@ import { asistenciaContext } from "../../../lib/time-tracking/page-context";
 import { mxMandatoryHolidays } from "../../../lib/time-tracking/policy-form";
 import { addDays, COVERAGE_TEMPLATE, generateRotation, patternFor, shiftsPerMember, staggeredOffsets, type RotationPattern, type RotationPlan } from "../../../lib/time-tracking/rotation";
 import { ActionForm } from "../configuracion/forms";
-import { publishRotation, saveRotationPlan } from "./actions";
+import { ROTATION_REQUEST_TYPES, summarizeRotationRequests, type RotationRequest, type RotationRequestType } from "../../../lib/time-tracking/rotation-requests";
+import { publishRotation, saveRotationPlan, saveRotationRequest } from "./actions";
 import { ToggleRotation } from "./forms";
 import s from "../asistencia.module.css";
 import { buttonClass, Checkbox, DatePicker, Select, TextField, TimeField } from "../../ui";
@@ -43,9 +44,34 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
   } : null;
 
   // Vista previa de un mes.
-  const month = /^\d{4}-\d{2}$/.test(mes ?? "") ? mes! : (current && current.anchor_date > today ? current.anchor_date : today).slice(0, 7);
+  const month = /^(?!0000)\d{4}-(?:0[1-9]|1[0-2])$/.test(mes ?? "") ? mes! : (current && current.anchor_date > today ? current.anchor_date : today).slice(0, 7);
   const first = `${month}-01`, [my, mm] = month.split("-").map(Number);
   const last = addDays(mm === 12 ? `${my + 1}-01-01` : `${my}-${String(mm + 1).padStart(2, "0")}-01`, -1);
+  const requests: RotationRequest[] = [];
+  let requestsError = false;
+  if (current) {
+    const pageSize = 500;
+    let cursor: string | null = null;
+    while (true) {
+      let query = supabase.from("tt_rotation_requests").select("id,employee_id,request_date,request_type")
+        .eq("organization_id", org).eq("plan_id", current.id).gte("request_date", first).lte("request_date", last)
+        .order("id").limit(pageSize);
+      if (cursor) query = query.gt("id", cursor);
+      const { data, error } = await query;
+      if (error || !data) {
+        requestsError = true;
+        requests.length = 0;
+        break;
+      }
+      requests.push(...data as RotationRequest[]);
+      if (data.length < pageSize) break;
+      cursor = data[data.length - 1].id;
+    }
+  }
+  const requestSummary = summarizeRotationRequests(requests);
+  const requestTypes = Object.keys(ROTATION_REQUEST_TYPES) as RotationRequestType[];
+  const requestPeople = activeEmployees.filter(employee => memberOffset.has(employee.id));
+  const priorityCount = requestSummary.byType.EMERGENCY + requestSummary.byType.SICK_LEAVE;
   const closed = new Map<string, string>();
   const orgHolidays = (cals ?? []).flatMap(c => (c.tt_holidays ?? []) as { holiday_date: string; name: string; is_mandatory_rest: boolean }[]);
   if (orgHolidays.length) for (const h of orgHolidays) { if (h.is_mandatory_rest) closed.set(h.holiday_date, h.name); }
@@ -119,26 +145,53 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
       </section>
 
       {plan && current && <>
+        <section className={s.panel} aria-labelledby="rot-requests">
+          <h2 id="rot-requests">Solicitudes de la rotación</h2>
+          <p className={s.muted}>Usa las solicitudes para planificar la cobertura. Para aprobar ausencias o cambiar turnos publicados, abre el flujo correspondiente de Asistencia.</p>
+          {current.active && requestPeople.length > 0 ? <ActionForm action={saveRotationRequest} organizationId={org} submit="Registrar solicitud">
+            <input type="hidden" name="planId" value={current.id} />
+            <div className={s.grid2}>
+              <Select label="Persona" name="employeeId" mark="required" options={requestPeople.map(person => ({ id: person.id, label: person.display_name }))} />
+              <DatePicker label="Fecha de la solicitud" name="requestDate" isRequired mark="required" />
+              <Select label="Tipo de solicitud" name="requestType" mark="required" defaultValue="" options={requestTypes.map(type => ({ id: type, label: ROTATION_REQUEST_TYPES[type] }))} />
+            </div>
+          </ActionForm> : <p className={s.muted}>Para registrar solicitudes necesitas una rotación activa con integrantes activos.</p>}
+        </section>
+
         <section className={s.panel} aria-labelledby="rot-prev">
           <h2 id="rot-prev">Vista previa · {MONTHS[mm - 1]} {my}</h2>
           <nav className={s.row} aria-label="Mes"><Link className={buttonClass({ variant: "secondary", size: "sm" })} href={q({ mes: prevMonth })}>‹ Mes anterior</Link><Link className={buttonClass({ variant: "secondary", size: "sm" })} href={q({ mes: nextMonth })}>Mes siguiente ›</Link></nav>
           {short.length > 0
             ? <p role="alert" className={s.bad}>Por debajo del mínimo de {plan.minCoverage}: {short.map(d => d.date.slice(8)).join(", ")} de {MONTHS[mm - 1]}.</p>
             : preview.days.length > 0 && <p className={s.ok}>Todos los días operativos cumplen el mínimo de {plan.minCoverage}.</p>}
+          {requestsError ? <p role="alert" className={s.bad}>No se pudieron consultar las solicitudes de este mes.</p> : <>
+            <dl className={s.row} aria-label="Totales de solicitudes del mes">{requestTypes.map(type => (
+              <div key={type}><dt>{ROTATION_REQUEST_TYPES[type]}</dt><dd>{requestSummary.byType[type]}</dd></div>
+            ))}</dl>
+            {priorityCount > 0 && <p role="status" className={s.bad}>
+              Aviso de cobertura: {requestSummary.byType.EMERGENCY} de tipo Emergencia y {requestSummary.byType.SICK_LEAVE} de tipo Incapacidad/enfermedad. Revisa los turnos de esas fechas.
+            </p>}
+          </>}
           <div role="grid" aria-label="Calendario de cobertura" style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 4, marginTop: 12 }}>
             {DOW.map(d => <span key={d} className={s.muted} role="columnheader" style={{ textAlign: "center" }}>{d}</span>)}
             {Array.from({ length: lead }, (_, i) => <span key={`l${i}`} />)}
             {Array.from({ length: Number(last.slice(8)) }, (_, i) => {
               const date = `${month}-${String(i + 1).padStart(2, "0")}`, day = preview.days.find(x => x.date === date);
               const label = !day ? "fuera de la rotación" : day.closed ? `cerrado · ${day.holiday}` : `${day.onDuty.length} en turno: ${day.onDuty.map(id => empName.get(id)).join(", ") || "nadie"}`;
-              return <div key={date} role="gridcell" title={label} aria-label={`${i + 1}: ${label}`} style={{ border: `1px solid ${day?.belowMinimum ? "var(--bad)" : "var(--line)"}`, borderRadius: 8, padding: 4, minHeight: 56, opacity: day ? 1 : .4, background: day?.closed ? "var(--soft)" : undefined }}>
+              const dayRequests = requestSummary.byDate.get(date) ?? [];
+              const requestLabels = dayRequests.map(request => `${ROTATION_REQUEST_TYPES[request.request_type]}: ${empName.get(request.employee_id) ?? "—"}`);
+              const cellLabel = [label, ...requestLabels].join(" · ");
+              return <div key={date} role="gridcell" title={cellLabel} aria-label={`${i + 1}: ${cellLabel}`} style={{ border: `1px solid ${day?.belowMinimum ? "var(--bad)" : "var(--line)"}`, borderRadius: 8, padding: 4, minHeight: 56, opacity: day ? 1 : .4, background: day?.closed ? "var(--soft)" : undefined }}>
                 <strong>{i + 1}</strong>
                 <div className={s.muted} style={{ fontSize: ".72rem", lineHeight: 1.25 }}>{day?.closed ? "Cerrado" : day ? day.onDuty.map(id => (empName.get(id) ?? "—").split(" ")[0]).join(" · ") : ""}</div>
+                {dayRequests.length > 0 && <ul className={s.muted} style={{ margin: 0, padding: 0, listStyle: "none", overflowWrap: "anywhere", fontSize: ".72rem" }}>
+                  {requestLabels.map((text, index) => <li key={`${dayRequests[index].employee_id}-${dayRequests[index].request_type}`}>{text}</li>)}
+                </ul>}
               </div>; })}
           </div>
-          <div className={s.tableWrap} style={{ marginTop: 16 }}><table className={s.table}><thead><tr><th>Persona</th><th>Patrón este mes</th><th>Turnos</th></tr></thead><tbody>
+          <div className={s.tableWrap} style={{ marginTop: 16 }}><table className={s.table}><thead><tr><th>Persona</th><th>Patrón este mes</th><th>Turnos</th><th>Solicitudes</th></tr></thead><tbody>
             {totals.map(t => { const m = plan.members.find(x => x.employeeId === t.employeeId)!; const p = patternFor(plan, m, first >= plan.anchorDate ? first : plan.anchorDate);
-              return <tr key={t.employeeId}><td>{t.name}</td><td>{p.code} · {p.label} · {p.start}–{p.end}</td><td>{t.shifts}</td></tr>; })}
+              return <tr key={t.employeeId}><td>{t.name}</td><td>{p.code} · {p.label} · {p.start}–{p.end}</td><td>{t.shifts}</td><td>{requestsError ? "—" : requestSummary.byEmployee.get(t.employeeId) ?? 0}</td></tr>; })}
           </tbody></table></div>
         </section>
 
