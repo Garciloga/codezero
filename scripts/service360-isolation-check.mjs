@@ -92,6 +92,7 @@ try {
     read(migrations + "20261203213437_service360_portal_article_search.sql"),
     read(migrations + "20261203214000_service360_sla_alerts.sql"),
     read(migrations + "20261203225259_service360_portal_documents.sql"),
+    read(migrations + "20261203230000_service360_sla_escalation.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -115,6 +116,8 @@ try {
   docker(psql, read("tests/sql/service360-response-metrics.sql"));
   docker(psql, read("tests/sql/service360-sla-metrics.sql"));
   docker(psql, read("tests/sql/service360-sla-alerts.sql"));
+  docker(psql, read("tests/sql/service360-sla-escalation.sql"));
+  console.log("PASS Service 360° SLA escalation: rules, supervisor routing, grace periods, audit and organization boundaries.");
   console.log("PASS Service 360° SLA alerts: thresholds, deduplication, permission, history and license boundaries.");
   console.log("PASS Service 360° SLA reporting: deadline cohorts, reopenings, expired tickets, filters and tenant isolation.");
   console.log("PASS Service 360° metrics: observed sends and resolutions, comparable cohorts, channel and brand filters, empty denominators and tenant isolation.");
@@ -140,6 +143,17 @@ try {
     throw new Error("Concurrent SLA checks created duplicate receipts.");
   }
   console.log("PASS Service 360° SLA alerts: one receipt across eight concurrent worker calls.");
+  const escalationRuns = await Promise.all(Array.from({ length: 8 }, () => deliver("docker", [...psql, "-qAt", "-c",
+    "select codezero_private.service360_emit_sla_escalations('37000000-0000-4000-8000-000000000001');"
+  ], { timeout: 20000 })));
+  const escalationReceipts = docker([...psql, "-qAt"], `
+    select count(*) from public.service360_audit where organization_id='37000000-0000-4000-8000-000000000001'
+      and entity='service360_sla_escalation' and ticket_id='37600000-0000-4000-8000-000000000006';
+  `).trim();
+  if (escalationReceipts !== "1" || escalationRuns.reduce((sum, run) => sum + Number(run.stdout.trim()), 0) !== 1) {
+    throw new Error("Concurrent SLA checks created duplicate escalations.");
+  }
+  console.log("PASS Service 360° SLA escalation: one escalation across eight concurrent worker calls.");
   const concurrent = await Promise.all(Array.from({ length: 8 }, async () => {
     const { stdout } = await deliver("docker", [...psql, "-qAt", "-c", `
       set role service_role;

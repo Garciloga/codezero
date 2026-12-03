@@ -19,6 +19,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-escalamiento-sla',audience:'administrador',title:"Cómo configurar el escalamiento de SLA en Service 360°",
+  summary:"Elige quién revisa los tickets que siguen abiertos tras el vencimiento.",
+  keywords:['Service 360','SLA',"reglas de escalamiento"],
+  faqs:[
+    {q:"¿Cómo configuro el escalamiento de SLA por departamento y prioridad en Service 360°?",a:"Con permiso de configuración, abre «Alertas SLA» y «Escaladas». En «Reglas de escalamiento», elige un departamento, una prioridad y un supervisor responsable. Indica los minutos tras el vencimiento y pulsa «Guardar regla»."},
+    {q:"¿Dónde veo los tickets escalados por el SLA en Service 360°?",a:"En «Alertas SLA», abre «Escaladas». Los tickets que te corresponden aparecen primero con «Asignada a ti». Pulsa el asunto para abrir el ticket o «Actualizar alertas» para comprobar si hay casos nuevos."},
+    {q:"¿Cómo cambio o desactivo una regla de escalamiento de SLA?",a:"En «Reglas de escalamiento», guarda una regla con el mismo departamento y prioridad para actualizarla. Para pausarla, pulsa «Desactivar regla». El historial de los tickets ya escalados se conserva."},
+    {q:"¿Cómo sé quién atiende un ticket escalado por el SLA?",a:"En «Escaladas», cada caso indica el supervisor responsable de revisarlo. El agente responsable que aparece en el detalle del ticket sigue a cargo de la atención."}
+  ],
+  sections:[{heading:'Pasos',steps:["Abre Escaladas y configura la regla para el departamento y la prioridad."]}]},
  {slug:'garciloga-service-360-alertas-sla',audience:'administrador',title:"Cómo consultar las alertas del SLA de resolución en Service 360°",
   summary:"Revisa los tickets próximos a vencer o vencidos y abre el caso desde su alerta.",
   keywords:['Service 360','SLA',"alertas de vencimiento",'vencidas'],

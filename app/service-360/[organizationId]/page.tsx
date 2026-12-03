@@ -317,7 +317,8 @@ export default async function Service360Page({ params, searchParams }: {
                 const alertKind: unknown = event.entity === "service360_sla_alert" ? event.changes?.kind : null;
                 return <li key={event.id}>
                   <time dateTime={event.created_at}>{date.format(new Date(event.created_at))}</time>
-                  <p>{isOption(SLA_ALERT_KINDS, alertKind) ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language][alertKind]}`
+                  <p>{event.entity === "service360_sla_escalation" ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language].escalated}`
+                    : isOption(SLA_ALERT_KINDS, alertKind) ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language][alertKind]}`
                     : event.entity === "service360_portal_documents" ? (event.action === "DELETE" ? documentCopy.remove : documentCopy.share)
                     : event.entity === "service360_quality_reviews" ? quality.saved
                     : event.entity === "service360_notes" ? t.noteAdded
