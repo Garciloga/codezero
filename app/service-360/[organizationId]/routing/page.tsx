@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
 import { COPY } from "../../../../lib/service360/copy";
-import { AVAILABILITY_HOURS, summarizeRoutingCapacity } from "../../../../lib/service360/routing";
+import { AVAILABILITY_HOURS, AVAILABILITY_SOURCES, summarizeRoutingCapacity } from "../../../../lib/service360/routing";
 import { ROUTING_COPY } from "../../../../lib/service360/routing-copy";
 import { isOption, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
 import { AgentEligibility, RoutingRules, type Eligibility } from "./eligibility";
-import { routeBacklog, setRouting, setRoutingAgent } from "./actions";
+import { routeBacklog, setAvailabilitySource, setRouting, setRoutingAgent } from "./actions";
 
-type Agent = { id: string; name: string; maxActive: number | null; availableUntil: string | null; active: number };
+type Agent = { id: string; name: string; maxActive: number | null; availableUntil: string | null; available: boolean; active: number };
 const RESULTS = ["saved", "invalid", "failed", "rateLimited", "distributed"] as const;
 
 export default async function RoutingPage({ params, searchParams }: {
@@ -16,7 +16,7 @@ export default async function RoutingPage({ params, searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [{ organizationId: org }, query] = await Promise.all([params, searchParams]);
-  const { supabase, locale } = await requireService360(org, "supervise");
+  const { supabase, locale, canConfigure } = await requireService360(org, "supervise");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = ROUTING_COPY[language];
   const common = COPY[language];
@@ -30,6 +30,12 @@ export default async function RoutingPage({ params, searchParams }: {
   const qualifications = new Map(eligibility.qualifications.map((item) => [item.id, item]));
 
   const enabled = data.enabled === true;
+  const availabilitySource: unknown = data.availabilitySource;
+  const source = isOption(AVAILABILITY_SOURCES, availabilitySource) ? availabilitySource : "manual";
+  const workforceEnabled = data.timeTrackingEnabled === true;
+  const sourceLabels = {
+    manual: t.manualSource, shift: t.shiftSource, attendance: t.attendanceSource, presence: t.presenceSource,
+  };
   const roster: Agent[] = data.agents;
   const result = isOption(RESULTS, query.result) ? query.result : null;
   const count = typeof query.count === "string" && /^(?:[0-9]|1[0-9]|2[0-5])$/.test(query.count) ? Number(query.count) : 0;
@@ -47,6 +53,7 @@ export default async function RoutingPage({ params, searchParams }: {
       <nav className={styles.fields}>
         <Link href={`${service360Route(org)}?lang=${language}`}>{common.queue}</Link>
         <Link href="/guias/garciloga-service-360-distribucion">{t.guide}</Link>
+        <Link href="/guias/garciloga-service-360-asistencia">{t.availabilitySource}</Link>
       </nav>
     </header>
     {result && <p className={styles.feedback} role={result === "saved" || result === "distributed" ? "status" : "alert"}>
@@ -73,6 +80,17 @@ export default async function RoutingPage({ params, searchParams }: {
         </form>}
       </section>
       <section className={styles.panel}>
+        <h2>{t.availabilitySource}</h2>
+        {canConfigure ? <form className={styles.form} action={setAvailabilitySource.bind(null, org, language)}>
+          <label>{t.availabilitySource}<select name="source" defaultValue={source}>
+            {AVAILABILITY_SOURCES.map((option) => <option key={option} value={option}
+              disabled={option !== "manual" && !workforceEnabled && option !== source}>{sourceLabels[option]}</option>)}
+          </select></label>
+          <button type="submit">{common.save}</button>
+        </form> : <p>{sourceLabels[source]}</p>}
+        {!workforceEnabled && (canConfigure || source !== "manual") && <p>{t.timeTrackingRequired}</p>}
+      </section>
+      <section className={styles.panel}>
         <h2>{t.agents}</h2>
         {roster.length ? <ul className={styles.history}>
           {roster.map((agent) => {
@@ -80,15 +98,16 @@ export default async function RoutingPage({ params, searchParams }: {
             return <li key={agent.id}>
               <details>
                 <summary><strong>{agent.name}</strong> · {t.active} · {agent.active}{agent.maxActive === null ? "" : ` / ${agent.maxActive}`}</summary>
-                <p>{agent.maxActive === null ? t.unset : expires > now
-                  ? <>{t.available} <time dateTime={agent.availableUntil ?? undefined}>{date.format(expires)}</time>
+                <p>{agent.maxActive === null ? t.unset : agent.available
+                  ? <>{source === "manual" && agent.availableUntil
+                    ? <>{t.available} <time dateTime={agent.availableUntil}>{date.format(expires)}</time></> : t.availableNow}
                     {agent.active >= agent.maxActive && <> · {t.full}</>}</> : t.unavailable}</p>
                 <form className={styles.form} action={setRoutingAgent.bind(null, org, language, agent.id)}>
                   <label>{t.capacity}<input name="capacity" type="number" min={1} max={100} defaultValue={agent.maxActive ?? 5} required /></label>
-                  <label>{t.availability}<select name="availability" defaultValue="">
+                  {source === "manual" && <label>{t.availability}<select name="availability" defaultValue="">
                     <option value="">{t.keep}</option><option value="0">{t.unavailable}</option>
                     {AVAILABILITY_HOURS.map((hours) => <option key={hours} value={hours}>{duration.format(hours)}</option>)}
-                  </select></label>
+                  </select></label>}
                   <button type="submit">{common.save}</button>
                 </form>
                 <h3>{t.eligibility}</h3>

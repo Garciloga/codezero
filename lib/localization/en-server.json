@@ -4025,5 +4025,20 @@
   "El ticket conserva una sola revisión para el Formulario v1. Al abrirlo de nuevo se muestra el resultado registrado.": "The ticket keeps one review for Form v1. Open it again to see the recorded score.",
   "Abre un ticket resuelto o cerrado.": "Open a resolved or closed ticket.",
   "Evalúa Claridad, Resolución y Protocolo.": "Evaluate Clarity, Resolution, and Protocol.",
-  "Pulsa «Registrar revisión» y consulta la puntuación.": "Select “Record review” and check the score."
+  "Pulsa «Registrar revisión» y consulta la puntuación.": "Select “Record review” and check the score.",
+  "Cómo usar turnos y asistencia en Service 360°": "How to use shifts and attendance in Service 360°",
+  "Selecciona qué evidencia determina la disponibilidad de los agentes para recibir tickets.": "Choose which evidence determines agent availability for new tickets.",
+  "fuente de disponibilidad": "availability source",
+  "¿Cómo uso turnos programados para distribuir tickets en Service 360°?": "How do I use scheduled shifts to route tickets in Service 360°?",
+  "Como administrador, abre «Distribución automática», busca «Fuente de disponibilidad», selecciona «Turno programado» y pulsa «Guardar cambios». Los agentes necesitan una licencia de Time Tracking y un turno vigente.": "As an administrator, open “Automatic routing”, find “Availability source”, select “Scheduled shift”, and select “Save changes”. Agents need a Time Tracking license and a current shift.",
+  "¿Cómo excluyo de la distribución a agentes en descanso o sin fichaje activo?": "How do I keep tickets away from agents who are on a break or clocked out?",
+  "En «Fuente de disponibilidad» elige «Turno y asistencia activa». Solo se considera disponible a un agente que está dentro de su turno y tiene una sesión de trabajo activa, sin descanso ni revisión pendiente.": "Under “Availability source”, select “Shift and active attendance”. Agents are available during their shift when they have an active work session with no break or pending review.",
+  "¿Cómo exijo una entrada verificada por Presence Shield en Service 360°?": "How do I require a Presence Shield-verified clock-in in Service 360°?",
+  "Elige «Turno y entrada verificada por Presence Shield» y pulsa «Guardar cambios». La distribución comprueba la verificación de la entrada de la sesión activa. Un fichaje provisional no cumple ese requisito.": "Select “Shift and Presence Shield-verified clock-in” and select “Save changes”. Routing verifies the clock-in for the active session. A provisional punch does not qualify.",
+  "¿Cómo recupero las ventanas manuales de disponibilidad en Service 360°?": "How do I restore manual availability windows in Service 360°?",
+  "En «Fuente de disponibilidad», selecciona «Ventana manual» y pulsa «Guardar cambios». Se aplican las ventanas manuales que sigan vigentes.": "Under “Availability source”, select “Manual window” and select “Save changes”. Manual windows that have yet to expire apply.",
+  "Abre Distribución automática desde la bandeja.": "Open Automatic routing from the inbox.",
+  "Elige la fuente de disponibilidad y guarda.": "Choose an availability source and save.",
+  "Consulta los agentes disponibles en Carga y capacidad.": "Check available agents under Workload and capacity.",
+  "Abre «Distribución automática» y pulsa «Distribuir cola». Se atienden primero los tickets de mayor prioridad. Los tickets siguen en la cola si se agota la capacidad disponible. Consulta «Carga y capacidad» para ver pendientes sin asignar, agentes disponibles y cupos libres antes de aplicar los requisitos de cada ticket.": "Open “Automatic routing” and select “Route backlog”. Higher-priority tickets are handled first. Tickets stay in the backlog when available capacity runs out. Check “Workload and capacity” for unassigned tickets, available agents, and free slots before applying each ticket’s requirements."
 }

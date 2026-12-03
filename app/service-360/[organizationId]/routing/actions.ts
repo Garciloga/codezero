@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
-import { parseRoutingAgent, parseSkillCodes } from "../../../../lib/service360/routing";
+import { AVAILABILITY_SOURCES, parseRoutingAgent, parseSkillCodes } from "../../../../lib/service360/routing";
 import { isOption, isService360Id, LOCALES, type Service360Locale } from "../../../../lib/service360/values";
 
 type Result = "saved" | "invalid" | "failed" | "rateLimited" | "distributed";
@@ -22,7 +22,7 @@ export async function setRouting(org: string, language: Service360Locale, enable
 
 export async function setRoutingAgent(org: string, language: Service360Locale, agent: string, form: FormData) {
   const { supabase } = await requireService360(org, "supervise");
-  const settings = parseRoutingAgent(form.get("capacity"), form.get("availability"));
+  const settings = parseRoutingAgent(form.get("capacity"), form.get("availability") ?? "");
   if (!settings || !isService360Id(agent)) finish(org, language, "invalid");
   const { data, error } = await supabase.rpc("service360_set_routing_agent", {
     p_org: org, p_agent: agent, p_limit: settings.capacity, p_hours: settings.hours,
@@ -72,5 +72,13 @@ export async function setChannelDepartment(org: string, language: Service360Loca
   const { data, error } = await supabase.rpc("service360_set_channel_department", {
     p_org: org, p_channel: channel, p_department: department || null,
   });
+  finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
+}
+
+export async function setAvailabilitySource(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const source = form.get("source");
+  if (!isOption(AVAILABILITY_SOURCES, source)) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_set_availability_source", { p_org: org, p_source: source });
   finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
 }

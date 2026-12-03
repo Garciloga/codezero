@@ -36,3 +36,13 @@ test("workload excludes expired windows and clamps an overloaded agent’s capac
   assert.deepEqual(summarizeRoutingCapacity(agents, now), { availableAgents: 2, freeSlots: 3 });
   assert.deepEqual(summarizeRoutingCapacity([], now), { availableAgents: 0, freeSlots: 0 });
 });
+
+test("workload uses workforce availability without falling back to a manual window", () => {
+  const now = Date.parse("2026-12-03T12:00:00Z");
+  const agents = [
+    { available: true, availableUntil: null, maxActive: 4, active: 1 },
+    { available: false, availableUntil: "2026-12-03T13:00:00Z", maxActive: 6, active: 0 },
+    { available: true, availableUntil: null, maxActive: null, active: 0 },
+  ];
+  assert.deepEqual(summarizeRoutingCapacity(agents, now), { availableAgents: 1, freeSlots: 3 });
+});

@@ -4025,5 +4025,20 @@
   "El ticket conserva una sola revisión para el Formulario v1. Al abrirlo de nuevo se muestra el resultado registrado.": "Le ticket conserve une seule évaluation pour le Formulaire v1. Ouvrez de nouveau le ticket pour afficher le résultat enregistré.",
   "Abre un ticket resuelto o cerrado.": "Ouvrez un ticket résolu ou fermé.",
   "Evalúa Claridad, Resolución y Protocolo.": "Évaluez la Clarté, la Résolution et le Protocole.",
-  "Pulsa «Registrar revisión» y consulta la puntuación.": "Cliquez sur « Enregistrer l’évaluation » et consultez la note."
+  "Pulsa «Registrar revisión» y consulta la puntuación.": "Cliquez sur « Enregistrer l’évaluation » et consultez la note.",
+  "Cómo usar turnos y asistencia en Service 360°": "Comment utiliser les quarts et la présence dans Service 360°",
+  "Selecciona qué evidencia determina la disponibilidad de los agentes para recibir tickets.": "Choisissez ce qui détermine la disponibilité des agents pour recevoir des tickets.",
+  "fuente de disponibilidad": "source de disponibilité",
+  "¿Cómo uso turnos programados para distribuir tickets en Service 360°?": "Comment utiliser les quarts planifiés pour attribuer les tickets dans Service 360° ?",
+  "Como administrador, abre «Distribución automática», busca «Fuente de disponibilidad», selecciona «Turno programado» y pulsa «Guardar cambios». Los agentes necesitan una licencia de Time Tracking y un turno vigente.": "En tant qu’administrateur, ouvrez « Attribution automatique », trouvez « Source de disponibilité », choisissez « Quart planifié », puis cliquez sur « Enregistrer les modifications ». Les agents ont besoin d’une licence Time Tracking et d’un quart en cours.",
+  "¿Cómo excluyo de la distribución a agentes en descanso o sin fichaje activo?": "Comment exclure de l’attribution les agents en pause ou sans pointage actif ?",
+  "En «Fuente de disponibilidad» elige «Turno y asistencia activa». Solo se considera disponible a un agente que está dentro de su turno y tiene una sesión de trabajo activa, sin descanso ni revisión pendiente.": "Sous « Source de disponibilité », choisissez « Quart et présence active ». Un agent est disponible pendant son quart s’il a une session de travail active, sans pause ni contrôle en attente.",
+  "¿Cómo exijo una entrada verificada por Presence Shield en Service 360°?": "Comment exiger une arrivée vérifiée par Presence Shield dans Service 360° ?",
+  "Elige «Turno y entrada verificada por Presence Shield» y pulsa «Guardar cambios». La distribución comprueba la verificación de la entrada de la sesión activa. Un fichaje provisional no cumple ese requisito.": "Choisissez « Quart et arrivée vérifiée par Presence Shield », puis cliquez sur « Enregistrer les modifications ». L’attribution vérifie l’arrivée pour la session active. Un pointage provisoire ne remplit pas cette condition.",
+  "¿Cómo recupero las ventanas manuales de disponibilidad en Service 360°?": "Comment rétablir les périodes de disponibilité manuelles dans Service 360° ?",
+  "En «Fuente de disponibilidad», selecciona «Ventana manual» y pulsa «Guardar cambios». Se aplican las ventanas manuales que sigan vigentes.": "Sous « Source de disponibilité », choisissez « Période manuelle », puis cliquez sur « Enregistrer les modifications ». Les périodes manuelles encore valides sont appliquées.",
+  "Abre Distribución automática desde la bandeja.": "Ouvrez Attribution automatique depuis la file des tickets.",
+  "Elige la fuente de disponibilidad y guarda.": "Choisissez la source de disponibilité et enregistrez.",
+  "Consulta los agentes disponibles en Carga y capacidad.": "Vérifiez les agents disponibles dans Charge et capacité.",
+  "Abre «Distribución automática» y pulsa «Distribuir cola». Se atienden primero los tickets de mayor prioridad. Los tickets siguen en la cola si se agota la capacidad disponible. Consulta «Carga y capacidad» para ver pendientes sin asignar, agentes disponibles y cupos libres antes de aplicar los requisitos de cada ticket.": "Ouvrez « Attribution automatique » et cliquez sur « Attribuer les tickets en attente ». Les tickets prioritaires passent en premier. Les tickets restent en attente si la capacité disponible est épuisée. Consultez « Charge et capacité » pour voir les tickets non attribués, les agents disponibles et les places libres avant d’appliquer les critères de chaque ticket."
 }

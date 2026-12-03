@@ -1,5 +1,8 @@
 export const ROUTING_COPY = {
   es: {
+    availabilitySource: "Fuente de disponibilidad", manualSource: "Ventana manual", shiftSource: "Turno programado",
+    attendanceSource: "Turno y asistencia activa", presenceSource: "Turno y entrada verificada por Presence Shield",
+    availableNow: "Disponible", timeTrackingRequired: "Se requiere una licencia vigente de Time Tracking para usar turnos o asistencia.",
     eligibility: "Elegibilidad del agente", departments: "Departamentos asignados", spokenLanguages: "Idiomas de atención",
     skills: "Códigos de habilidades separados por comas", departmentRules: "Reglas por departamento",
     strict: "Exigir pertenencia al departamento", defaultLanguage: "Idioma requerido por defecto", anyLanguage: "Sin requisito por defecto",
@@ -18,6 +21,9 @@ export const ROUTING_COPY = {
     workloadHint: "Los cupos se calculan antes de aplicar los requisitos de cada ticket.",
   },
   en: {
+    availabilitySource: "Availability source", manualSource: "Manual window", shiftSource: "Scheduled shift",
+    attendanceSource: "Shift and active attendance", presenceSource: "Shift and Presence Shield-verified clock-in",
+    availableNow: "Available", timeTrackingRequired: "An active Time Tracking license is required to use shifts or attendance.",
     eligibility: "Agent eligibility", departments: "Assigned departments", spokenLanguages: "Support languages",
     skills: "Comma-separated skill codes", departmentRules: "Department rules",
     strict: "Require department membership", defaultLanguage: "Default required language", anyLanguage: "No default requirement",
@@ -36,6 +42,9 @@ export const ROUTING_COPY = {
     workloadHint: "Slots are counted before applying each ticket’s requirements.",
   },
   pt: {
+    availabilitySource: "Fonte de disponibilidade", manualSource: "Janela manual", shiftSource: "Turno programado",
+    attendanceSource: "Turno e presença ativa", presenceSource: "Turno e entrada verificada pelo Presence Shield",
+    availableNow: "Disponível", timeTrackingRequired: "É necessária uma licença ativa do Time Tracking para usar turnos ou presença.",
     eligibility: "Elegibilidade do agente", departments: "Departamentos atribuídos", spokenLanguages: "Idiomas de atendimento",
     skills: "Códigos de habilidades separados por vírgulas", departmentRules: "Regras por departamento",
     strict: "Exigir vínculo com o departamento", defaultLanguage: "Idioma obrigatório padrão", anyLanguage: "Sem requisito padrão",
@@ -54,6 +63,9 @@ export const ROUTING_COPY = {
     workloadHint: "As vagas são contadas antes de aplicar os requisitos de cada chamado.",
   },
   fr: {
+    availabilitySource: "Source de disponibilité", manualSource: "Période manuelle", shiftSource: "Quart planifié",
+    attendanceSource: "Quart et présence active", presenceSource: "Quart et arrivée vérifiée par Presence Shield",
+    availableNow: "Disponible", timeTrackingRequired: "Une licence Time Tracking active est requise pour utiliser les quarts ou la présence.",
     eligibility: "Admissibilité de l’agent", departments: "Services attribués", spokenLanguages: "Langues de prise en charge",
     skills: "Codes de compétence séparés par des virgules", departmentRules: "Règles par service",
     strict: "Exiger l’appartenance au service", defaultLanguage: "Langue requise par défaut", anyLanguage: "Aucune exigence par défaut",

@@ -16,15 +16,17 @@ export function parseSkillCodes(input: unknown) {
 }
 
 export function summarizeRoutingCapacity(
-  agents: readonly { maxActive: number | null; availableUntil: string | null; active: number }[],
+  agents: readonly { maxActive: number | null; availableUntil: string | null; active: number; available?: boolean }[],
   now: number,
 ) {
   let availableAgents = 0;
   let freeSlots = 0;
   for (const agent of agents) {
-    if (agent.maxActive === null || !agent.availableUntil || !(Date.parse(agent.availableUntil) > now)) continue;
+    const available = agent.available ?? Boolean(agent.availableUntil && Date.parse(agent.availableUntil) > now);
+    if (agent.maxActive === null || !available) continue;
     availableAgents++;
     freeSlots += Math.max(0, agent.maxActive - agent.active);
   }
   return { availableAgents, freeSlots };
 }
+export const AVAILABILITY_SOURCES = ["manual", "shift", "attendance", "presence"] as const;

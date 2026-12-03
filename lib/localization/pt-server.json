@@ -4025,5 +4025,20 @@
   "El ticket conserva una sola revisión para el Formulario v1. Al abrirlo de nuevo se muestra el resultado registrado.": "O chamado mantém uma única revisão para o Formulário v1. Ao abri-lo novamente, você verá o resultado registrado.",
   "Abre un ticket resuelto o cerrado.": "Abra um chamado resolvido ou encerrado.",
   "Evalúa Claridad, Resolución y Protocolo.": "Avalie Clareza, Resolução e Protocolo.",
-  "Pulsa «Registrar revisión» y consulta la puntuación.": "Clique em «Registrar revisão» e consulte a pontuação."
+  "Pulsa «Registrar revisión» y consulta la puntuación.": "Clique em «Registrar revisão» e consulte a pontuação.",
+  "Cómo usar turnos y asistencia en Service 360°": "Como usar turnos e presença no Service 360°",
+  "Selecciona qué evidencia determina la disponibilidad de los agentes para recibir tickets.": "Escolha qual evidência determina a disponibilidade dos agentes para receber chamados.",
+  "fuente de disponibilidad": "fonte de disponibilidade",
+  "¿Cómo uso turnos programados para distribuir tickets en Service 360°?": "Como uso turnos programados para distribuir chamados no Service 360°?",
+  "Como administrador, abre «Distribución automática», busca «Fuente de disponibilidad», selecciona «Turno programado» y pulsa «Guardar cambios». Los agentes necesitan una licencia de Time Tracking y un turno vigente.": "Como administrador, abra «Distribuição automática», procure «Fonte de disponibilidade», selecione «Turno programado» e clique em «Salvar alterações». Os agentes precisam de uma licença do Time Tracking e de um turno vigente.",
+  "¿Cómo excluyo de la distribución a agentes en descanso o sin fichaje activo?": "Como excluo da distribuição agentes em pausa ou sem registro ativo?",
+  "En «Fuente de disponibilidad» elige «Turno y asistencia activa». Solo se considera disponible a un agente que está dentro de su turno y tiene una sesión de trabajo activa, sin descanso ni revisión pendiente.": "Em «Fonte de disponibilidade», selecione «Turno e presença ativa». O agente fica disponível durante o turno se houver uma sessão de trabalho ativa, sem pausa nem revisão pendente.",
+  "¿Cómo exijo una entrada verificada por Presence Shield en Service 360°?": "Como exijo uma entrada verificada pelo Presence Shield no Service 360°?",
+  "Elige «Turno y entrada verificada por Presence Shield» y pulsa «Guardar cambios». La distribución comprueba la verificación de la entrada de la sesión activa. Un fichaje provisional no cumple ese requisito.": "Selecione «Turno e entrada verificada pelo Presence Shield» e clique em «Salvar alterações». A distribuição verifica a entrada da sessão ativa. Um registro provisório não atende ao requisito.",
+  "¿Cómo recupero las ventanas manuales de disponibilidad en Service 360°?": "Como recupero as janelas manuais de disponibilidade no Service 360°?",
+  "En «Fuente de disponibilidad», selecciona «Ventana manual» y pulsa «Guardar cambios». Se aplican las ventanas manuales que sigan vigentes.": "Em «Fonte de disponibilidade», escolha «Janela manual» e clique em «Salvar alterações». As janelas manuais ainda vigentes são aplicadas.",
+  "Abre Distribución automática desde la bandeja.": "Abra Distribuição automática na caixa de chamados.",
+  "Elige la fuente de disponibilidad y guarda.": "Escolha a fonte de disponibilidade e salve.",
+  "Consulta los agentes disponibles en Carga y capacidad.": "Consulte os agentes disponíveis em Carga e capacidade.",
+  "Abre «Distribución automática» y pulsa «Distribuir cola». Se atienden primero los tickets de mayor prioridad. Los tickets siguen en la cola si se agota la capacidad disponible. Consulta «Carga y capacidad» para ver pendientes sin asignar, agentes disponibles y cupos libres antes de aplicar los requisitos de cada ticket.": "Abra «Distribuição automática» e clique em «Distribuir fila». Os chamados de maior prioridade são atendidos primeiro. Os chamados permanecem na fila quando a capacidade se esgota. Consulte «Carga e capacidade» para ver chamados sem agente, agentes disponíveis e vagas livres antes de aplicar os requisitos de cada chamado."
 }
