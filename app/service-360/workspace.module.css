@@ -89,6 +89,7 @@
   gap: .75rem;
 }
 .metricGrid dd, .metricValue { margin: .2rem 0 0; font-size: 1.45rem; font-weight: 700; }
+.metricDates { margin: .25rem 0 0; }
 .demoTickets { max-height: 36rem; overflow: auto; }
 .demoTickets button {
   display: grid;

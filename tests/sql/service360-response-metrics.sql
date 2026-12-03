@@ -28,15 +28,21 @@ insert into public.service360_staff(organization_id,user_id,role) values
 insert into public.service360_brands(organization_id,id,name)
   select id,'35100000-0000-4000-8000-000000000001','Metrics brand'
   from public.organizations where id in (current_setting('test.metrics_org')::uuid,current_setting('test.metrics_other')::uuid);
+insert into public.service360_brands(organization_id,id,name) values
+  (current_setting('test.metrics_org')::uuid,'35100000-0000-4000-8000-000000000002','Second brand'),
+  (current_setting('test.metrics_other')::uuid,'35100000-0000-4000-8000-000000000003','Foreign brand');
 insert into public.service360_external_channels(organization_id,id,brand_id,name,credential_digest) values
   (current_setting('test.metrics_org')::uuid,'35200000-0000-4000-8000-000000000001','35100000-0000-4000-8000-000000000001','First channel',repeat('1',64)),
+  (current_setting('test.metrics_org')::uuid,'35200000-0000-4000-8000-000000000003','35100000-0000-4000-8000-000000000002','Second channel',repeat('3',64)),
   (current_setting('test.metrics_other')::uuid,'35200000-0000-4000-8000-000000000002','35100000-0000-4000-8000-000000000001','Other channel',repeat('2',64));
 
 -- Repeat ticket UUIDs across tenants to exercise scoped joins.
-insert into public.service360_tickets(organization_id,id,external_channel_id,subject,description,created_at)
+insert into public.service360_tickets(organization_id,id,external_channel_id,brand_id,subject,description,created_at)
 select case when n=5 then current_setting('test.metrics_other')::uuid else current_setting('test.metrics_org')::uuid end,
   ('35300000-0000-4000-8000-' || lpad((case when n=5 then 2 else n end)::text,12,'0'))::uuid,
-  case when n=5 then '35200000-0000-4000-8000-000000000002'::uuid else '35200000-0000-4000-8000-000000000001'::uuid end,
+  case n when 4 then '35200000-0000-4000-8000-000000000003'::uuid when 5 then '35200000-0000-4000-8000-000000000002'::uuid
+    else '35200000-0000-4000-8000-000000000001'::uuid end,
+  case when n=4 then '35100000-0000-4000-8000-000000000002'::uuid else '35100000-0000-4000-8000-000000000001'::uuid end,
   'Metric fixture','Synthetic data',now()-age
 from (values (1,interval '1 day'),(2,'2 days'),(3,'9 days'),(4,'3 days'),(5,'2 days')) fixture(n,age);
 insert into public.service360_external_threads(organization_id,channel_id,external_id,ticket_id)
@@ -164,6 +170,76 @@ begin
   if report->'firstResponse'->>'sample' is distinct from '3' or report->'resolution'->>'sample' is distinct from '2' then
     raise exception 'Report did not consume delivery and ticket events exactly once: %',report;
   end if;
+end $$;
+
+reset role;
+-- A reply after the previous cutoff must never change that comparison sample.
+insert into public.service360_tickets(organization_id,id,external_channel_id,brand_id,subject,description,created_at,created_by)
+values (current_setting('test.metrics_org')::uuid,'35300000-0000-4000-8000-000000000006',
+  '35200000-0000-4000-8000-000000000001','35100000-0000-4000-8000-000000000001','Late reply','Synthetic data',now()-interval '8 days',null);
+insert into public.service360_external_threads(organization_id,channel_id,external_id,ticket_id)
+values(current_setting('test.metrics_org')::uuid,'35200000-0000-4000-8000-000000000001','late-thread','35300000-0000-4000-8000-000000000006');
+insert into public.service360_inbound_messages(organization_id,channel_id,event_id,external_thread_id,ticket_id,subject,body,received_at)
+values(current_setting('test.metrics_org')::uuid,'35200000-0000-4000-8000-000000000001','late-event','late-thread',
+  '35300000-0000-4000-8000-000000000006','Late reply','Synthetic data',now()-interval '8 days');
+insert into public.service360_audit(organization_id,entity,entity_id,ticket_id,action,changes,created_at)
+values (current_setting('test.metrics_org')::uuid,'service360_outbound_messages','late-send','35300000-0000-4000-8000-000000000006',
+  'UPDATE','{"state":"sent"}',now()-interval '5 days');
+insert into public.service360_tickets(organization_id,id,brand_id,subject,description,created_at,created_by)
+values(current_setting('test.metrics_org')::uuid,'35300000-0000-4000-8000-000000000007','35100000-0000-4000-8000-000000000002',
+  'Manual resolution','Synthetic data',now()-interval '1 hour',current_setting('test.metrics_admin')::uuid);
+
+set local role authenticated;
+update public.service360_tickets set status='resolved'
+where (organization_id,id)=(current_setting('test.metrics_org')::uuid,'35300000-0000-4000-8000-000000000007');
+
+do $$
+declare
+  org uuid := current_setting('test.metrics_org')::uuid;
+  first_brand constant uuid := '35100000-0000-4000-8000-000000000001';
+  second_brand constant uuid := '35100000-0000-4000-8000-000000000002';
+  first_channel constant uuid := '35200000-0000-4000-8000-000000000001';
+  second_channel constant uuid := '35200000-0000-4000-8000-000000000003';
+  report jsonb := public.service360_compare_response_metrics(org,7,first_brand,first_channel);
+begin
+  if report#>>'{previous,periodEnd}' is distinct from report#>>'{current,periodStart}'
+    or (report#>>'{current,periodEnd}')::timestamptz-(report#>>'{previous,periodStart}')::timestamptz<>interval '336 hours'
+    or report#>'{previous,firstResponse}' is distinct from '{"minutes":30,"sample":1,"eligible":2}'::jsonb
+    or report#>'{previous,resolution}' is distinct from '{"minutes":180,"sample":1}'::jsonb
+    or report#>>'{current,firstResponse,eligible}' is distinct from '2'
+    or report#>>'{current,resolution,sample}' is distinct from '2' then
+    raise exception 'Incorrect filtered comparison: %',report;
+  end if;
+  report:=public.service360_compare_response_metrics(org,7,p_channel=>second_channel);
+  if report#>'{current,firstResponse}' is distinct from '{"minutes":0,"sample":1,"eligible":1}'::jsonb
+    or report#>>'{current,resolution,sample}' is distinct from '0' then
+    raise exception 'Channel filter included other channels or manual tickets: %',report;
+  end if;
+  report:=public.service360_compare_response_metrics(org,7,second_brand);
+  if report#>>'{current,firstResponse,sample}' is distinct from '1'
+    or report#>>'{current,resolution,sample}' is distinct from '1' then
+    raise exception 'Brand filter included another brand: %',report;
+  end if;
+  report:=public.service360_compare_response_metrics(org,7,second_brand,p_manual=>true);
+  if report#>'{current,firstResponse}' is distinct from '{"minutes":null,"sample":0,"eligible":0}'::jsonb
+    or report#>>'{current,resolution,sample}' is distinct from '1'
+    or coalesce((report#>>'{current,resolution,minutes}')::numeric,0)<60 then
+    raise exception 'Invalid manual channel comparison: %',report;
+  end if;
+  report:=public.service360_compare_response_metrics(org,7,first_brand,second_channel);
+  if report#>>'{current,firstResponse,eligible}' is distinct from '0' then
+    raise exception 'Brand and channel filters did not intersect: %',report;
+  end if;
+  begin
+    perform public.service360_compare_response_metrics(org,7,p_brand=>'35100000-0000-4000-8000-000000000003');
+    raise exception 'Foreign brand filter was allowed';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.service360_compare_response_metrics(org,7,p_channel=>'35200000-0000-4000-8000-000000000002');
+    raise exception 'Foreign channel filter was allowed';
+  exception when invalid_parameter_value then null;
+  end;
 end $$;
 
 reset role;

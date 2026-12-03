@@ -84,6 +84,7 @@ try {
     read(migrations + "20261203140500_service360_time_off_availability.sql"),
     read(migrations + "20261203162500_service360_response_metrics.sql"),
     read(migrations + "20261203173446_service360_customer_portal.sql"),
+    read(migrations + "20261203174000_service360_response_comparison.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -105,7 +106,7 @@ try {
   console.log("PASS Service 360° workforce: scoped shifts, breaks, verified presence, entitlement loss and private source data.");
   docker(psql, read("tests/sql/service360-time-off-availability.sql"));
   docker(psql, read("tests/sql/service360-response-metrics.sql"));
-  console.log("PASS Service 360° metrics: observed sends and resolutions, cohort windows, empty denominators, role checks and tenant isolation.");
+  console.log("PASS Service 360° metrics: observed sends and resolutions, comparable cohorts, channel and brand filters, empty denominators and tenant isolation.");
   console.log("PASS Service 360° Time Off: licensed opt-in, approved calendar and partial intervals, tenant isolation, assignment and data minimization.");
   console.log("PASS Service 360° routing eligibility: department, all skills, language overrides and safe queue ordering.");
   console.log("PASS Service 360° routing: opt-in, availability, active load, queue priority, tenant boundaries and audit.");
