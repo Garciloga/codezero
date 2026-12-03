@@ -1180,3 +1180,39 @@
   min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;
  }
 }
+
+/* Emerald HR classic home: one distinct, high-contrast working-time card.
+   Existing clock state, attestation, history, and all punch actions stay intact. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse{
+  --jp-ink:#f3fff8;--jp-muted:#c1e9d1;--jp-mint:#a3f1c2;--jp-outline:#ffffff30;--jp-tile:#ffffff10;--jp-glass:#ffffff12;
+  order:-1;position:relative;min-width:0;gap:11px;padding:14px!important;border-radius:24px!important;
+  color:var(--jp-ink)!important;border:1px solid #397c5b!important;background:radial-gradient(ellipse at 95% 0,#25815b99,transparent 55%),#103d2d!important;
+  box-shadow:0 12px 30px -18px #073e2c80!important;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro status" "timer timer" "action action" "timeline timeline";
+  border:0!important;background:transparent!important;padding:2px!important;gap:12px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .homeClockHead h2{color:#f5fff9!important;font-size:1.35rem!important;letter-spacing:-.035em}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse :is(.homeClockEyebrow,.jornadaPulseTimeLabel,.homeClockHead .muted,.commandMuted,.commandScale){color:#c1e9d1!important;text-shadow:none!important}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .jornadaPulseTime{
+  text-align:center;display:grid;justify-items:center;padding:19px 10px!important;border-radius:17px!important;background:#ffffff12!important;border:1px solid #ffffff24!important;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .homeClockTimer{color:#f7fff9!important;font-size:clamp(2.3rem,10vw,3.2rem)!important;font-weight:800;letter-spacing:-.05em;line-height:1.1;text-shadow:none!important}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .homeClockActions{display:flex;flex-wrap:wrap;gap:8px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .homeClockActions .btn{
+  background:#b6f3cf!important;color:#073c29!important;border-color:transparent!important;min-height:52px;border-radius:15px;font-weight:800;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .homeClockActions .btnGhost{border:1px solid #a6e6c278!important;color:#ecfff3!important;background:#ffffff0e!important;border-radius:15px;min-height:48px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .commandBento{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .commandTile{background:#ffffff0e!important;border-color:#ffffff22!important;border-radius:15px!important;box-shadow:none!important;padding:11px!important}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse :is(.commandValue,.commandCardHeading){color:#f3fff8!important;text-shadow:none!important}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .homeClockFooter a{background:#ffffff12!important;color:#f3fff8!important;border:1px solid #ffffff25!important;border-radius:12px!important}
+}
+@media screen and (max-width:340px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "status" "timer" "action" "timeline";
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .inicio-page) .jornadaPulse .commandBento{grid-template-columns:minmax(0,1fr)}
+}
