@@ -61,3 +61,33 @@ test("the simulated provider keeps threads isolated and enforces the call lifecy
   assert.equal(replied.events.length, 2);
   assert.equal(replied.events.reduce(demoApplyProviderEvent, initialTickets)[0].firstReply, 720);
 });
+
+test("routing selects the least loaded eligible agent with a stable tie-break", async () => {
+  const { chooseService360Assignee } = await import("../lib/service360/distribution.ts");
+  const ticket = { department: 2, channel: 4 };
+  const candidate = { id: 4, department: 2, channels: [4], available: true, capacity: 2, activeTickets: 0 };
+  assert.equal(chooseService360Assignee(ticket, [
+    { ...candidate, id: 1, department: 3 },
+    { ...candidate, id: 2, channels: [2] },
+    { ...candidate, id: 3, available: false },
+    { ...candidate, id: 5, activeTickets: 1 },
+    { ...candidate, id: 6 },
+    candidate,
+  ]), 4);
+  assert.equal(chooseService360Assignee(ticket, [{ ...candidate, activeTickets: 2 }]), null);
+});
+
+test("incoming tickets stay queued when eligible agents reach capacity", async () => {
+  const { simulatedProvider } = await import("../lib/service360/simulated-provider.ts");
+  const { demoApplyProviderEvent } = await import("../lib/service360/demo.ts");
+  let tickets = createDemoTickets();
+  const assignments = [];
+  for (let index = 0; index < 4; index++) {
+    tickets = demoApplyProviderEvent(tickets, simulatedProvider.message("whatsapp", "1", `route-${index}`, "message.received"));
+    assignments.push(tickets[0].agent);
+  }
+  assert.deepEqual(assignments, [10, 0, 10, null]);
+  tickets = tickets.map((ticket) => ticket.id === 1 ? demoSetStatus(ticket, "resolved") : ticket);
+  tickets = demoApplyProviderEvent(tickets, simulatedProvider.message("whatsapp", "1", "route-next", "message.received"));
+  assert.equal(tickets[0].agent, 0);
+});

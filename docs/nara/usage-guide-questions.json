@@ -937,7 +937,7 @@
       "guide": "laboratorio-cognitivo-nara-v100"
     },
     {
-      "question": "¿Cómo pruebo el simulador de Service 360° para una llamada?",
+      "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
       "guide": "garciloga-service-360-tickets"
     }
   ],

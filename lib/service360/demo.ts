@@ -1,3 +1,4 @@
+import { chooseService360Assignee } from "./distribution.ts";
 import type { SimulatedChannel, SimulationEvent } from "./simulated-provider.ts";
 import type { PRIORITY, STATUS } from "./values.ts";
 
@@ -16,7 +17,7 @@ type DemoTicket = {
   brand: number;
   department: number;
   channel: number;
-  agent: number;
+  agent: number | null;
   priority: DemoPriority;
   status: DemoStatus;
   opened: number;
@@ -80,8 +81,26 @@ export function demoApplyProviderEvent(tickets: DemoTicket[], event: SimulationE
     const channel = demoCompany.channels.indexOf(simulatedChannelNames[event.channel]);
     if (channel < 0) return tickets;
     const template = createDemoTickets()[channel];
+    const activeByAgent = new Map<number, number>();
+    for (const item of tickets) {
+      if (item.agent !== null && item.resolved === null) {
+        activeByAgent.set(item.agent, (activeByAgent.get(item.agent) ?? 0) + 1);
+      }
+    }
+    const candidates = demoCompany.agents.map((_, id) => {
+      const shift = Math.floor(id / demoCompany.departments.length);
+      return {
+        id,
+        department: id % demoCompany.departments.length,
+        channels: demoCompany.channels.flatMap((_, index) => index % 2 === shift % 2 ? [index] : []),
+        available: shift < 3,
+        capacity: 2,
+        activeTickets: activeByAgent.get(id) ?? 0,
+      };
+    });
+    const agent = chooseService360Assignee(template, candidates);
     return [{
-      ...template, id: Math.max(0, ...tickets.map((item) => item.id)) + 1, simulatedThreadId: event.threadId,
+      ...template, agent, id: Math.max(0, ...tickets.map((item) => item.id)) + 1, simulatedThreadId: event.threadId,
       opened: DEMO_MINUTE, deadline: DEMO_MINUTE + 120, status: "open", firstReply: null, resolved: null, quality: null,
     }, ...tickets];
   }

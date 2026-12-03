@@ -94,7 +94,7 @@ export default function DemoWorkspace() {
       </section>
       {selected && <section className={styles.panel} aria-label={t.details}>
         <h2>#{selected.id} · {selected.subject}</h2>
-        <p>{[demoCompany.brands[selected.brand], demoCompany.departments[selected.department], demoCompany.agents[selected.agent]].join(" · ")}</p>
+        <p>{[demoCompany.brands[selected.brand], demoCompany.departments[selected.department], selected.agent === null ? t.unassigned : demoCompany.agents[selected.agent]].join(" · ")}</p>
         <div className={styles.form}><label>{t.status}<select disabled={!interactive} value={selected.status} onChange={(event) => {
           const status = event.currentTarget.value;
           if (isOption(STATUS, status)) setTickets((current) =>

@@ -30,6 +30,8 @@ try {
     const provider = page.getByRole("region", { name: "Simular proveedor" });
     await provider.getByRole("button", { name: "Simular entrada" }).click();
     await provider.getByText("Mensaje recibido", { exact: true }).waitFor();
+    await page.getByRole("button", { name: /^#21 ·/ }).click();
+    await page.getByRole("region", { name: "Detalle del ticket" }).getByText(/Noa Roca/).waitFor();
     await page.getByText("Pendientes", { exact: true }).locator("..").getByText("11", { exact: true }).waitFor();
     await provider.getByRole("button", { name: "Simular respuesta" }).click();
     await provider.getByText("Respuesta confirmada", { exact: true }).waitFor();
