@@ -1,4 +1,5 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { deriveRoutingKey, sealRouting, unsealRouting } from "./routing-seal.ts";
 import { isService360Id } from "./values.ts";
 import { externalResponse, isExternalJson } from "./external-ingress.ts";
 
@@ -59,23 +60,10 @@ function equal(left: string, right: string) {
   return timingSafeEqual(Buffer.from(sha256(left), "hex"), Buffer.from(sha256(right), "hex"));
 }
 
-function deriveKey(key: string, purpose: string) {
-  return createHmac("sha256", Buffer.from(key, "hex")).update(purpose).digest();
-}
-
-function encryptRecipient(phone: string, key: string, scope: string) {
-  const nonce = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", deriveKey(key, "service360:whatsapp:encryption:v1"), nonce);
-  cipher.setAAD(Buffer.from(scope));
-  return Buffer.concat([nonce, cipher.update(phone, "utf8"), cipher.final(), cipher.getAuthTag()]).toString("base64url");
-}
+const WHATSAPP_ENCRYPTION = "service360:whatsapp:encryption:v1";
 
 export function decryptWhatsAppRecipient(encoded: string, key: string, channelId: string, threadId: string) {
-  const payload = Buffer.from(encoded, "base64url");
-  const decipher = createDecipheriv("aes-256-gcm", deriveKey(key, "service360:whatsapp:encryption:v1"), payload.subarray(0, 12));
-  decipher.setAAD(Buffer.from(`${channelId}:${threadId}`));
-  decipher.setAuthTag(payload.subarray(-16));
-  const phone = Buffer.concat([decipher.update(payload.subarray(12, -16)), decipher.final()]).toString("utf8");
+  const phone = unsealRouting(encoded, key, WHATSAPP_ENCRYPTION, `${channelId}:${threadId}`);
   if (!PHONE.test(phone)) throw new Error("SERVICE360_WHATSAPP_RECIPIENT");
   return phone;
 }
@@ -135,9 +123,9 @@ function parseNotification(payload: unknown, app: WhatsAppApp) {
         if (message.type !== "text" || typeof message.from !== "string" || !PHONE.test(message.from) ||
             !isWhatsAppMessageId(message.id) || !time || typeof body !== "string" || !body.trim() ||
             body.trim().length > 8000 || /[\u0000\uD800-\uDFFF]/u.test(body)) continue;
-        const threadId = "wa:" + createHmac("sha256", deriveKey(app.routingKey, "service360:whatsapp:thread:v1"))
+        const threadId = "wa:" + createHmac("sha256", deriveRoutingKey(app.routingKey, "service360:whatsapp:thread:v1"))
           .update(`${account.channelId}:${message.from}`).digest("hex");
-        const encryptedRecipient = encryptRecipient(message.from, app.routingKey, `${account.channelId}:${threadId}`);
+        const encryptedRecipient = sealRouting(message.from, app.routingKey, WHATSAPP_ENCRYPTION, `${account.channelId}:${threadId}`);
         events.push({ account, event: { kind: "message", eventId: "wa:" + whatsAppMessageHash(message.id),
           threadId, encryptedRecipient, body: body.trim(), timestamp: time } });
       }

@@ -16,7 +16,7 @@ export function externalResponse(status: number, code: string, ticketId?: string
   return Response.json({ status: code, ...(ticketId ? { ticketId } : {}) }, { status, headers });
 }
 
-export async function readExternalBody(request: Request, maxBytes = MAX_BODY_BYTES) {
+export async function readExternalBody(request: Request | Response, maxBytes = MAX_BODY_BYTES) {
   const length = request.headers.get("content-length");
   if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes)) return null;
   const reader = request.body?.getReader();

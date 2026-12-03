@@ -3938,5 +3938,22 @@
   "¿Cómo respondo un ticket de un canal externo de Service 360°?": "Como respondo a um chamado de um canal externo do Service 360°?",
   "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Abra o chamado e digite sua mensagem em “Escreva uma resposta”. Selecione “Colocar resposta na fila”. Em “Respostas enviadas”, veja o status confirmado pela integração.",
   "¿Dónde veo los estados de WhatsApp en Service 360°?": "Onde vejo os status do WhatsApp no Service 360°?",
-  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Abra o chamado da conta do WhatsApp e confira “Respostas enviadas”. Quando a Meta confirma o status da mensagem, ele aparece junto ao status da fila e pode indicar enviado, entregue, lido ou falhou."
+  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Abra o chamado da conta do WhatsApp e confira “Respostas enviadas”. Quando a Meta confirma o status da mensagem, ele aparece junto ao status da fila e pode indicar enviado, entregue, lido ou falhou.",
+  "Cómo atender correos en Service 360°": "Como atender por e-mail no Service 360°",
+  "Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.": "Consulte os e-mails recebidos, responda pelo chamado e acompanhe os status de entrega.",
+  "correo de Service 360": "e-mail do Service 360",
+  "buzón de atención": "caixa de atendimento",
+  "entrega de correo": "entrega de e-mail",
+  "rebote de correo": "e-mail retornado",
+  "¿Dónde veo los correos recibidos en Service 360°?": "Onde vejo os e-mails recebidos no Service 360°?",
+  "En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos».": "Na «Caixa de chamados», selecione a caixa de e-mail configurada no filtro «Canal» e clique em «Filtrar». Abra o chamado e consulte «Mensagens recebidas».",
+  "¿Cómo respondo un correo en Service 360°?": "Como respondo a um e-mail no Service 360°?",
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola» para que la integración de correo procese el envío.": "Abra o chamado e digite em «Escreva uma resposta». Clique em «Colocar resposta na fila» para que a integração de e-mail processe o envio.",
+  "¿Dónde veo los estados de entrega del correo en Service 360°?": "Onde vejo os status de entrega do e-mail no Service 360°?",
+  "En el ticket, abre «Respuestas salientes». El estado del proveedor aparece junto al estado de la cola cuando llega la confirmación.": "No chamado, abra «Respostas enviadas». O status do provedor aparece ao lado do status da fila quando a confirmação chega.",
+  "¿Qué pasa si un correo de Service 360° rebota?": "O que acontece se um e-mail do Service 360° retornar?",
+  "Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.": "Consulte «Respostas enviadas» no chamado. Se o provedor confirmar o retorno, a conta bloqueia novos envios a esse destinatário.",
+  "Filtra por el buzón de atención.": "Filtre pela caixa de atendimento.",
+  "Abre el ticket y escribe una respuesta de texto.": "Abra o chamado e escreva uma resposta em texto simples.",
+  "Consulta el resultado en «Respuestas salientes».": "Consulte o resultado em «Respostas enviadas»."
 }

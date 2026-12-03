@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import { handleExternalDelivery } from "../lib/service360/external-delivery.ts";
 import { handleExternalIngress } from "../lib/service360/external-ingress.ts";
 import { handleWhatsAppWebhook, parseWhatsAppConfig, whatsAppChannelDigest } from "../lib/service360/whatsapp.ts";
+import { handleResendServiceWebhook, parseResendConfig, resendEventRpc } from "../lib/service360/resend.ts";
+import { sendNextResendReply } from "../lib/service360/resend-send.ts";
 import { sendNextWhatsAppReply } from "../lib/service360/whatsapp-send.ts";
 
 const root = new URL("../", import.meta.url);
@@ -67,6 +69,7 @@ try {
     read(migrations + "20261203001103_service360_external_channel.sql"),
     read(migrations + "20261203001813_service360_external_deliveries.sql"),
     read(migrations + "20261203011234_service360_whatsapp.sql"),
+    read(migrations + "20261203013019_service360_resend.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -75,6 +78,8 @@ try {
   docker(psql, read("tests/sql/service360-external-ingress.sql"));
   docker(psql, read("tests/sql/service360-external-deliveries.sql"));
   docker(psql, read("tests/sql/service360-whatsapp.sql"));
+  docker(psql, read("tests/sql/service360-resend.sql"));
+  console.log("PASS Service 360° Resend: isolated aliases, RFC threading, idempotence, ordered receipts and sender suppression.");
   console.log("PASS Service 360° WhatsApp: isolated routing, replay, send window, reservation fencing and receipt order.");
   console.log("PASS Service 360° delivery: idempotent enqueue, scoped leases, retry timing, terminal state and audited acknowledgements.");
 
@@ -163,12 +168,18 @@ try {
     service360_whatsapp_receipt: ["p_channel:uuid","p_digest","p_hash","p_state","p_observed:timestamptz"],
     service360_whatsapp_prepare: ["p_channel:uuid","p_digest","p_phone_number","p_delivery:uuid","p_lease:uuid"],
     service360_whatsapp_finish: ["p_channel:uuid","p_digest","p_delivery:uuid","p_lease:uuid","p_outcome","p_hash"],
+    service360_resend_receive: ["p_channel:uuid","p_digest","p_event","p_thread","p_reply_thread","p_sender","p_envelope",
+      "p_message_hash","p_reference_hashes:text[]","p_subject","p_body"],
+    service360_resend_receipt: ["p_channel:uuid","p_digest","p_delivery:uuid","p_hash","p_state","p_message_hash"],
+    service360_resend_prepare: ["p_channel:uuid","p_digest","p_delivery:uuid","p_lease:uuid","p_mailbox","p_send_from"],
+    service360_resend_finish: ["p_channel:uuid","p_digest","p_delivery:uuid","p_lease:uuid","p_hash"],
     service360_external_delivery: ["p_channel:uuid","p_digest","p_action","p_delivery:uuid","p_lease:uuid","p_outcome"],
   };
-  async function whatsappRpc(method, input) {
+  async function providerRpc(method, input) {
     const encoded = Buffer.from(JSON.stringify(input)).toString("base64");
     const args = signatures[method].map((item) => {
       const [key, cast] = item.split(":");
+      if (cast === "text[]") return `array(select jsonb_array_elements_text(payload->'${key}'))`;
       return cast ? `(payload->>'${key}')::${cast}` : `payload->>'${key}'`;
     });
     return JSON.parse(docker([...psql, "-qAt"], `
@@ -192,7 +203,7 @@ try {
     id: "wamid.FixtureIncoming=", type:"text", from:"15550000001", timestamp: now, text:{ body:"WhatsApp integration fixture" },
   }] }), whatsapp, async (account, event) => {
     destinationThread = event.threadId;
-    return whatsappRpc("service360_whatsapp_receive", {
+    return providerRpc("service360_whatsapp_receive", {
       p_channel: account.channelId, p_digest: whatsAppChannelDigest(account), p_phone_number: account.phoneNumberId,
       p_event: event.eventId, p_thread: event.threadId, p_recipient: event.encryptedRecipient, p_body: event.body, p_received: event.timestamp,
     });
@@ -207,14 +218,14 @@ try {
       '42000000-0000-4000-8000-000000000008','WhatsApp integration reply');
   `);
   let graphCalls = 0;
-  const resultWhatsApp = await sendNextWhatsAppReply(whatsappAccount, whatsapp.routingKey, { version: "v27.0", accessToken: "fixture" }, whatsappRpc, async (_url, req) => {
+  const resultWhatsApp = await sendNextWhatsAppReply(whatsappAccount, whatsapp.routingKey, { version: "v27.0", accessToken: "fixture" }, providerRpc, async (_url, req) => {
     graphCalls += 1;
     if (JSON.parse(req.body).to !== "15550000001") throw new Error("Wrong decrypted WhatsApp destination.");
     return Response.json({ messages: [{ id: "wamid.FixtureOutbound=" }] });
   });
   const receipt = await handleWhatsAppWebhook(whatsappRequest({ statuses: [{
     id: "wamid.FixtureOutbound=", status: "delivered", timestamp: now,
-  }] }), whatsapp, (account,event) => whatsappRpc("service360_whatsapp_receipt", {
+  }] }), whatsapp, (account,event) => providerRpc("service360_whatsapp_receipt", {
     p_channel:account.channelId, p_digest:whatsAppChannelDigest(account),p_hash:event.messageId,
     p_state:event.status,p_observed:event.timestamp,
   }));
@@ -223,10 +234,60 @@ try {
     throw new Error("WhatsApp transport contract did not reach the terminal display state.");
   }
   console.log("PASS Service 360° WhatsApp: signed HTTP, PostgreSQL, a mocked Graph response, and signed delivery acknowledgement.");
-
-
-
-
+  const signingKey = Buffer.alloc(32, 35);
+  const mailbox = "service@qa.example.test";
+  const resend = parseResendConfig(JSON.stringify({
+    webhookSecret: "whsec_" + signingKey.toString("base64"), routingKey: "b".repeat(64),
+    accounts: [{ channelId, channelToken: token, mailbox, sendFrom: "reply@qa.example.test" }],
+  }));
+  const emailId = randomUUID();
+  const providerId = randomUUID();
+  const replyId = randomUUID();
+  function resendRequest(type, data) {
+    const raw = JSON.stringify({ type, data });
+    const id = "msg_service360_fixture";
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = createHmac("sha256", signingKey).update(`${id}.${timestamp}.${raw}`).digest("base64");
+    return new Request("https://service360.example.test/api/service-360/resend", { method: "POST",
+      headers: { "content-type": "application/json", "svix-id": id,
+        "svix-timestamp": timestamp, "svix-signature": "v1," + signature },
+      body: raw });
+  }
+  let emailThread;
+  async function persistEmail(event) {
+    if (event.kind === "message") emailThread = event.threadId;
+    const { name, parameters } = resendEventRpc(event);
+    return providerRpc(name, parameters);
+  }
+  const incomingEmail = await handleResendServiceWebhook(resendRequest("email.received", { email_id: emailId, to: [mailbox] }),
+    resend, async () => ({ id: emailId, to: [mailbox], from: "client@example.test", subject: "Question",
+      text: "Could you assist?", message_id: "<fixture-in@qa.example.test>" }), persistEmail);
+  if (incomingEmail.status !== 200 || !/^email:[a-f0-9]{32}$/.test(emailThread)) throw new Error("Resend webhook failed.");
+  const emailTicket = docker([...psql,"-qAt"], `select ticket_id from public.service360_external_threads where organization_id='30000000-0000-4000-8000-000000000001' and external_id='${emailThread}';`).trim();
+  if (!/^[0-9a-f-]{36}$/.test(emailTicket)) throw new Error("Resend ticket missing.");
+  docker(psql, `
+    set role authenticated;
+    select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+    select public.service360_enqueue_reply('30000000-0000-4000-8000-000000000001','${emailTicket}',
+      '${replyId}','Email integration reply');
+  `);
+  let sentEmail;
+  const resultResend = await sendNextResendReply(resend.accounts[0], resend.routingKey, "fixture", providerRpc, async (_url, req) => {
+    sentEmail = JSON.parse(req.body);
+    return Response.json({ id: providerId });
+  });
+  if (resultResend !== "accepted" || sentEmail?.to[0] !== "client@example.test" || sentEmail?.text !== "Email integration reply") {
+    throw new Error("Resend delivery did not preserve the saved reply.");
+  }
+  const emailReceipt = await handleResendServiceWebhook(resendRequest("email.delivered", {
+    email_id: providerId, message_id: "<fixture-out@qa.example.test>",
+    tags: Object.fromEntries(sentEmail.tags.map(({ name, value }) => [name, value])),
+  }), resend, () => { throw new Error("Unexpected receiving lookup"); }, persistEmail);
+  const emailDisplay = docker([...psql,"-qAt"], `select state,resend_state from public.service360_outbound_messages where id='${replyId}'`).trim();
+  if (emailReceipt.status !== 200 || emailDisplay !== "sent|delivered") {
+    throw new Error("Resend transport did not persist the terminal delivery status.");
+  }
+  console.log("PASS Service 360° Resend: signed HTTP, PostgreSQL, a mocked Resend response, and signed delivery acknowledgement.");
 } finally {
   if (started) docker(["rm", "--force", name]);
 }

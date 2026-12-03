@@ -1,5 +1,7 @@
 export const COPY = {
   es: {
+    emailHelp: "Guía de atención por correo",
+    resendState: {"sent": "Correo: enviado", "delayed": "Correo: demorado", "failed": "Correo: fallido", "delivered": "Correo: entregado", "bounced": "Correo: rebotado", "suppressed": "Correo: suprimido", "complained": "Correo: reportado"},
     whatsappState: {"sent": "WhatsApp: enviado", "delivered": "WhatsApp: entregado", "read": "WhatsApp: leído", "failed": "WhatsApp: fallido"},
     outbound: "Respuestas salientes",
     reply: "Escribe una respuesta",
@@ -92,6 +94,8 @@ export const COPY = {
     noteAdded: "Nota interna agregada",
   },
   en: {
+    emailHelp: "Email support guide",
+    resendState: {"sent": "Email: sent", "delayed": "Email: delayed", "failed": "Email: failed", "delivered": "Email: delivered", "bounced": "Email: bounced", "suppressed": "Email: suppressed", "complained": "Email: reported"},
     whatsappState: {"sent": "WhatsApp: sent", "delivered": "WhatsApp: delivered", "read": "WhatsApp: read", "failed": "WhatsApp: failed"},
     outbound: "Outbound replies",
     reply: "Write a reply",
@@ -184,6 +188,8 @@ export const COPY = {
     noteAdded: "Internal note added",
   },
   pt: {
+    emailHelp: "Guia de atendimento por e-mail",
+    resendState: {"sent": "E-mail: enviado", "delayed": "E-mail: atrasado", "failed": "E-mail: falhou", "delivered": "E-mail: entregue", "bounced": "E-mail: retornado", "suppressed": "E-mail: suprimido", "complained": "E-mail: denunciado"},
     whatsappState: {"sent": "WhatsApp: enviado", "delivered": "WhatsApp: entregue", "read": "WhatsApp: lido", "failed": "WhatsApp: falhou"},
     outbound: "Respostas enviadas",
     reply: "Escreva uma resposta",
@@ -276,6 +282,8 @@ export const COPY = {
     noteAdded: "Nota interna adicionada",
   },
   fr: {
+    emailHelp: "Guide du support par courriel",
+    resendState: {"sent": "Courriel : envoyé", "delayed": "Courriel : retardé", "failed": "Courriel : échec", "delivered": "Courriel : livré", "bounced": "Courriel : rejeté", "suppressed": "Courriel : bloqué", "complained": "Courriel : signalé"},
     whatsappState: {"sent": "WhatsApp : envoyé", "delivered": "WhatsApp : livré", "read": "WhatsApp : lu", "failed": "WhatsApp : échec"},
     outbound: "Réponses sortantes",
     reply: "Rédiger une réponse",

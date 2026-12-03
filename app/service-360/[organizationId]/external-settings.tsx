@@ -18,6 +18,7 @@ export default function ExternalSettings({ organizationId, language, copy: t, ch
   return <section>
     <h3>{t.channels}</h3>
     <p><Link href="/guias/garciloga-service-360-canales-externos">{t.channelHelp}</Link></p>
+    <p><Link href="/guias/garciloga-service-360-correo">{t.emailHelp}</Link></p>
     <form className={styles.form} action={configure}>
       <input type="hidden" name="operation" value="create" />
       <label>{t.name}<input name="name" required maxLength={120} /></label>

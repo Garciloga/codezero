@@ -3938,5 +3938,22 @@
   "¿Cómo respondo un ticket de un canal externo de Service 360°?": "Comment répondre à un ticket d’un canal externe de Service 360° ?",
   "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Ouvrez le ticket et saisissez votre texte dans « Rédiger une réponse ». Sélectionnez « Mettre la réponse en file ». Dans « Réponses sortantes », consultez le statut indiqué par l’intégration.",
   "¿Dónde veo los estados de WhatsApp en Service 360°?": "Où voir les statuts WhatsApp dans Service 360° ?",
-  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Ouvrez le ticket du compte WhatsApp et consultez « Réponses sortantes ». Lorsque Meta confirme le statut du message, il apparaît à côté du statut de la file et peut indiquer envoyé, livré, lu ou échec."
+  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Ouvrez le ticket du compte WhatsApp et consultez « Réponses sortantes ». Lorsque Meta confirme le statut du message, il apparaît à côté du statut de la file et peut indiquer envoyé, livré, lu ou échec.",
+  "Cómo atender correos en Service 360°": "Comment traiter les courriels dans Service 360°",
+  "Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.": "Consultez les courriels reçus, répondez depuis le ticket et vérifiez les états de livraison.",
+  "correo de Service 360": "courriel de Service 360",
+  "buzón de atención": "boîte de support",
+  "entrega de correo": "livraison de courriel",
+  "rebote de correo": "courriel rejeté",
+  "¿Dónde veo los correos recibidos en Service 360°?": "Où voir les courriels reçus dans Service 360° ?",
+  "En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos».": "Dans la « File des tickets », sélectionnez la boîte configurée avec le filtre « Canal », puis cliquez sur « Filtrer ». Ouvrez le ticket et consultez « Messages reçus ».",
+  "¿Cómo respondo un correo en Service 360°?": "Comment répondre à un courriel dans Service 360° ?",
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola» para que la integración de correo procese el envío.": "Ouvrez le ticket et saisissez votre réponse dans « Rédiger une réponse ». Cliquez sur « Mettre la réponse en file » pour que l’intégration traite l’envoi.",
+  "¿Dónde veo los estados de entrega del correo en Service 360°?": "Où voir les états de livraison des courriels dans Service 360° ?",
+  "En el ticket, abre «Respuestas salientes». El estado del proveedor aparece junto al estado de la cola cuando llega la confirmación.": "Dans le ticket, ouvrez « Réponses sortantes ». Après confirmation, l’état du fournisseur s’affiche à côté de l’état de la file.",
+  "¿Qué pasa si un correo de Service 360° rebota?": "Que se passe-t-il si un courriel de Service 360° est rejeté ?",
+  "Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.": "Consultez « Réponses sortantes » dans le ticket. Si le fournisseur confirme le rejet, le compte empêche les nouveaux envois à ce destinataire.",
+  "Filtra por el buzón de atención.": "Filtrez par boîte de support.",
+  "Abre el ticket y escribe una respuesta de texto.": "Ouvrez le ticket et rédigez une réponse en texte brut.",
+  "Consulta el resultado en «Respuestas salientes».": "Consultez le résultat dans « Réponses sortantes »."
 }

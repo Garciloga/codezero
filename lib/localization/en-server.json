@@ -3938,5 +3938,22 @@
   "¿Cómo respondo un ticket de un canal externo de Service 360°?": "How do I reply to a Service 360° external channel ticket?",
   "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Open the ticket and enter your text in “Write a reply”. Select “Queue reply”. Under “Outbound replies”, you can see the status reported by the integration.",
   "¿Dónde veo los estados de WhatsApp en Service 360°?": "Where do I see WhatsApp delivery statuses in Service 360°?",
-  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Open the ticket for the WhatsApp account and check “Outbound replies”. When Meta confirms the message status, it appears next to the queue status and can show sent, delivered, read, or failed."
+  "Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.": "Open the ticket for the WhatsApp account and check “Outbound replies”. When Meta confirms the message status, it appears next to the queue status and can show sent, delivered, read, or failed.",
+  "Cómo atender correos en Service 360°": "How to handle email in Service 360°",
+  "Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.": "View incoming email, reply from a ticket, and check delivery statuses.",
+  "correo de Service 360": "Service 360 email",
+  "buzón de atención": "support inbox",
+  "entrega de correo": "email delivery",
+  "rebote de correo": "email bounce",
+  "¿Dónde veo los correos recibidos en Service 360°?": "Where do I see incoming email in Service 360°?",
+  "En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos».": "In “Ticket inbox”, choose the configured mailbox in the “Channel” filter and select “Filter”. Open the ticket and check “Received messages”.",
+  "¿Cómo respondo un correo en Service 360°?": "How do I reply to an email in Service 360°?",
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola» para que la integración de correo procese el envío.": "Open the ticket and enter your text in “Write a reply”. Select “Queue reply” so the email integration can process it.",
+  "¿Dónde veo los estados de entrega del correo en Service 360°?": "Where do I see email delivery statuses in Service 360°?",
+  "En el ticket, abre «Respuestas salientes». El estado del proveedor aparece junto al estado de la cola cuando llega la confirmación.": "In the ticket, open “Outbound replies”. The provider status appears next to the queue status when confirmation arrives.",
+  "¿Qué pasa si un correo de Service 360° rebota?": "What happens if a Service 360° email bounces?",
+  "Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.": "Check “Outbound replies” in the ticket. If the provider confirms a bounce, the channel account blocks further sends to that recipient.",
+  "Filtra por el buzón de atención.": "Filter by the support inbox.",
+  "Abre el ticket y escribe una respuesta de texto.": "Open the ticket and write a plain-text reply.",
+  "Consulta el resultado en «Respuestas salientes».": "Check the result in “Outbound replies”."
 }
