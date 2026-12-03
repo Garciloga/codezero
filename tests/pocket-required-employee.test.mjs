@@ -44,3 +44,32 @@ test('company owner/admin is the only role permitted to set the shared choice',(
  const setting=read('app/components/enterprise/company-mobile-mode-setting.tsx');
  assert.match(setting,/Pocket obligatorio para empleados/);
 });
+
+test('effective mobile appearance respects administrator exemption without changing employee Pocket assignment',()=>{
+ const layout=read('app/layout.tsx');
+ const declaration=layout.match(/const mobileManagementExempt=([\s\S]*?);\s*const pocketEnabled=([^;]+);/);
+ assert.ok(declaration,'layout must declare an effective Pocket flag separate from company preference');
+ // Execute the exact production expressions with synthetic roles only.
+ const evaluate=Function('navigation','mobileExperience','mobileToolboxPaused',
+  'const mobileManagementExempt='+declaration[1]+'; return '+declaration[2]+';');
+ for(const row of [
+  ['owner','member','pocket',false,false],
+  ['admin','member','pocket',false,false],
+  ['member','owner','pocket',false,false],
+  ['member','admin','pocket',false,false],
+  [null,'owner','pocket',false,false],
+  ['member','member','pocket',false,true],
+  ['supervisor','member','pocket',false,true],
+  ['manager','member','classic',false,false],
+  ['member','member','pocket',true,false],
+  [null,'member','pocket',false,true],
+ ]){
+  const [companyRole,platformRole,experience,paused,expected]=row;
+  const navigation={organization:companyRole?{role:companyRole}:null,profile:{role:platformRole}};
+  assert.equal(evaluate(navigation,experience,()=>paused),expected,JSON.stringify(row));
+ }
+ assert.match(layout,/data-mobile-experience=\{pocketEnabled\?"pocket":"classic"\}/);
+ assert.match(layout,/mobileCenterEnabled=\{pocketEnabled\}/);
+ const home=read('app/inicio/inicio.css');
+ assert.match(home,/\[data-mobile-experience="classic"\][^\n]*\.inicio-hr-welcome/);
+});
