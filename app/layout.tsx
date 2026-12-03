@@ -198,7 +198,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     selectedPerfOrg
       ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "time_tracking" }).then(result=>result.data === true) : false,
   ]);
-  const pocketEnabled=!mobileToolboxPaused()&&mobileExperience==='pocket';
+  // The company preference is not the effective shell for exempt administrators.
+  // Otherwise an administrator can render VivoShell with Pocket selectors,
+  // hiding the Classic HR home and disabling its navigation styles.
+  const mobileManagementExempt=['owner','admin'].includes(navigation?.organization?.role??'')
+    ||['owner','admin'].includes(navigation?.profile?.role??'');
+  const pocketEnabled=!mobileToolboxPaused()&&mobileExperience==='pocket'&&!mobileManagementExempt;
   const pocketEmployeeOnly=employeePocketRequired({
     companyRole:navigation?.organization?.role??null,
     platformRole:navigation?.profile?.role??null,
