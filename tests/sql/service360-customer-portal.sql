@@ -11,13 +11,19 @@ declare
   other constant text := '20000000-0000-4000-8000-000000000006';
   customer uuid;
   ticket uuid;
+  no_brand_ticket uuid;
+  brand uuid;
 begin
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', admin, true);
   customer := (public.service360_save_customer(org,null,null,'Portal fixture',null,'portal-fixture@example.test',null,null)->>'id')::uuid;
+  insert into public.service360_brands(organization_id,name) values (org,'Portal fixture brand') returning id into brand;
+  insert into public.service360_tickets(organization_id,brand_id,subject,description) values
+    (org,brand,'Portal case','Private contents') returning id into ticket;
   insert into public.service360_tickets(organization_id,subject,description) values
-    (org,'Portal case','Private contents') returning id into ticket;
+    (org,'Portal case without brand','Private contents') returning id into no_brand_ticket;
   perform public.service360_link_customer(org,ticket,customer,null);
+  perform public.service360_link_customer(org,no_brand_ticket,customer,null);
   if public.service360_set_portal_access(org,customer,1,true) <> 'invalid' then raise exception 'Unverified access'; end if;
 
   reset role;
@@ -29,8 +35,10 @@ begin
   perform set_config('request.jwt.claim.sub', other, true);
   if exists (select 1 from public.service360_portal_cases()) then raise exception 'Access crossed accounts'; end if;
   perform set_config('request.jwt.claim.sub', visitor, true);
-  if (select count(*) from public.service360_portal_cases()) <> 1 or
-    not exists (select 1 from public.service360_portal_cases() p where p.ticket_id=ticket and p.status='open')
+  if (select count(*) from public.service360_portal_cases()) <> 2 or
+    not exists (select 1 from public.service360_portal_cases() p
+      where p.ticket_id=ticket and p.status='open' and p.brand_name='Portal fixture brand') or
+    not exists (select 1 from public.service360_portal_cases() p where p.ticket_id=no_brand_ticket and p.brand_name is null)
     then raise exception 'Missing scoped case'; end if;
   begin
     perform public.service360_set_portal_access(org,customer,1,false);

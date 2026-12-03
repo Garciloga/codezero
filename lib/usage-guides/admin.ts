@@ -37,6 +37,7 @@ export const adminGuides:UsageGuide[]=[
   faqs:[
     {q:'¿Cómo concedo acceso al portal autenticado de clientes de Service 360°?',a:'Con permiso de supervisión, abre el expediente en Clientes y guarda el correo que coincide con la cuenta verificada del cliente. En «Acceso al portal», pulsa «Conceder acceso».'},
     {q:'¿Dónde veo mis solicitudes en el portal autenticado de Service 360°?',a:'Abre /service-360/portal y pulsa «Inicia sesión». Entra con la cuenta a la que la empresa concedió acceso para regresar a tus solicitudes. En «Mis solicitudes de Service 360°» aparecen hasta 50 solicitudes recientes con referencia y estado.'},
+    {q:'¿Dónde veo la marca y la ayuda de mis solicitudes en Service 360°?',a:'En «Mis solicitudes de Service 360°», cada ticket muestra la marca cuando tiene una asignada. En «Ayuda para tus solicitudes» puedes abrir la guía del portal o la guía de chat y formularios.'},
     {q:'¿Cómo revoco el acceso al portal autenticado de un cliente?',a:'Desde el expediente del cliente, abre «Acceso al portal» y pulsa «Revocar acceso».'},
     {q:'¿Cómo comparto un ticket con un cliente que ya tiene acceso al portal?',a:'Vincula el ticket al expediente del cliente. El portal muestra su referencia y estado a la cuenta verificada con acceso a ese expediente.'}
   ],
