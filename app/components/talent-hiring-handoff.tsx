@@ -1,6 +1,7 @@
 'use client';
 import {useRef} from 'react';
 import type {HiringQueueItem,HireConfirmation} from '../../lib/talent/integration/policy';
+import { Button, Checkbox, DatePicker, Select, TextArea } from "../ui";
 
 export default function HiringHandoff({org,queue,projects,busy,onConfirm}:{
  org:string;queue:HiringQueueItem[];projects:{id:string;client_id:string;vacancy_id:string|null;version:number;state:{status:string}}[];
@@ -22,13 +23,11 @@ export default function HiringHandoff({org,queue,projects,busy,onConfirm}:{
      pending.current={fingerprint,command};
      if(await onConfirm(command))pending.current=null;
     }}><fieldset disabled={busy}><legend>Confirmación humana de contratación</legend>
-     <label>Contrato empresarial aceptado<select name="project" required defaultValue=""><option value="">Seleccionar</option>
-      {projects.filter(p=>p.client_id===item.clientId&&p.vacancy_id===item.vacancyId&&p.state.status==='accepted').map(p=><option key={p.id} value={p.id}>Contrato {p.id.slice(0,8)} · versión {p.version}</option>)}
-     </select></label>
-     <label>Fecha de inicio efectivo<input name="start" type="date" required max={new Date().toISOString().slice(0,10)} defaultValue={item.startDate??''}/></label>
-     <label>Evidencia del inicio confirmado<textarea name="evidence" required minLength={5} maxLength={1000}/></label>
-     <label><input type="checkbox" required/>Confirmo que la persona inició efectivamente y que el contrato seleccionado corresponde a esta vacante.</label>
-     <button>Confirmar contratación</button>
+     <Select label="Contrato empresarial aceptado" name="project" defaultValue="" mark="required" options={[{ id: "", label: "Seleccionar" }, ...projects.filter(p=>p.client_id===item.clientId&&p.vacancy_id===item.vacancyId&&p.state.status==='accepted').map((p) => ({ id: String(p.id), label: String(`Contrato ${p.id.slice(0,8)} · versión ${p.version}`) }))]} />
+     <DatePicker label="Fecha de inicio efectivo" name="start" defaultValue={item.startDate??''} mark="required" />
+     <TextArea label="Evidencia del inicio confirmado" name="evidence" maxLength={1000} minLength={5} isRequired />
+     <Checkbox isRequired>Confirmo que la persona inició efectivamente y que el contrato seleccionado corresponde a esta vacante.</Checkbox>
+     <Button variant="secondary" type="submit">Confirmar contratación</Button>
     </fieldset></form>}
   </article>)}
  </section>;

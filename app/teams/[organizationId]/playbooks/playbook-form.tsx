@@ -1,18 +1,21 @@
+import {buttonClass} from '../../../ui';
+import styles from './playbooks.module.css';
 import {moduleToForm,type CourseContent} from '../../../../lib/course-editorial';
+import { Button, TextArea, TextField } from "../../../ui";
 
 /** Formulario de playbook: un bloque por módulo; cada paso abre con «## Nombre del paso | minutos». */
 export default function PlaybookForm({org,playbookId,content}:{org:string;playbookId?:string;content:CourseContent}){
  const modules=[...content.modules,{title:'',lessons:[]}];
- return <form className="card playbook-form" method="post" action="/api/teams/playbooks">
+ return <form className={`card playbook-form ${styles.form}`} method="post" action="/api/teams/playbooks">
   <input type="hidden" name="action" value="save"/><input type="hidden" name="organization_id" value={org}/>{playbookId&&<input type="hidden" name="playbook_id" value={playbookId}/>}
-  <label>Nombre del proceso<input name="title" required minLength={3} maxLength={120} defaultValue={content.title}/></label>
-  <label>Para qué sirve<textarea name="summary" rows={3} required minLength={20} maxLength={1200} defaultValue={content.summary}/></label>
-  <label>Para quién es<input name="audience" required minLength={3} maxLength={300} defaultValue={content.audience}/></label>
+  <TextField label="Nombre del proceso" name="title" maxLength={120} minLength={3} defaultValue={content.title} isRequired />
+  <TextArea label="Para qué sirve" name="summary" maxLength={1200} minLength={20} defaultValue={content.summary} isRequired rows={3} />
+  <TextField label="Para quién es" name="audience" maxLength={300} minLength={3} defaultValue={content.audience} isRequired />
   <p className="muted">Escribe cada paso empezando una línea con «## Nombre del paso | minutos» y debajo sus instrucciones. Deja vacío el último módulo si no lo necesitas.</p>
   {modules.map((m,i)=><fieldset key={i} className="playbook-form-module"><legend>Módulo {i+1}</legend>
-   <label>Título del módulo<input name="module_title" maxLength={160} defaultValue={m.title}/></label>
-   <label>Pasos<textarea name="module_body" rows={8} defaultValue={moduleToForm(m)} placeholder={'## Revisar la solicitud | 5\nComprueba que la solicitud tenga número de cliente y prioridad.'}/></label>
+   <TextField label="Título del módulo" name="module_title" maxLength={160} defaultValue={m.title} />
+   <TextArea label="Pasos" name="module_body" placeholder={'## Revisar la solicitud | 5\nComprueba que la solicitud tenga número de cliente y prioridad.'} defaultValue={moduleToForm(m)} rows={8} />
   </fieldset>)}
-  <button className="btn">Guardar borrador</button>
+  <Button type="submit">Guardar borrador</Button>
  </form>;
 }

@@ -4,6 +4,7 @@ import { useLanguage } from "../../components/localization/provider";
 import { peopleText } from "../../../lib/people-intelligence/i18n";
 import { candidateConsent } from "./actions";
 import s from "../../desempeno/desempeno.module.css";
+import { Button } from "../../ui";
 
 /** consentState null = expired link: only withdrawal is offered. */
 export function ConsentActions({ token, consentState }: { token: string; consentState: string | null }) {
@@ -29,11 +30,11 @@ export function ConsentActions({ token, consentState }: { token: string; consent
       {error && <p role="alert" className={s.bad}>{error}</p>}
       <div className={s.actions}>
         {state === "pending" && <>
-          <button type="button" className={s.btn} disabled={pending} onClick={() => run("grant", "granted", "¿Autorizas la verificación descrita?")}>{t("Autorizo")}</button>
-          <button type="button" className={s.btnGhost} disabled={pending} onClick={() => run("decline", "declined", "¿Confirmas que no autorizas la verificación?")}>{t("No autorizo")}</button>
+          <Button onClick={() => run("grant", "granted", "¿Autorizas la verificación descrita?")} disabled={pending}>{t("Autorizo")}</Button>
+          <Button variant="secondary" onClick={() => run("decline", "declined", "¿Confirmas que no autorizas la verificación?")} disabled={pending}>{t("No autorizo")}</Button>
         </>}
         {(state === "granted" || state === null) &&
-          <button type="button" className={s.btnGhost} disabled={pending} onClick={() => run("withdraw", "withdrawn", "¿Retirar tu consentimiento? La empresa ya no podrá continuar la verificación.")}>{t("Retirar mi consentimiento")}</button>}
+          <Button variant="secondary" onClick={() => run("withdraw", "withdrawn", "¿Retirar tu consentimiento? La empresa ya no podrá continuar la verificación.")} disabled={pending}>{t("Retirar mi consentimiento")}</Button>}
         {(state === "declined" || state === "withdrawn") && !message && <p className={s.muted}>{t("Este proceso ya no está activo.")}</p>}
       </div>
     </div>

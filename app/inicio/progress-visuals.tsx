@@ -4,6 +4,7 @@ import {useId,useRef,useState} from 'react';
 import {progressChartLabels} from '../../lib/localization/mobile-experience';
 import {dashboardAvailability} from '../../lib/dashboard-availability';
 import type {HomeInsights} from '../../lib/home-insights';
+import { Button } from "../ui";
 
 type Props={data:HomeInsights;self:boolean;locale:string};
 export default function ProgressVisuals({data,self,locale}:Props){
@@ -45,9 +46,9 @@ export default function ProgressVisuals({data,self,locale}:Props){
       {evidenceError?<p className="inicio-empty">La evolución no está disponible. Vuelve a cargar para reintentar.</p>:points.some(p=>p.level!==null)?<>
         <div className="inicio-chart-scroll" role="region" aria-label={chartWords.title} tabIndex={0}>{trendChart}</div>
         <p className="inicio-chart-tooltip" role="status">{chosenPoint?date(chosenPoint.at)+": "+chosenPoint.level+"/4":chartWords.hint}</p>
-        <button type="button" className="btn secondary" aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</button>
+        <Button variant="secondary" aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</Button>
         <dialog ref={chartDialog} className="inicio-chart-dialog" aria-labelledby={chartTitleId}>
-          <header><h2 id={chartTitleId}>{chartWords.title}</h2><button type="button" className="btn secondary" onClick={()=>chartDialog.current?.close()}>{chartWords.close}</button></header>
+          <header><h2 id={chartTitleId}>{chartWords.title}</h2><Button variant="secondary" onClick={()=>chartDialog.current?.close()}>{chartWords.close}</Button></header>
           <div className="inicio-chart-scroll" role="region" aria-label={chartWords.title} tabIndex={0}>{trendChart}</div>
           <p role="status">{chosenPoint?date(chosenPoint.at)+": "+chosenPoint.level+"/4":chartWords.hint}</p>
         </dialog>

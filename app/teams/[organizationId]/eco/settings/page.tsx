@@ -4,6 +4,8 @@ import LocalizedContent from '../../../../components/localization/server';
 import {ecosystemEnabled} from '../../../../../lib/eco/ecosystem';
 import {ecoContext} from '../../../../../lib/eco/server';
 import {Act,Flash} from '../ui';
+import "../../../../design-system/tokens.css";
+import "../../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 const PLAN:Record<string,string>={starter:'Starter',pro:'Pro',enterprise:'Enterprise'};
 
@@ -12,7 +14,7 @@ export default async function EcoSettings({params,searchParams}:{params:Promise<
  const {organizationId:org}=await params;if(!ecosystemEnabled())notFound();
  const c=await ecoContext(org);if(!c)redirect('/dashboard');if(!c.admin_role)redirect(`/teams/${org}/eco`);
  const q=await searchParams;
- return <LocalizedContent><main className="wrap eco"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Módulos de la Academia 360°</h1></header>
+ return <LocalizedContent><main className="wrap gx-page gds-app eco"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Módulos de la Academia 360°</h1></header>
   <p>Plan del contrato: <strong>{c.plan?PLAN[c.plan]:'sin contrato vigente'}</strong>. Activar un módulo no genera cobros; los planes se gestionan en el contrato.</p>
   <Flash q={q}/>
   <ul className="eco-settings">{c.modules.map(m=><li className="card" key={m.key}>

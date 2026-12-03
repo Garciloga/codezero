@@ -10,6 +10,7 @@ import {advancedCopyFor,advancedScenarioText} from "../../lib/localization/advan
 import type {AdvancedInput,AdvancedMetrics} from "../../lib/advanced-assessment";
 import type {DevelopmentFeedback} from "../../lib/assessment-development-feedback";
 import AssessmentDevelopmentReport from "./assessment-development-report";
+import { Button, Checkbox, RadioGroup } from "../ui";
 type ResponseState={debrief?:AssessmentDebrief;step:number;scene:string;metrics:AdvancedMetrics;complete:boolean;
  summary?:{objective:number;critical:number;readyForHumanReview:boolean;signals:Record<string,{count:number;indicative:number|null}>};
  recommendations?:string[];developmentFeedback?:DevelopmentFeedback};
@@ -81,18 +82,13 @@ export default function AdvancedAssessmentPlayer({locale,org,canSave}:{locale:st
    {feedback?<div role="status" className="card">
     <h3>{t.sceneConsequence}</h3>
     <p>{metrics.map(k=>t.metric[k]+": "+progress.metrics[k]).join(" · ")}</p>
-    <button className="btn" type="button" onClick={()=>setFeedback(false)}>{t.move}</button>
+    <Button onClick={()=>setFeedback(false)}>{t.move}</Button>
    </div>:<form onSubmit={e=>{e.preventDefault();void advance();}}>
-    <fieldset><legend><b>{t.choices}</b></legend>
-     {available.map((id,i)=><label key={id} style={{display:"flex",gap:10,alignItems:"flex-start",padding:"12px",marginBottom:8,border:"1px solid var(--vivo-border, #cbd5cf)",borderRadius:8}}>
-      <input name="option" type="radio" checked={choice===id} onChange={()=>setChoice(id)} required/>
-      <span>{text.choices[i]}</span>
-     </label>)}
-    </fieldset>
+    <RadioGroup label={t.choices} name="option" isRequired value={choice||undefined} onChange={setChoice} options={available.map((id,i)=>({ id, label: text.choices[i] }))} />
     <label><b>{t.facts}</b><textarea value={facts} onChange={e=>setFacts(e.target.value)} minLength={50} maxLength={650} rows={4} required/></label>
     <label><b>{t.tradeoff}</b><textarea value={tradeoff} onChange={e=>setTradeoff(e.target.value)} minLength={50} maxLength={650} rows={4} required/></label>
     <label><b>{t.verification}</b><textarea value={verification} onChange={e=>setVerification(e.target.value)} minLength={50} maxLength={650} rows={4} required/></label>
-    <button className="btn" type="submit" disabled={!acceptable||busy}>{t.next}</button>
+    <Button type="submit" disabled={!acceptable||busy}>{t.next}</Button>
    </form>}
   </section></AssessmentProtection>}
   {progress.complete&&<section className="card">
@@ -107,9 +103,9 @@ export default function AdvancedAssessmentPlayer({locale,org,canSave}:{locale:st
    {!progress.debrief&&progress.developmentFeedback&&<AssessmentDevelopmentReport feedback={progress.developmentFeedback} locale={locale}/> }
    <h3>{t.focus}</h3>
    {(progress.recommendations??[]).length>0?<ul>{(progress.recommendations??[]).map(k=><li key={k}>{t.skills[k as keyof typeof t.skills]}</li>)}</ul>:<p>{t.review}</p>}
-   {canSave?<>{org&&<label style={{display:"flex",alignItems:"flex-start",gap:10}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{t.consent}</span></label>}<button className="btn" type="button" onClick={()=>void save()} disabled={busy||saved||(org!==null&&!consent)}>{saved?t.saved:t.submit}</button>
+   {canSave?<>{org&&<Checkbox isSelected={consent} onChange={e=>setConsent(e)}><span>{t.consent}</span></Checkbox>}<Button onClick={()=>void save()} disabled={busy||saved||(org!==null&&!consent)}>{saved?t.saved:t.submit}</Button>
     {saved&&<p role="status">{t.saved} · {t.review}</p>}</>:<p className="muted">{t.optional} · {t.more}</p>}
-   <button className="btn secondary" onClick={reset} type="button" style={{marginLeft:10}}>{t.restart}</button>
+   <Button variant="secondary" onClick={reset} style={{marginLeft:10}}>{t.restart}</Button>
   </section>}
   {error&&<p role="alert" className="card">{error}</p>}
  </main>;

@@ -4,6 +4,7 @@ import styles from './season-player.module.css';
 import ExplorationPanel from './exploration-panel';
 import CausalGraphView from './causal-graph-view';
 import TeamShareControls from './team-share-controls';
+import { Button, Checkbox, Select, Slider, TextArea } from "../../ui";
 
 type Choice={id:string;label:string};
 type View={attemptId:string;revision:number;role:string;finishedChapters:{key:string;title:string}[];finishedArc:boolean;upcomingMonths:number[];
@@ -52,10 +53,10 @@ export default function SeasonPlayer(){
  if(!view)return <section className={styles.card} aria-labelledby="season-start">
   <h2 id="season-start" className={styles.title}>Comienza la temporada</h2>
   <p className={styles.meta}>El puesto elegido define la perspectiva de la historia; no cambia tus permisos ni tu puesto real.</p>
-  <label className={styles.field}>Perspectiva<select value={role} onChange={e=>setRole(e.target.value)}>{ROLES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-  <label className={styles.field}>Experiencia<select value={band} onChange={e=>setBand(e.target.value)}>{BANDS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-  <label className={styles.meta} style={{display:'flex',gap:'.5rem',marginTop:'.9rem'}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Autorizo comparar este intento con otros intentos míos.</label>
-  <button className={styles.primary} disabled={busy} onClick={start}>Iniciar</button>
+  <Select label="Perspectiva" className={styles.field} value={role} onChange={e=>setRole(e)} options={[...ROLES.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
+  <Select label="Experiencia" className={styles.field} value={band} onChange={e=>setBand(e)} options={[...BANDS.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
+  <Checkbox className={styles.meta} isSelected={consent} onChange={e=>setConsent(e)}>Autorizo comparar este intento con otros intentos míos.</Checkbox>
+  <Button disabled={busy} onClick={start}>Iniciar</Button>
   {error&&<p role="alert" className={styles.error}>{error}</p>}
  </section>;
 
@@ -79,13 +80,13 @@ export default function SeasonPlayer(){
   <section className={styles.card} aria-live="polite">
    <p className={styles.meta}>Capítulo {view.chapter.order} de {view.chapter.of} · {view.chapter.title}</p>
    <h2 className={styles.title}>{view.node.title}</h2>
-   {view.finishedArc?<button className={styles.primary} onClick={()=>{writeKey(null);setView(null);setReflection(null);}}>Nuevo intento</button>:<>
+   {view.finishedArc?<Button onClick={()=>{writeKey(null);setView(null);setReflection(null);}}>Nuevo intento</Button>:<>
     <div className={styles.choices} role="group" aria-label="Opciones">
      {view.node.choices.map(c=><button key={c.id} type="button" className={styles.choice} aria-pressed={choice===c.id} onClick={()=>setChoice(c.id)}>{c.label}</button>)}
     </div>
-    <label className={styles.field}>¿Por qué eliges esto? (mínimo 10 caracteres)<textarea rows={3} maxLength={4000} value={reason} onChange={e=>setReason(e.target.value)}/></label>
-    <label className={styles.field}>Confianza: {confidence} %<input type="range" min={0} max={100} value={confidence} onChange={e=>setConfidence(Number(e.target.value))}/></label>
-    <button className={styles.primary} disabled={!ready||busy} onClick={decide}>Decidir</button>
+    <TextArea label="¿Por qué eliges esto? (mínimo 10 caracteres)" className={styles.field} maxLength={4000} value={reason} onChange={e=>setReason(e)} rows={3} />
+    <Slider className={styles.field} label="Confianza" value={confidence} onChange={setConfidence} formatValue={v=>`${v} %`} />
+    <Button disabled={!ready||busy} onClick={decide}>Decidir</Button>
    </>}
    {error&&<p role="alert" className={styles.error}>{error}</p>}
   </section>

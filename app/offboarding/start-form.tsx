@@ -3,6 +3,7 @@ import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {OFFBOARDING_ERRORS} from "../../lib/offboarding/policy";
 import s from "../documentos/documentos.module.css";
+import { Button, Checkbox, DatePicker, Select } from "../ui";
 
 type Person = {userId: string; displayName: string};
 const say = (code: unknown) => OFFBOARDING_ERRORS[typeof code === "string" ? code : ""] ?? "No pudimos completar la acción. Inténtalo de nuevo.";
@@ -31,16 +32,13 @@ export function StartForm({org, people}: {org: string; people: Person[]}) {
     <b>Iniciar una salida</b>
     {!people.length ? <p className={s.muted}>No hay personas activas que puedas gestionar.</p> : <>
       <div className={s.formGrid}>
-        <label className={s.field}>Persona
-          <select value={userId} onChange={e => setUserId(e.target.value)} required>
-            <option value="">Elige a la persona</option>{people.map(p => <option key={p.userId} value={p.userId}>{p.displayName || p.userId.slice(0, 8)}</option>)}</select></label>
-        <label className={s.field}>Último día de trabajo
-          <input type="date" value={lastDay} onChange={e => setLastDay(e.target.value)} required/></label>
+        <Select label="Persona" className={s.field} value={userId} onChange={e => setUserId(e)} mark="required" options={[{ id: "", label: "Elige a la persona" }, ...people.map((p) => ({ id: String(p.userId), label: String(p.displayName || p.userId.slice(0, 8)) }))]} />
+        <DatePicker label="Último día de trabajo" className={s.field} valueText={lastDay} onTextChange={e => setLastDay(e)} mark="required" />
       </div>
-      <label className={s.sigConsent}><input type="checkbox" checked={share} onChange={e => setShare(e.target.checked)}/>
-        <span>Compartir el checklist con la persona ahora. Si lo dejas sin marcar, queda en preparación y ella no lo ve hasta que tú lo compartas.</span></label>
+      <Checkbox className={s.sigConsent} isSelected={share} onChange={setShare}>
+        <span>Compartir el checklist con la persona ahora. Si lo dejas sin marcar, queda en preparación y ella no lo ve hasta que tú lo compartas.</span></Checkbox>
       {error && <p role="alert" className={s.bad}>{error}</p>}
-      <div><button type="submit" className={s.btn} disabled={busy || !userId || !lastDay}>{busy ? "Creando…" : "Crear checklist con tareas sugeridas"}</button></div>
+      <div><Button type="submit" disabled={busy || !userId || !lastDay}>{busy ? "Creando…" : "Crear checklist con tareas sugeridas"}</Button></div>
     </>}
   </form>;
 }

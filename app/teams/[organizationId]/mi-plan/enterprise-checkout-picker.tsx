@@ -1,6 +1,7 @@
 'use client';
 
 import {useState,type FormEvent} from 'react';
+import { Button, Checkbox } from "../../../ui";
 
 type Offer={
  priceId:string;name:string;interval:'month'|'year';
@@ -67,14 +68,10 @@ export default function EnterpriseCheckoutPicker({
       onChange={e=>setSeats(Number(e.target.value))}/>
    </label>
    <p><strong>Total antes de impuestos: {money(seats*offer.unitAmountCents)}</strong> / {offer.interval==='month'?'mes':'año'}</p>
-   <label style={{display:'flex',alignItems:'flex-start',gap:8}}>
-    <input type="checkbox" checked={accepted} disabled={loading}
-      onChange={e=>setAccepted(e.target.checked)} required/>
-    Acepto la contratación recurrente, el periodo seleccionado y los impuestos que determine Stripe.
-   </label>
-   <button className="btn" disabled={!accepted||loading||seats<5||seats>1000||!Number.isSafeInteger(seats)} type="submit">
+   <Checkbox isSelected={accepted} isDisabled={loading} onChange={e=>setAccepted(e)} isRequired>Acepto la contratación recurrente, el periodo seleccionado y los impuestos que determine Stripe.</Checkbox>
+   <Button type="submit" disabled={!accepted||loading||seats<5||seats>1000||!Number.isSafeInteger(seats)}>
     {loading?'Abriendo pago seguro…':'Continuar al pago seguro'}
-   </button>
+   </Button>
    {error&&<p role="alert">{error}</p>}
   </form>
  </section>;

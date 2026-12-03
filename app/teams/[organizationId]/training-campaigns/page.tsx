@@ -8,6 +8,9 @@ import {trainingCampaigns} from '../../../../lib/growth-suite/training-campaigns
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import styles from '../../../suite-desarrollo/suite.module.css';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
+import { Button, Checkbox, DatePicker, Select, TextField } from "../../../ui";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 export const metadata={title:'Training Campaigns | Garciloga',robots:{index:false,follow:false}};
 const copy={
@@ -70,18 +73,18 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
    <p className={styles.muted}>{u.intro}</p>
    <form method="post" action="/api/teams/training-campaigns" className={styles.form}>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="create"/>
-    <label>{u.name}<input name="title" required minLength={5} maxLength={120}/></label>
-    <label>{u.course}<select name="course_id" required>{c.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
-    <fieldset><legend>{u.recipients}</legend>{c.people.map(p=><label key={p.user_id} style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}><input type="checkbox" name="target" value={p.user_id}/>{p.name}</label>)}</fieldset>
-    <label>{u.starts}<input name="starts_at" type="datetime-local" required/></label>
-    <label>{u.due}<input name="due_at" type="datetime-local" required/></label>
-    <button className={styles.primary} disabled={c.courses.length===0||c.people.length===0}>{u.submit}</button>
+    <TextField label={u.name} name="title" maxLength={120} minLength={5} isRequired />
+    <Select label={u.course} name="course_id" mark="required" options={[...c.courses.map((course) => ({ id: String(course.id), label: String(course.title) }))]} />
+    <fieldset><legend>{u.recipients}</legend>{c.people.map(p=><Checkbox key={p.user_id} name="target" value={String(p.user_id)}>{p.name}</Checkbox>)}</fieldset>
+    <DatePicker label={u.starts} name="starts_at" mark="required" withTime />
+    <DatePicker label={u.due} name="due_at" mark="required" withTime />
+    <Button type="submit" disabled={c.courses.length===0||c.people.length===0}>{u.submit}</Button>
    </form>
    <h3>{u.list}</h3>
    {registered&&'error' in registered&&registered.error?<p role="alert">{u.readError}</p>:
     (registered&&'data' in registered&&registered.data?.length)?<ul className={styles.focus}>{registered.data.map(row=><li key={row.id}>
      <strong>{row.title} · {u.state[row.state as keyof typeof u.state]??row.state}</strong><small>{row.starts_at.slice(0,16).replace('T',' ')} UTC · {row.recipient_ids.length} {u.people}</small>
-     {row.state==='dispatched'&&<div style={{display:'grid',gap:3,marginTop:10}}>
+     {row.state==='dispatched'&&<div className={styles.outcomes}>
       <small>{reportCopy.processed}: {campaignOutcomes(row.id).processed}/{row.recipient_ids.length}</small>
       <small>{reportCopy.internal}: {campaignOutcomes(row.id).internal}</small>
       <small>{reportCopy.notCreated}: {campaignOutcomes(row.id).notCreated}</small>
@@ -94,12 +97,12 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
       <input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="campaign_id" value={row.id}/>
       <input type="hidden" name="updated_at" value={row.updated_at}/>
-      <label>{changeText.start}<input type="datetime-local" name="starts_at" defaultValue={row.starts_at.slice(0,16)} required/></label>
-      <label>{changeText.due}<input type="datetime-local" name="due_at" defaultValue={row.due_at.slice(0,16)} required/></label>
-      <button className={styles.primary} name="action" value="reschedule">{changeText.save}</button>
+      <DatePicker label={changeText.start} name="starts_at" defaultValue={row.starts_at.slice(0,16)} mark="required" withTime />
+      <DatePicker label={changeText.due} name="due_at" defaultValue={row.due_at.slice(0,16)} mark="required" withTime />
+      <Button type="submit" name="action" value="reschedule">{changeText.save}</Button>
      </form>}
 
-     {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><button className="btn secondary" name="action" value="cancel">{u.cancel}</button></form>}
+     {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><Button variant="secondary" type="submit" name="action" value="cancel">{u.cancel}</Button></form>}
     </li>)}</ul>:<p className={styles.muted}>{u.empty}</p>}
   </section>}
   <nav className={styles.actions}><Link href={'/teams/'+org+'/courses'} prefetch={false}>{t.manage}</Link><Link href={'/teams/'+org+'/plans'} prefetch={false}>{t.plans}</Link></nav>

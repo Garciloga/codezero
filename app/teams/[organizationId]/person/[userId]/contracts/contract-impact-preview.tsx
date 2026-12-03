@@ -1,6 +1,7 @@
 "use client";
 import {useRef,useState} from "react";
 import ui from "./contracts.module.css";
+import { Button, DatePicker, TextArea } from "../../../../../ui";
 
 type ImpactPreview={
   status:"SAFE"|"REVIEW_REQUIRED"|"UNCHANGED";
@@ -73,22 +74,15 @@ export function ContractImpactPreview({
  return <form action={endpoint} method="post" onSubmit={e=>{if(!ready)e.preventDefault();}}>
    <input type="hidden" name="employee_user_id" value={employeeUserId}/>
    <input type="hidden" name="contract_id" value={contractId}/>
-   <label>Nueva fecha de inicio
-     <input type="date" name="new_start_date" value={newStart} max={endedOn??undefined} required
-       onChange={e=>{setNewStart(e.target.value);reset();}}/>
-   </label>
-   <label>Motivo de la corrección (mínimo 10 caracteres)
-     <textarea name="correction_reason" value={reason} minLength={10} maxLength={500}
-       required rows={3} placeholder="Explica qué evidencia justifica corregir la fecha"
-       onChange={e=>{setReason(e.target.value);reset();}}/>
-   </label>
+   <DatePicker label="Nueva fecha de inicio" name="new_start_date" valueText={newStart} onTextChange={e=>{setNewStart(e);reset();}} mark="required" />
+   <TextArea label="Motivo de la corrección (mínimo 10 caracteres)" name="correction_reason" maxLength={500} minLength={10} placeholder="Explica qué evidencia justifica corregir la fecha" value={reason} onChange={e=>{setReason(e);reset();}} isRequired rows={3} />
    <div className={ui.formActions}>
-     <button className="btn secondary" type="button" onClick={inspect} disabled={busy}>
+     <Button variant="secondary" onClick={inspect} disabled={busy}>
        {busy?"Comprobando…":"Revisar impacto"}
-     </button>
-     <button className="btn" type="submit" name="action" value="correct_start" disabled={!ready}>
+     </Button>
+     <Button type="submit" name="action" value="correct_start" disabled={!ready}>
        Solicitar / aplicar corrección segura
-     </button>
+     </Button>
    </div>
    {error&&<p role="alert" className={ui.impactError}>{error}</p>}
    {preview&&<section className={ui.impactPanel} aria-live="polite" aria-label="Impacto de la fecha de ingreso">

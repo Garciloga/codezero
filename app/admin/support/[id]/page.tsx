@@ -8,6 +8,7 @@ import {createAdminSupabase,requireAdmin} from '../../../../lib/admin';
 import {localeContext} from '../../../../lib/localization/server';
 import {supportOpsCopy,ticketPriorities} from '../../../../lib/localization/support-ops-copy';
 import {supportTicketPlanHistory} from '../../../../lib/p0/support-ticket-history.mjs';
+import { Button, Select, TextArea } from "../../../ui";
 
 type Props={params:Promise<{id:string}>;searchParams:Promise<{result?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';
@@ -90,22 +91,15 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
       <h2>{t.assign}</h2>
       {ticket.status!=='closed'&&<form action={action} method="post" style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'end'}}>
         {hidden()}<input type="hidden" name="action" value="assign"/>
-        <label>{t.assigned}<select name="assignee_id" defaultValue={ticket.assigned_to??''} style={fieldStyle}>
-          <option value="">{t.unassigned}</option>
-          {(staff??[]).map(p=><option key={p.id} value={p.id}>{p.full_name||p.email||p.id}</option>)}
-        </select></label><button className="btn secondary" type="submit">{t.save}</button>
+        <Select label={t.assigned} name="assignee_id" defaultValue={String(ticket.assigned_to??'')} options={[{ id: String(""), label: t.unassigned }, ...(staff??[]).map((p) => ({ id: String(p.id), label: p.full_name||p.email||p.id }))]} /><Button variant="secondary" type="submit">{t.save}</Button>
       </form>}
       {ticket.status!=='closed'&&<form action={action} method="post" style={{display:'flex',flexWrap:'wrap',gap:12,marginTop:16}}>
         {hidden()}<input type="hidden" name="action" value="priority"/>
-        <label>{t.priority}<select name="priority" defaultValue={ticket.priority} style={fieldStyle}>
-          {ticketPriorities.map(p=><option key={p} value={p}>{t[p]}</option>)}
-        </select></label><button className="btn secondary" type="submit">{t.save}</button>
+        <Select label={t.priority} name="priority" defaultValue={ticket.priority} options={[...ticketPriorities.map((p) => ({ id: String(p), label: String(t[p]) }))]} /><Button variant="secondary" type="submit">{t.save}</Button>
       </form>}
       {!['resolved','closed'].includes(ticket.status)&&<form action={action} method="post" style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:16}}>
         {hidden()}<input type="hidden" name="action" value="transition"/>
-        <label>{t.transition}<select name="status" defaultValue={ticket.status} style={fieldStyle}>
-          {(['open','in_progress','waiting_user'] as const).map(s=><option key={s} value={s}>{t[s]}</option>)}
-        </select></label><button className="btn secondary" type="submit">{t.save}</button>
+        <Select label={t.transition} name="status" defaultValue={ticket.status} options={[...(['open','in_progress','waiting_user'] as const).map((s) => ({ id: String(s), label: String(t[s]) }))]} /><Button variant="secondary" type="submit">{t.save}</Button>
       </form>}
     </section>
 
@@ -121,11 +115,8 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
       </div>
       {!['closed','resolved'].includes(ticket.status)&&<form action={action} method="post" style={{display:'grid',gap:10,marginTop:20}}>
         {hidden()}<input type="hidden" name="request_id" value={randomUUID()}/><input type="hidden" name="action" value="reply"/>
-        <h3>{t.reply}</h3><label htmlFor="support-reply">{t.body}</label>
-        <textarea id="support-reply" name="body" required rows={5} maxLength={8000} style={fieldStyle}/>
-        <label>{t.status}<select name="status" defaultValue="waiting_user" style={fieldStyle}>
-          <option value="waiting_user">{t.waiting_user}</option><option value="in_progress">{t.in_progress}</option>
-        </select></label><button className="btn" type="submit">{t.send}</button>
+        <h3>{t.reply}</h3><TextArea label={t.body} name="body" maxLength={8000} isRequired rows={5} />
+        <Select label={t.status} name="status" defaultValue="waiting_user" options={[{ id: String("waiting_user"), label: t.waiting_user }, { id: String("in_progress"), label: t.in_progress }]} /><Button type="submit">{t.send}</Button>
       </form>}
     </section>
 
@@ -138,9 +129,8 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
         </div>)}
       <form action={action} method="post" style={{display:'grid',gap:10,marginTop:12}}>
         {hidden()}<input type="hidden" name="request_id" value={randomUUID()}/><input type="hidden" name="action" value="note"/>
-        <label htmlFor="support-note">{t.note}</label>
-        <textarea id="support-note" name="body" rows={3} maxLength={8000} required style={fieldStyle}/>
-        <button className="btn secondary" type="submit">{t.save}</button>
+        <TextArea label={t.note} name="body" maxLength={8000} isRequired rows={3} />
+        <Button variant="secondary" type="submit">{t.save}</Button>
       </form>
     </section>
 
@@ -148,17 +138,16 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
       <h2>{t.resolution_action}</h2>
       {!['closed','resolved'].includes(ticket.status)&&<form action={action} method="post" style={{display:'grid',gap:10}}>
         {hidden()}<input type="hidden" name="action" value="resolve"/>
-        <label htmlFor="support-resolution">{t.resolution_summary}</label>
-        <textarea id="support-resolution" name="body" rows={3} minLength={8} maxLength={2000} required style={fieldStyle}/>
-        <button className="btn" type="submit">{t.resolution_action}</button>
+        <TextArea label={t.resolution_summary} name="body" maxLength={2000} minLength={8} isRequired rows={3} />
+        <Button type="submit">{t.resolution_action}</Button>
       </form>}
       {ticket.status==='resolved'&&<form action={action} method="post">
         {hidden()}<input type="hidden" name="action" value="close"/>
-        <button className="btn secondary" type="submit">{t.close}</button>
+        <Button variant="secondary" type="submit">{t.close}</Button>
       </form>}
       {['resolved','closed'].includes(ticket.status)&&<form action={action} method="post" style={{marginTop:12}}>
         {hidden()}<input type="hidden" name="action" value="reopen"/>
-        <button className="btn secondary" type="submit">{t.reopen}</button>
+        <Button variant="secondary" type="submit">{t.reopen}</Button>
       </form>}
     </section>
     <section className="card" style={{marginTop:18}}>

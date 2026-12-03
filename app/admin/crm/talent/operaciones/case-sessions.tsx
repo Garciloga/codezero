@@ -1,5 +1,6 @@
 import CaseNativeStudio from './case-native-studio';
 import Link from 'next/link';
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 type Candidate={id:string;label:string};
 type Session={
  id:string;link_id:string;kind:string;title:string;instructions:string;criteria:string;
@@ -17,14 +18,14 @@ export default function CaseSessions({requestId,canWork,candidates,sessions}:{
   <p>Programa, conduce y evalúa una sesión privada. Al cerrarla se registra automáticamente una evidencia asociada al candidato, pendiente de autorización explícita antes de compartirla con la empresa. La valoración es humana, no una decisión de contratación automática.</p>
   {canWork&&candidates.length>0&&<form action="/api/admin/crm/talent/operations" method="post" style={style}>
    <input type="hidden" name="action" value="session_create"/><input type="hidden" name="requestId" value={requestId}/>
-   <label>Candidato autorizado<select name="linkId" required>{candidates.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
-   <label>Formato<select name="kind"><option value="interview">Entrevista estructurada</option><option value="assessment">Caso práctico / evaluación</option><option value="roleplay">Roleplay guiado</option></select></label>
-   <label>Nombre de la sesión<input name="title" required minLength={3} maxLength={180} placeholder="Entrevista por competencias"/></label>
-   <label>Guion y situaciones a presentar<textarea name="instructions" required minLength={15} maxLength={6000} rows={4} placeholder="Preguntas, contexto y decisiones del ejercicio"/></label>
-   <label>Criterios observables de evaluación<textarea name="criteria" required minLength={8} maxLength={3000} rows={3} placeholder="Competencias, indicadores y ponderación"/></label>
-   <label>Fecha y hora previstas (hora CDMX)<input type="datetime-local" name="scheduledAt"/></label>
-   <label>Duración estimada (minutos)<input type="number" name="durationMinutes" min={10} max={240} defaultValue={45} required/></label>
-   <button className="btn">Preparar sesión en el expediente</button>
+   <Select label="Candidato autorizado" name="linkId" mark="required" options={[...candidates.map((c) => ({ id: String(c.id), label: String(c.label) }))]} />
+   <Select label="Formato" name="kind" options={[{ id: "interview", label: "Entrevista estructurada" }, { id: "assessment", label: "Caso práctico / evaluación" }, { id: "roleplay", label: "Roleplay guiado" }]} />
+   <TextField label="Nombre de la sesión" name="title" maxLength={180} minLength={3} placeholder="Entrevista por competencias" isRequired />
+   <TextArea label="Guion y situaciones a presentar" name="instructions" maxLength={6000} minLength={15} placeholder="Preguntas, contexto y decisiones del ejercicio" isRequired rows={4} />
+   <TextArea label="Criterios observables de evaluación" name="criteria" maxLength={3000} minLength={8} placeholder="Competencias, indicadores y ponderación" isRequired rows={3} />
+   <DatePicker label="Fecha y hora previstas (hora CDMX)" name="scheduledAt" withTime />
+   <TextField label="Duración estimada (minutos)" name="durationMinutes" defaultValue={String(45)} isRequired inputMode="numeric" />
+   <Button type="submit">Preparar sesión en el expediente</Button>
   </form>}
   {!sessions.length?<p>Sin sesiones todavía. Crea un guion y dirige el proceso desde este expediente.</p>:
    <div style={style}>{sessions.map(a=><article key={a.id} style={itemStyle}>
@@ -37,7 +38,7 @@ export default function CaseSessions({requestId,canWork,candidates,sessions}:{
     {a.status==='planned'&&<form action="/api/admin/crm/talent/operations" method="post">
      <input type="hidden" name="action" value="session_start"/><input type="hidden" name="requestId" value={requestId}/>
      <input type="hidden" name="sessionId" value={a.id}/>
-     <button className="btn">Iniciar sesión guiada</button>
+     <Button type="submit">Iniciar sesión guiada</Button>
     </form>}
     {a.status==='in_progress'&&['assessment','roleplay'].includes(a.kind)&&
      <details style={{display:'grid',gap:10}}>
@@ -47,15 +48,15 @@ export default function CaseSessions({requestId,canWork,candidates,sessions}:{
     {a.status==='in_progress'&&<form action="/api/admin/crm/talent/operations" method="post" style={style}>
      <input type="hidden" name="action" value="session_finish"/><input type="hidden" name="requestId" value={requestId}/>
      <input type="hidden" name="sessionId" value={a.id}/>
-     <label>Calificación humana (0–100)<input type="number" name="score" min={0} max={100} required/></label>
-     <label>Síntesis profesional (sin datos privados)<textarea name="summary" minLength={12} maxLength={2400} required rows={4}/></label>
-     <label>Observaciones exclusivas para Garciloga<textarea name="privateNotes" maxLength={6000} rows={3}/></label>
-     <button className="btn">Concluir y guardar evidencia privada</button>
+     <TextField label="Calificación humana (0–100)" name="score" isRequired inputMode="numeric" />
+     <TextArea label="Síntesis profesional (sin datos privados)" name="summary" maxLength={2400} minLength={12} isRequired rows={4} />
+     <TextArea label="Observaciones exclusivas para Garciloga" name="privateNotes" maxLength={6000} rows={3} />
+     <Button type="submit">Concluir y guardar evidencia privada</Button>
     </form>}
     {['planned','in_progress'].includes(a.status)&&<form action="/api/admin/crm/talent/operations" method="post">
      <input type="hidden" name="action" value="session_cancel"/><input type="hidden" name="requestId" value={requestId}/>
      <input type="hidden" name="sessionId" value={a.id}/>
-     <button className="btn secondary">Cancelar sesión</button>
+     <Button variant="secondary" type="submit">Cancelar sesión</Button>
     </form>}
     {a.status==='completed'&&<><p><strong>Resultado humano:</strong> {a.score}/100</p>
      <p style={{whiteSpace:'pre-wrap'}}>{a.result_summary}</p>

@@ -1,0 +1,16 @@
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createEditorialPreview} from './lib/nara-editorial-v13.mjs';
+import {mergeAliases} from './lib/nara-specialist-v16.mjs';
+import {createMetaReview} from './lib/nara-metacognition-v18.mjs';
+const root=new URL('../docs/nara/',import.meta.url),read=p=>readFileSync(new URL(p,root)),load=p=>JSON.parse(read(p));
+const b=read('answers-v11-candidate.json'),candidateSha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const inputs={a:JSON.parse(b),graph:load('semantic-v8-candidate.json'),manifest:load('v12-index-comparison.json'),candidateSha,neural:load('neural-intents-v7-candidate.json'),learning:load('learning-v10-candidate.json')};
+const bank=load('customer-questions-1000.json'),baseline=load('v16-specialized-executed.json'),aliases=mergeAliases(load('v13-editorial-paraphrases.json'),load('v16-specialized-aliases.json'),candidateSha);
+if(bank.cases.length!==1000||new Set(bank.cases.map(x=>x.id)).size!==1000)throw Error('V18_BANK');
+const get=createEditorialPreview(inputs,aliases,bank),review=createMetaReview(inputs);
+const rows=bank.cases.map(r=>{const result=review(get(r.question));return {id:r.id,...result};});
+const count=status=>rows.filter(r=>r.status===status).length;
+const report={id:'nara-metacognition-v18',total:rows.length,snapshotConsistent:count('snapshot_consistent'),abstentionPreserved:count('abstention_preserved'),rejected:count('reject_candidate'),productionApproved:false,independentCertified:0,liveVerification:false,rows};
+if(report.rejected!==0||report.snapshotConsistent!==baseline.after||report.abstentionPreserved!==1000-baseline.after)throw Error('V18_BASELINE_REGRESSION');
+const dir=new URL('../.cache/',import.meta.url);mkdirSync(dir,{recursive:true});writeFileSync(new URL('nara-metacognition-v18.json',dir),JSON.stringify(report,null,2)+'\n',{mode:0o600});console.log(JSON.stringify({...report,rows:undefined},null,2));

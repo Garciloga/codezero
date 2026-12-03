@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import styles from './team-sharing.module.css';
 import type {VisibilityOption} from '../../../lib/team-peer-visibility-server';
+import { Button } from "../../ui";
 
 function VisibilityControls({
  organizationId,options,
@@ -30,11 +31,9 @@ function VisibilityControls({
    <p>Apagadas por defecto. Cada equipo verá solo foto y porcentaje; nunca decisiones, árbol Prisma, evidencia ni resultados detallados. Puedes desactivarlo de nuevo.</p>
    <ul>{items.map(team=><li key={team.id}>
      <span>{team.name}</span>
-     <button type="button" disabled={busy!==null} onClick={()=>void change(team)}
-       aria-label={(team.enabled?'Desactivar':'Activar')+' tarjetas para '+team.name}
-       aria-pressed={team.enabled}>
+     <Button variant="secondary" disabled={busy!==null} onClick={()=>void change(team)} aria-label={(team.enabled?'Desactivar':'Activar')+' tarjetas para '+team.name} aria-pressed={team.enabled}>
        {busy===team.id?'Guardando…':team.enabled?'Desactivar':'Activar'}
-     </button>
+     </Button>
      <small>{team.enabled?'Visible para integrantes':'Privado'}</small>
    </li>)}</ul>
    <p role="status" aria-live="polite">{notice}</p>

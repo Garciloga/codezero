@@ -2,6 +2,8 @@ import {notFound,redirect} from 'next/navigation';
 import {createServerSupabase} from '../../../lib/supabase-server';
 import {requireOwner} from '../../../lib/admin';
 import NativeSiteKnowledgeAdmin from './client';
+import ExperimentalLab from './experimental-lab';
+import V100Lab from './v100-lab';
 import styles from './site-brain-admin.module.css';
 
 export const dynamic='force-dynamic';
@@ -21,6 +23,8 @@ export default async function NativeSiteKnowledgeAdminPage(){
       </div>
       <a className="btn secondary" href="/admin">Administración</a>
     </div>
+    {process.env.GARCILOGA_NARA_V100_LAB_ENABLED==='1'&&<V100Lab/>}
+    <ExperimentalLab/>
     <NativeSiteKnowledgeAdmin/>
   </main>;
 }

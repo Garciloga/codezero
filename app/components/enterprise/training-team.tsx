@@ -9,6 +9,7 @@ import {readWorkspacePages} from '../../../lib/workspace-pages';
 import {COMPETENCIES,competencyProfile,type CompetencyEvidence,type JobProfile,type CompetencyKey} from '../../../lib/competency-matrix';
 import {TRAINING_NOTICE} from '../../../lib/role-training-content';
 import type {Member} from '../../../lib/organization-metrics';
+import { Button, DatePicker, Select } from "../../ui";
 export default async function TrainingTeam({org,people}:{org:string;people:Member[]}){
  const session=await roleTrainingSession();if(!session)return null;
  const [history,positions,profiles,teamMembers,teams]=await Promise.all([
@@ -31,7 +32,7 @@ export default async function TrainingTeam({org,people}:{org:string;people:Membe
  return <LocalizedContent><MixedTeam org={org} people={people}/><section className="card"><h2>Mapa del equipo · competencias 0–4</h2><p>{TRAINING_NOTICE}</p><p>Personas en orden alfabético. “Sin evidencia” no demuestra falta de habilidad. Los mentores son candidatos por práctica validada; su participación requiere acuerdo.</p>
  <CompetencyMap org={org} rows={rows} units={TRAINING_UNITS.filter(u=>u.kind==='deliverable').map(u=>({key:u.key,title:u.title,competencies:u.competencies}))}/>
 
- <details><summary>Asignar caso de la semana</summary><form action="/api/role-training" method="post"><input type="hidden" name="action" value="weekly_assign"/><input type="hidden" name="organization_id" value={org}/><label>Persona<select name="user_id" required>{rows.map(r=><option value={r.user_id} key={r.user_id} translate="no">{r.display_name}</option>)}</select></label><label>Caso<select name="activity" required>{publishedWeeklyCases().map(c=><option key={c.key} value={c.key}>{c.title}</option>)}</select></label><label>Fecha límite<input type="date" name="due_at" required/></label><button className="btn">Asignar actividad</button></form></details>
+ <details><summary>Asignar caso de la semana</summary><form action="/api/role-training" method="post"><input type="hidden" name="action" value="weekly_assign"/><input type="hidden" name="organization_id" value={org}/><Select label="Persona" name="user_id" mark="required" options={[...rows.map((r) => ({ id: String(r.user_id), label: r.display_name }))]} /><Select label="Caso" name="activity" mark="required" options={[...publishedWeeklyCases().map((c) => ({ id: String(c.key), label: String(c.title) }))]} /><DatePicker label="Fecha límite" name="due_at" mark="required" /><Button type="submit">Asignar actividad</Button></form></details>
  <p>{common?`Brecha más común entre personas con evidencia: ${COMPETENCIES[common.key]} (${common.count} personas).`:'Aún no hay evidencia suficiente para identificar una brecha común.'}</p>
  <p>Posibles mentores internos para esa brecha: {mentors.length?mentors.map(m=>m.display_name).join(', '):'sin candidatos demostrados en tu alcance.'}</p>
  <Link prefetch={false} className="btn secondary" href={`/role-training/review?organization_id=${org}`}>Revisar entregables y proyectos del equipo</Link>

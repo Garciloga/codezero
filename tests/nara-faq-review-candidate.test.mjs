@@ -14,7 +14,13 @@ const shadow=load('paraphrase-shadow-v1.json');
 
 test('offline FAQ model uses exactly the public authored FAQ inventory',()=>{
  const faqCount=usageGuides.reduce((n,g)=>n+g.faqs.length,0);
- assert.equal(usageGuides.length,67); // rediseño móvil A: +1 guía «navegar-en-el-celular»
+ // Compared with the real inventory, not a hand-kept guide count: adding a published guide must
+ // not break this test, but a model that skips, duplicates or invents an FAQ still does.
+ const slugs=usageGuides.map(g=>g.slug);
+ assert.equal(new Set(slugs).size,slugs.length);
+ assert.ok(usageGuides.length>0);
+ const inventory=usageGuides.flatMap(g=>g.faqs.map((f,faqIndex)=>[g.slug,faqIndex,f.q].join('|')));
+ assert.deepEqual(model.vocabulary.map(e=>[e.slug,e.faqIndex,e.question].join('|')),inventory);
  assert.equal(faqCount,usageGuides.reduce((n,g)=>n+g.faqs.length,0));
  assert.equal(model.entryCount,faqCount);
  assert.equal(model.vocabulary.length,faqCount);

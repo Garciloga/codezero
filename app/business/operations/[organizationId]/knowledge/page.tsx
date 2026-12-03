@@ -4,6 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {articleFreshness,searchTerms} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,Empty,Pill,base,s,fmtDate} from '../ui';
 import {createArticle} from '../actions';
+import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function KnowledgePage({params,searchParams}:Props){
@@ -27,8 +28,8 @@ export default async function KnowledgePage({params,searchParams}:Props){
     <form className={`${s.form}`} role="search" method="get">
      <div className={s.inline}><input className={s.input} name="q" defaultValue={q} placeholder="Buscar procedimientos, guías…" aria-label={t('common.search')} style={{flex:'1 1 220px'}}/>
       <select className={s.input} name="department" defaultValue={dept} aria-label="Departamento" style={{width:'auto'}}><option value="">Todos los departamentos</option>{depts.map(d=><option key={d}>{d}</option>)}</select>
-      <select className={s.input} name="kind" defaultValue={kind} aria-label="Tipo" style={{width:'auto'}}><option value="">Todos</option><option value="procedure">Procedimiento</option><option value="article">Artículo</option><option value="guide">Guía por puesto</option></select>
-      <button className={s.btn}>{t('common.search')}</button></div>
+      <Select label="Tipo" labelHidden name="kind" defaultValue={kind} options={[{ id: "", label: "Todos" }, { id: "procedure", label: "Procedimiento" }, { id: "article", label: "Artículo" }, { id: "guide", label: "Guía por puesto" }]} />
+      <Button type="submit">{t('common.search')}</Button></div>
     </form>
     {rows.length?<ul className={s.list} style={{marginTop:12}}>{rows.map(a=>{const f=articleFreshness(a);return <li key={a.id} className={s.row}>
      <div><Link href={`${back}/${a.id}`}>{a.title}</Link><div className={s.muted}>{a.kind} · {a.department??'—'}{a.position_key?' · '+a.position_key:''} · v{a.current_version} · {nameOf(members,a.owner_id)} · revisión {fmtDate(a.review_due_at,c.ctx.locale)}{a.visibility==='leads'?' · sólo líderes':''}</div></div>
@@ -36,14 +37,14 @@ export default async function KnowledgePage({params,searchParams}:Props){
    </Card>
    <Card title="Nuevo documento" id="new">
     <form className={s.form} action={createArticle}><Hidden org={org} back={back}/>
-     <label>Título<input name="title" required minLength={3} maxLength={200}/></label>
-     <label>Tipo<select name="kind" defaultValue="procedure"><option value="procedure">Procedimiento operativo</option><option value="article">Artículo</option><option value="guide">Guía por puesto</option></select></label>
-     <label>Departamento<input name="department" maxLength={80} list="depts"/></label><datalist id="depts">{depts.map(d=><option key={d} value={d}/>)}</datalist>
-     <label>Clave de puesto (opcional)<input name="position_key" pattern="[a-z0-9_-]{2,64}" placeholder="customer_support"/></label>
-     <label>Contenido<textarea name="body" maxLength={60000} style={{minHeight:160}}/></label>
-     <label>Fecha de revisión<input type="date" name="review_due_at"/></label>
-     {c.lead&&<label>Visibilidad<select name="visibility" defaultValue="organization"><option value="organization">Toda la organización</option><option value="leads">Sólo líderes</option></select></label>}
-     <button className={s.btn}>{t('common.create')}</button>
+     <TextField label="Título" name="title" maxLength={200} minLength={3} isRequired />
+     <Select label="Tipo" name="kind" defaultValue="procedure" options={[{ id: "procedure", label: "Procedimiento operativo" }, { id: "article", label: "Artículo" }, { id: "guide", label: "Guía por puesto" }]} />
+     <TextField label="Departamento" name="department" maxLength={80} /><datalist id="depts">{depts.map(d=><option key={d} value={d}/>)}</datalist>
+     <TextField label="Clave de puesto (opcional)" name="position_key" placeholder="customer_support" />
+     <TextArea label="Contenido" name="body" maxLength={60000} />
+     <DatePicker label="Fecha de revisión" name="review_due_at" />
+     {c.lead&&<Select label="Visibilidad" name="visibility" defaultValue="organization" options={[{ id: "organization", label: "Toda la organización" }, { id: "leads", label: "Sólo líderes" }]} />}
+     <Button type="submit">{t('common.create')}</Button>
      <p className={s.muted}>Todo documento nace como borrador y requiere aprobación editorial de un líder distinto del autor.</p>
     </form>
    </Card>

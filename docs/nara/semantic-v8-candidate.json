@@ -1,0 +1,2854 @@
+{
+  "id": "garciloga-semantic-memory-v8",
+  "schema": 1,
+  "sourceStatus": "repository_only_not_live_verified",
+  "guides": [
+    {
+      "slug": "politicas-time-off",
+      "url": "https://garciloga.com/guias/politicas-time-off",
+      "title": "Cómo crear y asignar políticas de Time Off",
+      "audience": "administrador",
+      "summary": "Crea políticas de vacaciones y ausencias propias de tu empresa y asígnalas a las personas.",
+      "keywords": [
+        "política de vacaciones",
+        "políticas time off",
+        "constructor de políticas",
+        "saldo",
+        "asignar política",
+        "antigüedad",
+        "días personales"
+      ],
+      "questions": [
+        "¿Cómo creo una política de vacaciones?",
+        "¿Cómo personalizo una política existente?",
+        "¿Cómo asigno una política a mis empleados?",
+        "¿Qué reglas puedo configurar en una política?",
+        "¿Puedo dar más días que la ley?",
+        "¿Puedo agregar varias ausencias y configurar permisos con o sin saldo?",
+        "¿Puedo configurar permisos con o sin saldo?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "calendarios-festivos",
+      "url": "https://garciloga.com/guias/calendarios-festivos",
+      "title": "Cómo configurar calendarios de festivos",
+      "audience": "administrador",
+      "summary": "Publica calendarios de días festivos por país y región con historial de cambios.",
+      "keywords": [
+        "festivos",
+        "días festivos",
+        "calendario festivo",
+        "calendarios por región",
+        "feriados",
+        "añadir festivo"
+      ],
+      "questions": [
+        "¿Cómo agrego un día festivo?",
+        "¿Cómo creo un calendario de festivos nuevo?",
+        "¿Un cambio de festivos modifica las ausencias ya aprobadas?",
+        "¿Qué debo escribir en el motivo de publicación?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "url": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+      "title": "Cómo configurar QR, ubicación y Wi‑Fi para registrar asistencia",
+      "audience": "administrador",
+      "summary": "Activa Garciloga Presence Shield por sucursal con geocercas, QR temporal y redes autorizadas.",
+      "keywords": [
+        "presence shield",
+        "geocerca",
+        "qr",
+        "ubicación",
+        "wifi",
+        "bssid",
+        "gps",
+        "sucursal",
+        "validar presencia"
+      ],
+      "questions": [
+        "¿Cómo exijo QR y ubicación para checar entrada?",
+        "¿Cómo creo una geocerca para mi oficina?",
+        "¿Cómo autorizo una red Wi‑Fi?",
+        "¿Dónde muestro el QR de la oficina?",
+        "¿Qué radio puedo configurar?",
+        "¿Qué pasa si alguien registra su entrada sin presencia validada?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "configurar-asistencia-y-horas-extra",
+      "url": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+      "title": "Cómo configurar sucursales, empleados y flujos de horas extra",
+      "audience": "administrador",
+      "summary": "Da de alta personas, sucursales y turnos, y define los aprobadores y alertas de horas extra.",
+      "keywords": [
+        "configuración de asistencia",
+        "sucursales",
+        "dar de alta empleados",
+        "turnos",
+        "zona horaria",
+        "frecuencia de nómina",
+        "aprobadores de horas extra",
+        "tope semanal"
+      ],
+      "questions": [
+        "¿Cómo doy de alta a un empleado en asistencia?",
+        "¿Cómo agrego una sucursal?",
+        "¿Cómo configuro quién aprueba las horas extra?",
+        "¿La aprobación de horas extra tiene varios niveles?",
+        "¿Cómo defino la frecuencia de nómina y la zona horaria?",
+        "¿Dónde configuro la política de entrada, descansos y horas extra?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "modulos-de-la-empresa",
+      "url": "https://garciloga.com/guias/modulos-de-la-empresa",
+      "title": "Cómo ver y abrir los módulos de mi empresa",
+      "audience": "administrador",
+      "summary": "Consulta qué módulos están activos en tu organización y abre cada uno.",
+      "keywords": [
+        "módulos",
+        "mis módulos",
+        "suite",
+        "complementos",
+        "módulos de mi organización",
+        "activar módulo",
+        "acceso"
+      ],
+      "questions": [
+        "¿Dónde veo los módulos de mi organización?",
+        "¿Cómo abro un módulo activo?",
+        "¿Por qué no veo un módulo?",
+        "¿Dónde configuro las reglas de asistencia y Time Off?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "invitar-personas",
+      "url": "https://garciloga.com/guias/invitar-personas",
+      "title": "Cómo invitar personas a mi organización",
+      "audience": "administrador",
+      "summary": "Prepara una invitación con correo, puesto y rol de acceso, y comparte el enlace.",
+      "keywords": [
+        "invitar",
+        "invitación",
+        "agregar empleados",
+        "nuevo usuario",
+        "correo de invitación",
+        "equipo interno",
+        "alta de persona"
+      ],
+      "questions": [
+        "¿Cómo invito a una persona a mi empresa?",
+        "¿Quién puede invitar personas?",
+        "¿Cómo recibe la invitación la persona?",
+        "¿Cuántas personas puedo invitar?",
+        "¿El puesto que escribo cambia los permisos de la persona?",
+        "¿Cómo encuentro a una persona cuando hay muchas licencias?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "importar-invitaciones-masivas",
+      "url": "https://garciloga.com/guias/importar-invitaciones-masivas",
+      "title": "Cómo cargar una plantilla de invitaciones masivas",
+      "audience": "administrador",
+      "summary": "Revisa un archivo de hasta 5000 personas y guarda las filas válidas como pendientes para aprobar su envío después.",
+      "keywords": [
+        "alta masiva",
+        "importar invitaciones",
+        "plantilla de personal",
+        "lotes",
+        "errores por fila",
+        "numero de empleado",
+        "sucursal al importar"
+      ],
+      "questions": [
+        "¿Cómo importo invitaciones de personal por Excel o CSV?",
+        "¿Cómo reviso el archivo antes de guardarlo?",
+        "¿Cuántas personas puedo importar en un archivo?",
+        "¿Qué hago si se interrumpe la importación?",
+        "¿Cómo asigno sucursal y departamento a las personas que importo?",
+        "¿Guardar las filas pendientes envía correos o reserva licencias?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "experiencia-pocket-o-clasico",
+      "url": "https://garciloga.com/guias/experiencia-pocket-o-clasico",
+      "title": "Cómo elegir la experiencia Pocket o Clásico para tus empleados",
+      "audience": "administrador",
+      "summary": "Asigna a los empleados de cada empresa la experiencia Clásico (la actual) o Pocket (Mi día, Clock In y módulos en el celular).",
+      "keywords": [
+        "pocket",
+        "clásico",
+        "experiencia móvil",
+        "modalidad de acceso",
+        "app para empleados",
+        "cambiar a pocket"
+      ],
+      "questions": [
+        "¿Cómo asigno Pocket o Clásico a mis empleados?",
+        "¿Qué diferencia hay entre Pocket y Clásico?",
+        "¿Mis empleados pueden volver a Clásico si asigno Pocket?",
+        "¿La experiencia aplica a todas mis empresas?",
+        "¿Qué significa que la experiencia experimental está pausada?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "cupo-de-licencias",
+      "url": "https://garciloga.com/guias/cupo-de-licencias",
+      "title": "Cómo se reparte el cupo de licencias de tu empresa",
+      "audience": "administrador",
+      "summary": "Consulta qué ocupa cada licencia (miembros, invitaciones, reservas y fichas sin cuenta) y el historial de movimientos del cupo.",
+      "keywords": [
+        "cupo de licencias",
+        "asientos ocupados",
+        "licencias disponibles",
+        "fichas sin cuenta",
+        "historial del cupo",
+        "reutilizar licencias"
+      ],
+      "questions": [
+        "¿Dónde veo qué está ocupando mis licencias?",
+        "¿Las fichas de personal sin correo ocupan licencia?",
+        "¿Cómo libero una licencia para reutilizarla?",
+        "¿Dónde veo el historial de movimientos del cupo?",
+        "¿Qué hago si dice «Expediente pendiente de revisar»?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "bajas-masivas-de-licencias",
+      "url": "https://garciloga.com/guias/bajas-masivas-de-licencias",
+      "title": "Cómo dar de baja a varias personas de una empresa",
+      "audience": "administrador",
+      "summary": "Selecciona personas o importa un Excel/CSV, revisa el lote y confirma las bajas en una sola operación.",
+      "keywords": [
+        "baja masiva",
+        "bajas de empleados",
+        "importar bajas por Excel",
+        "liberar varias licencias",
+        "dar de baja varias personas",
+        "recibo de bajas"
+      ],
+      "questions": [
+        "¿Cómo doy de baja a varias personas a la vez?",
+        "¿Dónde veo el historial y descargo el resultado de una baja masiva?",
+        "¿Cómo importo bajas de empleados por Excel o CSV?",
+        "¿Qué hago si una persona tiene reportes directos?",
+        "¿Se dan de baja algunas personas si falla una fila?",
+        "¿Qué hago si se pierde la conexión al confirmar bajas masivas?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "personal-sin-correo",
+      "url": "https://garciloga.com/guias/personal-sin-correo",
+      "title": "Cómo registrar la asistencia de personal sin correo",
+      "audience": "administrador",
+      "summary": "Alta masiva de fichas sin cuenta, PIN personal para el quiosco, vinculación posterior y cupo del contrato.",
+      "keywords": [
+        "personal sin correo",
+        "empleados sin correo",
+        "sin cuenta",
+        "quiosco",
+        "kiosco",
+        "PIN",
+        "checar sin celular",
+        "alta masiva de empleados",
+        "vincular cuenta"
+      ],
+      "questions": [
+        "¿Cómo doy de alta a personas que no tienen correo?",
+        "¿Cómo checa una persona sin correo?",
+        "¿Cómo asigno o cambio el PIN del quiosco?",
+        "¿Cómo vinculo una ficha sin correo con su cuenta?",
+        "¿El personal sin correo ocupa licencias?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "presencia-multicentro",
+      "url": "https://garciloga.com/guias/presencia-multicentro",
+      "title": "Cómo autorizar varios centros de trabajo para checar",
+      "audience": "administrador",
+      "summary": "Políticas de presencia por empresa, departamento o persona, con varios centros autorizados e historial de cambios.",
+      "keywords": [
+        "multicentro",
+        "varios centros",
+        "multifrente",
+        "varias sucursales",
+        "checar en otra sucursal",
+        "presencia",
+        "geolocalización",
+        "Presence Shield",
+        "centros autorizados"
+      ],
+      "questions": [
+        "¿Cómo permito que una persona cheque en varias sucursales?",
+        "¿Qué política se aplica si hay varias?",
+        "¿Por qué no puedo elegir una sucursal como centro autorizado?",
+        "¿Cómo exento a alguien de comprobar presencia?",
+        "¿Dónde veo quién cambió las políticas de presencia?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "recontratar-exempleados",
+      "url": "https://garciloga.com/guias/recontratar-exempleados",
+      "title": "Cómo recontratar a una persona que ya trabajó en tu empresa",
+      "audience": "administrador",
+      "summary": "Recontrata a un exempleado con su misma cuenta e historial, permisos mínimos y un contrato nuevo en su expediente.",
+      "keywords": [
+        "recontratar",
+        "recontratación",
+        "reingreso",
+        "exempleado",
+        "volver a contratar",
+        "reactivar empleado",
+        "rehire"
+      ],
+      "questions": [
+        "¿Cómo recontrato a una persona que ya trabajó en la empresa?",
+        "¿Qué conserva una persona recontratada?",
+        "¿Con qué permisos vuelve una persona recontratada?",
+        "¿Por qué no puedo recontratar a alguien?",
+        "¿Cómo cancelo una recontratación pendiente?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "rotacion-de-personal",
+      "url": "https://garciloga.com/guias/rotacion-de-personal",
+      "title": "Cómo consultar la rotación de personal de tu empresa",
+      "audience": "administrador",
+      "summary": "Rotación mensual calculada con el expediente laboral, con comparación, desglose por departamento y la fórmula visible.",
+      "keywords": [
+        "rotación de personal",
+        "rotación",
+        "turnover",
+        "índice de rotación",
+        "bajas del mes",
+        "altas y bajas",
+        "reingresos",
+        "plantilla promedio"
+      ],
+      "questions": [
+        "¿Dónde veo la rotación de personal de mi empresa?",
+        "¿Cómo se calcula la rotación de personal?",
+        "¿Por qué la rotación aparece como no disponible?",
+        "¿Cómo veo la rotación por departamento?",
+        "¿Quién puede ver la rotación de personal?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "roles-y-permisos",
+      "url": "https://garciloga.com/guias/roles-y-permisos",
+      "title": "Cómo funcionan los roles y permisos de la organización",
+      "audience": "administrador",
+      "summary": "Qué puede ver y hacer cada rol y dónde cambiar puestos y permisos.",
+      "keywords": [
+        "roles",
+        "permisos",
+        "puestos y permisos",
+        "responsable de compañía",
+        "administrador",
+        "gerente",
+        "supervisor",
+        "colaborador",
+        "organigrama"
+      ],
+      "questions": [
+        "¿Qué roles existen en la organización?",
+        "¿Cuál es la diferencia entre propietario, administrador, gerente y empleado?",
+        "¿Dónde cambio el rol o la jerarquía de una persona?",
+        "¿Qué puede ver cada puesto?",
+        "¿Dónde veo el organigrama?",
+        "¿Quién puede cambiar permisos?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "facturacion-y-planes",
+      "url": "https://garciloga.com/guias/facturacion-y-planes",
+      "title": "Cómo contratar usuarios y revisar facturación y planes",
+      "audience": "administrador",
+      "summary": "Contrata o ajusta los usuarios de tu organización y entiende qué incluye cada plan.",
+      "keywords": [
+        "facturación",
+        "planes",
+        "seats",
+        "usuarios",
+        "suscripción",
+        "stripe",
+        "contratar usuarios",
+        "factura",
+        "cambiar plan"
+      ],
+      "questions": [
+        "¿Cómo contrato más usuarios para mi organización?",
+        "¿Cuál es el mínimo de usuarios?",
+        "¿Cómo se cobra un cambio de usuarios?",
+        "¿Dónde veo precios de los planes?",
+        "¿Dónde se administra la facturación de una organización?",
+        "¿Cómo contrato Enterprise Base con cinco empleados?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "privacidad-y-exportacion-de-datos",
+      "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+      "title": "Cómo gestionar privacidad y exportación de datos",
+      "audience": "administrador",
+      "summary": "Solicitudes de acceso, rectificación, cancelación u oposición, y exportaciones disponibles.",
+      "keywords": [
+        "privacidad",
+        "datos personales",
+        "ARCO",
+        "exportar datos",
+        "descargar mis datos",
+        "eliminar datos",
+        "aviso de privacidad",
+        "exportar reporte"
+      ],
+      "questions": [
+        "¿Cómo solicito que eliminen mis datos?",
+        "¿Cómo descargo mis datos?",
+        "¿Cómo exporto reportes de mi empresa?",
+        "¿Dónde veo el estado de mi solicitud de privacidad?",
+        "¿Dónde está el aviso de privacidad?",
+        "¿Dónde puedo consultar la política de privacidad?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "privacidad-y-seguridad",
+      "url": "https://garciloga.com/guias/privacidad-y-seguridad",
+      "title": "Cómo consultar seguridad y privacidad de los datos",
+      "audience": "administrador",
+      "summary": "Revisa las declaraciones públicas sobre conservación, proveedores y tratamiento, y reporta preocupaciones de seguridad sin promesas no verificadas.",
+      "keywords": [
+        "seguridad",
+        "privacidad",
+        "conservación",
+        "retención",
+        "alojamiento de datos",
+        "proveedores",
+        "filtración",
+        "incidente",
+        "ISO",
+        "confianza"
+      ],
+      "questions": [
+        "¿Puedo conocer cuánto tiempo se conserva un documento?",
+        "¿Qué hago si sospecho de una filtración de información?",
+        "¿Puedo consultar dónde se alojan los datos de mi organización?",
+        "¿Qué información ofrece Garciloga para evaluar sus prácticas de seguridad?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "organizacion-gratuita",
+      "url": "https://garciloga.com/guias/organizacion-gratuita",
+      "title": "Cómo administrar mi organización gratuita",
+      "audience": "administrador",
+      "summary": "Invita hasta 5 personas sin costo, revisa tus lugares y decide cuándo mejorar el plan.",
+      "keywords": [
+        "organización gratuita",
+        "plan gratis",
+        "invitar empleados gratis",
+        "cupo gratuito",
+        "mejorar mi organización"
+      ],
+      "questions": [
+        "¿Cuál es el cupo gratuito de empleados de la organización gratuita?",
+        "¿Cómo invito a alguien a mi organización gratuita?",
+        "¿Cómo libero un lugar del cupo gratuito?",
+        "¿Cómo mejoro mi organización a un plan de pago?",
+        "¿Qué incluye la operación básica gratuita?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "tablero-ejecutivo-bi",
+      "url": "https://garciloga.com/guias/tablero-ejecutivo-bi",
+      "title": "Cómo leer el tablero ejecutivo de Business Intelligence",
+      "audience": "administrador",
+      "summary": "Consulta indicadores reales autorizados de la empresa y distingue una demostración simulada.",
+      "keywords": [
+        "business intelligence",
+        "bi",
+        "tablero ejecutivo",
+        "uso y adopción",
+        "ingresos confirmados",
+        "demostración simulada"
+      ],
+      "questions": [
+        "¿Dónde veo el tablero ejecutivo?",
+        "¿Cómo sé si los datos son reales o simulados?",
+        "¿Por qué no aparecen indicadores?",
+        "¿Cómo filtro el tablero?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "administrar-contratos-laborales",
+      "url": "https://garciloga.com/guias/administrar-contratos-laborales",
+      "title": "Cómo registrar contratos y condiciones laborales de empleados",
+      "audience": "administrador",
+      "summary": "Registra contratos por empleado, fechas, tipos y documentos privados; consulta quién puede descargarlos.",
+      "keywords": [
+        "contratos laborales",
+        "contrato empleado",
+        "contrato de trabajo",
+        "contrato por tiempo determinado",
+        "fecha de inicio del contrato",
+        "adjuntar contrato",
+        "expediente laboral",
+        "versiones de condiciones",
+        "documento contractual"
+      ],
+      "questions": [
+        "¿Cómo cargo el contrato de un empleado?",
+        "¿Puedo vincular distintos contratos a una misma persona?",
+        "¿Dónde establezco la fecha de inicio de un contrato?",
+        "¿Cómo registro un contrato por tiempo determinado?",
+        "¿Quién está autorizado para descargar contratos laborales?",
+        "¿Qué formatos de archivo admite el módulo de contratos?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "seguimiento-de-prospectos-por-correo",
+      "url": "https://garciloga.com/guias/seguimiento-de-prospectos-por-correo",
+      "title": "Cómo avanza el pipeline de prospectos después de un correo",
+      "audience": "administrador",
+      "summary": "Distingue un envío confirmado de una respuesta humana y consulta el avance comercial sin confundir entrega con contacto.",
+      "keywords": [
+        "pipeline de prospectos",
+        "intentando contactar",
+        "contactado",
+        "correo enviado",
+        "respuesta humana",
+        "Harkat",
+        "Centro de comunicaciones",
+        "siguiente prospecto",
+        "presentación comercial con dossier",
+        "envío automático individual"
+      ],
+      "questions": [
+        "¿Cómo cambia el pipeline después de enviar un correo a un prospecto?",
+        "¿Cuándo pasa un prospecto a Contactado?",
+        "¿Por qué el botón Enviar al siguiente prospecto no envía y dónde veo el motivo?",
+        "¿Cómo envío la presentación comercial con dossier a un solo prospecto?",
+        "¿Cómo envío al siguiente prospecto sin elegir manualmente empresa y contacto?",
+        "¿Dónde reviso la trazabilidad del cambio de etapa?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      }
+    },
+    {
+      "slug": "pedir-vacaciones",
+      "url": "https://garciloga.com/guias/pedir-vacaciones",
+      "title": "Cómo pedir vacaciones o días libres",
+      "audience": "empleado",
+      "summary": "Solicita vacaciones, permisos y otras ausencias desde Time Off y da seguimiento a tu solicitud.",
+      "keywords": [
+        "vacaciones",
+        "pedir vacaciones",
+        "solicitar vacaciones",
+        "días libres",
+        "permiso",
+        "ausencia",
+        "time off",
+        "PTO",
+        "días personales"
+      ],
+      "questions": [
+        "¿Cómo pido vacaciones?",
+        "¿Por qué no me deja enviar mi solicitud de vacaciones?",
+        "¿Dónde pido días libres o un permiso?",
+        "¿Dónde consulto mi saldo de vacaciones?",
+        "¿Quién aprueba mis vacaciones?",
+        "¿Cómo cancelo unas vacaciones que ya pedí?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "registrar-asistencia",
+      "url": "https://garciloga.com/guias/registrar-asistencia",
+      "title": "Cómo registrar mi entrada, salida y descansos",
+      "audience": "empleado",
+      "summary": "Registra tu jornada desde Asistencia, corrige un registro olvidado y consulta tu historial.",
+      "keywords": [
+        "asistencia",
+        "checar",
+        "checada",
+        "fichar",
+        "fichaje",
+        "entrada",
+        "salida",
+        "descanso",
+        "comida",
+        "olvidé checar",
+        "horario",
+        "clock in",
+        "clock out"
+      ],
+      "questions": [
+        "¿Cómo checo mi entrada?",
+        "¿Cómo registro mi salida?",
+        "¿Qué hago si olvidé checar?",
+        "¿Cómo marco mi hora de comida?",
+        "¿Dónde veo mi historial de asistencia?",
+        "¿Cómo exporto mi historial de asistencia a Excel o PDF?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "corregir-asistencia",
+      "url": "https://garciloga.com/guias/corregir-asistencia",
+      "title": "Cómo corregir un registro de asistencia",
+      "audience": "empleado",
+      "summary": "Pide la corrección de una entrada, comida o salida que olvidaste o que quedó mal registrada.",
+      "keywords": [
+        "corregir asistencia",
+        "corrección",
+        "olvidé registrar",
+        "marca faltante",
+        "falla del dispositivo",
+        "registro equivocado",
+        "solicitar corrección"
+      ],
+      "questions": [
+        "¿Cómo corrijo una checada que olvidé?",
+        "¿Quién aprueba mi corrección de asistencia?",
+        "¿Hasta cuándo puedo pedir una corrección?",
+        "¿Por qué me rechazan la corrección?",
+        "¿Qué motivos puedo elegir al corregir?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "solicitar-horas-extra",
+      "url": "https://garciloga.com/guias/solicitar-horas-extra",
+      "title": "Cómo solicitar horas extra",
+      "audience": "empleado",
+      "summary": "Pide autorización para trabajar tiempo adicional y revisa el estado de tus solicitudes.",
+      "keywords": [
+        "tiempo extra",
+        "overtime",
+        "trabajar más horas"
+      ],
+      "questions": [
+        "¿Cómo pido horas extra?",
+        "¿Cuántas horas extra puedo solicitar?",
+        "¿Quién autoriza mis horas extra?",
+        "¿Dónde veo si me aprobaron las horas extra?",
+        "¿La aprobación de horas extra sustituye mi registro de asistencia?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "firmar-horas-periodo",
+      "url": "https://garciloga.com/guias/firmar-horas-periodo",
+      "title": "Cómo revisar y firmar mis horas del periodo",
+      "audience": "empleado",
+      "summary": "Consulta tu historial mensual y firma tus horas o avisa si no coinciden.",
+      "keywords": [
+        "firma de periodo",
+        "firmar mis horas",
+        "historial mensual",
+        "hoja de horas",
+        "no coinciden",
+        "periodo de nómina",
+        "resumen del periodo"
+      ],
+      "questions": [
+        "¿Cómo firmo mis horas del periodo?",
+        "¿Qué hago si mis horas no coinciden?",
+        "¿Dónde reviso mi hoja de horas y mis horas trabajadas del mes?",
+        "¿Dónde reviso el estado de firma de mi hoja de horas en PDF?",
+        "¿Qué significa que mi periodo esté Aprobado?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "mis-documentos",
+      "url": "https://garciloga.com/guias/mis-documentos",
+      "title": "Cómo consultar y subir mis documentos",
+      "audience": "empleado",
+      "summary": "Encuentra tus documentos laborales, sube archivos y revisa lo que comparte tu empresa.",
+      "keywords": [
+        "documentos",
+        "mis documentos",
+        "subir documento",
+        "carpeta",
+        "archivo",
+        "contrato",
+        "descargar documento"
+      ],
+      "questions": [
+        "¿Dónde están mis documentos?",
+        "¿Cómo subo un documento?",
+        "¿Cuál es el tamaño máximo permitido por archivo?",
+        "¿Dónde está mi contrato?",
+        "¿Cómo descargo un documento o mi contrato?",
+        "¿Quién puede ver los documentos que subo?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "firmar-documentos",
+      "url": "https://garciloga.com/guias/firmar-documentos",
+      "title": "Cómo firmar o dar acuse de un documento",
+      "audience": "empleado",
+      "summary": "Firma electrónicamente o confirma de recibido los documentos que te envía tu empresa.",
+      "keywords": [
+        "firmar",
+        "firma",
+        "acuse",
+        "acuse de recibo",
+        "firma electrónica",
+        "documentos por firmar"
+      ],
+      "questions": [
+        "¿Cómo firmo un documento que me mandó mi empresa?",
+        "¿Cómo doy acuse de recibo?",
+        "¿Dónde veo los documentos que me piden firmar?",
+        "¿Qué hago si no tengo documentos pendientes?",
+        "¿Qué significan los indicadores de Firmas y acuses?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "comprobantes-de-firma",
+      "url": "https://garciloga.com/guias/comprobantes-de-firma",
+      "title": "Cómo consultar el comprobante de mi firma o acuse",
+      "audience": "empleado",
+      "summary": "Encuentra el comprobante que Garciloga genera cuando firmas o confirmas de recibido un documento.",
+      "keywords": [
+        "comprobante",
+        "recibo",
+        "comprobante de firma",
+        "comprobante de acuse",
+        "constancia",
+        "huella",
+        "evidencia de firma"
+      ],
+      "questions": [
+        "¿Dónde veo el comprobante de mi firma?",
+        "¿Qué muestra el comprobante de firma?",
+        "¿Cómo obtengo una constancia o recibo de que firmé un documento?",
+        "¿Los comprobantes son recibos de nómina?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "editar-perfil",
+      "url": "https://garciloga.com/guias/editar-perfil",
+      "title": "Cómo editar mi perfil y mi nombre",
+      "audience": "empleado",
+      "summary": "Cambia el nombre que aparece en tu perfil y certificado, y encuentra tus opciones de cuenta.",
+      "keywords": [
+        "perfil",
+        "cambiar nombre",
+        "editar perfil",
+        "mi cuenta",
+        "nombre del certificado",
+        "guardar nombre",
+        "descargar mis datos"
+      ],
+      "questions": [
+        "¿Cómo cambio mi nombre o el nombre de mi perfil?",
+        "¿Dónde está mi perfil?",
+        "¿El nombre del perfil aparece en mi certificado?",
+        "¿Cómo descargo mis datos personales?",
+        "¿Dónde cambio apariencia y avisos?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "recuperar-contrasena",
+      "url": "https://garciloga.com/guias/recuperar-contrasena",
+      "title": "Cómo recuperar o cambiar mi contraseña",
+      "audience": "empleado",
+      "summary": "Restablece tu contraseña con un enlace que llega a tu correo.",
+      "keywords": [
+        "contraseña",
+        "recuperar acceso",
+        "restablecer",
+        "password",
+        "no puedo entrar"
+      ],
+      "questions": [
+        "¿Olvidé mi contraseña, qué hago?",
+        "¿Cómo cambio mi contraseña?",
+        "¿Qué requisitos tiene la nueva contraseña?",
+        "¿Por qué el enlace de recuperación no funciona?",
+        "¿No me llega el correo de recuperación, qué hago?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "notificaciones-y-avisos",
+      "url": "https://garciloga.com/guias/notificaciones-y-avisos",
+      "title": "Cómo ver y configurar mis avisos y notificaciones",
+      "audience": "empleado",
+      "summary": "Consulta tus tareas y avisos, márcalos como leídos y elige cuáles recibir.",
+      "keywords": [
+        "notificaciones",
+        "avisos",
+        "centro de avisos",
+        "correos automáticos",
+        "marcar leído",
+        "silenciar avisos",
+        "preferencias de avisos"
+      ],
+      "questions": [
+        "¿Dónde veo mis notificaciones y avisos pendientes?",
+        "¿Cómo marco mis avisos como leídos?",
+        "¿Cómo quito o apago las notificaciones?",
+        "¿Cómo dejo de recibir ciertos avisos?",
+        "¿Los avisos llegan también por correo o push?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "instalar-app-android",
+      "url": "https://garciloga.com/guias/instalar-app-android",
+      "title": "Cómo instalar Garciloga como app en Android, iPhone o computadora",
+      "audience": "empleado",
+      "summary": "Instala Garciloga desde el navegador y conoce las opciones de descarga para Android.",
+      "keywords": [
+        "app",
+        "aplicación",
+        "android",
+        "instalar app",
+        "apk",
+        "iphone",
+        "descargar app",
+        "pantalla de inicio",
+        "instalar garciloga"
+      ],
+      "questions": [
+        "¿Cómo instalo la app en Android?",
+        "¿Cómo instalo la aplicación en mi iPhone?",
+        "¿Puedo instalarla en mi computadora?",
+        "¿Dónde descargo la APK de Android?",
+        "¿Necesito reinstalar para recibir actualizaciones?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "modo-sin-conexion",
+      "url": "https://garciloga.com/guias/modo-sin-conexion",
+      "title": "Qué pasa si me quedo sin conexión",
+      "audience": "empleado",
+      "summary": "Cómo se comporta Garciloga sin internet: tus marcas de asistencia y tu avance.",
+      "keywords": [
+        "sin conexión",
+        "offline",
+        "sin internet",
+        "no hay conexión",
+        "marcas sin conexión",
+        "modo offline",
+        "sincronizar",
+        "recuperar marcas",
+        "marcas pendientes",
+        "baja de la empresa",
+        "dos dispositivos",
+        "otra marca en curso"
+      ],
+      "questions": [
+        "¿Puedo checar entrada sin internet?",
+        "¿Qué pasa con mis marcas sin conexión?",
+        "¿Puedo estudiar sin internet?",
+        "¿Se pierde mi avance si se va el internet?",
+        "¿Garciloga guarda mis páginas privadas en el teléfono?",
+        "¿Qué pasa con mis marcas sin conexión si terminó mi acceso a la empresa?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "preguntarle-a-nara",
+      "url": "https://garciloga.com/guias/preguntarle-a-nara",
+      "title": "Cómo preguntarle a Nara y calificar sus respuestas",
+      "audience": "empleado",
+      "summary": "Nara es el asistente automático de Garciloga: responde con páginas públicas verificadas y cita su fuente.",
+      "keywords": [
+        "nara",
+        "asistente",
+        "preguntar a nara",
+        "me sirvió",
+        "no me sirvió",
+        "calificar respuesta",
+        "fuente"
+      ],
+      "questions": [
+        "¿Cómo le pregunto algo a Nara?",
+        "¿Qué es Nara y de dónde saca sus respuestas?",
+        "¿Nara puede ver mis datos o los de mi empresa?",
+        "¿Qué hago si Nara no encuentra la respuesta?",
+        "¿Cómo califico una respuesta de Nara?",
+        "¿Nara aprende de mis preguntas?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "contactar-soporte",
+      "url": "https://garciloga.com/guias/contactar-soporte",
+      "title": "Cómo contactar a soporte",
+      "audience": "empleado",
+      "summary": "Qué hacer cuando Nara no encuentra la respuesta.",
+      "keywords": [
+        "soporte",
+        "ayuda",
+        "hablar con una persona",
+        "ticket",
+        "problema",
+        "centro de ayuda",
+        "mis tickets"
+      ],
+      "questions": [
+        "¿Cómo contacto a soporte?",
+        "¿Cómo hablo con una persona o necesito hablar con alguien?",
+        "¿Cómo abro o levanto un ticket?",
+        "¿Dónde veo el estado de mi ticket?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "darse-de-baja-de-correos",
+      "url": "https://garciloga.com/guias/darse-de-baja-de-correos",
+      "title": "Cómo dejar de recibir correos comerciales de Garciloga",
+      "audience": "empleado",
+      "summary": "Cancela la suscripción a novedades y mensajes promocionales sin cerrar tu cuenta.",
+      "keywords": [
+        "baja de correos",
+        "cancelar suscripción",
+        "novedades",
+        "correos promocionales",
+        "preferencias de contacto"
+      ],
+      "questions": [
+        "¿Cómo dejo de recibir correos de novedades de Garciloga?",
+        "¿Cancelar la suscripción cierra mi cuenta?",
+        "¿Seguiré recibiendo avisos de mi servicio?",
+        "¿Cómo confirmo que me di de baja de los correos comerciales?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "opinion-trimestral",
+      "url": "https://garciloga.com/guias/opinion-trimestral",
+      "title": "Cómo responder la evaluación trimestral de experiencia",
+      "audience": "empleado",
+      "summary": "Califica tu experiencia con Garciloga y retira tu respuesta si lo deseas.",
+      "keywords": [
+        "encuesta",
+        "opinión",
+        "CSAT",
+        "NPS",
+        "evaluación trimestral",
+        "experiencia del cliente"
+      ],
+      "questions": [
+        "¿Cómo doy mi opinión sobre Garciloga?",
+        "¿Es obligatorio responder la encuesta?",
+        "¿Cómo retiro mi respuesta?",
+        "¿Qué datos guarda la encuesta?",
+        "¿Puedo responder más de una vez por trimestre?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "panel-principal",
+      "url": "https://garciloga.com/guias/panel-principal",
+      "title": "Cómo usar mi panel principal",
+      "audience": "empleado",
+      "summary": "Qué encuentras en Inicio según tu rol: asistencia, rutas, evidencias y vistas de equipo o empresa.",
+      "keywords": [
+        "inicio",
+        "panel",
+        "home",
+        "clock in",
+        "resumen del equipo",
+        "resumen de la empresa",
+        "mis rutas"
+      ],
+      "questions": [
+        "¿Qué veo en Inicio?",
+        "¿Cómo registro mi entrada desde Inicio?",
+        "¿Por qué no aparece mi contador de horas en Inicio?",
+        "¿Qué significa el avance del turno en Mi jornada?",
+        "¿Qué ve un manager en Inicio?",
+        "¿Qué ve el administrador de la empresa en Inicio?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "centro-de-recursos",
+      "url": "https://garciloga.com/guias/centro-de-recursos",
+      "title": "Cómo buscar en el Centro de recursos profesionales",
+      "audience": "empleado",
+      "summary": "Busca recursos de Garciloga por tema y categoría y ábrelos desde un solo lugar.",
+      "keywords": [
+        "recursos",
+        "centro de recursos",
+        "buscar recursos",
+        "categoría",
+        "catálogo editorial"
+      ],
+      "questions": [
+        "¿Cómo busco un recurso?",
+        "¿Qué categorías de recursos hay?",
+        "¿Cómo abro un recurso?",
+        "¿El buscador revisa mis documentos privados?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "usar-garciloga-pocket",
+      "url": "https://garciloga.com/guias/usar-garciloga-pocket",
+      "title": "Cómo usar Garciloga Pocket",
+      "audience": "empleado",
+      "summary": "Si tu empresa te asignó Pocket, tienes Inicio, Mi jornada, Módulos y Perfil para registrar tu jornada y abrir tus herramientas.",
+      "keywords": [
+        "pocket",
+        "garciloga pocket",
+        "mi jornada",
+        "clock in",
+        "checar en pocket",
+        "módulos pocket",
+        "mi equipo en pocket"
+      ],
+      "questions": [
+        "¿Cómo checo mi entrada en Garciloga Pocket?",
+        "¿Dónde pido una ausencia en Pocket?",
+        "¿Dónde veo mis módulos en Pocket?",
+        "¿Dónde veo las herramientas de mi equipo en Pocket?",
+        "¿Puedo cambiar de Pocket a la experiencia Clásico?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "navegar-en-el-celular",
+      "url": "https://garciloga.com/guias/navegar-en-el-celular",
+      "title": "Cómo moverme por Garciloga en el celular",
+      "audience": "empleado",
+      "summary": "En el celular la barra inferior tiene Inicio, Aprender, Mi trabajo, Más y Soporte; tu foto de perfil está arriba a la derecha.",
+      "keywords": [
+        "celular",
+        "móvil",
+        "barra inferior",
+        "menú",
+        "más",
+        "módulos",
+        "foto de perfil",
+        "mi trabajo",
+        "aprender",
+        "navegación",
+        "jornada",
+        "firmas"
+      ],
+      "questions": [
+        "¿Dónde encuentro todos los módulos en el celular?",
+        "¿Dónde veo mis documentos y firmas en el celular?",
+        "¿Qué hay en Mi trabajo?",
+        "¿Dónde están mis cursos en el celular?",
+        "¿Cómo cambio entre Mi ruta, Cursos y Prácticas en el celular?",
+        "¿Cómo abro mi perfil desde el celular?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      }
+    },
+    {
+      "slug": "turnos-rotativos",
+      "url": "https://garciloga.com/guias/turnos-rotativos",
+      "title": "Cómo crear una rotación de turnos rotativos",
+      "audience": "lider",
+      "summary": "Crea una rotación de patrones que avanza cada semana o cada mes y publica los turnos de tu equipo.",
+      "keywords": [
+        "turnos rotativos",
+        "rotación de turnos",
+        "crear rotación",
+        "rotación",
+        "rotaciones",
+        "rotar turnos",
+        "patrones de turno",
+        "cobertura",
+        "fines de semana",
+        "publicar turnos"
+      ],
+      "questions": [
+        "¿Cómo creo una rotación de turnos?",
+        "¿Cada cuánto cambian de turno las personas en una rotación?",
+        "¿Cómo sé si un día se queda sin cobertura?",
+        "¿Cómo publico los turnos de la rotación?",
+        "¿Cómo pauso una rotación?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "aprobar-ausencias-del-equipo",
+      "url": "https://garciloga.com/guias/aprobar-ausencias-del-equipo",
+      "title": "Cómo aprobar o rechazar las ausencias de mi equipo",
+      "audience": "lider",
+      "summary": "Revisa las solicitudes de Time Off de tu equipo y delega tu aprobación durante una ausencia.",
+      "keywords": [
+        "aprobar ausencias",
+        "aprobar vacaciones",
+        "rechazar solicitud",
+        "aprobaciones",
+        "delegar aprobación",
+        "time off equipo",
+        "responsable directo"
+      ],
+      "questions": [
+        "¿Cómo apruebo las vacaciones de mi equipo?",
+        "¿Cómo rechazo una solicitud de ausencia?",
+        "¿Cómo delego mis aprobaciones si me ausento?",
+        "¿Cómo revoco una delegación?",
+        "¿Por qué no puedo aprobar una solicitud?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "transferencias-de-personal",
+      "url": "https://garciloga.com/guias/transferencias-de-personal",
+      "title": "Cómo transferir personas a otra sucursal o departamento",
+      "audience": "lider",
+      "summary": "Transferencias individuales o en lote, permanentes o temporales, con aprobación e historial de asignaciones.",
+      "keywords": [
+        "transferencia",
+        "transferir empleado",
+        "cambio de sucursal",
+        "cambio de departamento",
+        "transferencia temporal",
+        "mover personal",
+        "reubicar"
+      ],
+      "questions": [
+        "¿Cómo transfiero a una persona a otra sucursal?",
+        "¿Cómo transfiero a varias personas a la vez?",
+        "¿Cómo funciona una transferencia temporal?",
+        "¿Quién aprueba una transferencia?",
+        "¿Dónde veo el historial de sucursales de una persona?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "asistencia-del-equipo",
+      "url": "https://garciloga.com/guias/asistencia-del-equipo",
+      "title": "Cómo ver la asistencia de mi equipo",
+      "audience": "lider",
+      "summary": "Consulta quién está en turno, las anomalías por resolver y el historial de cada persona.",
+      "keywords": [
+        "asistencia del equipo",
+        "quién está en turno",
+        "anomalías",
+        "historial de asistencia",
+        "periodo de nómina",
+        "cierre de periodo",
+        "equipo"
+      ],
+      "questions": [
+        "¿Dónde veo la asistencia de mi equipo?",
+        "¿Dónde veo la cobertura de turnos de hoy?",
+        "¿Cómo reviso las horas de una persona a mi cargo?",
+        "¿Cómo resuelvo una anomalía de asistencia?",
+        "¿Cómo cierro el periodo y descargo su reporte?",
+        "¿Cómo reviso entradas registradas sin conexión?",
+        "¿Cómo solicito, recupero o reintento un reporte de asistencia en cola?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "horas-extra-y-correcciones-del-equipo",
+      "url": "https://garciloga.com/guias/horas-extra-y-correcciones-del-equipo",
+      "title": "Cómo autorizar horas extra y correcciones de mi equipo",
+      "audience": "lider",
+      "summary": "Resuelve las solicitudes de horas extra y las correcciones de asistencia que te asignaron.",
+      "keywords": [
+        "autorizar horas extra",
+        "inbox de horas extra",
+        "corrección de asistencia",
+        "aprobador",
+        "tope de horas extra"
+      ],
+      "questions": [
+        "¿Dónde autorizo las horas extra de mi equipo?",
+        "¿Por qué no puedo resolver una solicitud de horas extra?",
+        "¿Cómo sé si alguien está cerca del tope de horas extra?",
+        "¿Quién revisa mi propia solicitud?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "carpetas-y-documentos-del-equipo",
+      "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+      "title": "Cómo gestionar carpetas y documentos de mi equipo",
+      "audience": "lider",
+      "summary": "Abre el archivero de cada persona, crea carpetas, sube documentos y pide acuses o firmas.",
+      "keywords": [
+        "archivero",
+        "carpetas",
+        "documentos del equipo",
+        "pedir firma",
+        "pedir acuse",
+        "subir documento",
+        "bloquear documento"
+      ],
+      "questions": [
+        "¿Dónde veo los documentos de mi equipo?",
+        "¿Cómo creo una carpeta?",
+        "¿Cómo se organizan documentos por empleado?",
+        "¿Cómo subo un documento al archivero de una persona?",
+        "¿Cómo pido a un colaborador que firme o acuse un documento?",
+        "¿Quién puede borrar un documento con firma pendiente?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "one-on-one",
+      "url": "https://garciloga.com/guias/one-on-one",
+      "title": "Cómo preparar una conversación uno a uno",
+      "audience": "lider",
+      "summary": "Prepara una agenda estructurada para tu one-on-one y solicita feedback 180°.",
+      "keywords": [
+        "one on one",
+        "uno a uno",
+        "1:1",
+        "conversación de desarrollo",
+        "agenda",
+        "feedback 180",
+        "acuerdos"
+      ],
+      "questions": [
+        "¿Cómo preparo un uno a uno?",
+        "¿Cómo comparto la agenda de mi one-on-one?",
+        "¿Cómo pido feedback 180° a mi líder?",
+        "¿Dónde veo los acuerdos y planes de desarrollo?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "offboarding-checklist",
+      "url": "https://garciloga.com/guias/offboarding-checklist",
+      "title": "Cómo gestionar una salida con el checklist de offboarding",
+      "audience": "lider",
+      "summary": "Inicia la salida de un empleado con el checklist de salida, comparte tareas con la persona y cierra la salida.",
+      "keywords": [
+        "offboarding",
+        "salida",
+        "baja",
+        "salida de un empleado",
+        "iniciar una salida",
+        "checklist de salida",
+        "finiquito",
+        "traspaso",
+        "entrevista de salida"
+      ],
+      "questions": [
+        "¿Cómo inicio la salida de una persona?",
+        "¿Por qué no puedo iniciar una salida?",
+        "¿La persona ve el checklist de inmediato?",
+        "¿Cómo marco una tarea del checklist?",
+        "¿Cómo cierro la salida?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "onboarding-primeros-pasos",
+      "url": "https://garciloga.com/guias/onboarding-primeros-pasos",
+      "title": "Cómo usar la guía de primeros pasos y bienvenida",
+      "audience": "lider",
+      "summary": "Recorre en diez minutos tu equipo, prioridades, evidencias y programas disponibles.",
+      "keywords": [
+        "onboarding",
+        "primeros pasos",
+        "bienvenida",
+        "guía de bienvenida",
+        "recorrido",
+        "nuevo ingreso"
+      ],
+      "questions": [
+        "¿Dónde está la guía de primeros pasos?",
+        "¿Cómo completo la bienvenida?",
+        "¿Qué incluye el recorrido de primeros pasos?",
+        "¿Los primeros pasos cambian mis permisos?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "plan-de-90-dias",
+      "url": "https://garciloga.com/guias/plan-de-90-dias",
+      "title": "Cómo usar mi GrowthPlan de 90 días",
+      "audience": "lider",
+      "summary": "Consulta una propuesta de desarrollo a 90 días basada en tus competencias revisadas.",
+      "keywords": [
+        "plan de 90 días",
+        "growthplan",
+        "plan personal",
+        "objetivos sugeridos",
+        "desarrollo",
+        "puntos de revisión"
+      ],
+      "questions": [
+        "¿Dónde veo mi plan de 90 días?",
+        "¿El plan de 90 días se guarda o es oficial?",
+        "¿Qué incluye mi plan de 90 días?",
+        "¿Por qué mi plan está vacío?",
+        "¿Qué hago después de ver mi plan?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "analitica-orbit",
+      "url": "https://garciloga.com/guias/analitica-orbit",
+      "title": "Cómo usar la Analítica de desarrollo",
+      "audience": "lider",
+      "summary": "Avance asignado, actividades completadas, competencias con evidencia y actividades pendientes.",
+      "keywords": [
+        "analítica",
+        "analytics",
+        "avance asignado",
+        "prisma analytics",
+        "mapa de decisiones",
+        "orbit x"
+      ],
+      "questions": [
+        "¿Qué indicadores muestra la Analítica?",
+        "¿Por qué dice «Acceso restringido»?",
+        "¿Qué hago si la Analítica dice que los datos no están disponibles?",
+        "¿La Analítica incluye datos de Prisma en las competencias?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "simulaciones-compartidas-prisma",
+      "url": "https://garciloga.com/guias/simulaciones-compartidas-prisma",
+      "title": "Cómo ver las simulaciones Prisma que comparte mi equipo",
+      "audience": "lider",
+      "summary": "Revisa cómo terminaron las simulaciones que cada persona decidió compartir contigo, su punto de no retorno y las competencias que practicó.",
+      "keywords": [
+        "simulaciones compartidas",
+        "prisma",
+        "simulador",
+        "resultados del simulador",
+        "resultados del equipo",
+        "compartir resultados",
+        "punto de no retorno",
+        "líder",
+        "equipo"
+      ],
+      "questions": [
+        "¿Dónde veo los resultados del simulador Prisma de las personas de mi equipo?",
+        "¿Por qué no aparece la simulación de una persona de mi equipo?",
+        "¿Qué veo de cada simulación compartida?",
+        "¿Las simulaciones compartidas sirven para evaluar el desempeño?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      }
+    },
+    {
+      "slug": "ruta-por-puesto",
+      "url": "https://garciloga.com/guias/ruta-por-puesto",
+      "title": "Cómo elegir mi puesto y seguir mi ruta de aprendizaje",
+      "audience": "aprendizaje",
+      "summary": "Elige tu puesto de aprendizaje, abre el contenido de tu ruta y avanza con actividades.",
+      "keywords": [
+        "ruta",
+        "ruta por puesto",
+        "puesto de aprendizaje",
+        "formación por puesto",
+        "programa",
+        "posición",
+        "mi ruta"
+      ],
+      "questions": [
+        "¿Cómo elijo mi puesto de aprendizaje?",
+        "¿Qué cambia cuando elijo un puesto?",
+        "¿Dónde veo el contenido y las actividades de mi ruta?",
+        "¿Por qué no puedo cambiar de posición?",
+        "¿Cómo cambio de puesto en mi formación?",
+        "¿Cómo envío una actividad de mi ruta para revisión?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "lecciones-examenes-proyectos",
+      "url": "https://garciloga.com/guias/lecciones-examenes-proyectos",
+      "title": "Cómo avanzar en lecciones, evaluaciones y proyectos de un nivel",
+      "audience": "aprendizaje",
+      "summary": "Estudia cada lección, resuelve actividades, presenta la evaluación y entrega el proyecto de tu nivel.",
+      "keywords": [
+        "lección",
+        "lecciones",
+        "nivel",
+        "evaluación",
+        "examen",
+        "proyecto",
+        "capstone",
+        "actividades",
+        "aprobar"
+      ],
+      "questions": [
+        "¿Cómo completo una lección?",
+        "¿Por qué una lección aparece bloqueada?",
+        "¿Cómo presento la evaluación de un nivel?",
+        "¿Cómo entrego el proyecto del nivel?",
+        "¿Qué hago si alcancé el límite de ejercicios?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "misiones-internas",
+      "url": "https://garciloga.com/guias/misiones-internas",
+      "title": "Cómo solicitar y completar una misión",
+      "audience": "aprendizaje",
+      "summary": "Solicita misiones de trabajo real dentro de tu organización y genera evidencia con rúbrica.",
+      "keywords": [
+        "misiones",
+        "misión",
+        "mercado de misiones",
+        "solicitar misión",
+        "evidencia",
+        "rúbrica",
+        "trabajo real"
+      ],
+      "questions": [
+        "¿Cómo solicito una misión?",
+        "¿Cuántas misiones puedo tener a la vez?",
+        "¿Cómo retiro mi solicitud de misión?",
+        "¿Una misión completada ya es una competencia demostrada?",
+        "¿Por qué no veo el Mercado de misiones?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "practica-guiada",
+      "url": "https://garciloga.com/guias/practica-guiada",
+      "title": "Cómo usar la práctica guiada",
+      "audience": "aprendizaje",
+      "summary": "Practica decisiones con casos ficticios sin afectar tus evaluaciones.",
+      "keywords": [
+        "práctica",
+        "practicar",
+        "práctica guiada",
+        "casos ficticios",
+        "decisiones",
+        "entrenar"
+      ],
+      "questions": [
+        "¿Dónde practico decisiones de trabajo?",
+        "¿La práctica cuenta para mis evaluaciones?",
+        "¿Con qué casos puedo practicar?",
+        "¿Cómo paso de la práctica a la evidencia?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "diagnostico-punto-de-partida",
+      "url": "https://garciloga.com/guias/diagnostico-punto-de-partida",
+      "title": "Cómo leer mi diagnóstico y punto de partida",
+      "audience": "aprendizaje",
+      "summary": "Consulta tus competencias, evidencias disponibles y siguientes pasos sugeridos.",
+      "keywords": [
+        "diagnóstico",
+        "punto de partida",
+        "competencias",
+        "nivel evidenciado",
+        "evidencias",
+        "área de refuerzo"
+      ],
+      "questions": [
+        "¿Dónde veo mi diagnóstico?",
+        "¿Por qué dice «Sin evidencia suficiente»?",
+        "¿Qué significa «Área de refuerzo»?",
+        "¿El diagnóstico mide mi desempeño laboral?",
+        "¿Cómo reúno pruebas de aprendizaje?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "certificados-de-programa",
+      "url": "https://garciloga.com/guias/certificados-de-programa",
+      "title": "Cómo consultar mis certificados",
+      "audience": "aprendizaje",
+      "summary": "Encuentra tus certificados emitidos y qué hacer para obtener uno.",
+      "keywords": [
+        "certificado",
+        "certificados",
+        "constancia",
+        "mis certificados",
+        "emitido",
+        "logros"
+      ],
+      "questions": [
+        "¿Dónde veo mis certificados?",
+        "¿Cómo obtengo un certificado?",
+        "¿Tiene costo emitir un certificado?",
+        "¿Un certificado de Garciloga es un título oficial?",
+        "¿Cómo comparto mi certificado?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "diplomas-de-bloque",
+      "url": "https://garciloga.com/guias/diplomas-de-bloque",
+      "title": "Cómo obtener y descargar un diploma",
+      "audience": "aprendizaje",
+      "summary": "Guarda tu diploma de bloque en tu cuenta y descárgalo en PDF.",
+      "keywords": [
+        "diploma",
+        "diplomas",
+        "bloque",
+        "descargar PDF",
+        "guardar diploma",
+        "diploma de ruta"
+      ],
+      "questions": [
+        "¿Cómo guardo mi diploma en mi cuenta?",
+        "¿Cómo descargo mi diploma en PDF?",
+        "¿Por qué no puedo guardar mi diploma?",
+        "¿Dónde queda un diploma de ruta?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "portafolio-publico",
+      "url": "https://garciloga.com/guias/portafolio-publico",
+      "title": "Cómo publicar mi portafolio público",
+      "audience": "aprendizaje",
+      "summary": "Elige qué evidencia personal aprobada mostrar y retira el enlace cuando quieras.",
+      "keywords": [
+        "portafolio",
+        "portafolio público",
+        "publicar",
+        "despublicar",
+        "enlace",
+        "compartir logros"
+      ],
+      "questions": [
+        "¿Cómo publico mi portafolio?",
+        "¿Cómo quito o retiro mi portafolio público?",
+        "¿Qué se muestra en mi portafolio?",
+        "¿Se publican mis entregas o mi foto?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "pasaporte-profesional",
+      "url": "https://garciloga.com/guias/pasaporte-profesional",
+      "title": "Cómo usar mi pasaporte profesional",
+      "audience": "aprendizaje",
+      "summary": "Consulta tus habilidades, evidencias revisadas y cómo exportarlas.",
+      "keywords": [
+        "habilidades",
+        "evidencias",
+        "skillproof",
+        "exportar evidencias"
+      ],
+      "questions": [
+        "¿Qué es mi pasaporte profesional?",
+        "¿Dónde veo mis evidencias revisadas?",
+        "¿Cómo exporto mis evidencias?",
+        "¿Mi pasaporte es público?",
+        "¿Por qué una habilidad no tiene evidencias?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "mentorias",
+      "url": "https://garciloga.com/guias/mentorias",
+      "title": "Cómo solicitar una mentoría",
+      "audience": "aprendizaje",
+      "summary": "Reserva una sesión de mentoría disponible y da seguimiento a tus solicitudes.",
+      "keywords": [
+        "mentoría",
+        "mentorías",
+        "mentor",
+        "sesión",
+        "solicitar sesión",
+        "disponibilidad"
+      ],
+      "questions": [
+        "¿Cómo pido o solicito una mentoría?",
+        "¿Solicitar una sesión tiene costo?",
+        "¿Cuánto tiempo vale mi solicitud de mentoría?",
+        "¿Dónde veo mis sesiones?",
+        "¿En qué huso horario están los horarios?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "comunidad",
+      "url": "https://garciloga.com/guias/comunidad",
+      "title": "Cómo participar en la comunidad",
+      "audience": "aprendizaje",
+      "summary": "Publica con un alias, conoce las reglas y retira tu participación cuando quieras.",
+      "keywords": [
+        "comunidad",
+        "publicar",
+        "alias",
+        "conversación",
+        "reglas de participación",
+        "salir de la comunidad"
+      ],
+      "questions": [
+        "¿Cómo publico en la comunidad?",
+        "¿Mis publicaciones se ven de inmediato?",
+        "¿Se muestra mi nombre en la comunidad?",
+        "¿Cómo salgo de la comunidad?",
+        "¿Qué no debo publicar?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "casos-semanales",
+      "url": "https://garciloga.com/guias/casos-semanales",
+      "title": "Cómo resolver un caso del archivo de casos",
+      "audience": "aprendizaje",
+      "summary": "Practica decisiones, procesos y programación con casos sintéticos de Cuenta Faro.",
+      "keywords": [
+        "casos semanales",
+        "archivo de casos",
+        "cuenta faro",
+        "casos sintéticos",
+        "resolver el caso"
+      ],
+      "questions": [
+        "¿Dónde están los casos para practicar?",
+        "¿Cómo resuelvo un caso?",
+        "¿Los casos usan datos reales de mi empresa?",
+        "¿Resolver un caso cuenta como evaluación?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "project-proof",
+      "url": "https://garciloga.com/guias/project-proof",
+      "title": "Cómo usar ProjectProof para mostrar mis proyectos con evidencia",
+      "audience": "aprendizaje",
+      "summary": "Revisa tus proyectos formativos aprobados y decide cuáles publicar en tu portafolio.",
+      "keywords": [
+        "projectproof",
+        "proyectos con evidencia",
+        "proyectos aprobados",
+        "portafolio y consentimiento"
+      ],
+      "questions": [
+        "¿Qué es ProjectProof?",
+        "¿Por qué no aparece ningún proyecto en ProjectProof?",
+        "¿ProjectProof publica mis proyectos?",
+        "¿Dónde exploro proyectos para hacer?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "liderazgo-y-procesos",
+      "url": "https://garciloga.com/guias/liderazgo-y-procesos",
+      "title": "Cómo usar la guía de Liderazgo y procesos",
+      "audience": "aprendizaje",
+      "summary": "Practica cómo cambia tu responsabilidad al ejecutar, supervisar, coordinar y dirigir.",
+      "keywords": [
+        "liderazgo",
+        "procesos",
+        "practica una decisión",
+        "autoestudio",
+        "cursos de liderazgo"
+      ],
+      "questions": [
+        "¿Qué es la guía de Liderazgo y procesos?",
+        "¿Cómo practico una decisión de liderazgo?",
+        "¿Me da una calificación o certificado?",
+        "¿Cómo sigo practicando después?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "complemento-tecnico",
+      "url": "https://garciloga.com/guias/complemento-tecnico",
+      "title": "Qué es el complemento técnico de programación",
+      "audience": "aprendizaje",
+      "summary": "Especialización técnica opcional en programación, automatización e integraciones.",
+      "keywords": [
+        "complemento técnico",
+        "programación",
+        "automatización",
+        "integraciones",
+        "especialización técnica"
+      ],
+      "questions": [
+        "¿Qué es el complemento técnico?",
+        "¿El complemento técnico afecta mis exámenes?",
+        "¿Necesito comprar el complemento técnico?",
+        "¿Cómo empiezo con el complemento técnico?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "suite-de-desarrollo",
+      "url": "https://garciloga.com/guias/suite-de-desarrollo",
+      "title": "Cómo usar la suite de desarrollo y mi desarrollo profesional",
+      "audience": "aprendizaje",
+      "summary": "Diez herramientas conectadas: onboarding, playbook de tu puesto, carrera y evidencia.",
+      "keywords": [
+        "suite de desarrollo",
+        "diez herramientas",
+        "desarrollo profesional",
+        "movilidad interna",
+        "scenario studio",
+        "diferenciadores"
+      ],
+      "questions": [
+        "¿Qué es la suite de desarrollo integral?",
+        "¿Cómo abro un módulo de la suite?",
+        "¿Por qué un módulo aparece deshabilitado?",
+        "¿Qué incluye Desarrollo profesional?",
+        "¿Mis resultados son públicos?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "decisiones-profesionales-faro",
+      "url": "https://garciloga.com/guias/decisiones-profesionales-faro",
+      "title": "Cómo resolver el caso Decisiones profesionales · Faro",
+      "audience": "aprendizaje",
+      "summary": "Ocho retos con restricciones reales: decide, justifica y guarda tu entrega para revisión humana.",
+      "keywords": [
+        "decisiones profesionales",
+        "faro",
+        "evaluación avanzada",
+        "reto",
+        "entrega para revisión",
+        "caso sintético"
+      ],
+      "questions": [
+        "¿Qué es Decisiones profesionales · Faro?",
+        "¿Cómo avanzo al siguiente reto?",
+        "¿Cómo guardo mi entrega?",
+        "¿Me dan una calificación o certificado al terminar?",
+        "¿Puedo reiniciar el caso?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "dashboard-ruta-de-aprendizaje",
+      "url": "https://garciloga.com/guias/dashboard-ruta-de-aprendizaje",
+      "title": "Cómo leer mi panel de ruta de aprendizaje",
+      "audience": "aprendizaje",
+      "summary": "Consulta tu avance por niveles, tus competencias, tu diploma y tu certificación.",
+      "keywords": [
+        "dashboard",
+        "mi ruta",
+        "mapa de carrera",
+        "mis competencias",
+        "ruta técnica",
+        "niveles",
+        "certificación"
+      ],
+      "questions": [
+        "¿Dónde veo cómo voy en mi ruta?",
+        "¿Cómo entro a un nivel?",
+        "¿Qué pasa cuando completo los 15 niveles?",
+        "¿Cómo veo el estado de mi suscripción o pago?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "simulador-prisma",
+      "url": "https://garciloga.com/guias/simulador-prisma",
+      "title": "Cómo usar el simulador de decisiones Prisma",
+      "audience": "aprendizaje",
+      "summary": "Elige un caso ficticio de Customer Success, decide bajo presión y revisa el cierre, el mapa y el debrief.",
+      "keywords": [
+        "simulador",
+        "simulador prisma",
+        "prisma",
+        "situación de la industria",
+        "industria",
+        "decisiones",
+        "escenario",
+        "customer success",
+        "dificultad",
+        "temporizador",
+        "investigar",
+        "mapa de decisiones",
+        "debrief",
+        "punto de no retorno"
+      ],
+      "questions": [
+        "¿Cómo empiezo una simulación en Prisma?",
+        "¿Qué pasa si se acaba el tiempo para decidir en el simulador?",
+        "¿Para qué sirve el botón Investigar del simulador?",
+        "¿Qué es una situación de la industria en el simulador Prisma?",
+        "¿Qué cambia la dificultad del simulador?",
+        "¿Dónde veo el punto de no retorno de mi simulación en Prisma?",
+        "¿El simulador Prisma guarda mi progreso o da un certificado?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      }
+    },
+    {
+      "slug": "kit-de-empleabilidad",
+      "url": "https://garciloga.com/guias/kit-de-empleabilidad",
+      "title": "Cómo usar el kit de empleabilidad",
+      "audience": "carreras",
+      "summary": "Plantillas para CV con evidencia, entrevista STAR, portafolio y seguimiento de candidaturas.",
+      "keywords": [
+        "kit de empleabilidad",
+        "CV",
+        "currículum",
+        "entrevista STAR",
+        "portafolio de proyecto",
+        "presentación profesional",
+        "plantillas"
+      ],
+      "questions": [
+        "¿Qué incluye el kit de empleabilidad?",
+        "¿Cómo uso las plantillas del kit?",
+        "¿Cómo preparo una entrevista STAR?",
+        "¿Puedo inventar experiencia en mi CV?",
+        "¿El kit garantiza que me contraten?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/careers.ts",
+        "blobSha": "704ac7fc8b7382588f0ca98b88ff7ff6db8af246"
+      }
+    },
+    {
+      "slug": "radar-profesional",
+      "url": "https://garciloga.com/guias/radar-profesional",
+      "title": "Cómo usar el Radar de futuro profesional",
+      "audience": "carreras",
+      "summary": "Explora las competencias de un puesto y descubre qué practicar después.",
+      "keywords": [
+        "radar profesional",
+        "futuro profesional",
+        "objetivo profesional",
+        "comparar competencias",
+        "mi carrera",
+        "puesto objetivo"
+      ],
+      "questions": [
+        "¿Qué es el Radar de futuro profesional?",
+        "¿Cómo comparo mis competencias con otro puesto?",
+        "¿Cómo defino mi objetivo profesional?",
+        "¿Por qué no hay perfiles para comparar?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/careers.ts",
+        "blobSha": "704ac7fc8b7382588f0ca98b88ff7ff6db8af246"
+      }
+    },
+    {
+      "slug": "garciloga-talent-candidato",
+      "url": "https://garciloga.com/guias/garciloga-talent-candidato",
+      "title": "Cómo funciona Garciloga Talent para candidatos",
+      "audience": "carreras",
+      "summary": "Cómo decides si se presenta tu perfil en un proceso privado y qué permisos controlas.",
+      "keywords": [
+        "talent",
+        "candidato",
+        "consentimiento",
+        "headhunting",
+        "invitación privada",
+        "oferta laboral",
+        "autorizar presentación"
+      ],
+      "questions": [
+        "¿Cómo me postulo en Garciloga Talent?",
+        "¿Cómo acepto una invitación de Talent?",
+        "¿Cómo retiro mi consentimiento?",
+        "¿Qué datos se comparten con la empresa?",
+        "¿Cómo respondo una oferta laboral de Talent?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/careers.ts",
+        "blobSha": "704ac7fc8b7382588f0ca98b88ff7ff6db8af246"
+      }
+    },
+    {
+      "slug": "garciloga-talent-empresas",
+      "url": "https://garciloga.com/guias/garciloga-talent-empresas",
+      "title": "Qué es Garciloga Talent para empresas",
+      "audience": "carreras",
+      "summary": "Búsqueda especializada, evaluaciones y talento conectados con la formación por puesto.",
+      "keywords": [
+        "talent empresarial",
+        "headhunting",
+        "evaluaciones",
+        "scorecards",
+        "contratar con evidencia",
+        "talent on demand"
+      ],
+      "questions": [
+        "¿Qué es Garciloga Talent?",
+        "¿Cómo contrato Garciloga Talent para mi empresa?",
+        "¿Qué es HeadHunting On Demand?",
+        "¿Garciloga Talent garantiza contrataciones?"
+      ],
+      "source": {
+        "path": "lib/usage-guides/careers.ts",
+        "blobSha": "704ac7fc8b7382588f0ca98b88ff7ff6db8af246"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "administrar-contratos-laborales",
+      "to": "carpetas-y-documentos-del-equipo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "administrar-contratos-laborales",
+      "to": "comprobantes-de-firma",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "administrar-contratos-laborales",
+      "to": "firmar-documentos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "administrar-contratos-laborales",
+      "to": "mis-documentos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "aprobar-ausencias-del-equipo",
+      "to": "calendarios-festivos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "aprobar-ausencias-del-equipo",
+      "to": "pedir-vacaciones",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "aprobar-ausencias-del-equipo",
+      "to": "politicas-time-off",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "asistencia-del-equipo",
+      "to": "corregir-asistencia",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "asistencia-del-equipo",
+      "to": "firmar-horas-periodo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "asistencia-del-equipo",
+      "to": "modo-sin-conexion",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "asistencia-del-equipo",
+      "to": "registrar-asistencia",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "bajas-masivas-de-licencias",
+      "to": "cupo-de-licencias",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "bajas-masivas-de-licencias",
+      "to": "importar-invitaciones-masivas",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "bajas-masivas-de-licencias",
+      "to": "invitar-personas",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "bajas-masivas-de-licencias",
+      "to": "personal-sin-correo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "bajas-masivas-de-licencias",
+      "to": "recontratar-exempleados",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "bajas-masivas-de-licencias",
+      "to": "rotacion-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "calendarios-festivos",
+      "to": "pedir-vacaciones",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "calendarios-festivos",
+      "to": "politicas-time-off",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "carpetas-y-documentos-del-equipo",
+      "to": "comprobantes-de-firma",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "carpetas-y-documentos-del-equipo",
+      "to": "firmar-documentos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "carpetas-y-documentos-del-equipo",
+      "to": "mis-documentos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "centro-de-recursos",
+      "to": "contactar-soporte",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "centro-de-recursos",
+      "to": "preguntarle-a-nara",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "certificados-de-programa",
+      "to": "dashboard-ruta-de-aprendizaje",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "certificados-de-programa",
+      "to": "diagnostico-punto-de-partida",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "certificados-de-programa",
+      "to": "diplomas-de-bloque",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "certificados-de-programa",
+      "to": "lecciones-examenes-proyectos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "certificados-de-programa",
+      "to": "ruta-por-puesto",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "comprobantes-de-firma",
+      "to": "firmar-documentos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "comprobantes-de-firma",
+      "to": "mis-documentos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "configurar-asistencia-y-horas-extra",
+      "to": "horas-extra-y-correcciones-del-equipo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "configurar-asistencia-y-horas-extra",
+      "to": "solicitar-horas-extra",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "configurar-asistencia-y-horas-extra",
+      "to": "turnos-rotativos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "contactar-soporte",
+      "to": "preguntarle-a-nara",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "corregir-asistencia",
+      "to": "firmar-horas-periodo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "corregir-asistencia",
+      "to": "modo-sin-conexion",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "corregir-asistencia",
+      "to": "registrar-asistencia",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "facturacion-y-planes",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "importar-invitaciones-masivas",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "invitar-personas",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "modulos-de-la-empresa",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "organizacion-gratuita",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "personal-sin-correo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "recontratar-exempleados",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "cupo-de-licencias",
+      "to": "rotacion-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "dashboard-ruta-de-aprendizaje",
+      "to": "diagnostico-punto-de-partida",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "dashboard-ruta-de-aprendizaje",
+      "to": "diplomas-de-bloque",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "dashboard-ruta-de-aprendizaje",
+      "to": "lecciones-examenes-proyectos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "dashboard-ruta-de-aprendizaje",
+      "to": "ruta-por-puesto",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "decisiones-profesionales-faro",
+      "to": "simulaciones-compartidas-prisma",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "decisiones-profesionales-faro",
+      "to": "simulador-prisma",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "diagnostico-punto-de-partida",
+      "to": "diplomas-de-bloque",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "diagnostico-punto-de-partida",
+      "to": "lecciones-examenes-proyectos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "diagnostico-punto-de-partida",
+      "to": "ruta-por-puesto",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "diplomas-de-bloque",
+      "to": "lecciones-examenes-proyectos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "diplomas-de-bloque",
+      "to": "ruta-por-puesto",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "experiencia-pocket-o-clasico",
+      "to": "instalar-app-android",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "experiencia-pocket-o-clasico",
+      "to": "navegar-en-el-celular",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "experiencia-pocket-o-clasico",
+      "to": "usar-garciloga-pocket",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "facturacion-y-planes",
+      "to": "modulos-de-la-empresa",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "facturacion-y-planes",
+      "to": "organizacion-gratuita",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "firmar-documentos",
+      "to": "mis-documentos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "firmar-horas-periodo",
+      "to": "modo-sin-conexion",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "firmar-horas-periodo",
+      "to": "registrar-asistencia",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "horas-extra-y-correcciones-del-equipo",
+      "to": "solicitar-horas-extra",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "horas-extra-y-correcciones-del-equipo",
+      "to": "turnos-rotativos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "importar-invitaciones-masivas",
+      "to": "invitar-personas",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "importar-invitaciones-masivas",
+      "to": "personal-sin-correo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "importar-invitaciones-masivas",
+      "to": "recontratar-exempleados",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "importar-invitaciones-masivas",
+      "to": "rotacion-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "instalar-app-android",
+      "to": "navegar-en-el-celular",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "instalar-app-android",
+      "to": "usar-garciloga-pocket",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "invitar-personas",
+      "to": "personal-sin-correo",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "invitar-personas",
+      "to": "recontratar-exempleados",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "invitar-personas",
+      "to": "rotacion-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "lecciones-examenes-proyectos",
+      "to": "ruta-por-puesto",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "modo-sin-conexion",
+      "to": "registrar-asistencia",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "modulos-de-la-empresa",
+      "to": "organizacion-gratuita",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "navegar-en-el-celular",
+      "to": "usar-garciloga-pocket",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "pedir-vacaciones",
+      "to": "politicas-time-off",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "personal-sin-correo",
+      "to": "recontratar-exempleados",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "personal-sin-correo",
+      "to": "rotacion-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "presencia-multicentro",
+      "to": "registrar-asistencia",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "presencia-multicentro",
+      "to": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "presencia-multicentro",
+      "to": "transferencias-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "privacidad-y-exportacion-de-datos",
+      "to": "privacidad-y-seguridad",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "privacidad-y-exportacion-de-datos",
+      "to": "roles-y-permisos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "privacidad-y-seguridad",
+      "to": "roles-y-permisos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "recontratar-exempleados",
+      "to": "rotacion-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "registrar-asistencia",
+      "to": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "registrar-asistencia",
+      "to": "transferencias-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "to": "transferencias-de-personal",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "simulaciones-compartidas-prisma",
+      "to": "simulador-prisma",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    },
+    {
+      "from": "solicitar-horas-extra",
+      "to": "turnos-rotativos",
+      "kind": "related_topic",
+      "evidence": "editorial_group"
+    }
+  ],
+  "restrictions": {
+    "factualAnswers": false,
+    "privateData": false,
+    "externalModel": false,
+    "productionApproved": false,
+    "runtimeIntegrated": false
+  },
+  "evaluation": {
+    "historicalNonExactFAQ": {
+      "total": 105,
+      "top1": 81,
+      "top3": 97,
+      "abstain": 1
+    },
+    "excludedExactOrUnknown": 115,
+    "contextWithoutMemory": {
+      "total": 12,
+      "top1": 5,
+      "top3": 5,
+      "abstain": 7
+    },
+    "contextWithMemory": {
+      "total": 12,
+      "top1": 9,
+      "top3": 9,
+      "abstain": 2
+    },
+    "explicitTopicSwitch": {
+      "total": 2,
+      "top1": 2,
+      "top3": 2,
+      "abstain": 0
+    },
+    "abstainDiagnostics": {
+      "total": 6,
+      "abstained": 5
+    },
+    "details": [
+      {
+        "question": "¿Y quién las aprueba?",
+        "prior": "pedir-vacaciones",
+        "expected": [
+          "pedir-vacaciones",
+          "aprobar-ausencias-del-equipo"
+        ],
+        "without": null,
+        "with": "pedir-vacaciones"
+      },
+      {
+        "question": "¿Y cómo las cancelo?",
+        "prior": "pedir-vacaciones",
+        "expected": [
+          "pedir-vacaciones"
+        ],
+        "without": null,
+        "with": "pedir-vacaciones"
+      },
+      {
+        "question": "¿Y si no tengo conexión?",
+        "prior": "registrar-asistencia",
+        "expected": [
+          "modo-sin-conexion",
+          "registrar-asistencia"
+        ],
+        "without": null,
+        "with": "modo-sin-conexion"
+      },
+      {
+        "question": "¿Y si marqué mal?",
+        "prior": "registrar-asistencia",
+        "expected": [
+          "corregir-asistencia",
+          "registrar-asistencia"
+        ],
+        "without": null,
+        "with": null
+      },
+      {
+        "question": "¿Y quién las aprueba?",
+        "prior": "solicitar-horas-extra",
+        "expected": [
+          "solicitar-horas-extra",
+          "horas-extra-y-correcciones-del-equipo"
+        ],
+        "without": null,
+        "with": "configurar-asistencia-y-horas-extra"
+      },
+      {
+        "question": "¿Y cómo lo firmo?",
+        "prior": "mis-documentos",
+        "expected": [
+          "firmar-documentos",
+          "mis-documentos"
+        ],
+        "without": null,
+        "with": "firmar-documentos"
+      },
+      {
+        "question": "¿Y si son muchos?",
+        "prior": "invitar-personas",
+        "expected": [
+          "importar-invitaciones-masivas",
+          "invitar-personas"
+        ],
+        "without": null,
+        "with": null
+      },
+      {
+        "question": "¿Y si no tienen correo?",
+        "prior": "invitar-personas",
+        "expected": [
+          "personal-sin-correo",
+          "invitar-personas"
+        ],
+        "without": "personal-sin-correo",
+        "with": "personal-sin-correo"
+      },
+      {
+        "question": "¿Y cómo cambio a Clásico?",
+        "prior": "usar-garciloga-pocket",
+        "expected": [
+          "experiencia-pocket-o-clasico",
+          "usar-garciloga-pocket"
+        ],
+        "without": "experiencia-pocket-o-clasico",
+        "with": "experiencia-pocket-o-clasico"
+      },
+      {
+        "question": "¿Y cómo comparto la simulación?",
+        "prior": "simulador-prisma",
+        "expected": [
+          "simulaciones-compartidas-prisma",
+          "simulador-prisma"
+        ],
+        "without": "simulaciones-compartidas-prisma",
+        "with": "simulaciones-compartidas-prisma"
+      },
+      {
+        "question": "¿Cómo recupero mi contraseña?",
+        "prior": "pedir-vacaciones",
+        "expected": [
+          "recuperar-contrasena"
+        ],
+        "without": "recuperar-contrasena",
+        "with": "recuperar-contrasena"
+      },
+      {
+        "question": "¿Cómo creo una política de vacaciones?",
+        "prior": "registrar-asistencia",
+        "expected": [
+          "politicas-time-off"
+        ],
+        "without": "politicas-time-off",
+        "with": "politicas-time-off"
+      }
+    ]
+  }
+}

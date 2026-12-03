@@ -400,3 +400,21 @@
   .stats,.stat{break-inside:avoid}
   .uploadBar{display:none!important}
 }
+
+/* Mobile HR option 2: classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;min-width:0;gap:12px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .hero{padding:14px!important;border-radius:16px;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.4rem,6vw,1.85rem)!important}
+ :global(html[data-mobile-experience="classic"]) .hero .lead{font-size:.86rem!important;line-height:1.5}
+ :global(html[data-mobile-experience="classic"]) .heroActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ :global(html[data-mobile-experience="classic"]) .heroActions>a{flex:1 1 135px;min-width:0;white-space:normal;text-align:center;padding:8px}
+ :global(html[data-mobile-experience="classic"]) .panel{padding:12px;gap:10px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .drawers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .drawer{min-width:0;padding:10px 8px;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .drawerOpen{flex-wrap:wrap;gap:6px}
+ :global(html[data-mobile-experience="classic"]) .drawerTools,:global(html[data-mobile-experience="classic"]) .fileTools{flex-wrap:wrap}
+ :global(html[data-mobile-experience="classic"]) .fileMeta{min-width:0;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .sigItem{padding:12px;gap:8px}
+ :global(html[data-mobile-experience="classic"]) .sigForm{min-width:0;padding:10px}
+}

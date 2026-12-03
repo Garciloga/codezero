@@ -4,6 +4,7 @@ import {useRouter} from "next/navigation";
 import {ChevronRight, Download, Eye, EyeOff, FileText, FolderOpen, FolderPlus, Lock, LockOpen, Trash2, Upload} from "lucide-react";
 import type {ArchiveView} from "../../lib/employee-documents/server";
 import s from "./documentos.module.css";
+import { Button, Checkbox, TextField } from "../ui";
 
 type Props = {org: string; archive: ArchiveView};
 const ERRORS: Record<string, string> = {
@@ -141,30 +142,29 @@ export function ArchiveClient({org, archive}: Props) {
             <span><b>{f.name}</b><small>{countIn(f.id)} elemento{countIn(f.id) === 1 ? "" : "s"}</small></span>
           </button>
           {can.manageFolders && <span className={s.drawerTools}>
-            <button type="button" className={s.linkBtn} onClick={() => renameFolder(f.id, f.name)} disabled={busy}>Renombrar</button>
-            <button type="button" className={s.linkBtn} onClick={() => archiveFolder(f.id)} disabled={busy}>Archivar</button>
+            <Button variant="secondary" className={s.linkBtn} onClick={() => renameFolder(f.id, f.name)} disabled={busy}>Renombrar</Button>
+            <Button variant="secondary" className={s.linkBtn} onClick={() => archiveFolder(f.id)} disabled={busy}>Archivar</Button>
           </span>}
         </li>)}
       </ul>}
 
       {can.manageFolders && !inContracts && <form className={s.inlineForm} onSubmit={e => { e.preventDefault(); if (folderName.trim()) createFolder(); }}>
-        <label className={s.srOnly} htmlFor="folder-name">Nombre de la nueva carpeta</label>
-        <input id="folder-name" className={s.input} value={folderName} maxLength={80} onChange={e => setFolderName(e.target.value)} placeholder={current ? "Nueva subcarpeta" : "Nueva carpeta"}/>
-        <button type="submit" className={s.btnGhost} disabled={busy || !folderName.trim()}><FolderPlus size={16}/> Crear carpeta</button>
+        <TextField id="folder-name" label="Nombre de la nueva carpeta" labelHidden value={folderName} maxLength={80} onChange={setFolderName} placeholder={current ? "Nueva subcarpeta" : "Nueva carpeta"} compact/>
+        <Button variant="secondary" type="submit" disabled={busy || !folderName.trim()}><FolderPlus size={16}/> Crear carpeta</Button>
       </form>}
 
       {management && selected.size > 0 && <div className={s.bulk} role="group" aria-label="Acciones en lote">
         <b>{selected.size} seleccionado{selected.size === 1 ? "" : "s"}</b>
-        <button type="button" className={s.btn} onClick={() => batch("EMPLOYEE_VISIBLE")} disabled={busy}><Eye size={16}/> Publicar para la persona</button>
-        <button type="button" className={s.btnGhost} onClick={() => batch("MANAGEMENT_ONLY")} disabled={busy}><EyeOff size={16}/> Dejar solo gestión</button>
-        <button type="button" className={s.linkBtn} onClick={() => setSelected(new Set())}>Limpiar</button>
+        <Button onClick={() => batch("EMPLOYEE_VISIBLE")} disabled={busy}><Eye size={16}/> Publicar para la persona</Button>
+        <Button variant="secondary" onClick={() => batch("MANAGEMENT_ONLY")} disabled={busy}><EyeOff size={16}/> Dejar solo gestión</Button>
+        <Button variant="secondary" className={s.linkBtn} onClick={() => setSelected(new Set())}>Limpiar</Button>
       </div>}
 
       {inContracts ? null : !here.length
         ? <div className={s.empty}><FileText size={22} aria-hidden="true"/><p>{current ? "Esta carpeta aún no tiene documentos." : "Aún no hay documentos aquí."}</p>{can.upload && <p className={s.muted}>Sube el primero con el botón de abajo.</p>}</div>
         : <ul className={s.files}>
             {here.map(f => <li key={f.id} className={s.file}>
-              {management && <input type="checkbox" className={s.check} checked={selected.has(f.id)} onChange={() => toggle(f.id)} aria-label={"Seleccionar " + f.filename}/>}
+              {management && <Checkbox className={s.check} isSelected={selected.has(f.id)} onChange={() => toggle(f.id)}><span className={s.srOnly}>{"Seleccionar " + f.filename}</span></Checkbox>}
               <span className={s.fileIcon} aria-hidden="true"><FileText size={20}/></span>
               <span className={s.fileMain}>
                 <a className={s.fileName} href={"/api/v1/documents/" + f.id + "?organizationId=" + encodeURIComponent(org) + "&userId=" + encodeURIComponent(owner.userId)}>{f.filename}</a>
@@ -176,10 +176,9 @@ export function ArchiveClient({org, archive}: Props) {
               </span>
               <span className={s.fileTools}>
                 <a className={s.iconBtn} aria-label={"Descargar " + f.filename} href={"/api/v1/documents/" + f.id + "?organizationId=" + encodeURIComponent(org) + "&userId=" + encodeURIComponent(owner.userId)}><Download size={16}/></a>
-                {can.setVisibility && <button type="button" className={s.iconBtn} disabled={busy} onClick={() => patch(f.id, {visibility: f.visibility === "EMPLOYEE_VISIBLE" ? "MANAGEMENT_ONLY" : "EMPLOYEE_VISIBLE"})}
-                  aria-label={f.visibility === "EMPLOYEE_VISIBLE" ? "Dejar solo gestión " + f.filename : "Publicar para la persona " + f.filename}>{f.visibility === "EMPLOYEE_VISIBLE" ? <EyeOff size={16}/> : <Eye size={16}/>}</button>}
-                {can.lock && <button type="button" className={s.iconBtn} disabled={busy} onClick={() => patch(f.id, {locked: !f.locked})} aria-label={(f.locked ? "Desbloquear " : "Bloquear ") + f.filename}>{f.locked ? <LockOpen size={16}/> : <Lock size={16}/>}</button>}
-                {f.canDelete && <button type="button" className={s.iconBtn} disabled={busy} onClick={() => remove(f.id, f.filename)} aria-label={"Eliminar " + f.filename}><Trash2 size={16}/></button>}
+                {can.setVisibility && <Button onClick={() => patch(f.id, {visibility: f.visibility === "EMPLOYEE_VISIBLE" ? "MANAGEMENT_ONLY" : "EMPLOYEE_VISIBLE"})} disabled={busy} aria-label={f.visibility === "EMPLOYEE_VISIBLE" ? "Dejar solo gestión " + f.filename : "Publicar para la persona " + f.filename}>{f.visibility === "EMPLOYEE_VISIBLE" ? <EyeOff size={16}/> : <Eye size={16}/>}</Button>}
+                {can.lock && <Button onClick={() => patch(f.id, {locked: !f.locked})} disabled={busy} aria-label={(f.locked ? "Desbloquear " : "Bloquear ") + f.filename}>{f.locked ? <LockOpen size={16}/> : <Lock size={16}/>}</Button>}
+                {f.canDelete && <Button onClick={() => remove(f.id, f.filename)} disabled={busy} aria-label={"Eliminar " + f.filename}><Trash2 size={16}/></Button>}
               </span>
             </li>)}
           </ul>}
@@ -190,7 +189,7 @@ export function ArchiveClient({org, archive}: Props) {
         <input ref={input} id="doc-upload" type="file" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>
         <label htmlFor="doc-upload" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ? "Subiendo…" : "Subir documentos"}</label>
         <span className={s.muted}>PDF, Word, Excel, JPG, PNG o HEIC · hasta {fmtSize(can.maxUploadBytes)}</span>
-        {management && <label className={s.switch}><input type="checkbox" checked={publishOnUpload} onChange={e => setPublishOnUpload(e.target.checked)}/> Publicar para la persona al subir</label>}
+        {management && <Checkbox className={s.switch} isSelected={publishOnUpload} onChange={e => setPublishOnUpload(e)}>Publicar para la persona al subir</Checkbox>}
       </div>
     </div>}
   </>;

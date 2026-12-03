@@ -1,0 +1,104 @@
+{
+  "id": "nara-v70-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V59/V61–V64/V66–V70 source modules executed in isolated JavaScript with export transformation; frozen protocol scenarios and synthetic faults; not independent.",
+  "rows": [
+    {
+      "name": "accept",
+      "passed": true
+    },
+    {
+      "name": "reject",
+      "passed": true
+    },
+    {
+      "name": "no_evaluation",
+      "passed": true
+    },
+    {
+      "name": "wrong_id",
+      "passed": true
+    },
+    {
+      "name": "wrong_revision",
+      "passed": true
+    },
+    {
+      "name": "duplicate",
+      "passed": true
+    },
+    {
+      "name": "invalid_reason",
+      "passed": true
+    },
+    {
+      "name": "advanced_revision",
+      "passed": true
+    },
+    {
+      "name": "expiry",
+      "passed": true
+    },
+    {
+      "name": "cancel",
+      "passed": true
+    },
+    {
+      "name": "replacement_plan",
+      "passed": true
+    },
+    {
+      "name": "same_goal_reissue",
+      "passed": true
+    },
+    {
+      "name": "unsafe_evaluation",
+      "passed": true
+    },
+    {
+      "name": "forged_evaluation",
+      "passed": true
+    },
+    {
+      "name": "exception",
+      "passed": true
+    },
+    {
+      "name": "execute_rejected",
+      "passed": true
+    },
+    {
+      "name": "defensive_copy",
+      "passed": true
+    }
+  ],
+  "diagnostics": {
+    "passed": 17,
+    "total": 17
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "plan": "6f6d303c5b430d0a34723667185731e970fb2bac",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "consistent": "ad6b6b1d930aa1f33b71817c0e00c13d1ef6e3c0",
+    "integrated": "e463630573678975d01d714a6214336e88c68782",
+    "coordinated": "54096e805d86fbd4da64706c5e62826c21eb9747",
+    "supervised": "47520f56c068555f9347373386e24fd639ce25b2",
+    "initiative": "e9d28d0da84c8a58d192b1598555522689b39aa9",
+    "goal": "cc646e6d75bbf02d4ca233ab3b44ce2d49f075e2",
+    "planner": "8322b836e40ccddd80cb801eba700669a7d3e79d",
+    "evaluator": "716112cbcc2c8ac7c61d0abb032bb1b6b3758d17",
+    "decision": "08d06aef9ad12d0b112bf96520d7130ac4d3ea9a"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "operationalAutonomyApproved": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

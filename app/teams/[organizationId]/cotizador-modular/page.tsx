@@ -17,6 +17,8 @@ import {qaCheckoutConfigured} from '../../../../lib/commercial/pricing-360-v21-q
 import Pricing360QaStatus from './pricing-360-qa-status';
 import {getPricingV21QaStatus} from '../../../../lib/commercial/pricing-360-v21-order-status-server';
 import styles from './quote.module.css';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Cotizador modular · Garciloga',robots:{index:false,follow:false}};

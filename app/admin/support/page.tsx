@@ -7,6 +7,7 @@ import {localeContext} from '../../../lib/localization/server';
 import {supportOpsCopy,ticketPriorities,ticketStatuses} from '../../../lib/localization/support-ops-copy';
 import {supportTicketPlanHistory} from '../../../lib/p0/support-ticket-history.mjs';
 import '../../design-system/app-components.css';
+import { Button, Select } from "../../ui";
 
 type Props={searchParams:Promise<{status?:string;priority?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';
@@ -55,15 +56,9 @@ export default async function OperatorTickets({searchParams}:Props){
     <section className="card">
       <h2>{t.tickets} · {count??0}</h2>
       <form method="get" className="gds-filter-row">
-        <label>{t.status}<select name="status" defaultValue={status??''}>
-          <option value="">{t.selected}</option>
-          {ticketStatuses.map(s=><option key={s} value={s}>{t[s]}</option>)}
-        </select></label>
-        <label>{t.priority}<select name="priority" defaultValue={priority??''}>
-          <option value="">{t.all}</option>
-          {ticketPriorities.map(s=><option key={s} value={s}>{t[s]}</option>)}
-        </select></label>
-        <button className="btn secondary" type="submit">{t.save}</button>
+        <Select label={t.status} name="status" defaultValue={String(status??'')} options={[{ id: String(""), label: t.selected }, ...ticketStatuses.map((s) => ({ id: String(s), label: t[s] }))]} />
+        <Select label={t.priority} name="priority" defaultValue={String(priority??'')} options={[{ id: String(""), label: t.all }, ...ticketPriorities.map((s) => ({ id: String(s), label: t[s] }))]} />
+        <Button variant="secondary" type="submit">{t.save}</Button>
       </form>
       {(tickets??[]).length===0?<p className="gds-empty-inline">{t.empty}</p>:<div className="gds-ticket-list">
         {(tickets??[]).map(ticket=>{

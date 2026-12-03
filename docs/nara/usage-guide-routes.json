@@ -139,9 +139,7 @@
   "overview": {
    "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
   },
-  "planes": {
-   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
-  },
+  "planes": "facturacion-y-planes",
   "posiciones": {
    "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
   },
@@ -182,5 +180,8 @@
   "terms": {
    "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
   }
+ },
+ "featureGuides": {
+  "admin/nara-conocimiento#laboratorio-experimental": "laboratorio-experimental-nara"
  }
 }

@@ -1,0 +1,25 @@
+{
+  "id": "nara-v24-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V24 kernel function and repository V17–V23 and V16 merge functions in JS isolate. V13 editorial preview substituted with three fixtures (actual matched FAQ, tampered text, abstention). Full bank and Node suite not executed: connector call budget prevented loading complete dependency graph.",
+  "diagnostics": {
+    "passed": 16,
+    "total": 16
+  },
+  "routes": [
+    "status",
+    "question",
+    "decision",
+    "learning"
+  ],
+  "historicalCoverage": {
+    "candidate": 69,
+    "total": 1000
+  },
+  "fullBankExecuted": false,
+  "actualEditorialPreviewExecuted": false,
+  "liveVerified": false,
+  "productionApproved": false,
+  "automaticLearning": false,
+  "neuralWeightsChanged": false
+}

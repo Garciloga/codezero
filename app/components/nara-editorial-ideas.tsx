@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import NaraVideoExport from "./nara-video-export";
+import { Button } from "../ui";
 
 type Idea = {
   id:string;
@@ -174,8 +175,7 @@ export default function NaraEditorialIdeas() {
       por rendimiento cuando existen métricas reales suficientes.
       El autopiloto de ChatGPT sigue gestionando los envíos externos sin aprobación por pieza.
     </p>
-    <button type="button" className="btn secondary" disabled={loading}
-      onClick={()=>void load()}>{loading?"Analizando…":"Actualizar propuestas"}</button>
+    <Button variant="secondary" disabled={loading} onClick={()=>void load()}>{loading?"Analizando…":"Actualizar propuestas"}</Button>
     {error&&<p role="alert">{error}</p>}
     {!loading&&!error&&plan&&<>
       <p className="muted">

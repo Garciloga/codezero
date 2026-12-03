@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {isNativeApp,onNative} from "./native-bridge";
+import { Button, Checkbox } from "../ui";
 const CATEGORIES:[string,string][]=[["assignment","Asignaciones"],["review","Revisiones"],["message","Mensajes de compañía"],["mentoring","Mentorías"],["ticket","Respuestas de soporte"],["weekly","Casos semanales"],["workshop","Talleres guiados"],["news","Novedades"]];
 const ERRORS:Record<string,string>={PERMISSION_DENIED:"El teléfono no dio permiso de notificaciones. Actívalo en los ajustes del sistema.",NOT_CONFIGURED:"Esta versión de la app todavía no tiene el servicio de avisos configurado.",UNAVAILABLE:"No pudimos obtener el registro de avisos del teléfono."};
 
@@ -28,8 +29,8 @@ export default function MobilePushSettings(){
  return <section className="card mobile-push-settings" aria-labelledby="push-title"><h2 id="push-title">Avisos en el teléfono</h2>
   <p>Recibe un aviso cuando haya algo nuevo. En la pantalla bloqueada solo dirá el tipo de aviso, nunca nombres, títulos ni calificaciones. Puedes desactivarlo cuando quieras.</p>
   <fieldset className="mobile-push-categories"><legend>¿De qué quieres enterarte?</legend>
-   {CATEGORIES.map(([k,label])=><label key={k}><input type="checkbox" name="push-category" value={k} checked={selected.includes(k)} onChange={e=>setSelected(c=>e.target.checked?[...c,k]:c.filter(x=>x!==k))}/> {label}</label>)}</fieldset>
-  <p className="mobile-push-actions"><a className="btn" href="garciloga://push/register" aria-disabled={!selected.length}>Activar avisos</a> <button type="button" className="btn secondary" onClick={disable}>Desactivar avisos</button></p>
+   {CATEGORIES.map(([k,label])=><Checkbox key={k} name="push-category" value={String(k)} isSelected={selected.includes(k)} onChange={e=>setSelected(c=>e?[...c,k]:c.filter(x=>x!==k))}>{label}</Checkbox>)}</fieldset>
+  <p className="mobile-push-actions"><a className="btn" href="garciloga://push/register" aria-disabled={!selected.length}>Activar avisos</a> <Button variant="secondary" onClick={disable}>Desactivar avisos</Button></p>
   <p role="status" aria-live="polite">{status}</p>
  </section>;
 }

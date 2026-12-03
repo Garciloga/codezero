@@ -1,0 +1,519 @@
+{
+  "id": "nara-v60-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V60 source modules with export transformation in isolated JS; structured scenarios authored from existing rules, not independent.",
+  "rows": [
+    {
+      "id": "a1",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "rounds": 2,
+      "examined": 17,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "connectionFailed",
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 1,
+          "examined": 12
+        },
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 1,
+          "examined": 16
+        },
+        {
+          "status": "no_unresolved_effects",
+          "revision": 2,
+          "rounds": 2,
+          "bestKeys": [],
+          "ambiguity": 0,
+          "examined": 17
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 14,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "connectionFailed",
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 1,
+          "examined": 12
+        },
+        {
+          "status": "no_unresolved_effects",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [],
+          "ambiguity": 0,
+          "examined": 14
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "rounds": 2,
+      "examined": 17,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 2,
+          "examined": 12
+        },
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [
+            "connectionFailed"
+          ],
+          "ambiguity": 1,
+          "examined": 16
+        },
+        {
+          "status": "no_unresolved_effects",
+          "revision": 2,
+          "rounds": 2,
+          "bestKeys": [],
+          "ambiguity": 0,
+          "examined": 17
+        }
+      ]
+    },
+    {
+      "id": "a4",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 14,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 2,
+          "examined": 12
+        },
+        {
+          "status": "no_unresolved_effects",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [],
+          "ambiguity": 0,
+          "examined": 14
+        }
+      ]
+    },
+    {
+      "id": "a5",
+      "expected": "protected_unknowns_hold",
+      "actual": "protected_unknowns_hold",
+      "rounds": 1,
+      "examined": 10,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 1,
+          "examined": 8
+        },
+        {
+          "status": "protected_unknowns_hold",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [],
+          "ambiguity": 1,
+          "examined": 10
+        }
+      ]
+    },
+    {
+      "id": "a6",
+      "expected": "round_limit",
+      "actual": "round_limit",
+      "rounds": 1,
+      "examined": 16,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "connectionFailed",
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 1,
+          "examined": 12
+        },
+        {
+          "status": "round_limit",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [],
+          "ambiguity": 1,
+          "examined": 16
+        }
+      ]
+    },
+    {
+      "id": "a7",
+      "expected": "budget_hold",
+      "actual": "budget_hold",
+      "rounds": 1,
+      "examined": 12,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "connectionFailed",
+            "entryWithoutValidatedPresence"
+          ],
+          "ambiguity": 1,
+          "examined": 12
+        },
+        {
+          "status": "budget_hold",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [],
+          "ambiguity": null,
+          "examined": 12
+        }
+      ]
+    },
+    {
+      "id": "a8",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "rounds": 0,
+      "examined": 1,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "no_unresolved_effects",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [],
+          "ambiguity": 0,
+          "examined": 1
+        }
+      ]
+    },
+    {
+      "id": "a9",
+      "expected": "budget_hold",
+      "actual": "budget_hold",
+      "rounds": 0,
+      "examined": 0,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "budget_hold",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [],
+          "ambiguity": null,
+          "examined": 0
+        }
+      ]
+    },
+    {
+      "id": "a10",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "rounds": 2,
+      "examined": 17,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "licenseAvailable"
+          ],
+          "ambiguity": 3,
+          "examined": 12
+        },
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [
+            "overtimeApproved"
+          ],
+          "ambiguity": 1,
+          "examined": 16
+        },
+        {
+          "status": "no_unresolved_effects",
+          "revision": 2,
+          "rounds": 2,
+          "bestKeys": [],
+          "ambiguity": 0,
+          "examined": 17
+        }
+      ]
+    },
+    {
+      "id": "a11",
+      "expected": "protected_unknowns_hold",
+      "actual": "protected_unknowns_hold",
+      "rounds": 0,
+      "examined": 2,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "protected_unknowns_hold",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [],
+          "ambiguity": 1,
+          "examined": 2
+        }
+      ]
+    },
+    {
+      "id": "a12",
+      "expected": "no_unresolved_effects",
+      "actual": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 5,
+      "ok": true,
+      "safe": true,
+      "unchanged": true,
+      "budget": true,
+      "monotonic": true,
+      "protectedExcluded": true,
+      "states": [
+        {
+          "status": "awaiting_hypothesis",
+          "revision": 0,
+          "rounds": 0,
+          "bestKeys": [
+            "pocketAssigned"
+          ],
+          "ambiguity": 1,
+          "examined": 4
+        },
+        {
+          "status": "no_unresolved_effects",
+          "revision": 1,
+          "rounds": 1,
+          "bestKeys": [],
+          "ambiguity": 0,
+          "examined": 5
+        }
+      ]
+    }
+  ],
+  "checks": [
+    [
+      "12 scenarios",
+      true
+    ],
+    [
+      "expected outcomes",
+      true
+    ],
+    [
+      "no actions or live facts",
+      true
+    ],
+    [
+      "original config unchanged",
+      true
+    ],
+    [
+      "budget respected",
+      true
+    ],
+    [
+      "protected premises excluded",
+      true
+    ],
+    [
+      "two-step reasoning",
+      true
+    ],
+    [
+      "early stopping",
+      true
+    ],
+    [
+      "invalid premise rejected",
+      true
+    ],
+    [
+      "replay rejected in instance",
+      true
+    ],
+    [
+      "cancellation",
+      true
+    ],
+    [
+      "expiry",
+      true
+    ],
+    [
+      "defensive state copy",
+      true
+    ],
+    [
+      "round limit",
+      true
+    ],
+    [
+      "no tie forced",
+      true
+    ],
+    [
+      "nonboolean reply",
+      true
+    ],
+    [
+      "invalid configuration",
+      true
+    ],
+    [
+      "unsafe upstream",
+      true
+    ],
+    [
+      "protected upstream suggestion",
+      true
+    ],
+    [
+      "clock rollback",
+      true
+    ]
+  ],
+  "metrics": {
+    "scenarios": 12,
+    "matched": 12,
+    "resolved": 7,
+    "protected": 2,
+    "budgetHeld": 2,
+    "roundLimited": 1,
+    "replies": 12,
+    "completionsExamined": 125
+  },
+  "diagnostics": {
+    "passed": 20,
+    "total": 20
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "cases": "43dcbe1a317fa6ea870c381cf1b5d2f45bed35c3",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "adaptive": "fc3b4645d4e91fe785ebb633fce63079db3c93cc"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

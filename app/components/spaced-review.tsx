@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { reviewSchedule, type ReviewEvent } from "../../lib/spaced-review";
+import { Button } from "../ui";
 
 type Props = { events: readonly ReviewEvent[]; titles: Record<string, string>; onOpenSample: () => void };
 
@@ -30,7 +31,7 @@ export default function SpacedReview({ events: initial, titles, onOpenSample }: 
     {due.length > 0 && <><h3>Para hoy</h3><ul>{due.map(i => <li key={i.sample}>
       <a href={"#sample-" + i.sample} onClick={onOpenSample}>{titles[i.sample] ?? i.sample}</a>
       <p className="muted">{i.reason} Tocaba el {i.dueDay}.</p>
-      <button type="button" className="btn secondary" disabled={busy !== null} onClick={() => markReviewed(i.sample)}>{busy === i.sample ? "Guardando…" : "Marcar como repasado"}</button>
+      <Button variant="secondary" disabled={busy !== null} onClick={() => markReviewed(i.sample)}>{busy === i.sample ? "Guardando…" : "Marcar como repasado"}</Button>
     </li>)}</ul></>}
     {items.length > 0 && !due.length && <p>No tienes repasos pendientes hoy.</p>}
     {upcoming.length > 0 && <><h3>Próximos</h3><ul>{upcoming.map(i => <li key={i.sample}>{titles[i.sample] ?? i.sample} · {i.dueDay}<p className="muted">{i.reason}</p></li>)}</ul></>}

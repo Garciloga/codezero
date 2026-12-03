@@ -6,6 +6,7 @@ import {ArrowLeft,ArrowRight,BookOpenCheck,BriefcaseBusiness,CheckCheck,Clock3,G
 import type {ProvenanceAtlas,ProvenanceKind,ProvenanceNode,ProvenanceLink} from '../../../lib/enterprise-provenance-atlas';
 import EnterpriseImpactPaths from './enterprise-impact-paths';
 import styles from './enterprise-provenance-graph.module.css';
+import { Button } from "../../ui";
 
 type Props={
   organizationId:string;
@@ -158,13 +159,12 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
       </div>
       {recentOperations.length?
         <div className={styles.operationTrailList}>{recentOperations.map(node=>
-          <button type="button" key={node.id} onClick={()=>{setFilter('all');setSelectedId(node.id);}}
-            aria-pressed={currentId===node.id}>
+          <Button variant="secondary" key={node.id} onClick={()=>{setFilter('all');setSelectedId(node.id);}} aria-pressed={currentId===node.id}>
             <time>{node.date?.slice(0,10)??'Sin fecha'}</time>
             <strong>{node.title}</strong>
             <small>{SOURCE_LABELS[node.source]}</small>
             <ArrowRight size={14}/>
-          </button>)}</div>
+          </Button>)}</div>
         :<p role="status" className={styles.empty}>No hay eventos operativos disponibles para esta persona y estos permisos. Las fuentes no disponibles se señalan arriba.</p>}
     </section>}
     {atlas.naraHints&&<section className={styles.naraPanel} aria-label="Nara, recomendaciones contextuales verificables">
@@ -179,7 +179,7 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
         <div className={styles.naraGrid}>{atlas.naraHints.map(hint=><article key={hint.id}>
           <h3>{hint.title}</h3><p>{hint.detail}</p>
           <div className={styles.naraActions}>
-            <button type="button" onClick={()=>{setFilter('all');setSelectedId(hint.nodeId);}}>Ver registro <Network size={14}/></button>
+            <Button variant="secondary" onClick={()=>{setFilter('all');setSelectedId(hint.nodeId);}}>Ver registro <Network size={14}/></Button>
             <Link prefetch={false} href={'/teams/'+org+'/'+hint.route}>Abrir módulo <ArrowRight size={14}/></Link>
           </div>
         </article>)}</div>
@@ -193,11 +193,11 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
         <div className={styles.controls}>
           <div className={styles.filter} role="group" aria-label="Filtrar red">
             {([{value:'all',label:'Todo'},{value:'learning',label:'Formación'},{value:'prisma',label:'PRISMA'},{value:'operation',label:'Operación'},{value:'outcome',label:'Resultados'}] as const).map(x=>
-              <button key={x.value} onClick={()=>{setFilter(x.value);setSelectedId(null);}} type="button" aria-pressed={filter===x.value}>{x.label}</button>)}
+              <Button variant="secondary" key={x.value} onClick={()=>{setFilter(x.value);setSelectedId(null);}} aria-pressed={filter===x.value}>{x.label}</Button>)}
           </div>
-          <button type="button" aria-label="Alejar" onClick={()=>setScale(x=>Math.max(.55,Math.round((x-.15)*100)/100))}><Minus size={16}/></button>
-          <button type="button" aria-label="Restablecer escala" onClick={()=>setScale(.85)}><RotateCcw size={15}/></button>
-          <button type="button" aria-label="Acercar" onClick={()=>setScale(x=>Math.min(1.3,Math.round((x+.15)*100)/100))}><Plus size={16}/></button>
+          <Button variant="secondary" aria-label="Alejar" onClick={()=>setScale(x=>Math.max(.55,Math.round((x-.15)*100)/100))}><Minus size={16}/></Button>
+          <Button variant="secondary" aria-label="Restablecer escala" onClick={()=>setScale(.85)}><RotateCcw size={15}/></Button>
+          <Button variant="secondary" aria-label="Acercar" onClick={()=>setScale(x=>Math.min(1.3,Math.round((x+.15)*100)/100))}><Plus size={16}/></Button>
         </div>
       </div>
       <div className={styles.viewport} tabIndex={0} role="region" aria-label="Mapa interactivo desplazable horizontal y verticalmente">

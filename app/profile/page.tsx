@@ -13,6 +13,7 @@ import {readCompanyMobileExperience} from "../../lib/company-mobile-experience";
 import CompanyMobileModeSetting from "../components/enterprise/company-mobile-mode-setting";
 import "../design-system/tokens.css";
 import "../design-system/app-components.css";
+import { Button } from "../ui";
 
 type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string; presencia?: string; mobile?: string; mobile_org?: string }> };
 
@@ -102,7 +103,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
               placeholder="Tu nombre"
               style={{padding:10,borderRadius:10,border:"1px solid #d8dee8"}}
             />
-            <button className="btn secondary" type="submit">Guardar nombre</button>
+            <Button variant="secondary" type="submit">Guardar nombre</Button>
           </form>
         </section>
 
@@ -126,9 +127,9 @@ export default async function ProfilePage({ searchParams }: PageProps) {
 
           {!internalOrganization&&profile?.plan_name && profile.plan_name !== "free" && profile.stripe_customer_id ? (
             <form action="/api/stripe/portal" method="post" style={{ marginTop: 20 }}>
-              <button className="btn secondary" type="submit">
+              <Button variant="secondary" type="submit">
                 Administrar suscripción
-              </button>
+              </Button>
             </form>
           ) : !internalOrganization&&profile?.plan_name && profile.plan_name !== "free" ? (
             <p className="muted" style={{ marginTop: 20 }}>

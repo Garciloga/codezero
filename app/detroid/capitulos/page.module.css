@@ -30,3 +30,14 @@
 @media(forced-colors:active){.stageNumber,.chapterStatus{border:1px solid CanvasText}}
 /* Global ".card + .card" spacing would offset grid columns; the grid gap owns spacing here. */
 :global(html[data-design="vivo"] .vivo-content main.gds-app) .stages>.stage{margin:0}
+
+/* Mobile HR option 2: classic Prisma experience. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .summary{gap:8px}
+ :global(html[data-mobile-experience="classic"]) .next{padding:10px;gap:8px}
+ :global(html[data-mobile-experience="classic"]) .stages{gap:10px}
+ :global(html[data-mobile-experience="classic"]) .chapterList>li{padding:8px;gap:6px}
+ :global(html[data-mobile-experience="classic"]) .chapterCopy{flex-basis:100%;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .chapterAction{min-height:44px;padding-inline:12px}
+}

@@ -9,6 +9,8 @@ import {readCompanyQaV2SeatLedger,type QaV2Ledger} from '../../../../lib/enterpr
 import {QA_V2_STATUS_LABELS} from '../../../../lib/enterprise-qa-v2-seat-lifecycle.ts';
 import styles from '../cotizador-modular/quote.module.css';
 import V2SeatRequestForm from './v2-seat-request-form';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Ampliaciones de licencias · Garciloga',robots:{index:false,follow:false}};

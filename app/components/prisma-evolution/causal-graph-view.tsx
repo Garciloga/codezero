@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import styles from './causal-graph-view.module.css';
 import {clampTreeZoom} from '../detroid/experience/tree-zoom';
+import { Button } from "../../ui";
 
 type Node={id:string;chapterTitle:string;stage:number;month:number;sequence:number;title:string;choice:string;kind:string};
 type Edge={from:string;to:string;kind:'sequence'|'carry';crossChapter:boolean;basis?:'condition'|'observed-effect'};
@@ -60,12 +61,12 @@ export default function CausalGraphView({attemptId,revision,apiPath='/api/prisma
    <div><h2 id="causal-title" className={styles.title}>{graphView==='complementary'?'Tu árbol completo · 72 capítulos':'Tu árbol de decisiones · Historial causal'}</h2>
     <p className={styles.muted}>{graph.nodes.length} decisiones · {graph.edges.filter(e=>e.kind==='carry'&&e.crossChapter).length} consecuencias entre capítulos{pending>0?' · '+pending+' consecuencias aún por descubrir':''}</p></div>
    <div className={styles.tools} role="group" aria-label="Zoom">
-    <button type="button" onClick={()=>setZoom(z=>clampTreeZoom(z/1.25))} aria-label="Alejar">−</button>
+    <Button variant="secondary" onClick={()=>setZoom(z=>clampTreeZoom(z/1.25))} aria-label="Alejar">−</Button>
     <output aria-live="polite">{Math.round(zoom*100)} %</output>
-    <button type="button" onClick={()=>setZoom(z=>clampTreeZoom(z*1.25))} aria-label="Acercar">+</button>
-    <button type="button" onClick={()=>setZoom(1)}>100 %</button>
-    <button type="button" onClick={fit}>Ajustar mapa</button>
-    <button type="button" onClick={showAll}>Ver todo mi recorrido</button>
+    <Button variant="secondary" onClick={()=>setZoom(z=>clampTreeZoom(z*1.25))} aria-label="Acercar">+</Button>
+    <Button variant="secondary" onClick={()=>setZoom(1)}>100 %</Button>
+    <Button variant="secondary" onClick={fit}>Ajustar mapa</Button>
+    <Button variant="secondary" onClick={showAll}>Ver todo mi recorrido</Button>
    </div>
   </header>
   <p className={styles.muted}>Cada conexión parte de tu historial reconstruido. Selecciona una decisión para ver sus causas y efectos observados; los caminos futuros permanecen ocultos.</p>

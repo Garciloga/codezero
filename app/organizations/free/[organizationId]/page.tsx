@@ -1,3 +1,4 @@
+import styles from '../free-organizations.module.css';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {workspaceUser} from '../../../../lib/workspace-server';
@@ -5,6 +6,7 @@ import {freeOrganizationForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../../li
 import CopyInvitation from '../../../components/copy-invitation';
 import LocalizedContent from '../../../components/localization/server';
 import '../../../design-system/app-components.css';
+import { Button } from "../../../ui";
 
 export const metadata={title:'Mi organización gratuita · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -40,7 +42,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
  const hidden=(action:string)=><><input type="hidden" name="action" value={action}/>
   <input type="hidden" name="organization_id" value={organization.id}/></>;
  const initials=(name:string)=>name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
- return <LocalizedContent><main className="wrap gx-page gds-app">
+ return <LocalizedContent><main className={`wrap gx-page gds-app ${styles.page}`}>
   <header className="gx-heading gds-app-heading-row">
    <div><p className="gx-eyebrow">Plan Gratis · Empresa</p><h1 translate="no">{organization.name}</h1>
     <p>{isOwner?'Eres responsable de esta organización.':'Perteneces a esta organización como colaborador.'}
@@ -55,7 +57,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
    <p role="status">Regresaste sin completar el pago. La organización se mantiene gratuita.</p>
    {isOwner&&<form action="/api/organizations/free/upgrade/cancel" method="post">
     <input type="hidden" name="organization_id" value={organization.id}/>
-    <button className="btn secondary" type="submit">Cancelar checkout y liberar la reserva</button>
+    <Button variant="secondary" type="submit">Cancelar checkout y liberar la reserva</Button>
    </form>}
   </section>}
   <section className="gds-kpis" aria-label="Cupo gratuito">
@@ -74,7 +76,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
       <span className="gds-person-text"><strong translate="no">{person.display_name}</strong><small>{person.role==='owner'?'Responsable':'Empleado'}</small></span>
       {isOwner&&person.role==='employee'&&<form className="gds-person-meta" action="/api/organizations/free" method="post">
         {hidden('remove')}<input type="hidden" name="user_id" value={person.user_id}/>
-        <button className="btn secondary" type="submit">Retirar</button>
+        <Button variant="secondary" type="submit">Retirar</Button>
       </form>}
      </div>)}</div>
     </section>
@@ -85,7 +87,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
        <span className="gds-heading-actions"><CopyInvitation path={'/organizations/free/join?id='+invite.id}/>
        <form action="/api/organizations/free" method="post">
         {hidden('revoke')}<input type="hidden" name="invitation_id" value={invite.id}/>
-        <button className="btn secondary" type="submit">Revocar invitación</button>
+        <Button variant="secondary" type="submit">Revocar invitación</Button>
        </form></span>
       </li>)}</ul>:<p className="gds-empty-inline">No tienes invitaciones pendientes.</p>}
     </section>}
@@ -94,13 +96,13 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
     </section>
    </div>
    {isOwner&&<aside className="gds-split-side">
-    <form id="invitaciones" className="card" action="/api/organizations/free" method="post" style={{scrollMarginTop:100}}>
+    <form id="invitaciones" className={`card ${styles.anchorForm}`} action="/api/organizations/free" method="post">
      <h2>Invitar empleados</h2>
      <p className="muted">Comparte con cada persona su enlace privado. Debe iniciar sesión usando el correo invitado y confirmarlo antes de entrar.</p>
      {hidden('invite')}<label htmlFor="free-invite-email">Correo de empleado
       <input id="free-invite-email" type="email" name="email" placeholder="empleado@empresa.com"
        maxLength={200} autoComplete="off" required disabled={remaining===0||isUpgradePending}/></label>
-     <button className="btn" type="submit" disabled={remaining===0}>Crear invitación gratuita</button>
+     <Button type="submit" disabled={remaining===0}>Crear invitación gratuita</Button>
      {remaining===0&&<p className="gds-callout">Ya no hay lugares disponibles. Puedes revocar una invitación pendiente o retirar a un empleado.</p>}
      {isUpgradePending&&<p role="status" className="gds-callout">Hay un checkout en curso: las altas están pausadas hasta confirmar el cobro, cancelar o expirar la sesión.</p>}
     </form>
@@ -108,11 +110,11 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
      <p>Conserva a tu equipo y activa el plan empresarial al confirmarse el pago. Selecciona Starter o Pro, y después contrata los módulos disponibles que necesites.</p>
      <Link className="btn" href={'/organizations/free/'+organization.id+'/upgrade'}>Mejorar mi organización</Link>
     </section>
-    <form id="datos-organizacion" className="card" action="/api/organizations/free" method="post" style={{scrollMarginTop:100}}>
+    <form id="datos-organizacion" className={`card ${styles.anchorForm}`} action="/api/organizations/free" method="post">
      <h2>Datos de la organización</h2>
      {hidden('rename')}<label htmlFor="free-company-name">Nombre
       <input id="free-company-name" name="name" defaultValue={organization.name} minLength={2} maxLength={120} required/></label>
-     <button className="btn secondary" type="submit">Guardar nombre</button>
+     <Button variant="secondary" type="submit">Guardar nombre</Button>
     </form>
    </aside>}
   </div>

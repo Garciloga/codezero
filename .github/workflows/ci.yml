@@ -115,6 +115,7 @@ jobs:
 
       - name: Build
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
           SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
@@ -142,6 +143,7 @@ jobs:
         run: npx --prefix sandbox-runtime playwright install --with-deps ${{ matrix.engine }}
       - name: Build fixture target
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:5456
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: validation-placeholder
           SUPABASE_SECRET_KEY: validation-placeholder
@@ -186,6 +188,7 @@ jobs:
       - name: Build isolated runtime review target
         if: matrix.engine == 'chromium'
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: validation-placeholder
           NEXT_PUBLIC_APP_URL: http://localhost:3032

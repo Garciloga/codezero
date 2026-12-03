@@ -7,6 +7,7 @@ import { SCREENING_CHECK_STATES, SCREENING_EVIDENCE_SOURCES } from "../../../lib
 import { SOURCE_LABEL, STATE_LABEL } from "../../../lib/screening/labels";
 import { updateScreeningCheck } from "../actions";
 import s from "../../desempeno/desempeno.module.css";
+import { Button, Select, TextArea } from "../../ui";
 
 export function CheckEditor({ caseId, type, state, source, summary }: { caseId: string; type: string; state: string; source: string; summary: string }) {
   const { locale } = useLanguage();
@@ -15,7 +16,7 @@ export function CheckEditor({ caseId, type, state, source, summary }: { caseId: 
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
-  if (!open) return <button type="button" className={s.btnGhost} onClick={() => setOpen(true)}>{t("Actualizar")}</button>;
+  if (!open) return <Button variant="secondary" onClick={() => setOpen(true)}>{t("Actualizar")}</Button>;
   return (
     <form className={s.cycleForm} onSubmit={e => {
       e.preventDefault(); if (pending) return;
@@ -27,23 +28,12 @@ export function CheckEditor({ caseId, type, state, source, summary }: { caseId: 
         setOpen(false); router.refresh();
       });
     }}>
-      <label className={s.label}>{t("Estado")}
-        <select className={s.input} name="state" defaultValue={state}>
-          {SCREENING_CHECK_STATES.map(v => <option key={v} value={v}>{t(STATE_LABEL[v])}</option>)}
-        </select>
-      </label>
-      <label className={s.label}>{t("Fuente de la evidencia")}
-        <select className={s.input} name="source" defaultValue={source}>
-          <option value="">{t("Sin fuente")}</option>
-          {SCREENING_EVIDENCE_SOURCES.map(v => <option key={v} value={v}>{t(SOURCE_LABEL[v])}</option>)}
-        </select>
-      </label>
-      <label className={s.label}>{t("Resumen (sin copiar datos sensibles completos)")}
-        <textarea className={s.textarea} name="summary" maxLength={400} defaultValue={summary} />
-      </label>
+      <Select label={t("Estado")} className={s.label} name="state" defaultValue={state} options={[...SCREENING_CHECK_STATES.map((v) => ({ id: String(v), label: String(t(STATE_LABEL[v])) }))]} />
+      <Select label={t("Fuente de la evidencia")} className={s.label} name="source" defaultValue={String(source)} options={[{ id: String(""), label: t("Sin fuente") }, ...SCREENING_EVIDENCE_SOURCES.map((v) => ({ id: String(v), label: t(SOURCE_LABEL[v]) }))]} />
+      <TextArea label={t("Resumen (sin copiar datos sensibles completos)")} className={s.label} name="summary" maxLength={400} defaultValue={summary} />
       <div className={s.actions}>
-        <button type="submit" className={s.btn} disabled={pending}>{pending ? t("Guardando…") : t("Guardar")}</button>
-        <button type="button" className={s.btnGhost} disabled={pending} onClick={() => setOpen(false)}>{t("Cancelar")}</button>
+        <Button type="submit" disabled={pending}>{pending ? t("Guardando…") : t("Guardar")}</Button>
+        <Button variant="secondary" disabled={pending} onClick={() => setOpen(false)}>{t("Cancelar")}</Button>
       </div>
       {error && <p role="alert" className={s.bad}>{error}</p>}
     </form>

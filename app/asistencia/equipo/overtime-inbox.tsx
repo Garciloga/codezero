@@ -3,6 +3,7 @@ import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {postJson,explain} from "../api";
 import s from "../asistencia.module.css";
+import { Button } from "../../ui";
 export type OvertimeInboxItem={
  id:string;employeeId:string;employeeName:string;workDate:string;minutes:number;reason:string;
  stage:number;createdAt:string;
@@ -28,8 +29,8 @@ export function OvertimeInbox({organizationId,items,canEdit}:{organizationId:str
    <ul className={s.list}>{items.map(i=><li key={i.id}>
     <div><p className={s.name}>{i.employeeName} · {i.workDate} · {(i.minutes/60).toFixed(2)} h</p>
      <p className={s.muted}>Nivel {i.stage} · {i.reason}</p></div>
-    {canEdit?<span className={s.row}><button type="button" className={s.btn} disabled={busy===i.id} onClick={()=>decide(i.id,"APPROVE")}>Aprobar</button>
-      <button type="button" className={s.btnGhost} disabled={busy===i.id} onClick={()=>decide(i.id,"REJECT")}>Rechazar</button></span>:<span className={s.muted}>Solo consulta</span>}
+    {canEdit?<span className={s.row}><Button onClick={()=>decide(i.id,"APPROVE")} disabled={busy===i.id}>Aprobar</Button>
+      <Button variant="secondary" onClick={()=>decide(i.id,"REJECT")} disabled={busy===i.id}>Rechazar</Button></span>:<span className={s.muted}>Solo consulta</span>}
    </li>)}</ul>}
   {error&&<p role="alert" className={s.bad}>{error}</p>}
  </section>;

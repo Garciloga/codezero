@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {RELATIONS,buildCausalModel} from './lib/nara-causal-v21.mjs';
+import {GOALS,createPlanner} from './lib/nara-planning-v22.mjs';
+import {createDecisionEngine} from './lib/nara-decision-v23.mjs';
+import {createReflectiveReasoner} from './lib/nara-reflective-reasoning-v27.mjs';
+const root=new URL('../docs/nara/',import.meta.url),load=f=>JSON.parse(readFileSync(new URL(f,root))),b=readFileSync(new URL('answers-v11-candidate.json',root)),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const model=buildCausalModel(RELATIONS,load('reasoning-v9-candidate.json'),JSON.parse(b),load('v12-index-comparison.json'),sha),plan=createPlanner(model,GOALS),ids=GOALS.map(g=>g.id),decide=createDecisionEngine(plan,ids),reflect=createReflectiveReasoner(plan,decide,ids,model.inputs);
+const q=(goals,assumptions={},protectedKeys=[],budget=64)=>({goals,assumptions,protectedKeys,budget});
+const examples=[reflect(q(['bulk_import','rehire'],{licenseAvailable:false})),reflect(q(['provisional_review'],{entryWithoutValidatedPresence:true})),reflect(q(['bulk_offboarding'],{},[],1))];
+if(examples[0].status!=='premise_sensitive'||examples[1].status!=='requires_more_information'||examples[2].stopReason!=='scenario_budget_exhausted'||examples.some(x=>x.productionApproved||x.actions.length))throw Error('V27_REGRESSION');
+console.log(JSON.stringify({id:'nara-v27-offline-review',examples,productionApproved:false},null,2));

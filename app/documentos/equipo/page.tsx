@@ -4,6 +4,7 @@ import {FolderOpen} from "lucide-react";
 import {documentsActor, listTeamArchives} from "../../../lib/employee-documents/server";
 import {documentsPageContext} from "../../../lib/employee-documents/page-context";
 import s from "../documentos.module.css";
+import { Button, TextField } from "../../ui";
 
 export const dynamic = "force-dynamic";
 const ROLE: Record<string, string> = {owner: "Propietario", admin: "Admin", manager: "Manager", supervisor: "Supervisor", learner: "Persona"};
@@ -29,9 +30,8 @@ export default async function ArchiverosEquipoPage({searchParams}: {searchParams
     <section className={s.panel} aria-label="Personas">
       <form method="get" className={s.search} role="search">
         <input type="hidden" name="empresa" value={ctx.organizationId}/>
-        <label className={s.srOnly} htmlFor="q">Buscar persona</label>
-        <input id="q" name="q" className={s.input} placeholder="Buscar persona" defaultValue={q ?? ""} maxLength={80}/>
-        <button className={s.btn} type="submit">Buscar</button>
+        <TextField id="q" name="q" label="Buscar persona" labelHidden placeholder="Buscar persona" defaultValue={q ?? ""} maxLength={80} compact/>
+        <Button type="submit">Buscar</Button>
       </form>
       {!Array.isArray(people)
         ? <p role="alert" className={s.muted}>No pudimos cargar la lista. No se muestra nada incompleto.</p>

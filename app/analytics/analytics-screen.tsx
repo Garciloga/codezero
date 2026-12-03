@@ -21,6 +21,7 @@ import OrbitHeatmap from '../components/orbit-heatmap';
 import LocalizedContent from '../components/localization/server';
 import EvidencePanel from '../inicio/evidence-panel';
 import styles from '../components/orbit-surface.module.css';
+import { Select } from "../ui";
 
 export type AnalyticsQuery=Record<string,string|string[]|undefined>;
 /** All scopes are resolved server-side. Platform ownership does not grant tenant analytics. */
@@ -71,15 +72,15 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
   <nav className={styles.tabs} aria-label="Secciones de Analítica">{ANALYTICS_SECTIONS.map(([key,label])=><Link prefetch={false} className={styles.button} key={key} href={href(key)} aria-current={key===section?'page':undefined}>{label}</Link>)}</nav>
   <details className="oxp-disclosure" open={section!=='overview'}><summary>Filtros y alcance del análisis</summary>
   <form className={styles.filters} method="get" aria-label="Cambiar alcance">
-   <label>Alcance<select name="empresa" defaultValue={company}><option value="">Mi información personal</option>{companies.map(o=><option key={o.organization_id} value={o.organization_id}>{o.name} · Empresa</option>)}</select></label>
+   <Select label="Alcance" name="empresa" defaultValue={company} options={[{ id: "", label: "Mi información personal" }, ...companies.map((o) => ({ id: String(o.organization_id), label: String(`${o.name} · Empresa`) }))]} />
    <input type="hidden" name="periodo" value={period}/><button className={styles.button} type="submit">Cambiar alcance</button>
   </form>
   <form className={styles.filters} method="get" aria-label="Filtros del alcance actual">
    {company&&<input type="hidden" name="empresa" value={company}/>}
-   <label>Periodo<select name="periodo" defaultValue={period}><option value="all">Historial personal / 30 días BI</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select></label>
-   {!org&&<label>Competencia<select name="competencia" defaultValue={competency}><option value="">Todas</option>{Object.entries(COMPETENCIES).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>}
-   {!org&&<label>Mi equipo (solo mi información)<select name="equipo" defaultValue={team}><option value="">Todos mis equipos autorizados</option>{personal?.teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
-   {!org&&<label>Puesto / programa asignado<select name="programa" defaultValue={program}><option value="">Mi programa asignado</option>{personal?.programs.map(key=><option key={key} value={key}>{positionProgram(key)?.title??key}</option>)}</select></label>}
+   <Select label="Periodo" name="periodo" defaultValue={period} options={[{ id: "all", label: "Historial personal / 30 días BI" }, { id: "30", label: "Últimos 30 días" }, { id: "90", label: "Últimos 90 días" }]} />
+   {!org&&<Select label="Competencia" name="competencia" defaultValue={competency} options={[{ id: "", label: "Todas" }, ...Object.entries(COMPETENCIES).map(([key,name]) => ({ id: String(key), label: String(name) }))]} />}
+   {!org&&<Select label="Mi equipo (solo mi información)" name="equipo" defaultValue={team} options={[{ id: "", label: "Todos mis equipos autorizados" }, ...(personal?.teams.map((t) => ({ id: String(t.id), label: String(t.name) })) ?? [])]} />}
+   {!org&&<Select label="Puesto / programa asignado" name="programa" defaultValue={program} options={[{ id: "", label: "Mi programa asignado" }, ...(personal?.programs.map((key) => ({ id: String(key), label: String(positionProgram(key)?.title??key) })) ?? [])]} />}
    <button className={styles.button} type="submit">Aplicar filtros</button>
   </form>
   <p className={styles.muted}>{org?'BI usa días UTC cerrados y conserva su contrato de privacidad existente.':'El periodo filtra la creación de asignaciones y planes. Las competencias usan evidencia acumulada al corte; el progreso indica su estado actual.'}</p></details>

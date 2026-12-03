@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {RELATIONS,buildCausalModel} from './lib/nara-causal-v21.mjs';
+import {GOALS,createPlanner} from './lib/nara-planning-v22.mjs';
+import {createDecisionEngine} from './lib/nara-decision-v23.mjs';
+import {createReflectiveReasoner} from './lib/nara-reflective-reasoning-v27.mjs';
+import {createRegulator} from './lib/nara-regulation-v28.mjs';
+const root=new URL('../docs/nara/',import.meta.url),load=f=>JSON.parse(readFileSync(new URL(f,root))),b=readFileSync(new URL('answers-v11-candidate.json',root)),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const model=buildCausalModel(RELATIONS,load('reasoning-v9-candidate.json'),JSON.parse(b),load('v12-index-comparison.json'),sha),plan=createPlanner(model,GOALS),ids=GOALS.map(g=>g.id),decide=createDecisionEngine(plan,ids),reflect=createReflectiveReasoner(plan,decide,ids,model.inputs),regulate=createRegulator(plan,decide,reflect,ids,model.inputs);
+const q=(goals,assumptions={},protectedKeys=[],budget=64)=>({goals,assumptions,protectedKeys,budget}),shared=q(['bulk_import','rehire'],{licenseAvailable:false}),partial=q(['provisional_review'],{entryWithoutValidatedPresence:true}),locked=q(['bulk_import'],{licenseAvailable:false},['licenseAvailable']),budgeted=q(['bulk_offboarding'],{},[],1);
+const a=regulate(shared),b=regulate(partial),d=regulate(locked),e=regulate(budgeted);
+const examples=[a,b,d,e];if(examples.map(x=>x.status).join(',')!=='request_premise_verification,request_missing_hypotheses,conditional_review_only,abstain_budget_exhausted'||examples.some(x=>x.productionApproved||x.actions.length||x.recommendation!==null))throw Error('V28_REGRESSION');console.log(JSON.stringify({id:'nara-v28-regulation-demo',examples,productionApproved:false},null,2));

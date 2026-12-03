@@ -6,6 +6,7 @@ import {biMobileLabels,progressChartLabels} from '../../../lib/localization/mobi
 import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engine.mjs';
 import styles from './bi-dashboard.module.css';
 import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
+import { Button, DatePicker, Select, Slider } from "../../ui";
 
 const biLabel=(measure:{key:MeasureKey;label:string})=>measure.key==='revenue_cents'?'Ingresos confirmados (MXN)':measure.label;
 const COMPARISON_REASONS={
@@ -48,15 +49,11 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
       <text x="728" y="225" textAnchor="end" fontSize="12" fill="currentColor">{report.bounds.to}</text>
     </svg>);
  const filtersForm=(<form method="get" className={styles.filters}>
-    <label>Desde (UTC)<input type="date" name="from" defaultValue={report.bounds.from} required/></label>
-    <label>Hasta (UTC)<input type="date" name="to" defaultValue={report.bounds.to} required/></label>
-    <label>Segmento<select name="segment" defaultValue={report.selectedSegment}>
-      <option value="all">Todos</option>{report.segments.map(s=><option key={s} value={s}>{s}</option>)}
-    </select></label>
-    <label>Origen<select name="mode" defaultValue={report.source}>
-      <option value="simulated">Demostración simulada</option><option value="live">Datos reales autorizados</option>
-    </select></label>
-    <button type="submit" className={styles.action}>Aplicar filtros</button>
+    <DatePicker label="Desde (UTC)" name="from" defaultValue={report.bounds.from} mark="required" />
+    <DatePicker label="Hasta (UTC)" name="to" defaultValue={report.bounds.to} mark="required" />
+    <Select label="Segmento" name="segment" defaultValue={report.selectedSegment} options={[{ id: "all", label: "Todos" }, ...report.segments.map((s) => ({ id: String(s), label: String(s) }))]} />
+    <Select label="Origen" name="mode" defaultValue={report.source} options={[{ id: "simulated", label: "Demostración simulada" }, { id: "live", label: "Datos reales autorizados" }]} />
+    <Button variant="secondary" className={styles.action} type="submit">Aplicar filtros</Button>
    </form>);
  return <main className={'wrap '+styles.root}>
    <header className={styles.top}>
@@ -70,9 +67,9 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
        'Cada métrica procede del contrato de lectura autorizado. Las ausencias de datos no se sustituyen por ceros.'}</p>
    </aside>
    <div className={styles.desktopFilters}>{filtersForm}</div>
-   <button ref={filtersTrigger} type="button" className={styles.mobileFilters+' '+styles.action} aria-haspopup="dialog" onClick={()=>filtersDialog.current?.showModal()}>{words.filters}</button>
+   <Button variant="secondary" className={styles.mobileFilters+' '+styles.action} ref={filtersTrigger} aria-haspopup="dialog" onClick={()=>filtersDialog.current?.showModal()}>{words.filters}</Button>
    <dialog ref={filtersDialog} className={styles.filterSheet} aria-labelledby="bi-filter-title" onClose={()=>filtersTrigger.current?.focus()}>
-    <header><h2 id="bi-filter-title">{words.filters}</h2><button type="button" className={styles.action} onClick={()=>filtersDialog.current?.close()}>{words.close}</button></header>
+    <header><h2 id="bi-filter-title">{words.filters}</h2><Button variant="secondary" className={styles.action} onClick={()=>filtersDialog.current?.close()}>{words.close}</Button></header>
     {filtersForm}
    </dialog>
    <p>Período: {report.bounds.from} a {report.bounds.to}; comparación: {report.bounds.previousFrom} a {report.bounds.previousTo} (UTC). Ambos de {report.bounds.days} días.</p>
@@ -122,17 +119,15 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     </section>)}
    <section className={styles.panel} aria-labelledby="bi-trends">
     <h2 id="bi-trends">Tendencia interactiva</h2>
-    <label>Indicador<select value={metric} onChange={e=>{setMetric(e.target.value as MeasureKey);setIndex(report.trend.length-1);}}>
-     {report.measures.map(m=><option key={m.key} value={m.key}>{biLabel(m)}</option>)}
-    </select></label>
+    <Select label="Indicador" value={metric} onChange={e=>{setMetric(e as MeasureKey);setIndex(report.trend.length-1);}} options={[...report.measures.map((m) => ({ id: String(m.key), label: String(biLabel(m)) }))]} />
     <div className={styles.chartScroll}>{trendChart}</div>
-    <button ref={chartTrigger} type="button" className={styles.action} aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</button>
+    <Button variant="secondary" className={styles.action} ref={chartTrigger} aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</Button>
     <dialog ref={chartDialog} className={styles.chartDialog} aria-labelledby="bi-chart-title" onClose={()=>chartTrigger.current?.focus()}>
-     <header><h2 id="bi-chart-title">Tendencia interactiva</h2><button type="button" className={styles.action} onClick={()=>chartDialog.current?.close()}>{chartWords.close}</button></header>
+     <header><h2 id="bi-chart-title">Tendencia interactiva</h2><Button variant="secondary" className={styles.action} onClick={()=>chartDialog.current?.close()}>{chartWords.close}</Button></header>
      <div className={styles.chartScroll}>{trendChart}</div>
      <p role="status">{point?.day}: {display(point?.values[metric]??null,metric)}</p>
     </dialog>
-    <label>Explorar día <input type="range" min="0" max={report.trend.length-1} value={index} onChange={e=>setIndex(Number(e.target.value))} aria-label="Seleccionar día de la tendencia"/></label>
+    <Slider label="Explorar día" minValue={0} maxValue={report.trend.length-1} value={index} onChange={setIndex} formatValue={v=>report.trend[v]?.day ?? v+1} />
     <p aria-live="polite"><strong>{point?.day}:</strong> {display(point?.values[metric]??null,metric)} {simulated?'(simulado)':''}</p>
     {!actual.length&&<p>No existen observaciones para este indicador.</p>}
     <details className={styles.seriesDetail}>

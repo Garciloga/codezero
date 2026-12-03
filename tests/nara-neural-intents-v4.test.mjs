@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {classify} from '../scripts/lib/nara-neural-intents-v4.mjs';
+const a=JSON.parse(readFileSync(new URL('../docs/nara/neural-intents-v4-candidate.json',import.meta.url),'utf8'));
+test('offline candidate dimensions and regression evidence',()=>{assert.equal(a.model.classes,50);assert.equal(a.evaluation.development,100);assert.equal(a.evaluation.regressionHoldout,200);assert.equal(a.restrictions.productionApproved,false);assert.ok(a.model.weights.every(Number.isFinite));assert.equal(a.prototypes.length,50);assert.ok(a.prototypes.every(p=>p.length===a.model.input&&p.every(Number.isFinite)));});
+test('no factual response or empty input',()=>{assert.equal(classify(a,'como solicito vacaciones').status,'topic_candidate_only');assert.deepEqual(classify(a,''),{status:'insufficient_evidence',ranking:[]});});

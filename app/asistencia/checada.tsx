@@ -2,8 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LineIcon from "../components/line-icon";
+import { MAX_PUNCH_BATCH, reconcilePunchQueue } from "../../lib/time-tracking/web-punch-queue";
+import { isAccessLossError } from "../../lib/time-tracking/offline-recovery.mjs";
+import { busyRetryDelayMs } from "../../lib/time-tracking/punch-batch-recovery.mjs";
 import { explain } from "./api";
 import s from "./asistencia.module.css";
+import { Button, Checkbox, TextArea } from "../ui";
 import { JornadaTimeline, JornadaBento, JornadaTile, JornadaEvents, JornadaWeek } from "./jornada-command";
 
 type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string };
@@ -16,24 +20,28 @@ const hms = (sec: number) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((s
 // Identificador del arranque de esta pestaña + reloj monotónico (performance.now) para detectar relojes alterados.
 const BOOT = typeof crypto !== "undefined" && "randomUUID" in crypto ? `web-${crypto.randomUUID()}` : `web-${Date.now()}`;
 const read = (k: string): Punch[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
-const write = (k: string, v: Punch[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* almacenamiento no disponible */ } };
+const write = (k: string, v: Punch[]) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
 async function position(): Promise<{ lat: number; lng: number; accuracyMeters: number } | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) return null;
   return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
 }
 
-export function Checada({ organizationId, compact = false, showTeam = false }: {
-  organizationId: string; compact?: boolean; showTeam?: boolean
+export function Checada({ organizationId, employeeId, compact = false, showTeam = false }: {
+  organizationId: string; employeeId: string; compact?: boolean; showTeam?: boolean
 }) {
-  const queueKey = `tt-queue:${organizationId}`;
+  const legacyQueueKey = `tt-queue:${organizationId}`;
+  const queueKey = `${legacyQueueKey}:${employeeId}`;
   const [status, setStatus] = useState<Status | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [queued, setQueued] = useState(0);
+  const [hasUnassignedQueue, setHasUnassignedQueue] = useState(false);
+  const [accessLost, setAccessLost] = useState(false);
   const [presenceEnabled,setPresenceEnabled]=useState(false);
   const [presenceQr,setPresenceQr]=useState(false);
+  const [presenceSites,setPresenceSites]=useState<string[]>([]);
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
   const flushing = useRef(false);
@@ -47,29 +55,66 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   }, [organizationId]);
 
   const send = useCallback(async (punches: Punch[], offline: boolean) => {
-    const r = await fetch("/api/v1/punches", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, isOfflineSync: offline, deviceBootId: BOOT, deviceUptimeAtSendMs: Math.round(performance.now()), punches }) });
+    const r = await fetch("/api/v1/punches", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, expectedEmployeeId: employeeId, isOfflineSync: offline, deviceBootId: BOOT, deviceUptimeAtSendMs: Math.round(performance.now()), punches }) });
     const d = await r.json().catch(() => ({}));
-    return { ok: r.ok, d };
-  }, [organizationId]);
+    return { ok: r.ok, status: r.status, d };
+  }, [employeeId, organizationId]);
 
-  const flush = useCallback(async () => {
-    if (flushing.current) return; const q = read(queueKey); setQueued(q.length); if (!q.length || !navigator.onLine) return;
+  const busyAttempts = useRef(0);
+  const flushOnce = useCallback(async () => {
+    const queue = read(queueKey);
+    setQueued(queue.length);
+    if (!queue.length || !navigator.onLine) return;
     flushing.current = true;
     try {
-      const { ok, d } = await send(q, true);
-      if (ok) {
-        write(queueKey, []); setQueued(0);
-        const rejected = (d.results ?? []).filter((x: { status: string }) => x.status === "REJECTED");
-        const provisional=(d.results??[]).filter((x:{presence?:string})=>x.presence==="PROVISIONAL");
-        setMsg(rejected.length
-          ?{ok:false,text:`Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas.`}
-          :{ok:true,text:provisional.length
-            ?`${provisional.length} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.`
-            :"Marcas sin conexión sincronizadas."});
-        await load();
-      } else if (d.error !== "RATE_LIMITED") { write(queueKey, []); setQueued(0); setMsg({ ok: false, text: explain(d.error) }); }
-    } catch { /* sigue sin red: se reintenta al volver */ } finally { flushing.current = false; }
+      const batch = queue.slice(0, MAX_PUNCH_BATCH);
+      const { ok, d } = await send(batch, true);
+      if (!ok && d.error === "PUNCH_BATCH_BUSY") {
+        // Otro envío de esta persona está en curso: la cola se conserva y se reintenta sola.
+        const delay = busyRetryDelayMs(busyAttempts.current++);
+        setTimeout(() => { void flushRef.current(); }, delay);
+        return;
+      }
+      busyAttempts.current = 0;
+      if (!ok) {
+        if (isAccessLossError(d.error)) setAccessLost(true);
+        setMsg({ ok: false, text: isAccessLossError(d.error)
+          ? 'Tu acceso a la empresa cambió. Las marcas siguen guardadas en este dispositivo; envíalas a Recursos Humanos desde «Recuperar marcas sin conexión» antes de borrar datos del navegador.'
+          : explain(d.error) + " Las marcas siguen pendientes en este dispositivo." });
+        return;
+      }
+      const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.results);
+      if (!write(queueKey, remaining)) {
+        setMsg({ ok: false, text: "No se pudo actualizar la cola de este dispositivo. Las marcas podrán reenviarse." });
+        return;
+      }
+      setQueued(remaining.length);
+      if (missing) {
+        setMsg({ ok: false, text: "Algunas marcas siguen pendientes porque no se recibió confirmación." });
+      } else if (rejected) {
+        setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });
+      } else if (provisional) {
+        setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.` });
+      } else {
+        setMsg({ ok: true, text: remaining.length ? "Lote sincronizado. Quedan marcas pendientes." : "Marcas sin conexión sincronizadas." });
+      }
+      await load();
+    } catch {
+      // Reenviar conservando los mismos identificadores si no hay confirmación.
+    } finally {
+      flushing.current = false;
+    }
   }, [queueKey, send, load]);
+  // Bloque 9: una sola pestaña envía la cola a la vez (Web Locks); las demás no la duplican.
+  const flush = useCallback(async () => {
+    if (flushing.current) return;
+    const locks = (navigator as Navigator & { locks?: { request: (name: string, opts: { ifAvailable: boolean }, cb: (lock: unknown) => Promise<void>) => Promise<void> } }).locks;
+    if (!locks) return flushOnce();
+    await locks.request("tt-flush:" + queueKey, { ifAvailable: true }, async lock => { if (lock) await flushOnce(); });
+  }, [flushOnce, queueKey]);
+  const flushRef = useRef(flush);
+  useEffect(() => { flushRef.current = flush; }, [flush]);
+  useEffect(() => { const v = () => { if (document.visibilityState === "visible" && read(queueKey).length) void flush(); }; document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, [flush, queueKey]);
 
   useEffect(()=>{
     const token=new URLSearchParams(window.location.search).get("presenceToken");
@@ -78,24 +123,35 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
     fetch("/api/v1/presence/settings?organizationId="+encodeURIComponent(organizationId),
      {credentials:"same-origin",cache:"no-store"})
      .then(r=>r.ok?r.json():null)
-     .then(j=>{if(active)setPresenceEnabled(j?.enabled===true);})
+     .then(j=>{if(active){setPresenceEnabled(j?.enabled===true);setPresenceSites(Array.isArray(j?.sites)?j.sites.filter((x:unknown)=>typeof x==="string").slice(0,50):[]);}})
      .catch(()=>{});
     return()=>{active=false;};
   },[organizationId]);
+  useEffect(() => { setHasUnassignedQueue(read(legacyQueueKey).length > 0); }, [legacyQueueKey]);
   useEffect(() => { load(); flush(); const on = () => flush(); window.addEventListener("online", on); return () => window.removeEventListener("online", on); }, [load, flush]);
   useEffect(() => { if (status?.state !== "WORKING" && status?.state !== "ON_BREAK" && status?.state !== "ON_MEAL") return; const t = setInterval(() => setSeconds(x => x + 1), 1000); return () => clearInterval(t); }, [status?.state]);
-  useEffect(() => { const t = setInterval(load, 60_000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { const t = setInterval(() => { if (read(queueKey).length) void flush(); else void load(); }, 60_000); return () => clearInterval(t); }, [flush, load, queueKey]);
 
   async function punch(type: string, extra: Record<string, unknown> = {}) {
     setBusy(true); setMsg(null);
+    const recordedAtUtc = new Date().toISOString();
+    const monotonicUptimeMs = Math.round(performance.now());
+    const timezoneOffsetMinutes = -new Date(recordedAtUtc).getTimezoneOffset();
+    const ianaTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const geo = await position();
     const presenceToken=type==="CLOCK_IN"&&typeof window!=="undefined"
       ?new URLSearchParams(window.location.search).get("presenceToken"):null;
-    const p: Punch = { presenceToken, clientPunchId: crypto.randomUUID(), type, recordedAtUtc: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), ianaTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone, geo, monotonicUptimeMs: Math.round(performance.now()), deviceBootId: BOOT, ...extra };
+    const p: Punch = { presenceToken, clientPunchId: crypto.randomUUID(), type, recordedAtUtc, timezoneOffsetMinutes, ianaTimezone, geo, monotonicUptimeMs, deviceBootId: BOOT, ...extra };
     try {
-      if (!navigator.onLine) throw new Error("offline");
-      const { ok, d } = await send([p], false);
-      const res = d.results?.[0];
+      if (!navigator.onLine || read(queueKey).length) throw new Error("queue");
+      const { ok, status: responseStatus, d } = await send([p], false);
+      const res = Array.isArray(d.results) ? d.results.find((item: { clientPunchId?: string } | null) =>
+        item?.clientPunchId === p.clientPunchId) : null;
+      if (d.error === "PUNCH_BATCH_BUSY") { setTimeout(() => { void flushRef.current(); }, busyRetryDelayMs(0)); throw new Error("busy"); }
+      if (responseStatus >= 500 || responseStatus === 429 ||
+        (ok && !["ACCEPTED", "DUPLICATE", "REJECTED"].includes(res?.status))) {
+        throw new Error("unconfirmed");
+      }
       if (!ok) setMsg({ ok: false, text: REJECT[d.error]??explain(d.error) });
       else if (res?.status === "REJECTED") setMsg({ ok: false, text: REJECT[res.code] ?? `Marca rechazada (${res.code}).` });
       else setMsg({ok:true,text:res?.presence==="PROVISIONAL"
@@ -104,9 +160,14 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
         :res?.flags?.length?"Marca registrada; quedó marcada para revisión.":"Marca registrada."});
       await load();
     } catch {
-      const q = [...read(queueKey), p]; write(queueKey, q); setQueued(q.length);
-      setMsg({ ok: true, text: "Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al reconectar." });
-      setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state } : st);
+      const queue = [...read(queueKey), p];
+      if (write(queueKey, queue)) {
+        setQueued(queue.length);
+        setMsg({ ok: true, text: "Tu marca quedó guardada en este dispositivo, pendiente de sincronizar." });
+        setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state } : st);
+      } else {
+        setMsg({ ok: false, text: "No se pudo guardar tu marca en este dispositivo. Vuelve a intentar con conexión." });
+      }
     } finally { setBusy(false); setAttest(false); }
   }
 
@@ -115,6 +176,12 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
   const activityLabels: Record<string,string> = {CLOCK_IN:"Entrada registrada",BREAK_START:"Inicio de pausa",BREAK_END:"Jornada reanudada",CLOCK_OUT:"Salida registrada"};
   const activity = (status?.recentActivity ?? []).map(a=>({at:a.at,label:activityLabels[a.type] ?? a.type}));
+  const unassignedQueueNotice = <>
+    {hasUnassignedQueue && <p className={s.muted} role="status">
+      Este dispositivo conserva marcas anteriores sin cuenta identificada. Solicita a Recursos Humanos que revise las marcas faltantes.
+    </p>}
+    {accessLost && queued > 0 && <p><Link className={s.btnGhost} href="/offline/recuperar-marcas">Recuperar marcas sin conexión</Link></p>}
+  </>;
   if (compact) return (
     <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
       <div className={s.jornadaPulseHero}>
@@ -133,37 +200,37 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
         <JornadaTimeline shift={status?.shift} timezone={status?.timezone}/>
         <div className={s.homeClockActions}>
           {!open && presenceEnabled && <p className={s.muted}>
-            Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":"Escanea el QR de la oficina y activa la ubicación."}
+            Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":(presenceSites.length>1?`Escanea el QR del centro donde estás (${presenceSites.join(", ")}) y activa la ubicación.`:"Escanea el QR de la oficina y activa la ubicación.")}
           </p>}
-          {!open && <button type="button" className={s.btn} disabled={busy || !status}
-            onClick={() => punch("CLOCK_IN")}><LineIcon kind="checkin" size={20}/>Registrar entrada</button>}
+          {!open && <Button size="lg" disabled={busy || !status}
+            onClick={() => punch("CLOCK_IN")} icon={<LineIcon kind="checkin" size={20}/>}>Registrar entrada</Button>}
           {st === "WORKING" && <>
-            {meal && <button type="button" className={s.btnGhost} disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}><LineIcon kind="break" size={20}/>Pausa / descanso</button>}
-            {rest && <button type="button" className={s.btnGhost} disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}><LineIcon kind="break" size={20}/>Descanso</button>}
-            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}><LineIcon kind="checkout" size={20}/>Registrar salida</button>
+            {meal && <Button variant="secondary" size="lg" disabled={busy}
+              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })} icon={<LineIcon kind="break" size={20}/>}>Pausa / descanso</Button>}
+            {rest && <Button variant="secondary" size="lg" disabled={busy}
+              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })} icon={<LineIcon kind="break" size={20}/>}>Descanso</Button>}
+            <Button size="lg" disabled={busy} onClick={() => setAttest(true)} icon={<LineIcon kind="checkout" size={20}/>}>Registrar salida</Button>
             {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
           </>}
-          {(st === "ON_BREAK" || st === "ON_MEAL") && <button type="button" className={s.btn}
-            disabled={busy} onClick={() => punch("BREAK_END")}><LineIcon kind="resume" size={20}/>Finalizar pausa · Reanudar</button>}
+          {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg"
+            disabled={busy} onClick={() => punch("BREAK_END")} icon={<LineIcon kind="resume" size={20}/>}>Finalizar pausa · Reanudar</Button>}
         </div>
       </div>
       </div>
       {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
         <legend>Confirmar Clock Out</legend>
-        <label><input type="checkbox" checked={ans.tookAllBreaks}
-          onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })}/> Tomé mis descansos</label>
-        <label><input type="checkbox" checked={ans.injuryOrIncident}
-          onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })}/> Tuve un incidente</label>
-        <label><input type="checkbox" checked={ans.workedOffClock}
-          onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })}/> Trabajé tiempo sin registrar</label>
-        <textarea className={s.input} maxLength={2000} placeholder="Nota opcional"
-          value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })}/>
+        <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy}
+          onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Tomé mis descansos</Checkbox>
+        <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy}
+          onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un incidente</Checkbox>
+        <Checkbox isSelected={ans.workedOffClock} isDisabled={busy}
+          onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
+        <TextArea label="Nota" mark="optional" maxLength={2000} isDisabled={busy}
+          value={ans.comment} onChange={comment => setAns({ ...ans, comment })}/>
         <div className={s.homeClockActions}>
-          <button type="button" className={s.btn} onClick={() => punch("CLOCK_OUT",
-            { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button>
-          <button type="button" className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button>
+          <Button onClick={() => punch("CLOCK_OUT",
+            { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button>
+          <Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button>
         </div>
         {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
       </fieldset>}
@@ -198,6 +265,7 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
           <Link href="/guias/registrar-asistencia">Guía de asistencia</Link>
         </JornadaTile>
       </JornadaBento>
+      {unassignedQueueNotice}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>
@@ -215,26 +283,27 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
       {!open && presenceEnabled&&<p className={s.muted}>
-        Presence Shield · {presenceQr?"QR de oficina leído; confirma dentro de su vigencia.":"Escanea primero el QR de la oficina y activa la ubicación."}
+        Presence Shield · {presenceQr?"QR de oficina leído; confirma dentro de su vigencia.":(presenceSites.length>1?`Escanea primero el QR del centro donde estás (${presenceSites.join(", ")}) y activa la ubicación.`:"Escanea primero el QR de la oficina y activa la ubicación.")}
       </p>}
-      {!open && <button className={s.btnBig} disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
+      {!open && <Button size="lg" disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</Button>}
       {st === "WORKING" && !attest && (
         <div className={s.row} style={{ justifyContent: "center" }}>
-          {meal && <button className={s.btn} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</button>}
-          {rest && <button className={s.btnGhost} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</button>}
-          <button className={s.btnGhost} disabled={busy} onClick={() => setAttest(true)}>Registrar salida</button>
+          {meal && <Button disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</Button>}
+          {rest && <Button variant="secondary" disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</Button>}
+          <Button variant="secondary" disabled={busy} onClick={() => setAttest(true)}>Registrar salida</Button>
         </div>)}
-      {(st === "ON_BREAK" || st === "ON_MEAL") && <button className={s.btnBig} disabled={busy} onClick={() => punch("BREAK_END")}>Regresar a trabajar</button>}
+      {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg" disabled={busy} onClick={() => punch("BREAK_END")}>Regresar a trabajar</Button>}
       {attest && (
-        <fieldset className={s.form} style={{ textAlign: "left", border: "1px solid var(--line)", borderRadius: 14, padding: 14 }}>
+        <fieldset className={s.form + " gui-form " + s.attestCard}>
           <legend className={s.name}>Antes de salir</legend>
-          <label><input type="checkbox" checked={ans.tookAllBreaks} onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })} /> Pude tomar todos mis descansos</label>
-          <label><input type="checkbox" checked={ans.injuryOrIncident} onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })} /> Tuve un accidente o incidente</label>
-          <label><input type="checkbox" checked={ans.workedOffClock} onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })} /> Trabajé tiempo sin registrar</label>
-          <textarea className={s.input} maxLength={2000} placeholder="Comentario (opcional)" value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })} />
-          <div className={s.row}><button className={s.btn} disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button><button className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button></div>
+          <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy} onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Pude tomar todos mis descansos</Checkbox>
+          <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy} onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un accidente o incidente</Checkbox>
+          <Checkbox isSelected={ans.workedOffClock} isDisabled={busy} onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
+          <TextArea label="Comentario" mark="optional" maxLength={2000} isDisabled={busy} value={ans.comment} onChange={comment => setAns({ ...ans, comment })} />
+          <div className={s.row}><Button disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button><Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button></div>
           {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá un aviso prioritario para revisar tu jornada.</p>}
         </fieldset>)}
+      {unassignedQueueNotice}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     </section>
@@ -250,6 +319,10 @@ const REJECT: Record<string, string> = {
   PRESENCE_GPS_INACCURATE:"No fue posible confirmar tu posición. Busca mejor señal de GPS.",
   PRESENCE_OUTSIDE_RADIUS:"Tu ubicación está fuera del radio permitido de esta oficina.",
   PRESENCE_OFFICE_LOCATION_MISSING:"La sucursal todavía no tiene un punto GPS autorizado.",
+  BRANCH_NOT_AUTHORIZED:"Ese centro no está autorizado para tus entradas. Escanea el QR de uno de tus centros autorizados.",
+  BRANCH_PRESENCE_NOT_CONFIGURED:"Ese centro todavía no tiene Presence Shield activo. Avisa a tu administrador.",
+  PRESENCE_POLICY_UNAVAILABLE:"Tu política de presencia no está configurada correctamente. Avisa a tu administrador.",
+  INVALID_AUTHORIZED_BRANCH:"Uno de tus centros autorizados ya no existe. Avisa a tu administrador.",
   OFFLINE_EVIDENCE_TOO_RECENT:"No se pudo demostrar que la marca ocurrió sin conexión.",
   CLOCK_IN_TOO_EARLY: "Aún es muy temprano para registrar tu entrada.", REST_PERIOD_NOT_MET: "No ha pasado el descanso mínimo desde tu última salida.",
   BREAK_LOCKOUT_ACTIVE: "Todavía no se cumple el tiempo mínimo de tu descanso.", OUTSIDE_GEOFENCE: "Estás fuera de la zona autorizada.", GPS_REQUIRED: "Activa tu ubicación para registrar.",

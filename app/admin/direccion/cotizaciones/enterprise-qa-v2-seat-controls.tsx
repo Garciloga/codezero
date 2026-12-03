@@ -1,6 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import styles from './cotizaciones.module.css';
+import { Button, Checkbox } from "../../../ui";
 
 /**
  * Two SEPARATE founder actions:
@@ -35,10 +36,10 @@ export function V2SeatReviewControls(props:{requestId:string;organizationId:stri
  }
  return <div className={styles.panel}>
   <h4>1 · Aprobación comercial (sin cobro)</h4>
-  <label><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)} disabled={!!done}/> Revisé cantidad anterior y nueva, máximo autorizado, vigencia y comprobante previo.</label>
+  <Checkbox isSelected={confirm} onChange={e=>setConfirm(e)} isDisabled={!!done}>Revisé cantidad anterior y nueva, máximo autorizado, vigencia y comprobante previo.</Checkbox>
   <textarea aria-label="Motivo de rechazo" value={reason} onChange={e=>setReason(e.target.value)} maxLength={500} rows={2} placeholder="Motivo (solo para rechazar)" disabled={!!done}/>
-  <div><button type="button" onClick={()=>send('approve_for_qa_review')} disabled={!confirm||busy||!!done}>Aprobar para QA</button>{' '}
-   <button type="button" onClick={()=>send('reject')} disabled={!confirm||busy||!!done}>Rechazar</button></div>
+  <div><Button variant="secondary" onClick={()=>send('approve_for_qa_review')} disabled={!confirm||busy||!!done}>Aprobar para QA</Button>{' '}
+   <Button variant="secondary" onClick={()=>send('reject')} disabled={!confirm||busy||!!done}>Rechazar</Button></div>
   {msg&&<p role="status" aria-live="polite">{msg}</p>}
  </div>;
 }
@@ -73,8 +74,8 @@ export function V2SeatTestExecutionControls(props:{requestId:string;organization
  return <div className={styles.panel}>
   <h4>2 · Autorización de prueba Stripe TEST</h4>
   <p>{props.fromSeats} → {props.toSeats} licencias · máximo {amount}. Genera una factura de prueba; nunca un cobro real.</p>
-  <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={sent}/> Autorizo expresamente una sola operación en Stripe Test.</label>
-  <button type="button" onClick={run} disabled={!consent||busy||sent}>{busy?'Ejecutando…':'Ejecutar en Stripe Test'}</button>
+  <Checkbox isSelected={consent} onChange={e=>setConsent(e)} isDisabled={sent}>Autorizo expresamente una sola operación en Stripe Test.</Checkbox>
+  <Button variant="secondary" onClick={run} disabled={!consent||busy||sent}>{busy?'Ejecutando…':'Ejecutar en Stripe Test'}</Button>
   {msg&&<p role="status" aria-live="polite">{msg}</p>}
  </div>;
 }

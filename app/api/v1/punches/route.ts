@@ -1,21 +1,23 @@
 import { canonicalPunchPayload, validatePunchBatch, validatePunchShape, type IncomingPunch } from "../../../../lib/time-tracking/capture";
 import {checkPresence,recordPresence,type PresenceResult} from "../../../../lib/time-tracking/presence-shield";
+import {decideClockInSite,effectivePresencePolicy} from "../../../../lib/time-tracking/multisite-presence";
 import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../lib/time-tracking/server";
 import { localParts } from "../../../../lib/time-tracking/time";
 import { isClockInBlocked } from "../../../../lib/leave/server";
 import { canAccessEmployeeAttendance } from "../../../../lib/time-tracking/employee-attendance-access";
 import {readEmploymentGuard} from "../../../../lib/hr/employment-window-server";
 import {periodEditBlocker} from "../../../../lib/time-tracking/period-lock";
+import { MAX_PUNCH_BATCH } from "../../../../lib/time-tracking/web-punch-queue";
 import type { SessionState } from "../../../../lib/time-tracking/types";
+import { PUNCH_LOCK_SECONDS, PUNCH_LOCK_WAITS_MS, sessionsToRepair } from "../../../../lib/time-tracking/punch-batch-recovery.mjs";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const MAX_BATCH = 50;
-
 /**
  * POST /api/v1/punches — registra una o varias marcas (lote offline-first).
- * Body: { organizationId, employeeId?, isOfflineSync, deviceId?, deviceBootId?, deviceUptimeAtSendMs?, punches: IncomingPunch[] }
+ * Body: { organizationId, employeeId?, expectedEmployeeId?, isOfflineSync, deviceId?, deviceBootId?, deviceUptimeAtSendMs?, punches: IncomingPunch[] }
  * - employeeId solo lo puede indicar un supervisor (modo kiosco); por defecto se usa el empleado del usuario.
+ * - kiosk: { employeeNumber, pin } identifica a la persona en el quiosco de un responsable (incluye fichas sin cuenta).
  * - Idempotente por clientPunchId: reenviar el mismo lote devuelve DUPLICATE para lo ya registrado.
  * - Las marcas rechazadas también se guardan (append-only) con su código para auditoría antifraude.
  * Respuesta 200: { state, sessionId, results: [{ clientPunchId, status, code, flags }], calculation? }
@@ -25,13 +27,43 @@ export async function POST(req: Request) {
   if (!body) return json({ error: "INVALID_JSON_OR_TOO_LARGE" }, 413);
   const a = await ttActor(req, body.organizationId, { mutating: true, need: "member", rate: ["tt-punch", 120] });
   if ("error" in a) return a.error;
+  // In a reused browser a stale tab must not submit another employee's local queue.
+  if (body.expectedEmployeeId !== undefined && body.expectedEmployeeId !== a.employeeId) {
+    return json({ error: "PUNCH_ACCOUNT_CHANGED" }, 409);
+  }
+  // Quiosco con identificación individual: la persona escribe su número y su PIN en el
+  // dispositivo de un responsable. Sirve también para fichas sin cuenta (personal sin correo).
+  let kioskIdentified = false;
+  if (body.kiosk !== undefined) {
+    const k = body.kiosk as { employeeNumber?: unknown; pin?: unknown } | null;
+    if (!a.isManager) return json({ error: "FORBIDDEN" }, 403);
+    if (!k || typeof k.employeeNumber !== "string" || k.employeeNumber.length > 40 || typeof k.pin !== "string" || !/^\d{6}$/.test(k.pin))
+      return json({ error: "KIOSK_PIN_INVALID" }, 401);
+    const { data: verified, error: verifyError } = await a.admin.rpc("tt_verify_kiosk_pin", { p_org: a.org, p_operator: a.userId, p_employee_number: k.employeeNumber, p_pin: k.pin });
+    if (verifyError) return json({ error: "KIOSK_UNAVAILABLE" }, 503);
+    const v = verified as { ok: boolean; reason?: string; employeeId?: string };
+    if (!v?.ok || !v.employeeId) return json({ error: v?.reason ?? "KIOSK_PIN_INVALID" }, v?.reason === "FORBIDDEN" ? 403 : 401);
+    body.employeeId = v.employeeId;
+    kioskIdentified = true;
+  }
   const kiosk = body.employeeId !== undefined && body.employeeId !== a.employeeId;
-  if (kiosk && (!isUuid(body.employeeId) || !(await canAccessEmployeeAttendance(a, body.employeeId)))) return json({ error: "FORBIDDEN" }, 403);
+  if (kiosk && !kioskIdentified && (!isUuid(body.employeeId) || !(await canAccessEmployeeAttendance(a, body.employeeId)))) return json({ error: "FORBIDDEN" }, 403);
   const employeeId = (kiosk ? body.employeeId : a.employeeId) as string | null;
   if (!employeeId) return json({ error: "NOT_AN_EMPLOYEE" }, 403);
-  if (!Array.isArray(body.punches) || body.punches.length === 0 || body.punches.length > MAX_BATCH) return json({ error: "INVALID_BATCH", max: MAX_BATCH }, 400);
+  if (!Array.isArray(body.punches) || body.punches.length === 0 || body.punches.length > MAX_PUNCH_BATCH) return json({ error: "INVALID_BATCH", max: MAX_PUNCH_BATCH }, 400);
   for (const [i, p] of body.punches.entries()) { const code = validatePunchShape(p); if (code) return json({ error: code, index: i }, 400); }
   const punches = body.punches as IncomingPunch[];
+  // Bloque 9: un solo lote a la vez por persona. Dos dispositivos no validan contra el mismo estado viejo.
+  const lease = crypto.randomUUID();
+  let locked = false;
+  for (const wait of [0, ...PUNCH_LOCK_WAITS_MS]) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    const { data: got, error: lockError } = await a.admin.rpc("tt_acquire_punch_lock", { p_org: a.org, p_employee: employeeId, p_lease: lease, p_seconds: PUNCH_LOCK_SECONDS });
+    if (lockError) return json({ error: "PUNCH_LOCK_UNAVAILABLE" }, 503);
+    if (got === true) { locked = true; break; }
+  }
+  if (!locked) return json({ error: "PUNCH_BATCH_BUSY", retryAfterSeconds: 5 }, 409);
+  try {
   const isOffline = body.isOfflineSync === true;
   const uptime = Number.isSafeInteger(body.deviceUptimeAtSendMs) ? (body.deviceUptimeAtSendMs as number) : null;
   const bootId = typeof body.deviceBootId === "string" && body.deviceBootId.length <= 80 ? body.deviceBootId : null;
@@ -52,14 +84,21 @@ export async function POST(req: Request) {
       .in("client_punch_id",punches.map(p=>p.clientPunchId));
     if(existingError)throw new Error("PRESENCE_IDEMPOTENCY_UNAVAILABLE");
     const existingIds=new Set((existingRaw??[]).map(r=>r.client_punch_id));
+    // Multi-site policy (employee > department > company). Without one, the home branch rules as before.
+    const sitePolicy=punches.some(p=>p.type==="CLOCK_IN"&&!existingIds.has(p.clientPunchId))
+      ?await effectivePresencePolicy(admin,a.org,employeeId):null;
     for(const p of punches){
       if(p.type!=="CLOCK_IN"||existingIds.has(p.clientPunchId))continue;
+      const site=await decideClockInSite(admin,{organizationId:a.org,employee:ctx.employee,token:p.presenceToken,policy:sitePolicy});
+      if(site.kind==="NOT_REQUIRED")continue;
+      if(site.kind==="BLOCKED")return json({error:site.reason,clientPunchId:p.clientPunchId},409);
       const proof=await checkPresence(admin,{
-        organizationId:a.org,employeeId,branchId:ctx.employee.branch_id,
-        token:p.presenceToken,geo:p.geo??null,isOfflineSync:isOffline,
+        organizationId:a.org,employeeId,branchId:site.kind==="VERIFY"?site.branchId:ctx.employee.branch_id,
+        token:p.presenceToken,geo:p.geo??null,isOfflineSync:isOffline,isMockLocation:p.isMockLocation===true,
         recordedAtUtc:p.recordedAtUtc,serverNowUtc:now
       });
-      if(!proof.enabled)continue;
+      // A required site whose Presence Shield was switched off meanwhile must not silently pass.
+      if(!proof.enabled){if(site.kind==="VERIFY")return json({error:"BRANCH_PRESENCE_NOT_CONFIGURED",clientPunchId:p.clientPunchId},409);continue;}
       const recorded=await recordPresence(admin,{
         organizationId:a.org,employeeId,clientPunchId:p.clientPunchId,
         recordedAtUtc:p.recordedAtUtc,proof
@@ -129,19 +168,6 @@ export async function POST(req: Request) {
   for (const v of verdicts) {
     if (v.status === "DUPLICATE") continue;
     const p = byId.get(v.clientPunchId)!;
-    if (v.status === "ACCEPTED" && p.type === "CLOCK_IN") {
-      const localDate = localParts(Date.parse(p.recordedAtUtc), ctx.timezone).date;
-      const period = await periodFor(admin, a.org, ctx.employee.branch_id, localDate);
-      const s = await findShift(admin, employeeId, p.recordedAtUtc, ctx.policy.punchWindow.earlyClockInLimitMins);
-      const { data: created, error } = await admin.from("tt_work_sessions").insert({ organization_id: a.org, employee_id: employeeId, scheduled_shift_id: s?.id ?? null, period_id: period?.id ?? null, state: "WORKING", work_date_local: localDate, clock_in_utc: p.recordedAtUtc }).select("id").single();
-      if (error || !created) return json({ error:
-        error?.message?.includes("CLOCK_IN_BLOCKED_BY_PARTIAL_LEAVE") ||
-        error?.message?.includes("CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE")
-          ? "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE"
-          : error?.code === "23505" ? "CONCURRENT_OPEN_SESSION" : "SESSION_CREATE_FAILED",
-        results: verdicts }, 409);
-      sessionId = created.id;
-    }
     const sigHash = sha256(canonicalPunchPayload(p));
     const row = {
       organization_id: a.org, employee_id: employeeId, work_session_id: v.status === "ACCEPTED" ? sessionId : open?.id ?? null, client_punch_id: p.clientPunchId,
@@ -156,6 +182,29 @@ export async function POST(req: Request) {
       project_id: p.projectId ?? null, task_id: p.taskId ?? null, cost_center_id: p.costCenterId ?? null, is_billable: p.isBillable ?? null,
       verdict: v.status, reject_code: v.status === "REJECTED" ? v.code : null, flags: v.flags, source: kiosk ? "KIOSK" : "DEVICE",
     };
+    if (v.status === "ACCEPTED" && p.type === "CLOCK_IN") {
+      const localDate = localParts(Date.parse(p.recordedAtUtc), ctx.timezone).date;
+      const period = await periodFor(admin, a.org, ctx.employee.branch_id, localDate);
+      const scheduledShift = await findShift(admin, employeeId, p.recordedAtUtc, ctx.policy.punchWindow.earlyClockInLimitMins);
+      const { data: created, error } = await admin.rpc("tt_record_clock_in", {
+        p_punch: row,
+        p_work_date: localDate,
+        p_shift: scheduledShift?.id ?? null,
+        p_period: period?.id ?? null,
+        p_provisional: presenceProofs.get(p.clientPunchId)?.result === "PROVISIONAL",
+      });
+      if (error?.message.includes("CLOCK_IN_BLOCKED_BY_PARTIAL_LEAVE") || error?.message.includes("CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE")) {
+        return json({ error: "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE", clientPunchId: p.clientPunchId }, 409);
+      }
+      if (error?.code === "23505") return json({ error: "CONCURRENT_OPEN_SESSION" }, 409);
+      if (error?.message === "PERIOD_LOCKED" || error?.message === "TIMESHEET_APPROVED_REQUIRES_REJECTION") {
+        return json({ error: error.message, clientPunchId: p.clientPunchId }, 409);
+      }
+      if (error || !isUuid(created)) return json({ error: "SESSION_CREATE_FAILED" }, 503);
+      sessionId = created;
+      continue;
+    }
+
     const { error } = await admin.from("tt_time_punches_raw").insert(row);
     if (error) {
       if (error.code === "23505") { v.status = "DUPLICATE"; continue; } // carrera con otro envío del mismo lote
@@ -164,6 +213,15 @@ export async function POST(req: Request) {
     if (v.status === "ACCEPTED" && sessionId) { touched.add(sessionId); if (p.type === "CLOCK_OUT") { closed.push(sessionId); sessionId = null; } }
   }
 
+  // Un reenvío después de un fallo a la mitad: las marcas ya guardadas vuelven como DUPLICATE.
+  // Se reproyectan sus sesiones y se recalcula la jornada si alguna era salida.
+  const duplicateIds = verdicts.filter(v => v.status === "DUPLICATE").map(v => v.clientPunchId);
+  if (duplicateIds.length) {
+    const { data: saved } = await admin.from("tt_time_punches_raw").select("work_session_id,punch_type,verdict").eq("organization_id", a.org).eq("employee_id", employeeId).in("client_punch_id", duplicateIds);
+    const repair = sessionsToRepair(saved);
+    for (const sid of repair.touched) touched.add(sid);
+    for (const sid of repair.closed) if (!closed.includes(sid)) closed.push(sid);
+  }
   // Proyección del estado de cada sesión tocada a partir de sus marcas (fuente de verdad).
   for (const sid of touched) {
     const { data: rows } = await admin.from("tt_time_punches_raw").select("*").eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", sid).eq("verdict", "ACCEPTED");
@@ -171,19 +229,7 @@ export async function POST(req: Request) {
     const anyFlag = (rows ?? []).some(r => (r.flags as string[]).length > 0 || r.signature_matches === false);
     await admin.from("tt_work_sessions").update({ ...proj, requires_review: anyFlag || undefined }).eq("organization_id", a.org).eq("employee_id", employeeId).eq("id", sid);
   }
-  // An offline punch cannot silently become verified. Even when counted as
-  // worked time, it remains flagged until an authorized manager reviews it.
-  if(provisional){
-    const ids=[...presenceProofs.entries()].filter(([,p])=>p.result==="PROVISIONAL").map(([id])=>id);
-    const {data:raw,error:rawError}=await admin.from("tt_time_punches_raw")
-      .select("work_session_id").eq("organization_id",a.org).eq("employee_id",employeeId)
-      .in("client_punch_id",ids).eq("verdict","ACCEPTED");
-    if(rawError)return json({error:"PRESENCE_REVIEW_FLAG_UNAVAILABLE"},503);
-    for(const id of new Set((raw??[]).map(r=>r.work_session_id).filter(Boolean)))
-      await admin.from("tt_work_sessions").update({requires_review:true})
-        .eq("organization_id",a.org).eq("employee_id",employeeId).eq("id",id);
-  }
-  if (kiosk) await audit(admin, { organization_id: a.org, entity: "PUNCH", entity_id: employeeId, action: "KIOSK_PUNCH", actor_id: a.userId, new_value_json: { count: punches.length } });
+  if (kiosk) await audit(admin, { organization_id: a.org, entity: "PUNCH", entity_id: employeeId, action: "KIOSK_PUNCH", actor_id: a.userId, new_value_json: { count: punches.length, identifiedWithPin: kioskIdentified } });
 
   const calculations = [];
   for (const sid of closed) {
@@ -194,4 +240,7 @@ export async function POST(req: Request) {
     results: verdicts.map(v => ({ clientPunchId:v.clientPunchId,status:v.status,code:v.code,
       flags:v.flags,presence:presenceProofs.get(v.clientPunchId)?.result??null })),
     calculations });
+  } finally {
+    await a.admin.rpc("tt_release_punch_lock", { p_org: a.org, p_employee: employeeId, p_lease: lease });
+  }
 }

@@ -2,6 +2,7 @@ import { replay } from "../../../../../../../lib/time-tracking/state-machine";
 import { audit, calculateAndPersist, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../../../../lib/time-tracking/server";
 import { localParts } from "../../../../../../../lib/time-tracking/time";
 import {periodEditBlocker} from "../../../../../../../lib/time-tracking/period-lock";
+import { withPunchLock } from "../../../../../../../lib/time-tracking/punch-lock-server";
 import type { RawPunch } from "../../../../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,6 +29,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     await audit(a.admin, { organization_id: a.org, entity: "CORRECTION", entity_id: id, action: "REJECT", actor_id: a.userId, comment: (body.comment as string) ?? null });
     return json({ status: "REJECTED" });
   }
+  return withPunchLock(a.admin, a.org, cr.employee_id, async () => {
+  // Bloque 9: la corrección se aplica en serie con las marcas de la persona; revalida que siga pendiente.
+  const { data: fresh } = await a.admin.from("tt_correction_requests").select("status").eq("organization_id", a.org).eq("id", id).maybeSingle();
+  if (fresh?.status !== "PENDING") return json({ error: "ALREADY_REVIEWED" }, 409);
   const ctx = await loadEmployeeContext(a.admin, a.org, cr.employee_id, String(cr.requested_at_utc).slice(0, 10)).catch(() => null);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
   const localDate=localParts(Date.parse(cr.requested_at_utc),ctx.timezone).date;
@@ -71,4 +76,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   let calculation = null;
   if (proj.state === "COMPLETED") { try { calculation = (await calculateAndPersist(a.admin, a.org, sessionId!, a.userId)).status; } catch (e) { calculation = `FAILED:${(e as Error).message.split(":")[0]}`; } }
   return json({ status: "APPROVED", punchId: punch.id, sessionId, sessionState: proj.state, calculation });
+  });
 }

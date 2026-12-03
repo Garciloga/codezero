@@ -8,6 +8,7 @@ import type {Command} from '../../lib/detroid/engine';
 import {DetroidRequestError,readDebrief,requestExploration,type AttemptJourney,type DebriefView,type ExplorationView,type FlowProblem} from '../../lib/detroid/client';
 import DetroidJourney from './detroid-journey';
 import DetroidPracticeActions from './detroid-practice-actions';
+import { Button, RadioGroup, Select, TextArea } from "../ui";
 
 type Job={kind:'debrief'}|{kind:'branch';input:ExplorationInput};
 export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{attempt:AttemptJourney;locale:Locale;copy:DetroidCopy;onAccessLost:()=>void}){
@@ -51,9 +52,9 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
   <h2>{a.title}</h2><p>{t.review}</p>
   <p role="status">{busy?a.loading:loaded?a.loaded:''}</p>
   {problem&&<p role="alert">{problem==='retry'?a.retryNotice:problem==='conflict'?a.conflict:problem==='access'?t.access:t.invalid}</p>}
-  {pending&&!busy&&<button type="button" onClick={()=>void run(pending)}>{t.retry}</button>}
+  {pending&&!busy&&<Button variant="secondary" onClick={()=>void run(pending)}>{t.retry}</Button>}
   {problem==='conflict'&&<a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.reload}</a>}
-  <button type="button" disabled={blocked} onClick={()=>void run({kind:'debrief'})}>{a.load}</button>
+  <Button variant="secondary" disabled={blocked} onClick={()=>void run({kind:'debrief'})}>{a.load}</Button>
   {summary&&<section>
    <h3 ref={summaryHeading} tabIndex={-1}>{a.metrics}</h3><div className="detroid-table"><table><caption>{t.journey.metrics}</caption><thead><tr><th scope="col">{t.journey.unknownMetric}</th><th scope="col">{a.before}</th><th scope="col">{a.after}</th><th scope="col">{a.change}</th></tr></thead><tbody>{summary.metrics.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{row.before}</td><td>{row.after}</td><td>{row.change>0?'+':''}{row.change}</td></tr>)}</tbody></table></div>
    <h3>{a.effects}</h3>{summary.observedEffects.length?<ul>{summary.observedEffects.map(effect=><li key={effect.key}>{t.journey.cause} {effect.causeSequence}: {summary.decisions.find(node=>node.decision?.sequence===effect.causeSequence)?.decision?.label}. {Object.entries(effect.delta).map(([key,value])=>`${metric(key)} ${value>0?'+':''}${value}`).join(', ')}</li>)}</ul>:<p>{a.noEffects}</p>}
@@ -62,17 +63,17 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
   {summary&&<DetroidPracticeActions actions={summary.practiceActions} decisions={summary.decisions} copy={t.practice} disabled={blocked} onExplore={practice}/>}
   <h3>{a.explore}</h3><p>{a.temporary}</p>
   <label htmlFor={ids+'-fork'}>{a.fork}</label><select id={ids+'-fork'} disabled={blocked} value={fork} onChange={event=>{close();setFork(Number(event.target.value));}}>{attempt.nodes.filter(node=>node.decision).map(node=><option key={node.id} value={node.decision!.sequence}>{node.decision!.sequence} · {node.title}</option>)}</select>
-  <button type="button" disabled={blocked} onClick={open}>{a.open}</button>
-  {(branch||pending?.kind==='branch')&&<button type="button" disabled={busy||problem==='conflict'} onClick={close}>{a.close}</button>}
+  <Button variant="secondary" disabled={blocked} onClick={open}>{a.open}</Button>
+  {(branch||pending?.kind==='branch')&&<Button variant="secondary" disabled={busy||problem==='conflict'} onClick={close}>{a.close}</Button>}
   {branch&&<section>
    <h3 ref={branchHeading} tabIndex={-1}>{a.branchTitle}</h3>
    <DetroidJourney key={branch.forkSequence+':'+commands.length} journey={branch.journey} company={attempt.company} labels={{...t.journey,title:a.branchTitle}} lang={locale}/>
    {!branch.journey.finished?<form onSubmit={step}><fieldset disabled={blocked}><legend>{a.step}</legend><p>{branch.journey.nodes.find(node=>node.id===branch.journey.current)?.title}</p>
-    {choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={ids+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
-    <label htmlFor={ids+'-reason'}>{t.reason}</label><textarea id={ids+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} minLength={10} maxLength={4000} required/>
+    <RadioGroup labelHidden label={a.step} name={ids+'-choice'} isRequired value={choice||undefined} onChange={setChoice} options={choices.map(option=>({ id: option.id, label: option.label }))} />
+    <TextArea label={t.reason} value={reason} onChange={event=>setReason(event)} minLength={10} maxLength={4000} isRequired />
     <label htmlFor={ids+'-confidence'}>{t.confidence}</label><input id={ids+'-confidence'} type="number" min={0} max={100} step={1} required value={confidence} onChange={event=>setConfidence(event.target.value)}/>
-    <label htmlFor={ids+'-assistance'}>{t.assistance}</label><select id={ids+'-assistance'} value={assistance} onChange={event=>setAssistance(event.target.value as 'independent'|'guided')}><option value="independent">{t.independent}</option><option value="guided">{t.guided}</option></select>
-    <button type="submit">{a.step}</button><p>{a.pendingComparison}</p>
+    <Select label={t.assistance} value={String(assistance)} onChange={event=>setAssistance(event as 'independent'|'guided')} options={[{ id: String("independent"), label: t.independent }, { id: String("guided"), label: t.guided }]} />
+    <Button variant="secondary" type="submit">{a.step}</Button><p>{a.pendingComparison}</p>
    </fieldset></form>:branch.comparison&&<div className="detroid-table"><table><caption>{a.comparison}</caption><thead><tr><th scope="col">{t.journey.unknownMetric}</th><th scope="col">{a.original}</th><th scope="col">{a.alternative}</th><th scope="col">{a.difference}</th></tr></thead><tbody>{branch.comparison.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{row.original}</td><td>{row.alternative}</td><td>{row.difference>0?'+':''}{row.difference}</td></tr>)}</tbody></table><p>{a.comparisonNotice}</p></div>}
   </section>}
  </section>;

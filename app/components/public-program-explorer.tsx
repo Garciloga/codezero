@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useMemo,useState} from "react";
 import {filterProgramCatalog} from "./public-program-search.mjs";
+import { Button } from "../ui";
 type Program = {key:string;title:string;levels:number;lessons:number;projects:number;searchTerms:string};
 type Copy = {heading:string;label:string;placeholder:string;clear:string;results:string;of:string;card:string;units:string;lessons:string;projects:string;syllabus:string;emptyTitle:string;emptyHelp:string;summaryPlural:string};
 const translations:Record<"es"|"en"|"pt"|"fr",Copy>={
@@ -36,7 +37,7 @@ export default function PublicProgramExplorer({programs,locale}:{programs:Progra
   </div>
   {visible.length===0&&<div className="card public-program-explorer__empty" role="status">
    <h3>{copy.emptyTitle}</h3><p>{copy.emptyHelp}</p>
-   <button type="button" className="btn secondary" onClick={()=>setQuery("")}>{copy.clear}</button>
+   <Button variant="secondary" onClick={()=>setQuery("")}>{copy.clear}</Button>
   </div>}
  </section>;
 }

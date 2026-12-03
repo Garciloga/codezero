@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
 import EvaluationPanel from './evaluation-panel';
 import publishedPositions from '../../../../lib/position-curricula/published.json';
+import { Button, Select, TextArea, TextField } from "../../../ui";
 
 type Account={id:string;company_name:string;contact_name:string;contact_email:string};
 type TalentRequest={id:string;position_title:string;service:'headhunting_success'|'talent_per_use';status:string;confidentiality:string;openings:number;submitted_at:string;target_at:string|null;brief:Record<string,string>};
@@ -101,7 +102,7 @@ export default function Portal(){
      <label key={key}>{label}<input name={key} maxLength={254} type={key==='contactEmail'?'email':'text'} required={['companyName','legalName','contactName','contactEmail'].includes(key)} defaultValue={key==='country'?'México':''}/></label>)}</div>
      <p className={styles.check}><input type="checkbox" name="authorized" required/> Declaro que tengo autoridad para solicitar y contratar servicios en nombre de esta empresa.</p>
      <p className={styles.check}><input type="checkbox" name="privacyAccepted" required/> He leído el <a href="/privacy" target="_blank" rel="noreferrer">Aviso de privacidad</a> y acepto el tratamiento de los datos proporcionados.</p>
-     <div className={styles.actions}><button className={styles.primary} disabled={busy}>Crear cuenta empresarial</button></div>
+     <div className={styles.actions}><Button type="submit" disabled={busy}>Crear cuenta empresarial</Button></div>
     </form>
    </section>:
    <>
@@ -116,21 +117,19 @@ export default function Portal(){
         <option value="headhunting_success">HeadHunting On Demand · honorarios al contratar</option>
         {data.paymentMode!=='none'&&<option value="talent_per_use">Talent On Demand · evaluación y herramientas por uso</option>}
        </select></label>
-       <label>Posición del catálogo Garciloga *<select name="positionTitle" required>
-        {publishedPositions.map(p=><option key={p.key} value={p.title}>{p.title}</option>)}
-       </select></label>
-       <label>Expediente de contratación<select name="openings" defaultValue="1"><option value="1">1 vacante</option></select></label>
+       <Select label="Posición del catálogo Garciloga *" name="positionTitle" mark="required" options={[...publishedPositions.map((p) => ({ id: String(p.title), label: String(p.title) }))]} />
+       <Select label="Expediente de contratación" name="openings" defaultValue="1" options={[{ id: "1", label: "1 vacante" }]} />
        <p className={styles.muted}>Puedes abrir hasta dos vacantes independientes en esta cuenta. Cada contratación genera su propio compromiso y honorarios.</p>
-       <label>Confidencialidad<select name="confidentiality" defaultValue="confidential"><option value="public">Se puede identificar la empresa</option><option value="confidential">Confidencial</option><option value="strict">Estrictamente reservada</option></select></label>
-       <label>Sueldo bruto mensual mínimo (MXN) *<input type="number" name="salaryMin" min="0" max="50000000" defaultValue="25000" required/></label>
-       <label>Sueldo bruto mensual máximo (MXN) *<input type="number" name="salaryMax" min="0" max="50000000" defaultValue="45000" required/></label>
+       <Select label="Confidencialidad" name="confidentiality" defaultValue="confidential" options={[{ id: "public", label: "Se puede identificar la empresa" }, { id: "confidential", label: "Confidencial" }, { id: "strict", label: "Estrictamente reservada" }]} />
+       <TextField label="Sueldo bruto mensual mínimo (MXN) *" name="salaryMin" defaultValue="25000" isRequired inputMode="numeric" />
+       <TextField label="Sueldo bruto mensual máximo (MXN) *" name="salaryMax" defaultValue="45000" isRequired inputMode="numeric" />
       </div>
       {fieldGroups.map(group=><details className={styles.details} key={group.title} open={group.title==='Responsabilidades y evaluación'}>
        <summary>{group.title}</summary><div className={styles.fields}>{group.items.map(([key,label])=>
-        <label key={key}>{label}<textarea name={key} maxLength={2000} minLength={['responsibilities','requirements'].includes(key)?10:undefined} required={['responsibilities','requirements','competencies'].includes(key)} placeholder="Describe criterios observables y condiciones específicas…" rows={2}/></label>)}</div>
+        <TextArea key={key} label={label} name={key} maxLength={2000} minLength={['responsibilities','requirements'].includes(key)?10:undefined} isRequired placeholder="Describe criterios observables y condiciones específicas…" rows={2} />)}</div>
       </details>)}
       <p className={styles.check}><input type="checkbox" name="introAccepted" required/> Autorizo el análisis de viabilidad de esta solicitud. Entiendo que la búsqueda inicia después de que Garciloga confirma el inicio operativo, una vez aceptadas la cotización, alcance y condiciones de servicio; no existe compromiso de contratación garantizada.</p>
-      <div className={styles.actions}><button className={styles.primary} disabled={busy||data.requests.filter(r=>!['closed','canceled'].includes(r.status)).length>=2}>Enviar solicitud para evaluación</button></div>
+      <div className={styles.actions}><Button type="submit" disabled={busy||data.requests.filter(r=>!['closed','canceled'].includes(r.status)).length>=2}>Enviar solicitud para evaluación</Button></div>
       {mode==='headhunting_success'?<p className={styles.muted}>Sin anticipo. El objetivo de 3–5 perfiles en 30 días se confirma por vacante viable en la orden aceptada; los honorarios se devengan según el contrato cuando ocurre la contratación verificada.</p>:<p className={styles.muted}>El precio de Talent por uso se presenta antes de activar evaluaciones o herramientas. Esta solicitud no habilita funcionalidades de pago ni genera cargos.</p>}
      </form>
     </section>
@@ -150,7 +149,7 @@ export default function Portal(){
         {quote.special_terms&&<p>{quote.special_terms}</p>}
         {quote.state==='offered'&&<form onSubmit={e=>{e.preventDefault();void send({action:'accept_quote',requestId:item.id,quoteId:quote.id,quoteHash:quote.quote_hash,agreed:true},item.service==='headhunting_success'?'Orden aceptada; Garciloga confirmará el inicio operativo del compromiso de 30 días.':'Se aceptó la cotización. El servicio se activará después de validar el pago.');}}>
          <p className={styles.check}><input type="checkbox" required/> Cuento con autorización para aceptar estos honorarios y las condiciones especiales, además de los <a target="_blank" rel="noreferrer" href="/terms">Términos del servicio</a>.</p>
-         <button className={styles.primary} disabled={busy}>Aceptar cotización y activar servicio</button>
+         <Button type="submit" disabled={busy}>Aceptar cotización y activar servicio</Button>
         </form>}
        </div>}
        {data.paymentMode!=='none'&&(['payment_pending','hired'].includes(item.status))&&
@@ -164,8 +163,7 @@ export default function Portal(){
             ?'Importe neto: '+currency(payment.net_cents)+' · impuestos: '+currency(payment.tax_cents)+' · total: '+currency(payment.total_cents)
             :'Impuestos pendientes de confirmación de Stripe.';
           })()} La factura fiscal y conciliación comercial requieren revisión.</p>:
-          <button type="button" className={styles.secondary} disabled={busy}
-           onClick={()=>void openCheckout(item.id,data.paymentMode==='live'?'live':'test')}>{data.paymentMode==='live'?'Revisar condiciones y pagar con Stripe':'Revisar y pagar en Stripe Test'}</button>}
+          <Button variant="secondary" disabled={busy} onClick={()=>void openCheckout(item.id,data.paymentMode==='live'?'live':'test')}>{data.paymentMode==='live'?'Revisar condiciones y pagar con Stripe':'Revisar y pagar en Stripe Test'}</Button>}
         </div>}
        {item.service==='talent_per_use'&&quote?.state==='accepted'&&
         <EvaluationPanel requestId={item.id} paid={data.payments.some(p=>p.request_id===item.id&&p.status==='paid')}/>}
@@ -186,9 +184,9 @@ export default function Portal(){
            <a href={e.meeting_url} target="_blank" rel="noopener noreferrer">Unirme a la reunión</a>
           </section>)}
          <form className={styles.fields} onSubmit={event=>{void feedback(event,item.id,p.id);}}>
-          <label>Acción solicitada<select name="decision"><option value="interview">Solicitar entrevista</option><option value="advance">Continuar evaluación</option><option value="decline">Descartar con motivo</option></select></label>
-          <label>Observaciones<textarea name="note" maxLength={2000} rows={2}/></label>
-          <div><button className={styles.secondary} disabled={busy}>Enviar respuesta</button></div>
+          <Select label="Acción solicitada" name="decision" options={[{ id: "interview", label: "Solicitar entrevista" }, { id: "advance", label: "Continuar evaluación" }, { id: "decline", label: "Descartar con motivo" }]} />
+          <TextArea label="Observaciones" name="note" maxLength={2000} rows={2} />
+          <div><Button variant="secondary" type="submit" disabled={busy}>Enviar respuesta</Button></div>
          </form>
          {data.feedback.filter(f=>f.profile_id===p.id).map(f=><p className={styles.muted} key={f.id}>Respuesta registrada: {f.decision}{f.note?' · '+f.note:''}</p>)}
         </div>)}

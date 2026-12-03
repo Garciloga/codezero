@@ -17,6 +17,7 @@ import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success
 import {customerHealthSummary} from '../../../../../lib/crm-customer-health';
 import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 export const dynamic='force-dynamic';
 
@@ -202,28 +203,22 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     {a.stage!=='lost'&&<details><summary>{a.stage==='won'?'Registrar nota de Customer Success':'Registrar nota o próxima acción'}</summary>
       <form action="/api/admin/direccion/crm" method="post" className="crm-form">
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="note"/>
-       <label>Nota de actividad (opcional)<textarea name="body" maxLength={2000} rows={3}/></label>
-       {a.stage!=='won'&&<><label>Próximo paso<input name="next_step" maxLength={300} placeholder="Ej. confirmar demostración"/></label>
-       <label>Fecha para seguimiento<input name="next_step_at" type="date"/></label></>}
-       <button className="btn">Guardar seguimiento</button>
+       <TextArea label="Nota de actividad (opcional)" name="body" maxLength={2000} rows={3} />
+       {a.stage!=='won'&&<><TextField label="Próximo paso" name="next_step" maxLength={300} placeholder="Ej. confirmar demostración" />
+       <DatePicker label="Fecha para seguimiento" name="next_step_at" /></>}
+       <Button type="submit">Guardar seguimiento</Button>
       </form>
      </details>}
     {!!transitions.length&&<details><summary>Cambiar etapa comercial</summary>
       <p className="crm-muted">Las transiciones se registran con historial. Una venta marcada como ganada no puede reabrirse.</p>
       <form method="post" action="/api/admin/direccion/crm" className="crm-form">
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="move"/>
-       <label>Etapa destino<select name="stage">{transitions.map(x=><option key={x} value={x}>{CRM_STAGE_LABELS[x]}</option>)}</select></label>
-       <label>Motivo de pérdida (solo al seleccionar Perdido)<select name="lost_reason">
-        <option value="">Seleccionar cuando aplique</option>
-        {Object.entries(CRM_LOST_LABELS).map(([key,label])=><option value={key} key={key}>{label}</option>)}
-       </select></label>
-       {a.stage==='proposal'&&<label>Organización asociada (al marcar Ganada)<select name="organization_id" defaultValue={a.organization_id??''}>
-        <option value="">Sin vínculo comercial verificado</option>
-        {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-       </select></label>}
+       <Select label="Etapa destino" name="stage" options={[...transitions.map((x) => ({ id: String(x), label: String(CRM_STAGE_LABELS[x]) }))]} />
+       <Select label="Motivo de pérdida (solo al seleccionar Perdido)" name="lost_reason" options={[{ id: String(""), label: "Seleccionar cuando aplique" }, ...Object.entries(CRM_LOST_LABELS).map(([key,label]) => ({ id: String(key), label: label }))]} />
+       {a.stage==='proposal'&&<Select label="Organización asociada (al marcar Ganada)" name="organization_id" defaultValue={a.organization_id??''} options={[{ id: "", label: "Sin vínculo comercial verificado" }, ...companies.map((c) => ({ id: String(c.id), label: String(c.name) }))]} />}
        {companiesPartial&&<p role="alert">Lista limitada a 100 organizaciones. Valida el vínculo antes de cerrarla.</p>}
-       <label>Justificación opcional<textarea name="note" maxLength={2000} rows={2}/></label>
-       <button className="btn secondary">Registrar cambio de etapa</button>
+       <TextArea label="Justificación opcional" name="note" maxLength={2000} rows={2} />
+       <Button variant="secondary" type="submit">Registrar cambio de etapa</Button>
       </form>
      </details>}
     <p className="crm-muted">Estas acciones usan el historial y las reglas transaccionales existentes. No crean cargos, planes ni suscripciones.</p>
@@ -321,9 +316,9 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
      <form method="post" action="/api/admin/direccion/crm" className="crm-form">
       <input type="hidden" name="account_id" value={a.id}/>
       <input type="hidden" name="action" value="customer_support_link"/>
-      <label>ID numérico del ticket de Soporte<input name="ticket_id" type="number" min="1" step="1" required/></label>
-      <label><input name="confirm_link" type="checkbox" value="yes" required/> Confirmo que revisé el ticket y que pertenece a esta cuenta empresarial.</label>
-      <button className="btn secondary">Asociar ticket</button>
+      <TextField label="ID numérico del ticket de Soporte" name="ticket_id" isRequired inputMode="numeric" />
+      <Checkbox name="confirm_link" value="yes" isRequired>Confirmo que revisé el ticket y que pertenece a esta cuenta empresarial.</Checkbox>
+      <Button variant="secondary" type="submit">Asociar ticket</Button>
      </form>
      <p className="crm-muted">Solo se permite asociar un ticket de un usuario con una única membresía empresarial activa en esta organización; no se admiten incidencias privadas ni asociaciones a dos cuentas diferentes. No se copian mensajes, adjuntos, nombres ni descripciones.</p>
     </details>}
@@ -367,7 +362,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
        <input type="hidden" name="account_id" value={a.id}/>
        <input type="hidden" name="action" value="customer_success_draft_capture"/>
        <input type="hidden" name="signal_key" value={item.key}/>
-       <button className="btn secondary" type="submit">Guardar en bandeja de Nara</button>
+       <Button variant="secondary" type="submit">Guardar en bandeja de Nara</Button>
       </form>}
     </li>)}</ul>
    </div>}
@@ -380,7 +375,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
       <input type="hidden" name="account_id" value={a.id}/>
       <input type="hidden" name="action" value="customer_success_draft_archive"/>
       <input type="hidden" name="draft_id" value={d.id}/>
-      <button className="btn secondary" type="submit">Archivar sugerencia</button>
+      <Button variant="secondary" type="submit">Archivar sugerencia</Button>
      </form>}
     </li>)}</ul>}
    <p className="crm-muted">Los registros quedan en una bandeja privada y auditable del propietario. Los formularios recalculan las señales del servidor antes de guardar y un mismo motivo no se duplica por cuenta y mes. Próxima fase: automatización supervisada, nunca habilitada silenciosamente.</p>
@@ -398,13 +393,13 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
        <input type="hidden" name="account_id" value={a.id}/>
        <input type="hidden" name="contact_id" value={c.id}/>
        <input type="hidden" name="action" value="customer_contact"/>
-       <label>Nombre<input name="full_name" maxLength={120} required defaultValue={c.full_name??''}/></label>
-       <label>Cargo<input name="job_title" maxLength={120} defaultValue={c.job_title??''}/></label>
+       <TextField label="Nombre" name="full_name" maxLength={120} defaultValue={c.full_name??''} isRequired />
+       <TextField label="Cargo" name="job_title" maxLength={120} defaultValue={c.job_title??''} />
        <input type="hidden" name="email" value={c.email??''}/>
        <input type="hidden" name="phone" value={c.phone??''}/>
        <p className="crm-muted">Correo y teléfono conservan la identidad canónica del CRM.</p>
-       {Object.entries(CONTACT_ROLES).map(([role,label])=><label key={role}><input name="role" type="checkbox" value={role} defaultChecked={(c.relationship_roles??[]).includes(role)}/> {label}</label>)}
-       <button className="btn secondary">Guardar responsabilidades</button>
+       {Object.entries(CONTACT_ROLES).map(([role,label])=><Checkbox key={role} name="role" value={String(role)} defaultSelected={(c.relationship_roles??[]).includes(role)}>{label}</Checkbox>)}
+       <Button variant="secondary" type="submit">Guardar responsabilidades</Button>
       </form>
      </details>}
     </article>)}
@@ -412,13 +407,13 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    {a.stage==='won'&&<details><summary>Agregar contacto del cliente</summary>
     <form method="post" action="/api/admin/direccion/crm" className="crm-form">
      <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_contact"/>
-     <label>Nombre completo<input name="full_name" maxLength={120} minLength={2} required/></label>
-     <label>Cargo<input name="job_title" maxLength={120}/></label>
-     <label>Correo electrónico<input name="email" type="email" maxLength={200} required/></label>
-     <label>Teléfono<input name="phone" maxLength={25}/></label>
+     <TextField label="Nombre completo" name="full_name" maxLength={120} minLength={2} isRequired />
+     <TextField label="Cargo" name="job_title" maxLength={120} />
+     <TextField label="Correo electrónico" name="email" maxLength={200} isRequired type="email" />
+     <TextField label="Teléfono" name="phone" maxLength={25} />
      <p>Responsabilidades</p>
-     {Object.entries(CONTACT_ROLES).map(([role,label])=><label key={role}><input name="role" type="checkbox" value={role}/> {label}</label>)}
-     <button className="btn">Agregar contacto</button>
+     {Object.entries(CONTACT_ROLES).map(([role,label])=><Checkbox key={role} name="role" value={String(role)}>{label}</Checkbox>)}
+     <Button type="submit">Agregar contacto</Button>
     </form>
    </details>}
   </section>
@@ -436,7 +431,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    {onboardingEstablished<4&&<form method="post" action="/api/admin/direccion/crm" className="crm-form">
     <input type="hidden" name="account_id" value={a.id}/>
     <input type="hidden" name="action" value="customer_onboarding_plan"/>
-    <button className="btn secondary" disabled={!a.closed_at}>{onboardingEstablished===0?'Crear plan de onboarding':'Completar hitos faltantes'}</button>
+    <Button variant="secondary" type="submit" disabled={!a.closed_at}>{onboardingEstablished===0?'Crear plan de onboarding':'Completar hitos faltantes'}</Button>
     {!a.closed_at&&<p className="crm-muted">La venta necesita una fecha de cierre registrada para programar sus hitos.</p>}
    </form>}
    <p className="crm-muted">Los hitos también aparecen en el plan de acciones y pueden marcarse como completados desde allí. La creación es idempotente: no duplica tareas existentes.</p>
@@ -448,14 +443,14 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <b>{task.title}</b> · {task.status==='done'?'Completada':'Pendiente'} · {task.due_on?('Fecha: '+date(task.due_on+'T12:00:00Z')):'Sin fecha'}
     {task.status==='open'&&<form method="post" action="/api/admin/direccion/crm" className="crm-actions">
      <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_task_complete"/>
-     <input type="hidden" name="task_id" value={task.id}/><button className="btn secondary">Completar</button>
+     <input type="hidden" name="task_id" value={task.id}/><Button variant="secondary" type="submit">Completar</Button>
     </form>}
    </li>)}</ul>:<p>No hay acciones registradas todavía.</p>}
    <details><summary>Nueva tarea de seguimiento</summary>
     <form method="post" action="/api/admin/direccion/crm" className="crm-form">
      <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_task_add"/>
-     <label>Acción requerida<input name="title" minLength={2} maxLength={250} required placeholder="Ej. completar onboarding con champion"/></label>
-     <label>Fecha límite<input name="due_on" type="date"/></label><button className="btn">Crear tarea</button>
+     <TextField label="Acción requerida" name="title" maxLength={250} minLength={2} placeholder="Ej. completar onboarding con champion" isRequired />
+     <DatePicker label="Fecha límite" name="due_on" /><Button type="submit">Crear tarea</Button>
     </form>
    </details>
   </section>}

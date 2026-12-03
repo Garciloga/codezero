@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Ban, Check, Copy, Link2, Plus, ShieldCheck } from "lucide-react";
 import styles from "./client-demo-links-manager.module.css";
+import { Button, Select, TextField } from "../ui";
 
 type DemoLink = {
   id: string; label: string; href: string; created_at: string; expires_at: string;
@@ -100,31 +101,11 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
       <div className={styles.heading}><Plus size={21} aria-hidden="true"/><h2>Crear enlace de demostración</h2></div>
       <p className="muted">El enlace abre primero PRISMA Enterprise Experience: 48 personas ficticias, Team Leaders, organigramas, competencias, mapas de calor, decisiones, evolución, acciones y reportes. También conserva el recorrido individual de Valeria, planes y licencias. Todo se simula en el navegador.</p>
       <form onSubmit={create} className={styles.form}>
-        <label>Nombre interno del enlace
-          <input required maxLength={90} minLength={2} value={label} onChange={event=>setLabel(event.target.value)} placeholder="Ej. Presentación empresa Acme"/>
-        </label>
-        <label>Duración
-          <select value={hours} onChange={event=>setHours(Number(event.target.value))}>
-            {durationOptions.map(x=><option key={x.hours} value={x.hours}>{x.label}</option>)}
-          </select>
-        </label>
-        <label>Experiencia inicial del cliente
-          <select value={focus} onChange={event=>setFocus(event.target.value)}>
-            <option value="prisma">Árbol de decisiones avanzado</option>
-            <option value="liderazgo">Team Leaders y organigrama</option>
-            <option value="suite">Suite empresarial completa</option>
-            <option value="talent">Talent y headhunting</option>
-            <option value="academia">Academia y desarrollo</option>
-            <option value="individual">Experiencia individual</option>
-          </select>
-        </label>
-        <label>Modo de presentación
-          <select value={mode} onChange={event=>setMode(event.target.value)}>
-            <option value="guiado">Recorrido guiado</option>
-            <option value="libre">Exploración libre</option>
-          </select>
-        </label>
-        <button disabled={creating} className="btn" type="submit"><Link2 size={17} aria-hidden="true"/> {creating?"Creando...":"Crear enlace temporal"}</button>
+        <TextField label="Nombre interno del enlace" maxLength={90} minLength={2} placeholder="Ej. Presentación empresa Acme" value={label} onChange={event=>setLabel(event)} isRequired />
+        <Select label="Duración" value={String(hours ?? "")} onChange={event=>setHours(Number(event))} options={[...durationOptions.map((x) => ({ id: String(x.hours), label: String(x.label) }))]} />
+        <Select label="Experiencia inicial del cliente" value={focus} onChange={event=>setFocus(event)} options={[{ id: "prisma", label: "Árbol de decisiones avanzado" }, { id: "liderazgo", label: "Team Leaders y organigrama" }, { id: "suite", label: "Suite empresarial completa" }, { id: "talent", label: "Talent y headhunting" }, { id: "academia", label: "Academia y desarrollo" }, { id: "individual", label: "Experiencia individual" }]} />
+        <Select label="Modo de presentación" value={mode} onChange={event=>setMode(event)} options={[{ id: "guiado", label: "Recorrido guiado" }, { id: "libre", label: "Exploración libre" }]} />
+        <Button type="submit" disabled={creating}><Link2 size={17} aria-hidden="true"/> {creating?"Creando...":"Crear enlace temporal"}</Button>
       </form>
       <p className="muted">El enfoque elegido se incorpora al enlace al copiarlo. Puedes cambiarlo antes de compartir cualquier enlace existente. El destinatario puede navegar por el escenario ficticio: estos parámetros no son permisos de acceso.</p>
       <p className={styles.note}><ShieldCheck size={16} aria-hidden="true"/> Solo el propietario crea y revoca enlaces. Caducan automáticamente, no permiten pagos y no exponen datos de usuarios reales.</p>
@@ -143,7 +124,7 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
             </div>
             <div className={styles.meta}><span>Vence: {date(link.expires_at)} (CDMX)</span><span>{link.views} apertura{link.views===1?"":"s"}</span></div>
             <div className={styles.actions}>
-              {status==="Activo"&&<><button type="button" className="btn secondary" onClick={()=>copy(link)}><Copy size={15}/> {copied===link.id?"Copiado":"Copiar enlace"}</button>
+              {status==="Activo"&&<><Button variant="secondary" onClick={()=>copy(link)}><Copy size={15}/> {copied===link.id?"Copiado":"Copiar enlace"}</Button>
               <a className="btn secondary" target="_blank" rel="noopener noreferrer" href={publicUrl(link)}>Abrir <ArrowUpRight size={15}/></a>
               <button type="button" className={styles.revoke} disabled={revoking===link.id} onClick={()=>revoke(link)}><Ban size={15}/> {revoking===link.id?"Revocando...":"Revocar"}</button></>}
               {status!=="Activo"&&<span className={styles.closed}><Check size={15}/> Sin acceso</span>}

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyEmployeeMultisitePresence} from '../lib/time-tracking/multisite-presence-verification.mjs';
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const org=id(1),emp=id(2),a=id(3),b=id(4);
+const input={organizationId:org,employeeId:emp,employee:{id:emp,organization_id:org,active:true},policy:{organization_id:org,employee_id:emp,mode:'REQUIRED',authorized_branch_ids:[a,b]},branches:[a,b].map(id=>({id,organization_id:org,active:true,presence_enabled:true})),requestedBranchId:b};
+test('authorized second center is passed to real verifier adapter',async()=>{let called;const r=await verifyEmployeeMultisitePresence(input,async branchId=>{called=branchId;return {enabled:true,branchId,result:'VERIFIED',reason:'GPS_QR_VERIFIED'};});assert.equal(called,b);assert.equal(r.result,'VERIFIED');});
+test('offline provisional is not promoted',async()=>{const r=await verifyEmployeeMultisitePresence(input,async branchId=>({enabled:true,branchId,result:'PROVISIONAL',reason:'OFFLINE_PROVISIONAL_REVIEW'}));assert.equal(r.result,'PROVISIONAL');});
+test('no site, no authorization, or missing policy does not call verifier',async()=>{let calls=0;const verify=async()=>{calls++;};for(const i of [{...input,requestedBranchId:null},{...input,requestedBranchId:id(9)},{...input,policy:null}])assert.equal((await verifyEmployeeMultisitePresence(i,verify)).result,'BLOCKED');assert.equal(calls,0);});
+test('configuration race or wrong branch fails closed',async()=>{for(const result of [{enabled:false,branchId:b,result:'NOT_REQUIRED'},{enabled:true,branchId:a,result:'VERIFIED'}])assert.equal((await verifyEmployeeMultisitePresence(input,async()=>result)).reason,'PRESENCE_POLICY_CHANGED');});
+test('verification exception cannot create verified evidence',async()=>{assert.equal((await verifyEmployeeMultisitePresence(input,async()=>{throw Error('network');})).reason,'PRESENCE_VERIFICATION_UNAVAILABLE');});

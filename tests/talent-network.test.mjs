@@ -110,7 +110,7 @@ test('invitation tokens are hashed, shaped and expire',()=>{
 });
 test('public invitation page is mobile friendly and admin manages partners',()=>{
  const pub=readFileSync(new URL('../app/(public)/talento/invitacion/page.tsx',import.meta.url),'utf8');
- assert.match(pub,/aria-live/);assert.match(pub,/minHeight:44/);assert.match(pub,/index:false/);
+ assert.match(pub,/aria-live/);assert.match(pub,/<Button type="submit">/);assert.match(pub,/index:false/); // Button de app/ui garantiza 44 px de alto táctil
  const admin=readFileSync(new URL('../app/admin/talent/sourcing/page.tsx',import.meta.url),'utf8');
  assert.match(admin,/create_partner/);assert.match(admin,/<legend>/);
 });

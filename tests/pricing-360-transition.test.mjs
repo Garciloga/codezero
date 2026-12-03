@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {legacyNewSeatCheckoutPaused} from '../lib/commercial/pricing-transition.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const catalog=JSON.parse(read('lib/commercial/pricing-360-v2.json'));
 test('new enterprise direction is separate from billing and correctly priced',()=>{
@@ -47,4 +48,14 @@ test('public pages use the canonical MXN prices with a quote-only call to action
   assert.match(read(path),/<PublicBusinessPricing\s*\/>/);
  assert.match(read('app/(public)/companies/page.tsx'),/\/planes#planes-empresariales/);
  assert.match(read('lib/usage-guides/admin.ts'),/Planes empresariales Garciloga 360°/);
+});
+
+test('new legacy acquisition requires a recognized Test credential outside production', () => {
+ for (const key of [undefined, 'invalid', 'pk_test_example', 'sk_live_example', 'rk_live_example', 'sk_test_', 'sk_test_example\n']) {
+  assert.equal(legacyNewSeatCheckoutPaused({ VERCEL_ENV: 'preview', STRIPE_SECRET_KEY: key }), true);
+ }
+ for (const key of ['sk_test_example', 'rk_test_example']) {
+  assert.equal(legacyNewSeatCheckoutPaused({ VERCEL_ENV: 'preview', STRIPE_SECRET_KEY: key }), false);
+  assert.equal(legacyNewSeatCheckoutPaused({ VERCEL_ENV: 'production', STRIPE_SECRET_KEY: key }), true);
+ }
 });

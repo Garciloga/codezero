@@ -10,6 +10,7 @@ import {
 import type {AttemptView} from '../../../lib/prisma-engine-v2/attempts.ts';
 import ShareWithTeam from './share-team';
 import styles from './simulator.module.css';
+import { Button, Checkbox, Chip, RadioGroup } from "../../ui";
 
 const COPY = {
   es: {eyebrow: 'PRISMA · SIMULADOR DE DECISIONES', title: 'Decide bajo presión. Mira lo que provoca después.',
@@ -130,19 +131,15 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
       <div className={styles.cards}>{remote!.open.map(o => <div key={o.id} className={styles.card}>
         <strong>{L(scenarioById(o.scenario)!.title)}</strong>
         <span>{L(ARCHETYPES[o.config.archetype].label)} · {L(DIFFICULTIES[o.config.difficulty].label)}</span>
-        <button type="button" className={styles.primary} onClick={() => setGame(gameFrom(o))}>{c.continue}</button>
+        <Button onClick={() => setGame(gameFrom(o))}>{c.continue}</Button>
       </div>)}</div>
     </div>}
     <div className={styles.setup}>
-      <fieldset className={styles.field}><legend>{c.scenario}</legend>
-        <div className={styles.cards}>{scenarios.map(s => <label key={s.id} className={styles.card} data-active={setup.scenario === s.id}>
-          <input type="radio" name="scenario" checked={setup.scenario === s.id} onChange={() => setSetup({...setup, scenario: s.id})}/>
-          <small className={styles.position}>{s.position}</small><strong>{L(s.title)}</strong><span>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</span>
-        </label>)}</div>
-      </fieldset>
+      <RadioGroup className={styles.field} variant="cards" label={c.scenario} name="scenario" value={setup.scenario} onChange={id => setSetup({...setup, scenario: id as typeof setup.scenario})}
+        options={scenarios.map(s => ({ id: s.id, label: <span className="gui-radio-card"><small>{s.position}</small><strong>{L(s.title)}</strong><small>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</small></span> }))} />
       <fieldset className={styles.field}><legend>{c.client}</legend>
-        <div className={styles.chips}>{Object.values(ARCHETYPES).map(a => <button type="button" key={a.key} className={styles.chip} aria-pressed={setup.archetype === a.key}
-          title={L(a.description)} onClick={() => setSetup({...setup, archetype: a.key})}>{L(a.label)}</button>)}</div>
+        <div className={styles.chips}>{Object.values(ARCHETYPES).map(a => <Chip key={a.key} isSelected={setup.archetype === a.key}
+          title={L(a.description)} onChange={() => setSetup({...setup, archetype: a.key})}>{L(a.label)}</Chip>)}</div>
         <p className={styles.help}>{L(ARCHETYPES[setup.archetype].description)}</p>
       </fieldset>
       <div className={styles.row}>
@@ -151,18 +148,18 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
             {INDUSTRIES.map(i => <option key={i.key} value={i.key}>{L(i.label)}</option>)}
           </select></label>
         <fieldset className={styles.field}><legend>{c.difficulty}</legend>
-          <div className={styles.chips}>{Object.values(DIFFICULTIES).map(d => <button type="button" key={d.key} className={styles.chip} aria-pressed={setup.difficulty === d.key}
-            onClick={() => setSetup({...setup, difficulty: d.key})}>{L(d.label)}</button>)}</div></fieldset>
+          <div className={styles.chips}>{Object.values(DIFFICULTIES).map(d => <Chip key={d.key} isSelected={setup.difficulty === d.key}
+            onChange={() => setSetup({...setup, difficulty: d.key})}>{L(d.label)}</Chip>)}</div></fieldset>
         {server ? <p className={styles.help}>{c.serverSeed}</p> : <label className={styles.field}><span>{c.seed}</span>
           <span className={styles.inline}><input type="number" inputMode="numeric" value={setup.seed} onChange={e => setSetup({...setup, seed: Number(e.target.value) || 0})}/>
             <button type="button" className={styles.chip} onClick={() => setSetup({...setup, seed: randomSeed()})}>{c.newSeed}</button></span></label>}
       </div>
-      <label className={styles.check}><input type="checkbox" checked={!setup.timers} onChange={e => setSetup({...setup, timers: !e.target.checked})}/>{c.noTimer}</label>
-      {chainable && <label className={styles.check}><input type="checkbox" checked={setup.chain} onChange={e => setSetup({...setup, chain: e.target.checked})}/>{c.chain}</label>}
+      <Checkbox className={styles.check} isSelected={!setup.timers} onChange={e => setSetup({...setup, timers: !e})}>{c.noTimer}</Checkbox>
+      {chainable && <Checkbox className={styles.check} isSelected={setup.chain} onChange={e => setSetup({...setup, chain: e})}>{c.chain}</Checkbox>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       {openForScenario
-        ? <button type="button" className={styles.primary} onClick={() => setGame(gameFrom(openForScenario))}>{c.continue}</button>
-        : <button type="button" className={styles.primary} disabled={busy} onClick={() => begin()}>{c.start}</button>}
+        ? <Button onClick={() => setGame(gameFrom(openForScenario))}>{c.continue}</Button>
+        : <Button disabled={busy} onClick={() => begin()}>{c.start}</Button>}
     </div>
   </section>;
 
@@ -254,7 +251,7 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
           <p className={styles.help}>{c.simulation} <Link prefetch={false} href="/competencies">{c.skills}</Link></p>
           {game.attempt && <ShareWithTeam attemptId={game.attempt.id} locale={locale}/>}
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={onAgain}>{c.again}</button>
+            <Button onClick={onAgain}>{c.again}</Button>
             {s.chainsTo?.map(id => <button type="button" key={id} className={styles.chip} onClick={() => onNext(id)}>{c.next}: {L(scenarioById(id)!.title)}</button>)}
           </div>
         </article>}

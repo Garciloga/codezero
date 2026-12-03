@@ -2,6 +2,8 @@
 import {useCallback,useEffect,useState} from "react";
 import {postJson,explain} from "./api";
 import s from "./asistencia.module.css";
+import { parseDate } from "@internationalized/date";
+import { Button, DatePicker, TextArea, TextField } from "../ui";
 
 type RequestItem={id:string;work_date_local:string;requested_minutes:number;reason:string;status:string};
 export function OvertimeRequest({organizationId}:{organizationId:string}){
@@ -24,6 +26,8 @@ export function OvertimeRequest({organizationId}:{organizationId:string}){
   e.preventDefault();setNotice("");
   const minutes=Math.round(Number(hours)*60);
   if(!Number.isInteger(minutes)||minutes<1||minutes>720){setNotice("Solicita entre 1 minuto y 12 horas.");return;}
+  if(reason.trim().length<5){setNotice("Escribe el motivo con al menos 5 caracteres.");return;}
+  if(!day){setNotice("Elige la fecha.");return;}
   setPending(true);
   const r=await postJson<{status:string}>("/api/v1/overtime/requests",{
    organizationId,workDate:day,minutes,reason,idempotencyKey:crypto.randomUUID()
@@ -36,13 +40,13 @@ export function OvertimeRequest({organizationId}:{organizationId:string}){
  return <section id="solicitudes-horas-extra" className={s.panel} aria-label="Solicitudes de horas extra">
   <h2>Solicitar horas extra</h2>
   <p className={s.muted}>Solicita la autorización antes de trabajar tiempo adicional. La aprobación no sustituye el registro real de asistencia.</p>
-  <form onSubmit={submit} className={s.form}>
+  <form onSubmit={submit} className={s.form+" gui-form"} noValidate>
    <div className={s.row}>
-    <label>Fecha <input className={s.input} type="date" value={day} onChange={e=>setDay(e.target.value)} required /></label>
-    <label>Horas solicitadas <input className={s.input} type="number" min="0.25" max="12" step="0.25" value={hours} onChange={e=>setHours(e.target.value)} required /></label>
+    <DatePicker label="Fecha" mark="required" value={day?parseDate(day):null} onChange={value=>setDay(value?value.toString():"")} isDisabled={pending} />
+    <TextField label="Horas solicitadas" inputMode="decimal" hint="De 0.25 a 12 horas." value={hours} onChange={setHours} isDisabled={pending} />
    </div>
-   <label>Motivo <textarea className={s.input} rows={2} value={reason} onChange={e=>setReason(e.target.value)} maxLength={1500} minLength={5} required /></label>
-   <button className={s.btn} disabled={pending}>{pending?"Enviando…":"Enviar solicitud"}</button>
+   <TextArea label="Motivo" mark="required" rows={2} value={reason} onChange={setReason} maxLength={1500} isDisabled={pending} />
+   <Button type="submit" loading={pending} loadingText="Enviando…">Enviar solicitud</Button>
    {notice&&<p role="status" className={s.muted}>{notice}</p>}
   </form>
   <h3>Mis solicitudes</h3>

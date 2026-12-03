@@ -14,6 +14,8 @@ import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../headhunting/headhunting.css';
 import './evaluaciones.css';
+import '../headhunting/head-operations.css';
+import { Button, Select, TextArea } from "../../../ui";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Evaluaciones · Inteligencia de selección',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -40,7 +42,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
   selected=one.data??undefined;
  }
  const companyNames=new Map((orgs.data??[]).map(x=>[x.id,x.name]));
- if(!selected)return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
+ if(!selected)return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation head-operations">
   <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Evaluaciones · Inteligencia de selección</h1>
    <p>Elige un encargo para contrastar competencias declaradas, casos, roleplays y evidencias revisadas. No asignamos contratabilidad automática.</p></div>
    <nav><Link href="/admin/crm/headhunting">Centro de negocios Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent</Link></nav>
@@ -76,14 +78,15 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
  const linksData=links.data??[],evidenceData=evidence.data??[],sessionsData=sessions.data??[];
  const limited=linksData.length===500||evidenceData.length===1000||sessionsData.length===1000||
   (recommendations.data??[]).length===1000||(scorecards.data??[]).length===1000;
- return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
+ return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation head-operations">
   <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">INTELIGENCIA DE SELECCIÓN · REVISIÓN HUMANA</p><h1>{selected.position_title}</h1>
    <p>{companyNames.get(selected.organization_id)??'Cliente empresarial'} · Evaluaciones vinculadas al catálogo y criterios concretos del encargo. Todas las recomendaciones son privadas y quedan pendientes de decisión humana.</p></div>
    <nav><Link href="/admin/crm/headhunting">Harkat</Link><Link href={'/admin/crm/talent/operaciones?case='+selected.id}>Aplicar casos y roleplays <ArrowUpRight size={15}/></Link>
    <Link href={'/admin/crm/talent?case='+selected.id}>Expediente Talent</Link></nav>
   </header>
+  <nav className="head-operations-jumps" aria-label="Secciones de evaluación"><a href="#criterios">Criterios del encargo</a><a href="#expedientes">Expedientes de evaluación</a></nav>
   {result==='saved'&&<p role="status" className="hh-data-note">Recomendación interna registrada como nueva versión; no se compartió al cliente.</p>}
-  <section className="crm-card hh-eval-intro"><div><BookOpen aria-hidden="true"/><h2>Qué se evalúa para este puesto</h2></div>
+  <section id="criterios" className="crm-card hh-eval-intro"><div><BookOpen aria-hidden="true"/><h2>Qué se evalúa para este puesto</h2></div>
    <p><strong>Referencia oficial Garciloga:</strong> {catalogCompetencies.length?catalogCompetencies.join(' · '):'Sin rúbrica publicada en este catálogo; se usa el brief empresarial como referencia'}</p>
    <p><strong>Competencias solicitadas por la empresa:</strong> {(selected.competencies??[]).join(' · ')}</p>
    <p>Criterios observables del encargo: {(selected.observable_criteria??[]).join(' · ')}</p>
@@ -94,8 +97,8 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
   </section>
   {limited&&<p role="alert" className="hh-data-note">Existen más registros que los incluidos en la vista resumida. Verifica el expediente Talent antes de emitir un dictamen.</p>}
   {!recommendationsReady&&<p role="alert" className="hh-data-note">El repositorio de recomendaciones aún no está disponible en este entorno. Se pueden consultar las evaluaciones existentes, pero el guardado de nuevas recomendaciones requiere migración y pruebas en QA.</p>}
-  {linksData.length===0?<section className="crm-card"><h2>Sin candidatos vinculados</h2><p>Incorpora tú los prospectos desde Talent Network y envía invitaciones privadas por encargo. No existe registro de postulantes abierto.</p><Link href="/admin/talent/sourcing">Ir a Sourcing privado</Link></section>:
-  <section className="hh-eval-candidates" aria-label="Expedientes internos de evaluación">{linksData.map(l=>{
+  {linksData.length===0?<section id="expedientes" className="crm-card"><h2>Sin candidatos vinculados</h2><p>Incorpora tú los prospectos desde Talent Network y envía invitaciones privadas por encargo. No existe registro de postulantes abierto.</p><Link href="/admin/talent/sourcing">Ir a Sourcing privado</Link></section>:
+  <section id="expedientes" className="hh-eval-candidates" aria-label="Expedientes internos de evaluación">{linksData.map(l=>{
    const person=peopleMap.get(l.candidate_id);
    const allowed=l.consent_status==='accepted'&&candidateShareEligible(person??null);
    const skills:string[]=allowed?person?.skills??[]:[];
@@ -147,13 +150,12 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
      </div>}
      {recommendationsReady&&!limited?<form action="/api/admin/crm/evaluaciones" method="post" className="hh-eval-form">
       <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="linkId" value={l.id}/>
-      <label>Resultado de revisión humana<select name="outcome" defaultValue="pending"><option value="pending">Análisis preliminar</option>
-       <option value="recommend">Recomendar para consideración humana</option><option value="consider">Considerar con reservas</option><option value="not_recommended">No recomendar para este encargo</option></select></label>
-      <label>Fortalezas verificables (una por línea)<textarea name="strengths" maxLength={2000} rows={3}/></label>
-      <label>Brechas a desarrollar o validar (una por línea)<textarea name="gaps" maxLength={2000} rows={3}/></label>
-      <label>Evidencia y contexto examinados<textarea name="evidenceSummary" required minLength={15} maxLength={4000} rows={3} placeholder="Sesión, criterio, observación y limitaciones de la evidencia"/></label>
-      <label>Justificación profesional<textarea name="rationale" required minLength={25} maxLength={5000} rows={4} placeholder="Razones ligadas al puesto y a evidencias, con revisión humana"/></label>
-      <button type="submit">Guardar nueva versión privada</button><p className="hh-data-note">No genera decisión automática, correo ni publicación al cliente. Evita datos sensibles y criterios discriminatorios.</p>
+      <Select label="Resultado de revisión humana" name="outcome" defaultValue="pending" options={[{ id: "pending", label: "Análisis preliminar" }, { id: "recommend", label: "Recomendar para consideración humana" }, { id: "consider", label: "Considerar con reservas" }, { id: "not_recommended", label: "No recomendar para este encargo" }]} />
+      <TextArea label="Fortalezas verificables (una por línea)" name="strengths" maxLength={2000} rows={3} />
+      <TextArea label="Brechas a desarrollar o validar (una por línea)" name="gaps" maxLength={2000} rows={3} />
+      <TextArea label="Evidencia y contexto examinados" name="evidenceSummary" maxLength={4000} minLength={15} placeholder="Sesión, criterio, observación y limitaciones de la evidencia" isRequired rows={3} />
+      <TextArea label="Justificación profesional" name="rationale" maxLength={5000} minLength={25} placeholder="Razones ligadas al puesto y a evidencias, con revisión humana" isRequired rows={4} />
+      <Button variant="secondary" type="submit">Guardar nueva versión privada</Button><p className="hh-data-note">No genera decisión automática, correo ni publicación al cliente. Evita datos sensibles y criterios discriminatorios.</p>
      </form>:<p>Guardado temporalmente no disponible: verifica el esquema y que el expediente no esté incompleto.</p>}
     </section></>:<p>No es posible utilizar o presentar nuevas evaluaciones sin verificar las autorizaciones particulares de la persona.</p>}
    </article>;

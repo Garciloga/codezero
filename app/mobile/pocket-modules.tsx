@@ -3,12 +3,14 @@ import Link from "next/link";
 import {useId,useState} from "react";
 import LineIcon from "../components/line-icon";
 import s from "./mobile-workday.module.css";
+import { Button } from "../ui";
+import {pocketTeamModules,type PocketTeamRole} from "../../lib/pocket/team-modules.mjs";
 
-type Entry={id:string;name:string;description:string;icon:string;href:string|null;category:"Jornada"|"Desarrollo"|"Mi cuenta";unavailable?:string};
+type Entry={id:string;name:string;description:string;icon:string;href:string|null;category:"Jornada"|"Mi equipo"|"Desarrollo"|"Mi cuenta";unavailable?:string};
 
 /** Navigation only. Server pages enforce session, tenant membership and module entitlements. */
-export default function PocketModules({organizationId,paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,searchable=false}:{
- organizationId:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;searchable?:boolean;
+export default function PocketModules({organizationId,paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,canEditTimeTracking=false,teamRole=null,searchable=false}:{
+ organizationId:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;canEditTimeTracking?:boolean;teamRole?:PocketTeamRole|null;searchable?:boolean;
 }){
  const inputId=useId();
  const [query,setQuery]=useState("");
@@ -26,6 +28,9 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
   {id:"academy",name:"Academia",description:"Aprende y practica con tus programas.",icon:"academy",href:"/practicar",category:"Desarrollo"},
   {id:"notices",name:"Notificaciones",description:"Tareas, novedades y avisos.",icon:"bell",href:"/notifications",category:"Mi cuenta"},
  ];
+ // Bloque 11: operaciones de personal visibles según el perfil; cada pantalla revalida el rol.
+ modules.splice(4,0,...pocketTeamModules({organizationId,teamRole,canViewTimeTracking,canEditTimeTracking}));
+ const categories=(["Todos","Jornada","Mi equipo","Desarrollo","Mi cuenta"] as const).filter(c=>c==="Todos"||modules.some(m=>m.category===c));
  const normalized=query.trim().toLocaleLowerCase("es");
  const filtered=modules.filter(m=>(category==="Todos"||m.category===category)
   &&(m.name+" "+m.description+" "+m.category).toLocaleLowerCase("es").includes(normalized));
@@ -36,8 +41,8 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
    <span className={s.searchCount} role="status">{filtered.length} de {modules.length}</span>
   </div>}
   {searchable&&<div className={s.moduleFilters} role="group" aria-label="Filtrar módulos por categoría">
-   {(["Todos","Jornada","Desarrollo","Mi cuenta"] as const).map(value=>
-    <button key={value} type="button" aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}
+   {categories.map(value=>
+    <Button variant="secondary" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</Button>)}
   </div>}
   <div className={s.moduleGrid}>
    {filtered.map(module=>{

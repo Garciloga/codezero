@@ -7,7 +7,7 @@ test('One deliberate owner confirmation prepares the selected eligible audience,
  const ui=read('app/admin/crm/comunicaciones/[id]/page.tsx');
  const route=read('app/api/admin/crm/comunicaciones/preparar/route.ts');
  assert.match(ui,/name="recipient_limit"/);
- assert.match(ui,/option value="all"/);
+ assert.match(ui,/name="recipient_limit" defaultValue="all" options=\{\[\{ id: String\("all"\)/); // Select de app/ui: misma opción «all» y por defecto
  assert.match(ui,/Todos los elegibles/);
  assert.match(route,/rawLimit==='all'/);
  assert.match(route,/requestedLimit>10000/);

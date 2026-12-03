@@ -7,6 +7,7 @@ import {
 import styles from './quote.module.css';
 import EnterpriseStripeTestCheckoutButton from './test-checkout-button';
 import TestSeatPreviewControls from './test-seat-preview-controls';
+import { Button, Checkbox } from "../../../ui";
 
 type Selection={base:EnterpriseBaseKey;seats:number;bundle:EnterpriseBundleKey|null;modules:EnterpriseModuleKey[]};
 type Draft={quoteId:string;revision:number;state:string;selectionKey:string};
@@ -157,15 +158,13 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
   <p className={styles.muted}>Guarda una simulación o envíala a revisión. Esta función no formaliza un contrato ni solicita datos de pago.</p>
   {draft&&<p className={styles.muted}>Folio: <code>{draft.quoteId.slice(0,8)}</code> · Revisión {draft.revision} · {displayState}</p>}
   <div className={styles.requestActions}>
-   <button type="button" onClick={saveDraft} disabled={busy}>
+   <Button variant="secondary" onClick={saveDraft} disabled={busy}>
     {busy?'Procesando…':draft?.state==='draft'?'Guardar cambios':'Guardar borrador'}
-   </button>
+   </Button>
   </div>
   {draft?.state==='draft'&&<div className={styles.requestConsent}>
-   <label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>
-    Confirmo que deseo enviar esta cotización a revisión comercial. Entiendo que no estoy autorizando un cobro ni comprando una suscripción.
-   </label>
-   <button type="button" onClick={submitDraft} disabled={!canSubmit||!consent}>Enviar a revisión</button>
+   <Checkbox isSelected={consent} onChange={e=>setConsent(e)} isDisabled={busy}>Confirmo que deseo enviar esta cotización a revisión comercial. Entiendo que no estoy autorizando un cobro ni comprando una suscripción.</Checkbox>
+   <Button variant="secondary" onClick={submitDraft} disabled={!canSubmit||!consent}>Enviar a revisión</Button>
    {draft.selectionKey!==currentKey&&<p className={styles.muted}>Guarda los cambios antes de enviar la cotización.</p>}
   </div>}
   {testCheckoutEnabled&&draft?.state==='owner_approved'&&<EnterpriseStripeTestCheckoutButton
@@ -181,7 +180,7 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
     <ul>{items.map(item=><li key={item.quoteId}>
      <span><strong>{stateLabels[item.state]??'Estado pendiente'}</strong>
       <small> · {date(item.updatedAt)} · Rev. {item.revision}</small></span>
-     <button type="button" disabled={busy} onClick={()=>void openSaved(item.quoteId)}>Abrir</button>
+     <Button variant="secondary" disabled={busy} onClick={()=>void openSaved(item.quoteId)}>Abrir</Button>
     </li>)}</ul>}
    {truncated&&<p className={styles.muted}>Se muestran únicamente las quince cotizaciones más recientes.</p>}
   </div>

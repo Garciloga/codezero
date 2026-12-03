@@ -9,6 +9,9 @@ import {workspaceEnabled,isUuid} from '../../../../../lib/workspace-sandbox';
 import {projectRecordedPositionPortfolio,POSITION_TRACE_MAX_ATTEMPTS} from '../../../../../lib/enterprise-position-trajectory';
 import LocalizedContent from '../../../../components/localization/server';
 import EnterprisePositionTrajectory from '../../../../components/enterprise/enterprise-position-trajectory';
+import "../../../../design-system/tokens.css";
+import "../../../../design-system/app-components.css";
+import "../../team-governance.css";
 
 export const dynamic='force-dynamic';
 export const metadata={
@@ -47,7 +50,7 @@ export default async function PositionTrajectoryPage({
    snapshot:await readSharedSeasonMap(org,member.id,row.id),
  })));
  const portfolio=projectRecordedPositionPortfolio(attempts,shared.length);
- return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-suite-wide">
    <EnterprisePositionTrajectory
      organizationId={org}
      member={{
@@ -61,8 +64,8 @@ export default async function PositionTrajectoryPage({
      portfolio={portfolio}
      snapshots={attempts.map(a=>({attemptId:a.id,snapshot:a.snapshot}))}
    />
-   <p style={{marginTop:24}}><Link prefetch={false} href={'/teams/'+encodeURIComponent(org)+'/suite-360?vista=decisiones'}>
+   <nav className="team-governance-nav" aria-label="Navegación"><Link prefetch={false} href={'/teams/'+encodeURIComponent(org)+'/suite-360?vista=decisiones'}>
      Volver a la Suite Empresarial 360
-   </Link></p>
+   </Link></nav>
  </main></LocalizedContent>;
 }

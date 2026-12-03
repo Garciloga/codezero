@@ -1,0 +1,474 @@
+{
+  "id": "nara-v43-editorial-candidates-001",
+  "schema": 1,
+  "candidateBlobSha": "be1996bfddaa753f1ed05fd1c021439f42012441",
+  "indexBlobSha": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+  "bankBlobSha": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+  "scope": "editorial_candidates_from_known_evaluation_bank_not_holdout",
+  "independentCertified": 0,
+  "productionApproved": false,
+  "entries": [
+    {
+      "id": 80,
+      "question": "¿Puedo descargar una copia de mis datos de perfil?",
+      "slug": "editar-perfil",
+      "faqIndex": 3,
+      "faqQuestion": "¿Cómo descargo mis datos personales?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 84,
+      "question": "¿Dónde encuentro todos los módulos que tengo habilitados?",
+      "slug": "modulos-de-la-empresa",
+      "faqIndex": 0,
+      "faqQuestion": "¿Dónde veo los módulos de mi organización?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 157,
+      "question": "¿Qué hago cuando el empleado no encuentra la invitación en su correo?",
+      "slug": "invitar-personas",
+      "faqIndex": 2,
+      "faqQuestion": "¿Cómo recibe la invitación la persona?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 203,
+      "question": "¿Cómo actualizo la fecha de ingreso de una persona?",
+      "slug": "administrar-contratos-laborales",
+      "faqIndex": 2,
+      "faqQuestion": "¿Dónde establezco la fecha de inicio de un contrato?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 250,
+      "question": "¿Cómo descargo un comprobante que subí anteriormente?",
+      "slug": "mis-documentos",
+      "faqIndex": 4,
+      "faqQuestion": "¿Cómo descargo un documento o mi contrato?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 282,
+      "question": "¿Dónde está el botón de Clock In en el inicio?",
+      "slug": "panel-principal",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo registro mi entrada desde Inicio?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 295,
+      "question": "¿Dónde puedo ver todas mis entradas y salidas de la semana?",
+      "slug": "registrar-asistencia",
+      "faqIndex": 4,
+      "faqQuestion": "¿Dónde veo mi historial de asistencia?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 346,
+      "question": "¿Puedo utilizar un radio diferente para otra sucursal?",
+      "slug": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "faqIndex": 4,
+      "faqQuestion": "¿Qué radio puedo configurar?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 366,
+      "question": "¿Cómo sé si mi fichaje sin conexión está pendiente de revisión?",
+      "slug": "modo-sin-conexion",
+      "faqIndex": 1,
+      "faqQuestion": "¿Qué pasa con mis marcas sin conexión?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 426,
+      "question": "¿Puedo exigir aprobación de RR. HH. después de la del gerente?",
+      "slug": "aprobar-ausencias-del-equipo",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo apruebo las vacaciones de mi equipo?",
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 457,
+      "question": "¿Se pueden hacer solicitudes desde Pocket?",
+      "slug": "usar-garciloga-pocket",
+      "faqIndex": 1,
+      "faqQuestion": "¿Dónde pido una ausencia en Pocket?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 461,
+      "question": "¿Cómo creo una política de vacaciones para mi empresa?",
+      "slug": "politicas-time-off",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo creo una política de vacaciones?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 511,
+      "question": "¿Puede la empresa configurar permisos con o sin saldo?",
+      "slug": "politicas-time-off",
+      "faqIndex": 6,
+      "faqQuestion": "¿Puedo configurar permisos con o sin saldo?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 564,
+      "question": "¿Cómo comparo las horas programadas con las registradas?",
+      "slug": "firmar-horas-periodo",
+      "faqIndex": 2,
+      "faqQuestion": "¿Dónde reviso mi hoja de horas y mis horas trabajadas del mes?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 567,
+      "question": "¿Cómo exporto un historial de Clock In y Clock Out?",
+      "slug": "registrar-asistencia",
+      "faqIndex": 5,
+      "faqQuestion": "¿Cómo exporto mi historial de asistencia a Excel o PDF?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 621,
+      "question": "¿Dónde veo las habilidades asociadas con mi perfil?",
+      "slug": "pasaporte-profesional",
+      "faqIndex": 0,
+      "faqQuestion": "¿Qué es mi pasaporte profesional?",
+      "source": {
+        "path": "lib/usage-guides/learning.ts",
+        "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 681,
+      "question": "¿Qué servicio ofrece Garciloga Talent a una empresa?",
+      "slug": "garciloga-talent-empresas",
+      "faqIndex": 0,
+      "faqQuestion": "¿Qué es Garciloga Talent?",
+      "source": {
+        "path": "lib/usage-guides/careers.ts",
+        "blobSha": "704ac7fc8b7382588f0ca98b88ff7ff6db8af246"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 700,
+      "question": "¿A quién contacto para conocer las condiciones comerciales del servicio Talent?",
+      "slug": "garciloga-talent-empresas",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo contrato Garciloga Talent para mi empresa?",
+      "source": {
+        "path": "lib/usage-guides/careers.ts",
+        "blobSha": "704ac7fc8b7382588f0ca98b88ff7ff6db8af246"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 713,
+      "question": "¿Cómo distingo un prospecto nuevo de uno ya contactado?",
+      "slug": "seguimiento-de-prospectos-por-correo",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cuándo pasa un prospecto a Contactado?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 718,
+      "question": "¿Puedo ver las acciones comerciales realizadas con cada prospecto?",
+      "slug": "seguimiento-de-prospectos-por-correo",
+      "faqIndex": 5,
+      "faqQuestion": "¿Dónde reviso la trazabilidad del cambio de etapa?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 757,
+      "question": "¿Se actualiza la etapa del prospecto después de un envío exitoso?",
+      "slug": "seguimiento-de-prospectos-por-correo",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo cambia el pipeline después de enviar un correo a un prospecto?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 783,
+      "question": "¿Puedo pedirle a Nara instrucciones para solicitar vacaciones?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo le pregunto algo a Nara?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 789,
+      "question": "¿Nara puede inventar pasos si no conoce una pantalla?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 1,
+      "faqQuestion": "¿Qué es Nara y de dónde saca sus respuestas?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 796,
+      "question": "¿Cómo envío una pregunta que todavía no está documentada?",
+      "slug": "preguntarle-a-nara",
+      "faqIndex": 3,
+      "faqQuestion": "¿Qué hago si Nara no encuentra la respuesta?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 801,
+      "question": "¿Qué información aparece en el tablero principal de la empresa?",
+      "slug": "panel-principal",
+      "faqIndex": 5,
+      "faqQuestion": "¿Qué ve el administrador de la empresa en Inicio?",
+      "source": {
+        "path": "lib/usage-guides/employee.ts",
+        "blobSha": "7021eb8be13528548c50e5511b6d700d09c3b6ca"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 803,
+      "question": "¿Cómo consulto la asistencia del día por equipo?",
+      "slug": "asistencia-del-equipo",
+      "faqIndex": 0,
+      "faqQuestion": "¿Dónde veo la asistencia de mi equipo?",
+      "source": {
+        "path": "lib/usage-guides/leaders.ts",
+        "blobSha": "ec24820e5b01cf5ab924c44ff71051ea07ee0503"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 883,
+      "question": "¿Cómo importo empleados desde una hoja de cálculo?",
+      "slug": "importar-invitaciones-masivas",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo importo invitaciones de personal por Excel o CSV?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 885,
+      "question": "¿Cómo valido los datos antes de una importación masiva?",
+      "slug": "importar-invitaciones-masivas",
+      "faqIndex": 1,
+      "faqQuestion": "¿Cómo reviso el archivo antes de guardarlo?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 895,
+      "question": "¿Se puede volver a ejecutar una importación sin repetir registros?",
+      "slug": "importar-invitaciones-masivas",
+      "faqIndex": 3,
+      "faqQuestion": "¿Qué hago si se interrumpe la importación?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 907,
+      "question": "¿Cómo solicito acceso o rectificación de mis datos?",
+      "slug": "privacidad-y-exportacion-de-datos",
+      "faqIndex": 0,
+      "faqQuestion": "¿Cómo solicito que eliminen mis datos?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 926,
+      "question": "¿Cómo se cobra cuando una empresa añade empleados?",
+      "slug": "facturacion-y-planes",
+      "faqIndex": 2,
+      "faqQuestion": "¿Cómo se cobra un cambio de usuarios?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 940,
+      "question": "¿Dónde consulto las condiciones vigentes de cada plan?",
+      "slug": "facturacion-y-planes",
+      "faqIndex": 3,
+      "faqQuestion": "¿Dónde veo precios de los planes?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": true
+    },
+    {
+      "id": 989,
+      "question": "¿Cómo compruebo que los permisos están correctamente configurados?",
+      "slug": "roles-y-permisos",
+      "faqIndex": 3,
+      "faqQuestion": "¿Qué puede ver cada puesto?",
+      "source": {
+        "path": "lib/usage-guides/admin.ts",
+        "blobSha": "f98d767b80e362fa5c66744b6ccb55236e57023c"
+      },
+      "reviewStatus": "assistant_editorial_candidate",
+      "previousStatus": "insufficient_evidence",
+      "wasHint": false
+    }
+  ]
+}

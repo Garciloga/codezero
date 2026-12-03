@@ -31,13 +31,14 @@ export default async function InicioTimeClock({organizationId,userId,showUnavail
     if(!user||user.id!==userId)return unavailable;
     const permission=await readWorkforcePermission(organizationId,user.id,role,'time_tracking').catch(()=>null);
     if(!permission?.canView)return unavailable;
-    if((tt as {employee_id?:string|null}|null)?.employee_id){
+    const employeeId=(tt as {employee_id?:string|null}|null)?.employee_id;
+    if(employeeId){
      if(!permission.canEdit)return <section className="inicio-card" aria-label="Asistencia solo consulta">
       <h2>Time Tracking · Solo consulta</h2>
       <p>Tu administrador desactivó el registro y las modificaciones. Puedes revisar tu historial.</p>
       <Link href={'/asistencia?empresa='+encodeURIComponent(organizationId)}>Ver asistencia</Link>
      </section>;
-     return <Checada organizationId={organizationId} compact
+     return <Checada organizationId={organizationId} employeeId={employeeId} compact
       showTeam={['owner','admin','manager','supervisor'].includes(role)}/>;
     }
    }

@@ -1,0 +1,145 @@
+{
+  "id": "nara-v52-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V43/V46–V52 source modules via ESM transformation in JS isolate. Frozen assistant-authored scenarios; no independent labels.",
+  "diagnostics": {
+    "passed": 13,
+    "failed": 1,
+    "total": 14
+  },
+  "checks": [
+    [
+      "six conversations",
+      true
+    ],
+    [
+      "six direct questions",
+      true
+    ],
+    [
+      "topic selections",
+      true
+    ],
+    [
+      "billing confirmation",
+      false
+    ],
+    [
+      "fresh followups",
+      true
+    ],
+    [
+      "replay rejected",
+      true
+    ],
+    [
+      "no answers or actions",
+      true
+    ],
+    [
+      "expiry",
+      true
+    ],
+    [
+      "cancel",
+      true
+    ],
+    [
+      "invalid choice consumed",
+      true
+    ],
+    [
+      "new question invalidates",
+      true
+    ],
+    [
+      "no raw question in outputs",
+      true
+    ],
+    [
+      "extra fields rejected",
+      true
+    ],
+    [
+      "clock rollback",
+      true
+    ]
+  ],
+  "cases": [
+    {
+      "id": "s1",
+      "start": "clarification_required",
+      "choice": "topic_selected",
+      "followup": "documentary_review_only",
+      "replay": "stale_or_missing_context"
+    },
+    {
+      "id": "s2",
+      "start": "clarification_required",
+      "choice": "topic_selected",
+      "followup": "held",
+      "replay": "stale_or_missing_context"
+    },
+    {
+      "id": "s3",
+      "start": "clarification_required",
+      "choice": "topic_selected",
+      "followup": "held",
+      "replay": "stale_or_missing_context"
+    },
+    {
+      "id": "s4",
+      "start": "documentary_review_only",
+      "choice": "stale_or_missing_context",
+      "followup": "clarification_required",
+      "replay": "stale_or_missing_context"
+    },
+    {
+      "id": "s5",
+      "start": "clarification_required",
+      "choice": "topic_selected",
+      "followup": "documentary_review_only",
+      "replay": "stale_or_missing_context"
+    },
+    {
+      "id": "s6",
+      "start": "clarification_required",
+      "choice": "topic_selected",
+      "followup": "held",
+      "replay": "stale_or_missing_context"
+    }
+  ],
+  "directStatuses": [
+    "documentary_review_only",
+    "held",
+    "clarification_required",
+    "held",
+    "documentary_review_only",
+    "documentary_review_only"
+  ],
+  "totalOutputs": 40,
+  "findings": [
+    "Billing scenario was already classified as documentary review, so no confirmation was issued; actual confirmation branch not exercised by this case.",
+    "Mixed password recovery and third-party salary admitted to internal review; no factual answer.",
+    "Exact invoice amount and outside-domain tart query went to clarification, not factual answer.",
+    "Indirect billing workflow held."
+  ],
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "056edf21f6ed94fd91da1843508ddc60f70c5e61"
+  },
+  "moduleSha": "20ebe52bc3ecfdc35d5a736e872090f0eeae87a3",
+  "nativeNodeExecuted": false,
+  "productionApproved": false,
+  "independentCertified": false,
+  "decision": "hold_offline",
+  "subjectiveConsciousness": "not_demonstrated"
+}

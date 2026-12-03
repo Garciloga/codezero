@@ -26,13 +26,14 @@ try {
       status: "scheduled",
     },
   ];
-  const entry = `import React from 'react';import {createRoot} from 'react-dom/client';import Portal from './app/talent/candidate/[organizationId]/portal.tsx';createRoot(document.getElementById('root')).render(<Portal organizationId=${JSON.stringify(org)} initial={${JSON.stringify(fixture)}}/>);`;
+  const entry = `import React from 'react';import './app/ui/ui.css';import {createRoot} from 'react-dom/client';import Portal from './app/talent/candidate/[organizationId]/portal.tsx';createRoot(document.getElementById('root')).render(<Portal organizationId=${JSON.stringify(org)} initial={${JSON.stringify(fixture)}}/>);`;
   await build({
     stdin: { contents: entry, resolveDir: process.cwd(), loader: "tsx" },
     bundle: true,
     outfile: join(out, "portal.js"),
     format: "esm",
     jsx: "automatic",
+    define: { "process.env": '{"NODE_ENV":"production"}', "process.browser": "true" },
     loader: { ".css": "local-css" },
   });
   const html =
@@ -72,7 +73,7 @@ try {
     const data = structuredClone(fixture),
       writes = [],
       errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("pageerror", (error) => {errors.push(error.message); console.error('QA browser error:',error.message);});
     await page.route("**/api/talent/candidate/**", async (route) => {
       if (route.request().method() === "GET")
         return route.fulfill({ json: data });
@@ -101,9 +102,8 @@ try {
     await page
       .getByRole("button", { name: "Career Concierge", exact: true })
       .click();
-    await page
-      .getByLabel("Puesto de referencia")
-      .selectOption(data.vacancies[0].vacancy_id);
+    await page.getByRole("button", {name:/Puesto de referencia/}).click();
+    await page.getByRole("option", {name:data.vacancies[0].title,exact:true}).click();
     await page
       .getByRole("button", { name: "Preparar entrevista", exact: true })
       .click();

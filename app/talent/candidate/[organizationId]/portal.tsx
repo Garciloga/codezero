@@ -16,6 +16,7 @@ import {
 } from "../../../../lib/talent/candidate/model";
 import styles from "./portal.module.css";
 import dynamic from "next/dynamic";
+import { Button, Checkbox, Select, TextArea, TextField } from "../../../ui";
 const CandidateOffers=dynamic(()=>import("../../[organizationId]/hiring/workbench"));
 const tabs = [
   "Mi perfil",
@@ -129,7 +130,7 @@ export default function CandidatePortal({
         <a href="/inicio">Volver a Garciloga ↗</a>
       </header>
       {data.developmentEnabled&&<a href={`/talent/desarrollo?organization_id=${organizationId}`}>Abrir incorporación y Academia</a>}
-      {retry.current&&!busy&&<button onClick={()=>{const pending=retry.current;if(pending)void run(pending.operation,pending.payload,pending.file);}}>Reintentar última acción</button>}
+      {retry.current&&!busy&&<Button variant="secondary" onClick={()=>{const pending=retry.current;if(pending)void run(pending.operation,pending.payload,pending.file);}}>Reintentar última acción</Button>}
       <p className={styles.status} role="status" aria-live="polite">
         {busy ? "Guardando…" : status}
       </p>
@@ -144,17 +145,12 @@ export default function CandidatePortal({
         <>
           <nav className={styles.nav} aria-label="Portal de candidato">
             {tabs.map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-current={tab === t ? "page" : undefined}
-                onClick={() => {
+              <Button variant="secondary" key={t} aria-current={tab === t ? "page" : undefined} onClick={() => {
                   setTab(t);
                   setStatus("");
-                }}
-              >
+                }}>
                 {t}
-              </button>
+              </Button>
             ))}
           </nav>
           <div id="candidate-content" tabIndex={-1} className={styles.content}>
@@ -199,19 +195,16 @@ export default function CandidatePortal({
                       {!["withdrawn", "rejected", "hired"].includes(
                         a.stage,
                       ) && (
-                        <button
-                          disabled={busy}
-                          onClick={() => {
+                        <Button variant="secondary" disabled={busy} onClick={() => {
                             if (
                               window.confirm(
                                 "¿Quieres retirarte de este proceso? Se conservará el historial exigible.",
                               )
                             )
                               void run("withdraw", { id: a.id,expectedVersion:a.version,requestId:crypto.randomUUID() });
-                          }}
-                        >
+                          }}>
                           Retirarme del proceso
-                        </button>
+                        </Button>
                       )}
                     </article>
                   ))}
@@ -281,27 +274,10 @@ export default function CandidatePortal({
                               }))
                             }
                           >
-                            <label>
-                              Tu respuesta
-                              <textarea
-                                name="response"
-                                required
-                                maxLength={12000}
-                              />
-                            </label>
-                            <label>
-                              Evidencia opcional (se compartirá con el equipo
-                              revisor)
-                              <select name="document_id">
-                                <option value="">Sin archivo</option>
-                                {data.documents.map((d) => (
-                                  <option key={d.id} value={d.id}>
-                                    {d.name}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <button disabled={busy}>Entregar caso</button>
+                            <TextArea label="Tu respuesta" name="response" maxLength={12000} isRequired />
+                            <Select label="Evidencia opcional (se compartirá con el equipo
+                              revisor)" name="document_id" options={[{ id: String(""), label: "Sin archivo" }, ...data.documents.map((d) => ({ id: String(d.id), label: d.name }))]} />
+                            <Button variant="secondary" type="submit" disabled={busy}>Entregar caso</Button>
                           </form>
                         )}
                       </article>
@@ -329,15 +305,7 @@ export default function CandidatePortal({
                         void run("upload", { kind: f.get("kind") }, file);
                     }}
                   >
-                    <label>
-                      Tipo de evidencia
-                      <select name="kind">
-                        <option value="cv">CV</option>
-                        <option value="certificate">Certificado</option>
-                        <option value="portfolio">Portafolio</option>
-                        <option value="work_sample">Caso práctico</option>
-                      </select>
-                    </label>
+                    <Select label="Tipo de evidencia" name="kind" options={[{ id: "cv", label: "CV" }, { id: "certificate", label: "Certificado" }, { id: "portfolio", label: "Portafolio" }, { id: "work_sample", label: "Caso práctico" }]} />
                     <label>
                       Archivo PDF
                       <input
@@ -347,7 +315,7 @@ export default function CandidatePortal({
                         required
                       />
                     </label>
-                    <button disabled={busy}>Guardar documento privado</button>
+                    <Button variant="secondary" type="submit" disabled={busy}>Guardar documento privado</Button>
                   </form>
                 </section>
                 <section className={styles.card}>
@@ -363,15 +331,12 @@ export default function CandidatePortal({
                         {date(d.created_at)}
                       </p>
                       <a href={`${endpoint}?document=${d.id}`}>Descargar</a>
-                      <button
-                        disabled={busy}
-                        onClick={() => {
+                      <Button variant="secondary" disabled={busy} onClick={() => {
                           if (window.confirm(`¿Eliminar ${d.name}?`))
                             void run("deleteDocument", { id: d.id });
-                        }}
-                      >
+                        }}>
                         Eliminar
-                      </button>
+                      </Button>
                     </article>
                   ))}
                 </section>
@@ -387,35 +352,18 @@ export default function CandidatePortal({
                   prácticas basadas en lo que declaras. No evalúan tu
                   empleabilidad ni garantizan un puesto.
                 </p>
-                <label>
-                  Puesto de referencia
-                  <select
-                    value={selected}
-                    onChange={(e) => setSelected(e.target.value)}
-                  >
-                    <option value="">Orientación general</option>
-                    {data.vacancies.map((v) => (
-                      <option key={v.vacancy_id} value={v.vacancy_id}>
-                        {v.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <Select label="Puesto de referencia" value={String(selected)} onChange={e=>setSelected(e)} options={[{ id: String(""), label: "Orientación general" }, ...data.vacancies.map((v) => ({ id: String(v.vacancy_id), label: v.title }))]} />
                 <div className={styles.actions}>
                   {[
                     ["interview", "Preparar entrevista"],
                     ["case", "Practicar un caso"],
                     ["career", "Explorar crecimiento"],
                   ].map(([mode, label]) => (
-                    <button
-                      disabled={busy}
-                      key={mode}
-                      onClick={() =>
+                    <Button variant="secondary" disabled={busy} key={mode} onClick={() =>
                         void run("concierge", { mode, vacancy_id: selected })
-                      }
-                    >
+                      }>
                       {label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
                 {coach && (
@@ -451,16 +399,12 @@ export default function CandidatePortal({
                   educativo al reclutador.
                 </p>
                 {Object.entries(CONNECTIONS).map(([scope, c]) => (
-                  <button
-                    key={scope}
-                    disabled={busy || !preferences[scope as PreferenceScope]}
-                    onClick={() => void run("connect", { scope })}
-                  >
+                  <Button variant="secondary" key={scope} disabled={busy || !preferences[scope as PreferenceScope]} onClick={() => void run("connect", { scope })}>
                     Abrir {c.label}
                     {!preferences[scope as PreferenceScope]
                       ? " · requiere autorización"
                       : ""}
-                  </button>
+                  </Button>
                 ))}
               </section>
             )}
@@ -485,11 +429,8 @@ export default function CandidatePortal({
                     </article>
                   ))}
                 <form onSubmit={(e) => void submit(e, "message")}>
-                  <label>
-                    Mensaje al equipo
-                    <textarea name="body" required maxLength={4000} />
-                  </label>
-                  <button disabled={busy}>Enviar al buzón del equipo</button>
+                  <TextArea label="Mensaje al equipo" name="body" maxLength={4000} isRequired />
+                  <Button variant="secondary" type="submit" disabled={busy}>Enviar al buzón del equipo</Button>
                 </form>
                 <p>
                   El envío registra el mensaje en Talent; no es un chat en
@@ -506,35 +447,17 @@ export default function CandidatePortal({
                     autorización se registra y se puede revocar.
                   </p>
                   {Object.entries(CONNECTIONS).map(([scope, c]) => (
-                    <label key={scope} className={styles.check}>
-                      <input
-                        type="checkbox"
-                        checked={!!preferences[scope as PreferenceScope]}
-                        disabled={busy}
-                        onChange={(e) =>
-                          void run("preference", {
+                    <Checkbox key={scope} className={styles.check} isSelected={!!preferences[scope as PreferenceScope]} isDisabled={busy} onChange={e=>void run("preference", {
                             scope,
-                            granted: e.target.checked,
+                            granted: e,
                           })
-                        }
-                      />
-                      Autorizar acceso desde el portal a {c.label}
-                    </label>
+                        }>Autorizar acceso desde el portal a {c.label}</Checkbox>
                   ))}
-                  <label className={styles.check}>
-                    <input
-                      type="checkbox"
-                      checked={!!preferences.communications}
-                      disabled={busy}
-                      onChange={(e) =>
-                        void run("preference", {
+                  <Checkbox className={styles.check} isSelected={!!preferences.communications} isDisabled={busy} onChange={e=>void run("preference", {
                           scope: "communications",
-                          granted: e.target.checked,
+                          granted: e,
                         })
-                      }
-                    />
-                    Autorizar comunicaciones externas opcionales del proceso
-                  </label>
+                      }>Autorizar comunicaciones externas opcionales del proceso</Checkbox>
                   <p>
                     Revocar una conexión bloquea su acceso desde este portal. No
                     elimina tus datos en el servicio conectado.
@@ -545,23 +468,14 @@ export default function CandidatePortal({
                     ["assessments", "Evaluaciones"],
                     ["marketing", "Marketing"],
                   ].map(([purpose, label]) => (
-                    <label className={styles.check} key={purpose}>
-                      <input
-                        type="checkbox"
-                        checked={
+                    <Checkbox key={purpose} className={styles.check} isSelected={
                           data.consents.find((c) => c.purpose === purpose)
                             ?.granted ?? false
-                        }
-                        disabled={busy}
-                        onChange={(e) =>
-                          void run("consent", {
+                        } isDisabled={busy} onChange={e=>void run("consent", {
                             purpose,
-                            granted: e.target.checked,
+                            granted: e,
                           })
-                        }
-                      />
-                      {label}
-                    </label>
+                        }>{label}</Checkbox>
                   ))}
                   <p>
                     Autorizar que Garciloga te considere en búsquedas privadas no autoriza que una empresa vea tu identidad,
@@ -569,9 +483,9 @@ export default function CandidatePortal({
                     específico de destinatario, finalidad, contenido y vigencia.
                   </p>
                   {data.consents.some(c => c.purpose === "sharing_with_client" && c.granted) && (
-                    <button disabled={busy} type="button" onClick={() => void run("consent", {purpose:"sharing_with_client",granted:false})}>
+                    <Button variant="secondary" disabled={busy} onClick={() => void run("consent", {purpose:"sharing_with_client",granted:false})}>
                       Revocar permiso general anterior de compartir con empresas
-                    </button>
+                    </Button>
                   )}
                   <p>
                     Revocar permisos bloquea nuevos usos; para retirarte de un proceso existente usa Mis procesos.
@@ -589,17 +503,10 @@ export default function CandidatePortal({
                     portal.
                   </p>
                   <form onSubmit={(e) => void submit(e, "privacy")}>
-                    <label>
-                      Solicitud
-                      <select name="kind">
-                        <option value="access">Acceso a datos</option>
-                        <option value="rectification">Rectificación</option>
-                        <option value="erasure">Supresión de datos</option>
-                      </select>
-                    </label>
-                    <button disabled={busy}>
+                    <Select label="Solicitud" name="kind" options={[{ id: "access", label: "Acceso a datos" }, { id: "rectification", label: "Rectificación" }, { id: "erasure", label: "Supresión de datos" }]} />
+                    <Button variant="secondary" type="submit" disabled={busy}>
                       Registrar solicitud de privacidad
-                    </button>
+                    </Button>
                   </form>
                   <p>
                     Se registra para revisión humana; no borra inmediatamente tu
@@ -664,32 +571,9 @@ function ProfileForm({
       }}
     >
       <h3>Tu perfil profesional</h3>
-      <label>
-        Nombre
-        <input
-          name="full_name"
-          defaultValue={profile.full_name}
-          required
-          maxLength={160}
-        />
-      </label>
-      <label>
-        Titular profesional
-        <input
-          name="headline"
-          defaultValue={profile.headline}
-          maxLength={200}
-          placeholder="Qué haces y qué quieres aportar"
-        />
-      </label>
-      <label>
-        Habilidades, separadas por comas
-        <textarea
-          name="skills"
-          defaultValue={profile.skills.join(", ")}
-          maxLength={4800}
-        />
-      </label>
+      <TextField label="Nombre" name="full_name" maxLength={160} defaultValue={profile.full_name} isRequired />
+      <TextField label="Titular profesional" name="headline" maxLength={200} placeholder="Qué haces y qué quieres aportar" defaultValue={profile.headline} />
+      <TextArea label="Habilidades, separadas por comas" name="skills" maxLength={4800} defaultValue={profile.skills.join(", ")} />
       <h4>Experiencia profesional</h4>
       {experience.map((item, index) => (
         <fieldset key={index}>
@@ -702,46 +586,30 @@ function ProfileForm({
               ["summary", "Logros y evidencias", 800],
             ] as const
           ).map(([key, label, max]) => (
-            <label key={key}>
-              {label}
-              <input
-                value={item[key]}
-                maxLength={max}
-                required={key === "role" || key === "company"}
-                onChange={(e) =>
-                  setExperience((current) =>
+            <TextField key={key} label={label} value={item[key]} onChange={e=>setExperience((current) =>
                     current.map((row, i) =>
-                      i === index ? { ...row, [key]: e.target.value } : row,
+                      i === index ? { ...row, [key]: e } : row,
                     ),
                   )
-                }
-              />
-            </label>
+                } maxLength={max} isRequired />
           ))}
-          <button
-            type="button"
-            onClick={() =>
+          <Button variant="secondary" onClick={() =>
               setExperience((current) => current.filter((_, i) => i !== index))
-            }
-          >
+            }>
             Quitar experiencia
-          </button>
+          </Button>
         </fieldset>
       ))}
       <div className={styles.actions}>
-        <button
-          type="button"
-          disabled={experience.length >= 30}
-          onClick={() =>
+        <Button variant="secondary" disabled={experience.length >= 30} onClick={() =>
             setExperience((current) => [
               ...current,
               { role: "", company: "", period: "", summary: "" },
             ])
-          }
-        >
+          }>
           Añadir experiencia
-        </button>
-        <button disabled={busy}>Guardar perfil</button>
+        </Button>
+        <Button variant="secondary" type="submit" disabled={busy}>Guardar perfil</Button>
       </div>
       <p>
         Las habilidades son autodeclaradas. Tus evidencias permanecen en

@@ -1,4 +1,5 @@
 type Practice={id:string;title:string;task?:string;demand?:string};
+import { Button, Checkbox, TextArea } from "../../ui";
 type Answer={practice_id:string;answer:string;evidence_reference:string;revision:number};
 export type DraftUnitForReview={
  assignment_id:string;course_key:string;unit_id:string;level_number:number;position:number;title:string;
@@ -29,9 +30,9 @@ export default function DraftUnitReview({units}:{units:DraftUnitForReview[]}){
     <input type="hidden" name="assignment_id" value={u.assignment_id}/><input type="hidden" name="unit_id" value={u.unit_id}/>
     {(Object.keys(scores) as (keyof typeof scores)[]).map(k=><label key={k}>{scores[k]} (0–4)
      <input name={"score_"+k} type="number" min="0" max="4" step="1" defaultValue="3" required/></label>)}
-    <label>Observaciones y justificación<textarea name="feedback" minLength={40} maxLength={3000} required rows={4}/></label>
-    <label><input type="checkbox" name="critical_error"/> Error crítico sin resolver</label>
-    <button className="btn">Registrar revisión de la unidad</button>
+    <TextArea label="Observaciones y justificación" name="feedback" maxLength={3000} minLength={40} isRequired rows={4} />
+    <Checkbox name="critical_error">Error crítico sin resolver</Checkbox>
+    <Button type="submit">Registrar revisión de la unidad</Button>
    </form>
   </article>;})}
  </section>;

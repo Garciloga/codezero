@@ -10,6 +10,9 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {courseAssignmentsEnabled} from '../../../../lib/course-assignments';
 import {projectEnterpriseCoursePanel} from '../../../../lib/enterprise-course-operations';
 import {enterpriseDevelopmentPanel} from '../../../../lib/enterprise-development-operations-server';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
+import "../team-governance.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Suite empresarial 360 · Garciloga',robots:{index:false,follow:false}};
@@ -73,7 +76,7 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
   const operationNotice=initialSection==='operacion'&&error&&(!op||op==='course')?{kind:'error' as const}:
     initialSection==='operacion'&&done==='assign'&&/^\d{1,3}$/.test(n??'')&&Number(n)<=500?
       {kind:'assigned' as const,count:Number(n)}:null;
-  return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
+  return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-suite-wide">
     {command?<EnterpriseSuite360
       initialSection={initialSection}
       sharedDecision={sharedDecision}
@@ -95,9 +98,6 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
         business:['owner','admin'].includes(session.own.role),
         performance:process.env.GARCILOGA_PERFORMANCE_REVIEWS==='1',
       }}
-    />:<section className="card" role="status">
-      <header className="gx-heading"><h1>Suite empresarial 360</h1></header>
-      <p>No fue posible consultar los datos autorizados de esta organización. No se muestran indicadores estimados.</p>
-    </section>}
+    />:<header className="gx-heading" role="status"><h1>Suite empresarial 360</h1><p>No fue posible consultar los datos autorizados de esta organización. No se muestran indicadores estimados.</p></header>}
   </main></LocalizedContent>;
 }

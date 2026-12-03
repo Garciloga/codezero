@@ -7,6 +7,9 @@ import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-featu
 import {mentorSuggestions,TOPICS,type MentorPreference} from '../../../../lib/growth-suite/mentor-match';
 import styles from '../../../suite-desarrollo/suite.module.css';
 import {localeContext} from '../../../../lib/localization/server';
+import { Button, Checkbox, Select, TextArea } from "../../../ui";
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 const copy={
  es:{intro:'Encuentra colegas que ofrecen mentoría voluntaria en tus temas de interés. Las propuestas necesitan aceptación de ambas personas.',back:'Volver a Desarrollo integral',ok:'Preferencias actualizadas.',error:'No se pudieron guardar las preferencias.',preferences:'Preferencias y consentimiento',topics:'Mis intereses y temas de mentoría (máximo cinco)',language:'Idioma',consent:'Quiero aparecer como mentor disponible para colegas de esta empresa.',save:'Guardar preferencias',delete:'Eliminar preferencias y retirarme del directorio',suggested:'Mentores sugeridos',choose:'Elige temas para descubrir coincidencias.',none:'Todavía no hay mentores voluntarios en esos temas.',same:'Mismo idioma',goal:'Objetivo de mentoría (10 a 1000 caracteres)',propose:'Solicitar mentoría · requiere aceptación',privacy:'La coincidencia solo usa intereses e idioma elegidos, no rendimiento laboral. Puedes retirar el consentimiento en cualquier momento.',invitations:'Ver invitaciones y mentorías',sessions:'Sesiones y seguimiento'},
  en:{intro:'Find colleagues who voluntarily offer mentoring in your areas of interest. Both people must accept any proposal.',back:'Back to Development Suite',ok:'Preferences updated.',error:'Could not save your preferences.',preferences:'Preferences and consent',topics:'My interests and mentoring topics (up to five)',language:'Language',consent:'I agree to appear as an available mentor to colleagues in this organization.',save:'Save preferences',delete:'Delete my preferences and leave the directory',suggested:'Suggested mentors',choose:'Choose topics to find matches.',none:'No colleagues have opted into mentoring in these topics yet.',same:'Same language',goal:'Mentoring goal (10 to 1000 characters)',propose:'Request mentoring · requires acceptance',privacy:'Matching uses only self-selected interests and language, never employment ratings. You may withdraw consent at any time.',invitations:'View invitations and mentorships',sessions:'Sessions and progress'},
@@ -47,14 +50,12 @@ export default async function MentorMatch({params,searchParams}:{params:Promise<
    <form action="/api/teams/mentor-match" method="post" className={styles.form}>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="save"/>
     <fieldset className="gds-choice-columns"><legend>{t.topics}</legend>
-     {TOPICS.map(k=><label key={k} style={{display:'flex',gap:10,alignItems:'center',minHeight:44}}>
-      <input type="checkbox" name="topic" value={k} defaultChecked={myself?.topics.includes(k)??false}/>{topicLabels[k]}
-     </label>)}</fieldset>
-    <label>{t.language}<select name="language" defaultValue={myself?.language??'es'}>{['es','en','pt','fr'].map(k=><option key={k} value={k}>{k.toUpperCase()}</option>)}</select></label>
-    <label style={{display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" name="consent" value="yes" defaultChecked={myself?.open_to_mentor??false}/>{t.consent}</label>
-    <button className={styles.primary}>{t.save}</button>
+     {TOPICS.map(k=><Checkbox key={k} name="topic" value={String(k)} defaultSelected={myself?.topics.includes(k)??false}>{topicLabels[k]}</Checkbox>)}</fieldset>
+    <Select label={t.language} name="language" defaultValue={myself?.language??'es'} options={[...['es','en','pt','fr'].map((k) => ({ id: String(k), label: String(k.toUpperCase()) }))]} />
+    <Checkbox name="consent" value="yes" defaultSelected={myself?.open_to_mentor??false}>{t.consent}</Checkbox>
+    <Button type="submit">{t.save}</Button>
    </form>
-   {myself&&<form action="/api/teams/mentor-match" method="post"><input type="hidden" name="organization_id" value={org}/><button className="btn secondary" name="action" value="remove">{t.delete}</button></form>}
+   {myself&&<form action="/api/teams/mentor-match" method="post"><input type="hidden" name="organization_id" value={org}/><Button variant="secondary" type="submit" name="action" value="remove">{t.delete}</Button></form>}
   </section>
   <section className={styles.panel}><h2>{t.suggested} · {matches.length}</h2>
    {!myself?.topics.length?<p className={styles.muted}>{t.choose}</p>:matches.length===0?<p className={styles.muted}>{t.none}</p>:
@@ -64,8 +65,8 @@ export default async function MentorMatch({params,searchParams}:{params:Promise<
      <form method="post" action="/api/teams/feedback">
       <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
       <input type="hidden" name="other_id" value={m.id}/><input type="hidden" name="role" value="mentee"/>
-      <label>{t.goal}<textarea name="goal" required minLength={10} maxLength={1000} rows={2}/></label>
-      <button className={styles.primary}>{t.propose}</button>
+      <TextArea label={t.goal} name="goal" maxLength={1000} minLength={10} isRequired rows={2} />
+      <Button type="submit">{t.propose}</Button>
      </form>
     </li>)}</ul>}
   </section>

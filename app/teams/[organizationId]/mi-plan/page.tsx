@@ -10,6 +10,9 @@ import {type CatalogItem,type BaseKey} from '../../../../lib/commercial-catalog.
 import styles from './mi-plan.module.css';
 import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
 import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
+import "../team-governance.css";
 
 
 
@@ -42,14 +45,13 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
  const core=COMMERCIAL_MATRIX_ROWS.filter(i=>i.product==='company'||i.product==='learning');
  const external=COMMERCIAL_MATRIX_ROWS.filter(i=>i.product==='talent'||i.product==='opportunities');
  const state=(it:CatalogItem,base:BaseKey)=>PLAN_CELL_LABELS[catalogPlanCell(it,base,ready,billingEnabled)];
- return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-plan">
   <nav aria-label="Ruta de mi plan" className={styles.breadcrumbs}>
    <Link href={'/teams/'+org}>Mi empresa</Link><span aria-hidden="true">/</span>
    <Link href={'/teams/'+org+'/modules'}>Módulos</Link><span aria-hidden="true">/</span>
    <strong>Mi plan</strong>
   </nav>
-  <header className="editorial-hero">
-   <header className="gx-heading"><p className="gx-eyebrow">Garciloga 360° · Matriz comercial</p><h1>Mi plan y mis módulos</h1></header>
+  <header className="gx-heading"><p className="gx-eyebrow">Garciloga 360° · Matriz comercial</p><h1>Mi plan y mis módulos</h1>
    <p>Compara las declaraciones del catálogo por plan y consulta los productos complementarios, sin perder tus condiciones contratadas.</p>
   </header>
   <section className={styles.summary} aria-label="Resumen de contrato">

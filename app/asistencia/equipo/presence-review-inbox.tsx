@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "../asistencia.module.css";
+import { Button, TextField } from "../../ui";
 type Item={id:string;employee_id:string;employeeName:string;recorded_at_utc:string;reason:string;
  radius_meters:number;distance_meters:number|null;accuracy_meters:number|null;self:boolean};
 export function PresenceReviewInbox({organizationId,canEdit}:{organizationId:string;canEdit:boolean}){
@@ -44,14 +45,12 @@ export function PresenceReviewInbox({organizationId,canEdit}:{organizationId:str
     <p className={s.muted}>Registro provisional · {item.reason} · Radio configurado: {item.radius_meters} m
       {item.distance_meters!=null?` · Distancia informada: ${item.distance_meters} m`:""}</p>
     {canEdit&&!item.self&&<div className={s.form} style={{marginTop:8}}>
-     <input className={s.input} aria-label="Motivo de revisión" maxLength={1500}
+     <TextField label="Motivo de revisión" labelHidden maxLength={1500}
        placeholder="Motivo (obligatorio si se disputa)"
-       value={notes[item.id]??""} onChange={e=>setNotes(p=>({...p,[item.id]:e.target.value}))}/>
+       value={notes[item.id]??""} onChange={value=>setNotes(p=>({...p,[item.id]:value}))}/>
      <div className={s.row}>
-      <button className={s.btn} type="button" disabled={pending===item.id}
-       onClick={()=>void decide(item,"CONFIRMED")}>Confirmar revisión</button>
-      <button className={s.btnGhost} type="button" disabled={pending===item.id}
-       onClick={()=>void decide(item,"DISPUTED")}>Disputar entrada</button>
+      <Button onClick={()=>void decide(item,"CONFIRMED")} disabled={pending===item.id}>Confirmar revisión</Button>
+      <Button variant="secondary" onClick={()=>void decide(item,"DISPUTED")} disabled={pending===item.id}>Disputar entrada</Button>
      </div>
     </div>}
     {item.self&&<p className={s.muted}>Otro responsable debe revisar tu propia entrada.</p>}

@@ -16,7 +16,7 @@ const notRequired:PresenceResult={enabled:false,result:"NOT_REQUIRED",reason:"NO
 /** Validate the office, GPS and a server-issued temporary QR independently of the client. */
 export async function checkPresence(admin:Admin,args:{
  organizationId:string;employeeId:string;branchId:string|null;token:unknown;
- geo:Position;isOfflineSync:boolean;recordedAtUtc:string;serverNowUtc:string;
+ geo:Position;isOfflineSync:boolean;isMockLocation?:boolean;recordedAtUtc:string;serverNowUtc:string;
 }):Promise<PresenceResult>{
  if(!args.branchId)return notRequired;
  const {data:cfg,error}=await admin.from("tt_presence_settings")
@@ -58,6 +58,8 @@ export async function checkPresence(admin:Admin,args:{
   .eq("result","VERIFIED").limit(1);
  if(previousError)throw new Error("PRESENCE_REPLAY_CHECK_FAILED");
  if(previous?.length)return {...base,distanceMeters:distance,reason:"PRESENCE_QR_REPLAYED"};
+ if(args.isMockLocation)
+  return {...base,result:"PROVISIONAL",reason:"MOCK_LOCATION_PROVISIONAL_REVIEW",distanceMeters:distance};
  return {...base,result:"VERIFIED",reason:"GPS_QR_VERIFIED",
   distanceMeters:distance,challengeToken:challenge.token};
 }

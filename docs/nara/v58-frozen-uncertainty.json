@@ -1,0 +1,261 @@
+{
+  "id": "nara-v58-frozen-uncertainty",
+  "schema": 1,
+  "origin": "assistant_authored_from_known_rules_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "request": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {},
+        "budget": 256
+      },
+      "total": 2,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1
+    },
+    {
+      "id": "a2",
+      "request": {
+        "effects": [
+          "bulk_import_blocked",
+          "rehire_prerequisite_missing"
+        ],
+        "assumptions": {},
+        "budget": 256
+      },
+      "total": 2,
+      "counts": [
+        1,
+        1
+      ],
+      "all": 1,
+      "any": 1
+    },
+    {
+      "id": "a3",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "budget": 256
+      },
+      "total": 4,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1
+    },
+    {
+      "id": "a4",
+      "request": {
+        "effects": [
+          "attendance_review_required",
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "budget": 256
+      },
+      "total": 4,
+      "counts": [
+        2,
+        1
+      ],
+      "all": 1,
+      "any": 2
+    },
+    {
+      "id": "a5",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": false
+        },
+        "budget": 256
+      },
+      "total": 2,
+      "counts": [
+        0
+      ],
+      "all": 0,
+      "any": 0
+    },
+    {
+      "id": "a6",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": true,
+          "connectionFailed": true
+        },
+        "budget": 256
+      },
+      "total": 1,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1
+    },
+    {
+      "id": "a7",
+      "request": {
+        "effects": [
+          "bulk_import_blocked",
+          "actual_clock_in_out_still_required"
+        ],
+        "assumptions": {},
+        "budget": 256
+      },
+      "total": 4,
+      "counts": [
+        2,
+        2
+      ],
+      "all": 1,
+      "any": 3
+    },
+    {
+      "id": "a8",
+      "request": {
+        "effects": [
+          "employee_self_switch_to_classic_blocked"
+        ],
+        "assumptions": {
+          "employeeRole": true
+        },
+        "budget": 256
+      },
+      "total": 2,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1
+    },
+    {
+      "id": "a9",
+      "request": {
+        "effects": [
+          "center_presence_prerequisite_missing"
+        ],
+        "assumptions": {
+          "requireCenterPresence": false
+        },
+        "budget": 256
+      },
+      "total": 2,
+      "counts": [
+        0
+      ],
+      "all": 0,
+      "any": 0
+    },
+    {
+      "id": "a10",
+      "request": {
+        "effects": [
+          "request_hr_attendance_reconciliation",
+          "center_presence_prerequisite_missing"
+        ],
+        "assumptions": {},
+        "budget": 256
+      },
+      "total": 16,
+      "counts": [
+        4,
+        4
+      ],
+      "all": 1,
+      "any": 7
+    },
+    {
+      "id": "a11",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "budget": 2
+      },
+      "total": 4,
+      "counts": null,
+      "all": null,
+      "any": null
+    },
+    {
+      "id": "a12",
+      "request": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {
+          "licenseAvailable": true
+        },
+        "budget": 256
+      },
+      "total": 1,
+      "counts": [
+        0
+      ],
+      "all": 0,
+      "any": 0
+    }
+  ],
+  "syntheticFixture": {
+    "inputs": [
+      "syntheticFlag"
+    ],
+    "edges": [
+      {
+        "id": "fixture-true",
+        "when": {
+          "syntheticFlag": true
+        },
+        "then": "fixture_true",
+        "evidence": {
+          "fixture": true
+        }
+      },
+      {
+        "id": "fixture-false",
+        "when": {
+          "syntheticFlag": false
+        },
+        "then": "fixture_false",
+        "evidence": {
+          "fixture": true
+        }
+      }
+    ],
+    "request": {
+      "effects": [
+        "fixture_true",
+        "fixture_false"
+      ],
+      "assumptions": {},
+      "budget": 2
+    },
+    "expected": {
+      "counts": [
+        1,
+        1
+      ],
+      "all": 0,
+      "any": 2,
+      "conflict": true
+    }
+  },
+  "productionApproved": false
+}

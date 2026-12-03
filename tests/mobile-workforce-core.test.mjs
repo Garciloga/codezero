@@ -23,7 +23,7 @@ test('Pocket preserves the real tenant-scoped clock and guards leave access',()=
  const hub=read('app/mobile/mobile-workday.tsx');
  assert.match(clock,/p_entitlement:'time_tracking'/);
  assert.match(clock,/\.rpc\('tt_my_context'/);
- assert.match(clock,/return <Checada organizationId=\{organizationId\} compact/);
+ assert.match(clock,/return <Checada organizationId=\{organizationId\} employeeId=\{employeeId\} compact/);
  assert.match(clock,/return <FreeHomeClock key=\{free\.id\}/);
  assert.match(clock,/showUnavailable=false/);
  assert.match(clock,/data-jornada-unavailable/);
@@ -104,7 +104,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
   assert.match(source,/readPocketWorkforceAccess\(organizationId\)/);
  }
  assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\} showUnavailable strictOrganization\/>/);
- assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} canViewTimeTracking=\{canViewTimeTracking\} canViewTimeOff=\{canViewTimeOff\} canRequestTimeOff=\{canRequestTimeOff\} canManageTimeOff=\{canManageTimeOff\} searchable\/>/);
+ assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} canViewTimeTracking=\{canViewTimeTracking\} canViewTimeOff=\{canViewTimeOff\} canRequestTimeOff=\{canRequestTimeOff\} canManageTimeOff=\{canManageTimeOff\} canEditTimeTracking=\{canEditTimeTracking\} teamRole=\{teamRole\} searchable\/>/);
  assert.match(catalogue,/type="search"/);
  assert.match(catalogue,/aria-disabled="true"/);
  assert.match(catalogue,/&origen=pocket/);

@@ -10,6 +10,7 @@ import {
   type Criterion,
 } from "../../../lib/talent/simulations/rubric.ts";
 import styles from "./studio.module.css";
+import { Button, Checkbox, RadioGroup, Select, Slider, TextArea, TextField } from "../../ui";
 type View = {
   finished: boolean;
   stage: number;
@@ -134,77 +135,33 @@ export default function SimulationStudio({
         <h2 id="setup">Preparar evaluación</h2>
         <fieldset disabled={busy || (!!view && !view.finished)}>
           <legend>Expediente autorizado y caso</legend>
-          <label>
-            Organización
-            <input
-              required
-              value={organizationId}
-              onChange={(e) => {
-                setOrganizationId(e.target.value);
+          <TextField label="Organización" placeholder="UUID de organización" value={organizationId} onChange={(e) => {
+                setOrganizationId(e);
                 setCompleted([]);
                 setArena(null);
                 setView(null);
                 setToken("");
                 setReport(null);
-              }}
-              placeholder="UUID de organización"
-            />
-          </label>
-          <label>
-            Postulación
-            <input
-              required
-              value={applicationId}
-              onChange={(e) => {
-                setApplicationId(e.target.value);
+              }} isRequired />
+          <TextField label="Postulación" placeholder="UUID de postulación" value={applicationId} onChange={(e) => {
+                setApplicationId(e);
                 setCompleted([]);
                 setArena(null);
                 setView(null);
                 setToken("");
                 setReport(null);
-              }}
-              placeholder="UUID de postulación"
-            />
-          </label>
-          <label>
-            Puesto
-            <select
-              aria-label="Puesto"
-              value={caseId}
-              onChange={(e) => setCaseId(e.target.value as CaseKey)}
-            >
-              {cases.map((c) => (
-                <option value={c.key} key={c.key}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Modalidad
-            <select
-              aria-label="Modalidad"
-              value={mode}
-              onChange={(e) => setMode(e.target.value)}
-            >
-              <option value="individual">Roleplay individual</option>
-              <option value="team">
-                Team Scenario Simulator · decisión colectiva
-              </option>
-            </select>
-          </label>
+              }} isRequired />
+          <Select label="Puesto" value={String(caseId)} onChange={e=>setCaseId(e as CaseKey)} options={[...cases.map((c) => ({ id: String(c.key), label: c.title }))]} />
+          <Select label="Modalidad" value={mode} onChange={(e) => setMode(e)} options={[{ id: "individual", label: "Roleplay individual" }, { id: "team", label: "Team Scenario Simulator · decisión colectiva" }]} />
         </fieldset>
-        <button
-          disabled={
+        <Button variant="secondary" disabled={
             busy ||
             !organizationId ||
             !applicationId ||
             (!!view && !view.finished)
-          }
-          onClick={() => send("start", { case: caseId, mode })}
-        >
+          } onClick={() => send("start", { case: caseId, mode })}>
           Iniciar simulación
-        </button>
+        </Button>
         <p>
           El facilitador registra las decisiones. En equipo, documenta roles,
           desacuerdos y consenso en cada justificación; la puntuación describe
@@ -259,49 +216,14 @@ export default function SimulationStudio({
           >
             <fieldset disabled={busy}>
               <legend>Tu decisión</legend>
-              {view.choices.map((c) => (
-                <label className={styles.option} key={c.id}>
-                  <input
-                    type="radio"
-                    required
-                    name="choice"
-                    checked={choice === c.id}
-                    onChange={() => setChoice(c.id)}
-                  />
-                  {c.label}
-                </label>
-              ))}
-              <label>
-                Justificación: prioridad, evidencia, límites y seguimiento
-                <textarea
-                  required
-                  minLength={10}
-                  maxLength={300}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </label>
-              <label>
-                Confianza declarada: {confidence}%
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={confidence}
-                  onChange={(e) => setConfidence(Number(e.target.value))}
-                />
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={guided}
-                  onChange={(e) => setGuided(e.target.checked)}
-                />{" "}
-                Recibí ayuda del facilitador
-              </label>
-              <button disabled={!choice || reason.trim().length < 10}>
+              <RadioGroup labelHidden label="Tu decisión" name="choice" isRequired isDisabled={busy} value={choice || undefined} onChange={setChoice}
+                options={view.choices.map((c) => ({ id: c.id, label: c.label }))} />
+              <TextArea label="Justificación: prioridad, evidencia, límites y seguimiento" maxLength={300} minLength={10} value={reason} onChange={(e) => setReason(e)} isRequired />
+              <Slider label="Confianza declarada" value={confidence} onChange={setConfidence} formatValue={(v) => `${v}%`} isDisabled={busy} />
+              <Checkbox isSelected={guided} onChange={setGuided} isDisabled={busy}>Recibí ayuda del facilitador</Checkbox>
+              <Button variant="secondary" type="submit" disabled={!choice || reason.trim().length < 10}>
                 Registrar decisión y ver consecuencia
-              </button>
+              </Button>
             </fieldset>
           </form>
         </section>
@@ -410,9 +332,7 @@ export default function SimulationStudio({
                 pasos. Es una continuación ilustrativa, sin alterar el recorrido
                 observado.
               </p>
-              <button
-                disabled={busy}
-                onClick={() =>
+              <Button variant="secondary" disabled={busy} onClick={() =>
                   send("counterfactual", {
                     decision: 0,
                     alternative:
@@ -420,10 +340,9 @@ export default function SimulationStudio({
                         ? "coordinate"
                         : "verify",
                   })
-                }
-              >
+                }>
                 Ver alternativa y consecuencias futuras
-              </button>
+              </Button>
               {whatIf && (
                 <div>
                   <p>
@@ -477,25 +396,15 @@ export default function SimulationStudio({
                     </label>
                     {adjustments[c.key] && (
                       <>
-                        <label>
-                          Nueva puntuación
-                          <input
-                            type="number"
-                            required
-                            min="0"
-                            max="100"
-                            value={adjustments[c.key]!.score}
-                            onChange={(e) =>
+                        <TextField label="Nueva puntuación" value={String(adjustments[c.key]!.score ?? "")} onChange={(e) =>
                               setAdjustments((old) => ({
                                 ...old,
                                 [c.key]: {
                                   ...old[c.key]!,
-                                  score: Number(e.target.value),
+                                  score: Number(e),
                                 },
                               }))
-                            }
-                          />
-                        </label>
+                            } isRequired inputMode="numeric" />
                         <label>
                           Motivo del ajuste
                           <textarea
@@ -518,22 +427,12 @@ export default function SimulationStudio({
                     )}
                   </div>
                 ))}
-                <label>
-                  Justificación de revisión
-                  <textarea
-                    required
-                    minLength={10}
-                    maxLength={600}
-                    value={rationale}
-                    onChange={(e) => setRationale(e.target.value)}
-                  />
-                </label>
-                <button>Guardar revisión en Evidence Room</button>
+                <TextArea label="Justificación de revisión" maxLength={600} minLength={10} value={rationale} onChange={(e) => setRationale(e)} isRequired />
+                <Button variant="secondary" type="submit">Guardar revisión en Evidence Room</Button>
               </fieldset>
             </form>
           )}
-          <button
-            onClick={() => {
+          <Button variant="secondary" onClick={() => {
               const url = URL.createObjectURL(
                 new Blob([JSON.stringify(report, null, 2)], {
                   type: "application/json",
@@ -544,34 +443,24 @@ export default function SimulationStudio({
               a.download = "simulation-" + report.simulationId + ".json";
               a.click();
               URL.revokeObjectURL(url);
-            }}
-          >
+            }}>
             Descargar informe{" "}
             {report.reviewRequired ? "provisional" : "revisado"}
-          </button>
+          </Button>
         </section>
       )}
       <section>
         <h2>Recuperar Evidence Room</h2>
-        <label>
-          ID de evaluación guardada
-          <input
-            value={assessmentId}
-            onChange={(e) => setAssessmentId(e.target.value)}
-          />
-        </label>
-        <button
-          disabled={
+        <TextField label="ID de evaluación guardada" value={assessmentId} onChange={(e) => setAssessmentId(e)} />
+        <Button variant="secondary" disabled={
             busy ||
             !assessmentId ||
             !organizationId ||
             !applicationId ||
             (!!view && !view.finished)
-          }
-          onClick={() => send("load", { assessmentId })}
-        >
+          } onClick={() => send("load", { assessmentId })}>
           Abrir informe revisado
-        </button>
+        </Button>
       </section>
       <section>
         <h2>Team Challenge Arena</h2>
@@ -580,12 +469,9 @@ export default function SimulationStudio({
           contrastar decisiones y acordar entrenamiento. No genera rankings de
           contratación.
         </p>
-        <button
-          disabled={busy || completed.length < 2}
-          onClick={() => send("arena", { tokens: completed })}
-        >
+        <Button variant="secondary" disabled={busy || completed.length < 2} onClick={() => send("arena", { tokens: completed })}>
           Comparar recorridos completados ({completed.length})
-        </button>
+        </Button>
         {arena && (
           <div>
             <p>{arena.prompt}</p>

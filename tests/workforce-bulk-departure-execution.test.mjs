@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {runBulkDepartures} from '../lib/workforce/bulk-departure-execution.mjs';
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const organizationId=id(99),actorId=id(1);
+const row=n=>({target_id:id(n),reason:'left_company'});
+const fixture=()=>{const members=[{organization_id:organizationId,user_id:actorId,active:true,role:'owner',reports_to:null},{organization_id:organizationId,user_id:id(2),active:true,role:'manager',reports_to:actorId},{organization_id:organizationId,user_id:id(3),active:true,role:'learner',reports_to:id(2)}];const calls=[];return {calls,options:{organizationId,actorId,rows:[row(2),row(3)],readContext:async()=>({organizationId,actorId,members,used:members.filter(m=>m.active).length,seatLimit:3}),commitRow:async({targetId})=>{calls.push(targetId);members.find(m=>m.user_id===targetId).active=false;return {status:'APPLIED'};}}};};
+test('reports leave before supervisor with results mapped to original rows',async()=>{const {calls,options}=fixture();const r=await runBulkDepartures(options);assert.equal(r.status,'COMPLETED');assert.deepEqual(calls,[id(3),id(2)]);assert.deepEqual(r.results.map(x=>x.row),[2,1]);assert.equal(r.pending,0);});
+test('unknown outcome stops and never retries automatically',async()=>{const {options}=fixture();let calls=0;const r=await runBulkDepartures({...options,commitRow:async()=>{calls++;throw Error('transport');}});assert.equal(calls,1);assert.equal(r.reason,'RECONCILE_UNKNOWN_RESULT');assert.equal(r.results[0].status,'UNKNOWN');assert.equal(r.pending,2);});
+test('definitive rejection stops remaining rows',async()=>{const {options}=fixture();const r=await runBulkDepartures({...options,commitRow:async()=>({status:'REJECTED'})});assert.equal(r.reason,'ROW_REJECTED');assert.equal(r.pending,2);});
+test('invalid context and invalid plan never execute',async()=>{const {options,calls}=fixture();assert.equal((await runBulkDepartures({...options,actorId:id(7)})).reason,'CONTEXT_MISMATCH');assert.equal((await runBulkDepartures({...options,rows:[row(1)]})).reason,'PREVIEW_REJECTED');assert.equal(calls.length,0);});

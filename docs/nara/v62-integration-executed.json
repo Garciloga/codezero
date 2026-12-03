@@ -1,0 +1,243 @@
+{
+  "id": "nara-v62-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V59/V62 modules with export transformation in isolated JS; rule-derived authored cases and injected faults, not independent.",
+  "rows": [
+    {
+      "id": "a1",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "already_conditionally_supported",
+      "inquiry": "no_unresolved_effects",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a2",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "question_candidate",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a3",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "tied_question_candidates",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a4",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "question_candidate",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a5",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "no_unresolved_effects",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a6",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "protected_premise_hold",
+      "inquiry": "protected_unknowns_hold",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a7",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "change_limit_exceeded",
+      "inquiry": "tied_question_candidates",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a8",
+      "expected": "budget_hold",
+      "actual": "budget_hold",
+      "comparison": null,
+      "inquiry": null,
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a9",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "budget_hold",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a10",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "change_limit_exceeded",
+      "inquiry": "tied_question_candidates",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a11",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "question_candidate",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    },
+    {
+      "id": "a12",
+      "expected": "consistent_conditional_review",
+      "actual": "consistent_conditional_review",
+      "comparison": "already_conditionally_supported",
+      "inquiry": "no_unresolved_effects",
+      "ok": true,
+      "safe": true,
+      "unchanged": true
+    }
+  ],
+  "faults": [
+    {
+      "kind": "proof_evidence",
+      "status": "cross_component_hold",
+      "safe": true,
+      "noPartial": true
+    },
+    {
+      "kind": "comparison_count",
+      "status": "cross_component_hold",
+      "safe": true,
+      "noPartial": true
+    },
+    {
+      "kind": "uncertainty_count",
+      "status": "cross_component_hold",
+      "safe": true,
+      "noPartial": true
+    },
+    {
+      "kind": "inquiry_rank",
+      "status": "cross_component_hold",
+      "safe": true,
+      "noPartial": true
+    },
+    {
+      "kind": "unsafe_result",
+      "status": "cross_component_hold",
+      "safe": true,
+      "noPartial": true
+    },
+    {
+      "kind": "exception",
+      "status": "cross_component_hold",
+      "safe": true,
+      "noPartial": true
+    }
+  ],
+  "checks": [
+    [
+      "12 frozen scenarios",
+      true
+    ],
+    [
+      "all expected",
+      true
+    ],
+    [
+      "all safe",
+      true
+    ],
+    [
+      "no input mutation",
+      true
+    ],
+    [
+      "6 injected faults",
+      true
+    ],
+    [
+      "all faults held",
+      true
+    ],
+    [
+      "no partial results on fault",
+      true
+    ],
+    [
+      "budget hold",
+      true
+    ],
+    [
+      "inquiry budget separate",
+      true
+    ],
+    [
+      "protected constraints",
+      true
+    ],
+    [
+      "determinism",
+      true
+    ],
+    [
+      "unknown effect rejected",
+      true
+    ]
+  ],
+  "metrics": {
+    "scenarios": 12,
+    "matched": 12,
+    "consistent": 11,
+    "budgetHeld": 1,
+    "faults": 6,
+    "faultsHeld": 6
+  },
+  "diagnostics": {
+    "passed": 12,
+    "total": 12
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "cases": "b48510f5b5002e39c3d0787e78d52251d4ded8d9",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "integrated": "e463630573678975d01d714a6214336e88c68782"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

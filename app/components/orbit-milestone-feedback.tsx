@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import styles from './orbit-milestone-feedback.module.css';
+import { Button } from "../ui";
 /** An acknowledged, real event only. No points, invented streak, or automatic certification. */
 export default function OrbitMilestoneFeedback({kind}:{kind:'submitted'|'approved'}){
  const [celebrate,setCelebrate]=useState(false);
@@ -14,7 +15,7 @@ export default function OrbitMilestoneFeedback({kind}:{kind:'submitted'|'approve
  return <section className={styles.banner} aria-label={approved?'Actividad aprobada':'Actividad registrada'} data-celebrate={celebrate}>
   <div className={styles.icon} aria-hidden="true">✓</div>
   <div><strong>{approved?'¡Actividad aprobada!':'Entrega registrada correctamente'}</strong><p>{approved?'Tu resultado ya aparece en la ruta. Revisa las condiciones antes de solicitar un certificado.':'Conserva tu trabajo. El envío no equivale a validación de competencias ni certificación.'}</p></div>
-  <button type="button" onClick={activate} aria-label="Celebrar este avance" disabled={celebrate}>{celebrate?'¡Buen avance!':'Celebrar avance'}</button>
+  <Button variant="secondary" onClick={activate} aria-label="Celebrar este avance" disabled={celebrate}>{celebrate?'¡Buen avance!':'Celebrar avance'}</Button>
   {celebrate&&<span className={styles.sparkle} aria-hidden="true">✦ ✧ ✦</span>}
  </section>;
 }

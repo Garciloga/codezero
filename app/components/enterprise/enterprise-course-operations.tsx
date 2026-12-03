@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import type {EnterpriseCoursePanel} from '../../../lib/enterprise-course-operations';
 import styles from './enterprise-course-operations.module.css';
+import { Button, DatePicker, Select } from "../../ui";
 type Notice={kind:'assigned';count:number}|{kind:'error'}|null;
 const status:Record<EnterpriseCoursePanel['assignments'][number]['status'],string>={
  done:'Leído',in_progress:'En curso',not_started:'Sin iniciar',overdue:'Vencido',
@@ -30,22 +31,15 @@ export default function EnterpriseCourseOperations({org,data,enabled,notice,pref
       <input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="return_to" value="suite360"/>
       <div className={styles.fields}>
-       <label>Curso publicado<select name="course_id" required defaultValue=""><option value="" disabled>Selecciona un curso</option>
-         {data.courses.map(c=><option value={c.id} key={c.id}>{c.title}</option>)}</select></label>
-       <label>Persona destinataria<select name="target" value={person} onChange={e=>setPerson(e.target.value)}>
-        <option value="">Ninguna (usar equipo)</option>
-        {data.people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-       <label>Equipo destinatario<select name="team_id" value={team} onChange={e=>setTeam(e.target.value)}>
-         <option value="">Sin equipo</option>{data.teams.map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select></label>
-       <label>Competencia prioritaria<select name="competency" required defaultValue=""><option value="" disabled>Elige una competencia</option>
-         {dataCompetencies.map(c=><option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
-       <label>Intensidad<select name="emphasis" defaultValue="focused">
-         <option value="base">Base · practicar</option><option value="focused">Enfoque · reforzar</option><option value="intensive">Intensivo · práctica y revisión</option>
-       </select></label>
-       <label>Fecha objetivo<input name="due_date" type="date" min={data.today} required/></label>
+       <Select label="Curso publicado" name="course_id" mark="required" defaultValue="" options={[{ id: String(""), label: "Selecciona un curso", disabled: true }, ...data.courses.map((c) => ({ id: String(c.id), label: c.title }))]} />
+       <Select label="Persona destinataria" name="target" value={person} onChange={e=>setPerson(e)} options={[{ id: "", label: "Ninguna (usar equipo)" }, ...data.people.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
+       <Select label="Equipo destinatario" name="team_id" value={String(team)} onChange={e=>setTeam(e)} options={[{ id: String(""), label: "Sin equipo" }, ...data.teams.map((t) => ({ id: String(t.id), label: t.name }))]} />
+       <Select label="Competencia prioritaria" name="competency" defaultValue="" mark="required" options={[{ id: "", label: "Elige una competencia" }, ...dataCompetencies.map((c) => ({ id: String(c.key), label: String(c.label) }))]} />
+       <Select label="Intensidad" name="emphasis" defaultValue="focused" options={[{ id: "base", label: "Base · practicar" }, { id: "focused", label: "Enfoque · reforzar" }, { id: "intensive", label: "Intensivo · práctica y revisión" }]} />
+       <DatePicker label="Fecha objetivo" name="due_date" mark="required" />
       </div>
       <p className={styles.note}>Elige una persona, un equipo o ambos. Solo se procesarán los destinatarios que la base de datos confirme como gestionables. Los duplicados se consolidan según la regla del módulo.</p>
-      <button type="submit" disabled={!person&&!team}>Asignar y guardar</button>
+      <Button variant="secondary" type="submit" disabled={!person&&!team}>Asignar y guardar</Button>
     </form>}
   </div>
   {enabled&&data&&<div className={styles.section}>

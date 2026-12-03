@@ -7,6 +7,7 @@ import {
 import {proposalModuleDetails} from '../../../../lib/enterprise-feature-mapping-proposal.ts';
 import styles from './quote.module.css';
 import CustomerQuoteControls from './customer-quote-controls';
+import { Checkbox } from "../../../ui";
 
 const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
 export default function ModularQuoteClient({organizationId,productionReadOnly=false,customerActionsEnabled,testCheckoutEnabled,testSeatPreviewEnabled,qaSeatRequestsEnabled}:{organizationId:string;productionReadOnly?:boolean;customerActionsEnabled:boolean;testCheckoutEnabled:boolean;testSeatPreviewEnabled:boolean;qaSeatRequestsEnabled:boolean}){
@@ -86,12 +87,8 @@ export default function ModularQuoteClient({organizationId,productionReadOnly=fa
            const included=bundled.some(key=>key===m.key);
            const checked=included||modules.includes(m.key);
            const detail=proposalModuleDetails(m.key);
-           return <label key={m.key} className={styles.module}>
-             <input type="checkbox" checked={checked} disabled={included}
-               onChange={()=>toggle(m.key)}/>
-             <span><strong>{m.name}</strong><small>{included?'Incluido en el bundle':`+${money(m.monthlySeatCents)} por seat/mes`}</small>
-             <small>{detail.mapping.status==='needs_inventory'?'Inventario por validar':detail.gaps.some(x=>x.startsWith('PLANNED:'))?'Incluye funciones todavía planificadas':'Funcionalidades sujetas a conciliación'}</small></span>
-           </label>;
+           return <Checkbox key={m.key} className={styles.module} isSelected={checked} isDisabled={included} onChange={()=>toggle(m.key)}><span><strong>{m.name}</strong><small>{included?'Incluido en el bundle':`+${money(m.monthlySeatCents)} por seat/mes`}</small>
+             <small>{detail.mapping.status==='needs_inventory'?'Inventario por validar':detail.gaps.some(x=>x.startsWith('PLANNED:'))?'Incluye funciones todavía planificadas':'Funcionalidades sujetas a conciliación'}</small></span></Checkbox>;
          })}
          </div>
        </section>

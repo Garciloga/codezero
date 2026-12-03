@@ -5,6 +5,7 @@ import {CheckCircle2, ClipboardCheck, FileSignature, XCircle} from "lucide-react
 import type {SignatureRow} from "../../lib/employee-documents/signatures-server";
 import {SIGNATURE_ERRORS, TYPED_NAME_MAX} from "../../lib/employee-documents/signatures-policy";
 import s from "./documentos.module.css";
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../ui";
 
 type FileOption = {id: string; filename: string};
 type Props = {org: string; ownerUserId: string; ownerName: string; rows: SignatureRow[]; files: FileOption[]; scope: "SELF" | "MANAGER" | "ADMIN"; empresa: string};
@@ -84,19 +85,18 @@ export function SignaturesPanel({org, ownerUserId, ownerName, rows, files, scope
           {row.message && <p className={s.muted}>{row.message}</p>}
           <div className={s.heroActions} style={{marginTop: 0}}>
             <a className={s.btnGhost} href={"/api/v1/documents/" + row.fileId + "?organizationId=" + encodeURIComponent(org) + "&userId=" + encodeURIComponent(ownerUserId)}>Abrir documento</a>
-            {mine && <button type="button" className={s.btn} onClick={() => { setOpen(open === row.id ? null : row.id); setConsent(false); setTypedName(""); }} aria-expanded={open === row.id}>
-              {row.kind === "SIGN" ? "Firmar" : "Confirmar recibo"}</button>}
+            {mine && <Button onClick={() => { setOpen(open === row.id ? null : row.id); setConsent(false); setTypedName(""); }} aria-expanded={open === row.id}>
+              {row.kind === "SIGN" ? "Firmar" : "Confirmar recibo"}</Button>}
             {row.status === "COMPLETED" && <a className={s.btnGhost} href={receiptHref(row.id)}><ClipboardCheck size={16}/> Comprobante</a>}
-            {management && row.status === "PENDING" && <button type="button" className={s.linkBtn} onClick={() => cancel(row)} disabled={busy}>Cancelar solicitud</button>}
+            {management && row.status === "PENDING" && <Button variant="secondary" className={s.linkBtn} onClick={() => cancel(row)} disabled={busy}>Cancelar solicitud</Button>}
           </div>
           {mine && open === row.id && <form className={s.sigForm} onSubmit={e => { e.preventDefault(); sign(row); }}>
-            {row.kind === "SIGN" && <label className={s.field}>Escribe tu nombre completo
-              <input value={typedName} maxLength={TYPED_NAME_MAX} onChange={e => setTypedName(e.target.value)} autoComplete="name" required/></label>}
-            <label className={s.sigConsent}><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} required/>
+            {row.kind === "SIGN" && <TextField label="Escribe tu nombre completo" className={s.field} maxLength={TYPED_NAME_MAX} value={typedName} onChange={e => setTypedName(e)} isRequired />}
+            <Checkbox className={s.sigConsent} isSelected={consent} onChange={setConsent}>
               <span>{row.kind === "SIGN"
                 ? "Acepto firmar electrónicamente «" + row.fileName + "». Entiendo que escribir mi nombre y confirmar desde mi sesión equivale a mi firma electrónica simple sobre esta versión del documento."
-                : "Confirmo que recibí y leí «" + row.fileName + "» y que entiendo su contenido."}</span></label>
-            <div><button type="submit" className={s.btn} disabled={busy || !consent || (row.kind === "SIGN" && typedName.trim().length < 2)}>{busy ? "Guardando…" : row.kind === "SIGN" ? "Firmar documento" : "Registrar acuse"}</button></div>
+                : "Confirmo que recibí y leí «" + row.fileName + "» y que entiendo su contenido."}</span></Checkbox>
+            <div><Button type="submit" disabled={busy || !consent || (row.kind === "SIGN" && typedName.trim().length < 2)}>{busy ? "Guardando…" : row.kind === "SIGN" ? "Firmar documento" : "Registrar acuse"}</Button></div>
           </form>}
         </li>;
       })}
@@ -107,21 +107,14 @@ export function SignaturesPanel({org, ownerUserId, ownerName, rows, files, scope
       <b>Pedir acuse o firma a {ownerName}</b>
       {!files.length ? <p className={s.muted}>Sube primero el documento al archivero y luego pídele el acuse o la firma.</p> : <>
         <div className={s.formGrid}>
-          <label className={s.field}>Documento
-            <select value={form.fileId} onChange={e => setForm({...form, fileId: e.target.value})} required>
-              <option value="">Elige un documento</option>{files.map(f => <option key={f.id} value={f.id}>{f.filename}</option>)}</select></label>
-          <label className={s.field}>Qué necesitas
-            <select value={form.kind} onChange={e => setForm({...form, kind: e.target.value})}>
-              <option value="ACKNOWLEDGE">Acuse de recibo (leí y acepto)</option><option value="SIGN">Firma electrónica simple</option></select></label>
-          <label className={s.field}>Fecha límite (opcional)
-            <input type="date" value={form.dueOn} onChange={e => setForm({...form, dueOn: e.target.value})}/></label>
+          <Select label="Documento" className={s.field} value={form.fileId} onChange={e => setForm({...form, fileId: e})} mark="required" options={[{ id: "", label: "Elige un documento" }, ...files.map((f) => ({ id: String(f.id), label: String(f.filename) }))]} />
+          <Select label="Qué necesitas" className={s.field} value={form.kind} onChange={e => setForm({...form, kind: e})} options={[{ id: "ACKNOWLEDGE", label: "Acuse de recibo (leí y acepto)" }, { id: "SIGN", label: "Firma electrónica simple" }]} />
+          <DatePicker label="Fecha límite (opcional)" className={s.field} valueText={form.dueOn} onTextChange={e => setForm({...form, dueOn: e})} />
         </div>
-        <label className={s.field}>Título (opcional)
-          <input value={form.title} maxLength={160} onChange={e => setForm({...form, title: e.target.value})} placeholder="Por ejemplo: Reglamento interno 2027"/></label>
-        <label className={s.field}>Mensaje para la persona (opcional)
-          <textarea value={form.message} maxLength={500} onChange={e => setForm({...form, message: e.target.value})}/></label>
+        <TextField label="Título (opcional)" className={s.field} maxLength={160} placeholder="Por ejemplo: Reglamento interno 2027" value={form.title} onChange={e => setForm({...form, title: e})} />
+        <TextArea label="Mensaje para la persona (opcional)" className={s.field} maxLength={500} value={form.message} onChange={e => setForm({...form, message: e})} />
         <p className={s.muted}>Al pedirlo, el documento queda visible para la persona y bloqueado: nadie puede borrarlo mientras exista la solicitud. Lo que se firma es esta versión exacta.</p>
-        <div><button type="submit" className={s.btn} disabled={busy || !form.fileId}>{busy ? "Enviando…" : "Enviar solicitud"}</button></div>
+        <div><Button type="submit" disabled={busy || !form.fileId}>{busy ? "Enviando…" : "Enviar solicitud"}</Button></div>
       </>}
     </form>}
   </section>;

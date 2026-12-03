@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { explain, postJson } from "./api";
 import s from "./asistencia.module.css";
+import { parseDateTime, type CalendarDateTime } from "@internationalized/date";
+import { Button, DatePicker, Select, TextArea } from "../ui";
 
 const TYPES = [["CLOCK_IN", "Entrada"], ["BREAK_START", "Inicio de comida"], ["BREAK_END", "Fin de descanso"], ["CLOCK_OUT", "Salida"]] as const;
 const REASONS = [["FORGOT_PUNCH", "Olvidé registrar"], ["DEVICE_FAILURE", "Falla del dispositivo"], ["NO_CONNECTIVITY", "Sin conexión"], ["WRONG_PROJECT", "Proyecto equivocado"], ["OTHER", "Otro"]] as const;
@@ -13,7 +15,9 @@ export function CorrectionForm({ organizationId, sessions }: { organizationId: s
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setMsg(null);
+    e.preventDefault(); setMsg(null);
+    if (!f.at) return setMsg({ ok: false, text: "Elige la fecha y hora real de la marca." });
+    setBusy(true);
     const r = await postJson<{ remainingThisMonth: number }>("/api/v1/punches/correction-request", {
       organizationId, type: f.type, workSessionId: f.type === "CLOCK_IN" ? undefined : f.session || undefined,
       breakKind: f.type === "BREAK_START" ? "UNPAID_MEAL" : undefined, requestedAtUtc: f.at ? new Date(f.at).toISOString() : "", reasonCode: f.reason, comment: f.comment || undefined,
@@ -23,17 +27,15 @@ export function CorrectionForm({ organizationId, sessions }: { organizationId: s
     setMsg({ ok: true, text: `Solicitud enviada a tu supervisor. Te quedan ${r.data.remainingThisMonth} este mes.` });
     setF({ ...f, at: "", comment: "" }); router.refresh();
   }
+  const at = (() => { try { return f.at ? parseDateTime(f.at) : null; } catch { return null; } })();
   return (
-    <form className={s.form} onSubmit={submit}>
-      <label className={s.muted}>Marca que faltó
-        <select className={s.input} value={f.type} onChange={e => setF({ ...f, type: e.target.value })}>{TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-      {f.type !== "CLOCK_IN" && <label className={s.muted}>Jornada
-        <select className={s.input} value={f.session} onChange={e => setF({ ...f, session: e.target.value })} required>{sessions.length ? sessions.map(x => <option key={x.id} value={x.id}>{x.label}</option>) : <option value="">Sin jornadas</option>}</select></label>}
-      <label className={s.muted}>Fecha y hora real<input className={s.input} type="datetime-local" required value={f.at} onChange={e => setF({ ...f, at: e.target.value })} /></label>
-      <label className={s.muted}>Motivo
-        <select className={s.input} value={f.reason} onChange={e => setF({ ...f, reason: e.target.value })}>{REASONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-      <textarea className={s.input} maxLength={1000} placeholder="Comentario (opcional)" value={f.comment} onChange={e => setF({ ...f, comment: e.target.value })} />
-      <button className={s.btn} disabled={busy}>{busy ? "Enviando…" : "Solicitar corrección"}</button>
+    <form className={s.form + " gui-form"} onSubmit={submit}>
+      <Select label="Marca que faltó" options={TYPES.map(([id, label]) => ({ id, label }))} value={f.type} onChange={type => setF({ ...f, type })} isDisabled={busy} />
+      {f.type !== "CLOCK_IN" && <Select label="Jornada" mark="required" options={sessions.length ? sessions.map(x => ({ id: x.id, label: x.label })) : [{ id: "", label: "Sin jornadas", disabled: true }]} value={f.session || null} onChange={session => setF({ ...f, session })} isDisabled={busy} />}
+      <DatePicker withTime label="Fecha y hora real" mark="required" value={at} onChange={value => setF({ ...f, at: value ? (value as CalendarDateTime).toString().slice(0, 16) : "" })} isDisabled={busy} />
+      <Select label="Motivo" options={REASONS.map(([id, label]) => ({ id, label }))} value={f.reason} onChange={reason => setF({ ...f, reason })} isDisabled={busy} />
+      <TextArea label="Comentario" mark="optional" maxLength={1000} value={f.comment} onChange={comment => setF({ ...f, comment })} isDisabled={busy} />
+      <Button type="submit" loading={busy} loadingText="Enviando…">Solicitar corrección</Button>
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     </form>
   );

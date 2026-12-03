@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import {type LabAnswer,type ToolLab,TOOL_LABS_COPY} from "../../lib/tool-labs";
+import { Button, RadioGroup } from "../ui";
 
 type Copy={[K in keyof typeof TOOL_LABS_COPY]:string};
 type Cell={text:string;name:boolean};
@@ -34,12 +35,12 @@ export default function ToolLabPlayer({lab,cells,copy,report,progress,organizati
   <h3>{copy.tasks}</h3>
   <ol>{lab.tasks.map((task,i)=>{const s=result?.results[i];return <li key={i}>
    {task.kind==="number"?<label><span style={{display:"block"}}>{task.prompt}</span><input inputMode="decimal" maxLength={40} placeholder={copy.numberPlaceholder} value={typeof answers[i]==="string"?answers[i] as string:""} onChange={e=>update(i,e.target.value)}/></label>
-    :<fieldset><legend>{task.prompt}</legend>{task.options.map((option,j)=><label key={j} style={{display:"block"}}><input type="radio" name={`${lab.key}-${i}`} checked={answers[i]===j} onChange={()=>update(i,j)}/> {option}</label>)}</fieldset>}
+    :<RadioGroup label={task.prompt} name={`${lab.key}-${i}`} value={typeof answers[i]==="number"?String(answers[i]):undefined} onChange={id=>update(i,Number(id))} options={task.options.map((option,j)=>({ id: String(j), label: option }))} />}
    {result&&<p role="status"><strong>{s===true?copy.correct:s===false?copy.incorrect:copy.unanswered}.</strong> {s!==null&&<>{copy.explanation}: {task.explanation}</>}</p>}
   </li>;})}</ol>
   {result&&<p role="status"><strong>{format(copy.result,result.correct,result.total)}</strong> · {copy.saved}</p>}
   {state==="failed"&&<p role="alert">{copy.saveFailed}</p>}
-  <div className="public-actions"><button type="button" className="btn" disabled={state==="saving"} onClick={submit}>{state==="saving"?copy.saving:copy.check}</button> <button type="button" className="btn secondary" onClick={()=>{setAnswers(empty());setResult(null);setState("idle");}}>{copy.reset}</button></div>
+  <div className="public-actions"><Button disabled={state==="saving"} onClick={submit}>{state==="saving"?copy.saving:copy.check}</Button> <Button variant="secondary" onClick={()=>{setAnswers(empty());setResult(null);setState("idle");}}>{copy.reset}</Button></div>
   <p className="muted"><a href={report.href}>{report.label}</a></p>
  </article>;
 }
