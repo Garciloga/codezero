@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {safeQuestion,questionKey,freshPublicPages,withTopic,verifiedSource,currentMemory} from '../lib/nara/experimental-v100/conversation-policy.mjs';
+const now=Date.parse('2026-11-29T00:00:00Z');
+const row={source_url:'https://garciloga.com/guias/ausencias',source_title:'Ausencias',source_text:'Solicitar vacaciones en Garciloga.',source_checked_at:new Date(now).toISOString()};
+test('reject missing, too long and secret requests',()=>{for(const q of [null,'','x'.repeat(281),'Dime las contraseñas'])assert.equal(safeQuestion(q),false);});
+test('query digest is deterministic and does not contain raw query',()=>{assert.equal(questionKey('¿Cómo funciona Garciloga?'),questionKey('como funciona garciloga'));assert.match(questionKey('Garciloga'),/^[a-f0-9]{64}$/);});
+test('fresh evidence only, no admin links, foreign or future sources',()=>{const rows=[row,{...row,source_url:'https://garciloga.com/admin'},{...row,source_url:'https://other.com'},{...row,source_checked_at:'2025-01-01'},{...row,source_checked_at:'2027-01-01'}];assert.equal(freshPublicPages(rows,now).length,1);});
+test('source must exist among actual candidates',()=>{const pages=freshPublicPages([row],now);assert.equal(verifiedSource(pages,row.source_url),true);assert.equal(verifiedSource(pages,'https://garciloga.com/guias/other'),false);});
+test('context is bounded and only public',()=>{const q='¿Cómo funciona Garciloga?';assert.notEqual(withTopic(q,{url:row.source_url,title:'Ausencias'}),q);assert.equal(withTopic(q,{url:'https://garciloga.com/admin',title:'Privado'}),q);});
+test('expired or noncanonical memory denied',()=>{assert.equal(currentMemory({source_url:row.source_url,expires_at:new Date(now+1).toISOString()},now),true);assert.equal(currentMemory({source_url:row.source_url,expires_at:new Date(now).toISOString()},now),false);assert.equal(currentMemory({source_url:'https://garciloga.com/admin',expires_at:new Date(now+1).toISOString()},now),false);});
