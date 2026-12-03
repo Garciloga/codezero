@@ -14,6 +14,8 @@ export const ROUTING_COPY = {
     unset: "Sin capacidad configurada", empty: "No hay agentes habilitados para configurar.",
     assigned: "Tickets asignados", noAssignments: "No se asignaron tickets. Revisa la cola y la capacidad disponible.",
     guide: "Guía de distribución",
+    workload: "Carga y capacidad", backlog: "Pendientes sin asignar", availableAgents: "Agentes disponibles", freeSlots: "Cupos libres",
+    workloadHint: "Los cupos se calculan antes de aplicar los requisitos de cada ticket.",
   },
   en: {
     eligibility: "Agent eligibility", departments: "Assigned departments", spokenLanguages: "Support languages",
@@ -30,6 +32,8 @@ export const ROUTING_COPY = {
     unset: "Capacity is unset", empty: "There are no eligible agents to configure.",
     assigned: "Tickets assigned", noAssignments: "No tickets were assigned. Check the backlog and available capacity.",
     guide: "Routing guide",
+    workload: "Workload and capacity", backlog: "Unassigned tickets", availableAgents: "Available agents", freeSlots: "Free slots",
+    workloadHint: "Slots are counted before applying each ticket’s requirements.",
   },
   pt: {
     eligibility: "Elegibilidade do agente", departments: "Departamentos atribuídos", spokenLanguages: "Idiomas de atendimento",
@@ -46,6 +50,8 @@ export const ROUTING_COPY = {
     unset: "Capacidade ainda não configurada", empty: "Não há agentes habilitados para configurar.",
     assigned: "Chamados atribuídos", noAssignments: "Nenhum chamado foi atribuído. Confira a fila e a capacidade disponível.",
     guide: "Guia de distribuição",
+    workload: "Carga e capacidade", backlog: "Chamados sem agente", availableAgents: "Agentes disponíveis", freeSlots: "Vagas livres",
+    workloadHint: "As vagas são contadas antes de aplicar os requisitos de cada chamado.",
   },
   fr: {
     eligibility: "Admissibilité de l’agent", departments: "Services attribués", spokenLanguages: "Langues de prise en charge",
@@ -62,5 +68,7 @@ export const ROUTING_COPY = {
     unset: "Capacité non configurée", empty: "Aucun agent admissible à configurer.",
     assigned: "Tickets attribués", noAssignments: "Aucun ticket attribué. Vérifiez la file et la capacité disponible.",
     guide: "Guide d’attribution",
+    workload: "Charge et capacité", backlog: "Tickets non attribués", availableAgents: "Agents disponibles", freeSlots: "Places libres",
+    workloadHint: "Les places sont comptées avant d’appliquer les critères de chaque ticket.",
   },
 } as const;

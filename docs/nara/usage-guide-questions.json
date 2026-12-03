@@ -945,6 +945,10 @@
       "guide": "laboratorio-cognitivo-nara-v100"
     },
     {
+      "question": "¿Dónde veo la carga y capacidad antes de distribuir la cola de tickets en Service 360°?",
+      "guide": "garciloga-service-360-distribucion"
+    },
+    {
       "question": "¿Cómo registro una revisión de calidad de atención en Service 360°?",
       "guide": "garciloga-service-360-calidad"
     },

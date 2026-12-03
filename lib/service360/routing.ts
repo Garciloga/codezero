@@ -14,3 +14,17 @@ export function parseSkillCodes(input: unknown) {
   if (codes.length > 12 || codes.some((code) => !/^[a-z0-9][a-z0-9_-]{0,31}$/.test(code))) return null;
   return [...new Set(codes)];
 }
+
+export function summarizeRoutingCapacity(
+  agents: readonly { maxActive: number | null; availableUntil: string | null; active: number }[],
+  now: number,
+) {
+  let availableAgents = 0;
+  let freeSlots = 0;
+  for (const agent of agents) {
+    if (agent.maxActive === null || !agent.availableUntil || !(Date.parse(agent.availableUntil) > now)) continue;
+    availableAgents++;
+    freeSlots += Math.max(0, agent.maxActive - agent.active);
+  }
+  return { availableAgents, freeSlots };
+}

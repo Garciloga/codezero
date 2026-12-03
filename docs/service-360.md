@@ -15,7 +15,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 7. SLA y automatizaciones | Plazo de resolución por prioridad, auditoría de reglas y alertas en el centro de operaciones | Calendarios laborales, otras dimensiones, envío de alertas, escalamiento y constructor de automatizaciones |
 | 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
 | 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1 y registro de auditoría | Formularios configurables, aprobación separada y contratos autorizados con Prisma y Evaluaciones 360° |
-| 10. Workforce | Pendiente | Tiempo de operación, demanda y contratos con Time Tracking, Time Off y Presence Shield |
+| 10. Workforce | Vista de supervisión con pendientes sin asignar, agentes en ventana de disponibilidad y cupos libres | Histórico de demanda, tiempo de operación y contratos con Time Tracking, Time Off y Presence Shield |
 | 11. Formación | Pendiente | Calidad revisada, competencias y rutas existentes de Prisma. Conservar procedencia de la evidencia |
 | 12. Portal | Creación de una solicitud y consulta de respuestas durante siete días desde el navegador de origen | Identidad de cliente, membresía limitada al expediente, archivos privados, conocimiento publicado y marca |
 | 13. Telefonía | Adaptador simulado con llamada entrante, atención, finalización y pérdida, conectado a la bandeja de demostración | Adaptador de proveedor real, consentimiento, almacenamiento privado y transcripción |

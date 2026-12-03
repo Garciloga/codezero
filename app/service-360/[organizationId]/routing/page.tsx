@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
 import { COPY } from "../../../../lib/service360/copy";
-import { AVAILABILITY_HOURS } from "../../../../lib/service360/routing";
+import { AVAILABILITY_HOURS, summarizeRoutingCapacity } from "../../../../lib/service360/routing";
 import { ROUTING_COPY } from "../../../../lib/service360/routing-copy";
 import { isOption, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
@@ -20,11 +20,12 @@ export default async function RoutingPage({ params, searchParams }: {
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = ROUTING_COPY[language];
   const common = COPY[language];
-  const [{ data, error }, { data: eligibilityData, error: eligibilityError }] = await Promise.all([
+  const [{ data, error }, { data: eligibilityData, error: eligibilityError }, { data: queue, error: queueError }] = await Promise.all([
     supabase.rpc("service360_routing_snapshot", { p_org: org }),
     supabase.rpc("service360_eligibility_snapshot", { p_org: org }),
+    supabase.rpc("service360_queue_summary", { p_org: org }),
   ]);
-  if (error || eligibilityError || !Array.isArray(data?.agents) || !eligibilityData) throw new Error("SERVICE360_ROUTING_UNAVAILABLE");
+  if (error || eligibilityError || queueError || typeof queue?.unassigned !== "number" || !Array.isArray(data?.agents) || !eligibilityData) throw new Error("SERVICE360_ROUTING_UNAVAILABLE");
   const eligibility: Eligibility = eligibilityData;
   const qualifications = new Map(eligibility.qualifications.map((item) => [item.id, item]));
 
@@ -37,6 +38,8 @@ export default async function RoutingPage({ params, searchParams }: {
   });
   const duration = new Intl.NumberFormat(language, { style: "unit", unit: "hour", unitDisplay: "long" });
   const now = Date.now();
+  const capacity = summarizeRoutingCapacity(roster, now);
+  const number = new Intl.NumberFormat(language);
 
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <header className={styles.heading}>
@@ -49,6 +52,15 @@ export default async function RoutingPage({ params, searchParams }: {
     {result && <p className={styles.feedback} role={result === "saved" || result === "distributed" ? "status" : "alert"}>
       {result === "distributed" ? count > 0 ? <>{t.assigned} · {count}</> : t.noAssignments : common[result]}
     </p>}
+    <section className={styles.panel} aria-labelledby="routing-workload">
+      <h2 id="routing-workload">{t.workload}</h2>
+      <dl className={styles.metricGrid}>
+        <div><dt>{t.backlog}</dt><dd>{number.format(queue.unassigned)}</dd></div>
+        <div><dt>{t.availableAgents}</dt><dd>{number.format(capacity.availableAgents)}</dd></div>
+        <div><dt>{t.freeSlots}</dt><dd>{number.format(capacity.freeSlots)}</dd></div>
+      </dl>
+      <p>{t.workloadHint}</p>
+    </section>
     <div className={styles.layout}>
       <section className={styles.panel}>
         <h2>{enabled ? t.enabled : t.disabled}</h2>
