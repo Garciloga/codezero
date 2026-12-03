@@ -17,7 +17,7 @@ export default async function Service360Portal() {
 
   if (!user) return <main className={`wrap ${styles.workspace}`} lang={locale}>
     <h1>{t.title}</h1>
-    <Link href="/login">{{ es: "Inicia sesión", en: "Sign in", pt: "Entrar", fr: "Se connecter" }[locale]}</Link>
+    <Link href="/login?next=%2Fservice-360%2Fportal">{{ es: "Inicia sesión", en: "Sign in", pt: "Entrar", fr: "Se connecter" }[locale]}</Link>
   </main>;
 
   const { data, error } = await supabase.rpc("service360_portal_cases");
