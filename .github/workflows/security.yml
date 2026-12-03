@@ -41,7 +41,28 @@ jobs:
         env:
           SEMGREP_SEND_METRICS: "off"
           SEMGREP_ENABLE_VERSION_CHECK: "0"
-        run: semgrep scan --config .security/semgrep.yml --metrics off --disable-version-check --error --strict app lib
+        run: |
+          # Keep the strict exit status; report parser diagnostics without printing source.
+          status=0
+          semgrep scan --config .security/semgrep.yml --metrics off --disable-version-check --error --strict --json-output="${RUNNER_TEMP}/semgrep-results.json" app lib || status=$?
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ["RUNNER_TEMP"]) / "semgrep-results.json"
+          if not path.exists():
+              print("Semgrep did not produce a JSON diagnostics file.")
+          else:
+              try:
+                  report = json.loads(path.read_text())
+                  for error in report.get("errors", []):
+                      print("Semgrep diagnostic:", json.dumps({
+                          key: error[key] for key in ("code", "level", "type", "path", "rule_id")
+                          if key in error
+                      }, ensure_ascii=True))
+              except (OSError, ValueError) as exc:
+                  print("Semgrep diagnostics could not be read:", type(exc).__name__)
+          PY
+          exit "$status"
       - name: Test security rules against safe and unsafe fixtures
         env:
           SEMGREP_SEND_METRICS: "off"

@@ -15,7 +15,9 @@ test("F3: four active tabs override legacy five-track styles while respecting na
  assert.doesNotMatch(shell,/grid-template-columns:\s*repeat\(4/);
  const premium=source("app/orbit-x-premium-all-modules-20261028.css");
  assert.match(premium,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
- assert.doesNotMatch(tabs,/href:"\/profile"/);
+ const pocket=tabs.slice(tabs.indexOf('const personal=mobileCenterEnabled?['),tabs.indexOf(']:[',tabs.indexOf('const personal=mobileCenterEnabled?[')));
+ assert.match(pocket,/href:"\/profile"/);
+ assert.doesNotMatch(tabs.slice(tabs.indexOf(']:[',tabs.indexOf('const personal=mobileCenterEnabled?['))),/href:"\/profile"/);
  assert.match(shell,/min-height:60px;/);
 });
 
@@ -23,10 +25,11 @@ test("F3: organization membership alone cannot expose the Teams dock tab",()=>{
  const tabs=source("app/components/mobile-tabs.tsx");
  const shell=source("app/components/vivo-shell.tsx");
  assert.match(tabs,/const showTeams=Boolean\(orgId&&teamTabAllowed\)/);
- assert.match(tabs,/href:showTeams\?"/);
- assert.match(tabs,/label:showTeams\?/);
+ assert.match(tabs,/workspace==='team'&&showTeams&&orgId\?/);
+ assert.match(tabs,/href:base,label:t\.team/);
  assert.match(shell,/teamTabAllowed=\{Boolean\(team\)\}/);
- assert.match(shell,/\.\.\.\(team\?\[\["Panel de equipos"/);
+ assert.match(shell,/availableWorkspaces\(config\)/);
+ assert.match(shell,/navigationForWorkspace\(config,currentSpace\)/);
  assert.match(shell,/const team = role && \(role !== "learner" \|\| org\?\.can_view_teams\)/);
 });
 
@@ -56,14 +59,19 @@ test("F3: native and browser WebViews reserve only their respective system inset
  assert.doesNotMatch(native,/addJavascriptInterface\s*\(/);
 });
 
-test("F3: all eight destinations remain server-filtered by the existing Orbit navigator",()=>{
- const navigation=source("lib/orbit-navigation.ts");
+test("F3: mobile navigation uses authorized workspaces, feature gates and the shared search catalog",()=>{
+ const navigation=source("lib/navigation-workspaces.ts");
  const shell=source("app/components/vivo-shell.tsx");
- const expected=["INICIO","ACADEMIA","PERSONAS","EQUIPOS","PRISMA","ANALÍTICA","OPERACIÓN","ADMINISTRACIÓN"];
- for(const title of expected)assert.ok(navigation.includes("'"+title+"'"),title);
- assert.match(navigation,/filter\(\(\[,items\]\)=>items\.length\)/);
- assert.match(shell,/orbitNavigation\(legacyGroups,/);
- assert.match(shell,/prismaActive\?\[\[/);
+ assert.match(navigation,/if\(org&&\(leaders\.has\(role\?\?''\)\|\|c\.canViewTeams\)\)/);
+ assert.match(navigation,/if\(!company\)return \[\]/);
+ assert.match(navigation,/if\(!platform\)return \[\]/);
+ assert.match(navigation,/if\(!org\|\|!availableWorkspaces\(c\)\.some\(w=>w\.id==='team'\)\)return \[\]/);
+ assert.match(navigation,/group\('PRISMA',c\.prisma\?/);
+ assert.match(navigation,/const nonempty=.*sections\.filter\(s=>s\.items\.length>0\)/);
+ assert.match(shell,/const workspaces=availableWorkspaces\(config\)/);
+ assert.match(shell,/const currentSpace=permittedWorkspace\(preferredSpace,workspaces\)/);
+ assert.match(shell,/const groups=navigationForWorkspace\(config,currentSpace\)/);
+ assert.match(shell,/const searchGroups=workspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
 });
 
 test("F3: test APK script is review-only and never signs or uploads builds",()=>{
@@ -142,7 +150,8 @@ test("F3: dock labels remain bounded to two lines with full accessible names",()
 
 test("F3: Escape only dismisses an open mobile navigation disclosure",()=>{
  const shell=source("app/components/vivo-shell.tsx");
- assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\("\(max-width:900px\)"\)\.matches/);
+ assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\(MOBILE_SHELL_QUERY\)\.matches/);
+ assert.match(shell,/const MOBILE_SHELL_QUERY = "\(max-width:900px\), \(\(pointer:coarse\) and \(hover:none\) and \(max-width:1250px\)\)"/);
  assert.match(shell,/event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*menu\.current\.open = false;/);
  assert.match(shell,/menu\.current\.querySelector\("summary"\)\?\.focus\(\)/);
 });
@@ -189,7 +198,8 @@ test("F3: native and SPA navigation invalidate stale Back decisions",()=>{
 test("F3: navigation focus leaves collapsed mobile disclosure after a link click",()=>{
  const shell=source("app/components/vivo-shell.tsx");
  assert.match(shell,/aria-label="Navegación de Garciloga" onClick=\{event => \{/);
- assert.match(shell,/menu\.current\.open = false;\s*\/\/ Route transitions[\s\S]*?document\.getElementById\("main-content"\)\?\.focus\(\{preventScroll:true\}\)/);
+ assert.match(shell,/menu\.current\.open = false;\s*\/\/ Do not interrupt the first tap[^\n]*\s*menuNavigationFromPath\.current = path;/);
+ assert.match(shell,/menuNavigationFromPath\.current !== null && menuNavigationFromPath\.current !== path[\s\S]*?menuNavigationFromPath\.current = null;\s*document\.getElementById\("main-content"\)\?\.focus\(\{preventScroll:true\}\)/);
  assert.match(shell,/className="vivo-content" id="main-content" tabIndex=\{-1\}/);
 });
 

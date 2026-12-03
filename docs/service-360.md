@@ -18,7 +18,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 10. Workforce | Pendiente | Tiempo de operación, demanda y contratos con Time Tracking, Time Off y Presence Shield |
 | 11. Formación | Pendiente | Calidad revisada, competencias y rutas existentes de Prisma. Conservar procedencia de la evidencia |
 | 12. Portal | Creación de una solicitud y consulta de respuestas durante siete días desde el navegador de origen | Identidad de cliente, membresía limitada al expediente, archivos privados, conocimiento publicado y marca |
-| 13. Telefonía | Pendiente | Adaptador, proveedor autorizado, consentimiento, almacenamiento privado y transcripción |
+| 13. Telefonía | Adaptador simulado con llamada entrante, atención, finalización y pérdida, conectado a la bandeja de demostración | Adaptador de proveedor real, consentimiento, almacenamiento privado y transcripción |
 | 14. Interfaz | Centro de operaciones, bandeja y administración inicial, diseño adaptable y textos en ES, EN, PT y FR | Resto de vistas, prueba visual de temas y dispositivos, entorno Android |
 | 15. Seguridad | RLS por organización, permisos, FK compuestas, auditoría y límite de escritura de tickets y notas por actor y empresa | Límites de canales externos, retención, cifrado de contenido, privacidad por país y pruebas de canales, portal y grabaciones |
 | 16. Comercial | Derecho existente como mecanismo de activación y asignación de asientos | Alta en catálogo comercial, capacidades licenciables y reconciliación de Stripe en ambiente de prueba |
@@ -132,6 +132,16 @@ El intercambio utiliza texto plano. Incluye límites por cuenta y conversación 
 En **Clientes**, los usuarios con permiso de gestionar tickets pueden registrar un contacto con nombre, empresa, correo, teléfono y canal preferido. El correo se normaliza y es único dentro de la organización. La búsqueda por nombre se procesa mediante un formulario POST. Al abrir un ticket, «Vincular cliente» permite seleccionar su expediente. El historial muestra hasta 50 tickets vinculados, ordenados por actualización. Cada vínculo se valida por organización y la auditoría conserva identificadores y operaciones. Los datos de contacto no se copian a la auditoría.
 
 El administrador de la organización puede habilitar **Compartir recuentos con Harkat** en Clientes. Por defecto está deshabilitado. El Customer 360° interno de Harkat consulta una cuenta ganada que esté asociada a una organización activa con licencia vigente y autorización de intercambio. La consulta requiere un propietario activo de Garciloga y devuelve tres números para los tickets creados en los últimos 30 días: total, abiertos o pendientes y resueltos o cerrados, según su estado en el momento de lectura. Retirar el permiso impide las lecturas posteriores. El contrato no devuelve IDs de tickets, contactos, mensajes ni datos comerciales hacia Service 360°.
+
+## Adaptadores simulados y camino a telefonía
+
+En `/service-360/demo`, abre «Simular proveedor». WhatsApp Business, correo, Messenger, Instagram Direct, chat web, formulario, SMS, Telegram y API aceptan entradas y confirmaciones de respuesta ficticias. Telefonía genera eventos de llamada entrante, atendida, finalizada o perdida. Cada hilo crea un ticket en la bandeja ficticia. Una llamada finalizada resuelve el ticket y una perdida lo deja pendiente. Los eventos repetidos o fuera de secuencia no cambian el estado. «Restablecer simulación» limpia los casos y eventos de la sesión. El simulador funciona en memoria del navegador.
+
+Para telefonía real se propone **Twilio Programmable Voice** en una subcuenta dedicada. Harían falta el Account SID y el Auth Token de la subcuenta para validar firmas de webhooks, un número de prueba autorizado y su configuración de webhook de voz y callback de estado. Para operaciones salientes, si se aprueban, se requiere además una clave API con permisos mínimos y su secreto. Los secretos se guardan del lado del servidor. Las credenciales Test sirven para simular operaciones de API compatibles. La recepción de llamadas y callbacks reales se certifica por separado con un número de prueba autorizado.
+
+Para los demás canales externos del simulador, Messenger e Instagram requieren una aplicación Meta y activos de prueba autorizados, tokens de acceso de los activos y secretos de verificación y firma del webhook. Telegram requiere un bot de prueba, su token y un secreto para el webhook. SMS puede compartir la subcuenta Twilio y necesita un remitente de prueba y la configuración de callbacks de Messaging. Las credenciales de WhatsApp y Resend se detallan en sus secciones anteriores.
+
+El adaptador real tendrá que resolver la organización y la marca usando el destino de la llamada en una vinculación previamente verificada. El identificador del proveedor y el identificador de evento se usan para mantener el hilo y deduplicar entregas. Antes de habilitar grabaciones o transcripción hacen falta revisión legal del consentimiento y la retención, almacenamiento privado, permisos y auditoría. Esta entrega no configura números ni conecta proveedores.
 
 ## SLA de resolución
 

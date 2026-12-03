@@ -67,3 +67,13 @@
   .page form > :global(.btn), .actions > :global(.btn), .setup > p > :global(.btn) { width: 100%; justify-self: stretch; }
 }
 @media (forced-colors: active) { .setup > nav li:has([aria-current="step"]) { border-color: Highlight; } }
+
+/* Mobile HR option 2 · classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .page > header h1{font-size:clamp(1.4rem,6vw,1.85rem);overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .page :global(.card){padding:12px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .page form{grid-template-columns:minmax(0,1fr);gap:10px}
+ :global(html[data-mobile-experience="classic"]) .setup > nav ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :global(html[data-mobile-experience="classic"]) .setup > nav li{padding:10px;overflow-wrap:anywhere}
+}

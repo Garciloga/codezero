@@ -418,3 +418,22 @@ html[data-design="vivo"] .public-site .gds-page .gds-prose .card {
 }
 html[data-design="vivo"] .public-site .gds-page .gds-prose .card::after { content: none; }
 html[data-design="vivo"] .public-site .gds-page .gds-prose .card > h2:first-child { margin-top: 0; }
+
+/* Shared closing CTA sits on a dark brand-green surface, even in light appearance. */
+html[data-design="vivo"] .public-site .gds-page .public-close.suite-cta .public-actions .btn.secondary {
+  color: #ffffff;
+  -webkit-text-fill-color: currentColor;
+  border-color: #b8d8c7;
+  background: #08382c;
+}
+html[data-design="vivo"] .public-site .gds-page .public-close.suite-cta .public-actions .btn.secondary:is(:hover,:active) {
+  color: #ffffff;
+  background: #174c3c;
+}
+@media (forced-colors: active) {
+  html[data-design="vivo"] .public-site .gds-page .public-close.suite-cta .public-actions .btn.secondary {
+    color: ButtonText;
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+}

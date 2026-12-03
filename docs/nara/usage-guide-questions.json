@@ -931,6 +931,10 @@
     {
       "question": "¿Cómo ejecuto un escenario V100 de Nara?",
       "guide": "laboratorio-cognitivo-nara-v100"
+    },
+    {
+      "question": "¿Cómo pruebo el simulador de Service 360° para una llamada?",
+      "guide": "garciloga-service-360-tickets"
     }
   ],
   "mustAbstain": [

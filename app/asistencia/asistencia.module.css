@@ -1064,3 +1064,175 @@
 .fieldTrio{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:640px){.fieldPair,.fieldTrio{grid-template-columns:1fr}}
 .mono textarea{font-family:var(--gui-font-mono);font-size:14px}
+
+
+/* Mobile HR · opción 2. Presentation only; existing punches, timeline,
+   permissions and accessible state announcements remain unchanged. */
+@media screen and (max-width: 767px) and (forced-colors: none) {
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse {
+  min-width:0; box-sizing:border-box; padding:10px; gap:10px; border-radius:18px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero {
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"intro status" "timer timer" "action action" "timeline timeline";
+  align-items:start; gap:10px; padding:12px; border-radius:14px; min-width:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockHead h2 {
+  font-size:clamp(1.25rem,5.4vw,1.55rem); line-height:1.2; margin:3px 0 4px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockHead .muted {
+  font-size:.8rem; line-height:1.4; margin:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockEyebrow {
+  font-size:.62rem; line-height:1.3; letter-spacing:.035em;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .state {
+  justify-self:end; align-self:start; white-space:normal; max-width:112px;
+  font-size:.72rem; line-height:1.25; padding:6px 8px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .jornadaPulseTime {
+  width:100%; min-width:0; padding:10px 12px; box-sizing:border-box;
+  border:1px solid var(--jp-outline); border-radius:12px; background:var(--jp-tile);
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .jornadaPulseTimeLabel {
+  font-size:.68rem; letter-spacing:.035em;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockTimer {
+  font-size:clamp(1.9rem,9vw,2.8rem); line-height:1.1; margin:4px 0 0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions {
+  display:flex; flex-direction:row; flex-wrap:wrap; gap:8px;
+  align-items:stretch; width:100%; min-width:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a) {
+  flex:1 1 130px; width:auto; height:auto; min-height:48px; max-height:none;
+  padding:8px 10px; margin:0; white-space:normal; border-radius:12px;
+  line-height:1.25; font-size:.83rem;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions .muted {
+  flex:1 0 100%; min-width:0; overflow-wrap:anywhere;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandTimeline {
+  padding:8px 0 0; border-top:1px solid var(--jp-outline); gap:6px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandCardHeading {font-size:.82rem;gap:6px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandMuted {font-size:.78rem;line-height:1.45}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandBento {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandTile {padding:10px;gap:6px;border-radius:12px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .homeClockFooter {padding-top:6px;gap:8px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .homeClockFooter a {min-height:48px;padding:8px;font-size:.82rem}
+}
+@media screen and (max-width: 359px) and (forced-colors: none) {
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"intro" "status" "timer" "action" "timeline";
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .state {justify-self:start;max-width:100%}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandBento {grid-template-columns:minmax(0,1fr)}
+}
+
+/* Mobile HR option 2: classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;box-sizing:border-box;gap:12px;min-width:0;padding:12px 12px calc(110px + env(safe-area-inset-bottom,0px))}
+ :global(html[data-mobile-experience="classic"]) .page>.hero{padding:14px;border-radius:16px;border:1px solid var(--line)}
+ :global(html[data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.4rem,6vw,1.85rem);overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .lead{font-size:.86rem;line-height:1.5}
+ :global(html[data-mobile-experience="classic"]) .page .panel{padding:12px;border-radius:14px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .page .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .metrics>div{padding:10px;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .page .row{gap:8px}
+ :global(html[data-mobile-experience="classic"]) .page .row>a{max-width:100%;min-height:44px;white-space:normal;text-align:center}
+ :global(html[data-mobile-experience="classic"]) .tableWrap{max-width:100%;min-width:0;overflow-x:auto}
+ :global(html[data-mobile-experience="classic"]) .page .policyAccordion>summary{padding:12px;gap:8px;min-height:52px}
+ :global(html[data-mobile-experience="classic"]) .page .policyHowTo>div{padding:10px}
+ :global(html[data-mobile-experience="classic"]) .page .patternRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+}
+
+/* HR mobile option 2: attendance configuration only. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs){
+  min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr);
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > .sectionTabs{
+  min-width:0;max-width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;padding-block:5px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > .sectionTabs a{
+  flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;scroll-snap-align:start;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) :is(.grid2,.fieldPair,.fieldTrio){
+  grid-template-columns:minmax(0,1fr);min-width:0;gap:10px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel{
+  min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),select,textarea){
+  min-width:0;max-width:100%;width:100%;min-height:44px;font-size:16px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel .patternRow{
+  grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel .patternDays{
+  grid-column:auto;gap:8px 12px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel .form button[type="submit"]{
+  min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+ }
+}
+
+/* Emerald HR classic home: one distinct, high-contrast working-time card.
+   Existing clock state, attestation, history, and all punch actions stay intact. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse{
+  --jp-ink:#f3fff8;--jp-muted:#c1e9d1;--jp-mint:#a3f1c2;--jp-outline:#ffffff30;--jp-tile:#ffffff10;--jp-glass:#ffffff12;
+  order:-1;position:relative;min-width:0;gap:11px;padding:14px;border-radius:24px;
+  color:var(--jp-ink);border:1px solid #397c5b;background:radial-gradient(ellipse at 95% 0,#25815b55,transparent 55%),linear-gradient(145deg,#103d2dbb,#073329cc);
+  box-shadow:0 12px 30px -18px #073e2c80;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro status" "timer timer" "action action" "timeline timeline";
+  border:0;background:transparent;padding:2px;gap:12px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockHead h2{color:#f5fff9;font-size:1.35rem;letter-spacing:-.035em}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse :is(.homeClockEyebrow,.jornadaPulseTimeLabel,.homeClockHead .muted,.commandMuted,.commandScale){color:#c1e9d1;text-shadow:none}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseTime{
+  text-align:center;display:grid;justify-items:center;padding:19px 10px;border-radius:17px;background:#ffffff12;border:1px solid #ffffff24;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockTimer{color:#f7fff9;font-size:clamp(2.3rem,10vw,3.2rem);font-weight:800;letter-spacing:-.05em;line-height:1.1;text-shadow:none}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions .btn{
+  background:#b6f3cf;color:#073c29;border-color:transparent;min-height:52px;border-radius:15px;font-weight:800;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions .btnGhost{border:1px solid #a6e6c278;color:#ecfff3;background:#ffffff0e;border-radius:15px;min-height:48px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .commandBento{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .commandTile{background:#ffffff0e;border-color:#ffffff22;border-radius:15px;box-shadow:none;padding:11px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse :is(.commandValue,.commandCardHeading){color:#f3fff8;text-shadow:none}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter a{background:#ffffff12;color:#f3fff8;border:1px solid #ffffff25;border-radius:12px}
+}
+@media screen and (max-width:340px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "status" "timer" "action" "timeline";
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .commandBento{grid-template-columns:minmax(0,1fr)}
+}
+
+@media screen and (max-width:767px) and (forced-colors:none) and (prefers-reduced-transparency:reduce){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse{background:#103d2d;backdrop-filter:none}
+}
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"][data-glass-effects="opaque"] body .vivo-content main.inicio-page) .jornadaPulse{background:#103d2d;backdrop-filter:none}
+}
+
+/* Emerald Compact: compact live clock on the Classic home only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse{padding:12px;gap:9px;border-radius:20px;background:linear-gradient(145deg,#174c3e,#092c25);border-color:#4f9878}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseHero{gap:9px;padding:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseTime{padding:9px 12px;justify-items:start;text-align:left;background:#ffffff09}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockTimer{font-size:clamp(2rem,8vw,2.8rem);letter-spacing:-.035em}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions{display:flex;flex-direction:row;flex-wrap:wrap;gap:7px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions :is(button,a){flex:1 1 42%;min-width:0;width:auto;min-height:44px;font-size:.78rem;padding:8px;border-radius:12px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions .btn{background:linear-gradient(135deg,#0ac78a,#087652);color:#fff}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter{display:flex;flex-wrap:wrap;gap:7px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter a{flex:1 1 42%;min-width:0}
+}

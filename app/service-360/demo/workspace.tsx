@@ -2,8 +2,9 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
-import { createDemoTickets, demoCompany, demoMetrics, demoSetStatus, DEMO_MINUTE } from "../../../lib/service360/demo";
+import { createDemoTickets, demoApplyProviderEvent, demoCompany, demoMetrics, demoSetStatus, DEMO_MINUTE } from "../../../lib/service360/demo";
 import { isOption, LOCALES, type Service360Locale, STATUS } from "../../../lib/service360/values";
+import ProviderSimulation from "./provider-simulation";
 import styles from "../workspace.module.css";
 
 const labels = {
@@ -24,6 +25,7 @@ export default function DemoWorkspace() {
   const [channel, setChannel] = useState("");
   const [brand, setBrand] = useState("");
   const [selectedId, setSelectedId] = useState(1);
+  const [providerRevision, setProviderRevision] = useState(0);
   const t = COPY[language];
   const [demo, reset, departments, agents, supervisors, channelLabel, conversation, quality, recommendation,
     alert, overdue, dueSoon, onTrack, resolved, backlog, firstResponse, resolution] = labels[language];
@@ -35,6 +37,7 @@ export default function DemoWorkspace() {
 
   function resetSimulation() {
     setTickets(createDemoTickets());
+    setProviderRevision((revision) => revision + 1);
     setSelectedId(1);
     setChannel("");
     setBrand("");
@@ -60,6 +63,7 @@ export default function DemoWorkspace() {
         <details><summary>{supervisors} · {demoCompany.supervisors.length}</summary><ul>{demoCompany.supervisors.map((name) => <li key={name}>{name}</li>)}</ul></details>
       </div>
     </section>
+    <ProviderSimulation key={providerRevision} language={language} interactive={interactive} onEvent={(event) => setTickets((current) => demoApplyProviderEvent(current, event))} />
     <dl className={styles.metricGrid}>
       {[[backlog, metrics.backlog], [resolved, metrics.resolved], [alert, metrics.slaAlerts],
         [firstResponse, minutes(metrics.firstResponse)], [resolution, minutes(metrics.resolution)]].map(([label, value]) =>

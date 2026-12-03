@@ -1,3 +1,4 @@
+import type { SimulatedChannel, SimulationEvent } from "./simulated-provider.ts";
 import type { PRIORITY, STATUS } from "./values.ts";
 
 import fixtures from "./demo-fixtures.json" with { type: "json" };
@@ -23,6 +24,7 @@ type DemoTicket = {
   resolved: number | null;
   deadline: number;
   quality: number | null;
+  simulatedThreadId?: string;
 };
 
 const priorities = ["normal", "high", "low", "urgent"] as const;
@@ -63,4 +65,31 @@ export function demoMetrics(tickets: DemoTicket[]) {
 export function demoSetStatus(ticket: DemoTicket, status: DemoStatus): DemoTicket {
   const resolved = status === "resolved" || status === "closed" ? ticket.resolved ?? DEMO_MINUTE : null;
   return { ...ticket, status, resolved };
+}
+
+
+const simulatedChannelNames: Record<SimulatedChannel, string> = {
+  whatsapp: "WhatsApp Business", email: "Correo electrónico", messenger: "Facebook Messenger", instagram: "Instagram Direct",
+  web_chat: "Chat web", form: "Formulario", sms: "SMS", telegram: "Telegram", phone: "Telefonía", api: "API",
+};
+
+export function demoApplyProviderEvent(tickets: DemoTicket[], event: SimulationEvent): DemoTicket[] {
+  const ticket = tickets.find((item) => item.simulatedThreadId === event.threadId);
+  if (!ticket) {
+    if (event.kind !== "message.received" && event.kind !== "call.ringing") return tickets;
+    const channel = demoCompany.channels.indexOf(simulatedChannelNames[event.channel]);
+    if (channel < 0) return tickets;
+    const template = createDemoTickets()[channel];
+    return [{
+      ...template, id: Math.max(0, ...tickets.map((item) => item.id)) + 1, simulatedThreadId: event.threadId,
+      opened: DEMO_MINUTE, deadline: DEMO_MINUTE + 120, status: "open", firstReply: null, resolved: null, quality: null,
+    }, ...tickets];
+  }
+  if (event.kind === "message.replied" || event.kind === "call.answered") {
+    return tickets.map((item) => item === ticket ? { ...item, firstReply: item.firstReply ?? DEMO_MINUTE } : item);
+  }
+  if (event.kind === "call.completed" || event.kind === "call.missed") {
+    return tickets.map((item) => item === ticket ? demoSetStatus(item, event.kind === "call.completed" ? "resolved" : "pending") : item);
+  }
+  return tickets;
 }

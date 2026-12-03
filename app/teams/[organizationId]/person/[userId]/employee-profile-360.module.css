@@ -202,3 +202,28 @@
 @media(max-width:700px){.root :is(.formCard,.moduleSection){border-radius:12px}.root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.root :is(.formCard,.moduleSection){border:1px solid CanvasText;box-shadow:none}}
+
+/* HR mobile option 2: professional record, classic only. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .root{
+  grid-template-columns:minmax(0,1fr);gap:14px;max-width:100%;padding-block:12px 24px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px;min-width:0;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.45rem,6vw,2rem);line-height:1.2}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .private{max-width:100%;width:fit-content;box-sizing:border-box;line-height:1.35}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .topActions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .topActions a{min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metrics article{padding:10px;overflow-wrap:anywhere}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metrics strong{font-size:clamp(1.2rem,5vw,1.6rem)}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .sectionNav{min-width:0;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .sectionNav a{min-height:44px;white-space:nowrap;scroll-snap-align:start}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .moduleSection{gap:10px;max-width:100%;overflow-wrap:anywhere}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .sectionHeading h2{font-size:clamp(1.18rem,4.8vw,1.5rem)}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .formCard{padding:12px;max-width:100%;box-sizing:border-box}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .formCard :is(label,form){min-width:0;max-width:100%}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .formCard :is(select,textarea,input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"])){width:100%;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .formCard :is(:global(.btn),button[type="submit"]){max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box}
+}

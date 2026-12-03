@@ -29,3 +29,16 @@
  .form button{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.quickLink{transition:none}.quickLink:active{transform:none}}
+
+/* Mobile HR option 2 · Prisma classic phone presentation. */
+
+@media screen and (max-width:767px){
+ :global(html[data-mobile-experience="classic"]) .quickLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .quickLink{min-height:58px;gap:8px;padding:10px;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .quickLink svg{flex:none}
+ :global(html[data-mobile-experience="classic"]) .form{gap:10px}
+ :global(html[data-mobile-experience="classic"]) .form :is(input,select){min-width:0;max-width:100%;font-size:16px}
+}
+@media screen and (max-width:359px){
+ :global(html[data-mobile-experience="classic"]) .quickLinks{grid-template-columns:minmax(0,1fr)}
+}

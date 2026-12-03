@@ -93,7 +93,7 @@ if(!existsSync(tscPath)){
  console.error('TYPECHECK_NOT_RUN: install pinned dependencies with npm ci; do not certify build');
  process.exit(2);
 }
-const types=spawnSync(process.execPath,[tscPath,'--noEmit'],{
+const types=spawnSync(process.execPath,['--max-old-space-size=4096',tscPath,'--noEmit'],{
  cwd:root,stdio:'inherit',shell:false
 });
 if(types.error||types.status!==0){

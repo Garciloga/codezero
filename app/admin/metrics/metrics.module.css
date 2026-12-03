@@ -40,3 +40,14 @@
   .tableWrap td:last-child { text-align: right; }
 }
 @media (forced-colors: active) { .panel, .tableWrap tbody tr { border-color: CanvasText; } }
+
+/* Mobile HR option 2: classic administration. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-block:12px 24px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .page>header h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .panel{padding:10px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .tableWrap{min-width:0;max-width:100%}
+ :global(html[data-mobile-experience="classic"]) .tableWrap td{font-size:.83rem;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .tableWrap tbody tr{box-sizing:border-box}
+}

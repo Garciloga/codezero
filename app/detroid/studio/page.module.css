@@ -46,3 +46,16 @@
 .card button:disabled{opacity:.55;cursor:not-allowed}
 .card :global(.btn){background:var(--ev-deep);color:#fff;border-color:var(--ev-deep)}
 .inline input{width:auto}
+
+/* Mobile HR option 2 · Prisma classic phone presentation. */
+
+@media screen and (max-width:767px){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;min-width:0;box-sizing:border-box}
+ :global(html[data-mobile-experience="classic"]) .studio{grid-template-columns:minmax(0,1fr);gap:10px}
+ :global(html[data-mobile-experience="classic"]) .card{padding:12px;border-radius:14px;gap:8px}
+ :global(html[data-mobile-experience="classic"]) .fields{grid-template-columns:minmax(0,1fr)}
+ :global(html[data-mobile-experience="classic"]) .svgWrap{max-width:100%;min-width:0;max-height:55svh}
+ :global(html[data-mobile-experience="classic"]) .actions{gap:6px}
+ :global(html[data-mobile-experience="classic"]) .actions :is(button,a){min-height:44px;white-space:normal}
+ :global(html[data-mobile-experience="classic"]) .previewMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
