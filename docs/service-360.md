@@ -22,7 +22,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 14. Interfaz | Centro de operaciones, bandeja y administración inicial, diseño adaptable y textos en ES, EN, PT y FR | Resto de vistas, prueba visual de temas y dispositivos, entorno Android |
 | 15. Seguridad | RLS por organización, permisos, FK compuestas, auditoría y límite de escritura de tickets y notas por actor y empresa | Límites de canales externos, retención, cifrado de contenido, privacidad por país y pruebas de canales, portal y grabaciones |
 | 16. Comercial | Derecho existente como mecanismo de activación y asignación de asientos | Alta en catálogo comercial, capacidades licenciables y reconciliación de Stripe en ambiente de prueba |
-| 17. Simulador | Una empresa ficticia con tres marcas, cinco departamentos, veinte agentes, tres supervisores, diez canales, evaluaciones, alertas SLA y recomendaciones de Nara simuladas | Interacciones locales en `/service-360/demo`, sin dependencias de identidad, datos ni proveedores de la operación |
+| 17. Simulador | Una empresa ficticia con tres marcas, cinco departamentos, veinte agentes, tres supervisores, diez canales, evaluaciones, alertas SLA y recomendaciones de Nara simuladas. Los eventos del proveedor actualizan la bandeja de `/service-360/demo` en memoria | Verificación de los flujos de operación simulados restantes |
 | 18. Certificación | Guía de uso, prueba SQL aislada y reversión operativa inicial | Suite completa, fixtures de integración, QA multinavegador, Android y evidencia de sandbox |
 
 ## Operación inicial
