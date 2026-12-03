@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
+import { customerRoute } from "../../../lib/service360/customers";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
@@ -22,6 +24,8 @@ export default async function Service360Page({ params, searchParams }: {
   const { supabase, locale, userId, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
+  const customerCopy = CUSTOMER_COPY[language];
+  const customerHref = `${customerRoute(org)}?lang=${language}`;
   const route = service360Route(org);
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
   const status = isOption(STATUS, query.status) ? query.status : "";
@@ -52,7 +56,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -73,8 +77,10 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
     ticketId ? supabase.from("service360_outbound_messages").select("id,body,created_at,state,whatsapp_state,resend_state")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
+    ticketId && canWrite ? supabase.from("service360_customer_tickets").select("customer_id")
+      .eq("organization_id", org).eq("ticket_id", ticketId).maybeSingle() : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -99,6 +105,7 @@ export default async function Service360Page({ params, searchParams }: {
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <header className={styles.heading}>
       <h1 translate="no">Garciloga Service 360°</h1>
+      {canWrite && <Link href={customerHref}>{customerCopy.title}</Link>}
       <nav aria-label={t.language} className={styles.languages}>
         {LOCALES.map((key) => <Link key={key} href={href({ lang: key })} hrefLang={key}
           aria-current={language === key ? "true" : undefined}>{LANGUAGES[key]}</Link>)}
@@ -163,6 +170,9 @@ export default async function Service360Page({ params, searchParams }: {
         {ticketId && !ticket && <p role="alert">{t.unavailable}</p>}
         {ticket && <section className={styles.panel} aria-label={t.details}>
           <h2>{ticket.subject}</h2>
+          {canWrite && <p><Link href={`${customerHref}&ticket=${ticket.id}${customerLink?.data ? "&customer=" + customerLink.data.customer_id : ""}`}>
+            {customerLink?.data ? customerCopy.linked : customerCopy.link}
+          </Link></p>}
           <p>{[brands.data?.find((item) => item.id === ticket.brand_id)?.name, departmentLabels.get(ticket.department_id)]
             .filter(Boolean).join(" · ") || t.noBrand}</p>
           {ticket.external_channel_id ? <section aria-label={t.inbound}>

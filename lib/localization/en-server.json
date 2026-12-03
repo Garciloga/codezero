@@ -3970,5 +3970,20 @@
   "En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.": "Under “Web chat and forms”, expand the channel and select “Disable public link”. The link stops receiving messages and the tickets remain in the inbox.",
   "Elige la marca y el tipo de canal web.": "Choose the brand and web channel type.",
   "Publica el canal y comparte su enlace.": "Publish the channel and share its link.",
-  "Consulta y responde los mensajes en la bandeja.": "View and reply to messages in the ticket inbox."
+  "Consulta y responde los mensajes en la bandeja.": "View and reply to messages in the ticket inbox.",
+  "Cómo gestionar expedientes de clientes en Service 360°": "How to manage customer records in Service 360°",
+  "Registra clientes, vincula sus tickets y consulta el historial de atención.": "Add customers, link their tickets, and review their support history.",
+  "expediente del cliente": "customer record",
+  "historial de tickets": "ticket history",
+  "¿Cómo registro un cliente en Service 360°?": "How do I add a customer in Service 360°?",
+  "En Service 360° abre «Clientes» y selecciona «Registrar cliente». Escribe el nombre y completa los datos disponibles. Pulsa «Guardar cambios».": "In Service 360°, open “Customers” and select “Add customer”. Enter the name and any available details. Select “Save changes”.",
+  "¿Cómo vinculo un cliente a un ticket en Service 360°?": "How do I link a customer to a ticket in Service 360°?",
+  "Abre el ticket y pulsa «Vincular cliente». Busca el cliente por nombre, abre su expediente y pulsa «Vincular cliente» para confirmar.": "Open the ticket and select “Link customer”. Search for the customer by name, open the record, and select “Link customer” to confirm.",
+  "¿Dónde veo el historial de tickets de un cliente en Service 360°?": "Where do I see a customer’s ticket history in Service 360°?",
+  "Abre «Clientes» y selecciona el expediente. En «Historial de tickets» puedes abrir un ticket para revisar sus mensajes.": "Open “Customers” and select the record. Under “Ticket history”, open a ticket to read its messages.",
+  "¿Cómo comparto los recuentos de Service 360° con Harkat?": "How do I share Service 360° counts with Harkat?",
+  "Si administras la organización, abre «Clientes» y busca «Compartir recuentos con Harkat». Pulsa «Compartir recuentos». Usa «Dejar de compartir» para retirar el acceso al resumen.": "If you administer the organization, open “Customers” and find “Share counts with Harkat”. Select “Share counts”. Select “Stop sharing” to revoke access to the summary.",
+  "Abre Clientes y elige un expediente.": "Open Customers and select a record.",
+  "Vincula el cliente desde el ticket.": "Link the customer from the ticket.",
+  "Consulta el historial en el expediente.": "Review the history in the customer record."
 }

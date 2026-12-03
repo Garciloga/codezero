@@ -3970,5 +3970,20 @@
   "En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.": "Dans « Chat web et formulaires », ouvrez le canal et cliquez sur « Désactiver le lien public ». Le lien cesse de recevoir des messages et les tickets restent dans la file.",
   "Elige la marca y el tipo de canal web.": "Choisissez la marque et le type de canal web.",
   "Publica el canal y comparte su enlace.": "Publiez le canal et partagez son lien.",
-  "Consulta y responde los mensajes en la bandeja.": "Consultez les messages et répondez depuis la file des tickets."
+  "Consulta y responde los mensajes en la bandeja.": "Consultez les messages et répondez depuis la file des tickets.",
+  "Cómo gestionar expedientes de clientes en Service 360°": "Comment gérer les fiches client dans Service 360°",
+  "Registra clientes, vincula sus tickets y consulta el historial de atención.": "Enregistrez vos clients, associez leurs tickets et consultez leur historique.",
+  "expediente del cliente": "fiche client",
+  "historial de tickets": "historique des tickets",
+  "¿Cómo registro un cliente en Service 360°?": "Comment ajouter un client dans Service 360° ?",
+  "En Service 360° abre «Clientes» y selecciona «Registrar cliente». Escribe el nombre y completa los datos disponibles. Pulsa «Guardar cambios».": "Dans Service 360°, ouvrez « Clients » et sélectionnez « Ajouter un client ». Saisissez le nom et les renseignements disponibles. Cliquez sur « Enregistrer les modifications ».",
+  "¿Cómo vinculo un cliente a un ticket en Service 360°?": "Comment associer un client à un ticket dans Service 360° ?",
+  "Abre el ticket y pulsa «Vincular cliente». Busca el cliente por nombre, abre su expediente y pulsa «Vincular cliente» para confirmar.": "Ouvrez le ticket et cliquez sur « Associer le client ». Recherchez le client par son nom, ouvrez sa fiche, puis cliquez sur « Associer le client » pour confirmer.",
+  "¿Dónde veo el historial de tickets de un cliente en Service 360°?": "Où consulter l’historique des tickets d’un client dans Service 360° ?",
+  "Abre «Clientes» y selecciona el expediente. En «Historial de tickets» puedes abrir un ticket para revisar sus mensajes.": "Ouvrez « Clients » et sélectionnez la fiche. Dans « Historique des tickets », ouvrez un ticket pour consulter ses messages.",
+  "¿Cómo comparto los recuentos de Service 360° con Harkat?": "Comment partager les totaux de Service 360° avec Harkat ?",
+  "Si administras la organización, abre «Clientes» y busca «Compartir recuentos con Harkat». Pulsa «Compartir recuentos». Usa «Dejar de compartir» para retirar el acceso al resumen.": "Si vous administrez l’organisation, ouvrez « Clients » et repérez « Partager les totaux avec Harkat ». Cliquez sur « Partager les totaux ». Sélectionnez « Arrêter le partage » pour révoquer l’accès au résumé.",
+  "Abre Clientes y elige un expediente.": "Ouvrez Clients et choisissez une fiche.",
+  "Vincula el cliente desde el ticket.": "Associez le client depuis le ticket.",
+  "Consulta el historial en el expediente.": "Consultez l’historique dans la fiche client."
 }

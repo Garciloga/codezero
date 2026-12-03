@@ -15,6 +15,7 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 const migrations = "supabase/migrations/";
 const commercial = read(migrations + "20261107090000_commercial_modules_entitlements.sql");
 const internal = read(migrations + "20261108130000_platform_internal_owner_unrestricted.sql");
+const crm = read(migrations + "20261021120000_operations_crm_seats_retention_beta.sql");
 const org = read(migrations + "20261007170319_production_workspace_activation.sql");
 
 function definition(source, start) {
@@ -37,6 +38,8 @@ const bootstrap = [
   "create table public.profiles(id uuid primary key, status text not null, role text not null);",
   definition(org, "create table public.organizations"),
   definition(org, "create table public.organization_memberships"),
+  definition(crm, "create table public.crm_accounts"),
+  "alter table public.crm_accounts enable row level security; revoke all on public.crm_accounts from public, anon, authenticated;",
   definition(commercial, "create table public.organization_module_entitlements"),
   definition(commercial, "create table public.organization_module_seats"),
   "create table public.platform_internal_organizations(organization_id uuid primary key, internal_key text, enabled boolean, platform_owner_id uuid);",
@@ -71,6 +74,7 @@ try {
     read(migrations + "20261203011234_service360_whatsapp.sql"),
     read(migrations + "20261203013019_service360_resend.sql"),
     read(migrations + "20261203061250_service360_web_channels.sql"),
+    read(migrations + "20261203062831_service360_customer_directory.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -81,6 +85,8 @@ try {
   docker(psql, read("tests/sql/service360-whatsapp.sql"));
   docker(psql, read("tests/sql/service360-resend.sql"));
   docker(psql, read("tests/sql/service360-web.sql"));
+  docker(psql, read("tests/sql/service360-customers.sql"));
+  console.log("PASS Service 360° customers: tenant permissions, version checks, contact deduplication, ticket history and consented Harkat aggregates.");
   console.log("PASS Service 360° web: configuration, private transcripts, response state and revocation.");
   console.log("PASS Service 360° Resend: isolated aliases, RFC threading, idempotence, ordered receipts and sender suppression.");
   console.log("PASS Service 360° WhatsApp: isolated routing, replay, send window, reservation fencing and receipt order.");

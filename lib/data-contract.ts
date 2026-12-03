@@ -9,6 +9,8 @@ type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
  // Service 360° customer operations are classified independently of platform support.
+ {match:/^public\.service360_(customers|customer_tickets)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_harkat_sharing$/,c:{domain:'service360',pii:'none',role:'truth',retention:R.company}},
  {match:/^public\.service360_resend_(threads|dispatch|references)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.service360_whatsapp_(threads|dispatch|receipts)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.service360_(tickets|notes|inbound_messages|outbound_messages|external_threads)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:'Retención contractual y por jurisdicción pendiente de activar'}},
