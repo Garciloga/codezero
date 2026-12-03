@@ -32,6 +32,7 @@ export default function ExternalSettings({ organizationId, language, copy: t, ch
     {channels.map((channel) => <details key={channel.id}>
       <summary>{channel.name} · {brands.find(({ id }) => id === channel.brand_id)?.name} · {channel.active ? t.channelActive : t.channelRevoked}</summary>
       <p><code translate="no">/api/service-360/channels/{channel.id}/events</code></p>
+      <p><code translate="no">/api/service-360/channels/{channel.id}/deliveries</code></p>
       <form className={styles.form} action={configure}>
         <input type="hidden" name="operation" value="rotate" />
         <input type="hidden" name="channel" value={channel.id} />

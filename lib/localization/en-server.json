@@ -3934,5 +3934,7 @@
   "Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.": "Open the account in “External channel API” and select “Revoke credential”. Its tickets and messages remain available in the inbox.",
   "Registra la cuenta con su marca y la huella de la credencial.": "Register the account with its brand and credential fingerprint.",
   "Copia la ruta que muestra la cuenta configurada.": "Copy the path shown for the configured account.",
-  "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filter the inbox by channel to review incoming tickets."
+  "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filter the inbox by channel to review incoming tickets.",
+  "¿Cómo respondo un ticket de un canal externo de Service 360°?": "How do I reply to a Service 360° external channel ticket?",
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Open the ticket and enter your text in “Write a reply”. Select “Queue reply”. Under “Outbound replies”, you can see the status reported by the integration."
 }

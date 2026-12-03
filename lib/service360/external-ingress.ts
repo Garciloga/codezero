@@ -9,16 +9,16 @@ type ExternalEvent = { eventId: string; threadId: string; subject: string; body:
 type Delivery = ExternalEvent & { channelId: string; digest: string };
 type Ingest = (delivery: Delivery) => Promise<unknown>;
 
-function reply(status: number, code: string, ticketId?: string) {
+export function externalResponse(status: number, code: string, ticketId?: string) {
   const headers = new Headers({ "Cache-Control": "no-store" });
   if (status === 429) headers.set("Retry-After", "60");
   if (status === 401) headers.set("WWW-Authenticate", 'Bearer realm="service360"');
   return Response.json({ status: code, ...(ticketId ? { ticketId } : {}) }, { status, headers });
 }
 
-async function readBounded(request: Request) {
+export async function readExternalBody(request: Request, maxBytes = MAX_BODY_BYTES) {
   const length = request.headers.get("content-length");
-  if (length && (!/^\d+$/.test(length) || Number(length) > MAX_BODY_BYTES)) return null;
+  if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes)) return null;
   const reader = request.body?.getReader();
   if (!reader) return "";
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -29,7 +29,7 @@ async function readBounded(request: Request) {
       const { value, done } = await reader.read();
       if (done) return text + decoder.decode();
       bytes += value.byteLength;
-      if (bytes > MAX_BODY_BYTES) {
+      if (bytes > maxBytes) {
         await reader.cancel();
         return null;
       }
@@ -54,39 +54,47 @@ function parseEvent(payload: unknown): ExternalEvent | null {
   return { eventId, threadId, ...trimmed };
 }
 
-export async function handleExternalIngress(request: Request, channelId: string, ingest: Ingest) {
+export function externalChannelCredential(request: Request, channelId: string) {
   const token = TOKEN.exec(request.headers.get("authorization") ?? "")?.[1];
-  if (!isService360Id(channelId) || !token) return reply(401, "unauthorized");
-  const type = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
-  if (type !== "application/json") return reply(415, "unsupported_media_type");
+  return token && isService360Id(channelId) ? createHash("sha256").update(token).digest("hex") : null;
+}
+
+export function isExternalJson(request: Request) {
+  return request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() === "application/json";
+}
+
+export async function handleExternalIngress(request: Request, channelId: string, ingest: Ingest) {
+  const digest = externalChannelCredential(request, channelId);
+  if (!digest) return externalResponse(401, "unauthorized");
+  if (!isExternalJson(request)) return externalResponse(415, "unsupported_media_type");
   let event: ExternalEvent | null;
   try {
-    const raw = await readBounded(request);
-    if (raw === null) return reply(413, "body_too_large");
+    const raw = await readExternalBody(request);
+    if (raw === null) return externalResponse(413, "body_too_large");
     event = parseEvent(JSON.parse(raw));
   } catch {
-    return reply(400, "invalid");
+    return externalResponse(400, "invalid");
   }
-  if (!event) return reply(400, "invalid");
+  if (!event) return externalResponse(400, "invalid");
 
   try {
-    const result = await ingest({ ...event, channelId, digest: createHash("sha256").update(token).digest("hex") });
+    const result = await ingest({ ...event, channelId, digest });
     if (typeof result === "object" && result !== null && "status" in result) {
       switch (result.status) {
         case "accepted":
         case "duplicate":
           if ("ticketId" in result && isService360Id(result.ticketId)) {
-            return reply(result.status === "accepted" ? 201 : 200, result.status, result.ticketId);
+            return externalResponse(result.status === "accepted" ? 201 : 200, result.status, result.ticketId);
           }
           break;
-        case "unauthorized": return reply(401, "unauthorized");
-        case "invalid": return reply(400, "invalid");
-        case "conflict": return reply(409, "conflict");
-        case "rate_limited": return reply(429, "rate_limited");
+        case "unauthorized": return externalResponse(401, "unauthorized");
+        case "invalid": return externalResponse(400, "invalid");
+        case "conflict": return externalResponse(409, "conflict");
+        case "rate_limited": return externalResponse(429, "rate_limited");
       }
     }
   } catch {
     // Do not include database errors or submitted customer content in the response.
   }
-  return reply(503, "temporarily_unavailable");
+  return externalResponse(503, "temporarily_unavailable");
 }

@@ -59,3 +59,25 @@ test("maps domain outcomes to retryable and terminal HTTP responses", async () =
   assert.equal(unavailable.status, 503);
   assert.deepEqual(await unavailable.json(), { status: "temporarily_unavailable" });
 });
+
+test("provider delivery commands validate leases and expose only the delivery contract", async () => {
+  const { handleExternalDelivery } = await import("../lib/service360/external-delivery.ts");
+  const claim = request({ action: "claim" });
+  const leaseToken = "51000000-0000-4000-8000-000000000001";
+  const delivery = { status: "leased", deliveryId: ticketId, leaseToken, leaseUntil: "2026-12-03T01:00:00Z", threadId: "thread:1", body: "Reply", attempt: 1 };
+  const leased = await handleExternalDelivery(claim, channel, async (channelId, digest, command) => {
+    assert.equal(channelId, channel);
+    assert.match(digest, /^[0-9a-f]{64}$/);
+    assert.deepEqual(command, { action: "claim" });
+    return { ...delivery, organizationId: "private" };
+  });
+  assert.deepEqual(await leased.json(), delivery);
+  const empty = await handleExternalDelivery(request({ action: "claim" }), channel, async () => ({ status: "empty" }));
+  assert.equal(empty.status, 204);
+  assert.equal(await empty.text(), "");
+  const invalid = await handleExternalDelivery(
+    request({ action: "ack", deliveryId: ticketId, leaseToken: "wrong", outcome: "sent" }), channel,
+    async () => { assert.fail("Invalid ack reached persistence"); },
+  );
+  assert.equal(invalid.status, 400);
+});

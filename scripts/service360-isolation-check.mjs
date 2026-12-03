@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { handleExternalDelivery } from "../lib/service360/external-delivery.ts";
 import { handleExternalIngress } from "../lib/service360/external-ingress.ts";
 
 const root = new URL("../", import.meta.url);
@@ -62,12 +63,15 @@ try {
     read(migrations + "034_add_api_rate_limits.sql"),
     read(migrations + "20261202233422_service360_foundation.sql"),
     read(migrations + "20261203001103_service360_external_channel.sql"),
+    read(migrations + "20261203001813_service360_external_deliveries.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
   console.log("PASS Service 360°: schema, ticket revisions, audit, tenant boundaries, roles, license, seats, SLA, write quotas and anonymous access.");
   const psql = ["exec", "-i", name, "psql", "-h", "127.0.0.1", "-U", "postgres", "-X", "-v", "ON_ERROR_STOP=1"];
   docker(psql, read("tests/sql/service360-external-ingress.sql"));
+  docker(psql, read("tests/sql/service360-external-deliveries.sql"));
+  console.log("PASS Service 360° delivery: idempotent enqueue, scoped leases, retry timing, terminal state and audited acknowledgements.");
 
   const deliver = promisify(execFile);
   const concurrent = await Promise.all(Array.from({ length: 8 }, async () => {
@@ -111,6 +115,40 @@ try {
     throw new Error("HTTP ingress and PostgreSQL did not preserve retry semantics.");
   }
   console.log("PASS Service 360° integration: HTTP bearer and payload validation through PostgreSQL persistence.");
+  if (!/^[0-9a-f-]{36}$/.test(accepted.ticketId)) throw new Error("Invalid fixture ticket identifier.");
+  docker(psql, `
+    set role authenticated;
+    select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+    select public.service360_enqueue_reply('30000000-0000-4000-8000-000000000001','${accepted.ticketId}',
+      '42000000-0000-4000-8000-000000000007','Reply from admin');
+  `);
+  function deliveryRequest(body) {
+    return new Request("https://service360.example.test/deliveries", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  }
+  async function postgresDelivery(channelId, digest, command) {
+    const encoded = Buffer.from(JSON.stringify({ channelId, digest, ...command })).toString("base64");
+    return JSON.parse(docker([...psql, "-qAt"], `
+      set role service_role;
+      with request as (select convert_from(decode('${encoded}','base64'),'UTF8')::jsonb as payload)
+      select public.service360_external_delivery((payload->>'channelId')::uuid,payload->>'digest',payload->>'action',
+        (payload->>'deliveryId')::uuid,(payload->>'leaseToken')::uuid,payload->>'outcome') from request;
+    `));
+  }
+  const leased = await handleExternalDelivery(deliveryRequest({ action: "claim" }), channelId, postgresDelivery);
+  const delivery = await leased.json();
+  const ack = { action: "ack", deliveryId: delivery.deliveryId, leaseToken: delivery.leaseToken, outcome: "sent" };
+  const confirmation = await handleExternalDelivery(deliveryRequest(ack), channelId, postgresDelivery);
+  const repeated = await handleExternalDelivery(deliveryRequest(ack), channelId, postgresDelivery);
+  if (leased.status !== 200 || delivery.threadId !== "transport-thread" || delivery.body !== "Reply from admin" ||
+      (await confirmation.json()).status !== "acknowledged" || (await repeated.json()).status !== "duplicate") {
+    throw new Error("Provider HTTP delivery did not preserve the leased reply or acknowledgement.");
+  }
+  console.log("PASS Service 360° integration: outbound reply lease and acknowledgement through PostgreSQL persistence.");
+
 
 
 } finally {

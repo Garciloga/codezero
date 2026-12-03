@@ -13,7 +13,7 @@ function writeError(error: { message: string }) {
   return error.message === "SERVICE360_RATE_LIMIT" ? "rateLimited" : "failed";
 }
 
-function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed" | "rateLimited", ticketId?: string): never {
+function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed" | "rateLimited" | "queued", ticketId?: string): never {
   const query = new URLSearchParams({ result, lang: isOption(LOCALES, language) ? language : "es" });
   if (ticketId) query.set("ticket", ticketId);
   redirect(`${service360Route(org)}?${query}`);
@@ -149,4 +149,15 @@ export async function configureExternalChannel(org: string, language: Service360
     p_digest: operation === "revoke" ? null : digest,
   });
   finish(org, language, !error && isService360Id(data) ? "saved" : "failed");
+}
+
+export async function queueExternalReply(org: string, language: Service360Locale, ticket: string, messageId: string, form: FormData) {
+  const { supabase } = await requireService360(org, "write");
+  if (!isService360Id(ticket) || !isService360Id(messageId)) finish(org, language, "invalid");
+  const body = field(form, "body", 8000);
+  if (!body || /[\u0000\uD800-\uDFFF]/u.test(body)) finish(org, language, "invalid", ticket);
+  const { data, error } = await supabase.rpc("service360_enqueue_reply", {
+    p_org: org, p_ticket: ticket, p_message: messageId, p_body: body,
+  });
+  finish(org, language, error ? writeError(error) : data === "queued" ? "queued" : data === "conflict" ? "conflict" : "failed", ticket);
 }

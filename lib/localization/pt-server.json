@@ -3934,5 +3934,7 @@
   "Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.": "Abra a conta em “API de canais externos” e selecione “Revogar credencial”. Os chamados e as mensagens continuam disponíveis na caixa de chamados.",
   "Registra la cuenta con su marca y la huella de la credencial.": "Registre a conta com a marca e a impressão da credencial.",
   "Copia la ruta que muestra la cuenta configurada.": "Copie o caminho exibido para a conta configurada.",
-  "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filtre a caixa de chamados pelo canal para revisar os chamados recebidos."
+  "Filtra la bandeja por el canal para revisar los tickets recibidos.": "Filtre a caixa de chamados pelo canal para revisar os chamados recebidos.",
+  "¿Cómo respondo un ticket de un canal externo de Service 360°?": "Como respondo a um chamado de um canal externo do Service 360°?",
+  "Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.": "Abra o chamado e digite sua mensagem em “Escreva uma resposta”. Selecione “Colocar resposta na fila”. Em “Respostas enviadas”, veja o status confirmado pela integração."
 }

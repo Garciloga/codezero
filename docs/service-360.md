@@ -7,8 +7,8 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | Bloque | Entrega de esta fase | Dependencias y trabajo pendiente |
 | --- | --- | --- |
 | 1. Arquitectura | Organizaciones existentes, marcas, unidades de negocio, departamentos y roles de atención gestionados localmente | Equipos, sucursales, horarios, agentes externos y permisos personalizados |
-| 2. Omnicanal | API de entrada externa por marca, canal y conversación. Credencial revocable, deduplicación, cuota e historial | Identidades verificadas, adaptadores por proveedor, respuestas salientes, estados de entrega y credenciales de sandbox |
-| 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, respuestas salientes, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
+| 2. Omnicanal | API externa bidireccional por marca, canal e hilo. Credencial revocable, deduplicación, cuota, historial y cola de respuestas con confirmación | Identidades verificadas, adaptadores por proveedor, recibos de entrega al destinatario y credenciales de sandbox |
+| 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación, transferencia y devolución a la cola desde el ticket por supervisores autorizados | Turnos, reglas de habilidades, capacidad, señales de asistencia y enrutamiento automático |
 | 5. Customer 360° | Pendiente | Identidad y contratos de datos de Harkat autorizados por organización, sin lectura de CRM interno |
 | 6. Analítica | Recuentos operativos de backlog, urgentes pendientes, pendientes sin asignar y pendientes propios | Eventos de respuesta, atención, SLA, operación e instrumentos de satisfacción. Cada KPI requerirá fórmula, denominador, ventana y reglas de exclusión |
@@ -34,7 +34,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 
 ## API de canales externos
 
-Cada cuenta está vinculada a una marca. Un administrador la registra en **Configuración → API de canales externos**. El backend valida la licencia vigente y obtiene la organización, marca e hilo de la cuenta autenticada. Los eventos pueden crear tickets o añadir mensajes a un ticket existente. El nuevo mensaje actualiza la posición del ticket en la bandeja y conserva su estado. Los primeros 50 mensajes más recientes se muestran en el detalle. Esta API recibe eventos y carece de envío de respuestas en esta fase.
+Cada cuenta está vinculada a una marca. Un administrador la registra en **Configuración → API de canales externos**. El backend valida la licencia vigente y obtiene la organización, marca e hilo de la cuenta autenticada. Los eventos pueden crear tickets o añadir mensajes a un ticket existente. El nuevo mensaje actualiza la posición del ticket en la bandeja y conserva su estado. En el detalle se muestran hasta 50 mensajes recibidos y 50 respuestas salientes recientes.
 
 1. Genera una credencial aleatoria de 256 bits en el entorno de la integración y conserva el valor en su gestor de secretos. Para obtener la huella en una terminal con OpenSSL:
 
@@ -62,6 +62,20 @@ Cada cuenta está vinculada a una marca. Un administrador la registra en **Confi
 | 400, 401, 413, 415 | Revisar el esquema, la autorización, el tamaño o el tipo de contenido antes de repetir. |
 
 Cambiar la credencial invalida la anterior. Revocar la cuenta detiene el ingreso y conserva sus tickets y mensajes. La recepción y el registro de auditoría se confirman en la misma transacción.
+
+### Respuestas y confirmaciones
+
+Una persona con permiso de escritura puede usar **Poner respuesta en cola** desde el ticket del canal. La bandeja distingue respuesta en cola, en proceso, envío confirmado y entrega sin confirmar. La confirmación representa el resultado que informa el conector acerca del envío. El acuse al destinatario depende de las capacidades del proveedor.
+
+El conector usa la misma credencial para enviar dos tipos de `POST` a `/api/service-360/channels/<id>/deliveries`:
+
+| Operación | Cuerpo JSON y comportamiento |
+| --- | --- |
+| Reclamar | `{"action":"claim"}`. Devuelve HTTP 204 si no hay una respuesta lista o HTTP 200 con `deliveryId`, `leaseToken`, `leaseUntil`, `threadId`, `body` y `attempt`. El permiso de envío dura dos minutos. |
+| Confirmar | `{"action":"ack","deliveryId":"<uuid>","leaseToken":"<uuid>","outcome":"sent"}`. Usa `retry` para un fallo temporal o `failed` para uno definitivo. Repetir la misma confirmación conserva el resultado. Un permiso vencido o sustituido devuelve HTTP 409. |
+
+Usa `deliveryId` como clave de idempotencia en el proveedor o en un registro duradero del conector. El identificador se conserva en cada reintento. Si el proveedor pudo aceptar el mensaje antes de perder la confirmación, reconcilia el resultado antes de repetir el envío. Tras un fallo temporal, la cola usa esperas de 15, 30, 60 y 120 segundos y deja la respuesta sin confirmar al agotarse cinco intentos. La cuota de entrega es de 240 solicitudes por minuto por cuenta. Tras HTTP 429 se aplica `Retry-After`.
+
 
 ## SLA de resolución
 

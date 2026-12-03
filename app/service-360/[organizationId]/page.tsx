@@ -1,13 +1,15 @@
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, assignTicket, createStructure, createTicket, removeResolutionSla, setResolutionSla, setStaff, updateTicket } from "./actions";
+import { addNote, assignTicket, createStructure, createTicket, queueExternalReply, removeResolutionSla, setResolutionSla, setStaff, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
 
 const PAGE_SIZE = 30;
-const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited"] as const;
+const DELIVERY_STATES = ["pending", "leased", "sent", "failed"] as const;
+const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited", "queued"] as const;
 type Query = Record<string, string | string[] | undefined>;
 
 export default async function Service360Page({ params, searchParams }: {
@@ -48,7 +50,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -67,11 +69,14 @@ export default async function Service360Page({ params, searchParams }: {
     supabase.from("service360_external_channels").select("id,name,brand_id,active").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_inbound_messages").select("event_id,subject,body,received_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
+    ticketId ? supabase.from("service360_outbound_messages").select("id,body,created_at,state")
+      .eq("organization_id", org).eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
+  const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active);
   const channelNames = new Map(channels.data?.map(({ id, name }) => [id, name]));
   const unitNames = new Map(units.data?.map((unit) => [unit.id, unit.name]));
   const departmentLabels = new Map(departments.data?.map((item) =>
@@ -97,7 +102,7 @@ export default async function Service360Page({ params, searchParams }: {
           aria-current={language === key ? "true" : undefined}>{LANGUAGES[key]}</Link>)}
       </nav>
     </header>
-    {result && <p className={styles.feedback} role={result === "saved" ? "status" : "alert"}>{t[result]}</p>}
+    {result && <p className={styles.feedback} role={result === "saved" || result === "queued" ? "status" : "alert"}>{t[result]}</p>}
     {operationCards.length > 0 && <section aria-labelledby="service360-operations">
       <h2 id="service360-operations">{t.operations}</h2>
       <dl className={styles.metricGrid}>
@@ -167,6 +172,20 @@ export default async function Service360Page({ params, searchParams }: {
               </li>)}
             </ul>
           </section> : <p className={styles.content}>{ticket.description}</p>}
+          {ticket.external_channel_id && <section aria-label={t.outbound}>
+            <h3>{t.outbound}</h3>
+            {outbound?.data?.length ? <ul>
+              {outbound.data.map((message) => <li key={message.id}>
+                <time dateTime={message.created_at}>{date.format(new Date(message.created_at))}</time>
+                {isOption(DELIVERY_STATES, message.state) && <span> · {t.deliveryState[message.state]}</span>}
+                <p className={styles.content}>{message.body}</p>
+              </li>)}
+            </ul> : <p>{t.noOutbound}</p>}
+            {canWrite && activeChannel && <form className={styles.form} action={queueExternalReply.bind(null, org, language, ticket.id, randomUUID())}>
+              <label>{t.reply}<textarea name="body" required maxLength={8000} rows={4} /></label>
+              <button type="submit">{t.queueReply}</button>
+            </form>}
+          </section>}
           {ticket.resolution_due_at && <p>{t.dueBy} <time dateTime={ticket.resolution_due_at}>
             {date.format(new Date(ticket.resolution_due_at))}
           </time></p>}

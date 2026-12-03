@@ -107,6 +107,27 @@ $$;
 revoke all on function public.service360_configure_channel(uuid,uuid,uuid,text,text) from public, anon, authenticated, service_role;
 grant execute on function public.service360_configure_channel(uuid,uuid,uuid,text,text) to authenticated;
 
+-- Resolve and lock an authorized account in the current transaction. This
+-- serializes credential changes with ingress and delivery operations.
+create function codezero_private.service360_lock_external_channel(p_channel uuid, p_digest text)
+returns setof public.service360_external_channels
+language sql security invoker set search_path = '' as $$
+  select c.* from public.service360_external_channels c
+  where c.id = p_channel and c.active and c.credential_digest = p_digest
+    and exists (
+      select 1 from public.organization_module_entitlements e
+        join public.organizations o on o.id = e.organization_id and o.active
+        where e.organization_id = c.organization_id and e.entitlement_key = 'service_360'
+          and e.active and e.valid_until > statement_timestamp()
+          and not exists (
+            select 1 from public.platform_internal_organizations i
+              where i.organization_id = e.organization_id and i.internal_key = 'garciloga_platform'
+          )
+    )
+  for update of c
+$$;
+revoke all on function codezero_private.service360_lock_external_channel(uuid,text) from public, anon, authenticated, service_role;
+
 -- Only the service role can call the ingress wrapper. It resolves the tenant,
 -- brand and ticket from the authenticated account and never from request fields.
 create function codezero_private.service360_receive_external(
@@ -121,18 +142,8 @@ declare
   consumed integer;
   was_new boolean;
 begin
-  select * into channel from public.service360_external_channels c
-    where c.id = p_channel and c.active and c.credential_digest = p_digest for update;
-  if not found or not exists (
-    select 1 from public.organization_module_entitlements e
-      join public.organizations o on o.id = e.organization_id and o.active
-      where e.organization_id = channel.organization_id and e.entitlement_key = 'service_360'
-        and e.active and e.valid_until > statement_timestamp()
-        and not exists (
-          select 1 from public.platform_internal_organizations i
-            where i.organization_id = e.organization_id and i.internal_key = 'garciloga_platform'
-        )
-  ) then
+  select * into channel from codezero_private.service360_lock_external_channel(p_channel, p_digest);
+  if not found then
     return jsonb_build_object('status', 'unauthorized');
   end if;
 

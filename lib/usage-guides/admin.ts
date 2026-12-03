@@ -26,6 +26,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo agrego una cuenta de la API de canales externos de Service 360°?',a:'En Configuración, abre «API de canales externos». Escribe el nombre de la cuenta, selecciona la marca y pega la huella SHA-256 de la credencial de tu integración. Pulsa «Agregar cuenta de canal» y despliega la cuenta para copiar su ruta.'},
     {q:'¿Cómo encuentro los mensajes de un canal en la bandeja de Service 360°?',a:'En «Bandeja de tickets», elige la cuenta en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para ver los mensajes del hilo en «Mensajes recibidos».'},
     {q:'¿Cómo cambio la credencial de un canal externo de Service 360°?',a:'Despliega la cuenta en «API de canales externos», pega la huella de una nueva credencial y pulsa «Cambiar credencial». Configura la nueva credencial en el sistema emisor.'},
+    {q:'¿Cómo respondo un ticket de un canal externo de Service 360°?',a:'Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.'},
     {q:'¿Cómo detengo la recepción de un canal externo de Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.'}
   ],
   sections:[{heading:'Pasos',steps:['Registra la cuenta con su marca y la huella de la credencial.','Copia la ruta que muestra la cuenta configurada.','Filtra la bandeja por el canal para revisar los tickets recibidos.']}]},
