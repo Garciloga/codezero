@@ -3955,5 +3955,20 @@
   "Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.": "Consulte «Respostas enviadas» no chamado. Se o provedor confirmar o retorno, a conta bloqueia novos envios a esse destinatário.",
   "Filtra por el buzón de atención.": "Filtre pela caixa de atendimento.",
   "Abre el ticket y escribe una respuesta de texto.": "Abra o chamado e escreva uma resposta em texto simples.",
-  "Consulta el resultado en «Respuestas salientes».": "Consulte o resultado em «Respostas enviadas»."
+  "Consulta el resultado en «Respuestas salientes».": "Consulte o resultado em «Respostas enviadas».",
+  "Cómo publicar el chat y los formularios de Service 360°": "Como publicar o chat e os formulários do Service 360°",
+  "Publica enlaces por marca que llevan los mensajes a la bandeja de atención.": "Publique links por marca para encaminhar mensagens à caixa de chamados.",
+  "formulario de contacto": "formulário de contato",
+  "enlace público": "link público",
+  "¿Cómo publico el chat web de Service 360°?": "Como publico o chat web do Service 360°?",
+  "En Configuración, ve a «Chat web y formularios». Escribe un nombre, elige la marca y selecciona «Chat web». Pulsa «Publicar canal web» y luego «Abrir enlace público» para compartir la página.": "Em Configurações, acesse «Chat web e formulários». Digite um nome, escolha a marca e selecione «Chat web». Clique em «Publicar canal web» e depois em «Abrir link público» para compartilhar a página.",
+  "¿Cómo publico un formulario de contacto de Service 360°?": "Como publico um formulário de contato do Service 360°?",
+  "En «Chat web y formularios», selecciona el tipo «Formulario de contacto» y una marca. Pulsa «Publicar canal web». Cada visitante puede enviar una solicitud y consultar las respuestas en el mismo navegador.": "Em «Chat web e formulários», selecione «Formulário de contato» e escolha uma marca. Clique em «Publicar canal web». Cada visitante pode enviar uma solicitação e consultar as respostas no mesmo navegador.",
+  "¿Cómo respondo a un mensaje del chat web de Service 360°?": "Como respondo a uma mensagem do chat web do Service 360°?",
+  "Filtra la bandeja por el canal web y abre el ticket. Escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta aparece en el navegador donde se inició la conversación.": "Filtre a caixa de chamados por canal e abra o chamado. Digite em «Escreva uma resposta» e clique em «Colocar resposta na fila». A resposta aparece no navegador onde a conversa começou.",
+  "¿Cómo desactivo un enlace público en Service 360°?": "Como desativo um link público no Service 360°?",
+  "En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.": "Em «Chat web e formulários», abra o canal e clique em «Desativar link público». O link deixa de receber mensagens e os chamados permanecem na caixa.",
+  "Elige la marca y el tipo de canal web.": "Escolha a marca e o tipo de canal web.",
+  "Publica el canal y comparte su enlace.": "Publique o canal e compartilhe o link.",
+  "Consulta y responde los mensajes en la bandeja.": "Consulte e responda às mensagens na caixa de chamados."
 }

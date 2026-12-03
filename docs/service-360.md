@@ -7,7 +7,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | Bloque | Entrega de esta fase | Dependencias y trabajo pendiente |
 | --- | --- | --- |
 | 1. Arquitectura | Organizaciones existentes, marcas, unidades de negocio, departamentos y roles de atención gestionados localmente | Equipos, sucursales, horarios, agentes externos y permisos personalizados |
-| 2. Omnicanal | API externa bidireccional por marca, canal e hilo y adaptadores de texto para WhatsApp Business Cloud API y correo con Resend, con webhooks firmados y estados del proveedor | Identidades verificadas, adaptadores para otros proveedores, multimedia y certificación con credenciales de sandbox |
+| 2. Omnicanal | API externa bidireccional por marca, canal e hilo y adaptadores de texto para WhatsApp Business Cloud API y correo con Resend, con webhooks firmados y estados del proveedor, además de chat web y formulario por marca | Identidades verificadas, adaptadores para otros proveedores, multimedia y certificación con credenciales de sandbox |
 | 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación, transferencia y devolución a la cola desde el ticket por supervisores autorizados | Turnos, reglas de habilidades, capacidad, señales de asistencia y enrutamiento automático |
 | 5. Customer 360° | Pendiente | Identidad y contratos de datos de Harkat autorizados por organización, sin lectura de CRM interno |
@@ -17,7 +17,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 9. Calidad | Pendiente | Conversaciones, formularios versionados y contratos autorizados con Prisma y Evaluaciones 360° |
 | 10. Workforce | Pendiente | Tiempo de operación, demanda y contratos con Time Tracking, Time Off y Presence Shield |
 | 11. Formación | Pendiente | Calidad revisada, competencias y rutas existentes de Prisma. Conservar procedencia de la evidencia |
-| 12. Portal | Pendiente | Identidad de cliente, membresía limitada al expediente, archivos privados, conocimiento publicado y marca |
+| 12. Portal | Creación de una solicitud y consulta de respuestas durante siete días desde el navegador de origen | Identidad de cliente, membresía limitada al expediente, archivos privados, conocimiento publicado y marca |
 | 13. Telefonía | Pendiente | Adaptador, proveedor autorizado, consentimiento, almacenamiento privado y transcripción |
 | 14. Interfaz | Centro de operaciones, bandeja y administración inicial, diseño adaptable y textos en ES, EN, PT y FR | Resto de vistas, prueba visual de temas y dispositivos, entorno Android |
 | 15. Seguridad | RLS por organización, permisos, FK compuestas, auditoría y límite de escritura de tickets y notas por actor y empresa | Límites de canales externos, retención, cifrado de contenido, privacidad por país y pruebas de canales, portal y grabaciones |
@@ -119,6 +119,14 @@ En un despliegue de pruebas, registra una cuenta de canal por buzón. Asigna su 
 
 En la bandeja, filtra por cuenta, abre el ticket y usa «Poner respuesta en cola». En un sandbox autorizado, ejecuta `node scripts/service360-resend-send-once.mjs <channelId> --send` para procesar una entrega. La opción explícita habilita la llamada real al proveedor. Conserva la misma clave en los reintentos durante un máximo de 23 horas desde el primer intento. En «Respuestas salientes» aparecen los estados firmados del proveedor. Los rebotes, quejas y supresiones detienen nuevas entregas de esa cuenta al destinatario afectado. [Envío de correo](https://resend.com/docs/api-reference/emails/send-email) · [Idempotencia](https://resend.com/docs/dashboard/emails/idempotency-keys) · [Eventos de entrega](https://resend.com/docs/webhooks/emails/delivered)
 
+## Chat web y formulario de contacto
+
+En **Configuración → Chat web y formularios**, el administrador elige la marca, el tipo de canal y el nombre que verá el visitante. «Publicar canal web» crea una cuenta dedicada. «Abrir enlace público» permite compartir su página en `/service-360/web/<canal>`. Los canales se filtran en la bandeja y los agentes responden desde el ticket. Desactivar el enlace detiene la entrada y la consulta pública. Los tickets siguen en la bandeja.
+
+El chat acepta mensajes sucesivos en el mismo ticket. El formulario acepta una solicitud por conversación y el visitante puede consultar la respuesta. Ambos consultan mensajes cada 15 segundos mientras la página está visible. El navegador guarda una credencial aleatoria por canal. PostgreSQL solo recibe su huella y la usa dentro de esa cuenta. El acceso dura siete días desde la apertura. Cambiar de navegador o borrar el almacenamiento impide recuperar la conversación. Las visitas no se asocian a una cuenta de cliente verificada.
+
+El intercambio utiliza texto plano. Incluye límites por cuenta y conversación y muestra los 50 mensajes entrantes y las 50 respuestas más recientes. Cuando la bandeja marca una respuesta como enviada, significa que el servidor la incluyó en una consulta del navegador. La página independiente omite el soporte interno de Garciloga. Los documentos, la identidad del portal y el widget embebible quedan pendientes.
+
 ## SLA de resolución
 
 La administración fija o retira un plazo por prioridad desde «Configuración». El ticket congela su vencimiento al abrirse, usando minutos naturales y la regla vigente en ese momento. Cambiar la prioridad del ticket conserva su vencimiento. Editar o retirar una regla afecta únicamente a altas futuras. Una reapertura recupera la obligación de resolver el mismo ticket con su vencimiento original. Los tickets sin regla de origen quedan sin vencimiento.
@@ -191,6 +199,7 @@ Ejecutar la certificación por revisión del PR y adjuntar el SHA comprobado.
 - [ ] Crear un SLA de resolución, abrir un ticket, modificar el SLA y comprobar que el vencimiento del ticket conserva la regla de ingreso. Cerrar, reabrir y confirmar el recuento de alertas.
 - [ ] Con Next.js en el puerto 3000 e instalado Playwright en `sandbox-runtime`, ejecutar `node scripts/service360-demo-browser-check.mjs`. `SERVICE360_CHROMIUM_PATH` permite usar un binario local. Verificar también las rutas autenticadas en web, tablet y Android con ambas apariencias.
 - [ ] Validar el aislamiento entre canales, portal y expedientes después de integrar cada punto de entrada. Mantener credenciales de sandbox y producción separadas.
+- [ ] Para verificar el chat y el formulario en Chromium con PostgreSQL desechable, compilar Next.js con `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3031` y ejecutar `SERVICE360_WEB_BROWSER=1 SERVICE360_CHROMIUM_PATH=/usr/bin/chromium node scripts/service360-isolation-check.mjs`. La prueba usa el puerto local 3032 y el mismo RPC que producción. Repetir con el proyecto Supabase de QA antes de habilitar canales reales.
 - [ ] En Resend QA, configurar un buzón por marca, enviar desde una dirección de prueba permitida, responder desde el ticket y comprobar que la réplica por alias vuelve al mismo hilo. Confirmar los acuses, el rebote y la idempotencia con tráfico de prueba.
 - [ ] Validar consentimiento, exportación y eliminación autorizada, retención por jurisdicción, cifrado de contenido y acceso a grabaciones antes de usar datos de clientes.
 - [ ] Reconciliar en Stripe Test las altas, cambios de cupo, renovaciones y bajas antes de vincular suscripciones reales.

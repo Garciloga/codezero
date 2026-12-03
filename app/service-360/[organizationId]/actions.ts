@@ -127,6 +127,19 @@ export async function setStaff(org: string, language: Service360Locale, form: Fo
   finish(org, language, error ? "failed" : "saved");
 }
 
+export async function createWebChannel(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const brand = form.get("brand");
+  const name = field(form, "name", 120);
+  const kind = form.get("kind");
+  if (!isService360Id(brand) || !name || !isOption(["chat", "form"], kind)) finish(org, language, "invalid");
+
+  const { data, error } = await supabase.rpc("service360_configure_web", {
+    p_org: org, p_brand: brand, p_name: name, p_kind: kind,
+  });
+  finish(org, language, !error && isService360Id(data) ? "saved" : "failed");
+}
+
 export async function configureExternalChannel(org: string, language: Service360Locale, form: FormData) {
   const { supabase } = await requireService360(org, "configure");
   const operation = form.get("operation");

@@ -70,6 +70,7 @@ try {
     read(migrations + "20261203001813_service360_external_deliveries.sql"),
     read(migrations + "20261203011234_service360_whatsapp.sql"),
     read(migrations + "20261203013019_service360_resend.sql"),
+    read(migrations + "20261203061250_service360_web_channels.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -79,6 +80,8 @@ try {
   docker(psql, read("tests/sql/service360-external-deliveries.sql"));
   docker(psql, read("tests/sql/service360-whatsapp.sql"));
   docker(psql, read("tests/sql/service360-resend.sql"));
+  docker(psql, read("tests/sql/service360-web.sql"));
+  console.log("PASS Service 360° web: configuration, private transcripts, response state and revocation.");
   console.log("PASS Service 360° Resend: isolated aliases, RFC threading, idempotence, ordered receipts and sender suppression.");
   console.log("PASS Service 360° WhatsApp: isolated routing, replay, send window, reservation fencing and receipt order.");
   console.log("PASS Service 360° delivery: idempotent enqueue, scoped leases, retry timing, terminal state and audited acknowledgements.");
@@ -173,6 +176,7 @@ try {
     service360_resend_receipt: ["p_channel:uuid","p_digest","p_delivery:uuid","p_hash","p_state","p_message_hash"],
     service360_resend_prepare: ["p_channel:uuid","p_digest","p_delivery:uuid","p_lease:uuid","p_mailbox","p_send_from"],
     service360_resend_finish: ["p_channel:uuid","p_digest","p_delivery:uuid","p_lease:uuid","p_hash"],
+    service360_web: ["p_channel:uuid","p_action","p_thread","p_request:uuid","p_subject","p_body"],
     service360_external_delivery: ["p_channel:uuid","p_digest","p_action","p_delivery:uuid","p_lease:uuid","p_outcome"],
   };
   async function providerRpc(method, input) {
@@ -288,6 +292,34 @@ try {
     throw new Error("Resend transport did not persist the terminal delivery status.");
   }
   console.log("PASS Service 360° Resend: signed HTTP, PostgreSQL, a mocked Resend response, and signed delivery acknowledgement.");
+  if (process.env.SERVICE360_WEB_BROWSER === "1") {
+    const { checkWebBrowser } = await import("./service360-web-browser-check.mjs");
+    const [chat, form] = docker([...psql, "-qAt"], `
+      set role authenticated;
+      select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+      select public.service360_configure_web('30000000-0000-4000-8000-000000000001',
+        '31000000-0000-4000-8000-000000000001','Browser QA Chat','chat');
+      select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',false);
+      select public.service360_configure_web('30000000-0000-4000-8000-000000000002',
+        '31000000-0000-4000-8000-000000000002','Browser QA Form','form');
+    `).trim().split("\n").filter((_line, index) => index % 2 === 1);
+    if (![chat, form].every((id) => /^[0-9a-f-]{36}$/.test(id))) throw new Error("Browser fixtures unavailable.");
+    await checkWebBrowser({ chat, form, exchange: (params) => providerRpc("service360_web", params),
+      enqueue: () => {
+        const saved = docker([...psql, "-qAt"], `
+          select id from public.service360_tickets where external_channel_id='${chat}';
+        `).trim();
+        if (!/^[0-9a-f-]{36}$/.test(saved)) throw new Error("Browser fixture did not create exactly one ticket.");
+        const output = docker([...psql, "-qAt"], `
+          set role authenticated;
+          select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+          select public.service360_enqueue_reply('30000000-0000-4000-8000-000000000001',
+            '${saved}',gen_random_uuid(),'Respuesta del agente');
+        `);
+        if (!output.trimEnd().endsWith("queued")) throw new Error("Browser fixture reply was not queued.");
+      },
+    });
+  }
 } finally {
   if (started) docker(["rm", "--force", name]);
 }

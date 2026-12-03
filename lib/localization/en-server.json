@@ -3955,5 +3955,20 @@
   "Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.": "Check “Outbound replies” in the ticket. If the provider confirms a bounce, the channel account blocks further sends to that recipient.",
   "Filtra por el buzón de atención.": "Filter by the support inbox.",
   "Abre el ticket y escribe una respuesta de texto.": "Open the ticket and write a plain-text reply.",
-  "Consulta el resultado en «Respuestas salientes».": "Check the result in “Outbound replies”."
+  "Consulta el resultado en «Respuestas salientes».": "Check the result in “Outbound replies”.",
+  "Cómo publicar el chat y los formularios de Service 360°": "How to publish Service 360° web chat and forms",
+  "Publica enlaces por marca que llevan los mensajes a la bandeja de atención.": "Publish links by brand so customer messages reach the ticket inbox.",
+  "formulario de contacto": "contact form",
+  "enlace público": "public link",
+  "¿Cómo publico el chat web de Service 360°?": "How do I publish Service 360° web chat?",
+  "En Configuración, ve a «Chat web y formularios». Escribe un nombre, elige la marca y selecciona «Chat web». Pulsa «Publicar canal web» y luego «Abrir enlace público» para compartir la página.": "In Settings, go to “Web chat and forms”. Enter a name, choose the brand, and select “Web chat”. Select “Publish web channel” and then “Open public link” to share the page.",
+  "¿Cómo publico un formulario de contacto de Service 360°?": "How do I publish a Service 360° contact form?",
+  "En «Chat web y formularios», selecciona el tipo «Formulario de contacto» y una marca. Pulsa «Publicar canal web». Cada visitante puede enviar una solicitud y consultar las respuestas en el mismo navegador.": "Under “Web chat and forms”, select “Contact form” and a brand. Select “Publish web channel”. Each visitor can submit a request and see replies in the same browser.",
+  "¿Cómo respondo a un mensaje del chat web de Service 360°?": "How do I reply to a Service 360° web chat message?",
+  "Filtra la bandeja por el canal web y abre el ticket. Escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta aparece en el navegador donde se inició la conversación.": "Filter the ticket inbox by web channel and open the ticket. Enter your text in “Write a reply” and select “Queue reply”. The response appears in the browser where the conversation started.",
+  "¿Cómo desactivo un enlace público en Service 360°?": "How do I disable a public link in Service 360°?",
+  "En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.": "Under “Web chat and forms”, expand the channel and select “Disable public link”. The link stops receiving messages and the tickets remain in the inbox.",
+  "Elige la marca y el tipo de canal web.": "Choose the brand and web channel type.",
+  "Publica el canal y comparte su enlace.": "Publish the channel and share its link.",
+  "Consulta y responde los mensajes en la bandeja.": "View and reply to messages in the ticket inbox."
 }
