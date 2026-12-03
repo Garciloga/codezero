@@ -981,6 +981,10 @@
       "guide": "nara-inventory-intelligence"
     },
     {
+      "question": "¿Qué significa la vista limitada a 200 productos en Abastecimiento inteligente?",
+      "guide": "nara-inventory-intelligence"
+    },
+    {
       "question": "¿Nara puede comprar mercancía automáticamente?",
       "guide": "nara-inventory-intelligence"
     },
