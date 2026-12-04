@@ -26,6 +26,7 @@ declare
   agent constant uuid := '20000000-0000-4000-8000-000000000003';
   supervisor constant uuid := '20000000-0000-4000-8000-000000000005';
   ticket uuid;
+  weighted_ticket uuid;
 begin
   perform set_config('request.jwt.claim.sub',admin_a::text,true);
   perform public.service360_set_staff(org,agent,'agent');
@@ -96,8 +97,38 @@ begin
   perform set_config('request.jwt.claim.sub',supervisor::text,true);
   if (select count(*) from public.service360_audit where organization_id=org and ticket_id=ticket
     and entity='service360_training_assignments') <> 2 then raise exception 'Duplicate training audit'; end if;
+  begin
+    perform public.service360_set_quality_weights(org,1,20,30,50);
+    raise exception 'Supervisor can configure quality weights';
+  exception when insufficient_privilege then null;
+  end;
+  perform set_config('request.jwt.claim.sub',admin_a::text,true);
+  if public.service360_set_quality_weights(org,1,20,30,49)<>'invalid'
+    or public.service360_set_quality_weights(org,1,20,30,50)<>'saved'
+    or public.service360_set_quality_weights(org,1,20,30,50)<>'saved'
+    or public.service360_set_quality_weights(org,1,50,30,20)<>'conflict'
+    then raise exception 'Weight validation, version check or idempotency failed'; end if;
+  insert into public.service360_tickets(organization_id,subject,description)
+    values(org,'Weighted quality fixture','Fixture') returning id into weighted_ticket;
+  update public.service360_tickets set status='resolved' where organization_id=org and id=weighted_ticket;
+  perform set_config('request.jwt.claim.sub',supervisor::text,true);
+  if public.service360_record_weighted_review(org,weighted_ticket,2,4,3,2,1)
+    or not public.service360_record_weighted_review(org,weighted_ticket,2,4,3,2,2)
+    then raise exception 'Review accepted an outdated weight version or rejected the active weights'; end if;
+  perform set_config('request.jwt.claim.sub',admin_a::text,true);
+  if public.service360_set_quality_weights(org,2,50,30,20)<>'saved'
+    then raise exception 'Could not change the weight revision again'; end if;
+  if not exists(select 1 from public.service360_quality_reviews
+      where ticket_id=ticket and score=80 and weight_revision=1 and clarity_weight=40)
+    then raise exception 'Default review changed'; end if;
+  if not exists(select 1 from public.service360_quality_reviews
+      where ticket_id=weighted_ticket and score=68 and weight_revision=2 and protocol_weight=50)
+    then raise exception 'Weighted review changed'; end if;
+  if (select count(*) from public.service360_audit where organization_id=org and entity='service360_quality_weights')<>2
+    then raise exception 'Weight revisions or historical scores were not preserved'; end if;
   perform set_config('request.jwt.claim.sub',admin_b::text,true);
   if exists (select 1 from public.service360_quality_reviews) or exists(select 1 from public.service360_training_assignments)
+    or exists(select 1 from public.service360_quality_weights)
     or exists(select 1 from public.service360_quality_approvals)
     then raise exception 'Foreign tenant can see review or training'; end if;
   begin

@@ -2,6 +2,7 @@
 
 import { suggestService360Reply } from "../../../lib/nara/service360-evidence";
 import { CALL_DIRECTIONS, CALL_OUTCOMES } from "../../../lib/service360/phone-copy";
+import { QUALITY_CRITERIA } from "../../../lib/service360/quality-copy";
 import { WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { redirect } from "next/navigation";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
@@ -246,14 +247,28 @@ export async function queueExternalReply(org: string, language: Service360Locale
   finish(org, language, error ? writeError(error) : data === "queued" ? "queued" : data === "conflict" ? "conflict" : "failed", ticket);
 }
 
-export async function recordQualityReview(org: string, language: Service360Locale, ticket: string, revision: number, form: FormData) {
+export async function saveQualityWeights(org: string, language: Service360Locale, revision: number, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const values = QUALITY_CRITERIA.map((criterion) => field(form, criterion, 2));
+  if (!Number.isSafeInteger(revision) || revision < 1 || values.some((value) => !/^[1-9][0-9]?$/.test(value))) {
+    finish(org, language, "invalid");
+  }
+  const [clarity, resolution, protocol] = values.map(Number);
+  const { data, error } = await supabase.rpc("service360_set_quality_weights", {
+    p_org: org, p_expected: revision, p_clarity: clarity, p_resolution: resolution, p_protocol: protocol,
+  });
+  finish(org, language, error ? "failed" : data === "saved" || data === "conflict" ? data : "invalid");
+}
+
+export async function recordQualityReview(org: string, language: Service360Locale, ticket: string, revision: number, weightRevision: number, form: FormData) {
   const { supabase } = await requireService360(org, "supervise");
-  const scores = ["clarity", "resolution", "protocol"].map((criterion) => field(form, criterion, 1));
+  const scores = QUALITY_CRITERIA.map((criterion) => field(form, criterion, 1));
   if (!isService360Id(ticket) || !Number.isSafeInteger(revision) || revision < 1 ||
-      scores.some((score) => !/^[0-4]$/.test(score))) finish(org, language, "invalid");
+      !Number.isSafeInteger(weightRevision) || weightRevision < 1 || scores.some((score) => !/^[0-4]$/.test(score))) finish(org, language, "invalid");
   const [clarity, resolution, protocol] = scores.map(Number);
-  const { data, error } = await supabase.rpc("service360_record_quality_review", {
+  const { data, error } = await supabase.rpc("service360_record_weighted_review", {
     p_org: org, p_ticket: ticket, p_revision: revision, p_clarity: clarity, p_resolution: resolution, p_protocol: protocol,
+    p_expected: weightRevision,
   });
   finish(org, language, error ? "failed" : data === true ? "saved" : "conflict", ticket);
 }

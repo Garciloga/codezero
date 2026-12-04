@@ -158,7 +158,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo se calcula el resultado del Formulario v1?',a:'Claridad y Resolución pueden aportar hasta 40 puntos cada una. Protocolo aporta hasta 20 puntos. El formulario suma los tres resultados.'},
     {q:'¿Dónde veo la formación recomendada tras una revisión de calidad en Service 360°?',a:'Abre la revisión registrada del ticket. Si Claridad, Resolución o Protocolo tiene 2 puntos o menos sobre 4, aparece «Formación recomendada» con la versión del ticket evaluada y enlaces a los niveles correspondientes del programa Customer Support. Pulsa un enlace para consultar el temario.'},
     {q:'¿Cómo apruebo una revisión de calidad en Service 360°?',a:'Si supervisas y otra persona registró la revisión, abre el ticket y pulsa «Aprobar revisión» en «Calidad de atención». El estado cambia a «Revisión aprobada» y queda en el historial.'},
-    {q:'¿Cómo cambio una revisión de calidad ya registrada?',a:'El ticket conserva una sola revisión para el Formulario v1. Al abrirlo de nuevo se muestra el resultado registrado.'}
+    {q:'¿Cómo configuro la ponderación de Calidad en Service 360°?',a:'Con permiso de configuración, abre «Configuración» y busca «Ponderación de Calidad». Indica porcentajes enteros para Claridad, Resolución y Protocolo que sumen 100. Pulsa «Guardar ponderación». Las revisiones registradas conservan su puntuación y sus pesos.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre un ticket resuelto o cerrado.','Evalúa Claridad, Resolución y Protocolo.','Pulsa «Registrar revisión» y consulta la puntuación.']}]},
  {slug:'garciloga-service-360-canales-externos',audience:'administrador',title:'Cómo configurar la API de canales externos de Service 360°',
