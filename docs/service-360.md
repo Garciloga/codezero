@@ -327,3 +327,29 @@ Ejecutar la certificación por revisión del PR y adjuntar el SHA comprobado.
 3. **Reversión de aplicación.** Si el código ya se publicó mediante un proceso autorizado, restaurar la revisión anterior según el procedimiento de despliegue de Garciloga. Mantener el esquema aditivo durante la reversión.
 4. **Reversión de datos.** Si hay que retirar el esquema, preparar una migración específica con inventario de dependencias. Ensayar recuperación del respaldo y restauración de permisos en QA. Registrar la aprobación antes de ejecutar la retirada.
 5. **Recuperación.** Rehabilitar primero en QA y comprobar licencias, lecturas, escrituras, ausencia de accesos cruzados y recuentos. Activar organizaciones de forma escalonada con aprobación del responsable.
+
+## Fase omnicanal avanzada (rama `ccr-b8ac846e-ehcwpp`)
+
+Esta fase añade lógica de dominio pura y probada. No cambia el esquema, no publica pantallas nuevas y no realiza llamadas, envíos ni cargos reales. Todas las funciones reciben datos ya limitados a una organización por RLS.
+
+| Bloque | Entrega verificable | Archivo | Dependencia externa pendiente |
+| --- | --- | --- | --- |
+| 1. WhatsApp | El webhook acepta imagen, video, audio, nota de voz, documento, sticker, ubicación, respuestas interactivas y botones de plantilla. Los describe en el ticket con su ID de Meta. Ventana de 24 h y payload de plantillas aprobadas | `lib/service360/whatsapp.ts` | Descarga de medios a almacenamiento privado con token de Graph, envío de plantillas desde la cola, varios números por marca en QA |
+| 2. Correo | Saneamiento HTML por lista blanca (sin scripts, eventos, formularios ni recursos remotos; solo imágenes `cid:`), CC/CCO, firma por agente y marca, detección de respuestas automáticas y rebotes | `lib/service360/content-safety.ts` | Envío de adjuntos y HTML desde la cola, buzones múltiples en QA, antivirus |
+| 11. Archivos | Validación por tipo, extensión, firma binaria, tamaño (10 MiB) y doble extensión | `lib/service360/content-safety.ts` | Escaneo antivirus externo |
+| 3. Telefonía | Horario semanal con zona horaria y cierres, IVR con TwiML escapado y aviso de grabación previo, selección de agente por departamento, idioma, habilidades, capacidad y tiempo inactivo, consentimiento de grabación, límites de costo y concurrencia, llamadas perdidas | `lib/service360/telephony.ts` | Endpoints de control de llamada, colas, transferencias, espera, grabación y transcripción con credenciales de sandbox de Twilio |
+| 4. Widget | Validación de configuración, lista exacta de orígenes HTTPS, código de instalación escapado, color de texto con contraste, protección contra spam. `public/service360-widget.js` abre el canal web en ventana aparte | `lib/service360/widget.ts` | Persistencia de configuración y orígenes por canal y su panel; inserción en iframe requiere `frame-ancestors` por canal (la plataforma mantiene `'none'`) |
+| 5. Proveedores | Registro de capacidades de 11 proveedores, estado por presencia de variables (`pending_adapter`, `not_configured`, `configured`; nunca «activo») y modo de salida por ventana | `lib/service360/providers.ts` | Adaptadores de Instagram, Messenger y Telegram |
+| 6. Nara | Triaje local sin modelos externos: hechos, inferencias con evidencia (intención, sentimiento orientativo, idioma, riesgo de SLA, duplicados) y recomendaciones de prioridad, asignación, capacitación y respuesta, todas con aprobación. Resumen extractivo y causas recurrentes | `lib/nara/service360-triage.ts` | Integración en la vista del ticket y evaluación de campo |
+| 8. Indicadores | FCR, reaperturas, abandono, productividad y calidad por agente, ocupación, costo por ticket, mapa de calor 7×24, tendencia y volumen por canal. Devuelven `null` con muestra cuando no hay evidencia suficiente | `lib/service360/advanced-metrics.ts` | Consultas SQL y paneles que las alimenten |
+| 9. Comercial | Decisión de acceso por módulo, asiento, suspensión y consumo; resumen con avisos al 80 %. Sin precios | `lib/service360/licensing.ts` | Productos y precios aprobados en Stripe Test, tabla de licencias y panel |
+
+Pruebas: `node --test tests/service360-omnichannel.test.mjs` (10 casos).
+
+### Variables de entorno (solo nombres)
+
+`SERVICE360_WHATSAPP_CONFIG`, `SERVICE360_WHATSAPP_GRAPH_VERSION`, `SERVICE360_WHATSAPP_ACCESS_TOKEN`, `SERVICE360_RESEND_CONFIG`, `SERVICE360_RESEND_RECEIVING_KEY`, `SERVICE360_RESEND_SENDING_KEY`, `SERVICE360_TWILIO_CONFIG`. Reservadas para adaptadores futuros: `SERVICE360_TWILIO_SMS_CONFIG`, `SERVICE360_INSTAGRAM_CONFIG`, `SERVICE360_MESSENGER_CONFIG`, `SERVICE360_TELEGRAM_CONFIG`.
+
+### Despliegue y reversión
+
+Sin migraciones en esta fase. El cambio del webhook de WhatsApp solo amplía los tipos aceptados; para revertir, se revierte el commit y los mensajes ya recibidos conservan su texto. El lanzador del widget es un archivo estático independiente.

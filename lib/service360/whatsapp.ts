@@ -103,6 +103,71 @@ async function readBytes(request: Request) {
   }
 }
 
+const MEDIA_LABELS: Record<string, string> = {
+  image: "Imagen", video: "Video", audio: "Audio", document: "Documento", sticker: "Sticker",
+};
+const MEDIA_ID = /^[A-Za-z0-9_-]{1,128}$/;
+const clean = (value: unknown, max: number) =>
+  typeof value === "string" && value.trim() && !/[\u0000]/u.test(value) ? value.trim().slice(0, max) : "";
+
+/**
+ * Converts a WhatsApp Cloud API message into the plain-text body stored in the
+ * ticket. Media is described (type, caption, safe file name, Meta media ID);
+ * the binary stays at Meta until the private download worker fetches it.
+ */
+export function describeWhatsAppMessage(raw: unknown): string | null {
+  const message = object(raw);
+  const type = typeof message.type === "string" ? message.type : "";
+  if (type === "text") return typeof object(message.text).body === "string" ? String(object(message.text).body) : null;
+  if (type in MEDIA_LABELS) {
+    const media = object(message[type]);
+    if (typeof media.id !== "string" || !MEDIA_ID.test(media.id)) return null;
+    const voice = type === "audio" && media.voice === true;
+    const label = voice ? "Nota de voz" : MEDIA_LABELS[type];
+    const filename = clean(media.filename, 120).replace(/[\\/<>:"|?*]/g, "_");
+    const parts = [`[${label}${filename ? ` · ${filename}` : ""}]`];
+    const caption = clean(media.caption, 4000);
+    if (caption) parts.push(caption);
+    parts.push(`(media:${media.id})`);
+    return parts.join(" ");
+  }
+  if (type === "location") {
+    const location = object(message.location);
+    const { latitude, longitude } = location;
+    if (typeof latitude !== "number" || typeof longitude !== "number" || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+    const label = [clean(location.name, 200), clean(location.address, 400)].filter(Boolean).join(" · ");
+    return `[Ubicación] ${latitude.toFixed(6)}, ${longitude.toFixed(6)}${label ? ` · ${label}` : ""}`;
+  }
+  if (type === "interactive") {
+    const interactive = object(message.interactive);
+    const reply = object(interactive.button_reply ?? interactive.list_reply);
+    const title = clean(reply.title, 200);
+    return title ? `[Respuesta interactiva] ${title}` : null;
+  }
+  if (type === "button") {
+    const text = clean(object(message.button).text, 200);
+    return text ? `[Botón de plantilla] ${text}` : null;
+  }
+  return null;
+}
+
+/** Meta allows free-form replies only inside 24 h from the customer's last message. */
+export function isWhatsAppServiceWindowOpen(lastCustomerMessageAt: Date | string, now = new Date()) {
+  const last = new Date(lastCustomerMessageAt).getTime();
+  return Number.isFinite(last) && now.getTime() - last >= 0 && now.getTime() - last < 24 * 60 * 60 * 1000;
+}
+
+/** Builds a Graph payload for a Meta-approved template; free text is never sent outside the window. */
+export function buildWhatsAppTemplatePayload(to: string, name: string, language: string, parameters: string[] = []) {
+  if (!PHONE.test(to) || !/^[a-z0-9_]{1,512}$/.test(name) || !/^[a-z]{2,3}(_[A-Z]{2})?$/.test(language) ||
+      parameters.length > 20 || parameters.some((value) => typeof value !== "string" || !value.trim() || value.length > 1024)) return null;
+  return {
+    messaging_product: "whatsapp", recipient_type: "individual", to, type: "template",
+    template: { name, language: { code: language },
+      ...(parameters.length ? { components: [{ type: "body", parameters: parameters.map((text) => ({ type: "text", text })) }] } : {}) },
+  };
+}
+
 function parseNotification(payload: unknown, app: WhatsAppApp) {
   const root = object(payload);
   if (root.object !== "whatsapp_business_account" || !Array.isArray(root.entry)) return null;
@@ -119,8 +184,8 @@ function parseNotification(payload: unknown, app: WhatsAppApp) {
       for (const raw of list(value.messages)) {
         const message = object(raw);
         const time = timestamp(message.timestamp);
-        const { body } = object(message.text);
-        if (message.type !== "text" || typeof message.from !== "string" || !PHONE.test(message.from) ||
+        const body = describeWhatsAppMessage(message);
+        if (typeof message.from !== "string" || !PHONE.test(message.from) ||
             !isWhatsAppMessageId(message.id) || !time || typeof body !== "string" || !body.trim() ||
             body.trim().length > 8000 || /[\u0000\uD800-\uDFFF]/u.test(body)) continue;
         const threadId = "wa:" + createHmac("sha256", deriveRoutingKey(app.routingKey, "service360:whatsapp:thread:v1"))
