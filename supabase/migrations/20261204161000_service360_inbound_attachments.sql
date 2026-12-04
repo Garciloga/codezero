@@ -62,4 +62,44 @@ revoke all on function codezero_private.service360_store_inbound_attachment(uuid
   public.service360_store_inbound_attachment(uuid,text,text,uuid,text,text) from public,anon,authenticated,service_role;
 grant execute on function codezero_private.service360_store_inbound_attachment(uuid,text,text,uuid,text,text),
   public.service360_store_inbound_attachment(uuid,text,text,uuid,text,text) to service_role;
+
+-- Staff reads are scoped to the ticket's organization and current module permissions.
+create function codezero_private.service360_list_inbound_attachments(p_org uuid,p_ticket uuid)
+returns table(channel_id uuid,event_id text,attachment_id uuid,filename text,bytes integer)
+language sql stable security definer set search_path='' as $$
+  select a.channel_id,a.event_id,a.attachment_id,a.filename,octet_length(a.payload)
+  from codezero_private.service360_inbound_attachments a
+  join public.service360_inbound_messages m using(organization_id,channel_id,event_id)
+  where m.organization_id=p_org and m.ticket_id=p_ticket
+    and auth.uid() is not null and codezero_private.service360_can(p_org,'read')
+  order by a.created_at,a.attachment_id
+$$;
+create function codezero_private.service360_read_inbound_attachment(p_org uuid,p_ticket uuid,p_channel uuid,p_event text,p_id uuid)
+returns table(filename text,payload text)
+language sql stable security definer set search_path='' as $$
+  select a.filename,encode(a.payload,'base64')
+  from codezero_private.service360_inbound_attachments a
+  join public.service360_inbound_messages m using(organization_id,channel_id,event_id)
+  where (m.organization_id,m.ticket_id,a.channel_id,a.event_id,a.attachment_id)=(p_org,p_ticket,p_channel,p_event,p_id)
+    and auth.uid() is not null and codezero_private.service360_can(p_org,'read')
+$$;
+create function public.service360_list_inbound_attachments(p_org uuid,p_ticket uuid)
+returns table(channel_id uuid,event_id text,attachment_id uuid,filename text,bytes integer)
+language sql stable security invoker set search_path='' as $$
+  select * from codezero_private.service360_list_inbound_attachments($1,$2)
+$$;
+create function public.service360_read_inbound_attachment(p_org uuid,p_ticket uuid,p_channel uuid,p_event text,p_id uuid)
+returns table(filename text,payload text)
+language sql stable security invoker set search_path='' as $$
+  select * from codezero_private.service360_read_inbound_attachment($1,$2,$3,$4,$5)
+$$;
+revoke all on function codezero_private.service360_list_inbound_attachments(uuid,uuid),
+  public.service360_list_inbound_attachments(uuid,uuid),
+  codezero_private.service360_read_inbound_attachment(uuid,uuid,uuid,text,uuid),
+  public.service360_read_inbound_attachment(uuid,uuid,uuid,text,uuid) from public,anon,authenticated,service_role;
+grant execute on function codezero_private.service360_list_inbound_attachments(uuid,uuid),
+  public.service360_list_inbound_attachments(uuid,uuid),
+  codezero_private.service360_read_inbound_attachment(uuid,uuid,uuid,text,uuid),
+  public.service360_read_inbound_attachment(uuid,uuid,uuid,text,uuid) to authenticated;
+
 commit;
