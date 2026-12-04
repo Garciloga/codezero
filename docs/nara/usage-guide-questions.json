@@ -1175,6 +1175,18 @@
     {
       "question": "¿Cómo descargo el reporte de intención y tono de Service 360°?",
       "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Dónde veo la sugerencia de Nara para una revisión de Calidad en Service 360°?",
+      "guide": "garciloga-service-360-qa-asistida"
+    },
+    {
+      "question": "¿La sugerencia de Nara registra la revisión de Calidad por mí?",
+      "guide": "garciloga-service-360-qa-asistida"
+    },
+    {
+      "question": "¿Por qué no aparece la sugerencia de Nara en Calidad de Service 360°?",
+      "guide": "garciloga-service-360-qa-asistida"
     }
   ],
   "mustAbstain": [

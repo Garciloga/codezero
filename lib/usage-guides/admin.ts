@@ -185,6 +185,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo descargo el reporte de intención y tono de Service 360°?',a:'En «Indicadores», dentro de «Intención y tono de los tickets», pulsa «Descargar CSV de intención y tono». El archivo trae solo recuentos por intención, tono y urgencia sugerida, sin el texto de los tickets. Si el período tiene más de 500 tickets, se analizan los 500 más recientes y lo verás indicado.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre el ticket en «Bandeja de tickets».','Revisa «Análisis de Nara».','Si estás de acuerdo, cambia la prioridad en el formulario y pulsa «Guardar cambios».']}]},
+ {slug:'garciloga-service-360-qa-asistida',audience:'administrador',title:'Cómo usar la sugerencia de Nara en las revisiones de Calidad de Service 360°',
+  summary:'Consulta una puntuación orientativa por criterio antes de registrar la revisión de un ticket.',
+  keywords:['QA asistida','sugerencia de Nara','revisión de calidad','puntuación sugerida'],
+  faqs:[
+    {q:'¿Dónde veo la sugerencia de Nara para una revisión de Calidad en Service 360°?',a:'Con permiso de supervisión, abre el ticket y ve a «Calidad de atención». Antes de registrar la revisión verás «Sugerencia de Nara» con una puntuación de 0 a 4 para cada criterio y los motivos.'},
+    {q:'¿La sugerencia de Nara registra la revisión de Calidad por mí?',a:'No. Es una puntuación orientativa. Tú eliges cada puntuación en el formulario y pulsas «Registrar revisión»; la aprobación sigue las mismas reglas de siempre.'},
+    {q:'¿En qué se basa la sugerencia de Nara para la Calidad de Service 360°?',a:'En las respuestas enviadas desde el ticket, sin contar las fallidas. Claridad: extensión y frases legibles. Resolución: estado del ticket, si la respuesta trata el tema del cliente e indica próximos pasos. Protocolo: saludo, despedida, empatía ante un cliente molesto y que no pida datos sensibles. Se calcula dentro de Garciloga y no se guarda.'},
+    {q:'¿Por qué no aparece la sugerencia de Nara en Calidad de Service 360°?',a:'Nara necesita al menos una respuesta del agente en el ticket. Si todavía no hay respuestas, verás «Nara necesita al menos una respuesta del agente para sugerir puntuaciones.». Una vez registrada la revisión, el formulario y la sugerencia ya no se muestran.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket y ve a «Calidad de atención».','Revisa «Sugerencia de Nara» y sus motivos.','Elige cada puntuación y pulsa «Registrar revisión».']}]},
  {slug:'garciloga-service-360-correo',audience:'administrador',title:'Cómo atender correos en Service 360°',
   summary:'Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.',
   keywords:['correo de Service 360','buzón de atención','entrega de correo','rebote de correo','Resend','adjuntos PDF'],

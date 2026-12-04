@@ -25,6 +25,8 @@ import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
 import { analyzeTicket } from "../../../lib/service360/nara-triage";
 import { NARA_TRIAGE_COPY } from "../../../lib/service360/nara-triage-copy";
+import { suggestQualityScores } from "../../../lib/service360/nara-qa";
+import { NARA_QA_COPY } from "../../../lib/service360/nara-qa-copy";
 import { ATTACHMENTS_COPY } from "../../../lib/service360/attachments-copy";
 import { ATTACHMENT_ONLY_BODY } from "../../../lib/service360/resend";
 import PhoneHistory, { type CallEntry } from "./phone-history";
@@ -158,6 +160,13 @@ export default async function Service360Page({ params, searchParams }: {
   const triage = ticket ? analyzeTicket({ subject: ticket.subject, body: ticket.external_channel_id
     ? (inbound?.data ?? []).slice(0, 5).map((message) => message.body).join("\n") : ticket.description }) : null;
   const triageCopy = NARA_TRIAGE_COPY[language];
+  // Assisted QA over replies the provider accepted or that are still queued; failed sends are excluded.
+  const qaSuggestion = ticket && canSupervise ? suggestQualityScores({
+    customer: { subject: ticket.subject, body: ticket.description },
+    replies: (outbound?.data ?? []).filter((message) => message.state !== "failed").map((message) => message.body).reverse(),
+    status: ticket.status,
+  }) : null;
+  const qaCopy = NARA_QA_COPY[language];
   const selectedRoutingLanguage: unknown = ticket?.routing_language;
   const ticketLanguage = isOption(LOCALES, selectedRoutingLanguage) ? selectedRoutingLanguage : null;
   const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active && !item.phone_enabled);
@@ -409,6 +418,16 @@ export default async function Service360Page({ params, searchParams }: {
               </section>}
             </> : <form className={styles.form} action={recordQualityReview.bind(null, org, language, ticket.id, ticket.revision, weights.revision)}>
               <p>{quality.scale}</p>
+              <aside aria-label={qaCopy.title}>
+                <h4>{qaCopy.title}</h4>
+                {qaSuggestion ? <>
+                  <p>{qaCopy.note}</p>
+                  <dl>{QUALITY_CRITERIA.map((key) => <div key={key}>
+                    <dt>{currentCriteria[key]?.label || quality[key]} · {qaSuggestion[key].score}/4</dt>
+                    <dd>{qaSuggestion[key].reasons.map((reason) => qaCopy.reasons[reason]).join(" · ")}</dd>
+                  </div>)}</dl>
+                </> : <p>{qaCopy.noReply}</p>}
+              </aside>
               <div className={styles.fields}>{QUALITY_CRITERIA.map((key) =>
                 <label key={key}>{currentCriteria[key]?.label || quality[key]} · {weights[`${key}_weight`]}%
                   {currentCriteria[key]?.guidance && <span>{currentCriteria[key].guidance}</span>}
