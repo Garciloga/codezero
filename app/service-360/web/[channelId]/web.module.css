@@ -50,3 +50,26 @@
     background: radial-gradient(ellipse at top, #18392e, #0a1713 65%);
   }
 }
+
+.page[data-theme="ocean"] {
+  --action: #164f97;
+  --incoming: #e6efff;
+  background: radial-gradient(ellipse at top, #dbeafe, #f2f7fd 65%);
+}
+.page[data-theme="plum"] {
+  --action: #723b74;
+  --incoming: #f7eafa;
+  background: radial-gradient(ellipse at top, #f0dff4, #faf5fb 65%);
+}
+@media (prefers-color-scheme: dark) {
+  .page[data-theme="ocean"] {
+    --action: #235caa;
+    --incoming: #263d66;
+    background: radial-gradient(ellipse at top, #203b63, #0c1727 65%);
+  }
+  .page[data-theme="plum"] {
+    --action: #7d437e;
+    --incoming: #483046;
+    background: radial-gradient(ellipse at top, #492744, #211222 65%);
+  }
+}

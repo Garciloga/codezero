@@ -1,5 +1,6 @@
 "use server";
 
+import { WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { redirect } from "next/navigation";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, type Service360Locale } from "../../../lib/service360/values";
@@ -234,4 +235,13 @@ export async function assignQualityTraining(org: string, language: Service360Loc
     p_org: org, p_ticket: ticket, p_criterion: criterion, p_assignee: assignee,
   });
   finish(org, language, error ? "failed" : data === true ? "saved" : "conflict", ticket);
+}
+
+export async function setWebBrandTheme(org: string, language: Service360Locale, brand: string, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const theme = form.get("theme");
+  if (!isService360Id(brand) || !isOption(WEB_THEMES, theme)) finish(org, language, "invalid");
+  const { data, error } = await supabase.from("service360_brands").update({ web_theme: theme })
+    .eq("organization_id", org).eq("id", brand).select("id").maybeSingle();
+  finish(org, language, error ? "failed" : data ? "saved" : "invalid");
 }

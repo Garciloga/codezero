@@ -1,6 +1,8 @@
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+update public.service360_brands set web_theme='ocean'
+where (organization_id,id)=('30000000-0000-4000-8000-000000000001','31000000-0000-4000-8000-000000000001');
 select set_config('test.web_chat',public.service360_configure_web(
   '30000000-0000-4000-8000-000000000001','31000000-0000-4000-8000-000000000001','Brand A chat','chat')::text,true);
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
@@ -9,6 +11,9 @@ select set_config('test.web_form',public.service360_configure_web(
 
 do $$
 begin
+  update public.service360_brands set web_theme='plum'
+    where (organization_id,id)=('30000000-0000-4000-8000-000000000001','31000000-0000-4000-8000-000000000001');
+  if found then raise exception 'Foreign admin updated a brand theme'; end if;
   begin
     perform public.service360_configure_web('30000000-0000-4000-8000-000000000001',
       '31000000-0000-4000-8000-000000000001','Forbidden','chat');
@@ -35,9 +40,11 @@ declare
   result jsonb;
 begin
   if public.service360_web(chat,'describe',null,null,null,null) <>
-    '{"status":"available","kind":"chat","name":"Brand A chat"}'::jsonb then raise exception 'public channel description'; end if;
+    '{"status":"available","kind":"chat","name":"Brand A chat","theme":"ocean"}'::jsonb then raise exception 'public channel description'; end if;
   if public.service360_web('32000000-0000-4000-8000-000000000001','describe',null,null,null,null)->>'status' <> 'unavailable'
     then raise exception 'generic channel was publicly enabled'; end if;
+  if public.service360_web(form,'describe',null,null,null,null)->>'theme' is distinct from 'emerald'
+    then raise exception 'Default theme or brand scoping was lost'; end if;
   result := public.service360_web(chat,'send',visitor,request_id,'Private ticket','Private text');
   if result <> '{"status":"accepted"}'::jsonb
     or public.service360_web(chat,'send',visitor,request_id,'Private ticket','Private text')->>'status' <> 'duplicate'

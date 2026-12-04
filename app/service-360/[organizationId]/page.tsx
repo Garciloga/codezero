@@ -11,10 +11,11 @@ import { TRAINING_COPY } from "../../../lib/service360/training-copy";
 import { QUALITY_COPY } from "../../../lib/service360/quality-copy";
 import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { SLA_ALERT_KINDS, SLA_ALERTS_COPY } from "../../../lib/service360/sla-alerts-copy";
+import { BRAND_THEME_COPY, WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, updateTicket } from "./actions";
+import { addNote, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
 
@@ -33,6 +34,7 @@ export default async function Service360Page({ params, searchParams }: {
   const { supabase, locale, userId, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
+  const brandTheme = BRAND_THEME_COPY[language];
   const quality = QUALITY_COPY[language];
   const trainingCopy = TRAINING_COPY[language];
   const documentCopy = DOCUMENTS_COPY[language];
@@ -71,7 +73,7 @@ export default async function Service360Page({ params, searchParams }: {
 
   const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments] = await Promise.all([
     queue,
-    supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name"),
+    supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
     supabase.from("service360_departments").select("id,name,business_unit_id").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_tickets").select("*").eq("organization_id", org).eq("id", ticketId).maybeSingle() : null,
@@ -393,6 +395,17 @@ export default async function Service360Page({ params, searchParams }: {
                 <button type="submit">{label}</button>
               </form>
             </section>)}
+          {!!brands.data?.length && <section aria-label={brandTheme.title}>
+            <h3>{brandTheme.title}</h3>
+            {brands.data.map((brand) => <form key={brand.id} className={styles.fields} action={setWebBrandTheme.bind(null, org, language, brand.id)}>
+              <label>{brandTheme.palette} · {brand.name}
+                <select name="theme" defaultValue={brand.web_theme}>
+                  {WEB_THEMES.map((theme) => <option key={theme} value={theme}>{brandTheme[theme]}</option>)}
+                </select>
+              </label>
+              <button type="submit">{t.save}</button>
+            </form>)}
+          </section>}
           <ExternalSettings organizationId={org} language={language} copy={t}
             brands={brands.data ?? []} channels={channels.data ?? []} />
           <h3>{t.sla}</h3>
