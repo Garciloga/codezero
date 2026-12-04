@@ -53,6 +53,10 @@
     {
       "path": "/api/cron/screening-retention",
       "schedule": "47 9 * * *"
+    },
+    {
+      "path": "/api/cron/service360-outbound",
+      "schedule": "*/5 * * * *"
     }
   ],
   "headers": [

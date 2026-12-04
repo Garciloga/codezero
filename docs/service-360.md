@@ -236,6 +236,10 @@ Solo entran mensajes de texto de chats privados (sin bots ni `/start`). El ident
 
 Las respuestas en cola se envían con `node scripts/service360-telegram-send-once.mjs {key} --send`: reclama una entrega, llama a `sendMessage` y confirma `sent`, `retry` (429 o 5xx) o `failed`. Un error de red se marca como fallido para no duplicar mensajes. Para desconectar, revoca la credencial del canal o retira el bot de la configuración.
 
+### Envío programado de respuestas salientes
+
+`/api/cron/service360-outbound` (cada 5 minutos en `vercel.json`) vacía las colas de Resend, WhatsApp y Telegram con la configuración de servidor existente. Está apagado salvo que `SERVICE360_OUTBOUND_CRON=1`, y exige `CRON_SECRET`. Cada canal envía hasta 20 respuestas por corrida y se detiene al vaciarse, ante un `retry` o si la base no responde; la corrida termina a los 45 s. La respuesta solo contiene conteos. Los scripts `*-send-once.mjs` siguen disponibles para envíos manuales.
+
 ## Calidad de atención
 
 Desde un ticket resuelto o cerrado, una persona con permiso de supervisión registra una revisión con el Formulario v1. Los criterios tienen escala de 0 a 4 y pesan 40 % para Claridad, 40 % para Resolución y 20 % para Protocolo. El sistema guarda una revisión inalterable por ticket y versión del formulario, con la revisión del ticket que se evaluó y el evento de auditoría correspondiente. La puntuación queda disponible en el detalle para supervisión.
