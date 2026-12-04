@@ -3,7 +3,7 @@
 import { WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { redirect } from "next/navigation";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
-import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, type Service360Locale } from "../../../lib/service360/values";
+import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES, type Service360Locale } from "../../../lib/service360/values";
 
 function field(form: FormData, name: string, max: number) {
   const entry = form.get(name);
@@ -45,7 +45,7 @@ async function currentTicket(org: string, language: Service360Locale, ticket: st
   supabase: Awaited<ReturnType<typeof requireService360>>["supabase"]) {
   if (!isService360Id(ticket) || !Number.isSafeInteger(revision) || revision < 1) finish(org, language, "invalid");
   const { data, error } = await supabase.from("service360_tickets")
-    .select("status,priority,assigned_to,revision").eq("organization_id", org).eq("id", ticket).maybeSingle();
+    .select("status,priority,assigned_to,revision,category").eq("organization_id", org).eq("id", ticket).maybeSingle();
   if (error) finish(org, language, "failed", ticket);
   if (!data || data.revision !== revision) finish(org, language, "conflict", ticket);
   return data;
@@ -55,10 +55,13 @@ export async function updateTicket(org: string, language: Service360Locale, tick
   const { supabase } = await requireService360(org, "write");
   const status = form.get("status");
   const priority = form.get("priority");
-  if (!isOption(STATUS, status) || !isOption(PRIORITY, priority)) finish(org, language, "invalid");
+  const category = form.get("category");
+  if (!isOption(STATUS, status) || !isOption(PRIORITY, priority) ||
+      (category !== null && category !== "" && !isOption(TICKET_CATEGORIES, category))) finish(org, language, "invalid");
   const current = await currentTicket(org, language, ticket, revision, supabase);
-  if (current.status === status && current.priority === priority) finish(org, language, "saved", ticket);
-  const { data, error } = await supabase.from("service360_tickets").update({ status, priority })
+  const updatedCategory = category === null ? current.category : category || null;
+  if (current.status === status && current.priority === priority && current.category === updatedCategory) finish(org, language, "saved", ticket);
+  const { data, error } = await supabase.from("service360_tickets").update({ status, priority, category: updatedCategory })
     .eq("organization_id", org).eq("id", ticket).eq("revision", revision).select("id").maybeSingle();
   finish(org, language, error ? writeError(error) : data ? "saved" : "conflict", ticket);
 }

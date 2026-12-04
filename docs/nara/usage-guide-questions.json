@@ -1041,6 +1041,10 @@
       "guide": "laboratorio-cognitivo-nara-v100"
     },
     {
+      "question": "¿Cómo cambio la categoría de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-categorias"
+    },
+    {
       "question": "¿Cómo consulto fuentes para responder un ticket de Service 360°?",
       "guide": "garciloga-service-360-fuentes-respuesta"
     },

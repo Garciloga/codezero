@@ -12,3 +12,5 @@ export function isOption<T extends string>(options: readonly T[], value: unknown
 export function isService360Id(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 }
+
+export const TICKET_CATEGORIES = ["incident", "request", "question", "complaint"] as const;

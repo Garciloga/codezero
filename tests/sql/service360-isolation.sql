@@ -213,6 +213,28 @@ end
 $$;
 
 reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+do $$
+declare
+  org constant uuid := '10000000-0000-4000-8000-000000000002';
+  ticket uuid;
+begin
+  insert into public.service360_tickets(organization_id,subject,description)
+    values(org,'Category fixture','Synthetic text') returning id into ticket;
+  update public.service360_tickets set category='incident' where organization_id=org and id=ticket and revision=1;
+  if not exists(select 1 from public.service360_tickets where organization_id=org and id=ticket and category='incident' and revision=2)
+    or not exists(select 1 from public.service360_audit where organization_id=org and ticket_id=ticket and changes#>>'{category,after}'='incident')
+    then raise exception 'Category was not persisted and audited'; end if;
+  begin
+    update public.service360_tickets set category='unknown' where organization_id=org and id=ticket;
+    raise exception 'Invalid ticket category accepted';
+  exception when check_violation then null;
+  end;
+end
+$$;
+
+reset role;
 delete from public.organization_memberships
 where organization_id='10000000-0000-4000-8000-000000000001'
   and user_id='20000000-0000-4000-8000-000000000003';

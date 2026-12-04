@@ -163,6 +163,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo registro y completo un compromiso de cliente en Service 360°?',a:'En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Clientes y elige un expediente.','Vincula el cliente desde el ticket.','Consulta el historial en el expediente.']}]},
+ {slug:'garciloga-service-360-categorias',audience:'administrador',title:'Cómo clasificar tickets por categoría en Service 360°',
+  summary:'Clasifica los tickets y filtra la bandeja por categoría.',
+  keywords:['Service 360','categoría de ticket','filtrar por categoría'],
+  faqs:[
+    {q:'¿Cómo cambio la categoría de un ticket en Service 360°?',a:'Abre el ticket. En «Categoría», elige Incidente, Solicitud, Consulta o Queja y pulsa «Guardar cambios».'},
+    {q:'¿Cómo filtro la bandeja por categoría?',a:'Elige una opción en «Categoría» en la bandeja y pulsa «Filtrar».'},
+    {q:'¿Cómo dejo un ticket sin categoría?',a:'Abre el ticket, selecciona «Sin categoría» y pulsa «Guardar cambios».'},
+    {q:'¿Dónde veo los cambios de categoría?',a:'Con acceso de supervisión, abre el historial de auditoría del ticket y revisa los eventos que muestran «Categoría».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket.','Selecciona la categoría y guarda.','Usa el filtro de la bandeja para encontrar tickets de esa categoría.']}]},
  {slug:'garciloga-service-360-fuentes-respuesta',audience:'administrador',title:'Cómo consultar fuentes para responder tickets de Service 360°',
   summary:'Consulta los artículos publicados por tu empresa mientras preparas una respuesta.',
   keywords:['Service 360','fuentes para responder','artículos publicados','preparar respuesta'],

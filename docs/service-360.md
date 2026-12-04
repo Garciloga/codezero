@@ -8,7 +8,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | --- | --- | --- |
 | 1. Arquitectura | Organizaciones existentes, marcas, unidades de negocio, departamentos y roles de atención gestionados localmente | Equipos, sucursales, horarios, agentes externos y permisos personalizados |
 | 2. Omnicanal | API externa bidireccional por marca, canal e hilo y adaptadores de texto para WhatsApp Business Cloud API y correo con Resend, con webhooks firmados y estados del proveedor, además de chat web y formulario por marca | Identidades verificadas, adaptadores para otros proveedores, multimedia y certificación con credenciales de sandbox |
-| 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto e historial básico | Identidad del cliente, archivos, taxonomías, fusión, duplicados, escalamiento y tiempo real |
+| 3. Tickets | Alta manual, prioridades, estados base, reapertura, cierre, notas internas, filtros, búsqueda por asunto y categoría auditada | Identidad del cliente, adjuntos internos, fusión, duplicados, escalamiento y tiempo real |
 | 4. Distribución | Asignación manual y automática por disponibilidad configurada, turnos o asistencia y capacidad. Distribución por prioridad, departamento, habilidades e idioma desde supervisión. El simulador conserva sus reglas ficticias | Unidades de negocio, historial del cliente y procesamiento programado de la cola |
 | 5. Customer 360° | Expediente de contacto, empresa y canal preferido, vínculo manual e historial de tickets. Agente responsable, compromisos e intercambio opcional de recuentos hacia Harkat | Identidad verificada, productos, documentos, satisfacción y escalamiento |
 | 6. Analítica | Recuentos operativos, comparativa e historial diario de FRT, TTR y cumplimiento del SLA, filtros por marca y canal, muestras y CSV | Más KPI, dimensiones, calendarios de atención y mapas de calor |
@@ -32,6 +32,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | Workforce · demanda | PASS · `tests/sql/service360-routing.sql`. Ventana de 28 días, días con cero entradas, promedio y aislamiento. | Histórico de cobertura y estimación de dotación. |
 | Calidad · aprobación | PASS · `tests/sql/service360-quality-reviews.sql`. Separa revisión y aprobación, evita duplicados y registra auditoría. | Formularios configurables y sincronización con Prisma y Evaluaciones 360°. |
 | Comercial · registro por contrato | PASS · `tests/commercial-catalog.test.mjs` y `tests/sql/service360-isolation.sql`. Activa derechos por asiento para un contrato vigente y mantiene el módulo fuera del checkout. | Precio y alcance aprobados, claves de productos y precios en Stripe Test, reconciliación. |
+| Tickets · categoría | PASS · `tests/sql/service360-isolation.sql`. Valor, número de revisión y auditoría. | Categorías personalizadas, fusión y detección de duplicados. |
 | Conocimiento · fuentes en tickets | PASS · `tests/sql/service360-customer-portal.sql`. Solo artículos publicados para el ticket y la empresa autorizados. | Borradores generados por Nara y validación de evidencia. |
 
 Las pruebas SQL se ejecutaron en PostgreSQL local mediante PGlite y con datos ficticios. QA de campo, despliegue y migraciones remotas quedan fuera de esta ejecución.

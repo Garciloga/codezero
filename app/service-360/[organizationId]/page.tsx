@@ -13,9 +13,10 @@ import { QUALITY_COPY } from "../../../lib/service360/quality-copy";
 import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { SLA_ALERT_KINDS, SLA_ALERTS_COPY } from "../../../lib/service360/sla-alerts-copy";
 import { BRAND_THEME_COPY, WEB_THEMES } from "../../../lib/service360/brand-theme";
+import { TICKET_CATEGORY_COPY } from "../../../lib/service360/ticket-category-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
-import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
+import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
@@ -35,6 +36,7 @@ export default async function Service360Page({ params, searchParams }: {
   const { supabase, locale, userId, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
+  const categories = TICKET_CATEGORY_COPY[language];
   const brandTheme = BRAND_THEME_COPY[language];
   const quality = QUALITY_COPY[language];
   const sources = STAFF_KNOWLEDGE_COPY[language];
@@ -47,6 +49,7 @@ export default async function Service360Page({ params, searchParams }: {
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
   const status = isOption(STATUS, query.status) ? query.status : "";
   const priority = isOption(PRIORITY, query.priority) ? query.priority : "";
+  const category = isOption(TICKET_CATEGORIES, query.category) ? query.category : "";
   const channel = query.channel === "manual" || isService360Id(query.channel) ? query.channel : "";
   const department = isService360Id(query.department) ? query.department : "";
   const assignment = isOption(["mine", "unassigned"], query.assignment) ? query.assignment : "";
@@ -56,7 +59,7 @@ export default async function Service360Page({ params, searchParams }: {
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
   const date = new Intl.DateTimeFormat(language, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
   function href(change: Record<string, string>) {
-    const entries = Object.entries({ lang: language, q, status, priority, department, assignment, channel, ticket: ticketId, page: String(page), ...change });
+    const entries = Object.entries({ lang: language, q, status, priority, category, department, assignment, channel, ticket: ticketId, page: String(page), ...change });
     return `${route}?${new URLSearchParams(entries.filter(([, value]) => value))}`;
   }
 
@@ -65,6 +68,7 @@ export default async function Service360Page({ params, searchParams }: {
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   if (status) queue = queue.eq("status", status);
   if (priority) queue = queue.eq("priority", priority);
+  if (category) queue = queue.eq("category", category);
   if (channel === "manual") queue = queue.is("external_channel_id", null);
   else if (channel) queue = queue.eq("external_channel_id", channel);
   if (department) queue = queue.eq("department_id", department);
@@ -172,6 +176,10 @@ export default async function Service360Page({ params, searchParams }: {
               <option value="">{t.all}</option>
               {PRIORITY.map((item) => <option key={item} value={item}>{t[item]}</option>)}
             </select></label>
+            <label>{categories.label}<select name="category" defaultValue={category}>
+              <option value="">{t.all}</option>
+              {TICKET_CATEGORIES.map((item) => <option key={item} value={item}>{categories[item]}</option>)}
+            </select></label>
           </div>
           <div className={styles.fields}>
             <label>{t.department}<select name="department" defaultValue={department}>
@@ -251,6 +259,10 @@ export default async function Service360Page({ params, searchParams }: {
                 {PRIORITY.map((item) => <option key={item} value={item}>{t[item]}</option>)}
               </select></label>
             </div>
+            <label>{categories.label}<select name="category" defaultValue={ticket.category ?? ""}>
+              <option value="">{categories.none}</option>
+              {TICKET_CATEGORIES.map((item) => <option key={item} value={item}>{categories[item]}</option>)}
+            </select></label>
             <button type="submit">{t.save}</button>
           </form>}
           {canSupervise && (customerLink?.data || (ticketDocuments?.data?.length ?? 0) > 0) && <section aria-label={documentCopy.title}>
@@ -353,6 +365,7 @@ export default async function Service360Page({ params, searchParams }: {
               {audit.data.map((event) => {
                 const changedStatus = event.changes?.status?.after;
                 const changedPriority = event.changes?.priority?.after;
+                const changedCategory: unknown = event.changes?.category?.after;
                 const alertKind: unknown = event.entity === "service360_sla_alert" ? event.changes?.kind : null;
                 return <li key={event.id}>
                   <time dateTime={event.created_at}>{date.format(new Date(event.created_at))}</time>
@@ -367,6 +380,8 @@ export default async function Service360Page({ params, searchParams }: {
                     : event.entity === "service360_notes" ? t.noteAdded
                     : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>
                   {isOption(STATUS, changedStatus) && <span>{t.status} · {t[changedStatus]} </span>}
+                  {(isOption(TICKET_CATEGORIES, changedCategory) || changedCategory === null) &&
+                    <span>{categories.label} · {changedCategory === null ? categories.none : categories[changedCategory]} </span>}
                   {isOption(PRIORITY, changedPriority) && <span>{t.priority} · {t[changedPriority]} </span>}
                   {event.changes?.assigned_to && event.action === "UPDATE" && <span>
                     {t.assignee} · {event.changes.assigned_to.after
