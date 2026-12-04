@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handleResendServiceWebhook, openEmailRouting, parseResendConfig } from "../lib/service360/resend.ts";
+import { handleResendServiceWebhook, openEmailRouting, parseResendConfig, resendHtmlText } from "../lib/service360/resend.ts";
 import { sendNextResendReply } from "../lib/service360/resend-send.ts";
 
 const key = Buffer.alloc(32, 37);
@@ -107,4 +107,16 @@ test("sends one fixed idempotent provider payload and never sends beyond the res
   deadline = new Date(Date.now() - 60_000).toISOString();
   assert.equal(await sendNextResendReply(account, config.routingKey, "fixture", rpc, fetcher), "retry");
   assert.equal(requests.length, 2);
+});
+
+test("extracts text from HTML-only mail without loading or executing content", async () => {
+  const events = [];
+  const html = '<html><head><title>Hidden</title></head><body><p>Hello &amp; world</p><script>secret()</script><img src="https://example.test/pixel"><div>Next &#x41;</div></body></html>';
+  await handleResendServiceWebhook(webhook(message()), config, async () => detail({ text: null, html }), async (event) => { events.push(event); return "accepted"; });
+  assert.equal(events.length, 1);
+  assert.equal(events[0].body, "Hello & world\n\nNext A");
+  assert.equal(resendHtmlText("<script>secret()</script>"), "");
+  assert.equal(resendHtmlText("<p broken"), "");
+  assert.equal(resendHtmlText("x".repeat(512 * 1024 + 1)), "");
+  assert.equal(resendHtmlText("<p>&lt;b&gt;</p>"), "<b>");
 });
