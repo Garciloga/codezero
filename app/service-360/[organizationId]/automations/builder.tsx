@@ -1,9 +1,9 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { AUTOMATIONS_COPY, AUTOMATION_ACTIONS, AUTOMATION_EVENTS } from "../../../../lib/service360/automations-copy";
+import { AUTOMATIONS_COPY, AUTOMATION_ACTIONS, AUTOMATION_EVENTS, SLA_AUTOMATION_EVENTS } from "../../../../lib/service360/automations-copy";
 import { COPY } from "../../../../lib/service360/copy";
-import { PRIORITY, type Service360Locale } from "../../../../lib/service360/values";
+import { isOption, PRIORITY, type Service360Locale } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
 import { saveOrPreview, type BuilderResult } from "./actions";
 
@@ -21,7 +21,8 @@ export default function Builder({ org, language, departments }: {
   const [name, setName] = useState("");
   const [trigger, chooseTrigger] = useState("created");
   const [target, chooseTarget] = useState("high");
-  const currentPreview = state.status === "preview" && state.department === department && state.priority === priority;
+  const currentPreview = state.status === "preview" && state.department === department && state.priority === priority && state.event === trigger;
+  const slaPreview = isOption(SLA_AUTOMATION_EVENTS, trigger);
 
   return <section className={styles.panel} aria-labelledby="automation-builder">
     <h2 id="automation-builder">{t.builder}</h2>
@@ -58,7 +59,8 @@ export default function Builder({ org, language, departments }: {
       </div>
     </form>
     {currentPreview ? <div role="status" className={styles.feedback}>
-      <p>{t.matches} · {new Intl.NumberFormat(language).format(state.count)}</p><p>{t.previewHint}</p>
+      <p>{slaPreview ? t.slaMatches : t.matches} · {new Intl.NumberFormat(language).format(state.count)}</p>
+      <p>{slaPreview ? t.slaPreviewHint : t.previewHint}</p>
     </div> : state.status !== "idle" && state.status !== "preview" && <p className={styles.feedback} role={state.status === "saved" ? "status" : "alert"}>
       {state.status === "duplicate" ? t.duplicate : common[state.status]}
     </p>}

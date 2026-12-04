@@ -96,6 +96,7 @@ try {
     read(migrations + "20261204025427_service360_training_assignments.sql"),
     read(migrations + "20261204030000_service360_automation.sql"),
     read(migrations + "20261204130059_service360_web_brand_theme.sql"),
+    read(migrations + "20261204131000_service360_sla_automation.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -121,6 +122,8 @@ try {
   docker(psql, read("tests/sql/service360-sla-alerts.sql"));
   docker(psql, read("tests/sql/service360-sla-escalation.sql"));
   docker(psql, read("tests/sql/service360-automation.sql"));
+  docker(psql, read("tests/sql/service360-sla-automation.sql"));
+  console.log("PASS Service 360° SLA automation: deadline windows, tenant scope, rules, audit and retry safety.");
   console.log("PASS Service 360° automation: dry-run, drafting, activation, precedence, audit and tenant isolation.");
   console.log("PASS Service 360° SLA escalation: rules, supervisor routing, grace periods, audit and organization boundaries.");
   console.log("PASS Service 360° SLA alerts: thresholds, deduplication, permission, history and license boundaries.");
@@ -159,6 +162,20 @@ try {
     throw new Error("Concurrent SLA checks created duplicate escalations.");
   }
   console.log("PASS Service 360° SLA escalation: one escalation across eight concurrent worker calls.");
+  const slaAutomationRuns = await Promise.all(Array.from({ length: 8 }, () => deliver("docker", [...psql, "-qAt", "-c",
+    "select codezero_private.service360_emit_sla_automations('37000000-0000-4000-8000-000000000001');"
+  ], { timeout: 20000 })));
+  const slaAutomationResult = docker([...psql, "-qAt"], `
+    select t.priority,t.revision,count(a.id) from public.service360_tickets t
+    join public.service360_audit a on (a.organization_id,a.ticket_id)=(t.organization_id,t.id)
+    where t.organization_id='37000000-0000-4000-8000-000000000001' and t.id='37910000-0000-4000-8000-000000000005'
+      and a.entity='service360_automation_run' and a.entity_id='sla_overdue'
+    group by t.priority,t.revision;
+  `).trim();
+  if (slaAutomationResult !== "high|2|1" || slaAutomationRuns.reduce((sum, run) => sum + Number(run.stdout.trim()), 0) !== 1) {
+    throw new Error("Concurrent deadline automations did not converge on one execution and priority change.");
+  }
+  console.log("PASS Service 360° SLA automation: one execution and priority change across eight concurrent worker calls.");
   const concurrent = await Promise.all(Array.from({ length: 8 }, async () => {
     const { stdout } = await deliver("docker", [...psql, "-qAt", "-c", `
       set role service_role;

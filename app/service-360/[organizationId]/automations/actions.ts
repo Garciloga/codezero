@@ -8,7 +8,7 @@ import { isOption, isService360Id, LOCALES, PRIORITY, type Service360Locale } fr
 
 export type BuilderResult =
   | { status: "idle" | "saved" | "invalid" | "failed" | "duplicate" }
-  | { status: "preview"; count: number; department: string; priority: string };
+  | { status: "preview"; count: number; department: string; priority: string; event: typeof AUTOMATION_EVENTS[number] };
 
 export async function saveOrPreview(org: string, _previous: BuilderResult, form: FormData): Promise<BuilderResult> {
   const { supabase } = await requireService360(org, "configure");
@@ -25,9 +25,9 @@ export async function saveOrPreview(org: string, _previous: BuilderResult, form:
   }
   const scope = { p_org: org, p_department: department || null, p_match_priority: priority || null };
   if (intent === "preview") {
-    const { data, error } = await supabase.rpc("service360_preview_automation", scope);
+    const { data, error } = await supabase.rpc("service360_preview_automation", { ...scope, p_event: event });
     if (error) return { status: "failed" };
-    return typeof data === "number" ? { status: "preview", count: data, department, priority } : { status: "invalid" };
+    return typeof data === "number" ? { status: "preview", count: data, department, priority, event } : { status: "invalid" };
   }
 
   const name = form.get("name");
