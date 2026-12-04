@@ -22,6 +22,8 @@ import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } fr
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityForm, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
+import { ATTACHMENTS_COPY } from "../../../lib/service360/attachments-copy";
+import { ATTACHMENT_ONLY_BODY } from "../../../lib/service360/resend";
 import PhoneHistory, { type CallEntry } from "./phone-history";
 import styles from "../workspace.module.css";
 
@@ -139,6 +141,12 @@ export default async function Service360Page({ params, searchParams }: {
   const weights = qualityWeights?.data ?? DEFAULT_QUALITY_WEIGHTS;
   const weightCopy = QUALITY_WEIGHT_COPY[language];
   const ticket = selected?.data;
+  const attachmentRows = ticket?.external_channel_id
+    ? await supabase.rpc("service360_list_inbound_attachments", { p_org: org, p_ticket: ticket.id }) : null;
+  const attachmentsByEvent = new Map<string, { channel_id: string; event_id: string; attachment_id: string; filename: string; bytes: number }[]>();
+  for (const row of (attachmentRows?.error ? [] : attachmentRows?.data ?? []) as { channel_id: string; event_id: string; attachment_id: string; filename: string; bytes: number }[])
+    attachmentsByEvent.set(row.event_id, [...(attachmentsByEvent.get(row.event_id) ?? []), row]);
+  const attachmentCopy = ATTACHMENTS_COPY[language];
   const selectedRoutingLanguage: unknown = ticket?.routing_language;
   const ticketLanguage = isOption(LOCALES, selectedRoutingLanguage) ? selectedRoutingLanguage : null;
   const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active && !item.phone_enabled);
@@ -253,7 +261,14 @@ export default async function Service360Page({ params, searchParams }: {
             <ul>
               {inbound?.data?.map((message) => <li key={message.event_id}>
                 <time dateTime={message.received_at}>{date.format(new Date(message.received_at))}</time>
-                <p className={styles.content}>{message.body}</p>
+                <p className={styles.content}>{message.body === ATTACHMENT_ONLY_BODY ? attachmentCopy.onlyFile : message.body}</p>
+                {attachmentsByEvent.get(message.event_id)?.length ? <section aria-label={attachmentCopy.title}>
+                  <h4>{attachmentCopy.title}</h4>
+                  <ul>{attachmentsByEvent.get(message.event_id)?.map((file) => <li key={file.attachment_id}>
+                    <a href={`/service-360/${org}/attachments/${file.attachment_id}?${new URLSearchParams({ ticket: ticket.id, channel: file.channel_id, event: file.event_id })}`}
+                      download>{attachmentCopy.download} · {file.filename}</a> <span>({Math.max(1, Math.round(file.bytes / 1024))} KiB)</span>
+                  </li>)}</ul>
+                </section> : null}
               </li>)}
             </ul>
           </section> : <p className={styles.content}>{ticket.description}</p>}

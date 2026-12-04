@@ -175,12 +175,13 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:['Registra la cuenta con su marca y la huella de la credencial.','Copia la ruta que muestra la cuenta configurada.','Filtra la bandeja por el canal para revisar los tickets recibidos.']}]},
  {slug:'garciloga-service-360-correo',audience:'administrador',title:'Cómo atender correos en Service 360°',
   summary:'Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.',
-  keywords:['correo de Service 360','buzón de atención','entrega de correo','rebote de correo','Resend'],
+  keywords:['correo de Service 360','buzón de atención','entrega de correo','rebote de correo','Resend','adjuntos PDF'],
   faqs:[
     {q:'¿Dónde veo los correos recibidos en Service 360°?',a:'En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos». Los correos HTML compatibles se convierten a texto; no se muestran imágenes externas ni formato enriquecido.'},
     {q:'¿Cómo respondo un correo en Service 360°?',a:'Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola» para que la integración de correo procese el envío.'},
     {q:'¿Dónde veo los estados de entrega del correo en Service 360°?',a:'En el ticket, abre «Respuestas salientes». El estado del proveedor aparece junto al estado de la cola cuando llega la confirmación.'},
-    {q:'¿Qué pasa si un correo de Service 360° rebota?',a:'Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.'}
+    {q:'¿Qué pasa si un correo de Service 360° rebota?',a:'Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.'},
+    {q:'¿Dónde descargo los PDF adjuntos de un correo en Service 360°?',a:'Abre el ticket y busca el mensaje en «Mensajes recibidos». Debajo aparece «Adjuntos» con el nombre y tamaño de cada PDF; pulsa «Descargar». Solo se guardan PDF de hasta 512 KiB, cinco por mensaje, y la descarga requiere tu sesión con permiso de lectura en la organización. Un correo que solo trae un PDF se muestra como «Mensaje sin texto; revisa el adjunto.».'}
   ],
   sections:[{heading:'Pasos',steps:['Filtra por el buzón de atención.','Abre el ticket y escribe una respuesta de texto.','Consulta el resultado en «Respuestas salientes».']}]},
  {slug:'garciloga-service-360-chat-formularios',audience:'administrador',title:'Cómo publicar el chat y los formularios de Service 360°',

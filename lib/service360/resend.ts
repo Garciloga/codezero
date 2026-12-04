@@ -124,6 +124,16 @@ export function resendHtmlText(input: unknown): string {
   }).replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+// Messages that carry only a PDF still open or update the ticket; the file itself
+// is stored separately and the staff view lists it under this neutral marker.
+export const ATTACHMENT_ONLY_BODY = "[PDF]";
+function hasPdfAttachment(input: unknown) {
+  return Array.isArray(input) && input.slice(0, 100).some((item) => {
+    const { content_type, filename } = asRecord(item);
+    return content_type === "application/pdf" && typeof filename === "string" && /\.pdf$/i.test(filename);
+  });
+}
+
 function normalizeEmail(detail: Record<string, unknown>, emailId: string, resolved: NonNullable<ReturnType<typeof resolveMailbox>>, routingKey: string): Inbound | null {
   const from = mailboxAddress(detail.from);
   const { account, alias } = resolved;
@@ -134,7 +144,7 @@ function normalizeEmail(detail: Record<string, unknown>, emailId: string, resolv
       (auto && auto !== "no") || /^(bulk|list|junk)$/i.test(header(headers, "precedence")) ||
       header(headers, "return-path") === "<>") return null;
   const plain = typeof detail.text === "string" ? detail.text.replace(/\r\n?/g, "\n").trim() : "";
-  const body = plain || resendHtmlText(detail.html);
+  const body = plain || resendHtmlText(detail.html) || (hasPdfAttachment(detail.attachments) ? ATTACHMENT_ONLY_BODY : "");
   if (!body || /[\u0000\uD800-\uDFFF]/u.test(body)) return null;
   const subject = (typeof detail.subject === "string" ? detail.subject : "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   const cleanSubject = Array.from(subject).slice(0, 195).join("").replace(/[\uD800-\uDFFF]/gu, "") || "Email";
