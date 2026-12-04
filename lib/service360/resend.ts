@@ -177,6 +177,7 @@ export function resendEventRpc(event: Inbound | Receipt) {
 
 export async function handleResendServiceWebhook(
   request: Request, config: ResendConfig, retrieve: (id: string) => Promise<unknown>, processEvent: ProcessEvent,
+  afterAccepted?: (event: Inbound, emailId: string) => Promise<void>,
 ) {
   if (!isExternalJson(request)) return externalResponse(415, "unsupported_media_type");
   let raw: string | null;
@@ -213,6 +214,9 @@ export async function handleResendServiceWebhook(
     }
     if (!normalized) return externalResponse(200, "ignored");
     const result = await processEvent(normalized);
+    if (normalized.kind === "message" && (result === "accepted" || result === "duplicate")) {
+      await afterAccepted?.(normalized, id);
+    }
     return ["accepted","duplicate","recorded","ignored","unauthorized","conflict","invalid"].includes(String(result))
       ? externalResponse(200, "processed") : externalResponse(503, "retry");
   } catch {
