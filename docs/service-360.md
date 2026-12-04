@@ -12,7 +12,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 4. Distribución | Asignación manual y automática por disponibilidad configurada, turnos o asistencia y capacidad. Distribución por prioridad, departamento, habilidades e idioma desde supervisión. El simulador conserva sus reglas ficticias | Unidades de negocio, historial del cliente y procesamiento programado de la cola |
 | 5. Customer 360° | Expediente de contacto, empresa y canal preferido, vínculo manual e historial de tickets. Agente responsable, compromisos e intercambio opcional de recuentos hacia Harkat | Identidad verificada, productos, documentos, satisfacción y escalamiento |
 | 6. Analítica | Recuentos operativos, comparativa e historial diario de FRT, TTR y cumplimiento del SLA, filtros por marca y canal, muestras y CSV | Más KPI, dimensiones, calendarios de atención y mapas de calor |
-| 7. SLA y automatizaciones | Plazo por prioridad, alertas internas y escalamiento auditado por departamento y prioridad | Calendarios laborales, otras dimensiones, envío externo y constructor de automatizaciones |
+| 7. SLA y automatizaciones | Plazo por prioridad, alertas, escalamiento y constructor inicial con previsualización, activación y auditoría | Calendarios laborales, más eventos, acciones e integraciones externas |
 | 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
 | 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1 y registro de auditoría | Formularios configurables, aprobación separada y contratos autorizados con Prisma y Evaluaciones 360° |
 | 10. Workforce | Vista de carga y capacidad con turnos, descansos, fichaje activo, Presence Shield y ausencias y vacaciones aprobadas de Time Off | Pronóstico, necesidades de personal e histórico de cobertura |
@@ -178,6 +178,12 @@ En **Escaladas**, una persona con permiso de configuración puede guardar una re
 En **Indicadores**, cada ticket con plazo fijo pertenece al tramo en que vence. Una auditoría de resolución al llegar ese instante, incluido el vencimiento exacto, cuenta como **Cumplido** si el ticket estaba resuelto o cerrado. Una resolución tardía, un ticket aún pendiente o una reapertura anterior al vencimiento que no se resolvió a tiempo cuentan como **Incumplido**. Las reaperturas posteriores al vencimiento conservan el resultado del indicador. Los tickets sin SLA o cuyo vencimiento aún no llega quedan fuera del denominador.
 
 El porcentaje es `100 × cumplidos ÷ (cumplidos + incumplidos)`. Se muestra **Sin datos** cuando el denominador es cero. La comparativa usa las ventanas de 7, 30 o 90 días, conserva los filtros de marca y canal y expresa el cambio en puntos porcentuales. El historial y el CSV conservan cada porcentaje y sus recuentos.
+
+### Automatizaciones de tickets
+
+En **Automatizaciones**, configuración elige **Cuando** se crea o reabre un ticket, una condición opcional de departamento y prioridad, y **Entonces** cambia la prioridad o solicita revisión interna. **Previsualizar** cuenta los tickets abiertos o pendientes que hoy coinciden con las condiciones, sin ejecutarlas. **Guardar borrador** conserva la regla inactiva hasta pulsar **Activar**. **Pausar** detiene ejecuciones nuevas y conserva el historial.
+
+Cada evento aplica una regla activa. Primero se prefieren las reglas con departamento específico, luego las de prioridad específica y finalmente la regla que se creó antes. Cada creación y cada transición real de resuelto o cerrado a abierto o pendiente se registra una vez. La prioridad fijada al crear el ticket determina su SLA inicial. Una automatización al reabrir conserva el vencimiento original. La solicitud de revisión se registra en **Ejecuciones recientes** y en el historial de cambios del ticket, accesibles a supervisión.
 
 ## Calidad de atención
 

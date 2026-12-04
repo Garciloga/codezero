@@ -94,6 +94,7 @@ try {
     read(migrations + "20261203225259_service360_portal_documents.sql"),
     read(migrations + "20261203230000_service360_sla_escalation.sql"),
     read(migrations + "20261204025427_service360_training_assignments.sql"),
+    read(migrations + "20261204030000_service360_automation.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -118,6 +119,8 @@ try {
   docker(psql, read("tests/sql/service360-sla-metrics.sql"));
   docker(psql, read("tests/sql/service360-sla-alerts.sql"));
   docker(psql, read("tests/sql/service360-sla-escalation.sql"));
+  docker(psql, read("tests/sql/service360-automation.sql"));
+  console.log("PASS Service 360° automation: dry-run, drafting, activation, precedence, audit and tenant isolation.");
   console.log("PASS Service 360° SLA escalation: rules, supervisor routing, grace periods, audit and organization boundaries.");
   console.log("PASS Service 360° SLA alerts: thresholds, deduplication, permission, history and license boundaries.");
   console.log("PASS Service 360° SLA reporting: deadline cohorts, reopenings, expired tickets, filters and tenant isolation.");

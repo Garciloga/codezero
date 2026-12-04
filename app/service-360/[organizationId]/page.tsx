@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import { AUTOMATIONS_COPY } from "../../../lib/service360/automations-copy";
 import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
 import { customerRoute } from "../../../lib/service360/customers";
 import { DOCUMENTS_COPY } from "../../../lib/service360/documents-copy";
@@ -133,6 +134,7 @@ export default async function Service360Page({ params, searchParams }: {
         {canSupervise && <Link href={`${route}/routing?lang=${language}`}>{routingCopy.title}</Link>}
         {canConfigure && <Link href={`${route}/knowledge?lang=${language}`}>{KNOWLEDGE_COPY[language].title}</Link>}
         {canSupervise && <Link href={`${route}/indicators?lang=${language}`}>{METRICS_COPY[language].title}</Link>}
+        {canSupervise && <Link href={`${route}/automations?lang=${language}`}>{AUTOMATIONS_COPY[language].title}</Link>}
       </div>
       <nav aria-label={t.language} className={styles.languages}>
         {LOCALES.map((key) => <Link key={key} href={href({ lang: key })} hrefLang={key}
@@ -330,7 +332,9 @@ export default async function Service360Page({ params, searchParams }: {
                 const alertKind: unknown = event.entity === "service360_sla_alert" ? event.changes?.kind : null;
                 return <li key={event.id}>
                   <time dateTime={event.created_at}>{date.format(new Date(event.created_at))}</time>
-                  <p>{event.entity === "service360_sla_escalation" ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language].escalated}`
+                  <p>{event.entity === "service360_automation_run" ? (event.changes?.action === "review"
+                    ? AUTOMATIONS_COPY[language].review : AUTOMATIONS_COPY[language].set_priority)
+                    : event.entity === "service360_sla_escalation" ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language].escalated}`
                     : isOption(SLA_ALERT_KINDS, alertKind) ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language][alertKind]}`
                     : event.entity === "service360_portal_documents" ? (event.action === "DELETE" ? documentCopy.remove : documentCopy.share)
                     : event.entity === "service360_training_assignments" ? (event.action === "INSERT" ? trainingCopy.assign : trainingCopy.completed)

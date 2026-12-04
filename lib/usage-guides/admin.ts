@@ -19,6 +19,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-automatizaciones',audience:'administrador',title:"Cómo crear automatizaciones de tickets en Service 360°",
+  summary:"Configura una regla, revisa su alcance y consulta sus ejecuciones.",
+  keywords:['Service 360',"automatizaciones de tickets",'borrador'],
+  faqs:[
+    {q:"¿Cómo creo una automatización de tickets en Service 360°?",a:"Con permiso de configuración, abre «Automatizaciones» y completa «Nueva regla». En «Cuando», elige creación o reapertura. En «Si coincide», selecciona departamento, prioridad o ambos. En «Entonces», elige cambiar prioridad o solicitar revisión interna. Pulsa «Guardar borrador»."},
+    {q:"¿Cómo previsualizo una automatización en Service 360°?",a:"En «Nueva regla», ajusta las condiciones y pulsa «Previsualizar». Se muestra cuántos tickets abiertos o pendientes coinciden hoy con el departamento y la prioridad seleccionados. La previsualización es de solo lectura."},
+    {q:"¿Cómo activo o pauso una automatización de tickets en Service 360°?",a:"En «Reglas», pulsa «Activar» junto al borrador. Pulsa «Pausar» para detener ejecuciones nuevas. Las ejecuciones anteriores siguen disponibles en el historial."},
+    {q:"¿Dónde veo las ejecuciones de automatizaciones en Service 360°?",a:"Con permiso de supervisión, abre «Automatizaciones» y ve a «Ejecuciones recientes». Cada entrada muestra la regla, el evento y la acción y permite abrir el ticket."}
+  ],
+  sections:[{heading:'Pasos',steps:["Previsualiza el alcance y activa el borrador cuando esté listo."]}]},
  {slug:'garciloga-service-360-escalamiento-sla',audience:'administrador',title:"Cómo configurar el escalamiento de SLA en Service 360°",
   summary:"Elige quién revisa los tickets que siguen abiertos tras el vencimiento.",
   keywords:['Service 360','SLA',"reglas de escalamiento"],
