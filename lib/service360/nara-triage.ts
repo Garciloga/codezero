@@ -157,11 +157,42 @@ export function triageReport(tickets: readonly { subject?: string | null; descri
   return report;
 }
 
-export function triageReportCsv(report: TriageReport, labels: { dimension: string; value: string; tickets: string; negative: string }) {
+export function triageReportCsv(report: TriageReport, labels: { dimension: string; value: string; tickets: string; negative: string },
+  extra: { previous?: TriageReport; days?: readonly TriageDay[] } = {}) {
   const rows = [[labels.dimension, labels.value, labels.tickets, labels.negative]];
   for (const intent of [...INTENTS, "none"] as const) rows.push(["intent", intent, String(report.intents[intent]), String(report.negativeByIntent[intent])]);
   for (const sentiment of SENTIMENTS) rows.push(["sentiment", sentiment, String(report.sentiments[sentiment]), ""]);
   for (const urgency of URGENCIES) rows.push(["urgency", urgency, String(report.urgencies[urgency]), ""]);
   rows.push(["sample", "total", String(report.sample), report.truncated ? "truncated" : ""]);
+  if (extra.previous) {
+    for (const intent of [...INTENTS, "none"] as const)
+      rows.push(["previous_intent", intent, String(extra.previous.intents[intent]), String(extra.previous.negativeByIntent[intent])]);
+    rows.push(["previous_sample", "total", String(extra.previous.sample), extra.previous.truncated ? "truncated" : ""]);
+  }
+  for (const point of extra.days ?? []) rows.push(["day", point.periodStart, String(point.sample), String(point.negative)]);
   return rows.map((row) => row.map((cell) => /[",\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell).join(",")).join("\n") + "\n";
+}
+
+export type TriageDay = { periodStart: string; sample: number; negative: number; topIntent: Intent | null };
+
+// Splits tickets into consecutive 24-hour buckets that start at the given ISO instants.
+export function triageSeries(tickets: readonly { created_at: string; subject?: string | null; description?: string | null }[],
+  periodStarts: readonly string[]): TriageDay[] {
+  const day = 86_400_000;
+  const buckets = periodStarts.map((periodStart) => ({ start: Date.parse(periodStart), tickets: [] as typeof tickets[number][] }));
+  for (const ticket of tickets) {
+    const at = Date.parse(ticket.created_at);
+    const bucket = buckets.find(({ start }) => at >= start && at < start + day);
+    if (bucket) bucket.tickets.push(ticket);
+  }
+  return buckets.map(({ start, tickets: items }, index) => {
+    const report = triageReport(items);
+    const ranked = INTENTS.map((intent) => [intent, report.intents[intent]] as const).sort((a, b) => b[1] - a[1]);
+    return { periodStart: periodStarts[index], sample: report.sample, negative: report.sentiments.negative,
+      topIntent: ranked[0][1] > 0 ? ranked[0][0] : null };
+  });
+}
+
+export function negativeShare(report: TriageReport): number | null {
+  return report.sample ? (report.sentiments.negative / report.sample) * 100 : null;
 }

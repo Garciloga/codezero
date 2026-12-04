@@ -72,3 +72,29 @@ test("report aggregates counts only, respects the limit and exports CSV", async 
   assert.doesNotMatch(csv, /inaceptable|cobraron/);
   assert.equal(triageReport([]).sample, 0);
 });
+
+test("daily series buckets tickets by start instant and ignores out-of-range ones", async () => {
+  const { triageSeries, negativeShare, triageReport } = await import("../lib/service360/nara-triage.ts");
+  const starts = ["2026-12-01T00:00:00.000Z", "2026-12-02T00:00:00.000Z"];
+  const series = triageSeries([
+    { created_at: "2026-12-01T05:00:00Z", subject: "Cobro", description: "Me cobraron dos veces la factura. Inaceptable." },
+    { created_at: "2026-12-01T23:59:59Z", subject: "Pago", description: "El pago de la factura falló." },
+    { created_at: "2026-12-02T00:00:00Z", subject: "Login", description: "I cannot log in to my account." },
+    { created_at: "2026-11-30T23:59:59Z", subject: "Fuera", description: "Fuera del rango." },
+  ], starts);
+  assert.deepEqual(series.map((d) => d.sample), [2, 1]);
+  assert.equal(series[0].topIntent, "billing");
+  assert.equal(series[0].negative, 1);
+  assert.equal(series[1].topIntent, "account");
+  assert.equal(negativeShare(triageReport([])), null);
+});
+
+test("CSV can include the previous period and the daily series", async () => {
+  const { triageReport, triageReportCsv } = await import("../lib/service360/nara-triage.ts");
+  const now = triageReport([{ subject: "Factura", description: "Cobro duplicado en la factura." }]);
+  const before = triageReport([]);
+  const csv = triageReportCsv(now, { dimension: "d", value: "v", tickets: "t", negative: "n" },
+    { previous: before, days: [{ periodStart: "2026-12-01T00:00:00.000Z", sample: 1, negative: 0, topIntent: "billing" }] });
+  assert.match(csv, /previous_sample,total,0,\n/);
+  assert.match(csv, /day,2026-12-01T00:00:00.000Z,1,0\n$/);
+});

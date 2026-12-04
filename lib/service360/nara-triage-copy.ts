@@ -1,5 +1,6 @@
 export const NARA_TRIAGE_COPY = {
   es: {
+    negativeShare: "Tono negativo", negativeDelta: "Variación en puntos porcentuales", dailyTitle: "Serie diaria de intención y tono", day: "Día (UTC)", topIntent: "Intención principal",
     reportTitle: "Intención y tono de los tickets", reportHint: "Análisis de Nara sobre el asunto y el primer mensaje de los tickets creados en el período actual. Son estimaciones automáticas; no se guarda el texto.", reportSample: "Tickets analizados", reportTruncated: "Se analizaron los 500 tickets más recientes del período.", reportNegative: "Con tono negativo", reportNone: "Sin intención clara", reportCsv: "Descargar CSV de intención y tono", reportEmpty: "No hay tickets en este período.", csvDimension: "Dimensión", csvValue: "Valor", csvTickets: "Tickets", csvNegative: "Negativos",
     title: "Análisis de Nara", note: "Sugerencia automática sobre el texto del ticket. Revísala antes de cambiar la prioridad o el estado.",
     language: "Idioma detectado", intent: "Intención", urgency: "Urgencia sugerida", sentiment: "Tono", summary: "Resumen", signals: "Señales",
@@ -9,6 +10,7 @@ export const NARA_TRIAGE_COPY = {
     sentiments: { negative: "Negativo", neutral: "Neutral", positive: "Positivo" },
   },
   en: {
+    negativeShare: "Negative tone", negativeDelta: "Change in percentage points", dailyTitle: "Daily intent and tone series", day: "Day (UTC)", topIntent: "Main intent",
     reportTitle: "Ticket intent and tone", reportHint: "Nara analysis of the subject and first message of tickets created in the current period. These are automatic estimates; no text is stored.", reportSample: "Tickets analyzed", reportTruncated: "The 500 most recent tickets in the period were analyzed.", reportNegative: "With negative tone", reportNone: "No clear intent", reportCsv: "Download intent and tone CSV", reportEmpty: "There are no tickets in this period.", csvDimension: "Dimension", csvValue: "Value", csvTickets: "Tickets", csvNegative: "Negative",
     title: "Nara analysis", note: "Automatic suggestion from the ticket text. Review it before changing the priority or status.",
     language: "Detected language", intent: "Intent", urgency: "Suggested urgency", sentiment: "Tone", summary: "Summary", signals: "Signals",
@@ -18,6 +20,7 @@ export const NARA_TRIAGE_COPY = {
     sentiments: { negative: "Negative", neutral: "Neutral", positive: "Positive" },
   },
   pt: {
+    negativeShare: "Tom negativo", negativeDelta: "Variação em pontos percentuais", dailyTitle: "Série diária de intenção e tom", day: "Dia (UTC)", topIntent: "Intenção principal",
     reportTitle: "Intenção e tom dos tickets", reportHint: "Análise da Nara sobre o assunto e a primeira mensagem dos tickets criados no período atual. São estimativas automáticas; o texto não é armazenado.", reportSample: "Tickets analisados", reportTruncated: "Foram analisados os 500 tickets mais recentes do período.", reportNegative: "Com tom negativo", reportNone: "Sem intenção clara", reportCsv: "Baixar CSV de intenção e tom", reportEmpty: "Não há tickets neste período.", csvDimension: "Dimensão", csvValue: "Valor", csvTickets: "Tickets", csvNegative: "Negativos",
     title: "Análise da Nara", note: "Sugestão automática com base no texto do ticket. Revise antes de alterar a prioridade ou o status.",
     language: "Idioma detectado", intent: "Intenção", urgency: "Urgência sugerida", sentiment: "Tom", summary: "Resumo", signals: "Sinais",
@@ -27,6 +30,7 @@ export const NARA_TRIAGE_COPY = {
     sentiments: { negative: "Negativo", neutral: "Neutro", positive: "Positivo" },
   },
   fr: {
+    negativeShare: "Ton négatif", negativeDelta: "Variation en points de pourcentage", dailyTitle: "Série quotidienne intention et ton", day: "Jour (UTC)", topIntent: "Intention principale",
     reportTitle: "Intention et ton des tickets", reportHint: "Analyse de Nara sur l’objet et le premier message des tickets créés pendant la période actuelle. Ce sont des estimations automatiques ; aucun texte n’est conservé.", reportSample: "Tickets analysés", reportTruncated: "Les 500 tickets les plus récents de la période ont été analysés.", reportNegative: "Au ton négatif", reportNone: "Sans intention claire", reportCsv: "Télécharger le CSV intention et ton", reportEmpty: "Aucun ticket pendant cette période.", csvDimension: "Dimension", csvValue: "Valeur", csvTickets: "Tickets", csvNegative: "Négatifs",
     title: "Analyse de Nara", note: "Suggestion automatique fondée sur le texte du ticket. Vérifiez-la avant de modifier la priorité ou le statut.",
     language: "Langue détectée", intent: "Intention", urgency: "Urgence suggérée", sentiment: "Ton", summary: "Résumé", signals: "Signaux",
