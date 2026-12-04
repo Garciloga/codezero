@@ -1147,6 +1147,14 @@
     {
       "question": "¿Cómo instalo el widget de chat de Service 360° en mi sitio web?",
       "guide": "garciloga-service-360-chat-formularios"
+    },
+    {
+      "question": "¿Dónde veo la licencia de Service 360° de mi organización?",
+      "guide": "garciloga-service-360-licencia"
+    },
+    {
+      "question": "¿Cómo reviso el consumo del mes en Service 360°?",
+      "guide": "garciloga-service-360-licencia"
     }
   ],
   "mustAbstain": [

@@ -175,6 +175,7 @@ export default async function Service360Page({ params, searchParams }: {
         {canSupervise && <Link href={`${route}/routing?lang=${language}`}>{routingCopy.title}</Link>}
         {canConfigure && <Link href={`${route}/knowledge?lang=${language}`}>{KNOWLEDGE_COPY[language].title}</Link>}
         {canSupervise && <Link href={`${route}/indicators?lang=${language}`}>{METRICS_COPY[language].title}</Link>}
+        {canConfigure && <Link href={`${route}/license?lang=${language}`}>{({ es: "Licencia", en: "License", pt: "Licença", fr: "Licence" } as const)[language]}</Link>}
         {canSupervise && <Link href={`${route}/automations?lang=${language}`}>{AUTOMATIONS_COPY[language].title}</Link>}
       </div>
       <nav aria-label={t.language} className={styles.languages}>

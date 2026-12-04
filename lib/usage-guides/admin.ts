@@ -107,6 +107,16 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo filtro los indicadores de Service 360° por marca y canal?",a:"En «Indicadores», elige «Marca», «Canal» o ambos y pulsa «Filtrar». Los dos períodos usan la misma selección. En «Canal», «Alta manual» muestra el tiempo de resolución de los tickets registrados manualmente."}
   ],
   sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador.","Para ver el mapa de calor y el volumen por canal en Service 360°, baja a «Operación detallada» en «Indicadores». Muestra el volumen por canal, los tickets resueltos por agente y el mapa de calor de entradas por día y hora en UTC del período y filtros elegidos."]}]},
+ {slug:'garciloga-service-360-licencia',audience:'administrador',title:"Cómo consultar la licencia de Service 360°",
+  summary:"Revisa el estado, los asientos, los módulos incluidos y el consumo del mes de tu organización.",
+  keywords:['Service 360','licencia','asientos','módulos','consumo','límites'],
+  faqs:[
+    {q:"¿Dónde veo la licencia de Service 360° de mi organización?",a:"Si administras Service 360°, abre la bandeja y pulsa «Licencia». La página muestra el estado, la fecha de vigencia, los asientos asignados y los módulos incluidos."},
+    {q:"¿Cómo reviso el consumo del mes en Service 360°?",a:"En «Licencia», la sección «Consumo del mes» muestra las conversaciones nuevas y los minutos de llamada registrados desde el inicio del mes en UTC, junto al límite de tu plan o «Sin límite»."},
+    {q:"¿Qué significa el aviso del 80 % en la licencia de Service 360°?",a:"Aparece cuando el consumo del mes llega al 80 % o más de un límite del plan. Revisa el uso con tu equipo o consulta con el área comercial según la política de tu empresa."},
+    {q:"¿Cómo cambio mi plan o mis asientos de Service 360°?",a:"La página «Licencia» es de solo lectura. Los precios, la facturación y los cambios de plan o asientos se gestionan con el área comercial de Garciloga."}
+  ],
+  sections:[{heading:'Pasos',steps:["Abre «Licencia» desde la bandeja de Service 360°.","Revisa estado, asientos, módulos y consumo del mes."]}]},
  {slug:'garciloga-service-360-documentos-portal',audience:'administrador',title:'Cómo compartir documentos privados en el portal de Service 360°',
   summary:'Comparte y retira archivos PDF vinculados a la solicitud de un cliente.',
   keywords:['Service 360','documentos compartidos','PDF','portal de clientes'],
