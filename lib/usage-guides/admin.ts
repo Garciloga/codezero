@@ -71,6 +71,16 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Dónde veo el historial de una alerta SLA tras cerrar un ticket?",a:"Abre el ticket y consulta «Historial de cambios». Al cerrar o resolver el ticket, la alerta sale de la lista activa y su registro sigue en el historial. Reabrir el caso recupera el plazo original."}
   ],
   sections:[{heading:'Pasos',steps:["Elige el tipo de alerta y abre el ticket correspondiente."]}]},
+ {slug:'garciloga-service-360-csat',audience:'administrador',title:"Cómo evaluar la atención y consultar CSAT en Service 360°",
+  summary:"Envía una evaluación desde el portal o consulta su resultado agregado en Indicadores.",
+  keywords:['Service 360','CSAT','satisfacción'],
+  faqs:[
+    {q:"¿Cómo evalúo la atención de una solicitud en el portal de Service 360°?",a:"Inicia sesión en «Mis solicitudes de Service 360°». Abre una solicitud resuelta o cerrada, elige un valor de 1 a 5 en «Evalúa la atención» y pulsa «Enviar evaluación»."},
+    {q:"¿Dónde veo la puntuación que envié en Service 360°?",a:"La solicitud muestra tu puntuación en la misma sección después de guardar. Cada solicitud admite una evaluación."},
+    {q:"¿Cómo se calcula el CSAT en Service 360°?",a:"Divide las evaluaciones con 4 o 5 por el total de evaluaciones recibidas y multiplica por 100. El cálculo usa la fecha de envío de la evaluación. Si nadie evaluó, aparece «Sin datos»."},
+    {q:"¿Dónde comparo el CSAT entre períodos en Service 360°?",a:"Con permiso de supervisión, abre «Indicadores» y consulta «Satisfacción (CSAT)». Puedes filtrar por canal y marca y exportar las dos ventanas y el historial diario como CSV."}
+  ],
+  sections:[{heading:'Pasos',steps:["Inicia sesión en «Mis solicitudes de Service 360°». Abre una solicitud resuelta o cerrada, elige un valor de 1 a 5 en «Evalúa la atención» y pulsa «Enviar evaluación»."]}]},
  {slug:'garciloga-service-360-indicadores',audience:'administrador',title:"Cómo consultar los indicadores de Service 360°",
   summary:"Consulta los tiempos de primera respuesta y resolución y cuántos casos se usaron para calcularlos.",
   keywords:['Service 360','FRT','TTR',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],

@@ -9,6 +9,7 @@ test("metrics CSV preserves both summaries, daily UTC data, missing averages, an
     firstResponse: { minutes: 0, sample: 1, eligible: 2 },
     resolution: { minutes: null, sample: 0 },
     sla: { percent: null, sample: 0, met: 0, breached: 0 },
+    csat: { percent: 75, sample: 4, satisfied: 3 },
   };
   const previous = {
     periodStart: "2026-12-01T11:00:00Z",
@@ -20,9 +21,9 @@ test("metrics CSV preserves both summaries, daily UTC data, missing averages, an
   const csv = metricsReportCsv({ current, previous, history: [current] }, "", "manual");
   assert.equal(csv[0], "\ufeff");
   assert.deepEqual(csv.slice(1).trimEnd().split("\r\n"), [
-    '"scope","start_utc","end_utc","brand_id","channel_id","frt_minutes","frt_sample","frt_eligible","ttr_minutes","ttr_sample","sla_percent","sla_sample","sla_met","sla_breached"',
-    '"current","2026-12-02T11:00:00.000Z","2026-12-03T11:00:00.000Z","all","manual","0","1","2","","0","","0","0","0"',
-    '"previous","2026-12-01T11:00:00.000Z","2026-12-02T11:00:00.000Z","all","manual","","0","1","22.5","3","0","2","0","2"',
-    '"day","2026-12-02T11:00:00.000Z","2026-12-03T11:00:00.000Z","all","manual","0","1","2","","0","","0","0","0"',
+    '"scope","start_utc","end_utc","brand_id","channel_id","frt_minutes","frt_sample","frt_eligible","ttr_minutes","ttr_sample","sla_percent","sla_sample","sla_met","sla_breached","csat_percent","csat_sample","csat_satisfied"',
+    '"current","2026-12-02T11:00:00.000Z","2026-12-03T11:00:00.000Z","all","manual","0","1","2","","0","","0","0","0","75","4","3"',
+    '"previous","2026-12-01T11:00:00.000Z","2026-12-02T11:00:00.000Z","all","manual","","0","1","22.5","3","0","2","0","2","","0","0"',
+    '"day","2026-12-02T11:00:00.000Z","2026-12-03T11:00:00.000Z","all","manual","0","1","2","","0","","0","0","0","75","4","3"',
   ]);
 });

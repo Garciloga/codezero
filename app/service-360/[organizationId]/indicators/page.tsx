@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
 import { COPY } from "../../../../lib/service360/copy";
+import { SATISFACTION_COPY } from "../../../../lib/service360/satisfaction-copy";
 import { METRICS_COPY } from "../../../../lib/service360/metrics-copy";
 import { metricsReportCsv, type MetricsReport, type PeriodMetrics } from "../../../../lib/service360/metrics-report";
 import { isOption, isService360Id, LOCALES } from "../../../../lib/service360/values";
@@ -39,6 +40,7 @@ export default async function IndicatorsPage({ params, searchParams }: {
   const { current, previous, history } = report;
   const t = METRICS_COPY[language];
   const common = COPY[language];
+  const satisfaction = SATISFACTION_COPY[language];
   const route = service360Route(org);
   const minutes = new Intl.NumberFormat(language, { style: "unit", unit: "minute", maximumFractionDigits: 2 });
   const number = new Intl.NumberFormat(language);
@@ -59,9 +61,13 @@ export default async function IndicatorsPage({ params, searchParams }: {
   const formatMinutes = (value: number | null) => value === null ? t.empty : minutes.format(value);
   const formatSla = (value: number | null) => value === null ? t.empty : percent.format(value / 100);
   const slaDelta = current.sla.percent === null || previous.sla.percent === null ? null : current.sla.percent - previous.sla.percent;
+  const currentCsat = current.csat?.percent ?? null;
+  const previousCsat = previous.csat?.percent ?? null;
+  const csatDelta = currentCsat === null || previousCsat === null ? null : currentCsat - previousCsat;
   const plots = [
     ...cards.map(({ key, label }) => ({ label, read: (data: PeriodMetrics) => data[key].minutes, format: formatMinutes })),
     { label: t.sla, read: (data: PeriodMetrics) => data.sla.percent, format: formatSla },
+    { label: satisfaction.csat, read: (data: PeriodMetrics) => data.csat?.percent ?? null, format: formatSla },
   ];
   const download = `data:text/csv;charset=utf-8,${encodeURIComponent(metricsReportCsv(report, brand, channel))}`;
 
@@ -130,6 +136,17 @@ export default async function IndicatorsPage({ params, searchParams }: {
           </section>)}
           <p>{t.slaDelta} · {slaDelta === null ? t.empty : points.format(slaDelta)}</p>
         </article>
+        <article className={styles.panel}>
+          <h2>{satisfaction.csat}</h2>
+          <p>{satisfaction.hint}</p>
+          {periods.map(({ label, data }) => <section key={label} aria-label={label}>
+            <h3>{label}</h3>
+            <p className={styles.metricValue}>{formatSla(data.csat?.percent ?? null)}</p>
+            <p>{t.sample} · {number.format(data.csat?.sample ?? 0)}</p>
+            <p>{satisfaction.satisfied} · {number.format(data.csat?.satisfied ?? 0)}</p>
+          </section>)}
+          <p>{t.slaDelta} · {csatDelta === null ? t.empty : points.format(csatDelta)}</p>
+        </article>
       </div>
     </section>
     <section className={styles.panel} aria-labelledby="service360-metrics-history">
@@ -162,7 +179,7 @@ export default async function IndicatorsPage({ params, searchParams }: {
       <details>
         <summary>{t.historyTable}</summary>
         <table className={styles.metricsTable}>
-          <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.firstResponse}</th><th scope="col">{t.resolution}</th><th scope="col">{t.sla}</th></tr></thead>
+          <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.firstResponse}</th><th scope="col">{t.resolution}</th><th scope="col">{t.sla}</th><th scope="col">{satisfaction.csat}</th></tr></thead>
           <tbody>{history.map((point) => <tr key={point.periodStart}>
             <th scope="row"><time dateTime={point.periodStart}>{period.format(new Date(point.periodStart))}</time></th>
             <td>{formatMinutes(point.firstResponse.minutes)}<br />{t.sample} · {number.format(point.firstResponse.sample)}
@@ -171,6 +188,8 @@ export default async function IndicatorsPage({ params, searchParams }: {
             <td>{formatSla(point.sla.percent)}<br />{t.sample} · {number.format(point.sla.sample)}
               <br />{t.slaMet} · {number.format(point.sla.met)}
               <br />{t.slaBreached} · {number.format(point.sla.breached)}</td>
+            <td>{formatSla(point.csat?.percent ?? null)}<br />{t.sample} · {number.format(point.csat?.sample ?? 0)}<br />
+              {satisfaction.satisfied} · {number.format(point.csat?.satisfied ?? 0)}</td>
           </tr>)}</tbody>
         </table>
       </details>

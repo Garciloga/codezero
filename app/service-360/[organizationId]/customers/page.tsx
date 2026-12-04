@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PORTAL_COPY } from "../../../../lib/service360/portal-copy";
+import { SATISFACTION_COPY } from "../../../../lib/service360/satisfaction-copy";
 import { COPY } from "../../../../lib/service360/copy";
 import { CUSTOMER_COPY } from "../../../../lib/service360/customer-copy";
 import { COMMITMENT_STATUS, CUSTOMER_CHANNELS, customerRoute } from "../../../../lib/service360/customers";
@@ -23,6 +24,7 @@ export default async function CustomersPage({ params, searchParams }: {
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = CUSTOMER_COPY[language];
   const common = COPY[language];
+  const satisfaction = SATISFACTION_COPY[language];
   const portal = PORTAL_COPY[language];
   const customerId = isService360Id(query.customer) ? query.customer : null;
   const ticketId = isService360Id(query.ticket) ? query.ticket : null;
@@ -43,7 +45,7 @@ export default async function CustomersPage({ params, searchParams }: {
   const ticketHref = (id: string) => `${workspace}&ticket=${id}`;
   const directory = supabase.from("service360_customers").select("id,display_name,company")
     .eq("organization_id", org).order("display_name").order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const [customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments] = await Promise.all([
+  const [customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments, ratingProfile] = await Promise.all([
     directory,
     customerId ? supabase.from("service360_customers").select("id,display_name,company,email,phone,preferred_channel,responsible_agent_id,revision")
       .eq("organization_id", org).eq("id", customerId).maybeSingle() : null,
@@ -56,8 +58,9 @@ export default async function CustomersPage({ params, searchParams }: {
     customerId ? supabase.from("service360_customer_commitments").select("id,title,due_on,status,revision")
       .eq("organization_id", org).eq("customer_id", customerId).eq("status", commitmentStatus).order("due_on").order("id")
       .range((commitmentPage - 1) * COMMITMENT_PAGE_SIZE, commitmentPage * COMMITMENT_PAGE_SIZE) : null,
+    customerId && canSupervise ? supabase.rpc("service360_customer_satisfaction", { p_org: org, p_customer: customerId }) : null,
   ]);
-  if ([customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments].some((value) => value?.error)) {
+  if ([customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments, ratingProfile].some((value) => value?.error)) {
     throw new Error("SERVICE360_CUSTOMERS_UNAVAILABLE");
   }
   const customer = selected?.data;
@@ -120,6 +123,10 @@ export default async function CustomersPage({ params, searchParams }: {
             ticket={ticket?.id ?? null} language={language} agentId={customer.responsible_agent_id}
             agentName={typeof agent?.data === "string" ? agent.data : null} options={canSupervise ? options?.data ?? [] : null}
             commitments={followUpItems} status={commitmentStatus} page={commitmentPage} pageSize={COMMITMENT_PAGE_SIZE} href={href} />}
+          {customer && ratingProfile?.data?.sample > 0 && <p>
+            {satisfaction.csat} · {new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 }).format(ratingProfile.data.percent / 100)}
+            {" · "}{satisfaction.sample} {ratingProfile.data.sample}
+          </p>}
           {customer && canSupervise && <section aria-label={portal.access}>
             <h3>{portal.access}</h3>
             <p>{portal.help}</p>

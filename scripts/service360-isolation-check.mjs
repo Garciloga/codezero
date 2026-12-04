@@ -105,6 +105,7 @@ try {
     read(migrations + "20261204141116_service360_ticket_category.sql"),
     read(migrations + "20261204142000_service360_calls.sql"),
     read(migrations + "20261204142100_service360_twilio.sql"),
+    read(migrations + "20261204143000_service360_csat.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -116,6 +117,8 @@ try {
   docker(psql, read("tests/sql/service360-resend.sql"));
   docker(psql, read("tests/sql/service360-web.sql"));
   docker(psql, read("tests/sql/service360-customer-portal.sql"));
+  docker(psql, read("tests/sql/service360-csat.sql"));
+  console.log("PASS Service 360° CSAT: verified customer scope, one immutable rating, channel/brand cohort and audit.");
   docker(psql, read("tests/sql/service360-calls.sql"));
   console.log("PASS Service 360° calls: organization scope, permissions, valid dispositions and immutable deduplicated audit.");
   docker(psql, read("tests/sql/service360-twilio.sql"));
