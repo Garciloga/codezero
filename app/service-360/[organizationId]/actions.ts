@@ -380,3 +380,18 @@ export async function setDuplicateTicket(org: string, language: Service360Locale
   });
   finish(org, language, !error && isOption(["saved", "invalid", "conflict"], data) ? data : "failed", ticket);
 }
+
+export async function saveWebWidget(org: string, language: Service360Locale, channel: string, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const title = form.get("title");
+  const color = form.get("color");
+  const position = form.get("position");
+  const welcome = form.get("welcome") ?? "";
+  if (!isService360Id(channel) || typeof title !== "string" || typeof color !== "string" || typeof welcome !== "string"
+      || !isOption(["bottom-right", "bottom-left"], position)) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_save_widget", {
+    p_org: org, p_channel: channel, p_title: title, p_color: color.toLowerCase(), p_position: position,
+    p_welcome: welcome, p_enabled: form.get("enabled") === "on",
+  });
+  finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
+}

@@ -186,7 +186,7 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:['Filtra por el buzón de atención.','Abre el ticket y escribe una respuesta de texto.','Consulta el resultado en «Respuestas salientes».']}]},
  {slug:'garciloga-service-360-chat-formularios',audience:'administrador',title:'Cómo publicar el chat y los formularios de Service 360°',
   summary:'Publica enlaces por marca que llevan los mensajes a la bandeja de atención.',
-  keywords:['chat web','formulario de contacto','enlace público','bandeja de tickets','Service 360'],
+  keywords:['chat web','widget','código de instalación','formulario de contacto','enlace público','bandeja de tickets','Service 360'],
   faqs:[
     {q:'¿Cómo publico el chat web de Service 360°?',a:'En Configuración, ve a «Chat web y formularios». Escribe un nombre, elige la marca y selecciona «Chat web». Pulsa «Publicar canal web» y luego «Abrir enlace público» para compartir la página.'},
     {q:'¿Cómo publico un formulario de contacto de Service 360°?',a:'En «Chat web y formularios», selecciona el tipo «Formulario de contacto» y una marca. Pulsa «Publicar canal web». Cada visitante puede enviar una solicitud y consultar las respuestas en el mismo navegador.'},
@@ -196,7 +196,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo cambio los colores del chat o formulario de Service 360°?',a:'En «Configuración», abre «Apariencia de los canales web». Elige Esmeralda, Océano o Ciruela en la paleta de la marca y pulsa «Guardar». El chat y el formulario usan la paleta de su marca al abrir el enlace.'},
     {q:'¿Cómo desactivo un enlace público en Service 360°?',a:'En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.'}
   ],
-  sections:[{heading:'Pasos',steps:['Elige la marca y el tipo de canal web.','Publica el canal y comparte su enlace.','Consulta y responde los mensajes en la bandeja.']}]},
+  sections:[{heading:'Pasos',steps:['Para instalar el widget de chat de Service 360° en tu sitio web, despliega un canal de chat activo en «Chat web y formularios». En «Widget para tu sitio», elige el texto del botón, el color, la posición y el mensaje de bienvenida, marca «Widget activo» y pulsa «Guardar widget». Copia el «Código de instalación» y pégalo antes de </body> en tu sitio. El botón abre el chat en una ventana segura.','Elige la marca y el tipo de canal web.','Publica el canal y comparte su enlace.','Consulta y responde los mensajes en la bandeja.']}]},
  {slug:'garciloga-service-360-clientes',audience:'administrador',title:'Cómo gestionar expedientes de clientes en Service 360°',
   summary:'Registra clientes, vincula sus tickets y consulta el historial de atención.',
   keywords:['expediente del cliente','vincular cliente','historial de tickets','Service 360'],

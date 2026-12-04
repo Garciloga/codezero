@@ -1143,6 +1143,10 @@
     {
       "question": "¿Dónde veo el mapa de calor y el volumen por canal en Service 360°?",
       "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Cómo instalo el widget de chat de Service 360° en mi sitio web?",
+      "guide": "garciloga-service-360-chat-formularios"
     }
   ],
   "mustAbstain": [

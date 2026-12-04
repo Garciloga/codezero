@@ -21,6 +21,7 @@ import { isService360Id, requireService360, service360Route } from "../../../lib
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityForm, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
+import type { WidgetRow } from "./widget-settings";
 import NaraReply from "./nara-reply";
 import NaraTriage from "./nara-triage";
 import PhoneHistory, { type CallEntry } from "./phone-history";
@@ -84,6 +85,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
+  const widgetRows = canConfigure ? await supabase.from("service360_web_widgets").select("channel_id,title,color,position,welcome,enabled").eq("organization_id", org) : null;
   const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, slaClosures, channels, inbound, outbound, customerLink, qualityReview, qualityWeights, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
@@ -513,7 +515,7 @@ export default async function Service360Page({ params, searchParams }: {
             </form>)}
           </section>}
           <ExternalSettings organizationId={org} language={language} copy={t}
-            brands={brands.data ?? []} channels={channels.data ?? []} />
+            brands={brands.data ?? []} channels={channels.data ?? []} widgets={(widgetRows?.data ?? []) as WidgetRow[]} />
           <h3>{t.sla}</h3>
           {Boolean(slaRules?.data?.length) && <ul>
             {slaRules?.data?.map((rule) => isOption(PRIORITY, rule.priority)

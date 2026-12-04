@@ -355,3 +355,7 @@ Integrado en pantallas: «Análisis de Nara» en el detalle del ticket y «Opera
 ### Despliegue y reversión
 
 Sin migraciones en esta fase. El cambio del webhook de WhatsApp solo amplía los tipos aceptados; para revertir, se revierte el commit y los mensajes ya recibidos conservan su texto. El lanzador del widget es un archivo estático independiente.
+
+### Widget de chat (persistencia y panel)
+
+Migración `20261204170000_service360_web_widget.sql`: tabla `service360_web_widgets` por canal de chat (texto, color, posición, bienvenida, activo) con RLS de lectura para `configure`, sin escritura directa y RPC `service360_save_widget` auditada en `service360_audit`. La descripción pública del canal incluye solo la apariencia de un widget activo. En **Configuración → Chat web y formularios**, cada chat activo muestra «Widget para tu sitio» y su «Código de instalación». La página pública muestra el mensaje de bienvenida. Prueba: `tests/sql/service360-web-widget.sql` (incluida en `node scripts/service360-sql-local.mjs`). Reversión: ver el encabezado de la migración. La inserción en iframe dentro del sitio del cliente con lista de dominios sigue pendiente; hoy el botón abre el chat en ventana aparte.
