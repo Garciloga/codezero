@@ -57,6 +57,7 @@ export async function toggleAutomation(org: string, language: Service360Locale, 
 
 export async function acknowledgeReminder(org: string, language: Service360Locale, ticket: string, event: string) {
   const { supabase } = await requireService360(org, "supervise");
+  const path = `${service360Route(org)}/automations`;
   const params = new URLSearchParams({ lang: isOption(LOCALES, language) ? language : "es" });
   if (!isService360Id(ticket) || !isOption(SLA_AUTOMATION_EVENTS, event)) {
     params.set("result", "invalid");
@@ -65,6 +66,7 @@ export async function acknowledgeReminder(org: string, language: Service360Local
       p_org: org, p_ticket: ticket, p_event: event,
     });
     params.set("result", error ? "failed" : data === "saved" ? "saved" : "invalid");
+    if (!error && data === "saved") revalidatePath(path);
   }
-  redirect(`${service360Route(org)}/automations?${params}#automation-reminders`);
+  redirect(`${path}?${params}#automation-reminders`);
 }
