@@ -4385,5 +4385,20 @@
   "Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.": "Ouvrez le compte dans « API des canaux externes » et appuyez sur « Révoquer l'identifiant ». Les tickets et messages précédents restent disponibles dans la boîte.",
   "Agrega una cuenta de canal externo para la marca.": "Ajoutez un compte de canal externe pour la marque.",
   "Solicita la conexión del bot de Telegram con esa cuenta.": "Demandez la connexion du bot Telegram à ce compte.",
-  "Filtra la bandeja por el canal y responde desde el ticket.": "Filtrez la boîte par canal et répondez depuis le ticket."
+  "Filtra la bandeja por el canal y responde desde el ticket.": "Filtrez la boîte par canal et répondez depuis le ticket.",
+  "Cómo atender mensajes de Messenger en Service 360°": "Comment traiter les messages Messenger dans Service 360°",
+  "Conecta una página de Facebook a una cuenta de canal externo y responde sus conversaciones desde la bandeja de tickets.": "Connectez une page Facebook à un compte de canal externe et répondez à ses conversations depuis la boîte des tickets.",
+  "Messenger": "Messenger",
+  "Facebook Messenger": "Facebook Messenger",
+  "página de Facebook": "page Facebook",
+  "¿Cómo conecto Messenger a Service 360°?": "Comment connecter Messenger à Service 360° ?",
+  "En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión de la página de Facebook con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.": "Dans Paramètres, ouvrez « API des canaux externes » et ajoutez un compte de canal pour la marque avec « Ajouter un compte de canal ». L'équipe qui administre la plateforme dans votre entreprise active la connexion de la page Facebook à ce compte ; qui la demande dépend de la politique de votre entreprise.",
+  "¿Qué mensajes de Messenger llegan a Service 360°?": "Quels messages Messenger arrivent dans Service 360° ?",
+  "Solo los mensajes de texto que las personas envían a la página. Las fotos, los archivos y los mensajes enviados por la propia página no crean tickets. Cada persona se agrupa en un mismo ticket.": "Seulement les messages texte que les personnes envoient à la page. Les photos, les fichiers et les messages envoyés par la page elle-même ne créent pas de tickets. Chaque personne est regroupée dans un même ticket.",
+  "¿Dónde veo los mensajes de Messenger en Service 360°?": "Où voir les messages Messenger dans Service 360° ?",
+  "En «Bandeja de tickets», elige la cuenta de Messenger en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer la conversación en «Mensajes recibidos».": "Dans « Boîte des tickets », choisissez le compte Messenger dans le filtre « Canal » et appuyez sur « Filtrer ». Ouvrez le ticket pour lire la conversation dans « Messages reçus ».",
+  "¿Cómo respondo una conversación de Messenger en Service 360°?": "Comment répondre à une conversation Messenger dans Service 360° ?",
+  "Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía a la misma persona y su estado aparece en «Respuestas salientes». Messenger puede rechazar respuestas fuera de su ventana de atención; en ese caso el estado queda como fallido.": "Ouvrez le ticket, écrivez dans « Écrire une réponse » et appuyez sur « Mettre la réponse en file ». La réponse est envoyée à la même personne et son état apparaît dans « Réponses sortantes ». Messenger peut refuser les réponses hors de sa fenêtre de réponse ; l'état indique alors un échec.",
+  "¿Cómo dejo de recibir mensajes de Messenger en Service 360°?": "Comment ne plus recevoir de messages Messenger dans Service 360° ?",
+  "Solicita la conexión de la página de Facebook con esa cuenta.": "Demandez la connexion de la page Facebook à ce compte."
 }

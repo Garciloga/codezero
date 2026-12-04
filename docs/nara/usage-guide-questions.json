@@ -1199,6 +1199,14 @@
     {
       "question": "¿Qué mensajes de Telegram llegan a Service 360°?",
       "guide": "garciloga-service-360-telegram"
+    },
+    {
+      "question": "¿Cómo respondo una conversación de Messenger en Service 360°?",
+      "guide": "garciloga-service-360-messenger"
+    },
+    {
+      "question": "¿Qué mensajes de Messenger llegan a Service 360°?",
+      "guide": "garciloga-service-360-messenger"
     }
   ],
   "mustAbstain": [

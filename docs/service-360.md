@@ -236,9 +236,15 @@ Solo entran mensajes de texto de chats privados (sin bots ni `/start`). El ident
 
 Las respuestas en cola se envían con `node scripts/service360-telegram-send-once.mjs {key} --send`: reclama una entrega, llama a `sendMessage` y confirma `sent`, `retry` (429 o 5xx) o `failed`. Un error de red se marca como fallido para no duplicar mensajes. Para desconectar, revoca la credencial del canal o retira el bot de la configuración.
 
+### Adaptador de Messenger
+
+Crea una cuenta en **API de canales externos** para la marca. Guarda `SERVICE360_MESSENGER_CONFIG`, un arreglo JSON con `key`, `appSecret`, `verifyToken`, `pageId`, `pageToken`, `channelId`, `channelToken` y `routingKey` (64 hex), y `SERVICE360_MESSENGER_GRAPH_VERSION` (p. ej. `v21.0`). Suscribe el webhook de la página en `/api/service-360/messenger/{key}`: el GET responde el desafío con `verifyToken` y el POST exige `X-Hub-Signature-256` con `appSecret`.
+
+Solo entran mensajes de texto enviados a la página; ecos y adjuntos se omiten. El PSID viaja sellado con AES-256-GCM determinista en el hilo (`fb:…`) y el evento usa el SHA-256 del `mid`. Un lote con algún error responde 503 para que Meta lo reintente; los mensajes ya aceptados se deduplican. Las respuestas se envían con `messaging_type: RESPONSE`; Meta rechaza las que quedan fuera de su ventana y se marcan como fallidas. Envío manual: `node scripts/service360-messenger-send-once.mjs {key} --send`; el envío programado también cubre Messenger.
+
 ### Envío programado de respuestas salientes
 
-`/api/cron/service360-outbound` (cada 5 minutos en `vercel.json`) vacía las colas de Resend, WhatsApp y Telegram con la configuración de servidor existente. Está apagado salvo que `SERVICE360_OUTBOUND_CRON=1`, y exige `CRON_SECRET`. Cada canal envía hasta 20 respuestas por corrida y se detiene al vaciarse, ante un `retry` o si la base no responde; la corrida termina a los 45 s. La respuesta solo contiene conteos. Los scripts `*-send-once.mjs` siguen disponibles para envíos manuales.
+`/api/cron/service360-outbound` (cada 5 minutos en `vercel.json`) vacía las colas de Resend, WhatsApp, Telegram y Messenger con la configuración de servidor existente. Está apagado salvo que `SERVICE360_OUTBOUND_CRON=1`, y exige `CRON_SECRET`. Cada canal envía hasta 20 respuestas por corrida y se detiene al vaciarse, ante un `retry` o si la base no responde; la corrida termina a los 45 s. La respuesta solo contiene conteos. Los scripts `*-send-once.mjs` siguen disponibles para envíos manuales.
 
 ## Calidad de atención
 

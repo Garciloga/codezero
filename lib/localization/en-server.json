@@ -4385,5 +4385,20 @@
   "Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.": "Open the account in “External channels API” and press “Revoke credential”. Earlier tickets and messages remain available in the inbox.",
   "Agrega una cuenta de canal externo para la marca.": "Add an external channel account for the brand.",
   "Solicita la conexión del bot de Telegram con esa cuenta.": "Request the Telegram bot connection for that account.",
-  "Filtra la bandeja por el canal y responde desde el ticket.": "Filter the inbox by channel and reply from the ticket."
+  "Filtra la bandeja por el canal y responde desde el ticket.": "Filter the inbox by channel and reply from the ticket.",
+  "Cómo atender mensajes de Messenger en Service 360°": "How to handle Messenger messages in Service 360°",
+  "Conecta una página de Facebook a una cuenta de canal externo y responde sus conversaciones desde la bandeja de tickets.": "Connect a Facebook page to an external channel account and answer its conversations from the ticket inbox.",
+  "Messenger": "Messenger",
+  "Facebook Messenger": "Facebook Messenger",
+  "página de Facebook": "Facebook page",
+  "¿Cómo conecto Messenger a Service 360°?": "How do I connect Messenger to Service 360°?",
+  "En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión de la página de Facebook con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.": "In Settings, open “External channels API” and add a channel account for the brand with “Add channel account”. The team that manages the platform at your company activates the Facebook page's connection to that account; who requests it depends on your company's policy.",
+  "¿Qué mensajes de Messenger llegan a Service 360°?": "Which Messenger messages reach Service 360°?",
+  "Solo los mensajes de texto que las personas envían a la página. Las fotos, los archivos y los mensajes enviados por la propia página no crean tickets. Cada persona se agrupa en un mismo ticket.": "Only text messages people send to the page. Photos, files and messages sent by the page itself do not create tickets. Each person is grouped into one ticket.",
+  "¿Dónde veo los mensajes de Messenger en Service 360°?": "Where do I see Messenger messages in Service 360°?",
+  "En «Bandeja de tickets», elige la cuenta de Messenger en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer la conversación en «Mensajes recibidos».": "In “Ticket inbox”, choose the Messenger account in the “Channel” filter and press “Filter”. Open the ticket to read the conversation in “Received messages”.",
+  "¿Cómo respondo una conversación de Messenger en Service 360°?": "How do I reply to a Messenger conversation in Service 360°?",
+  "Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía a la misma persona y su estado aparece en «Respuestas salientes». Messenger puede rechazar respuestas fuera de su ventana de atención; en ese caso el estado queda como fallido.": "Open the ticket, type in “Write a reply” and press “Queue reply”. The reply is sent to the same person and its status appears in “Outgoing replies”. Messenger may reject replies outside its response window; in that case the status shows as failed.",
+  "¿Cómo dejo de recibir mensajes de Messenger en Service 360°?": "How do I stop receiving Messenger messages in Service 360°?",
+  "Solicita la conexión de la página de Facebook con esa cuenta.": "Request the Facebook page connection for that account."
 }
