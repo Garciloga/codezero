@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
-import { AUTOMATION_ACTIONS, AUTOMATION_EVENTS } from "../../../../lib/service360/automations-copy";
+import { AUTOMATION_ACTIONS, AUTOMATION_EVENTS, SLA_AUTOMATION_EVENTS } from "../../../../lib/service360/automations-copy";
 import { isOption, isService360Id, LOCALES, PRIORITY, type Service360Locale } from "../../../../lib/service360/values";
 
 export type BuilderResult =
@@ -20,7 +20,8 @@ export async function saveOrPreview(org: string, _previous: BuilderResult, form:
   const target = form.get("target");
   if (!isOption(["preview", "save"], intent) || (department !== "" && !isService360Id(department)) ||
     (priority !== "" && !isOption(PRIORITY, priority)) || !isOption(AUTOMATION_EVENTS, event) ||
-    !isOption(AUTOMATION_ACTIONS, action) || (action === "set_priority" && !isOption(PRIORITY, target))) {
+    !isOption(AUTOMATION_ACTIONS, action) || (action === "reminder" && !isOption(SLA_AUTOMATION_EVENTS, event)) ||
+    (action === "set_priority" && !isOption(PRIORITY, target))) {
     return { status: "invalid" };
   }
   const scope = { p_org: org, p_department: department || null, p_match_priority: priority || null };
@@ -52,4 +53,18 @@ export async function toggleAutomation(org: string, language: Service360Locale, 
     params.set("result", error ? "failed" : data === "saved" ? "saved" : "invalid");
   }
   redirect(`${path}?${params}`);
+}
+
+export async function acknowledgeReminder(org: string, language: Service360Locale, ticket: string, event: string) {
+  const { supabase } = await requireService360(org, "supervise");
+  const params = new URLSearchParams({ lang: isOption(LOCALES, language) ? language : "es" });
+  if (!isService360Id(ticket) || !isOption(SLA_AUTOMATION_EVENTS, event)) {
+    params.set("result", "invalid");
+  } else {
+    const { data, error } = await supabase.rpc("service360_ack_automation_reminder", {
+      p_org: org, p_ticket: ticket, p_event: event,
+    });
+    params.set("result", error ? "failed" : data === "saved" ? "saved" : "invalid");
+  }
+  redirect(`${service360Route(org)}/automations?${params}#automation-reminders`);
 }

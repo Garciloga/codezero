@@ -1,9 +1,10 @@
 export const SLA_AUTOMATION_EVENTS = ["sla_due_soon", "sla_overdue"] as const;
 export const AUTOMATION_EVENTS = ["created", "reopened", ...SLA_AUTOMATION_EVENTS] as const;
-export const AUTOMATION_ACTIONS = ["set_priority", "review"] as const;
+export const AUTOMATION_ACTIONS = ["set_priority", "review", "reminder"] as const;
 
 export const AUTOMATIONS_COPY = {
   es: {
+    reminder: "Crear recordatorio de SLA", reminders: "Recordatorios pendientes", acknowledge: "Marcar como revisado", noReminders: "No hay recordatorios pendientes.",
     title: "Automatizaciones", guide: "Guía de automatizaciones", builder: "Nueva regla", rules: "Reglas",
     when: "Cuando", condition: "Si coincide", then: "Entonces", name: "Nombre de la regla",
     created: "Se crea un ticket", reopened: "Se reabre un ticket", set_priority: "Cambiar prioridad", review: "Solicitar revisión interna",
@@ -15,6 +16,7 @@ export const AUTOMATIONS_COPY = {
     history: "Ejecuciones recientes", noRules: "Todavía no hay reglas.", noRuns: "Todavía no hay ejecuciones.",
   },
   en: {
+    reminder: "Create SLA reminder", reminders: "Pending reminders", acknowledge: "Mark as reviewed", noReminders: "No pending reminders.",
     title: "Automations", guide: "Automation guide", builder: "New rule", rules: "Rules",
     when: "When", condition: "If it matches", then: "Then", name: "Rule name",
     created: "A ticket is created", reopened: "A ticket is reopened", set_priority: "Change priority", review: "Request internal review",
@@ -26,6 +28,7 @@ export const AUTOMATIONS_COPY = {
     history: "Recent runs", noRules: "There are no rules yet.", noRuns: "There are no runs yet.",
   },
   pt: {
+    reminder: "Criar lembrete de SLA", reminders: "Lembretes pendentes", acknowledge: "Marcar como revisado", noReminders: "Não há lembretes pendentes.",
     title: "Automações", guide: "Guia de automações", builder: "Nova regra", rules: "Regras",
     when: "Quando", condition: "Se corresponder", then: "Então", name: "Nome da regra",
     created: "Um chamado é criado", reopened: "Um chamado é reaberto", set_priority: "Alterar prioridade", review: "Solicitar revisão interna",
@@ -37,6 +40,7 @@ export const AUTOMATIONS_COPY = {
     history: "Execuções recentes", noRules: "Ainda não há regras.", noRuns: "Ainda não há execuções.",
   },
   fr: {
+    reminder: "Créer un rappel SLA", reminders: "Rappels en attente", acknowledge: "Marquer comme examiné", noReminders: "Aucun rappel en attente.",
     title: "Automatisations", guide: "Guide des automatisations", builder: "Nouvelle règle", rules: "Règles",
     when: "Quand", condition: "Si les conditions correspondent", then: "Alors", name: "Nom de la règle",
     created: "Un ticket est créé", reopened: "Un ticket est rouvert", set_priority: "Modifier la priorité", review: "Demander une revue interne",

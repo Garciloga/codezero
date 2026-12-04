@@ -84,6 +84,7 @@ export const setupPaths = [
   "supabase/migrations/20261204142330_service360_ticket_duplicates.sql",
   "supabase/migrations/20261204142455_service360_customer_portal_status.sql",
   "supabase/migrations/20261204143000_service360_csat.sql",
+  "supabase/migrations/20261204144000_service360_sla_reminders.sql",
 ];
 
 export const testPaths = [
@@ -111,4 +112,5 @@ export const testPaths = [
   "tests/sql/service360-sla-escalation.sql",
   "tests/sql/service360-automation.sql",
   "tests/sql/service360-sla-automation.sql",
+  "tests/sql/service360-sla-reminders.sql",
 ];

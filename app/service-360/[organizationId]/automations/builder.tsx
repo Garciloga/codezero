@@ -33,7 +33,10 @@ export default function Builder({ org, language, departments }: {
       startTransition(() => submit(values));
     }}>
       <label>{t.name}<input name="name" maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
-      <label>{t.when}<select name="event" value={trigger} onChange={(event) => chooseTrigger(event.target.value)}>
+      <label>{t.when}<select name="event" value={trigger} onChange={(event) => {
+        chooseTrigger(event.target.value);
+        if (action === "reminder" && !isOption(SLA_AUTOMATION_EVENTS, event.target.value)) chooseAction("review");
+      }}>
         {AUTOMATION_EVENTS.map((event) => <option key={event} value={event}>{t[event]}</option>)}
       </select></label>
       <fieldset className={styles.fields}>
@@ -48,7 +51,7 @@ export default function Builder({ org, language, departments }: {
         </select></label>
       </fieldset>
       <label>{t.then}<select name="action" value={action} onChange={(event) => chooseAction(event.target.value)}>
-        {AUTOMATION_ACTIONS.map((item) => <option value={item} key={item}>{t[item]}</option>)}
+        {AUTOMATION_ACTIONS.filter((item) => slaPreview || item !== "reminder").map((item) => <option value={item} key={item}>{t[item]}</option>)}
       </select></label>
       {action === "set_priority" && <label>{t.target}<select name="target" value={target} onChange={(event) => chooseTarget(event.target.value)}>
         {PRIORITY.map((item) => <option value={item} key={item}>{common[item]}</option>)}

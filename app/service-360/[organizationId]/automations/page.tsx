@@ -4,7 +4,7 @@ import { AUTOMATIONS_COPY, AUTOMATION_ACTIONS, AUTOMATION_EVENTS } from "../../.
 import { COPY } from "../../../../lib/service360/copy";
 import { isOption, LOCALES, PRIORITY } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
-import { toggleAutomation } from "./actions";
+import { acknowledgeReminder, toggleAutomation } from "./actions";
 import Builder from "./builder";
 
 type Rule = {
@@ -17,6 +17,8 @@ type Run = {
   executed_action: typeof AUTOMATION_ACTIONS[number]; target_priority: typeof PRIORITY[number] | null; recorded_at: string;
 };
 
+type Reminder = { ticket_id: string; subject: string; event: "sla_due_soon" | "sla_overdue"; rule_name: string; due_at: string };
+
 export default async function AutomationsPage({ params, searchParams }: {
   params: Promise<{ organizationId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -25,14 +27,15 @@ export default async function AutomationsPage({ params, searchParams }: {
   const { supabase, locale, canConfigure } = await requireService360(org, "supervise");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const result = isOption(["saved", "invalid", "failed"] as const, query.result) ? query.result : null;
-  const [runs, rules, departments] = await Promise.all([
+  const [runs, rules, departments, reminders] = await Promise.all([
     supabase.rpc("service360_recent_automation_runs", { p_org: org }),
     canConfigure ? supabase.from("service360_automation_rules")
       .select("id,name,event,department_id,match_priority,action,target_priority,enabled")
       .eq("organization_id", org).order("created_at").order("id") : null,
     canConfigure ? supabase.from("service360_departments").select("id,name").eq("organization_id", org).order("name") : null,
+    supabase.rpc("service360_automation_reminders", { p_org: org }),
   ]);
-  if (runs.error || rules?.error || departments?.error || !Array.isArray(runs.data)) {
+  if (runs.error || reminders.error || rules?.error || departments?.error || !Array.isArray(runs.data)) {
     throw new Error("SERVICE360_AUTOMATIONS_UNAVAILABLE");
   }
 
@@ -41,6 +44,7 @@ export default async function AutomationsPage({ params, searchParams }: {
   const common = COPY[language];
   const savedRules: Rule[] = rules?.data ?? [];
   const executions: Run[] = runs.data;
+  const pendingReminders: Reminder[] = reminders.data ?? [];
   const departmentNames = new Map(departments?.data?.map(({ id, name }) => [id, name]));
   const date = new Intl.DateTimeFormat(language, {
     year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
@@ -73,6 +77,20 @@ export default async function AutomationsPage({ params, searchParams }: {
         </ul> : <p>{t.noRules}</p>}
       </section>
     </div>}
+    <section className={styles.panel} aria-labelledby="automation-reminders">
+      <h2 id="automation-reminders">{t.reminders}</h2>
+      {pendingReminders.length ? <ul className={styles.tickets}>
+        {pendingReminders.map((reminder) => <li key={`${reminder.ticket_id}:${reminder.event}`}>
+          <Link href={`${route}?lang=${language}&ticket=${reminder.ticket_id}`}>
+            <strong>{reminder.subject}</strong><span>{reminder.rule_name} · {t[reminder.event]}</span>
+            <span><time dateTime={reminder.due_at}>{date.format(new Date(reminder.due_at))}</time></span>
+          </Link>
+          <form action={acknowledgeReminder.bind(null, org, language, reminder.ticket_id, reminder.event)}>
+            <button type="submit">{t.acknowledge}</button>
+          </form>
+        </li>)}
+      </ul> : <p>{t.noReminders}</p>}
+    </section>
     <section className={styles.panel} aria-labelledby="automation-history">
       <h2 id="automation-history">{t.history}</h2>
       {executions.length ? <ul className={styles.tickets}>
