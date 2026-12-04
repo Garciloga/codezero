@@ -29,6 +29,16 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Qué hago si Nara no encuentra una sugerencia para el ticket?",a:"Prueba con palabras clave más específicas o escribe la respuesta directamente. La administración puede consultar los artículos publicados en «Base de conocimiento»."}
   ],
   sections:[{heading:'Pasos',steps:["Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."]}]},
+ {slug:'garciloga-service-360-llamadas',audience:'administrador',title:"Cómo registrar una llamada en Service 360°",
+  summary:"Registra el resultado y la duración de una llamada desde su ticket.",
+  keywords:['Service 360','llamadas','duración'],
+  faqs:[
+    {q:"¿Cómo registro manualmente una llamada en Service 360°?",a:"Abre el ticket y, en «Llamadas», pulsa «Registrar llamada manualmente». Elige la dirección y el resultado y pulsa «Guardar»."},
+    {q:"¿Cómo indico cuánto duró una llamada en Service 360°?",a:"Escribe la duración en segundos en el formulario. Una llamada atendida requiere ese valor."},
+    {q:"¿Cómo registro una llamada perdida en Service 360°?",a:"En el registro manual del ticket, elige «Entrante» y «Perdida». Si desconoces la duración, deja el campo vacío."},
+    {q:"¿Dónde consulto el historial de llamadas del ticket?",a:"Dentro del ticket, «Llamadas» muestra la fecha, dirección, resultado y duración cuando está disponible."}
+  ],
+  sections:[{heading:'Pasos',steps:["Abre el ticket y, en «Llamadas», pulsa «Registrar llamada manualmente». Elige la dirección y el resultado y pulsa «Guardar»."]}]},
  {slug:'garciloga-service-360-automatizaciones',audience:'administrador',title:"Cómo crear automatizaciones de tickets en Service 360°",
   summary:"Configura una regla, revisa su alcance y consulta sus ejecuciones.",
   keywords:['Service 360',"automatizaciones de tickets",'borrador'],

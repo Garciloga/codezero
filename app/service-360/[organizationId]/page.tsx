@@ -17,9 +17,10 @@ import { TICKET_CATEGORY_COPY } from "../../../lib/service360/ticket-category-co
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
-import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
+import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
+import PhoneHistory, { type CallEntry } from "./phone-history";
 import styles from "../workspace.module.css";
 
 const PAGE_SIZE = 30;
@@ -79,7 +80,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -111,8 +112,10 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canSupervise ? supabase.from("service360_quality_approvals").select("approved_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
     ticketId && canWrite && sourceQuery ? supabase.rpc("service360_staff_knowledge", { p_org: org, p_ticket: ticketId, p_query: sourceQuery }) : null,
+    ticketId ? supabase.from("service360_calls").select("id,direction,outcome,duration_seconds,created_at")
+      .eq("organization_id", org).eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -246,6 +249,8 @@ export default async function Service360Page({ params, searchParams }: {
             {canWrite && activeChannel && <NaraReply key={ticket.id} org={org} ticket={ticket.id} language={language}
               queue={queueExternalReply.bind(null, org, language, ticket.id, randomUUID())} />}
           </section>}
+          <PhoneHistory language={language} calls={(calls?.data ?? []) as CallEntry[]} date={date}
+            record={canWrite ? recordTicketCall.bind(null, org, language, ticket.id, randomUUID()) : undefined} />
           {ticket.resolution_due_at && <p>{t.dueBy} <time dateTime={ticket.resolution_due_at}>
             {date.format(new Date(ticket.resolution_due_at))}
           </time></p>}

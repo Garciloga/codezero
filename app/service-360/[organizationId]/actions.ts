@@ -1,6 +1,7 @@
 "use server";
 
 import { suggestService360Reply } from "../../../lib/nara/service360-evidence";
+import { CALL_DIRECTIONS, CALL_OUTCOMES } from "../../../lib/service360/phone-copy";
 import { WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { redirect } from "next/navigation";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
@@ -273,4 +274,21 @@ export async function findNaraReply(org: string, ticket: string, _previous: Nara
   const suggestion = suggestService360Reply((data ?? []).map((article: { article_id: string; title: string; body: string }) =>
     ({ id: article.article_id, title: article.title, body: article.body })), query);
   return suggestion ? { status: "found", query, ...suggestion } : { status: "empty", query };
+}
+
+export async function recordTicketCall(org: string, language: Service360Locale, ticket: string, id: string, form: FormData) {
+  const { supabase } = await requireService360(org, "write");
+  const direction = form.get("direction");
+  const outcome = form.get("outcome");
+  const duration = form.get("duration");
+  const ticketId = isService360Id(ticket) ? ticket : undefined;
+  if (!ticketId || !isService360Id(id) || !isOption(CALL_DIRECTIONS, direction) || !isOption(CALL_OUTCOMES, outcome) ||
+    typeof duration !== "string" || (duration !== "" && !/^\d{1,5}$/.test(duration))) {
+    finish(org, language, "invalid", ticketId);
+  }
+  const { data, error } = await supabase.rpc("service360_record_call", {
+    p_org: org, p_ticket: ticketId, p_call: id, p_direction: direction, p_outcome: outcome,
+    p_duration: duration === "" ? null : Number(duration),
+  });
+  finish(org, language, error ? writeError(error) : data === "saved" || data === "conflict" ? data : "invalid", ticketId);
 }
