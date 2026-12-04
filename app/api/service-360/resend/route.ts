@@ -1,6 +1,8 @@
 import { createAdminSupabase } from "../../../../lib/admin";
 import { externalResponse, readExternalBody } from "../../../../lib/service360/external-ingress";
-import { handleResendServiceWebhook, parseResendConfig, resendEventRpc } from "../../../../lib/service360/resend";
+import { handleResendServiceWebhook, parseResendConfig, resendEventRpc, resendChannelDigest } from "../../../../lib/service360/resend";
+
+import { receiveResendAttachments } from "../../../../lib/service360/resend-attachments";
 
 export const runtime = "nodejs";
 
@@ -25,6 +27,17 @@ export async function POST(request: Request) {
       const { data, error } = await client.rpc(name, parameters);
       if (error) throw new Error("SERVICE360_RESEND_DATABASE");
       return data;
+    }, async (event, emailId) => {
+      const hosts = (process.env.SERVICE360_RESEND_ATTACHMENT_HOSTS ?? "").split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
+      await receiveResendAttachments(emailId, receivingKey, hosts, async (file) => {
+        client ??= createAdminSupabase();
+        const { data, error } = await client.rpc("service360_store_inbound_attachment", {
+          p_channel: event.account.channelId, p_digest: resendChannelDigest(event.account),
+          p_event: event.eventId, p_id: file.id, p_filename: file.filename, p_payload: file.payload,
+        });
+        if (error) throw new Error("SERVICE360_ATTACHMENT_DATABASE");
+        return data;
+      });
     });
   } catch {
     return externalResponse(503, "temporarily_unavailable");
