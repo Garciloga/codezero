@@ -24,9 +24,9 @@ export const adminGuides:UsageGuide[]=[
   keywords:['Service 360','calendario laboral','SLA','días de atención','horario de atención'],
   faqs:[
     {q:'¿Cómo configuro el calendario laboral del SLA en Service 360°?',a:'Con permiso de configuración, abre «Configuración» y busca «Calendario laboral del SLA». Indica la zona horaria IANA, marca los días de atención y define el inicio y fin de atención. Pulsa «Guardar calendario».'},
-    {q:'¿Cómo defino el horario de atención del SLA?',a:'Marca los días que atiende la empresa. Usa «Inicio de atención» y «Fin de atención» para indicar una franja de al menos una hora. La misma franja se aplica a todos los días seleccionados.'},
-    {q:'¿Cómo agrego un festivo al calendario laboral del SLA en Service 360°?',a:'Con el calendario laboral activo, abre «Días de cierre», elige la fecha y pulsa «Agregar cierre». Los tickets nuevos omiten ese día completo al calcular el vencimiento.'},
-    {q:'¿Cómo retiro un festivo del calendario laboral del SLA?',a:'En «Días de cierre», selecciona la fecha y pulsa «Retirar cierre». El horario semanal vuelve a aplicar a esa fecha para los tickets nuevos.'},
+    {q:'¿Cómo guardo un horario especial por fecha para el SLA en Service 360°?',a:'En «Excepciones por fecha», elige la fecha del horario especial y una franja de al menos una hora. Pulsa «Guardar horario especial». Esa fecha usa la franja indicada, aunque el día normalmente esté cerrado.'},
+    {q:'¿Cómo agrego un festivo al calendario laboral del SLA en Service 360°?',a:'Con el calendario laboral activo, abre «Excepciones por fecha», elige la fecha y pulsa «Agregar cierre». Los tickets nuevos omiten ese día completo al calcular el vencimiento.'},
+    {q:'¿Cómo retiro un festivo del calendario laboral del SLA?',a:'En «Excepciones por fecha», selecciona la fecha y pulsa «Retirar excepción». El horario semanal vuelve a aplicar a esa fecha para los tickets nuevos.'},
     {q:'¿Cómo vuelvo a contar minutos naturales en el SLA?',a:'En «Calendario laboral del SLA», pulsa «Usar minutos naturales». Los próximos tickets contarán el plazo completo desde su creación.'},
     {q:'¿Cómo cambia el vencimiento del SLA al guardar otro calendario?',a:'El cambio se aplica a los tickets que se creen después de guardarlo. Cada ticket existente conserva el vencimiento que recibió al crearse. Si el plazo de un ticket nuevo llega al cierre, los minutos pendientes pasan a la próxima apertura.'}
   ],

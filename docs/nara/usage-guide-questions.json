@@ -1081,6 +1081,10 @@
       "guide": "garciloga-service-360-calendario-sla"
     },
     {
+      "question": "¿Cómo guardo un horario especial por fecha para el SLA en Service 360°?",
+      "guide": "garciloga-service-360-calendario-sla"
+    },
+    {
       "question": "¿Cómo vinculo un ticket duplicado en Service 360°?",
       "guide": "garciloga-service-360-duplicados"
     },

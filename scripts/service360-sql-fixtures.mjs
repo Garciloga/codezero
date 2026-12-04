@@ -88,6 +88,7 @@ export const setupPaths = [
   "supabase/migrations/20261204145000_service360_duplicate_suggestions.sql",
   "supabase/migrations/20261204150000_service360_sla_calendar.sql",
   "supabase/migrations/20261204151500_service360_sla_closures.sql",
+  "supabase/migrations/20261204152500_service360_sla_date_overrides.sql",
 ];
 
 export const testPaths = [
@@ -113,6 +114,7 @@ export const testPaths = [
   "tests/sql/service360-sla-metrics.sql",
   "tests/sql/service360-sla-calendar.sql",
   "tests/sql/service360-sla-closures.sql",
+  "tests/sql/service360-sla-date-overrides.sql",
   "tests/sql/service360-sla-alerts.sql",
   "tests/sql/service360-sla-escalation.sql",
   "tests/sql/service360-automation.sql",
