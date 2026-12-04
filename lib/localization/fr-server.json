@@ -1,4 +1,6 @@
 {
+  "¿Dónde veo posibles duplicados por asunto en Service 360°?": "Où voir les doublons possibles par objet dans Service 360° ?",
+  "Abre «Tickets duplicados» con permiso de supervisión. Si hay coincidencias, «Posibles duplicados por asunto» muestra hasta cinco tickets anteriores de la misma marca y de los últimos 30 días. Abre el enlace y verifica el caso antes de vincularlo.": "Avec les droits de supervision, ouvrez « Tickets en double ». En cas de correspondance, « Doublons possibles par objet » affiche jusqu’à cinq tickets antérieurs de la même marque sur les 30 derniers jours. Ouvrez le lien et vérifiez le dossier avant de le relier.",
   "¿Dónde confirmo si un cliente tiene acceso vigente al portal de Service 360°?": "Où vérifier si un client dispose d’un accès actif au portail Service 360° ?",
   "Con permiso de supervisión, abre el expediente del cliente. En «Acceso al portal» verás «Acceso verificado vigente» o «Sin acceso vigente».": "Avec les droits de supervision, ouvrez le dossier client. Sous « Accès au portail », vérifiez si l’accès est actif et vérifié ou s’il est inactif.",
   "Cómo vincular tickets duplicados en Service 360°": "Comment lier les tickets en double dans Service 360°",

@@ -1,4 +1,6 @@
 {
+  "¿Dónde veo posibles duplicados por asunto en Service 360°?": "Where can I see possible duplicates by subject in Service 360°?",
+  "Abre «Tickets duplicados» con permiso de supervisión. Si hay coincidencias, «Posibles duplicados por asunto» muestra hasta cinco tickets anteriores de la misma marca y de los últimos 30 días. Abre el enlace y verifica el caso antes de vincularlo.": "With supervision permissions, open “Duplicate tickets”. If there are matches, “Possible duplicates by subject” shows up to five earlier tickets from the same brand in the past 30 days. Open the link and verify the case before linking it.",
   "¿Dónde confirmo si un cliente tiene acceso vigente al portal de Service 360°?": "Where can I confirm that a customer has active access to the Service 360° portal?",
   "Con permiso de supervisión, abre el expediente del cliente. En «Acceso al portal» verás «Acceso verificado vigente» o «Sin acceso vigente».": "With supervision permissions, open the customer record. Under “Portal access”, check for “Active verified access” or “No active access”.",
   "Cómo vincular tickets duplicados en Service 360°": "How to link duplicate tickets in Service 360°",
