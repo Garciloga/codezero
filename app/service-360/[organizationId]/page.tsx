@@ -82,7 +82,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -120,8 +120,9 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).eq("ticket_id", ticketId).maybeSingle() : null,
     ticketId ? supabase.from("service360_ticket_duplicates").select("ticket_id")
       .eq("organization_id", org).eq("canonical_id", ticketId).order("ticket_id").limit(50) : null,
+    ticketId && canSupervise ? supabase.rpc("service360_duplicate_suggestions", { p_org: org, p_ticket: ticketId }) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -306,6 +307,11 @@ export default async function Service360Page({ params, searchParams }: {
             {!!relatedLinks?.data?.length && <>
               <p>{duplicates.related}</p>
               <ul>{relatedLinks.data.map((item) => <li key={item.ticket_id}><Link href={href({ ticket: item.ticket_id })}>{item.ticket_id}</Link></li>)}</ul>
+            </>}
+            {!!duplicateSuggestions?.data?.length && <>
+              <p>{duplicates.suggestions}</p>
+              <ul>{duplicateSuggestions.data.map((item: { ticket_id: string; subject: string }) =>
+                <li key={item.ticket_id}><Link href={href({ ticket: item.ticket_id })}>{item.subject} · {item.ticket_id}</Link></li>)}</ul>
             </>}
             {canSupervise && !relatedLinks?.data?.length && <>
               <form className={styles.form} action={setDuplicateTicket.bind(null, org, language, ticket.id, primaryLink?.data?.canonical_id ?? null)}>

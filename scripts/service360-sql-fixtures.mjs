@@ -85,6 +85,7 @@ export const setupPaths = [
   "supabase/migrations/20261204142455_service360_customer_portal_status.sql",
   "supabase/migrations/20261204143000_service360_csat.sql",
   "supabase/migrations/20261204144000_service360_sla_reminders.sql",
+  "supabase/migrations/20261204145000_service360_duplicate_suggestions.sql",
 ];
 
 export const testPaths = [

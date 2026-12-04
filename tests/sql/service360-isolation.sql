@@ -213,6 +213,8 @@ end
 $$;
 
 reset role;
+-- Backdate synthetic tickets inside this rolled-back fixture.
+grant insert (created_at) on public.service360_tickets to authenticated;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
 do $$
@@ -220,17 +222,31 @@ declare
   org constant uuid := '10000000-0000-4000-8000-000000000002';
   ticket uuid;
   canonical uuid;
+  brand uuid;
 begin
-  insert into public.service360_tickets(organization_id,subject,description)
-    values(org,'Category fixture','Synthetic text') returning id into ticket;
-  insert into public.service360_tickets(organization_id,subject,description)
-    values(org,'Canonical case','Synthetic text') returning id into canonical;
+  insert into public.service360_brands(organization_id,name) values(org,'Duplicate comparison fixture') returning id into brand;
+  insert into public.service360_tickets(organization_id,brand_id,subject,description,created_at)
+    values(org,brand,'Category fixture','Synthetic text',now()-interval '1 day') returning id into ticket;
+  insert into public.service360_tickets(organization_id,brand_id,subject,description,created_at)
+    values(org,brand,'CATEGORY FIXTURE','Synthetic text',now()-interval '2 days') returning id into canonical;
+  insert into public.service360_tickets(organization_id,brand_id,subject,description,created_at)
+    values(org,brand,'Category fixture','Synthetic text',now()-interval '32 days');
+  insert into public.service360_tickets(organization_id,subject,description,created_at)
+    values(org,'Category fixture','Synthetic text',now()-interval '2 days');
+  if (select array_agg(s.ticket_id) from public.service360_duplicate_suggestions(org,ticket) s)
+    is distinct from array[canonical] then raise exception 'Duplicate candidates did not respect subject, brand and lookback'; end if;
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+  if exists(select 1 from public.service360_duplicate_suggestions(org,ticket))
+    then raise exception 'Foreign tenant can see duplicate proposals'; end if;
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
   if public.service360_link_duplicate(org,ticket,ticket,null)<>'invalid'
     or public.service360_link_duplicate(org,ticket,canonical,null)<>'saved'
     or public.service360_link_duplicate(org,ticket,canonical,null)<>'saved'
     or public.service360_link_duplicate(org,canonical,ticket,null)<>'invalid'
     or public.service360_link_duplicate(org,ticket,null,null)<>'conflict'
     then raise exception 'Duplicate relationship accepted invalid or stale changes'; end if;
+  if exists(select 1 from public.service360_duplicate_suggestions(org,ticket))
+    then raise exception 'Linked source still shows duplicate proposals'; end if;
   if (select count(*) from public.service360_audit where ticket_id=ticket and entity='service360_ticket_duplicates')<>1
     then raise exception 'Duplicate retry added audit'; end if;
   if public.service360_link_duplicate(org,ticket,null,canonical)<>'saved'

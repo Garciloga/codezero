@@ -203,6 +203,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo vinculo un ticket duplicado en Service 360°?',a:'Con permiso de supervisión, copia la referencia del caso principal desde «Tickets duplicados». Abre el duplicado, pega la referencia en «Ticket principal» y pulsa «Vincular como duplicado».'},
     {q:'¿Dónde encuentro la referencia de un ticket?',a:'Abre «Tickets duplicados» en el detalle del ticket y consulta «Referencia de este ticket».'},
     {q:'¿Dónde veo los tickets que se vincularon al caso principal?',a:'Abre el caso principal y revisa «Duplicados vinculados» en «Tickets duplicados». Cada referencia enlaza a su ticket.'},
+    {q:'¿Dónde veo posibles duplicados por asunto en Service 360°?',a:'Abre «Tickets duplicados» con permiso de supervisión. Si hay coincidencias, «Posibles duplicados por asunto» muestra hasta cinco tickets anteriores de la misma marca y de los últimos 30 días. Abre el enlace y verifica el caso antes de vincularlo.'},
     {q:'¿Cómo retiro un vínculo de duplicado?',a:'Abre el ticket duplicado con acceso de supervisión y pulsa «Retirar vínculo» en «Tickets duplicados».'}
   ],
   sections:[{heading:'Pasos',steps:['Copia la referencia del caso principal.','Abre el duplicado y vincúlalo.','Consulta ambos historiales desde los enlaces.']}]},
