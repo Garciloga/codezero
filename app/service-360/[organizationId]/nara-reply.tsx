@@ -35,7 +35,7 @@ export default function NaraReply({ org, ticket, language, queue }: {
           draft.focus();
         }}>{t.insert}</button>
       </div>}
-      {show && result.status !== "idle" && result.status !== "found" && <p role="status">
+      {show && result.status !== "found" && <p role="status">
         {result.status === "empty" ? t.empty : common.failed}
       </p>}
     </details>
