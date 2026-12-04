@@ -1155,6 +1155,18 @@
     {
       "question": "¿Qué sitios puedo autorizar para el chat de Service 360°?",
       "guide": "garciloga-service-360-widget-chat"
+    },
+    {
+      "question": "¿Dónde veo el análisis de Nara de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Nara cambia sola la prioridad de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿El análisis de Nara manda mis tickets a otro servicio?",
+      "guide": "garciloga-service-360-analisis-nara"
     }
   ],
   "mustAbstain": [

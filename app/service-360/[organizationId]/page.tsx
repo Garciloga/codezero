@@ -23,6 +23,8 @@ import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } fr
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityForm, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
+import { analyzeTicket } from "../../../lib/service360/nara-triage";
+import { NARA_TRIAGE_COPY } from "../../../lib/service360/nara-triage-copy";
 import { ATTACHMENTS_COPY } from "../../../lib/service360/attachments-copy";
 import { ATTACHMENT_ONLY_BODY } from "../../../lib/service360/resend";
 import PhoneHistory, { type CallEntry } from "./phone-history";
@@ -152,6 +154,10 @@ export default async function Service360Page({ params, searchParams }: {
   for (const row of (attachmentRows?.error ? [] : attachmentRows?.data ?? []) as { channel_id: string; event_id: string; attachment_id: string; filename: string; bytes: number }[])
     attachmentsByEvent.set(row.event_id, [...(attachmentsByEvent.get(row.event_id) ?? []), row]);
   const attachmentCopy = ATTACHMENTS_COPY[language];
+  // Local, deterministic triage over the latest customer text; nothing is sent out or stored.
+  const triage = ticket ? analyzeTicket({ subject: ticket.subject, body: ticket.external_channel_id
+    ? (inbound?.data ?? []).slice(0, 5).map((message) => message.body).join("\n") : ticket.description }) : null;
+  const triageCopy = NARA_TRIAGE_COPY[language];
   const selectedRoutingLanguage: unknown = ticket?.routing_language;
   const ticketLanguage = isOption(LOCALES, selectedRoutingLanguage) ? selectedRoutingLanguage : null;
   const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active && !item.phone_enabled);
@@ -290,6 +296,17 @@ export default async function Service360Page({ params, searchParams }: {
             </ul> : <p>{t.noOutbound}</p>}
             {canWrite && activeChannel && <NaraReply key={ticket.id} org={org} ticket={ticket.id} language={language}
               queue={queueExternalReply.bind(null, org, language, ticket.id, randomUUID())} />}
+          </section>}
+          {triage && canWrite && <section aria-label={triageCopy.title}>
+            <h3>{triageCopy.title}</h3>
+            <p>{triageCopy.note}</p>
+            <dl>
+              <dt>{triageCopy.intent}</dt><dd>{triage.intent ? triageCopy.intents[triage.intent] : triageCopy.unknown}</dd>
+              <dt>{triageCopy.urgency}</dt><dd>{t[triage.urgency]}{triage.urgency !== ticket.priority && <> · {triageCopy.differs}</>}</dd>
+              <dt>{triageCopy.sentiment}</dt><dd>{triageCopy.sentiments[triage.sentiment]}</dd>
+              <dt>{triageCopy.language}</dt><dd>{triage.language ? triageCopy.languages[triage.language] : triageCopy.unknown}</dd>
+              {triage.summary.length > 0 && <><dt>{triageCopy.summary}</dt><dd>{triage.summary.map((line, index) => <p key={index} className={styles.content}>{line}</p>)}</dd></>}
+            </dl>
           </section>}
           <PhoneHistory language={language} calls={(calls?.data ?? []) as CallEntry[]} date={date}
             record={canWrite ? recordTicketCall.bind(null, org, language, ticket.id, randomUUID()) : undefined} />
