@@ -42,7 +42,10 @@ export default async function AutomationsPage({ params, searchParams }: {
   const savedRules: Rule[] = rules?.data ?? [];
   const executions: Run[] = runs.data;
   const departmentNames = new Map(departments?.data?.map(({ id, name }) => [id, name]));
-  const date = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+  const date = new Intl.DateTimeFormat(language, {
+    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+    timeZone: "UTC", timeZoneName: "short",
+  });
 
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <header className={styles.heading}>
@@ -77,7 +80,7 @@ export default async function AutomationsPage({ params, searchParams }: {
           <Link href={`${route}?lang=${language}&ticket=${run.ticket_id}`}>
             <strong>{run.subject}</strong><span>{run.rule_name} · {t[run.event]} · {t[run.executed_action]}
               {run.target_priority && ` · ${common[run.target_priority]}`}</span>
-            <span><time dateTime={run.recorded_at}>{date.format(new Date(run.recorded_at))}</time> UTC</span>
+            <span><time dateTime={run.recorded_at}>{date.format(new Date(run.recorded_at))}</time></span>
           </Link>
         </li>)}
       </ul> : <p>{t.noRuns}</p>}
