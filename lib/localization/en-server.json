@@ -1,4 +1,6 @@
 {
+  "¿Cómo habilito un canal para telefonía en Service 360°?": "How do I enable a phone channel in Service 360°?",
+  "Con permiso de configuración, crea un canal externo para la marca. En el canal sin tickets pulsa «Destinar a telefonía». Una persona administradora de la integración debe enlazar el proveedor con la URL de la cuenta.": "With configuration permissions, create an external channel for the brand. In the channel with no tickets, click “Use as phone channel”. An integration administrator links the provider to the account callback URL.",
   "Cómo registrar una llamada en Service 360°": "How to log a call in Service 360°",
   "Registra el resultado y la duración de una llamada desde su ticket.": "Log the outcome and duration of a call from its ticket.",
   "¿Cómo registro manualmente una llamada en Service 360°?": "How do I log a call manually in Service 360°?",

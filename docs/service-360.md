@@ -18,7 +18,7 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 10. Workforce | Vista de carga y capacidad con turnos, descansos, fichaje activo, Presence Shield y ausencias y vacaciones aprobadas de Time Off También muestra 28 días de entradas y siete días de demanda estimada por promedio del día de la semana en UTC | Necesidades de personal e histórico de cobertura |
 | 11. Formación | Sugerencias desde la revisión registrada de Calidad, con enlaces al programa público Customer Support y referencia al formulario y a la revisión del ticket Supervisión puede asignar la práctica al agente responsable y consultar el estado que registra ese agente | Sincronización de progreso y contratos con Prisma y Evaluaciones 360° |
 | 12. Portal | Creación de una solicitud y consulta automática o manual de respuestas durante siete días desde el navegador de origen. La vista elimina el acceso local y oculta el historial cuando el servidor confirma que venció o que el canal se desactivó. El portal autenticado ofrece guías públicas y artículos de ayuda publicados por empresa con búsqueda en título y contenido. Muestra estado, referencia y marca asignada de los tickets vinculados después de una concesión explícita por supervisión a una cuenta con correo verificado Los supervisores pueden compartir y retirar hasta diez PDF de 512 KiB por ticket, con autorización verificada en cada descarga La configuración por marca ofrece tres paletas claras y oscuras para chat y formularios | Otros formatos, archivos grandes e identidad visual personalizada |
-| 13. Telefonía | Registro manual auditable de llamadas entrantes o salientes, duración y disposición en tickets. Simulación independiente conectada a su bandeja | Proveedor, IVR, colas de voz, grabaciones con consentimiento y transcripción |
+| 13. Telefonía | Registro manual auditable y adaptador Twilio preparado para eventos de fin de llamada firmados. Simulación independiente | QA con el proveedor, control de llamadas, IVR, colas, transferencias, grabaciones con consentimiento y transcripción |
 | 14. Interfaz | Centro de operaciones, bandeja y administración inicial, diseño adaptable y textos en ES, EN, PT y FR | Resto de vistas, prueba visual de temas y dispositivos, entorno Android |
 | 15. Seguridad | RLS por organización, permisos, FK compuestas, auditoría y límite de escritura de tickets y notas por actor y empresa | Límites de canales externos, retención, cifrado de contenido, privacidad por país y pruebas de canales, portal y grabaciones |
 | 16. Comercial | Registro contractual por asiento en el catálogo y derecho existente como mecanismo de acceso | Precio y alcance comercial aprobados, identificadores y reconciliación en Stripe Test |
@@ -200,6 +200,14 @@ Cada evento aplica una regla activa. Primero se prefieren las reglas con departa
 ## Registro de llamadas
 
 En **Llamadas** dentro de un ticket, un agente puede registrar dirección, resultado y duración. Las llamadas atendidas requieren duración en segundos. El registro del ticket guarda el identificador del actor y un evento de auditoría. Las llamadas manuales ofrecen trazabilidad de la atención registrada por el agente. Su creación no establece una comunicación telefónica.
+
+### Integración de eventos de voz de Twilio
+
+Crea un canal externo para la marca y pulsa **Destinar a telefonía** antes de usarlo. El mismo canal no admite respuestas de texto. Guarda la configuración de servidor como `SERVICE360_TWILIO_CONFIG`, un objeto cuyos identificadores de cuenta enlazan `accountSid`, `authToken`, `number` (E.164), `channelId`, `channelToken` y `callbackUrl`. La URL HTTPS termina en `/api/service-360/twilio/{cuenta}` y debe coincidir con la URL exacta que firma el proveedor.
+
+El adaptador acepta notificaciones de estado final y crea un ticket de la marca y una llamada en una transacción. Usa una referencia derivada para deduplicar y conserva dirección, resultado y duración. El número remoto, la grabación y la transcripción quedan fuera del registro. Los casos con claves ausentes permanecen sin conexión. El sandbox de código se prueba con solicitudes firmadas sintéticas y una base PostgreSQL desechable.
+
+Para revertir la conexión, revoca el canal o retira la cuenta de la configuración de servidor. Los tickets, las llamadas y la auditoría quedan disponibles según los permisos habituales.
 
 ## Calidad de atención
 

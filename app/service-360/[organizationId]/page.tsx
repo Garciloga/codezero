@@ -96,7 +96,7 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canSupervise ? supabase.rpc("service360_assignment_options", { p_org: org }) : null,
     supabase.rpc("service360_queue_summary", { p_org: org }),
     canConfigure ? supabase.from("service360_sla_rules").select("priority,resolution_minutes").eq("organization_id", org) : null,
-    supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind").eq("organization_id", org).order("name"),
+    supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind,phone_enabled").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_inbound_messages").select("event_id,subject,body,received_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
     ticketId ? supabase.from("service360_outbound_messages").select("id,body,created_at,state,whatsapp_state,resend_state")
@@ -112,7 +112,7 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canSupervise ? supabase.from("service360_quality_approvals").select("approved_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
     ticketId && canWrite && sourceQuery ? supabase.rpc("service360_staff_knowledge", { p_org: org, p_ticket: ticketId, p_query: sourceQuery }) : null,
-    ticketId ? supabase.from("service360_calls").select("id,direction,outcome,duration_seconds,created_at")
+    ticketId ? supabase.from("service360_calls").select("id,direction,outcome,duration_seconds,created_at,source")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
   ]);
   if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls].some((result) => result?.error)) {
@@ -121,7 +121,7 @@ export default async function Service360Page({ params, searchParams }: {
   const ticket = selected?.data;
   const selectedRoutingLanguage: unknown = ticket?.routing_language;
   const ticketLanguage = isOption(LOCALES, selectedRoutingLanguage) ? selectedRoutingLanguage : null;
-  const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active);
+  const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active && !item.phone_enabled);
   const channelNames = new Map(channels.data?.map(({ id, name }) => [id, name]));
   const unitNames = new Map(units.data?.map((unit) => [unit.id, unit.name]));
   const departmentLabels = new Map(departments.data?.map((item) =>

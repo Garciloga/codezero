@@ -36,6 +36,7 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo registro manualmente una llamada en Service 360°?",a:"Abre el ticket y, en «Llamadas», pulsa «Registrar llamada manualmente». Elige la dirección y el resultado y pulsa «Guardar»."},
     {q:"¿Cómo indico cuánto duró una llamada en Service 360°?",a:"Escribe la duración en segundos en el formulario. Una llamada atendida requiere ese valor."},
     {q:"¿Cómo registro una llamada perdida en Service 360°?",a:"En el registro manual del ticket, elige «Entrante» y «Perdida». Si desconoces la duración, deja el campo vacío."},
+    {q:"¿Cómo habilito un canal para telefonía en Service 360°?",a:"Con permiso de configuración, crea un canal externo para la marca. En el canal sin tickets pulsa «Destinar a telefonía». Una persona administradora de la integración debe enlazar el proveedor con la URL de la cuenta."},
     {q:"¿Dónde consulto el historial de llamadas del ticket?",a:"Dentro del ticket, «Llamadas» muestra la fecha, dirección, resultado y duración cuando está disponible."}
   ],
   sections:[{heading:'Pasos',steps:["Abre el ticket y, en «Llamadas», pulsa «Registrar llamada manualmente». Elige la dirección y el resultado y pulsa «Guardar»."]}]},

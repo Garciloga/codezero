@@ -104,6 +104,7 @@ try {
     read(migrations + "20261204140929_service360_staff_knowledge.sql"),
     read(migrations + "20261204141116_service360_ticket_category.sql"),
     read(migrations + "20261204142000_service360_calls.sql"),
+    read(migrations + "20261204142100_service360_twilio.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
@@ -117,6 +118,8 @@ try {
   docker(psql, read("tests/sql/service360-customer-portal.sql"));
   docker(psql, read("tests/sql/service360-calls.sql"));
   console.log("PASS Service 360° calls: organization scope, permissions, valid dispositions and immutable deduplicated audit.");
+  docker(psql, read("tests/sql/service360-twilio.sql"));
+  console.log("PASS Service 360° Twilio: dedicated channel, signed-transport role boundary, repeat protection and no text replies.");
   docker(psql, read("tests/sql/service360-nara-evidence.sql"));
   console.log("PASS Service 360° Nara: published evidence scoped to organization, ticket and writer without enqueuing replies.");
   docker(psql, read("tests/sql/service360-customers.sql"));

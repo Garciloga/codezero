@@ -9,6 +9,7 @@ export type CallEntry = {
   outcome: typeof CALL_OUTCOMES[number];
   duration_seconds: number | null;
   created_at: string;
+  source: "manual" | "twilio";
 };
 
 export default function PhoneHistory({ language, calls, record, date }: {
@@ -22,6 +23,7 @@ export default function PhoneHistory({ language, calls, record, date }: {
       {calls.map((call) => <li key={call.id}>
         <time dateTime={call.created_at}>{date.format(new Date(call.created_at))}</time>
         {" · "}{t[call.direction]}{" · "}{t[call.outcome]}
+        {call.source === "twilio" && " · Twilio"}
         {call.duration_seconds !== null && ` · ${seconds.format(call.duration_seconds)}`}
       </li>)}
     </ul> : <p>{t.noCalls}</p>}

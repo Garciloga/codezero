@@ -292,3 +292,10 @@ export async function recordTicketCall(org: string, language: Service360Locale, 
   });
   finish(org, language, error ? writeError(error) : data === "saved" || data === "conflict" ? data : "invalid", ticketId);
 }
+
+export async function enablePhoneChannel(org: string, language: Service360Locale, channel: string) {
+  const { supabase } = await requireService360(org, "configure");
+  if (!isService360Id(channel)) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_enable_phone_channel", { p_org: org, p_channel: channel });
+  finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
+}
