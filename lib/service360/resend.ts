@@ -90,6 +90,40 @@ function header(headers: Record<string, unknown>, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+// Conservative text extraction only: never return HTML for rendering or fetch remote resources.
+export function resendHtmlText(input: unknown): string {
+  if (typeof input !== "string" || input.length > 512 * 1024) return "";
+  const tokens = /<!--[\s\S]*?-->|<![^>]*>|<\/?[a-z][a-z0-9:-]*(?:\s+(?:"[^"]*"|'[^']*'|[^'"<>])*)?\s*\/?>|[^<]+|</gi;
+  const blocked = new Set(["script", "style", "head", "template", "iframe", "object", "svg", "math", "noscript", "title"]);
+  const breaks = new Set(["p", "div", "br", "li", "tr", "td", "th", "blockquote", "h1", "h2", "h3", "h4", "hr"]);
+  const hidden: string[] = [];
+  const parts: string[] = [];
+  for (const match of input.matchAll(tokens)) {
+    const token = match[0];
+    if (token.startsWith("<")) {
+      if (token.startsWith("<!")) continue;
+      const tag = /^<(\/?)([a-z][a-z0-9:-]*)/i.exec(token);
+      if (!tag) return ""; // reject malformed markup rather than exposing its contents
+      const name = tag[2].toLowerCase();
+      if (tag[1]) {
+        if (hidden.at(-1) === name) hidden.pop();
+      } else if (blocked.has(name)) {
+        hidden.push(name);
+      }
+      if (!hidden.length && breaks.has(name)) parts.push("\n");
+      continue;
+    }
+    if (!hidden.length) parts.push(token.replace(/\s+/g, " "));
+  }
+  const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  return parts.join("").replace(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi, (full, code: string) => {
+    if (!code.startsWith("#")) return entities[code.toLowerCase()] ?? full;
+    const hex = code[1].toLowerCase() === "x";
+    const point = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+    return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : "";
+  }).replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 function normalizeEmail(detail: Record<string, unknown>, emailId: string, resolved: NonNullable<ReturnType<typeof resolveMailbox>>, routingKey: string): Inbound | null {
   const from = mailboxAddress(detail.from);
   const { account, alias } = resolved;
@@ -99,8 +133,8 @@ function normalizeEmail(detail: Record<string, unknown>, emailId: string, resolv
       (account.allowedSenders.length && !account.allowedSenders.includes(from)) ||
       (auto && auto !== "no") || /^(bulk|list|junk)$/i.test(header(headers, "precedence")) ||
       header(headers, "return-path") === "<>") return null;
-  if (typeof detail.text !== "string") return null;
-  const body = detail.text.replace(/\r\n?/g, "\n").trim();
+  const plain = typeof detail.text === "string" ? detail.text.replace(/\r\n?/g, "\n").trim() : "";
+  const body = plain || resendHtmlText(detail.html);
   if (!body || /[\u0000\uD800-\uDFFF]/u.test(body)) return null;
   const subject = (typeof detail.subject === "string" ? detail.subject : "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   const cleanSubject = Array.from(subject).slice(0, 195).join("").replace(/[\uD800-\uDFFF]/gu, "") || "Email";
