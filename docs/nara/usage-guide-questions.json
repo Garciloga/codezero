@@ -1155,6 +1155,10 @@
     {
       "question": "¿Cómo reviso el consumo del mes en Service 360°?",
       "guide": "garciloga-service-360-licencia"
+    },
+    {
+      "question": "¿Cómo recibo avisos de Service 360° en el centro de notificaciones?",
+      "guide": "garciloga-service-360-tickets"
     }
   ],
   "mustAbstain": [
