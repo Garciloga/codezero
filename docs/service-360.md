@@ -344,7 +344,9 @@ Esta fase añade lógica de dominio pura y probada. No cambia el esquema, no pub
 | 8. Indicadores | FCR, reaperturas, abandono, productividad y calidad por agente, ocupación, costo por ticket, mapa de calor 7×24, tendencia y volumen por canal. Devuelven `null` con muestra cuando no hay evidencia suficiente | `lib/service360/advanced-metrics.ts` | Consultas SQL y paneles que las alimenten |
 | 9. Comercial | Decisión de acceso por módulo, asiento, suspensión y consumo; resumen con avisos al 80 %. Sin precios | `lib/service360/licensing.ts` | Productos y precios aprobados en Stripe Test, tabla de licencias y panel |
 
-Pruebas: `node --test tests/service360-omnichannel.test.mjs` (10 casos).
+Pruebas: `node --test tests/service360-omnichannel.test.mjs tests/service360-whatsapp-media.test.mjs` (13 casos).
+
+Integrado en pantallas: «Análisis de Nara» en el detalle del ticket y «Operación detallada» (volumen por canal, resueltos por agente, mapa de calor UTC) en Indicadores. `lib/service360/whatsapp-media.ts` descarga multimedia solo desde hosts de Meta, con límite de 10 MiB, validación de firma binaria y SHA-256, y genera claves privadas por organización y ticket; falta conectarlo a un trabajo programado y al bucket privado con credenciales de QA.
 
 ### Variables de entorno (solo nombres)
 
