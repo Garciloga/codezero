@@ -112,6 +112,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Dónde veo la puntuación de una revisión de calidad?',a:'Abre el ticket y ve a «Calidad de atención». «Revisión registrada» muestra el total sobre 100 y el detalle de cada criterio sobre 4.'},
     {q:'¿Cómo se calcula el resultado del Formulario v1?',a:'Claridad y Resolución pueden aportar hasta 40 puntos cada una. Protocolo aporta hasta 20 puntos. El formulario suma los tres resultados.'},
     {q:'¿Dónde veo la formación recomendada tras una revisión de calidad en Service 360°?',a:'Abre la revisión registrada del ticket. Si Claridad, Resolución o Protocolo tiene 2 puntos o menos sobre 4, aparece «Formación recomendada» con la versión del ticket evaluada y enlaces a los niveles correspondientes del programa Customer Support. Pulsa un enlace para consultar el temario.'},
+    {q:'¿Cómo apruebo una revisión de calidad en Service 360°?',a:'Si supervisas y otra persona registró la revisión, abre el ticket y pulsa «Aprobar revisión» en «Calidad de atención». El estado cambia a «Revisión aprobada» y queda en el historial.'},
     {q:'¿Cómo cambio una revisión de calidad ya registrada?',a:'El ticket conserva una sola revisión para el Formulario v1. Al abrirlo de nuevo se muestra el resultado registrado.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre un ticket resuelto o cerrado.','Evalúa Claridad, Resolución y Protocolo.','Pulsa «Registrar revisión» y consulta la puntuación.']}]},
@@ -162,6 +163,36 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo registro y completo un compromiso de cliente en Service 360°?',a:'En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Clientes y elige un expediente.','Vincula el cliente desde el ticket.','Consulta el historial en el expediente.']}]},
+ {slug:'garciloga-service-360-fuentes-respuesta',audience:'administrador',title:'Cómo consultar fuentes para responder tickets de Service 360°',
+  summary:'Consulta los artículos publicados por tu empresa mientras preparas una respuesta.',
+  keywords:['Service 360','fuentes para responder','artículos publicados','preparar respuesta'],
+  faqs:[
+    {q:'¿Cómo consulto fuentes para responder un ticket de Service 360°?',a:'Abre el ticket, despliega «Fuentes para responder», escribe una palabra o frase y pulsa «Filtrar».'},
+    {q:'¿Dónde leo el artículo que encontré?',a:'Abre su título dentro de «Fuentes para responder» para leer el contenido publicado por tu empresa.'},
+    {q:'¿Cómo preparo la respuesta con un artículo?',a:'Revisa si la fuente corresponde al caso y escribe la respuesta en el campo del ticket. Si el canal permite responder, usa «Poner respuesta en cola» cuando esté lista.'},
+    {q:'¿Qué hago si la consulta no encuentra resultados?',a:'Prueba una frase más corta o una palabra del proceso. El buscador revisa el título y el texto de los artículos publicados.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket.','Busca y lee una fuente publicada.','Revisa el contenido antes de preparar la respuesta.']}]},
+ {slug:'garciloga-service-360-acceso-contractual',audience:'administrador',title:'Cómo funciona el acceso por contrato a Service 360°',
+  summary:'Consulta cómo se relacionan el contrato, el asiento y el rol de atención.',
+  keywords:['Service 360','acceso por contrato','asientos de servicio'],
+  faqs:[
+    {q:'¿Cómo se contrata el acceso a Service 360°?',a:'El catálogo registra Service 360° como módulo por contrato y por asiento. Consulta con la administración de tu organización si su contrato contiene el módulo.'},
+    {q:'¿Cómo sé si puedo trabajar en la bandeja de Service 360°?',a:'Abre el espacio de Service 360° de tu organización. Para atender tickets necesitas un contrato vigente, el asiento correspondiente y un rol con acceso de atención.'},
+    {q:'¿Dónde asigno un rol de atención?',a:'En Configuración de Service 360°, abre «Acceso del personal», elige el miembro y su rol, y pulsa «Aplicar acceso».'},
+    {q:'¿Cómo se distingue un rol de atención de un asiento?',a:'El asiento cubre el acceso contratado de una persona. El rol define si puede consultar, atender o supervisar la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Confirma la vigencia del módulo en tu organización.','Abre Service 360° y administra el rol desde «Acceso del personal».']}]},
+ {slug:'garciloga-service-360-demanda',audience:'administrador',title:'Cómo consultar la demanda de atención en Service 360°',
+  summary:'Revisa los tickets recibidos y la estimación de entradas próximas.',
+  keywords:['Service 360','demanda de atención','tickets estimados','historial de demanda'],
+  faqs:[
+    {q:'¿Dónde veo la demanda de atención en Service 360°?',a:'Con acceso de supervisión, abre «Distribución automática» y busca «Demanda de atención».'},
+    {q:'¿Cómo veo cuántos tickets llegaron en los últimos días?',a:'En «Demanda de atención», despliega «Historial de 28 días» para consultar los tickets recibidos por fecha UTC.'},
+    {q:'¿Cómo se calcula la estimación de demanda?',a:'La lista «Tickets estimados» cubre siete días. Para cada fecha usa el promedio del mismo día de la semana en los 28 días completos anteriores, incluidos los días con cero entradas.'},
+    {q:'¿Dónde consulto la capacidad disponible junto a la demanda?',a:'En la misma pantalla de «Distribución automática», abre «Carga y capacidad» para comparar la estimación con los cupos disponibles en el momento.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Distribución automática».','Consulta «Demanda de atención».','Despliega el historial para comparar con los tickets recibidos.']}]},
  {slug:'garciloga-service-360-distribucion',audience:'administrador',title:'Cómo distribuir tickets automáticamente en Service 360°',
   summary:'Configura la capacidad de los agentes y distribuye los tickets de la cola.',
   keywords:['distribución automática','capacidad de agentes','distribuir cola','Service 360'],

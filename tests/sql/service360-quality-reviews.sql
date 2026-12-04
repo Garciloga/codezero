@@ -48,6 +48,14 @@ begin
   if not public.service360_record_quality_review(org,ticket,2,4,3,2) then
     raise exception 'Could not record quality review';
   end if;
+  if public.service360_approve_quality(org,ticket,1) then raise exception 'Reviewer approved their own review'; end if;
+  perform set_config('request.jwt.claim.sub',admin_a::text,true);
+  if not public.service360_approve_quality(org,ticket,1) or not public.service360_approve_quality(org,ticket,1)
+    then raise exception 'Independent approval failed'; end if;
+  if not exists(select 1 from public.service360_quality_approvals where organization_id=org and ticket_id=ticket and approved_by=admin_a)
+    or (select count(*) from public.service360_audit where organization_id=org and ticket_id=ticket and entity='service360_quality_approvals') <> 1
+    then raise exception 'Approval evidence missing or repeated'; end if;
+  perform set_config('request.jwt.claim.sub',supervisor::text,true);
   if public.service360_record_quality_review(org,ticket,2,0,0,0) then
     raise exception 'Duplicate or overwriting review accepted';
   end if;
@@ -90,6 +98,7 @@ begin
     and entity='service360_training_assignments') <> 2 then raise exception 'Duplicate training audit'; end if;
   perform set_config('request.jwt.claim.sub',admin_b::text,true);
   if exists (select 1 from public.service360_quality_reviews) or exists(select 1 from public.service360_training_assignments)
+    or exists(select 1 from public.service360_quality_approvals)
     then raise exception 'Foreign tenant can see review or training'; end if;
   begin
     perform public.service360_record_quality_review(org,ticket,2,4,3,2);

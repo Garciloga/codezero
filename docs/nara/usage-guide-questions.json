@@ -1041,6 +1041,18 @@
       "guide": "laboratorio-cognitivo-nara-v100"
     },
     {
+      "question": "¿Cómo consulto fuentes para responder un ticket de Service 360°?",
+      "guide": "garciloga-service-360-fuentes-respuesta"
+    },
+    {
+      "question": "¿Cómo se contrata el acceso a Service 360°?",
+      "guide": "garciloga-service-360-acceso-contractual"
+    },
+    {
+      "question": "¿Dónde veo la demanda de atención en Service 360°?",
+      "guide": "garciloga-service-360-demanda"
+    },
+    {
       "question": "¿Dónde veo la carga y capacidad antes de distribuir la cola de tickets en Service 360°?",
       "guide": "garciloga-service-360-distribucion"
     },
@@ -1050,6 +1062,10 @@
     },
     {
       "question": "¿Dónde veo la formación recomendada tras una revisión de calidad en Service 360°?",
+      "guide": "garciloga-service-360-calidad"
+    },
+    {
+      "question": "¿Cómo apruebo una revisión de calidad en Service 360°?",
       "guide": "garciloga-service-360-calidad"
     },
     {

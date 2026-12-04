@@ -40,6 +40,7 @@ const bootstrap = [
   definition(org, "create table public.organization_memberships"),
   definition(crm, "create table public.crm_accounts"),
   "alter table public.crm_accounts enable row level security; revoke all on public.crm_accounts from public, anon, authenticated;",
+  definition(commercial, "create table public.commercial_modules"),
   definition(commercial, "create table public.organization_module_entitlements"),
   definition(commercial, "create table public.organization_module_seats"),
   "create table public.platform_internal_organizations(organization_id uuid primary key, internal_key text, enabled boolean, platform_owner_id uuid);",
@@ -97,6 +98,10 @@ try {
     read(migrations + "20261204030000_service360_automation.sql"),
     read(migrations + "20261204130059_service360_web_brand_theme.sql"),
     read(migrations + "20261204131000_service360_sla_automation.sql"),
+    read(migrations + "20261204140557_service360_workforce_demand.sql"),
+    read(migrations + "20261204140600_service360_quality_approval.sql"),
+    read(migrations + "20261204140830_service360_contract_catalog.sql"),
+    read(migrations + "20261204140929_service360_staff_knowledge.sql"),
     read("tests/sql/service360-isolation.sql"),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");

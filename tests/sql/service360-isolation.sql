@@ -1,5 +1,12 @@
 -- Run against a disposable PostgreSQL database after loading the Service 360° migration.
 begin;
+do $$
+begin
+  if not exists(select 1 from public.commercial_modules where key='service_360' and seat_based
+    and flow='legacy:organization-contract' and entitlement_keys=array['service_360'])
+    then raise exception 'Service 360 commercial registration is missing or sellable online'; end if;
+end
+$$;
 insert into public.organizations (id,name) values
  ('10000000-0000-4000-8000-000000000001','Fixture A'),
  ('10000000-0000-4000-8000-000000000002','Fixture B'),

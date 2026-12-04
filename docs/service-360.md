@@ -13,17 +13,28 @@ La operación de clientes contratantes empieza en `/service-360/[organizationId]
 | 5. Customer 360° | Expediente de contacto, empresa y canal preferido, vínculo manual e historial de tickets. Agente responsable, compromisos e intercambio opcional de recuentos hacia Harkat | Identidad verificada, productos, documentos, satisfacción y escalamiento |
 | 6. Analítica | Recuentos operativos, comparativa e historial diario de FRT, TTR y cumplimiento del SLA, filtros por marca y canal, muestras y CSV | Más KPI, dimensiones, calendarios de atención y mapas de calor |
 | 7. SLA y automatizaciones | Plazo por prioridad, alertas, escalamiento y constructor con previsualización, activación y auditoría para creación, reapertura, aviso y vencimiento | Calendarios laborales, más eventos, acciones e integraciones externas |
-| 8. Nara IA | Guía pública de uso del flujo inicial | Base de conocimiento propia, interfaz autorizada de Nara, evaluación de evidencia y aprobación humana |
-| 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1 y registro de auditoría | Formularios configurables, aprobación separada y contratos autorizados con Prisma y Evaluaciones 360° |
-| 10. Workforce | Vista de carga y capacidad con turnos, descansos, fichaje activo, Presence Shield y ausencias y vacaciones aprobadas de Time Off | Pronóstico, necesidades de personal e histórico de cobertura |
+| 8. Nara IA | Guías públicas y consulta de artículos publicados por empresa desde el ticket. El agente revisa las fuentes y redacta la respuesta | Generación de borradores con Nara y evaluación automatizada de evidencia |
+| 9. Calidad | Revisión supervisada de tickets resueltos o cerrados con puntuación ponderada, formulario v1, aprobación por otra persona con permiso de supervisión y registro de auditoría | Formularios configurables y contratos autorizados con Prisma y Evaluaciones 360° |
+| 10. Workforce | Vista de carga y capacidad con turnos, descansos, fichaje activo, Presence Shield y ausencias y vacaciones aprobadas de Time Off También muestra 28 días de entradas y siete días de demanda estimada por promedio del día de la semana en UTC | Necesidades de personal e histórico de cobertura |
 | 11. Formación | Sugerencias desde la revisión registrada de Calidad, con enlaces al programa público Customer Support y referencia al formulario y a la revisión del ticket Supervisión puede asignar la práctica al agente responsable y consultar el estado que registra ese agente | Sincronización de progreso y contratos con Prisma y Evaluaciones 360° |
 | 12. Portal | Creación de una solicitud y consulta automática o manual de respuestas durante siete días desde el navegador de origen. La vista elimina el acceso local y oculta el historial cuando el servidor confirma que venció o que el canal se desactivó. El portal autenticado ofrece guías públicas y artículos de ayuda publicados por empresa con búsqueda en título y contenido. Muestra estado, referencia y marca asignada de los tickets vinculados después de una concesión explícita por supervisión a una cuenta con correo verificado Los supervisores pueden compartir y retirar hasta diez PDF de 512 KiB por ticket, con autorización verificada en cada descarga La configuración por marca ofrece tres paletas claras y oscuras para chat y formularios | Otros formatos, archivos grandes e identidad visual personalizada |
 | 13. Telefonía | Adaptador simulado con llamada entrante, atención, finalización y pérdida, conectado a la bandeja de demostración | Adaptador de proveedor real, consentimiento, almacenamiento privado y transcripción |
 | 14. Interfaz | Centro de operaciones, bandeja y administración inicial, diseño adaptable y textos en ES, EN, PT y FR | Resto de vistas, prueba visual de temas y dispositivos, entorno Android |
 | 15. Seguridad | RLS por organización, permisos, FK compuestas, auditoría y límite de escritura de tickets y notas por actor y empresa | Límites de canales externos, retención, cifrado de contenido, privacidad por país y pruebas de canales, portal y grabaciones |
-| 16. Comercial | Derecho existente como mecanismo de activación y asignación de asientos | Alta en catálogo comercial, capacidades licenciables y reconciliación de Stripe en ambiente de prueba |
+| 16. Comercial | Registro contractual por asiento en el catálogo y derecho existente como mecanismo de acceso | Precio y alcance comercial aprobados, identificadores y reconciliación en Stripe Test |
 | 17. Simulador | Una empresa ficticia con tres marcas, cinco departamentos, veinte agentes, tres supervisores, diez canales, evaluaciones, alertas SLA y recomendaciones de Nara simuladas. Los eventos del proveedor actualizan la bandeja de `/service-360/demo` en memoria | Verificación de los flujos de operación simulados restantes |
 | 18. Certificación | Guía de uso, prueba SQL aislada y reversión operativa inicial | Suite completa, fixtures de integración, QA multinavegador, Android y evidencia de sandbox |
+
+## Seguimiento de desarrollo del PR #890
+
+| Entrega | Verificación focalizada local | Pendiente |
+| --- | --- | --- |
+| Workforce · demanda | PASS · `tests/sql/service360-routing.sql`. Ventana de 28 días, días con cero entradas, promedio y aislamiento. | Histórico de cobertura y estimación de dotación. |
+| Calidad · aprobación | PASS · `tests/sql/service360-quality-reviews.sql`. Separa revisión y aprobación, evita duplicados y registra auditoría. | Formularios configurables y sincronización con Prisma y Evaluaciones 360°. |
+| Comercial · registro por contrato | PASS · `tests/commercial-catalog.test.mjs` y `tests/sql/service360-isolation.sql`. Activa derechos por asiento para un contrato vigente y mantiene el módulo fuera del checkout. | Precio y alcance aprobados, claves de productos y precios en Stripe Test, reconciliación. |
+| Conocimiento · fuentes en tickets | PASS · `tests/sql/service360-customer-portal.sql`. Solo artículos publicados para el ticket y la empresa autorizados. | Borradores generados por Nara y validación de evidencia. |
+
+Las pruebas SQL se ejecutaron en PostgreSQL local mediante PGlite y con datos ficticios. QA de campo, despliegue y migraciones remotas quedan fuera de esta ejecución.
 
 ## Operación inicial
 

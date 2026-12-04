@@ -245,3 +245,12 @@ export async function setWebBrandTheme(org: string, language: Service360Locale, 
     .eq("organization_id", org).eq("id", brand).select("id").maybeSingle();
   finish(org, language, error ? "failed" : data ? "saved" : "invalid");
 }
+
+export async function approveQualityReview(org: string, language: Service360Locale, ticket: string) {
+  const { supabase } = await requireService360(org, "supervise");
+  if (!isService360Id(ticket)) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_approve_quality", {
+    p_org: org, p_ticket: ticket, p_rubric: 1,
+  });
+  finish(org, language, error ? "failed" : data === true ? "saved" : "conflict", ticket);
+}

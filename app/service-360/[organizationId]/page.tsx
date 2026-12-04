@@ -4,6 +4,7 @@ import { AUTOMATIONS_COPY } from "../../../lib/service360/automations-copy";
 import { CUSTOMER_COPY } from "../../../lib/service360/customer-copy";
 import { customerRoute } from "../../../lib/service360/customers";
 import { DOCUMENTS_COPY } from "../../../lib/service360/documents-copy";
+import { STAFF_KNOWLEDGE_COPY } from "../../../lib/service360/staff-knowledge-copy";
 import { KNOWLEDGE_COPY } from "../../../lib/service360/knowledge-copy";
 import { METRICS_COPY } from "../../../lib/service360/metrics-copy";
 import { qualityTrainingRecommendations } from "../../../lib/service360/quality-training";
@@ -15,7 +16,7 @@ import { BRAND_THEME_COPY, WEB_THEMES } from "../../../lib/service360/brand-them
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS } from "../../../lib/service360/values";
-import { addNote, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
+import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import styles from "../workspace.module.css";
 
@@ -36,6 +37,7 @@ export default async function Service360Page({ params, searchParams }: {
   const t = COPY[language];
   const brandTheme = BRAND_THEME_COPY[language];
   const quality = QUALITY_COPY[language];
+  const sources = STAFF_KNOWLEDGE_COPY[language];
   const trainingCopy = TRAINING_COPY[language];
   const documentCopy = DOCUMENTS_COPY[language];
   const routingCopy = ROUTING_COPY[language];
@@ -49,6 +51,7 @@ export default async function Service360Page({ params, searchParams }: {
   const department = isService360Id(query.department) ? query.department : "";
   const assignment = isOption(["mine", "unassigned"], query.assignment) ? query.assignment : "";
   const ticketId = isService360Id(query.ticket) ? query.ticket : "";
+  const sourceQuery = typeof query.source === "string" ? query.source.trim().slice(0, 120) : "";
   const requestedPage = Number(query.page);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
   const date = new Intl.DateTimeFormat(language, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
@@ -71,7 +74,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -95,13 +98,16 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canWrite ? supabase.from("service360_customer_tickets").select("customer_id")
       .eq("organization_id", org).eq("ticket_id", ticketId).maybeSingle() : null,
     ticketId && canSupervise ? supabase.from("service360_quality_reviews")
-      .select("clarity,resolution,protocol,score,ticket_revision")
+      .select("clarity,resolution,protocol,score,ticket_revision,reviewer_id")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
     ticketId && canSupervise ? supabase.rpc("service360_ticket_documents", { p_org: org, p_ticket: ticketId }) : null,
     ticketId && canSupervise ? supabase.from("service360_training_assignments").select("criterion,assignee_id,completed_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1) : null,
+    ticketId && canSupervise ? supabase.from("service360_quality_approvals").select("approved_at")
+      .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
+    ticketId && canWrite && sourceQuery ? supabase.rpc("service360_staff_knowledge", { p_org: org, p_ticket: ticketId, p_query: sourceQuery }) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -259,11 +265,27 @@ export default async function Service360Page({ params, searchParams }: {
               </form>
             </li>)}</ul>
           </section>}
+          {canWrite && <details open={Boolean(sourceQuery)}>
+            <summary>{sources.title}</summary>
+            <form className={styles.fields} action={`${route}#ticket-sources`} method="get" id="ticket-sources">
+              <input type="hidden" name="lang" value={language} />
+              <input type="hidden" name="ticket" value={ticket.id} />
+              <label>{sources.search}<input type="search" required name="source" maxLength={120} defaultValue={sourceQuery} /></label>
+              <button type="submit">{t.filter}</button>
+            </form>
+            {sourceMatches?.data?.map((item: { article_id: string; title: string; body: string }) =>
+              <details key={item.article_id}><summary>{item.title}</summary><p className={styles.content}>{item.body}</p></details>)}
+            {sourceMatches && sourceMatches.data?.length === 0 && <p role="status">{sources.empty}</p>}
+          </details>}
           {canSupervise && (review || ticket.status === "resolved" || ticket.status === "closed") && <section>
             <h3>{quality.title}</h3>
             <p>{quality.rubric}</p>
             {review ? <>
               <p>{quality.saved} · {review.score}/100</p>
+              <p>{qualityApproval?.data ? quality.approved : quality.awaitingApproval}</p>
+              {!qualityApproval?.data && review.reviewer_id !== userId && <form action={approveQualityReview.bind(null, org, language, ticket.id)}>
+                <button type="submit">{quality.approve}</button>
+              </form>}
               <dl>{(["clarity", "resolution", "protocol"] as const).map((key) =>
                 <div key={key}><dt>{quality[key]}</dt><dd>{review[key]}/4</dd></div>)}</dl>
               {training.length > 0 && <section aria-labelledby="quality-training">
@@ -340,6 +362,7 @@ export default async function Service360Page({ params, searchParams }: {
                     : isOption(SLA_ALERT_KINDS, alertKind) ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language][alertKind]}`
                     : event.entity === "service360_portal_documents" ? (event.action === "DELETE" ? documentCopy.remove : documentCopy.share)
                     : event.entity === "service360_training_assignments" ? (event.action === "INSERT" ? trainingCopy.assign : trainingCopy.completed)
+                    : event.entity === "service360_quality_approvals" ? quality.approved
                     : event.entity === "service360_quality_reviews" ? quality.saved
                     : event.entity === "service360_notes" ? t.noteAdded
                     : event.action === "INSERT" ? t.ticketCreated : t.ticketUpdated}</p>

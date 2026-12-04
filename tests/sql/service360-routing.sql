@@ -118,4 +118,25 @@ begin
   end if;
 end
 $$;
+insert into public.service360_tickets(organization_id,subject,description,created_at,created_by)
+select '30000000-0000-4000-8000-000000000001','Demand fixture','fixture',
+  (((statement_timestamp() at time zone 'UTC')::date-7)::timestamp at time zone 'UTC'),
+  '20000000-0000-4000-8000-000000000001'
+from generate_series(1,4);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+do $$
+declare
+  org constant uuid := '30000000-0000-4000-8000-000000000001';
+  today date := (statement_timestamp() at time zone 'UTC')::date;
+begin
+  if (select count(*) from public.service360_workforce_demand(org)) <> 35
+    or (select observed from public.service360_workforce_demand(org) where work_day=today-7) is distinct from 4
+    or (select forecast from public.service360_workforce_demand(org) where work_day=today) is distinct from 1
+    or (select observed from public.service360_workforce_demand(org) where work_day=today-1) is distinct from 0
+    then raise exception 'Demand window or weekday average is incorrect'; end if;
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+  if exists(select 1 from public.service360_workforce_demand(org)) then raise exception 'Foreign demand was visible'; end if;
+end
+$$;
 rollback;

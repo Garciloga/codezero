@@ -37,6 +37,13 @@ begin
   if public.service360_save_portal_article('30000000-0000-4000-8000-000000000002',null,null,'Other org','Foreign article',true) <> 'saved'
     then raise exception 'Could not save other company fixture'; end if;
   perform set_config('request.jwt.claim.sub',admin,true);
+  if (select count(*) from public.service360_staff_knowledge(org,ticket,'help')) <> 1
+    or exists (select 1 from public.service360_staff_knowledge(org,gen_random_uuid(),'help'))
+    then raise exception 'Staff knowledge omitted or exposed the wrong article'; end if;
+  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+  if exists(select 1 from public.service360_staff_knowledge(org,ticket,'help'))
+    then raise exception 'Foreign staff saw articles'; end if;
+  perform set_config('request.jwt.claim.sub',admin,true);
   if public.service360_set_portal_access(org,customer,1,true) <> 'invalid' then raise exception 'Unverified access'; end if;
 
   reset role;

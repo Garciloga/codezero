@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireService360, service360Route } from "../../../../lib/service360/access";
 import { COPY } from "../../../../lib/service360/copy";
 import { AVAILABILITY_HOURS, AVAILABILITY_SOURCES, summarizeRoutingCapacity } from "../../../../lib/service360/routing";
+import { WORKFORCE_DEMAND_COPY } from "../../../../lib/service360/workforce-demand-copy";
 import { ROUTING_COPY } from "../../../../lib/service360/routing-copy";
 import { isOption, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
@@ -19,13 +20,15 @@ export default async function RoutingPage({ params, searchParams }: {
   const { supabase, locale, canConfigure } = await requireService360(org, "supervise");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = ROUTING_COPY[language];
+  const demand = WORKFORCE_DEMAND_COPY[language];
   const common = COPY[language];
-  const [{ data, error }, { data: eligibilityData, error: eligibilityError }, { data: queue, error: queueError }] = await Promise.all([
+  const [{ data, error }, { data: eligibilityData, error: eligibilityError }, { data: queue, error: queueError }, { data: demandData, error: demandError }] = await Promise.all([
     supabase.rpc("service360_routing_snapshot", { p_org: org }),
     supabase.rpc("service360_eligibility_snapshot", { p_org: org }),
     supabase.rpc("service360_queue_summary", { p_org: org }),
+    supabase.rpc("service360_workforce_demand", { p_org: org }),
   ]);
-  if (error || eligibilityError || queueError || typeof queue?.unassigned !== "number" || !Array.isArray(data?.agents) || !eligibilityData) throw new Error("SERVICE360_ROUTING_UNAVAILABLE");
+  if (error || eligibilityError || queueError || demandError || typeof queue?.unassigned !== "number" || !Array.isArray(data?.agents) || !eligibilityData) throw new Error("SERVICE360_ROUTING_UNAVAILABLE");
   const eligibility: Eligibility = eligibilityData;
   const qualifications = new Map(eligibility.qualifications.map((item) => [item.id, item]));
 
@@ -48,6 +51,12 @@ export default async function RoutingPage({ params, searchParams }: {
   const now = Date.now();
   const capacity = summarizeRoutingCapacity(roster, now);
   const number = new Intl.NumberFormat(language);
+  const day = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" });
+  const demandRows: { work_day: string; observed: number | null; forecast: number | null }[] = demandData ?? [];
+  const dailyDemand = (forecast: boolean) => <ul>{demandRows.filter((row) => (row.observed === null) === forecast).map((row) =>
+    <li key={row.work_day}><time dateTime={row.work_day}>{day.format(new Date(row.work_day))}</time>
+      {" · "}{number.format(row.forecast ?? row.observed ?? 0)}</li>)}</ul>;
+
 
   return <main className={`wrap ${styles.workspace}`} lang={language}>
     <header className={styles.heading}>
@@ -69,6 +78,16 @@ export default async function RoutingPage({ params, searchParams }: {
         <div><dt>{t.freeSlots}</dt><dd>{number.format(capacity.freeSlots)}</dd></div>
       </dl>
       <p>{t.workloadHint}</p>
+    </section>
+    <section className={styles.panel} aria-labelledby="routing-demand">
+      <h2 id="routing-demand">{demand.title}</h2>
+      <p>{demand.method}</p>
+      <h3>{demand.forecast} · {demand.date}</h3>
+      {dailyDemand(true)}
+      <details>
+        <summary>{demand.history} · {demand.observed}</summary>
+        {dailyDemand(false)}
+      </details>
     </section>
     <div className={styles.layout}>
       <section className={styles.panel}>
