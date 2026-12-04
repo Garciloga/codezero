@@ -173,6 +173,17 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo detengo la recepción de un canal externo de Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.'}
   ],
   sections:[{heading:'Pasos',steps:['Registra la cuenta con su marca y la huella de la credencial.','Copia la ruta que muestra la cuenta configurada.','Filtra la bandeja por el canal para revisar los tickets recibidos.']}]},
+ {slug:'garciloga-service-360-telegram',audience:'administrador',title:'Cómo atender mensajes de Telegram en Service 360°',
+  summary:'Conecta un bot de Telegram a una cuenta de canal externo y responde sus chats desde la bandeja de tickets.',
+  keywords:['Telegram','bot de Telegram','canal externo','chat privado','Service 360'],
+  faqs:[
+    {q:'¿Cómo conecto un bot de Telegram a Service 360°?',a:'En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión del bot con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.'},
+    {q:'¿Qué mensajes de Telegram llegan a Service 360°?',a:'Solo los mensajes de texto de chats privados con el bot. Los grupos, los mensajes de otros bots, el comando /start, los archivos y las fotos no crean tickets. Cada chat privado se agrupa en un mismo ticket.'},
+    {q:'¿Dónde veo los mensajes de Telegram en Service 360°?',a:'En «Bandeja de tickets», elige la cuenta de Telegram en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer el chat en «Mensajes recibidos».'},
+    {q:'¿Cómo respondo un chat de Telegram en Service 360°?',a:'Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía al mismo chat privado y su estado aparece en «Respuestas salientes».'},
+    {q:'¿Cómo dejo de recibir mensajes de Telegram en Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Agrega una cuenta de canal externo para la marca.','Solicita la conexión del bot de Telegram con esa cuenta.','Filtra la bandeja por el canal y responde desde el ticket.']}]},
  {slug:'garciloga-service-360-analisis-nara',audience:'administrador',title:'Cómo usar el análisis de Nara en los tickets de Service 360°',
   summary:'Consulta la intención, la urgencia sugerida, el tono y un resumen de cada ticket antes de atenderlo.',
   keywords:['análisis de Nara','clasificación de tickets','urgencia sugerida','sentimiento del cliente','resumen del ticket','reporte de intención y tono'],

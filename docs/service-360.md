@@ -228,6 +228,14 @@ El adaptador acepta notificaciones de estado final y crea un ticket de la marca 
 
 Para revertir la conexión, revoca el canal o retira la cuenta de la configuración de servidor. Los tickets, las llamadas y la auditoría quedan disponibles según los permisos habituales.
 
+### Adaptador de Telegram
+
+Crea una cuenta en **API de canales externos** para la marca. Guarda la configuración de servidor como `SERVICE360_TELEGRAM_CONFIG`, un arreglo JSON con `key`, `secretToken` (32–256 caracteres), `botToken`, `channelId`, `channelToken` y `routingKey` (64 hex). Registra el webhook del bot en `/api/service-360/telegram/{key}` con el mismo `secret_token`; la ruta lo compara en tiempo constante.
+
+Solo entran mensajes de texto de chats privados (sin bots ni `/start`). El identificador del chat no se guarda en claro: viaja sellado con AES-256-GCM determinista en el hilo (`tg:…`), de modo que cada chat agrupa un ticket. Las actualizaciones no admitidas o permanentemente inválidas responden 200 para que Telegram no reintente; la limitación de tasa responde 429.
+
+Las respuestas en cola se envían con `node scripts/service360-telegram-send-once.mjs {key} --send`: reclama una entrega, llama a `sendMessage` y confirma `sent`, `retry` (429 o 5xx) o `failed`. Un error de red se marca como fallido para no duplicar mensajes. Para desconectar, revoca la credencial del canal o retira el bot de la configuración.
+
 ## Calidad de atención
 
 Desde un ticket resuelto o cerrado, una persona con permiso de supervisión registra una revisión con el Formulario v1. Los criterios tienen escala de 0 a 4 y pesan 40 % para Claridad, 40 % para Resolución y 20 % para Protocolo. El sistema guarda una revisión inalterable por ticket y versión del formulario, con la revisión del ticket que se evaluó y el evento de auditoría correspondiente. La puntuación queda disponible en el detalle para supervisión.

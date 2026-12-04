@@ -1191,6 +1191,14 @@
     {
       "question": "¿Cuánto tiempo se guardan los PDF adjuntos de Service 360°?",
       "guide": "garciloga-service-360-correo"
+    },
+    {
+      "question": "¿Cómo respondo un chat de Telegram en Service 360°?",
+      "guide": "garciloga-service-360-telegram"
+    },
+    {
+      "question": "¿Qué mensajes de Telegram llegan a Service 360°?",
+      "guide": "garciloga-service-360-telegram"
     }
   ],
   "mustAbstain": [
