@@ -1159,6 +1159,10 @@
     {
       "question": "¿Cómo recibo avisos de Service 360° en el centro de notificaciones?",
       "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Cómo me entero de que un ticket de Service 360° está por vencer su SLA?",
+      "guide": "garciloga-service-360-tickets"
     }
   ],
   "mustAbstain": [
