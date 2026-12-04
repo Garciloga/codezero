@@ -14,11 +14,12 @@ import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { SLA_ALERT_KINDS, SLA_ALERTS_COPY } from "../../../lib/service360/sla-alerts-copy";
 import { BRAND_THEME_COPY, WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { TICKET_CATEGORY_COPY } from "../../../lib/service360/ticket-category-copy";
+import { SLA_CALENDAR_COPY } from "../../../lib/service360/sla-calendar-copy";
 import { DUPLICATES_COPY } from "../../../lib/service360/duplicates-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
-import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
+import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveSlaCalendar, sharePortalDocument, setResolutionSla, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
 import PhoneHistory, { type CallEntry } from "./phone-history";
@@ -82,7 +83,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -98,6 +99,8 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canSupervise ? supabase.rpc("service360_assignment_options", { p_org: org }) : null,
     supabase.rpc("service360_queue_summary", { p_org: org }),
     canConfigure ? supabase.from("service360_sla_rules").select("priority,resolution_minutes").eq("organization_id", org) : null,
+    canConfigure ? supabase.from("service360_sla_calendars").select("time_zone,days,opens_minute,closes_minute")
+      .eq("organization_id", org).maybeSingle() : null,
     supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind,phone_enabled").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_inbound_messages").select("event_id,subject,body,received_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
@@ -122,9 +125,13 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).eq("canonical_id", ticketId).order("ticket_id").limit(50) : null,
     ticketId && canSupervise ? supabase.rpc("service360_duplicate_suggestions", { p_org: org, p_ticket: ticketId }) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
+  const calendar = slaCalendar?.data;
+  const calendarCopy = SLA_CALENDAR_COPY[language];
+  const weekday = new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" });
+  const clock = (minutes: number) => new Date(minutes * 60_000).toISOString().slice(11, 16);
   const ticket = selected?.data;
   const selectedRoutingLanguage: unknown = ticket?.routing_language;
   const ticketLanguage = isOption(LOCALES, selectedRoutingLanguage) ? selectedRoutingLanguage : null;
@@ -501,6 +508,29 @@ export default async function Service360Page({ params, searchParams }: {
             </div>
             <button type="submit">{t.saveSla}</button>
           </form>
+          <h3>{calendarCopy.title}</h3>
+          <p>{calendar ? calendarCopy.active : calendarCopy.inactive}</p>
+          <form className={styles.form} action={saveSlaCalendar.bind(null, org, language, false)}>
+            <label>{calendarCopy.zone}<input name="zone" required maxLength={64} defaultValue={calendar?.time_zone ?? "UTC"} /></label>
+            <fieldset>
+              <legend>{calendarCopy.days}</legend>
+              <div className={styles.fields}>{Array.from({ length: 7 }, (_, day) => (
+                <label key={day}>
+                  <input type="checkbox" name="day" value={day} defaultChecked={Boolean((calendar?.days ?? 31) & (1 << day))} />
+                  {weekday.format(new Date(Date.UTC(2024, 0, 1 + day)))}
+                </label>
+              ))}</div>
+            </fieldset>
+            <p>{calendarCopy.interval}</p>
+            <div className={styles.fields}>
+              <label>{calendarCopy.opens}<input type="time" name="opens" required defaultValue={clock(calendar?.opens_minute ?? 540)} /></label>
+              <label>{calendarCopy.closes}<input type="time" name="closes" required defaultValue={clock(calendar?.closes_minute ?? 1020)} /></label>
+            </div>
+            <button type="submit">{calendarCopy.save}</button>
+          </form>
+          {calendar && <form action={saveSlaCalendar.bind(null, org, language, true)}>
+            <button type="submit">{calendarCopy.remove}</button>
+          </form>}
           <h3>{t.staff}</h3>
           <form className={styles.form} action={setStaff.bind(null, org, language)}>
             <label>{t.member}<select name="user" required defaultValue="">

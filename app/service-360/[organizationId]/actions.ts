@@ -130,6 +130,27 @@ export async function setResolutionSla(org: string, language: Service360Locale, 
   finish(org, language, error ? "failed" : "saved");
 }
 
+export async function saveSlaCalendar(org: string, language: Service360Locale, remove: boolean, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const timeZone = field(form, "zone", 64);
+  const opens = field(form, "opens", 5);
+  const closes = field(form, "closes", 5);
+  const timePattern = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+  const weekdays = form.getAll("day");
+  if (!remove && (!timeZone || !timePattern.test(opens) || !timePattern.test(closes) ||
+      !weekdays.length || weekdays.some((day) => typeof day !== "string" || !/^[0-6]$/.test(day)))) {
+    finish(org, language, "invalid");
+  }
+
+  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  const { data, error } = await supabase.rpc("service360_save_sla_calendar", {
+    p_org: org, p_time_zone: timeZone,
+    p_days: remove ? 0 : weekdays.reduce<number>((mask, day) => mask | (1 << Number(day)), 0),
+    p_opens: minutes(opens), p_closes: minutes(closes),
+  });
+  finish(org, language, error ? "failed" : data === "invalid" ? "invalid" : "saved");
+}
+
 export async function removeResolutionSla(org: string, language: Service360Locale, priority: string) {
   const { supabase } = await requireService360(org, "configure");
   if (!isOption(PRIORITY, priority)) finish(org, language, "invalid");

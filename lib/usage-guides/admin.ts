@@ -19,6 +19,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-calendario-sla',audience:'administrador',title:'Cómo configurar el calendario laboral del SLA en Service 360°',
+  summary:'Define cuándo corre el plazo de resolución de los tickets nuevos.',
+  keywords:['Service 360','calendario laboral','SLA','días de atención','horario de atención'],
+  faqs:[
+    {q:'¿Cómo configuro el calendario laboral del SLA en Service 360°?',a:'Con permiso de configuración, abre «Configuración» y busca «Calendario laboral del SLA». Indica la zona horaria IANA, marca los días de atención y define el inicio y fin de atención. Pulsa «Guardar calendario».'},
+    {q:'¿Cómo defino el horario de atención del SLA?',a:'Marca los días que atiende la empresa. Usa «Inicio de atención» y «Fin de atención» para indicar una franja de al menos una hora. La misma franja se aplica a todos los días seleccionados.'},
+    {q:'¿Cómo vuelvo a contar minutos naturales en el SLA?',a:'En «Calendario laboral del SLA», pulsa «Usar minutos naturales». Los próximos tickets contarán el plazo completo desde su creación.'},
+    {q:'¿Cómo cambia el vencimiento del SLA al guardar otro calendario?',a:'El cambio se aplica a los tickets que se creen después de guardarlo. Cada ticket existente conserva el vencimiento que recibió al crearse. Si el plazo de un ticket nuevo llega al cierre, los minutos pendientes pasan a la próxima apertura.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Configuración».','Elige la zona horaria, los días y el horario de atención.','Pulsa «Guardar calendario».']}]},
  {slug:'garciloga-service-360-nara-respuesta',audience:'administrador',title:"Cómo revisar una sugerencia de Nara en Service 360°",
   summary:"Busca un fragmento de un artículo publicado y revísalo antes de enviar tu respuesta.",
   keywords:['Service 360','Nara','respuesta'],

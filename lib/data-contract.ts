@@ -26,7 +26,7 @@ const RULES:Rule[]=[
  {match:/^public\.service360_whatsapp_(threads|dispatch|receipts)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.service360_(tickets|notes|inbound_messages|outbound_messages|external_threads)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:'Retención contractual y por jurisdicción pendiente de activar'}},
  {match:/^public\.service360_staff$/,c:{domain:'service360',pii:'personal',role:'truth',retention:'Hasta la baja del rol o de la membresía'}},
- {match:/^public\.service360_(brands|business_units|departments|sla_rules|external_channels)$/,c:{domain:'service360',pii:'none',role:'truth',retention:'Retención contractual pendiente de activar'}},
+ {match:/^public\.service360_(brands|business_units|departments|sla_rules|sla_calendars|external_channels)$/,c:{domain:'service360',pii:'none',role:'truth',retention:'Retención contractual pendiente de activar'}},
  {match:/^public\.service360_audit$/,c:{domain:'service360',pii:'personal',role:'log',retention:'Retención de auditoría por jurisdicción pendiente de activar'}},
  // Prepared Prisma relations added after the production snapshot. This is a
  // classification of candidate schemas, not a claim of remote installation.
