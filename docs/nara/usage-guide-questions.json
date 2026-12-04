@@ -1187,6 +1187,10 @@
     {
       "question": "¿Por qué no aparece la sugerencia de Nara en Calidad de Service 360°?",
       "guide": "garciloga-service-360-qa-asistida"
+    },
+    {
+      "question": "¿Cuánto tiempo se guardan los PDF adjuntos de Service 360°?",
+      "guide": "garciloga-service-360-correo"
     }
   ],
   "mustAbstain": [

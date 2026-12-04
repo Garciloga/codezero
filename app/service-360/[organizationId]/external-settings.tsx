@@ -3,7 +3,8 @@ import type { COPY } from "../../../lib/service360/copy";
 import type { Service360Locale } from "../../../lib/service360/values";
 import { PHONE_COPY } from "../../../lib/service360/phone-copy";
 import { WEB_COPY } from "../../../lib/service360/web-copy";
-import { configureExternalChannel, configureWebEmbed, createWebChannel, enablePhoneChannel } from "./actions";
+import { configureAttachmentRetention, configureExternalChannel, configureWebEmbed, createWebChannel, enablePhoneChannel, purgeExpiredAttachments } from "./actions";
+import { ATTACHMENTS_COPY, RETENTION_OPTIONS } from "../../../lib/service360/attachments-copy";
 import { embedSnippet } from "../../../lib/service360/web-embed";
 import styles from "../workspace.module.css";
 
@@ -11,14 +12,16 @@ type Channel = { id: string; name: string; brand_id: string; active: boolean; we
 type Brand = { id: string; name: string };
 const ORIGIN_EXAMPLE = ["https:/", "www.example.com"].join("/");
 
-export default function ExternalSettings({ organizationId, language, copy: t, channels, brands, appOrigin }: {
+export default function ExternalSettings({ organizationId, language, copy: t, channels, brands, appOrigin, retentionDays }: {
   organizationId: string;
   language: Service360Locale;
   copy: (typeof COPY)[Service360Locale];
   channels: Channel[];
   brands: Brand[];
   appOrigin: string;
+  retentionDays: number | null;
 }) {
+  const attachments = ATTACHMENTS_COPY[language];
   const embed = configureWebEmbed.bind(null, organizationId, language);
   const configure = configureExternalChannel.bind(null, organizationId, language);
   const createWeb = createWebChannel.bind(null, organizationId, language);
@@ -96,5 +99,17 @@ export default function ExternalSettings({ organizationId, language, copy: t, ch
         </section>}
       </>}
     </details>)}
+    <h3>{attachments.retentionTitle}</h3>
+    <p>{attachments.retentionHint}</p>
+    <form className={styles.form} action={configureAttachmentRetention.bind(null, organizationId, language)}>
+      <label>{attachments.retentionLabel}<select name="days" defaultValue={retentionDays === null ? "keep" : String(retentionDays)}>
+        <option value="keep">{attachments.keep}</option>
+        {RETENTION_OPTIONS.map((days) => <option key={days} value={days}>{days} {attachments.days}</option>)}
+      </select></label>
+      <button type="submit">{attachments.retentionSave}</button>
+    </form>
+    {retentionDays !== null && <form action={purgeExpiredAttachments.bind(null, organizationId, language)}>
+      <button type="submit">{attachments.purge}</button>
+    </form>}
   </section>;
 }

@@ -93,6 +93,7 @@ export const setupPaths = [
   "supabase/migrations/20261204155500_service360_quality_criteria.sql",
   "supabase/migrations/20261204161000_service360_inbound_attachments.sql",
   "supabase/migrations/20261204170000_service360_web_embed.sql",
+  "supabase/migrations/20261204180000_service360_attachment_retention.sql",
 ];
 
 export const testPaths = [
@@ -101,6 +102,7 @@ export const testPaths = [
   "tests/sql/service360-external-deliveries.sql",
   "tests/sql/service360-whatsapp.sql",
   "tests/sql/service360-resend.sql",
+  "tests/sql/service360-attachments.sql",
   "tests/sql/service360-web.sql",
   "tests/sql/service360-web-embed.sql",
   "tests/sql/service360-customer-portal.sql",

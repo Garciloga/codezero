@@ -1,6 +1,7 @@
 import { asRecord } from "./resend.ts";
 import { readExternalBody } from "./external-ingress.ts";
 import { isService360Id } from "./values.ts";
+import { pdfHasActiveContent } from "./pdf-safety.ts";
 
 const MAX_BYTES = 512 * 1024;
 export type ResendAttachment = { id: string; filename: string; payload: string };
@@ -48,7 +49,7 @@ export async function receiveResendAttachments(
     } finally { reader.releaseLock(); }
     if (total !== size) continue;
     const binary = Buffer.concat(chunks);
-    if (binary.subarray(0,5).toString("ascii") !== "%PDF-") continue;
+    if (binary.subarray(0,5).toString("ascii") !== "%PDF-" || pdfHasActiveContent(binary)) continue;
     seen.add(id);
     const result = await store({id,filename,payload:binary.toString("base64")});
     if (!["stored","duplicate","limit"].includes(String(result))) throw new Error("SERVICE360_ATTACHMENT_STORE");

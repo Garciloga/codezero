@@ -147,6 +147,8 @@ export default async function Service360Page({ params, searchParams }: {
   const weightCopy = QUALITY_WEIGHT_COPY[language];
   const ticket = selected?.data;
   const requestHeaders = await headers();
+  const retention = canConfigure ? await supabase.from("service360_attachment_retention").select("retention_days")
+    .eq("organization_id", org).maybeSingle() : null;
   const appOrigin = (() => {
     try { return new URL(process.env.NEXT_PUBLIC_APP_URL ?? "").origin; } catch { return `https://${requestHeaders.get("host") ?? "localhost"}`; }
   })();
@@ -560,7 +562,8 @@ export default async function Service360Page({ params, searchParams }: {
             </form>)}
           </section>}
           <ExternalSettings organizationId={org} language={language} copy={t}
-            brands={brands.data ?? []} channels={channels.data ?? []} appOrigin={appOrigin} />
+            brands={brands.data ?? []} channels={channels.data ?? []} appOrigin={appOrigin}
+            retentionDays={retention?.data?.retention_days ?? null} />
           <h3>{t.sla}</h3>
           {Boolean(slaRules?.data?.length) && <ul>
             {slaRules?.data?.map((rule) => isOption(PRIORITY, rule.priority)
