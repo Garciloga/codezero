@@ -113,7 +113,7 @@ export const adminGuides:UsageGuide[]=[
   faqs:[
     {q:"¿Dónde veo la licencia de Service 360° de mi organización?",a:"Si administras Service 360°, abre la bandeja y pulsa «Licencia». La página muestra el estado, la fecha de vigencia, los asientos asignados y los módulos incluidos."},
     {q:"¿Cómo reviso el consumo del mes en Service 360°?",a:"En «Licencia», la sección «Consumo del mes» muestra las conversaciones nuevas y los minutos de llamada registrados desde el inicio del mes en UTC, junto al límite de tu plan o «Sin límite»."},
-    {q:"¿Qué significa el aviso del 80 % en la licencia de Service 360°?",a:"Aparece cuando el consumo del mes llega al 80 % o más de un límite del plan. Revisa el uso con tu equipo o consulta con el área comercial según la política de tu empresa."},
+    {q:"¿Qué significa el aviso del 80 % en la licencia de Service 360°?",a:"Aparece cuando el consumo del mes llega al 80 % o más de un límite del plan. Al llegar al 100 %, Service 360° no crea tickets nuevos ni registra llamadas hasta el mes siguiente y muestra «Se alcanzó el límite mensual de tu plan». Los mensajes en tickets existentes siguen llegando. Revisa el uso con tu equipo o consulta con el área comercial según la política de tu empresa."},
     {q:"¿Cómo cambio mi plan o mis asientos de Service 360°?",a:"La página «Licencia» es de solo lectura. Los precios, la facturación y los cambios de plan o asientos se gestionan con el área comercial de Garciloga."}
   ],
   sections:[{heading:'Pasos',steps:["Abre «Licencia» desde la bandeja de Service 360°.","Revisa estado, asientos, módulos y consumo del mes."]}]},

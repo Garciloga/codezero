@@ -14,6 +14,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ cha
       p_subject: delivery.subject,
       p_body: delivery.body,
     });
+    // A monthly plan limit is reported as 429 so the sender keeps the event and retries later.
+    if (error?.message?.startsWith("SERVICE360_LIMIT_")) return { status: "rate_limited" };
     if (error) throw new Error("SERVICE360_INGRESS_UNAVAILABLE");
     return data;
   });

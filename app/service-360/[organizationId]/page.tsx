@@ -31,7 +31,7 @@ const PAGE_SIZE = 30;
 const RESEND_STATES = ["sent","delayed","failed","delivered","bounced","suppressed","complained"] as const;
 const WHATSAPP_STATES = ["sent", "delivered", "read", "failed"] as const;
 const DELIVERY_STATES = ["pending", "leased", "sent", "failed"] as const;
-const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited", "queued"] as const;
+const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited", "limitReached", "queued"] as const;
 type Query = Record<string, string | string[] | undefined>;
 
 export default async function Service360Page({ params, searchParams }: {

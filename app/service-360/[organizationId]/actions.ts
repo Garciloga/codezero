@@ -14,10 +14,11 @@ function field(form: FormData, name: string, max: number) {
 }
 
 function writeError(error: { message: string }) {
+  if (error.message.startsWith("SERVICE360_LIMIT_")) return "limitReached";
   return error.message === "SERVICE360_RATE_LIMIT" ? "rateLimited" : "failed";
 }
 
-function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed" | "rateLimited" | "queued", ticketId?: string): never {
+function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed" | "rateLimited" | "limitReached" | "queued", ticketId?: string): never {
   const query = new URLSearchParams({ result, lang: isOption(LOCALES, language) ? language : "es" });
   if (ticketId) query.set("ticket", ticketId);
   redirect(`${service360Route(org)}?${query}`);

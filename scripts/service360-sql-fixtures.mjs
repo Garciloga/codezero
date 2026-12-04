@@ -93,6 +93,7 @@ export const setupPaths = [
   "supabase/migrations/20261204155500_service360_quality_criteria.sql",
   "supabase/migrations/20261204170000_service360_web_widget.sql",
   "supabase/migrations/20261204171000_service360_license.sql",
+  "supabase/migrations/20261204172000_service360_license_enforcement.sql",
 ];
 
 export const testPaths = [
@@ -104,6 +105,7 @@ export const testPaths = [
   "tests/sql/service360-web.sql",
   "tests/sql/service360-web-widget.sql",
   "tests/sql/service360-license.sql",
+  "tests/sql/service360-license-enforcement.sql",
   "tests/sql/service360-customer-portal.sql",
   "tests/sql/service360-csat.sql",
   "tests/sql/service360-calls.sql",
