@@ -126,3 +126,42 @@ export function analyzeTicket(input: { subject?: string | null; body?: string | 
     signals,
   };
 }
+
+export const TRIAGE_REPORT_LIMIT = 500;
+export type TriageReport = {
+  sample: number;
+  truncated: boolean;
+  intents: Record<Intent | "none", number>;
+  sentiments: Record<Sentiment, number>;
+  urgencies: Record<Urgency, number>;
+  negativeByIntent: Record<Intent | "none", number>;
+};
+
+// Aggregates the same local triage over a bounded set of tickets; counts only, no text.
+export function triageReport(tickets: readonly { subject?: string | null; description?: string | null }[], limit = TRIAGE_REPORT_LIMIT): TriageReport {
+  const zero = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map((key) => [key, 0])) as Record<K, number>;
+  const report: TriageReport = {
+    sample: 0, truncated: tickets.length > limit,
+    intents: zero([...INTENTS, "none"] as const), sentiments: zero(SENTIMENTS), urgencies: zero(URGENCIES),
+    negativeByIntent: zero([...INTENTS, "none"] as const),
+  };
+  for (const ticket of tickets.slice(0, limit)) {
+    const result = analyzeTicket({ subject: ticket.subject, body: ticket.description });
+    const intent = result.intent ?? "none";
+    report.sample += 1;
+    report.intents[intent] += 1;
+    report.sentiments[result.sentiment] += 1;
+    report.urgencies[result.urgency] += 1;
+    if (result.sentiment === "negative") report.negativeByIntent[intent] += 1;
+  }
+  return report;
+}
+
+export function triageReportCsv(report: TriageReport, labels: { dimension: string; value: string; tickets: string; negative: string }) {
+  const rows = [[labels.dimension, labels.value, labels.tickets, labels.negative]];
+  for (const intent of [...INTENTS, "none"] as const) rows.push(["intent", intent, String(report.intents[intent]), String(report.negativeByIntent[intent])]);
+  for (const sentiment of SENTIMENTS) rows.push(["sentiment", sentiment, String(report.sentiments[sentiment]), ""]);
+  for (const urgency of URGENCIES) rows.push(["urgency", urgency, String(report.urgencies[urgency]), ""]);
+  rows.push(["sample", "total", String(report.sample), report.truncated ? "truncated" : ""]);
+  return rows.map((row) => row.map((cell) => /[",\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell).join(",")).join("\n") + "\n";
+}

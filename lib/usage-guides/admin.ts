@@ -175,12 +175,14 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:['Registra la cuenta con su marca y la huella de la credencial.','Copia la ruta que muestra la cuenta configurada.','Filtra la bandeja por el canal para revisar los tickets recibidos.']}]},
  {slug:'garciloga-service-360-analisis-nara',audience:'administrador',title:'Cómo usar el análisis de Nara en los tickets de Service 360°',
   summary:'Consulta la intención, la urgencia sugerida, el tono y un resumen de cada ticket antes de atenderlo.',
-  keywords:['análisis de Nara','clasificación de tickets','urgencia sugerida','sentimiento del cliente','resumen del ticket'],
+  keywords:['análisis de Nara','clasificación de tickets','urgencia sugerida','sentimiento del cliente','resumen del ticket','reporte de intención y tono'],
   faqs:[
     {q:'¿Dónde veo el análisis de Nara de un ticket en Service 360°?',a:'Abre el ticket desde «Bandeja de tickets». Con permiso para atender tickets verás «Análisis de Nara» con la intención, la urgencia sugerida, el tono, el idioma detectado y un resumen.'},
     {q:'¿Nara cambia sola la prioridad de un ticket en Service 360°?',a:'No. La urgencia sugerida es solo una recomendación; si difiere de la prioridad actual verás «Difiere de la prioridad actual.». Para cambiarla, elige la prioridad en el formulario del ticket y pulsa «Guardar cambios».'},
     {q:'¿Qué intenciones reconoce el análisis de Nara en Service 360°?',a:'Facturación y pagos, problema técnico, acceso y cuenta, pedido y entrega, cancelación, queja y consulta. Si el texto no da señales claras, aparece «Sin determinar».'},
-    {q:'¿El análisis de Nara envía el texto del ticket a otro servicio?',a:'No. El análisis se calcula dentro de Garciloga con el texto del ticket cada vez que lo abres; no se envía a proveedores externos ni se guarda. Funciona con textos en español, inglés, portugués y francés.'}
+    {q:'¿El análisis de Nara envía el texto del ticket a otro servicio?',a:'No. El análisis se calcula dentro de Garciloga con el texto del ticket cada vez que lo abres; no se envía a proveedores externos ni se guarda. Funciona con textos en español, inglés, portugués y francés.'},
+    {q:'¿Dónde veo la intención y el tono de los tickets en Service 360°?',a:'Con permiso de supervisión, abre «Indicadores» desde la bandeja. En «Intención y tono de los tickets» verás cuántos tickets del período corresponden a cada intención, cuántos tienen tono negativo y el reparto por tono. Usa los mismos filtros de período, marca y canal que el resto de indicadores.'},
+    {q:'¿Cómo descargo el reporte de intención y tono de Service 360°?',a:'En «Indicadores», dentro de «Intención y tono de los tickets», pulsa «Descargar CSV de intención y tono». El archivo trae solo recuentos por intención, tono y urgencia sugerida, sin el texto de los tickets. Si el período tiene más de 500 tickets, se analizan los 500 más recientes y lo verás indicado.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre el ticket en «Bandeja de tickets».','Revisa «Análisis de Nara».','Si estás de acuerdo, cambia la prioridad en el formulario y pulsa «Guardar cambios».']}]},
  {slug:'garciloga-service-360-correo',audience:'administrador',title:'Cómo atender correos en Service 360°',

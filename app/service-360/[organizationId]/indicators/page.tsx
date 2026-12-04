@@ -6,6 +6,8 @@ import { SATISFACTION_COPY } from "../../../../lib/service360/satisfaction-copy"
 import { METRICS_COPY } from "../../../../lib/service360/metrics-copy";
 import { metricsReportCsv, type MetricsReport, type PeriodMetrics } from "../../../../lib/service360/metrics-report";
 import { isOption, isService360Id, LOCALES } from "../../../../lib/service360/values";
+import { INTENTS, SENTIMENTS, TRIAGE_REPORT_LIMIT, triageReport, triageReportCsv } from "../../../../lib/service360/nara-triage";
+import { NARA_TRIAGE_COPY } from "../../../../lib/service360/nara-triage-copy";
 import styles from "../../workspace.module.css";
 
 const WINDOWS = ["7", "30", "90"] as const;
@@ -22,16 +24,25 @@ export default async function IndicatorsPage({ params, searchParams }: {
   const channel = query.channel || "";
   if ((brand !== "" && !isService360Id(brand)) || (channel !== "" && channel !== "manual" && !isService360Id(channel))) notFound();
 
-  const [comparison, brands, channels] = await Promise.all([
+  const [comparison, triageTickets, brands, channels] = await Promise.all([
     supabase.rpc("service360_compare_response_metrics", {
       p_org: org, p_days: Number(days), p_brand: brand || null,
       p_channel: channel !== "manual" ? channel || null : null, p_manual: channel === "manual",
     }),
+    (() => {
+      // Same window and filters as the metrics; one extra row reveals truncation.
+      let tickets = supabase.from("service360_tickets").select("subject,description").eq("organization_id", org)
+        .gte("created_at", new Date(Date.now() - Number(days) * 86_400_000).toISOString());
+      if (brand) tickets = tickets.eq("brand_id", brand);
+      if (channel === "manual") tickets = tickets.is("external_channel_id", null);
+      else if (channel) tickets = tickets.eq("external_channel_id", channel);
+      return tickets.order("created_at", { ascending: false }).order("id").limit(TRIAGE_REPORT_LIMIT + 1);
+    })(),
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name").order("id"),
     supabase.from("service360_external_channels").select("id,name").eq("organization_id", org).order("name").order("id"),
   ]);
   if (comparison.error?.code === "22023") notFound();
-  if (comparison.error || brands.error || channels.error || !comparison.data?.current || !comparison.data?.previous
+  if (comparison.error || triageTickets.error || brands.error || channels.error || !comparison.data?.current || !comparison.data?.previous
     || !Array.isArray(comparison.data.history) || !comparison.data.history.length) {
     throw new Error("SERVICE360_METRICS_UNAVAILABLE");
   }
@@ -39,6 +50,10 @@ export default async function IndicatorsPage({ params, searchParams }: {
   const report: MetricsReport = comparison.data;
   const { current, previous, history } = report;
   const t = METRICS_COPY[language];
+  const triageCopy = NARA_TRIAGE_COPY[language];
+  const triage = triageReport(triageTickets.data ?? []);
+  const triageDownload = `data:text/csv;charset=utf-8,${encodeURIComponent(triageReportCsv(triage, {
+    dimension: triageCopy.csvDimension, value: triageCopy.csvValue, tickets: triageCopy.csvTickets, negative: triageCopy.csvNegative }))}`;
   const common = COPY[language];
   const satisfaction = SATISFACTION_COPY[language];
   const route = service360Route(org);
@@ -148,6 +163,32 @@ export default async function IndicatorsPage({ params, searchParams }: {
           <p>{t.slaDelta} · {csatDelta === null ? t.empty : points.format(csatDelta)}</p>
         </article>
       </div>
+    </section>
+    <section className={styles.panel} aria-labelledby="service360-triage-report">
+      <h2 id="service360-triage-report">{triageCopy.reportTitle}</h2>
+      <p>{triageCopy.reportHint}</p>
+      <p>{triageCopy.reportSample} · {number.format(triage.sample)}</p>
+      {triage.truncated && <p>{triageCopy.reportTruncated}</p>}
+      {triage.sample === 0 ? <p>{triageCopy.reportEmpty}</p> : <>
+        <table>
+          <caption>{triageCopy.intent}</caption>
+          <thead><tr><th scope="col">{triageCopy.intent}</th><th scope="col">{triageCopy.csvTickets}</th><th scope="col">{triageCopy.reportNegative}</th></tr></thead>
+          <tbody>{([...INTENTS, "none"] as const).map((intent) => <tr key={intent}>
+            <th scope="row">{intent === "none" ? triageCopy.reportNone : triageCopy.intents[intent]}</th>
+            <td>{number.format(triage.intents[intent])} · {percent.format(triage.intents[intent] / triage.sample)}</td>
+            <td>{number.format(triage.negativeByIntent[intent])}</td>
+          </tr>)}</tbody>
+        </table>
+        <table>
+          <caption>{triageCopy.sentiment}</caption>
+          <thead><tr><th scope="col">{triageCopy.sentiment}</th><th scope="col">{triageCopy.csvTickets}</th></tr></thead>
+          <tbody>{SENTIMENTS.map((sentiment) => <tr key={sentiment}>
+            <th scope="row">{triageCopy.sentiments[sentiment]}</th>
+            <td>{number.format(triage.sentiments[sentiment])} · {percent.format(triage.sentiments[sentiment] / triage.sample)}</td>
+          </tr>)}</tbody>
+        </table>
+        <a href={triageDownload} download="service-360-intent-tone.csv">{triageCopy.reportCsv}</a>
+      </>}
     </section>
     <section className={styles.panel} aria-labelledby="service360-metrics-history">
       <header className={styles.heading}>

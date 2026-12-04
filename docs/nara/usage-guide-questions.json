@@ -1167,6 +1167,14 @@
     {
       "question": "¿El análisis de Nara manda mis tickets a otro servicio?",
       "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Dónde veo la intención y el tono de los tickets en Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Cómo descargo el reporte de intención y tono de Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
     }
   ],
   "mustAbstain": [
