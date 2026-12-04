@@ -26,7 +26,7 @@ export default function NaraReply({ org, ticket, language, queue }: {
         <button type="submit" disabled={pending}>{t.search}</button>
       </form>
       {show && result.status === "found" && <div className={styles.content}>
-        <p>{t.source(result.title)}</p>
+        <p>{t.source} · {result.title}</p>
         <p>{result.excerpt}</p>
         <button type="button" onClick={() => {
           if (!reply.current) return;
