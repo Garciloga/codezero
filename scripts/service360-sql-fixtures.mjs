@@ -91,6 +91,8 @@ export const setupPaths = [
   "supabase/migrations/20261204152500_service360_sla_date_overrides.sql",
   "supabase/migrations/20261204154000_service360_quality_weights.sql",
   "supabase/migrations/20261204155500_service360_quality_criteria.sql",
+  "supabase/migrations/20261204161000_service360_inbound_attachments.sql",
+  "supabase/migrations/20261204170000_service360_web_embed.sql",
 ];
 
 export const testPaths = [
@@ -100,6 +102,7 @@ export const testPaths = [
   "tests/sql/service360-whatsapp.sql",
   "tests/sql/service360-resend.sql",
   "tests/sql/service360-web.sql",
+  "tests/sql/service360-web-embed.sql",
   "tests/sql/service360-customer-portal.sql",
   "tests/sql/service360-csat.sql",
   "tests/sql/service360-calls.sql",

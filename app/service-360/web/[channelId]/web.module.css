@@ -73,3 +73,6 @@
     background: radial-gradient(ellipse at top, #492744, #211222 65%);
   }
 }
+.page[data-embedded] { min-height: 100%; padding: .5rem; background: var(--paper); }
+.page[data-embedded] .panel { border: 0; border-radius: 0; padding: .75rem; }
+.page[data-embedded] .panel h1 { font-size: 1.25rem; margin-bottom: .5rem; }

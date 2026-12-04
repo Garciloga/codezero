@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { AUTOMATIONS_COPY } from "../../../lib/service360/automations-copy";
@@ -105,7 +106,7 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).maybeSingle() : null,
     canConfigure ? supabase.from("service360_sla_closures").select("closed_on,opens_minute,closes_minute").eq("organization_id", org)
       .gte("closed_on", new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)).order("closed_on").limit(30) : null,
-    supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind,phone_enabled").eq("organization_id", org).order("name"),
+    supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind,phone_enabled,web_embed_origins").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_inbound_messages").select("event_id,subject,body,received_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
     ticketId ? supabase.from("service360_outbound_messages").select("id,body,created_at,state,whatsapp_state,resend_state")
@@ -141,6 +142,10 @@ export default async function Service360Page({ params, searchParams }: {
   const weights = qualityWeights?.data ?? DEFAULT_QUALITY_WEIGHTS;
   const weightCopy = QUALITY_WEIGHT_COPY[language];
   const ticket = selected?.data;
+  const requestHeaders = await headers();
+  const appOrigin = (() => {
+    try { return new URL(process.env.NEXT_PUBLIC_APP_URL ?? "").origin; } catch { return `https://${requestHeaders.get("host") ?? "localhost"}`; }
+  })();
   const attachmentRows = ticket?.external_channel_id
     ? await supabase.rpc("service360_list_inbound_attachments", { p_org: org, p_ticket: ticket.id }) : null;
   const attachmentsByEvent = new Map<string, { channel_id: string; event_id: string; attachment_id: string; filename: string; bytes: number }[]>();
@@ -266,7 +271,7 @@ export default async function Service360Page({ params, searchParams }: {
                   <h4>{attachmentCopy.title}</h4>
                   <ul>{attachmentsByEvent.get(message.event_id)?.map((file) => <li key={file.attachment_id}>
                     <a href={`/service-360/${org}/attachments/${file.attachment_id}?${new URLSearchParams({ ticket: ticket.id, channel: file.channel_id, event: file.event_id })}`}
-                      download>{attachmentCopy.download} · {file.filename}</a> <span>({Math.max(1, Math.round(file.bytes / 1024))} KiB)</span>
+                      download>{attachmentCopy.download} · {file.filename}</a> <span>{`(${Math.max(1, Math.round(file.bytes / 1024))} KiB)`}</span>
                   </li>)}</ul>
                 </section> : null}
               </li>)}
@@ -519,7 +524,7 @@ export default async function Service360Page({ params, searchParams }: {
             </form>)}
           </section>}
           <ExternalSettings organizationId={org} language={language} copy={t}
-            brands={brands.data ?? []} channels={channels.data ?? []} />
+            brands={brands.data ?? []} channels={channels.data ?? []} appOrigin={appOrigin} />
           <h3>{t.sla}</h3>
           {Boolean(slaRules?.data?.length) && <ul>
             {slaRules?.data?.map((rule) => isOption(PRIORITY, rule.priority)

@@ -1143,6 +1143,18 @@
     {
       "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
       "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Cómo inserto el chat web de Service 360° en mi sitio?",
+      "guide": "garciloga-service-360-widget-chat"
+    },
+    {
+      "question": "¿Por qué no aparece el chat de Service 360° en mi sitio?",
+      "guide": "garciloga-service-360-widget-chat"
+    },
+    {
+      "question": "¿Qué sitios puedo autorizar para el chat de Service 360°?",
+      "guide": "garciloga-service-360-widget-chat"
     }
   ],
   "mustAbstain": [

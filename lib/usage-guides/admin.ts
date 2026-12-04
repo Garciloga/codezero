@@ -184,6 +184,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Dónde descargo los PDF adjuntos de un correo en Service 360°?',a:'Abre el ticket y busca el mensaje en «Mensajes recibidos». Debajo aparece «Adjuntos» con el nombre y tamaño de cada PDF; pulsa «Descargar». Solo se guardan PDF de hasta 512 KiB, cinco por mensaje, y la descarga requiere tu sesión con permiso de lectura en la organización. Un correo que solo trae un PDF se muestra como «Mensaje sin texto; revisa el adjunto.».'}
   ],
   sections:[{heading:'Pasos',steps:['Filtra por el buzón de atención.','Abre el ticket y escribe una respuesta de texto.','Consulta el resultado en «Respuestas salientes».']}]},
+ {slug:'garciloga-service-360-widget-chat',audience:'administrador',title:'Cómo insertar el chat web de Service 360° en tu sitio',
+  summary:'Autoriza los sitios de tu empresa y pega el código del chat flotante en sus páginas.',
+  keywords:['widget de chat','insertar chat','chat flotante','código del chat','sitios autorizados','Service 360'],
+  faqs:[
+    {q:'¿Cómo inserto el chat web de Service 360° en mi sitio?',a:'En Configuración, ve a «Chat web y formularios» y despliega un canal de tipo «Chat web». En «Insertar en tu sitio», escribe las direcciones https:// de tus sitios, una por línea, y pulsa «Guardar sitios autorizados». Copia el texto de «Código para pegar antes de </body>» y pégalo en las páginas de tu sitio.'},
+    {q:'¿Qué sitios puedo autorizar para el chat de Service 360°?',a:'Hasta cinco direcciones que empiecen con https://, solo el dominio y, si aplica, el puerto; sin rutas ni comodines. El chat no se muestra dentro de sitios que no estén en la lista.'},
+    {q:'¿Por qué no aparece el chat de Service 360° en mi sitio?',a:'Revisa que la dirección exacta del sitio, con https:// y el mismo subdominio, esté en «Sitios autorizados» y que el enlace público siga activo. Si desactivas el enlace público o vacías la lista, el chat deja de mostrarse.'},
+    {q:'¿Dónde llegan los mensajes del chat insertado de Service 360°?',a:'Igual que en el enlace público: cada conversación crea un ticket en la bandeja del canal web. Responde desde el ticket con «Poner respuesta en cola».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Despliega un canal de tipo «Chat web».','Escribe tus sitios https:// en «Sitios autorizados» y guárdalos.','Copia el código y pégalo antes de </body> en tu sitio.']}]},
  {slug:'garciloga-service-360-chat-formularios',audience:'administrador',title:'Cómo publicar el chat y los formularios de Service 360°',
   summary:'Publica enlaces por marca que llevan los mensajes a la bandeja de atención.',
   keywords:['chat web','formulario de contacto','enlace público','bandeja de tickets','Service 360'],

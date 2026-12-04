@@ -22,7 +22,7 @@ create function codezero_private.service360_store_inbound_attachment(
 declare
   channel public.service360_external_channels;
   parent public.service360_inbound_messages;
-  binary bytea;
+  v_binary bytea;
 begin
   select * into channel from codezero_private.service360_lock_external_channel(p_channel,p_digest);
   if not found then return 'unauthorized'; end if;
@@ -30,8 +30,8 @@ begin
     or p_filename is null or char_length(p_filename) not between 1 and 120
     or p_filename ~ '[[:cntrl:]/\\]' or lower(right(p_filename,4))<>'.pdf'
     or p_payload is null or char_length(p_payload) not between 8 and 699052 then return 'invalid'; end if;
-  binary := decode(p_payload,'base64');
-  if octet_length(binary) not between 5 and 524288 or substring(binary from 1 for 5)<>decode('255044462d','hex') then return 'invalid'; end if;
+  v_binary := decode(p_payload,'base64');
+  if octet_length(v_binary) not between 5 and 524288 or substring(v_binary from 1 for 5)<>decode('255044462d','hex') then return 'invalid'; end if;
   select * into parent from public.service360_inbound_messages m
     where (m.organization_id,m.channel_id,m.event_id)=(channel.organization_id,channel.id,p_event) for update;
   if not found then return 'not_found'; end if;
@@ -39,16 +39,16 @@ begin
     where (a.organization_id,a.channel_id,a.event_id,a.attachment_id)=(channel.organization_id,channel.id,p_event,p_id)) then
     if exists(select 1 from codezero_private.service360_inbound_attachments a
       where (a.organization_id,a.channel_id,a.event_id,a.attachment_id)=(channel.organization_id,channel.id,p_event,p_id)
-        and a.filename=p_filename and a.payload=binary) then return 'duplicate'; end if;
+        and a.filename=p_filename and a.payload=v_binary) then return 'duplicate'; end if;
     return 'conflict';
   end if;
   if (select count(*) from codezero_private.service360_inbound_attachments a
     where (a.organization_id,a.channel_id,a.event_id)=(channel.organization_id,channel.id,p_event))>=5 then return 'limit'; end if;
   insert into codezero_private.service360_inbound_attachments(organization_id,channel_id,event_id,attachment_id,filename,payload)
-    values(channel.organization_id,channel.id,p_event,p_id,p_filename,binary);
+    values(channel.organization_id,channel.id,p_event,p_id,p_filename,v_binary);
   insert into public.service360_audit(organization_id,entity,entity_id,ticket_id,action,actor_id,changes)
     values(channel.organization_id,'service360_inbound_attachments',p_id::text,parent.ticket_id,'INSERT',null,
-      jsonb_build_object('bytes',octet_length(binary)));
+      jsonb_build_object('bytes',octet_length(v_binary)));
   return 'stored';
 exception when invalid_parameter_value or check_violation or data_exception then return 'invalid';
 end
