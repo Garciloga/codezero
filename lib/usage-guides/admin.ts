@@ -19,6 +19,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-nara-respuesta',audience:'administrador',title:"Cómo revisar una sugerencia de Nara en Service 360°",
+  summary:"Busca un fragmento de un artículo publicado y revísalo antes de enviar tu respuesta.",
+  keywords:['Service 360','Nara','respuesta'],
+  faqs:[
+    {q:"¿Cómo busco una sugerencia de Nara para responder un ticket en Service 360°?",a:"En un ticket con un canal activo, abre «Sugerencia de Nara». Escribe palabras clave en «Palabras clave» y pulsa «Buscar sugerencia»."},
+    {q:"¿Dónde compruebo la fuente de una sugerencia de Nara?",a:"El resultado identifica el artículo publicado de tu organización y muestra el fragmento que coincide."},
+    {q:"¿Cómo apruebo una sugerencia de Nara para enviarla?",a:"Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."},
+    {q:"¿Qué hago si Nara no encuentra una sugerencia para el ticket?",a:"Prueba con palabras clave más específicas o escribe la respuesta directamente. La administración puede consultar los artículos publicados en «Base de conocimiento»."}
+  ],
+  sections:[{heading:'Pasos',steps:["Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."]}]},
  {slug:'garciloga-service-360-automatizaciones',audience:'administrador',title:"Cómo crear automatizaciones de tickets en Service 360°",
   summary:"Configura una regla, revisa su alcance y consulta sus ejecuciones.",
   keywords:['Service 360',"automatizaciones de tickets",'borrador'],

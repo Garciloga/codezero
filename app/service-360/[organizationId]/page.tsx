@@ -19,6 +19,7 @@ import { isService360Id, requireService360, service360Route } from "../../../lib
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
+import NaraReply from "./nara-reply";
 import styles from "../workspace.module.css";
 
 const PAGE_SIZE = 30;
@@ -242,10 +243,8 @@ export default async function Service360Page({ params, searchParams }: {
                 <p className={styles.content}>{message.body}</p>
               </li>)}
             </ul> : <p>{t.noOutbound}</p>}
-            {canWrite && activeChannel && <form className={styles.form} action={queueExternalReply.bind(null, org, language, ticket.id, randomUUID())}>
-              <label>{t.reply}<textarea name="body" required maxLength={8000} rows={4} /></label>
-              <button type="submit">{t.queueReply}</button>
-            </form>}
+            {canWrite && activeChannel && <NaraReply key={ticket.id} org={org} ticket={ticket.id} language={language}
+              queue={queueExternalReply.bind(null, org, language, ticket.id, randomUUID())} />}
           </section>}
           {ticket.resolution_due_at && <p>{t.dueBy} <time dateTime={ticket.resolution_due_at}>
             {date.format(new Date(ticket.resolution_due_at))}

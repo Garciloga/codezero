@@ -114,6 +114,8 @@ try {
   docker(psql, read("tests/sql/service360-resend.sql"));
   docker(psql, read("tests/sql/service360-web.sql"));
   docker(psql, read("tests/sql/service360-customer-portal.sql"));
+  docker(psql, read("tests/sql/service360-nara-evidence.sql"));
+  console.log("PASS Service 360° Nara: published evidence scoped to organization, ticket and writer without enqueuing replies.");
   docker(psql, read("tests/sql/service360-customers.sql"));
   docker(psql, read("tests/sql/service360-customer-follow-up.sql"));
   docker(psql, read("tests/sql/service360-routing.sql"));

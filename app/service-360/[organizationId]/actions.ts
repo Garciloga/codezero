@@ -1,5 +1,6 @@
 "use server";
 
+import { suggestService360Reply } from "../../../lib/nara/service360-evidence";
 import { WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { redirect } from "next/navigation";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
@@ -256,4 +257,20 @@ export async function approveQualityReview(org: string, language: Service360Loca
     p_org: org, p_ticket: ticket, p_rubric: 1,
   });
   finish(org, language, error ? "failed" : data === true ? "saved" : "conflict", ticket);
+}
+
+export type NaraReplyResult =
+  | { status: "idle" }
+  | { status: "empty" | "failed"; query: string }
+  | { status: "found"; query: string; title: string; excerpt: string };
+
+export async function findNaraReply(org: string, ticket: string, _previous: NaraReplyResult, form: FormData): Promise<NaraReplyResult> {
+  const { supabase } = await requireService360(org, "write");
+  const query = field(form, "query", 120);
+  if (!query || !isService360Id(ticket)) return { status: "empty", query };
+  const { data, error } = await supabase.rpc("service360_staff_knowledge", { p_org: org, p_ticket: ticket, p_query: query });
+  if (error) return { status: "failed", query };
+  const suggestion = suggestService360Reply((data ?? []).map((article: { article_id: string; title: string; body: string }) =>
+    ({ id: article.article_id, title: article.title, body: article.body })), query);
+  return suggestion ? { status: "found", query, ...suggestion } : { status: "empty", query };
 }
