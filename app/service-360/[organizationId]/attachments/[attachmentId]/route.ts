@@ -1,5 +1,6 @@
 import { createServerSupabase, getServerUser } from "../../../../../lib/supabase-server";
 import { isService360Id } from "../../../../../lib/service360/values";
+import { pdfHasActiveContent } from "../../../../../lib/service360/pdf-safety";
 
 export async function GET(request: Request, { params }: { params: Promise<{ organizationId: string; attachmentId: string }> }) {
   const { organizationId, attachmentId } = await params;
@@ -17,9 +18,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ orga
     p_org: organizationId, p_ticket: ticket, p_channel: channel, p_event: event, p_id: attachmentId,
   }).maybeSingle();
   if (error) return new Response(null, { status: 503, headers });
-  if (!data || typeof data.payload !== "string") return new Response(null, { status: 404, headers });
-  const binary = Buffer.from(data.payload, "base64");
-  if (binary.length < 5 || binary.length > 524288 || binary.subarray(0,5).toString("ascii") !== "%PDF-")
+  const payload = (data as { payload?: unknown } | null)?.payload;
+  if (typeof payload !== "string") return new Response(null, { status: 404, headers });
+  const binary = Buffer.from(payload, "base64");
+  if (binary.length < 5 || binary.length > 524288 || binary.subarray(0,5).toString("ascii") !== "%PDF-" || pdfHasActiveContent(binary))
     return new Response(null, { status: 404, headers });
   return new Response(new Uint8Array(binary), { headers: {
     ...headers, "Content-Type": "application/pdf",

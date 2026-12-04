@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handleResendServiceWebhook, openEmailRouting, parseResendConfig, resendHtmlText } from "../lib/service360/resend.ts";
+import { ATTACHMENT_ONLY_BODY, handleResendServiceWebhook, openEmailRouting, parseResendConfig, resendHtmlText } from "../lib/service360/resend.ts";
 import { sendNextResendReply } from "../lib/service360/resend-send.ts";
 
 const key = Buffer.alloc(32, 37);
@@ -119,4 +119,25 @@ test("extracts text from HTML-only mail without loading or executing content", a
   assert.equal(resendHtmlText("<p broken"), "");
   assert.equal(resendHtmlText("x".repeat(512 * 1024 + 1)), "");
   assert.equal(resendHtmlText("<p>&lt;b&gt;</p>"), "<b>");
+});
+
+test("HTML extraction handles malformed and hostile markup conservatively", () => {
+  assert.equal(resendHtmlText('<p onclick="x()">Hi<style>p{}</style> there</p>'), "Hi there");
+  assert.equal(resendHtmlText("<svg><script>a()</script></svg>Visible"), "Visible");
+  assert.equal(resendHtmlText("<!-- hidden --><p>Shown</p>"), "Shown");
+  assert.equal(resendHtmlText("&#0;&#xD800;&#x110000;ok"), "ok");
+  assert.equal(resendHtmlText(42), "");
+  assert.equal(resendHtmlText("<a href='javascript:alert(1)'>link</a>"), "link");
+});
+
+test("PDF-only mail opens a ticket with a neutral marker; other files are ignored", async () => {
+  const events = [];
+  const push = async (event) => { events.push(event); return "accepted"; };
+  const pdf = [{ id: "00000000-0000-4000-8000-000000000001", filename: "factura.pdf", content_type: "application/pdf" }];
+  await handleResendServiceWebhook(webhook(message()), config, async () => detail({ text: "", html: null, attachments: pdf }), push);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].body, ATTACHMENT_ONLY_BODY);
+  const zip = [{ id: "00000000-0000-4000-8000-000000000002", filename: "a.zip", content_type: "application/zip" }];
+  await handleResendServiceWebhook(webhook(message()), config, async () => detail({ text: "", html: null, attachments: zip }), push);
+  assert.equal(events.length, 1);
 });

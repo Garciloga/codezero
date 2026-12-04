@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { AUTOMATIONS_COPY } from "../../../lib/service360/automations-copy";
@@ -22,6 +23,12 @@ import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } fr
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityForm, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
+import { analyzeTicket } from "../../../lib/service360/nara-triage";
+import { NARA_TRIAGE_COPY } from "../../../lib/service360/nara-triage-copy";
+import { suggestQualityScores } from "../../../lib/service360/nara-qa";
+import { NARA_QA_COPY } from "../../../lib/service360/nara-qa-copy";
+import { ATTACHMENTS_COPY } from "../../../lib/service360/attachments-copy";
+import { ATTACHMENT_ONLY_BODY } from "../../../lib/service360/resend";
 import PhoneHistory, { type CallEntry } from "./phone-history";
 import styles from "../workspace.module.css";
 
@@ -103,7 +110,7 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).maybeSingle() : null,
     canConfigure ? supabase.from("service360_sla_closures").select("closed_on,opens_minute,closes_minute").eq("organization_id", org)
       .gte("closed_on", new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)).order("closed_on").limit(30) : null,
-    supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind,phone_enabled").eq("organization_id", org).order("name"),
+    supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind,phone_enabled,web_embed_origins").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_inbound_messages").select("event_id,subject,body,received_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
     ticketId ? supabase.from("service360_outbound_messages").select("id,body,created_at,state,whatsapp_state,resend_state")
@@ -139,6 +146,29 @@ export default async function Service360Page({ params, searchParams }: {
   const weights = qualityWeights?.data ?? DEFAULT_QUALITY_WEIGHTS;
   const weightCopy = QUALITY_WEIGHT_COPY[language];
   const ticket = selected?.data;
+  const requestHeaders = await headers();
+  const retention = canConfigure ? await supabase.from("service360_attachment_retention").select("retention_days")
+    .eq("organization_id", org).maybeSingle() : null;
+  const appOrigin = (() => {
+    try { return new URL(process.env.NEXT_PUBLIC_APP_URL ?? "").origin; } catch { return `https://${requestHeaders.get("host") ?? "localhost"}`; }
+  })();
+  const attachmentRows = ticket?.external_channel_id
+    ? await supabase.rpc("service360_list_inbound_attachments", { p_org: org, p_ticket: ticket.id }) : null;
+  const attachmentsByEvent = new Map<string, { channel_id: string; event_id: string; attachment_id: string; filename: string; bytes: number }[]>();
+  for (const row of (attachmentRows?.error ? [] : attachmentRows?.data ?? []) as { channel_id: string; event_id: string; attachment_id: string; filename: string; bytes: number }[])
+    attachmentsByEvent.set(row.event_id, [...(attachmentsByEvent.get(row.event_id) ?? []), row]);
+  const attachmentCopy = ATTACHMENTS_COPY[language];
+  // Local, deterministic triage over the latest customer text; nothing is sent out or stored.
+  const triage = ticket ? analyzeTicket({ subject: ticket.subject, body: ticket.external_channel_id
+    ? (inbound?.data ?? []).slice(0, 5).map((message) => message.body).join("\n") : ticket.description }) : null;
+  const triageCopy = NARA_TRIAGE_COPY[language];
+  // Assisted QA over replies the provider accepted or that are still queued; failed sends are excluded.
+  const qaSuggestion = ticket && canSupervise ? suggestQualityScores({
+    customer: { subject: ticket.subject, body: ticket.description },
+    replies: (outbound?.data ?? []).filter((message) => message.state !== "failed").map((message) => message.body).reverse(),
+    status: ticket.status,
+  }) : null;
+  const qaCopy = NARA_QA_COPY[language];
   const selectedRoutingLanguage: unknown = ticket?.routing_language;
   const ticketLanguage = isOption(LOCALES, selectedRoutingLanguage) ? selectedRoutingLanguage : null;
   const activeChannel = channels.data?.some((item) => item.id === ticket?.external_channel_id && item.active && !item.phone_enabled);
@@ -253,7 +283,14 @@ export default async function Service360Page({ params, searchParams }: {
             <ul>
               {inbound?.data?.map((message) => <li key={message.event_id}>
                 <time dateTime={message.received_at}>{date.format(new Date(message.received_at))}</time>
-                <p className={styles.content}>{message.body}</p>
+                <p className={styles.content}>{message.body === ATTACHMENT_ONLY_BODY ? attachmentCopy.onlyFile : message.body}</p>
+                {attachmentsByEvent.get(message.event_id)?.length ? <section aria-label={attachmentCopy.title}>
+                  <h4>{attachmentCopy.title}</h4>
+                  <ul>{attachmentsByEvent.get(message.event_id)?.map((file) => <li key={file.attachment_id}>
+                    <a href={`/service-360/${org}/attachments/${file.attachment_id}?${new URLSearchParams({ ticket: ticket.id, channel: file.channel_id, event: file.event_id })}`}
+                      download>{attachmentCopy.download} · {file.filename}</a> <span>{`(${Math.max(1, Math.round(file.bytes / 1024))} KiB)`}</span>
+                  </li>)}</ul>
+                </section> : null}
               </li>)}
             </ul>
           </section> : <p className={styles.content}>{ticket.description}</p>}
@@ -270,6 +307,17 @@ export default async function Service360Page({ params, searchParams }: {
             </ul> : <p>{t.noOutbound}</p>}
             {canWrite && activeChannel && <NaraReply key={ticket.id} org={org} ticket={ticket.id} language={language}
               queue={queueExternalReply.bind(null, org, language, ticket.id, randomUUID())} />}
+          </section>}
+          {triage && canWrite && <section aria-label={triageCopy.title}>
+            <h3>{triageCopy.title}</h3>
+            <p>{triageCopy.note}</p>
+            <dl>
+              <dt>{triageCopy.intent}</dt><dd>{triage.intent ? triageCopy.intents[triage.intent] : triageCopy.unknown}</dd>
+              <dt>{triageCopy.urgency}</dt><dd>{t[triage.urgency]}{triage.urgency !== ticket.priority && <> · {triageCopy.differs}</>}</dd>
+              <dt>{triageCopy.sentiment}</dt><dd>{triageCopy.sentiments[triage.sentiment]}</dd>
+              <dt>{triageCopy.language}</dt><dd>{triage.language ? triageCopy.languages[triage.language] : triageCopy.unknown}</dd>
+              {triage.summary.length > 0 && <><dt>{triageCopy.summary}</dt><dd>{triage.summary.map((line, index) => <p key={index} className={styles.content}>{line}</p>)}</dd></>}
+            </dl>
           </section>}
           <PhoneHistory language={language} calls={(calls?.data ?? []) as CallEntry[]} date={date}
             record={canWrite ? recordTicketCall.bind(null, org, language, ticket.id, randomUUID()) : undefined} />
@@ -372,6 +420,16 @@ export default async function Service360Page({ params, searchParams }: {
               </section>}
             </> : <form className={styles.form} action={recordQualityReview.bind(null, org, language, ticket.id, ticket.revision, weights.revision)}>
               <p>{quality.scale}</p>
+              <aside aria-label={qaCopy.title}>
+                <h4>{qaCopy.title}</h4>
+                {qaSuggestion ? <>
+                  <p>{qaCopy.note}</p>
+                  <dl>{QUALITY_CRITERIA.map((key) => <div key={key}>
+                    <dt>{currentCriteria[key]?.label || quality[key]} · {qaSuggestion[key].score}/4</dt>
+                    <dd>{qaSuggestion[key].reasons.map((reason) => qaCopy.reasons[reason]).join(" · ")}</dd>
+                  </div>)}</dl>
+                </> : <p>{qaCopy.noReply}</p>}
+              </aside>
               <div className={styles.fields}>{QUALITY_CRITERIA.map((key) =>
                 <label key={key}>{currentCriteria[key]?.label || quality[key]} · {weights[`${key}_weight`]}%
                   {currentCriteria[key]?.guidance && <span>{currentCriteria[key].guidance}</span>}
@@ -504,7 +562,8 @@ export default async function Service360Page({ params, searchParams }: {
             </form>)}
           </section>}
           <ExternalSettings organizationId={org} language={language} copy={t}
-            brands={brands.data ?? []} channels={channels.data ?? []} />
+            brands={brands.data ?? []} channels={channels.data ?? []} appOrigin={appOrigin}
+            retentionDays={retention?.data?.retention_days ?? null} />
           <h3>{t.sla}</h3>
           {Boolean(slaRules?.data?.length) && <ul>
             {slaRules?.data?.map((rule) => isOption(PRIORITY, rule.priority)

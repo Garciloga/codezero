@@ -65,8 +65,9 @@ const nextConfig: NextConfig = {
       { source: "/reset-password", headers: privateHeaders },
       { source: "/api/:path*", headers: privateApiHeaders },
       { source: "/talent/:path*", headers: privateHeaders },
+      // Embeddable Service 360° chat gets per-channel frame-ancestors from proxy.ts instead.
       {
-        source: "/:path*",
+        source: "/:path((?!service-360/embed/).*)",
         headers: securityHeaders,
       },
       // Talent uses same-origin POST forms followed by a 303 to the hosted Stripe UI.
@@ -78,6 +79,12 @@ const nextConfig: NextConfig = {
         ),
       }] })),
       // Lote 7.1 · the service worker must always revalidate and may only load same-origin code (after the global rule so its CSP wins).
+      // Service 360° chat loader is meant to be loaded by customer sites.
+      { source: "/service360-widget.js", headers: [
+        { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+        { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        { key: "Cache-Control", value: "public, max-age=3600" },
+      ] },
       { source: "/sw.js", headers: [
         { key: "Content-Type", value: "application/javascript; charset=utf-8" },
         { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },

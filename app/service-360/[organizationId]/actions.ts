@@ -1,5 +1,7 @@
 "use server";
 
+import { parseEmbedOrigins } from "../../../lib/service360/web-embed";
+import { RETENTION_OPTIONS } from "../../../lib/service360/attachments-copy";
 import { suggestService360Reply } from "../../../lib/nara/service360-evidence";
 import { CALL_DIRECTIONS, CALL_OUTCOMES } from "../../../lib/service360/phone-copy";
 import { QUALITY_CRITERIA } from "../../../lib/service360/quality-copy";
@@ -210,6 +212,30 @@ export async function createWebChannel(org: string, language: Service360Locale, 
     p_org: org, p_brand: brand, p_name: name, p_kind: kind,
   });
   finish(org, language, !error && isService360Id(data) ? "saved" : "failed");
+}
+
+export async function configureAttachmentRetention(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const raw = form.get("days");
+  const days = raw === "keep" ? null : Number(raw);
+  if (days !== null && !RETENTION_OPTIONS.includes(days as (typeof RETENTION_OPTIONS)[number])) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_set_attachment_retention", { p_org: org, p_days: days });
+  finish(org, language, error ? "failed" : data === "saved" || data === "unchanged" ? "saved" : "invalid");
+}
+
+export async function purgeExpiredAttachments(org: string, language: Service360Locale) {
+  const { supabase } = await requireService360(org, "configure");
+  const { error } = await supabase.rpc("service360_purge_attachments_now", { p_org: org });
+  finish(org, language, error ? "failed" : "saved");
+}
+
+export async function configureWebEmbed(org: string, language: Service360Locale, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const channel = form.get("channel");
+  const origins = parseEmbedOrigins(form.get("origins") ?? "");
+  if (!isService360Id(channel) || !origins) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_set_web_embed", { p_org: org, p_channel: channel, p_origins: origins });
+  finish(org, language, error ? "failed" : data === "invalid" ? "invalid" : data === "saved" || data === "unchanged" ? "saved" : "failed");
 }
 
 export async function configureExternalChannel(org: string, language: Service360Locale, form: FormData) {

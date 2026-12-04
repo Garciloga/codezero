@@ -37,6 +37,16 @@ export function parseTwilioConfig(raw: string | undefined): Map<string, VoiceAcc
   return accounts;
 }
 
+// Twilio request validation: HMAC-SHA1 over the exact URL plus sorted form fields. Null means a malformed form.
+export function twilioSignatureValid(authToken: string, url: string, fields: URLSearchParams, header: string | null) {
+  const keys = [...fields.keys()].sort();
+  if (keys.length > 80 || new Set(keys).size !== keys.length) return null;
+  const expected = createHmac("sha1", authToken).update(url + keys.map((key) => key + fields.get(key)).join("")).digest();
+  const signature = header ?? "";
+  const provided = /^[a-zA-Z0-9+/]{27}=$/.test(signature) ? Buffer.from(signature, "base64") : null;
+  return !!provided && timingSafeEqual(expected, provided);
+}
+
 export const twilioChannelDigest = (account: VoiceAccount) => createHash("sha256").update(account.channelToken).digest("hex");
 
 function normalizedCall(fields: URLSearchParams, account: VoiceAccount): CallResult | null {
@@ -68,13 +78,9 @@ export async function handleTwilioCall(request: Request, account: VoiceAccount |
     if (body === null) return externalResponse(413, "body_too_large");
     fields = new URLSearchParams(body);
   } catch { return externalResponse(400, "invalid"); }
-  const keys = [...fields.keys()].sort();
-  if (keys.length > 80 || new Set(keys).size !== keys.length) return externalResponse(400, "invalid");
-  const expected = createHmac("sha1", account.authToken)
-    .update(account.callbackUrl + keys.map((key) => key + fields.get(key)).join("")).digest();
-  const signature = request.headers.get("x-twilio-signature") ?? "";
-  const provided = /^[a-zA-Z0-9+/]{27}=$/.test(signature) ? Buffer.from(signature, "base64") : null;
-  if (!provided || !timingSafeEqual(expected, provided) || fields.get("AccountSid") !== account.accountSid) {
+  const signed = twilioSignatureValid(account.authToken, account.callbackUrl, fields, request.headers.get("x-twilio-signature"));
+  if (signed === null) return externalResponse(400, "invalid");
+  if (!signed || fields.get("AccountSid") !== account.accountSid) {
     return externalResponse(403, "unauthorized");
   }
   if (["queued", "initiated", "ringing", "in-progress"].includes(fields.get("CallStatus") ?? "")) {

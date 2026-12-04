@@ -150,6 +150,14 @@
       "guide": "garciloga-service-360-correo"
     },
     {
+      "question": "¿Dónde descargo los PDF adjuntos de un correo en Service 360°?",
+      "guide": "garciloga-service-360-correo"
+    },
+    {
+      "question": "¿Cómo descargo un PDF adjunto de un ticket de Service 360°?",
+      "guide": "garciloga-service-360-correo"
+    },
+    {
       "question": "¿Dónde veo los estados de WhatsApp en Service 360°?",
       "guide": "garciloga-service-360-canales-externos"
     },
@@ -1135,6 +1143,82 @@
     {
       "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
       "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Cómo inserto el chat web de Service 360° en mi sitio?",
+      "guide": "garciloga-service-360-widget-chat"
+    },
+    {
+      "question": "¿Por qué no aparece el chat de Service 360° en mi sitio?",
+      "guide": "garciloga-service-360-widget-chat"
+    },
+    {
+      "question": "¿Qué sitios puedo autorizar para el chat de Service 360°?",
+      "guide": "garciloga-service-360-widget-chat"
+    },
+    {
+      "question": "¿Dónde veo el análisis de Nara de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Nara cambia sola la prioridad de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿El análisis de Nara manda mis tickets a otro servicio?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Dónde veo la intención y el tono de los tickets en Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Cómo descargo el reporte de intención y tono de Service 360°?",
+      "guide": "garciloga-service-360-analisis-nara"
+    },
+    {
+      "question": "¿Dónde veo la sugerencia de Nara para una revisión de Calidad en Service 360°?",
+      "guide": "garciloga-service-360-qa-asistida"
+    },
+    {
+      "question": "¿La sugerencia de Nara registra la revisión de Calidad por mí?",
+      "guide": "garciloga-service-360-qa-asistida"
+    },
+    {
+      "question": "¿Por qué no aparece la sugerencia de Nara en Calidad de Service 360°?",
+      "guide": "garciloga-service-360-qa-asistida"
+    },
+    {
+      "question": "¿Cuánto tiempo se guardan los PDF adjuntos de Service 360°?",
+      "guide": "garciloga-service-360-correo"
+    },
+    {
+      "question": "¿Cómo respondo un chat de Telegram en Service 360°?",
+      "guide": "garciloga-service-360-telegram"
+    },
+    {
+      "question": "¿Qué mensajes de Telegram llegan a Service 360°?",
+      "guide": "garciloga-service-360-telegram"
+    },
+    {
+      "question": "¿Cómo respondo una conversación de Messenger en Service 360°?",
+      "guide": "garciloga-service-360-messenger"
+    },
+    {
+      "question": "¿Qué mensajes de Messenger llegan a Service 360°?",
+      "guide": "garciloga-service-360-messenger"
+    },
+    {
+      "question": "¿Puedo atender mensajes directos de Instagram en Service 360°?",
+      "guide": "garciloga-service-360-messenger"
+    },
+    {
+      "question": "¿Cómo respondo un SMS en Service 360°?",
+      "guide": "garciloga-service-360-sms"
+    },
+    {
+      "question": "¿Qué SMS llegan a Service 360°?",
+      "guide": "garciloga-service-360-sms"
     }
   ],
   "mustAbstain": [

@@ -1,5 +1,6 @@
 export const WEB_COPY = {
   es: {
+    embedTitle: "Insertar en tu sitio", embedOrigins: "Sitios autorizados (https://, uno por línea, máximo 5)", embedSave: "Guardar sitios autorizados", embedSnippet: "Código para pegar antes de </body>", embedNone: "Agrega al menos un sitio autorizado para poder insertar el chat.",
     refresh: "Consultar respuestas", refreshing: "Consultando…",
     channels: "Chat web y formularios", guide: "Guía de chat web y formularios", chat: "Chat web", form: "Formulario de contacto", create: "Publicar canal web",
     open: "Abrir enlace público", pause: "Desactivar enlace público", kind: "Tipo de canal", unavailable: "Este canal no está disponible.",
@@ -11,6 +12,7 @@ export const WEB_COPY = {
     limit: "Espera un minuto antes de volver a intentarlo.", storage: "Permite el almacenamiento del navegador para poder consultar las respuestas.",
   },
   en: {
+    embedTitle: "Embed on your site", embedOrigins: "Allowed sites (https://, one per line, up to 5)", embedSave: "Save allowed sites", embedSnippet: "Code to paste before </body>", embedNone: "Add at least one allowed site to embed the chat.",
     refresh: "Check for replies", refreshing: "Checking…",
     channels: "Web chat and forms", guide: "Web chat and forms guide", chat: "Web chat", form: "Contact form", create: "Publish web channel",
     open: "Open public link", pause: "Disable public link", kind: "Channel type", unavailable: "This channel is unavailable.",
@@ -22,6 +24,7 @@ export const WEB_COPY = {
     limit: "Wait a minute before trying again.", storage: "Allow browser storage to check for replies.",
   },
   pt: {
+    embedTitle: "Incorporar no seu site", embedOrigins: "Sites autorizados (https://, um por linha, até 5)", embedSave: "Salvar sites autorizados", embedSnippet: "Código para colar antes de </body>", embedNone: "Adicione pelo menos um site autorizado para incorporar o chat.",
     refresh: "Consultar respostas", refreshing: "Consultando…",
     channels: "Chat web e formulários", guide: "Guia de chat web e formulários", chat: "Chat web", form: "Formulário de contato", create: "Publicar canal web",
     open: "Abrir link público", pause: "Desativar link público", kind: "Tipo de canal", unavailable: "Este canal está indisponível.",
@@ -33,6 +36,7 @@ export const WEB_COPY = {
     limit: "Aguarde um minuto antes de tentar novamente.", storage: "Permita o armazenamento no navegador para consultar respostas.",
   },
   fr: {
+    embedTitle: "Intégrer à votre site", embedOrigins: "Sites autorisés (https://, un par ligne, 5 maximum)", embedSave: "Enregistrer les sites autorisés", embedSnippet: "Code à coller avant </body>", embedNone: "Ajoutez au moins un site autorisé pour intégrer le chat.",
     refresh: "Consulter les réponses", refreshing: "Consultation…",
     channels: "Chat web et formulaires", guide: "Guide du chat web et des formulaires", chat: "Chat web", form: "Formulaire de contact", create: "Publier le canal web",
     open: "Ouvrir le lien public", pause: "Désactiver le lien public", kind: "Type de canal", unavailable: "Ce canal est indisponible.",

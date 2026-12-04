@@ -173,16 +173,84 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo detengo la recepción de un canal externo de Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.'}
   ],
   sections:[{heading:'Pasos',steps:['Registra la cuenta con su marca y la huella de la credencial.','Copia la ruta que muestra la cuenta configurada.','Filtra la bandeja por el canal para revisar los tickets recibidos.']}]},
+ {slug:'garciloga-service-360-messenger',audience:'administrador',title:'Cómo atender mensajes de Messenger en Service 360°',
+  summary:'Conecta una página de Facebook a una cuenta de canal externo y responde sus conversaciones desde la bandeja de tickets.',
+  keywords:['Messenger','Facebook Messenger','Instagram','mensajes directos de Instagram','página de Facebook','canal externo','Service 360'],
+  faqs:[
+    {q:'¿Cómo conecto Messenger a Service 360°?',a:'En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión de la página de Facebook con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.'},
+    {q:'¿Qué mensajes de Messenger llegan a Service 360°?',a:'Solo los mensajes de texto que las personas envían a la página. Las fotos, los archivos y los mensajes enviados por la propia página no crean tickets. Cada persona se agrupa en un mismo ticket.'},
+    {q:'¿Dónde veo los mensajes de Messenger en Service 360°?',a:'En «Bandeja de tickets», elige la cuenta de Messenger en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer la conversación en «Mensajes recibidos».'},
+    {q:'¿Cómo respondo una conversación de Messenger en Service 360°?',a:'Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía a la misma persona y su estado aparece en «Respuestas salientes». Messenger puede rechazar respuestas fuera de su ventana de atención; en ese caso el estado queda como fallido.'},
+    {q:'¿Puedo atender mensajes directos de Instagram en Service 360°?',a:'Sí, si la cuenta profesional de Instagram está vinculada a la página de Facebook de tu empresa. Se conecta a su propia cuenta de canal externo y sus mensajes de texto se atienden igual que los de Messenger: filtra la bandeja por ese canal y responde desde el ticket.'},
+    {q:'¿Cómo dejo de recibir mensajes de Messenger en Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Agrega una cuenta de canal externo para la marca.','Solicita la conexión de la página de Facebook con esa cuenta.','Filtra la bandeja por el canal y responde desde el ticket.']}]},
+ {slug:'garciloga-service-360-sms',audience:'administrador',title:'Cómo atender mensajes SMS en Service 360°',
+  summary:'Conecta un número de SMS a una cuenta de canal externo y responde los mensajes desde la bandeja de tickets.',
+  keywords:['SMS','mensajes de texto','número de teléfono','canal externo','Service 360'],
+  faqs:[
+    {q:'¿Cómo conecto un número de SMS a Service 360°?',a:'En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión del número de SMS con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.'},
+    {q:'¿Qué SMS llegan a Service 360°?',a:'Los mensajes de texto enviados al número conectado. Los mensajes que solo traen imágenes no crean tickets. Cada número de teléfono se agrupa en un mismo ticket y el número no se muestra en el ticket.'},
+    {q:'¿Dónde veo los SMS en Service 360°?',a:'En «Bandeja de tickets», elige la cuenta de SMS en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer los mensajes en «Mensajes recibidos».'},
+    {q:'¿Cómo respondo un SMS en Service 360°?',a:'Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía como SMS al mismo número y su estado aparece en «Respuestas salientes». Los mensajes largos pueden cobrarse como varios SMS según tu proveedor.'},
+    {q:'¿Cómo dejo de recibir SMS en Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Agrega una cuenta de canal externo para la marca.','Solicita la conexión del número de SMS con esa cuenta.','Filtra la bandeja por el canal y responde desde el ticket.']}]},
+ {slug:'garciloga-service-360-telegram',audience:'administrador',title:'Cómo atender mensajes de Telegram en Service 360°',
+  summary:'Conecta un bot de Telegram a una cuenta de canal externo y responde sus chats desde la bandeja de tickets.',
+  keywords:['Telegram','bot de Telegram','canal externo','chat privado','Service 360'],
+  faqs:[
+    {q:'¿Cómo conecto un bot de Telegram a Service 360°?',a:'En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión del bot con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.'},
+    {q:'¿Qué mensajes de Telegram llegan a Service 360°?',a:'Solo los mensajes de texto de chats privados con el bot. Los grupos, los mensajes de otros bots, el comando /start, los archivos y las fotos no crean tickets. Cada chat privado se agrupa en un mismo ticket.'},
+    {q:'¿Dónde veo los mensajes de Telegram en Service 360°?',a:'En «Bandeja de tickets», elige la cuenta de Telegram en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer el chat en «Mensajes recibidos».'},
+    {q:'¿Cómo respondo un chat de Telegram en Service 360°?',a:'Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía al mismo chat privado y su estado aparece en «Respuestas salientes».'},
+    {q:'¿Cómo dejo de recibir mensajes de Telegram en Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Agrega una cuenta de canal externo para la marca.','Solicita la conexión del bot de Telegram con esa cuenta.','Filtra la bandeja por el canal y responde desde el ticket.']}]},
+ {slug:'garciloga-service-360-analisis-nara',audience:'administrador',title:'Cómo usar el análisis de Nara en los tickets de Service 360°',
+  summary:'Consulta la intención, la urgencia sugerida, el tono y un resumen de cada ticket antes de atenderlo.',
+  keywords:['análisis de Nara','clasificación de tickets','urgencia sugerida','sentimiento del cliente','resumen del ticket','reporte de intención y tono'],
+  faqs:[
+    {q:'¿Dónde veo el análisis de Nara de un ticket en Service 360°?',a:'Abre el ticket desde «Bandeja de tickets». Con permiso para atender tickets verás «Análisis de Nara» con la intención, la urgencia sugerida, el tono, el idioma detectado y un resumen.'},
+    {q:'¿Nara cambia sola la prioridad de un ticket en Service 360°?',a:'No. La urgencia sugerida es solo una recomendación; si difiere de la prioridad actual verás «Difiere de la prioridad actual.». Para cambiarla, elige la prioridad en el formulario del ticket y pulsa «Guardar cambios».'},
+    {q:'¿Qué intenciones reconoce el análisis de Nara en Service 360°?',a:'Facturación y pagos, problema técnico, acceso y cuenta, pedido y entrega, cancelación, queja y consulta. Si el texto no da señales claras, aparece «Sin determinar».'},
+    {q:'¿El análisis de Nara envía el texto del ticket a otro servicio?',a:'No. El análisis se calcula dentro de Garciloga con el texto del ticket cada vez que lo abres; no se envía a proveedores externos ni se guarda. Funciona con textos en español, inglés, portugués y francés.'},
+    {q:'¿Dónde veo la intención y el tono de los tickets en Service 360°?',a:'Con permiso de supervisión, abre «Indicadores» desde la bandeja. En «Intención y tono de los tickets» verás cuántos tickets del período corresponden a cada intención, cuántos tienen tono negativo, el reparto por tono y la variación frente al período anterior. «Serie diaria de intención y tono» muestra cada día del período. Usa los mismos filtros de período, marca y canal que el resto de indicadores.'},
+    {q:'¿Cómo descargo el reporte de intención y tono de Service 360°?',a:'En «Indicadores», dentro de «Intención y tono de los tickets», pulsa «Descargar CSV de intención y tono». El archivo trae solo recuentos por intención, tono y urgencia sugerida, la comparación con el período anterior y la serie diaria, sin el texto de los tickets. Si el período tiene más de 500 tickets, se analizan los 500 más recientes y lo verás indicado.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket en «Bandeja de tickets».','Revisa «Análisis de Nara».','Si estás de acuerdo, cambia la prioridad en el formulario y pulsa «Guardar cambios».']}]},
+ {slug:'garciloga-service-360-qa-asistida',audience:'administrador',title:'Cómo usar la sugerencia de Nara en las revisiones de Calidad de Service 360°',
+  summary:'Consulta una puntuación orientativa por criterio antes de registrar la revisión de un ticket.',
+  keywords:['QA asistida','sugerencia de Nara','revisión de calidad','puntuación sugerida'],
+  faqs:[
+    {q:'¿Dónde veo la sugerencia de Nara para una revisión de Calidad en Service 360°?',a:'Con permiso de supervisión, abre el ticket y ve a «Calidad de atención». Antes de registrar la revisión verás «Sugerencia de Nara» con una puntuación de 0 a 4 para cada criterio y los motivos.'},
+    {q:'¿La sugerencia de Nara registra la revisión de Calidad por mí?',a:'No. Es una puntuación orientativa. Tú eliges cada puntuación en el formulario y pulsas «Registrar revisión»; la aprobación sigue las mismas reglas de siempre.'},
+    {q:'¿En qué se basa la sugerencia de Nara para la Calidad de Service 360°?',a:'En las respuestas enviadas desde el ticket, sin contar las fallidas. Claridad: extensión y frases legibles. Resolución: estado del ticket, si la respuesta trata el tema del cliente e indica próximos pasos. Protocolo: saludo, despedida, empatía ante un cliente molesto y que no pida datos sensibles. Se calcula dentro de Garciloga y no se guarda.'},
+    {q:'¿Por qué no aparece la sugerencia de Nara en Calidad de Service 360°?',a:'Nara necesita al menos una respuesta del agente en el ticket. Si todavía no hay respuestas, verás «Nara necesita al menos una respuesta del agente para sugerir puntuaciones.». Una vez registrada la revisión, el formulario y la sugerencia ya no se muestran.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket y ve a «Calidad de atención».','Revisa «Sugerencia de Nara» y sus motivos.','Elige cada puntuación y pulsa «Registrar revisión».']}]},
  {slug:'garciloga-service-360-correo',audience:'administrador',title:'Cómo atender correos en Service 360°',
   summary:'Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.',
-  keywords:['correo de Service 360','buzón de atención','entrega de correo','rebote de correo','Resend'],
+  keywords:['correo de Service 360','buzón de atención','entrega de correo','rebote de correo','Resend','adjuntos PDF','retención de adjuntos'],
   faqs:[
     {q:'¿Dónde veo los correos recibidos en Service 360°?',a:'En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos». Los correos HTML compatibles se convierten a texto; no se muestran imágenes externas ni formato enriquecido.'},
     {q:'¿Cómo respondo un correo en Service 360°?',a:'Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola» para que la integración de correo procese el envío.'},
     {q:'¿Dónde veo los estados de entrega del correo en Service 360°?',a:'En el ticket, abre «Respuestas salientes». El estado del proveedor aparece junto al estado de la cola cuando llega la confirmación.'},
-    {q:'¿Qué pasa si un correo de Service 360° rebota?',a:'Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.'}
+    {q:'¿Qué pasa si un correo de Service 360° rebota?',a:'Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.'},
+    {q:'¿Dónde descargo los PDF adjuntos de un correo en Service 360°?',a:'Abre el ticket y busca el mensaje en «Mensajes recibidos». Debajo aparece «Adjuntos» con el nombre y tamaño de cada PDF; pulsa «Descargar». Solo se guardan PDF de hasta 512 KiB, cinco por mensaje, y la descarga requiere tu sesión con permiso de lectura en la organización. Un correo que solo trae un PDF se muestra como «Mensaje sin texto; revisa el adjunto.».'},
+    {q:'¿Cuánto tiempo se guardan los PDF adjuntos de Service 360°?',a:'Por defecto, sin límite. Con permiso de configuración, en «Retención de adjuntos» elige un plazo de 30 a 1825 días y pulsa «Guardar retención». Los PDF se eliminan a diario al superar el plazo; los mensajes y tickets se conservan. «Eliminar ahora los vencidos» aplica el plazo al momento. Los PDF con contenido activo, como JavaScript o archivos incrustados, no se guardan.'}
   ],
   sections:[{heading:'Pasos',steps:['Filtra por el buzón de atención.','Abre el ticket y escribe una respuesta de texto.','Consulta el resultado en «Respuestas salientes».']}]},
+ {slug:'garciloga-service-360-widget-chat',audience:'administrador',title:'Cómo insertar el chat web de Service 360° en tu sitio',
+  summary:'Autoriza los sitios de tu empresa y pega el código del chat flotante en sus páginas.',
+  keywords:['widget de chat','insertar chat','chat flotante','código del chat','sitios autorizados','Service 360'],
+  faqs:[
+    {q:'¿Cómo inserto el chat web de Service 360° en mi sitio?',a:'En Configuración, ve a «Chat web y formularios» y despliega un canal de tipo «Chat web». En «Insertar en tu sitio», escribe las direcciones https:// de tus sitios, una por línea, y pulsa «Guardar sitios autorizados». Copia el texto de «Código para pegar antes de </body>» y pégalo en las páginas de tu sitio.'},
+    {q:'¿Qué sitios puedo autorizar para el chat de Service 360°?',a:'Hasta cinco direcciones que empiecen con https://, solo el dominio y, si aplica, el puerto; sin rutas ni comodines. El chat no se muestra dentro de sitios que no estén en la lista.'},
+    {q:'¿Por qué no aparece el chat de Service 360° en mi sitio?',a:'Revisa que la dirección exacta del sitio, con https:// y el mismo subdominio, esté en «Sitios autorizados» y que el enlace público siga activo. Si desactivas el enlace público o vacías la lista, el chat deja de mostrarse.'},
+    {q:'¿Dónde llegan los mensajes del chat insertado de Service 360°?',a:'Igual que en el enlace público: cada conversación crea un ticket en la bandeja del canal web. Responde desde el ticket con «Poner respuesta en cola».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Despliega un canal de tipo «Chat web».','Escribe tus sitios https:// en «Sitios autorizados» y guárdalos.','Copia el código y pégalo antes de </body> en tu sitio.']}]},
  {slug:'garciloga-service-360-chat-formularios',audience:'administrador',title:'Cómo publicar el chat y los formularios de Service 360°',
   summary:'Publica enlaces por marca que llevan los mensajes a la bandeja de atención.',
   keywords:['chat web','formulario de contacto','enlace público','bandeja de tickets','Service 360'],

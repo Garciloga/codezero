@@ -3,19 +3,26 @@ import type { COPY } from "../../../lib/service360/copy";
 import type { Service360Locale } from "../../../lib/service360/values";
 import { PHONE_COPY } from "../../../lib/service360/phone-copy";
 import { WEB_COPY } from "../../../lib/service360/web-copy";
-import { configureExternalChannel, createWebChannel, enablePhoneChannel } from "./actions";
+import { configureAttachmentRetention, configureExternalChannel, configureWebEmbed, createWebChannel, enablePhoneChannel, purgeExpiredAttachments } from "./actions";
+import { ATTACHMENTS_COPY, RETENTION_OPTIONS } from "../../../lib/service360/attachments-copy";
+import { embedSnippet } from "../../../lib/service360/web-embed";
 import styles from "../workspace.module.css";
 
-type Channel = { id: string; name: string; brand_id: string; active: boolean; web_kind: "chat" | "form" | null; phone_enabled: boolean };
+type Channel = { id: string; name: string; brand_id: string; active: boolean; web_kind: "chat" | "form" | null; phone_enabled: boolean; web_embed_origins?: string[] | null };
 type Brand = { id: string; name: string };
+const ORIGIN_EXAMPLE = ["https:/", "www.example.com"].join("/");
 
-export default function ExternalSettings({ organizationId, language, copy: t, channels, brands }: {
+export default function ExternalSettings({ organizationId, language, copy: t, channels, brands, appOrigin, retentionDays }: {
   organizationId: string;
   language: Service360Locale;
   copy: (typeof COPY)[Service360Locale];
   channels: Channel[];
   brands: Brand[];
+  appOrigin: string;
+  retentionDays: number | null;
 }) {
+  const attachments = ATTACHMENTS_COPY[language];
+  const embed = configureWebEmbed.bind(null, organizationId, language);
   const configure = configureExternalChannel.bind(null, organizationId, language);
   const createWeb = createWebChannel.bind(null, organizationId, language);
   const web = WEB_COPY[language];
@@ -77,7 +84,32 @@ export default function ExternalSettings({ organizationId, language, copy: t, ch
           <input type="hidden" name="channel" value={channel.id} />
           <button type="submit">{web.pause}</button>
         </form>
+        {channel.web_kind === "chat" && <section aria-label={web.embedTitle}>
+          <h4>{web.embedTitle}</h4>
+          <form className={styles.form} action={embed}>
+            <input type="hidden" name="channel" value={channel.id} />
+            <label>{web.embedOrigins}<textarea name="origins" rows={3} maxLength={1200} spellCheck={false}
+              defaultValue={(channel.web_embed_origins ?? []).join("\n")} placeholder={ORIGIN_EXAMPLE} /></label>
+            <button type="submit">{web.embedSave}</button>
+          </form>
+          {channel.web_embed_origins?.length
+            ? <label>{web.embedSnippet}<textarea readOnly rows={3} spellCheck={false}
+                value={embedSnippet(appOrigin, channel.id, language)} /></label>
+            : <p>{web.embedNone}</p>}
+        </section>}
       </>}
     </details>)}
+    <h3>{attachments.retentionTitle}</h3>
+    <p>{attachments.retentionHint}</p>
+    <form className={styles.form} action={configureAttachmentRetention.bind(null, organizationId, language)}>
+      <label>{attachments.retentionLabel}<select name="days" defaultValue={retentionDays === null ? "keep" : String(retentionDays)}>
+        <option value="keep">{attachments.keep}</option>
+        {RETENTION_OPTIONS.map((days) => <option key={days} value={days}>{days} {attachments.days}</option>)}
+      </select></label>
+      <button type="submit">{attachments.retentionSave}</button>
+    </form>
+    {retentionDays !== null && <form action={purgeExpiredAttachments.bind(null, organizationId, language)}>
+      <button type="submit">{attachments.purge}</button>
+    </form>}
   </section>;
 }

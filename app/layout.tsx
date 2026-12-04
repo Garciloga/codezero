@@ -178,7 +178,7 @@ export async function generateMetadata() { return translatedMetadata({
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const requestHeaders=await headers();
   const path=requestHeaders.get('x-garciloga-path')??'/';
-  if(path.startsWith('/service-360/web/')){
+  if(path.startsWith('/service-360/web/')||path.startsWith('/service-360/embed/')){
     const language=requestHeaders.get('x-service360-language');
     return <html className={inter.variable} lang={isOption(LOCALES,language)?language:'es'}><body>{children}</body></html>;
   }

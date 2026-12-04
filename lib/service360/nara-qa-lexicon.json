@@ -1,0 +1,7 @@
+{
+ "greetings": ["hola", "buenos dias", "buenas tardes", "buenas noches", "estimad", "hello", "hi ", "dear", "good morning", "good afternoon", "ola", "bom dia", "boa tarde", "prezad", "bonjour", "bonsoir", "cher ", "chere"],
+ "closings": ["saludos", "quedo atent", "quedamos atent", "gracias", "un abrazo", "cordialmente", "regards", "thank you", "thanks", "best", "sincerely", "atenciosamente", "obrigad", "abracos", "cordialement", "merci", "bien a vous", "bonne journee"],
+ "empathy": ["lamento", "lo siento", "sentimos", "disculpa", "entiendo", "comprendo", "sorry", "apolog", "i understand", "we understand", "lamentamos", "desculp", "entendo", "compreendo", "desole", "excus", "je comprends", "nous comprenons"],
+ "nextSteps": ["he procesado", "hemos procesado", "ya esta", "quedo resuelto", "quedo solucionado", "te enviamos", "hemos enviado", "realizamos", "proximo paso", "siguientes pasos", "i have processed", "we have processed", "resolved", "fixed", "we sent", "has been", "next step", "processamos", "resolvid", "enviamos", "proximo passo", "j'ai traite", "nous avons traite", "resolu", "corrige", "nous avons envoye", "prochaine etape"],
+ "sensitive": ["contrasena", "numero de tarjeta", "cvv", "codigo de seguridad", "password", "card number", "security code", "senha", "numero do cartao", "mot de passe", "numero de carte", "code de securite"]
+}

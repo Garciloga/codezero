@@ -1,0 +1,8 @@
+export const ATTACHMENTS_COPY = {
+  es: { retentionTitle: "Retención de adjuntos", retentionLabel: "Conservar los PDF recibidos", keep: "Sin límite", days: "días", retentionSave: "Guardar retención", purge: "Eliminar ahora los vencidos", retentionHint: "Los PDF se eliminan a diario al superar el plazo. Los mensajes y tickets se conservan.", title: "Adjuntos", download: "Descargar", onlyFile: "Mensaje sin texto; revisa el adjunto." },
+  en: { retentionTitle: "Attachment retention", retentionLabel: "Keep received PDFs", keep: "No limit", days: "days", retentionSave: "Save retention", purge: "Delete expired now", retentionHint: "PDFs are deleted daily once the period ends. Messages and tickets are kept.", title: "Attachments", download: "Download", onlyFile: "Message without text; check the attachment." },
+  pt: { retentionTitle: "Retenção de anexos", retentionLabel: "Manter os PDFs recebidos", keep: "Sem limite", days: "dias", retentionSave: "Salvar retenção", purge: "Excluir agora os vencidos", retentionHint: "Os PDFs são excluídos diariamente ao fim do prazo. As mensagens e os tickets são mantidos.", title: "Anexos", download: "Baixar", onlyFile: "Mensagem sem texto; confira o anexo." },
+  fr: { retentionTitle: "Conservation des pièces jointes", retentionLabel: "Conserver les PDF reçus", keep: "Sans limite", days: "jours", retentionSave: "Enregistrer la conservation", purge: "Supprimer maintenant les expirés", retentionHint: "Les PDF sont supprimés chaque jour à l’échéance. Les messages et les tickets sont conservés.", title: "Pièces jointes", download: "Télécharger", onlyFile: "Message sans texte ; consultez la pièce jointe." },
+} as const;
+
+export const RETENTION_OPTIONS = [30, 90, 180, 365, 730, 1825] as const;

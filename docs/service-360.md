@@ -136,7 +136,7 @@ La base de datos reserva el intento antes de la llamada a Graph. Un HTTP 429 dev
 
 ## Correo con Resend
 
-El webhook dedicado es `/api/service-360/resend`. Configura allí `email.received`, `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.failed` y `email.suppressed`. La ruta interna `/api/webhooks/resend` conserva su función. Service 360° valida la firma sobre el cuerpo original y resuelve la cuenta si detecta un único buzón registrado. Después coteja el destino en el mensaje recuperado por la API. Las respuestas automáticas y los destinatarios desconocidos o ambiguos se descartan. El receptor prioriza texto plano y convierte HTML sin texto plano a texto legible, sin ejecutar código ni descargar recursos externos. La consulta admite hasta 512 KiB de detalle. El HTML enriquecido y los adjuntos quedan pendientes. La dirección del remitente permite agrupar mensajes, pero su titularidad requiere un flujo de verificación independiente. [Correo recibido](https://resend.com/docs/webhooks/emails/received) · [Consulta del correo recibido](https://resend.com/docs/api-reference/emails/retrieve-received-email)
+El webhook dedicado es `/api/service-360/resend`. Configura allí `email.received`, `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.failed` y `email.suppressed`. La ruta interna `/api/webhooks/resend` conserva su función. Service 360° valida la firma sobre el cuerpo original y resuelve la cuenta si detecta un único buzón registrado. Después coteja el destino en el mensaje recuperado por la API. Las respuestas automáticas y los destinatarios desconocidos o ambiguos se descartan. El receptor prioriza texto plano y convierte HTML sin texto plano a texto legible, sin ejecutar código ni descargar recursos externos. La consulta admite hasta 512 KiB de detalle. El formato enriquecido no se conserva. Se guardan hasta cinco PDF de 512 KiB por mensaje, sin contenido activo (JavaScript, acciones de inicio, archivos incrustados, formularios XFA), con descarga autenticada y retención opcional por organización de 30 a 1825 días. Otros tipos de archivo, el análisis antimalware externo y los adjuntos salientes quedan pendientes. La dirección del remitente permite agrupar mensajes, pero su titularidad requiere un flujo de verificación independiente. [Correo recibido](https://resend.com/docs/webhooks/emails/received) · [Consulta del correo recibido](https://resend.com/docs/api-reference/emails/retrieve-received-email)
 
 En un despliegue de pruebas, registra una cuenta de canal por buzón. Asigna su marca desde Configuración y prepara el secreto `SERVICE360_RESEND_CONFIG` con `webhookSecret`, `routingKey` (32 bytes en hexadecimal) y `accounts`. Cada cuenta contiene `channelId`, `channelToken`, `mailbox`, `sendFrom` y opcionalmente `allowedSenders` para permitir únicamente direcciones de prueba. Usa `SERVICE360_RESEND_RECEIVING_KEY` y `SERVICE360_RESEND_SENDING_KEY` en el entorno servidor. Mantén estable la clave de enrutamiento. El destinatario de la respuesta se cifra y cada alias exige el mismo remitente del hilo original. Configura la recepción del buzón y sus alias y verifica el dominio de envío en el sandbox antes de habilitar una prueba de entrega.
 
@@ -148,7 +148,7 @@ En **Configuración → Chat web y formularios**, el administrador elige la marc
 
 El chat acepta mensajes sucesivos en el mismo ticket. El formulario acepta una solicitud por conversación y el visitante puede consultar la respuesta. Ambos consultan mensajes cada 15 segundos mientras la página está visible. El navegador guarda una credencial aleatoria por canal. PostgreSQL solo recibe su huella y la usa dentro de esa cuenta. El acceso dura siete días desde la apertura. Cambiar de navegador o borrar el almacenamiento impide recuperar la conversación. Las visitas no se asocian a una cuenta de cliente verificada.
 
-El intercambio utiliza texto plano. Incluye límites por cuenta y conversación y muestra los 50 mensajes entrantes y las 50 respuestas más recientes. Cuando la bandeja marca una respuesta como enviada, significa que el servidor la incluyó en una consulta del navegador. La página independiente omite el soporte interno de Garciloga. Los documentos, la identidad del portal y el widget embebible quedan pendientes.
+El intercambio utiliza texto plano. Incluye límites por cuenta y conversación y muestra los 50 mensajes entrantes y las 50 respuestas más recientes. Cuando la bandeja marca una respuesta como enviada, significa que el servidor la incluyó en una consulta del navegador. La página independiente omite el soporte interno de Garciloga. El chat se puede insertar en hasta cinco sitios https:// autorizados por canal mediante `public/service360-widget.js`; la página `/service-360/embed/[channelId]` solo se deja enmarcar por esos orígenes. Los documentos y la identidad del portal quedan pendientes.
 
 ## Expediente Customer 360°
 
@@ -227,6 +227,30 @@ Crea un canal externo para la marca y pulsa **Destinar a telefonía** antes de u
 El adaptador acepta notificaciones de estado final y crea un ticket de la marca y una llamada en una transacción. Usa una referencia derivada para deduplicar y conserva dirección, resultado y duración. El número remoto, la grabación y la transcripción quedan fuera del registro. Los casos con claves ausentes permanecen sin conexión. El sandbox de código se prueba con solicitudes firmadas sintéticas y una base PostgreSQL desechable.
 
 Para revertir la conexión, revoca el canal o retira la cuenta de la configuración de servidor. Los tickets, las llamadas y la auditoría quedan disponibles según los permisos habituales.
+
+### Adaptador de Telegram
+
+Crea una cuenta en **API de canales externos** para la marca. Guarda la configuración de servidor como `SERVICE360_TELEGRAM_CONFIG`, un arreglo JSON con `key`, `secretToken` (32–256 caracteres), `botToken`, `channelId`, `channelToken` y `routingKey` (64 hex). Registra el webhook del bot en `/api/service-360/telegram/{key}` con el mismo `secret_token`; la ruta lo compara en tiempo constante.
+
+Solo entran mensajes de texto de chats privados (sin bots ni `/start`). El identificador del chat no se guarda en claro: viaja sellado con AES-256-GCM determinista en el hilo (`tg:…`), de modo que cada chat agrupa un ticket. Las actualizaciones no admitidas o permanentemente inválidas responden 200 para que Telegram no reintente; la limitación de tasa responde 429.
+
+Las respuestas en cola se envían con `node scripts/service360-telegram-send-once.mjs {key} --send`: reclama una entrega, llama a `sendMessage` y confirma `sent`, `retry` (429 o 5xx) o `failed`. Un error de red se marca como fallido para no duplicar mensajes. Para desconectar, revoca la credencial del canal o retira el bot de la configuración.
+
+### Adaptador de Messenger
+
+Crea una cuenta en **API de canales externos** para la marca. Guarda `SERVICE360_MESSENGER_CONFIG`, un arreglo JSON con `key`, `appSecret`, `verifyToken`, `pageId`, `pageToken`, `channelId`, `channelToken` y `routingKey` (64 hex), y `SERVICE360_MESSENGER_GRAPH_VERSION` (p. ej. `v21.0`). Suscribe el webhook de la página en `/api/service-360/messenger/{key}`: el GET responde el desafío con `verifyToken` y el POST exige `X-Hub-Signature-256` con `appSecret`.
+
+Solo entran mensajes de texto enviados a la página; ecos y adjuntos se omiten. El PSID viaja sellado con AES-256-GCM determinista en el hilo (`fb:…`) y el evento usa el SHA-256 del `mid`. Un lote con algún error responde 503 para que Meta lo reintente; los mensajes ya aceptados se deduplican. Las respuestas se envían con `messaging_type: RESPONSE`; Meta rechaza las que quedan fuera de su ventana y se marcan como fallidas. Para Instagram Direct, agrega `instagramId` (la cuenta profesional vinculada a la página) en una entrada propia con su canal: el webhook espera `object: instagram`, los hilos y eventos usan el prefijo `ig:` y las respuestas salen por la página. Envío manual: `node scripts/service360-messenger-send-once.mjs {key} --send`; el envío programado también cubre Messenger.
+
+### Adaptador de SMS (Twilio)
+
+Crea una cuenta en **API de canales externos** para la marca. Guarda `SERVICE360_TWILIO_SMS_CONFIG`, un objeto cuyos identificadores enlazan `accountSid`, `authToken`, `number` (E.164), `callbackUrl`, `channelId`, `channelToken` y `routingKey` (64 hex). La URL HTTPS termina en `/api/service-360/sms/{cuenta}` y debe coincidir con la URL que firma Twilio (`X-Twilio-Signature`, la misma validación que el adaptador de voz).
+
+Solo entran mensajes con texto dirigidos al número configurado; los que solo traen imágenes se confirman sin crear ticket. El número remoto viaja sellado con AES-256-GCM determinista en el hilo (`sms:…`) y el evento usa el SHA-256 de `AccountSid:MessageSid`. La ruta responde TwiML vacío, sin respuesta automática. Las respuestas en cola salen por la API Messages (máximo 1600 caracteres). Envío manual: `node scripts/service360-sms-send-once.mjs {cuenta} --send`; el envío programado también cubre SMS.
+
+### Envío programado de respuestas salientes
+
+`/api/cron/service360-outbound` (cada 5 minutos en `vercel.json`) vacía las colas de Resend, WhatsApp, Telegram, Messenger (e Instagram) y SMS con la configuración de servidor existente. Está apagado salvo que `SERVICE360_OUTBOUND_CRON=1`, y exige `CRON_SECRET`. Cada canal envía hasta 20 respuestas por corrida y se detiene al vaciarse, ante un `retry` o si la base no responde; la corrida termina a los 45 s. La respuesta solo contiene conteos. Los scripts `*-send-once.mjs` siguen disponibles para envíos manuales.
 
 ## Calidad de atención
 
@@ -327,3 +351,7 @@ Ejecutar la certificación por revisión del PR y adjuntar el SHA comprobado.
 3. **Reversión de aplicación.** Si el código ya se publicó mediante un proceso autorizado, restaurar la revisión anterior según el procedimiento de despliegue de Garciloga. Mantener el esquema aditivo durante la reversión.
 4. **Reversión de datos.** Si hay que retirar el esquema, preparar una migración específica con inventario de dependencias. Ensayar recuperación del respaldo y restauración de permisos en QA. Registrar la aprobación antes de ejecutar la retirada.
 5. **Recuperación.** Rehabilitar primero en QA y comprobar licencias, lecturas, escrituras, ausencia de accesos cruzados y recuentos. Activar organizaciones de forma escalonada con aprobación del responsable.
+
+## Nara local en la bandeja
+
+El análisis de Nara (intención, urgencia sugerida, tono, idioma y resumen extractivo), el reporte de intención y tono en Indicadores y la sugerencia de puntuación en Calidad se calculan en el servidor de Garciloga con reglas y léxicos en español, inglés, portugués y francés (`lib/service360/nara-triage.ts`, `lib/service360/nara-qa.ts`). No se envía texto a proveedores externos ni se guardan resultados. Son sugerencias: no cambian prioridades ni registran revisiones. La traducción automática queda pendiente porque requiere un proveedor.
