@@ -64,6 +64,7 @@ export default async function CustomersPage({ params, searchParams }: {
     throw new Error("SERVICE360_CUSTOMERS_UNAVAILABLE");
   }
   const customer = selected?.data;
+  const customerRating: { sample: number; percent: number | null } | null = ratingProfile?.data ?? null;
   const ticket = ticketResult?.data;
   const linked = existingLink?.data?.customer_id ?? null;
   const sharingEnabled = sharing?.data?.enabled === true;
@@ -123,9 +124,9 @@ export default async function CustomersPage({ params, searchParams }: {
             ticket={ticket?.id ?? null} language={language} agentId={customer.responsible_agent_id}
             agentName={typeof agent?.data === "string" ? agent.data : null} options={canSupervise ? options?.data ?? [] : null}
             commitments={followUpItems} status={commitmentStatus} page={commitmentPage} pageSize={COMMITMENT_PAGE_SIZE} href={href} />}
-          {customer && ratingProfile?.data?.sample > 0 && <p>
-            {satisfaction.csat} · {new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 }).format(ratingProfile.data.percent / 100)}
-            {" · "}{satisfaction.sample} {ratingProfile.data.sample}
+          {customer && customerRating && customerRating.sample > 0 && customerRating.percent !== null && <p>
+            {satisfaction.csat} · {new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 }).format(customerRating.percent / 100)}
+            {" · "}{satisfaction.sample} {customerRating.sample}
           </p>}
           {customer && canSupervise && <section aria-label={portal.access}>
             <h3>{portal.access}</h3>
