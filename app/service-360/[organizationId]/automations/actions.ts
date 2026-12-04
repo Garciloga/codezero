@@ -51,6 +51,7 @@ export async function toggleAutomation(org: string, language: Service360Locale, 
   } else {
     const { data, error } = await supabase.rpc("service360_toggle_automation", { p_org: org, p_rule: rule, p_enabled: enabled });
     params.set("result", error ? "failed" : data === "saved" ? "saved" : "invalid");
+    if (!error && data === "saved") revalidatePath(path);
   }
   redirect(`${path}?${params}`);
 }
