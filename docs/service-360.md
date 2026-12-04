@@ -242,9 +242,15 @@ Crea una cuenta en **API de canales externos** para la marca. Guarda `SERVICE360
 
 Solo entran mensajes de texto enviados a la página; ecos y adjuntos se omiten. El PSID viaja sellado con AES-256-GCM determinista en el hilo (`fb:…`) y el evento usa el SHA-256 del `mid`. Un lote con algún error responde 503 para que Meta lo reintente; los mensajes ya aceptados se deduplican. Las respuestas se envían con `messaging_type: RESPONSE`; Meta rechaza las que quedan fuera de su ventana y se marcan como fallidas. Para Instagram Direct, agrega `instagramId` (la cuenta profesional vinculada a la página) en una entrada propia con su canal: el webhook espera `object: instagram`, los hilos y eventos usan el prefijo `ig:` y las respuestas salen por la página. Envío manual: `node scripts/service360-messenger-send-once.mjs {key} --send`; el envío programado también cubre Messenger.
 
+### Adaptador de SMS (Twilio)
+
+Crea una cuenta en **API de canales externos** para la marca. Guarda `SERVICE360_TWILIO_SMS_CONFIG`, un objeto cuyos identificadores enlazan `accountSid`, `authToken`, `number` (E.164), `callbackUrl`, `channelId`, `channelToken` y `routingKey` (64 hex). La URL HTTPS termina en `/api/service-360/sms/{cuenta}` y debe coincidir con la URL que firma Twilio (`X-Twilio-Signature`, la misma validación que el adaptador de voz).
+
+Solo entran mensajes con texto dirigidos al número configurado; los que solo traen imágenes se confirman sin crear ticket. El número remoto viaja sellado con AES-256-GCM determinista en el hilo (`sms:…`) y el evento usa el SHA-256 de `AccountSid:MessageSid`. La ruta responde TwiML vacío, sin respuesta automática. Las respuestas en cola salen por la API Messages (máximo 1600 caracteres). Envío manual: `node scripts/service360-sms-send-once.mjs {cuenta} --send`; el envío programado también cubre SMS.
+
 ### Envío programado de respuestas salientes
 
-`/api/cron/service360-outbound` (cada 5 minutos en `vercel.json`) vacía las colas de Resend, WhatsApp, Telegram y Messenger con la configuración de servidor existente. Está apagado salvo que `SERVICE360_OUTBOUND_CRON=1`, y exige `CRON_SECRET`. Cada canal envía hasta 20 respuestas por corrida y se detiene al vaciarse, ante un `retry` o si la base no responde; la corrida termina a los 45 s. La respuesta solo contiene conteos. Los scripts `*-send-once.mjs` siguen disponibles para envíos manuales.
+`/api/cron/service360-outbound` (cada 5 minutos en `vercel.json`) vacía las colas de Resend, WhatsApp, Telegram, Messenger (e Instagram) y SMS con la configuración de servidor existente. Está apagado salvo que `SERVICE360_OUTBOUND_CRON=1`, y exige `CRON_SECRET`. Cada canal envía hasta 20 respuestas por corrida y se detiene al vaciarse, ante un `retry` o si la base no responde; la corrida termina a los 45 s. La respuesta solo contiene conteos. Los scripts `*-send-once.mjs` siguen disponibles para envíos manuales.
 
 ## Calidad de atención
 

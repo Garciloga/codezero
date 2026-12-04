@@ -1,4 +1,4 @@
-// Drains Service 360° outbound queues (Resend, WhatsApp, Telegram, Messenger) in bounded batches.
+// Drains Service 360° outbound queues (Resend, WhatsApp, Telegram, Messenger, SMS) in bounded batches.
 // Every send goes through the claim/ack queue, so a run never sends a reply twice.
 import { parseResendConfig } from "./resend.ts";
 import { sendNextResendReply } from "./resend-send.ts";
@@ -6,9 +6,10 @@ import { parseWhatsAppConfig } from "./whatsapp.ts";
 import { sendNextWhatsAppReply } from "./whatsapp-send.ts";
 import { parseTelegramConfig, sendNextTelegramReply } from "./telegram.ts";
 import { parseMessengerConfig, sendNextMessengerReply } from "./messenger.ts";
+import { parseSmsConfig, sendNextSmsReply } from "./twilio-sms.ts";
 
 export type Rpc = (name: string, parameters: Record<string, unknown>) => Promise<unknown>;
-type Sender = { provider: "resend" | "whatsapp" | "telegram" | "messenger"; next: () => Promise<string> };
+type Sender = { provider: "resend" | "whatsapp" | "telegram" | "messenger" | "sms"; next: () => Promise<string> };
 export type DrainSummary = Record<Sender["provider"], { sent: number; retry: number; failed: number; unavailable: number }>;
 
 export const OUTBOUND_PER_CHANNEL = 20;
@@ -33,13 +34,15 @@ export function outboundSenders(env: Record<string, string | undefined>, rpc: Rp
     for (const page of parseMessengerConfig(env.SERVICE360_MESSENGER_CONFIG).values())
       senders.push({ provider: "messenger", next: () => sendNextMessengerReply(page, messengerVersion, rpc, fetcher) });
   }
+  for (const account of parseSmsConfig(env.SERVICE360_TWILIO_SMS_CONFIG).values())
+    senders.push({ provider: "sms", next: () => sendNextSmsReply(account, rpc, fetcher) });
   return senders;
 }
 
 // Each channel sends until its queue is empty, it fails to reach the database, or it hits the per-run cap.
 export async function drainOutbound(senders: readonly Sender[], deadline: number, perChannel = OUTBOUND_PER_CHANNEL, now = Date.now) {
   const blank = () => ({ sent: 0, retry: 0, failed: 0, unavailable: 0 });
-  const summary: DrainSummary = { resend: blank(), whatsapp: blank(), telegram: blank(), messenger: blank() };
+  const summary: DrainSummary = { resend: blank(), whatsapp: blank(), telegram: blank(), messenger: blank(), sms: blank() };
   for (const sender of senders) {
     for (let i = 0; i < perChannel && now() < deadline; i += 1) {
       let outcome: string;

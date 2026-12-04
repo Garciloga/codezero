@@ -4404,5 +4404,20 @@
   "¿Puedo atender mensajes directos de Instagram en Service 360°?": "Can I handle Instagram direct messages in Service 360°?",
   "Sí, si la cuenta profesional de Instagram está vinculada a la página de Facebook de tu empresa. Se conecta a su propia cuenta de canal externo y sus mensajes de texto se atienden igual que los de Messenger: filtra la bandeja por ese canal y responde desde el ticket.": "Yes, if the Instagram professional account is linked to your company's Facebook page. It connects to its own external channel account and its text messages are handled like Messenger ones: filter the inbox by that channel and reply from the ticket.",
   "Instagram": "Instagram",
-  "mensajes directos de Instagram": "Instagram direct messages"
+  "mensajes directos de Instagram": "Instagram direct messages",
+  "Cómo atender mensajes SMS en Service 360°": "How to handle SMS messages in Service 360°",
+  "Conecta un número de SMS a una cuenta de canal externo y responde los mensajes desde la bandeja de tickets.": "Connect an SMS number to an external channel account and answer messages from the ticket inbox.",
+  "SMS": "SMS",
+  "mensajes de texto": "text messages",
+  "número de teléfono": "phone number",
+  "¿Cómo conecto un número de SMS a Service 360°?": "How do I connect an SMS number to Service 360°?",
+  "En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión del número de SMS con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.": "In Settings, open “External channels API” and add a channel account for the brand with “Add channel account”. The team that manages the platform at your company activates the SMS number's connection to that account; who requests it depends on your company's policy.",
+  "¿Qué SMS llegan a Service 360°?": "Which SMS messages reach Service 360°?",
+  "Los mensajes de texto enviados al número conectado. Los mensajes que solo traen imágenes no crean tickets. Cada número de teléfono se agrupa en un mismo ticket y el número no se muestra en el ticket.": "Text messages sent to the connected number. Messages that only contain images do not create tickets. Each phone number is grouped into one ticket and the number is not shown in the ticket.",
+  "¿Dónde veo los SMS en Service 360°?": "Where do I see SMS messages in Service 360°?",
+  "En «Bandeja de tickets», elige la cuenta de SMS en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer los mensajes en «Mensajes recibidos».": "In “Ticket inbox”, choose the SMS account in the “Channel” filter and press “Filter”. Open the ticket to read the messages in “Received messages”.",
+  "¿Cómo respondo un SMS en Service 360°?": "How do I reply to an SMS in Service 360°?",
+  "Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía como SMS al mismo número y su estado aparece en «Respuestas salientes». Los mensajes largos pueden cobrarse como varios SMS según tu proveedor.": "Open the ticket, type in “Write a reply” and press “Queue reply”. The reply is sent as an SMS to the same number and its status appears in “Outgoing replies”. Long messages may be billed as several SMS depending on your provider.",
+  "¿Cómo dejo de recibir SMS en Service 360°?": "How do I stop receiving SMS messages in Service 360°?",
+  "Solicita la conexión del número de SMS con esa cuenta.": "Request the SMS number connection for that account."
 }

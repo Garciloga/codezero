@@ -185,6 +185,17 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo dejo de recibir mensajes de Messenger en Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.'}
   ],
   sections:[{heading:'Pasos',steps:['Agrega una cuenta de canal externo para la marca.','Solicita la conexión de la página de Facebook con esa cuenta.','Filtra la bandeja por el canal y responde desde el ticket.']}]},
+ {slug:'garciloga-service-360-sms',audience:'administrador',title:'Cómo atender mensajes SMS en Service 360°',
+  summary:'Conecta un número de SMS a una cuenta de canal externo y responde los mensajes desde la bandeja de tickets.',
+  keywords:['SMS','mensajes de texto','número de teléfono','canal externo','Service 360'],
+  faqs:[
+    {q:'¿Cómo conecto un número de SMS a Service 360°?',a:'En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión del número de SMS con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.'},
+    {q:'¿Qué SMS llegan a Service 360°?',a:'Los mensajes de texto enviados al número conectado. Los mensajes que solo traen imágenes no crean tickets. Cada número de teléfono se agrupa en un mismo ticket y el número no se muestra en el ticket.'},
+    {q:'¿Dónde veo los SMS en Service 360°?',a:'En «Bandeja de tickets», elige la cuenta de SMS en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer los mensajes en «Mensajes recibidos».'},
+    {q:'¿Cómo respondo un SMS en Service 360°?',a:'Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía como SMS al mismo número y su estado aparece en «Respuestas salientes». Los mensajes largos pueden cobrarse como varios SMS según tu proveedor.'},
+    {q:'¿Cómo dejo de recibir SMS en Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Agrega una cuenta de canal externo para la marca.','Solicita la conexión del número de SMS con esa cuenta.','Filtra la bandeja por el canal y responde desde el ticket.']}]},
  {slug:'garciloga-service-360-telegram',audience:'administrador',title:'Cómo atender mensajes de Telegram en Service 360°',
   summary:'Conecta un bot de Telegram a una cuenta de canal externo y responde sus chats desde la bandeja de tickets.',
   keywords:['Telegram','bot de Telegram','canal externo','chat privado','Service 360'],
