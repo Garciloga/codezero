@@ -1025,6 +1025,10 @@
       "guide": "garciloga-service-360-distribucion"
     },
     {
+      "question": "¿Cómo asigno formación al agente responsable en Service 360°?",
+      "guide": "garciloga-service-360-asignar-formacion"
+    },
+    {
       "question": "¿Dónde veo la formación recomendada tras una revisión de calidad en Service 360°?",
       "guide": "garciloga-service-360-calidad"
     },

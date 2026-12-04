@@ -1,17 +1,17 @@
-const supportLevels = {
-  clarity: 4,
-  resolution: 5,
-  protocol: 9,
+export const QUALITY_TRAINING_LINKS = {
+  clarity: "/programas/customer_support#nivel-4",
+  resolution: "/programas/customer_support#nivel-5",
+  protocol: "/programas/customer_support#nivel-9",
 } as const;
 
-type Criterion = keyof typeof supportLevels;
+type Criterion = keyof typeof QUALITY_TRAINING_LINKS;
 
 export function qualityTrainingRecommendations(review: Record<Criterion, number>) {
-  return (Object.keys(supportLevels) as Criterion[])
+  return (Object.keys(QUALITY_TRAINING_LINKS) as Criterion[])
     .filter((criterion) => review[criterion] <= 2)
     .sort((left, right) => review[left] - review[right])
     .map((criterion) => ({
       criterion,
-      href: `/programas/customer_support#nivel-${supportLevels[criterion]}`,
+      href: QUALITY_TRAINING_LINKS[criterion],
     }));
 }

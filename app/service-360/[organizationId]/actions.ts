@@ -224,3 +224,14 @@ export async function removePortalDocument(org: string, language: Service360Loca
   const { data, error } = await supabase.rpc("service360_remove_portal_document", { p_org: org, p_ticket: ticket, p_id: id });
   finish(org, language, !error && data === true ? "saved" : "failed", ticket);
 }
+
+export async function assignQualityTraining(org: string, language: Service360Locale, ticket: string, criterion: string, assignee: string) {
+  const { supabase } = await requireService360(org, "supervise");
+  if (!isService360Id(ticket) || !isService360Id(assignee) || !isOption(["clarity", "resolution", "protocol"], criterion)) {
+    finish(org, language, "invalid");
+  }
+  const { data, error } = await supabase.rpc("service360_assign_training", {
+    p_org: org, p_ticket: ticket, p_criterion: criterion, p_assignee: assignee,
+  });
+  finish(org, language, error ? "failed" : data === true ? "saved" : "conflict", ticket);
+}

@@ -12,6 +12,7 @@ const RULES:Rule[]=[
  {match:/^public\.service360_portal_articles$/,c:{domain:'service360',pii:'sensitive',role:'catalog',retention:R.company}},
  {match:/^codezero_private\.service360_portal_documents$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^codezero_private\.service360_portal_access$/,c:{domain:'service360',pii:'personal',role:'truth',retention:'Hasta revocar el acceso o dar de baja el expediente o la cuenta'}},
+ {match:/^public\.service360_training_assignments$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.service360_quality_reviews$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.service360_routing_(agents|qualifications|agent_departments)$/,c:{domain:'service360',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.service360_sla_escalation_rules$/,c:{domain:'service360',pii:'personal',role:'truth',retention:R.company}},

@@ -83,6 +83,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo comparto un ticket con un cliente que ya tiene acceso al portal?',a:'Vincula el ticket al expediente del cliente. El portal muestra su referencia y estado a la cuenta verificada con acceso a ese expediente.'}
   ],
   sections:[{heading:'Pasos',steps:['Guarda el correo en el expediente.','Pulsa «Conceder acceso».','El cliente puede abrir «Mis solicitudes de Service 360°» con su cuenta verificada.']}]},
+ {slug:'garciloga-service-360-asignar-formacion',audience:'administrador',title:'Cómo asignar y seguir prácticas de Formación en Service 360°',
+  summary:'Asigna una práctica al agente responsable y consulta si la registró como realizada.',
+  keywords:['Service 360','mi formación','asignar formación','prácticas de calidad'],
+  faqs:[
+    {q:'¿Cómo asigno formación al agente responsable en Service 360°?',a:'Con permiso de supervisión, abre un ticket con revisión de Calidad y agente responsable. En «Formación recomendada», pulsa «Asignar al agente responsable» junto a la práctica que quieras asignar.'},
+    {q:'¿Dónde veo mi formación asignada en Service 360°?',a:'Abre «Mi formación de Service 360°» en el espacio de tu empresa. Pulsa el título de una práctica para abrir el nivel recomendado.'},
+    {q:'¿Cómo registro que realicé una práctica en Service 360°?',a:'En «Mi formación de Service 360°», busca la práctica y pulsa «Marcar como realizada». Su estado cambia a «Realizada».'},
+    {q:'¿Dónde veo si el agente realizó la práctica?',a:'Con permiso de supervisión, abre el ticket y consulta «Formación recomendada». Junto a la práctica asignada al agente responsable aparece «Pendiente» o «Realizada».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Asigna una práctica desde la revisión de Calidad.','El agente abre «Mi formación de Service 360°».','Consulta el estado desde el ticket.']}]},
  {slug:'garciloga-service-360-calidad',audience:'administrador',title:'Cómo revisar la calidad de atención en Service 360°',
   summary:'Registra y consulta una revisión de calidad por ticket resuelto o cerrado.',
   keywords:['Service 360','calidad de atención','revisión de calidad','formulario v1'],

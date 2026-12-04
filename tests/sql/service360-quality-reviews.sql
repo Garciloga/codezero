@@ -64,6 +64,13 @@ begin
     raise exception 'Review was mutable';
   exception when insufficient_privilege then null;
   end;
+  update public.service360_tickets set assigned_to=agent where organization_id=org and id=ticket;
+  if public.service360_assign_training(org,ticket,'clarity',agent)
+    or public.service360_assign_training(org,ticket,'protocol',supervisor)
+    or not public.service360_assign_training(org,ticket,'protocol',agent)
+    or not public.service360_assign_training(org,ticket,'protocol',agent)
+    or public.service360_complete_training(org,ticket,1,'protocol')
+    then raise exception 'Training assignment checks failed'; end if;
   perform set_config('request.jwt.claim.sub',agent::text,true);
   if exists (select 1 from public.service360_quality_reviews) then raise exception 'Agent can see review'; end if;
   begin
@@ -71,8 +78,19 @@ begin
     raise exception 'Agent can record review';
   exception when insufficient_privilege then null;
   end;
+  if (select count(*) from public.service360_training_assignments) <> 1
+    then raise exception 'Agent did not see their assignment'; end if;
+  if not public.service360_complete_training(org,ticket,1,'protocol')
+    or not public.service360_complete_training(org,ticket,1,'protocol')
+    then raise exception 'Agent could not complete their training'; end if;
+  if not exists(select 1 from public.service360_training_assignments where completed_at is not null)
+    then raise exception 'Completion did not persist'; end if;
+  perform set_config('request.jwt.claim.sub',supervisor::text,true);
+  if (select count(*) from public.service360_audit where organization_id=org and ticket_id=ticket
+    and entity='service360_training_assignments') <> 2 then raise exception 'Duplicate training audit'; end if;
   perform set_config('request.jwt.claim.sub',admin_b::text,true);
-  if exists (select 1 from public.service360_quality_reviews) then raise exception 'Foreign tenant can see review'; end if;
+  if exists (select 1 from public.service360_quality_reviews) or exists(select 1 from public.service360_training_assignments)
+    then raise exception 'Foreign tenant can see review or training'; end if;
   begin
     perform public.service360_record_quality_review(org,ticket,2,4,3,2);
     raise exception 'Foreign tenant can record review';
