@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { AUTOMATIONS_COPY, AUTOMATION_ACTIONS, AUTOMATION_EVENTS } from "../../../../lib/service360/automations-copy";
 import { COPY } from "../../../../lib/service360/copy";
 import { PRIORITY, type Service360Locale } from "../../../../lib/service360/values";
@@ -25,7 +25,12 @@ export default function Builder({ org, language, departments }: {
 
   return <section className={styles.panel} aria-labelledby="automation-builder">
     <h2 id="automation-builder">{t.builder}</h2>
-    <form className={styles.form} action={submit}>
+    <form className={styles.form} action={submit} onSubmit={(event) => {
+      // Preview and explicit saves keep the draft selections available for editing.
+      event.preventDefault();
+      const values = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+      startTransition(() => submit(values));
+    }}>
       <label>{t.name}<input name="name" maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
       <label>{t.when}<select name="event" value={trigger} onChange={(event) => chooseTrigger(event.target.value)}>
         {AUTOMATION_EVENTS.map((event) => <option key={event} value={event}>{t[event]}</option>)}
