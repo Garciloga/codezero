@@ -82,3 +82,15 @@ test("Stripe: solo Test Mode salvo aprobación explícita del owner", () => {
   assert.throws(() => assertCommercialStripeMode(undefined, {}), /STRIPE_NOT_CONFIGURED/);
   assert.equal(stripeLookupKey("ai_tutor"), "gc_ai_tutor_month");
 });
+
+
+test("Service 360° is contractual and never offered through the modular checkout", () => {
+  const service = catalogItem("service_360");
+  assert.equal(service.billing, "contract");
+  assert.equal(service.priceCents, null);
+  assert.equal(sellableNow(service, ready), false);
+  assert.equal(resolveEntitlements("enterprise", [], now).has(service.key), false);
+  const contract = { key: service.key, status: "active", quantity: 12, periodEnd: now + 600 };
+  assert.deepEqual(resolveEntitlements("enterprise", [contract], now).get(service.key), { seats: 12, sources: [service.key] });
+  assert.equal(resolveEntitlements("enterprise", [{ ...contract, periodEnd: now }], now).has(service.key), false);
+});

@@ -114,6 +114,7 @@ const orbitHeading=localFont({src:[
   {path:"../node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2",weight:"700",style:"normal"},
 ],variable:"--font-orbit-heading",display:"swap",preload:false,adjustFontFallback:"Arial"});
 const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",preload:false,adjustFontFallback:"Times New Roman"});
+import { isOption, LOCALES } from "../lib/service360/values";
 import VivoShell from "./components/vivo-shell";
 import {talentGloballyEnabled,globallyDisabled} from "../lib/talent/core/flags";
 import {accountNavigation} from "../lib/organization-server";
@@ -175,10 +176,15 @@ export async function generateMetadata() { return translatedMetadata({
 }); }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { supabase, user, locale } = await localeContext();
   const requestHeaders=await headers();
+  const path=requestHeaders.get('x-garciloga-path')??'/';
+  if(path.startsWith('/service-360/web/')){
+    const language=requestHeaders.get('x-service360-language');
+    return <html className={inter.variable} lang={isOption(LOCALES,language)?language:'es'}><body>{children}</body></html>;
+  }
+  const { supabase, user, locale } = await localeContext();
   const nativeInsets=/(?:^|\s)GarcilogaAndroid\/1\./.test(requestHeaders.get('user-agent')??'');
-  const section=messageSection(requestHeaders.get('x-garciloga-path')??'/');
+  const section=messageSection(path);
   // Independent request data is fetched in parallel: each page waits for the slowest query, not their sum.
   const [messages, support, navigation, preference] = await Promise.all([
     locale==='es' ? {} : import(`../lib/localization/sections/${locale}-${section}.json`).then(module=>module.default),

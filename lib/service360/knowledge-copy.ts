@@ -1,0 +1,6 @@
+export const KNOWLEDGE_COPY = {
+  es: { search: "Buscar artículos", clear: "Limpiar búsqueda", noResults: "No hay artículos que coincidan con la búsqueda.", title: "Artículos de ayuda", create: "Nuevo artículo", heading: "Título", body: "Contenido", publish: "Publicar en el portal", published: "Publicado", draft: "Borrador", limit: "Hasta 50 artículos por empresa." },
+  en: { search: "Search articles", clear: "Clear search", noResults: "No articles match your search.", title: "Help articles", create: "New article", heading: "Title", body: "Content", publish: "Publish in the portal", published: "Published", draft: "Draft", limit: "Up to 50 articles per company." },
+  pt: { search: "Buscar artigos", clear: "Limpar busca", noResults: "Nenhum artigo corresponde à busca.", title: "Artigos de ajuda", create: "Novo artigo", heading: "Título", body: "Conteúdo", publish: "Publicar no portal", published: "Publicado", draft: "Rascunho", limit: "Até 50 artigos por empresa." },
+  fr: { search: "Rechercher des articles", clear: "Effacer la recherche", noResults: "Aucun article ne correspond à votre recherche.", title: "Articles d’aide", create: "Nouvel article", heading: "Titre", body: "Contenu", publish: "Publier dans le portail", published: "Publié", draft: "Brouillon", limit: "Jusqu’à 50 articles par entreprise." },
+} as const;

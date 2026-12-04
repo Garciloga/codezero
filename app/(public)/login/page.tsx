@@ -83,6 +83,7 @@ function LoginForm() {
         else if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
         else if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
         else if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
+        else if(searchParams.get("next")==="/service-360/portal")router.push("/service-360/portal");
         else if(searchParams.get("next")==="/admin/crm/comunicaciones")router.push("/admin/crm/comunicaciones");
         else if(/^\/talent\/(?:candidate|candidato)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
         else if(/^\/talento\/invitacion\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);

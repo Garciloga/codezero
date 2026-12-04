@@ -1,13 +1,33 @@
 /** DAT-01 · contrato de datos de la plataforma. Cada relación de producción debe quedar clasificada aquí. */
 export type Pii='none'|'personal'|'sensitive'|'financial';
 export type Role='truth'|'derived'|'log'|'catalog'|'queue';
-export type Domain='identity'|'companies'|'learning'|'assessment'|'support'|'community'|'billing'|'finance'|'operations'|'analytics'|'crm'|'platform';
+export type Domain='identity'|'companies'|'learning'|'assessment'|'support'|'service360'|'community'|'billing'|'finance'|'operations'|'analytics'|'crm'|'platform';
 export type Classification={domain:Domain;owner:string;pii:Pii;role:Role;retention:string};
-const OWNERS:Record<Domain,string>={identity:'Owner · Seguridad',companies:'Customer Success',learning:'Calidad académica',assessment:'Calidad académica',support:'Soporte',community:'Calidad académica',billing:'Finanzas',finance:'Finanzas',operations:'Ingeniería',analytics:'Ingeniería',crm:'Ventas',platform:'Ingeniería'};
+const OWNERS:Record<Domain,string>={identity:'Owner · Seguridad',companies:'Customer Success',learning:'Calidad académica',assessment:'Calidad académica',support:'Soporte',service360:'Operación Service 360°',community:'Calidad académica',billing:'Finanzas',finance:'Finanzas',operations:'Ingeniería',analytics:'Ingeniería',crm:'Ventas',platform:'Ingeniería'};
 const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fiscal:'5 años (obligación fiscal MX); nunca se borra, se anula',log:'90 días salvo auditoría',audit:'Permanente (auditoría)',catalog:'Versionado; sin datos personales',queue:'30 días tras completarse',review:'400 días por evento (AC-02); baja con la cuenta',company:'Mientras el contrato esté vigente + 1 año'};
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
+ // Service 360° customer operations are classified independently of platform support.
+ {match:/^public\.service360_ticket_duplicates$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_portal_articles$/,c:{domain:'service360',pii:'sensitive',role:'catalog',retention:R.company}},
+ {match:/^codezero_private\.service360_portal_documents$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^codezero_private\.service360_portal_access$/,c:{domain:'service360',pii:'personal',role:'truth',retention:'Hasta revocar el acceso o dar de baja el expediente o la cuenta'}},
+ {match:/^public\.service360_training_assignments$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_(calls|satisfaction)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_quality_(reviews|approvals)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_routing_(agents|qualifications|agent_departments)$/,c:{domain:'service360',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.service360_sla_escalation_rules$/,c:{domain:'service360',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.service360_automation_rules$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_routing_(settings|department_rules)$/,c:{domain:'service360',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.service360_(customers|customer_tickets|customer_commitments)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_harkat_sharing$/,c:{domain:'service360',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.service360_resend_(threads|dispatch|references)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_whatsapp_(threads|dispatch|receipts)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.service360_(tickets|notes|inbound_messages|outbound_messages|external_threads)$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:'Retención contractual y por jurisdicción pendiente de activar'}},
+ {match:/^public\.service360_staff$/,c:{domain:'service360',pii:'personal',role:'truth',retention:'Hasta la baja del rol o de la membresía'}},
+ {match:/^public\.service360_(brands|business_units|departments|sla_rules|sla_calendars|sla_closures|quality_weights|external_channels)$/,c:{domain:'service360',pii:'none',role:'truth',retention:'Retención contractual pendiente de activar'}},
+ {match:/^public\.service360_audit$/,c:{domain:'service360',pii:'personal',role:'log',retention:'Retención de auditoría por jurisdicción pendiente de activar'}},
  // Prepared Prisma relations added after the production snapshot. This is a
  // classification of candidate schemas, not a claim of remote installation.
  {match:/^public\.detroid_(evaluation_journals|team_assignments|team_assignment_seats|editorial_scenarios|company_library)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
