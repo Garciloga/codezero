@@ -177,7 +177,7 @@ export const adminGuides:UsageGuide[]=[
   summary:'Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.',
   keywords:['correo de Service 360','buzón de atención','entrega de correo','rebote de correo','Resend'],
   faqs:[
-    {q:'¿Dónde veo los correos recibidos en Service 360°?',a:'En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos».'},
+    {q:'¿Dónde veo los correos recibidos en Service 360°?',a:'En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos». Los correos HTML compatibles se convierten a texto; no se muestran imágenes externas ni formato enriquecido.'},
     {q:'¿Cómo respondo un correo en Service 360°?',a:'Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola» para que la integración de correo procese el envío.'},
     {q:'¿Dónde veo los estados de entrega del correo en Service 360°?',a:'En el ticket, abre «Respuestas salientes». El estado del proveedor aparece junto al estado de la cola cuando llega la confirmación.'},
     {q:'¿Qué pasa si un correo de Service 360° rebota?',a:'Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.'}
