@@ -97,7 +97,7 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:["Inicia sesión en «Mis solicitudes de Service 360°». Abre una solicitud resuelta o cerrada, elige un valor de 1 a 5 en «Evalúa la atención» y pulsa «Enviar evaluación»."]}]},
  {slug:'garciloga-service-360-indicadores',audience:'administrador',title:"Cómo consultar los indicadores de Service 360°",
   summary:"Consulta los tiempos de primera respuesta y resolución y cuántos casos se usaron para calcularlos.",
-  keywords:['Service 360','FRT','TTR',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],
+  keywords:['Service 360','FRT','TTR','mapa de calor','volumen por canal',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],
   faqs:[
     {q:"¿Dónde veo el tiempo de primera respuesta en Service 360°?",a:"Si supervisas la atención, abre «Indicadores» desde la bandeja. «Tiempo de primera respuesta (FRT)» muestra los minutos medios desde el primer contacto hasta el primer envío confirmado de una respuesta humana."},
     {q:"¿Cómo se calcula el tiempo de resolución en Service 360°?",a:"En «Indicadores», el tiempo de resolución (TTR) mide los minutos desde la apertura hasta la última resolución registrada en el período. Cada ticket con una resolución registrada en el período cuenta una vez en el promedio."},
@@ -106,7 +106,7 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo comparo el período actual y el anterior en los indicadores de Service 360°?",a:"En «Indicadores», elige «7 días», «30 días» o «90 días». Compara «Período actual» y «Período anterior». «Variación en minutos» resta el promedio anterior al actual y aparece como «Sin datos» cuando falta una de las muestras."},
     {q:"¿Cómo filtro los indicadores de Service 360° por marca y canal?",a:"En «Indicadores», elige «Marca», «Canal» o ambos y pulsa «Filtrar». Los dos períodos usan la misma selección. En «Canal», «Alta manual» muestra el tiempo de resolución de los tickets registrados manualmente."}
   ],
-  sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador."]}]},
+  sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador.","Para ver el mapa de calor y el volumen por canal en Service 360°, baja a «Operación detallada» en «Indicadores». Muestra el volumen por canal, los tickets resueltos por agente y el mapa de calor de entradas por día y hora en UTC del período y filtros elegidos."]}]},
  {slug:'garciloga-service-360-documentos-portal',audience:'administrador',title:'Cómo compartir documentos privados en el portal de Service 360°',
   summary:'Comparte y retira archivos PDF vinculados a la solicitud de un cliente.',
   keywords:['Service 360','documentos compartidos','PDF','portal de clientes'],

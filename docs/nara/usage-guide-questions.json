@@ -1139,6 +1139,10 @@
     {
       "question": "¿Dónde veo el análisis de Nara de un ticket en Service 360°?",
       "guide": "garciloga-service-360-nara-respuesta"
+    },
+    {
+      "question": "¿Dónde veo el mapa de calor y el volumen por canal en Service 360°?",
+      "guide": "garciloga-service-360-indicadores"
     }
   ],
   "mustAbstain": [
