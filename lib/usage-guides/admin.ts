@@ -121,6 +121,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo concedo acceso al portal autenticado de clientes de Service 360°?',a:'Con permiso de supervisión, abre el expediente en Clientes y guarda el correo que coincide con la cuenta verificada del cliente. En «Acceso al portal», pulsa «Conceder acceso».'},
     {q:'¿Dónde veo mis solicitudes en el portal autenticado de Service 360°?',a:'Abre /service-360/portal y pulsa «Inicia sesión». Entra con la cuenta a la que la empresa concedió acceso para regresar a tus solicitudes. En «Mis solicitudes de Service 360°» aparecen hasta 50 solicitudes recientes con referencia y estado.'},
     {q:'¿Dónde veo la marca y la ayuda de mis solicitudes en Service 360°?',a:'En «Mis solicitudes de Service 360°», cada ticket muestra la marca cuando tiene una asignada. En «Ayuda para tus solicitudes» puedes abrir la guía del portal o la guía de chat y formularios.'},
+    {q:'¿Dónde confirmo si un cliente tiene acceso vigente al portal de Service 360°?',a:'Con permiso de supervisión, abre el expediente del cliente. En «Acceso al portal» verás «Acceso verificado vigente» o «Sin acceso vigente».'},
     {q:'¿Cómo revoco el acceso al portal autenticado de un cliente?',a:'Desde el expediente del cliente, abre «Acceso al portal» y pulsa «Revocar acceso».'},
     {q:'¿Cómo comparto un ticket con un cliente que ya tiene acceso al portal?',a:'Vincula el ticket al expediente del cliente. El portal muestra su referencia y estado a la cuenta verificada con acceso a ese expediente.'}
   ],
@@ -194,6 +195,16 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo registro y completo un compromiso de cliente en Service 360°?',a:'En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.'}
   ],
   sections:[{heading:'Pasos',steps:['Abre Clientes y elige un expediente.','Vincula el cliente desde el ticket.','Consulta el historial en el expediente.']}]},
+ {slug:'garciloga-service-360-duplicados',audience:'administrador',title:'Cómo vincular tickets duplicados en Service 360°',
+  summary:'Relaciona un ticket duplicado con su caso principal y conserva los historiales.',
+  keywords:['Service 360','tickets duplicados','ticket principal','retirar vínculo'],
+  faqs:[
+    {q:'¿Cómo vinculo un ticket duplicado en Service 360°?',a:'Con permiso de supervisión, copia la referencia del caso principal desde «Tickets duplicados». Abre el duplicado, pega la referencia en «Ticket principal» y pulsa «Vincular como duplicado».'},
+    {q:'¿Dónde encuentro la referencia de un ticket?',a:'Abre «Tickets duplicados» en el detalle del ticket y consulta «Referencia de este ticket».'},
+    {q:'¿Dónde veo los tickets que se vincularon al caso principal?',a:'Abre el caso principal y revisa «Duplicados vinculados» en «Tickets duplicados». Cada referencia enlaza a su ticket.'},
+    {q:'¿Cómo retiro un vínculo de duplicado?',a:'Abre el ticket duplicado con acceso de supervisión y pulsa «Retirar vínculo» en «Tickets duplicados».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Copia la referencia del caso principal.','Abre el duplicado y vincúlalo.','Consulta ambos historiales desde los enlaces.']}]},
  {slug:'garciloga-service-360-categorias',audience:'administrador',title:'Cómo clasificar tickets por categoría en Service 360°',
   summary:'Clasifica los tickets y filtra la bandeja por categoría.',
   keywords:['Service 360','categoría de ticket','filtrar por categoría'],

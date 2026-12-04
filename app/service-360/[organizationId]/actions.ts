@@ -299,3 +299,14 @@ export async function enablePhoneChannel(org: string, language: Service360Locale
   const { data, error } = await supabase.rpc("service360_enable_phone_channel", { p_org: org, p_channel: channel });
   finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
 }
+
+export async function setDuplicateTicket(org: string, language: Service360Locale, ticket: string, expected: string | null, form: FormData) {
+  const { supabase } = await requireService360(org, "supervise");
+  const canonical = form.get("canonical");
+  if (!isService360Id(ticket) || (expected !== null && !isService360Id(expected)) ||
+      (canonical !== "" && !isService360Id(canonical))) finish(org, language, "invalid", ticket);
+  const { data, error } = await supabase.rpc("service360_link_duplicate", {
+    p_org: org, p_ticket: ticket, p_canonical: canonical || null, p_expected: expected,
+  });
+  finish(org, language, !error && isOption(["saved", "invalid", "conflict"], data) ? data : "failed", ticket);
+}

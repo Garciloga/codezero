@@ -57,6 +57,9 @@ begin
     public.service360_share_portal_document(org,ticket,customer,gen_random_uuid(),'bad.pdf','dGV4dCBmaWxl')
     then raise exception 'Document validation failed'; end if;
 
+  if not public.service360_customer_portal_active(org,customer) then raise exception 'Verified grant not visible to supervisor'; end if;
+  perform set_config('request.jwt.claim.sub', '20000000-0000-4000-8000-000000000002', true);
+  if public.service360_customer_portal_active(org,customer) then raise exception 'Foreign supervisor saw grant'; end if;
   perform set_config('request.jwt.claim.sub', other, true);
   if exists (select 1 from public.service360_portal_cases()) or exists (select 1 from public.service360_list_portal_articles())
     then raise exception 'Access crossed accounts'; end if;
@@ -119,6 +122,7 @@ begin
   if exists (select 1 from public.service360_list_portal_articles()) then raise exception 'Withdrawn article remains visible'; end if;
   perform set_config('request.jwt.claim.sub',admin,true);
   if public.service360_set_portal_access(org,customer,1,false) <> 'saved' then raise exception 'Could not revoke'; end if;
+  if public.service360_customer_portal_active(org,customer) then raise exception 'Revocation status is not reflected'; end if;
   perform set_config('request.jwt.claim.sub', visitor, true);
   if exists(select 1 from public.service360_download_portal_document(document)) then raise exception 'Revoked download'; end if;
   if exists (select 1 from public.service360_portal_cases()) then raise exception 'Revocation failed'; end if;

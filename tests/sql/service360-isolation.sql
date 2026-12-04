@@ -219,9 +219,22 @@ do $$
 declare
   org constant uuid := '10000000-0000-4000-8000-000000000002';
   ticket uuid;
+  canonical uuid;
 begin
   insert into public.service360_tickets(organization_id,subject,description)
     values(org,'Category fixture','Synthetic text') returning id into ticket;
+  insert into public.service360_tickets(organization_id,subject,description)
+    values(org,'Canonical case','Synthetic text') returning id into canonical;
+  if public.service360_link_duplicate(org,ticket,ticket,null)<>'invalid'
+    or public.service360_link_duplicate(org,ticket,canonical,null)<>'saved'
+    or public.service360_link_duplicate(org,ticket,canonical,null)<>'saved'
+    or public.service360_link_duplicate(org,canonical,ticket,null)<>'invalid'
+    or public.service360_link_duplicate(org,ticket,null,null)<>'conflict'
+    then raise exception 'Duplicate relationship accepted invalid or stale changes'; end if;
+  if (select count(*) from public.service360_audit where ticket_id=ticket and entity='service360_ticket_duplicates')<>1
+    then raise exception 'Duplicate retry added audit'; end if;
+  if public.service360_link_duplicate(org,ticket,null,canonical)<>'saved'
+    then raise exception 'Duplicate link cannot be removed'; end if;
   update public.service360_tickets set category='incident' where organization_id=org and id=ticket and revision=1;
   if not exists(select 1 from public.service360_tickets where organization_id=org and id=ticket and category='incident' and revision=2)
     or not exists(select 1 from public.service360_audit where organization_id=org and ticket_id=ticket and changes#>>'{category,after}'='incident')

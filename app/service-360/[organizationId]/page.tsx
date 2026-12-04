@@ -14,10 +14,11 @@ import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { SLA_ALERT_KINDS, SLA_ALERTS_COPY } from "../../../lib/service360/sla-alerts-copy";
 import { BRAND_THEME_COPY, WEB_THEMES } from "../../../lib/service360/brand-theme";
 import { TICKET_CATEGORY_COPY } from "../../../lib/service360/ticket-category-copy";
+import { DUPLICATES_COPY } from "../../../lib/service360/duplicates-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
-import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
+import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, sharePortalDocument, setResolutionSla, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
 import PhoneHistory, { type CallEntry } from "./phone-history";
@@ -38,6 +39,7 @@ export default async function Service360Page({ params, searchParams }: {
   const { supabase, locale, userId, canWrite, canConfigure, canSupervise } = await requireService360(org, "read");
   const language = isOption(LOCALES, query.lang) ? query.lang : locale;
   const t = COPY[language];
+  const duplicates = DUPLICATES_COPY[language];
   const categories = TICKET_CATEGORY_COPY[language];
   const brandTheme = BRAND_THEME_COPY[language];
   const quality = QUALITY_COPY[language];
@@ -80,7 +82,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -114,8 +116,12 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canWrite && sourceQuery ? supabase.rpc("service360_staff_knowledge", { p_org: org, p_ticket: ticketId, p_query: sourceQuery }) : null,
     ticketId ? supabase.from("service360_calls").select("id,direction,outcome,duration_seconds,created_at,source")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("created_at", { ascending: false }).order("id").limit(50) : null,
+    ticketId ? supabase.from("service360_ticket_duplicates").select("canonical_id")
+      .eq("organization_id", org).eq("ticket_id", ticketId).maybeSingle() : null,
+    ticketId ? supabase.from("service360_ticket_duplicates").select("ticket_id")
+      .eq("organization_id", org).eq("canonical_id", ticketId).order("ticket_id").limit(50) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const ticket = selected?.data;
@@ -293,6 +299,25 @@ export default async function Service360Page({ params, searchParams }: {
               <details key={item.article_id}><summary>{item.title}</summary><p className={styles.content}>{item.body}</p></details>)}
             {sourceMatches && sourceMatches.data?.length === 0 && <p role="status">{sources.empty}</p>}
           </details>}
+          <details>
+            <summary>{duplicates.title}</summary>
+            <p>{duplicates.reference} · <code>{ticket.id}</code></p>
+            {primaryLink?.data && <p>{duplicates.canonical} · <Link href={href({ ticket: primaryLink.data.canonical_id })}>{primaryLink.data.canonical_id}</Link></p>}
+            {!!relatedLinks?.data?.length && <>
+              <p>{duplicates.related}</p>
+              <ul>{relatedLinks.data.map((item) => <li key={item.ticket_id}><Link href={href({ ticket: item.ticket_id })}>{item.ticket_id}</Link></li>)}</ul>
+            </>}
+            {canSupervise && !relatedLinks?.data?.length && <>
+              <form className={styles.form} action={setDuplicateTicket.bind(null, org, language, ticket.id, primaryLink?.data?.canonical_id ?? null)}>
+                <label>{duplicates.canonical}<input name="canonical" required maxLength={36} defaultValue={primaryLink?.data?.canonical_id} /></label>
+                <button type="submit">{duplicates.link}</button>
+              </form>
+              {primaryLink?.data && <form action={setDuplicateTicket.bind(null, org, language, ticket.id, primaryLink.data.canonical_id)}>
+                <input type="hidden" name="canonical" value="" />
+                <button type="submit">{duplicates.unlink}</button>
+              </form>}
+            </>}
+          </details>
           {canSupervise && (review || ticket.status === "resolved" || ticket.status === "closed") && <section>
             <h3>{quality.title}</h3>
             <p>{quality.rubric}</p>
@@ -379,6 +404,7 @@ export default async function Service360Page({ params, searchParams }: {
                     : isOption(SLA_ALERT_KINDS, alertKind) ? `${t.slaAlerts} · ${SLA_ALERTS_COPY[language][alertKind]}`
                     : event.entity === "service360_portal_documents" ? (event.action === "DELETE" ? documentCopy.remove : documentCopy.share)
                     : event.entity === "service360_training_assignments" ? (event.action === "INSERT" ? trainingCopy.assign : trainingCopy.completed)
+                    : event.entity === "service360_ticket_duplicates" ? (event.action === "DELETE" ? duplicates.unlink : duplicates.link)
                     : event.entity === "service360_quality_approvals" ? quality.approved
                     : event.entity === "service360_quality_reviews" ? quality.saved
                     : event.entity === "service360_notes" ? t.noteAdded

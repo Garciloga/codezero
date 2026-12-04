@@ -45,7 +45,7 @@ export default async function CustomersPage({ params, searchParams }: {
   const ticketHref = (id: string) => `${workspace}&ticket=${id}`;
   const directory = supabase.from("service360_customers").select("id,display_name,company")
     .eq("organization_id", org).order("display_name").order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const [customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments, ratingProfile] = await Promise.all([
+  const [customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments, ratingProfile, portalAccess] = await Promise.all([
     directory,
     customerId ? supabase.from("service360_customers").select("id,display_name,company,email,phone,preferred_channel,responsible_agent_id,revision")
       .eq("organization_id", org).eq("id", customerId).maybeSingle() : null,
@@ -59,8 +59,9 @@ export default async function CustomersPage({ params, searchParams }: {
       .eq("organization_id", org).eq("customer_id", customerId).eq("status", commitmentStatus).order("due_on").order("id")
       .range((commitmentPage - 1) * COMMITMENT_PAGE_SIZE, commitmentPage * COMMITMENT_PAGE_SIZE) : null,
     customerId && canSupervise ? supabase.rpc("service360_customer_satisfaction", { p_org: org, p_customer: customerId }) : null,
+    customerId && canSupervise ? supabase.rpc("service360_customer_portal_active", { p_org: org, p_customer: customerId }) : null,
   ]);
-  if ([customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments, ratingProfile].some((value) => value?.error)) {
+  if ([customers, selected, history, ticketResult, existingLink, sharing, agent, options, commitments, ratingProfile, portalAccess].some((value) => value?.error)) {
     throw new Error("SERVICE360_CUSTOMERS_UNAVAILABLE");
   }
   const customer = selected?.data;
@@ -130,6 +131,7 @@ export default async function CustomersPage({ params, searchParams }: {
           </p>}
           {customer && canSupervise && <section aria-label={portal.access}>
             <h3>{portal.access}</h3>
+            <p>{portalAccess?.data === true ? portal.active : portal.inactive}</p>
             <p>{portal.help}</p>
             <div className={styles.fields}>
               <form action={setPortalAccess.bind(null, org, language, customer.id, customer.revision, true)}>

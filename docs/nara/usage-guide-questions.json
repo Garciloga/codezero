@@ -126,6 +126,10 @@
       "guide": "garciloga-service-360-portal"
     },
     {
+      "question": "¿Dónde confirmo si un cliente tiene acceso vigente al portal de Service 360°?",
+      "guide": "garciloga-service-360-portal"
+    },
+    {
       "question": "¿Cómo concedo acceso al portal autenticado de clientes de Service 360°?",
       "guide": "garciloga-service-360-portal"
     },
@@ -1059,6 +1063,10 @@
     {
       "question": "¿Cómo ejecuto un escenario V100 de Nara?",
       "guide": "laboratorio-cognitivo-nara-v100"
+    },
+    {
+      "question": "¿Cómo vinculo un ticket duplicado en Service 360°?",
+      "guide": "garciloga-service-360-duplicados"
     },
     {
       "question": "¿Cómo cambio la categoría de un ticket en Service 360°?",

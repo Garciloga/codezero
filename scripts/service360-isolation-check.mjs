@@ -1,7 +1,7 @@
 import { execFile, spawnSync } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash, createHmac, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { bootstrap, read, setupPaths, testPaths } from "./service360-sql-fixtures.mjs";
 
 import { handleExternalDelivery } from "../lib/service360/external-delivery.ts";
 import { handleExternalIngress } from "../lib/service360/external-ingress.ts";
@@ -9,49 +9,6 @@ import { handleWhatsAppWebhook, parseWhatsAppConfig, whatsAppChannelDigest } fro
 import { handleResendServiceWebhook, parseResendConfig, resendEventRpc } from "../lib/service360/resend.ts";
 import { sendNextResendReply } from "../lib/service360/resend-send.ts";
 import { sendNextWhatsAppReply } from "../lib/service360/whatsapp-send.ts";
-
-const root = new URL("../", import.meta.url);
-const read = (path) => readFileSync(new URL(path, root), "utf8");
-const migrations = "supabase/migrations/";
-const commercial = read(migrations + "20261107090000_commercial_modules_entitlements.sql");
-const internal = read(migrations + "20261108130000_platform_internal_owner_unrestricted.sql");
-const crm = read(migrations + "20261021120000_operations_crm_seats_retention_beta.sql");
-const org = read(migrations + "20261007170319_production_workspace_activation.sql");
-
-function definition(source, start) {
-  const offset = source.toLowerCase().indexOf(start.toLowerCase());
-  if (offset < 0) throw new Error(`Missing dependency: ${start}`);
-  const rest = source.slice(offset);
-  const body = start.startsWith("create table") ? null : /\bas\s+(\$(?:function)?\$)/i.exec(rest);
-  const closing = start.startsWith("create table") ? "\n);" : body ? body[1] + ";" : null;
-  const closeAt = closing ? rest.indexOf(closing, body ? body.index + body[0].length : 0) : -1;
-  const end = closeAt < 0 ? 0 : closeAt + closing.length;
-  if (end < 4) throw new Error(`Incomplete dependency: ${start}`);
-  return rest.slice(0, end);
-}
-
-const bootstrap = [
-  "create role anon; create role authenticated; create role service_role; create schema auth; create schema codezero_private;",
-  "create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz);",
-  "create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;",
-  "grant usage on schema auth, codezero_private to authenticated;",
-  "create table public.profiles(id uuid primary key, status text not null, role text not null);",
-  definition(org, "create table public.organizations"),
-  definition(org, "create table public.organization_memberships"),
-  definition(crm, "create table public.crm_accounts"),
-  "alter table public.crm_accounts enable row level security; revoke all on public.crm_accounts from public, anon, authenticated;",
-  definition(commercial, "create table public.commercial_modules"),
-  definition(commercial, "create table public.organization_module_entitlements"),
-  definition(commercial, "create table public.organization_module_seats"),
-  "create table public.platform_internal_organizations(organization_id uuid primary key, internal_key text, enabled boolean, platform_owner_id uuid);",
-  definition(commercial, "create function codezero_private.commercial_audit_immutable"),
-  definition(commercial, "create function codezero_private.commercial_member"),
-  definition(commercial, "create function codezero_private.commercial_admin"),
-  definition(internal, "create or replace function codezero_private.platform_internal_org"),
-  definition(internal, "create or replace function codezero_private.org_module_access"),
-  ...Array.from({ length: 6 }, (_, index) =>
-    `insert into auth.users(id) values ('20000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}');`),
-].join("\n");
 
 const name = `service360-qa-${randomUUID().slice(0, 12)}`;
 function docker(args, input) {
@@ -68,78 +25,16 @@ try {
   docker(["exec", name, "sh", "-ec", "for i in $(seq 1 60); do pg_isready -h 127.0.0.1 -U postgres && exit 0; sleep 0.5; done; exit 1"]);
   const result = docker(["exec", "-i", name, "psql", "-h", "127.0.0.1", "-U", "postgres", "-X", "-v", "ON_ERROR_STOP=1"], [
     bootstrap,
-    read("tests/sql/service360-workforce-source.sql"),
-    read(migrations + "034_add_api_rate_limits.sql"),
-    read(migrations + "20261202233422_service360_foundation.sql"),
-    read(migrations + "20261203001103_service360_external_channel.sql"),
-    read(migrations + "20261203001813_service360_external_deliveries.sql"),
-    read(migrations + "20261203011234_service360_whatsapp.sql"),
-    read(migrations + "20261203013019_service360_resend.sql"),
-    read(migrations + "20261203061250_service360_web_channels.sql"),
-    read(migrations + "20261203062831_service360_customer_directory.sql"),
-    read(migrations + "20261203072258_service360_customer_follow_up.sql"),
-    read(migrations + "20261203080115_service360_ticket_routing.sql"),
-    read(migrations + "20261203082558_service360_quality_reviews.sql"),
-    read(migrations + "20261203082603_service360_routing_eligibility.sql"),
-    read(migrations + "20261203125958_service360_workforce_availability.sql"),
-    read(migrations + "20261203140500_service360_time_off_availability.sql"),
-    read(migrations + "20261203162500_service360_response_metrics.sql"),
-    read(migrations + "20261203173446_service360_customer_portal.sql"),
-    read(migrations + "20261203174000_service360_response_comparison.sql"),
-    read(migrations + "20261203192923_service360_portal_brand.sql"),
-    read(migrations + "20261203193500_service360_metrics_history.sql"),
-    read(migrations + "20261203212406_service360_portal_knowledge.sql"),
-    read(migrations + "20261203212900_service360_sla_metrics.sql"),
-    read(migrations + "20261203213437_service360_portal_article_search.sql"),
-    read(migrations + "20261203214000_service360_sla_alerts.sql"),
-    read(migrations + "20261203225259_service360_portal_documents.sql"),
-    read(migrations + "20261203230000_service360_sla_escalation.sql"),
-    read(migrations + "20261204025427_service360_training_assignments.sql"),
-    read(migrations + "20261204030000_service360_automation.sql"),
-    read(migrations + "20261204130059_service360_web_brand_theme.sql"),
-    read(migrations + "20261204131000_service360_sla_automation.sql"),
-    read(migrations + "20261204140557_service360_workforce_demand.sql"),
-    read(migrations + "20261204140600_service360_quality_approval.sql"),
-    read(migrations + "20261204140830_service360_contract_catalog.sql"),
-    read(migrations + "20261204140929_service360_staff_knowledge.sql"),
-    read(migrations + "20261204141116_service360_ticket_category.sql"),
-    read(migrations + "20261204142000_service360_calls.sql"),
-    read(migrations + "20261204142100_service360_twilio.sql"),
-    read(migrations + "20261204143000_service360_csat.sql"),
-    read("tests/sql/service360-isolation.sql"),
+    ...setupPaths.map(read),
+    read(testPaths[0]),
   ].join("\n"));
   if (!result.trimEnd().endsWith("ROLLBACK")) throw new Error("The isolation suite did not reach rollback.");
   console.log("PASS Service 360°: schema, ticket revisions, audit, tenant boundaries, roles, license, seats, SLA, write quotas and anonymous access.");
   const psql = ["exec", "-i", name, "psql", "-h", "127.0.0.1", "-U", "postgres", "-X", "-v", "ON_ERROR_STOP=1"];
-  docker(psql, read("tests/sql/service360-external-ingress.sql"));
-  docker(psql, read("tests/sql/service360-external-deliveries.sql"));
-  docker(psql, read("tests/sql/service360-whatsapp.sql"));
-  docker(psql, read("tests/sql/service360-resend.sql"));
-  docker(psql, read("tests/sql/service360-web.sql"));
-  docker(psql, read("tests/sql/service360-customer-portal.sql"));
-  docker(psql, read("tests/sql/service360-csat.sql"));
-  console.log("PASS Service 360° CSAT: verified customer scope, one immutable rating, channel/brand cohort and audit.");
-  docker(psql, read("tests/sql/service360-calls.sql"));
-  console.log("PASS Service 360° calls: organization scope, permissions, valid dispositions and immutable deduplicated audit.");
-  docker(psql, read("tests/sql/service360-twilio.sql"));
-  console.log("PASS Service 360° Twilio: dedicated channel, signed-transport role boundary, repeat protection and no text replies.");
-  docker(psql, read("tests/sql/service360-nara-evidence.sql"));
-  console.log("PASS Service 360° Nara: published evidence scoped to organization, ticket and writer without enqueuing replies.");
-  docker(psql, read("tests/sql/service360-customers.sql"));
-  docker(psql, read("tests/sql/service360-customer-follow-up.sql"));
-  docker(psql, read("tests/sql/service360-routing.sql"));
-  docker(psql, read("tests/sql/service360-quality-reviews.sql"));
-  console.log("PASS Service 360° quality: weighted scoring, authorization, stale revisions and immutable one-time reviews.");
-  docker(psql, read("tests/sql/service360-routing-eligibility.sql"));
-  docker(psql, read("tests/sql/service360-workforce-availability.sql"));
-  console.log("PASS Service 360° workforce: scoped shifts, breaks, verified presence, entitlement loss and private source data.");
-  docker(psql, read("tests/sql/service360-time-off-availability.sql"));
-  docker(psql, read("tests/sql/service360-response-metrics.sql"));
-  docker(psql, read("tests/sql/service360-sla-metrics.sql"));
-  docker(psql, read("tests/sql/service360-sla-alerts.sql"));
-  docker(psql, read("tests/sql/service360-sla-escalation.sql"));
-  docker(psql, read("tests/sql/service360-automation.sql"));
-  docker(psql, read("tests/sql/service360-sla-automation.sql"));
+  for (const path of testPaths.slice(1)) {
+    docker(psql, read(path));
+    console.log("PASS", path);
+  }
   console.log("PASS Service 360° SLA automation: deadline windows, tenant scope, rules, audit and retry safety.");
   console.log("PASS Service 360° automation: dry-run, drafting, activation, precedence, audit and tenant isolation.");
   console.log("PASS Service 360° SLA escalation: rules, supervisor routing, grace periods, audit and organization boundaries.");
