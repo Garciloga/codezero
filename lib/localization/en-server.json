@@ -1,4 +1,8 @@
 {
+  "¿Cómo agrego un festivo al calendario laboral del SLA en Service 360°?": "How do I add a holiday to the SLA business calendar in Service 360°?",
+  "Con el calendario laboral activo, abre «Días de cierre», elige la fecha y pulsa «Agregar cierre». Los tickets nuevos omiten ese día completo al calcular el vencimiento.": "With the business calendar active, open “Closure days”, select a date, and click “Add closure”. Deadline calculations for new tickets skip the entire day.",
+  "¿Cómo retiro un festivo del calendario laboral del SLA?": "How do I remove a holiday from the SLA business calendar?",
+  "En «Días de cierre», selecciona la fecha y pulsa «Retirar cierre». El horario semanal vuelve a aplicar a esa fecha para los tickets nuevos.": "Under “Closure days”, select the date and click “Remove closure”. The weekly hours apply to that date again for new tickets.",
   "Cómo configurar el calendario laboral del SLA en Service 360°": "How to configure SLA business hours in Service 360°",
   "Define cuándo corre el plazo de resolución de los tickets nuevos.": "Define when the resolution clock runs for new tickets.",
   "calendario laboral": "business calendar",

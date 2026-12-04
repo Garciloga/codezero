@@ -1,4 +1,8 @@
 {
+  "¿Cómo agrego un festivo al calendario laboral del SLA en Service 360°?": "Comment ajouter un jour férié au calendrier ouvré du SLA dans Service 360° ?",
+  "Con el calendario laboral activo, abre «Días de cierre», elige la fecha y pulsa «Agregar cierre». Los tickets nuevos omiten ese día completo al calcular el vencimiento.": "Avec le calendrier ouvré actif, ouvrez « Jours de fermeture », choisissez la date et cliquez sur « Ajouter une fermeture ». Le calcul de l’échéance des nouveaux tickets exclut cette journée entière.",
+  "¿Cómo retiro un festivo del calendario laboral del SLA?": "Comment retirer un jour férié du calendrier ouvré du SLA ?",
+  "En «Días de cierre», selecciona la fecha y pulsa «Retirar cierre». El horario semanal vuelve a aplicar a esa fecha para los tickets nuevos.": "Dans « Jours de fermeture », sélectionnez la date et cliquez sur « Retirer la fermeture ». Les horaires hebdomadaires s’appliquent de nouveau à cette date pour les nouveaux tickets.",
   "Cómo configurar el calendario laboral del SLA en Service 360°": "Comment configurer les heures ouvrées du SLA dans Service 360°",
   "Define cuándo corre el plazo de resolución de los tickets nuevos.": "Définissez quand le délai de résolution court pour les nouveaux tickets.",
   "calendario laboral": "calendrier des heures ouvrées",
