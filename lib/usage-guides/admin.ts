@@ -38,6 +38,7 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo busco una sugerencia de Nara para responder un ticket en Service 360°?",a:"En un ticket con un canal activo, abre «Sugerencia de Nara». Escribe palabras clave en «Palabras clave» y pulsa «Buscar sugerencia»."},
     {q:"¿Dónde compruebo la fuente de una sugerencia de Nara?",a:"El resultado identifica el artículo publicado de tu organización y muestra el fragmento que coincide."},
     {q:"¿Cómo apruebo una sugerencia de Nara para enviarla?",a:"Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."},
+    {q:"¿Dónde veo el análisis de Nara de un ticket en Service 360°?",a:"Abre el ticket. La sección «Análisis de Nara» separa «Hechos», «Inferencias orientativas» y «Recomendaciones». Nara analiza solo el texto de ese ticket, sin modelos externos, y no aplica ningún cambio por su cuenta."},
     {q:"¿Qué hago si Nara no encuentra una sugerencia para el ticket?",a:"Prueba con palabras clave más específicas o escribe la respuesta directamente. La administración puede consultar los artículos publicados en «Base de conocimiento»."}
   ],
   sections:[{heading:'Pasos',steps:["Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."]}]},

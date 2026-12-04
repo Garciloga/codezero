@@ -1135,6 +1135,10 @@
     {
       "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
       "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Dónde veo el análisis de Nara de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-nara-respuesta"
     }
   ],
   "mustAbstain": [

@@ -22,6 +22,7 @@ import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } fr
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityForm, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
+import NaraTriage from "./nara-triage";
 import PhoneHistory, { type CallEntry } from "./phone-history";
 import styles from "../workspace.module.css";
 
@@ -273,6 +274,14 @@ export default async function Service360Page({ params, searchParams }: {
           </section>}
           <PhoneHistory language={language} calls={(calls?.data ?? []) as CallEntry[]} date={date}
             record={canWrite ? recordTicketCall.bind(null, org, language, ticket.id, randomUUID()) : undefined} />
+          <NaraTriage language={language} now={new Date()}
+            ticket={{ id: ticket.id, subject: ticket.subject, priority: ticket.priority, status: ticket.status, createdAt: ticket.created_at, dueAt: ticket.resolution_due_at }}
+            messages={[
+              ...(ticket.external_channel_id ? (inbound?.data ?? []).map((m) => ({ direction: "inbound" as const, body: m.body, at: m.received_at }))
+                : [{ direction: "inbound" as const, body: ticket.description ?? "", at: ticket.created_at }]),
+              ...(outbound?.data ?? []).map((m) => ({ direction: "outbound" as const, body: m.body, at: m.created_at })),
+            ]}
+            neighbors={(duplicateSuggestions?.data ?? []).map((item: { ticket_id: string; subject: string }) => ({ id: item.ticket_id, subject: item.subject }))} />
           {ticket.resolution_due_at && <p>{t.dueBy} <time dateTime={ticket.resolution_due_at}>
             {date.format(new Date(ticket.resolution_due_at))}
           </time></p>}
