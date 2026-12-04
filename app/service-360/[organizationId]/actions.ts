@@ -247,15 +247,22 @@ export async function queueExternalReply(org: string, language: Service360Locale
   finish(org, language, error ? writeError(error) : data === "queued" ? "queued" : data === "conflict" ? "conflict" : "failed", ticket);
 }
 
-export async function saveQualityWeights(org: string, language: Service360Locale, revision: number, form: FormData) {
+export async function saveQualityForm(org: string, language: Service360Locale, revision: number, form: FormData) {
   const { supabase } = await requireService360(org, "configure");
   const values = QUALITY_CRITERIA.map((criterion) => field(form, criterion, 2));
   if (!Number.isSafeInteger(revision) || revision < 1 || values.some((value) => !/^[1-9][0-9]?$/.test(value))) {
     finish(org, language, "invalid");
   }
   const [clarity, resolution, protocol] = values.map(Number);
-  const { data, error } = await supabase.rpc("service360_set_quality_weights", {
-    p_org: org, p_expected: revision, p_clarity: clarity, p_resolution: resolution, p_protocol: protocol,
+  const criteria = Object.fromEntries(QUALITY_CRITERIA.flatMap((key) => {
+    const label = field(form, `${key}Label`, 60);
+    const guidance = field(form, `${key}Guidance`, 240);
+    return label || guidance ? [[key, { label, guidance }]] : [];
+  }));
+  if (QUALITY_CRITERIA.some((key) => String(form.get(`${key}Label`) ?? "").trim().length > 60 ||
+      String(form.get(`${key}Guidance`) ?? "").trim().length > 240)) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_save_quality_form", {
+    p_org: org, p_expected: revision, p_clarity: clarity, p_resolution: resolution, p_protocol: protocol, p_criteria: criteria,
   });
   finish(org, language, error ? "failed" : data === "saved" || data === "conflict" ? data : "invalid");
 }

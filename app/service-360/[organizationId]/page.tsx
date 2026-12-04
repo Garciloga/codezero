@@ -9,7 +9,7 @@ import { KNOWLEDGE_COPY } from "../../../lib/service360/knowledge-copy";
 import { METRICS_COPY } from "../../../lib/service360/metrics-copy";
 import { qualityTrainingRecommendations } from "../../../lib/service360/quality-training";
 import { TRAINING_COPY } from "../../../lib/service360/training-copy";
-import { DEFAULT_QUALITY_WEIGHTS, QUALITY_COPY, QUALITY_CRITERIA, QUALITY_WEIGHT_COPY } from "../../../lib/service360/quality-copy";
+import { DEFAULT_QUALITY_WEIGHTS, QUALITY_COPY, QUALITY_CRITERIA, QUALITY_WEIGHT_COPY, type QualityCriterionText } from "../../../lib/service360/quality-copy";
 import { ROUTING_COPY } from "../../../lib/service360/routing-copy";
 import { SLA_ALERT_KINDS, SLA_ALERTS_COPY } from "../../../lib/service360/sla-alerts-copy";
 import { BRAND_THEME_COPY, WEB_THEMES } from "../../../lib/service360/brand-theme";
@@ -19,7 +19,7 @@ import { DUPLICATES_COPY } from "../../../lib/service360/duplicates-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
-import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityWeights, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
+import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityForm, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
 import PhoneHistory, { type CallEntry } from "./phone-history";
@@ -111,10 +111,10 @@ export default async function Service360Page({ params, searchParams }: {
     ticketId && canWrite ? supabase.from("service360_customer_tickets").select("customer_id")
       .eq("organization_id", org).eq("ticket_id", ticketId).maybeSingle() : null,
     ticketId && canSupervise ? supabase.from("service360_quality_reviews")
-      .select("clarity,resolution,protocol,score,ticket_revision,reviewer_id,clarity_weight,resolution_weight,protocol_weight,weight_revision")
+      .select("clarity,resolution,protocol,score,ticket_revision,reviewer_id,clarity_weight,resolution_weight,protocol_weight,weight_revision,criteria")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1).maybeSingle() : null,
     canConfigure || (ticketId && canSupervise) ? supabase.from("service360_quality_weights")
-      .select("clarity_weight,resolution_weight,protocol_weight,revision").eq("organization_id", org).maybeSingle() : null,
+      .select("clarity_weight,resolution_weight,protocol_weight,revision,criteria").eq("organization_id", org).maybeSingle() : null,
     ticketId && canSupervise ? supabase.rpc("service360_ticket_documents", { p_org: org, p_ticket: ticketId }) : null,
     ticketId && canSupervise ? supabase.from("service360_training_assignments").select("criterion,assignee_id,completed_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).eq("rubric_version", 1) : null,
@@ -157,6 +157,8 @@ export default async function Service360Page({ params, searchParams }: {
   const availableAssignees: { user_id: string; display_name: string }[] = assignees?.data ?? [];
   const staleAssignee = ticket?.assigned_to && !availableAssignees.some((member) => member.user_id === ticket.assigned_to);
   const review = qualityReview?.data;
+  const currentCriteria: QualityCriterionText = weights.criteria ?? {};
+  const reviewedCriteria: QualityCriterionText = review?.criteria ?? {};
   const training = review ? qualityTrainingRecommendations(review) : [];
   const roster = new Map(staff?.data?.map(({ user_id, role }) => [user_id, role]));
   const result = isOption(RESULTS, query.result) ? query.result : null;
@@ -347,7 +349,12 @@ export default async function Service360Page({ params, searchParams }: {
                 <button type="submit">{quality.approve}</button>
               </form>}
               <dl>{QUALITY_CRITERIA.map((key) =>
-                <div key={key}><dt>{quality[key]}</dt><dd>{review[key]}/4 · {review[`${key}_weight`]}%</dd></div>)}</dl>
+                <div key={key}>
+                  <dt>{reviewedCriteria[key]?.label || quality[key]}</dt>
+                  <dd>{review[key]}/4 · {review[`${key}_weight`]}%
+                    {reviewedCriteria[key]?.guidance && <p>{reviewedCriteria[key].guidance}</p>}
+                  </dd>
+                </div>)}</dl>
               {training.length > 0 && <section aria-labelledby="quality-training">
                 <h4 id="quality-training">{quality.training}</h4>
                 <p>{quality.rubric} · {quality.ticketRevision} {review.ticket_revision}</p>
@@ -366,10 +373,13 @@ export default async function Service360Page({ params, searchParams }: {
             </> : <form className={styles.form} action={recordQualityReview.bind(null, org, language, ticket.id, ticket.revision, weights.revision)}>
               <p>{quality.scale}</p>
               <div className={styles.fields}>{QUALITY_CRITERIA.map((key) =>
-                <label key={key}>{quality[key]} · {weights[`${key}_weight`]}%<select required name={key} defaultValue="">
-                  <option disabled value="">—</option>
-                  {[0, 1, 2, 3, 4].map((score) => <option key={score} value={score}>{score}</option>)}
-                </select></label>)}</div>
+                <label key={key}>{currentCriteria[key]?.label || quality[key]} · {weights[`${key}_weight`]}%
+                  {currentCriteria[key]?.guidance && <span>{currentCriteria[key].guidance}</span>}
+                  <select required name={key} defaultValue="">
+                    <option disabled value="">—</option>
+                    {[0, 1, 2, 3, 4].map((score) => <option key={score} value={score}>{score}</option>)}
+                  </select>
+                </label>)}</div>
               <button type="submit">{quality.save}</button>
             </form>}
           </section>}
@@ -565,11 +575,17 @@ export default async function Service360Page({ params, searchParams }: {
           </section>}
           <h3>{weightCopy.title}</h3>
           <p>{weightCopy.instructions}</p>
-          <form className={styles.form} action={saveQualityWeights.bind(null, org, language, weights.revision)}>
-            <div className={styles.fields}>{QUALITY_CRITERIA.map((key) => (
-              <label key={key}>{quality[key]} (%)<input name={key} type="number" min={1} max={98} step={1}
-                defaultValue={weights[`${key}_weight`]} required /></label>
-            ))}</div>
+          <form className={styles.form} action={saveQualityForm.bind(null, org, language, weights.revision)}>
+            {QUALITY_CRITERIA.map((key) => (
+              <fieldset key={key}>
+                <legend>{quality[key]}</legend>
+                <div className={styles.fields}>
+                  <label>%<input name={key} type="number" min={1} max={98} step={1} defaultValue={weights[`${key}_weight`]} required /></label>
+                  <label>{weightCopy.label}<input name={`${key}Label`} maxLength={60} defaultValue={currentCriteria[key]?.label} /></label>
+                  <label>{weightCopy.guidance}<input name={`${key}Guidance`} maxLength={240} defaultValue={currentCriteria[key]?.guidance} /></label>
+                </div>
+              </fieldset>
+            ))}
             <button type="submit">{weightCopy.save}</button>
           </form>
           <h3>{t.staff}</h3>

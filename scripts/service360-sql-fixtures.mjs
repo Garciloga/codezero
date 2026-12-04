@@ -90,6 +90,7 @@ export const setupPaths = [
   "supabase/migrations/20261204151500_service360_sla_closures.sql",
   "supabase/migrations/20261204152500_service360_sla_date_overrides.sql",
   "supabase/migrations/20261204154000_service360_quality_weights.sql",
+  "supabase/migrations/20261204155500_service360_quality_criteria.sql",
 ];
 
 export const testPaths = [

@@ -27,6 +27,8 @@ declare
   supervisor constant uuid := '20000000-0000-4000-8000-000000000005';
   ticket uuid;
   weighted_ticket uuid;
+  custom_ticket uuid;
+  custom_criteria constant jsonb := '{"clarity":{"label":"Claridad del acuerdo","guidance":"Verifica el compromiso con el cliente"}}';
 begin
   perform set_config('request.jwt.claim.sub',admin_a::text,true);
   perform public.service360_set_staff(org,agent,'agent');
@@ -126,6 +128,27 @@ begin
     then raise exception 'Weighted review changed'; end if;
   if (select count(*) from public.service360_audit where organization_id=org and entity='service360_quality_weights')<>2
     then raise exception 'Weight revisions or historical scores were not preserved'; end if;
+  if public.service360_save_quality_form(org,3,50,30,20,'{"extra":{"label":"Otro","guidance":""}}')<>'invalid'
+    or public.service360_save_quality_form(org,3,50,30,20,custom_criteria)<>'saved'
+    then raise exception 'Criterion validation failed'; end if;
+  insert into public.service360_tickets(organization_id,subject,description)
+    values(org,'Custom quality fixture','Fixture') returning id into custom_ticket;
+  update public.service360_tickets set status='resolved' where organization_id=org and id=custom_ticket;
+  perform set_config('request.jwt.claim.sub',supervisor::text,true);
+  if public.service360_record_weighted_review(org,custom_ticket,2,4,3,2,3)
+    or not public.service360_record_weighted_review(org,custom_ticket,2,4,3,2,4)
+    then raise exception 'Criterion edit did not invalidate stale forms'; end if;
+  perform set_config('request.jwt.claim.sub',admin_a::text,true);
+  if public.service360_set_quality_weights(org,4,20,30,50)<>'saved'
+    then raise exception 'Legacy weight update failed'; end if;
+  if not exists(select 1 from public.service360_quality_weights where organization_id=org and criteria=custom_criteria)
+    then raise exception 'Legacy weight update erased custom criteria'; end if;
+  if public.service360_save_quality_form(org,5,20,30,50,'{}')<>'saved'
+    then raise exception 'Could not restore the default criteria'; end if;
+  if not exists(select 1 from public.service360_quality_reviews where ticket_id=custom_ticket
+    and weight_revision=4 and criteria=custom_criteria)
+    or not exists(select 1 from public.service360_quality_reviews where ticket_id=weighted_ticket and criteria='{}')
+    then raise exception 'Changing form altered historical criterion evidence'; end if;
   perform set_config('request.jwt.claim.sub',admin_b::text,true);
   if exists (select 1 from public.service360_quality_reviews) or exists(select 1 from public.service360_training_assignments)
     or exists(select 1 from public.service360_quality_weights)
