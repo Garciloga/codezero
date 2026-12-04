@@ -19,7 +19,7 @@ import { DUPLICATES_COPY } from "../../../lib/service360/duplicates-copy";
 import { COPY, LANGUAGES } from "../../../lib/service360/copy";
 import { isService360Id, requireService360, service360Route } from "../../../lib/service360/access";
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
-import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveSlaCalendar, sharePortalDocument, setResolutionSla, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
+import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaClosure, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
 import NaraReply from "./nara-reply";
 import PhoneHistory, { type CallEntry } from "./phone-history";
@@ -83,7 +83,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
-  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions] = await Promise.all([
+  const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, slaClosures, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
     supabase.from("service360_business_units").select("id,name").eq("organization_id", org).order("name"),
@@ -101,6 +101,8 @@ export default async function Service360Page({ params, searchParams }: {
     canConfigure ? supabase.from("service360_sla_rules").select("priority,resolution_minutes").eq("organization_id", org) : null,
     canConfigure ? supabase.from("service360_sla_calendars").select("time_zone,days,opens_minute,closes_minute")
       .eq("organization_id", org).maybeSingle() : null,
+    canConfigure ? supabase.from("service360_sla_closures").select("closed_on").eq("organization_id", org)
+      .gte("closed_on", new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)).order("closed_on").limit(30) : null,
     supabase.from("service360_external_channels").select("id,name,brand_id,active,web_kind,phone_enabled").eq("organization_id", org).order("name"),
     ticketId ? supabase.from("service360_inbound_messages").select("event_id,subject,body,received_at")
       .eq("organization_id", org).eq("ticket_id", ticketId).order("received_at", { ascending: false }).order("event_id").limit(50) : null,
@@ -125,7 +127,7 @@ export default async function Service360Page({ params, searchParams }: {
       .eq("organization_id", org).eq("canonical_id", ticketId).order("ticket_id").limit(50) : null,
     ticketId && canSupervise ? supabase.rpc("service360_duplicate_suggestions", { p_org: org, p_ticket: ticketId }) : null,
   ]);
-  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions].some((result) => result?.error)) {
+  if ([tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, slaClosures, channels, inbound, outbound, customerLink, qualityReview, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions].some((result) => result?.error)) {
     throw new Error("SERVICE360_DATA_UNAVAILABLE");
   }
   const calendar = slaCalendar?.data;
@@ -531,6 +533,20 @@ export default async function Service360Page({ params, searchParams }: {
           {calendar && <form action={saveSlaCalendar.bind(null, org, language, true)}>
             <button type="submit">{calendarCopy.remove}</button>
           </form>}
+          {calendar && <section>
+            <h4>{calendarCopy.closures}</h4>
+            <p>{calendarCopy.closuresHelp}</p>
+            <form className={styles.fields} action={setSlaClosure.bind(null, org, language, true)}>
+              <label>{calendarCopy.closureDate}<input type="date" name="closedOn" required /></label>
+              <button type="submit">{calendarCopy.addClosure}</button>
+              <button type="submit" formAction={setSlaClosure.bind(null, org, language, false)}>{calendarCopy.removeClosure}</button>
+            </form>
+            {!!slaClosures?.data?.length && <ul>
+              {slaClosures.data.map(({ closed_on }: { closed_on: string }) => (
+                <li key={closed_on}><time dateTime={closed_on}>{closed_on}</time></li>
+              ))}
+            </ul>}
+          </section>}
           <h3>{t.staff}</h3>
           <form className={styles.form} action={setStaff.bind(null, org, language)}>
             <label>{t.member}<select name="user" required defaultValue="">

@@ -151,6 +151,18 @@ export async function saveSlaCalendar(org: string, language: Service360Locale, r
   finish(org, language, error ? "failed" : data === "invalid" ? "invalid" : "saved");
 }
 
+export async function setSlaClosure(org: string, language: Service360Locale, closed: boolean, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const date = field(form, "closedOn", 10);
+  const parsed = new Date(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== date) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_set_sla_closure", {
+    p_org: org, p_on: date, p_closed: closed,
+  });
+  finish(org, language, error ? "failed" : data === "invalid" ? "invalid" : "saved");
+}
+
 export async function removeResolutionSla(org: string, language: Service360Locale, priority: string) {
   const { supabase } = await requireService360(org, "configure");
   if (!isOption(PRIORITY, priority)) finish(org, language, "invalid");
