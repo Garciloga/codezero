@@ -1,4 +1,4 @@
-// Facebook Messenger adapter for Service 360°. Uses the generic external ingress and delivery queue:
+// Facebook Messenger and Instagram Direct adapter for Service 360°. Uses the generic external ingress and delivery queue:
 // the page-scoped id (PSID) travels only inside a deterministic sealed thread id, never in clear.
 import { createCipheriv, createDecipheriv, createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { deriveRoutingKey } from "./routing-seal.ts";
@@ -12,7 +12,10 @@ const PSID = /^\d{5,24}$/;
 export type MessengerPage = {
   key: string; appSecret: string; verifyToken: string; pageId: string; pageToken: string;
   channelId: string; channelToken: string; routingKey: string;
+  // Set for an Instagram professional account linked to the page; replies still go through the page.
+  instagramId: string | null;
 };
+const prefix = (page: MessengerPage) => page.instagramId ? "ig:" : "fb:";
 export type MessengerMessage = { eventId: string; threadId: string; subject: string; body: string };
 type Ingest = (page: MessengerPage, message: MessengerMessage) => Promise<unknown>;
 type Rpc = (name: string, parameters: Record<string, unknown>) => Promise<unknown>;
@@ -30,7 +33,7 @@ export function parseMessengerConfig(raw: string | undefined): Map<string, Messe
   if (!Array.isArray(rows)) throw new Error("SERVICE360_MESSENGER_CONFIG");
   const channels = new Set<string>();
   for (const row of rows) {
-    const { key, appSecret, verifyToken, pageId, pageToken, channelId, channelToken, routingKey } = record(row);
+    const { key, appSecret, verifyToken, pageId, pageToken, channelId, channelToken, routingKey, instagramId } = record(row);
     if (typeof key !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(key) || pages.has(key) ||
         typeof appSecret !== "string" || !/^[a-f0-9]{32,64}$/i.test(appSecret) ||
         typeof verifyToken !== "string" || !/^[A-Za-z0-9_-]{32,256}$/.test(verifyToken) ||
@@ -38,9 +41,11 @@ export function parseMessengerConfig(raw: string | undefined): Map<string, Messe
         typeof pageToken !== "string" || !/^[A-Za-z0-9]{40,512}$/.test(pageToken) ||
         !isService360Id(channelId) || channels.has(channelId.toLowerCase()) ||
         typeof channelToken !== "string" || !/^s360_[a-f0-9]{64}$/i.test(channelToken) ||
-        typeof routingKey !== "string" || !/^[a-f0-9]{64}$/i.test(routingKey)) throw new Error("SERVICE360_MESSENGER_CONFIG");
+        typeof routingKey !== "string" || !/^[a-f0-9]{64}$/i.test(routingKey) ||
+        (instagramId !== undefined && (typeof instagramId !== "string" || !/^\d{5,24}$/.test(instagramId)))) throw new Error("SERVICE360_MESSENGER_CONFIG");
     channels.add(channelId.toLowerCase());
-    pages.set(key, { key, appSecret, verifyToken, pageId, pageToken, channelId: channelId.toLowerCase(), channelToken, routingKey });
+    pages.set(key, { key, appSecret, verifyToken, pageId, pageToken, channelId: channelId.toLowerCase(), channelToken, routingKey,
+      instagramId: typeof instagramId === "string" ? instagramId : null });
   }
   return pages;
 }
@@ -51,13 +56,14 @@ export function sealMessengerThread(psid: string, page: MessengerPage) {
   if (!PSID.test(psid)) throw new Error("SERVICE360_MESSENGER_PSID");
   const key = deriveRoutingKey(page.routingKey, PURPOSE);
   const nonce = createHmac("sha256", key).update(`${page.channelId}:${psid}`).digest().subarray(0, 12);
+  const tag = prefix(page);
   const cipher = createCipheriv("aes-256-gcm", key, nonce);
   cipher.setAAD(Buffer.from(page.channelId));
-  return "fb:" + Buffer.concat([nonce, cipher.update(psid, "utf8"), cipher.final(), cipher.getAuthTag()]).toString("base64url");
+  return tag + Buffer.concat([nonce, cipher.update(psid, "utf8"), cipher.final(), cipher.getAuthTag()]).toString("base64url");
 }
 
 export function openMessengerThread(threadId: string, page: MessengerPage) {
-  if (!/^fb:[A-Za-z0-9_-]{40,120}$/.test(threadId)) throw new Error("SERVICE360_MESSENGER_THREAD");
+  if (!threadId.startsWith(prefix(page)) || !/^(fb|ig):[A-Za-z0-9_-]{40,120}$/.test(threadId)) throw new Error("SERVICE360_MESSENGER_THREAD");
   const payload = Buffer.from(threadId.slice(3), "base64url");
   const decipher = createDecipheriv("aes-256-gcm", deriveRoutingKey(page.routingKey, PURPOSE), payload.subarray(0, 12));
   decipher.setAAD(Buffer.from(page.channelId));
@@ -78,22 +84,23 @@ export function verifyMessengerWebhook(request: Request, page: MessengerPage | u
 // Text messages sent to this page by people; echoes, attachments and other pages' entries are skipped.
 export function normalizeMessengerPayload(payload: unknown, page: MessengerPage): MessengerMessage[] | null {
   const root = record(payload);
-  if (root.object !== "page" || !Array.isArray(root.entry)) return null;
+  const account = page.instagramId ?? page.pageId;
+  if (root.object !== (page.instagramId ? "instagram" : "page") || !Array.isArray(root.entry)) return null;
   const messages: MessengerMessage[] = [];
   for (const entryValue of root.entry) {
     const entry = record(entryValue);
-    if (entry.id !== page.pageId) continue;
+    if (entry.id !== account) continue;
     for (const raw of list(entry.messaging)) {
       const event = record(raw);
       const sender = record(event.sender).id, recipient = record(event.recipient).id;
       const { mid, text, is_echo: echo } = record(event.message);
-      if (echo === true || recipient !== page.pageId || typeof sender !== "string" || !PSID.test(sender) ||
+      if (echo === true || recipient !== account || sender === account || typeof sender !== "string" || !PSID.test(sender) ||
           typeof mid !== "string" || mid.length < 4 || mid.length > 256 || typeof text !== "string") continue;
       const body = text.replace(/\r\n?/g, "\n").trim();
       if (!body || body.length > 4000 || /[\u0000\uD800-\uDFFF]/u.test(body)) continue;
       const firstLine = body.split("\n")[0].replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
-      messages.push({ eventId: "fb:" + sha256(mid), threadId: sealMessengerThread(sender, page),
-        subject: Array.from(firstLine).slice(0, 80).join("") || "Messenger", body });
+      messages.push({ eventId: prefix(page) + sha256(mid), threadId: sealMessengerThread(sender, page),
+        subject: Array.from(firstLine).slice(0, 80).join("") || (page.instagramId ? "Instagram" : "Messenger"), body });
     }
   }
   return messages;

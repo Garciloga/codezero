@@ -59,3 +59,19 @@ test("sends a claimed reply and acknowledges the outcome", async () => {
   assert.equal(await sendNextMessengerReply(page, "v21.0", rpc, async () => new Response("{}", { status: 503 })), "retry");
   assert.equal(await sendNextMessengerReply(page, "v21.0", rpc, async () => { throw new Error("net"); }), "failed");
 });
+
+test("instagram accounts use their own object, id and thread prefix", () => {
+  const ig = parseMessengerConfig(JSON.stringify([{ key: "i", appSecret: "a".repeat(32), verifyToken: "v".repeat(40),
+    pageId: "1234567890", pageToken: "T".repeat(60), instagramId: "17841400000000", channelId: "32000000-0000-4000-8000-000000000003",
+    channelToken: "s360_" + "c".repeat(64), routingKey: "d".repeat(64) }])).get("i");
+  const ev = { sender: { id: "66666666" }, recipient: { id: "17841400000000" }, message: { mid: "aWdfZAG1", text: "Hola por Instagram" } };
+  const out = normalizeMessengerPayload({ object: "instagram", entry: [{ id: "17841400000000", messaging: [ev,
+    { ...ev, sender: { id: "17841400000000" } }] }] }, ig);
+  assert.equal(out.length, 1);
+  assert.match(out[0].threadId, /^ig:/);
+  assert.match(out[0].eventId, /^ig:[a-f0-9]{64}$/);
+  assert.equal(openMessengerThread(out[0].threadId, ig), "66666666");
+  assert.throws(() => openMessengerThread(out[0].threadId, page));
+  assert.equal(normalizeMessengerPayload({ object: "page", entry: [] }, ig), null);
+  assert.throws(() => parseMessengerConfig(JSON.stringify([{ ...JSON.parse('{}'), key: "x", instagramId: "abc" }])));
+});

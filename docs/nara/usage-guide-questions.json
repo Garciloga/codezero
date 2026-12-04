@@ -1207,6 +1207,10 @@
     {
       "question": "¿Qué mensajes de Messenger llegan a Service 360°?",
       "guide": "garciloga-service-360-messenger"
+    },
+    {
+      "question": "¿Puedo atender mensajes directos de Instagram en Service 360°?",
+      "guide": "garciloga-service-360-messenger"
     }
   ],
   "mustAbstain": [

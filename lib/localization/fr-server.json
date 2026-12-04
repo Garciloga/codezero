@@ -4400,5 +4400,9 @@
   "¿Cómo respondo una conversación de Messenger en Service 360°?": "Comment répondre à une conversation Messenger dans Service 360° ?",
   "Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía a la misma persona y su estado aparece en «Respuestas salientes». Messenger puede rechazar respuestas fuera de su ventana de atención; en ese caso el estado queda como fallido.": "Ouvrez le ticket, écrivez dans « Écrire une réponse » et appuyez sur « Mettre la réponse en file ». La réponse est envoyée à la même personne et son état apparaît dans « Réponses sortantes ». Messenger peut refuser les réponses hors de sa fenêtre de réponse ; l'état indique alors un échec.",
   "¿Cómo dejo de recibir mensajes de Messenger en Service 360°?": "Comment ne plus recevoir de messages Messenger dans Service 360° ?",
-  "Solicita la conexión de la página de Facebook con esa cuenta.": "Demandez la connexion de la page Facebook à ce compte."
+  "Solicita la conexión de la página de Facebook con esa cuenta.": "Demandez la connexion de la page Facebook à ce compte.",
+  "¿Puedo atender mensajes directos de Instagram en Service 360°?": "Puis-je traiter les messages directs Instagram dans Service 360° ?",
+  "Sí, si la cuenta profesional de Instagram está vinculada a la página de Facebook de tu empresa. Se conecta a su propia cuenta de canal externo y sus mensajes de texto se atienden igual que los de Messenger: filtra la bandeja por ese canal y responde desde el ticket.": "Oui, si le compte professionnel Instagram est lié à la page Facebook de votre entreprise. Il se connecte à son propre compte de canal externe et ses messages texte se traitent comme ceux de Messenger : filtrez la boîte par ce canal et répondez depuis le ticket.",
+  "Instagram": "Instagram",
+  "mensajes directos de Instagram": "messages directs Instagram"
 }

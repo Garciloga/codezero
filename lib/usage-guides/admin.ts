@@ -175,12 +175,13 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:['Registra la cuenta con su marca y la huella de la credencial.','Copia la ruta que muestra la cuenta configurada.','Filtra la bandeja por el canal para revisar los tickets recibidos.']}]},
  {slug:'garciloga-service-360-messenger',audience:'administrador',title:'Cómo atender mensajes de Messenger en Service 360°',
   summary:'Conecta una página de Facebook a una cuenta de canal externo y responde sus conversaciones desde la bandeja de tickets.',
-  keywords:['Messenger','Facebook Messenger','página de Facebook','canal externo','Service 360'],
+  keywords:['Messenger','Facebook Messenger','Instagram','mensajes directos de Instagram','página de Facebook','canal externo','Service 360'],
   faqs:[
     {q:'¿Cómo conecto Messenger a Service 360°?',a:'En Configuración, abre «API de canales externos» y agrega una cuenta de canal para la marca con «Agregar cuenta de canal». La conexión de la página de Facebook con esa cuenta la activa el equipo que administra la plataforma en tu empresa; depende de la política de tu empresa quién la solicita.'},
     {q:'¿Qué mensajes de Messenger llegan a Service 360°?',a:'Solo los mensajes de texto que las personas envían a la página. Las fotos, los archivos y los mensajes enviados por la propia página no crean tickets. Cada persona se agrupa en un mismo ticket.'},
     {q:'¿Dónde veo los mensajes de Messenger en Service 360°?',a:'En «Bandeja de tickets», elige la cuenta de Messenger en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para leer la conversación en «Mensajes recibidos».'},
     {q:'¿Cómo respondo una conversación de Messenger en Service 360°?',a:'Abre el ticket, escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta se envía a la misma persona y su estado aparece en «Respuestas salientes». Messenger puede rechazar respuestas fuera de su ventana de atención; en ese caso el estado queda como fallido.'},
+    {q:'¿Puedo atender mensajes directos de Instagram en Service 360°?',a:'Sí, si la cuenta profesional de Instagram está vinculada a la página de Facebook de tu empresa. Se conecta a su propia cuenta de canal externo y sus mensajes de texto se atienden igual que los de Messenger: filtra la bandeja por ese canal y responde desde el ticket.'},
     {q:'¿Cómo dejo de recibir mensajes de Messenger en Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Los tickets y mensajes anteriores siguen disponibles en la bandeja.'}
   ],
   sections:[{heading:'Pasos',steps:['Agrega una cuenta de canal externo para la marca.','Solicita la conexión de la página de Facebook con esa cuenta.','Filtra la bandeja por el canal y responde desde el ticket.']}]},
