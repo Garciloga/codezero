@@ -1135,6 +1135,34 @@
     {
       "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
       "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Dónde veo el análisis de Nara de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-nara-respuesta"
+    },
+    {
+      "question": "¿Dónde veo el mapa de calor y el volumen por canal en Service 360°?",
+      "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Cómo instalo el widget de chat de Service 360° en mi sitio web?",
+      "guide": "garciloga-service-360-chat-formularios"
+    },
+    {
+      "question": "¿Dónde veo la licencia de Service 360° de mi organización?",
+      "guide": "garciloga-service-360-licencia"
+    },
+    {
+      "question": "¿Cómo reviso el consumo del mes en Service 360°?",
+      "guide": "garciloga-service-360-licencia"
+    },
+    {
+      "question": "¿Cómo recibo avisos de Service 360° en el centro de notificaciones?",
+      "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Qué aviso recibo en el centro de notificaciones si un ticket de Service 360° venció su SLA?",
+      "guide": "garciloga-service-360-tickets"
     }
   ],
   "mustAbstain": [

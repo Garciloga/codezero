@@ -14,10 +14,11 @@ function field(form: FormData, name: string, max: number) {
 }
 
 function writeError(error: { message: string }) {
+  if (error.message.startsWith("SERVICE360_LIMIT_")) return "limitReached";
   return error.message === "SERVICE360_RATE_LIMIT" ? "rateLimited" : "failed";
 }
 
-function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed" | "rateLimited" | "queued", ticketId?: string): never {
+function finish(org: string, language: Service360Locale, result: "saved" | "invalid" | "conflict" | "failed" | "rateLimited" | "limitReached" | "queued", ticketId?: string): never {
   const query = new URLSearchParams({ result, lang: isOption(LOCALES, language) ? language : "es" });
   if (ticketId) query.set("ticket", ticketId);
   redirect(`${service360Route(org)}?${query}`);
@@ -379,4 +380,19 @@ export async function setDuplicateTicket(org: string, language: Service360Locale
     p_org: org, p_ticket: ticket, p_canonical: canonical || null, p_expected: expected,
   });
   finish(org, language, !error && isOption(["saved", "invalid", "conflict"], data) ? data : "failed", ticket);
+}
+
+export async function saveWebWidget(org: string, language: Service360Locale, channel: string, form: FormData) {
+  const { supabase } = await requireService360(org, "configure");
+  const title = form.get("title");
+  const color = form.get("color");
+  const position = form.get("position");
+  const welcome = form.get("welcome") ?? "";
+  if (!isService360Id(channel) || typeof title !== "string" || typeof color !== "string" || typeof welcome !== "string"
+      || !isOption(["bottom-right", "bottom-left"], position)) finish(org, language, "invalid");
+  const { data, error } = await supabase.rpc("service360_save_widget", {
+    p_org: org, p_channel: channel, p_title: title, p_color: color.toLowerCase(), p_position: position,
+    p_welcome: welcome, p_enabled: form.get("enabled") === "on",
+  });
+  finish(org, language, error ? "failed" : data === "saved" ? "saved" : "invalid");
 }

@@ -7,6 +7,7 @@ import { METRICS_COPY } from "../../../../lib/service360/metrics-copy";
 import { metricsReportCsv, type MetricsReport, type PeriodMetrics } from "../../../../lib/service360/metrics-report";
 import { isOption, isService360Id, LOCALES } from "../../../../lib/service360/values";
 import styles from "../../workspace.module.css";
+import Operations from "./operations";
 
 const WINDOWS = ["7", "30", "90"] as const;
 
@@ -22,16 +23,24 @@ export default async function IndicatorsPage({ params, searchParams }: {
   const channel = query.channel || "";
   if ((brand !== "" && !isService360Id(brand)) || (channel !== "" && channel !== "manual" && !isService360Id(channel))) notFound();
 
-  const [comparison, brands, channels] = await Promise.all([
+  const since = new Date(Date.now() - Number(days) * 86_400_000).toISOString();
+  let ticketQuery = supabase.from("service360_tickets").select("id,external_channel_id,assigned_to,created_at,resolved_at")
+    .eq("organization_id", org).gte("created_at", since).order("created_at", { ascending: false }).limit(2000);
+  if (brand) ticketQuery = ticketQuery.eq("brand_id", brand);
+  if (channel === "manual") ticketQuery = ticketQuery.is("external_channel_id", null);
+  else if (channel) ticketQuery = ticketQuery.eq("external_channel_id", channel);
+  const [comparison, brands, channels, periodTickets, assignees] = await Promise.all([
     supabase.rpc("service360_compare_response_metrics", {
       p_org: org, p_days: Number(days), p_brand: brand || null,
       p_channel: channel !== "manual" ? channel || null : null, p_manual: channel === "manual",
     }),
     supabase.from("service360_brands").select("id,name").eq("organization_id", org).order("name").order("id"),
     supabase.from("service360_external_channels").select("id,name").eq("organization_id", org).order("name").order("id"),
+    ticketQuery,
+    supabase.rpc("service360_assignment_options", { p_org: org }),
   ]);
   if (comparison.error?.code === "22023") notFound();
-  if (comparison.error || brands.error || channels.error || !comparison.data?.current || !comparison.data?.previous
+  if (comparison.error || brands.error || channels.error || periodTickets.error || !comparison.data?.current || !comparison.data?.previous
     || !Array.isArray(comparison.data.history) || !comparison.data.history.length) {
     throw new Error("SERVICE360_METRICS_UNAVAILABLE");
   }
@@ -194,5 +203,10 @@ export default async function IndicatorsPage({ params, searchParams }: {
         </table>
       </details>
     </section>
+    <Operations language={language}
+      tickets={(periodTickets.data ?? []).map((row) => ({ id: row.id, channel: row.external_channel_id ?? "manual", agentId: row.assigned_to,
+        createdAt: row.created_at, resolvedAt: row.resolved_at, reopenedCount: 0, agentReplies: 0 }))}
+      channelNames={new Map((channels.data ?? []).map((item) => [item.id, item.name]))}
+      agentNames={new Map(((assignees.data ?? []) as { user_id: string; display_name: string }[]).map((item) => [item.user_id, item.display_name]))} />
   </main>;
 }

@@ -327,3 +327,43 @@ Ejecutar la certificación por revisión del PR y adjuntar el SHA comprobado.
 3. **Reversión de aplicación.** Si el código ya se publicó mediante un proceso autorizado, restaurar la revisión anterior según el procedimiento de despliegue de Garciloga. Mantener el esquema aditivo durante la reversión.
 4. **Reversión de datos.** Si hay que retirar el esquema, preparar una migración específica con inventario de dependencias. Ensayar recuperación del respaldo y restauración de permisos en QA. Registrar la aprobación antes de ejecutar la retirada.
 5. **Recuperación.** Rehabilitar primero en QA y comprobar licencias, lecturas, escrituras, ausencia de accesos cruzados y recuentos. Activar organizaciones de forma escalonada con aprobación del responsable.
+
+## Fase omnicanal avanzada (rama `ccr-b8ac846e-ehcwpp`)
+
+Esta fase añade lógica de dominio pura y probada. No cambia el esquema, no publica pantallas nuevas y no realiza llamadas, envíos ni cargos reales. Todas las funciones reciben datos ya limitados a una organización por RLS.
+
+| Bloque | Entrega verificable | Archivo | Dependencia externa pendiente |
+| --- | --- | --- | --- |
+| 1. WhatsApp | El webhook acepta imagen, video, audio, nota de voz, documento, sticker, ubicación, respuestas interactivas y botones de plantilla. Los describe en el ticket con su ID de Meta. Ventana de 24 h y payload de plantillas aprobadas | `lib/service360/whatsapp.ts` | Descarga de medios a almacenamiento privado con token de Graph, envío de plantillas desde la cola, varios números por marca en QA |
+| 2. Correo | Saneamiento HTML por lista blanca (sin scripts, eventos, formularios ni recursos remotos; solo imágenes `cid:`), CC/CCO, firma por agente y marca, detección de respuestas automáticas y rebotes | `lib/service360/content-safety.ts` | Envío de adjuntos y HTML desde la cola, buzones múltiples en QA, antivirus |
+| 11. Archivos | Validación por tipo, extensión, firma binaria, tamaño (10 MiB) y doble extensión | `lib/service360/content-safety.ts` | Escaneo antivirus externo |
+| 3. Telefonía | Horario semanal con zona horaria y cierres, IVR con TwiML escapado y aviso de grabación previo, selección de agente por departamento, idioma, habilidades, capacidad y tiempo inactivo, consentimiento de grabación, límites de costo y concurrencia, llamadas perdidas | `lib/service360/telephony.ts` | Endpoints de control de llamada, colas, transferencias, espera, grabación y transcripción con credenciales de sandbox de Twilio |
+| 4. Widget | Validación de configuración, lista exacta de orígenes HTTPS, código de instalación escapado, color de texto con contraste, protección contra spam. `public/service360-widget.js` abre el canal web en ventana aparte | `lib/service360/widget.ts` | Persistencia de configuración y orígenes por canal y su panel; inserción en iframe requiere `frame-ancestors` por canal (la plataforma mantiene `'none'`) |
+| 5. Proveedores | Registro de capacidades de 11 proveedores, estado por presencia de variables (`pending_adapter`, `not_configured`, `configured`; nunca «activo») y modo de salida por ventana | `lib/service360/providers.ts` | Adaptadores de Instagram, Messenger y Telegram |
+| 6. Nara | Triaje local sin modelos externos: hechos, inferencias con evidencia (intención, sentimiento orientativo, idioma, riesgo de SLA, duplicados) y recomendaciones de prioridad, asignación, capacitación y respuesta, todas con aprobación. Resumen extractivo y causas recurrentes | `lib/nara/service360-triage.ts` | Integración en la vista del ticket y evaluación de campo |
+| 8. Indicadores | FCR, reaperturas, abandono, productividad y calidad por agente, ocupación, costo por ticket, mapa de calor 7×24, tendencia y volumen por canal. Devuelven `null` con muestra cuando no hay evidencia suficiente | `lib/service360/advanced-metrics.ts` | Consultas SQL y paneles que las alimenten |
+| 9. Comercial | Decisión de acceso por módulo, asiento, suspensión y consumo; resumen con avisos al 80 %. Sin precios | `lib/service360/licensing.ts` | Productos y precios aprobados en Stripe Test, tabla de licencias y panel |
+
+Pruebas: `node --test tests/service360-omnichannel.test.mjs tests/service360-whatsapp-media.test.mjs` (13 casos).
+
+Integrado en pantallas: «Análisis de Nara» en el detalle del ticket y «Operación detallada» (volumen por canal, resueltos por agente, mapa de calor UTC) en Indicadores. `lib/service360/whatsapp-media.ts` descarga multimedia solo desde hosts de Meta, con límite de 10 MiB, validación de firma binaria y SHA-256, y genera claves privadas por organización y ticket; falta conectarlo a un trabajo programado y al bucket privado con credenciales de QA.
+
+### Variables de entorno (solo nombres)
+
+`SERVICE360_WHATSAPP_CONFIG`, `SERVICE360_WHATSAPP_GRAPH_VERSION`, `SERVICE360_WHATSAPP_ACCESS_TOKEN`, `SERVICE360_RESEND_CONFIG`, `SERVICE360_RESEND_RECEIVING_KEY`, `SERVICE360_RESEND_SENDING_KEY`, `SERVICE360_TWILIO_CONFIG`. Reservadas para adaptadores futuros: `SERVICE360_TWILIO_SMS_CONFIG`, `SERVICE360_INSTAGRAM_CONFIG`, `SERVICE360_MESSENGER_CONFIG`, `SERVICE360_TELEGRAM_CONFIG`.
+
+### Despliegue y reversión
+
+Sin migraciones en esta fase. El cambio del webhook de WhatsApp solo amplía los tipos aceptados; para revertir, se revierte el commit y los mensajes ya recibidos conservan su texto. El lanzador del widget es un archivo estático independiente.
+
+### Widget de chat (persistencia y panel)
+
+Migración `20261204170000_service360_web_widget.sql`: tabla `service360_web_widgets` por canal de chat (texto, color, posición, bienvenida, activo) con RLS de lectura para `configure`, sin escritura directa y RPC `service360_save_widget` auditada en `service360_audit`. La descripción pública del canal incluye solo la apariencia de un widget activo. En **Configuración → Chat web y formularios**, cada chat activo muestra «Widget para tu sitio» y su «Código de instalación». La página pública muestra el mensaje de bienvenida. Prueba: `tests/sql/service360-web-widget.sql` (incluida en `node scripts/service360-sql-local.mjs`). Reversión: ver el encabezado de la migración. La inserción en iframe dentro del sitio del cliente con lista de dominios sigue pendiente; hoy el botón abre el chat en ventana aparte.
+
+### Licencia (panel de solo lectura)
+
+Migración `20261204171000_service360_license.sql`. Asientos, vigencia y suspensión siguen en el derecho comercial existente `service_360` (`organization_module_entitlements` y `organization_module_seats`). La nueva tabla `service360_plan_limits` solo guarda módulos y límites mensuales opcionales; únicamente `service_role` (proceso comercial) puede escribirla, de modo que una organización no puede ampliar sus propios límites. Sin fila, el plan es ilimitado y con todos los módulos (compatibilidad con los planes vigentes). No se almacenan precios. `service360_license_overview` exige permiso `configure` y calcula el consumo real del mes (tickets creados y minutos de llamadas registradas). La página `/service-360/<org>/license` muestra estado, asientos, módulos, consumo y aviso al 80 %. Prueba: `tests/sql/service360-license.sql`. Los límites se aplican con la migración `20261204172000_service360_license_enforcement.sql`: un trigger bloquea tickets nuevos y registros de llamada por encima del límite mensual (por cualquier vía), con bloqueo por organización para evitar excederlo en concurrencia. Los mensajes en tickets existentes nunca se bloquean. La bandeja muestra «Se alcanzó el límite mensual…» y la API de canales responde 429 con `Retry-After` para que el emisor conserve y reintente el evento. Prueba: `tests/sql/service360-license-enforcement.sql`. Pendiente: mapear el límite en los webhooks de WhatsApp, Resend y web, que hoy responden con reintento genérico, y conectar el alta de límites con productos de Stripe Test aprobados.
+
+### Centro de notificaciones (bloque 7)
+
+Migración `20261204173000_service360_notifications.sql`. Reutiliza `public.notify_in_app` y `user_inbox_notifications`, que respetan las preferencias de cada persona y deduplican. Avisa al agente o supervisor asignado (con acceso vigente y rol de atención) cuando le asignan un ticket y cuando llega un mensaje del cliente a su ticket, como máximo uno por ticket y hora. Los títulos no incluyen asunto ni contenido; el enlace abre el ticket bajo RLS. Prueba: `tests/sql/service360-notifications.sql`. Los recordatorios de SLA de las automatizaciones avisan a cada supervisor con acceso vigente (`20261204174000_service360_sla_notifications.sql`, prueba `tests/sql/service360-sla-notifications.sql`), un aviso por ticket y evento. Pendiente: títulos traducidos según el idioma de la persona, y el resto del bloque 7 (documentos, Prisma, evaluaciones, competencias).

@@ -7,6 +7,7 @@ const commercial = read(migrations + "20261107090000_commercial_modules_entitlem
 const internal = read(migrations + "20261108130000_platform_internal_owner_unrestricted.sql");
 const crm = read(migrations + "20261021120000_operations_crm_seats_retention_beta.sql");
 const org = read(migrations + "20261007170319_production_workspace_activation.sql");
+const notifications = read(migrations + "20261022120000_integrations_notifications.sql");
 
 function definition(source, start) {
   const offset = source.toLowerCase().indexOf(start.toLowerCase());
@@ -39,6 +40,10 @@ export const bootstrap = [
   definition(commercial, "create function codezero_private.commercial_admin"),
   definition(internal, "create or replace function codezero_private.platform_internal_org"),
   definition(internal, "create or replace function codezero_private.org_module_access"),
+  "create table public.notice_preferences(user_id uuid primary key references public.profiles(id) on delete cascade, disabled_types text[] not null default '{}');",
+  "create table public.user_inbox_notifications(id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles on delete cascade, dedupe_key text not null, category text not null, title text not null, href text not null, created_at timestamptz not null default now(), unique(user_id,dedupe_key));",
+  "alter table public.user_inbox_notifications enable row level security; grant select on public.user_inbox_notifications to authenticated; create policy user_inbox_notifications_own on public.user_inbox_notifications for select to authenticated using (user_id=(select auth.uid()));",
+  definition(notifications, "create function public.notify_in_app"),
   ...Array.from({ length: 6 }, (_, index) =>
     `insert into auth.users(id) values ('20000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}');`),
 ].join("\n");
@@ -91,6 +96,11 @@ export const setupPaths = [
   "supabase/migrations/20261204152500_service360_sla_date_overrides.sql",
   "supabase/migrations/20261204154000_service360_quality_weights.sql",
   "supabase/migrations/20261204155500_service360_quality_criteria.sql",
+  "supabase/migrations/20261204170000_service360_web_widget.sql",
+  "supabase/migrations/20261204171000_service360_license.sql",
+  "supabase/migrations/20261204172000_service360_license_enforcement.sql",
+  "supabase/migrations/20261204173000_service360_notifications.sql",
+  "supabase/migrations/20261204174000_service360_sla_notifications.sql",
 ];
 
 export const testPaths = [
@@ -100,6 +110,11 @@ export const testPaths = [
   "tests/sql/service360-whatsapp.sql",
   "tests/sql/service360-resend.sql",
   "tests/sql/service360-web.sql",
+  "tests/sql/service360-web-widget.sql",
+  "tests/sql/service360-license.sql",
+  "tests/sql/service360-license-enforcement.sql",
+  "tests/sql/service360-notifications.sql",
+  "tests/sql/service360-sla-notifications.sql",
   "tests/sql/service360-customer-portal.sql",
   "tests/sql/service360-csat.sql",
   "tests/sql/service360-calls.sql",

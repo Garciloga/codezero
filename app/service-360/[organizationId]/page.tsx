@@ -21,7 +21,9 @@ import { isService360Id, requireService360, service360Route } from "../../../lib
 import { isOption, LOCALES, PRIORITY, STAFF_ROLE, STATUS, TICKET_CATEGORIES } from "../../../lib/service360/values";
 import { addNote, approveQualityReview, assignQualityTraining, assignTicket, createStructure, createTicket, queueExternalReply, recordQualityReview, recordTicketCall, removePortalDocument, removeResolutionSla, saveQualityForm, saveSlaCalendar, sharePortalDocument, setResolutionSla, setSlaException, setStaff, setDuplicateTicket, setTicketEligibility, setWebBrandTheme, updateTicket } from "./actions";
 import ExternalSettings from "./external-settings";
+import type { WidgetRow } from "./widget-settings";
 import NaraReply from "./nara-reply";
+import NaraTriage from "./nara-triage";
 import PhoneHistory, { type CallEntry } from "./phone-history";
 import styles from "../workspace.module.css";
 
@@ -29,7 +31,7 @@ const PAGE_SIZE = 30;
 const RESEND_STATES = ["sent","delayed","failed","delivered","bounced","suppressed","complained"] as const;
 const WHATSAPP_STATES = ["sent", "delivered", "read", "failed"] as const;
 const DELIVERY_STATES = ["pending", "leased", "sent", "failed"] as const;
-const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited", "queued"] as const;
+const RESULTS = ["saved", "invalid", "conflict", "failed", "rateLimited", "limitReached", "queued"] as const;
 type Query = Record<string, string | string[] | undefined>;
 
 export default async function Service360Page({ params, searchParams }: {
@@ -83,6 +85,7 @@ export default async function Service360Page({ params, searchParams }: {
   const search = q.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   if (search) queue = queue.ilike("subject", `%${search}%`);
 
+  const widgetRows = canConfigure ? await supabase.from("service360_web_widgets").select("channel_id,title,color,position,welcome,enabled").eq("organization_id", org) : null;
   const [tickets, brands, units, departments, selected, notes, audit, staff, members, assignees, summary, slaRules, slaCalendar, slaClosures, channels, inbound, outbound, customerLink, qualityReview, qualityWeights, ticketDocuments, trainingAssignments, qualityApproval, sourceMatches, calls, primaryLink, relatedLinks, duplicateSuggestions] = await Promise.all([
     queue,
     supabase.from("service360_brands").select("id,name,web_theme").eq("organization_id", org).order("name"),
@@ -172,6 +175,7 @@ export default async function Service360Page({ params, searchParams }: {
         {canSupervise && <Link href={`${route}/routing?lang=${language}`}>{routingCopy.title}</Link>}
         {canConfigure && <Link href={`${route}/knowledge?lang=${language}`}>{KNOWLEDGE_COPY[language].title}</Link>}
         {canSupervise && <Link href={`${route}/indicators?lang=${language}`}>{METRICS_COPY[language].title}</Link>}
+        {canConfigure && <Link href={`${route}/license?lang=${language}`}>{({ es: "Licencia", en: "License", pt: "Licença", fr: "Licence" } as const)[language]}</Link>}
         {canSupervise && <Link href={`${route}/automations?lang=${language}`}>{AUTOMATIONS_COPY[language].title}</Link>}
       </div>
       <nav aria-label={t.language} className={styles.languages}>
@@ -273,6 +277,14 @@ export default async function Service360Page({ params, searchParams }: {
           </section>}
           <PhoneHistory language={language} calls={(calls?.data ?? []) as CallEntry[]} date={date}
             record={canWrite ? recordTicketCall.bind(null, org, language, ticket.id, randomUUID()) : undefined} />
+          <NaraTriage language={language} now={new Date()}
+            ticket={{ id: ticket.id, subject: ticket.subject, priority: ticket.priority, status: ticket.status, createdAt: ticket.created_at, dueAt: ticket.resolution_due_at }}
+            messages={[
+              ...(ticket.external_channel_id ? (inbound?.data ?? []).map((m) => ({ direction: "inbound" as const, body: m.body, at: m.received_at }))
+                : [{ direction: "inbound" as const, body: ticket.description ?? "", at: ticket.created_at }]),
+              ...(outbound?.data ?? []).map((m) => ({ direction: "outbound" as const, body: m.body, at: m.created_at })),
+            ]}
+            neighbors={(duplicateSuggestions?.data ?? []).map((item: { ticket_id: string; subject: string }) => ({ id: item.ticket_id, subject: item.subject }))} />
           {ticket.resolution_due_at && <p>{t.dueBy} <time dateTime={ticket.resolution_due_at}>
             {date.format(new Date(ticket.resolution_due_at))}
           </time></p>}
@@ -504,7 +516,7 @@ export default async function Service360Page({ params, searchParams }: {
             </form>)}
           </section>}
           <ExternalSettings organizationId={org} language={language} copy={t}
-            brands={brands.data ?? []} channels={channels.data ?? []} />
+            brands={brands.data ?? []} channels={channels.data ?? []} widgets={(widgetRows?.data ?? []) as WidgetRow[]} />
           <h3>{t.sla}</h3>
           {Boolean(slaRules?.data?.length) && <ul>
             {slaRules?.data?.map((rule) => isOption(PRIORITY, rule.priority)

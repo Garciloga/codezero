@@ -18,7 +18,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Dónde gestiono las marcas y el personal de Service 360°?',a:'Si administras la organización, abre «Configuración». Usa «Agregar marca», «Agregar unidad» o «Agregar departamento» para organizar la atención. En «SLA de resolución», elige una prioridad y guarda su plazo para los tickets futuros. Usa «Acceso del personal» para elegir el miembro y su rol. Pulsa «Aplicar acceso».'},
     {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+  sections:[{heading:'Pasos',steps:['Para recibir avisos de Service 360° en el centro de notificaciones: cuando te asignan un ticket recibes «Se te asignó un ticket en Service 360°», y cuando el cliente escribe en un ticket asignado a ti recibes «Nuevo mensaje del cliente en un ticket asignado de Service 360°», como máximo uno por ticket y hora. El aviso no muestra el contenido del ticket; ábrelo para verlo. Si supervisas, también recibes «Un ticket de Service 360° está por vencer su SLA» o «Un ticket de Service 360° venció su SLA» cuando una automatización de recordatorio se activa; el aviso abre «Automatizaciones». Puedes desactivar los avisos de tickets o mensajes en tus preferencias de notificaciones.','Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
  {slug:'garciloga-service-360-calendario-sla',audience:'administrador',title:'Cómo configurar el calendario laboral del SLA en Service 360°',
   summary:'Define cuándo corre el plazo de resolución de los tickets nuevos.',
   keywords:['Service 360','calendario laboral','SLA','días de atención','horario de atención'],
@@ -38,6 +38,7 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo busco una sugerencia de Nara para responder un ticket en Service 360°?",a:"En un ticket con un canal activo, abre «Sugerencia de Nara». Escribe palabras clave en «Palabras clave» y pulsa «Buscar sugerencia»."},
     {q:"¿Dónde compruebo la fuente de una sugerencia de Nara?",a:"El resultado identifica el artículo publicado de tu organización y muestra el fragmento que coincide."},
     {q:"¿Cómo apruebo una sugerencia de Nara para enviarla?",a:"Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."},
+    {q:"¿Dónde veo el análisis de Nara de un ticket en Service 360°?",a:"Abre el ticket. La sección «Análisis de Nara» separa «Hechos», «Inferencias orientativas» y «Recomendaciones». Nara analiza solo el texto de ese ticket, sin modelos externos, y no aplica ningún cambio por su cuenta."},
     {q:"¿Qué hago si Nara no encuentra una sugerencia para el ticket?",a:"Prueba con palabras clave más específicas o escribe la respuesta directamente. La administración puede consultar los artículos publicados en «Base de conocimiento»."}
   ],
   sections:[{heading:'Pasos',steps:["Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."]}]},
@@ -96,7 +97,7 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:["Inicia sesión en «Mis solicitudes de Service 360°». Abre una solicitud resuelta o cerrada, elige un valor de 1 a 5 en «Evalúa la atención» y pulsa «Enviar evaluación»."]}]},
  {slug:'garciloga-service-360-indicadores',audience:'administrador',title:"Cómo consultar los indicadores de Service 360°",
   summary:"Consulta los tiempos de primera respuesta y resolución y cuántos casos se usaron para calcularlos.",
-  keywords:['Service 360','FRT','TTR',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],
+  keywords:['Service 360','FRT','TTR','mapa de calor','volumen por canal',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],
   faqs:[
     {q:"¿Dónde veo el tiempo de primera respuesta en Service 360°?",a:"Si supervisas la atención, abre «Indicadores» desde la bandeja. «Tiempo de primera respuesta (FRT)» muestra los minutos medios desde el primer contacto hasta el primer envío confirmado de una respuesta humana."},
     {q:"¿Cómo se calcula el tiempo de resolución en Service 360°?",a:"En «Indicadores», el tiempo de resolución (TTR) mide los minutos desde la apertura hasta la última resolución registrada en el período. Cada ticket con una resolución registrada en el período cuenta una vez en el promedio."},
@@ -105,7 +106,17 @@ export const adminGuides:UsageGuide[]=[
     {q:"¿Cómo comparo el período actual y el anterior en los indicadores de Service 360°?",a:"En «Indicadores», elige «7 días», «30 días» o «90 días». Compara «Período actual» y «Período anterior». «Variación en minutos» resta el promedio anterior al actual y aparece como «Sin datos» cuando falta una de las muestras."},
     {q:"¿Cómo filtro los indicadores de Service 360° por marca y canal?",a:"En «Indicadores», elige «Marca», «Canal» o ambos y pulsa «Filtrar». Los dos períodos usan la misma selección. En «Canal», «Alta manual» muestra el tiempo de resolución de los tickets registrados manualmente."}
   ],
-  sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador."]}]},
+  sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador.","Para ver el mapa de calor y el volumen por canal en Service 360°, baja a «Operación detallada» en «Indicadores». Muestra el volumen por canal, los tickets resueltos por agente y el mapa de calor de entradas por día y hora en UTC del período y filtros elegidos."]}]},
+ {slug:'garciloga-service-360-licencia',audience:'administrador',title:"Cómo consultar la licencia de Service 360°",
+  summary:"Revisa el estado, los asientos, los módulos incluidos y el consumo del mes de tu organización.",
+  keywords:['Service 360','licencia','asientos','módulos','consumo','límites'],
+  faqs:[
+    {q:"¿Dónde veo la licencia de Service 360° de mi organización?",a:"Si administras Service 360°, abre la bandeja y pulsa «Licencia». La página muestra el estado, la fecha de vigencia, los asientos asignados y los módulos incluidos."},
+    {q:"¿Cómo reviso el consumo del mes en Service 360°?",a:"En «Licencia», la sección «Consumo del mes» muestra las conversaciones nuevas y los minutos de llamada registrados desde el inicio del mes en UTC, junto al límite de tu plan o «Sin límite»."},
+    {q:"¿Qué significa el aviso del 80 % en la licencia de Service 360°?",a:"Aparece cuando el consumo del mes llega al 80 % o más de un límite del plan. Al llegar al 100 %, Service 360° no crea tickets nuevos ni registra llamadas hasta el mes siguiente y muestra «Se alcanzó el límite mensual de tu plan». Los mensajes en tickets existentes siguen llegando. Revisa el uso con tu equipo o consulta con el área comercial según la política de tu empresa."},
+    {q:"¿Cómo cambio mi plan o mis asientos de Service 360°?",a:"La página «Licencia» es de solo lectura. Los precios, la facturación y los cambios de plan o asientos se gestionan con el área comercial de Garciloga."}
+  ],
+  sections:[{heading:'Pasos',steps:["Abre «Licencia» desde la bandeja de Service 360°.","Revisa estado, asientos, módulos y consumo del mes."]}]},
  {slug:'garciloga-service-360-documentos-portal',audience:'administrador',title:'Cómo compartir documentos privados en el portal de Service 360°',
   summary:'Comparte y retira archivos PDF vinculados a la solicitud de un cliente.',
   keywords:['Service 360','documentos compartidos','PDF','portal de clientes'],
@@ -185,7 +196,7 @@ export const adminGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:['Filtra por el buzón de atención.','Abre el ticket y escribe una respuesta de texto.','Consulta el resultado en «Respuestas salientes».']}]},
  {slug:'garciloga-service-360-chat-formularios',audience:'administrador',title:'Cómo publicar el chat y los formularios de Service 360°',
   summary:'Publica enlaces por marca que llevan los mensajes a la bandeja de atención.',
-  keywords:['chat web','formulario de contacto','enlace público','bandeja de tickets','Service 360'],
+  keywords:['chat web','widget','código de instalación','formulario de contacto','enlace público','bandeja de tickets','Service 360'],
   faqs:[
     {q:'¿Cómo publico el chat web de Service 360°?',a:'En Configuración, ve a «Chat web y formularios». Escribe un nombre, elige la marca y selecciona «Chat web». Pulsa «Publicar canal web» y luego «Abrir enlace público» para compartir la página.'},
     {q:'¿Cómo publico un formulario de contacto de Service 360°?',a:'En «Chat web y formularios», selecciona el tipo «Formulario de contacto» y una marca. Pulsa «Publicar canal web». Cada visitante puede enviar una solicitud y consultar las respuestas en el mismo navegador.'},
@@ -195,7 +206,7 @@ export const adminGuides:UsageGuide[]=[
     {q:'¿Cómo cambio los colores del chat o formulario de Service 360°?',a:'En «Configuración», abre «Apariencia de los canales web». Elige Esmeralda, Océano o Ciruela en la paleta de la marca y pulsa «Guardar». El chat y el formulario usan la paleta de su marca al abrir el enlace.'},
     {q:'¿Cómo desactivo un enlace público en Service 360°?',a:'En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.'}
   ],
-  sections:[{heading:'Pasos',steps:['Elige la marca y el tipo de canal web.','Publica el canal y comparte su enlace.','Consulta y responde los mensajes en la bandeja.']}]},
+  sections:[{heading:'Pasos',steps:['Para instalar el widget de chat de Service 360° en tu sitio web, despliega un canal de chat activo en «Chat web y formularios». En «Widget para tu sitio», elige el texto del botón, el color, la posición y el mensaje de bienvenida, marca «Widget activo» y pulsa «Guardar widget». Copia el «Código de instalación» y pégalo antes de </body> en tu sitio. El botón abre el chat en una ventana segura.','Elige la marca y el tipo de canal web.','Publica el canal y comparte su enlace.','Consulta y responde los mensajes en la bandeja.']}]},
  {slug:'garciloga-service-360-clientes',audience:'administrador',title:'Cómo gestionar expedientes de clientes en Service 360°',
   summary:'Registra clientes, vincula sus tickets y consulta el historial de atención.',
   keywords:['expediente del cliente','vincular cliente','historial de tickets','Service 360'],

@@ -18,14 +18,15 @@ export default async function WebChannel({ params, searchParams }: {
   const [{ channelId }, { lang }] = await Promise.all([params, searchParams]);
   const language = isOption(LOCALES, lang) ? lang : "es";
   const copy = WEB_COPY[language];
-  let channel: { kind: "chat" | "form"; name: string; theme: typeof WEB_THEMES[number] } | undefined;
+  let channel: { kind: "chat" | "form"; name: string; theme: typeof WEB_THEMES[number]; welcome: string } | undefined;
   if (isService360Id(channelId)) {
     try {
       const { data } = await createAdminSupabase().rpc("service360_web", {
         p_channel: channelId, p_action: "describe", p_thread: null, p_request: null, p_subject: null, p_body: null,
       });
       if (data?.status === "available" && isOption(["chat", "form"], data.kind) && typeof data.name === "string") {
-        channel = { kind: data.kind, name: data.name, theme: isOption(WEB_THEMES, data.theme) ? data.theme : "emerald" };
+        channel = { kind: data.kind, name: data.name, theme: isOption(WEB_THEMES, data.theme) ? data.theme : "emerald",
+          welcome: typeof data.widget?.welcome === "string" ? data.widget.welcome.slice(0, 280) : "" };
       }
     } catch {
       // An unavailable channel never reveals its configuration to visitors.
@@ -36,6 +37,7 @@ export default async function WebChannel({ params, searchParams }: {
       {channel ? <>
         <p className={styles.kind}>{copy[channel.kind]}</p>
         <h1>{channel.name}</h1>
+        {channel.welcome && <p>{channel.welcome}</p>}
         <p><Link href="/service-360/portal">{PORTAL_COPY[language].title}</Link></p>
         <Conversation key={channelId} channelId={channelId.toLowerCase()} kind={channel.kind} language={language} />
       </> : <h1>{copy.unavailable}</h1>}

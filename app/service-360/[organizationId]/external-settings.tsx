@@ -5,11 +5,13 @@ import { PHONE_COPY } from "../../../lib/service360/phone-copy";
 import { WEB_COPY } from "../../../lib/service360/web-copy";
 import { configureExternalChannel, createWebChannel, enablePhoneChannel } from "./actions";
 import styles from "../workspace.module.css";
+import WidgetSettings, { type WidgetRow } from "./widget-settings";
 
 type Channel = { id: string; name: string; brand_id: string; active: boolean; web_kind: "chat" | "form" | null; phone_enabled: boolean };
 type Brand = { id: string; name: string };
 
-export default function ExternalSettings({ organizationId, language, copy: t, channels, brands }: {
+export default function ExternalSettings({ organizationId, language, copy: t, channels, brands, widgets = [] }: {
+  widgets?: WidgetRow[];
   organizationId: string;
   language: Service360Locale;
   copy: (typeof COPY)[Service360Locale];
@@ -77,6 +79,8 @@ export default function ExternalSettings({ organizationId, language, copy: t, ch
           <input type="hidden" name="channel" value={channel.id} />
           <button type="submit">{web.pause}</button>
         </form>
+        {channel.web_kind === "chat" && <WidgetSettings org={organizationId} language={language} channelId={channel.id} channelName={channel.name}
+          widget={widgets.find((item) => item.channel_id === channel.id) ?? null} />}
       </>}
     </details>)}
   </section>;
