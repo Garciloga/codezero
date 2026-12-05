@@ -17,7 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ orga
     p_org: organizationId, p_ticket: ticket, p_channel: channel, p_event: event, p_id: attachmentId,
   }).maybeSingle();
   if (error) return new Response(null, { status: 503, headers });
-  if (!data || typeof data.payload !== "string") return new Response(null, { status: 404, headers });
+  if (!data || typeof data !== "object" || !("payload" in data) || typeof data.payload !== "string") return new Response(null, { status: 404, headers });
   const binary = Buffer.from(data.payload, "base64");
   if (binary.length < 5 || binary.length > 524288 || binary.subarray(0,5).toString("ascii") !== "%PDF-")
     return new Response(null, { status: 404, headers });
