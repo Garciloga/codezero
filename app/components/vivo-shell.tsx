@@ -231,6 +231,16 @@ export default function VivoShell({
   const org =
     organizations.find((o) => o.organization_id === (requested ?? selected)) ??
     organizations[0];
+  const companyBrand = org && (org.logo_version || org.cover_version) ? (
+    <div className="vivo-company-brand-art" data-has-logo={Boolean(org.logo_version)} data-has-cover={Boolean(org.cover_version)}>
+      {org.logo_version && <div className="vivo-company-brand-logo">
+        <img decoding="async" alt={org.name} src={`/api/company/${org.organization_id}/brand?kind=logo&v=${org.logo_version}`}/>
+      </div>}
+      {org.cover_version && <div className="vivo-company-brand-cover">
+        <img decoding="async" alt={org.logo_version ? "" : org.name} src={`/api/company/${org.organization_id}/brand?kind=cover&v=${org.cover_version}`}/>
+      </div>}
+    </div>
+  ) : null;
   const role = org?.role;
   const base = org ? "/teams/" + org.organization_id : "";
   const team = role && (role !== "learner" || org?.can_view_teams),
@@ -277,8 +287,7 @@ export default function VivoShell({
             aria-expanded={!desktopCompact}>
             <LineIcon kind={desktopCompact ? "expand-sidebar" : "collapse-sidebar"} size={20}/>
           </button>
-          {org?.logo_version&&<img decoding="async" alt={org.name} width={64} height={64} style={{objectFit:"contain"}} src={`/api/company/${org.organization_id}/brand?kind=logo&v=${org.logo_version}`}/>}
-          {org?.cover_version&&<img loading="lazy" decoding="async" alt="Imagen de compañía" width={220} height={80} style={{objectFit:"cover",maxWidth:"100%"}} src={`/api/company/${org.organization_id}/brand?kind=cover&v=${org.cover_version}`}/>}
+          {companyBrand && <div className="vivo-company-brand vivo-company-brand--sidebar">{companyBrand}</div>}
           {org && <section className="vivo-position">
             {org ? (
               <>
@@ -402,6 +411,7 @@ export default function VivoShell({
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
         <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
+        {companyBrand && <div className="vivo-company-brand vivo-company-brand--mobile">{companyBrand}</div>}
         <div className="vivo-announcement-region">{announcements}</div>
         <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
       </div>
