@@ -1,0 +1,8 @@
+/* Exportación a PDF desde el diálogo de impresión: oculta navegación y controles, tinta sobre blanco. */
+.noPrint{}
+@media print{
+  .noPrint{display:none}
+  .sheet{color:#000;background:#fff}
+  .sheet :global(table){font-size:10pt}
+  .sheet section{break-inside:avoid;box-shadow:none;backdrop-filter:none}
+}

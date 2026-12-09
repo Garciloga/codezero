@@ -155,7 +155,7 @@ form.page.narrow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width
 .builder{display:grid;gap:14px}
 .modeGrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:0;padding:0;margin:0}
 .modeCard{position:relative;display:grid;gap:6px;padding:16px;border-radius:16px;border:1px solid var(--line);cursor:pointer;background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(12px);transition:border-color .15s,box-shadow .15s}
-.modeCard input{position:absolute;opacity:0;pointer-events:none}
+.modeCard input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .modeCard strong{font-size:1.6rem;letter-spacing:-.02em}
 .modeCard span{color:var(--muted);font-size:.85rem;font-weight:500;line-height:1.4}
 .modeCard small{color:var(--warn);font-weight:700}
@@ -180,15 +180,4 @@ form.page.narrow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width
 .heat{display:inline-block;min-width:46px;text-align:center;border-radius:8px;padding:4px 6px;font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:720px){.modeGrid{grid-template-columns:1fr}}
 
-/* Exportación a PDF (imprimir): sin navegación ni controles, tablas completas en tinta. */
-.noPrint{}
-@media print{
-  .noPrint,nav{display:none!important}
-  .page{padding:0;max-width:none}
-  .panel,.kpi,.hero{background:#fff!important;box-shadow:none!important;border:1px solid #ccc;backdrop-filter:none!important;color:#000}
-  .tableWrap{overflow:visible}
-  .table{font-size:10pt}
-  .heat{border:1px solid #999}
-  section{break-inside:avoid}
-}
 .stack{display:grid;gap:12px}

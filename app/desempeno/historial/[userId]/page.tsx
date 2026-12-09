@@ -5,6 +5,7 @@ import { performanceText } from "../../../../lib/perf/i18n";
 import { perfContext } from "../../../../lib/perf/context";
 import { label } from "../../../../lib/perf/competencies";
 import { PrintButton } from "../../_components/PrintButton";
+import pr from "../../print.module.css";
 import s from "../../desempeno.module.css";
 
 type H = { cycle_id: string; cycle_name: string; review_mode: string; starts_on: string; competency_key: string; current_level: number | string | null; required_level: number | string | null; gap: number | string | null };
@@ -34,12 +35,12 @@ export default async function History({ params, searchParams }: { params: Promis
   const self = userId === ctx.user.id;
   const n = (v: unknown) => v == null ? "—" : Number(v).toFixed(2);
 
-  return <main className={s.page}>
+  return <main className={`${s.page} ${pr.sheet}`}>
     <header className={s.hero}>
       <p className={s.eyebrow}>{t("Desempeño y carrera")}</p>
       <h1>{self ? t("Mi historial de desempeño") : `${t("Historial de desempeño")} · ${member?.display_name ?? t("Colaborador")}`}</h1>
       <p className={s.lead}>{t("Resultados de ciclos anteriores por competencia. Las respuestas de pares, reportes directos y externos solo se muestran agregadas, con un mínimo de 3, y al cerrar el ciclo.")}</p>
-      <nav className={`${s.rowActions} ${s.noPrint}`}>
+      <nav className={`${s.rowActions} ${pr.noPrint}`}>
         <Link className={s.link} href="/desempeno">{t("← Mis evaluaciones")}</Link>
         <Link className={s.link} href={`/desempeno/planes/${userId}`}>{t("Objetivos y planes")}</Link>
         <PrintButton label={t("Exportar PDF")} />

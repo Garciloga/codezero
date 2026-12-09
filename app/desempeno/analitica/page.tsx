@@ -6,6 +6,7 @@ import { perfContext } from "../../../lib/perf/context";
 import { label } from "../../../lib/perf/competencies";
 import { REVIEW_MODES } from "../../../lib/perf/modes";
 import { PrintButton } from "../_components/PrintButton";
+import pr from "../print.module.css";
 import s from "../desempeno.module.css";
 
 type A = { cycle_id: string; cycle_name: string; starts_on: string; group_key: string; group_label: string; competency_key: string;
@@ -57,7 +58,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
   const qs = new URLSearchParams(Object.entries({ empresa: org, vista, agrupar: group, desde: from ?? "", hasta: to ?? "", modalidad: mode ?? "" }).filter(([, v]) => v));
   const pct = (n: number) => distTotal ? `${Math.round((n / distTotal) * 100)}%` : "—";
 
-  return <main className={s.page}>
+  return <main className={`${s.page} ${pr.sheet}`}>
     <header className={s.hero}>
       <p className={s.eyebrow}>{t("Desempeño y carrera")}</p>
       <h1>{vista === "ejecutiva" ? t("Analítica ejecutiva de desempeño") : t("Analítica de mi equipo")}</h1>
@@ -69,7 +70,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
       </nav>
     </header>
 
-    <form className={`${s.panel} ${s.noPrint}`} method="get" aria-label={t("Filtros")}>
+    <form className={`${s.panel} ${pr.noPrint}`} method="get" aria-label={t("Filtros")}>
       <input type="hidden" name="empresa" value={org} /><input type="hidden" name="vista" value={vista} />
       <div className={s.rowActions}>
         <label>{t("Agrupar por")} <select name="agrupar" defaultValue={group}>{GROUPS.map(g => <option key={g} value={g}>{t(GROUP_LABEL[g])}</option>)}</select></label>
@@ -135,7 +136,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
       </table></div>
     </section>}
 
-    {rows.length > 0 && <section className={`${s.panel} ${s.noPrint}`} aria-label={t("Exportar")}>
+    {rows.length > 0 && <section className={`${s.panel} ${pr.noPrint}`} aria-label={t("Exportar")}>
       <div className={s.rowActions}>
         <a className={s.link} href={`/desempeno/analitica/exportar?${qs}&formato=csv`}>{t("Descargar CSV")}</a>
         <a className={s.link} href={`/desempeno/analitica/exportar?${qs}&formato=xls`}>{t("Descargar Excel")}</a>
