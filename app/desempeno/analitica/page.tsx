@@ -38,6 +38,8 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
     vista === "ejecutiva" ? ctx.supabase.rpc("perf_participation", { p_org: org }) : Promise.resolve({ data: [] as P[] }),
   ]);
   const rows = (data ?? []) as A[];
+  const { data: needsData } = await ctx.supabase.rpc("perf_team_needs", { p_org: org });
+  const needs = (needsData ?? []) as { competency_key: string; evaluated: number; avg_gap: number | string; critical_count: number; activities: { id: number; title: string }[] }[];
   const participation = (part.data ?? []) as P[];
   const cycles = [...new Map(rows.map(r => [r.cycle_id, r])).values()].sort((a, b) => a.starts_on.localeCompare(b.starts_on));
   const lastCycle = cycles.at(-1);
@@ -112,6 +114,15 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         </table></div>
       </section>
     </>}
+
+    {needs.length > 0 && <section className={s.panel}>
+      <h2>{t("Necesidades de formación del último ciclo")}</h2>
+      <div className={s.tableWrap}><table className={s.table}>
+        <thead><tr><th>{t("Competencia")}</th><th>{t("Evaluados")}</th><th>{t("Brecha promedio")}</th><th>{t("Brechas críticas")}</th><th>{t("Actividades sugeridas de Academia")}</th></tr></thead>
+        <tbody>{needs.map(n => <tr key={n.competency_key}><th scope="row">{label(n.competency_key)}</th><td>{n.evaluated}</td><td>{Number(n.avg_gap).toFixed(2)}</td><td>{n.critical_count}</td>
+          <td>{n.activities.length ? n.activities.map(a => a.title).join(" · ") : t("Sin actividades en el catálogo")}</td></tr>)}</tbody>
+      </table></div>
+    </section>}
 
     {vista === "ejecutiva" && participation.length > 0 && <section className={s.panel}>
       <h2>{t("Participación por ciclo")}</h2>

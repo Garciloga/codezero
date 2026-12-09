@@ -229,3 +229,39 @@ function numify(r: Record<string, unknown>): GapRow {
     gap: n(r.gap),
   };
 }
+
+// Bloque 8 · Skills Gap → Academia. La RPC valida líder/RR. HH., que la actividad desarrolle la competencia y registra la línea base.
+export async function assignLearningFromGap(cycleId: string, subjectId: string, activityId: number, competency: string, due: string, planId: string | null): Promise<ActionResult> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
+  if (!isUuid(cycleId) || !isUuid(subjectId) || !Number.isSafeInteger(activityId) || activityId <= 0 || !KEY.test(competency) || !DATE.test(due) || (planId != null && !isUuid(planId)))
+    return { ok: false, error: "Revisa la actividad y la fecha límite" };
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("perf_assign_learning", { p_cycle: cycleId, p_subject: subjectId, p_activity: activityId, p_competency: competency, p_due: due, p_plan: planId, p_kr: null });
+  if (error) return fail(error);
+  revalidatePath(`/desempeno/brechas/${cycleId}/${subjectId}`);
+  return { ok: true, data: undefined };
+}
+
+// Bloque 9 · Prisma: proponer y revisar (decisión humana obligatoria).
+export async function proposeCareer(orgId: string, subjectId: string, target: string): Promise<ActionResult<{ id: string }>> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
+  if (!isUuid(orgId) || !isUuid(subjectId) || !/^[a-z0-9_-]{2,90}$/.test(target)) return { ok: false, error: "Selecciona un puesto objetivo" };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("perf_career_propose", { p_org: orgId, p_subject: subjectId, p_target: target });
+  if (error) return fail(error);
+  revalidatePath(`/desempeno/carrera/${subjectId}`);
+  return { ok: true, data: { id: data as string } };
+}
+
+export async function reviewCareer(subjectId: string, recId: string, decision: "accepted" | "rejected", note: string, createPlan: boolean): Promise<ActionResult<{ planId: string | null }>> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
+  const text = note?.trim() ?? "";
+  if (!isUuid(subjectId) || !isUuid(recId) || !["accepted", "rejected"].includes(decision) || text.length < 3 || text.length > 1000)
+    return { ok: false, error: "Registra la decisión y su justificación" };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("perf_career_review", { p_rec: recId, p_decision: decision, p_note: text, p_create_plan: decision === "accepted" && createPlan });
+  if (error) return fail(error);
+  revalidatePath(`/desempeno/carrera/${subjectId}`);
+  revalidatePath(`/desempeno/planes/${subjectId}`);
+  return { ok: true, data: { planId: (data as string | null) ?? null } };
+}

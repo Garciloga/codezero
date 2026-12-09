@@ -927,6 +927,7 @@ begin
   select * into r from public.perf_career_recommendations where id=p_rec for update;
   if r.id is null or not (codezero_private.perf_is_leader(r.organization_id,r.subject_id) or codezero_private.perf_is_org_admin(r.organization_id)) then
     raise exception 'perf: la revisión corresponde al líder o RR. HH.' using errcode='42501'; end if;
+  if r.subject_id = auth.uid() then raise exception 'perf: nadie revisa su propia recomendación' using errcode='42501'; end if;
   if r.status <> 'proposed' then raise exception 'perf: la recomendación ya fue revisada' using errcode='22023'; end if;
   if p_decision not in ('accepted','rejected') or char_length(btrim(coalesce(p_note,''))) < 3 then
     raise exception 'perf: registra la decisión y su justificación' using errcode='22023'; end if;
