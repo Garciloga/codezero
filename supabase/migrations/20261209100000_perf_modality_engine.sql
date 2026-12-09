@@ -682,26 +682,20 @@ $$;
 -- Resultados anónimos (compañeros/subordinados) se revelan con 3+ respuestas
 -- independientes por fuente; en 360° los agregados se ocultan hasta el cierre.
 -- Comentarios individuales nunca se exponen aquí.
-drop function if exists public.perf_skills_gap(uuid,uuid);
-create or replace function public.perf_skills_gap(p_cycle uuid, p_subject uuid)
+-- Núcleo de cálculo sin controles de acceso (solo para funciones que ya validaron permisos).
+create or replace function codezero_private.perf_gap_core(p_cycle uuid, p_subject uuid)
 returns table(
   competency_key text, weight text, required_level numeric,
   self_score numeric, manager_score numeric, peer_score numeric, peer_count int,
   current_level numeric, gap numeric)
-language plpgsql volatile security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' as $$
 declare c public.perf_review_cycles; w jsonb; v_hide boolean;
 begin
   select * into c from public.perf_review_cycles where id=p_cycle;
-  if c.id is null or not codezero_private.perf_active_member(c.organization_id)
-    or not codezero_private.org_module_access(c.organization_id,p_subject,'performance_reviews')
-    or not (p_subject = auth.uid() or codezero_private.perf_is_leader(c.organization_id, p_subject)
-            or codezero_private.perf_is_org_admin(c.organization_id)) then
-    raise exception 'perf: sin acceso' using errcode='42501';
-  end if;
+  if c.id is null then return; end if;
   w := case when c.review_mode in ('90','180','360') then c.weights
             else '{"self":20,"manager":50,"peer":15,"direct_report":15}'::jsonb end;
   v_hide := c.review_mode = '360' and c.state not in ('closed','archived');
-  perform codezero_private.perf_audit(c.organization_id,c.id,'results.viewed',p_subject);
   return query
   with s as (
     select sc.competency_key k, sc.weight wt, sc.required_level req, r.kind, sc.score
@@ -743,6 +737,29 @@ begin
   from cur x
   order by round(x.req - x.cv,2) desc nulls last, x.k;
 end $$;
+revoke all on function codezero_private.perf_gap_core(uuid,uuid) from public,anon,authenticated;
+
+drop function if exists public.perf_skills_gap(uuid,uuid);
+create or replace function public.perf_skills_gap(p_cycle uuid, p_subject uuid)
+returns table(
+  competency_key text, weight text, required_level numeric,
+  self_score numeric, manager_score numeric, peer_score numeric, peer_count int,
+  current_level numeric, gap numeric)
+language plpgsql volatile security definer set search_path = '' as $$
+declare c public.perf_review_cycles;
+begin
+  select * into c from public.perf_review_cycles where id=p_cycle;
+  if c.id is null or not codezero_private.perf_active_member(c.organization_id)
+    or not codezero_private.org_module_access(c.organization_id,p_subject,'performance_reviews')
+    or not (p_subject = auth.uid() or codezero_private.perf_is_leader(c.organization_id, p_subject)
+            or codezero_private.perf_is_org_admin(c.organization_id)) then
+    raise exception 'perf: sin acceso' using errcode='42501';
+  end if;
+  if p_subject <> auth.uid() then
+    perform codezero_private.perf_audit(c.organization_id,c.id,'results.viewed',p_subject);
+  end if;
+  return query select * from codezero_private.perf_gap_core(p_cycle, p_subject);
+end $$;
 
 -- Resultados grupales: solo competencias con 5+ colaboradores evaluados, tras el cierre.
 create or replace function public.perf_cycle_group_results(p_cycle uuid, p_group text default 'organization')
@@ -767,7 +784,7 @@ begin
     from public.perf_cycle_participants p where p.cycle_id=c.id),
   per as (
     select s.gk, g.competency_key k, g.current_level lvl, g.gap
-    from subj s cross join lateral public.perf_skills_gap(c.id, s.subject_id) g
+    from subj s cross join lateral codezero_private.perf_gap_core(c.id, s.subject_id) g
     where g.current_level is not null)
   select per.gk,
     case p_group when 'organization' then 'Organización'
