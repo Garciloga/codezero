@@ -32,7 +32,7 @@ export function ProposeCareer({ orgId, subjectId, target }: { orgId: string; sub
 }
 
 /** Revisión humana obligatoria (líder o RR. HH.): decisión + justificación; aceptar puede crear un plan de carrera en borrador. */
-export function ReviewCareer({ subjectId, recId }: { subjectId: string; recId: string }) {
+export function ReviewCareer({ subjectId, recId, targetLabel }: { subjectId: string; recId: string; targetLabel: string }) {
   const { t, pending, run, err } = useRun();
   const [note, setNote] = useState("");
   const [plan, setPlan] = useState(true);
@@ -42,7 +42,7 @@ export function ReviewCareer({ subjectId, recId }: { subjectId: string; recId: s
     <TextArea label={t("Justificación de la decisión")} value={note} onChange={setNote} maxLength={1000} isRequired />
     <Checkbox isSelected={plan} onChange={setPlan}>{t("Al aceptar, crear un plan de carrera en borrador con las brechas")}</Checkbox>
     <div className={s.rowActions}>
-      <Button size="sm" loading={pending} disabled={pending || !ok} onClick={() => run(() => reviewCareer(subjectId, recId, "accepted", note, plan), () => setNote(""))}>{t("Aceptar recomendación")}</Button>
+      <Button size="sm" loading={pending} disabled={pending || !ok} onClick={() => run(() => reviewCareer(subjectId, recId, "accepted", note, plan, targetLabel), () => setNote(""))}>{t("Aceptar recomendación")}</Button>
       <Button size="sm" variant="secondary" disabled={pending || !ok} onClick={() => run(() => reviewCareer(subjectId, recId, "rejected", note, false), () => setNote(""))}>{t("Rechazar")}</Button>
     </div>
   </div>;

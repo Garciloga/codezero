@@ -459,7 +459,7 @@ begin
   insert into public.perf_plan_key_results(id,organization_id,plan_id,competency_key,description,start_value,target_value,current_value,unit,position,due_on,owner_id)
   select coalesce((x->>'id')::uuid, gen_random_uuid()), p_org, v_id, nullif(x->>'competency_key',''),
          btrim(x->>'description'), coalesce((x->>'start_value')::numeric,0), (x->>'target_value')::numeric,
-         coalesce((x->>'current_value')::numeric,0), coalesce(nullif(x->>'unit',''),'%'), (o-1)::smallint,
+         coalesce((x->>'current_value')::numeric,(x->>'start_value')::numeric,0), coalesce(nullif(x->>'unit',''),'%'), (o-1)::smallint,
          nullif(x->>'due_on','')::date,
          (select m.user_id from public.organization_memberships m where m.organization_id=p_org and m.active and m.user_id=nullif(x->>'owner_id','')::uuid)
   from jsonb_array_elements(p_key_results) with ordinality t(x,o)
@@ -682,7 +682,7 @@ begin
     raise exception 'perf: plan inválido' using errcode='22023'; end if;
   select * into g from public.perf_skills_gap(p_cycle,p_subject) x where x.competency_key=p_competency;
   insert into public.learning_assignments(organization_id,user_id,activity_key,activity_type,activity_id,title,competency,due_at,assigned_by)
-  values (c.organization_id,p_subject,'route_unit:'||a.id,'route_unit',a.id,a.title,p_competency,(p_due+1)::timestamptz,auth.uid())
+  values (c.organization_id,p_subject,'route_unit:'||a.id,'route_unit',a.id,a.title,p_competency,(p_due + time '23:59:59')::timestamptz,auth.uid())
   on conflict (organization_id,user_id,activity_key) do update set due_at=excluded.due_at, assigned_by=excluded.assigned_by;
   insert into public.perf_learning_links(organization_id,subject_id,cycle_id,competency_key,activity_key,activity_title,baseline_level,required_level,plan_id,key_result_id,assigned_by)
   values (c.organization_id,p_subject,p_cycle,p_competency,'route_unit:'||a.id,a.title,g.current_level,g.required_level,p_plan,p_kr,auth.uid())
@@ -920,7 +920,7 @@ begin
 end $$;
 
 -- Revisión humana obligatoria: solo líder u owner/admin aceptan o rechazan; aceptar puede crear un plan de carrera (borrador).
-create or replace function public.perf_career_review(p_rec uuid, p_decision text, p_note text, p_create_plan boolean default false)
+create or replace function public.perf_career_review(p_rec uuid, p_decision text, p_note text, p_create_plan boolean default false, p_target_label text default null)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare r public.perf_career_recommendations; v_plan uuid; v_krs jsonb;
 begin
@@ -932,12 +932,16 @@ begin
   if p_decision not in ('accepted','rejected') or char_length(btrim(coalesce(p_note,''))) < 3 then
     raise exception 'perf: registra la decisión y su justificación' using errcode='22023'; end if;
   if p_decision='accepted' and p_create_plan then
-    select coalesce(jsonb_agg(jsonb_build_object('competency_key',x->>'competency','description','Alcanzar nivel '||(x->>'required')||' en '||(x->>'competency'),
+    select coalesce(jsonb_agg(jsonb_build_object('competency_key',x->>'competency','description','Alcanzar nivel '||(x->>'required')||' en '||case x->>'competency'
+               when 'communication' then 'Comunicación' when 'collaboration' then 'Colaboración' when 'data' then 'Análisis de datos'
+               when 'deescalation' then 'Desescalamiento' when 'diagnosis' then 'Diagnóstico' when 'documentation' then 'Documentación'
+               when 'negotiation' then 'Negociación' when 'planning' then 'Planeación' when 'prioritization' then 'Priorización'
+               when 'technical' then 'Dominio técnico' else replace(x->>'competency','_',' ') end,
              'start_value',coalesce((x->>'current')::numeric,1),'target_value',(x->>'required')::numeric,'unit','nivel')) filter (where coalesce((x->>'gap')::numeric,1) > 0), '[]'::jsonb)
       into v_krs from jsonb_array_elements(r.factors) x;
     if jsonb_array_length(v_krs) > 8 then v_krs := (select jsonb_agg(e) from (select e from jsonb_array_elements(v_krs) e limit 8) s); end if;
     if jsonb_array_length(v_krs) > 0 then
-      v_plan := public.perf_upsert_plan(r.organization_id,r.subject_id,'Preparación para '||replace(r.target_position_key,'_',' '),v_krs,
+      v_plan := public.perf_upsert_plan(r.organization_id,r.subject_id,'Preparación para '||coalesce(nullif(left(btrim(p_target_label),90),''),replace(r.target_position_key,'_',' ')),v_krs,
         r.source_cycle_id,null,'draft',r.target_position_key,null,'career',null,'Plan generado a partir de una recomendación revisada por '||'líder/RR. HH.',null);
     end if;
   end if;
@@ -984,7 +988,7 @@ do $$ declare f text; begin
     'public.perf_subject_history(uuid,uuid)','public.perf_org_analytics(uuid,text,date,date,text,boolean)',
     'public.perf_participation(uuid)','public.perf_log_export(uuid,text)','public.perf_log_org_export(uuid,text)',
     'public.perf_career_readiness(uuid,uuid,text)','public.perf_career_propose(uuid,uuid,text)',
-    'public.perf_career_review(uuid,text,text,boolean)','public.perf_team_needs(uuid)'] loop
+    'public.perf_career_review(uuid,text,text,boolean,text)','public.perf_team_needs(uuid)'] loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
   end loop;

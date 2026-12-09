@@ -181,3 +181,8 @@ form.page.narrow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width
 @media(max-width:720px){.modeGrid{grid-template-columns:1fr}}
 
 .stack{display:grid;gap:12px}
+.link[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;color:var(--accent)}
+.assignGroup{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--paper) 85%,transparent)}
+.assignGroup summary{cursor:pointer;list-style-position:outside}
+.assignGroup[open]{padding-bottom:4px}
+.assignGroup .list{margin:8px 0 0}

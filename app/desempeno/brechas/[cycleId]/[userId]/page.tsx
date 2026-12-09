@@ -39,7 +39,7 @@ export default async function BrechasPage({ params }: { params: Promise<{ cycleI
       <SkillsGapDashboard rows={res.data} planHref={`/desempeno/planes/${userId}/nuevo?ciclo=${cycleId}`} />
       <section className={s.panel}>
         <h2>{t("Formación recomendada")}</h2>
-        <p className={s.muted}>{t("Crítica: brecha de 2 niveles o más, o de 1 nivel en una competencia de peso alto. Las actividades salen del catálogo activo de Academia.")}</p>
+        <p className={s.muted}>{t("Prioridad alta: brecha de 2 niveles o más, o de 1 nivel o más en una competencia de peso alto para el puesto. Las actividades salen del catálogo activo de Academia.")}</p>
         <GapLearning cycleId={cycleId} subjectId={userId} recs={recs} canAssign={canManage === true} plans={plans ?? []} />
       </section>
     </main>

@@ -11,6 +11,8 @@ export type Rec = { competency_key: string; competency_label: string; criticalit
   activity_id: number | null; activity_title: string | null; activity_kind: string | null; already_assigned: boolean; completed: boolean };
 
 /** Recomendaciones de formación por brecha (crítica/relevante) con asignación real a Academia (learning_assignments). */
+const KIND: Record<string, string> = { capstone: "Proyecto final", deliverable: "Entregable", exercise: "Ejercicio práctico", project: "Proyecto", lesson: "Lección", quiz: "Evaluación", case: "Caso", simulation: "Simulación", reading: "Lectura", video: "Video" };
+
 export function GapLearning({ cycleId, subjectId, recs, canAssign, plans }: { cycleId: string; subjectId: string; recs: Rec[]; canAssign: boolean; plans: { id: string; objective: string }[] }) {
   const { locale } = useLanguage();
   const t = (v: string) => performanceText(locale, v);
@@ -36,7 +38,7 @@ export function GapLearning({ cycleId, subjectId, recs, canAssign, plans }: { cy
     {groups.map(g => <article key={g.competency_key} className={s.panel}>
       <header className={s.rowActions}>
         <h3>{g.competency_label}</h3>
-        <span className={g.criticality === "critical" ? s.badgeWarn : s.badge}>{g.criticality === "critical" ? t("Brecha crítica") : t("Brecha relevante")}</span>
+        <span className={g.criticality === "critical" ? s.badgeWarn : s.badge}>{g.criticality === "critical" ? t("Prioridad alta") : t("Prioridad media")}</span>
         <span className={s.muted}>{t("Actual")} {g.current_level == null ? "—" : Number(g.current_level).toFixed(2)} · {t("Requerido")} {Number(g.required_level).toFixed(2)}</span>
       </header>
       {recs.filter(r => r.competency_key === g.competency_key && r.activity_id != null).length === 0
@@ -44,7 +46,7 @@ export function GapLearning({ cycleId, subjectId, recs, canAssign, plans }: { cy
         : <ul className={s.list}>{recs.filter(r => r.competency_key === g.competency_key && r.activity_id != null).map(r => {
           const key = `${r.competency_key}:${r.activity_id}`;
           return <li key={key}>
-            <strong>{r.activity_title}</strong> <span className={s.muted}>{r.activity_kind}</span>{" "}
+            <strong>{r.activity_title}</strong> <span className={s.muted}>· {r.activity_kind ? t(KIND[r.activity_kind] ?? "Actividad") : ""}</span>{" "}
             {r.completed ? <span className={s.badge}>{t("Completada")}</span> : r.already_assigned ? <span className={s.badge}>{t("Asignada")}</span> : null}
             {canAssign && !r.completed && (open === key
               ? <div className={s.rowActions}>

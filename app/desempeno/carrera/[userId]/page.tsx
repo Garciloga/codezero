@@ -5,6 +5,7 @@ import { performanceText } from "../../../../lib/perf/i18n";
 import { perfContext } from "../../../../lib/perf/context";
 import { label } from "../../../../lib/perf/competencies";
 import { ProposeCareer, ReviewCareer } from "../../_components/CareerReview";
+import { ROLE_WORKFLOWS } from "../../../../lib/career-role-workflows";
 import s from "../../desempeno.module.css";
 
 type Factor = { competency: string; weight: string; required: number; current: number | null; previous: number | null; gap: number | null; contribution: number; weightUnits: number };
@@ -15,7 +16,7 @@ const BAND: Record<string, string> = { ready: "Preparado", ready_soon: "Preparad
 const STATUS: Record<string, string> = { proposed: "Pendiente de revisión", accepted: "Aceptada", rejected: "Rechazada", superseded: "Reemplazada" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const POS = /^[a-z0-9_-]{2,90}$/;
-const pos = (k: string) => k.replace(/[_-]+/g, " ");
+const pos = (k: string) => (ROLE_WORKFLOWS as Record<string, { title?: string }>)[k]?.title ?? k.replace(/[_-]+/g, " ");
 
 /** Prisma · preparación de carrera explicable. Solo apoyo: la decisión la registra una persona (líder o RR. HH.). */
 export default async function Career({ params, searchParams }: { params: Promise<{ userId: string }>; searchParams: Promise<{ empresa?: string; objetivo?: string }> }) {
@@ -86,7 +87,7 @@ export default async function Career({ params, searchParams }: { params: Promise
           <tbody>{r.factors!.map(f => <tr key={f.competency}>
             <th scope="row">{label(f.competency)}</th><td>{t(f.weight === "high" ? "Alto" : f.weight === "low" ? "Bajo" : "Medio")}</td>
             <td>{f.required}</td><td>{f.current ?? t("Sin evidencia")}</td><td>{f.previous ?? "—"}</td>
-            <td className={f.gap != null && f.gap > 0 ? s.bad : undefined}>{f.gap ?? "—"}</td><td>{f.contribution} / {f.weightUnits}</td></tr>)}</tbody>
+            <td className={f.gap != null && f.gap > 0 ? s.bad : s.ok}>{f.gap == null ? "—" : f.gap > 0 ? f.gap : t("Cumple")}</td><td>{f.contribution} / {f.weightUnits}</td></tr>)}</tbody>
         </table></div>
         <p className={s.muted}>{t("Ciclo analizado")}: {r.cycleName}. {t(r.disclaimer ?? "")}</p>
         {canManage === true && <ProposeCareer orgId={org} subjectId={userId} target={target!} />}
@@ -100,7 +101,7 @@ export default async function Career({ params, searchParams }: { params: Promise
         <span className={s.muted}> · {new Date(x.created_at).toLocaleDateString(locale)}</span>
         {x.review_note && <p>{t("Justificación")}: {x.review_note}</p>}
         {x.plan_id && <Link className={s.link} href={`/desempeno/planes/${userId}`}>{t("Ver plan de carrera")}</Link>}
-        {x.status === "proposed" && canManage === true && !self && <ReviewCareer subjectId={userId} recId={x.id} />}
+        {x.status === "proposed" && canManage === true && !self && <ReviewCareer subjectId={userId} recId={x.id} targetLabel={pos(x.target_position_key)} />}
       </li>)}</ul>}
     </section>
   </main>;

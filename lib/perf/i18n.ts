@@ -2154,3 +2154,46 @@ Object.assign(translations, {
 export function performanceText(locale: string, spanish: string): string {
   return locale==='es' ? spanish : translations[spanish]?.[locale as 'en'|'pt'|'fr'] ?? spanish;
 }
+
+Object.assign(translations, {
+  "evaluadores": { en: "reviewers", pt: "avaliadores", fr: "évaluateurs" },
+  "líder": { en: "leader", pt: "líder", fr: "responsable" },
+  "pares": { en: "peers", pt: "pares", fr: "pairs" },
+  "colaboradores": { en: "direct reports", pt: "liderados", fr: "collaborateurs" },
+  "Ciclo creado": { en: "Cycle created", pt: "Ciclo criado", fr: "Cycle créé" },
+  "Configuración actualizada": { en: "Settings updated", pt: "Configuração atualizada", fr: "Configuration mise à jour" },
+  "Ciclo publicado": { en: "Cycle published", pt: "Ciclo publicado", fr: "Cycle publié" },
+  "Cambio de estado del ciclo": { en: "Cycle status changed", pt: "Mudança de status do ciclo", fr: "Changement de statut du cycle" },
+  "Participantes agregados": { en: "Participants added", pt: "Participantes adicionados", fr: "Participants ajoutés" },
+  "Participante eliminado": { en: "Participant removed", pt: "Participante removido", fr: "Participant supprimé" },
+  "Participante dado de baja": { en: "Participant withdrawn", pt: "Participante desligado", fr: "Participant retiré" },
+  "Asignaciones generadas": { en: "Assignments generated", pt: "Atribuições geradas", fr: "Affectations générées" },
+  "Evaluador asignado manualmente": { en: "Reviewer assigned manually", pt: "Avaliador atribuído manualmente", fr: "Évaluateur affecté manuellement" },
+  "Asignación cancelada": { en: "Assignment cancelled", pt: "Atribuição cancelada", fr: "Affectation annulée" },
+  "Resultados individuales consultados": { en: "Individual results viewed", pt: "Resultados individuais consultados", fr: "Résultats individuels consultés" },
+  "Resultados grupales consultados": { en: "Group results viewed", pt: "Resultados de grupo consultados", fr: "Résultats de groupe consultés" },
+  "Exportación descargada": { en: "Export downloaded", pt: "Exportação baixada", fr: "Export téléchargé" },
+  "Invitación externa enviada": { en: "External invitation sent", pt: "Convite externo enviado", fr: "Invitation externe envoyée" },
+  "Invitación externa renovada": { en: "External invitation renewed", pt: "Convite externo renovado", fr: "Invitation externe renouvelée" },
+  "Resultados externos consultados": { en: "External results viewed", pt: "Resultados externos consultados", fr: "Résultats externes consultés" },
+  "Evaluación externa puntual abierta": { en: "One-off external review opened", pt: "Avaliação externa pontual aberta", fr: "Évaluation externe ponctuelle ouverte" },
+  "Formulario externo guardado": { en: "External form saved", pt: "Formulário externo salvo", fr: "Formulaire externe enregistré" },
+  "Formación asignada": { en: "Training assigned", pt: "Formação atribuída", fr: "Formation assignée" },
+  "Prioridad alta": { en: "High priority", pt: "Prioridade alta", fr: "Priorité haute" },
+  "Prioridad media": { en: "Medium priority", pt: "Prioridade média", fr: "Priorité moyenne" },
+  "Proyecto final": { en: "Capstone project", pt: "Projeto final", fr: "Projet final" },
+  "Entregable": { en: "Deliverable", pt: "Entregável", fr: "Livrable" },
+  "Ejercicio práctico": { en: "Practical exercise", pt: "Exercício prático", fr: "Exercice pratique" },
+  "Proyecto": { en: "Project", pt: "Projeto", fr: "Projet" },
+  "Lección": { en: "Lesson", pt: "Lição", fr: "Leçon" },
+  "Evaluación": { en: "Assessment", pt: "Avaliação", fr: "Évaluation" },
+  "Caso": { en: "Case study", pt: "Estudo de caso", fr: "Étude de cas" },
+  "Simulación": { en: "Simulation", pt: "Simulação", fr: "Simulation" },
+  "Lectura": { en: "Reading", pt: "Leitura", fr: "Lecture" },
+  "Video": { en: "Video", pt: "Vídeo", fr: "Vidéo" },
+  "Prioridad alta: brecha de 2 niveles o más, o de 1 nivel o más en una competencia de peso alto para el puesto. Las actividades salen del catálogo activo de Academia.": {
+    en: "High priority: a gap of 2 or more levels, or of 1 or more levels in a competency with high weight for the role. Activities come from the active Academy catalog.",
+    pt: "Prioridade alta: lacuna de 2 níveis ou mais, ou de 1 nível ou mais em uma competência de peso alto para o cargo. As atividades vêm do catálogo ativo da Academia.",
+    fr: "Priorité haute : écart de 2 niveaux ou plus, ou d'au moins 1 niveau sur une compétence à fort poids pour le poste. Les activités proviennent du catalogue actif de l'Académie."
+  },
+});

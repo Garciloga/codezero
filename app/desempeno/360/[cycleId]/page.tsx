@@ -14,6 +14,15 @@ type Progress = { subject_id: string; display_name: string | null; job_title: st
   assigned: number; submitted: number; drafts: number; self_done: boolean; manager_done: boolean; external_submitted: number };
 type GroupRow = { group_key: string; group_label: string; competency_key: string; evaluated: number; avg_level: number | string; avg_gap: number | string | null };
 
+const AUDIT_LABEL: Record<string, string> = {
+  "cycle.created": "Ciclo creado", "cycle.updated": "Configuración actualizada", "cycle.published": "Ciclo publicado", "cycle.*": "Cambio de estado del ciclo",
+  "participants.added": "Participantes agregados", "participants.removed": "Participante eliminado", "participants.withdrawn": "Participante dado de baja",
+  "assignments.auto": "Asignaciones generadas", "assignments.manual": "Evaluador asignado manualmente", "assignments.cancelled": "Asignación cancelada",
+  "results.viewed": "Resultados individuales consultados", "results.group_viewed": "Resultados grupales consultados", "export.downloaded": "Exportación descargada",
+  "external.invited": "Invitación externa enviada", "external.renewed": "Invitación externa renovada", "external.results_viewed": "Resultados externos consultados",
+  "external.adhoc_opened": "Evaluación externa puntual abierta", "external.form_saved": "Formulario externo guardado", "learning.assigned": "Formación asignada",
+};
+
 export default async function CycleAdminPage({ params, searchParams }: { params: Promise<{ cycleId: string }>; searchParams: Promise<{ agrupar?: string }> }) {
   const { cycleId } = await params;
   const { agrupar } = await searchParams;
@@ -110,14 +119,19 @@ export default async function CycleAdminPage({ params, searchParams }: { params:
         <AssignForm cycleId={cycleId} members={memberOpts} kinds={kindOpts}
           subjects={active.map(p => ({ id: p.subject_id, label: name.get(p.subject_id) ?? p.subject_id.slice(0, 8) }))} />}
       {noLeader.length > 0 && <p className={s.bad} role="status">{t("Colaboradores sin líder asignado")}: {noLeader.map(p => name.get(p.subject_id)).join(", ")}. {t("Asigna un evaluador tipo «líder» antes de publicar.")}</p>}
-      {!!assignments?.length && <div className={s.tableWrap}><table className={s.table}>
-        <thead><tr><th>{t("Evaluado")}</th><th>{t("Evaluador")}</th><th>{t("Tipo")}</th><th></th></tr></thead>
-        <tbody>{assignments.map(a => <tr key={a.id}>
-          <td>{name.get(a.subject_id) ?? "—"}</td><td>{name.get(a.reviewer_id) ?? "—"}</td>
-          <td>{t(KIND_LABEL[a.kind as keyof typeof KIND_LABEL])}</td>
-          <td>{(cycle.state === "draft" || cycle.state === "open") && a.kind !== "self" && <UnassignButton cycleId={cycleId} assignmentId={a.id} />}</td>
-        </tr>)}</tbody>
-      </table></div>}
+      {!!assignments?.length && <div className={s.stack}>{[...new Set(assignments.map(a => a.subject_id))]
+        .sort((x, y) => (name.get(x) ?? "").localeCompare(name.get(y) ?? "", locale)).map(sid => {
+          const mine = assignments.filter(a => a.subject_id === sid);
+          const count = (k: string) => mine.filter(a => a.kind === k).length;
+          return <details key={sid} className={s.assignGroup}>
+            <summary><strong>{name.get(sid) ?? "—"}</strong> <span className={s.muted}>· {mine.length} {t("evaluadores")} · {t("líder")} {count("manager")} · {t("pares")} {count("peer")} · {t("colaboradores")} {count("direct_report")}</span>
+              {!count("manager") && <span className={s.badgeWarn}> {t("Sin líder")}</span>}</summary>
+            <ul className={s.list}>{mine.map(a => <li key={a.id}>
+              <span>{name.get(a.reviewer_id) ?? "—"} · {t(KIND_LABEL[a.kind as keyof typeof KIND_LABEL])}</span>
+              {(cycle.state === "draft" || cycle.state === "open") && a.kind !== "self" && <UnassignButton cycleId={cycleId} assignmentId={a.id} />}
+            </li>)}</ul>
+          </details>;
+        })}</div>}
     </section>}
 
     <section className={s.panel}>
@@ -143,7 +157,7 @@ export default async function CycleAdminPage({ params, searchParams }: { params:
 
     {!!audit?.length && <section className={s.panel}>
       <h2>{t("Auditoría")}</h2>
-      <ul className={s.list}>{audit.map(a => <li key={a.id}><span>{a.action}</span><span className={s.muted}>{name.get(a.actor_id ?? "") ?? t("Sistema")} · {new Date(a.created_at).toLocaleString(locale)}</span></li>)}</ul>
+      <ul className={s.list}>{audit.map(a => <li key={a.id}><span>{t(AUDIT_LABEL[a.action] ?? AUDIT_LABEL[a.action.split(".")[0] + ".*"] ?? a.action)}</span><span className={s.muted}>{name.get(a.actor_id ?? "") ?? t("Sistema")} · {new Date(a.created_at).toLocaleString(locale)}</span></li>)}</ul>
     </section>}
   </main>;
 }

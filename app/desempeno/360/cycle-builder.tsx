@@ -59,7 +59,12 @@ export function CycleBuilder({ organizationId, allowedModes, initial }: {
     </div>
     <TextArea label={t("Descripción para participantes (opcional)")} maxLength={1000} value={d.description} onChange={v => setD(x => ({ ...x, description: v }))} />
     {d.mode === "360" && <Checkbox isDisabled={locked} isSelected={d.externalEnabled}
-      onChange={v => setD(x => ({ ...x, externalEnabled: v, weights: { ...x.weights, external: v ? x.weights.external || 10 : 0 } }))}>
+      onChange={v => setD(x => {
+        // Mantiene la suma en 100: los puntos de externos salen del líder y regresan a él al desactivarlos.
+        const ext = v ? Math.min(10, x.weights.manager) : 0;
+        const manager = v ? x.weights.manager - ext : x.weights.manager + x.weights.external;
+        return { ...x, externalEnabled: v, weights: { ...x.weights, manager, external: ext } };
+      })}>
       {t("Incluir evaluadores externos (clientes, proveedores, consultores)")}</Checkbox>}
     <fieldset className={s.weights} disabled={locked}>
       <legend className={s.label}>{t("Ponderaciones")} · <span className={total === 100 ? s.okText : s.bad}>{total}/100</span></legend>

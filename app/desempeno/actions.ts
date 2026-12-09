@@ -253,13 +253,13 @@ export async function proposeCareer(orgId: string, subjectId: string, target: st
   return { ok: true, data: { id: data as string } };
 }
 
-export async function reviewCareer(subjectId: string, recId: string, decision: "accepted" | "rejected", note: string, createPlan: boolean): Promise<ActionResult<{ planId: string | null }>> {
+export async function reviewCareer(subjectId: string, recId: string, decision: "accepted" | "rejected", note: string, createPlan: boolean, targetLabel?: string): Promise<ActionResult<{ planId: string | null }>> {
   if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
   const text = note?.trim() ?? "";
   if (!isUuid(subjectId) || !isUuid(recId) || !["accepted", "rejected"].includes(decision) || text.length < 3 || text.length > 1000)
     return { ok: false, error: "Registra la decisión y su justificación" };
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.rpc("perf_career_review", { p_rec: recId, p_decision: decision, p_note: text, p_create_plan: decision === "accepted" && createPlan });
+  const { data, error } = await supabase.rpc("perf_career_review", { p_rec: recId, p_decision: decision, p_note: text, p_create_plan: decision === "accepted" && createPlan, p_target_label: targetLabel ?? null });
   if (error) return fail(error);
   revalidatePath(`/desempeno/carrera/${subjectId}`);
   revalidatePath(`/desempeno/planes/${subjectId}`);

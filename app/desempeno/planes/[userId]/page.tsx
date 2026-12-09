@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { label } from "../../../../lib/perf/competencies";
 import { CheckinForm, CommentForm, EvidenceForm, PlanTransitions } from "../../_components/PlanLifecycle";
+import { ROLE_WORKFLOWS } from "../../../../lib/career-role-workflows";
 import s from "../../desempeno.module.css";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -77,7 +78,7 @@ export default async function PlanesPage({ params, searchParams }: { params: Pro
             </div>
             <p className={s.muted}>{t(TYPE[p.plan_type] ?? p.plan_type)} · {progress}% {t("de avance")}{p.due_on ? ` · ${t("vence")} ${p.due_on}` : ""}
               {p.owner_id && p.owner_id !== userId ? ` · ${t("Responsable")}: ${who.get(p.owner_id) ?? ""}` : ""}
-              {p.target_position_key ? ` · ${t("Puesto objetivo")}: ${p.target_position_key.replace(/_/g, " ")}` : ""}</p>
+              {p.target_position_key ? ` · ${t("Puesto objetivo")}: ${(ROLE_WORKFLOWS as Record<string, { title?: string }>)[p.target_position_key]?.title ?? p.target_position_key.replace(/_/g, " ")}` : ""}</p>
             {p.description && <p>{p.description}</p>}
             {p.rejection_note && p.state === "draft" && <p className={s.warn}>{t("Cambios solicitados")}: {p.rejection_note}</p>}
             <ul className={s.krs}>

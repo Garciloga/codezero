@@ -19,7 +19,7 @@ export const MODE_COPY: Record<ReviewMode, { title: string; summary: string }> =
 export const DEFAULT_WEIGHTS: Record<ReviewMode, CycleWeights> = {
   "90": { self: 0, manager: 100, peer: 0, direct_report: 0, external: 0 },
   "180": { self: 30, manager: 70, peer: 0, direct_report: 0, external: 0 },
-  "360": { self: 15, manager: 40, peer: 20, direct_report: 15, external: 10 },
+  "360": { self: 15, manager: 45, peer: 25, direct_report: 15, external: 0 },
 };
 
 export const WEIGHT_LABEL: Record<WeightKey, string> = {

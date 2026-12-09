@@ -44,3 +44,19 @@ El dossier (`/teams/[org]/person/[id]`) muestra el resultado global del ciclo: i
 
 ## Siguiente actividad
 Cuando el owner lo autorice: aplicar las migraciones en staging, configurar los Price IDs de Stripe en modo prueba y activar el módulo junto con sus guías.
+
+## Verificación local en navegador — 2026-12-09
+
+Stack local (Postgres 16 + GoTrue + PostgREST, sin Storage ni Stripe) con 15 usuarios reales de prueba.
+
+Correcciones derivadas del recorrido:
+- Pesos 360 por defecto suman 100; al activar externos se reparten sin superar 100.
+- Asignaciones agrupadas por persona evaluada; bitácora con etiquetas legibles.
+- Par evaluador ve el nombre de la persona evaluada.
+- Nueva migración `20261209130000_perf_leader_hierarchy.sql`: `perf_is_leader` reconoce managers (toda la jerarquía) y supervisores (nivel 1). Antes solo owner/admin eran "líderes" (bug previo).
+- Fecha límite de formación asignada sin desfase de un día.
+- Plan de carrera: objetivo "Preparación para <puesto>", KR con nombre de competencia y avance inicial = línea base.
+- 36 textos nuevos traducidos a EN/PT/FR.
+
+Verificado (PASS en UI): ciclo 360 completo, confidencialidad, cierre, analítica, historial, brechas → Academia, preparación de carrera con revisión humana.
+NO verificado: compra Stripe de créditos (sin precios aprobados ni cobros reales), subida de evidencias (sin Storage local), envío real de correos a externos. Tests: sin fallos nuevos frente a la rama base.

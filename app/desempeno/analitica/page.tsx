@@ -4,7 +4,7 @@ import { localeContext } from "../../../lib/localization/server";
 import { performanceText } from "../../../lib/perf/i18n";
 import { perfContext } from "../../../lib/perf/context";
 import { label } from "../../../lib/perf/competencies";
-import { REVIEW_MODES } from "../../../lib/perf/modes";
+import { REVIEW_MODES, STATE_LABEL } from "../../../lib/perf/modes";
 import { PrintButton } from "../_components/PrintButton";
 import pr from "../print.module.css";
 import s from "../desempeno.module.css";
@@ -130,7 +130,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
       <div className={s.tableWrap}><table className={s.table}>
         <thead><tr><th>{t("Ciclo")}</th><th>{t("Modalidad")}</th><th>{t("Estado")}</th><th>{t("Participantes")}</th><th>{t("Evaluaciones asignadas")}</th><th>{t("Enviadas")}</th><th>{t("Externas")}</th><th>{t("Tasa de respuesta")}</th></tr></thead>
         <tbody>{participation.map(p => <tr key={p.cycle_id}>
-          <td><Link className={s.link} href={`/desempeno/360/${p.cycle_id}`}>{p.cycle_name}</Link></td><td>{p.review_mode}°</td><td>{t(p.state)}</td>
+          <td><Link className={s.link} href={`/desempeno/360/${p.cycle_id}`}>{p.cycle_name}</Link></td><td>{p.review_mode}°</td><td>{t(STATE_LABEL[p.state as keyof typeof STATE_LABEL] ?? p.state)}</td>
           <td>{p.participants}</td><td>{p.assigned}</td><td>{p.submitted}</td><td>{p.external_submitted}</td>
           <td>{p.assigned ? `${Math.round((p.submitted / p.assigned) * 100)}%` : "—"}</td></tr>)}</tbody>
       </table></div>
