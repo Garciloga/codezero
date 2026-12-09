@@ -18,25 +18,7 @@ function fail(e: unknown): { ok: false; error: string } {
   return { ok: false, error: msg.replace(/^perf:\s*/, "") };
 }
 
-// Gestión de ciclos: la RPC SECURITY DEFINER valida owner/admin y organización.
-export async function createReviewCycle(input: {
-  organizationId: string; name: string; startsOn: string; endsOn: string; includesPeers: boolean;
-}): Promise<ActionResult<{ cycleId: string }>> {
-  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
-  const name = input?.name?.trim() ?? "";
-  if (!isUuid(input?.organizationId) || name.length < 2 || name.length > 120 ||
-      !DATE.test(input?.startsOn) || !DATE.test(input?.endsOn) || input.endsOn < input.startsOn ||
-      typeof input.includesPeers !== "boolean") return { ok: false, error: "Revisa los datos del período" };
-  const supabase = await createServerSupabase();
-  const { data, error } = await supabase.rpc("perf_upsert_cycle", {
-    p_org: input.organizationId, p_name: name, p_starts: input.startsOn, p_ends: input.endsOn,
-    p_includes_peers: input.includesPeers, p_state: "open",
-  });
-  if (error) return fail(error);
-  revalidatePath("/desempeno");
-  return { ok: true, data: { cycleId: data as string } };
-}
-
+// La creación de ciclos vive en app/desempeno/360/actions.ts (motor de modalidades 90°/180°/360°).
 // Owner/admin can close or reopen a cycle without destroying historical evidence.
 export async function setReviewCycleState(
   cycleId: string, state: "open" | "closed",
