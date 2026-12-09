@@ -1,0 +1,39 @@
+# Desempeño y Performance: progreso (auditoría del 9 de diciembre de 2026)
+
+**Avance global: 96 %.** Las funciones están construidas y conectadas a base de datos, permisos y reglas de negocio. Lo que falta son configuraciones del owner (precios de Stripe y activación del módulo) y un ajuste menor que se describe abajo.
+
+Validación hecha: las migraciones se aplicaron en orden sobre PGlite con un recorrido de humo de los bloques 1 a 9. `tsc --noEmit` pasa limpio. Las pruebas del módulo y las de Nara relacionadas pasan (43/43 y 17/17 con las guías registradas). No se ejecutaron pruebas E2E porque son opcionales según la política del owner.
+
+| Bloque | % | Estado |
+|---|---|---|
+| 1. Motor 90°/180°/360° | 100 | Terminado. Modalidad por ciclo validada contra el plan, ponderaciones que suman 100, participantes y asignaciones congeladas al publicar, bajas y cambios de puesto, y bloqueo de evaluaciones duplicadas. |
+| 2. Centro 360° (`/desempeno/360`) | 100 | Terminado. Ciclos activos y archivados, constructor, participantes por equipo, departamento, puesto o toda la organización, autoasignación, KPIs, mapa de calor, exportación y auditoría. |
+| 3. Confidencialidad | 100 | Terminado. Mínimo de 3 respuestas anónimas; resultados 360° ocultos hasta el cierre; resultados grupales solo con 5 o más personas; RLS restrictiva; `perf_audit_log`. Nadie revisa su propia recomendación de carrera. |
+| 4. Evaluaciones externas | 100 | Terminado. Invitaciones por correo (outbox), individuales o en lote, ad-hoc, renovación (máximo 5), recordatorios diarios (cron), revocación, formularios configurables e integración al resultado global. |
+| 5. Créditos Stripe 360° | 85 | Construido: ciclos incluidos por plan, checkout de pago único, webhook dedicado con emisión idempotente, consumo al publicar, vencimiento, reembolso, conciliación y panel. **Bloqueador:** los precios del catálogo están en estado `draft_not_billable`, así que la compra queda deshabilitada hasta configurar los Price IDs. |
+| 6. OKR y planes | 100 | Terminado. Tipos de plan, responsables, aprobación del líder, check-ins, comentarios, evidencias (enlace o archivo privado con URL firmada), cierre, reapertura, archivado, alertas y seguimiento grupal (`/desempeno/planes`). |
+| 7. Analítica histórica | 100 | Terminado. Vistas ejecutiva y de líder (`/desempeno/analitica`) con filtros, mapa de calor, evolución y participación; historial individual (`/desempeno/historial/[id]`); exportación CSV, Excel y PDF (impresión) auditada. |
+| 8. Brechas → Academia | 100 | Terminado. Clasificación de brechas en crítica y relevante, recomendaciones del catálogo activo, asignación real (`learning_assignments`) con línea base, impacto antes/después y necesidades por equipo. |
+| 9. Prisma, preparación de carrera | 100 | Terminado. Factores explicados, árbol de decisión, propuesta y revisión humana obligatoria con justificación, plan de carrera opcional e historial. |
+| 10. UX, i18n y guías | 90 | Traducciones ES/EN/PT/FR de las pantallas nuevas (313 cadenas), PDF por impresión, navegación cruzada y foco/`aria` en controles. Las guías de Nara están escritas y validadas (`lib/usage-guides/performance.ts`) pero **no publicadas**, porque el módulo está apagado (ver bloqueadores). |
+
+## Migraciones
+- `20261209100000_perf_modality_engine.sql`: motor de modalidades, asignaciones, auditoría, ledger de créditos y recordatorios.
+- `20261209110000_perf_external_plans_intelligence.sql`: evaluaciones externas, ciclo de vida de planes, Academia, analítica y Prisma.
+- `20261209120000_perf_plan_evidence_storage.sql`: bucket privado `perf-evidence` y funciones auxiliares de rol.
+
+Ninguna se ha aplicado en producción. Hace falta autorización expresa del owner.
+
+## Bloqueadores reales
+1. **Precios de los paquetes 360°.** Faltan las variables `STRIPE_PRICE_PERF360_{TEAM,BUSINESS,CORPORATE,ENTERPRISE}` y `STRIPE_PERF360_WEBHOOK_SECRET`. Para cobros en vivo también falta `GARCILOGA_PERF360_LIVE_CHECKOUT=1`. No se inventaron precios.
+2. **Activación del módulo.** `GARCILOGA_PERFORMANCE_REVIEWS` y `GARCILOGA_PERF_EXTERNAL_FEEDBACK` siguen apagados. Al activarlos:
+   - agregar `...performanceGuides` en `lib/public-usage-guides.ts`;
+   - mover `desempeno` y `retro` a `guided` en `docs/nara/usage-guide-routes.json`;
+   - sumar las preguntas de `docs/nara/usage-guide-questions.performance.json`.
+3. **Remitente del correo.** Los correos externos usan `PERF_FEEDBACK_EMAIL_FROM`, o `GARCILOGA_OPS_ALERT_FROM` si la primera no existe.
+
+## Pendiente menor
+- El dossier empresarial ya usa `perf_skills_gap`, que respeta los pesos del ciclo y la regla 360°. Falta mostrar ahí también el resultado global con externos, que hoy está en `/desempeno/historial`.
+
+## Siguiente actividad
+Cuando el owner lo autorice: aplicar las migraciones en staging, configurar los Price IDs de Stripe en modo prueba y activar el módulo junto con sus guías.
