@@ -52,7 +52,8 @@
       "id": "B1-difficulty-variation",
       "block": 1,
       "title": "Dificultad progresiva y eventos inesperados en temporadas (auditar engine-v2 vs narrativa)",
-      "status": "PENDING"
+      "status": "BLOCKED",
+      "reason": "Los 36 capítulos (temporadas 01–12) ya traen eventos inesperados (2–5 por temporada), pero la dificultad por experiencia se usa en 1 sola condición. Agregar variantes cambia texto con aprobación editorial y huella (editorial-approvals.ts); requiere nueva aprobación del propietario."
     },
     {
       "id": "B1-decision-history-ui",
