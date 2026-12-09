@@ -179,3 +179,15 @@ form.page.narrow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width
 .inline{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .heat{display:inline-block;min-width:46px;text-align:center;border-radius:8px;padding:4px 6px;font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:720px){.modeGrid{grid-template-columns:1fr}}
+
+/* Exportación a PDF (imprimir): sin navegación ni controles, tablas completas en tinta. */
+.noPrint{}
+@media print{
+  .noPrint,nav{display:none!important}
+  .page{padding:0;max-width:none}
+  .panel,.kpi,.hero{background:#fff!important;box-shadow:none!important;border:1px solid #ccc;backdrop-filter:none!important;color:#000}
+  .tableWrap{overflow:visible}
+  .table{font-size:10pt}
+  .heat{border:1px solid #999}
+  section{break-inside:avoid}
+}
