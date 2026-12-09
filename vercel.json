@@ -53,6 +53,10 @@
     {
       "path": "/api/cron/screening-retention",
       "schedule": "47 9 * * *"
+    },
+    {
+      "path": "/api/cron/performance",
+      "schedule": "47 14 * * *"
     }
   ],
   "headers": [

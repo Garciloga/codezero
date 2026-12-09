@@ -12,7 +12,7 @@ import shell from "../public-shell.module.css";
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 export const dynamic = "force-dynamic";
 
-type Preview = { campaign: string; subject: string; type: string; expiresAt: string; privacy: string } | null;
+type Preview = { campaign: string; subject: string; type: string; expiresAt: string; privacy: string; questions: { key: string; label: string }[] } | null;
 
 export default async function GuestFeedbackPage({ params }: { params: Promise<{ token: string }> }) {
   if (!externalFeedbackEnabled()) notFound();
@@ -36,7 +36,7 @@ export default async function GuestFeedbackPage({ params }: { params: Promise<{ 
           <p className={s.lead}>{t("Este enlace ya se usó, venció o fue revocado. Si crees que es un error, pide una nueva invitación a quien te escribió.")}</p>
         )}
       </header>
-      {preview && <section className={s.panel}><GuestFeedbackForm token={token} /></section>}
+      {preview && <section className={s.panel}><GuestFeedbackForm token={token} questions={preview.questions} /></section>}
     </main>
     </div>
   );
