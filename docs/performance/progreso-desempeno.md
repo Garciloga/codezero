@@ -1,8 +1,15 @@
 # Desempeño y Performance: progreso (auditoría del 9 de diciembre de 2026)
 
-**Avance global: 96 %.** Las funciones están construidas y conectadas a base de datos, permisos y reglas de negocio. Lo que falta son configuraciones del owner (precios de Stripe y activación del módulo) y un ajuste menor que se describe abajo.
+**Avance global: 98 %.** Las funciones están construidas y conectadas a base de datos, permisos y reglas de negocio. Lo único que falta son configuraciones del owner: precios de Stripe y activación del módulo.
 
-Validación hecha: las migraciones se aplicaron en orden sobre PGlite con un recorrido de humo de los bloques 1 a 9. `tsc --noEmit` pasa limpio. Las pruebas del módulo y las de Nara relacionadas pasan (43/43 y 17/17 con las guías registradas). No se ejecutaron pruebas E2E porque son opcionales según la política del owner.
+Validación local, hecha porque GitHub Actions no ejecutó los jobs por un problema de facturación de la cuenta:
+- `npm run build`: pasa.
+- `tsc --noEmit`: limpio.
+- Semgrep (`.security/semgrep.yml`): 0 hallazgos. El escáner de secretos no marca ningún archivo nuevo.
+- `npm test`: 7835 pasan y 62 fallan. Esos 62 son exactamente los mismos que fallan en la rama base (localización global, anclas Git de Nara y otros).
+- El único fallo que introducía este PR era la clasificación de datos de las tablas nuevas; ya está corregido.
+- Migraciones: recorrido de humo en PGlite.
+- E2E: no ejecutadas.
 
 | Bloque | % | Estado |
 |---|---|---|
@@ -15,7 +22,7 @@ Validación hecha: las migraciones se aplicaron en orden sobre PGlite con un rec
 | 7. Analítica histórica | 100 | Terminado. Vistas ejecutiva y de líder (`/desempeno/analitica`) con filtros, mapa de calor, evolución y participación; historial individual (`/desempeno/historial/[id]`); exportación CSV, Excel y PDF (impresión) auditada. |
 | 8. Brechas → Academia | 100 | Terminado. Clasificación de brechas en crítica y relevante, recomendaciones del catálogo activo, asignación real (`learning_assignments`) con línea base, impacto antes/después y necesidades por equipo. |
 | 9. Prisma, preparación de carrera | 100 | Terminado. Factores explicados, árbol de decisión, propuesta y revisión humana obligatoria con justificación, plan de carrera opcional e historial. |
-| 10. UX, i18n y guías | 90 | Traducciones ES/EN/PT/FR de las pantallas nuevas (313 cadenas), PDF por impresión, navegación cruzada y foco/`aria` en controles. Las guías de Nara están escritas y validadas (`lib/usage-guides/performance.ts`) pero **no publicadas**, porque el módulo está apagado (ver bloqueadores). |
+| 10. UX, i18n y guías | 92 | Traducciones ES/EN/PT/FR de las pantallas nuevas (313 cadenas), PDF por impresión, navegación cruzada y foco/`aria` en controles. Las guías de Nara están escritas y validadas (`lib/usage-guides/performance.ts`) pero **no publicadas**, porque el módulo está apagado (ver bloqueadores). |
 
 ## Migraciones
 - `20261209100000_perf_modality_engine.sql`: motor de modalidades, asignaciones, auditoría, ledger de créditos y recordatorios.
@@ -32,8 +39,8 @@ Ninguna se ha aplicado en producción. Hace falta autorización expresa del owne
    - sumar las preguntas de `docs/nara/usage-guide-questions.performance.json`.
 3. **Remitente del correo.** Los correos externos usan `PERF_FEEDBACK_EMAIL_FROM`, o `GARCILOGA_OPS_ALERT_FROM` si la primera no existe.
 
-## Pendiente menor
-- El dossier empresarial ya usa `perf_skills_gap`, que respeta los pesos del ciclo y la regla 360°. Falta mostrar ahí también el resultado global con externos, que hoy está en `/desempeno/historial`.
+## Integración con el dossier empresarial
+El dossier (`/teams/[org]/person/[id]`) muestra el resultado global del ciclo: interno más externos con el peso del ciclo. Solo aparece cuando ya se publicó (cierre en 360°, mínimo de 3 respuestas).
 
 ## Siguiente actividad
 Cuando el owner lo autorice: aplicar las migraciones en staging, configurar los Price IDs de Stripe en modo prueba y activar el módulo junto con sus guías.
