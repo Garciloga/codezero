@@ -12,6 +12,18 @@ const MIME = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp"
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation"]);
 const MAX = 10 * 1024 * 1024;
+const OFFICE = "application/vnd.openxmlformats-officedocument.";
+/** El tipo declarado por el navegador no basta: se comprueba la firma binaria del archivo. */
+function signatureMatches(type: string, b: Uint8Array): boolean {
+  const starts = (...sig: number[]) => sig.every((v, i) => b[i] === v);
+  if (type === "application/pdf") return starts(0x25, 0x50, 0x44, 0x46, 0x2d);
+  if (type === "image/png") return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  if (type === "image/jpeg") return starts(0xff, 0xd8, 0xff);
+  if (type === "image/webp") return starts(0x52, 0x49, 0x46, 0x46) && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+  if (type.startsWith(OFFICE)) return starts(0x50, 0x4b, 0x03, 0x04);
+  if (type === "text/plain") { const head = b.subarray(0, 4096); return !head.includes(0) && !/<\s*(html|script|svg|!doctype)/i.test(new TextDecoder().decode(head)); }
+  return false;
+}
 
 /** Sube una evidencia privada de un objetivo. Permiso verificado con RLS antes de subir y de nuevo al registrar. */
 export async function POST(req: Request) {
@@ -31,8 +43,10 @@ export async function POST(req: Request) {
   if (!plan) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   const safe = file.name.normalize("NFD").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-120) || "archivo";
   const objectPath = `${plan.organization_id}/${plan.id}/${crypto.randomUUID().slice(0, 8)}_${safe}`;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!signatureMatches(file.type, bytes)) return NextResponse.json({ error: "FILE_NOT_ALLOWED" }, { status: 400 });
   const admin = createAdminSupabase();
-  const up = await admin.storage.from("perf-evidence").upload(objectPath, new Uint8Array(await file.arrayBuffer()), { contentType: file.type, upsert: false });
+  const up = await admin.storage.from("perf-evidence").upload(objectPath, bytes, { contentType: file.type, upsert: false });
   if (up.error) return NextResponse.json({ error: "UPLOAD_FAILED" }, { status: 502 });
   const { error } = await sb.rpc("perf_plan_add_evidence", { p_plan: plan.id, p_title: title, p_url: null, p_kr: kr,
     p_storage_path: `perf-evidence/${objectPath}`, p_content_type: file.type, p_size: file.size });
