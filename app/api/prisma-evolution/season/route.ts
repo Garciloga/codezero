@@ -8,6 +8,13 @@ export async function GET(req:Request){
  if(!prismaSeasonsEnabled())return privateJson({error:'NOT_FOUND'},404);
  const params=new URL(req.url).searchParams,id=params.get('id');
  const graph=params.get('view');
+ if(graph==='list'&&[...params.keys()].every(k=>k==='view')){
+  try{
+   const s=await prismaSeasonSession();if(!s)return privateJson({error:'UNAUTHENTICATED'},401);
+   if(!(await consumeRateLimit('prisma-season-read:'+s.actorId,60,600)).allowed)return privateJson({error:'RATE_LIMITED'},429);
+   return privateJson(await s.service.list(s.actorId));
+  }catch(error){return fail(error);}
+ }
  if([...params.keys()].some(k=>k!=='id'&&k!=='view')||!seasonId(id)||(graph!==null&&graph!=='graph'))return privateJson({error:'INVALID_REQUEST'},400);
  try{
   const s=await prismaSeasonSession();if(!s)return privateJson({error:'UNAUTHENTICATED'},401);

@@ -1,7 +1,7 @@
 # Progreso real
 
-Avance medido solo sobre tareas del inventario desarrolladas en esta misión (no incluye lo preexistente):
-1 de 13 tareas nuevas implementadas (~8%). El resto de los bloques tiene base preexistente amplia (ver MASTER_PLAN.md).
+Tareas nuevas de esta misión: 2 de 14 implementadas (~14 %). No incluye lo preexistente (ver MASTER_PLAN.md).
 
-- Bloque 9: favoritos sincronizados — IMPLEMENTED.
-- Demás bloques: auditados a nivel de inventario; brechas registradas en TASKS.json como PENDING.
+- Bloque 9: favoritos móviles sincronizados — IMPLEMENTED.
+- Bloque 1: «Mis temporadas» (reanudar entre dispositivos, historial con número de decisiones, nueva temporada) — IMPLEMENTED.
+- Bloque 1 restante: auditar dificultad progresiva / eventos inesperados en temporadas — PENDING.

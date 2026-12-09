@@ -14,6 +14,7 @@ type View={attemptId:string;revision:number;role:string;finishedChapters:{key:st
  semester?:string[]|null;
  year?:string[]|null};
 
+type Summary={attemptId:string;role:string;experience:string;chapter:{order:number;of:number;title:string};finishedArc:boolean;decisions:number};
 const KEY='prisma-season-attempt';
 const ROLES=[['employee','Empleado'],['team_leader','Team Leader'],['admin','Administrador']] as const;
 const BANDS=[['new','Nuevo en el puesto'],['practiced','Con experiencia'],['senior','Experiencia amplia']] as const;
@@ -34,7 +35,27 @@ export default function SeasonPlayer(){
  const [choice,setChoice]=useState<string|null>(null),[reason,setReason]=useState(''),[confidence,setConfidence]=useState(60);
  const [busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);
 
- useEffect(()=>{const id=readKey();if(id)call(undefined,id).then(setView).catch(()=>writeKey(null));},[]);
+ const [mine,setMine]=useState<Summary[]|null>(null);
+ // Server list makes seasons resumable on any device; the local key only remembers the last one opened here.
+ useEffect(()=>{
+  const id=readKey();if(id)call(undefined,id).then(setView).catch(()=>writeKey(null));
+  fetch('/api/prisma-evolution/season?view=list',{cache:'no-store'}).then(r=>r.ok?r.json():null)
+   .then((d:{attempts?:Summary[]}|null)=>setMine(Array.isArray(d?.attempts)?d.attempts:[])).catch(()=>setMine([]));
+ },[]);
+ async function resume(id:string){
+  setBusy(true);setError(null);
+  try{const v=await call(undefined,id);writeKey(id);setView(v);setReflection(null);setSemester(null);setYear(null);setChoice(null);}
+  catch(e){setError((e as Error).message);}finally{setBusy(false);}
+ }
+ const roleLabel=(r:string)=>ROLES.find(x=>x[0]===r)?.[1]??r;
+ const history=mine&&mine.length>0?<section className={styles.history} aria-label="Mis temporadas">
+  <h2>Mis temporadas</h2>
+  <p>Retoma cualquier temporada desde este u otro dispositivo; tu avance se guarda en tu cuenta.</p>
+  <ul>{mine.map(m=><li key={m.attemptId}>
+   <div><strong>{roleLabel(m.role)}</strong><span>{m.finishedArc?'Temporada completa':'Capítulo '+m.chapter.order+' de '+m.chapter.of+' · '+m.chapter.title}</span><small>{m.decisions} decisiones tomadas</small></div>
+   <Button type="button" variant="secondary" disabled={busy||view?.attemptId===m.attemptId} onClick={()=>resume(m.attemptId)}>{view?.attemptId===m.attemptId?'Abierta':m.finishedArc?'Revisar':'Continuar'}</Button>
+  </li>)}</ul>
+ </section>:null;
 
  async function start(){
   setBusy(true);setError(null);
@@ -50,7 +71,7 @@ export default function SeasonPlayer(){
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
 
- if(!view)return <section className={styles.card} aria-labelledby="season-start">
+ if(!view)return <>{history}<section className={styles.card} aria-labelledby="season-start">
   <h2 id="season-start" className={styles.title}>Comienza la temporada</h2>
   <p className={styles.meta}>El puesto elegido define la perspectiva de la historia; no cambia tus permisos ni tu puesto real.</p>
   <Select label="Perspectiva" className={styles.field} value={role} onChange={e=>setRole(e)} options={[...ROLES.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
@@ -58,10 +79,12 @@ export default function SeasonPlayer(){
   <Checkbox className={styles.meta} isSelected={consent} onChange={e=>setConsent(e)}>Autorizo comparar este intento con otros intentos míos.</Checkbox>
   <Button disabled={busy} onClick={start}>Iniciar</Button>
   {error&&<p role="alert" className={styles.error}>{error}</p>}
- </section>;
+ </section></>;
 
  const ready=!!choice&&reason.trim().length>=10;
  return <>
+  {history}
+  <p className={styles.meta}><Button type="button" variant="ghost" disabled={busy} onClick={()=>{writeKey(null);setView(null);}}>Nueva temporada</Button></p>
   {year&&<section className={styles.card} aria-label="Revisión del año">
    <h2 className={styles.title}>Tu año: mes 1 frente a mes 12</h2>
    <ul className={styles.list}>{year.map(o=><li key={o}>{o}</li>)}</ul>
