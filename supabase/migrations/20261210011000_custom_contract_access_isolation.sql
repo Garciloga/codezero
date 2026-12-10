@@ -8,22 +8,35 @@ returns boolean language sql stable security definer set search_path='' as $$
  or exists(select 1 from public.custom_commercial_offer_orders o where o.organization_id=p_org and o.new_tenant)
 $$;
 revoke all on function codezero_private.custom_contract_managed(uuid) from public,anon,authenticated;
+-- Preserve the existing Enterprise Live seat grants and the verified owner
+-- exception (definitions checked read-only in both QA and production).
 create or replace function codezero_private.org_module_access(p_org uuid,p_user uuid,p_entitlement text)
 returns boolean language sql stable security definer set search_path='' as $$
  select codezero_private.commercial_member(p_org,p_user) and (
- codezero_private.platform_internal_org(p_org) or exists(
- select 1 from public.organization_module_entitlements e
- where e.organization_id=p_org and e.entitlement_key=p_entitlement and e.active and e.valid_until>now()
- and (e.seat_limit=0 or exists(select 1 from public.organization_module_seats s
-  where s.organization_id=p_org and s.entitlement_key=p_entitlement and s.user_id=p_user))
- and (not codezero_private.custom_contract_managed(p_org) or exists(
-  select 1 from public.custom_commercial_offer_deliveries d
-  join public.organization_contracts k on k.organization_id=d.organization_id and k.reference=d.stripe_subscription_id
-  join public.custom_commercial_offer_orders o on o.offer_id=d.offer_id
-  where d.organization_id=p_org and d.state='active' and d.paid_until>now()
-   and k.plan_name='custom_modular' and k.active and k.valid_until>now() and o.state in ('paid','past_due')
-   and p_entitlement=any(d.entitlement_keys)
- ))))
+  codezero_private.enterprise_internal_org(p_org)
+  or case when codezero_private.custom_contract_managed(p_org) then
+   exists(select 1 from public.custom_commercial_offer_deliveries d
+    join public.organization_contracts k on k.organization_id=d.organization_id and k.reference=d.stripe_subscription_id
+    join public.custom_commercial_offer_orders o on o.offer_id=d.offer_id
+    join public.organization_module_entitlements e on e.organization_id=d.organization_id and e.entitlement_key=p_entitlement
+    where d.organization_id=p_org and d.state='active' and d.paid_until>now()
+     and k.plan_name='custom_modular' and k.active and k.valid_until>now() and o.state in ('paid','past_due')
+     and p_entitlement=any(d.entitlement_keys) and e.active and e.valid_until>now()
+     and (e.seat_limit=0 or exists(select 1 from public.organization_module_seats s
+       where s.organization_id=p_org and s.entitlement_key=p_entitlement and s.user_id=p_user)))
+  else (
+   exists(select 1 from public.organization_module_entitlements e
+    where e.organization_id=p_org and e.entitlement_key=p_entitlement and e.active and e.valid_until>now()
+    and (e.seat_limit=0 or exists(select 1 from public.organization_module_seats s
+      where s.organization_id=p_org and s.entitlement_key=p_entitlement and s.user_id=p_user)))
+   or exists(select 1 from public.enterprise_live_license_grants g
+    join public.enterprise_live_license_seats s
+     on s.order_id=g.order_id and s.organization_id=g.organization_id
+      and s.entitlement_key=g.entitlement_key and s.user_id=p_user
+    where g.organization_id=p_org and g.entitlement_key=p_entitlement
+     and g.status='active' and g.paid_until>now())
+  ) end
+ )
 $$;
 -- Dedicated contract candidate; the operational release registry remains
 -- independent. Never infer that a catalog row is a verified module.
@@ -49,31 +62,18 @@ end $$;
 revoke all on function public.custom_workforce_context(uuid,text) from public,anon;
 grant execute on function public.custom_workforce_context(uuid,text) to authenticated;
 
--- Performance admin RPCs historically checked role alone. Keep that
--- behavior for legacy customers but never allow a custom contract to bypass
--- the paid entitlement by being owner/admin.
+-- Preserve the production Performance admin guard, including departure and
+-- entitlement checks. The canonical access helper now isolates custom rights.
 create or replace function codezero_private.perf_is_org_admin(p_org uuid)
 returns boolean language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.organization_memberships m
- where m.organization_id=p_org and m.user_id=auth.uid() and m.active and m.role in ('owner','admin'))
- and (not codezero_private.custom_contract_managed(p_org)
-  or codezero_private.platform_internal_org(p_org)
-  or codezero_private.org_module_access(p_org,auth.uid(),'performance_reviews'))
+ select codezero_private.perf_active_member(p_org) and exists(
+  select 1 from public.organization_memberships m where m.organization_id=p_org
+  and m.user_id=(select auth.uid()) and m.role in ('owner','admin') and m.active)
 $$;
 -- Standard Performance enables 90/180; 360 remains under the existing
 -- paid credit flow. Do not promise free 360 cycles without explicit terms.
 update public.commercial_plan_catalog set review_modes=array['90','180']
  where plan_key='custom_modular';
--- The historical trigger is retained for legacy organizations; inactive
--- reservations never need the default free Performance grant.
-create or replace function codezero_private.grant_performance_launch_to_new_org()
-returns trigger language plpgsql security definer set search_path='' as $$
-begin
- if new.active then
-  insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources)
-  values(new.id,'performance_reviews',0,'infinity'::timestamptz,true,array['launch_included_unbilled_20261104']::text[])
-  on conflict(organization_id,entitlement_key) do nothing;
- end if;
- return new;
-end $$;
+-- Do not alter the legacy Performance launch trigger. New custom reservations
+-- remove its exact original grant transactionally in custom_offer_reserve_new.
 commit;
