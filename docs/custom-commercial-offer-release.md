@@ -14,3 +14,7 @@ Este PR implementa un flujo independiente de los precios públicos. No autoriza 
 
 ## Recuperación
 Harkat → Propuestas personalizadas → Consultar propuestas. Una oferta sin pedido o con sesión Stripe confirmada vencida y sin pago ni suscripción puede reemitirse. La nueva oferta es un borrador independiente; conserva los términos comerciales, exige certificación y nueva emisión. El registro anterior y su posible empresa reservada permanecen para auditoría. La liga anterior queda cancelada. No se genera un cobro durante esta operación.
+
+## Stripe lifecycle webhook coverage
+
+Before opening a chargeable session, the checkout implementation now requires a live, enabled Garciloga webhook endpoint explicitly subscribed to all custom-offer lifecycle events. Keep all existing subscriptions; add any missing `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.dispute.updated`, and `charge.dispute.closed` events. This preflight is read-only and fails closed if the Stripe credential cannot list webhook endpoints or no matching endpoint covers the complete required set. Validate signed delivery in an isolated Stripe test environment before live release. Do not remove the checkout release interlock or register production module releases based solely on rollback SQL fixtures.
