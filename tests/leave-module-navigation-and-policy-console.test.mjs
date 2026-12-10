@@ -53,7 +53,7 @@ test("new routes do not bypass per-company authorization",()=>{
  "app/asistencia/ausencias/configuracion/page.tsx",
  "app/asistencia/ausencias/aprobaciones/page.tsx",
  "app/asistencia/ausencias/operaciones/page.tsx"];
- for(const path of pages)assert.match(read(path),/asistenciaContext\(empresa\)/);
+ for(const path of pages)assert.match(read(path),/asistenciaContext\(empresa,\s*['"]time_off['"]\)/);
  const workspaceNav=read("lib/navigation-workspaces.ts");
  assert.match(workspaceNav,/org&&c\.timeTracking/);
  assert.match(workspaceNav,/Time Off · Vacaciones y ausencias/);
