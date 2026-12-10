@@ -144,6 +144,25 @@ export async function customOfferCustomerStatus(offerId:string){
  return {offer:summary(offer.data as OfferRow),status,organizationId:active&&!incident.data?.length?delivery.data!.organization_id:null};
 }
 
+/** Owner-only readback of module release records against the actual catalog.
+ * This is advisory readiness, never a substitute for transactional scope checks. */
+export async function listCustomOfferModuleReadiness(){
+ const ownerId=await requireOwner(),admin=createAdminSupabase();
+ const [release,commercial]=await Promise.all([
+  admin.from('custom_offer_module_releases').select('module_key,mapping_kind,catalog_key,entitlement_keys,verified_by,revoked_at').in('module_key',catalogKeys),
+  admin.from('commercial_modules').select('key,active,product,kind,entitlement_keys').eq('product','company').eq('kind','module')
+ ]);
+ if(release.error||commercial.error||!release.data||!commercial.data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const same=(a:unknown,b:unknown)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&a.every(k=>typeof k==='string'&&b.includes(k));
+ return catalogKeys.map(key=>{
+  const r=release.data.find(x=>x.module_key===key);
+  if(!r||r.revoked_at||r.verified_by!==ownerId)return {key,status:'pending' as const};
+  if(r.mapping_kind==='structural')return {key,status:key==='organization'&&r.catalog_key===null&&same(r.entitlement_keys,[])?'authorized' as const:'mismatch' as const};
+  const m=commercial.data.find(x=>x.key===r.catalog_key);
+  return {key,status:r.mapping_kind==='entitlement'&&m?.active&&Array.isArray(r.entitlement_keys)&&r.entitlement_keys.length>0&&same(r.entitlement_keys,m.entitlement_keys)?'authorized' as const:'mismatch' as const};
+ });
+}
+
 /** Owner-only list; never return stored token hashes or raw tokens. */
 export async function listCustomOffers(){
  const ownerId=await requireOwner(),admin=createAdminSupabase();
