@@ -64,6 +64,22 @@ begin
   result:=public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
   if result<>'fulfilled' then raise exception 'QA_FULFILL_FAILED';end if;
   if public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix)<>'duplicate' then raise exception 'QA_IDEMPOTENCY_FAILED';end if;
+  -- Failure does not shorten or extend a previously purchased term.
+  if public.custom_offer_apply_lifecycle(f.offer_id,'sub_qa_'||suffix,'cus_qa_'||suffix,'evt_qa_fail_'||suffix,
+   extract(epoch from now())::bigint+1,'payment_failed')<>'past_due' then raise exception 'QA_PAYMENT_FAILED_STATE';end if;
+  if (select paid_until from public.custom_commercial_offer_orders where offer_id=f.offer_id) is distinct from coverage then
+   raise exception 'QA_UNPAID_EXTENSION';end if;
+  -- A renewal requires new invoice and payment evidence and retains the exact scope.
+  coverage:=coverage+case when billing='year' then interval '1 year' else interval '1 month' end;
+  result:=public.custom_offer_record_paid(f.offer_id,o.organization_id,'in_qa_renew_'||suffix,'evt_qa_renew_'||suffix,
+   extract(epoch from now())::bigint+2,'sub_qa_'||suffix,'cus_qa_'||suffix,'price_qa_'||suffix,7,subtotal,gross,gross,coverage);
+  if result<>'recorded_pending_fulfillment' then raise exception 'QA_RENEWAL_RECEIPT';end if;
+  perform public.custom_offer_record_proof(f.offer_id,'in_qa_renew_'||suffix,'pi_qa_renew_'||suffix,'ch_qa_renew_'||suffix,gross);
+  if public.custom_offer_fulfill_paid(f.offer_id,'in_qa_renew_'||suffix)<>'fulfilled' then raise exception 'QA_RENEWAL_DELIVERY';end if;
+  if (select paid_until from public.custom_commercial_offer_deliveries where offer_id=f.offer_id) is distinct from coverage then
+   raise exception 'QA_RENEWAL_TERM';end if;
+  if public.custom_offer_apply_lifecycle(f.offer_id,'sub_qa_'||suffix,'cus_qa_'||suffix,'evt_qa_stale_'||suffix,
+   extract(epoch from now())::bigint,'payment_failed')<>'stale' then raise exception 'QA_STALE_EVENT';end if;
   insert into custom_offer_qa_results values(f.offer_id,o.organization_id,f.actor_id,f.module_key);
  end loop;
 end $qa$;
@@ -96,4 +112,19 @@ begin
   if codezero_private.org_module_access(r.organization_id,r.actor_id,entitlement) then raise exception 'QA_EXPIRED_ACCESS';end if;
  end loop;
 end $qa$;
+set local role service_role;
+do $qa$
+declare r record; suffix text; ts bigint;
+begin
+ for r in select * from custom_offer_qa_results loop
+  suffix:=replace(r.offer_id::text,'-',''); ts:=extract(epoch from now())::bigint+3;
+  if public.custom_offer_apply_lifecycle(r.offer_id,'sub_qa_'||suffix,'cus_qa_'||suffix,'evt_qa_cancel_'||suffix,ts,'subscription_deleted')<>'canceled'
+    then raise exception 'QA_CANCEL_FAILED';end if;
+  if public.custom_offer_apply_lifecycle(r.offer_id,'sub_qa_'||suffix,'cus_qa_'||suffix,'evt_qa_cancel_'||suffix,ts,'subscription_deleted')<>'duplicate'
+    then raise exception 'QA_CANCEL_NOT_IDEMPOTENT';end if;
+  if (select state from public.custom_commercial_offer_deliveries where offer_id=r.offer_id) is distinct from 'revoked'
+    then raise exception 'QA_CANCEL_DELIVERY_NOT_REVOKED';end if;
+ end loop;
+end $qa$;
+reset role;
 -- Caller must ROLLBACK. This script has no COMMIT.
