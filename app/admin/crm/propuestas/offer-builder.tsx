@@ -1,0 +1,71 @@
+'use client';
+import {useState} from 'react';
+import type {FormEvent} from 'react';
+type Module={key:string;label:string};
+type Summary={id:string;companyName:string;coreModules:string[];extraModules:string[];seats:number;monthlySeatCents:number;expiresAt:string;monthly:{subtotalCents:number};annual:{subtotalCents:number}};
+const money=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n/100);
+async function request(body:Record<string,unknown>){
+ const r=await fetch('/api/commercial/custom-offers',{method:'POST',credentials:'same-origin',cache:'no-store',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await r.json();
+ if(!r.ok)throw Error(data.error==='INVALID_REQUEST'?'Revisa los campos y el importe.':'No fue posible guardar o emitir la propuesta.');
+ return data;
+}
+export default function OfferBuilder({modules}:{modules:Module[]}){
+ const [name,setName]=useState(''),[email,setEmail]=useState(''),[price,setPrice]=useState(''),[seats,setSeats]=useState('5'),[days,setDays]=useState('30');
+ const [selection,setSelection]=useState<Record<string,string>>({organization:'core'});
+ const [draft,setDraft]=useState<Summary|null>(null),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[copied,setCopied]=useState(false);
+ const cents=Math.round(Number(price)*100),quantity=Number(seats);
+ const valid=/^\d+(\.\d{1,2})?$/.test(price)&&Number.isSafeInteger(cents)&&cents>0&&Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=100000&&cents*quantity*12<=99999999;
+ const selected=(kind:string)=>modules.filter(m=>selection[m.key]===kind).map(m=>m.key);
+ async function save(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();if(busy||!valid||draft)return;
+  setBusy(true);setError('');
+  try{
+   const ttl=Number(days);
+   if(!Number.isInteger(ttl)||ttl<1||ttl>90)throw Error('La vigencia debe ser de 1 a 90 días.');
+   setDraft(await request({action:'draft',companyName:name,recipientEmail:email,coreModules:selected('core'),
+    extraModules:selected('extra'),monthlySeatCents:cents,seats:quantity,expiresAt:new Date(Date.now()+ttl*86400000).toISOString()}));
+  }catch(e){setError(e instanceof Error?e.message:'No fue posible guardar.');}finally{setBusy(false);}
+ }
+ async function issue(){
+  if(busy||!draft||link)return;
+  setBusy(true);setError('');
+  try{
+   const result=await request({action:'issue',offerId:draft.id});
+   if(typeof result.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(result.token))throw Error('No se recibió una liga válida.');
+   setLink(window.location.origin+'/checkout/propuesta#'+result.token);
+  }catch(e){setError(e instanceof Error?e.message:'No fue posible emitir.');}finally{setBusy(false);}
+ }
+ function reset(){setDraft(null);setLink('');setCopied(false);setError('');setName('');setEmail('');setPrice('');setSeats('5');setDays('30');setSelection({organization:'core'});}
+ return <div style={{display:'grid',gap:16}}>
+ <form className="card" onSubmit={save}>
+ <fieldset disabled={busy||Boolean(draft)} style={{border:0,padding:0,margin:0,display:'grid',gap:12,minWidth:0}}>
+ <legend><h2>Datos comerciales</h2></legend>
+ <label>Empresa<input required maxLength={200} value={name} onChange={e=>setName(e.target.value)}/></label>
+ <label>Correo del administrador autorizado<input type="email" required maxLength={200} value={email} onChange={e=>setEmail(e.target.value)}/></label>
+ <label>Precio mensual por colaborador (MXN, antes de IVA)<input required inputMode="decimal" value={price} onChange={e=>setPrice(e.target.value)} placeholder="0.00"/></label>
+ <label>Licencias contratadas<input type="number" min={1} max={100000} required value={seats} onChange={e=>setSeats(e.target.value)}/></label>
+ <label>Vigencia de la propuesta (días)<input type="number" min={1} max={90} required value={days} onChange={e=>setDays(e.target.value)}/></label>
+ <h2>Core y módulos adicionales</h2><p className="muted">Clasifica cada módulo. La inclusión comercial no certifica por sí misma su disponibilidad técnica.</p>
+ {modules.map(m=><label key={m.key} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(110px,auto)',gap:10,alignItems:'center'}}>
+ <span>{m.label}</span><select aria-label={m.label} disabled={m.key==='organization'||busy||Boolean(draft)} value={selection[m.key]??'none'}
+ onChange={e=>setSelection(prev=>({...prev,[m.key]:e.target.value}))}>
+ <option value="none">No incluido</option><option value="core">Core</option><option value="extra">Extra</option></select></label>)}
+ <button className="btn" disabled={!valid||busy||Boolean(draft)} type="submit">{busy?'Guardando…':'Guardar borrador'}</button>
+ </fieldset></form>
+ <section className="card"><h2>Resumen de la propuesta</h2>
+ <p>{draft?.companyName||name||'Empresa por definir'} · {draft?.seats??(valid?quantity:'—')} licencias</p>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12}}>
+ <div className="card"><h3>Mensual</h3><strong>{draft?money(draft.monthly.subtotalCents):valid?money(cents*quantity):'—'}</strong><p>Más IVA · cada mes</p></div>
+ <div className="card"><h3>Anual</h3><strong>{draft?money(draft.annual.subtotalCents):valid?money(cents*quantity*12):'—'}</strong><p>Más IVA · sin descuento · cada año</p></div>
+ </div>
+ <p className="muted">La propuesta no crea cargos. El pago permanece deshabilitado hasta verificar la entrega de módulos.</p>
+ {draft&&!link&&<button className="btn" type="button" onClick={issue} disabled={busy}>Emitir liga privada</button>}
+ {link&&<div style={{display:'grid',gap:8}}><label>Liga de Garciloga<input value={link} readOnly onFocus={e=>e.target.select()}/></label>
+ <button type="button" className="btn secondary" onClick={async()=>{try{await navigator.clipboard.writeText(link);setCopied(true);}catch{setError('Selecciona y copia la liga manualmente.');}}}>{copied?'Liga copiada':'Copiar liga'}</button>
+ <p className="muted">Comparte solo con el correo autorizado. La liga se muestra una sola vez; guárdala antes de salir.</p></div>}
+ {draft&&<button type="button" className="btn secondary" disabled={busy} onClick={reset}>Nueva propuesta</button>}
+ {error&&<p role="alert">{error}</p>}
+ </section></div>;
+}
