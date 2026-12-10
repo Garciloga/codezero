@@ -1,7 +1,7 @@
 import 'server-only';
 import type Stripe from 'stripe';
 import {createAdminSupabase} from '../admin';
-import {isUuid} from '../workspace-sandbox';
+import {isUuid,workspaceProductionEnabled} from '../workspace-sandbox';
 import catalog from './pricing-360-v2.json';
 import {CUSTOM_OFFER_FLOW,verifyCustomOfferPaidInvoice,type CustomOffer,type CustomOfferInterval} from './custom-offer-policy.mjs';
 
@@ -59,8 +59,7 @@ async function verifiedBinding(stripe:Stripe,admin:Admin,sub:Stripe.Subscription
 }
 /** Only callable after the existing Stripe signature verification. This block
  * records evidence and invokes atomic fulfillment for the existing tenant.
- * Not yet wired into the public webhook. Checkout remains hard-disabled until
- * new-tenant provisioning, lifecycle and release checks are integrated.
+ * Checkout remains hard-disabled pending the full release checks.
  */
 export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event:Stripe.Event):Promise<boolean>{
  if(event.type!=='invoice.paid'||!event.livemode)return false;
@@ -102,5 +101,62 @@ export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event
     !(Date.parse(d.paid_until)>=Date.parse(receipt.paidUntil))||!Array.isArray(d.module_keys)||
     d.module_keys.length!==receipt.moduleKeys.length||receipt.moduleKeys.some(key=>!d.module_keys.includes(key)))
   throw Error('CUSTOM_OFFER_FULFILLMENT_READBACK_MISMATCH');
+ return true;
+}
+
+/** Route only our dedicated flow. Other Stripe subscriptions must retain
+ * their existing handlers. No grant from checkout or subscription status. */
+export function customOfferWebhookEnabled(){
+ return workspaceProductionEnabled()&&process.env.GARCILOGA_CUSTOM_OFFER_SCHEMA_VERIFIED==='1'&&
+  process.env.GARCILOGA_CUSTOM_OFFER_WEBHOOK_VERIFIED==='1'&&
+  process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')===true;
+}
+export async function handleCustomOfferEvent(stripe:Stripe,admin:Admin,event:Stripe.Event):Promise<boolean>{
+ if(!event.livemode)return false;
+ if(event.type==='invoice.paid')return recordCustomOfferPaidEvent(stripe,admin,event);
+ let sub:Stripe.Subscription;
+ let invoice:Stripe.Invoice|undefined;
+ if(event.type==='invoice.payment_failed'){
+  const notice=event.data.object as Stripe.Invoice;
+  invoice=await stripe.invoices.retrieve(notice.id);
+  const id=invoiceSubscription(invoice);
+  if(!id)return false;
+  sub=await stripe.subscriptions.retrieve(id);
+ }else if(event.type==='customer.subscription.deleted'||event.type==='customer.subscription.created'||event.type==='customer.subscription.updated'){
+  const notice=event.data.object as Stripe.Subscription;
+  if(notice.metadata?.garciloga_billing!==CUSTOM_OFFER_FLOW)return false;
+  sub=await stripe.subscriptions.retrieve(notice.id);
+ }else if(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded'||event.type==='checkout.session.async_payment_failed'||event.type==='checkout.session.expired'){
+  const notice=event.data.object as Stripe.Checkout.Session;
+  if(notice.metadata?.garciloga_billing!==CUSTOM_OFFER_FLOW)return false;
+  const {order,offer}=await readOrder(admin,notice.metadata.offer_id);
+  const checkout=await stripe.checkout.sessions.retrieve(notice.id);
+  verifyMetadata(checkout.metadata,order,offer);
+  if(!checkout.livemode||checkout.id!==order.stripe_checkout_id||checkout.client_reference_id!==offer.id)
+   throw Error('CUSTOM_OFFER_CHECKOUT_UNVERIFIED');
+  // Invoice.paid alone activates. Expired sessions need a separate reissue path.
+  return true;
+ }else return false;
+ if(sub.metadata?.garciloga_billing!==CUSTOM_OFFER_FLOW)return false;
+ if(!sub.livemode)throw Error('CUSTOM_OFFER_EVENT_MODE_INVALID');
+ if(event.type==='customer.subscription.created'||event.type==='customer.subscription.updated')return true;
+ const {order,offer}=await readOrder(admin,sub.metadata.offer_id);
+ verifyMetadata(sub.metadata,order,offer);
+ // Initial failed payment has not granted anything; do not bind a customer
+ // from metadata alone. The eventual paid invoice binds the verified checkout.
+ if(!order.stripe_subscription_id&&!order.stripe_customer_id)return true;
+ const customer=ref(sub.customer);
+ if(!customer||sub.id!==order.stripe_subscription_id||customer!==order.stripe_customer_id)
+  throw Error('CUSTOM_OFFER_SUBSCRIPTION_MISMATCH');
+ if(invoice){
+  if(!invoice.livemode||ref(invoice.customer)!==customer||invoiceSubscription(invoice)!==sub.id)
+   throw Error('CUSTOM_OFFER_INVOICE_MISMATCH');
+  if(invoice.status==='paid'||ref(sub.latest_invoice)!==invoice.id)return true;
+ }else if(sub.status!=='canceled')throw Error('CUSTOM_OFFER_CANCELLATION_UNVERIFIED');
+ const applied=await admin.rpc('custom_offer_apply_lifecycle',{p_offer:offer.id,p_subscription:sub.id,
+  p_customer:customer,p_event:event.id,p_created:event.created,
+  p_kind:event.type==='invoice.payment_failed'?'payment_failed':'subscription_deleted'});
+ if(applied.error||!['duplicate','stale','past_due','canceled'].includes(String(applied.data)))
+  throw Error('CUSTOM_OFFER_LIFECYCLE_UNAVAILABLE');
  return true;
 }
