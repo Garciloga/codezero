@@ -61,6 +61,19 @@ begin
    if sqlerrm<>'CUSTOM_FINANCIAL_REVIEW_REQUIRED' then raise;end if;
   end;
   perform public.custom_offer_record_proof(f.offer_id,'in_qa_'||suffix,'pi_qa_'||suffix,'ch_qa_'||suffix,gross);
+  -- A release may be revoked while Stripe Checkout is still open.
+  execute 'reset role';
+  update public.custom_offer_module_releases set revoked_at=now() where module_key=f.module_key;
+  execute 'set local role service_role';
+  begin
+   perform public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
+   raise exception 'QA_REVOKED_RELEASE_GRANTED';
+  exception when others then
+   if sqlerrm<>'CUSTOM_DELIVERY_RELEASE_CHANGED' then raise;end if;
+  end;
+  execute 'reset role';
+  update public.custom_offer_module_releases set revoked_at=null where module_key=f.module_key;
+  execute 'set local role service_role';
   result:=public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
   if result<>'fulfilled' then raise exception 'QA_FULFILL_FAILED';end if;
   if public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix)<>'duplicate' then raise exception 'QA_IDEMPOTENCY_FAILED';end if;
