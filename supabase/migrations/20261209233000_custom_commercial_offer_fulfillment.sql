@@ -88,7 +88,7 @@ begin
   where x.offer_id=p_offer and (not(x.module_key=any(selected)) or x.certification_version<>c.version
    or (x.mapping_kind='entitlement' and (cm.key is null or not cm.active or cm.product<>'company' or cm.kind<>'module'
     or cardinality(cm.entitlement_keys)<>cardinality(x.entitlement_keys)
-    or not(cm.entitlement_keys @> x.entitlement_keys and cm.entitlement_keys <@ x.entitlement_keys))))
+    or not(cm.entitlement_keys @> x.entitlement_keys and cm.entitlement_keys <@ x.entitlement_keys)))))
   then raise exception 'CUSTOM_DELIVERY_MAPPING_INVALID';end if;
  select coalesce(array_agg(distinct x.k order by x.k),'{}') into rights
  from public.custom_commercial_offer_module_mappings mm cross join lateral unnest(mm.entitlement_keys) x(k)
@@ -113,7 +113,7 @@ begin
   (not(ent.entitlement_key=any(rights)) or exists(select 1 from unnest(ent.sources) source where position(':' in source)=0)))
   then raise exception 'CUSTOM_DELIVERY_LEGACY_RIGHTS_REVIEW';end if;
  member_count:=public.company_seat_usage(o.organization_id);
- if member_count+case when first_activation then 1 else 0 end>q.seats then raise exception 'CUSTOM_DELIVERY_CAPACITY_EXCEEDED';end if;
+ if member_count+(case when first_activation then 1 else 0 end)>q.seats then raise exception 'CUSTOM_DELIVERY_CAPACITY_EXCEEDED';end if;
  insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by)
  values(o.organization_id,o.stripe_subscription_id,q.seats,'custom_modular',r.paid_until,true,q.owner_id)
  on conflict(organization_id) do update set valid_until=greatest(public.organization_contracts.valid_until,excluded.valid_until),
