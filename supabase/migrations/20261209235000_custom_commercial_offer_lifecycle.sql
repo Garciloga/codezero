@@ -15,7 +15,7 @@ create function public.custom_offer_apply_lifecycle(p_offer uuid,p_subscription 
 returns text language plpgsql security definer set search_path='' as $$
 declare o public.custom_commercial_offer_orders; d public.custom_commercial_offer_deliveries; prior public.custom_commercial_offer_lifecycle_events;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  if p_event is null or p_event !~ '^evt_' or p_created is null or p_created<=0 or p_kind is null
   or p_kind not in ('payment_failed','subscription_deleted') then raise exception 'CUSTOM_LIFECYCLE_INVALID';end if;
  select * into o from public.custom_commercial_offer_orders where offer_id=p_offer for update;
