@@ -15,7 +15,8 @@ returns boolean language sql stable security definer set search_path='' as $$
  select codezero_private.commercial_member(p_org,p_user) and (
   codezero_private.enterprise_internal_org(p_org)
   or case when codezero_private.custom_contract_managed(p_org) then
-   exists(select 1 from public.custom_commercial_offer_deliveries d
+   codezero_private.company_member_access_allowed(p_org,p_user)
+   and exists(select 1 from public.custom_commercial_offer_deliveries d
     join public.organization_contracts k on k.organization_id=d.organization_id and k.reference=d.stripe_subscription_id
     join public.custom_commercial_offer_orders o on o.offer_id=d.offer_id
     join public.organization_module_entitlements e on e.organization_id=d.organization_id and e.entitlement_key=p_entitlement
@@ -52,7 +53,8 @@ begin
  if actor is null or p_module is null or p_module not in ('time_off','time_tracking') then return null;end if;
  if not codezero_private.commercial_member(p_org,actor) then return null;end if;
  if not codezero_private.custom_contract_managed(p_org) or codezero_private.platform_internal_org(p_org) then return null;end if;
- if not codezero_private.org_module_access(p_org,actor,p_module) then
+ if not codezero_private.company_member_access_allowed(p_org,actor)
+  or not codezero_private.org_module_access(p_org,actor,p_module) then
   return jsonb_build_object('managed',true,'role',null,'employee_id',null);
  end if;
  select role into r from public.organization_memberships where organization_id=p_org and user_id=actor and active;
