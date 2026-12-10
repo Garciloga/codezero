@@ -15,7 +15,7 @@ create function public.custom_offer_bind_subscription(p_offer uuid,p_org uuid,p_
  returns uuid language plpgsql security definer set search_path='' as $$
 declare o public.custom_commercial_offer_orders;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  if p_subscription is null or p_subscription !~ '^sub_' or p_customer is null or p_customer !~ '^cus_' then
   raise exception 'CUSTOM_OFFER_STRIPE_INVALID';end if;
  select * into o from public.custom_commercial_offer_orders where offer_id=p_offer and organization_id=p_org for update;
@@ -38,7 +38,7 @@ create function public.custom_offer_record_paid(p_offer uuid,p_org uuid,p_invoic
 declare o public.custom_commercial_offer_orders; q public.custom_commercial_offers; r public.custom_commercial_offer_receipts;
  expected bigint;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  if p_invoice is null or p_invoice !~ '^in_' or p_event is null or p_event !~ '^evt_' or p_event_created is null or p_event_created<=0
   or p_total is null or p_amount_paid is distinct from p_total or p_until is null
  then raise exception 'CUSTOM_OFFER_RECEIPT_INVALID';end if;
