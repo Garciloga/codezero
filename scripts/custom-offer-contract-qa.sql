@@ -61,6 +61,20 @@ begin
    if sqlerrm<>'CUSTOM_FINANCIAL_REVIEW_REQUIRED' then raise;end if;
   end;
   perform public.custom_offer_record_proof(f.offer_id,'in_qa_'||suffix,'pi_qa_'||suffix,'ch_qa_'||suffix,gross);
+  -- An unresolved financial incident must block delivery despite a captured
+  -- payment proof. Synthetic resolution is confined to the rollback fixture.
+  if public.custom_offer_record_incident(f.offer_id,'in_qa_'||suffix,'ch_qa_'||suffix,
+   'evt_qa_incident_'||suffix,'dispute','needs_response',gross)<>'recorded'
+   then raise exception 'QA_INCIDENT_RECORD_FAILED';end if;
+  begin
+   perform public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
+   raise exception 'QA_OPEN_INCIDENT_GRANTED';
+  exception when others then
+   if sqlerrm<>'CUSTOM_FINANCIAL_REVIEW_REQUIRED' then raise;end if;
+  end;
+  if public.custom_offer_resolve_incidents(f.offer_id,f.owner_id,'ch_qa_'||suffix,
+   'payment_restored','QA synthetic resolution only',array['evt_qa_incident_'||suffix])<>1
+   then raise exception 'QA_INCIDENT_RESOLUTION_FAILED';end if;
   -- A release may be revoked while Stripe Checkout is still open.
   execute 'reset role';
   update public.custom_offer_module_releases set revoked_at=now() where module_key=f.module_key;
