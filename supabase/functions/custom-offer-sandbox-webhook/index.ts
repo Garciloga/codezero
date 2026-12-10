@@ -47,7 +47,8 @@ Deno.serve(async (req: Request) => {
       db.from('custom_commercial_offer_orders').select('offer_id,organization_id,requester_id,billing_interval,state,stripe_checkout_id,stripe_price_id,stripe_subscription_id,stripe_customer_id,new_tenant').eq('offer_id',offerId).maybeSingle(),
       db.from('custom_commercial_offers').select('id,owner_id,company_name,core_modules,extra_modules,monthly_seat_cents,seats,state,expires_at').eq('id',offerId).maybeSingle()
     ]);
-    if (o.error || q.error || !o.data || !q.data) return response(200,'IGNORED_UNBOUND_SANDBOX_PAYMENT');
+    if (o.error || q.error) fail('QA_ORDER_LOOKUP_FAILED');
+    if (!o.data || !q.data) return response(200,'IGNORED_UNBOUND_SANDBOX_PAYMENT');
     const order=o.data, row=q.data;
     // Only explicitly prepared disposable QA companies can be fulfilled.
     if (!row.company_name?.startsWith(marker) || order.new_tenant !== true ||
