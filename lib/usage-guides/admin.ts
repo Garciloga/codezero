@@ -580,4 +580,15 @@ export const adminGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Comprobar el estado',steps:['El propietario abre el Centro de comunicaciones y revisa el resultado del lote.','Distingue la aceptación del envío, la entrega y la respuesta humana.','Consulta las actividades de la cuenta antes de hacer un cambio manual.'],paragraphs:['La migración y las integraciones deben estar instaladas y habilitadas. Sin lector de respuestas verificado no se atribuyen respuestas automáticamente. Los mensajes de correo no pueden ordenar cambios al sistema.']}]},
 
+
+ {slug:'propuestas-comerciales-personalizadas',audience:'administrador',title:'Cómo crear y revisar una propuesta comercial personalizada',
+  summary:'Harkat permite preparar una propuesta privada con precio por colaborador, licencias, Core y extras, cuando la función está habilitada.',
+  keywords:['propuestas personalizadas','liga privada de contratación','precio negociado','Core y extras'],
+  faqs:[
+   {q:'¿Cómo creo una propuesta comercial personalizada en Harkat?',a:'Si eres el propietario de Garciloga y está habilitada la función, abre Harkat y pulsa Propuestas personalizadas. Captura empresa, correo del administrador, precio mensual por colaborador, licencias y vigencia. Clasifica módulos en Core, Extra o No incluido y pulsa Guardar borrador.'},
+   {q:'¿Cómo emito una liga privada de una propuesta personalizada?',a:'Tras guardar el borrador, revisa el resumen mensual y anual y pulsa Emitir liga privada. Usa Copiar liga y guárdala antes de salir; se muestra una sola vez. Comparte únicamente con el destinatario autorizado.'},
+   {q:'¿Cómo abro una propuesta privada de Garciloga?',a:'Abre la liga original y pulsa Abrir propuesta. Si se solicita iniciar sesión, entra con el correo autorizado y vuelve a abrir la liga original. Comprueba los módulos, las licencias y la vigencia.'},
+   {q:'¿Cómo elijo pago mensual o anual en mi propuesta?',a:'En la propuesta privada selecciona Mensual o Anual. Los importes de este flujo se muestran antes de IVA y sin descuento anual. El botón Continuar al pago seguro permanece deshabilitado mientras la contratación en línea no esté habilitada.'},
+   {q:'¿Guardar una propuesta personalizada activa mi empresa?',a:'No. Guardar, emitir o consultar la propuesta no genera cargos ni concede permisos. La activación requiere un pago verificado y la comprobación de los derechos contratados.'}
+  ],sections:[{heading:'Preparar y revisar',steps:['Abre Propuestas personalizadas en Harkat si está disponible.','Completa los datos y clasifica los módulos.','Guarda el borrador, revisa los importes y emite la liga.','El destinatario abre la propuesta con su correo autorizado.'],paragraphs:['Las propuestas no modifican los precios públicos. La disponibilidad técnica de los módulos y del pago se verifica por separado.']}]},
 ];
