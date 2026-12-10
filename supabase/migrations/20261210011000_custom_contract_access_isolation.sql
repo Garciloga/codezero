@@ -74,6 +74,42 @@ $$;
 -- paid credit flow. Do not promise free 360 cycles without explicit terms.
 update public.commercial_plan_catalog set review_modes=array['90','180']
  where plan_key='custom_modular';
+-- Existing Enterprise inclusion also fires for every organization contract.
+-- Only custom-managed tenants bypass the implicit extra. All other tenants
+-- retain the exact pre-existing inclusion logic.
+create or replace function codezero_private.sync_included_enterprise_base(p_org uuid,p_actor text)
+returns void language plpgsql security definer set search_path='' as $
+declare v_end timestamptz; v_contract timestamptz; v_before jsonb; v_changed boolean:=false;
+begin
+ if p_org is null or not exists(select 1 from public.organizations where id=p_org) then return; end if;
+ if codezero_private.custom_contract_managed(p_org) then return; end if;
+ select max(greatest(s.current_period_end,coalesce(s.grace_until,s.current_period_end))) into v_end
+  from public.organization_module_subscriptions s
+  where s.organization_id=p_org and s.module_key='plan_enterprise'
+   and ((s.status in ('active','trialing') and s.current_period_end>now()) or (s.status='past_due' and s.grace_until>now()));
+ select max(c.valid_until) into v_contract from public.organization_contracts c where c.organization_id=p_org and c.active and c.valid_until>now();
+ v_end:=greatest(v_end,v_contract);
+ select to_jsonb(e) into v_before from public.organization_module_entitlements e where e.organization_id=p_org and e.entitlement_key='internal_missions';
+ if v_end is not null then
+  insert into public.organization_module_subscriptions(organization_id,module_key,source,status,quantity,current_period_end)
+  values(p_org,'internal_missions','included','active',1,v_end)
+  on conflict(organization_id,module_key,source) do update set status='active',current_period_end=excluded.current_period_end,updated_at=now();
+  insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources,updated_at)
+  values(p_org,'internal_missions',0,v_end,true,array['included:enterprise-base'],now())
+  on conflict(organization_id,entitlement_key) do update set seat_limit=0,valid_until=excluded.valid_until,active=true,sources=excluded.sources,updated_at=now();
+  v_changed:=v_before is null or not (v_before->>'active')::boolean;
+  if v_changed then insert into public.commercial_audit_log(organization_id,actor,action,subject,before,after)
+   values(p_org,p_actor,'entitlement_granted','internal_missions',v_before,jsonb_build_object('source','included:enterprise-base','valid_until',v_end)); end if;
+ else
+  update public.organization_module_subscriptions set status='expired',updated_at=now()
+   where organization_id=p_org and module_key='internal_missions' and source='included' and status<>'expired';
+  update public.organization_module_entitlements set active=false,updated_at=now()
+   where organization_id=p_org and entitlement_key='internal_missions' and active
+    and sources <@ array['included:enterprise-base','internal_missions:included'];
+  if found then insert into public.commercial_audit_log(organization_id,actor,action,subject,before)
+   values(p_org,p_actor,'entitlement_revoked','internal_missions',v_before); end if;
+ end if;
+end $;
 -- Do not alter the legacy Performance launch trigger. New custom reservations
 -- remove its exact original grant transactionally in custom_offer_reserve_new.
 commit;
