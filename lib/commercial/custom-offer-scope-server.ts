@@ -17,7 +17,7 @@ export async function requireCustomOfferScope(admin:Admin,offer:CustomOffer,orga
    .select('offer_id,module_key,certification_version,mapping_kind,catalog_key,entitlement_keys')
    .eq('offer_id',offer.id).limit(65),
   admin.from('organization_module_entitlements')
-   .select('entitlement_key,active,valid_until').eq('organization_id',organizationId).limit(501)
+   .select('entitlement_key,active,valid_until,sources').eq('organization_id',organizationId).limit(501)
  ]);
  if(cert.error||!cert.data||mappings.error||!mappings.data||mappings.data.length>64||
    rights.error||!rights.data||rights.data.length>500)throw Error('CUSTOM_SCOPE_UNAVAILABLE');
@@ -36,6 +36,8 @@ export async function requireCustomOfferScope(admin:Admin,offer:CustomOffer,orga
  });
  const audit=auditCustomScopeExistingRights(scope,rights.data.map(r=>({entitlementKey:r.entitlement_key,
   active:r.active,validUntil:r.valid_until})));
- if(!audit.permitted)throw Error('CUSTOM_SCOPE_LEGACY_RIGHTS_REVIEW_REQUIRED');
+ if(!audit.permitted||rights.data.some(r=>r.active&&(r.valid_until==='infinity'||Date.parse(r.valid_until)>Date.now())&&
+  (!Array.isArray(r.sources)||r.sources.some((source:unknown)=>typeof source!=='string'||!source.includes(':')))))
+  throw Error('CUSTOM_SCOPE_LEGACY_RIGHTS_REVIEW_REQUIRED');
  return scope;
 }
