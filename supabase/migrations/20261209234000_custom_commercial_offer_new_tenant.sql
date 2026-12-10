@@ -7,7 +7,7 @@ returns public.custom_commercial_offer_orders language plpgsql security definer 
 declare q public.custom_commercial_offers; c public.custom_commercial_offer_certifications;
  o public.custom_commercial_offer_orders; org uuid;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  if p_interval is null or p_interval not in ('month','year') or p_terms is null or btrim(p_terms)='' then
   raise exception 'CUSTOM_OFFER_INVALID_SELECTION';end if;
  select * into q from public.custom_commercial_offers where id=p_offer for update;
