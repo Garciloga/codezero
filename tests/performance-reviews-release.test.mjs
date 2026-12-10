@@ -48,15 +48,16 @@ test("RPCs enforce identity, leader scope and anonymous aggregated 360",()=>{
   assert.match(sql,/peer_ok\*0\.3/);
 });
 test("server mutations fail closed and support cycles, scores and plans",()=>{
-  for(const fn of ["createReviewCycle","setReviewCycleState","startReview","saveReview","getSkillsGap","upsertPlan"])assert.match(actions,new RegExp("function "+fn+"\\("));
+  for(const fn of ["setReviewCycleState","startReview","saveReview","getSkillsGap","upsertPlan"])assert.match(actions,new RegExp("function "+fn+"\\("));
   assert.ok((actions.match(/performanceReviewsEnabled\(\)/g)??[]).length >= 5);
-  assert.match(actions,/p_state: "open"/);
+  assert.match(source("app/desempeno/360/actions.ts"),/perf_cycle_save/);
 });
 test("only enterprise members get navigation, and owner manages cycles",()=>{
   assert.match(nav,/c\.performance/);
   assert.match(nav,/\/desempeno/);
   assert.match(page,/role === "owner" \|\| m\.role === "admin"/);
-  assert.match(page,/CycleForm/);
+  assert.match(page,/\/desempeno\/360/);
+  assert.doesNotMatch(page,/Permitir evaluación 360/);
   assert.match(page,/CycleStatusButton/);
   assert.match(page,/has_module_access/);
   assert.match(page,/eq\("organization_id", organizationId\)/);

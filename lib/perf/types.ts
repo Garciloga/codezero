@@ -43,6 +43,8 @@ export interface KeyResultInput {
   target_value: number;
   current_value?: number;
   unit?: string;
+  due_on?: string | null;
+  owner_id?: string | null;
 }
 
 export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string };

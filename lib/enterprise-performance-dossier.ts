@@ -14,6 +14,8 @@ export type PerformanceDossier={
  plans:{id:string;objective:string;state:string;dueOn:string|null;results:number;achieved:number|null;progress:number|null}[]|null;
  gaps:{key:string;required:number;current:number|null;gap:number|null}[]|null;
  gapsIncomplete:boolean;
+ /** Resultado global del ciclo (interno + externos ponderados). Solo agregados; null si no se publica o no hay acceso. */
+ overall?:{internal:number|null;external:number|null;externalWeight:number;overall:number|null}|null;
 };
 const numeric=(x:unknown):number|null=>{
  if(typeof x!=='string'&&typeof x!=='number')return null;

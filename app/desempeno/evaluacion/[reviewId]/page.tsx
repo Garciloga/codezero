@@ -24,9 +24,16 @@ export default async function EvaluacionPage({ params }: { params: Promise<{ rev
     .eq("user_id", review.subject_id)
     .maybeSingle();
 
+  // Quien evalúa a un par o a su líder no puede leer su membresía por RLS; el nombre sale de sus asignaciones.
+  let subjectName = subject?.display_name ?? null;
+  if (!subjectName && review.reviewer_id) {
+    const { data: mine } = await supabase.rpc("perf_my_assignments", { p_cycle: review.cycle_id });
+    subjectName = ((mine ?? []) as { subject_id: string; display_name: string | null }[]).find(a => a.subject_id === review.subject_id)?.display_name ?? null;
+  }
+
   return (
     <main>
-      <ReviewForm review={review} subjectName={subject?.display_name ?? performanceText(locale,"Colaborador")} />
+      <ReviewForm review={review} subjectName={subjectName ?? performanceText(locale,"Colaborador")} />
     </main>
   );
 }

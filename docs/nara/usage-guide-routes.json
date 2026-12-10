@@ -57,7 +57,9 @@
   "teams": "invitar-personas",
   "technical-addon": "complemento-tecnico",
   "time-off": "pedir-vacaciones",
-  "weekly-cases": "casos-semanales"
+  "weekly-cases": "casos-semanales",
+  "desempeno": "ciclos-de-evaluacion-90-180-360",
+  "retro": "evaluadores-externos"
  },
  "exempt": {
   "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",
@@ -67,7 +69,6 @@
   "courses": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_PUBLISHED_COURSES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "customer-success": "Revisión interna de proyectos Customer Success para administración, no es una pantalla de personas usuarias.",
   "demo-prisma": "Demostración comercial guiada por el equipo de Garciloga.",
-  "desempeno": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_PERFORMANCE_REVIEWS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "detroid": "Programa/ambiente de demostración dirigido por Garciloga.",
   "evolucion": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_SHARE no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "faq": "Página pública de preguntas frecuentes (ya indexada).",
@@ -85,7 +86,6 @@
   "planes-empresa": "Contratación de planes en modo prueba de Stripe; apagada en producción mientras GARCILOGA_PLAN_STRIPE_TEST_CHECKOUT no sea 1 (Stripe Live sin cambios). Escribir su guía al habilitar el cobro real y mover a guided.",
   "prisma-evolution": "Laboratorio QA de Prisma Evolution: acceso exclusivo de QA, no es una pantalla de personas usuarias.",
   "retos": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_CHALLENGES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
-  "retro": "Enlace privado de un solo uso para evaluadores externos; apagado en producción mientras GARCILOGA_PERF_EXTERNAL_FEEDBACK no sea 1. No se indexa (robots noindex). Escribir la guía de administración en lib/usage-guides al activarlo y moverla a guided.",
   "role-skills": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_TOOL_LABS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "screening": "Screening Background apagado en producción mientras GARCILOGA_SCREENING_BACKGROUND no sea 1 (pendiente revisión legal MX y política de retención). No se publica guía de una función no lanzada; escribirla al activarlo y mover a guided.",
   "simulator": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_SITUATION_SIMULATOR no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
