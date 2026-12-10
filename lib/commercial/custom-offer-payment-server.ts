@@ -153,9 +153,10 @@ export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event
  const proof=await admin.rpc('custom_offer_record_proof',{p_offer:offer.id,p_invoice:invoice.id,p_intent:actual.intent.id,
   p_charge:actual.charge.id,p_amount:invoice.amount_paid});
  if(proof.error||proof.data!=='recorded')throw Error('CUSTOM_PAYMENT_PROOF_UNAVAILABLE');
- if(actual.charge.disputed||actual.charge.amount_refunded>0){
-  await recordFinancialIncident(admin,offer.id,invoice.id,actual.charge,event,'payment_review',
-   actual.charge.disputed?'disputed':'refunded',actual.charge.disputed?actual.charge.amount:actual.charge.amount_refunded);
+ const currentCharge=await stripe.charges.retrieve(actual.charge.id);
+ if(currentCharge.disputed||currentCharge.amount_refunded>0){
+  await recordFinancialIncident(admin,offer.id,invoice.id,currentCharge,event,'payment_review',
+   currentCharge.disputed?'disputed':'refunded',currentCharge.disputed?currentCharge.amount:currentCharge.amount_refunded);
   return true;
  }
  const delivered=await admin.rpc('custom_offer_fulfill_paid',{p_offer:offer.id,p_invoice:receipt.invoiceId});
@@ -218,7 +219,11 @@ export async function handleCustomOfferEvent(stripe:Stripe,admin:Admin,event:Str
    if(expired.error||!['expired','duplicate'].includes(String(expired.data)))
     throw Error('CUSTOM_RECOVERY_UNAVAILABLE');
   }
-  // Invoice.paid alone activates.
+  const observation=checkout.status==='expired'?'expired':checkout.payment_status==='paid'?'paid_awaiting_invoice':
+   event.type==='checkout.session.async_payment_failed'?'failed':'pending';
+  const observed=await admin.rpc('custom_offer_observe_checkout',{p_offer:offer.id,p_checkout:checkout.id,p_state:observation});
+  if(observed.error||!['observed','terminal','stale'].includes(String(observed.data)))throw Error('CUSTOM_CHECKOUT_OBSERVATION_UNAVAILABLE');
+  // Invoice.paid plus verified captured charge alone authorizes fulfillment.
   return true;
  }else return false;
  if(sub.metadata?.garciloga_billing!==CUSTOM_OFFER_FLOW)return false;
