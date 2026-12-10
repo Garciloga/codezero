@@ -122,6 +122,14 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
      !Number.isSafeInteger(capacity.data)||capacity.data>offer.seats)
    throw Error('CUSTOM_OFFER_CONTRACT_REVIEW_REQUIRED');
  }
+ // Validate provider readiness before reserving an order or creating an
+ // inactive organization. A configuration failure must not lock the quote.
+ const key=process.env.STRIPE_SECRET_KEY;
+ if(!key?.startsWith('sk_live_')||!process.env.STRIPE_WEBHOOK_SECRET)throw Error('CUSTOM_OFFER_STRIPE_UNAVAILABLE');
+ const stripe=new Stripe(key);
+ await verifyProduct(stripe);
+ await verifyWebhookCoverage(stripe);
+ const origin=appOrigin();
  const args={p_offer:offer.id,p_actor:actor.id,p_interval:input.interval,p_terms:PUBLIC_TERMS_VERSION};
  const reserved=input.organizationId===null
   ?await admin.rpc('custom_offer_reserve_new',args)
@@ -145,11 +153,6 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
   input.interval,catalogKeys);
  const quote=validateCustomOffer(offer,catalogKeys);
  const amount=input.interval==='month'?quote.monthly:quote.annual;
- const key=process.env.STRIPE_SECRET_KEY;
- if(!key?.startsWith('sk_live_')||!process.env.STRIPE_WEBHOOK_SECRET)throw Error('CUSTOM_OFFER_STRIPE_UNAVAILABLE');
- const stripe=new Stripe(key);
- await verifyProduct(stripe);
- await verifyWebhookCoverage(stripe);
  const price=order.stripe_price_id?await stripe.prices.retrieve(order.stripe_price_id):
   await stripe.prices.create({product:CUSTOM_OFFER_PRODUCT,currency:amount.currency,unit_amount:amount.unitCents,
    recurring:{interval:amount.interval,usage_type:'licensed'},tax_behavior:'exclusive',
@@ -163,7 +166,6 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
  const expiry=Math.floor(Date.parse(order.checkout_expires_at??'')/1000);
  if(!Number.isFinite(expiry)||expiry<Math.floor(Date.now()/1000)+1800)
   throw Error('CUSTOM_OFFER_ORDER_EXPIRED');
- const origin=appOrigin();
  const session=await stripe.checkout.sessions.create({mode:'subscription',
   line_items:[{price:price.id,quantity:amount.quantity}],client_reference_id:offer.id,
   customer_email:email,metadata,subscription_data:{metadata},
