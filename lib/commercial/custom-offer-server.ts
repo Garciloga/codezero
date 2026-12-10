@@ -98,3 +98,23 @@ export async function claimCustomOffer(token:string){
  if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  return summary(data as OfferRow);
 }
+
+/** Customer can resume after returning from Stripe without the original token.
+ * Ownership is established by the authenticated claim, never by URL parameters. */
+export async function customOfferCustomerStatus(offerId:string){
+ const actor=await requireRecipient();
+ if(!isUuid(offerId))throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const admin=createAdminSupabase();
+ const [claim,offer,order,delivery]=await Promise.all([
+  admin.from('custom_commercial_offer_claims').select('offer_id').eq('offer_id',offerId).eq('claimant_id',actor).maybeSingle(),
+  admin.from('custom_commercial_offers').select(fields).eq('id',offerId).maybeSingle(),
+  admin.from('custom_commercial_offer_orders').select('state,organization_id,requester_id,billing_interval,paid_until').eq('offer_id',offerId).maybeSingle(),
+  admin.from('custom_commercial_offer_deliveries').select('state,organization_id,seats,paid_until').eq('offer_id',offerId).maybeSingle()
+ ]);
+ if(claim.error||offer.error||order.error||delivery.error||!claim.data||!offer.data||
+  (order.data&&order.data.requester_id!==actor))throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const active=Boolean(order.data&&delivery.data?.state==='active'&&delivery.data.organization_id===order.data.organization_id&&
+  Date.parse(delivery.data.paid_until)>Date.now());
+ return {offer:summary(offer.data as OfferRow),status:active?'active':order.data?.state==='paid'?'processing':order.data?.state??'not_started',
+  organizationId:active?delivery.data!.organization_id:null};
+}
