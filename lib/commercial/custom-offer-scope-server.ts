@@ -6,9 +6,11 @@ type Admin=ReturnType<typeof createAdminSupabase>;
 
 /** Read the actual entitlement catalog, not the marketing catalog, and refuse
  * to charge when the current tenant would have unexpected legacy rights.
- * This function does not modify or revoke any existing grants.
+ * This function does not modify or revoke any existing grants. A null tenant
+ * is a quote-only preflight for a not-yet-created organization; the caller
+ * must repeat the check with the actual tenant before charging.
  */
-export async function requireCustomOfferScope(admin:Admin,offer:CustomOffer,organizationId:string){
+export async function requireCustomOfferScope(admin:Admin,offer:CustomOffer,organizationId:string|null){
  const [cert,mappings,rights]=await Promise.all([
   admin.from('custom_commercial_offer_certifications')
    .select('offer_id,module_keys,certified_by,certified_at,version,revoked_at')
@@ -16,7 +18,7 @@ export async function requireCustomOfferScope(admin:Admin,offer:CustomOffer,orga
   admin.from('custom_commercial_offer_module_mappings')
    .select('offer_id,module_key,certification_version,mapping_kind,catalog_key,entitlement_keys')
    .eq('offer_id',offer.id).limit(65),
-  admin.from('organization_module_entitlements')
+  organizationId===null?Promise.resolve({data:[],error:null}):admin.from('organization_module_entitlements')
    .select('entitlement_key,active,valid_until,sources').eq('organization_id',organizationId).limit(501)
  ]);
  if(cert.error||!cert.data||mappings.error||!mappings.data||mappings.data.length>64||
