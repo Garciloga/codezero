@@ -21,6 +21,17 @@ export async function requireCustomOfferScope(admin:Admin,offer:CustomOffer,orga
  ]);
  if(cert.error||!cert.data||mappings.error||!mappings.data||mappings.data.length>64||
    rights.error||!rights.data||rights.data.length>500)throw Error('CUSTOM_SCOPE_UNAVAILABLE');
+ const releases=await admin.from('custom_offer_module_releases')
+  .select('module_key,mapping_kind,catalog_key,entitlement_keys,verified_by,revoked_at')
+  .in('module_key',[...offer.coreModules,...offer.extraModules]);
+ if(releases.error||!releases.data||releases.data.length!==mappings.data.length||
+   mappings.data.some(m=>{
+    const r=releases.data!.find(x=>x.module_key===m.module_key);
+    return !r||r.revoked_at||r.verified_by!==offer.ownerId||r.mapping_kind!==m.mapping_kind||
+     r.catalog_key!==m.catalog_key||!Array.isArray(r.entitlement_keys)||!Array.isArray(m.entitlement_keys)||
+     r.entitlement_keys.length!==m.entitlement_keys.length||
+     m.entitlement_keys.some((k:string)=>!r.entitlement_keys.includes(k));
+   }))throw Error('CUSTOM_SCOPE_RELEASE_CHANGED');
  const catalogKeys=mappings.data.flatMap(m=>typeof m.catalog_key==='string'?[m.catalog_key]:[]);
  const result=catalogKeys.length?await admin.from('commercial_modules')
   .select('key,active,product,kind,seat_based,entitlement_keys').in('key',catalogKeys):{data:[],error:null};
