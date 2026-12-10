@@ -108,7 +108,7 @@ export async function customOfferCustomerStatus(offerId:string){
  const [claim,offer,order,delivery]=await Promise.all([
   admin.from('custom_commercial_offer_claims').select('offer_id').eq('offer_id',offerId).eq('claimant_id',actor).maybeSingle(),
   admin.from('custom_commercial_offers').select(fields).eq('id',offerId).maybeSingle(),
-  admin.from('custom_commercial_offer_orders').select('state,organization_id,requester_id,billing_interval,paid_until,stripe_subscription_id,recovery_verified_at').eq('offer_id',offerId).maybeSingle(),
+  admin.from('custom_commercial_offer_orders').select('state,organization_id,requester_id,billing_interval,paid_until,stripe_subscription_id,recovery_verified_at,checkout_payment_observation').eq('offer_id',offerId).maybeSingle(),
   admin.from('custom_commercial_offer_deliveries').select('state,organization_id,seats,paid_until').eq('offer_id',offerId).maybeSingle()
  ]);
  if(claim.error||offer.error||order.error||delivery.error||!claim.data||!offer.data||
@@ -130,9 +130,11 @@ export async function customOfferCustomerStatus(offerId:string){
    contract.data.plan_name==='custom_modular'&&contract.data.reference===order.data.stripe_subscription_id&&
    contract.data.seat_limit===delivery.data.seats&&Date.parse(contract.data.valid_until)>Date.now());
  }
- const status=active?'active':order.data?.recovery_verified_at?'expired_unpaid':
-  order.data?.state==='paid'?'processing':order.data?.state??'not_started';
- return {offer:summary(offer.data as OfferRow),status,organizationId:active?delivery.data!.organization_id:null};
+ const incident=await admin.from('custom_offer_financial_incidents').select('stripe_event_id').eq('offer_id',offerId).is('resolved_at',null).limit(1);
+ if(incident.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const status=incident.data?.length?'financial_review':active?'active':order.data?.recovery_verified_at?'expired_unpaid':
+  order.data?.state==='paid'?'processing':order.data?.checkout_payment_observation??order.data?.state??'not_started';
+ return {offer:summary(offer.data as OfferRow),status,organizationId:active&&!incident.data?.length?delivery.data!.organization_id:null};
 }
 
 /** Owner-only list; never return stored token hashes or raw tokens. */
@@ -143,15 +145,17 @@ export async function listCustomOffers(){
  if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  const ids=data.map(r=>r.id);
  if(!ids.length)return [];
- const [cert,orders]=await Promise.all([
+ const [cert,orders,incidents]=await Promise.all([
   admin.from('custom_commercial_offer_certifications').select('offer_id,version,revoked_at').in('offer_id',ids),
-  admin.from('custom_commercial_offer_orders').select('offer_id,state,recovery_verified_at').in('offer_id',ids)
+  admin.from('custom_commercial_offer_orders').select('offer_id,state,recovery_verified_at').in('offer_id',ids),
+  admin.from('custom_offer_financial_incidents').select('offer_id').in('offer_id',ids).is('resolved_at',null)
  ]);
- if(cert.error||orders.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ if(cert.error||orders.error||incidents.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  return data.map(row=>({...summary(row as OfferRow),recipientEmail:row.recipient_email,
   supersedesOfferId:row.supersedes_offer_id,
   certified:Boolean(cert.data?.some(c=>c.offer_id===row.id&&!c.revoked_at)),
   orderState:orders.data?.find(o=>o.offer_id===row.id)?.state??null,
+  financialReview:Boolean(incidents.data?.some(i=>i.offer_id===row.id)),
   recoveryVerified:Boolean(orders.data?.some(o=>o.offer_id===row.id&&o.state==='canceled'&&o.recovery_verified_at))}));
 }
 export async function certifyCustomOffer(offerId:string){
