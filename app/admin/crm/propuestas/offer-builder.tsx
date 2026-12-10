@@ -17,6 +17,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  const [selection,setSelection]=useState<Record<string,string>>({organization:'core'});
  const [draft,setDraft]=useState<Summary|null>(null),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[copied,setCopied]=useState(false);
  const [history,setHistory]=useState<History[]>([]),[historyLoaded,setHistoryLoaded]=useState(false),[certified,setCertified]=useState(false);
+ const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({}),[reviewMessage,setReviewMessage]=useState('');
  const cents=Math.round(Number(price)*100),quantity=Number(seats);
  const valid=/^\d+(\.\d{1,2})?$/.test(price)&&Number.isSafeInteger(cents)&&cents>0&&Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=100000&&cents*quantity*12<=99999999;
  const selected=(kind:string)=>modules.filter(m=>selection[m.key]===kind).map(m=>m.key);
@@ -48,6 +49,17 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
   if(!draft||busy||link)return;setBusy(true);setError('');
   try{await request({action:'certify',offerId:draft.id});setCertified(true);}
   catch{setError('La propuesta incluye módulos que todavía no cuentan con autorización técnica vigente. No se habilitará el cobro.');}finally{setBusy(false);}
+ }
+ async function resolveFinancial(row:History){
+  const note=(reviewNotes[row.id]??'').trim();
+  if(busy||note.length<8||!row.financialReview)return;
+  setBusy(true);setError('');setReviewMessage('');
+  try{
+   const r=await request({action:'resolve_financial',offerId:row.id,note});
+   setReviewMessage('Incidencias conciliadas: '+r.resolved+'. No se efectuaron reembolsos ni cambios de suscripción. Consulta el historial actualizado.');
+   setHistoryLoaded(false);
+  }catch{setError('La incidencia sigue abierta: verifica en Stripe que el pago esté recuperado o que el contrato se haya cancelado y conciliado.');}
+  finally{setBusy(false);}
  }
  async function reissue(row:History){
   if(busy||(row.orderState&&!row.recoveryVerified)||row.state==='canceled')return;setBusy(true);setError('');
@@ -89,9 +101,12 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  {error&&<p role="alert">{error}</p>}
  </section><section className="card"><h2>Historial y recuperación</h2>
  <button className="btn secondary" type="button" disabled={busy} onClick={loadHistory}>Consultar propuestas</button>
+ {reviewMessage&&<p role="status">{reviewMessage}</p>}
  {historyLoaded&&history.length===0&&<p>Sin propuestas registradas.</p>}
  {historyLoaded&&history.map(row=><div key={row.id} style={{borderTop:'1px solid currentColor',padding:'12px 0'}}><strong>{row.companyName}</strong><p>{row.seats} licencias · {money(row.monthly.subtotalCents)} + IVA · {row.state}{row.orderState?' · '+row.orderState:''}</p>
  <p>{row.certified?'Certificada':'Pendiente de certificación'}{row.financialReview?' · Incidencia financiera por revisar':''}{row.recoveryVerified?' · Sesión vencida sin pago, verificada por Stripe':''}</p>
+ {row.financialReview&&<div style={{display:'grid',gap:8}}><label>Nota de conciliación<textarea minLength={8} maxLength={500} value={reviewNotes[row.id]??''} onChange={e=>setReviewNotes(prev=>({...prev,[row.id]:e.target.value}))}/></label>
+ <button type="button" className="btn secondary" disabled={busy||(reviewNotes[row.id]??'').trim().length<8} onClick={()=>resolveFinancial(row)}>Verificar y cerrar incidencia</button><p className="muted">Solo cierra incidencias respaldadas por Stripe. No genera reembolsos ni cancela suscripciones.</p></div>}
  <button type="button" className="btn secondary" disabled={busy||(Boolean(row.orderState)&&!row.recoveryVerified)||row.state==='canceled'} onClick={()=>reissue(row)}>Reemitir con 30 días de vigencia</button></div>)}
  <p className="muted">Reemitir invalida la liga anterior. Una sesión vencida solo se puede reemitir si Stripe confirma que no se pagó ni creó una suscripción. Las demás contrataciones requieren revisión.</p></section></div>;
 }
