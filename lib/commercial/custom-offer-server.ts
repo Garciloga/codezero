@@ -152,15 +152,31 @@ export async function listCustomOffers(){
  if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  const ids=data.map(r=>r.id);
  if(!ids.length)return [];
- const [cert,orders,incidents]=await Promise.all([
-  admin.from('custom_commercial_offer_certifications').select('offer_id,version,revoked_at').in('offer_id',ids),
+ const moduleKeys=[...new Set(data.flatMap(row=>[...row.core_modules,...row.extra_modules]))];
+ const [cert,orders,incidents,mappings,releases]=await Promise.all([
+  admin.from('custom_commercial_offer_certifications').select('offer_id,version,revoked_at,certified_by,module_keys').in('offer_id',ids),
   admin.from('custom_commercial_offer_orders').select('offer_id,state,recovery_verified_at').in('offer_id',ids),
-  admin.from('custom_offer_financial_incidents').select('offer_id').in('offer_id',ids).is('resolved_at',null)
+  admin.from('custom_offer_financial_incidents').select('offer_id').in('offer_id',ids).is('resolved_at',null),
+  admin.from('custom_commercial_offer_module_mappings').select('offer_id,module_key,certification_version,mapping_kind,catalog_key,entitlement_keys').in('offer_id',ids),
+  admin.from('custom_offer_module_releases').select('module_key,mapping_kind,catalog_key,entitlement_keys,verified_by,revoked_at').in('module_key',moduleKeys)
  ]);
- if(cert.error||orders.error||incidents.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ if(cert.error||orders.error||incidents.error||mappings.error||releases.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const sameKeys=(a:unknown,b:unknown)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&a.every(k=>typeof k==='string'&&b.includes(k));
+ const currentCertification=(row:OfferRow)=>{
+  const c=cert.data?.find(x=>x.offer_id===row.id);
+  const selected=[...row.core_modules,...row.extra_modules];
+  if(!c||c.revoked_at||c.certified_by!==ownerId||!sameKeys(c.module_keys,selected))return false;
+  const mapped=mappings.data?.filter(x=>x.offer_id===row.id)??[];
+  if(!sameKeys(mapped.map(m=>m.module_key),selected))return false;
+  return mapped.every(m=>{
+   const r=releases.data?.find(x=>x.module_key===m.module_key);
+   return m.certification_version===c.version&&!!r&&!r.revoked_at&&r.verified_by===ownerId&&
+    r.mapping_kind===m.mapping_kind&&r.catalog_key===m.catalog_key&&sameKeys(r.entitlement_keys,m.entitlement_keys);
+  });
+ };
  return data.map(row=>({...summary(row as OfferRow),recipientEmail:row.recipient_email,
   supersedesOfferId:row.supersedes_offer_id,
-  certified:Boolean(cert.data?.some(c=>c.offer_id===row.id&&!c.revoked_at)),
+  certified:currentCertification(row as OfferRow),
   orderState:orders.data?.find(o=>o.offer_id===row.id)?.state??null,
   financialReview:Boolean(incidents.data?.some(i=>i.offer_id===row.id)),
   recoveryVerified:Boolean(orders.data?.some(o=>o.offer_id===row.id&&o.state==='canceled'&&o.recovery_verified_at))}));
