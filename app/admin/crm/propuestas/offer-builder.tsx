@@ -9,7 +9,17 @@ async function request(body:Record<string,unknown>){
  const r=await fetch('/api/commercial/custom-offers',{method:'POST',credentials:'same-origin',cache:'no-store',
   headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json();
- if(!r.ok)throw Error(data.error==='INVALID_REQUEST'?'Revisa los campos y el importe.':'No fue posible guardar o emitir la propuesta.');
+ if(!r.ok){
+  const messages:Record<string,string>={
+   INVALID_REQUEST:'Revisa los campos y el importe.',
+   CUSTOM_CERT_MODULE_NOT_RELEASED:'Uno o más módulos todavía no tienen autorización técnica vigente. No se habilitará el cobro.',
+   CUSTOM_CERT_OVERLAPPING_RIGHTS:'Los módulos seleccionados comparten permisos. Revisa la combinación antes de continuar.',
+   CUSTOM_CERT_DRAFT_REQUIRED:'Solo se puede validar una propuesta vigente en borrador.',
+   CUSTOM_CERT_ORDER_EXISTS:'La propuesta ya tiene una contratación asociada. Revisa su estado.',
+   CUSTOM_CERT_DUPLICATE_MODULE:'Hay módulos repetidos. Revisa Core y adicionales.'
+  };
+  throw Error(Object.hasOwn(messages,data.error)?messages[data.error]:'No fue posible completar la operación.');
+ }
  return data;
 }
 export default function OfferBuilder({modules}:{modules:Module[]}){
@@ -48,7 +58,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  async function certify(){
   if(!draft||busy||link)return;setBusy(true);setError('');
   try{await request({action:'certify',offerId:draft.id});setCertified(true);}
-  catch{setError('La propuesta incluye módulos que todavía no cuentan con autorización técnica vigente. No se habilitará el cobro.');}finally{setBusy(false);}
+  catch(e){setError(e instanceof Error?e.message:'No fue posible validar los módulos. No se habilitará el cobro.');}finally{setBusy(false);}
  }
  async function resolveFinancial(row:History){
   const note=(reviewNotes[row.id]??'').trim();
