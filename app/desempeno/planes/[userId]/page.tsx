@@ -90,7 +90,7 @@ export default async function PlanesPage({ params, searchParams }: { params: Pro
                     <span className={s.num}>{Number(k.current_value)}/{Number(k.target_value)} {k.unit}{k.due_on ? ` · ${k.due_on}` : ""}{k.owner_id && k.owner_id !== userId ? ` · ${who.get(k.owner_id) ?? ""}` : ""}</span>
                   </div>
                   <div className={s.track} role="progressbar" aria-valuenow={Math.round(pctOf(k))} aria-valuemin={0} aria-valuemax={100}><div className={s.fill} style={{ width: `${pctOf(k)}%` }} /></div>
-                  {canCheckin && role && <CheckinForm subjectId={userId} keyResultId={k.id} current={Number(k.current_value)} unit={k.unit} />}
+                  {canCheckin && role && <details className={s.checkin}><summary>{t("Registrar avance")}</summary><CheckinForm subjectId={userId} keyResultId={k.id} current={Number(k.current_value)} unit={k.unit} /></details>}
                 </li>
               ))}
             </ul>

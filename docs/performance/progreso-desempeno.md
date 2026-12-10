@@ -60,3 +60,11 @@ Correcciones derivadas del recorrido:
 
 Verificado (PASS en UI): ciclo 360 completo, confidencialidad, cierre, analítica, historial, brechas → Academia, preparación de carrera con revisión humana.
 NO verificado: compra Stripe de créditos (sin precios aprobados ni cobros reales), subida de evidencias (sin Storage local), envío real de correos a externos. Tests: sin fallos nuevos frente a la rama base.
+
+## Verificación local — 2026-12-10
+
+- Bloque 6 (PASS en UI): colaborador envía el plan, líder aprueba (ve «Pedir cambios»), colaborador registra avance (3.1, progreso 25 % del KR y 5 % del plan), agrega evidencia por enlace y el líder publica retroalimentación. Mejora: el formulario de avance ahora es plegable por resultado clave.
+- Bloque 7 (PASS): CSV y Excel del ciclo y de la analítica. Corregido: los números negativos salían como `'-0.29` (la protección contra fórmulas tocaba números) y en Excel los números venían como texto. Permisos: el líder solo exporta su equipo (mínimo 5), un colaborador sin equipo recibe solo encabezados, exportación de empresa = 403 para no administradores. PDF: la hoja impresa ya no incluye barra lateral, pestañas móviles, botones ni soporte.
+- Bloque 4 (PASS): evaluación externa puntual, invitación, formulario público en móvil, envío, enlace de un solo uso, token falso rechazado sin revelar información, correo interno rechazado como externo. No probado: entrega real del correo.
+- Bloque 10: guías listas en `lib/usage-guides/performance.ts`; siguen sin publicarse a propósito porque el módulo está apagado en producción (regla del manifiesto de Nara). Se publican al activar el módulo.
+- Pendiente por política: compra de créditos con Stripe (sin precios aprobados) y subida de archivos de evidencia (sin Storage local).

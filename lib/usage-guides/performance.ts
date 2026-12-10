@@ -37,7 +37,7 @@ export const performanceGuides:UsageGuide[]=[
   summary:'Objetivos de desarrollo, mejora, carrera u OKR con resultados clave, aprobación del líder, avances, evidencias y comentarios.',
   keywords:['objetivos','OKR','plan de desarrollo','plan de mejora','resultados clave','registrar avance','evidencia','aprobación de objetivos'],
   faqs:[
-   {q:'¿Cómo registro el avance de un resultado clave?',a:'En Mi plan de desarrollo abre el objetivo, escribe el valor actual en el resultado clave, elige el estado (En curso, En riesgo, Atrasado o Logrado), agrega una nota si quieres y pulsa «Registrar avance».'},
+   {q:'¿Cómo registro el avance de un resultado clave?',a:'En Mi plan de desarrollo abre «Registrar avance» debajo del resultado clave, escribe el valor actual, elige el estado (En curso, En riesgo, Atrasado o Logrado), agrega una nota si quieres y pulsa «Registrar avance».'},
    {q:'¿Por qué mi objetivo dice «En aprobación»?',a:'Tu líder revisa y aprueba los objetivos antes de activarlos. Si pide cambios verás «Cambios solicitados» con su nota; ajusta el objetivo y vuelve a «Enviar a aprobación».'},
    {q:'¿Cómo adjunto una evidencia a mi objetivo?',a:'En «Evidencias» elige «Enlace» (https) o «Archivo» (PDF, imagen u Office, máximo 10 MB), escribe un título, elige el resultado clave o «Todo el objetivo» y pulsa «Agregar evidencia».'},
    {q:'¿Quién puede ver mis objetivos?',a:'Tú, el responsable del objetivo, tu líder y la administración de tu empresa.'}
