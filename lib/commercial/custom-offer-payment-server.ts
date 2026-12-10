@@ -136,7 +136,16 @@ export async function handleCustomOfferEvent(stripe:Stripe,admin:Admin,event:Str
   verifyMetadata(checkout.metadata,order,offer);
   if(!checkout.livemode||checkout.id!==order.stripe_checkout_id||checkout.client_reference_id!==offer.id)
    throw Error('CUSTOM_OFFER_CHECKOUT_UNVERIFIED');
-  // Invoice.paid alone activates. Expired sessions need a separate reissue path.
+  if(event.type==='checkout.session.expired'){
+   // Retrieve current terminal state; never allow recovery from a local timer
+   // or a session whose payment/subscription outcome may still be pending.
+   if(checkout.status!=='expired'||checkout.payment_status!=='unpaid'||checkout.subscription!==null)
+    throw Error('CUSTOM_RECOVERY_PAYMENT_REVIEW');
+   const expired=await admin.rpc('custom_offer_mark_expired',{p_offer:offer.id,p_checkout:checkout.id,p_event:event.id});
+   if(expired.error||!['expired','duplicate'].includes(String(expired.data)))
+    throw Error('CUSTOM_RECOVERY_UNAVAILABLE');
+  }
+  // Invoice.paid alone activates.
   return true;
  }else return false;
  if(sub.metadata?.garciloga_billing!==CUSTOM_OFFER_FLOW)return false;
