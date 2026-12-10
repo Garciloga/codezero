@@ -119,8 +119,13 @@ export async function customOfferCustomerStatus(offerId:string){
  if(auth.error||!auth.data.user?.email_confirmed_at||
   auth.data.user.email?.trim().toLowerCase()!==offer.data.recipient_email)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  let active=false;
- if(order.data&&delivery.data?.state==='active'&&delivery.data.organization_id===order.data.organization_id&&
-    Date.parse(delivery.data.paid_until)>Date.now()){
+ const now=Date.now();
+ // The customer-facing status must not report activation on a canceled or
+ // expired order, or a delivery whose capacity differs from the signed quote.
+ if(order.data&&['paid','past_due'].includes(order.data.state)&&
+    order.data.stripe_subscription_id&&Date.parse(order.data.paid_until)>now&&
+    delivery.data?.state==='active'&&delivery.data.organization_id===order.data.organization_id&&
+    delivery.data.seats===offer.data.seats&&Date.parse(delivery.data.paid_until)>now){
   const orgId=order.data.organization_id;
   const [org,contract,member]=await Promise.all([
    admin.from('organizations').select('active').eq('id',orgId).maybeSingle(),
@@ -130,7 +135,7 @@ export async function customOfferCustomerStatus(offerId:string){
   if(org.error||contract.error||member.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
   active=Boolean(org.data?.active&&member.data?.active&&member.data.role==='owner'&&contract.data?.active&&
    contract.data.plan_name==='custom_modular'&&contract.data.reference===order.data.stripe_subscription_id&&
-   contract.data.seat_limit===delivery.data.seats&&Date.parse(contract.data.valid_until)>Date.now());
+   contract.data.seat_limit===delivery.data.seats&&Date.parse(contract.data.valid_until)>now);
  }
  const incident=await admin.from('custom_offer_financial_incidents').select('stripe_event_id').eq('offer_id',offerId).is('resolved_at',null).limit(1);
  if(incident.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
