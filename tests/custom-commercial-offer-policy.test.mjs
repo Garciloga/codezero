@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {customOfferAmounts,validateCustomOffer,customOfferStripeMetadata,verifyCustomOfferPaidInvoice,CUSTOM_OFFER_PRODUCT} from '../lib/commercial/custom-offer-policy.mjs';
+import {customOfferAmounts,validateCustomOffer,customOfferStripeMetadata,verifyCustomOfferPaidInvoice,verifyCustomOfferSandboxPaidInvoice,CUSTOM_OFFER_PRODUCT} from '../lib/commercial/custom-offer-policy.mjs';
 const now = Date.parse('2026-12-09T00:00:00Z');
 const offer={id:'11111111-1111-4111-8111-111111111111',ownerId:'22222222-2222-4222-8222-222222222222',companyName:'Example',coreModules:['organization'],extraModules:['time_off','performance'],monthlySeatCents:7700,seats:40,state:'issued',expiresAt:'2026-12-31T00:00:00Z'};
 const catalog=['organization','time_off','performance','documents'];
@@ -50,4 +50,16 @@ test('active uncontracted legacy rights block custom scope',()=>{
  const scope=resolveCertifiedCustomScope(scopeInput);
  assert.deepEqual(auditCustomScopeExistingRights(scope,[{entitlementKey:'documents',active:true,validUntil:'infinity'}],now),{permitted:false,unexpectedEntitlementKeys:['documents']});
  assert.equal(auditCustomScopeExistingRights(scope,[{entitlementKey:'documents',active:true,validUntil:'2026-12-08T00:00:00Z'},{entitlementKey:'time_off',active:true,validUntil:'infinity'}],now).permitted,true);
+});
+
+test('sandbox evidence is isolated from production and requires its own product',()=>{
+ const sandboxProduct='prod_QaFixtureOnly';
+ const sandbox={...input,order:{...order,checkoutSessionId:'cs_test_example'},invoice:{...invoice,livemode:false},
+  subscription:{...subscription,livemode:false,items:{data:subscription.items.data.map(item=>({...item,price:{...item.price,livemode:false,product:sandboxProduct}}))}}};
+ assert.equal(verifyCustomOfferSandboxPaidInvoice(sandbox,sandboxProduct).quantity,40);
+ assert.throws(()=>verifyCustomOfferPaidInvoice(sandbox),/CUSTOM_OFFER_PAYMENT_MISMATCH/);
+ assert.throws(()=>verifyCustomOfferSandboxPaidInvoice(input,sandboxProduct),/CUSTOM_OFFER_PAYMENT_MISMATCH/);
+ assert.throws(()=>verifyCustomOfferSandboxPaidInvoice(sandbox,CUSTOM_OFFER_PRODUCT),/CUSTOM_OFFER_SANDBOX_PRODUCT_INVALID/);
+ assert.throws(()=>verifyCustomOfferSandboxPaidInvoice(sandbox,'prod_Wrong'),/CUSTOM_OFFER_PAYMENT_MISMATCH/);
+ assert.throws(()=>verifyCustomOfferSandboxPaidInvoice({...sandbox,invoice:{...sandbox.invoice,livemode:true}},sandboxProduct),/CUSTOM_OFFER_PAYMENT_MISMATCH/);
 });
