@@ -42,6 +42,23 @@ async function verifyProduct(stripe:Stripe){
  if(!product.active||!product.livemode||
     product.metadata.scope!=='enterprise_modular')throw Error('CUSTOM_OFFER_PRODUCT_UNAVAILABLE');
 }
+/** Never open a paid checkout when its lifecycle notifications cannot reach
+ * the application. Inspect Stripe configuration without changing it. */
+async function verifyWebhookCoverage(stripe:Stripe){
+ const required=[
+  'checkout.session.completed','checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed','checkout.session.expired',
+  'invoice.paid','invoice.payment_failed','customer.subscription.created',
+  'customer.subscription.updated','customer.subscription.deleted',
+  'charge.refunded','charge.dispute.created','charge.dispute.updated','charge.dispute.closed'
+ ];
+ const endpoints=await stripe.webhookEndpoints.list({limit:100});
+ const ready=endpoints.data.some(endpoint=>
+  endpoint.livemode&&endpoint.status==='enabled'&&
+  ['https://garciloga.com/api/stripe/webhook','https://www.garciloga.com/api/stripe/webhook'].includes(endpoint.url)&&
+  required.every(event=>(endpoint.enabled_events as string[]).includes(event)));
+ if(!ready)throw Error('CUSTOM_OFFER_WEBHOOK_COVERAGE_REQUIRED');
+}
 function verifyPrice(price:Stripe.Price,offer:CustomOffer,amount:CustomOfferAmount){
  if(!price.active||!price.livemode||ref(price.product)!==CUSTOM_OFFER_PRODUCT||
   price.currency!==amount.currency||price.unit_amount!==amount.unitCents||
@@ -132,6 +149,7 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
  if(!key?.startsWith('sk_live_')||!process.env.STRIPE_WEBHOOK_SECRET)throw Error('CUSTOM_OFFER_STRIPE_UNAVAILABLE');
  const stripe=new Stripe(key);
  await verifyProduct(stripe);
+ await verifyWebhookCoverage(stripe);
  const price=order.stripe_price_id?await stripe.prices.retrieve(order.stripe_price_id):
   await stripe.prices.create({product:CUSTOM_OFFER_PRODUCT,currency:amount.currency,unit_amount:amount.unitCents,
    recurring:{interval:amount.interval,usage_type:'licensed'},tax_behavior:'exclusive',
