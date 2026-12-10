@@ -5,23 +5,35 @@ import { createServerSupabase } from "../supabase-server";
 import {readWorkforcePermission} from "../workforce-permissions-server";
 
 /** Empresa activa con el módulo time_tracking para las páginas /asistencia. La autorización real sigue en RLS y en la API. */
-export async function asistenciaContext(requestedOrg?: string) {
+export async function asistenciaContext(requestedOrg?: string,module: 'time_tracking'|'time_off'='time_tracking') {
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data: memberships } = await supabase.from("organization_memberships").select("organization_id,role").eq("user_id", user.id).eq("active", true);
-  const checks = await Promise.all((memberships ?? []).map(m => supabase.rpc("has_module_access", { p_org: m.organization_id, p_entitlement: "time_tracking" })));
-  const licensed = (memberships ?? []).filter((_, i) => checks[i]?.data === true);
+  const candidates=await Promise.all((memberships??[]).map(async m=>{
+    const custom=await supabase.rpc("custom_workforce_context",{p_org:m.organization_id,p_module:module});
+    if(custom.error)return null;
+    if(custom.data?.managed===true)return custom.data.role?{membership:m,context:custom.data}:null;
+    const access=await supabase.rpc("has_module_access",{p_org:m.organization_id,p_entitlement:"time_tracking"});
+    if(access.error||access.data!==true)return null;
+    const legacy=await supabase.rpc("tt_my_context",{p_org:m.organization_id});
+    return !legacy.error&&legacy.data?.role?{membership:m,context:legacy.data}:null;
+  }));
+  const licensed=candidates.flatMap(c=>c?[c.membership]:[]);
   if (!licensed.length || (requestedOrg && !licensed.some(m=>m.organization_id===requestedOrg))) return null;
   const cookieOrg = (await cookies()).get("codezero_organization")?.value;
   const org = licensed.find(m => m.organization_id === requestedOrg) ?? licensed.find(m => m.organization_id === cookieOrg) ?? licensed[0];
-  const { data: ctx } = await supabase.rpc("tt_my_context", { p_org: org.organization_id });
+  const ctx=candidates.find(c=>c?.membership.organization_id===org.organization_id)?.context;
   const role = (ctx as { role?: string } | null)?.role ?? null;
   if (!role) return null;
   const [timeOffAccess,timeTrackingAccess]=await Promise.all([
     readWorkforcePermission(org.organization_id,user.id,role,"time_off"),
     readWorkforcePermission(org.organization_id,user.id,role,"time_tracking")
   ]);
+  const [customOff,customTracking]=await Promise.all([supabase.rpc('custom_workforce_context',{p_org:org.organization_id,p_module:'time_off'}),supabase.rpc('custom_workforce_context',{p_org:org.organization_id,p_module:'time_tracking'})]);
+  if(customOff.error||customTracking.error)return null;
+  const offAllowed=customOff.data?.managed!==true||Boolean(customOff.data.role);
+  const trackingAllowed=customTracking.data?.managed!==true||Boolean(customTracking.data.role);
   const [{ data: orgRow }, { data: settings }] = await Promise.all([
     supabase.from("organizations").select("name").eq("id", org.organization_id).maybeSingle(),
     supabase.from("tt_organization_settings").select("default_timezone").eq("organization_id", org.organization_id).maybeSingle(),
@@ -30,8 +42,8 @@ export async function asistenciaContext(requestedOrg?: string) {
     supabase, userId: user.id, organizationId: org.organization_id as string, organizationName: (orgRow?.name as string) ?? "Empresa", timeZone: (settings?.default_timezone as string | undefined) ?? TT_DEFAULT_TIMEZONE,
     role, employeeId: (ctx as { employee_id?: string | null } | null)?.employee_id ?? null,
     isManager: ["owner", "admin", "manager", "supervisor"].includes(role ?? ""), isAdmin: role === "owner" || role === "admin",
-    canViewTimeOff:timeOffAccess.canView,canEditTimeOff:timeOffAccess.canEdit,
-    canViewTimeTracking:timeTrackingAccess.canView,canEditTimeTracking:timeTrackingAccess.canEdit,
+    canViewTimeOff:offAllowed&&timeOffAccess.canView,canEditTimeOff:offAllowed&&timeOffAccess.canEdit,
+    canViewTimeTracking:trackingAllowed&&timeTrackingAccess.canView,canEditTimeTracking:trackingAllowed&&timeTrackingAccess.canEdit,
     otherOrgs: licensed.filter(m => m.organization_id !== org.organization_id).map(m => m.organization_id as string),
   };
 }
