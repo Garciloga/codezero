@@ -29,3 +29,25 @@ test('payment evidence requires exact offer, customer, price, seats and fully pa
  assert.throws(()=>verifyCustomOfferPaidInvoice({...input,subscription:{...subscription,metadata:{}}}));
  assert.throws(()=>verifyCustomOfferPaidInvoice({...input,invoice:{...invoice,livemode:false}}));
 });
+
+import {resolveCertifiedCustomScope,auditCustomScopeExistingRights} from '../lib/commercial/custom-offer-scope-policy.mjs';
+const certificate={offerId:offer.id,certifiedBy:offer.ownerId,moduleKeys:['organization','time_off','performance'],version:'v1',certifiedAt:'2026-12-08T00:00:00Z',revokedAt:null};
+const mappings=[
+ {offerId:offer.id,certificationVersion:'v1',moduleKey:'organization',kind:'structural',catalogKey:null,entitlementKeys:[]},
+ ...['time_off','performance'].map(key=>({offerId:offer.id,certificationVersion:'v1',moduleKey:key,kind:'entitlement',catalogKey:key,entitlementKeys:[key]}))
+];
+const scopeCatalog=['time_off','performance'].map(key=>({key,active:true,product:'company',kind:'module',seatBased:false,entitlementKeys:[key]}));
+const scopeInput={offer,certificate,mappings,catalog:scopeCatalog,nowMs:now};
+test('custom scope grants exactly certified rights and only organization is structural',()=>{
+ const scope=resolveCertifiedCustomScope(scopeInput);
+ assert.deepEqual(scope.structuralModules,['organization']);
+ assert.deepEqual(scope.entitlementKeys,['performance','time_off']);
+ assert.throws(()=>resolveCertifiedCustomScope({...scopeInput,mappings:mappings.map(m=>m.moduleKey==='time_off'?{...m,kind:'structural',catalogKey:null,entitlementKeys:[]}:m)}),/CUSTOM_SCOPE_STRUCTURAL_INVALID/);
+ assert.throws(()=>resolveCertifiedCustomScope({...scopeInput,certificate:{...certificate,revokedAt:'2026-12-08T12:00:00Z'}}),/CUSTOM_SCOPE_UNCERTIFIED/);
+ assert.throws(()=>resolveCertifiedCustomScope({...scopeInput,catalog:scopeCatalog.map(c=>c.key==='performance'?{...c,entitlementKeys:['performance','documents']}:c)}),/CUSTOM_SCOPE_CATALOG_CHANGED/);
+});
+test('active uncontracted legacy rights block custom scope',()=>{
+ const scope=resolveCertifiedCustomScope(scopeInput);
+ assert.deepEqual(auditCustomScopeExistingRights(scope,[{entitlementKey:'documents',active:true,validUntil:'infinity'}],now),{permitted:false,unexpectedEntitlementKeys:['documents']});
+ assert.equal(auditCustomScopeExistingRights(scope,[{entitlementKey:'documents',active:true,validUntil:'2026-12-08T00:00:00Z'},{entitlementKey:'time_off',active:true,validUntil:'infinity'}],now).permitted,true);
+});
