@@ -20,7 +20,7 @@ create function public.custom_offer_reserve(p_offer uuid,p_actor uuid,p_org uuid
 declare q public.custom_commercial_offers; c public.custom_commercial_offer_certifications;
  o public.custom_commercial_offer_orders; expiry timestamptz;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  if p_interval is null or p_interval not in ('month','year') or p_terms is null or btrim(p_terms)='' then
   raise exception 'CUSTOM_OFFER_INVALID_SELECTION';end if;
  select * into q from public.custom_commercial_offers where id=p_offer for update;
@@ -65,7 +65,7 @@ create function public.custom_offer_attach_checkout(p_offer uuid,p_actor uuid,p_
  returns uuid language plpgsql security definer set search_path='' as $$
 declare o public.custom_commercial_offer_orders;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  if p_price is null or p_price !~ '^price_' or p_checkout is null or p_checkout !~ '^cs_' then raise exception 'CUSTOM_OFFER_STRIPE_INVALID';end if;
  select * into o from public.custom_commercial_offer_orders where offer_id=p_offer and requester_id=p_actor and organization_id=p_org for update;
  if not found or o.state not in ('reserved','checkout_created') or
