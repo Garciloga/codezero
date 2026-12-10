@@ -1,4 +1,5 @@
 import 'server-only';
+import Stripe from 'stripe';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {createAdminSupabase} from '../admin';
 import {workspaceUser} from '../workspace-server';
@@ -176,4 +177,54 @@ export async function reissueCustomOffer(offerId:string,expiresAt:string){
   .eq('owner_id',ownerId).eq('state','draft').maybeSingle();
  if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  return summary(data as OfferRow);
+}
+
+/** Read current provider evidence only. Never issue a refund or alter a
+ * subscription on behalf of an administrative review. */
+export async function resolveCustomOfferFinancialReview(offerId:string,note:string){
+ const actor=await requireOwner();
+ if(!isUuid(offerId)||typeof note!=='string'||note.trim().length<8||note.trim().length>500)
+  throw Error('CUSTOM_OFFER_INVALID');
+ const admin=createAdminSupabase();
+ const [offer,order,incidents]=await Promise.all([
+  admin.from('custom_commercial_offers').select('id').eq('id',offerId).eq('owner_id',actor).maybeSingle(),
+  admin.from('custom_commercial_offer_orders').select('state,stripe_subscription_id,stripe_customer_id').eq('offer_id',offerId).maybeSingle(),
+  admin.from('custom_offer_financial_incidents').select('stripe_event_id,stripe_invoice_id,stripe_charge_id').eq('offer_id',offerId).is('resolved_at',null).limit(101)
+ ]);
+ if(offer.error||order.error||incidents.error||!offer.data||!order.data||!incidents.data||incidents.data.length>100)
+  throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ if(!incidents.data.length)return {resolved:0};
+ const o=order.data,key=process.env.STRIPE_SECRET_KEY;
+ if(!key?.startsWith('sk_live_')||!o.stripe_subscription_id||!o.stripe_customer_id)
+  throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+ const stripe=new Stripe(key);
+ const sub=await stripe.subscriptions.retrieve(o.stripe_subscription_id);
+ const ref=(v:string|{id:string}|null|undefined)=>typeof v==='string'?v:v?.id;
+ if(!sub.livemode||sub.metadata.garciloga_billing!=='custom-commercial-offer-v1'||sub.metadata.offer_id!==offerId||
+   ref(sub.customer)!==o.stripe_customer_id)throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+ const chargeIds=[...new Set(incidents.data.map(i=>i.stripe_charge_id as string))];
+ const decisions:{chargeId:string;events:string[];resolution:string}[]=[];
+ for(const chargeId of chargeIds){
+  const entries=incidents.data.filter(i=>i.stripe_charge_id===chargeId);
+  const {data:proof,error}=await admin.from('custom_offer_payment_proofs').select('stripe_invoice_id,stripe_payment_intent_id,amount_cents').eq('stripe_charge_id',chargeId).maybeSingle();
+  if(error||!proof||entries.some(i=>i.stripe_invoice_id!==proof.stripe_invoice_id))throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+  const [charge,disputes]=await Promise.all([stripe.charges.retrieve(chargeId),stripe.disputes.list({charge:chargeId,limit:100})]);
+  if(!charge.livemode||charge.currency!=='mxn'||ref(charge.customer)!==o.stripe_customer_id||
+   ref(charge.payment_intent)!==proof.stripe_payment_intent_id||charge.amount_captured!==proof.amount_cents||
+   disputes.has_more||disputes.data.some(d=>!['won','lost','warning_closed'].includes(d.status)))
+   throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+  const restored=charge.paid&&charge.captured&&charge.status==='succeeded'&&!charge.refunded&&charge.amount_refunded===0&&
+   disputes.data.every(d=>d.status==='won'||d.status==='warning_closed')&&(!charge.disputed||disputes.data.length>0);
+  const canceled=o.state==='canceled'&&sub.status==='canceled';
+  if(!canceled&&!restored)throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+  decisions.push({chargeId,events:entries.map(i=>i.stripe_event_id),resolution:canceled?'contract_canceled':'payment_restored'});
+ }
+ let resolved=0;
+ for(const d of decisions){
+  const r=await admin.rpc('custom_offer_resolve_incidents',{p_offer:offerId,p_actor:actor,p_charge:d.chargeId,
+   p_resolution:d.resolution,p_note:note.trim(),p_events:d.events});
+  if(r.error||r.data!==d.events.length)throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+  resolved+=Number(r.data);
+ }
+ return {resolved};
 }
