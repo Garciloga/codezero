@@ -1135,6 +1135,30 @@
     {
       "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
       "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Cómo creo un ciclo de evaluación 360°?",
+      "guide": "ciclos-de-evaluacion-90-180-360"
+    },
+    {
+      "question": "¿Cuándo veo los resultados consolidados de un ciclo 360°?",
+      "guide": "ciclos-de-evaluacion-90-180-360"
+    },
+    {
+      "question": "¿Qué hago si una invitación externa venció?",
+      "guide": "evaluadores-externos"
+    },
+    {
+      "question": "¿Cómo registro el avance de un resultado clave?",
+      "guide": "objetivos-y-planes-de-desarrollo"
+    },
+    {
+      "question": "¿Cómo asigno formación a partir de una brecha?",
+      "guide": "analitica-y-carrera-de-desempeno"
+    },
+    {
+      "question": "¿Cómo funciona la preparación de carrera?",
+      "guide": "analitica-y-carrera-de-desempeno"
     }
   ],
   "mustAbstain": [

@@ -1,13 +1,6 @@
 import type {UsageGuide} from './types.ts';
 
-/**
- * Desempeño (app/desempeno, app/retro). PREPARADAS, NO PUBLICADAS: el módulo está apagado en producción
- * (GARCILOGA_PERFORMANCE_REVIEWS) y la regla de docs/nara/usage-guide-routes.json prohíbe publicar guías
- * de funciones no lanzadas. Al activarlo: agrega `...performanceGuides` en lib/public-usage-guides.ts,
- * mueve «desempeno» y «retro» de exempt a guided y suma las preguntas de docs/nara/usage-guide-questions.performance.json.
- * Texto tomado de app/desempeno/360, app/desempeno/externos, app/desempeno/planes, app/desempeno/analitica,
- * app/desempeno/historial, app/desempeno/brechas y app/desempeno/carrera.
- */
+/** Desempeño (app/desempeno, app/retro). Texto tomado de las pantallas de app/desempeno y app/retro. */
 export const performanceGuides:UsageGuide[]=[
  {slug:'ciclos-de-evaluacion-90-180-360',audience:'administrador',title:'Cómo crear un ciclo de evaluación 90°, 180° o 360°',
   summary:'Crea el ciclo, elige la modalidad incluida en tu plan, agrega participantes, asigna evaluadores, publícalo y consulta los resultados consolidados al cerrarlo.',
