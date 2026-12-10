@@ -86,7 +86,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  <label>Precio mensual por colaborador (MXN, antes de IVA)<input required inputMode="decimal" value={price} onChange={e=>setPrice(e.target.value)} placeholder="0.00"/></label>
  <label>Licencias contratadas<input type="number" min={1} max={100000} required value={seats} onChange={e=>setSeats(e.target.value)}/></label>
  <label>Vigencia de la propuesta (días)<input type="number" min={1} max={90} required value={days} onChange={e=>setDays(e.target.value)}/></label>
- <h2>Core y módulos adicionales</h2><p className="muted">Clasifica cada módulo. La inclusión comercial no certifica por sí misma su disponibilidad técnica.</p>
+ <h2>Core y módulos adicionales</h2><p className="muted">Clasifica cada módulo. Incluir un módulo en la propuesta no garantiza que esté disponible para su activación.</p>
  {modules.map(m=><label key={m.key} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(110px,auto)',gap:10,alignItems:'center'}}>
  <span>{m.label}</span><select aria-label={m.label} disabled={m.key==='organization'||busy||Boolean(draft)} value={selection[m.key]??'none'}
  onChange={e=>setSelection(prev=>({...prev,[m.key]:e.target.value}))}>
