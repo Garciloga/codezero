@@ -37,7 +37,7 @@ declare o public.custom_commercial_offer_orders; q public.custom_commercial_offe
  selected text[]; rights text[]; module_count integer; member_count integer; m record; e record;
  tenant_active boolean; first_activation boolean; responsible public.profiles;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  select * into o from public.custom_commercial_offer_orders where offer_id=p_offer for update;
  if not found or o.state not in ('paid','past_due') or o.stripe_subscription_id is null
   or o.stripe_customer_id is null then raise exception 'CUSTOM_DELIVERY_ORDER_INVALID';end if;
