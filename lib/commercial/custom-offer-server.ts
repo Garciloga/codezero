@@ -108,15 +108,31 @@ export async function customOfferCustomerStatus(offerId:string){
  const [claim,offer,order,delivery]=await Promise.all([
   admin.from('custom_commercial_offer_claims').select('offer_id').eq('offer_id',offerId).eq('claimant_id',actor).maybeSingle(),
   admin.from('custom_commercial_offers').select(fields).eq('id',offerId).maybeSingle(),
-  admin.from('custom_commercial_offer_orders').select('state,organization_id,requester_id,billing_interval,paid_until').eq('offer_id',offerId).maybeSingle(),
+  admin.from('custom_commercial_offer_orders').select('state,organization_id,requester_id,billing_interval,paid_until,stripe_subscription_id,recovery_verified_at').eq('offer_id',offerId).maybeSingle(),
   admin.from('custom_commercial_offer_deliveries').select('state,organization_id,seats,paid_until').eq('offer_id',offerId).maybeSingle()
  ]);
  if(claim.error||offer.error||order.error||delivery.error||!claim.data||!offer.data||
   (order.data&&order.data.requester_id!==actor))throw Error('CUSTOM_OFFER_UNAVAILABLE');
- const active=Boolean(order.data&&delivery.data?.state==='active'&&delivery.data.organization_id===order.data.organization_id&&
-  Date.parse(delivery.data.paid_until)>Date.now());
- return {offer:summary(offer.data as OfferRow),status:active?'active':order.data?.state==='paid'?'processing':order.data?.state??'not_started',
-  organizationId:active?delivery.data!.organization_id:null};
+ const auth=await admin.auth.admin.getUserById(actor);
+ if(auth.error||!auth.data.user?.email_confirmed_at||
+  auth.data.user.email?.trim().toLowerCase()!==offer.data.recipient_email)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ let active=false;
+ if(order.data&&delivery.data?.state==='active'&&delivery.data.organization_id===order.data.organization_id&&
+    Date.parse(delivery.data.paid_until)>Date.now()){
+  const orgId=order.data.organization_id;
+  const [org,contract,member]=await Promise.all([
+   admin.from('organizations').select('active').eq('id',orgId).maybeSingle(),
+   admin.from('organization_contracts').select('reference,plan_name,seat_limit,active,valid_until').eq('organization_id',orgId).maybeSingle(),
+   admin.from('organization_memberships').select('active,role').eq('organization_id',orgId).eq('user_id',actor).maybeSingle()
+  ]);
+  if(org.error||contract.error||member.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+  active=Boolean(org.data?.active&&member.data?.active&&member.data.role==='owner'&&contract.data?.active&&
+   contract.data.plan_name==='custom_modular'&&contract.data.reference===order.data.stripe_subscription_id&&
+   contract.data.seat_limit===delivery.data.seats&&Date.parse(contract.data.valid_until)>Date.now());
+ }
+ const status=active?'active':order.data?.recovery_verified_at?'expired_unpaid':
+  order.data?.state==='paid'?'processing':order.data?.state??'not_started';
+ return {offer:summary(offer.data as OfferRow),status,organizationId:active?delivery.data!.organization_id:null};
 }
 
 /** Owner-only list; never return stored token hashes or raw tokens. */
