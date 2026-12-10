@@ -122,6 +122,8 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
      !Number.isSafeInteger(capacity.data)||capacity.data>offer.seats)
    throw Error('CUSTOM_OFFER_CONTRACT_REVIEW_REQUIRED');
  }
+ // Reject invalid or revoked module mappings before creating a reservation.
+ await requireCustomOfferScope(admin,offer,input.organizationId);
  // Validate provider readiness before reserving an order or creating an
  // inactive organization. A configuration failure must not lock the quote.
  const key=process.env.STRIPE_SECRET_KEY;
