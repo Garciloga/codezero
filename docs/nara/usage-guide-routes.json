@@ -183,6 +183,8 @@
   }
  },
  "featureGuides": {
-  "admin/nara-conocimiento#laboratorio-experimental": "laboratorio-experimental-nara"
+  "admin/nara-conocimiento#laboratorio-experimental": "laboratorio-experimental-nara",
+  "admin/crm/propuestas": "propuestas-comerciales-personalizadas",
+  "checkout/propuesta": "propuestas-comerciales-personalizadas"
  }
 }
