@@ -61,6 +61,14 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
   }catch{setError('La incidencia sigue abierta: verifica en Stripe que el pago esté recuperado o que el contrato se haya cancelado y conciliado.');}
   finally{setBusy(false);}
  }
+ async function retryDelivery(row:History){
+  if(busy||row.financialReview||row.orderState!=='paid')return;
+  setBusy(true);setError('');setReviewMessage('');
+  try{const r=await request({action:'retry_delivery',offerId:row.id});if(!r.fulfilled)throw Error('UNVERIFIED');
+   setReviewMessage('Entrega verificada. No se generó un nuevo cobro.');setHistoryLoaded(false);
+  }catch{setError('No hay una factura pendiente recuperable o todavía existen bloqueos de entrega.');}
+  finally{setBusy(false);}
+ }
  async function reissue(row:History){
   if(busy||(row.orderState&&!row.recoveryVerified)||row.state==='canceled')return;setBusy(true);setError('');
   try{const next=await request({action:'reissue',offerId:row.id,expiresAt:new Date(Date.now()+30*86400000).toISOString()});
@@ -105,6 +113,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  {historyLoaded&&history.length===0&&<p>Sin propuestas registradas.</p>}
  {historyLoaded&&history.map(row=><div key={row.id} style={{borderTop:'1px solid currentColor',padding:'12px 0'}}><strong>{row.companyName}</strong><p>{row.seats} licencias · {money(row.monthly.subtotalCents)} + IVA · {row.state}{row.orderState?' · '+row.orderState:''}</p>
  <p>{row.certified?'Certificada':'Pendiente de certificación'}{row.financialReview?' · Incidencia financiera por revisar':''}{row.recoveryVerified?' · Sesión vencida sin pago, verificada por Stripe':''}</p>
+ {row.orderState==='paid'&&!row.financialReview&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>retryDelivery(row)}>Reintentar entrega de factura pagada</button>}
  {row.financialReview&&<div style={{display:'grid',gap:8}}><label>Nota de conciliación<textarea minLength={8} maxLength={500} value={reviewNotes[row.id]??''} onChange={e=>setReviewNotes(prev=>({...prev,[row.id]:e.target.value}))}/></label>
  <button type="button" className="btn secondary" disabled={busy||(reviewNotes[row.id]??'').trim().length<8} onClick={()=>resolveFinancial(row)}>Verificar y cerrar incidencia</button><p className="muted">Solo cierra incidencias respaldadas por Stripe. No genera reembolsos ni cancela suscripciones.</p></div>}
  <button type="button" className="btn secondary" disabled={busy||(Boolean(row.orderState)&&!row.recoveryVerified)||row.state==='canceled'} onClick={()=>reissue(row)}>Reemitir con 30 días de vigencia</button></div>)}
