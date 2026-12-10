@@ -3,7 +3,10 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 type Module={key:string;label:string};
 type Summary={id:string;companyName:string;coreModules:string[];extraModules:string[];seats:number;monthlySeatCents:number;expiresAt:string;monthly:{subtotalCents:number};annual:{subtotalCents:number}};
-type History=Summary&{state:string;recipientEmail:string;certified:boolean;orderState:string|null;recoveryVerified:boolean;financialReview:boolean};
+type PostSale={crm_state:'linked'|'review';crm_reason:string|null;welcome_state:'pending'|'sending'|'accepted'|'review'|'suppressed';attempts:number};
+type History=Summary&{state:string;recipientEmail:string;certified:boolean;orderState:string|null;recoveryVerified:boolean;financialReview:boolean;postSale:PostSale|null};
+const welcomeLabels:Record<PostSale['welcome_state'],string>={pending:'Pendiente de envío',sending:'En proceso',accepted:'Aceptado por el proveedor',review:'Requiere revisión',suppressed:'Envío omitido'};
+const crmReasons:Record<string,string>={CLOSED_LOST_ACCOUNT:'Cuenta cerrada como perdida',MULTIPLE_TENANT_ACCOUNTS:'Varias cuentas vinculadas',POSSIBLE_EXISTING_PROSPECT:'Posible prospecto existente',CRM_NAME_REVIEW:'Revisar nombre de empresa'};
 const money=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n/100);
 async function request(body:Record<string,unknown>){
  const r=await fetch('/api/commercial/custom-offers',{method:'POST',credentials:'same-origin',cache:'no-store',
@@ -123,6 +126,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  {historyLoaded&&history.length===0&&<p>Sin propuestas registradas.</p>}
  {historyLoaded&&history.map(row=><div key={row.id} style={{borderTop:'1px solid currentColor',padding:'12px 0'}}><strong>{row.companyName}</strong><p>{row.seats} licencias · {money(row.monthly.subtotalCents)} + IVA · {row.state}{row.orderState?' · '+row.orderState:''}</p>
  <p>{row.certified?'Certificada':'Pendiente de certificación'}{row.financialReview?' · Incidencia financiera por revisar':''}{row.recoveryVerified?' · Sesión vencida sin pago, verificada por Stripe':''}</p>
+ {row.postSale&&<section aria-label="Seguimiento posventa"><p><strong>Harkat:</strong> {row.postSale.crm_state==='linked'?'Cliente vinculado':'Revisión de vinculación requerida'}{row.postSale.crm_reason?' · '+(crmReasons[row.postSale.crm_reason]??'Revisión manual'):''}</p><p><strong>Bienvenida:</strong> {welcomeLabels[row.postSale.welcome_state]??'Estado pendiente de revisión'} · Intentos: {row.postSale.attempts}/5</p></section>}
  {row.orderState==='paid'&&!row.financialReview&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>retryDelivery(row)}>Reintentar entrega de factura pagada</button>}
  {row.financialReview&&<div style={{display:'grid',gap:8}}><label>Nota de conciliación<textarea minLength={8} maxLength={500} value={reviewNotes[row.id]??''} onChange={e=>setReviewNotes(prev=>({...prev,[row.id]:e.target.value}))}/></label>
  <button type="button" className="btn secondary" disabled={busy||(reviewNotes[row.id]??'').trim().length<8} onClick={()=>resolveFinancial(row)}>Verificar y cerrar incidencia</button><p className="muted">Solo cierra incidencias respaldadas por Stripe. No genera reembolsos ni cancela suscripciones.</p></div>}
