@@ -78,7 +78,7 @@ update public.commercial_plan_catalog set review_modes=array['90','180']
 -- Only custom-managed tenants bypass the implicit extra. All other tenants
 -- retain the exact pre-existing inclusion logic.
 create or replace function codezero_private.sync_included_enterprise_base(p_org uuid,p_actor text)
-returns void language plpgsql security definer set search_path='' as $
+returns void language plpgsql security definer set search_path='' as $$
 declare v_end timestamptz; v_contract timestamptz; v_before jsonb; v_changed boolean:=false;
 begin
  if p_org is null or not exists(select 1 from public.organizations where id=p_org) then return; end if;
@@ -109,7 +109,7 @@ begin
   if found then insert into public.commercial_audit_log(organization_id,actor,action,subject,before)
    values(p_org,p_actor,'entitlement_revoked','internal_missions',v_before); end if;
  end if;
-end $;
+end $$;
 -- Do not alter the legacy Performance launch trigger. New custom reservations
 -- remove its exact original grant transactionally in custom_offer_reserve_new.
 commit;
