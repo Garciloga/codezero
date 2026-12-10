@@ -7,6 +7,7 @@ import {workspaceProductionEnabled,isUuid} from '../workspace-sandbox';
 import {requireEnterpriseNoLegacyDoubleCharge} from '../enterprise-modular-legacy-audit-server';
 import {PUBLIC_TERMS_VERSION} from '../legal-document-version';
 import catalog from './pricing-360-v2.json';
+import {requireCustomOfferScope} from './custom-offer-scope-server';
 import {CUSTOM_OFFER_PRODUCT,customOfferStripeMetadata,validateCustomOffer,type CustomOffer,type CustomOfferInterval,type CustomOfferAmount} from './custom-offer-policy.mjs';
 
 type Admin=ReturnType<typeof createAdminSupabase>;
@@ -90,6 +91,7 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
  const {offer,email}=await loadOffer(admin,input.offerId);
  if(!email||ctx.user.email?.trim().toLowerCase()!==email)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  await requireEnterpriseNoLegacyDoubleCharge(input.organizationId);
+ await requireCustomOfferScope(admin,offer,input.organizationId);
  const reserved=await admin.rpc('custom_offer_reserve',{p_offer:offer.id,p_actor:ctx.user.id,p_org:input.organizationId,
   p_interval:input.interval,p_terms:PUBLIC_TERMS_VERSION});
  if(reserved.error||!reserved.data)throw Error('CUSTOM_OFFER_RESERVATION_UNAVAILABLE');
