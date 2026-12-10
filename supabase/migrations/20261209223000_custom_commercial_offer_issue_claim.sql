@@ -28,7 +28,7 @@ create function public.custom_offer_issue(p_offer uuid,p_owner uuid,p_token_hash
  language plpgsql security definer set search_path='' as $$
 declare q public.custom_commercial_offers;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' or
+ if current_setting('role',true) is distinct from 'service_role' or
     not codezero_private.custom_offer_owner(p_owner) then raise exception 'CUSTOM_OFFER_OWNER_REQUIRED';end if;
  if p_token_hash is null or p_token_hash !~ '^[a-f0-9]{64}$' then raise exception 'CUSTOM_OFFER_TOKEN_INVALID';end if;
  select * into q from public.custom_commercial_offers where id=p_offer and owner_id=p_owner for update;
@@ -45,7 +45,7 @@ create function public.custom_offer_claim(p_token_hash text,p_actor uuid) return
  language plpgsql security definer set search_path='' as $$
 declare q public.custom_commercial_offers; c public.custom_commercial_offer_claims;
 begin
- if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  select * into q from public.custom_commercial_offers where token_hash=p_token_hash for update;
  if not found or q.state<>'issued' or q.expires_at<=now() or
     not codezero_private.custom_offer_owner(q.owner_id) or not exists(
