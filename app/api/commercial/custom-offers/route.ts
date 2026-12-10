@@ -1,7 +1,7 @@
 import {getServerUser} from '../../../../lib/supabase-server';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
-import {createCustomOfferDraft,issueCustomOffer,claimCustomOffer,customOfferCustomerStatus,listCustomOffers,certifyCustomOffer,reissueCustomOffer,resolveCustomOfferFinancialReview,retryCustomOfferDelivery} from '../../../../lib/commercial/custom-offer-server';
+import {createCustomOfferDraft,issueCustomOffer,claimCustomOffer,customOfferCustomerStatus,listCustomOffers,listCustomOfferModuleReadiness,certifyCustomOffer,reissueCustomOffer,resolveCustomOfferFinancialReview,retryCustomOfferDelivery} from '../../../../lib/commercial/custom-offer-server';
 import {createCustomOfferCheckout,customOfferCheckoutReleased} from '../../../../lib/commercial/custom-offer-checkout-server';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -32,13 +32,14 @@ export async function POST(req:Request){
  const {data:{user}}=await getServerUser();
  if(!user||!isUuid(user.id))return fail('UNAUTHENTICATED',401);
  const b=await readBounded(req);
- if(!b||!['draft','issue','claim','checkout','status','list','certify','reissue','resolve_financial','retry_delivery'].includes(String(b.action)))return fail('INVALID_REQUEST',400);
+ if(!b||!['draft','issue','claim','checkout','status','list','module_readiness','certify','reissue','resolve_financial','retry_delivery'].includes(String(b.action)))return fail('INVALID_REQUEST',400);
  try{
   const rate=await consumeRateLimit('custom-offer:'+user.id+':'+String(b.action),10,600);
   if(!rate.allowed)return fail('RATE_LIMITED',429);
  }catch{return fail('RATE_LIMIT_UNAVAILABLE',503);}
  try{
   if(b.action==='list')return Response.json(await listCustomOffers(),{headers});
+  if(b.action==='module_readiness')return Response.json(await listCustomOfferModuleReadiness(),{headers});
   if(b.action==='retry_delivery'){
    if(!isUuid(b.offerId))return fail('INVALID_REQUEST',400);
    return Response.json(await retryCustomOfferDelivery(b.offerId),{headers});
