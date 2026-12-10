@@ -51,7 +51,7 @@ export default function OfferRecipient({modules,paymentsReleased}:{modules:{key:
  }
  if(statusId)return <section className="card"><h2>Estado de tu contratación</h2>
  <p>La confirmación de Stripe no activa por sí sola tu empresa. Consulta el estado registrado por Garciloga.</p>
- {status&&<p role="status">{status.status==='active'?'Tu empresa está activada.':status.status==='expired_unpaid'?'La sesión venció sin pago. Solicita una nueva propuesta a Garciloga.':status.status==='canceled'?'Contratación cancelada.':status.status==='past_due'?'Pago pendiente o vencido.':'La contratación aún no está activada.'}</p>}
+ {status&&<p role="status">{status.status==='active'?'Tu empresa está activada.':status.status==='financial_review'?'Tu contratación requiere una revisión financiera. Contacta a Garciloga.':status.status==='paid_awaiting_invoice'?'Stripe confirmó el pago de la sesión. Garciloga está verificando la factura.':status.status==='pending'?'El pago todavía está pendiente de confirmación.':status.status==='failed'?'El pago no se completó. Consulta a Garciloga antes de intentar otra contratación.':status.status==='expired_unpaid'?'La sesión venció sin pago. Solicita una nueva propuesta a Garciloga.':status.status==='canceled'?'Contratación cancelada.':status.status==='past_due'?'Pago pendiente o vencido.':'La contratación aún no está activada.'}</p>}
  {status?.status==='active'&&status.organizationId&&<p><Link className="btn" href={'/teams/'+status.organizationId+'/mi-plan'}>Acceder a mi empresa</Link></p>}
  <button className="btn secondary" disabled={busy} onClick={refreshStatus}>{busy?'Consultando…':'Consultar estado'}</button>
  {authRequired&&<p><Link href="/login">Iniciar sesión</Link></p>}{error&&<p role="alert">{error}</p>}</section>;
