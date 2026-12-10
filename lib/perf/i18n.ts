@@ -2178,6 +2178,7 @@ Object.assign(translations, {
   "Resultados externos consultados": { en: "External results viewed", pt: "Resultados externos consultados", fr: "Résultats externes consultés" },
   "Evaluación externa puntual abierta": { en: "One-off external review opened", pt: "Avaliação externa pontual aberta", fr: "Évaluation externe ponctuelle ouverte" },
   "Formulario externo guardado": { en: "External form saved", pt: "Formulário externo salvo", fr: "Formulaire externe enregistré" },
+  "Ciclo migrado al motor de modalidades": { en: "Cycle migrated to the modality engine", pt: "Ciclo migrado para o motor de modalidades", fr: "Cycle migré vers le moteur de modalités" },
   "Formación asignada": { en: "Training assigned", pt: "Formação atribuída", fr: "Formation assignée" },
   "Prioridad alta": { en: "High priority", pt: "Prioridade alta", fr: "Priorité haute" },
   "Prioridad media": { en: "Medium priority", pt: "Prioridade média", fr: "Priorité moyenne" },

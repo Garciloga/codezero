@@ -15,7 +15,7 @@ type Progress = { subject_id: string; display_name: string | null; job_title: st
 type GroupRow = { group_key: string; group_label: string; competency_key: string; evaluated: number; avg_level: number | string; avg_gap: number | string | null };
 
 const AUDIT_LABEL: Record<string, string> = {
-  "cycle.created": "Ciclo creado", "cycle.updated": "Configuración actualizada", "cycle.published": "Ciclo publicado", "cycle.*": "Cambio de estado del ciclo",
+  "cycle.created": "Ciclo creado", "cycle.updated": "Configuración actualizada", "cycle.published": "Ciclo publicado", "cycle.migrated": "Ciclo migrado al motor de modalidades", "cycle.*": "Cambio de estado del ciclo",
   "participants.added": "Participantes agregados", "participants.removed": "Participante eliminado", "participants.withdrawn": "Participante dado de baja",
   "assignments.auto": "Asignaciones generadas", "assignments.manual": "Evaluador asignado manualmente", "assignments.cancelled": "Asignación cancelada",
   "results.viewed": "Resultados individuales consultados", "results.group_viewed": "Resultados grupales consultados", "export.downloaded": "Exportación descargada",
