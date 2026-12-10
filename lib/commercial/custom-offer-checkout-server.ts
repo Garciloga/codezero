@@ -39,7 +39,7 @@ function appOrigin(){
 }
 async function verifyProduct(stripe:Stripe){
  const product=await stripe.products.retrieve(CUSTOM_OFFER_PRODUCT);
- if(product.deleted===true||!product.active||!product.livemode||
+ if(!product.active||!product.livemode||
     product.metadata.scope!=='enterprise_modular')throw Error('CUSTOM_OFFER_PRODUCT_UNAVAILABLE');
 }
 function verifyPrice(price:Stripe.Price,offer:CustomOffer,amount:CustomOfferAmount){
