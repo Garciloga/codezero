@@ -1,0 +1,87 @@
+-- QA-only, run within a transaction that MUST be rolled back. No Stripe API
+-- calls, no emails, no production data. Reuses existing verified QA actors
+-- but never changes their permanent memberships or licenses.
+create temporary table custom_offer_qa_fixture(owner_id uuid,actor_id uuid,recipient text,offer_id uuid,module_key text,token_hash text) on commit drop;
+insert into custom_offer_qa_fixture
+select i.platform_owner_id,a.id,lower(a.email),gen_random_uuid(),m.module_key,m.token_hash
+from public.platform_internal_organizations i
+cross join lateral (select u.id,u.email from auth.users u join public.profiles p on p.id=u.id
+ where p.status='active' and p.role<>'owner' and u.email_confirmed_at is not null order by u.id limit 1) a
+cross join (values('time_off',repeat('a',64)),('performance',repeat('b',64))) m(module_key,token_hash)
+where i.enabled and codezero_private.custom_offer_owner(i.platform_owner_id);
+do $$ begin
+ if (select count(*) from custom_offer_qa_fixture)<>2 then raise exception 'QA_FIXTURE_ACTORS_MISSING';end if;
+end $$;
+insert into public.custom_offer_module_releases(module_key,mapping_kind,catalog_key,entitlement_keys,version,evidence_ref,verified_by)
+select x.module_key,x.mapping_kind,x.catalog_key,x.entitlement_keys,'qa-rollback-fixture','QA rollback synthetic evidence',f.owner_id
+from (select distinct owner_id from custom_offer_qa_fixture) f
+cross join (values('organization','structural',null::text,'{}'::text[]),
+ ('time_off','entitlement','time_off',array['time_off']),
+ ('performance','entitlement','performance_reviews',array['performance_reviews'])) x(module_key,mapping_kind,catalog_key,entitlement_keys);
+insert into public.custom_commercial_offers(id,owner_id,company_name,recipient_email,core_modules,extra_modules,monthly_seat_cents,seats,expires_at)
+select offer_id,owner_id,'QA rollback fixture '||module_key,recipient,array['organization'],array[module_key],10000,7,now()+interval '3 days'
+from custom_offer_qa_fixture;
+grant select on custom_offer_qa_fixture to service_role;
+create temporary table custom_offer_qa_results(offer_id uuid,organization_id uuid,actor_id uuid,module_key text) on commit drop;
+grant select,insert on custom_offer_qa_results to service_role;
+
+set local role service_role;
+do $qa$
+declare f record; o public.custom_commercial_offer_orders; suffix text; result text;
+begin
+ for f in select * from custom_offer_qa_fixture loop
+  suffix:=replace(f.offer_id::text,'-','');
+  if public.custom_offer_certify(f.offer_id,f.owner_id,'qa-fixture')<>f.offer_id then raise exception 'QA_CERTIFY_FAILED';end if;
+  if public.custom_offer_issue(f.offer_id,f.owner_id,f.token_hash)<>f.offer_id then raise exception 'QA_ISSUE_FAILED';end if;
+  if public.custom_offer_claim(f.token_hash,f.actor_id)<>f.offer_id then raise exception 'QA_CLAIM_FAILED';end if;
+  o:=public.custom_offer_reserve_new(f.offer_id,f.actor_id,'month','qa-terms');
+  if not o.new_tenant or o.state<>'reserved' then raise exception 'QA_RESERVE_FAILED';end if;
+  if exists(select 1 from public.organizations where id=o.organization_id and active) then raise exception 'QA_PREPAYMENT_ACTIVE';end if;
+  perform public.custom_offer_attach_checkout(f.offer_id,f.actor_id,o.organization_id,'price_qa_'||suffix,'cs_qa_'||suffix);
+  perform public.custom_offer_bind_subscription(f.offer_id,o.organization_id,'cs_qa_'||suffix,'price_qa_'||suffix,'sub_qa_'||suffix,'cus_qa_'||suffix);
+  result:=public.custom_offer_record_paid(f.offer_id,o.organization_id,'in_qa_'||suffix,'evt_qa_'||suffix,
+   extract(epoch from now())::bigint,'sub_qa_'||suffix,'cus_qa_'||suffix,'price_qa_'||suffix,7,70000,81200,81200,now()+interval '1 month');
+  if result<>'recorded_pending_fulfillment' then raise exception 'QA_RECEIPT_FAILED';end if;
+  begin
+   perform public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
+   raise exception 'QA_UNPROVEN_PAYMENT_GRANTED';
+  exception when others then
+   if sqlerrm<>'CUSTOM_FINANCIAL_REVIEW_REQUIRED' then raise;end if;
+  end;
+  perform public.custom_offer_record_proof(f.offer_id,'in_qa_'||suffix,'pi_qa_'||suffix,'ch_qa_'||suffix,81200);
+  result:=public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
+  if result<>'fulfilled' then raise exception 'QA_FULFILL_FAILED';end if;
+  if public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix)<>'duplicate' then raise exception 'QA_IDEMPOTENCY_FAILED';end if;
+  insert into custom_offer_qa_results values(f.offer_id,o.organization_id,f.actor_id,f.module_key);
+ end loop;
+end $qa$;
+reset role;
+do $qa$
+declare r record; entitlement text; denied text; ctx jsonb;
+begin
+ for r in select * from custom_offer_qa_results loop
+  entitlement:=case when r.module_key='performance' then 'performance_reviews' else 'time_off' end;
+  denied:=case when r.module_key='performance' then 'time_off' else 'performance_reviews' end;
+  if not codezero_private.org_module_access(r.organization_id,r.actor_id,entitlement)
+    or codezero_private.org_module_access(r.organization_id,r.actor_id,denied)
+    or codezero_private.org_module_access(r.organization_id,r.actor_id,'time_tracking')
+    then raise exception 'QA_EXACT_ACCESS_FAILED:%',r.module_key;end if;
+  -- Even a historical/manual grant must not escape the contracted scope.
+  insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources)
+   values(r.organization_id,denied,0,'infinity',true,array['qa_legacy_grant'])
+   on conflict(organization_id,entitlement_key) do update set active=true,valid_until='infinity',seat_limit=0;
+  if codezero_private.org_module_access(r.organization_id,r.actor_id,denied) then raise exception 'QA_LEGACY_BYPASS';end if;
+  perform set_config('request.jwt.claim.sub',r.actor_id::text,true);
+  if r.module_key='time_off' then
+   ctx:=public.custom_workforce_context(r.organization_id,'time_off');
+   if ctx->>'role' is distinct from 'owner' then raise exception 'QA_STANDALONE_LEAVE_CONTEXT';end if;
+   if (public.custom_workforce_context(r.organization_id,'time_tracking')->>'role') is not null then
+    raise exception 'QA_ATTENDANCE_LEAK';end if;
+  end if;
+  if (codezero_private.perf_is_org_admin(r.organization_id) is distinct from (r.module_key='performance'))
+   then raise exception 'QA_PERFORMANCE_ADMIN_SCOPE';end if;
+  update public.custom_commercial_offer_deliveries set paid_until=now()-interval '1 second' where offer_id=r.offer_id;
+  if codezero_private.org_module_access(r.organization_id,r.actor_id,entitlement) then raise exception 'QA_EXPIRED_ACCESS';end if;
+ end loop;
+end $qa$;
+-- Caller must ROLLBACK. This script has no COMMIT.
