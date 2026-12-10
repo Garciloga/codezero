@@ -1,0 +1,16 @@
+# Contratación personalizada — condiciones de salida
+Este PR implementa un flujo independiente de los precios públicos. No autoriza pagos reales ni demuestra que cada módulo comercial pueda entregarse.
+
+## Bloqueos de liberación
+- Compilar la rama actualizada con main. Ejecutar las pruebas de política, permisos y migraciones; confirmar el esquema en QA.
+- Conciliar cada módulo del catálogo de marketing contra el permiso real y su comportamiento con un contrato custom_modular. No registrar como autorizados los módulos que solo tengan una etiqueta comercial. La organización estructural es el único tipo estructural aceptado por la tabla de releases. Harkat interno, Finanzas internas, Talent de contrato independiente y servicios por consumo no se convierten automáticamente en módulos por asiento.
+- Validar todas las reglas de acceso heredadas, incluidas las concesiones gratuitas, los permisos directos por rol y la aplicación de límites de evaluaciones 360. No considerar un derecho derivado como prueba de que todas las rutas, RPC y RLS lo respetan.
+- Registrar releases con evidencia revisada y titular verificado por el proceso de administración de base de datos. No hay filas de autorización sembradas por defecto.
+- Comprobar alta de empresa inactiva, primer propietario, activación atómica, renovación, expiración, cancelación, reintento de webhook, reemisión de checkout vencido sin cobro, y deduplicación de CRM y correo. Verificar el tratamiento de pagos asíncronos, disputas, reembolsos y cobros fuera de orden antes de abrir el cobro.
+- Las sesiones reservadas sin ID Stripe persistido requieren conciliación manual; no reemitir a partir de una fecha local ni de un resultado ambiguo. Una sesión vencida con pago pendiente o suscripción no es recuperable automáticamente.
+- Verificar el producto Stripe, los impuestos, el endpoint firmado y las suscripciones recurrentes en el entorno correcto. No utilizar las ligas directas externas anteriores para este flujo.
+- Validar restricciones y automatización de bienvenida, configuración de remitente y supresiones. La aceptación de Resend no demuestra entrega.
+- Mantener `customOfferCheckoutReleased()` en false hasta completar y documentar la validación. Las variables de entorno no eliminan este interlock. Desplegar o habilitar cobros es una decisión explícita posterior.
+
+## Recuperación
+Harkat → Propuestas personalizadas → Consultar propuestas. Una oferta sin pedido o con sesión Stripe confirmada vencida y sin pago ni suscripción puede reemitirse. La nueva oferta es un borrador independiente; conserva los términos comerciales, exige certificación y nueva emisión. El registro anterior y su posible empresa reservada permanecen para auditoría. La liga anterior queda cancelada. No se genera un cobro durante esta operación.
