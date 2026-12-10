@@ -2,6 +2,7 @@ import {getServerUser} from '../../../../lib/supabase-server';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
 import {createCustomOfferDraft,issueCustomOffer,claimCustomOffer} from '../../../../lib/commercial/custom-offer-server';
+import {createCustomOfferCheckout,customOfferCheckoutReleased} from '../../../../lib/commercial/custom-offer-checkout-server';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store, max-age=0','Referrer-Policy':'no-referrer'} as const;
@@ -23,7 +24,7 @@ async function readBounded(req:Request){
   return value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
  }catch{return null;}finally{reader.releaseLock();}
 }
-/** Authenticated proposal operations only: no checkout, no grants, no charge. */
+/** Authenticated proposal operations; checkout remains release-gated. */
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return fail('UNTRUSTED_ORIGIN',403);
  if(req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')
@@ -31,7 +32,7 @@ export async function POST(req:Request){
  const {data:{user}}=await getServerUser();
  if(!user||!isUuid(user.id))return fail('UNAUTHENTICATED',401);
  const b=await readBounded(req);
- if(!b||!['draft','issue','claim'].includes(String(b.action)))return fail('INVALID_REQUEST',400);
+ if(!b||!['draft','issue','claim','checkout'].includes(String(b.action)))return fail('INVALID_REQUEST',400);
  try{
   const rate=await consumeRateLimit('custom-offer:'+user.id+':'+String(b.action),10,600);
   if(!rate.allowed)return fail('RATE_LIMITED',429);
@@ -48,6 +49,14 @@ export async function POST(req:Request){
   if(b.action==='issue'){
    if(!isUuid(b.offerId))return fail('INVALID_REQUEST',400);
    return Response.json(await issueCustomOffer(b.offerId),{headers});
+  }
+  if(b.action==='checkout'){
+   if(!customOfferCheckoutReleased())return fail('CUSTOM_OFFER_CHECKOUT_DISABLED',409);
+   if(!isUuid(b.offerId)||(b.organizationId!==null&&!isUuid(b.organizationId))||
+      (b.interval!=='month'&&b.interval!=='year')||b.termsAccepted!==true||b.paymentAuthorization!==true||typeof b.termsVersion!=='string')
+    return fail('INVALID_REQUEST',400);
+   return Response.json(await createCustomOfferCheckout({offerId:b.offerId,organizationId:b.organizationId,
+    interval:b.interval,termsAccepted:true,termsVersion:b.termsVersion}),{headers});
   }
   if(typeof b.token!=='string')return fail('INVALID_REQUEST',400);
   return Response.json(await claimCustomOffer(b.token),{headers});
