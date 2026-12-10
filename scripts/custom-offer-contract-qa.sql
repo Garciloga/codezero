@@ -64,6 +64,12 @@ begin
   result:=public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
   if result<>'fulfilled' then raise exception 'QA_FULFILL_FAILED';end if;
   if public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix)<>'duplicate' then raise exception 'QA_IDEMPOTENCY_FAILED';end if;
+  -- Harkat must either attach the exact tenant or queue a possible duplicate.
+  result:=public.custom_offer_prepare_post_sale(f.offer_id);
+  if result not in ('linked','review') then raise exception 'QA_POST_SALE_STATE';end if;
+  if not exists(select 1 from public.custom_offer_post_sale where offer_id=f.offer_id and organization_id=o.organization_id
+    and crm_state=result and welcome_state='pending' and attempts=0) then raise exception 'QA_POST_SALE_HANDOFF';end if;
+  if public.custom_offer_prepare_post_sale(f.offer_id)<>'duplicate' then raise exception 'QA_POST_SALE_IDEMPOTENCY';end if;
   -- Failure does not shorten or extend a previously purchased term.
   if public.custom_offer_apply_lifecycle(f.offer_id,'sub_qa_'||suffix,'cus_qa_'||suffix,'evt_qa_fail_'||suffix,
    extract(epoch from now())::bigint+1,'payment_failed')<>'past_due' then raise exception 'QA_PAYMENT_FAILED_STATE';end if;
