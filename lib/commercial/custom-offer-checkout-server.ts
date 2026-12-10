@@ -91,6 +91,14 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
  const {offer,email}=await loadOffer(admin,input.offerId);
  if(!email||ctx.user.email?.trim().toLowerCase()!==email)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  await requireEnterpriseNoLegacyDoubleCharge(input.organizationId);
+ const [contract,capacity,delivery]=await Promise.all([
+  admin.from('organization_contracts').select('organization_id').eq('organization_id',input.organizationId).maybeSingle(),
+  admin.rpc('company_seat_usage',{p_org:input.organizationId}),
+  admin.from('custom_commercial_offer_deliveries').select('offer_id').eq('organization_id',input.organizationId).maybeSingle()
+ ]);
+ if(contract.error||capacity.error||delivery.error||contract.data||delivery.data||
+    !Number.isSafeInteger(capacity.data)||capacity.data>offer.seats)
+  throw Error('CUSTOM_OFFER_CONTRACT_REVIEW_REQUIRED');
  await requireCustomOfferScope(admin,offer,input.organizationId);
  const reserved=await admin.rpc('custom_offer_reserve',{p_offer:offer.id,p_actor:ctx.user.id,p_org:input.organizationId,
   p_interval:input.interval,p_terms:PUBLIC_TERMS_VERSION});
