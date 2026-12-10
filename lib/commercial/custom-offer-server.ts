@@ -1,0 +1,100 @@
+import 'server-only';
+import {createHash,randomBytes,randomUUID} from 'node:crypto';
+import {createAdminSupabase} from '../admin';
+import {workspaceUser} from '../workspace-server';
+import {platformInternalOrganizationForOwner} from '../platform-internal-server';
+import {supportSession} from '../support-session';
+import {workspaceEnabled,validInvitationEmail,isUuid} from '../workspace-sandbox';
+import catalog from './pricing-360-v2.json';
+import {validateCustomOffer} from './custom-offer-policy.mjs';
+
+const catalogKeys=catalog.modules.map(m=>m.key);
+const noPublicCheckout=()=>({canPay:false,createsCharge:false,grantsEntitlements:false} as const);
+const hash=(token:string)=>createHash('sha256').update(token,'utf8').digest('hex');
+const tokenFormat=/^[A-Za-z0-9_-]{43}$/;
+const MAX_LIFETIME_MS=90*86400*1000;
+const fields='id,owner_id,company_name,recipient_email,core_modules,extra_modules,monthly_seat_cents,seats,state,expires_at';
+type OfferRow={id:string;owner_id:string;company_name:string;recipient_email:string|null;core_modules:string[];extra_modules:string[];monthly_seat_cents:number;seats:number;state:string;expires_at:string};
+type DraftInput={companyName:string;recipientEmail:string;coreModules:string[];extraModules:string[];monthlySeatCents:number;seats:number;expiresAt:string};
+function requireEnabled(){
+ if(!workspaceEnabled()||process.env.GARCILOGA_CUSTOM_OFFER_DRAFTS!=='1')throw Error('CUSTOM_OFFERS_DISABLED');
+}
+async function requireOwner(){
+ requireEnabled();
+ if(await supportSession())throw Error('CUSTOM_OFFER_FORBIDDEN');
+ const session=await workspaceUser();
+ if(!session||!isUuid(session.user.id)||session.profile.role!=='owner'||
+    !await platformInternalOrganizationForOwner(session.user.id))throw Error('CUSTOM_OFFER_FORBIDDEN');
+ return session.user.id;
+}
+async function requireRecipient(){
+ requireEnabled();
+ if(await supportSession())throw Error('CUSTOM_OFFER_FORBIDDEN');
+ const session=await workspaceUser();
+ if(!session||!isUuid(session.user.id))throw Error('CUSTOM_OFFER_FORBIDDEN');
+ return session.user.id;
+}
+function normalized(row:OfferRow){
+ return {id:row.id,ownerId:row.owner_id,companyName:row.company_name,
+  coreModules:row.core_modules,extraModules:row.extra_modules,monthlySeatCents:row.monthly_seat_cents,
+  seats:row.seats,state:row.state,expiresAt:row.expires_at};
+}
+function summary(row:OfferRow){
+ const offer=normalized(row);
+ const totals=validateCustomOffer(offer,catalogKeys);
+ return {id:offer.id,companyName:offer.companyName,coreModules:offer.coreModules,
+  extraModules:offer.extraModules,seats:offer.seats,monthlySeatCents:offer.monthlySeatCents,
+  state:offer.state,expiresAt:offer.expiresAt,monthly:totals.monthly,annual:totals.annual,...noPublicCheckout()};
+}
+/** Server-side only. Draft prices do not mutate the public pricing catalog. */
+export async function createCustomOfferDraft(input:DraftInput){
+ const ownerId=await requireOwner();
+ const email=typeof input.recipientEmail==='string'?input.recipientEmail.trim().toLowerCase():'';
+ const expires=Date.parse(input.expiresAt);
+ if(!validInvitationEmail(email)||!Number.isFinite(expires)||expires<=Date.now()||expires>Date.now()+MAX_LIFETIME_MS)
+  throw Error('CUSTOM_OFFER_DRAFT_INVALID');
+ const candidate={id:randomUUID(),ownerId,companyName:typeof input.companyName==='string'?input.companyName.trim():'',
+  coreModules:input.coreModules,extraModules:input.extraModules,monthlySeatCents:input.monthlySeatCents,
+  seats:input.seats,state:'draft',expiresAt:new Date(expires).toISOString()};
+ validateCustomOffer(candidate,catalogKeys);
+ const {data,error}=await createAdminSupabase().from('custom_commercial_offers').insert({
+  id:candidate.id,owner_id:ownerId,company_name:candidate.companyName,recipient_email:email,
+  core_modules:candidate.coreModules,extra_modules:candidate.extraModules,monthly_seat_cents:candidate.monthlySeatCents,
+  seats:candidate.seats,expires_at:candidate.expiresAt,state:'draft'
+ }).select(fields).single();
+ if(error||!data)throw Error('CUSTOM_OFFER_DRAFT_UNAVAILABLE');
+ return summary(data as OfferRow);
+}
+/** Return the raw token once. The caller must never log it or put it in analytics.
+ * No public route or payment button is enabled by this function.
+ */
+export async function issueCustomOffer(offerId:string){
+ const ownerId=await requireOwner();
+ if(!isUuid(offerId))throw Error('CUSTOM_OFFER_INVALID');
+ const admin=createAdminSupabase();
+ const {data,error}=await admin.from('custom_commercial_offers').select(fields)
+  .eq('id',offerId).eq('owner_id',ownerId).maybeSingle();
+ if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const row=data as OfferRow;
+ const before=summary(row);
+ if(row.state!=='draft'||Date.parse(row.expires_at)<=Date.now()||!row.recipient_email)
+  throw Error('CUSTOM_OFFER_NOT_ISSUABLE');
+ const token=randomBytes(32).toString('base64url');
+ const issued=await admin.rpc('custom_offer_issue',{p_offer:offerId,p_owner:ownerId,p_token_hash:hash(token)});
+ if(issued.error||issued.data!==offerId)throw Error('CUSTOM_OFFER_ISSUE_UNAVAILABLE');
+ return {...before,state:'issued' as const,token};
+}
+/** Recipient must authenticate and have the same verified email as the offer.
+ * No organization is created or attached by accepting a proposal.
+ */
+export async function claimCustomOffer(token:string){
+ const actor=await requireRecipient();
+ if(typeof token!=='string'||!tokenFormat.test(token))throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const admin=createAdminSupabase();
+ const claimed=await admin.rpc('custom_offer_claim',{p_token_hash:hash(token),p_actor:actor});
+ if(claimed.error||!isUuid(claimed.data))throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const {data,error}=await admin.from('custom_commercial_offers').select(fields)
+  .eq('id',claimed.data).eq('state','issued').gt('expires_at',new Date().toISOString()).maybeSingle();
+ if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ return summary(data as OfferRow);
+}
