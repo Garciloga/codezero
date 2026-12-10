@@ -142,7 +142,7 @@ export async function customOfferCustomerStatus(offerId:string){
 /** Owner-only list; never return stored token hashes or raw tokens. */
 export async function listCustomOffers(){
  const ownerId=await requireOwner(),admin=createAdminSupabase();
- const {data,error}=await admin.from('custom_commercial_offers').select(fields+',supersedes_offer_id')
+ const {data,error}=await admin.from('custom_commercial_offers').select('id,owner_id,company_name,recipient_email,core_modules,extra_modules,monthly_seat_cents,seats,state,expires_at,supersedes_offer_id')
   .eq('owner_id',ownerId).order('created_at',{ascending:false}).limit(100);
  if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  const ids=data.map(r=>r.id);
