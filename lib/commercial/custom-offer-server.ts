@@ -129,13 +129,14 @@ export async function listCustomOffers(){
  if(!ids.length)return [];
  const [cert,orders]=await Promise.all([
   admin.from('custom_commercial_offer_certifications').select('offer_id,version,revoked_at').in('offer_id',ids),
-  admin.from('custom_commercial_offer_orders').select('offer_id,state').in('offer_id',ids)
+  admin.from('custom_commercial_offer_orders').select('offer_id,state,recovery_verified_at').in('offer_id',ids)
  ]);
  if(cert.error||orders.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  return data.map(row=>({...summary(row as OfferRow),recipientEmail:row.recipient_email,
   supersedesOfferId:row.supersedes_offer_id,
   certified:Boolean(cert.data?.some(c=>c.offer_id===row.id&&!c.revoked_at)),
-  orderState:orders.data?.find(o=>o.offer_id===row.id)?.state??null}));
+  orderState:orders.data?.find(o=>o.offer_id===row.id)?.state??null,
+  recoveryVerified:Boolean(orders.data?.some(o=>o.offer_id===row.id&&o.state==='canceled'&&o.recovery_verified_at))}));
 }
 export async function certifyCustomOffer(offerId:string){
  const ownerId=await requireOwner();
