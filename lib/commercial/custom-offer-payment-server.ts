@@ -1,5 +1,6 @@
 import 'server-only';
 import type Stripe from 'stripe';
+import {prepareCustomOfferPostSale} from './custom-offer-post-sale-server';
 import {createAdminSupabase} from '../admin';
 import {isUuid,workspaceProductionEnabled} from '../workspace-sandbox';
 import catalog from './pricing-360-v2.json';
@@ -101,6 +102,7 @@ export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event
     !(Date.parse(d.paid_until)>=Date.parse(receipt.paidUntil))||!Array.isArray(d.module_keys)||
     d.module_keys.length!==receipt.moduleKeys.length||receipt.moduleKeys.some(key=>!d.module_keys.includes(key)))
   throw Error('CUSTOM_OFFER_FULFILLMENT_READBACK_MISMATCH');
+ await prepareCustomOfferPostSale(admin,offer.id);
  return true;
 }
 
