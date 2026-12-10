@@ -114,7 +114,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
 test('Pocket leave entry is a presentation change; business rules stay in existing workspace',()=>{
  const page=read('app/asistencia/ausencias/page.tsx');
  const css=read('app/asistencia/ausencias/leave.module.css');
- assert.match(page,/asistenciaContext\(empresa\)/);
+ assert.match(page,/asistenciaContext\(empresa,\s*['"]time_off['"]\)/);
  assert.match(page,/<LeaveWorkspace organizationId=\{ctx\.organizationId\} isManager=\{ctx\.isManager\} canEdit=\{ctx\.canEditTimeOff\}\/>/);
  assert.match(page,/data-pocket-origin=\{fromPocket\?'true':undefined\}/);
  assert.match(css,/\.page\[data-pocket-origin="true"\]/);
