@@ -153,14 +153,15 @@ export async function listCustomOffers(){
  const ids=data.map(r=>r.id);
  if(!ids.length)return [];
  const moduleKeys=[...new Set(data.flatMap(row=>[...row.core_modules,...row.extra_modules]))];
- const [cert,orders,incidents,mappings,releases]=await Promise.all([
+ const [cert,orders,incidents,mappings,releases,postSale]=await Promise.all([
   admin.from('custom_commercial_offer_certifications').select('offer_id,version,revoked_at,certified_by,module_keys').in('offer_id',ids),
   admin.from('custom_commercial_offer_orders').select('offer_id,state,recovery_verified_at').in('offer_id',ids),
   admin.from('custom_offer_financial_incidents').select('offer_id').in('offer_id',ids).is('resolved_at',null),
   admin.from('custom_commercial_offer_module_mappings').select('offer_id,module_key,certification_version,mapping_kind,catalog_key,entitlement_keys').in('offer_id',ids),
-  admin.from('custom_offer_module_releases').select('module_key,mapping_kind,catalog_key,entitlement_keys,verified_by,revoked_at').in('module_key',moduleKeys)
+  admin.from('custom_offer_module_releases').select('module_key,mapping_kind,catalog_key,entitlement_keys,verified_by,revoked_at').in('module_key',moduleKeys),
+  admin.from('custom_offer_post_sale').select('offer_id,crm_state,crm_reason,welcome_state,attempts').in('offer_id',ids)
  ]);
- if(cert.error||orders.error||incidents.error||mappings.error||releases.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ if(cert.error||orders.error||incidents.error||mappings.error||releases.error||postSale.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
  const sameKeys=(a:unknown,b:unknown)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&a.every(k=>typeof k==='string'&&b.includes(k));
  const currentCertification=(row:OfferRow)=>{
   const c=cert.data?.find(x=>x.offer_id===row.id);
@@ -178,6 +179,7 @@ export async function listCustomOffers(){
   supersedesOfferId:row.supersedes_offer_id,
   certified:currentCertification(row as OfferRow),
   orderState:orders.data?.find(o=>o.offer_id===row.id)?.state??null,
+  postSale:postSale.data?.find(p=>p.offer_id===row.id)??null,
   financialReview:Boolean(incidents.data?.some(i=>i.offer_id===row.id)),
   recoveryVerified:Boolean(orders.data?.some(o=>o.offer_id===row.id&&o.state==='canceled'&&o.recovery_verified_at))}));
 }
