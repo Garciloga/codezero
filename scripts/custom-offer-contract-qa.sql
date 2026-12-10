@@ -27,20 +27,32 @@ grant select,insert on custom_offer_qa_results to service_role;
 
 set local role service_role;
 do $qa$
-declare f record; o public.custom_commercial_offer_orders; suffix text; result text;
+declare f record; o public.custom_commercial_offer_orders; resumed public.custom_commercial_offer_orders; suffix text; result text; billing text; subtotal bigint; gross bigint; coverage timestamptz;
 begin
  for f in select * from custom_offer_qa_fixture loop
   suffix:=replace(f.offer_id::text,'-','');
   if public.custom_offer_certify(f.offer_id,f.owner_id,'qa-fixture')<>f.offer_id then raise exception 'QA_CERTIFY_FAILED';end if;
   if public.custom_offer_issue(f.offer_id,f.owner_id,f.token_hash)<>f.offer_id then raise exception 'QA_ISSUE_FAILED';end if;
   if public.custom_offer_claim(f.token_hash,f.actor_id)<>f.offer_id then raise exception 'QA_CLAIM_FAILED';end if;
-  o:=public.custom_offer_reserve_new(f.offer_id,f.actor_id,'month','qa-terms');
+  billing:=case when f.module_key='performance' then 'year' else 'month' end;
+  subtotal:=70000*case when billing='year' then 12 else 1 end;
+  gross:=subtotal*116/100;
+  coverage:=now()+case when billing='year' then interval '1 year' else interval '1 month' end;
+  o:=public.custom_offer_reserve_new(f.offer_id,f.actor_id,billing,'qa-terms');
+  resumed:=public.custom_offer_reserve_new(f.offer_id,f.actor_id,billing,'qa-terms');
+  if resumed.organization_id<>o.organization_id or resumed.billing_interval<>billing then raise exception 'QA_RESERVATION_NOT_IDEMPOTENT';end if;
+  begin
+   perform public.custom_offer_reserve_new(f.offer_id,f.actor_id,case when billing='year' then 'month' else 'year' end,'qa-terms');
+   raise exception 'QA_SECOND_BILLING_INTERVAL_ALLOWED';
+  exception when others then
+   if sqlerrm<>'CUSTOM_OFFER_ORDER_CONFLICT' then raise;end if;
+  end;
   if not o.new_tenant or o.state<>'reserved' then raise exception 'QA_RESERVE_FAILED';end if;
   if exists(select 1 from public.organizations where id=o.organization_id and active) then raise exception 'QA_PREPAYMENT_ACTIVE';end if;
   perform public.custom_offer_attach_checkout(f.offer_id,f.actor_id,o.organization_id,'price_qa_'||suffix,'cs_qa_'||suffix);
   perform public.custom_offer_bind_subscription(f.offer_id,o.organization_id,'cs_qa_'||suffix,'price_qa_'||suffix,'sub_qa_'||suffix,'cus_qa_'||suffix);
   result:=public.custom_offer_record_paid(f.offer_id,o.organization_id,'in_qa_'||suffix,'evt_qa_'||suffix,
-   extract(epoch from now())::bigint,'sub_qa_'||suffix,'cus_qa_'||suffix,'price_qa_'||suffix,7,70000,81200,81200,now()+interval '1 month');
+   extract(epoch from now())::bigint,'sub_qa_'||suffix,'cus_qa_'||suffix,'price_qa_'||suffix,7,subtotal,gross,gross,coverage);
   if result<>'recorded_pending_fulfillment' then raise exception 'QA_RECEIPT_FAILED';end if;
   begin
    perform public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
@@ -48,7 +60,7 @@ begin
   exception when others then
    if sqlerrm<>'CUSTOM_FINANCIAL_REVIEW_REQUIRED' then raise;end if;
   end;
-  perform public.custom_offer_record_proof(f.offer_id,'in_qa_'||suffix,'pi_qa_'||suffix,'ch_qa_'||suffix,81200);
+  perform public.custom_offer_record_proof(f.offer_id,'in_qa_'||suffix,'pi_qa_'||suffix,'ch_qa_'||suffix,gross);
   result:=public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix);
   if result<>'fulfilled' then raise exception 'QA_FULFILL_FAILED';end if;
   if public.custom_offer_fulfill_paid(f.offer_id,'in_qa_'||suffix)<>'duplicate' then raise exception 'QA_IDEMPOTENCY_FAILED';end if;
