@@ -1,6 +1,7 @@
--- Paid custom contract delivery for an existing, verified tenant.
--- New-tenant provisioning is a separate path; never create a broad legacy plan.
+-- Paid custom contract delivery for verified existing and reserved new tenants.
+-- Never create a broad legacy plan.
 begin;
+alter table public.custom_commercial_offer_orders add column if not exists new_tenant boolean not null default false;
 alter table public.organization_contracts drop constraint if exists organization_contracts_plan_name_check;
 alter table public.organization_contracts add constraint organization_contracts_plan_name_check
  check(plan_name in ('starter','pro','enterprise','empresa_free','core','workforce','growth','complete','custom_modular'));
@@ -34,6 +35,7 @@ declare o public.custom_commercial_offer_orders; q public.custom_commercial_offe
  r public.custom_commercial_offer_receipts; c public.custom_commercial_offer_certifications;
  d public.custom_commercial_offer_deliveries; k public.organization_contracts;
  selected text[]; rights text[]; module_count integer; member_count integer; m record; e record;
+ tenant_active boolean; first_activation boolean; responsible public.profiles;
 begin
  if current_setting('request.jwt.claim.role',true) is distinct from 'service_role' then raise exception 'SERVICE_ROLE_REQUIRED';end if;
  select * into o from public.custom_commercial_offer_orders where offer_id=p_offer for update;
@@ -62,10 +64,23 @@ begin
  if cardinality(selected)<>cardinality(c.module_keys) or not(selected @> c.module_keys and selected <@ c.module_keys)
   or cardinality(selected)<>(select count(distinct x) from unnest(selected) x)
   then raise exception 'CUSTOM_DELIVERY_SCOPE_MISMATCH';end if;
- perform 1 from public.organizations where id=o.organization_id and active for update;
+ select active into tenant_active from public.organizations where id=o.organization_id for update;
  if not found or exists(select 1 from public.platform_internal_organizations where organization_id=o.organization_id and enabled)
-  or not exists(select 1 from public.organization_memberships where organization_id=o.organization_id and user_id=o.requester_id and role='owner' and active)
+ then raise exception 'CUSTOM_DELIVERY_TENANT_INVALID';end if;
+ first_activation:=o.new_tenant and d.offer_id is null;
+ if first_activation then
+  select * into responsible from public.profiles where id=o.requester_id and status='active' and role<>'owner';
+  if tenant_active or responsible.id is null or
+   codezero_private.company_verified_email(o.requester_id) is distinct from q.recipient_email
+   or not exists(select 1 from public.custom_commercial_offer_claims where offer_id=p_offer and claimant_id=o.requester_id)
+   or exists(select 1 from public.organization_memberships where organization_id=o.organization_id)
+   or exists(select 1 from public.organization_contracts where organization_id=o.organization_id)
+  then raise exception 'CUSTOM_DELIVERY_NEW_TENANT_INVALID';end if;
+ else
+  if not tenant_active or not exists(select 1 from public.organization_memberships where organization_id=o.organization_id
+   and user_id=o.requester_id and role='owner' and active)
   then raise exception 'CUSTOM_DELIVERY_TENANT_INVALID';end if;
+ end if;
  select count(*) into module_count from public.custom_commercial_offer_module_mappings where offer_id=p_offer;
  if module_count<>cardinality(selected) or exists(
   select 1 from public.custom_commercial_offer_module_mappings x
@@ -98,11 +113,18 @@ begin
   (not(ent.entitlement_key=any(rights)) or exists(select 1 from unnest(ent.sources) source where position(':' in source)=0)))
   then raise exception 'CUSTOM_DELIVERY_LEGACY_RIGHTS_REVIEW';end if;
  member_count:=public.company_seat_usage(o.organization_id);
- if member_count>q.seats then raise exception 'CUSTOM_DELIVERY_CAPACITY_EXCEEDED';end if;
+ if member_count+case when first_activation then 1 else 0 end>q.seats then raise exception 'CUSTOM_DELIVERY_CAPACITY_EXCEEDED';end if;
  insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by)
  values(o.organization_id,o.stripe_subscription_id,q.seats,'custom_modular',r.paid_until,true,q.owner_id)
  on conflict(organization_id) do update set valid_until=greatest(public.organization_contracts.valid_until,excluded.valid_until),
   seat_limit=excluded.seat_limit,active=true,updated_at=now();
+ if first_activation then
+  update public.organizations set active=true where id=o.organization_id and not active;
+  if not found then raise exception 'CUSTOM_DELIVERY_NEW_TENANT_ACTIVATION_FAILED';end if;
+  insert into public.organization_memberships(organization_id,user_id,display_name,role)
+  values(o.organization_id,o.requester_id,coalesce(nullif(responsible.full_name,''),'Responsable'),'owner');
+  perform public.rebuild_organization_access(o.organization_id);
+ end if;
  for m in select mm.catalog_key from public.custom_commercial_offer_module_mappings mm
   where mm.offer_id=p_offer and mm.mapping_kind='entitlement' loop
   insert into public.organization_module_subscriptions(organization_id,module_key,source,status,quantity,
