@@ -118,3 +118,41 @@ export async function customOfferCustomerStatus(offerId:string){
  return {offer:summary(offer.data as OfferRow),status:active?'active':order.data?.state==='paid'?'processing':order.data?.state??'not_started',
   organizationId:active?delivery.data!.organization_id:null};
 }
+
+/** Owner-only list; never return stored token hashes or raw tokens. */
+export async function listCustomOffers(){
+ const ownerId=await requireOwner(),admin=createAdminSupabase();
+ const {data,error}=await admin.from('custom_commercial_offers').select(fields+',supersedes_offer_id')
+  .eq('owner_id',ownerId).order('created_at',{ascending:false}).limit(100);
+ if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const ids=data.map(r=>r.id);
+ if(!ids.length)return [];
+ const [cert,orders]=await Promise.all([
+  admin.from('custom_commercial_offer_certifications').select('offer_id,version,revoked_at').in('offer_id',ids),
+  admin.from('custom_commercial_offer_orders').select('offer_id,state').in('offer_id',ids)
+ ]);
+ if(cert.error||orders.error)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ return data.map(row=>({...summary(row as OfferRow),recipientEmail:row.recipient_email,
+  supersedesOfferId:row.supersedes_offer_id,
+  certified:Boolean(cert.data?.some(c=>c.offer_id===row.id&&!c.revoked_at)),
+  orderState:orders.data?.find(o=>o.offer_id===row.id)?.state??null}));
+}
+export async function certifyCustomOffer(offerId:string){
+ const ownerId=await requireOwner();
+ if(!isUuid(offerId))throw Error('CUSTOM_OFFER_INVALID');
+ const admin=createAdminSupabase();
+ const r=await admin.rpc('custom_offer_certify',{p_offer:offerId,p_actor:ownerId,p_version:'custom-scope-v1:'+randomUUID()});
+ if(r.error||r.data!==offerId)throw Error('CUSTOM_OFFER_CERTIFICATION_UNAVAILABLE');
+ return {id:offerId,certified:true};
+}
+export async function reissueCustomOffer(offerId:string,expiresAt:string){
+ const ownerId=await requireOwner();
+ if(!isUuid(offerId)||!Number.isFinite(Date.parse(expiresAt)))throw Error('CUSTOM_OFFER_INVALID');
+ const admin=createAdminSupabase();
+ const r=await admin.rpc('custom_offer_reissue',{p_offer:offerId,p_actor:ownerId,p_expires:expiresAt});
+ if(r.error||!isUuid(r.data))throw Error('CUSTOM_OFFER_REISSUE_REVIEW_REQUIRED');
+ const {data,error}=await admin.from('custom_commercial_offers').select(fields).eq('id',r.data)
+  .eq('owner_id',ownerId).eq('state','draft').maybeSingle();
+ if(error||!data)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ return summary(data as OfferRow);
+}
