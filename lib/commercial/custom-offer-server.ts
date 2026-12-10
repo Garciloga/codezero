@@ -1,5 +1,6 @@
 import 'server-only';
 import Stripe from 'stripe';
+import {recordCustomOfferPaidEvent,customOfferWebhookEnabled} from './custom-offer-payment-server';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {createAdminSupabase} from '../admin';
 import {workspaceUser} from '../workspace-server';
@@ -227,4 +228,32 @@ export async function resolveCustomOfferFinancialReview(offerId:string,note:stri
   resolved+=Number(r.data);
  }
  return {resolved};
+}
+
+/** Retry the original verified invoice after an administrative reconciliation.
+ * This never creates a payment. Stripe authenticates the retrieved event; the
+ * common paid-invoice path revalidates all evidence and idempotent delivery. */
+export async function retryCustomOfferDelivery(offerId:string){
+ const actor=await requireOwner();
+ if(!isUuid(offerId)||!customOfferWebhookEnabled())throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const admin=createAdminSupabase();
+ const [offer,incidents,receipts]=await Promise.all([
+  admin.from('custom_commercial_offers').select('id').eq('id',offerId).eq('owner_id',actor).maybeSingle(),
+  admin.from('custom_offer_financial_incidents').select('stripe_event_id').eq('offer_id',offerId).is('resolved_at',null).limit(1),
+  admin.from('custom_commercial_offer_receipts').select('stripe_invoice_id,stripe_event_id,paid_until').eq('offer_id',offerId)
+   .in('fulfillment_status',['pending','review']).gt('paid_until',new Date().toISOString()).order('paid_until',{ascending:false}).limit(1)
+ ]);
+ if(offer.error||incidents.error||receipts.error||!offer.data||incidents.data?.length||!receipts.data?.length)
+  throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+ const receipt=receipts.data[0];
+ const stripe=new Stripe(process.env.STRIPE_SECRET_KEY!);
+ const event=await stripe.events.retrieve(receipt.stripe_event_id);
+ if(event.type!=='invoice.paid'||!event.livemode||event.id!==receipt.stripe_event_id||
+  (event.data.object as Stripe.Invoice).id!==receipt.stripe_invoice_id)
+  throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+ if(!await recordCustomOfferPaidEvent(stripe,admin,event))throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ const check=await admin.from('custom_commercial_offer_receipts').select('fulfillment_status')
+  .eq('stripe_invoice_id',receipt.stripe_invoice_id).eq('offer_id',offerId).maybeSingle();
+ if(check.error||check.data?.fulfillment_status!=='fulfilled')throw Error('CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED');
+ return {fulfilled:true};
 }
