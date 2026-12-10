@@ -30,6 +30,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  const [selection,setSelection]=useState<Record<string,string>>({organization:'core'});
  const [draft,setDraft]=useState<Summary|null>(null),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[copied,setCopied]=useState(false);
  const [history,setHistory]=useState<History[]>([]),[historyLoaded,setHistoryLoaded]=useState(false),[certified,setCertified]=useState(false);
+ const [readiness,setReadiness]=useState<Record<string,'authorized'|'pending'|'mismatch'>|null>(null);
  const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({}),[reviewMessage,setReviewMessage]=useState('');
  const cents=Math.round(Number(price)*100),quantity=Number(seats);
  const valid=/^\d+(\.\d{1,2})?$/.test(price)&&Number.isSafeInteger(cents)&&cents>0&&Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=100000&&cents*quantity*12<=99999999;
@@ -52,6 +53,14 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
    if(typeof result.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(result.token))throw Error('No se recibió una liga válida.');
    setLink(window.location.origin+'/checkout/propuesta#'+result.token);
   }catch(e){setError(e instanceof Error?e.message:'No fue posible emitir.');}finally{setBusy(false);}
+ }
+ async function loadReadiness(){
+  if(busy)return;setBusy(true);setError('');setReadiness(null);
+  try{
+   const rows=await request({action:'module_readiness'});
+   if(!Array.isArray(rows))throw Error('Disponibilidad de módulos no disponible.');
+   setReadiness(Object.fromEntries(rows.filter(r=>typeof r?.key==='string'&&['authorized','pending','mismatch'].includes(r.status)).map(r=>[r.key,r.status])));
+  }catch(e){setError(e instanceof Error?e.message:'No fue posible consultar módulos.');}finally{setBusy(false);}
  }
  async function loadHistory(){
   if(busy)return;setBusy(true);setError('');
@@ -91,6 +100,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  }
  function reset(){setCertified(false);setDraft(null);setLink('');setCopied(false);setError('');setName('');setEmail('');setPrice('');setSeats('5');setDays('30');setSelection({organization:'core'});}
  return <div style={{display:'grid',gap:16}}>
+ <section className="card"><h2>Disponibilidad de módulos</h2><p>Consulta el catálogo vigente antes de validar la propuesta. La autorización de cada módulo no implica que el cobro esté habilitado.</p><button type="button" className="btn secondary" onClick={loadReadiness} disabled={busy}>Consultar disponibilidad</button>{readiness&&<p role="status">{modules.filter(m=>readiness[m.key]==='authorized').length} de {modules.length} módulos autorizados.</p>}</section>
  <form className="card" onSubmit={save}>
  <fieldset disabled={busy||Boolean(draft)} style={{border:0,padding:0,margin:0,display:'grid',gap:12,minWidth:0}}>
  <legend><h2>Datos comerciales</h2></legend>
@@ -101,7 +111,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  <label>Vigencia de la propuesta (días)<input type="number" min={1} max={90} required value={days} onChange={e=>setDays(e.target.value)}/></label>
  <h2>Core y módulos adicionales</h2><p className="muted">Clasifica cada módulo. Incluir un módulo en la propuesta no garantiza que esté disponible para su activación.</p>
  {modules.map(m=><label key={m.key} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(110px,auto)',gap:10,alignItems:'center'}}>
- <span>{m.label}</span><select aria-label={m.label} disabled={m.key==='organization'||busy||Boolean(draft)} value={selection[m.key]??'none'}
+ <span>{m.label}{readiness&&<small style={{display:'block'}}>{readiness[m.key]==='authorized'?'Autorizado':readiness[m.key]==='mismatch'?'Configuración por revisar':'Pendiente de autorización'}</small>}</span><select aria-label={m.label} disabled={m.key==='organization'||busy||Boolean(draft)} value={selection[m.key]??'none'}
  onChange={e=>setSelection(prev=>({...prev,[m.key]:e.target.value}))}>
  <option value="none">No incluido</option><option value="core">Core</option><option value="extra">Extra</option></select></label>)}
  <button className="btn" disabled={!valid||busy||Boolean(draft)} type="submit">{busy?'Guardando…':'Guardar borrador'}</button>
