@@ -3,7 +3,7 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 type Module={key:string;label:string};
 type Summary={id:string;companyName:string;coreModules:string[];extraModules:string[];seats:number;monthlySeatCents:number;expiresAt:string;monthly:{subtotalCents:number};annual:{subtotalCents:number}};
-type History=Summary&{state:string;recipientEmail:string;certified:boolean;orderState:string|null};
+type History=Summary&{state:string;recipientEmail:string;certified:boolean;orderState:string|null;recoveryVerified:boolean};
 const money=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n/100);
 async function request(body:Record<string,unknown>){
  const r=await fetch('/api/commercial/custom-offers',{method:'POST',credentials:'same-origin',cache:'no-store',
@@ -50,7 +50,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
   catch{setError('La propuesta incluye módulos que todavía no cuentan con autorización técnica vigente. No se habilitará el cobro.');}finally{setBusy(false);}
  }
  async function reissue(row:History){
-  if(busy||row.orderState||row.state==='canceled')return;setBusy(true);setError('');
+  if(busy||(row.orderState&&!row.recoveryVerified)||row.state==='canceled')return;setBusy(true);setError('');
   try{const next=await request({action:'reissue',offerId:row.id,expiresAt:new Date(Date.now()+30*86400000).toISOString()});
    setDraft(next);setLink('');setCertified(false);setCopied(false);setName(next.companyName);setEmail(row.recipientEmail);setPrice((next.monthlySeatCents/100).toFixed(2));setSeats(String(next.seats));setDays('30');
    setSelection(Object.fromEntries([...next.coreModules.map((k:string)=>[k,'core']),...next.extraModules.map((k:string)=>[k,'extra'])]));setHistoryLoaded(false);
@@ -91,7 +91,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  <button className="btn secondary" type="button" disabled={busy} onClick={loadHistory}>Consultar propuestas</button>
  {historyLoaded&&history.length===0&&<p>Sin propuestas registradas.</p>}
  {historyLoaded&&history.map(row=><div key={row.id} style={{borderTop:'1px solid currentColor',padding:'12px 0'}}><strong>{row.companyName}</strong><p>{row.seats} licencias · {money(row.monthly.subtotalCents)} + IVA · {row.state}{row.orderState?' · '+row.orderState:''}</p>
- <p>{row.certified?'Certificada':'Pendiente de certificación'}</p>
- <button type="button" className="btn secondary" disabled={busy||Boolean(row.orderState)||row.state==='canceled'} onClick={()=>reissue(row)}>Reemitir con 30 días de vigencia</button></div>)}
- <p className="muted">Reemitir invalida la liga anterior. Una contratación iniciada requiere revisión y no se reemite automáticamente.</p></section></div>;
+ <p>{row.certified?'Certificada':'Pendiente de certificación'}{row.recoveryVerified?' · Sesión vencida sin pago, verificada por Stripe':''}</p>
+ <button type="button" className="btn secondary" disabled={busy||(Boolean(row.orderState)&&!row.recoveryVerified)||row.state==='canceled'} onClick={()=>reissue(row)}>Reemitir con 30 días de vigencia</button></div>)}
+ <p className="muted">Reemitir invalida la liga anterior. Una sesión vencida solo se puede reemitir si Stripe confirma que no se pagó ni creó una suscripción. Las demás contrataciones requieren revisión.</p></section></div>;
 }
