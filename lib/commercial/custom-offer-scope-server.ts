@@ -45,10 +45,17 @@ export async function requireCustomOfferScope(admin:Admin,offer:CustomOffer,orga
   catalog:result.data.map(m=>({key:m.key,active:m.active,product:m.product,kind:m.kind,
    seatBased:m.seat_based,entitlementKeys:m.entitlement_keys}))
  });
+ // Capture a single instant for both checks to avoid inconsistent expiry decisions.
+ const nowMs=Date.now();
  const audit=auditCustomScopeExistingRights(scope,rights.data.map(r=>({entitlementKey:r.entitlement_key,
-  active:r.active,validUntil:r.valid_until})));
- if(!audit.permitted||rights.data.some(r=>r.active&&(r.valid_until==='infinity'||Date.parse(r.valid_until)>Date.now())&&
-  (!Array.isArray(r.sources)||r.sources.some((source:unknown)=>typeof source!=='string'||!source.includes(':')))))
+  active:r.active,validUntil:r.valid_until})),nowMs);
+ // Empty or malformed provenance must never be interpreted as authorization.
+ // Existing legacy grants remain untouched and require explicit reconciliation.
+ if(!audit.permitted||rights.data.some(r=>r.active&&(r.valid_until==='infinity'||Date.parse(r.valid_until)>nowMs)&&
+  (!Array.isArray(r.sources)||r.sources.length===0||r.sources.some((source:unknown)=>
+   typeof source!=='string'||!source.trim()||source!==source.trim()||
+   source.indexOf(':')<=0||!source.slice(0,source.indexOf(':')).trim()||
+   !source.slice(source.indexOf(':')+1).trim()))))
   throw Error('CUSTOM_SCOPE_LEGACY_RIGHTS_REVIEW_REQUIRED');
  return scope;
 }
