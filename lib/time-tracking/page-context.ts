@@ -26,14 +26,20 @@ export async function asistenciaContext(requestedOrg?: string,module: 'time_trac
   const ctx=candidates.find(c=>c?.membership.organization_id===org.organization_id)?.context;
   const role = (ctx as { role?: string } | null)?.role ?? null;
   if (!role) return null;
-  const [timeOffAccess,timeTrackingAccess]=await Promise.all([
-    readWorkforcePermission(org.organization_id,user.id,role,"time_off"),
-    readWorkforcePermission(org.organization_id,user.id,role,"time_tracking")
-  ]);
   const [customOff,customTracking]=await Promise.all([supabase.rpc('custom_workforce_context',{p_org:org.organization_id,p_module:'time_off'}),supabase.rpc('custom_workforce_context',{p_org:org.organization_id,p_module:'time_tracking'})]);
   if(customOff.error||customTracking.error)return null;
-  const offAllowed=customOff.data?.managed!==true||Boolean(customOff.data.role);
-  const trackingAllowed=customTracking.data?.managed!==true||Boolean(customTracking.data.role);
+  const managed=customOff.data?.managed===true;
+  // Inconsistent contract snapshots must not silently fall back to legacy rights.
+  if(managed!==(customTracking.data?.managed===true))return null;
+  const offAllowed=!managed||customOff.data?.role===role;
+  const trackingAllowed=!managed||customTracking.data?.role===role;
+  if((module==='time_off'&&!offAllowed)||(module==='time_tracking'&&!trackingAllowed))return null;
+  const denied={canView:false,canEdit:false};
+  // An uncontracted module must not affect the contracted module's permission lookup.
+  const [timeOffAccess,timeTrackingAccess]=await Promise.all([
+    offAllowed?readWorkforcePermission(org.organization_id,user.id,role,"time_off"):Promise.resolve(denied),
+    trackingAllowed?readWorkforcePermission(org.organization_id,user.id,role,"time_tracking"):Promise.resolve(denied)
+  ]);
   const [{ data: orgRow }, { data: settings }] = await Promise.all([
     supabase.from("organizations").select("name").eq("id", org.organization_id).maybeSingle(),
     supabase.from("tt_organization_settings").select("default_timezone").eq("organization_id", org.organization_id).maybeSingle(),
