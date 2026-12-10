@@ -56,6 +56,6 @@ test('time off is discoverable in every entitled workspace without exposing it t
  assert.match(noEmployee,/Abrir Time Off · Vacaciones y ausencias/);
  assert.match(noEmployee,/\/time-off\?empresa=/);
  const leave=read('app/asistencia/ausencias/page.tsx');
- assert.match(leave,/const ctx=await asistenciaContext\(empresa\)/);
+ assert.match(leave,/const ctx=await asistenciaContext\(empresa,\s*['"]time_off['"]\)/);
  assert.match(leave,/if \(!ctx \|\| !ctx\.canViewTimeOff\) notFound\(\)/);
 });
