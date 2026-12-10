@@ -3,6 +3,7 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 type Module={key:string;label:string};
 type Summary={id:string;companyName:string;coreModules:string[];extraModules:string[];seats:number;monthlySeatCents:number;expiresAt:string;monthly:{subtotalCents:number};annual:{subtotalCents:number}};
+type History=Summary&{state:string;recipientEmail:string;certified:boolean;orderState:string|null};
 const money=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n/100);
 async function request(body:Record<string,unknown>){
  const r=await fetch('/api/commercial/custom-offers',{method:'POST',credentials:'same-origin',cache:'no-store',
@@ -15,6 +16,7 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  const [name,setName]=useState(''),[email,setEmail]=useState(''),[price,setPrice]=useState(''),[seats,setSeats]=useState('5'),[days,setDays]=useState('30');
  const [selection,setSelection]=useState<Record<string,string>>({organization:'core'});
  const [draft,setDraft]=useState<Summary|null>(null),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[copied,setCopied]=useState(false);
+ const [history,setHistory]=useState<History[]>([]),[historyLoaded,setHistoryLoaded]=useState(false),[certified,setCertified]=useState(false);
  const cents=Math.round(Number(price)*100),quantity=Number(seats);
  const valid=/^\d+(\.\d{1,2})?$/.test(price)&&Number.isSafeInteger(cents)&&cents>0&&Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=100000&&cents*quantity*12<=99999999;
  const selected=(kind:string)=>modules.filter(m=>selection[m.key]===kind).map(m=>m.key);
@@ -37,7 +39,24 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
    setLink(window.location.origin+'/checkout/propuesta#'+result.token);
   }catch(e){setError(e instanceof Error?e.message:'No fue posible emitir.');}finally{setBusy(false);}
  }
- function reset(){setDraft(null);setLink('');setCopied(false);setError('');setName('');setEmail('');setPrice('');setSeats('5');setDays('30');setSelection({organization:'core'});}
+ async function loadHistory(){
+  if(busy)return;setBusy(true);setError('');
+  try{const rows=await request({action:'list'});if(!Array.isArray(rows))throw Error('Historial no disponible.');setHistory(rows);setHistoryLoaded(true);}
+  catch(e){setError(e instanceof Error?e.message:'Historial no disponible.');}finally{setBusy(false);}
+ }
+ async function certify(){
+  if(!draft||busy||link)return;setBusy(true);setError('');
+  try{await request({action:'certify',offerId:draft.id});setCertified(true);}
+  catch{setError('La propuesta incluye módulos que todavía no cuentan con autorización técnica vigente. No se habilitará el cobro.');}finally{setBusy(false);}
+ }
+ async function reissue(row:History){
+  if(busy||row.orderState||row.state==='canceled')return;setBusy(true);setError('');
+  try{const next=await request({action:'reissue',offerId:row.id,expiresAt:new Date(Date.now()+30*86400000).toISOString()});
+   setDraft(next);setLink('');setCertified(false);setCopied(false);setName(next.companyName);setEmail(row.recipientEmail);setPrice((next.monthlySeatCents/100).toFixed(2));setSeats(String(next.seats));setDays('30');
+   setSelection(Object.fromEntries([...next.coreModules.map((k:string)=>[k,'core']),...next.extraModules.map((k:string)=>[k,'extra'])]));setHistoryLoaded(false);
+  }catch{setError('No se pudo recuperar la propuesta. Las contrataciones iniciadas requieren revisión.');}finally{setBusy(false);}
+ }
+ function reset(){setCertified(false);setDraft(null);setLink('');setCopied(false);setError('');setName('');setEmail('');setPrice('');setSeats('5');setDays('30');setSelection({organization:'core'});}
  return <div style={{display:'grid',gap:16}}>
  <form className="card" onSubmit={save}>
  <fieldset disabled={busy||Boolean(draft)} style={{border:0,padding:0,margin:0,display:'grid',gap:12,minWidth:0}}>
@@ -61,11 +80,18 @@ export default function OfferBuilder({modules}:{modules:Module[]}){
  <div className="card"><h3>Anual</h3><strong>{draft?money(draft.annual.subtotalCents):valid?money(cents*quantity*12):'—'}</strong><p>Más IVA · sin descuento · cada año</p></div>
  </div>
  <p className="muted">La propuesta no crea cargos. El pago permanece deshabilitado hasta verificar la entrega de módulos.</p>
+ {draft&&!link&&<p><button type="button" className="btn secondary" disabled={busy||certified} onClick={certify}>{certified?'Módulos certificados':'Validar módulos autorizados'}</button></p>}
  {draft&&!link&&<button className="btn" type="button" onClick={issue} disabled={busy}>Emitir liga privada</button>}
  {link&&<div style={{display:'grid',gap:8}}><label>Liga de Garciloga<input value={link} readOnly onFocus={e=>e.target.select()}/></label>
  <button type="button" className="btn secondary" onClick={async()=>{try{await navigator.clipboard.writeText(link);setCopied(true);}catch{setError('Selecciona y copia la liga manualmente.');}}}>{copied?'Liga copiada':'Copiar liga'}</button>
  <p className="muted">Comparte solo con el correo autorizado. La liga se muestra una sola vez; guárdala antes de salir.</p></div>}
  {draft&&<button type="button" className="btn secondary" disabled={busy} onClick={reset}>Nueva propuesta</button>}
  {error&&<p role="alert">{error}</p>}
- </section></div>;
+ </section><section className="card"><h2>Historial y recuperación</h2>
+ <button className="btn secondary" type="button" disabled={busy} onClick={loadHistory}>Consultar propuestas</button>
+ {historyLoaded&&history.length===0&&<p>Sin propuestas registradas.</p>}
+ {historyLoaded&&history.map(row=><div key={row.id} style={{borderTop:'1px solid currentColor',padding:'12px 0'}}><strong>{row.companyName}</strong><p>{row.seats} licencias · {money(row.monthly.subtotalCents)} + IVA · {row.state}{row.orderState?' · '+row.orderState:''}</p>
+ <p>{row.certified?'Certificada':'Pendiente de certificación'}</p>
+ <button type="button" className="btn secondary" disabled={busy||Boolean(row.orderState)||row.state==='canceled'} onClick={()=>reissue(row)}>Reemitir con 30 días de vigencia</button></div>)}
+ <p className="muted">Reemitir invalida la liga anterior. Una contratación iniciada requiere revisión y no se reemite automáticamente.</p></section></div>;
 }
