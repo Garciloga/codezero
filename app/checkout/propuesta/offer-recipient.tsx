@@ -12,10 +12,14 @@ async function post(body:Record<string,unknown>){
 }
 export default function OfferRecipient({modules,paymentsReleased}:{modules:{key:string;label:string}[];paymentsReleased:boolean}){
  const [token,setToken]=useState(''),[offer,setOffer]=useState<Summary|null>(null),[interval,setInterval]=useState<'month'|'year'>('month');
+ const [statusId,setStatusId]=useState(''),[status,setStatus]=useState<{status:string;organizationId:string|null}|null>(null);
  const [terms,setTerms]=useState(false),[authorized,setAuthorized]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[authRequired,setAuthRequired]=useState(false);
  useEffect(()=>{
   // A fragment is never sent to the origin or a referrer. Keep it out of
   // persistent browser storage. Reopen the original link after signing in.
+  const params=new URLSearchParams(window.location.search);
+  const id=params.get('offer_id');
+  if(id&&/^[0-9a-f-]{36}$/i.test(id)&&['processing','cancel'].includes(params.get('custom_offer')??'')){setStatusId(id);return;}
   const t=window.location.hash.slice(1);
   if(/^[A-Za-z0-9_-]{43}$/.test(t)){setToken(t);window.history.replaceState(null,'',window.location.pathname+window.location.search);}
   else setError('Abre la liga privada original que recibiste de Garciloga.');
@@ -26,6 +30,12 @@ export default function OfferRecipient({modules,paymentsReleased}:{modules:{key:
   try{setOffer(await post({action:'claim',token}));setToken('');}
   catch(e){if(e instanceof Error&&e.message==='AUTH_REQUIRED'){setAuthRequired(true);setError('Inicia sesión con el correo autorizado y vuelve a abrir la liga original.');}
    else setError('No fue posible abrir la propuesta. Comprueba la vigencia y el correo autorizado.');}
+  finally{setBusy(false);}
+ }
+ async function refreshStatus(){
+  if(!statusId||busy)return;setBusy(true);setError('');setAuthRequired(false);
+  try{const result=await post({action:'status',offerId:statusId});setStatus(result);}
+  catch(e){if(e instanceof Error&&e.message==='AUTH_REQUIRED'){setAuthRequired(true);setError('Inicia sesión y vuelve a esta página.');}else setError('No fue posible consultar el estado de la contratación.');}
   finally{setBusy(false);}
  }
  async function pay(){
@@ -39,6 +49,12 @@ export default function OfferRecipient({modules,paymentsReleased}:{modules:{key:
   }catch{setError('No se pudo iniciar el pago. Consulta a Garciloga; no repitas una contratación ya pagada.');}
   finally{setBusy(false);}
  }
+ if(statusId)return <section className="card"><h2>Estado de tu contratación</h2>
+ <p>La confirmación de Stripe no activa por sí sola tu empresa. Consulta el estado registrado por Garciloga.</p>
+ {status&&<p role="status">{status.status==='active'?'Tu empresa está activada.':status.status==='canceled'?'Contratación cancelada.':status.status==='past_due'?'Pago pendiente o vencido.':'La contratación aún no está activada.'}</p>}
+ {status?.status==='active'&&status.organizationId&&<p><Link className="btn" href={'/teams/'+status.organizationId+'/mi-plan'}>Acceder a mi empresa</Link></p>}
+ <button className="btn secondary" disabled={busy} onClick={refreshStatus}>{busy?'Consultando…':'Consultar estado'}</button>
+ {authRequired&&<p><Link href="/login">Iniciar sesión</Link></p>}{error&&<p role="alert">{error}</p>}</section>;
  if(!offer)return <section className="card"><h2>Acceso a tu propuesta</h2>
  <p>Usa tu cuenta con el correo al que se dirigió la propuesta. La liga no autoriza el acceso a otros usuarios.</p>
  {token&&!authRequired&&<button className="btn" disabled={busy} onClick={open}>{busy?'Verificando…':'Abrir propuesta'}</button>}
