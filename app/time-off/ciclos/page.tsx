@@ -22,7 +22,7 @@ export default async function CiclosVacacionesPage({searchParams}:{
  searchParams:Promise<{empresa?:string;mes?:string}>
 }){
  const {empresa,mes}=await searchParams;
- const ctx=await asistenciaContext(empresa);
+ const ctx=await asistenciaContext(empresa,'time_off');
  if(!ctx||!ctx.employeeId||!ctx.canViewTimeOff||(empresa&&ctx.organizationId!==empresa))notFound();
  const admin=createAdminSupabase();
  const {data:employee}=await admin.from("tt_employees").select("timezone")

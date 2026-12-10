@@ -10,8 +10,18 @@ const unsupportedCopy=[
   /(?:no|not|não|pas|sans)[^.!?\n]{0,65}(?:versi[oó]n|version|versão)[^.!?\n]{0,45}(?:certific\w*|certif\w*)[^.!?\n]{0,40}(?:Google Play|commercial|comercial)/iu,
 ];
 const violations=[];
+const internalOfferQuerySources=new Set([
+ 'lib/commercial/custom-offer-server.ts',
+ 'lib/commercial/custom-offer-scope-server.ts',
+ 'lib/commercial/custom-offer-checkout-server.ts'
+]);
 function check(value,path,kind){
  if(typeof value!=='string')return;
+ // This exact database table identifier is not user-facing certification copy.
+ // Keep checking every other string in these files, including all actual copy.
+ if(kind==='source'&&internalOfferQuerySources.has(path)){
+  value=value.replace(/\.from\(\s*(['"])custom_commercial_offer_certifications\1\s*\)/g,'.from("[internal_table]")');
+ }
  // Fiscal registration certificates are unrelated to commercial product certification.
  if(/nome comercial legal[^.!?\n]{0,95}certificado de regis(?:to|tro) fiscal/i.test(value))return;
  for(const pattern of unsupportedCopy){

@@ -1159,6 +1159,14 @@
     {
       "question": "¿Cómo funciona la preparación de carrera?",
       "guide": "analitica-y-carrera-de-desempeno"
+    },
+    {
+      "question": "¿Cómo creo una propuesta comercial personalizada en Harkat?",
+      "guide": "propuestas-comerciales-personalizadas"
+    },
+    {
+      "question": "¿Cómo emito una liga privada de una propuesta personalizada?",
+      "guide": "propuestas-comerciales-personalizadas"
     }
   ],
   "mustAbstain": [

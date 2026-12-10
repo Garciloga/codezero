@@ -9,7 +9,7 @@ export const dynamic="force-dynamic";
 export default async function AusenciasPage({searchParams}:{searchParams:Promise<{empresa?:string;origen?:string}>}){
  const {empresa,origen}=await searchParams;
  const fromPocket=origen==='pocket';
- const ctx=await asistenciaContext(empresa);
+ const ctx=await asistenciaContext(empresa,'time_off');
  if (!ctx || !ctx.canViewTimeOff) notFound();
  // Pocket deep links must never silently fall back to another licensed tenant.
  if (fromPocket && (!empresa || ctx.organizationId!==empresa)) notFound();
