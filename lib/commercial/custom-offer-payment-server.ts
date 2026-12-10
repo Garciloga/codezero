@@ -58,9 +58,9 @@ async function verifiedBinding(stripe:Stripe,admin:Admin,sub:Stripe.Subscription
  return {order,offer,customer};
 }
 /** Only callable after the existing Stripe signature verification. This block
- * records evidence; it is not yet wired into the public webhook, and never
- * grants access. Keep checkout hard-disabled until the fulfillment consumer
- * and lifecycle are integrated.
+ * records evidence and invokes atomic fulfillment for the existing tenant.
+ * Not yet wired into the public webhook. Checkout remains hard-disabled until
+ * new-tenant provisioning, lifecycle and release checks are integrated.
  */
 export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event:Stripe.Event):Promise<boolean>{
  if(event.type!=='invoice.paid'||!event.livemode)return false;
@@ -86,5 +86,21 @@ export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event
   p_total:receipt.totalCents,p_amount_paid:invoice.amount_paid,p_until:receipt.paidUntil});
  if(saved.error||!['duplicate','recorded_pending_fulfillment'].includes(String(saved.data)))
   throw Error('CUSTOM_OFFER_PAYMENT_EVIDENCE_UNAVAILABLE');
+ const delivered=await admin.rpc('custom_offer_fulfill_paid',{p_offer:offer.id,p_invoice:receipt.invoiceId});
+ if(delivered.error||!['fulfilled','duplicate','stale'].includes(String(delivered.data)))
+  throw Error('CUSTOM_OFFER_FULFILLMENT_UNAVAILABLE');
+ const [contract,delivery,evidence]=await Promise.all([
+  admin.from('organization_contracts').select('reference,seat_limit,plan_name,active,valid_until').eq('organization_id',order.organization_id).maybeSingle(),
+  admin.from('custom_commercial_offer_deliveries').select('organization_id,stripe_subscription_id,seats,state,paid_until,module_keys').eq('offer_id',offer.id).maybeSingle(),
+  admin.from('custom_commercial_offer_receipts').select('fulfillment_status').eq('stripe_invoice_id',receipt.invoiceId).maybeSingle()
+ ]);
+ const k=contract.data,d=delivery.data;
+ if(contract.error||delivery.error||evidence.error||!k||!d||evidence.data?.fulfillment_status!=='fulfilled'||
+    k.reference!==sub.id||k.plan_name!=='custom_modular'||k.active!==true||k.seat_limit!==offer.seats||
+    !(Date.parse(k.valid_until)>=Date.parse(receipt.paidUntil))||d.organization_id!==order.organization_id||
+    d.stripe_subscription_id!==sub.id||d.state!=='active'||d.seats!==offer.seats||
+    !(Date.parse(d.paid_until)>=Date.parse(receipt.paidUntil))||!Array.isArray(d.module_keys)||
+    d.module_keys.length!==receipt.moduleKeys.length||receipt.moduleKeys.some(key=>!d.module_keys.includes(key)))
+  throw Error('CUSTOM_OFFER_FULFILLMENT_READBACK_MISMATCH');
  return true;
 }
