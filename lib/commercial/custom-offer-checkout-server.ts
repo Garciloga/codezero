@@ -151,8 +151,8 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
   customer_email:email,metadata,subscription_data:{metadata},
   automatic_tax:{enabled:true},billing_address_collection:'required',tax_id_collection:{enabled:true},
   allow_promotion_codes:false,expires_at:expiry,
-  success_url:origin+'/checkout?custom_offer=processing&offer_id='+offer.id,
-  cancel_url:origin+'/checkout?custom_offer=cancel&offer_id='+offer.id
+  success_url:origin+'/checkout/propuesta?custom_offer=processing&offer_id='+offer.id,
+  cancel_url:origin+'/checkout/propuesta?custom_offer=cancel&offer_id='+offer.id
  },{idempotencyKey:'gc-custom-offer-checkout-'+offer.id+'-'+input.interval});
  // Never expose the URL before persistence; a retry uses the same idempotency keys.
  const url=await verifySession(stripe,session,order,price,amount,metadata);
