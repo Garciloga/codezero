@@ -68,3 +68,13 @@ NO verificado: compra Stripe de créditos (sin precios aprobados ni cobros reale
 - Bloque 4 (PASS): evaluación externa puntual, invitación, formulario público en móvil, envío, enlace de un solo uso, token falso rechazado sin revelar información, correo interno rechazado como externo. No probado: entrega real del correo.
 - Bloque 10: guías listas en `lib/usage-guides/performance.ts`; siguen sin publicarse a propósito porque el módulo está apagado en producción (regla del manifiesto de Nara). Se publican al activar el módulo.
 - Pendiente por política: compra de créditos con Stripe (sin precios aprobados) y subida de archivos de evidencia (sin Storage local).
+
+## Estado en producción — 2026-12-10
+
+- PR #904 fusionado en `main` (commit `779c181`). CI de GitHub no corrió (problema de facturación de GitHub Actions); validación local: `tsc` OK, tests de Nara y contratos de datos 30/30, sin fallos nuevos frente a la base.
+- Migraciones aplicadas en Supabase de producción: `20261209100000_perf_modality_engine`, `20261209140000_perf_legacy_open_cycles_backfill`, `20261209110000_perf_external_plans_intelligence` (en dos partes), `20261209120000_perf_plan_evidence_storage`, `20261209130000_perf_leader_hierarchy`.
+- El ciclo 180° abierto (anterior al motor) se migró: 2 participantes y 3 asignaciones; sus 2 evaluaciones y el plan activo quedaron intactos. Bucket privado `perf-evidence` creado.
+- Variables en Vercel (solo producción): `GARCILOGA_PERFORMANCE_REVIEWS=1` y `GARCILOGA_PERF_EXTERNAL_FEEDBACK=1`. `GARCILOGA_PERF360_LIVE_CHECKOUT` sigue sin definir: no hay cobros reales.
+- Despliegue de producción `dpl_2sY98pmhPSNNK5pTq7odr8veF8At` en estado READY, sirviendo garciloga.com. Sin errores de ejecución en la primera hora.
+- Guías de Nara publicadas (`/guias/ciclos-de-evaluacion-90-180-360`, `/guias/evaluadores-externos`).
+- Pendiente: aprobar precios de los paquetes de créditos 360 y crearlos en Stripe; probar en producción la subida de evidencias y la entrega real de correos a externos; comprobación manual de `/desempeno` con una cuenta de administrador.
