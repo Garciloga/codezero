@@ -1,7 +1,7 @@
 import {getServerUser} from '../../../../lib/supabase-server';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
-import {createCustomOfferDraft,issueCustomOffer,claimCustomOffer,customOfferCustomerStatus,listCustomOffers,certifyCustomOffer,reissueCustomOffer} from '../../../../lib/commercial/custom-offer-server';
+import {createCustomOfferDraft,issueCustomOffer,claimCustomOffer,customOfferCustomerStatus,listCustomOffers,certifyCustomOffer,reissueCustomOffer,resolveCustomOfferFinancialReview} from '../../../../lib/commercial/custom-offer-server';
 import {createCustomOfferCheckout,customOfferCheckoutReleased} from '../../../../lib/commercial/custom-offer-checkout-server';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -32,13 +32,17 @@ export async function POST(req:Request){
  const {data:{user}}=await getServerUser();
  if(!user||!isUuid(user.id))return fail('UNAUTHENTICATED',401);
  const b=await readBounded(req);
- if(!b||!['draft','issue','claim','checkout','status','list','certify','reissue'].includes(String(b.action)))return fail('INVALID_REQUEST',400);
+ if(!b||!['draft','issue','claim','checkout','status','list','certify','reissue','resolve_financial'].includes(String(b.action)))return fail('INVALID_REQUEST',400);
  try{
   const rate=await consumeRateLimit('custom-offer:'+user.id+':'+String(b.action),10,600);
   if(!rate.allowed)return fail('RATE_LIMITED',429);
  }catch{return fail('RATE_LIMIT_UNAVAILABLE',503);}
  try{
   if(b.action==='list')return Response.json(await listCustomOffers(),{headers});
+  if(b.action==='resolve_financial'){
+   if(!isUuid(b.offerId)||typeof b.note!=='string')return fail('INVALID_REQUEST',400);
+   return Response.json(await resolveCustomOfferFinancialReview(b.offerId,b.note),{headers});
+  }
   if(b.action==='certify'){
    if(!isUuid(b.offerId))return fail('INVALID_REQUEST',400);
    return Response.json(await certifyCustomOffer(b.offerId),{headers});
@@ -79,7 +83,7 @@ export async function POST(req:Request){
   if(code==='CUSTOM_OFFER_FORBIDDEN')return fail(code,403);
   if(['CUSTOM_OFFER_INVALID','CUSTOM_OFFER_AMOUNT_INVALID','CUSTOM_OFFER_AMOUNT_LIMIT','CUSTOM_OFFER_DRAFT_INVALID'].includes(code))
    return fail('INVALID_REQUEST',400);
-  if(['CUSTOM_OFFER_NOT_ISSUABLE','CUSTOM_OFFER_UNAVAILABLE','CUSTOM_OFFER_CERTIFICATION_UNAVAILABLE','CUSTOM_OFFER_REISSUE_REVIEW_REQUIRED'].includes(code))return fail('CUSTOM_OFFER_UNAVAILABLE',409);
+  if(['CUSTOM_OFFER_NOT_ISSUABLE','CUSTOM_OFFER_UNAVAILABLE','CUSTOM_OFFER_CERTIFICATION_UNAVAILABLE','CUSTOM_OFFER_REISSUE_REVIEW_REQUIRED','CUSTOM_OFFER_FINANCIAL_REVIEW_REQUIRED'].includes(code))return fail('CUSTOM_OFFER_UNAVAILABLE',409);
   return fail('CUSTOM_OFFER_SERVICE_UNAVAILABLE',503);
  }
 }
