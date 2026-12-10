@@ -58,6 +58,69 @@ async function verifiedBinding(stripe:Stripe,admin:Admin,sub:Stripe.Subscription
    throw Error('CUSTOM_OFFER_CHECKOUT_LINE_MISMATCH');
  return {order,offer,customer};
 }
+/** A paid invoice can be marked paid outside Stripe. Require one actually
+ * captured payment allocated entirely to this invoice. Split and manual
+ * payments remain outside the automated commercial flow. */
+async function paidCharge(stripe:Stripe,invoice:Stripe.Invoice,customer:string){
+ const payments=await stripe.invoicePayments.list({invoice:invoice.id,status:'paid',limit:2});
+ const p=payments.data[0];
+ if(payments.has_more||payments.data.length!==1||!p||!p.livemode||ref(p.invoice)!==invoice.id||
+    p.status!=='paid'||p.currency!=='mxn'||p.amount_paid!==invoice.amount_paid||
+    p.payment.type!=='payment_intent')throw Error('CUSTOM_PAYMENT_ALLOCATION_REVIEW');
+ const id=ref(p.payment.payment_intent);
+ if(!id)throw Error('CUSTOM_PAYMENT_INTENT_MISSING');
+ const intent=await stripe.paymentIntents.retrieve(id);
+ const chargeId=ref(intent.latest_charge);
+ if(!chargeId||!intent.livemode||intent.status!=='succeeded'||intent.currency!=='mxn'||
+    ref(intent.customer)!==customer||intent.amount_received!==invoice.amount_paid)
+  throw Error('CUSTOM_PAYMENT_INTENT_MISMATCH');
+ const charge=await stripe.charges.retrieve(chargeId);
+ if(!charge.livemode||!charge.paid||!charge.captured||charge.status!=='succeeded'||
+    ref(charge.payment_intent)!==id||ref(charge.customer)!==customer||charge.currency!=='mxn'||
+    charge.amount_captured!==invoice.amount_paid)
+  throw Error('CUSTOM_PAYMENT_CHARGE_MISMATCH');
+ return {intent,charge};
+}
+async function recordFinancialIncident(admin:Admin,offerId:string,invoiceId:string,charge:Stripe.Charge,event:Stripe.Event,kind:string,status:string,amount:number){
+ const r=await admin.rpc('custom_offer_record_incident',{p_offer:offerId,p_invoice:invoiceId,p_charge:charge.id,
+  p_event:event.id,p_kind:kind,p_status:status,p_amount:amount});
+ if(r.error||!['recorded','duplicate'].includes(String(r.data)))throw Error('CUSTOM_FINANCIAL_INCIDENT_UNAVAILABLE');
+}
+async function handleFinancialEvent(stripe:Stripe,admin:Admin,event:Stripe.Event):Promise<boolean>{
+ let charge:Stripe.Charge,kind:string,status:string,amount:number;
+ if(event.type==='charge.refunded'){
+  charge=await stripe.charges.retrieve((event.data.object as Stripe.Charge).id);
+  kind='refund';status=charge.refunded?'full_refund':'partial_refund';amount=charge.amount_refunded;
+  if(amount<=0)return false;
+ }else if(event.type==='charge.dispute.created'||event.type==='charge.dispute.updated'||event.type==='charge.dispute.closed'){
+  const dispute=await stripe.disputes.retrieve((event.data.object as Stripe.Dispute).id);
+  const id=ref(dispute.charge);
+  if(!id||!dispute.livemode)throw Error('CUSTOM_DISPUTE_UNVERIFIED');
+  charge=await stripe.charges.retrieve(id);
+  kind='dispute';status=dispute.status;amount=dispute.amount;
+ }else return false;
+ if(!charge.livemode)return false;
+ const intentId=ref(charge.payment_intent);
+ if(!intentId)return false;
+ const {data:proof,error}=await admin.from('custom_offer_payment_proofs')
+  .select('stripe_invoice_id,stripe_payment_intent_id').eq('stripe_charge_id',charge.id).maybeSingle();
+ if(error)throw Error('CUSTOM_PROOF_LOOKUP_FAILED');
+ if(!proof)return false; // A later paid-invoice handler independently checks the charge.
+ if(proof.stripe_payment_intent_id!==intentId)throw Error('CUSTOM_PROOF_COLLISION');
+ const invoice=await stripe.invoices.retrieve(proof.stripe_invoice_id);
+ const subId=invoiceSubscription(invoice);
+ if(!subId)throw Error('CUSTOM_FINANCIAL_SUBSCRIPTION_MISSING');
+ const sub=await stripe.subscriptions.retrieve(subId);
+ if(sub.metadata.garciloga_billing!==CUSTOM_OFFER_FLOW)throw Error('CUSTOM_FINANCIAL_FLOW_MISMATCH');
+ const {order,offer}=await readOrder(admin,sub.metadata.offer_id);
+ verifyMetadata(sub.metadata,order,offer);
+ if(!invoice.livemode||!sub.livemode||order.stripe_subscription_id!==sub.id||
+   order.stripe_customer_id!==ref(charge.customer)||ref(invoice.customer)!==order.stripe_customer_id||
+   ref(sub.customer)!==order.stripe_customer_id||charge.currency!=='mxn')
+  throw Error('CUSTOM_FINANCIAL_BINDING_MISMATCH');
+ await recordFinancialIncident(admin,offer.id,invoice.id,charge,event,kind,status,amount);
+ return true;
+}
 /** Only callable after the existing Stripe signature verification. This block
  * records evidence and invokes atomic fulfillment for the existing tenant.
  * Checkout remains hard-disabled pending the full release checks.
@@ -77,6 +140,7 @@ export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event
    interval:order.billing_interval,state:order.state,checkoutSessionId:order.stripe_checkout_id!,
    priceId:order.stripe_price_id!,subscriptionId:sub.id,customerId:customer},
   subscription:sub,invoice,catalogKeys});
+ const actual=await paidCharge(stripe,invoice,customer);
  const binding=await admin.rpc('custom_offer_bind_subscription',{p_offer:offer.id,p_org:order.organization_id,
   p_checkout:order.stripe_checkout_id,p_price:order.stripe_price_id,p_subscription:sub.id,p_customer:customer});
  if(binding.error||binding.data!==offer.id)throw Error('CUSTOM_OFFER_BINDING_UNAVAILABLE');
@@ -86,6 +150,14 @@ export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event
   p_total:receipt.totalCents,p_amount_paid:invoice.amount_paid,p_until:receipt.paidUntil});
  if(saved.error||!['duplicate','recorded_pending_fulfillment'].includes(String(saved.data)))
   throw Error('CUSTOM_OFFER_PAYMENT_EVIDENCE_UNAVAILABLE');
+ const proof=await admin.rpc('custom_offer_record_proof',{p_offer:offer.id,p_invoice:invoice.id,p_intent:actual.intent.id,
+  p_charge:actual.charge.id,p_amount:invoice.amount_paid});
+ if(proof.error||proof.data!=='recorded')throw Error('CUSTOM_PAYMENT_PROOF_UNAVAILABLE');
+ if(actual.charge.disputed||actual.charge.amount_refunded>0){
+  await recordFinancialIncident(admin,offer.id,invoice.id,actual.charge,event,'payment_review',
+   actual.charge.disputed?'disputed':'refunded',actual.charge.disputed?actual.charge.amount:actual.charge.amount_refunded);
+  return true;
+ }
  const delivered=await admin.rpc('custom_offer_fulfill_paid',{p_offer:offer.id,p_invoice:receipt.invoiceId});
  if(delivered.error||!['fulfilled','duplicate','stale'].includes(String(delivered.data)))
   throw Error('CUSTOM_OFFER_FULFILLMENT_UNAVAILABLE');
@@ -116,6 +188,7 @@ export function customOfferWebhookEnabled(){
 export async function handleCustomOfferEvent(stripe:Stripe,admin:Admin,event:Stripe.Event):Promise<boolean>{
  if(!event.livemode)return false;
  if(event.type==='invoice.paid')return recordCustomOfferPaidEvent(stripe,admin,event);
+ if(event.type==='charge.refunded'||event.type.startsWith('charge.dispute.'))return handleFinancialEvent(stripe,admin,event);
  let sub:Stripe.Subscription;
  let invoice:Stripe.Invoice|undefined;
  if(event.type==='invoice.payment_failed'){
