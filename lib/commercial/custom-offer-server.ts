@@ -165,7 +165,12 @@ export async function certifyCustomOffer(offerId:string){
  if(!isUuid(offerId))throw Error('CUSTOM_OFFER_INVALID');
  const admin=createAdminSupabase();
  const r=await admin.rpc('custom_offer_certify',{p_offer:offerId,p_actor:ownerId,p_version:'custom-scope-v1:'+randomUUID()});
- if(r.error||r.data!==offerId)throw Error('CUSTOM_OFFER_CERTIFICATION_UNAVAILABLE');
+ // Preserve safe actionable domain errors; never expose raw database errors.
+ if(r.error){
+  const known=new Set(['CUSTOM_CERT_MODULE_NOT_RELEASED','CUSTOM_CERT_OVERLAPPING_RIGHTS','CUSTOM_CERT_DRAFT_REQUIRED','CUSTOM_CERT_ORDER_EXISTS','CUSTOM_CERT_DUPLICATE_MODULE']);
+  throw Error(known.has(r.error.message)?r.error.message:'CUSTOM_OFFER_CERTIFICATION_UNAVAILABLE');
+ }
+ if(r.data!==offerId)throw Error('CUSTOM_OFFER_CERTIFICATION_UNAVAILABLE');
  return {id:offerId,certified:true};
 }
 export async function reissueCustomOffer(offerId:string,expiresAt:string){
