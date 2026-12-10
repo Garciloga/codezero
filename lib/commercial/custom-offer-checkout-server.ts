@@ -2,6 +2,7 @@ import 'server-only';
 import Stripe from 'stripe';
 import {createAdminSupabase} from '../admin';
 import {companyContext} from '../company-server';
+import {workspaceUser} from '../workspace-server';
 import {supportSession} from '../support-session';
 import {workspaceProductionEnabled,isUuid} from '../workspace-sandbox';
 import {requireEnterpriseNoLegacyDoubleCharge} from '../enterprise-modular-legacy-audit-server';
@@ -13,7 +14,7 @@ import {CUSTOM_OFFER_PRODUCT,customOfferStripeMetadata,validateCustomOffer,type 
 type Admin=ReturnType<typeof createAdminSupabase>;
 type Order={offer_id:string;organization_id:string;requester_id:string;billing_interval:CustomOfferInterval;
  terms_version:string;terms_accepted_at:string;state:string;checkout_expires_at:string|null;
- stripe_price_id:string|null;stripe_checkout_id:string|null};
+ stripe_price_id:string|null;stripe_checkout_id:string|null;new_tenant:boolean};
 const catalogKeys=catalog.modules.map(m=>m.key);
 const ref=(value:string|{id:string}|null|undefined)=>typeof value==='string'?value:value?.id;
 
@@ -78,36 +79,45 @@ async function loadOffer(admin:Admin,id:string){
  * A fixed single order prevents choosing monthly and annual simultaneously.
  * All price/quantity fields are retrieved from the immutable DB offer.
  */
-export async function createCustomOfferCheckout(input:{offerId:string;organizationId:string;interval:CustomOfferInterval;termsAccepted:boolean;termsVersion:string}){
+export async function createCustomOfferCheckout(input:{offerId:string;organizationId:string|null;interval:CustomOfferInterval;termsAccepted:boolean;termsVersion:string}){
  requireRelease();
  if(input.termsAccepted!==true||input.termsVersion!==PUBLIC_TERMS_VERSION)
   throw Error('CUSTOM_OFFER_TERMS_REQUIRED');
- if(!isUuid(input.offerId)||!isUuid(input.organizationId)||!['month','year'].includes(input.interval))
+ if(!isUuid(input.offerId)||(input.organizationId!==null&&!isUuid(input.organizationId))||!['month','year'].includes(input.interval))
   throw Error('CUSTOM_OFFER_INVALID_SELECTION');
  if(await supportSession())throw Error('CUSTOM_OFFER_TENANT_FORBIDDEN');
- const ctx=await companyContext(input.organizationId);
- if(!ctx||ctx.membership.role!=='owner')throw Error('CUSTOM_OFFER_TENANT_FORBIDDEN');
+ const sessionUser=await workspaceUser();
+ if(!sessionUser||!isUuid(sessionUser.user.id))throw Error('CUSTOM_OFFER_TENANT_FORBIDDEN');
+ const actor=sessionUser.user;
  const admin=createAdminSupabase();
  const {offer,email}=await loadOffer(admin,input.offerId);
- if(!email||ctx.user.email?.trim().toLowerCase()!==email)throw Error('CUSTOM_OFFER_UNAVAILABLE');
- await requireEnterpriseNoLegacyDoubleCharge(input.organizationId);
- const [contract,capacity,delivery]=await Promise.all([
-  admin.from('organization_contracts').select('organization_id').eq('organization_id',input.organizationId).maybeSingle(),
-  admin.rpc('company_seat_usage',{p_org:input.organizationId}),
-  admin.from('custom_commercial_offer_deliveries').select('offer_id').eq('organization_id',input.organizationId).maybeSingle()
- ]);
- if(contract.error||capacity.error||delivery.error||contract.data||delivery.data||
-    !Number.isSafeInteger(capacity.data)||capacity.data>offer.seats)
-  throw Error('CUSTOM_OFFER_CONTRACT_REVIEW_REQUIRED');
- await requireCustomOfferScope(admin,offer,input.organizationId);
- const reserved=await admin.rpc('custom_offer_reserve',{p_offer:offer.id,p_actor:ctx.user.id,p_org:input.organizationId,
-  p_interval:input.interval,p_terms:PUBLIC_TERMS_VERSION});
+ if(!email||actor.email?.trim().toLowerCase()!==email)throw Error('CUSTOM_OFFER_UNAVAILABLE');
+ if(input.organizationId!==null){
+  const ctx=await companyContext(input.organizationId);
+  if(!ctx||ctx.user.id!==actor.id||ctx.membership.role!=='owner')throw Error('CUSTOM_OFFER_TENANT_FORBIDDEN');
+  await requireEnterpriseNoLegacyDoubleCharge(input.organizationId);
+  const [contract,capacity,delivery]=await Promise.all([
+   admin.from('organization_contracts').select('organization_id').eq('organization_id',input.organizationId).maybeSingle(),
+   admin.rpc('company_seat_usage',{p_org:input.organizationId}),
+   admin.from('custom_commercial_offer_deliveries').select('offer_id').eq('organization_id',input.organizationId).maybeSingle()
+  ]);
+  if(contract.error||capacity.error||delivery.error||contract.data||delivery.data||
+     !Number.isSafeInteger(capacity.data)||capacity.data>offer.seats)
+   throw Error('CUSTOM_OFFER_CONTRACT_REVIEW_REQUIRED');
+ }
+ const args={p_offer:offer.id,p_actor:actor.id,p_interval:input.interval,p_terms:PUBLIC_TERMS_VERSION};
+ const reserved=input.organizationId===null
+  ?await admin.rpc('custom_offer_reserve_new',args)
+  :await admin.rpc('custom_offer_reserve',{...args,p_org:input.organizationId});
  if(reserved.error||!reserved.data)throw Error('CUSTOM_OFFER_RESERVATION_UNAVAILABLE');
  const order=(Array.isArray(reserved.data)?reserved.data[0]:reserved.data) as Order;
- if(!order||order.offer_id!==offer.id||order.organization_id!==input.organizationId||
-    order.requester_id!==ctx.user.id||order.billing_interval!==input.interval||
+ if(!order||order.offer_id!==offer.id||!isUuid(order.organization_id)||
+    order.new_tenant!==(input.organizationId===null)||
+    (input.organizationId!==null&&order.organization_id!==input.organizationId)||
+    order.requester_id!==actor.id||order.billing_interval!==input.interval||
     order.terms_version!==PUBLIC_TERMS_VERSION||!['reserved','checkout_created'].includes(order.state))
     throw Error('CUSTOM_OFFER_RESERVATION_MISMATCH');
+ await requireCustomOfferScope(admin,offer,order.organization_id);
  const {data:certificate,error}=await admin.from('custom_commercial_offer_certifications')
   .select('module_keys,certified_by,revoked_at').eq('offer_id',offer.id).maybeSingle();
  if(error||!certificate||certificate.revoked_at||certificate.certified_by!==offer.ownerId)
@@ -141,8 +151,8 @@ export async function createCustomOfferCheckout(input:{offerId:string;organizati
   customer_email:email,metadata,subscription_data:{metadata},
   automatic_tax:{enabled:true},billing_address_collection:'required',tax_id_collection:{enabled:true},
   allow_promotion_codes:false,expires_at:expiry,
-  success_url:origin+'/teams/'+order.organization_id+'/mi-plan?custom_offer=processing',
-  cancel_url:origin+'/teams/'+order.organization_id+'/mi-plan?custom_offer=cancel'
+  success_url:origin+'/checkout?custom_offer=processing&offer_id='+offer.id,
+  cancel_url:origin+'/checkout?custom_offer=cancel&offer_id='+offer.id
  },{idempotencyKey:'gc-custom-offer-checkout-'+offer.id+'-'+input.interval});
  // Never expose the URL before persistence; a retry uses the same idempotency keys.
  const url=await verifySession(stripe,session,order,price,amount,metadata);
