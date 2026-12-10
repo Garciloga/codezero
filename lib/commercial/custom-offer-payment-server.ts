@@ -154,9 +154,15 @@ export async function recordCustomOfferPaidEvent(stripe:Stripe,admin:Admin,event
   p_charge:actual.charge.id,p_amount:invoice.amount_paid});
  if(proof.error||proof.data!=='recorded')throw Error('CUSTOM_PAYMENT_PROOF_UNAVAILABLE');
  const currentCharge=await stripe.charges.retrieve(actual.charge.id);
- if(currentCharge.disputed||currentCharge.amount_refunded>0){
+ let disputeRequiresReview=currentCharge.disputed;
+ if(currentCharge.disputed){
+  const disputes=await stripe.disputes.list({charge:currentCharge.id,limit:100});
+  disputeRequiresReview=disputes.has_more||!disputes.data.length||
+   disputes.data.some(d=>d.status!=='won'&&d.status!=='warning_closed');
+ }
+ if(disputeRequiresReview||currentCharge.amount_refunded>0){
   await recordFinancialIncident(admin,offer.id,invoice.id,currentCharge,event,'payment_review',
-   currentCharge.disputed?'disputed':'refunded',currentCharge.disputed?currentCharge.amount:currentCharge.amount_refunded);
+   disputeRequiresReview?'disputed':'refunded',disputeRequiresReview?currentCharge.amount:currentCharge.amount_refunded);
   return true;
  }
  const delivered=await admin.rpc('custom_offer_fulfill_paid',{p_offer:offer.id,p_invoice:receipt.invoiceId});
