@@ -45,5 +45,15 @@ export const performanceGuides:UsageGuide[]=[
    {q:'¿Cómo asigno formación a partir de una brecha?',a:'En Desempeño, selecciona al colaborador en «Gráficas y resultados» y pulsa «Aplicar». Abre «Skills Gap Analysis» y, en «Formación recomendada», pulsa «Asignar formación», elige la fecha límite y, si quieres, un plan, y pulsa «Asignar». La actividad aparece en su Academia y el historial mide el nivel antes y después.'},
    {q:'¿Cómo funciona la preparación de carrera?',a:'En «Gráficas y resultados» de Desempeño, abre «Preparación de carrera» y elige el puesto objetivo y pulsa «Analizar». Verás la cobertura ponderada, la banda y por qué se obtuvo ese resultado. Es un apoyo: la recomendación queda pendiente hasta que un líder o administración la acepta o rechaza con una justificación.'}
   ],
-  sections:[{heading:'Confidencialidad',paragraphs:['Las respuestas de pares, reportes directos y externos solo se muestran agregadas con al menos 3 respuestas y, en 360°, al cerrar el ciclo.']}]}
+  sections:[{heading:'Confidencialidad',paragraphs:['Las respuestas de pares, reportes directos y externos solo se muestran agregadas con al menos 3 respuestas y, en 360°, al cerrar el ciclo.']}]},
+ {slug:'reuniones-1-a-1-performance',audience:'empleado',title:'Cómo usar las reuniones 1:1 desde Performance',
+  summary:'Prepara una agenda privada, propone reuniones con tu responsable o colaboradores y valida acuerdos cuando la programación esté habilitada.',
+  keywords:['reuniones 1:1','one-on-one','performance','agenda privada','acuerdos','confirmar reunión'],
+  faqs:[
+   {q:'¿Dónde encuentro las reuniones 1:1 en Performance?',a:'En Desempeño, abre «Gráficas y resultados» y pulsa «Reuniones 1:1». Puedes preparar una agenda privada y, si la programación está habilitada, proponer conversaciones con tu líder o colaboradores.'},
+   {q:'¿Cómo propongo una reunión 1:1?',a:'En «Proponer una conversación», elige la persona, fecha y hora UTC, escribe los objetivos y opcionalmente un enlace de videollamada. Pulsa «Enviar invitación para confirmar». La otra persona debe pulsar «Confirmar reunión».'},
+   {q:'¿Cómo cierro los acuerdos de una reunión 1:1?',a:'El líder usa «Proponer o actualizar acuerdos» para redactarlos. El colaborador pulsa «Validar acuerdos y cerrar» cuando esté de acuerdo.'},
+   {q:'¿Quién puede consultar una reunión 1:1?',a:'Solo los participantes autorizados de la organización activa pueden consultar sus reuniones. La agenda privada permanece en el navegador y no se guarda ni envía automáticamente.'},
+   {q:'¿Se crea automáticamente la videollamada de una reunión 1:1?',a:'No. Puedes introducir un enlace HTTPS de Google Meet, Teams o Zoom. La reunión no se sincroniza con calendarios externos.'}
+  ],sections:[{heading:'Disponibilidad',paragraphs:['La programación requiere que la empresa tenga habilitada la función. Si no está disponible, puedes preparar y copiar la agenda privada.']}]}
 ];
