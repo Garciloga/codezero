@@ -88,7 +88,7 @@ function build(): CatalogItem[] {
     out.push(item({
       key, name, product: "company", kind: "module", billing: "contract",
       priceCents: null, priceSource: "Sin precio aprobado", sellable: false,
-      seatBased: true, maxSeats: 100000, requiresBase: ["enterprise"],
+      seatBased: true, minSeats: 1, maxSeats: 100000, entitlements: [key], flow: "legacy:organization-contract",
     }));
   }
   out.push(item({ key: "service_360", product: "company", kind: "module", name: "Service 360°",

@@ -1069,6 +1069,14 @@
       "guide": "laboratorio-cognitivo-nara-v100"
     },
     {
+      "question": "¿Cómo importo activos o mercancías desde Excel?",
+      "guide": "inventario-360"
+    },
+    {
+      "question": "¿Cómo exporto movimientos de una ubicación?",
+      "guide": "inventario-360"
+    },
+    {
       "question": "¿Cómo creo la primera ubicación del inventario de mi empresa?",
       "guide": "inventario-360"
     },
