@@ -22,10 +22,11 @@ export function InventoryExchange({rpc,org,snapshot,assets,refresh}:{rpc:Invento
  const [headers,setHeaders]=useState<string[]>([]),[mapping,setMapping]=useState<number[]>([])
  const [rows,setRows]=useState<string[][]>([]),[result,setResult]=useState<Entry[]>([])
  const [history,setHistory]=useState<Entry[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState("")
+ const [field,setField]=useState("")
  const [search,setSearch]=useState(""),[format,setFormat]=useState("xlsx")
  const cols=templates[kind]
  const options=(keys:string[])=>keys.map(k=><option key={k} value={k}>{labels[k]??k}</option>)
- const labels:Record<string,string>={asset:"Activos",attach:"Accesorios",product:"Mercancías",location:"Almacenes",assets:"Activos",stock:"Existencias",movements:"Movimientos",transfers:"Transferencias",purchases:"Compras y costos"}
+ const labels:Record<string,string>={department:"Departamento",employee:"ID empleado",custodian_name:"Responsable",actor_id:"ID operador",kind:"Tipo",status:"Estado",valuation:"Valorización",value_history:"Historial patrimonial",obsolete:"Vida útil agotada",incidents:"Daños y pérdidas",asset:"Activos",attach:"Accesorios",product:"Mercancías",location:"Almacenes",assets:"Activos",stock:"Existencias",movements:"Movimientos",transfers:"Transferencias",purchases:"Compras y costos"}
  async function run(fn:()=>Promise<void>){
   setBusy(true);setMessage("")
   try{await fn()}catch{setMessage("No se completó la operación. Revisa el archivo, permisos y conexión.")}finally{setBusy(false)}
@@ -54,7 +55,7 @@ export function InventoryExchange({rpc,org,snapshot,assets,refresh}:{rpc:Invento
   refresh()
  }
  async function download(){
-  const data=await call<Record<string,unknown>>("export",{format,search})
+  const data=await call<Record<string,unknown>>("export",{format,search,field})
   if(!data.length){setMessage("Sin registros");return}
   const keys=Object.keys(data[0])
   await saveInventoryFile(report+"-"+loc.id,format,keys,data.map(r=>keys.map(k=>String(r[k]??""))))
@@ -72,7 +73,8 @@ export function InventoryExchange({rpc,org,snapshot,assets,refresh}:{rpc:Invento
  <button onClick={()=>run(()=>submit("preview"))}>Simular</button>
  <button disabled={!result.some(e=>!e.error)} onClick={()=>run(()=>submit("import"))}>Importar válidos ({result.filter(e=>!e.error).length})</button></>}
  </>}
- <div className="flex flex-wrap gap-2"><select aria-label="Informe" value={report} onChange={e=>setReport(e.target.value)}>{options([...(assets?["assets"]:[]),"stock","movements","transfers",...(loc.can_view_cost?["purchases"]:[])])}</select>
+ <div className="flex flex-wrap gap-2"><select aria-label="Informe" value={report} onChange={e=>{setReport(e.target.value);setField("")}}>{options([...(assets?["assets",...(loc.can_approve?["incidents"]:[]),...(loc.can_view_cost?["valuation","value_history","obsolete"]:[])]:[]),"stock","movements","transfers",...(loc.can_view_cost?["purchases"]:[])])}</select>
+ <select aria-label="Campo" value={field} onChange={e=>setField(e.target.value)}><option value="">Todos los campos</option>{options(report==="assets"?["custodian_name","status",...(loc.can_approve?["department","employee"]:[])]:report==="movements"?["sku","actor_id","kind"]:report==="incidents"?["kind","status"]:["stock","transfers","purchases"].includes(report)?["sku"]:[])}</select>
  <input placeholder="Filtrar por texto o responsable" maxLength={100} value={search} onChange={e=>setSearch(e.target.value)}/>
  <select aria-label="Formato" value={format} onChange={e=>setFormat(e.target.value)}>{options(["xlsx","csv","pdf"])}</select>
  <button onClick={()=>run(download)}>Exportar</button>

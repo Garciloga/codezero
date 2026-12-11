@@ -20,8 +20,8 @@ begin
  and (actor=auth.uid() or codezero_private.inventory_can(p_org,p_location,p_scope,'approve'))
  order by happened desc limit 100) q);
  end if;
- if p_action='export' then
- if coalesce(p_data->>'format','') not in ('csv','xlsx','pdf') or length(search_term)>100 then raise invalid_parameter_value;end if;
+ if p_action='export' or (p_action='chart' and p_kind='valuation') then
+ if (p_action='export' and coalesce(p_data->>'format','') not in ('csv','xlsx','pdf')) or length(search_term)>100 then raise invalid_parameter_value;end if;
  if p_kind='purchases' and codezero_private.inventory_can(p_org,p_location,p_scope,'view_cost') is not true then raise insufficient_privilege;end if;
  if p_kind in ('assets','stock') then
  loop
@@ -30,6 +30,28 @@ begin
  exit when jsonb_array_length(r)<100;
  target:=(r->99->>'id')::uuid;
  end loop;
+ if p_kind='assets' and codezero_private.inventory_can(p_org,p_location,p_scope,'approve') then
+ select coalesce(jsonb_agg(v||jsonb_build_object('employee',e.id,'department',d.name)),'[]') into items
+ from jsonb_array_elements(items) v join public.inventory_asset_custody c on c.organization_id=p_org and c.asset_id=(v->>'id')::uuid and c.location_id=p_location
+ left join public.tt_employees e on e.organization_id=p_org and e.user_id=c.custodian_id and e.active
+ left join public.tt_departments d on d.organization_id=p_org and d.id=e.department_id;
+ end if;
+ elsif p_kind in ('valuation','value_history','obsolete') and p_scope='assets' then
+ if codezero_private.inventory_can(p_org,p_location,p_scope,'view_cost') is not true then raise insufficient_privilege;end if;
+ select coalesce(jsonb_agg(q),'[]') into items from (
+ select a.tag,a.name,v.created,v.actor,v.original,v.residual,v.currency,v.months,v.start_date,v.method,
+ case when v.method='none' then v.original else v.original-round((v.original-v.residual)::numeric*least(v.months,elapsed.n)/v.months) end current_minor,
+ elapsed.n>=v.months as life_expired
+ from public.inventory_assets a join public.inventory_asset_custody c on c.organization_id=a.organization_id and c.asset_id=a.id
+ join lateral (select * from codezero_private.inventory_asset_values x where x.org=p_org and x.asset=a.id order by x.created desc limit case when p_kind='value_history' then null else 1 end) v on true
+ cross join lateral (select extract(year from age(current_date,v.start_date))*12+extract(month from age(current_date,v.start_date)) n) elapsed
+ where a.organization_id=p_org and c.location_id=p_location and (p_kind<>'obsolete' or elapsed.n>=v.months)) q;
+ if p_action='chart' then return items;end if;
+ elsif p_kind='incidents' and p_scope='assets' then
+ if codezero_private.inventory_can(p_org,p_location,p_scope,'approve') is not true then raise insufficient_privilege;end if;
+ select jsonb_agg(q) into items from (select a.tag,a.name,i.kind,i.created_at,i.status from public.inventory_asset_incidents i
+ join public.inventory_assets a on a.organization_id=i.organization_id and a.id=i.asset_id
+ where i.organization_id=p_org and i.location_id=p_location and i.kind in ('damage','loss')) q;
  elsif p_kind='movements' then
  select jsonb_agg(q) into items from (select e.id,e.recorded_at,e.kind,p.sku,p.name,e.quantity,p.unit_scale,e.actor_id
  from public.inventory_stock_events e join public.inventory_products p on p.organization_id=e.organization_id and p.id=e.product_id
@@ -47,9 +69,12 @@ begin
  where o.organization_id=p_org and o.location_id=p_location and p.scope=p_scope) q;
  else raise invalid_parameter_value;end if;
  select coalesce(jsonb_agg(v),'[]') into items from jsonb_array_elements(items) v where exists
- (select 1 from jsonb_each_text(v) f where strpos(lower(f.value),coalesce(search_term,''))>0);
+ (select 1 from jsonb_each_text(v) f where (coalesce(p_data->>'field','')='' or f.key=p_data->>'field') and strpos(lower(f.value),coalesce(search_term,''))>0);
+ if nullif(p_data->>'field','') is not null then
+ if p_data->>'field' not in ('department','employee','custodian_name','sku','status','kind','actor_id') then raise invalid_parameter_value;end if;
+ end if;
  insert into codezero_private.inventory_exchange_log(org,loc,scope,action,kind,details)
- values(p_org,p_location,p_scope,p_action,p_kind,jsonb_build_object('search',search_term,'format',p_data->>'format','rows',jsonb_array_length(items)));
+ values(p_org,p_location,p_scope,p_action,p_kind,jsonb_build_object('search',search_term,'field',p_data->>'field','format',p_data->>'format','rows',jsonb_array_length(items)));
  return items;
  end if;
  if codezero_private.inventory_can(p_org,p_location,p_scope,'operate') is not true then raise insufficient_privilege;end if;

@@ -18,12 +18,13 @@ export default async function PocketModulos(){
  const account=await accountNavigation();
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
- const [workforce,inventoryAssets]=await Promise.all([
+ const [workforce,inventoryAssets,inventoryOperations]=await Promise.all([
   readPocketWorkforceAccess(organizationId),
   organizationId?createServerSupabase().then(async supabase=>{
    const {data}=await supabase.rpc("inventory_module_access",{p_org:organizationId,p_scope:"assets"});
    return data===true;
   }):false,
+  organizationId?createServerSupabase().then(async supabase=>(await supabase.rpc("inventory_module_access",{p_org:organizationId,p_scope:"operations"})).data===true):false,
  ]);
  return <main className="wrap mobile-lab-page">
   <div className={s.workday}>
@@ -34,7 +35,7 @@ export default async function PocketModulos(){
     <p>Encuentra las herramientas que necesitas. Los accesos empresariales respetan el plan, tu organización y tus permisos.</p>
    </header>
    <section className={s.modulesSection} aria-label="Explorar módulos de Garciloga">
-    <PocketModules organizationId={organizationId} {...workforce} inventoryAssets={inventoryAssets} searchable/>
+    <PocketModules organizationId={organizationId} {...workforce} inventoryAssets={inventoryAssets} inventoryOperations={inventoryOperations} searchable/>
    </section>
   </div>
  </main>;

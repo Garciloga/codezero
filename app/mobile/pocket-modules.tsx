@@ -9,8 +9,8 @@ import {pocketTeamModules,type PocketTeamRole} from "../../lib/pocket/team-modul
 type Entry={id:string;name:string;description:string;icon:string;href:string|null;category:"Jornada"|"Mi equipo"|"Desarrollo"|"Mi cuenta";unavailable?:string};
 
 /** Navigation only. Server pages enforce session, tenant membership and module entitlements. */
-export default function PocketModules({organizationId,paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,canEditTimeTracking=false,teamRole=null,inventoryAssets=false,searchable=false}:{
- organizationId:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;canEditTimeTracking?:boolean;teamRole?:PocketTeamRole|null;inventoryAssets?:boolean;searchable?:boolean;
+export default function PocketModules({organizationId,paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,canEditTimeTracking=false,teamRole=null,inventoryAssets=false,inventoryOperations=false,searchable=false}:{
+ organizationId:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;canEditTimeTracking?:boolean;teamRole?:PocketTeamRole|null;inventoryAssets?:boolean;inventoryOperations?:boolean;searchable?:boolean;
 }){
  const inputId=useId();
  const [query,setQuery]=useState("");
@@ -24,6 +24,7 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
   {id:"leave",name:"Time Off",description:canRequestTimeOff?"Vacaciones, permisos e incapacidades.":canManageTimeOff?"Administrar políticas y solicitudes empresariales.":"Saldos e historial de ausencias (solo consulta).",icon:"approval",href:leaveHref,unavailable:paidTimeTracking?"Necesitas una ficha de empleado autorizada":"Requiere Time Tracking empresarial",category:"Jornada"},
   {id:"docs",name:"Documentos",description:"Tu expediente laboral, documentos publicados y firmas.",icon:"library",href:documentsHref,unavailable:"Requiere una membresía empresarial activa",category:"Jornada"},
   ...(organizationId&&inventoryAssets?[{id:"my-assets",name:"Mis activos",description:"Equipos, accesorios y responsivas asignados.",icon:"passport",href:"/inventario/mis-activos?empresa="+encodeURIComponent(organizationId),category:"Jornada" as const}]:[]),
+  ...(organizationId&&(inventoryOperations||inventoryAssets)?[{id:"inventory",name:"Inventory 360°",description:"Existencias, conteos y captura provisional.",icon:"library",href:"/inventario?empresa="+encodeURIComponent(organizationId),category:"Jornada" as const}]:[]),
   {id:"prisma",name:"Prisma",description:"Tu mapa de decisiones y sus consecuencias.",icon:"prisma",href:"/mobile/decisiones",category:"Desarrollo"},
   {id:"progress",name:"Mi progreso",description:"Tus métricas y evolución personal.",icon:"analytics",href:"/mobile/progreso",category:"Desarrollo"},
   {id:"academy",name:"Academia",description:"Aprende y practica con tus programas.",icon:"academy",href:"/practicar",category:"Desarrollo"},
