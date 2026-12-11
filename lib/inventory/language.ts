@@ -12,6 +12,7 @@ const translations: Record<string, string[]> = {
   Exportación: ["Export", "Exportação", "Exportation"],
   Importación: ["Import", "Importação", "Importation"],
   Reversión: ["Reversal", "Reversão", "Annulation"],
+  "Código de lote": ["Lot code", "Código de lote", "Code de lot"],
   Resumen: ["Overview", "Resumo", "Résumé"],
   Activos: ["Assets", "Ativos", "Actifs"],
   Existencias: ["Stock", "Estoque", "Stocks"],
@@ -213,11 +214,11 @@ const translations: Record<string, string[]> = {
       "Até 500 linhas, 5 MB. Use o nome exato da categoria. Remapear restaura as colunas do arquivo.",
       "500 lignes et 5 Mo maximum. Utilisez le nom exact de la catégorie. Modifier la correspondance rétablit les colonnes du fichier.",
     ],
-  "Solo se confirma al validar en el servidor. Mantén abierta la ubicación. Para lotes usa Operaciones en línea.":
+  "Solo se confirma al validar en el servidor. Mantén abierta la ubicación. Usa el código exacto de un lote registrado.":
     [
-      "Only the server can confirm. Keep this location open. Use online Operations for lots.",
-      "Só o servidor confirma. Mantenha o local aberto. Para lotes, use Operações online.",
-      "Seul le serveur peut confirmer. Gardez cet emplacement ouvert. Pour les lots, utilisez Opérations en ligne.",
+      "Only the server can confirm. Keep this location open. Use the exact code of a registered lot.",
+      "Só o servidor confirma. Mantenha o local aberto. Use o código exato do lote cadastrado.",
+      "Seul le serveur peut confirmer. Gardez cet emplacement ouvert. Utilisez le code exact du lot enregistré.",
     ],
   "Productos sin lote. Indica el costo por unidad en la fracción mínima de la moneda.":
     [

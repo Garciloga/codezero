@@ -81,6 +81,7 @@ export function CapturePanel({
         setPending(before);
         if (item) {
           setQuantity("");
+          setLotCode("");
           setReason("");
         }
         if (!navigator.onLine) {
@@ -149,7 +150,10 @@ export function CapturePanel({
       queue.current = null;
     };
   }, [actor, org, scope, loc, rpc, sync]);
-  const products = catalog.products.filter((p) => !p.tracksLots);
+  const products = catalog.products;
+  const [lotCode, setLotCode] = useState("");
+  const needsLot =
+    mode !== "count" && products.find((p) => p.value === id)?.tracksLots;
   function capture() {
     try {
       const product = products.find((p) => p.value === id),
@@ -170,13 +174,21 @@ export function CapturePanel({
           fields: cmd.fields,
         });
       } else {
-        if (!product || !reason.trim()) throw Error();
+        if (!product || !reason.trim() || (needsLot && !lotCode.trim()))
+          throw Error();
         void sync({
           ...base,
           kind: "stock",
-          label: product.label + " · " + mode + " " + quantity,
+          label:
+            product.label +
+            " · " +
+            mode +
+            " " +
+            quantity +
+            (needsLot ? " · " + lotCode.trim() : ""),
           fields: {
             product_id: id,
+            ...(needsLot ? { lot_code: lotCode.trim() } : {}),
             location_id: loc,
             kind: mode,
             quantity: toBaseUnits(quantity, product.unitScale),
@@ -234,7 +246,7 @@ export function CapturePanel({
       )}
       <p>
         {t(
-          "Solo se confirma al validar en el servidor. Mantén abierta la ubicación. Para lotes usa Operaciones en línea.",
+          "Solo se confirma al validar en el servidor. Mantén abierta la ubicación. Usa el código exacto de un lote registrado.",
         )}
       </p>
       {mode !== "count" && (
@@ -256,6 +268,7 @@ export function CapturePanel({
               (p) => p.label.endsWith(" · " + sku) || p.value === sku,
             );
             setId(match?.value ?? "");
+            setLotCode("");
             setStatus(match ? match.label : t("SKU no disponible"));
           }}
         />
@@ -270,6 +283,7 @@ export function CapturePanel({
           onChange={(e) => {
             setMode(e.target.value);
             setId("");
+            setLotCode("");
           }}
         >
           <option value="receive">{t("Entrada")}</option>
@@ -279,7 +293,10 @@ export function CapturePanel({
         <select
           aria-label="Selección"
           value={id}
-          onChange={(e) => setId(e.target.value)}
+          onChange={(e) => {
+            setId(e.target.value);
+            setLotCode("");
+          }}
         >
           <option value="">{t("Seleccionar")}</option>
           {mode === "count"
@@ -294,6 +311,14 @@ export function CapturePanel({
                 </option>
               ))}
         </select>
+        {needsLot && (
+          <input
+            maxLength={100}
+            placeholder={t("Código de lote")}
+            value={lotCode}
+            onChange={(e) => setLotCode(e.target.value)}
+          />
+        )}
         <input
           inputMode="decimal"
           placeholder={t("Cantidad")}
