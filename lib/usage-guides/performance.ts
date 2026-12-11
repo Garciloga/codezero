@@ -40,10 +40,10 @@ export const performanceGuides:UsageGuide[]=[
   summary:'Tableros ejecutivo y de líder, historial individual, formación recomendada desde las brechas y análisis de preparación con revisión humana.',
   keywords:['analítica de desempeño','mapa de calor','historial de desempeño','brechas','skills gap','asignar formación','preparación de carrera','prisma','exportar pdf'],
   faqs:[
-   {q:'¿Dónde veo la evolución del desempeño de mi equipo?',a:'En Desempeño › Analítica histórica elige «Vista de líder». Puedes filtrar por agrupación, modalidad y fechas. Solo se muestran grupos con 5 o más personas evaluadas en ciclos cerrados.'},
+   {q:'¿Dónde veo la evolución del desempeño de mi equipo?',a:'En Desempeño, abre «Gráficas y resultados» y selecciona «Analítica de mi equipo». Si tienes acceso ejecutivo, elige «Vista de líder». Puedes filtrar por agrupación, modalidad y fechas. Solo se muestran grupos con 5 o más personas evaluadas en ciclos cerrados.'},
    {q:'¿Cómo exporto la analítica de desempeño?',a:'Al final de la analítica pulsa «Descargar CSV», «Descargar Excel» o «Exportar PDF». Cada descarga queda registrada en la auditoría.'},
-   {q:'¿Cómo asigno formación a partir de una brecha?',a:'En el análisis de brechas de la persona, en «Formación recomendada», pulsa «Asignar formación», elige la fecha límite y, si quieres, un plan, y pulsa «Asignar». La actividad aparece en su Academia y el historial mide el nivel antes y después.'},
-   {q:'¿Cómo funciona la preparación de carrera?',a:'En «Preparación de carrera» elige el puesto objetivo y pulsa «Analizar». Verás la cobertura ponderada, la banda y por qué se obtuvo ese resultado. Es un apoyo: la recomendación queda pendiente hasta que un líder o administración la acepta o rechaza con una justificación.'}
+   {q:'¿Cómo asigno formación a partir de una brecha?',a:'En Desempeño, selecciona al colaborador en «Gráficas y resultados» y pulsa «Aplicar». Abre «Skills Gap Analysis» y, en «Formación recomendada», pulsa «Asignar formación», elige la fecha límite y, si quieres, un plan, y pulsa «Asignar». La actividad aparece en su Academia y el historial mide el nivel antes y después.'},
+   {q:'¿Cómo funciona la preparación de carrera?',a:'En «Gráficas y resultados» de Desempeño, abre «Preparación de carrera» y elige el puesto objetivo y pulsa «Analizar». Verás la cobertura ponderada, la banda y por qué se obtuvo ese resultado. Es un apoyo: la recomendación queda pendiente hasta que un líder o administración la acepta o rechaza con una justificación.'}
   ],
   sections:[{heading:'Confidencialidad',paragraphs:['Las respuestas de pares, reportes directos y externos solo se muestran agregadas con al menos 3 respuestas y, en 360°, al cerrar el ciclo.']}]}
 ];

@@ -1,5 +1,6 @@
 /** Localized HR module copy, kept independent of platform section bundles. */
 const translations: Record<string, {en:string;pt:string;fr:string}> = {
+  "Gráficas y resultados": {"en":"Charts and results","pt":"Gráficos e resultados","fr":"Graphiques et résultats"},
   "Desempeño y carrera": {
     "en": "Performance and career",
     "pt": "Desempenho e carreira",

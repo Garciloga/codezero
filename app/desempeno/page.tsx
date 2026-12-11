@@ -9,13 +9,15 @@ import { externalFeedbackEnabled, performanceReviewsEnabled } from "../../lib/pe
 import { peopleText } from "../../lib/people-intelligence/i18n";
 import { CycleStatusButton } from "./cycle-status-button";
 import { StartReviewButton } from "./start-review-button";
+import { getSkillsGap } from "./actions";
+import { SkillsGapDashboard } from "./_components/SkillsGapDashboard";
 import s from "./desempeno.module.css";
 
-export default async function DesempenoPage({ searchParams }: { searchParams: Promise<{ ciclo?: string; empresa?: string }> }) {
+export default async function DesempenoPage({ searchParams }: { searchParams: Promise<{ ciclo?: string; empresa?: string; persona?: string }> }) {
   if (!performanceReviewsEnabled()) notFound();
   const {locale}=await localeContext();
   const t=(text:string)=>performanceText(locale,text);
-  const { ciclo: selectedCycleId, empresa: requestedOrg } = await searchParams;
+  const { ciclo: selectedCycleId, empresa: requestedOrg, persona: requestedSubject } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -72,6 +74,16 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
   const myMembership = memberships?.find(m => m.organization_id === cycle?.organization_id);
   const upwardId = cycle?.includes_peers && !engine ? myMembership?.reports_to : null;
 
+  const isCurrentAdmin = adminOrgs.some(m => m.organization_id === organizationId);
+  const { data: visiblePeople } = isCurrentAdmin
+    ? await supabase.from("organization_memberships").select("user_id,display_name,job_title").eq("organization_id", organizationId).eq("active", true).order("display_name")
+    : { data: team ?? [] };
+  const people = (visiblePeople ?? []).filter(m => m.user_id !== user.id);
+  const subjectId = requestedSubject === user.id ? user.id : people.some(m => m.user_id === requestedSubject) ? requestedSubject! : people[0]?.user_id ?? user.id;
+  const canSeeSelected = subjectId === user.id || (await supabase.rpc("perf_can_manage", { p_org: organizationId, p_subject: subjectId })).data === true;
+  const gap = cycle && canSeeSelected ? await getSkillsGap(cycle.id, subjectId) : null;
+  const orgQuery = `?empresa=${encodeURIComponent(organizationId)}`;
+
   const names = new Map((team ?? []).map((m) => [m.user_id, m.display_name]));
   const selfReview = myReviews?.find((r) => r.cycle_id === cycle?.id && r.kind === "self");
 
@@ -97,9 +109,33 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
       )}
       {(cycles?.length ?? 0) > 1 && (
         <nav className={s.rowActions} aria-label={t("Elegir ciclo de evaluación")}>
-          {cycles?.map(c => <Link key={c.id} className={s.link} href={"/desempeno?empresa=" + encodeURIComponent(organizationId) + "&ciclo=" + encodeURIComponent(c.id)}>{c.name}</Link>)}
+          {cycles?.map(c => <Link key={c.id} className={s.link} href={"/desempeno?empresa=" + encodeURIComponent(organizationId) + "&ciclo=" + encodeURIComponent(c.id) + "&persona=" + encodeURIComponent(subjectId)}>{c.name}</Link>)}
         </nav>
       )}
+      <section className={s.panel}>
+        <h2>{t("Gráficas y resultados")}</h2>
+        <nav className={s.hubLinks} aria-label={t("Gráficas y resultados")}>
+          <Link className={s.btnGhost} href={`/desempeno/historial/${user.id}${orgQuery}`}>{t("Historial")}</Link>
+          <Link className={s.btnGhost} href={`/desempeno/planes/${user.id}${orgQuery}`}>{t("Objetivos y planes")}</Link>
+          <Link className={s.btnGhost} href={`/desempeno/carrera/${user.id}${orgQuery}`}>{t("Preparación de carrera")}</Link>
+          {(isCurrentAdmin || people.length > 0) && <Link className={s.btn} href={`/desempeno/analitica${orgQuery}`}>{t(isCurrentAdmin ? "Analítica ejecutiva de desempeño" : "Analítica de mi equipo")}</Link>}
+          {isCurrentAdmin && <Link className={s.btnGhost} href={`/desempeno/360${orgQuery}`}>{t("Administrar ciclos de evaluación")}</Link>}
+          {isCurrentAdmin && externalFeedbackEnabled() && <Link className={s.btnGhost} href={`/desempeno/externos${orgQuery}`}>{peopleText(locale,"Retroalimentación externa")}</Link>}
+        </nav>
+        {people.length > 0 && <form method="get" className={s.hubLinks}>
+          <input type="hidden" name="empresa" value={organizationId} />
+          {cycle && <input type="hidden" name="ciclo" value={cycle.id} />}
+          <label>{t("Colaborador")} <select name="persona" defaultValue={subjectId} className={s.input}><option value={user.id}>{t("Mi autoevaluación")}</option>{people.map(m => <option key={m.user_id} value={m.user_id}>{m.display_name ?? t("Colaborador")}</option>)}</select></label>
+          <button className={s.btn} type="submit">{t("Aplicar")}</button>
+        </form>}
+        {canSeeSelected && <nav className={s.hubLinks} aria-label={t("Colaborador")}>
+          {cycle && <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${subjectId}`}>{t("Skills Gap Analysis")}</Link>}
+          <Link className={s.link} href={`/desempeno/historial/${subjectId}${orgQuery}`}>{t("Historial")}</Link>
+          <Link className={s.link} href={`/desempeno/planes/${subjectId}${orgQuery}`}>{t("Objetivos y planes")}</Link>
+          <Link className={s.link} href={`/desempeno/carrera/${subjectId}${orgQuery}`}>{t("Preparación de carrera")}</Link>
+        </nav>}
+      </section>
+      {cycle && gap?.ok && gap.data.length > 0 && <SkillsGapDashboard rows={gap.data} planHref={`/desempeno/planes/${subjectId}/nuevo?ciclo=${cycle.id}`} />}
       {cycle && (
         <section className={s.grid2}>
           <Card title={t("Mi autoevaluación")}>
