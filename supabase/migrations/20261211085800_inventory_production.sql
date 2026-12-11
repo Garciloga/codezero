@@ -18,8 +18,8 @@ create function codezero_private.inventory_production(p_org uuid,p_location uuid
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  actor_id uuid:=auth.uid(); financial boolean:=codezero_private.inventory_can(p_org,p_location,p_scope,'view_cost');
- rec codezero_private.inventory_recipes%rowtype; component record; cost numeric:=0; units integer; stock bigint;
- answer jsonb; line jsonb; version_no integer; output_id uuid; parts jsonb; current_product uuid;
+ rec codezero_private.inventory_recipes%rowtype; component record; cost numeric:=0; units integer;
+ answer jsonb; line jsonb; version_no integer; output_id uuid; parts jsonb;
 begin
  if actor_id is null or codezero_private.inventory_can(p_org,p_location,p_scope,'view') is not true then raise insufficient_privilege;end if;
  if p_action='list' then

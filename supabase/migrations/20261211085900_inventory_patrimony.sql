@@ -6,6 +6,12 @@ create table codezero_private.inventory_asset_values(
  method text not null check(method in ('linear','none')),primary key(org,asset,created),
  foreign key(org,asset) references public.inventory_assets(organization_id,id)
 );
+create table codezero_private.inventory_condition_reviews(
+ org uuid not null,asset uuid not null,loc uuid not null,actor uuid not null,created timestamptz not null default clock_timestamp(),
+ obsolete boolean not null,reason text not null check(length(btrim(reason)) between 1 and 500),
+ primary key(org,asset,created),foreign key(org,asset) references public.inventory_assets(organization_id,id)
+);
+revoke all on codezero_private.inventory_condition_reviews from public,anon,authenticated,service_role;
 create table codezero_private.inventory_calendar(
  id uuid primary key,org uuid not null,loc uuid not null,scope text not null,product uuid not null,
  due date not null,interval_days int not null check(interval_days between 0 and 3650),actor uuid not null,
@@ -34,6 +40,12 @@ begin
  insert into codezero_private.inventory_calendar(id,org,loc,scope,product,due,interval_days,actor)
  values(gen_random_uuid(),p_org,p_location,p_scope,plan.product,current_date+plan.interval_days,plan.interval_days,plan.actor);
  end if;
+ elsif p_action='review' then
+ if p_scope<>'assets' or codezero_private.inventory_can(p_org,p_location,p_scope,'approve') is not true then raise insufficient_privilege;end if;
+ select a.id into strict target from public.inventory_assets a join public.inventory_asset_custody c on c.organization_id=a.organization_id and c.asset_id=a.id
+ where a.organization_id=p_org and c.location_id=p_location and upper(a.tag)=upper(btrim(p_data->>'tag')) and c.status<>'retired' for update;
+ insert into codezero_private.inventory_condition_reviews(org,asset,loc,actor,obsolete,reason)
+ values(p_org,target,p_location,auth.uid(),(p_data->>'obsolete')::boolean,p_data->>'reason');
  elsif p_action='value' then
  if p_scope<>'assets' or codezero_private.inventory_can(p_org,p_location,'assets','approve') is not true
  or codezero_private.inventory_can(p_org,p_location,'assets','view_cost') is not true then raise insufficient_privilege;end if;

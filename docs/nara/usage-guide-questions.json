@@ -1070,23 +1070,23 @@
     },
     {
       "question": "¿Cómo programo un conteo cíclico o extraordinario?",
-      "guide": "inventario-360"
+      "guide": "inventario-auditoria-patrimonial"
     },
     {
       "question": "¿Cómo capturo una entrada sin internet?",
-      "guide": "inventario-360"
+      "guide": "inventario-sin-conexion"
     },
     {
       "question": "¿Cómo creo un kit o una receta de producción?",
-      "guide": "inventario-360"
+      "guide": "inventario-produccion"
     },
     {
       "question": "¿Cómo importo activos o mercancías desde Excel?",
-      "guide": "inventario-360"
+      "guide": "inventario-archivos"
     },
     {
       "question": "¿Cómo exporto movimientos de una ubicación?",
-      "guide": "inventario-360"
+      "guide": "inventario-archivos"
     },
     {
       "question": "¿Cómo creo la primera ubicación del inventario de mi empresa?",

@@ -10,19 +10,20 @@ create function codezero_private.inventory_exchange(p_org uuid,p_location uuid,p
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  r jsonb; fields jsonb; result jsonb; items jsonb:='[]'; idx int:=0; target uuid;
- batch codezero_private.inventory_exchange_log%rowtype; branch uuid; k text; search_term text:=lower(btrim(p_data->>'search'));
+ batch codezero_private.inventory_exchange_log%rowtype; branch uuid; search_term text:=lower(btrim(p_data->>'search'));
 begin
  if auth.uid() is null or codezero_private.inventory_can(p_org,p_location,p_scope,'view') is not true then raise insufficient_privilege; end if;
  if p_action='history' then
  return (select coalesce(jsonb_agg(q),'[]') from (select id,actor,happened,action,kind,reverses,
- case when action='export' then details else jsonb_build_object('rows',jsonb_array_length(details)) end summary
+ case when action='export' then details else jsonb_build_object('rows',jsonb_array_length(details),'accepted',(select count(*) from jsonb_array_elements(details) v where v ? 'id')) end summary
  from codezero_private.inventory_exchange_log where org=p_org and loc=p_location and scope=p_scope
+ and (kind not in ('valuation','value_history','obsolete','stock_value','purchases') or codezero_private.inventory_can(p_org,p_location,p_scope,'view_cost'))
  and (actor=auth.uid() or codezero_private.inventory_can(p_org,p_location,p_scope,'approve'))
  order by happened desc limit 100) q);
  end if;
  if p_action='export' or (p_action='chart' and p_kind='valuation') then
  if (p_action='export' and coalesce(p_data->>'format','') not in ('csv','xlsx','pdf')) or length(search_term)>100 then raise invalid_parameter_value;end if;
- if p_kind='purchases' and codezero_private.inventory_can(p_org,p_location,p_scope,'view_cost') is not true then raise insufficient_privilege;end if;
+ if p_kind in ('stock_value','purchases') and codezero_private.inventory_can(p_org,p_location,p_scope,'view_cost') is not true then raise insufficient_privilege;end if;
  if p_kind in ('assets','stock') then
  loop
  r:=codezero_private.inventory_register_read(p_org,p_location,p_scope,p_kind,target,100,'');
@@ -47,6 +48,12 @@ begin
  cross join lateral (select extract(year from age(current_date,v.start_date))*12+extract(month from age(current_date,v.start_date)) n) elapsed
  where a.organization_id=p_org and c.location_id=p_location and (p_kind<>'obsolete' or elapsed.n>=v.months)) q;
  if p_action='chart' then return items;end if;
+ elsif p_kind='obsolescence' and p_scope='assets' then
+ if codezero_private.inventory_can(p_org,p_location,p_scope,'approve') is not true then raise insufficient_privilege;end if;
+ select jsonb_agg(q) into items from (
+ select a.tag,a.name,h.created,h.actor,h.obsolete,h.reason from codezero_private.inventory_condition_reviews h
+ join public.inventory_assets a on a.organization_id=h.org and a.id=h.asset
+ where h.org=p_org and h.loc=p_location order by h.created desc) q;
  elsif p_kind='incidents' and p_scope='assets' then
  if codezero_private.inventory_can(p_org,p_location,p_scope,'approve') is not true then raise insufficient_privilege;end if;
  select jsonb_agg(q) into items from (select a.tag,a.name,i.kind,i.created_at,i.status from public.inventory_asset_incidents i
@@ -61,6 +68,19 @@ begin
  from public.inventory_transfers t join public.inventory_products p on p.organization_id=t.organization_id and p.id=t.product_id
  where t.organization_id=p_org and p_location in (t.source_id,t.destination_id) and p.scope=p_scope
  and codezero_private.inventory_can(p_org,t.source_id,p_scope,'view') and codezero_private.inventory_can(p_org,t.destination_id,p_scope,'view')) q;
+ elsif p_kind='stock_value' then
+ -- Last recorded purchase cost at this location. Never convert or mix currencies.
+ select jsonb_agg(q) into items from (
+ select p.sku,p.name,p.unit,stock.physical/power(10::numeric,p.unit_scale) quantity,
+ last_cost.received_at,last_cost.currency,last_cost.unit_cost_minor,
+ round(stock.physical*last_cost.unit_cost_minor/power(10::numeric,p.unit_scale)) estimated_value_minor
+ from (select product_id,sum(physical) physical from public.inventory_stock_balances where organization_id=p_org and location_id=p_location group by product_id) stock
+ join public.inventory_products p on p.organization_id=p_org and p.scope=p_scope and p.id=stock.product_id
+ left join lateral (select o.currency,l.unit_cost_minor,h.received_at from public.inventory_purchase_receipts h
+ join public.inventory_purchase_lines l on l.organization_id=h.organization_id and l.order_id=h.order_id and l.id=h.line_id
+ join public.inventory_purchase_orders o on o.organization_id=h.organization_id and o.id=h.order_id
+ where h.organization_id=p_org and h.location_id=p_location and h.product_id=p.id and l.unit_cost_minor is not null
+ order by h.received_at desc,h.id desc limit 1) last_cost on true) q;
  elsif p_kind='purchases' then
  select jsonb_agg(q) into items from (select o.id,o.created_at,o.status,p.sku,l.ordered,l.received,l.unit_cost_minor,o.currency,
  l.received::numeric*l.unit_cost_minor/power(10::numeric,p.unit_scale) received_value_minor
@@ -81,6 +101,7 @@ begin
  if p_action='reverse' then
  select * into strict batch from codezero_private.inventory_exchange_log where org=p_org and loc=p_location and scope=p_scope and action='import' and id=(p_data->>'id')::uuid for update;
  if codezero_private.inventory_can(p_org,p_location,p_scope,'approve') is not true or codezero_private.inventory_setup_allowed(p_org,p_scope) is not true then raise insufficient_privilege;end if;
+ if not exists(select from jsonb_array_elements(batch.details) v where v ? 'id') then raise check_violation;end if;
  for r in select value from jsonb_array_elements(batch.details) where value ? 'id' loop
  target:=(r->>'id')::uuid;
  case batch.kind
@@ -89,14 +110,29 @@ begin
  if not found then raise check_violation;end if;
  perform codezero_private.inventory_retirement_command(p_org,gen_random_uuid(),'retirement_request',jsonb_build_object('asset_id',target,'disposition','other','reason','Import '||batch.id));
  when 'attach' then
+ perform pg_advisory_xact_lock(hashtextextended('inventory-accessories:'||p_org::text,0));
+ if target is distinct from (select id from public.inventory_accessory_events where organization_id=p_org and child_id=(r->>'child_id')::uuid order by recorded_at desc,id desc limit 1)
+ or (select count(*) from public.inventory_asset_custody where organization_id=p_org and location_id=p_location and asset_id in ((r->>'parent_id')::uuid,(r->>'child_id')::uuid))<>2 then raise check_violation;end if;
  perform codezero_private.inventory_catalog_command(p_org,gen_random_uuid(),'detach',jsonb_build_object('parent_id',r->>'parent_id','child_id',r->>'child_id','reason','Import '||batch.id));
  when 'product' then
  update public.inventory_products set active=false where organization_id=p_org and id=target and scope=p_scope and active
+ and not exists(select from public.inventory_product_suppliers where organization_id=p_org and product_id=target)
+ and not exists(select from public.inventory_lots where organization_id=p_org and product_id=target)
+ and not exists(select from public.inventory_count_sessions where organization_id=p_org and product_id=target)
+ and not exists(select from public.inventory_reorder_policies where organization_id=p_org and product_id=target)
+ and not exists(select from codezero_private.inventory_recipes where org=p_org and (product=target or components @> jsonb_build_array(jsonb_build_object('product',target))))
+ and not exists(select from codezero_private.inventory_calendar where org=p_org and product=target)
  and not exists(select from public.inventory_stock_events where organization_id=p_org and product_id=target)
  and not exists(select from public.inventory_purchase_lines where organization_id=p_org and product_id=target);
  if not found then raise check_violation;end if;
  when 'location' then
  update public.inventory_locations set active=false where organization_id=p_org and id=target and active
+ and not exists(select from public.inventory_location_grants where organization_id=p_org and location_id=target)
+ and not exists(select from public.inventory_transfers where organization_id=p_org and destination_id=target)
+ and not exists(select from public.inventory_count_sessions where organization_id=p_org and location_id=target)
+ and not exists(select from public.inventory_reorder_policies where organization_id=p_org and location_id=target)
+ and not exists(select from codezero_private.inventory_recipes where org=p_org and loc=target)
+ and not exists(select from codezero_private.inventory_calendar where org=p_org and loc=target)
  and not exists(select from public.inventory_stock_events where organization_id=p_org and location_id=target)
  and not exists(select from public.inventory_asset_events where organization_id=p_org and location_id=target)
  and not exists(select from public.inventory_locations where organization_id=p_org and parent_id=target)
@@ -116,6 +152,8 @@ begin
  for r in select value from jsonb_array_elements(p_data) loop
  idx:=idx+1;
  begin
+ if jsonb_typeof(r) is distinct from 'object' then raise invalid_parameter_value;end if;
+ if coalesce(r->>'serial','') ~ '[[:cntrl:]]' or length(coalesce(r->>'serial',''))>100 or coalesce(r->>'sku','') ~ '[[:cntrl:]]' then raise invalid_parameter_value;end if;
  fields:=r;
  if p_kind='location' then
  result:=codezero_private.inventory_setup(p_org,gen_random_uuid(),p_scope,'location',fields||jsonb_build_object('branch_id',branch,'kind','warehouse'));

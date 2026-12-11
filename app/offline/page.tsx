@@ -1,3 +1,4 @@
+import {InventoryRecovery} from "../../components/inventory/InventoryRecovery";
 import Link from "next/link";
 import LocalizedContent from "../components/localization/server";
 import {translatedMetadata} from "../../lib/localization/metadata";
@@ -7,6 +8,7 @@ export async function generateMetadata(){return translatedMetadata({title:"Sin c
 /** Offline shell contains no personal data; storage and retry behavior are unchanged. */
 export default function OfflinePage(){
  return <LocalizedContent><main className="wrap ds-offline">
+  <InventoryRecovery/>
   <StateMessage kind="empty" icon="offline" headingLevel={1} title="Sin conexión">
    <p>No hay conexión a internet. Los avances confirmados por el servidor permanecen en tu cuenta; los formularios que no se hayan enviado deben revisarse al recuperar la conexión.</p>
    <p>Para protegerte, Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones. Esta pantalla contiene únicamente ejercicios públicos.</p>
