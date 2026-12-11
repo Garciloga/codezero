@@ -117,6 +117,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         <nav className={s.hubLinks} aria-label={t("Gráficas y resultados")}>
           <Link className={s.btnGhost} href={`/desempeno/historial/${user.id}${orgQuery}`}>{t("Historial")}</Link>
           <Link className={s.btnGhost} href={`/desempeno/planes/${user.id}${orgQuery}`}>{t("Objetivos y planes")}</Link>
+          <Link className={s.btnGhost} href={`/desempeno/1-a-1${orgQuery}`}>{t("Reuniones 1:1")}</Link>
           <Link className={s.btnGhost} href={`/desempeno/carrera/${user.id}${orgQuery}`}>{t("Preparación de carrera")}</Link>
           {(isCurrentAdmin || people.length > 0) && <Link className={s.btn} href={`/desempeno/analitica${orgQuery}`}>{t(isCurrentAdmin ? "Analítica ejecutiva de desempeño" : "Analítica de mi equipo")}</Link>}
           {isCurrentAdmin && <Link className={s.btnGhost} href={`/desempeno/360${orgQuery}`}>{t("Administrar ciclos de evaluación")}</Link>}
