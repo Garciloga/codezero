@@ -7,16 +7,17 @@ import { createServerSupabase } from "../../lib/supabase-server";
 import { KIND_LABEL } from "../../lib/perf/competencies";
 import { externalFeedbackEnabled, performanceReviewsEnabled } from "../../lib/perf/feature";
 import { peopleText } from "../../lib/people-intelligence/i18n";
-import { CycleForm } from "./cycle-form";
 import { CycleStatusButton } from "./cycle-status-button";
 import { StartReviewButton } from "./start-review-button";
+import { getSkillsGap } from "./actions";
+import { SkillsGapDashboard } from "./_components/SkillsGapDashboard";
 import s from "./desempeno.module.css";
 
-export default async function DesempenoPage({ searchParams }: { searchParams: Promise<{ ciclo?: string; empresa?: string }> }) {
+export default async function DesempenoPage({ searchParams }: { searchParams: Promise<{ ciclo?: string; empresa?: string; persona?: string }> }) {
   if (!performanceReviewsEnabled()) notFound();
   const {locale}=await localeContext();
   const t=(text:string)=>performanceText(locale,text);
-  const { ciclo: selectedCycleId, empresa: requestedOrg } = await searchParams;
+  const { ciclo: selectedCycleId, empresa: requestedOrg, persona: requestedSubject } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -38,12 +39,17 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
   const orgLabel = (id:string) => organizations?.find(o=>o.id===id)?.name ?? "Empresa";
   const { data: cycles } = await supabase
     .from("perf_review_cycles")
-    .select("id, organization_id, name, starts_on, ends_on, state, includes_peers")
+    .select("id, organization_id, name, starts_on, ends_on, state, includes_peers, review_mode")
     .eq("organization_id", organizationId)
+    .in("state", ["open", "closed"])
     .order("ends_on", { ascending: false })
     .limit(20);
   const cycle = cycles?.find(c => c.id === selectedCycleId) ?? cycles?.find(c => c.state === "open") ?? cycles?.[0];
   const cycleActive = cycle?.state === "open";
+  // Ciclos del motor 90°/180°/360°: cada persona ve solo las evaluaciones que tiene asignadas.
+  const engine = !!cycle && ["90", "180", "360"].includes(cycle.review_mode);
+  const { data: assigned } = engine ? await supabase.rpc("perf_my_assignments", { p_cycle: cycle!.id }) : { data: [] };
+  const myAssignments = (assigned ?? []) as { assignment_id: string; subject_id: string; display_name: string | null; kind: string; review_id: string | null; review_state: string | null }[];
 
   const { data: myReviews } = cycle ? await supabase
     .from("perf_reviews")
@@ -61,12 +67,22 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
     : { data: [] };
 
   // Solo compañeros autorizados del mismo equipo; la RPC no expone el directorio.
-  const { data: peers } = cycle?.includes_peers
+  const { data: peers } = cycle?.includes_peers && !engine
     ? await supabase.rpc("perf_peer_candidates", { p_cycle: cycle.id })
     : { data: [] };
   const peerList: { user_id: string; display_name: string | null }[] = Array.isArray(peers) ? peers : [];
   const myMembership = memberships?.find(m => m.organization_id === cycle?.organization_id);
-  const upwardId = cycle?.includes_peers ? myMembership?.reports_to : null;
+  const upwardId = cycle?.includes_peers && !engine ? myMembership?.reports_to : null;
+
+  const isCurrentAdmin = adminOrgs.some(m => m.organization_id === organizationId);
+  const { data: visiblePeople } = isCurrentAdmin
+    ? await supabase.from("organization_memberships").select("user_id,display_name,job_title").eq("organization_id", organizationId).eq("active", true).order("display_name")
+    : { data: team ?? [] };
+  const people = (visiblePeople ?? []).filter(m => m.user_id !== user.id);
+  const subjectId = requestedSubject === user.id ? user.id : people.some(m => m.user_id === requestedSubject) ? requestedSubject! : people[0]?.user_id ?? user.id;
+  const canSeeSelected = subjectId === user.id || (await supabase.rpc("perf_can_manage", { p_org: organizationId, p_subject: subjectId })).data === true;
+  const gap = cycle && canSeeSelected ? await getSkillsGap(cycle.id, subjectId) : null;
+  const orgQuery = `?empresa=${encodeURIComponent(organizationId)}`;
 
   const names = new Map((team ?? []).map((m) => [m.user_id, m.display_name]));
   const selfReview = myReviews?.find((r) => r.cycle_id === cycle?.id && r.kind === "self");
@@ -93,9 +109,34 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
       )}
       {(cycles?.length ?? 0) > 1 && (
         <nav className={s.rowActions} aria-label={t("Elegir ciclo de evaluación")}>
-          {cycles?.map(c => <Link key={c.id} className={s.link} href={"/desempeno?empresa=" + encodeURIComponent(organizationId) + "&ciclo=" + encodeURIComponent(c.id)}>{c.name}</Link>)}
+          {cycles?.map(c => <Link key={c.id} className={s.link} href={"/desempeno?empresa=" + encodeURIComponent(organizationId) + "&ciclo=" + encodeURIComponent(c.id) + "&persona=" + encodeURIComponent(subjectId)}>{c.name}</Link>)}
         </nav>
       )}
+      <section className={s.panel}>
+        <h2>{t("Gráficas y resultados")}</h2>
+        <nav className={s.hubLinks} aria-label={t("Gráficas y resultados")}>
+          <Link className={s.btnGhost} href={`/desempeno/historial/${user.id}${orgQuery}`}>{t("Historial")}</Link>
+          <Link className={s.btnGhost} href={`/desempeno/planes/${user.id}${orgQuery}`}>{t("Objetivos y planes")}</Link>
+          <Link className={s.btnGhost} href={`/desempeno/1-a-1${orgQuery}`}>{t("Reuniones 1:1")}</Link>
+          <Link className={s.btnGhost} href={`/desempeno/carrera/${user.id}${orgQuery}`}>{t("Preparación de carrera")}</Link>
+          {(isCurrentAdmin || people.length > 0) && <Link className={s.btn} href={`/desempeno/analitica${orgQuery}`}>{t(isCurrentAdmin ? "Analítica ejecutiva de desempeño" : "Analítica de mi equipo")}</Link>}
+          {isCurrentAdmin && <Link className={s.btnGhost} href={`/desempeno/360${orgQuery}`}>{t("Administrar ciclos de evaluación")}</Link>}
+          {isCurrentAdmin && externalFeedbackEnabled() && <Link className={s.btnGhost} href={`/desempeno/externos${orgQuery}`}>{peopleText(locale,"Retroalimentación externa")}</Link>}
+        </nav>
+        {people.length > 0 && <form method="get" className={s.hubLinks}>
+          <input type="hidden" name="empresa" value={organizationId} />
+          {cycle && <input type="hidden" name="ciclo" value={cycle.id} />}
+          <label>{t("Colaborador")} <select name="persona" defaultValue={subjectId} className={s.input}><option value={user.id}>{t("Mi autoevaluación")}</option>{people.map(m => <option key={m.user_id} value={m.user_id}>{m.display_name ?? t("Colaborador")}</option>)}</select></label>
+          <button className={s.btn} type="submit">{t("Aplicar")}</button>
+        </form>}
+        {canSeeSelected && <nav className={s.hubLinks} aria-label={t("Colaborador")}>
+          {cycle && <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${subjectId}`}>{t("Skills Gap Analysis")}</Link>}
+          <Link className={s.link} href={`/desempeno/historial/${subjectId}${orgQuery}`}>{t("Historial")}</Link>
+          <Link className={s.link} href={`/desempeno/planes/${subjectId}${orgQuery}`}>{t("Objetivos y planes")}</Link>
+          <Link className={s.link} href={`/desempeno/carrera/${subjectId}${orgQuery}`}>{t("Preparación de carrera")}</Link>
+        </nav>}
+      </section>
+      {cycle && gap?.ok && gap.data.length > 0 && <SkillsGapDashboard rows={gap.data} planHref={`/desempeno/planes/${subjectId}/nuevo?ciclo=${cycle.id}`} />}
       {cycle && (
         <section className={s.grid2}>
           <Card title={t("Mi autoevaluación")}>
@@ -103,6 +144,8 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
               <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${user.id}`}>
                 Ver mi Skills Gap →
               </Link>
+            ) : engine && !myAssignments.some(a => a.kind === "self") ? (
+              <p className={s.muted}>{t("Esta modalidad no incluye autoevaluación.")}</p>
             ) : selfReview ? (
               <Link className={s.link} href={`/desempeno/evaluacion/${selfReview.id}`}>{t("Continuar borrador →")}</Link>
             ) : cycleActive ? (
@@ -117,7 +160,24 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         </section>
       )}
 
-      {cycle && (team?.length ?? 0) > 0 && (
+      {engine && cycle && (
+        <section className={s.panel}>
+          <h2>{t("Evaluaciones asignadas a mí")}</h2>
+          {myAssignments.filter(a => a.kind !== "self").length === 0 ? <p className={s.muted}>{t("No tienes evaluaciones asignadas en este ciclo.")}</p> :
+          <ul className={s.list}>
+            {myAssignments.filter(a => a.kind !== "self").map(a => (
+              <li key={a.assignment_id}>
+                <div><p className={s.name}>{a.display_name ?? t("Colaborador")}</p><p className={s.muted}>{t(KIND_LABEL[a.kind as keyof typeof KIND_LABEL])}</p></div>
+                {a.review_id ? <Link className={s.link} href={`/desempeno/evaluacion/${a.review_id}`}>{a.review_state === "submitted" ? t("Ver evaluación enviada") : t("Continuar evaluación")}</Link>
+                  : cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={a.subject_id} kind={a.kind as "manager" | "peer" | "direct_report"} variant="ghost" />
+                  : <span className={s.muted}>{t("Ciclo cerrado")}</span>}
+              </li>))}
+          </ul>}
+          <p className={s.muted}>{t("Las respuestas de compañeros y colaboradores son confidenciales: se muestran agregadas con al menos tres respuestas y, en 360°, solo después del cierre.")}</p>
+        </section>
+      )}
+
+      {!engine && cycle && (team?.length ?? 0) > 0 && (
         <section className={s.panel}>
           <h2>{t("Mi equipo")}</h2>
           <ul className={s.list}>
@@ -149,7 +209,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
       {cycle && (peerList.length > 0 || upwardId) && (
         <section className={s.panel}>
           <h2>{t("Evaluaciones 360° de mi organización")}</h2>
-          <p className={s.muted}>{t("Los resultados de pares se muestran agregados únicamente cuando existen dos o más evaluaciones enviadas. No se comparten las evaluaciones individuales con la persona evaluada.")}</p>
+          <p className={s.muted}>{t("Los resultados de compañeros y colaboradores se muestran agregados únicamente cuando existen tres o más evaluaciones enviadas. No se comparten las evaluaciones individuales con la persona evaluada.")}</p>
           <ul className={s.list}>
             {peerList.map(peer => {
               const existing = myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === peer.user_id && r.kind === "peer");
@@ -188,8 +248,8 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         <section className={s.panel}>
           <h2>{t("Administrar ciclos de evaluación")}</h2>
           <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
-          <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
-          {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
+          <p><Link className={s.link} href={"/desempeno/360?empresa=" + encodeURIComponent(organizationId)}>{t("Abrir el centro de ciclos 90°, 180° y 360° →")}</Link></p>
+          {cycle && !engine && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
           {externalFeedbackEnabled() && <p><Link className={s.link} href={"/desempeno/externos?empresa=" + encodeURIComponent(organizationId)}>{peopleText(locale,"Retroalimentación externa")} →</Link></p>}
         </section>
       )}

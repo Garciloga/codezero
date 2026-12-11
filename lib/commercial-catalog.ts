@@ -91,6 +91,9 @@ function build(): CatalogItem[] {
       seatBased: true, maxSeats: 100000, requiresBase: ["enterprise"],
     }));
   }
+  out.push(item({ key: "service_360", product: "company", kind: "module", name: "Service 360°",
+    billing: "contract", priceCents: null, priceSource: "Precio contractual pendiente de aprobación",
+    seatBased: true, minSeats: 1, maxSeats: 100000, flow: "legacy:organization-contract" }));
   out.push(item({ key: "opportunities", product: "opportunities", kind: "addon", name: "Oportunidades", billing: "monthly", priceCents: OPPORTUNITY_MONTHLY_CENTS, priceSource: "lib/opportunity-pricing.ts", flow: "legacy:opportunities-v1" }));
   for (const [plan, p] of Object.entries(TALENT_PLANS)) {
     out.push(item({ key: `talent_${plan}`, product: "talent", kind: "bundle", name: p.name, billing: "monthly", priceCents: subscriptionPrice(plan as keyof typeof TALENT_PLANS, "enterprise", "month"), priceSource: "lib/talent/finance/catalog.ts#PLANS.enterprise", seatBased: true, minSeats: 1, maxSeats: p.users, requiresBase: [], excludes: Object.keys(TALENT_PLANS).filter(k => k !== plan).map(k => `talent_${k}`), flow: "legacy:talent-finance", entitlements: ["talent_search", "talent_assessment", "talent_intelligence", `talent_tier_${plan}`] }));

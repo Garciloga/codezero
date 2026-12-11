@@ -2,6 +2,170 @@
   "description": "Preguntas con el vocabulario de personas usuarias y la guía de lib/usage-guides que debe responderlas. Las consulta tests/nara-usage-guides-questions.test.mjs (corre en npm test / CI). Agrega aquí cada pregunta real que Nara no pudo responder, junto con la guía que la cubre. \"mustAbstain\" son preguntas fuera de alcance o privadas que Nara debe seguir sin responder.",
   "cases": [
     {
+      "question": "¿Cómo reviso un recordatorio de SLA en Service 360°?",
+      "guide": "garciloga-service-360-automatizaciones"
+    },
+    {
+      "question": "¿Cómo evalúo la atención de una solicitud en el portal de Service 360°?",
+      "guide": "garciloga-service-360-csat"
+    },
+    {
+      "question": "¿Cómo se calcula el CSAT en Service 360°?",
+      "guide": "garciloga-service-360-csat"
+    },
+    {
+      "question": "¿Cómo habilito un canal para telefonía en Service 360°?",
+      "guide": "garciloga-service-360-llamadas"
+    },
+    {
+      "question": "¿Cómo registro manualmente una llamada en Service 360°?",
+      "guide": "garciloga-service-360-llamadas"
+    },
+    {
+      "question": "¿Cómo busco una sugerencia de Nara para responder un ticket en Service 360°?",
+      "guide": "garciloga-service-360-nara-respuesta"
+    },
+    {
+      "question": "¿Cómo automatizo un ticket cuando vence su SLA en Service 360°?",
+      "guide": "garciloga-service-360-automatizaciones"
+    },
+    {
+      "question": "¿Cómo creo una automatización de tickets en Service 360°?",
+      "guide": "garciloga-service-360-automatizaciones"
+    },
+    {
+      "question": "¿Cómo previsualizo una automatización en Service 360°?",
+      "guide": "garciloga-service-360-automatizaciones"
+    },
+    {
+      "question": "¿Dónde veo las ejecuciones de automatizaciones en Service 360°?",
+      "guide": "garciloga-service-360-automatizaciones"
+    },
+    {
+      "question": "¿Cómo configuro el escalamiento de SLA por departamento y prioridad en Service 360°?",
+      "guide": "garciloga-service-360-escalamiento-sla"
+    },
+    {
+      "question": "¿Dónde veo los tickets escalados por el SLA en Service 360°?",
+      "guide": "garciloga-service-360-escalamiento-sla"
+    },
+    {
+      "question": "¿Dónde veo las alertas de vencimiento del SLA en Service 360°?",
+      "guide": "garciloga-service-360-alertas-sla"
+    },
+    {
+      "question": "¿Cómo actualizo las alertas SLA de Service 360°?",
+      "guide": "garciloga-service-360-alertas-sla"
+    },
+    {
+      "question": "¿Cómo se calcula el cumplimiento del SLA de resolución en Service 360°?",
+      "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Cómo exporto a CSV los indicadores de Service 360°?",
+      "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Cómo comparo el período actual y el anterior en los indicadores de Service 360°?",
+      "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Cómo filtro los indicadores de Service 360° por marca y canal?",
+      "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Dónde veo el tiempo de primera respuesta en Service 360°?",
+      "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Cómo se calcula el tiempo de resolución en Service 360°?",
+      "guide": "garciloga-service-360-indicadores"
+    },
+    {
+      "question": "¿Cómo evito asignar tickets a agentes de vacaciones en Service 360°?",
+      "guide": "garciloga-service-360-asistencia"
+    },
+    {
+      "question": "¿Cómo uso turnos programados para distribuir tickets en Service 360°?",
+      "guide": "garciloga-service-360-asistencia"
+    },
+    {
+      "question": "¿Cómo exijo un departamento, habilidades e idioma al distribuir tickets en Service 360°?",
+      "guide": "garciloga-service-360-distribucion"
+    },
+    {
+      "question": "¿Cómo distribuyo la cola de tickets en Service 360°?",
+      "guide": "garciloga-service-360-distribucion"
+    },
+    {
+      "question": "¿Cómo registro y completo un compromiso de cliente en Service 360°?",
+      "guide": "garciloga-service-360-clientes"
+    },
+    {
+      "question": "¿Cómo vinculo un cliente a un ticket en Service 360°?",
+      "guide": "garciloga-service-360-clientes"
+    },
+    {
+      "question": "¿Cómo publico el chat web de Service 360°?",
+      "guide": "garciloga-service-360-chat-formularios"
+    },
+    {
+      "question": "¿Cómo cambio los colores del chat o formulario de Service 360°?",
+      "guide": "garciloga-service-360-chat-formularios"
+    },
+    {
+      "question": "¿Cómo comparto un PDF con un cliente en el portal de Service 360°?",
+      "guide": "garciloga-service-360-documentos-portal"
+    },
+    {
+      "question": "¿Cómo busco artículos de ayuda en el portal de Service 360°?",
+      "guide": "garciloga-service-360-articulos-portal"
+    },
+    {
+      "question": "¿Cómo publico un artículo de ayuda en el portal de Service 360°?",
+      "guide": "garciloga-service-360-articulos-portal"
+    },
+    {
+      "question": "¿Dónde veo la marca y la ayuda de mis solicitudes en Service 360°?",
+      "guide": "garciloga-service-360-portal"
+    },
+    {
+      "question": "¿Dónde confirmo si un cliente tiene acceso vigente al portal de Service 360°?",
+      "guide": "garciloga-service-360-portal"
+    },
+    {
+      "question": "¿Cómo concedo acceso al portal autenticado de clientes de Service 360°?",
+      "guide": "garciloga-service-360-portal"
+    },
+    {
+      "question": "¿Cómo consulto las respuestas del portal de Service 360° si venció el acceso?",
+      "guide": "garciloga-service-360-chat-formularios"
+    },
+    {
+      "question": "¿Cómo consulto las respuestas de mi solicitud en el portal web de Service 360°?",
+      "guide": "garciloga-service-360-chat-formularios"
+    },
+    {
+      "question": "¿Dónde veo los estados de entrega del correo en Service 360°?",
+      "guide": "garciloga-service-360-correo"
+    },
+    {
+      "question": "¿Dónde veo los estados de WhatsApp en Service 360°?",
+      "guide": "garciloga-service-360-canales-externos"
+    },
+    {
+      "question": "¿Cómo respondo un ticket de un canal externo de Service 360°?",
+      "guide": "garciloga-service-360-canales-externos"
+    },
+    {
+      "question": "¿Cómo agrego una cuenta de la API de canales externos de Service 360°?",
+      "guide": "garciloga-service-360-canales-externos"
+    },
+    {
+      "question": "¿Cómo creo un ticket en Garciloga Service 360°?",
+      "guide": "garciloga-service-360-tickets"
+    },
+    {
       "question": "¿Dónde veo las herramientas de mi equipo en Pocket?",
       "guide": "usar-garciloga-pocket"
     },
@@ -1015,6 +1179,114 @@
     {
       "question": "¿Dónde veo el historial de órdenes recibidas o canceladas?",
       "guide": "compras-de-inventario"
+    },
+    {
+      "question": "¿Dónde veo posibles duplicados por asunto en Service 360°?",
+      "guide": "garciloga-service-360-duplicados"
+    },
+    {
+      "question": "¿Cómo configuro el calendario laboral del SLA en Service 360°?",
+      "guide": "garciloga-service-360-calendario-sla"
+    },
+    {
+      "question": "¿Cómo agrego un festivo al calendario laboral del SLA en Service 360°?",
+      "guide": "garciloga-service-360-calendario-sla"
+    },
+    {
+      "question": "¿Cómo guardo un horario especial por fecha para el SLA en Service 360°?",
+      "guide": "garciloga-service-360-calendario-sla"
+    },
+    {
+      "question": "¿Cómo configuro la ponderación de Calidad en Service 360°?",
+      "guide": "garciloga-service-360-calidad"
+    },
+    {
+      "question": "¿Cómo personalizo los criterios de Calidad en Service 360°?",
+      "guide": "garciloga-service-360-calidad"
+    },
+    {
+      "question": "¿Cómo vinculo un ticket duplicado en Service 360°?",
+      "guide": "garciloga-service-360-duplicados"
+    },
+    {
+      "question": "¿Cómo cambio la categoría de un ticket en Service 360°?",
+      "guide": "garciloga-service-360-categorias"
+    },
+    {
+      "question": "¿Cómo consulto fuentes para responder un ticket de Service 360°?",
+      "guide": "garciloga-service-360-fuentes-respuesta"
+    },
+    {
+      "question": "¿Cómo se contrata el acceso a Service 360°?",
+      "guide": "garciloga-service-360-acceso-contractual"
+    },
+    {
+      "question": "¿Dónde veo la demanda de atención en Service 360°?",
+      "guide": "garciloga-service-360-demanda"
+    },
+    {
+      "question": "¿Dónde veo la carga y capacidad antes de distribuir la cola de tickets en Service 360°?",
+      "guide": "garciloga-service-360-distribucion"
+    },
+    {
+      "question": "¿Cómo asigno formación al agente responsable en Service 360°?",
+      "guide": "garciloga-service-360-asignar-formacion"
+    },
+    {
+      "question": "¿Dónde veo la formación recomendada tras una revisión de calidad en Service 360°?",
+      "guide": "garciloga-service-360-calidad"
+    },
+    {
+      "question": "¿Cómo apruebo una revisión de calidad en Service 360°?",
+      "guide": "garciloga-service-360-calidad"
+    },
+    {
+      "question": "¿Cómo registro una revisión de calidad de atención en Service 360°?",
+      "guide": "garciloga-service-360-calidad"
+    },
+    {
+      "question": "¿Cómo pruebo el simulador de Service 360° y veo a qué agente se asignó el ticket ficticio?",
+      "guide": "garciloga-service-360-tickets"
+    },
+    {
+      "question": "¿Cómo creo un ciclo de evaluación 360°?",
+      "guide": "ciclos-de-evaluacion-90-180-360"
+    },
+    {
+      "question": "¿Cuándo veo los resultados consolidados de un ciclo 360°?",
+      "guide": "ciclos-de-evaluacion-90-180-360"
+    },
+    {
+      "question": "¿Qué hago si una invitación externa venció?",
+      "guide": "evaluadores-externos"
+    },
+    {
+      "question": "¿Cómo registro el avance de un resultado clave?",
+      "guide": "objetivos-y-planes-de-desarrollo"
+    },
+    {
+      "question": "¿Cómo asigno formación a partir de una brecha?",
+      "guide": "analitica-y-carrera-de-desempeno"
+    },
+    {
+      "question": "¿Cómo funciona la preparación de carrera?",
+      "guide": "analitica-y-carrera-de-desempeno"
+    },
+    {
+      "question": "¿Cómo creo una propuesta comercial personalizada en Harkat?",
+      "guide": "propuestas-comerciales-personalizadas"
+    },
+    {
+      "question": "¿Cómo emito una liga privada de una propuesta personalizada?",
+      "guide": "propuestas-comerciales-personalizadas"
+    },
+    {
+      "question": "¿Dónde encuentro las reuniones 1:1 en Performance?",
+      "guide": "reuniones-1-a-1-performance"
+    },
+    {
+      "question": "¿Cómo cierro los acuerdos de una reunión 1:1?",
+      "guide": "reuniones-1-a-1-performance"
     }
   ],
   "mustAbstain": [

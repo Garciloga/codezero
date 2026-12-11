@@ -16,6 +16,11 @@ export async function proxy(request:NextRequest){
   if(!support||support.expires<Date.now())return NextResponse.redirect(new URL('/support-return',request.url));
   if(path.startsWith('/auth/')||path.startsWith('/api/auth/')||path==='/reset-password')return NextResponse.redirect(new URL('/support-return',request.url));
  }
- const headers=new Headers(request.headers);headers.set('x-garciloga-path',path);return refreshSession(request,headers);
+ const headers=new Headers(request.headers);headers.set('x-garciloga-path',path);
+ if(path.startsWith('/service-360/web/')||path.startsWith('/api/service-360/web/')){
+  headers.set('x-service360-language',request.nextUrl.searchParams.get('lang')??'es');
+  return NextResponse.next({request:{headers}});
+ }
+ return refreshSession(request,headers);
 }
 export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|social/).*)']};

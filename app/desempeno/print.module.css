@@ -1,0 +1,10 @@
+/* Exportación a PDF desde el diálogo de impresión: oculta navegación y controles, tinta sobre blanco. */
+.noPrint{}
+@media print{
+  .noPrint,.sheet .noPrint{display:none}
+  /* Solo en páginas con hoja imprimible: sin barra lateral, barra superior, pestañas móviles, soporte ni avisos. */
+  :global(html[data-design] body):has(.sheet) :global(:is(.skip-link,.vivo-sidebar,.vivo-toolbar,.garciloga-mobile-tabs,.gx-support,.gx-support-panel,.consent-banner)){display:none!important}
+  .sheet{color:#000;background:#fff}
+  .sheet :global(table){font-size:10pt}
+  .sheet section{break-inside:avoid;box-shadow:none;backdrop-filter:none}
+}

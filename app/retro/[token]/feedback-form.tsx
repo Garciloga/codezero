@@ -6,15 +6,17 @@ import { submitGuestFeedback } from "./actions";
 import s from "../../desempeno/desempeno.module.css";
 import { Button, RadioGroup, TextArea } from "../../ui";
 
-const QUESTIONS = [
+const STANDARD: Record<string, string> = Object.fromEntries([
   ["communication", "Comunicación: claridad y oportunidad con la que informa."],
   ["collaboration", "Colaboración: disposición para trabajar contigo y resolver."],
   ["delivery", "Entrega: cumple lo acordado en tiempo y calidad."],
   ["professionalism", "Profesionalismo: trato respetuoso, ético y confiable."],
-] as const;
-type Key = (typeof QUESTIONS)[number][0];
+]);
+type Key = string;
 
-export function GuestFeedbackForm({ token }: { token: string }) {
+/** Preguntas del formulario configurado por la empresa; las 4 estándar conservan su texto traducido. */
+export function GuestFeedbackForm({ token, questions }: { token: string; questions: { key: string; label: string }[] }) {
+  const QUESTIONS = questions.map(q => [q.key, STANDARD[q.key] ?? q.label] as const);
   const { locale } = useLanguage();
   const t = (v: string) => peopleText(locale, v);
   const [scores, setScores] = useState<Partial<Record<Key, number>>>({});
@@ -36,7 +38,7 @@ export function GuestFeedbackForm({ token }: { token: string }) {
       });
     }}>
       {QUESTIONS.map(([key, label]) => (
-        <RadioGroup key={key} variant="scale" label={t(label)} name={key} value={scores[key] ? String(scores[key]) : undefined}
+        <RadioGroup key={key} variant="scale" label={STANDARD[key] ? t(label) : label} name={key} value={scores[key] ? String(scores[key]) : undefined}
           onChange={id => setScores(prev => ({ ...prev, [key]: Number(id) }))} options={[1, 2, 3, 4, 5].map(n => ({ id: String(n), label: String(n) }))} />
       ))}
       <p className={s.muted}>{t("1 = muy por debajo de lo esperado · 5 = excelente")}</p>

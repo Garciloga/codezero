@@ -37,7 +37,11 @@ export async function ttActor(req: Request, org: unknown, opts: { mutating: bool
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: json({ error: "AUTH_REQUIRED" }, 401) };
   if (opts.rate) { const r = await consumeRateLimit(`${opts.rate[0]}:${user.id}`, opts.rate[1], 600); if (!r.allowed) return { error: json({ error: "RATE_LIMITED" }, 429) }; }
-  const { data: ctx, error } = await supabase.rpc("tt_my_context", { p_org: org });
+  const pathname = new URL(req.url).pathname;
+  const leaveRequest = /^\/api\/v1\/leave(?:\/|$)/.test(pathname);
+  const custom = await supabase.rpc("custom_workforce_context", {p_org:org,p_module:leaveRequest?"time_off":"time_tracking"});
+  if(custom.error)return {error:json({error:"PERMISSION_CHECK_UNAVAILABLE"},503)};
+  const {data:ctx,error} = custom.data?.managed===true ? {data:custom.data,error:null} : await supabase.rpc("tt_my_context", {p_org:org});
   const role = (ctx as { role?: string | null } | null)?.role ?? null;
   if (error || !role) return { error: json({ error: "MODULE_NOT_AVAILABLE" }, 403) };
   const isAdmin = role === "owner" || role === "admin", isManager = MANAGER.includes(role);
@@ -45,7 +49,6 @@ export async function ttActor(req: Request, org: unknown, opts: { mutating: bool
   // A member's view/edit grant is checked on every request, not trusted from
   // the UI. Admin-only leave policy, assignment and ledger mutations still
   // require owner/admin above, irrespective of any module grant.
-  const pathname = new URL(req.url).pathname;
   const workforceModule: WorkforcePermissionModule | null =
     /^\/api\/v1\/leave(?:\/|$)/.test(pathname) ? "time_off" :
     /^\/api\/v1\/(?:punches|timecards|exceptions|assignments|payroll-periods|attendance-compliance|employees|overtime|presence)(?:\/|$)/.test(pathname)

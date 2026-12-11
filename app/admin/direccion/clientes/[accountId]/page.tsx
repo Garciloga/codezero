@@ -13,6 +13,10 @@ import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,
 import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
 import {ALERT_LABELS,type AlertKind} from '../../../../../lib/retention-alerts';
 import {evaluateCustomerSupport,type CustomerSupportSnapshot} from '../../../../../lib/crm-customer-support';
+import {CUSTOMER_COPY} from '../../../../../lib/service360/customer-copy';
+import {COPY as SERVICE_COPY} from '../../../../../lib/service360/copy';
+import {harkatSupportCounts,type HarkatSupportCounts} from '../../../../../lib/service360/customers';
+import {localeContext} from '../../../../../lib/localization/server';
 import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success-priorities';
 import {customerHealthSummary} from '../../../../../lib/crm-customer-health';
 import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
@@ -83,10 +87,11 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  let assignedSeats:number|null=null,enabledMembers:number|null=null;
  let usage:CustomerUsageSnapshot|null=null,usageUnavailable=false;
  let support:CustomerSupportSnapshot|null=null,supportUnavailable=false;
+ let service360:HarkatSupportCounts|null=null;
  let pulse:CustomerPulseSnapshot|null=null,pulseUnavailable=false;
  let paymentEvidence:CustomerPaymentReconciliation|null=null,paymentUnavailable=false;
  if(a.organization_id){
-  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts,supportResult,pulseResult,paymentResult]=await Promise.all([
+  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts,supportResult,pulseResult,paymentResult,serviceResult]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
@@ -99,6 +104,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    admin.rpc('crm_customer_support_summary',{p_account:accountId}),
    admin.rpc('crm_customer_pulse_summary',{p_account:accountId}),
    admin.rpc('crm_customer_payment_reconciliation',{p_account:accountId}),
+   a.stage==='won'?admin.rpc('service360_harkat_summary',{p_account:accountId,p_actor:user.id}):null,
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
   if(entitlementsResult.error||subscriptionsResult.error||receiptsResult.error)throw Error('CRM_COMMERCIAL_EVIDENCE_UNAVAILABLE');
@@ -114,6 +120,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   else usage=(usageResult.data??null) as CustomerUsageSnapshot|null;
   if(supportResult.error)supportUnavailable=true;
   else support=(supportResult.data??null) as CustomerSupportSnapshot|null;
+  if(serviceResult&&!serviceResult.error)service360=harkatSupportCounts(serviceResult.data);
   if(pulseResult.error)pulseUnavailable=true;
   else pulse=(pulseResult.data??null) as CustomerPulseSnapshot|null;
   if(paymentResult.error)paymentUnavailable=true;
@@ -128,6 +135,8 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    receipts:(receiptsResult.data??[]).slice(0,25) as CustomerLiveReceipt[],
   });
  }
+ const serviceLocale=service360?(await localeContext()).locale:'es';
+ const serviceCopy=CUSTOMER_COPY[serviceLocale];
  const adoption=evaluateCustomerAdoption(usage);
  const supportHealth=evaluateCustomerSupport(support);
  const pulseHealth=evaluateCustomerPulse(pulse);
@@ -323,6 +332,15 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
      <p className="crm-muted">Solo se permite asociar un ticket de un usuario con una única membresía empresarial activa en esta organización; no se admiten incidencias privadas ni asociaciones a dos cuentas diferentes. No se copian mensajes, adjuntos, nombres ni descripciones.</p>
     </details>}
    <p className="crm-muted">Semáforo parcial: refleja únicamente los tickets expresamente vinculados. No mide automáticamente todos los tickets, satisfacción CSAT, NPS ni la calidad de resolución. La ausencia de tickets vinculados deja el semáforo gris, no verde.</p>
+  </section>}
+  {service360&&<section className="crm-card" aria-label={serviceCopy.harkat}>
+   <h2>{serviceCopy.harkat}</h2>
+   <p>{serviceCopy.harkatPeriod}</p>
+   <div className="crm-kpis crm-kpis-main">
+    <article className="crm-kpi"><span>{serviceCopy.total}</span><b>{service360.total}</b></article>
+    <article className="crm-kpi"><span>{SERVICE_COPY[serviceLocale].open}</span><b>{service360.open}</b></article>
+    <article className="crm-kpi"><span>{SERVICE_COPY[serviceLocale].resolved}</span><b>{service360.resolved}</b></article>
+   </div>
   </section>}
   {a.stage==='won'&&<section className="crm-card" id="satisfaccion" aria-label="Satisfacción real de clientes">
     <div className="crm-section-title"><HeartHandshake size={20} aria-hidden="true"/><h2>Satisfacción y recomendación · CSAT / NPS</h2></div>

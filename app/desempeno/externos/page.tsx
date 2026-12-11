@@ -6,11 +6,11 @@ import { externalFeedbackEnabled } from "../../../lib/perf/feature";
 import { createServerSupabase } from "../../../lib/supabase-server";
 import { GuestInviteForm } from "./invite-form";
 import { RevokeInvitationButton } from "./revoke-button";
-import { Claim360Cycle } from "./claim-360";
+import { AdhocExternalForm, GuestFormEditor, RenewInvitationButton } from "./guest-tools";
 import s from "../desempeno.module.css";
 
-type Summary = { visible: boolean; minimum?: number; reason?: string; responseCount?: number;
-  averages?: Record<"communication" | "collaboration" | "delivery" | "professionalism", number> };
+type Summary = { visible: boolean; minimum?: number; reason?: string; responseCount?: number; overall?: number;
+  averages?: Record<string, number>; comments?: string[] };
 
 export default async function ExternalFeedbackPage({ searchParams }: { searchParams: Promise<{ ciclo?: string; empresa?: string }> }) {
   if (!externalFeedbackEnabled()) notFound();
@@ -33,7 +33,8 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
   const organizationId = adminOrgs.find(m => m.organization_id === empresa)?.organization_id ?? adminOrgs[0].organization_id;
 
   const { data: cycles } = await supabase.from("perf_review_cycles")
-    .select("id,name,state,starts_on,ends_on,review_mode").eq("organization_id", organizationId)
+    .select("id,name,state,starts_on,ends_on,review_mode,external_enabled").eq("organization_id", organizationId)
+    .or("review_mode.eq.adhoc,review_mode.eq.custom,and(review_mode.eq.360,external_enabled.eq.true)")
     .order("ends_on", { ascending: false }).limit(20);
   const cycle = cycles?.find(c => c.id === ciclo) ?? cycles?.find(c => c.state === "open") ?? cycles?.[0];
 
@@ -42,7 +43,7 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
   const name = (id: string) => members?.find(m => m.user_id === id)?.display_name ?? t("Persona del equipo");
 
   const { data: invitations } = cycle ? await supabase.from("perf_external_invitations")
-    .select("id,subject_id,guest_email,guest_type,status,expires_at,created_at")
+    .select("id,subject_id,guest_email,guest_type,status,expires_at,created_at,renewals,last_reminded_at,form_id")
     .eq("cycle_id", cycle.id).order("created_at", { ascending: false }) : { data: [] };
   const subjects = [...new Set((invitations ?? []).map(i => i.subject_id))];
   const summaries = new Map<string, Summary>();
@@ -50,8 +51,18 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
     const { data } = await supabase.rpc("perf_external_summary", { p_cycle: cycle.id, p_subject: subject });
     if (data) summaries.set(subject, data as Summary);
   }
-  const { data: claim } = cycle ? await supabase.from("perf_360_included_cycle_claims").select("id").eq("cycle_id", cycle.id).maybeSingle() : { data: null };
-  const claimed = Boolean(claim);
+  const { data: forms } = await supabase.from("perf_external_forms").select("id,name,questions").eq("organization_id", organizationId).eq("active", true).order("created_at");
+  const questionLabel = new Map<string, string>([["communication", t("Comunicación")], ["collaboration", t("Colaboración")], ["delivery", t("Entrega")], ["professionalism", t("Profesionalismo")]]);
+  for (const f of forms ?? []) for (const q of (f.questions as { key: string; label: string }[])) questionLabel.set(q.key, q.label);
+  const { data: participants } = cycle && cycle.review_mode !== "custom"
+    ? await supabase.from("perf_cycle_participants").select("subject_id").eq("cycle_id", cycle.id).eq("status", "active") : { data: null };
+  const inviteMembers = (members ?? []).filter(m => !participants || participants.some(p => p.subject_id === m.user_id));
+  const now = new Date();
+  const counts = { pending: 0, submitted: 0, expired: 0, revoked: 0 };
+  for (const i of invitations ?? []) {
+    if (i.status === "pending" && new Date(i.expires_at) <= now) counts.expired++;
+    else counts[i.status as keyof typeof counts]++;
+  }
   const fmt = (d: string) => new Date(d).toLocaleDateString(locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : locale === "fr" ? "fr-FR" : "es-MX", { day: "numeric", month: "short" });
   const statusLabel = (status: string, expires: string) =>
     status === "pending" && new Date(expires) <= new Date() ? t("Vencida") :
@@ -84,18 +95,17 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
         <section className={s.panel}><p className={s.empty}>{t("Primero abre un ciclo de evaluación en Evaluación de desempeño.")}</p></section>
       ) : (
         <>
-          {cycle.review_mode === "360" && (
-            <section className={s.panel}>
-              <h2>{t("Ciclo 360° de grupo")}</h2>
-              <p className={s.muted}>{t("Un ciclo 360° se contrata por grupo completo, mínimo 12 personas. Si tu plan incluye ciclos, aquí se registra sin cobro adicional.")}</p>
-              <Claim360Cycle cycleId={cycle.id} claimed={claimed} />
-            </section>
-          )}
+          <section className={s.kpis} aria-label={t("Seguimiento")}>
+            <div className={s.kpi}><strong>{counts.pending}</strong><span>{t("Pendientes")}</span></div>
+            <div className={s.kpi}><strong>{counts.submitted}</strong><span>{t("Respondidas")}</span></div>
+            <div className={s.kpi}><strong>{counts.expired}</strong><span>{t("Vencidas")}</span></div>
+            <div className={s.kpi}><strong>{counts.revoked}</strong><span>{t("Revocadas")}</span></div>
+          </section>
           <section className={s.panel}>
             <h2>{t("Invitar a una persona externa")}</h2>
             <p className={s.muted}>{cycle.name} · {cycle.state === "open" ? t("abierto") : t("cerrado")}</p>
             {cycle.state === "open" ? (
-              <GuestInviteForm cycleId={cycle.id} members={(members ?? []).map(m => ({ id: m.user_id, label: m.display_name ?? t("Persona del equipo") }))} />
+              <GuestInviteForm cycleId={cycle.id} forms={(forms ?? []).map(f => ({ id: f.id, label: f.name }))} members={inviteMembers.map(m => ({ id: m.user_id, label: m.display_name ?? t("Persona del equipo") }))} />
             ) : (
               <p className={s.muted}>{t("El ciclo está cerrado: ya no se pueden enviar invitaciones.")}</p>
             )}
@@ -109,10 +119,11 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
                   <li key={i.id}>
                     <div>
                       <p className={s.name}>{i.guest_email}</p>
-                      <p className={s.muted}>{typeLabel[i.guest_type] ?? i.guest_type} · {t("evalúa a")} {name(i.subject_id)} · {t("vence")} {fmt(i.expires_at)}</p>
+                      <p className={s.muted}>{typeLabel[i.guest_type] ?? i.guest_type} · {t("evalúa a")} {name(i.subject_id)} · {t("vence")} {fmt(i.expires_at)}{i.renewals ? ` · ${i.renewals} ${t("renovaciones")}` : ""}{i.last_reminded_at ? ` · ${t("último recordatorio")} ${fmt(i.last_reminded_at)}` : ""}</p>
                     </div>
                     <div className={s.rowActions}>
                       <span className={s.badge}>{statusLabel(i.status, i.expires_at)}</span>
+                      {i.status === "pending" && cycle.state === "open" && <RenewInvitationButton invitationId={i.id} />}
                       {i.status === "pending" && new Date(i.expires_at) > new Date() && <RevokeInvitationButton invitationId={i.id} />}
                     </div>
                   </li>
@@ -131,11 +142,13 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
                   return (
                     <li key={subject}>
                       <p className={s.name}>{name(subject)}</p>
-                      {sum?.visible && sum.averages ? (
+                      {sum?.visible && sum.averages ? (<div>
                         <p className={s.num}>
-                          {t("Comunicación")} {sum.averages.communication} · {t("Colaboración")} {sum.averages.collaboration} · {t("Entrega")} {sum.averages.delivery} · {t("Profesionalismo")} {sum.averages.professionalism} · {sum.responseCount} {t("respuestas")}
+                          {Object.entries(sum.averages).map(([k, v]) => `${questionLabel.get(k) ?? k} ${v}`).join(" · ")} · {sum.responseCount} {t("respuestas")}
                         </p>
-                      ) : (
+                        {!!sum.comments?.length && <details><summary className={s.muted}>{t("Comentarios anónimos")} ({sum.comments.length})</summary>
+                          <ul>{sum.comments.map((c, n) => <li key={n} className={s.muted}>{c}</li>)}</ul></details>}
+                      </div>) : (
                         <p className={s.muted}>{sum?.reason === "cycle_open" ? t("Disponible al cerrar el ciclo.") : t("Se necesitan al menos 3 respuestas.")}</p>
                       )}
                     </li>
@@ -146,6 +159,17 @@ export default async function ExternalFeedbackPage({ searchParams }: { searchPar
           </section>
         </>
       )}
+      <section className={s.panel}>
+        <h2>{t("Evaluación externa esporádica")}</h2>
+        <p className={s.muted}>{t("Para pedir retroalimentación fuera de un ciclo (por ejemplo, al cerrar un proyecto). Solo owner o admin puede autorizarla.")}</p>
+        <AdhocExternalForm organizationId={organizationId} members={(members ?? []).map(m => ({ id: m.user_id, label: m.display_name ?? t("Persona del equipo") }))} />
+      </section>
+      <section className={s.panel}>
+        <h2>{t("Formularios externos")}</h2>
+        <p className={s.muted}>{t("Crea formularios de 3 a 8 preguntas con escala del 1 al 5. Las personas externas solo ven las preguntas y el nombre de quien evalúan.")}</p>
+        {!!forms?.length && <ul className={s.list}>{forms.map(f => <li key={f.id}><span className={s.name}>{f.name}</span><span className={s.muted}>{(f.questions as unknown[]).length} {t("preguntas")}</span></li>)}</ul>}
+        <GuestFormEditor organizationId={organizationId} />
+      </section>
     </main>
   );
 }

@@ -7,6 +7,281 @@ import type {UsageGuide} from './types.ts';
  * no qué valores usar.
  */
 export const adminGuides:UsageGuide[]=[
+ {slug:'garciloga-service-360-tickets',audience:'administrador',title:'Cómo gestionar tickets en Garciloga Service 360°',
+  summary:'Abre la bandeja de atención de tu organización para registrar tickets y gestionar su seguimiento.',
+  keywords:['Service 360','bandeja de tickets','notas internas','reabrir ticket','atención al cliente'],
+  faqs:[
+    {q:'¿Cómo creo un ticket en Garciloga Service 360°?',a:'Abre Garciloga Service 360° desde el equipo de tu organización. En «Crear ticket», escribe el asunto y la descripción, elige la prioridad y, si aplica, la marca y el departamento. Pulsa «Crear ticket».'},
+    {q:'¿Cómo encuentro un ticket en Service 360°?',a:'En «Bandeja de tickets», escribe parte del asunto en «Buscar por asunto» o elige un estado o prioridad. Pulsa «Filtrar» y abre el ticket en la lista.'},
+    {q:'¿Cómo agrego una nota interna a un ticket de Service 360°?',a:'Abre el ticket y escribe tu comentario en «Escribir nota interna». Pulsa «Agregar nota». La nota aparece en el historial interno del ticket.'},
+    {q:'¿Cómo cierro o reabro un ticket en Service 360°?',a:'En el detalle del ticket cambia el campo «Estado» a «Cerrado» para cerrar o a «Abierto» para reabrir. Pulsa «Guardar cambios». Si supervisas la bandeja, elige un agente en «Agente responsable» y pulsa «Guardar asignación» para transferir el caso.'},
+    {q:'¿Dónde gestiono las marcas y el personal de Service 360°?',a:'Si administras la organización, abre «Configuración». Usa «Agregar marca», «Agregar unidad» o «Agregar departamento» para organizar la atención. En «SLA de resolución», elige una prioridad y guarda su plazo para los tickets futuros. Usa «Acceso del personal» para elegir el miembro y su rol. Pulsa «Aplicar acceso».'},
+    {q:'¿Cómo pruebo el simulador de Service 360°?',a:'Abre /service-360/demo y confirma que aparece «Demostración · datos ficticios». Filtra por marca o canal, abre un ticket y cambia su estado para ver cómo se actualizan los indicadores. En «Simular proveedor», elige un canal para probar mensajes y respuestas, o selecciona «Telefonía» y pulsa «Simular llamada entrante». La bandeja crea un ticket ficticio. Ábrelo y verás el agente elegido por departamento, canal, disponibilidad y carga, o «Sin asignar» si no hay capacidad. La llamada actualiza su estado al finalizar o marcarse como perdida. Usa «Restablecer simulación» para volver al escenario inicial.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre Garciloga Service 360° desde tu equipo.','Busca un ticket en la bandeja o regístralo en «Crear ticket».','Selecciona el ticket para revisar el estado, la prioridad y las notas.']}]},
+ {slug:'garciloga-service-360-calendario-sla',audience:'administrador',title:'Cómo configurar el calendario laboral del SLA en Service 360°',
+  summary:'Define cuándo corre el plazo de resolución de los tickets nuevos.',
+  keywords:['Service 360','calendario laboral','SLA','días de atención','horario de atención'],
+  faqs:[
+    {q:'¿Cómo configuro el calendario laboral del SLA en Service 360°?',a:'Con permiso de configuración, abre «Configuración» y busca «Calendario laboral del SLA». Indica la zona horaria IANA, marca los días de atención y define el inicio y fin de atención. Pulsa «Guardar calendario».'},
+    {q:'¿Cómo guardo un horario especial por fecha para el SLA en Service 360°?',a:'En «Excepciones por fecha», elige la fecha del horario especial y una franja de al menos una hora. Pulsa «Guardar horario especial». Esa fecha usa la franja indicada, aunque el día normalmente esté cerrado.'},
+    {q:'¿Cómo agrego un festivo al calendario laboral del SLA en Service 360°?',a:'Con el calendario laboral activo, abre «Excepciones por fecha», elige la fecha y pulsa «Agregar cierre». Los tickets nuevos omiten ese día completo al calcular el vencimiento.'},
+    {q:'¿Cómo retiro un festivo del calendario laboral del SLA?',a:'En «Excepciones por fecha», selecciona la fecha y pulsa «Retirar excepción». El horario semanal vuelve a aplicar a esa fecha para los tickets nuevos.'},
+    {q:'¿Cómo vuelvo a contar minutos naturales en el SLA?',a:'En «Calendario laboral del SLA», pulsa «Usar minutos naturales». Los próximos tickets contarán el plazo completo desde su creación.'},
+    {q:'¿Cómo cambia el vencimiento del SLA al guardar otro calendario?',a:'El cambio se aplica a los tickets que se creen después de guardarlo. Cada ticket existente conserva el vencimiento que recibió al crearse. Si el plazo de un ticket nuevo llega al cierre, los minutos pendientes pasan a la próxima apertura.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Configuración».','Elige la zona horaria, los días y el horario de atención.','Pulsa «Guardar calendario».']}]},
+ {slug:'garciloga-service-360-nara-respuesta',audience:'administrador',title:"Cómo revisar una sugerencia de Nara en Service 360°",
+  summary:"Busca un fragmento de un artículo publicado y revísalo antes de enviar tu respuesta.",
+  keywords:['Service 360','Nara','respuesta'],
+  faqs:[
+    {q:"¿Cómo busco una sugerencia de Nara para responder un ticket en Service 360°?",a:"En un ticket con un canal activo, abre «Sugerencia de Nara». Escribe palabras clave en «Palabras clave» y pulsa «Buscar sugerencia»."},
+    {q:"¿Dónde compruebo la fuente de una sugerencia de Nara?",a:"El resultado identifica el artículo publicado de tu organización y muestra el fragmento que coincide."},
+    {q:"¿Cómo apruebo una sugerencia de Nara para enviarla?",a:"Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."},
+    {q:"¿Qué hago si Nara no encuentra una sugerencia para el ticket?",a:"Prueba con palabras clave más específicas o escribe la respuesta directamente. La administración puede consultar los artículos publicados en «Base de conocimiento»."}
+  ],
+  sections:[{heading:'Pasos',steps:["Pulsa «Insertar en la respuesta», revisa y edita el texto en el campo de respuesta y pulsa «Poner respuesta en cola» cuando esté listo."]}]},
+ {slug:'garciloga-service-360-llamadas',audience:'administrador',title:"Cómo registrar una llamada en Service 360°",
+  summary:"Registra el resultado y la duración de una llamada desde su ticket.",
+  keywords:['Service 360','llamadas','duración'],
+  faqs:[
+    {q:"¿Cómo registro manualmente una llamada en Service 360°?",a:"Abre el ticket y, en «Llamadas», pulsa «Registrar llamada manualmente». Elige la dirección y el resultado y pulsa «Guardar»."},
+    {q:"¿Cómo indico cuánto duró una llamada en Service 360°?",a:"Escribe la duración en segundos en el formulario. Una llamada atendida requiere ese valor."},
+    {q:"¿Cómo registro una llamada perdida en Service 360°?",a:"En el registro manual del ticket, elige «Entrante» y «Perdida». Si desconoces la duración, deja el campo vacío."},
+    {q:"¿Cómo habilito un canal para telefonía en Service 360°?",a:"Con permiso de configuración, crea un canal externo para la marca. En el canal sin tickets pulsa «Destinar a telefonía». Una persona administradora de la integración debe enlazar el proveedor con la URL de la cuenta."},
+    {q:"¿Dónde consulto el historial de llamadas del ticket?",a:"Dentro del ticket, «Llamadas» muestra la fecha, dirección, resultado y duración cuando está disponible."}
+  ],
+  sections:[{heading:'Pasos',steps:["Abre el ticket y, en «Llamadas», pulsa «Registrar llamada manualmente». Elige la dirección y el resultado y pulsa «Guardar»."]}]},
+ {slug:'garciloga-service-360-automatizaciones',audience:'administrador',title:"Cómo crear automatizaciones de tickets en Service 360°",
+  summary:"Configura una regla, revisa su alcance y consulta sus ejecuciones.",
+  keywords:['Service 360',"automatizaciones de tickets",'borrador'],
+  faqs:[
+    {q:"¿Cómo creo una automatización de tickets en Service 360°?",a:"Con permiso de configuración, abre «Automatizaciones» y completa «Nueva regla». En «Cuando», elige creación, reapertura o una fase del SLA. En «Si coincide», selecciona departamento, prioridad o ambos. En «Entonces», elige cambiar prioridad o solicitar revisión interna. Pulsa «Guardar borrador»."},
+    {q:"¿Cómo previsualizo una automatización en Service 360°?",a:"En «Nueva regla», ajusta las condiciones y pulsa «Previsualizar». Se muestra cuántos tickets abiertos o pendientes coinciden hoy con el departamento y la prioridad seleccionados. Para un evento de SLA, solo cuentan los tickets en la fase elegida que aún no tienen una ejecución registrada para ese evento. La previsualización es de solo lectura."},
+    {q:"¿Cómo automatizo un ticket cuando vence su SLA en Service 360°?",a:"En «Automatizaciones», abre «Nueva regla». En «Cuando», elige «El SLA vence en 30 minutos o menos» o «Vence el SLA». Pulsa «Previsualizar» para consultar los tickets elegibles. Elige la acción, guarda el borrador y pulsa «Activar». Cada evento se ejecuta una sola vez por ticket."},
+    {q:"¿Cómo activo o pauso una automatización de tickets en Service 360°?",a:"En «Reglas», pulsa «Activar» junto al borrador. Pulsa «Pausar» para detener ejecuciones nuevas. Las ejecuciones anteriores siguen disponibles en el historial."},
+    {q:"¿Cómo reviso un recordatorio de SLA en Service 360°?",a:"Activa una regla de vencimiento con la acción «Crear recordatorio de SLA». Con permiso de supervisión, abre «Automatizaciones», revisa el ticket en «Recordatorios pendientes» y pulsa «Marcar como revisado» para confirmar."},
+    {q:"¿Dónde veo las ejecuciones de automatizaciones en Service 360°?",a:"Con permiso de supervisión, abre «Automatizaciones» y ve a «Ejecuciones recientes». Cada entrada muestra la regla, el evento y la acción y permite abrir el ticket."}
+  ],
+  sections:[{heading:'Pasos',steps:["Previsualiza el alcance y activa el borrador cuando esté listo."]}]},
+ {slug:'garciloga-service-360-escalamiento-sla',audience:'administrador',title:"Cómo configurar el escalamiento de SLA en Service 360°",
+  summary:"Elige quién revisa los tickets que siguen abiertos tras el vencimiento.",
+  keywords:['Service 360','SLA',"reglas de escalamiento"],
+  faqs:[
+    {q:"¿Cómo configuro el escalamiento de SLA por departamento y prioridad en Service 360°?",a:"Con permiso de configuración, abre «Alertas SLA» y «Escaladas». En «Reglas de escalamiento», elige un departamento, una prioridad y un supervisor responsable. Indica los minutos tras el vencimiento y pulsa «Guardar regla»."},
+    {q:"¿Dónde veo los tickets escalados por el SLA en Service 360°?",a:"En «Alertas SLA», abre «Escaladas». Los tickets que te corresponden aparecen primero con «Asignada a ti». Pulsa el asunto para abrir el ticket o «Actualizar alertas» para comprobar si hay casos nuevos."},
+    {q:"¿Cómo cambio o desactivo una regla de escalamiento de SLA?",a:"En «Reglas de escalamiento», guarda una regla con el mismo departamento y prioridad para actualizarla. Para pausarla, pulsa «Desactivar regla». El historial de los tickets ya escalados se conserva."},
+    {q:"¿Cómo sé quién atiende un ticket escalado por el SLA?",a:"En «Escaladas», cada caso indica el supervisor responsable de revisarlo. El agente responsable que aparece en el detalle del ticket sigue a cargo de la atención."}
+  ],
+  sections:[{heading:'Pasos',steps:["Abre Escaladas y configura la regla para el departamento y la prioridad."]}]},
+ {slug:'garciloga-service-360-alertas-sla',audience:'administrador',title:"Cómo consultar las alertas del SLA de resolución en Service 360°",
+  summary:"Revisa los tickets próximos a vencer o vencidos y abre el caso desde su alerta.",
+  keywords:['Service 360','SLA',"alertas de vencimiento",'vencidas'],
+  faqs:[
+    {q:"¿Dónde veo las alertas de vencimiento del SLA en Service 360°?",a:"Con permiso de supervisión, pulsa «Alertas SLA» en el centro de operaciones. En «Vencidas» aparecen los tickets cuyo plazo ya venció. En «Próximas a vencer» aparecen los avisos de los 30 minutos previos al vencimiento."},
+    {q:"¿Cómo actualizo las alertas SLA de Service 360°?",a:"En «Alertas SLA», pulsa «Actualizar alertas». La revisión registra avisos o vencimientos que aún no tienen una alerta y mantiene la pestaña que tienes abierta."},
+    {q:"¿Cómo abro un ticket desde una alerta SLA?",a:"En «Alertas SLA», pulsa el asunto del ticket. El enlace abre el detalle del caso en la bandeja. La lista muestra el plazo y la hora de registro de la alerta en UTC."},
+    {q:"¿Dónde veo el historial de una alerta SLA tras cerrar un ticket?",a:"Abre el ticket y consulta «Historial de cambios». Al cerrar o resolver el ticket, la alerta sale de la lista activa y su registro sigue en el historial. Reabrir el caso recupera el plazo original."}
+  ],
+  sections:[{heading:'Pasos',steps:["Elige el tipo de alerta y abre el ticket correspondiente."]}]},
+ {slug:'garciloga-service-360-csat',audience:'administrador',title:"Cómo evaluar la atención y consultar CSAT en Service 360°",
+  summary:"Envía una evaluación desde el portal o consulta su resultado agregado en Indicadores.",
+  keywords:['Service 360','CSAT','satisfacción'],
+  faqs:[
+    {q:"¿Cómo evalúo la atención de una solicitud en el portal de Service 360°?",a:"Inicia sesión en «Mis solicitudes de Service 360°». Abre una solicitud resuelta o cerrada, elige un valor de 1 a 5 en «Evalúa la atención» y pulsa «Enviar evaluación»."},
+    {q:"¿Dónde veo la puntuación que envié en Service 360°?",a:"La solicitud muestra tu puntuación en la misma sección después de guardar. Cada solicitud admite una evaluación."},
+    {q:"¿Cómo se calcula el CSAT en Service 360°?",a:"Divide las evaluaciones con 4 o 5 por el total de evaluaciones recibidas y multiplica por 100. El cálculo usa la fecha de envío de la evaluación. Si nadie evaluó, aparece «Sin datos»."},
+    {q:"¿Dónde comparo el CSAT entre períodos en Service 360°?",a:"Con permiso de supervisión, abre «Indicadores» y consulta «Satisfacción (CSAT)». Puedes filtrar por canal y marca y exportar las dos ventanas y el historial diario como CSV."}
+  ],
+  sections:[{heading:'Pasos',steps:["Inicia sesión en «Mis solicitudes de Service 360°». Abre una solicitud resuelta o cerrada, elige un valor de 1 a 5 en «Evalúa la atención» y pulsa «Enviar evaluación»."]}]},
+ {slug:'garciloga-service-360-indicadores',audience:'administrador',title:"Cómo consultar los indicadores de Service 360°",
+  summary:"Consulta los tiempos de primera respuesta y resolución y cuántos casos se usaron para calcularlos.",
+  keywords:['Service 360','FRT','TTR',"tiempo de primera respuesta","tiempo de resolución","tamaño de muestra"],
+  faqs:[
+    {q:"¿Dónde veo el tiempo de primera respuesta en Service 360°?",a:"Si supervisas la atención, abre «Indicadores» desde la bandeja. «Tiempo de primera respuesta (FRT)» muestra los minutos medios desde el primer contacto hasta el primer envío confirmado de una respuesta humana."},
+    {q:"¿Cómo se calcula el tiempo de resolución en Service 360°?",a:"En «Indicadores», el tiempo de resolución (TTR) mide los minutos desde la apertura hasta la última resolución registrada en el período. Cada ticket con una resolución registrada en el período cuenta una vez en el promedio."},
+    {q:"¿Cómo exporto a CSV los indicadores de Service 360°?",a:"En «Indicadores», selecciona el período y los filtros. En «Historial diario», pulsa «Exportar CSV». El archivo incluye los dos períodos, los tramos diarios y sus tamaños de muestra en UTC. Pulsa «Ver tabla diaria» para consultar los tramos en pantalla."},
+    {q:"¿Cómo se calcula el cumplimiento del SLA de resolución en Service 360°?",a:"En «Indicadores», el «Cumplimiento del SLA de resolución» divide los tickets resueltos o cerrados al vencimiento entre los tickets cuyo plazo venció en el período. Las reaperturas anteriores al vencimiento pueden cambiar el resultado. El panel muestra los tickets cumplidos, los incumplidos y el tamaño de muestra."},
+    {q:"¿Cómo comparo el período actual y el anterior en los indicadores de Service 360°?",a:"En «Indicadores», elige «7 días», «30 días» o «90 días». Compara «Período actual» y «Período anterior». «Variación en minutos» resta el promedio anterior al actual y aparece como «Sin datos» cuando falta una de las muestras."},
+    {q:"¿Cómo filtro los indicadores de Service 360° por marca y canal?",a:"En «Indicadores», elige «Marca», «Canal» o ambos y pulsa «Filtrar». Los dos períodos usan la misma selección. En «Canal», «Alta manual» muestra el tiempo de resolución de los tickets registrados manualmente."}
+  ],
+  sections:[{heading:'Pasos',steps:["Elige el período y consulta el tamaño de muestra de cada indicador."]}]},
+ {slug:'garciloga-service-360-documentos-portal',audience:'administrador',title:'Cómo compartir documentos privados en el portal de Service 360°',
+  summary:'Comparte y retira archivos PDF vinculados a la solicitud de un cliente.',
+  keywords:['Service 360','documentos compartidos','PDF','portal de clientes'],
+  faqs:[
+    {q:'¿Cómo comparto un PDF con un cliente en el portal de Service 360°?',a:'Con permiso de supervisión, abre un ticket vinculado al expediente del cliente. En «Documentos compartidos», selecciona un PDF de hasta 512 KiB y pulsa «Compartir con el cliente».'},
+    {q:'¿Dónde descargo un documento que me compartieron?',a:'Inicia sesión en «Mis solicitudes de Service 360°». Busca la solicitud y pulsa «Descargar PDF» junto al nombre del documento.'},
+    {q:'¿Cómo retiro un documento del portal de Service 360°?',a:'Abre el ticket y pulsa «Retirar documento» junto al PDF en «Documentos compartidos». El enlace deja de servir nuevas descargas.'},
+    {q:'¿Cómo compruebo quién puede bajar el PDF?',a:'El portal comprueba el acceso de la cuenta verificada al expediente que estaba vinculado al compartir el PDF. Si revocas ese acceso o desvinculas el ticket, el portal deja de entregar el archivo.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket vinculado.','Selecciona el PDF y compártelo.','El cliente puede descargarlo desde su solicitud.']}]},
+ {slug:'garciloga-service-360-articulos-portal',audience:'administrador',title:'Cómo publicar artículos de ayuda en el portal de Service 360°',
+  summary:'Prepara y publica artículos de ayuda para las cuentas con acceso al portal de tu empresa.',
+  keywords:['Service 360','artículos de ayuda','publicar en el portal','borrador de ayuda'],
+  faqs:[
+    {q:'¿Cómo publico un artículo de ayuda en el portal de Service 360°?',a:'Con permiso de configuración, abre «Artículos de ayuda» en Service 360°. Despliega «Nuevo artículo», completa Título y Contenido, marca «Publicar en el portal» y guarda.'},
+    {q:'¿Cómo guardo un artículo de ayuda como borrador?',a:'Escribe el título y el contenido y guarda con «Publicar en el portal» desmarcado. El artículo aparece como «Borrador» en la lista de administración.'},
+    {q:'¿Cómo retiro un artículo de ayuda del portal?',a:'Abre el artículo publicado en «Artículos de ayuda», desmarca «Publicar en el portal» y guarda. El sistema conserva el borrador para editarlo.'},
+    {q:'¿Cómo busco artículos de ayuda en el portal de Service 360°?',a:'En «Mis solicitudes de Service 360°», abre «Artículos de ayuda», escribe una palabra o frase en «Buscar artículos» y pulsa «Filtrar». La búsqueda revisa el título y el contenido. Pulsa «Limpiar búsqueda» para volver a la lista.'},
+    {q:'¿Dónde leo los artículos de ayuda de la empresa?',a:'Entra con tu cuenta verificada en «Mis solicitudes de Service 360°» y abre «Artículos de ayuda». Selecciona un título para leerlo. La empresa debe haberte concedido acceso a su portal.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Artículos de ayuda».','Escribe un título y un contenido en texto simple.','Marca «Publicar en el portal» si quieres compartirlo con clientes y guarda.']}]},
+ {slug:'garciloga-service-360-portal',audience:'administrador',title:'Cómo gestionar el portal autenticado de clientes de Service 360°',
+  summary:'Comparte con una cuenta verificada el estado de los tickets vinculados a su expediente.',
+  keywords:['Service 360','portal autenticado','correo verificado','mis solicitudes'],
+  faqs:[
+    {q:'¿Cómo concedo acceso al portal autenticado de clientes de Service 360°?',a:'Con permiso de supervisión, abre el expediente en Clientes y guarda el correo que coincide con la cuenta verificada del cliente. En «Acceso al portal», pulsa «Conceder acceso».'},
+    {q:'¿Dónde veo mis solicitudes en el portal autenticado de Service 360°?',a:'Abre /service-360/portal y pulsa «Inicia sesión». Entra con la cuenta a la que la empresa concedió acceso para regresar a tus solicitudes. En «Mis solicitudes de Service 360°» aparecen hasta 50 solicitudes recientes con referencia y estado.'},
+    {q:'¿Dónde veo la marca y la ayuda de mis solicitudes en Service 360°?',a:'En «Mis solicitudes de Service 360°», cada ticket muestra la marca cuando tiene una asignada. En «Ayuda para tus solicitudes» puedes abrir la guía del portal o la guía de chat y formularios.'},
+    {q:'¿Dónde confirmo si un cliente tiene acceso vigente al portal de Service 360°?',a:'Con permiso de supervisión, abre el expediente del cliente. En «Acceso al portal» verás «Acceso verificado vigente» o «Sin acceso vigente».'},
+    {q:'¿Cómo revoco el acceso al portal autenticado de un cliente?',a:'Desde el expediente del cliente, abre «Acceso al portal» y pulsa «Revocar acceso».'},
+    {q:'¿Cómo comparto un ticket con un cliente que ya tiene acceso al portal?',a:'Vincula el ticket al expediente del cliente. El portal muestra su referencia y estado a la cuenta verificada con acceso a ese expediente.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Guarda el correo en el expediente.','Pulsa «Conceder acceso».','El cliente puede abrir «Mis solicitudes de Service 360°» con su cuenta verificada.']}]},
+ {slug:'garciloga-service-360-asignar-formacion',audience:'administrador',title:'Cómo asignar y seguir prácticas de Formación en Service 360°',
+  summary:'Asigna una práctica al agente responsable y consulta si la registró como realizada.',
+  keywords:['Service 360','mi formación','asignar formación','prácticas de calidad'],
+  faqs:[
+    {q:'¿Cómo asigno formación al agente responsable en Service 360°?',a:'Con permiso de supervisión, abre un ticket con revisión de Calidad y agente responsable. En «Formación recomendada», pulsa «Asignar al agente responsable» junto a la práctica que quieras asignar.'},
+    {q:'¿Dónde veo mi formación asignada en Service 360°?',a:'Abre «Mi formación de Service 360°» en el espacio de tu empresa. Pulsa el título de una práctica para abrir el nivel recomendado.'},
+    {q:'¿Cómo registro que realicé una práctica en Service 360°?',a:'En «Mi formación de Service 360°», busca la práctica y pulsa «Marcar como realizada». Su estado cambia a «Realizada».'},
+    {q:'¿Dónde veo si el agente realizó la práctica?',a:'Con permiso de supervisión, abre el ticket y consulta «Formación recomendada». Junto a la práctica asignada al agente responsable aparece «Pendiente» o «Realizada».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Asigna una práctica desde la revisión de Calidad.','El agente abre «Mi formación de Service 360°».','Consulta el estado desde el ticket.']}]},
+ {slug:'garciloga-service-360-calidad',audience:'administrador',title:'Cómo revisar la calidad de atención en Service 360°',
+  summary:'Registra y consulta una revisión de calidad por ticket resuelto o cerrado.',
+  keywords:['Service 360','calidad de atención','revisión de calidad','formulario v1'],
+  faqs:[
+    {q:'¿Cómo registro una revisión de calidad de atención en Service 360°?',a:'Con acceso de supervisión, abre un ticket resuelto o cerrado. En «Calidad de atención», selecciona un valor del 0 al 4 en Claridad, Resolución y Protocolo. Pulsa «Registrar revisión».'},
+    {q:'¿Dónde veo la puntuación de una revisión de calidad?',a:'Abre el ticket y ve a «Calidad de atención». «Revisión registrada» muestra el total sobre 100 y el detalle de cada criterio sobre 4. Cada criterio aporta la fracción de su peso que obtuvo en la escala de 0 a 4.'},
+    {q:'¿Cómo personalizo los criterios de Calidad en Service 360°?',a:'En «Configuración», abre «Ponderación de Calidad». En cada criterio puedes indicar un «Nombre personalizado» y una «Guía de puntuación». Pulsa «Guardar ponderación». Las nuevas revisiones muestran el nombre y la guía que guardaste. Deja el nombre vacío para usar el nombre estándar.'},
+    {q:'¿Dónde veo la formación recomendada tras una revisión de calidad en Service 360°?',a:'Abre la revisión registrada del ticket. Si Claridad, Resolución o Protocolo tiene 2 puntos o menos sobre 4, aparece «Formación recomendada» con la versión del ticket evaluada y enlaces a los niveles correspondientes del programa Customer Support. Pulsa un enlace para consultar el temario.'},
+    {q:'¿Cómo apruebo una revisión de calidad en Service 360°?',a:'Si supervisas y otra persona registró la revisión, abre el ticket y pulsa «Aprobar revisión» en «Calidad de atención». El estado cambia a «Revisión aprobada» y queda en el historial.'},
+    {q:'¿Cómo configuro la ponderación de Calidad en Service 360°?',a:'Con permiso de configuración, abre «Configuración» y busca «Ponderación de Calidad». Indica porcentajes enteros para Claridad, Resolución y Protocolo que sumen 100. Pulsa «Guardar ponderación». Las revisiones registradas conservan su puntuación y sus pesos.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre un ticket resuelto o cerrado.','Evalúa Claridad, Resolución y Protocolo.','Pulsa «Registrar revisión» y consulta la puntuación.']}]},
+ {slug:'garciloga-service-360-canales-externos',audience:'administrador',title:'Cómo configurar la API de canales externos de Service 360°',
+  summary:'Crea una cuenta de entrada por marca y consulta sus mensajes en la bandeja de tickets.',
+  keywords:['Service 360','API de canales externos','cuenta de canal','huella SHA-256','mensajes recibidos'],
+  faqs:[
+    {q:'¿Cómo agrego una cuenta de la API de canales externos de Service 360°?',a:'En Configuración, abre «API de canales externos». Escribe el nombre de la cuenta, selecciona la marca y pega la huella SHA-256 de la credencial de tu integración. Pulsa «Agregar cuenta de canal» y despliega la cuenta para copiar su ruta.'},
+    {q:'¿Cómo encuentro los mensajes de un canal en la bandeja de Service 360°?',a:'En «Bandeja de tickets», elige la cuenta en el filtro «Canal» y pulsa «Filtrar». Abre el ticket para ver los mensajes del hilo en «Mensajes recibidos».'},
+    {q:'¿Cómo cambio la credencial de un canal externo de Service 360°?',a:'Despliega la cuenta en «API de canales externos», pega la huella de una nueva credencial y pulsa «Cambiar credencial». Configura la nueva credencial en el sistema emisor.'},
+    {q:'¿Cómo respondo un ticket de un canal externo de Service 360°?',a:'Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola». En «Respuestas salientes» puedes ver el estado que confirma la integración.'},
+    {q:'¿Dónde veo los estados de WhatsApp en Service 360°?',a:'Abre el ticket de la cuenta de WhatsApp y revisa «Respuestas salientes». Cuando Meta envía una confirmación del mensaje, aparece junto al estado de la cola y puede indicar enviado, entregado, leído o fallido.'},
+    {q:'¿Cómo detengo la recepción de un canal externo de Service 360°?',a:'Abre la cuenta en «API de canales externos» y pulsa «Revocar credencial». Sus tickets y mensajes siguen disponibles en la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Registra la cuenta con su marca y la huella de la credencial.','Copia la ruta que muestra la cuenta configurada.','Filtra la bandeja por el canal para revisar los tickets recibidos.']}]},
+ {slug:'garciloga-service-360-correo',audience:'administrador',title:'Cómo atender correos en Service 360°',
+  summary:'Consulta los correos recibidos, responde desde el ticket y revisa los estados de entrega.',
+  keywords:['correo de Service 360','buzón de atención','entrega de correo','rebote de correo','Resend'],
+  faqs:[
+    {q:'¿Dónde veo los correos recibidos en Service 360°?',a:'En «Bandeja de tickets», elige el buzón configurado en el filtro «Canal» y pulsa «Filtrar». Abre el ticket y revisa «Mensajes recibidos». Los correos HTML compatibles se convierten a texto; no se muestran imágenes externas ni formato enriquecido.'},
+    {q:'¿Cómo respondo un correo en Service 360°?',a:'Abre el ticket y escribe en «Escribe una respuesta». Pulsa «Poner respuesta en cola» para que la integración de correo procese el envío.'},
+    {q:'¿Dónde veo los estados de entrega del correo en Service 360°?',a:'En el ticket, abre «Respuestas salientes». El estado del proveedor aparece junto al estado de la cola cuando llega la confirmación.'},
+    {q:'¿Qué pasa si un correo de Service 360° rebota?',a:'Consulta «Respuestas salientes» en el ticket. Si el proveedor confirma el rebote, la cuenta bloquea nuevos envíos a ese destinatario.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Filtra por el buzón de atención.','Abre el ticket y escribe una respuesta de texto.','Consulta el resultado en «Respuestas salientes».']}]},
+ {slug:'garciloga-service-360-chat-formularios',audience:'administrador',title:'Cómo publicar el chat y los formularios de Service 360°',
+  summary:'Publica enlaces por marca que llevan los mensajes a la bandeja de atención.',
+  keywords:['chat web','formulario de contacto','enlace público','bandeja de tickets','Service 360'],
+  faqs:[
+    {q:'¿Cómo publico el chat web de Service 360°?',a:'En Configuración, ve a «Chat web y formularios». Escribe un nombre, elige la marca y selecciona «Chat web». Pulsa «Publicar canal web» y luego «Abrir enlace público» para compartir la página.'},
+    {q:'¿Cómo publico un formulario de contacto de Service 360°?',a:'En «Chat web y formularios», selecciona el tipo «Formulario de contacto» y una marca. Pulsa «Publicar canal web». Cada visitante puede enviar una solicitud y consultar las respuestas en el mismo navegador.'},
+    {q:'¿Cómo respondo a un mensaje del chat web de Service 360°?',a:'Filtra la bandeja por el canal web y abre el ticket. Escribe en «Escribe una respuesta» y pulsa «Poner respuesta en cola». La respuesta aparece en el navegador donde se inició la conversación.'},
+    {q:'¿Cómo consulto las respuestas de mi solicitud en el portal web de Service 360°?',a:'Abre el enlace del chat web o formulario en el navegador donde enviaste la solicitud. Pulsa «Consultar respuestas» para actualizar la conversación durante los siete días de acceso. Si el acceso vence, el portal oculta la conversación. Pulsa «Iniciar otra solicitud» si necesitas volver a contactar con atención.'},
+    {q:'¿Cómo consulto las respuestas del portal de Service 360° si venció el acceso?',a:'Al vencer el acceso, el chat web o formulario oculta la conversación anterior. Pulsa «Iniciar otra solicitud» para contactar de nuevo con el equipo de atención.'},
+    {q:'¿Cómo cambio los colores del chat o formulario de Service 360°?',a:'En «Configuración», abre «Apariencia de los canales web». Elige Esmeralda, Océano o Ciruela en la paleta de la marca y pulsa «Guardar». El chat y el formulario usan la paleta de su marca al abrir el enlace.'},
+    {q:'¿Cómo desactivo un enlace público en Service 360°?',a:'En «Chat web y formularios», despliega el canal y pulsa «Desactivar enlace público». El enlace deja de recibir mensajes y los tickets se conservan en la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Elige la marca y el tipo de canal web.','Publica el canal y comparte su enlace.','Consulta y responde los mensajes en la bandeja.']}]},
+ {slug:'garciloga-service-360-clientes',audience:'administrador',title:'Cómo gestionar expedientes de clientes en Service 360°',
+  summary:'Registra clientes, vincula sus tickets y consulta el historial de atención.',
+  keywords:['expediente del cliente','vincular cliente','historial de tickets','Service 360'],
+  faqs:[
+    {q:'¿Cómo registro un cliente en Service 360°?',a:'En Service 360° abre «Clientes» y selecciona «Registrar cliente». Escribe el nombre y completa los datos disponibles. Pulsa «Guardar cambios».'},
+    {q:'¿Cómo vinculo un cliente a un ticket en Service 360°?',a:'Abre el ticket y pulsa «Vincular cliente». Busca el cliente por nombre, abre su expediente y pulsa «Vincular cliente» para confirmar.'},
+    {q:'¿Dónde veo el historial de tickets de un cliente en Service 360°?',a:'Abre «Clientes» y selecciona el expediente. En «Historial de tickets» puedes abrir un ticket para revisar sus mensajes.'},
+    {q:'¿Cómo comparto los recuentos de Service 360° con Harkat?',a:'Si administras la organización, abre «Clientes» y busca «Compartir recuentos con Harkat». Pulsa «Compartir recuentos». Usa «Dejar de compartir» para retirar el acceso al resumen.'},
+    {q:'¿Cómo asigno un agente responsable a un cliente en Service 360°?',a:'Si supervisas la atención, abre el expediente en «Clientes». Elige un agente en «Agente responsable» y pulsa «Guardar responsable».'},
+    {q:'¿Cómo registro y completo un compromiso de cliente en Service 360°?',a:'En el expediente, escribe el compromiso y la fecha límite. Pulsa «Registrar compromiso». Abre el compromiso en «Pendientes» y pulsa «Marcar como completado». Desde «Completados» puedes reabrirlo.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre Clientes y elige un expediente.','Vincula el cliente desde el ticket.','Consulta el historial en el expediente.']}]},
+ {slug:'garciloga-service-360-duplicados',audience:'administrador',title:'Cómo vincular tickets duplicados en Service 360°',
+  summary:'Relaciona un ticket duplicado con su caso principal y conserva los historiales.',
+  keywords:['Service 360','tickets duplicados','ticket principal','retirar vínculo'],
+  faqs:[
+    {q:'¿Cómo vinculo un ticket duplicado en Service 360°?',a:'Con permiso de supervisión, copia la referencia del caso principal desde «Tickets duplicados». Abre el duplicado, pega la referencia en «Ticket principal» y pulsa «Vincular como duplicado».'},
+    {q:'¿Dónde encuentro la referencia de un ticket?',a:'Abre «Tickets duplicados» en el detalle del ticket y consulta «Referencia de este ticket».'},
+    {q:'¿Dónde veo los tickets que se vincularon al caso principal?',a:'Abre el caso principal y revisa «Duplicados vinculados» en «Tickets duplicados». Cada referencia enlaza a su ticket.'},
+    {q:'¿Dónde veo posibles duplicados por asunto en Service 360°?',a:'Abre «Tickets duplicados» con permiso de supervisión. Si hay coincidencias, «Posibles duplicados por asunto» muestra hasta cinco tickets anteriores de la misma marca y de los últimos 30 días. Abre el enlace y verifica el caso antes de vincularlo.'},
+    {q:'¿Cómo retiro un vínculo de duplicado?',a:'Abre el ticket duplicado con acceso de supervisión y pulsa «Retirar vínculo» en «Tickets duplicados».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Copia la referencia del caso principal.','Abre el duplicado y vincúlalo.','Consulta ambos historiales desde los enlaces.']}]},
+ {slug:'garciloga-service-360-categorias',audience:'administrador',title:'Cómo clasificar tickets por categoría en Service 360°',
+  summary:'Clasifica los tickets y filtra la bandeja por categoría.',
+  keywords:['Service 360','categoría de ticket','filtrar por categoría'],
+  faqs:[
+    {q:'¿Cómo cambio la categoría de un ticket en Service 360°?',a:'Abre el ticket. En «Categoría», elige Incidente, Solicitud, Consulta o Queja y pulsa «Guardar cambios».'},
+    {q:'¿Cómo filtro la bandeja por categoría?',a:'Elige una opción en «Categoría» en la bandeja y pulsa «Filtrar».'},
+    {q:'¿Cómo dejo un ticket sin categoría?',a:'Abre el ticket, selecciona «Sin categoría» y pulsa «Guardar cambios».'},
+    {q:'¿Dónde veo los cambios de categoría?',a:'Con acceso de supervisión, abre el historial de auditoría del ticket y revisa los eventos que muestran «Categoría».'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket.','Selecciona la categoría y guarda.','Usa el filtro de la bandeja para encontrar tickets de esa categoría.']}]},
+ {slug:'garciloga-service-360-fuentes-respuesta',audience:'administrador',title:'Cómo consultar fuentes para responder tickets de Service 360°',
+  summary:'Consulta los artículos publicados por tu empresa mientras preparas una respuesta.',
+  keywords:['Service 360','fuentes para responder','artículos publicados','preparar respuesta'],
+  faqs:[
+    {q:'¿Cómo consulto fuentes para responder un ticket de Service 360°?',a:'Abre el ticket, despliega «Fuentes para responder», escribe una palabra o frase y pulsa «Filtrar».'},
+    {q:'¿Dónde leo el artículo que encontré?',a:'Abre su título dentro de «Fuentes para responder» para leer el contenido publicado por tu empresa.'},
+    {q:'¿Cómo preparo la respuesta con un artículo?',a:'Revisa si la fuente corresponde al caso y escribe la respuesta en el campo del ticket. Si el canal permite responder, usa «Poner respuesta en cola» cuando esté lista.'},
+    {q:'¿Qué hago si la consulta no encuentra resultados?',a:'Prueba una frase más corta o una palabra del proceso. El buscador revisa el título y el texto de los artículos publicados.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre el ticket.','Busca y lee una fuente publicada.','Revisa el contenido antes de preparar la respuesta.']}]},
+ {slug:'garciloga-service-360-acceso-contractual',audience:'administrador',title:'Cómo funciona el acceso por contrato a Service 360°',
+  summary:'Consulta cómo se relacionan el contrato, el asiento y el rol de atención.',
+  keywords:['Service 360','acceso por contrato','asientos de servicio'],
+  faqs:[
+    {q:'¿Cómo se contrata el acceso a Service 360°?',a:'El catálogo registra Service 360° como módulo por contrato y por asiento. Consulta con la administración de tu organización si su contrato contiene el módulo.'},
+    {q:'¿Cómo sé si puedo trabajar en la bandeja de Service 360°?',a:'Abre el espacio de Service 360° de tu organización. Para atender tickets necesitas un contrato vigente, el asiento correspondiente y un rol con acceso de atención.'},
+    {q:'¿Dónde asigno un rol de atención?',a:'En Configuración de Service 360°, abre «Acceso del personal», elige el miembro y su rol, y pulsa «Aplicar acceso».'},
+    {q:'¿Cómo se distingue un rol de atención de un asiento?',a:'El asiento cubre el acceso contratado de una persona. El rol define si puede consultar, atender o supervisar la bandeja.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Confirma la vigencia del módulo en tu organización.','Abre Service 360° y administra el rol desde «Acceso del personal».']}]},
+ {slug:'garciloga-service-360-demanda',audience:'administrador',title:'Cómo consultar la demanda de atención en Service 360°',
+  summary:'Revisa los tickets recibidos y la estimación de entradas próximas.',
+  keywords:['Service 360','demanda de atención','tickets estimados','historial de demanda'],
+  faqs:[
+    {q:'¿Dónde veo la demanda de atención en Service 360°?',a:'Con acceso de supervisión, abre «Distribución automática» y busca «Demanda de atención».'},
+    {q:'¿Cómo veo cuántos tickets llegaron en los últimos días?',a:'En «Demanda de atención», despliega «Historial de 28 días» para consultar los tickets recibidos por fecha UTC.'},
+    {q:'¿Cómo se calcula la estimación de demanda?',a:'La lista «Tickets estimados» cubre siete días. Para cada fecha usa el promedio del mismo día de la semana en los 28 días completos anteriores, incluidos los días con cero entradas.'},
+    {q:'¿Dónde consulto la capacidad disponible junto a la demanda?',a:'En la misma pantalla de «Distribución automática», abre «Carga y capacidad» para comparar la estimación con los cupos disponibles en el momento.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre «Distribución automática».','Consulta «Demanda de atención».','Despliega el historial para comparar con los tickets recibidos.']}]},
+ {slug:'garciloga-service-360-distribucion',audience:'administrador',title:'Cómo distribuir tickets automáticamente en Service 360°',
+  summary:'Configura la capacidad de los agentes y distribuye los tickets de la cola.',
+  keywords:['distribución automática','capacidad de agentes','distribuir cola','Service 360'],
+  faqs:[
+    {q:'¿Cómo activo la distribución automática en Service 360°?',a:'Si supervisas la atención, abre «Distribución automática» y pulsa «Activar distribución». Los tickets nuevos pueden asignarse a los agentes disponibles que tengan capacidad.'},
+    {q:'¿Cómo configuro la disponibilidad de un agente en Service 360°?',a:'En «Disponibilidad de agentes», despliega su nombre. Indica la «Capacidad máxima», elige la ventana en «Disponibilidad» y pulsa «Guardar cambios». Selecciona «No disponible» para pausar el reparto a ese agente.'},
+    {q:'¿Cómo distribuyo la cola de tickets en Service 360°?',a:'Abre «Distribución automática» y pulsa «Distribuir cola». Se atienden primero los tickets de mayor prioridad. Los tickets siguen en la cola si se agota la capacidad disponible. Consulta «Carga y capacidad» para ver pendientes sin asignar, agentes disponibles y cupos libres antes de aplicar los requisitos de cada ticket.'},
+    {q:'¿Cómo pauso la distribución automática de tickets en Service 360°?',a:'En «Distribución automática», pulsa «Desactivar distribución». Los agentes conservan los tickets que ya tienen asignados.'},
+    {q:'¿Cómo exijo un departamento, habilidades e idioma al distribuir tickets en Service 360°?',a:'En «Reglas por departamento», activa «Exigir pertenencia al departamento». Elige el idioma y escribe los códigos de habilidades separados por comas. Usa los mismos códigos al configurar «Elegibilidad del agente».'},
+    {q:'¿Cómo cambio el idioma de un ticket sin asignar en Service 360°?',a:'Si supervisas la atención, abre el ticket y despliega «Requisitos de distribución». Elige el departamento y el idioma del ticket, luego pulsa «Guardar cambios». Puedes pulsar «Distribuir cola» para procesarlo.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Configura la capacidad y disponibilidad de los agentes.','Activa la distribución desde la bandeja.','Distribuye la cola para asignar tickets pendientes.']}]},
+ {slug:'garciloga-service-360-asistencia',audience:'administrador',title:'Cómo usar turnos y asistencia en Service 360°',
+  summary:'Selecciona qué evidencia determina la disponibilidad de los agentes para recibir tickets.',
+  keywords:['turnos programados','fuente de disponibilidad','asistencia activa','Presence Shield','Service 360'],
+  faqs:[
+    {q:'¿Cómo uso turnos programados para distribuir tickets en Service 360°?',a:'Como administrador, abre «Distribución automática», busca «Fuente de disponibilidad», selecciona «Turno programado» y pulsa «Guardar cambios». Los agentes necesitan una licencia de Time Tracking y un turno vigente.'},
+    {q:'¿Cómo excluyo de la distribución a agentes en descanso o sin fichaje activo?',a:'En «Fuente de disponibilidad» elige «Turno y asistencia activa». Solo se considera disponible a un agente que está dentro de su turno y tiene una sesión de trabajo activa, sin descanso ni revisión pendiente.'},
+    {q:'¿Cómo exijo una entrada verificada por Presence Shield en Service 360°?',a:'Elige «Turno y entrada verificada por Presence Shield» y pulsa «Guardar cambios». La distribución comprueba la verificación de la entrada de la sesión activa. Un fichaje provisional no cumple ese requisito.'},
+    {q:'¿Cómo recupero las ventanas manuales de disponibilidad en Service 360°?',a:'En «Fuente de disponibilidad», selecciona «Ventana manual» y pulsa «Guardar cambios». Se aplican las ventanas manuales que sigan vigentes.'},
+    {q:'¿Cómo evito asignar tickets a agentes de vacaciones en Service 360°?',a:'Como administrador, abre «Distribución automática». En «Ausencias de Time Off», selecciona «Considerar ausencias aprobadas» y pulsa «Guardar cambios». Requiere una licencia vigente de Time Off. Se aplica durante las vacaciones y los permisos parciales aprobados en cualquier fuente de disponibilidad.'}
+  ],
+  sections:[{heading:'Pasos',steps:['Abre Distribución automática desde la bandeja.','Elige la fuente de disponibilidad y guarda.','Consulta los agentes disponibles en Carga y capacidad.']}]},
   {slug:'laboratorio-cognitivo-nara-v100',audience:'administrador',title:'Cómo ejecutar escenarios del núcleo cognitivo experimental V100',summary:'Laboratorio reservado al propietario; disponible si está habilitado.',keywords:['núcleo cognitivo experimental','escenarios V100','Nara V100'],faqs:[{q:'¿Cómo ejecuto un escenario V100 de Nara?',a:'Como propietario, abre Aprendizaje de Garciloga. Si está habilitado el Núcleo cognitivo experimental, elige un escenario y pulsa «Ejecutar escenario V100».'},{q:'¿El núcleo V100 utiliza datos de clientes?',a:'No. Usa escenarios sintéticos fijos y pesos preparados fuera de línea.'},{q:'¿Puedo activar ciclos persistentes con el laboratorio V100?',a:'No. La activación persistente permanece bloqueada y las operaciones reales no están autorizadas.'},{q:'¿Qué significan las métricas del núcleo cognitivo V100?',a:'Son resultados de evaluación sintética, no certificación independiente ni precisión del soporte.'}],sections:[{heading:'Pasos',steps:['Abre Aprendizaje de Garciloga como propietario.','Selecciona un escenario en Núcleo cognitivo experimental.','Pulsa «Ejecutar escenario V100».','Revisa las métricas y advertencias del resultado.']}]},
 {slug:'laboratorio-experimental-nara',audience:'administrador',title:'Cómo usar el laboratorio experimental de Nara',summary:'Prueba escenarios ficticios de razonamiento y autoevaluación de Nara en el panel reservado al propietario.',keywords:['laboratorio experimental nara','V72','simulación hipotética','autoevaluación'],faqs:[
  {q:'¿Dónde está el laboratorio experimental de Nara?',a:'Si el módulo de conocimiento está habilitado y tienes acceso de propietario, abre Aprendizaje de Garciloga en Administración y busca «Laboratorio de razonamiento».'},
@@ -411,4 +686,15 @@ export const adminGuides:UsageGuide[]=[
    {q:'¿Cómo configuro con cuántos días se avisa la caducidad de un lote?',a:'En «Alertas y parámetros» escribe los días de aviso de caducidad y pulsa «Guardar parámetros». Nara Intelligence usará ese valor. En el inventario de oficina también puedes guardar «Aviso de garantía (días)» y «Anticipación de mantenimiento (días)» para los avisos de «Seguimiento».'}
   ],
   sections:[{heading:'Configurar',steps:['Abre «Ajustes de inventario».','Crea ubicaciones, categorías, permisos o reposición con el formulario superior.','En «Administración» revisa «Permisos vigentes», «Responsables y ubicación», «Políticas de reposición» e «Historial de cambios».'],paragraphs:['Solo propietario y administración con licencia del módulo configuran. Los permisos solo se otorgan a personas con asiento y nunca a otra persona administradora.']}]},
+
+ {slug:'propuestas-comerciales-personalizadas',audience:'administrador',title:'Cómo crear y revisar una propuesta comercial personalizada',
+  summary:'Harkat permite preparar una propuesta privada con precio por colaborador, licencias, Core y extras, cuando la función está habilitada.',
+  keywords:['propuestas personalizadas','liga privada de contratación','precio negociado','Core y extras'],
+  faqs:[
+   {q:'¿Cómo creo una propuesta comercial personalizada en Harkat?',a:'Si eres el propietario de Garciloga y está habilitada la función, abre Harkat y pulsa Propuestas personalizadas. Captura empresa, correo del administrador, precio mensual por colaborador, licencias y vigencia. Clasifica módulos en Core, Extra o No incluido y pulsa Guardar borrador.'},
+   {q:'¿Cómo emito una liga privada de una propuesta personalizada?',a:'Tras guardar el borrador, revisa el resumen mensual y anual y pulsa Emitir liga privada. Usa Copiar liga y guárdala antes de salir; se muestra una sola vez. Comparte únicamente con el destinatario autorizado.'},
+   {q:'¿Cómo abro una propuesta privada de Garciloga?',a:'Abre la liga original y pulsa Abrir propuesta. Si se solicita iniciar sesión, entra con el correo autorizado y vuelve a abrir la liga original. Comprueba los módulos, las licencias y la vigencia.'},
+   {q:'¿Cómo elijo pago mensual o anual en mi propuesta?',a:'En la propuesta privada selecciona Mensual o Anual. Los importes de este flujo se muestran antes de IVA y sin descuento anual. El botón Continuar al pago seguro permanece deshabilitado mientras la contratación en línea no esté habilitada.'},
+   {q:'¿Guardar una propuesta personalizada activa mi empresa?',a:'No. Guardar, emitir o consultar la propuesta no genera cargos ni concede permisos. La activación requiere un pago verificado y la comprobación de los derechos contratados.'}
+  ],sections:[{heading:'Preparar y revisar',steps:['Abre Propuestas personalizadas en Harkat si está disponible.','Completa los datos y clasifica los módulos.','Guarda el borrador, revisa los importes y emite la liga.','El destinatario abre la propuesta con su correo autorizado.'],paragraphs:['Las propuestas no modifican los precios públicos. La disponibilidad técnica de los módulos y del pago se verifica por separado.']}]},
 ];

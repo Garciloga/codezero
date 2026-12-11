@@ -3,6 +3,7 @@ import {talentWebhook} from '../../../../lib/talent/finance/webhook-handler';
 import {commercialEnabled,syncCommercialEvent} from '../../../../lib/commercial-billing-server';
 import {enterpriseModularLiveWebhooksEnabled} from '../../../../lib/enterprise-modular-live-stripe-preflight';
 import {handleEnterpriseLiveStripeEvent} from '../../../../lib/enterprise-live-webhook-server';
+import {customOfferWebhookEnabled,handleCustomOfferEvent} from '../../../../lib/commercial/custom-offer-payment-server';
 import {claimStripeEvent,finishStripeEvent} from '../../../../lib/stripe-event-lease';
 import {assertPaidCheckoutActivation,verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
 import {observeOperation} from "../../../../lib/operation-observability";
@@ -60,6 +61,11 @@ async function handlePOST(req: Request) {
   }
 
   const admin = createAdminSupabase();
+  // Custom negotiated contracts have isolated signed-event routing.
+  if(customOfferWebhookEnabled()){
+    try{if(await handleCustomOfferEvent(stripe,admin,event))return Response.json({received:true,flow:'custom-commercial-offer-v1'});}
+    catch{return new Response('Custom offer reconciliation unavailable',{status:503,headers:{'Retry-After':'30'}});}
+  }
   // Talent uses the existing signed endpoint, isolated mappings and a separate durable lease namespace.
   if(process.env.TALENT_LIVE_SCHEMA_APPROVED==='1.0.0'){
     try{

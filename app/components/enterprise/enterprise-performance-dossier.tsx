@@ -24,6 +24,7 @@ export default function EnterprisePerformanceDossier({org,memberId,data}:{
        <p>Autoevaluación: <strong>{data.review.selfSubmitted?'Enviada':'Sin envío visible'}</strong></p>
        <p>Evaluación del líder: <strong>{data.review.managerSubmitted?'Enviada':'Sin envío visible'}</strong></p>
       </>}</>:<p className="gds-empty-inline">No hay ciclos visibles de esta empresa.</p>}
+    {data.overall&&data.overall.overall!==null&&<p>Resultado global: <strong>{Number(data.overall.overall).toFixed(2)}</strong>{data.overall.external!==null&&<small> · interno {Number(data.overall.internal).toFixed(2)} · externos {Number(data.overall.external).toFixed(2)} ({data.overall.externalWeight}%)</small>}</p>}
     <p>Los comentarios y calificaciones individuales de pares y reportes ascendentes no aparecen en este expediente.</p>
    </article>
    <article className={styles.card}><h3>Brechas de competencias</h3>

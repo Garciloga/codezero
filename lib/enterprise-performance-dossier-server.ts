@@ -37,7 +37,10 @@ export async function loadEnterprisePerformanceDossier(
   .eq('organization_id',org).in('plan_id',ids).limit(50):null;
  // This RPC aggregates peer/upward reviews with minimum cohort size. It does not return reviewer identities.
  const gap=current?await db.rpc('perf_skills_gap',{p_cycle:current.id,p_subject:subjectId}):null;
- return projectPerformanceDossier({
+ // Global: interno + externos con el peso del ciclo; la RPC aplica mínimos de 3 respuestas y el cierre en 360°.
+ const overallRes=current?await db.rpc('perf_subject_overall',{p_cycle:current.id,p_subject:subjectId}):null;
+ const o=overallRes&&!overallRes.error?overallRes.data as {internal:number|null;external:number|null;externalWeight:number;overall:number|null;released:boolean}|null:null;
+ const dossier=projectPerformanceDossier({
   org,subjectId,cycles:cycleRows,
   reviews:!current?[]:reviews&&!reviews.error?(reviews.data??[]) as PerfReview[]:null,
   plans:planRows,
@@ -45,4 +48,5 @@ export async function loadEnterprisePerformanceDossier(
   gaps:!current?[]:gap&&!gap.error?(gap.data??[]) as PerfGap[]:null,
   gapsIncomplete:Boolean(gap?.error),
  });
+ return {...dossier,overall:o&&o.released?{internal:o.internal,external:o.external,externalWeight:o.externalWeight,overall:o.overall}:null};
 }
