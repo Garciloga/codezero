@@ -1167,6 +1167,14 @@
     {
       "question": "¿Cómo emito una liga privada de una propuesta personalizada?",
       "guide": "propuestas-comerciales-personalizadas"
+    },
+    {
+      "question": "¿Dónde encuentro las reuniones 1:1 en Performance?",
+      "guide": "reuniones-1-a-1-performance"
+    },
+    {
+      "question": "¿Cómo cierro los acuerdos de una reunión 1:1?",
+      "guide": "reuniones-1-a-1-performance"
     }
   ],
   "mustAbstain": [

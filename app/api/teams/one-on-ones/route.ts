@@ -2,6 +2,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
+import {performanceReviewsEnabled} from '../../../../lib/perf/feature';
 import {nextOneOnOneAction,oneOnOneDate,parseMeetingUrl,type Meeting} from '../../../../lib/growth-suite/one-on-one-model';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
@@ -13,7 +14,14 @@ export async function POST(req:Request){
  const f=await boundedForm(req,16000).catch(()=>null);if(!f)return new Response(null,{status:400});
  const org=String(f.get('organization_id')??'');if(!isUuid(org))return new Response(null,{status:400});
  const fromSuite=f.get('return_to')==='suite360';
- const url=new URL('/teams/'+org+(fromSuite?'/suite-360':'/one-on-ones'),req.url);
+ const fromPerformance=f.get('return_to')==='performance';
+ if(fromPerformance){
+  if(!performanceReviewsEnabled())return new Response(null,{status:404});
+  const access=await s.supabase.rpc('has_module_access',{p_org:org,p_entitlement:'performance_reviews'});
+  if(access.error||access.data!==true)return new Response(null,{status:403});
+ }
+ const url=new URL(fromPerformance?'/desempeno/1-a-1':'/teams/'+org+(fromSuite?'/suite-360':'/one-on-ones'),req.url);
+ if(fromPerformance)url.searchParams.set('empresa',org);
  if(fromSuite)url.searchParams.set('vista','operacion');
  if(fromSuite)url.searchParams.set('op','meeting');
  const done=(ok:boolean)=>{url.searchParams.set(ok?'done':'error',ok?'saved':'SAVE_FAILED');return Response.redirect(url,303)};
