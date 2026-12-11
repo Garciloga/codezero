@@ -1,5 +1,8 @@
 /** Localized HR module copy, kept independent of platform section bundles. */
 const translations: Record<string, {en:string;pt:string;fr:string}> = {
+  "Reuniones 1:1": {"en":"1:1 meetings","pt":"Reuniões 1:1","fr":"Entretiens individuels"},
+  "Prepara tu agenda privada y da seguimiento a las conversaciones con tu líder o colaboradores.": {"en":"Prepare your private agenda and follow up on conversations with your manager or direct reports.","pt":"Prepare sua agenda privada e acompanhe conversas com seu líder ou colaboradores.","fr":"Préparez votre ordre du jour privé et suivez les échanges avec votre responsable ou vos collaborateurs."},
+  "La programación de reuniones todavía no está habilitada. Puedes preparar tu agenda privada.": {"en":"Meeting scheduling is not enabled yet. You can prepare your private agenda.","pt":"O agendamento de reuniões ainda não está habilitado. Você pode preparar sua agenda privada.","fr":"La planification des réunions n’est pas encore activée. Vous pouvez préparer votre ordre du jour privé."},
   "Gráficas y resultados": {"en":"Charts and results","pt":"Gráficos e resultados","fr":"Graphiques et résultats"},
   "Desempeño y carrera": {
     "en": "Performance and career",
