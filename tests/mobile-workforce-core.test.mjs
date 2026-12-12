@@ -104,7 +104,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
   assert.match(source,/readPocketWorkforceAccess\(organizationId\)/);
  }
  assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\} showUnavailable strictOrganization\/>/);
- assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} \{\.\.\.workforce\} inventoryAssets=\{inventoryAssets\} searchable\/>/);
+ assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} \{\.\.\.workforce\} inventoryAssets=\{inventoryAssets\} inventoryOperations=\{inventoryOperations\} searchable\/>/);
  assert.match(modulesPage,/\.rpc\("inventory_module_access",\{p_org:organizationId,p_scope:"assets"\}\)/);
  assert.match(modulesPage,/return data===true/);
  assert.match(catalogue,/organizationId&&inventoryAssets\?\[\{id:"my-assets",name:"Mis activos"[^\n]*\/inventario\/mis-activos\?empresa=/);
