@@ -9,7 +9,7 @@ export type WorkspaceConfig={
  organizationId:string|null;role:string|null;canViewTeams:boolean;operatorRole:string|null;
  talent?:boolean;locale?:string;
  courses:boolean;workshops:boolean;courseAssignments:boolean;playbooks:boolean;league:boolean;ecosystem:boolean;
- roleTraining:boolean;prisma:boolean;prismaExperience:boolean;prismaAcademy:boolean;advanced:boolean;performance?:boolean;timeTracking?:boolean;
+ roleTraining:boolean;prisma:boolean;prismaExperience:boolean;prismaAcademy:boolean;advanced:boolean;performance?:boolean;timeTracking?:boolean;inventoryAssets?:boolean;inventoryOperations?:boolean;
 };
 const leaders=new Set(['owner','admin','manager','supervisor']);
 const owners=new Set(['owner','admin']);
@@ -148,6 +148,10 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Configurar Time Off','/time-off/configuracion?empresa='+encodeURIComponent(org??''),'settings'),
     item('Configurar asistencia','/ajustes?empresa='+encodeURIComponent(org??'')+'#asistencia','settings')
    ]:[]),
+   group('INVENTARIO',org&&(c.inventoryAssets||c.inventoryOperations)?[
+    item('Inventory 360°','/inventario?empresa='+encodeURIComponent(org??''),'database'),
+    ...(c.inventoryAssets?[item('Mis activos','/inventario/mis-activos?empresa='+encodeURIComponent(org??''),'passport')]:[])
+   ]:[]),
    group('OPERACIÓN',[
     item('Comunicación',base+'/messages','messages'),
     item('Ajustes de empresa','/ajustes?empresa='+encodeURIComponent(org??''),'settings'),
@@ -188,6 +192,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     ...(c.performance?[item('Evaluación 360°','/desempeno','review')]:[]),
     ...(c.timeTracking?[item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org??''),'clock'),item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org??''),'clock'),item('Time Off · Vacaciones y ausencias','/time-off?empresa='+encodeURIComponent(org??''),'clock')]:[]),
     ...(org?[item('Documentos del equipo','/documentos/equipo?empresa='+encodeURIComponent(org),'review')]:[]),
+    ...(org&&(c.inventoryAssets||c.inventoryOperations)?[item('Inventory 360°','/inventario?empresa='+encodeURIComponent(org),'database')]:[]),
     ...(org?[item('Firmas y acuses del equipo','/documentos/firmas?empresa='+encodeURIComponent(org),'review'),item('Checklist de salida','/offboarding?empresa='+encodeURIComponent(org),'person')]:[]),
     ...(c.advanced?[
       item('Reuniones One-on-One',base+'/one-on-ones','messages'),
@@ -243,6 +248,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    ...(org&&c.performance?[item('Mi desempeño y carrera','/desempeno','competency')]:[]),
    ...(org&&c.timeTracking?[item('Mi asistencia · Clock In','/asistencia?empresa='+encodeURIComponent(org??''),'clock'),item('Time Off · Mis vacaciones','/time-off?empresa='+encodeURIComponent(org??''),'clock')]:[]),
    ...(org?[item('Mis documentos','/documentos?empresa='+encodeURIComponent(org),'passport')]:[]),
+   ...(org&&c.inventoryAssets?[item('Mis activos','/inventario/mis-activos?empresa='+encodeURIComponent(org),'passport')]:[]),
    ...(org?[item('Mis firmas y acuses','/documentos/firmas?empresa='+encodeURIComponent(org),'passport')]:[]),
    ...(c.roleTraining?[item('Mapa de carrera','/role-training/career-map'+(org?'?organization_id='+encodeURIComponent(org??''):''),'map')]:[]),
    ...(org&&c.roleTraining?[item('Movilidad profesional','/growth/mobility','map')]:[]),

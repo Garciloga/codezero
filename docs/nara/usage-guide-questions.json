@@ -1069,6 +1069,138 @@
       "guide": "laboratorio-cognitivo-nara-v100"
     },
     {
+      "question": "¿Cómo programo un conteo cíclico o extraordinario?",
+      "guide": "inventario-auditoria-patrimonial"
+    },
+    {
+      "question": "¿Cómo capturo una entrada sin internet?",
+      "guide": "inventario-sin-conexion"
+    },
+    {
+      "question": "¿Cómo creo un kit o una receta de producción?",
+      "guide": "inventario-produccion"
+    },
+    {
+      "question": "¿Cómo importo activos o mercancías desde Excel?",
+      "guide": "inventario-archivos"
+    },
+    {
+      "question": "¿Cómo exporto movimientos de una ubicación?",
+      "guide": "inventario-archivos"
+    },
+    {
+      "question": "¿Cómo creo la primera ubicación del inventario de mi empresa?",
+      "guide": "inventario-360"
+    },
+    {
+      "question": "¿Dónde veo las existencias de productos por almacén?",
+      "guide": "inventario-360"
+    },
+    {
+      "question": "¿Dónde veo la laptop y el cargador que me asignaron?",
+      "guide": "mis-activos"
+    },
+    {
+      "question": "¿Cómo consulto en Garciloga Pocket los equipos y accesorios que me asignaron?",
+      "guide": "mis-activos"
+    },
+    {
+      "question": "¿Puedo devolver yo mismo un equipo de la empresa?",
+      "guide": "mis-activos"
+    },
+    {
+      "question": "¿Cómo registro un producto con lote y fecha de caducidad?",
+      "guide": "inventario-360"
+    },
+    {
+      "question": "¿Cómo doy de baja una laptop de la empresa?",
+      "guide": "inventario-seguimiento-de-activos"
+    },
+    {
+      "question": "¿Dónde veo el historial de un equipo?",
+      "guide": "inventario-seguimiento-de-activos"
+    },
+    {
+      "question": "¿Cómo hago una orden de compra con varios productos?",
+      "guide": "compras-de-inventario"
+    },
+    {
+      "question": "¿Cómo recibo parcialmente una orden de compra?",
+      "guide": "compras-de-inventario"
+    },
+    {
+      "question": "¿Cómo registro una recepción de compra si no puedo ver costos?",
+      "guide": "compras-de-inventario"
+    },
+    {
+      "question": "¿Cómo hago la carta responsiva de una laptop?",
+      "guide": "inventario-seguimiento-de-activos"
+    },
+    {
+      "question": "¿Dónde firmo la responsiva de mi equipo?",
+      "guide": "mis-activos"
+    },
+    {
+      "question": "¿Cómo imprimo etiquetas QR para los equipos?",
+      "guide": "etiquetas-qr-y-escaneo"
+    },
+    {
+      "question": "¿Cómo escaneo un equipo con el celular?",
+      "guide": "etiquetas-qr-y-escaneo"
+    },
+    {
+      "question": "¿Cómo reporto que se descompuso mi laptop de la empresa?",
+      "guide": "reportar-incidencia-de-equipo"
+    },
+    {
+      "question": "¿Dónde veo si ya atendieron mi incidencia?",
+      "guide": "reportar-incidencia-de-equipo"
+    },
+    {
+      "question": "¿Dónde veo el equipo que debe devolver una persona que sale de la empresa?",
+      "guide": "equipo-en-incorporacion-y-salida"
+    },
+    {
+      "question": "¿Cómo sé qué productos tengo que volver a comprar?",
+      "guide": "nara-inventory-intelligence"
+    },
+    {
+      "question": "¿Qué significa la vista limitada a 200 productos en Abastecimiento inteligente?",
+      "guide": "nara-inventory-intelligence"
+    },
+    {
+      "question": "¿Nara puede comprar mercancía automáticamente?",
+      "guide": "nara-inventory-intelligence"
+    },
+    {
+      "question": "¿Cómo veo quién tiene permisos en un almacén?",
+      "guide": "ajustes-de-inventario"
+    },
+    {
+      "question": "¿Cómo cambio el responsable de un almacén?",
+      "guide": "ajustes-de-inventario"
+    },
+    {
+      "question": "¿Cómo vinculo un cargador a una computadora?",
+      "guide": "inventario-custodia-y-accesorios"
+    },
+    {
+      "question": "¿Cómo registro la devolución conjunta de un equipo y sus accesorios?",
+      "guide": "inventario-custodia-y-accesorios"
+    },
+    {
+      "question": "¿Cómo recibo parcialmente una transferencia?",
+      "guide": "transferencias-y-auditorias-de-inventario"
+    },
+    {
+      "question": "¿Cómo abro una auditoría de existencias y registro el conteo?",
+      "guide": "transferencias-y-auditorias-de-inventario"
+    },
+    {
+      "question": "¿Dónde veo el historial de órdenes recibidas o canceladas?",
+      "guide": "compras-de-inventario"
+    },
+    {
       "question": "¿Dónde veo posibles duplicados por asunto en Service 360°?",
       "guide": "garciloga-service-360-duplicados"
     },

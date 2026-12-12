@@ -1,0 +1,38 @@
+import {parsePage,appendPage} from './replenishment-page-model-candidate.mjs';
+function runChecks(){
+ const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
+ const ctx={organizationId:id(9000),locationId:id(9001),scope:"operations"};
+ const asset={...ctx,scope:"assets"};
+ const prod=(n,extra={})=>({id:id(n),name:"Mismo nombre",sku:"SKU"+n,unit:"pieza",unit_scale:0,tracks_lots:false,physical:10,reserved:0,usable:10,demand_30:30,demand_90:90,history_days:85,daily_demand:1.059,inbound_purchase:0,inbound_transfer:0,position:10,minimum_units:10,target_units:50,safety_units:5,lead_days:7,reorder_point:13,days_of_cover:9.4,need_units:40,best_supplier:null,surplus_units:0,best_source:null,trend:"stable",recommendation:"purchase",stockout_risk:false,...extra});
+ const page=(products,total,more,c=ctx,extra={})=>({read_only:true,organization_id:c.organizationId,scope:c.scope,location_id:c.locationId,as_of:"2026-11-25T19:00:00Z",local_date:"2026-11-25",products,product_count:total,has_more_products:more,next_cursor:more?products.at(-1).id:null,warranty_alert_days:c.scope==="assets"?45:null,warranties_expiring:[],transfers_pending:[],count_differences:[],inconsistencies:[],...extra});
+ const ok=(x)=>{if(!x)throw Error("assertion failed")};
+ const fails=(fn,code)=>{try{fn()}catch(e){if(e.message==="REPLENISHMENT_"+code)return;throw e}throw Error("expected "+code)};
+ let results=[];
+ const test=(name,fn)=>{fn();results.push(name)};
+ let first=appendPage(null,page([prod(1),prod(2)],3,true),ctx,2);
+ test("partial coverage is explicit",()=>ok(!first.complete&&first.total===3&&first.products.length===2));
+ test("last page completes exact coverage",()=>{const a=appendPage(first,page([prod(3)],3,false),ctx,2);ok(a.complete&&a.products.length===3)});
+ test("1003 identical names with distinct IDs across 11 pages",()=>{let a=null;for(let i=0;i<1003;i+=100){const ps=Array.from({length:Math.min(100,1003-i)},(_,j)=>prod(i+j+1));a=appendPage(a,page(ps,1003,i+100<1003),ctx)}ok(a.complete&&a.products.length===1003&&new Set(a.products.map(p=>p.id)).size===1003)});
+ test("empty catalog is complete",()=>ok(appendPage(null,page([],0,false),ctx).complete));
+ test("other organization context rejected",()=>fails(()=>appendPage(first,page([prod(3)],3,false),{...ctx,organizationId:id(9999)},2),"STALE_CONTEXT"));
+ test("other organization response rejected on first page",()=>fails(()=>appendPage(null,page([],0,false,{...ctx,organizationId:id(9999)}),ctx),"PAGE"));
+ test("missing organization binding rejected",()=>fails(()=>appendPage(null,page([],0,false,ctx,{organization_id:undefined}),ctx),"PAGE"));
+ test("other location response rejected",()=>fails(()=>appendPage(null,page([],0,false,{...ctx,locationId:id(9998)}),ctx),"PAGE"));
+ test("other scope rejected",()=>fails(()=>appendPage(null,page([],0,false,asset),ctx),"PAGE"));
+ test("duplicates within page rejected",()=>fails(()=>appendPage(null,page([prod(1),prod(1)],2,false),ctx),"PRODUCT"));
+ test("repeated ID across pages rejected",()=>fails(()=>appendPage(first,page([prod(2)],3,false),ctx,2),"PRODUCT"));
+ test("nonadvancing cursor rejected",()=>fails(()=>appendPage(null,page([prod(1),prod(2)],3,true,ctx,{next_cursor:id(1)}),ctx,2),"CURSOR"));
+ test("changed product count triggers restart",()=>fails(()=>appendPage(first,page([prod(3)],4,false),ctx,2),"RESTART"));
+ test("partial last page cannot claim completeness",()=>fails(()=>appendPage(first,page([],3,false),ctx,2),"COVERAGE"));
+ test("new day triggers restart",()=>fails(()=>appendPage(first,page([prod(3)],3,false,ctx,{local_date:"2026-11-26"}),ctx,2),"RESTART"));
+ test("45-day configurable warranty",()=>ok(appendPage(null,page([],0,false,asset),asset).warrantyAlertDays===45));
+ test("180-day warranty valid",()=>ok(appendPage(null,page([],0,false,asset,{warranty_alert_days:180}),asset).warrantyAlertDays===180));
+ test("181-day warranty invalid",()=>fails(()=>appendPage(null,page([],0,false,asset,{warranty_alert_days:181}),asset),"WARRANTY"));
+ test("commercial scope cannot show asset warranty",()=>fails(()=>appendPage(null,page([],0,false,ctx,{warranty_alert_days:30}),ctx),"WARRANTY"));
+ test("transfer without source rejected",()=>fails(()=>appendPage(null,page([prod(1,{recommendation:"transfer_first"})],1,false),ctx),"TRANSFER"));
+ test("unsafe integer rejected",()=>fails(()=>appendPage(null,page([prod(1,{physical:Number.MAX_SAFE_INTEGER+1})],1,false),ctx),"QUANTITY"));
+ test("auxiliary lists replace rather than accumulate",()=>{const t={id:id(5),product:"X",unit_scale:0,remaining:2,direction:"inbound"};const a=appendPage(null,page([prod(1)],2,true,ctx,{transfers_pending:[t]}),ctx,1);const b=appendPage(a,page([prod(2)],2,false,ctx,{transfers_pending:[t]}),ctx,1);ok(b.transfers_pending.length===1)});
+ test("source response must be read-only",()=>fails(()=>appendPage(null,page([],0,false,ctx,{read_only:false}),ctx),"PAGE"));
+ return results;
+}
+const results=runChecks();console.log('PASS '+results.length+' checks');for(const name of results)console.log('PASS '+name);

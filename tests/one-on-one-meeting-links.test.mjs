@@ -39,7 +39,7 @@ test('migration only adds a column and preserves participant RLS; API checks ori
  const read=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
  const sql=read('supabase/migrations/20261107120000_one_on_one_meeting_links.sql');
  const route=read('app/api/teams/one-on-ones/route.ts');
- const page=read('app/teams/[organizationId]/one-on-ones/page.tsx');
+ const page=read('app/teams/[organizationId]/one-on-ones/meeting-page.tsx');
  assert.match(sql,/add column if not exists meeting_url/);
  assert.doesNotMatch(sql,/drop policy|grant .*authenticated|disable row level security/i);
  assert.match(route,/trustedWorkspaceMutation/);

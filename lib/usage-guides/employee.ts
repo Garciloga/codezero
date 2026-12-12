@@ -339,4 +339,26 @@ export const employeeGuides:UsageGuide[]=[
     'Tu foto aparece arriba a la derecha en todas las pantallas. Tócala para abrir tu perfil, donde también puedes cambiarla. Si no tienes foto, se muestran tus iniciales.'
    ]}
   ]},
+ {slug:'mis-activos',audience:'empleado',title:'Cómo consultar mis activos asignados',
+  summary:'Consulta los equipos, accesorios y números de serie que tu empresa te asignó o prestó.',
+  keywords:['mis activos','equipo asignado','laptop asignada','laptop y cargador asignados','cargador','número de serie','préstamo de equipo','accesorios','responsiva','firmar responsiva'],
+  faqs:[
+   {q:'¿Dónde veo los equipos, como la laptop y el cargador, que me asignaron?',a:'En Pocket abre «Módulos» y elige «Mis activos». En Clásico abre «Mis activos» desde «Mi trabajo». Cada tarjeta muestra el nombre, el código, la serie si existe, la condición y si es «Asignado» o «Préstamo». Aparece con acceso a Inventory Assets.'},
+   {q:'¿Dónde veo los cargadores y accesorios de mi equipo?',a:'Dentro de la tarjeta del equipo, en «Accesorios bajo tu custodia», con su código y número de serie cuando exista.'},
+   {q:'¿Dónde consulto la fecha límite de devolución en Mis activos?',a:'Si el equipo es un préstamo, la tarjeta muestra «Vence» con la fecha. Las reglas de devolución dependen de la política de tu empresa.'},
+   {q:'¿Puedo asignarme o devolver un equipo yo mismo?',a:'No. En «Mis activos» solo consultas tu custodia. Las asignaciones y devoluciones las registra el responsable de inventario de tu empresa.'},
+   {q:'¿Dónde firmo la responsiva de mi equipo?',a:'En «Mis activos», la sección «Mis responsivas» muestra tus cartas y si están pendientes. Pulsa «Firmar en Mis firmas y acuses» para revisarla y firmarla. Hasta que la confirmes, el documento no se considera firmado.'},
+   {q:'¿Qué hago si no aparecen todos mis equipos?',a:'Pulsa «Cargar más» si aparece al final de la lista. Si falta algún equipo, avisa al responsable de inventario de tu empresa. Para avisar sobre un equipo visible usa «Reportar incidencia» y pulsa «Enviar incidencia».'}
+  ],
+  sections:[{heading:'Consultar tu custodia',steps:['Abre «Mis activos» desde «Módulos» en Pocket o desde «Mi trabajo» en Clásico.','Revisa cada tarjeta y sus «Accesorios bajo tu custodia».','Pulsa «Cargar más» si hay más equipos.']}]},
+ {slug:'reportar-incidencia-de-equipo',audience:'empleado',title:'Cómo reportar un daño, pérdida o falla de tu equipo',
+  summary:'Avisa al responsable de inventario cuando un equipo asignado se daña, se pierde o falla.',
+  keywords:['reportar daño','equipo dañado','laptop dañada','perdí mi equipo','robo de equipo','falla de equipo','incidencia de equipo'],
+  faqs:[
+   {q:'¿Cómo reporto que mi laptop o mi equipo se dañó?',a:'Abre «Mis activos», ve a «Reportar incidencia», elige el equipo y el tipo, describe lo que pasó y pulsa «Enviar incidencia». El responsable de inventario de tu empresa la recibe.'},
+   {q:'¿Qué hago si perdí o me robaron un equipo de la empresa?',a:'Repórtalo en «Mis activos» › «Reportar incidencia» con el tipo «Pérdida o robo». Sigue además lo que indique la política de tu empresa.'},
+   {q:'¿Puedo reportar un equipo que no tengo asignado?',a:'No. Solo puedes reportar equipos bajo tu custodia. Reportar una incidencia no cambia tu custodia ni registra una devolución.'},
+   {q:'¿Dónde veo si ya atendieron mi incidencia?',a:'En «Mis activos» abre «Mis incidencias». Cada reporte aparece como «Abierta» o «Atendida», con la nota del responsable. Escribe el código o nombre del equipo y pulsa «Buscar incidencias». Usa «Anterior» y «Siguiente» para cambiar de página.'}
+  ],
+  sections:[{heading:'Reportar',steps:['Abre «Mis activos» desde «Módulos» en Pocket o desde «Mi trabajo» en Clásico.','En «Reportar incidencia» elige el equipo y el tipo.','Describe lo ocurrido y pulsa «Enviar incidencia».']}]},
 ];

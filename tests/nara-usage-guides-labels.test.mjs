@@ -1,6 +1,6 @@
 /**
  * Every «quoted» button, heading or message in a usage guide must exist, word for word, in the
- * application source (app/ or lib/). Guards against guides drifting away from the real screens.
+ * application source (app/, components/ or lib/). Guards against guides drifting away from the real screens.
  * It proves the text exists in code, not that the screen is enabled or that a person sees it.
  */
 import test from 'node:test';
@@ -24,7 +24,7 @@ function collect(dir,out=[]){
 const norm=text=>text.replace(/‑/g,'-').replace(/\s+/g,' ').toLowerCase();
 
 test('every quoted label in the guides exists in the real screens',()=>{
- const source=norm([...collect(join(root,'app')),...collect(join(root,'lib'))].map(f=>readFileSync(f,'utf8')).join('\n'));
+ const source=norm([...collect(join(root,'app')),...collect(join(root,'components')),...collect(join(root,'lib'))].map(f=>readFileSync(f,'utf8')).join('\n'));
  const missing=new Set();
  for(const g of usageGuides){
   const text=[g.title,g.summary,...g.faqs.flatMap(f=>[f.q,f.a]),...g.sections.flatMap(s=>[s.heading,...(s.steps??[]),...(s.paragraphs??[])])].join('\n');

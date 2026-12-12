@@ -88,6 +88,8 @@ export default function VivoShell({
   talentActive=false,
   performanceActive=false,
   timeTrackingActive=false,
+  inventoryAssetsActive=false,
+  inventoryOperationsActive=false,
   mobileCenterEnabled=false,
   pocketEmployeeOnly=false,
   avatarVersion,
@@ -111,6 +113,8 @@ export default function VivoShell({
   talentActive?:boolean;
   performanceActive?:boolean;
   timeTrackingActive?:boolean;
+  inventoryAssetsActive?:boolean;
+  inventoryOperationsActive?:boolean;
   mobileCenterEnabled?:boolean;
   pocketEmployeeOnly?:boolean;
   avatarVersion?:string|null;
@@ -254,7 +258,7 @@ export default function VivoShell({
     league:Boolean(academyLinks.league),ecosystem:Boolean(academyLinks.ecosystem),
     roleTraining:roleTrainingActive,prisma:prismaActive,
     prismaExperience:prismaExperienceActive,prismaAcademy:prismaAcademyActive,
-    advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,locale
+    advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,inventoryAssets:inventoryAssetsActive,inventoryOperations:inventoryOperationsActive,locale
   };
   const workspaces=availableWorkspaces(config);
   const currentSpace=permittedWorkspace(preferredSpace,workspaces);

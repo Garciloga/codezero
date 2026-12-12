@@ -84,6 +84,13 @@ function build(): CatalogItem[] {
   // `internal_missions` se deriva del contrato Enterprise vigente mediante una fila source='included'
   // (migración 20261114130000, BORRADOR). El acceso real sigue detrás de CODEZERO_INTERNAL_MISSIONS.
   out.push(item({ key: "internal_missions", product: "company", kind: "module", name: "Mercado interno de misiones", billing: "contract", priceCents: null, priceSource: "Incluido en el asiento base Enterprise (decisión de Isaac 2026-11-15); sin precio propio", sellable: false, entitlements: ["internal_missions"], includedIn: ["enterprise"], flow: "included:enterprise-base" }));
+  for (const [key, name] of [["inventory_assets", "Inventory Assets"], ["inventory_operations", "Inventory Operations"]]) {
+    out.push(item({
+      key, name, product: "company", kind: "module", billing: "contract",
+      priceCents: null, priceSource: "Sin precio aprobado", sellable: false,
+      seatBased: true, minSeats: 1, maxSeats: 100000, entitlements: [key], flow: "legacy:organization-contract",
+    }));
+  }
   out.push(item({ key: "service_360", product: "company", kind: "module", name: "Service 360°",
     billing: "contract", priceCents: null, priceSource: "Precio contractual pendiente de aprobación",
     seatBased: true, minSeats: 1, maxSeats: 100000, flow: "legacy:organization-contract" }));

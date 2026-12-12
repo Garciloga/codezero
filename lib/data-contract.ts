@@ -8,6 +8,13 @@ const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fisca
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
+ // Inventory 360 candidate relations, classified from the versioned schema.
+ {match:/^public\.inventory_(categories|lots|products|product_suppliers|reorder_policies|settings)$/,c:{domain:'operations',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.inventory_(locations|location_grants|suppliers|supplier_contacts|asset_custody|accessory_links)$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.inventory_(assets|purchase_orders|purchase_lines|purchase_receipts|maintenance_jobs)$/,c:{domain:'operations',pii:'financial',role:'truth',retention:R.company}},
+ {match:/^public\.inventory_(reservations|transfers|stock_balances)$/,c:{domain:'operations',pii:'none',role:'derived',retention:R.company}},
+ {match:/^public\.inventory_(asset_documents|asset_evidence|asset_incidents|count_sessions|responsibility_documents|retirement_requests)$/,c:{domain:'operations',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.inventory_(accessory_events|asset_events|command_receipts|count_reconciliations|settings_audit|stock_events)$/,c:{domain:'operations',pii:'sensitive',role:'log',retention:R.audit}},
  // Service 360° customer operations are classified independently of platform support.
  {match:/^public\.service360_ticket_duplicates$/,c:{domain:'service360',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.service360_portal_articles$/,c:{domain:'service360',pii:'sensitive',role:'catalog',retention:R.company}},
