@@ -1,0 +1,48 @@
+# Emerald Premium 2.0: registro de avance
+
+Rama: `claude/emerald-premium-2-global-redesign` (desde `main` en `ef9fa2b`).
+Referencias: dashboard web (imagen 1) y app móvil (imagen 2) aprobadas por el propietario.
+
+## Auditoría (bloque 1)
+- `app/layout.tsx` importa unas 85 hojas globales apiladas por fecha (`orbit-*`, `garciloga-*`, `premium-*`, `visual-2-*`, `design-system/*`). Muchas redefinen lo mismo (sidebar, tarjetas, fondo) con selectores cada vez más específicos y `!important`. Esa es la principal inconsistencia.
+- Los colores vienen de `lib/vivo-design.ts` (`--vivo-*`), que se comparten con Android (`mobile/shared/executive-tokens.json`) y que fijan varios tests. **No se tocaron**: la nueva capa reasigna las variables de tiempo de ejecución `--vivo-theme-*`.
+- Las paletas personalizadas de empresa y de usuario (`data-custom-palette="true"`) siguen ganando: todas las reglas de color las excluyen.
+- El tema claro/oscuro/por horario lo controla `appearance-provider` mediante `data-appearance`, y no cambió.
+
+## Hecho
+| Bloque | Estado | Detalle |
+|---|---|---|
+| 1 Auditoría | Hecho | Arriba |
+| 2 Design system | Hecho (base) | `app/design-system/emerald-premium-2.css`: tokens `--ep2-*` (paleta, radios, espaciados, sombras multicapa, tipografía), roles claro/oscuro |
+| 3 Tipografía | Hecho (global) | Inter/Outfit existentes, títulos 650–750, métricas grandes, `tabular-nums` |
+| 4 Fondos/profundidad | Hecho | Iluminación ambiental, marca de agua G oficial en el hero, superficies por nivel |
+| 5 Dashboard web | Parcial | Hero «Tu hub de talento» y tarjeta Nara IA en `/inicio`. Barra lateral translúcida con activo verde eléctrico. Barra superior translúcida. Tarjetas y reloj «Mi jornada» en Emerald. Los widgets existentes siguen con sus datos reales; no se agregaron tarjetas de asistencia, equipo ni inventario con cifras nuevas |
+| 6 Gráficas | Hecho (librería) + parcial (uso) | `app/components/emerald/charts.tsx`: Donut, AreaChart, BarChart, ProgressList, Heatmap, Sparkline, Delta, ChartEmpty. Nunca dibujan valores inválidos. En uso: donut de saldos reales en Time Off y área con degradado en `OrbitChart` |
+| 7 Módulos web | Parcial (CSS global) | Paneles de CSS modules, tablas, píldoras, botones, pestañas y formularios heredan el sistema. No hubo rediseño de JSX módulo por módulo |
+| 8 Móvil | Hecho (shell) | Encabezado esmeralda, tarjetas claras, barra inferior translucida con áreas seguras y objetivos ≥ 48 px |
+| 9 Mi jornada | Hecho (visual) | Tarjeta Emerald con reloj grande; lógica de checada intacta |
+| 10 Time Off | Parcial | Donut y leyenda con saldos reales (solo políticas en días) y conteo de pendientes |
+| 11 Performance | Pendiente | Solo hereda la capa global |
+| 12 Inventory 360 | Pendiente | Solo hereda la capa global |
+| 13 Pocket/Clásico | Parcial | Encabezado y navegación de Pocket en Emerald. Clásico usa el shell móvil común |
+| 14 Nara | Parcial | Tarjeta de entrada en el dashboard; los paneles reciben radios y sombras |
+| 15 Transversales | Hecho (base) | Tablas, formularios, foco, modales, estados vacíos, skeleton |
+| 16 Claro/oscuro | Hecho | Ambos con la misma calidad; reducción de movimiento y transparencia respetadas |
+| 17 Responsividad | Verificado en el arnés | 320, 390 y 1440 px sin desbordamiento horizontal |
+| 18 Fidelidad | Parcial | Capturas del arnés en `docs/design/screenshots/` |
+| 19 Cierre técnico | Hecho | `tsc --noEmit` sin errores. `node --test tests/*.test.mjs`: 8008 pasan y 67 fallan, **el mismo conjunto exacto que en `main` sin cambios** (anclas de Git blob en clon superficial, catálogos de i18n y otros) |
+| 20 Informe | Este documento + PR |
+
+## Capturas
+`docs/design/screenshots/*.png` salen de un **arnés estático**: las hojas reales de esta capa y los componentes de gráficas reales sobre un marcado que imita el shell, con valores de muestra marcados como tales. No son capturas de la app autenticada, porque este entorno no tiene credenciales de Supabase.
+
+## Pendiente
+- Tarjetas «Mi asistencia», «Mi equipo» e «Inventory 360» en `/inicio` con agregados reales (requieren consultas por rol y permiso).
+- Rediseño de JSX en Performance, Inventory 360, Harkat CRM y el panel del propietario.
+- Capturas de la app real con una sesión de staging.
+- Retirar progresivamente las hojas antiguas que la capa ya cubre.
+
+## Diferencias justificadas respecto a las referencias
+- El buscador, las notificaciones y el perfil usan los componentes que ya existen (no se duplicaron).
+- No se muestran cifras como «97.4 %», «24 personas» o «128 equipos»: solo aparecen datos reales disponibles para el rol.
+- La tarjeta Nara solo aparece si sus banderas de entorno están activas.
