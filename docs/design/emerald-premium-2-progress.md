@@ -22,15 +22,15 @@ Referencias: dashboard web (imagen 1) y app móvil (imagen 2) aprobadas por el p
 | 8 Móvil | Hecho (shell) | Encabezado esmeralda, tarjetas claras, barra inferior translucida con áreas seguras y objetivos ≥ 48 px |
 | 9 Mi jornada | Hecho (visual) | Tarjeta Emerald con reloj grande; lógica de checada intacta |
 | 10 Time Off | Parcial | Donut y leyenda con saldos reales (solo políticas en días) y conteo de pendientes |
-| 11 Performance | Pendiente | Solo hereda la capa global |
-| 12 Inventory 360 | Pendiente | Solo hereda la capa global |
+| 11 Performance | Parcial | `desempeno.module.css`: hero Emerald oscuro, paneles/listas con profundidad, botones y chips Emerald, 1 columna y objetivos ≥ 48 px en móvil. Las barras de competencias (`SkillBars`) heredan las barras globales. Lógica y confidencialidad sin cambios |
+| 12 Inventory 360 | Parcial | `inventory.module.css`: variables Emerald claro/oscuro, hero, navegación, tarjetas KPI, tablas, botón primario y filtros activos. Licencias y restricciones sin cambios |
 | 13 Pocket/Clásico | Parcial | Encabezado y navegación de Pocket en Emerald. Clásico usa el shell móvil común |
-| 14 Nara | Parcial | Tarjeta de entrada en el dashboard; los paneles reciben radios y sombras |
+| 14 Nara | Parcial | Tarjeta de entrada en el dashboard; chat de Nara Conocimiento con buscador en píldora, avatar circular, burbujas Emerald y extractos con borde verde |
 | 15 Transversales | Hecho (base) | Tablas, formularios, foco, modales, estados vacíos, skeleton |
 | 16 Claro/oscuro | Hecho | Ambos con la misma calidad; reducción de movimiento y transparencia respetadas |
 | 17 Responsividad | Verificado en el arnés | 320, 390 y 1440 px sin desbordamiento horizontal |
 | 18 Fidelidad | Parcial | Capturas del arnés en `docs/design/screenshots/` |
-| 19 Cierre técnico | Hecho | `tsc --noEmit` sin errores. `node --test tests/*.test.mjs`: 8008 pasan y 67 fallan, **el mismo conjunto exacto que en `main` sin cambios** (anclas de Git blob en clon superficial, catálogos de i18n y otros) |
+| 19 Cierre técnico | Hecho | `next build` (tras `scripts/localization-sections.mjs`) compila sin errores. | `tsc --noEmit` sin errores. `node --test tests/*.test.mjs`: 8008 pasan y 67 fallan, **el mismo conjunto exacto que en `main` sin cambios** (anclas de Git blob en clon superficial, catálogos de i18n y otros) |
 | 20 Informe | Este documento + PR |
 
 ## Capturas
@@ -46,3 +46,8 @@ Referencias: dashboard web (imagen 1) y app móvil (imagen 2) aprobadas por el p
 - El buscador, las notificaciones y el perfil usan los componentes que ya existen (no se duplicaron).
 - No se muestran cifras como «97.4 %», «24 personas» o «128 equipos»: solo aparecen datos reales disponibles para el rol.
 - La tarjeta Nara solo aparece si sus banderas de entorno están activas.
+
+## Sesión 2 (sin GitHub)
+- GitHub Actions no ejecuta jobs por facturación de la cuenta (también en `main`). La verificación se hizo en local.
+- `next build`: compila. `tsc --noEmit`: sin errores.
+- Se intentaron capturas de la app compilada. Sin Supabase real, las páginas caen en la pantalla de error de cliente; esas capturas se descartaron porque no prueban la fidelidad visual.
