@@ -85,6 +85,7 @@ import './visual-2-2-public-experience.css';
 import './visual-2-2-mobile-parity.css';
 import './design-system/tokens.css';
 import './design-system/app-shell.css';
+import './design-system/emerald-premium-2.css';
 import AnnouncementBanners from './components/announcement-banners';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';

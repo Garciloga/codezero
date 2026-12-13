@@ -1,4 +1,5 @@
 "use client";
+import {Donut} from "../../components/emerald/charts";
 import { useCallback, useEffect, useState } from "react";
 import s from "./leave.module.css";
 import {LeaveManagerDelegations} from "./manager-delegations";
@@ -183,6 +184,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   <div className={s.layout}>
    <section className={s.panel} aria-labelledby="leave-balance-title">
     <p className={s.eyebrow}>01 · TU DISPONIBILIDAD</p><h2 id="leave-balance-title">Mis saldos</h2>
+    {policies.length>0&&<BalanceDonut rows={policies.filter(p=>(p.policy_config?.unit_settings?.tracking_unit??"DAYS")==="DAYS").map(p=>({label:absenceLabel(p),value:balances[p.id]?.availableUnits??null}))} requests={requests}/>}
     {!policies.length?<p className={s.muted}>Tu empresa todavía no tiene políticas de ausencia disponibles.</p>:(
      <div className={s.balanceGrid}>{policies.map(p=>{
       const b=balances[p.id],count=b?.availableUnits??0,unit=p.policy_config?.unit_settings?.tracking_unit??"DAYS";
@@ -289,5 +291,24 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
     )}
    </section>}
   {view==="approvals"&&notice&&<p role="status" className={s.notice}>{notice}</p>}
+ </div>;
+}
+
+/** Emerald Premium 2.0: real day balances only (hour-based policies are listed below, not mixed). */
+function BalanceDonut({rows,requests}:{rows:{label:string;value:number|null}[];requests:RequestRow[]}){
+ const ok=rows.filter(r=>typeof r.value==="number"&&Number.isFinite(r.value)&&r.value>0) as {label:string;value:number}[];
+ if(!ok.length)return null;
+ const total=ok.reduce((n,r)=>n+r.value,0);
+ const fmt=(v:number)=>new Intl.NumberFormat("es-MX",{maximumFractionDigits:1}).format(v);
+ const pending=requests.filter(r=>String(r.status??"").toUpperCase().includes("PENDING")).length;
+ const tones=["primary","secondary","muted"] as const;
+ const dots=["#10B981","#0B4037","#A7F3D0"];
+ return <div className="ep2-donut-row" style={{margin:"6px 0 18px"}}>
+  <Donut label="Días disponibles por tipo de ausencia" value={fmt(total)} caption="días disponibles" size={156}
+   segments={ok.map((r,i)=>({label:r.label,value:r.value,tone:tones[Math.min(i,2)]}))}/>
+  <ul className="ep2-legend">
+   {ok.map((r,i)=><li key={r.label+i} style={{["--dot" as string]:dots[Math.min(i,2)]}}><span>{r.label}</span><b>{fmt(r.value)} días</b></li>)}
+   {pending>0&&<li style={{["--dot" as string]:"#F5B83D"}}><span>Solicitudes pendientes</span><b>{pending}</b></li>}
+  </ul>
  </div>;
 }

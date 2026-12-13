@@ -50,6 +50,7 @@ import {documentsActor,resolveAccess} from '../../lib/employee-documents/server'
 import MobileHrFavorites from './mobile-hr-favorites';
 import {performanceReviewsEnabled} from '../../lib/perf/feature';
 import {screeningEnabled} from '../../lib/screening/feature';
+import {DashboardHero,NaraCard} from '../components/emerald/dashboard-hero';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -172,6 +173,7 @@ export default async function Inicio({searchParams}: PageProps) {
         <ActivationReturn userId={user.id}/>
         <IntroDesktopLinks userId={user.id}/>
         <div className="inicio">
+          <DashboardHero name={firstName} dateLabel={dateLabel} locale={pageLocale}/>
           <MobileHrWelcome name={firstName} dateLabel={dateLabel} locale={pageLocale}/>
 
           {views.length > 1 && (
@@ -192,6 +194,7 @@ export default async function Inicio({searchParams}: PageProps) {
           </Suspense>
           <MobileHrNotices snapshot={mobileNotices} locale={pageLocale}/>
           {content ?? <p className="inicio-empty">No pudimos cargar esta vista. Intenta de nuevo en unos minutos.</p>}
+          <div className="ep2-desktop-only"><NaraCard locale={pageLocale}/></div>
         </div>
       </main>
     </LocalizedContent>
