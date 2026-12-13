@@ -427,3 +427,25 @@ html[data-design="vivo"]:not([data-custom-palette="true"]) :is([class*="nara-ass
 @media (min-width: 900px) {
   html[data-design="vivo"] .vivo-content .inicio { gap: 22px; max-width: 1320px; }
 }
+
+/* 13 · HARKAT CRM / PANEL DEL PROPIETARIO ---------------------------------- */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head {
+  background: radial-gradient(110% 130% at 100% 0%, rgba(57,245,106,.16), transparent 48%), linear-gradient(135deg, #0B4037 0%, #062E29 58%, #031F1B 100%) !important;
+  color: #EAF7F1 !important; border: 1px solid rgba(167,243,208,.18) !important; border-radius: 24px !important;
+  padding: clamp(18px, 3vw, 32px) !important; box-shadow: 0 28px 56px -30px rgba(3,31,27,.7) !important;
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head :is(h1, p, .crm-sub, span) { color: inherit !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head .crm-eyebrow { color: #39F56A !important; letter-spacing: .16em; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head a { color: #F1FAF6 !important; border-color: rgba(167,243,208,.3) !important; background: rgba(255,255,255,.06) !important; border-radius: 999px !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x :is(.crm-card, .crm-kpi) {
+  background: var(--ep2-surface) !important; border: 1px solid var(--ep2-line) !important;
+  border-radius: 22px !important; box-shadow: var(--ep2-shadow-2) !important;
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content .crm-x :is(.crm-card, .crm-kpi) {
+  background: linear-gradient(160deg, rgba(19,60,51,.72), rgba(10,36,31,.72)) !important; border-color: var(--ep2-edge) !important;
+}
+html[data-design="vivo"] .vivo-content .crm-x :is(.crm-kpi .num, .num) { font-variant-numeric: tabular-nums; font-weight: 750; letter-spacing: -.03em; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-kpi-icon { background: var(--ep2-accent-soft) !important; color: var(--ep2-accent-strong) !important; border-radius: 14px !important; }
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-kpi-icon { color: #39F56A !important; }
+html[data-design="vivo"] .vivo-content .crm-x .crm-table-wrap { border-radius: 18px; border: 1px solid var(--ep2-line); overflow: auto; }
+html[data-design="vivo"] .vivo-content .crm-x .crm-section-title { letter-spacing: -.01em; }

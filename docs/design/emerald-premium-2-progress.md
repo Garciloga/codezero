@@ -51,3 +51,16 @@ Referencias: dashboard web (imagen 1) y app móvil (imagen 2) aprobadas por el p
 - GitHub Actions no ejecuta jobs por facturación de la cuenta (también en `main`). La verificación se hizo en local.
 - `next build`: compila. `tsc --noEmit`: sin errores.
 - Se intentaron capturas de la app compilada. Sin Supabase real, las páginas caen en la pantalla de error de cliente; esas capturas se descartaron porque no prueban la fidelidad visual.
+
+## Sesión 3
+- Inicio, vistas de equipo y empresa: la superficie Orbit (`orbit-surface.module.css`) ahora tiene hero Emerald y un indicador destacado de cristal. Ese indicador es el «Avance de mi equipo» que ya existía, con datos reales. No se duplicó una tarjeta «Mi equipo».
+- Harkat CRM: cabecera Emerald, tarjetas y KPIs con profundidad, iconos menta y números tabulares (`emerald-premium-2.css` §13).
+- Panel del propietario (`/admin/direccion`): paneles Emerald en claro y oscuro.
+- Verificación: `tsc` sin errores y `next build` compila. En las pruebas `orbit-x-*`, `vision-3-*`, `premium-visual-*` e `inicio-*` pasan 318 y falla 1, la misma que ya falla en `main`.
+
+## Avance estimado: ~60 %
+Pendiente:
+- Rediseño de JSX módulo por módulo, más allá de la capa CSS: Onboarding, Offboarding, Screening, Prisma, Documentos y Ajustes solo heredan la capa global.
+- Pantallas Clásico y Pocket propias para Performance e Inventory.
+- Capturas con una sesión real.
+- Retirar hojas antiguas.
