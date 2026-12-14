@@ -160,3 +160,13 @@
 @media (prefers-reduced-transparency:reduce){
  :global(html:not([data-glass-effects="opaque"])) .attendance{background:var(--gds-surface)}
 }
+
+/* Emerald Premium 2.0 · Pocket/Clásico mobile home (custom palettes keep previous look). */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) :is(.attendance,.quickSection,.modulesSection,.leavePreview){
+ border-radius:22px;border-color:var(--ep2-line);background:var(--ep2-surface-solid);box-shadow:0 1px 2px rgba(6,46,41,.06),0 14px 30px -18px rgba(6,46,41,.28)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) :is(.attendance,.quickSection,.modulesSection,.leavePreview){background:#0D2420;border-color:var(--ep2-edge)}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .module{border-radius:18px;border:1px solid var(--ep2-line);background:var(--ep2-surface-solid);box-shadow:var(--ep2-shadow-1);min-height:48px}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .module{background:rgba(167,243,208,.05)}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .moduleIcon{border-radius:14px;background:var(--ep2-accent-soft);color:var(--ep2-accent-strong)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .moduleIcon{color:#39F56A}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) :is(.sectionHeading,.heading) h2{letter-spacing:-.02em}

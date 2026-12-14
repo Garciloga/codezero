@@ -361,6 +361,18 @@
       "guide": "firmar-horas-periodo"
     },
     {
+      "question": "¿Dónde veo una gráfica de mis horas trabajadas por día?",
+      "guide": "firmar-horas-periodo"
+    },
+    {
+      "question": "¿Dónde veo la gráfica de mi resultado global por ciclo?",
+      "guide": "analitica-y-carrera-de-desempeno"
+    },
+    {
+      "question": "¿Dónde veo cuántos activos están asignados, en resguardo o requieren atención?",
+      "guide": "inventario-360"
+    },
+    {
       "question": "¿Cómo registro mi salida?",
       "guide": "registrar-asistencia"
     },

@@ -2,6 +2,7 @@ import {fmtMinutes,PUNCH_LABEL,EXCEPTION_LABEL,CORRECTION_REASON_LABEL,ttTime,tt
 import type {History} from "../../../lib/time-tracking/attendance-history";
 import {SOURCE_LABEL,OT_STATUS_LABEL,CORRECTION_STATUS_LABEL,RESOLUTION_LABEL,SIGNOFF_LABEL,LEAVE_STATUS_LABEL} from "../../../lib/time-tracking/attendance-history";
 import s from "../asistencia.module.css";
+import {BarChart,Donut} from "../../components/emerald/charts";
 
 const titleDate=(date:string)=>new Date(date+"T12:00:00Z").toLocaleDateString("es-MX",
   {weekday:"short",day:"numeric",month:"short",year:"numeric"});
@@ -41,6 +42,7 @@ export function HistoryView({result,today,range}:{result:HistoryViewData;today:s
      <li><span>Correcciones: pendientes / aprobadas / rechazadas</span><strong>{sum.correctionsPending} / {sum.correctionsApproved} / {sum.correctionsRejected}</strong></li>
     </ul></section>
   </div>
+  <HistoryCharts days={h.days} worked={sum.workedMinutes} expected={sum.expectedMinutes}/>
   <section className={s.panel} aria-label="Firma del periodo"><h2>Firma del periodo</h2>
    {!h.signoffs.length?<p className={s.empty}>No hay periodos de nómina que apliquen a este rango.</p>:
     <ul className={s.list}>{h.signoffs.map(f=><li key={f.periodId}><span>{titleDate(f.startsOn)} – {titleDate(f.endsOn)}</span>
@@ -69,4 +71,25 @@ export function HistoryView({result,today,range}:{result:HistoryViewData;today:s
    <p className={s.muted}>Los fichajes originales se conservan; las correcciones se solicitan mediante el flujo autorizado. Periodo: {range.from} a {range.to}.</p>
   </section>
  </>;
+}
+
+/** Emerald Premium 2.0 · real worked hours only. Days without shifts or work are
+ * not drawn as zero; compliance is shown only when scheduled minutes exist. */
+function HistoryCharts({days,worked,expected}:{days:History["days"];worked:number;expected:number}){
+ const recent=days.filter(d=>d.workedMinutes>0||d.expectedMinutes>0).slice(-14);
+ if(!recent.length)return null;
+ const label=(date:string)=>new Date(date+"T12:00:00Z").toLocaleDateString("es-MX",{day:"numeric",month:"short"});
+ const pct=expected>0?Math.round(Math.min(worked/expected,9.99)*1000)/10:null;
+ return <section className={s.panel} aria-label="Gráficas del periodo">
+  <h2>Horas trabajadas por día</h2>
+  <div className="ep2-donut-row" style={{alignItems:"flex-end"}}>
+   {pct!==null&&<Donut label="Horas trabajadas frente a previstas" value={pct+"%"} caption="de lo previsto" size={140}
+    segments={[{label:"Trabajadas",value:Math.min(worked,expected)},{label:"Restantes",value:Math.max(0,expected-worked),tone:"muted"}]}/>}
+   <div style={{flex:"1 1 320px",minWidth:0}}>
+    <BarChart label="Horas trabajadas por día" unit=" h"
+     points={recent.map(d=>({label:label(d.date),value:d.workedMinutes>0?Math.round(d.workedMinutes/6)/10:null}))}/>
+   </div>
+  </div>
+  <p className={s.muted}>Últimos {recent.length} días con turno o jornada registrada. Los días sin marcas se muestran como «—».</p>
+ </section>;
 }

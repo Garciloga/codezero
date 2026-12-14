@@ -1,4 +1,5 @@
 // Presentational component only. Pass validated server-authorized data.
+import {Donut} from "../../app/components/emerald/charts";
 type InventoryLocation = {
  id: string; name: string; branchId: string;
  asset_count: number; assigned_count: number; stored_count: number; attention_count: number;
@@ -31,6 +32,15 @@ export function InventoryDashboard({model,labels=es,locale="es-MX"}:{model:Inven
    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
     {stats.map(s=><article key={s.label} className="min-w-0 rounded-2xl border border-slate-300/60 bg-white/60 p-4 dark:border-slate-700 dark:bg-slate-900/50"><p className="break-words text-sm opacity-80">{s.label}</p><p className="mt-2 break-words text-2xl font-semibold tabular-nums">{numberFormat(s.value,locale)}</p></article>)}
    </div>
+   {model.scope==="assets"&&t.asset_count>0&&(t.assigned_count+t.stored_count+t.attention_count)>0&&<div className="ep2-donut-row rounded-2xl border p-4">
+    <Donut label={labels.assetCount} value={numberFormat(t.asset_count,locale)} caption={labels.assetCount} size={150}
+     segments={[{label:labels.assigned,value:t.assigned_count,tone:"primary"},{label:labels.stored,value:t.stored_count,tone:"secondary"},{label:labels.attention,value:t.attention_count,tone:"warning"}]}/>
+    <ul className="ep2-legend">
+     <li style={{["--dot" as string]:"#10B981"}}><span>{labels.assigned}</span><b>{numberFormat(t.assigned_count,locale)}</b></li>
+     <li style={{["--dot" as string]:"#0B4037"}}><span>{labels.stored}</span><b>{numberFormat(t.stored_count,locale)}</b></li>
+     <li style={{["--dot" as string]:"#F5B83D"}}><span>{labels.attention}</span><b>{numberFormat(t.attention_count,locale)}</b></li>
+    </ul>
+   </div>}
    <section aria-label={labels.locations} className="space-y-3"><h3 className="text-lg font-semibold">{labels.locations}</h3>
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
      {model.locations.map(l=><article key={l.id} className="min-w-0 rounded-2xl border border-slate-300/60 bg-white/60 p-4 dark:border-slate-700 dark:bg-slate-900/50"><h4 className="break-words font-semibold">{l.name}</h4><dl className="mt-4 space-y-2 text-sm">

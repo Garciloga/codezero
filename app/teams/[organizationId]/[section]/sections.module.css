@@ -90,3 +90,15 @@
   min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
  }
 }
+
+/* Emerald Premium 2.0 · team sections (Onboarding, Prisma, people, progress…). Custom palettes keep previous look. */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero{
+ background:radial-gradient(110% 130% at 100% 0%,rgba(57,245,106,.16) 0%,transparent 48%),linear-gradient(135deg,#0B4037 0%,#062E29 58%,#031F1B 100%);
+ color:#EAF7F1;border-color:rgba(167,243,208,.18);border-radius:24px;box-shadow:0 28px 56px -30px rgba(3,31,27,.7)}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :is(h1,p){color:#F1FAF6}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero .eyebrow{color:#39F56A;letter-spacing:.16em}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .metric{border-radius:22px;border-color:var(--ep2-line);background:var(--ep2-surface);box-shadow:var(--ep2-shadow-2)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .metric{background:linear-gradient(160deg,rgba(19,60,51,.72),rgba(10,36,31,.72));border-color:var(--ep2-edge)}
+:global(html[data-design="vivo"]) .metric strong{font-variant-numeric:tabular-nums}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .actions a{border-radius:999px}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .page > :global(.card){border-radius:24px}

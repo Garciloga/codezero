@@ -51,3 +51,7 @@
  :global(html[data-mobile-experience="classic"]) .stageCard{padding:10px}
  :global(html[data-mobile-experience="classic"]) .tableScroll{max-width:100%;min-width:0;overflow-x:auto}
 }
+
+/* Emerald Premium 2.0 · Panel del propietario */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .panel{border-radius:22px;border:1px solid var(--ep2-line);background:var(--ep2-surface);box-shadow:var(--ep2-shadow-2)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .panel{background:linear-gradient(160deg,rgba(19,60,51,.72),rgba(10,36,31,.72));border-color:var(--ep2-edge)}

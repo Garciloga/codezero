@@ -204,3 +204,38 @@
 @media (forced-colors: active) {
   .surface button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+/* Emerald Premium 2.0 · Inventory 360 (custom palettes keep the previous look). */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface {
+  --inventory-accent: #077A55; --inventory-tint: #ECFDF5; --inventory-border: rgba(8,23,20,.1);
+  --inventory-panel: #FFFFFF; --inventory-ink: #0A1F1A; --inventory-muted: #52645E;
+}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .surface {
+  --inventory-accent: #39F56A; --inventory-tint: rgba(57,245,106,.1); --inventory-border: rgba(167,243,208,.14);
+  --inventory-panel: rgba(14,44,38,.7); --inventory-control: rgba(3,20,17,.55); --inventory-ink: #F1FAF6; --inventory-muted: #9FBDB2;
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.rounded-2xl):global(.border)) {
+  border-radius: 22px; box-shadow: var(--ep2-shadow-2);
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.rounded-xl)) { border-radius: 14px; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.tabular-nums)) { font-weight: 750; letter-spacing: -.02em; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(button:global(.bg-emerald-700)) {
+  background: linear-gradient(180deg, #0B7D58, #09634D); color: #fff; border-color: transparent; border-radius: 14px;
+  box-shadow: 0 8px 20px -10px rgba(9,99,77,.6);
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero {
+  background: radial-gradient(110% 130% at 100% 0%, rgba(57,245,106,.18), transparent 48%), linear-gradient(135deg, #0B4037 0%, #062E29 58%, #031F1B 100%);
+  color: #EAF7F1; border-color: rgba(167,243,208,.18); border-radius: 24px; box-shadow: 0 24px 48px -28px rgba(3,31,27,.7);
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :where(h1, h2, h3, p) { color: inherit; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero svg { color: #39F56A; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .navigation { border-radius: 22px; box-shadow: var(--ep2-shadow-1); }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .navigation svg { color: var(--inventory-accent); }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface button[aria-pressed="true"] {
+  background: linear-gradient(90deg, #10B981, #2BD86A); color: #03231D; border-color: transparent;
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .table { border-radius: 18px; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .table :where(th) { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--inventory-muted); }
+@media (max-width: 899px) {
+  .surface :where(button, a:global(.rounded-xl)) { min-height: 48px; }
+}

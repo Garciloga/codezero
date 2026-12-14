@@ -7,6 +7,7 @@ import { label } from "../../../../lib/perf/competencies";
 import { PrintButton } from "../../_components/PrintButton";
 import pr from "../../print.module.css";
 import s from "../../desempeno.module.css";
+import { BarChart } from "../../../components/emerald/charts";
 
 type H = { cycle_id: string; cycle_name: string; review_mode: string; starts_on: string; competency_key: string; current_level: number | string | null; required_level: number | string | null; gap: number | string | null };
 type Overall = { internal: number | null; external: number | null; externalWeight: number; overall: number | null; released: boolean };
@@ -50,6 +51,8 @@ export default async function History({ params, searchParams }: { params: Promis
     {!cycles.length ? <section className={s.panel}><p className={s.empty}>{t("Todavía no hay evaluaciones enviadas en ciclos publicados.")}</p></section> : <>
       <section className={s.panel}>
         <h2>{t("Resultado global por ciclo")}</h2>
+        {overall.some(o => o?.released && o.overall != null) && <BarChart label={t("Resultado global por ciclo")}
+          points={cycles.map((c, i) => { const o = overall[i]; return { label: c.cycle_name, value: o?.released && o.overall != null ? Math.round(Number(o.overall) * 100) / 100 : null }; })}/>}
         <div className={s.tableWrap}><table className={s.table}>
           <thead><tr><th>{t("Ciclo")}</th><th>{t("Modalidad")}</th><th>{t("Interno")}</th><th>{t("Externo")}</th><th>{t("Peso externo")}</th><th>{t("Global")}</th></tr></thead>
           <tbody>{cycles.map((c, i) => { const o = overall[i]; return <tr key={c.cycle_id}>
