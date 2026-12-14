@@ -216,3 +216,14 @@ Bloqueos reales:
   - Guías de Nara: 17 de 17. `test:performance`: 5 de 5.
   - Suite completa: el mismo conjunto de 67 fallos que en `main`.
 - Avance estimado: ~82 %.
+
+## Sesión 10
+- Inventory 360, pestaña «Resumen» del inventario de oficina: gráfica de dona con los totales reales por estado (asignados o prestados, en resguardo, requieren atención) y su leyenda.
+  - Solo aparece si hay activos registrados y al menos uno en alguno de esos estados.
+  - El inventario comercial no cambia.
+- Guía de Nara `inventario-360`: ya tenía 6 FAQ, el máximo, así que se amplió la respuesta de «Resumen» y se registró una pregunta real.
+- Verificación:
+  - `tsc` sin errores y `next build` compila.
+  - Guías de Nara: 17 de 17.
+  - Suite completa: el mismo conjunto de 67 fallos que en `main`.
+- Avance estimado: ~84 %.

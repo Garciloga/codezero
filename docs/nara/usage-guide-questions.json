@@ -369,6 +369,10 @@
       "guide": "analitica-y-carrera-de-desempeno"
     },
     {
+      "question": "¿Dónde veo cuántos activos están asignados, en resguardo o requieren atención?",
+      "guide": "inventario-360"
+    },
+    {
       "question": "¿Cómo registro mi salida?",
       "guide": "registrar-asistencia"
     },
