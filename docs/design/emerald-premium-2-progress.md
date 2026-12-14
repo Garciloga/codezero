@@ -78,3 +78,9 @@ Pendiente:
 - Pocket/Clásico (`mobile-workday.module.css`): secciones de asistencia, accesos rápidos, módulos y ausencias como tarjetas claras con profundidad; mosaicos de módulos táctiles con icono menta, como en la referencia.
 - Verificación: `next build` compila; `test:pocket` 44/44; centro de ajustes 5/5.
 - Avance estimado: ~70 %. Pendiente: Onboarding y Prisma específicos, capturas con sesión real, retiro de hojas antiguas.
+
+## Sesión 6
+- Secciones de equipo (`/teams/[org]/[section]`): Onboarding, Prisma, personas, avance y demás. Usan `sections.module.css`: cabecera Emerald oscura, métricas con profundidad y números tabulares, acciones en píldora y tarjetas de 24 px.
+- `prisma-evolution/qa` es un laboratorio de QA y queda fuera del alcance público.
+- Verificación: `next build` compila; pruebas de navegación de la suite y del chrome: 4 de 4.
+- Avance estimado: ~75 %. Con esto, todos los módulos web listados en el bloque 7 tienen tratamiento Emerald. Pendiente: capturas con sesión real (necesitan credenciales de staging) y retiro progresivo de hojas antiguas.
