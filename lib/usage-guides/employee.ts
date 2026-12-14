@@ -105,6 +105,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Qué hago si mis horas no coinciden?',a:'En «Firma de periodo» pulsa «No coinciden» y escribe qué no coincide con tus horas. El periodo queda como Disputado para que lo revisen.'},
    {q:'¿Dónde reviso mi hoja de horas y mis horas trabajadas del mes?',a:'En «Historial mensual» de Asistencia, tu hoja de horas: el resumen del periodo muestra horas trabajadas, horas previstas, saldo, horas extra calculadas y ausencias aprobadas.'},
    {q:'¿Dónde reviso el estado de firma de mi hoja de horas en PDF?',a:'En Asistencia, abre «Historial mensual» y pulsa «Exportar PDF». Cuando hay un periodo aplicable, «Firmas y revisión del periodo» muestra su estado y las fechas registradas. Si el PDF ofrece un espacio de firma para revisión en papel, usa «Firma de periodo» en Asistencia para registrar la firma electrónica.'},
+   {q:'¿Dónde veo una gráfica de mis horas trabajadas por día?',a:'En «Historial mensual» de Asistencia, la sección «Horas trabajadas por día» muestra una barra por cada día con turno o jornada registrada (hasta los últimos 14) y el porcentaje de horas trabajadas frente a las previstas. Los días sin marcas aparecen como «—».'},
    {q:'¿Qué significa que mi periodo esté Aprobado?',a:'Que tu supervisor ya aprobó tus horas después de tu firma. Si hay que corregir algo, el supervisor reabre la hoja con un motivo y tú debes volver a firmar.'}
   ],
   sections:[

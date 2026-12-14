@@ -193,3 +193,15 @@ En modo oscuro, todos los pares están entre 8:1 y 15:1.
 Bloqueos reales:
 1. Sin credenciales de staging no hay sesión autenticada, así que no puede haber capturas de la app real ni retiro seguro de hojas antiguas.
 2. GitHub Actions no ejecuta jobs por la facturación de la cuenta.
+
+## Sesión 8
+- Asistencia, `/asistencia/historial`: nueva sección «Horas trabajadas por día» con datos reales del historial.
+  - Barras de hasta los últimos 14 días con turno o jornada registrada.
+  - Dona de horas trabajadas frente a las previstas, que solo aparece si hay turnos programados.
+  - Los días sin marcas se muestran como «—» y no como cero.
+- Guía de Nara actualizada, según la regla de AGENTS.md: nueva FAQ en `firmar-horas-periodo` y pregunta real en `usage-guide-questions.json`.
+- Verificación:
+  - `tsc` sin errores y `next build` compila.
+  - Guías de Nara: 17 de 17. `test:time-tracking`: 105 de 105.
+  - Suite completa: 8008 pasan y 67 fallan, el mismo conjunto que en `main`.
+- Avance estimado: ~80 %.

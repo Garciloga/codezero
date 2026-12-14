@@ -361,6 +361,10 @@
       "guide": "firmar-horas-periodo"
     },
     {
+      "question": "¿Dónde veo una gráfica de mis horas trabajadas por día?",
+      "guide": "firmar-horas-periodo"
+    },
+    {
       "question": "¿Cómo registro mi salida?",
       "guide": "registrar-asistencia"
     },
