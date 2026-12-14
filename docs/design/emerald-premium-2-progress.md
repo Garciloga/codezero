@@ -72,3 +72,9 @@ Pendiente:
 - Onboarding y Prisma no tienen hoja propia de cabecera y heredan la capa global (§5 y §12).
 - Verificación: `next build` compila. Pruebas de documentos, firmas y offboarding: 40 de 40.
 - Avance estimado: ~65 %.
+
+## Sesión 5
+- Ajustes (`/ajustes`): cabecera Emerald oscura; entradas, contexto y selector de empresa con radio 20 px; empresa seleccionada en verde eléctrico (§14 de la capa).
+- Pocket/Clásico (`mobile-workday.module.css`): secciones de asistencia, accesos rápidos, módulos y ausencias como tarjetas claras con profundidad; mosaicos de módulos táctiles con icono menta, como en la referencia.
+- Verificación: `next build` compila; `test:pocket` 44/44; centro de ajustes 5/5.
+- Avance estimado: ~70 %. Pendiente: Onboarding y Prisma específicos, capturas con sesión real, retiro de hojas antiguas.

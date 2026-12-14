@@ -449,3 +449,19 @@ html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x 
 html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-kpi-icon { color: #39F56A !important; }
 html[data-design="vivo"] .vivo-content .crm-x .crm-table-wrap { border-radius: 18px; border: 1px solid var(--ep2-line); overflow: auto; }
 html[data-design="vivo"] .vivo-content .crm-x .crm-section-title { letter-spacing: -.01em; }
+
+/* 14 · AJUSTES (centro de configuración) ------------------------------------ */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-hub-hero {
+  background: radial-gradient(110% 130% at 100% 0%, rgba(57,245,106,.16), transparent 48%), linear-gradient(135deg, #0B4037 0%, #062E29 58%, #031F1B 100%);
+  color: #EAF7F1; border: 1px solid rgba(167,243,208,.18); border-radius: 24px; box-shadow: 0 28px 56px -30px rgba(3,31,27,.7);
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-hub-hero :is(h1, p, strong) { color: #F1FAF6; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.settings-entry, .settings-context, .settings-org-picker, .settings-hub-shortcuts) {
+  border-radius: 20px; border-color: var(--ep2-line); background: var(--ep2-surface); box-shadow: var(--ep2-shadow-1);
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content :is(.settings-entry, .settings-context, .settings-org-picker, .settings-hub-shortcuts) {
+  background: linear-gradient(160deg, rgba(19,60,51,.72), rgba(10,36,31,.72)); border-color: var(--ep2-edge);
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-entry:hover { border-color: color-mix(in srgb, var(--ep2-accent) 45%, transparent); box-shadow: var(--ep2-shadow-2); }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-org-choice.is-selected { background: linear-gradient(90deg, #10B981, #2BD86A); color: #03231D; border-color: transparent; }
+html[data-design="vivo"] .vivo-content .settings-count { font-variant-numeric: tabular-nums; }
