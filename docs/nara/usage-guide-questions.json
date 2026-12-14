@@ -365,6 +365,10 @@
       "guide": "firmar-horas-periodo"
     },
     {
+      "question": "¿Dónde veo la gráfica de mi resultado global por ciclo?",
+      "guide": "analitica-y-carrera-de-desempeno"
+    },
+    {
       "question": "¿Cómo registro mi salida?",
       "guide": "registrar-asistencia"
     },

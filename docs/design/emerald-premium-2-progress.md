@@ -205,3 +205,14 @@ Bloqueos reales:
   - Guías de Nara: 17 de 17. `test:time-tracking`: 105 de 105.
   - Suite completa: 8008 pasan y 67 fallan, el mismo conjunto que en `main`.
 - Avance estimado: ~80 %.
+
+## Sesión 9
+- Desempeño, `/desempeno/historial/[userId]`: gráfica de barras «Resultado global por ciclo».
+  - Usa el mismo dato de la tabla (`perf_subject_overall`). Los ciclos no publicados se muestran como «—», así que la confidencialidad se mantiene.
+  - Solo aparece si al menos un ciclo ya está publicado.
+- Guía de Nara: FAQ nueva en `analitica-y-carrera-de-desempeno` y pregunta real registrada.
+- Verificación:
+  - `tsc` sin errores y `next build` compila.
+  - Guías de Nara: 17 de 17. `test:performance`: 5 de 5.
+  - Suite completa: el mismo conjunto de 67 fallos que en `main`.
+- Avance estimado: ~82 %.
