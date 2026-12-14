@@ -207,7 +207,7 @@
 
 /* Emerald Premium 2.0 · Inventory 360 (custom palettes keep the previous look). */
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface {
-  --inventory-accent: #0B8F63; --inventory-tint: #ECFDF5; --inventory-border: rgba(8,23,20,.1);
+  --inventory-accent: #077A55; --inventory-tint: #ECFDF5; --inventory-border: rgba(8,23,20,.1);
   --inventory-panel: #FFFFFF; --inventory-ink: #0A1F1A; --inventory-muted: #52645E;
 }
 :global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .surface {
@@ -220,7 +220,7 @@
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.rounded-xl)) { border-radius: 14px; }
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.tabular-nums)) { font-weight: 750; letter-spacing: -.02em; }
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(button:global(.bg-emerald-700)) {
-  background: linear-gradient(180deg, #0E8E64, #09634D); color: #fff; border-color: transparent; border-radius: 14px;
+  background: linear-gradient(180deg, #0B7D58, #09634D); color: #fff; border-color: transparent; border-radius: 14px;
   box-shadow: 0 8px 20px -10px rgba(9,99,77,.6);
 }
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero {

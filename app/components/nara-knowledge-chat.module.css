@@ -276,7 +276,7 @@
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .search{border-radius:999px;box-shadow:var(--ep2-shadow-2);border-color:var(--ep2-line-strong)}
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .avatar{border-radius:50%;box-shadow:0 0 0 2px rgba(57,245,106,.55)}
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .miniAvatar{border-radius:50%}
-:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .ask{border-radius:999px;background:linear-gradient(180deg,#0E8E64,#09634D);box-shadow:0 8px 20px -10px rgba(9,99,77,.6)}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .ask{border-radius:999px;background:linear-gradient(180deg,#0B7D58,#09634D);box-shadow:0 8px 20px -10px rgba(9,99,77,.6)}
 :global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .ask{background:linear-gradient(180deg,#39F56A,#10B981);color:#03231D}
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .suggestions button{border-radius:999px}
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .conversation{border-radius:24px;box-shadow:var(--ep2-shadow-3)}

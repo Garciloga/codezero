@@ -84,3 +84,112 @@ Pendiente:
 - `prisma-evolution/qa` es un laboratorio de QA y queda fuera del alcance público.
 - Verificación: `next build` compila; pruebas de navegación de la suite y del chrome: 4 de 4.
 - Avance estimado: ~75 %. Con esto, todos los módulos web listados en el bloque 7 tienen tratamiento Emerald. Pendiente: capturas con sesión real (necesitan credenciales de staging) y retiro progresivo de hojas antiguas.
+
+## Auditoría de hojas globales (sesión 7)
+
+Inventario generado desde `app/layout.tsx`. Las columnas cuentan cuántas reglas de cada tipo hay en cada hoja: son candidatas a retirarse cuando la capa Emerald ya cubra esa superficie. **No se retiró ninguna**: hacerlo exige comparar capturas reales antes y después en sesión autenticada (ver bloqueo).
+
+| Hoja | Líneas | !important | sidebar | tarjetas | fondo | tabs móviles | botones | tablas |
+|---|---|---|---|---|---|---|---|---|
+| `globals.css` | 113 | 2 | 0 | 5 | 2 | 0 | 5 | 1 |
+| `motion-quality.css` | 36 | 2 | 0 | 2 | 2 | 0 | 1 | 2 |
+| `workspace-layout.css` | 101 | 0 | 0 | 1 | 0 | 0 | 3 | 12 |
+| `roadmap-visual-quality.css` | 186 | 3 | 2 | 9 | 1 | 3 | 5 | 1 |
+| `orbit-garciloga-20261021.css` | 195 | 3 | 8 | 8 | 0 | 3 | 1 | 0 |
+| `orbit-visible-mobile-20261021.css` | 245 | 4 | 4 | 3 | 0 | 0 | 8 | 0 |
+| `orbit-premium-dashboard-20261021.css` | 274 | 7 | 3 | 4 | 2 | 0 | 0 | 0 |
+| `mobile-vertical-safearea-20261022.css` | 48 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `enfoque-experience.css` | 137 | 4 | 2 | 0 | 0 | 5 | 0 | 0 |
+| `mobile-nav-breathing-20261022.css` | 139 | 0 | 1 | 0 | 0 | 6 | 0 | 0 |
+| `f6-mobile-shell-20261022.css` | 339 | 1 | 5 | 1 | 0 | 6 | 0 | 0 |
+| `theme-schedule-android-20261022.css` | 70 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
+| `navigation-search.css` | 95 | 1 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `home-personalizer.css` | 55 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `first-visit-guide.css` | 22 | 3 | 0 | 0 | 4 | 0 | 0 | 0 |
+| `enterprise-home-personalizer.css` | 54 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| `ux-accessibility-mobile.css` | 59 | 3 | 0 | 5 | 0 | 0 | 0 | 2 |
+| `focus-mode-20261022.css` | 21 | 6 | 2 | 0 | 0 | 2 | 1 | 0 |
+| `design-system-20261022.css` | 137 | 0 | 4 | 2 | 2 | 1 | 13 | 7 |
+| `executive-design-20261022.css` | 52 | 2 | 1 | 0 | 1 | 0 | 2 | 0 |
+| `executive-structure-20261022.css` | 60 | 0 | 3 | 3 | 1 | 0 | 0 | 0 |
+| `executive-refinement.css` | 40 | 1 | 0 | 0 | 0 | 0 | 3 | 0 |
+| `visual-regressions-20261022.css` | 97 | 3 | 1 | 1 | 0 | 0 | 1 | 0 |
+| `adaptive-workspace-mobile-20261023.css` | 207 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `pr666-design.css` | 143 | 1 | 0 | 9 | 4 | 0 | 3 | 8 |
+| `mobile-layout-finance.css` | 60 | 2 | 0 | 1 | 0 | 0 | 4 | 5 |
+| `subtle-glass.css` | 51 | 0 | 2 | 0 | 0 | 3 | 0 | 0 |
+| `skills-universe.css` | 29 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `learning-route-map.css` | 31 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
+| `dashboard-360.css` | 18 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
+| `organization-command.css` | 197 | 5 | 0 | 0 | 0 | 0 | 0 | 13 |
+| `orbit-x-mobile-finish-20261028.css` | 29 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `glass-enterprise.css` | 148 | 6 | 13 | 16 | 10 | 12 | 5 | 1 |
+| `mobile-viewport.css` | 32 | 1 | 2 | 0 | 1 | 4 | 0 | 0 |
+| `desktop-readability-fix-20261024.css` | 238 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |
+| `garciloga-unified-experience-20261024.css` | 348 | 2 | 6 | 9 | 0 | 4 | 3 | 0 |
+| `garciloga-proposal-f-brand.css` | 145 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `garciloga-living-experience-20261024.css` | 356 | 5 | 2 | 22 | 1 | 1 | 5 | 0 |
+| `garciloga-animation-contrast-hotfix-20261024.css` | 155 | 15 | 0 | 6 | 0 | 0 | 0 | 0 |
+| `garciloga-visible-motion-20261024.css` | 100 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `inicio-legibility-20261024.css` | 192 | 23 | 2 | 0 | 0 | 5 | 0 | 0 |
+| `support-launcher.css` | 271 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `inicio-android-stability-20261024.css` | 27 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `eco-360.css` | 42 | 2 | 0 | 0 | 3 | 0 | 2 | 1 |
+| `sala-espera-menu-legibility-20261024.css` | 141 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
+| `orbit-x-design-system.css` | 126 | 0 | 0 | 11 | 2 | 0 | 0 | 0 |
+| `orbit-x-mobile-navigation-polish-20261028.css` | 62 | 1 | 0 | 0 | 0 | 6 | 0 | 0 |
+| `orbit-x-premium-all-modules-20261028.css` | 145 | 0 | 0 | 12 | 0 | 3 | 6 | 1 |
+| `orbit-x-21-experience.css` | 58 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `orbit-x-22-desktop-parity.css` | 420 | 0 | 3 | 6 | 0 | 0 | 2 | 16 |
+| `orbit-x-desktop-navigation-20261029.css` | 132 | 3 | 13 | 0 | 0 | 0 | 0 | 0 |
+| `garciloga-global-aurora-20261029.css` | 86 | 0 | 0 | 0 | 16 | 0 | 0 | 0 |
+| `orbit-x-mobile-contrast-stability-20261029.css` | 188 | 9 | 6 | 0 | 3 | 11 | 2 | 0 |
+| `orbit-x-scroll-glass-header-20261029.css` | 68 | 10 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `android-header-shell-rescue-20261030.css` | 185 | 237 | 5 | 0 | 0 | 6 | 0 | 0 |
+| `android-visual-stability-20261101.css` | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `mobile-orientation-fix-20261102.css` | 107 | 50 | 0 | 0 | 0 | 0 | 5 | 0 |
+| `public-premium-asymmetric-menu-20261102.css` | 132 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `mobile-typography-fit-20261102.css` | 187 | 0 | 0 | 8 | 0 | 0 | 2 | 0 |
+| `visual-quality-20261103.css` | 53 | 0 | 0 | 0 | 0 | 0 | 4 | 0 |
+| `presence.css` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `announcements.css` | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `workspace-public-surface.css` | 72 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `suite-navigation-20261103.css` | 186 | 3 | 14 | 0 | 0 | 0 | 0 | 0 |
+| `garciloga-step1-experience-20261103.css` | 131 | 0 | 4 | 4 | 0 | 3 | 0 | 4 |
+| `launch-premium-polish-20261104.css` | 334 | 0 | 3 | 13 | 0 | 1 | 2 | 8 |
+| `premium-foundation-desktop-20261104.css` | 211 | 0 | 1 | 25 | 0 | 0 | 21 | 10 |
+| `premium-workspace-shell-20261104.css` | 76 | 0 | 13 | 0 | 0 | 0 | 0 | 0 |
+| `premium-home-settings-20261104.css` | 121 | 0 | 0 | 3 | 2 | 0 | 0 | 1 |
+| `premium-enterprise-20261104.css` | 135 | 0 | 0 | 3 | 0 | 0 | 0 | 11 |
+| `visual-2-1-fluid-quality-20261104.css` | 301 | 0 | 0 | 13 | 2 | 0 | 7 | 4 |
+| `visual-2-2-enterprise-wide.css` | 331 | 0 | 1 | 19 | 0 | 0 | 17 | 17 |
+| `visual-2-2-public-experience.css` | 221 | 0 | 0 | 11 | 0 | 0 | 21 | 0 |
+| `visual-2-2-mobile-parity.css` | 224 | 0 | 0 | 11 | 0 | 7 | 5 | 15 |
+| `design-system/tokens.css` | 72 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| `design-system/app-shell.css` | 366 | 25 | 0 | 7 | 8 | 0 | 17 | 11 |
+| `design-system/emerald-premium-2.css` | 467 | 126 | 10 | 17 | 4 | 5 | 6 | 3 |
+| `pocket-employee-shell.css` | 22 | 0 | 0 | 0 | 0 | 4 | 0 | 0 |
+| `mobile-readable-spacing-20261111.css` | 48 | 0 | 0 | 2 | 0 | 0 | 0 | 7 |
+| `mobile-redesign-a-20261118.css` | 147 | 158 | 0 | 4 | 81 | 16 | 8 | 1 |
+| `mobile-layout-stability-20261120.css` | 338 | 206 | 21 | 2 | 84 | 9 | 2 | 1 |
+| `crystal-clean-navigation-20261122.css` | 156 | 6 | 12 | 0 | 0 | 0 | 0 | 0 |
+| `stable-cards-visual-polish-20261122.css` | 217 | 6 | 2 | 10 | 3 | 0 | 1 | 0 |
+| `design-system/refresh-2026.css` | 745 | 58 | 45 | 16 | 2 | 11 | 28 | 15 |
+| `ui/ui.css` | 405 | 3 | 0 | 0 | 7 | 0 | 0 | 1 |
+| `app-mercury.css` | 283 | 23 | 1 | 5 | 51 | 2 | 28 | 6 |
+| `ui/native-skin.css` | 149 | 5 | 4 | 0 | 33 | 0 | 0 | 0 |
+
+Total: 87 hojas, 13283 líneas.
+
+### Contraste WCAG (sesión 7)
+Se midieron 22 pares de colores de la paleta Emerald. Tres no llegaban a AA para texto normal y se corrigieron:
+- Acento claro `#0B8F63` → `#077A55`: 5.35:1 sobre blanco, 4.98:1 sobre el lienzo y 4.67:1 sobre las píldoras menta.
+- Parte superior del degradado de los botones `#0E8E64` → `#0B7D58`: 5.14:1 con texto blanco.
+- Indicador de tendencia: usa el nuevo acento, con 4.72:1.
+
+En modo oscuro, todos los pares están entre 8:1 y 15:1.
+
+## Avance estimado: ~78 %
+Bloqueos reales:
+1. Sin credenciales de staging no hay sesión autenticada, así que no puede haber capturas de la app real ni retiro seguro de hojas antiguas.
+2. GitHub Actions no ejecuta jobs por la facturación de la cuenta.

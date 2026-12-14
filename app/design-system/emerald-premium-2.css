@@ -86,7 +86,7 @@ html[data-design="vivo"] {
   --ep2-line: rgba(8,23,20,.08);
   --ep2-line-strong: rgba(8,23,20,.16);
   --ep2-edge: rgba(255,255,255,.9);
-  --ep2-accent: #0B8F63;            /* readable emerald on white (AA) */
+  --ep2-accent: #077A55;            /* readable emerald on white (AA) */
   --ep2-accent-strong: #09634D;
   --ep2-accent-soft: #DDF5EA;
   --ep2-chart-1: #10B981;
@@ -108,7 +108,7 @@ html[data-design="vivo"] {
   --vivo-theme-sidebar-card: #0B4037;
   --vivo-theme-sidebar-muted: #CDE7DC;
   --vivo-theme-soft: #DDF5EA;
-  --vivo-theme-positive: #0B8F63;
+  --vivo-theme-positive: #077A55;
 }
 
 html[data-design="vivo"][data-appearance="dark"] {
@@ -236,7 +236,7 @@ html[data-design="vivo"] .vivo-content .bar > i { background: var(--ep2-grad-acc
 
 /* 6 · CONTROLS ------------------------------------------------------------ */
 html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.btn:not(.secondary):not(.ghost), button.primary, .inicio-btn, [data-variant="primary"]) {
-  background: linear-gradient(180deg, #0E8E64 0%, #09634D 100%) !important;
+  background: linear-gradient(180deg, #0B7D58 0%, #09634D 100%) !important;
   color: #FFFFFF !important; border: 1px solid rgba(6,46,41,.4) !important;
   border-radius: 14px !important; font-weight: 650 !important;
   box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 20px -10px rgba(9,99,77,.6) !important;
@@ -269,7 +269,7 @@ html[data-design="vivo"] .vivo-content :is(.inicio-tabs, [role="tablist"]) {
 }
 html[data-design="vivo"] .vivo-content :is(.inicio-tabs a, [role="tab"]) { border-radius: var(--ep2-radius-pill); padding: 8px 16px; font-weight: 600; color: var(--ep2-ink-2); text-decoration: none; }
 html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.inicio-tabs a[aria-current="page"], [role="tab"][aria-selected="true"]) {
-  background: linear-gradient(180deg, #0E8E64, #09634D) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(9,99,77,.7);
+  background: linear-gradient(180deg, #0B7D58, #09634D) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(9,99,77,.7);
 }
 
 /* Tables */
