@@ -64,3 +64,11 @@ Pendiente:
 - Pantallas Clásico y Pocket propias para Performance e Inventory.
 - Capturas con una sesión real.
 - Retirar hojas antiguas.
+
+## Sesión 4
+- Documentos, Firmas y Offboarding (comparten `documentos.module.css`): cabecera Emerald oscura. Los botones `ghostOnDark` ya estaban diseñados para fondo oscuro. Paneles con profundidad en claro y oscuro.
+- `offboarding.module.css`: el mismo tratamiento para los componentes que lo usan.
+- Screening usa `desempeno.module.css`, así que ya quedó en Emerald desde la sesión 2.
+- Onboarding y Prisma no tienen hoja propia de cabecera y heredan la capa global (§5 y §12).
+- Verificación: `next build` compila. Pruebas de documentos, firmas y offboarding: 40 de 40.
+- Avance estimado: ~65 %.

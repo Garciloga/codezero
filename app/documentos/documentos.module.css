@@ -418,3 +418,14 @@
  :global(html[data-mobile-experience="classic"]) .sigItem{padding:12px;gap:8px}
  :global(html[data-mobile-experience="classic"]) .sigForm{min-width:0;padding:10px}
 }
+
+/* Emerald Premium 2.0 (custom palettes keep previous look). Ghost buttons stay light pills on the dark hero. */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero{
+ background:radial-gradient(110% 130% at 100% 0%,rgba(57,245,106,.16) 0%,transparent 48%),linear-gradient(135deg,#0B4037 0%,#062E29 58%,#031F1B 100%)!important;
+ color:#EAF7F1;border:1px solid rgba(167,243,208,.18)!important;border-radius:24px!important;box-shadow:0 28px 56px -30px rgba(3,31,27,.7)!important}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :is(h1,h2,p){color:#F1FAF6!important}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :is(.eyebrow,[class*="eyebrow"]){color:#39F56A!important;letter-spacing:.16em}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero .heroActions a:not([class]),
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero a:not([class]){color:#A7F3D0}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .panel{border-radius:22px!important;border-color:var(--ep2-line)!important;background:var(--ep2-surface);box-shadow:var(--ep2-shadow-2)!important}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .panel{background:linear-gradient(160deg,rgba(19,60,51,.72),rgba(10,36,31,.72));border-color:var(--ep2-edge)!important}
