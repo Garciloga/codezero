@@ -20,7 +20,7 @@ export default async function PocketJornada(){
  const account=await accountNavigation();
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
- const {paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
+ const {canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
  const leaveHref=organizationId&&canViewTimeOff?"/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket"+(canRequestTimeOff?"#leave-new-title":""):null;
  const attendanceHref=organizationId&&canViewTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
  return <main className="wrap mobile-lab-page">
@@ -43,22 +43,13 @@ export default async function PocketJornada(){
     </div>
     <p className={s.footnote}>Este reloj utiliza el registro de asistencia autenticado. Una conexión interrumpida no confirma una marca hasta que el servidor o la sincronización la acepta.</p>
    </section>
-   <section className={s.absenceSection} aria-label="Acceso directo a Time Off">
-    {leaveHref?<Link prefetch={false} href={leaveHref} className={s.absenceAction}>
+   {leaveHref&&<section className={s.absenceSection} aria-label="Acceso directo a Time Off">
+    <Link prefetch={false} href={leaveHref} className={s.absenceAction}>
      <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
      <span className={s.absenceCopy}><strong>{canRequestTimeOff?'Solicitar ausencia':canManageTimeOff?'Administrar ausencias':'Consultar ausencias'}</strong><small>{canRequestTimeOff?'Vacaciones, permisos o incapacidades · consulta tus saldos':'Consulta permitida, sin modificar solicitudes'}</small></span>
      <span className={s.arrow} aria-hidden="true">→</span>
-    </Link>:canManageTimeOff&&organizationId?
-    <Link prefetch={false} href={'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'} className={s.absenceAction}>
-     <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
-     <span className={s.absenceCopy}><strong>Administrar ausencias</strong><small>Políticas, aprobaciones y configuración empresarial.</small></span>
-     <span className={s.arrow} aria-hidden="true">→</span>
-    </Link>:
-    <div className={s.absenceActionUnavailable} aria-disabled="true">
-     <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
-     <span className={s.absenceCopy}><strong>Solicitar ausencia</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado.':'Requiere asistencia empresarial habilitada.'}</small></span>
-    </div>}
-   </section>
+    </Link>
+   </section>}
   </div>
  </main>;
 }
