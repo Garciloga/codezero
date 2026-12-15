@@ -34,15 +34,16 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
  // Bloque 11: operaciones de personal visibles según el perfil; cada pantalla revalida el rol.
  modules.splice(4,0,...pocketTeamModules({organizationId,teamRole,canViewTimeTracking,canEditTimeTracking}).filter(module=>!isWebOnlyMobileDestination(module.href)));
  if(organizationId&&teamRole&&canViewTimeOff)modules.splice(4,0,{id:"leave-approvals",name:"Aprobaciones de ausencias",description:"Consulta y resuelve solicitudes según tus permisos.",icon:"approval",href:"/time-off/aprobaciones?empresa="+encodeURIComponent(organizationId),category:"Mi equipo"});
- const categories=(["Todos","Jornada","Mi equipo","Desarrollo","Mi cuenta"] as const).filter(c=>c==="Todos"||modules.some(m=>m.category===c));
+ const available=modules.filter(m=>m.href&&!isWebOnlyMobileDestination(m.href));
+ const categories=(["Todos","Jornada","Mi equipo","Desarrollo","Mi cuenta"] as const).filter(c=>c==="Todos"||available.some(m=>m.category===c));
  const normalized=query.trim().toLocaleLowerCase("es");
- const filtered=modules.filter(m=>(category==="Todos"||m.category===category)
+ const filtered=available.filter(m=>(category==="Todos"||m.category===category)
   &&(m.name+" "+m.description+" "+m.category).toLocaleLowerCase("es").includes(normalized));
  return <div className={s.moduleBrowser}>
   {searchable&&<div className={s.moduleSearchWrap}>
    <label htmlFor={inputId}>Buscar módulo</label>
    <input id={inputId} type="search" inputMode="search" autoComplete="off" placeholder="Buscar módulo…" value={query} onChange={event=>setQuery(event.target.value)}/>
-   <span className={s.searchCount} role="status">{filtered.length} de {modules.length}</span>
+   <span className={s.searchCount} role="status">{filtered.length} de {available.length}</span>
   </div>}
   {searchable&&<div className={s.moduleFilters} role="group" aria-label="Filtrar módulos por categoría">
    {categories.map(value=>
