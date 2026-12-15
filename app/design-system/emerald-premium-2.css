@@ -236,14 +236,14 @@ html[data-design="vivo"] .vivo-content .bar > i { background: var(--ep2-grad-acc
 
 /* 6 · CONTROLS ------------------------------------------------------------ */
 html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.btn:not(.secondary):not(.ghost), button.primary, .inicio-btn, [data-variant="primary"]) {
-  background: linear-gradient(180deg, #0B7D58 0%, #09634D 100%) !important;
-  color: #FFFFFF !important; border: 1px solid rgba(6,46,41,.4) !important;
+  background: linear-gradient(180deg, #096E51 0%, #09634D 100%) !important;
+  color: #FFFFFF !important; -webkit-text-fill-color: currentColor !important; border: 1px solid rgba(6,46,41,.4) !important;
   border-radius: 14px !important; font-weight: 650 !important;
   box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 20px -10px rgba(9,99,77,.6) !important;
   transition: transform var(--ep2-fast) var(--ep2-ease), box-shadow var(--ep2-fast) var(--ep2-ease);
 }
 html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content :is(.btn:not(.secondary):not(.ghost), button.primary, .inicio-btn, [data-variant="primary"]) {
-  background: linear-gradient(180deg, #39F56A 0%, #10B981 100%) !important; color: #03231D !important; border-color: rgba(57,245,106,.5) !important;
+  background: linear-gradient(180deg, #39F56A 0%, #10B981 100%) !important; color: #03231D !important; -webkit-text-fill-color: currentColor !important; border-color: rgba(57,245,106,.5) !important;
   box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 26px -12px rgba(57,245,106,.6) !important;
 }
 html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.btn.secondary, [data-variant="secondary"]) {
@@ -283,7 +283,7 @@ html[data-design="vivo"] .vivo-content :is(.inicio-tabs, [role="tablist"]) {
 }
 html[data-design="vivo"] .vivo-content :is(.inicio-tabs a, [role="tab"]) { border-radius: var(--ep2-radius-pill); padding: 8px 16px; font-weight: 600; color: var(--ep2-ink-2); text-decoration: none; }
 html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.inicio-tabs a[aria-current="page"], [role="tab"][aria-selected="true"]) {
-  background: linear-gradient(180deg, #0B7D58, #09634D) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(9,99,77,.7);
+  background: linear-gradient(180deg, #096E51, #09634D) !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; box-shadow: 0 6px 16px -8px rgba(9,99,77,.7);
 }
 
 /* Tables */
