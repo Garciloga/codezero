@@ -5,6 +5,7 @@ import LineIcon from "../components/line-icon";
 import s from "./mobile-workday.module.css";
 import { Button } from "../ui";
 import {pocketTeamModules,type PocketTeamRole} from "../../lib/pocket/team-modules.mjs";
+import {isWebOnlyMobileDestination} from "../../lib/mobile-operational-navigation";
 
 type Entry={id:string;name:string;description:string;icon:string;href:string|null;category:"Jornada"|"Mi equipo"|"Desarrollo"|"Mi cuenta";unavailable?:string};
 
@@ -21,7 +22,7 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
  const modules:Entry[]=[
   {id:"clock",name:"Clock In",description:"Entrada, pausas y salida de tu jornada.",icon:"clock",href:paidTimeTracking&&!canViewTimeTracking?null:"/mobile/jornada",unavailable:"Tu administrador restringió el acceso a asistencia",category:"Jornada"},
   {id:"time",name:"Time Tracking",description:"Asistencia e historial de horas.",icon:"history",href:attendanceHref,unavailable:"Requiere asistencia empresarial habilitada",category:"Jornada"},
-  {id:"leave",name:"Time Off",description:canRequestTimeOff?"Vacaciones, permisos e incapacidades.":canManageTimeOff?"Administrar políticas y solicitudes empresariales.":"Saldos e historial de ausencias (solo consulta).",icon:"approval",href:leaveHref,unavailable:paidTimeTracking?"Necesitas una ficha de empleado autorizada":"Requiere Time Tracking empresarial",category:"Jornada"},
+  {id:"leave",name:"Time Off",description:canRequestTimeOff?"Vacaciones, permisos e incapacidades.":canManageTimeOff?"Consultar ausencias y resolver solicitudes.":"Saldos e historial de ausencias (solo consulta).",icon:"approval",href:leaveHref,unavailable:paidTimeTracking?"Necesitas una ficha de empleado autorizada":"Requiere Time Tracking empresarial",category:"Jornada"},
   {id:"docs",name:"Documentos",description:"Tu expediente laboral, documentos publicados y firmas.",icon:"library",href:documentsHref,unavailable:"Requiere una membresía empresarial activa",category:"Jornada"},
   ...(organizationId&&inventoryAssets?[{id:"my-assets",name:"Mis activos",description:"Equipos, accesorios y responsivas asignados.",icon:"passport",href:"/inventario/mis-activos?empresa="+encodeURIComponent(organizationId),category:"Jornada" as const}]:[]),
   ...(organizationId&&(inventoryOperations||inventoryAssets)?[{id:"inventory",name:"Inventory 360°",description:"Existencias, conteos y captura provisional.",icon:"library",href:"/inventario?empresa="+encodeURIComponent(organizationId),category:"Jornada" as const}]:[]),
@@ -31,7 +32,8 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
   {id:"notices",name:"Notificaciones",description:"Tareas, novedades y avisos.",icon:"bell",href:"/notifications",category:"Mi cuenta"},
  ];
  // Bloque 11: operaciones de personal visibles según el perfil; cada pantalla revalida el rol.
- modules.splice(4,0,...pocketTeamModules({organizationId,teamRole,canViewTimeTracking,canEditTimeTracking}));
+ modules.splice(4,0,...pocketTeamModules({organizationId,teamRole,canViewTimeTracking,canEditTimeTracking}).filter(module=>!isWebOnlyMobileDestination(module.href)));
+ if(organizationId&&teamRole&&canViewTimeOff)modules.splice(4,0,{id:"leave-approvals",name:"Aprobaciones de ausencias",description:"Consulta y resuelve solicitudes según tus permisos.",icon:"approval",href:"/time-off/aprobaciones?empresa="+encodeURIComponent(organizationId),category:"Mi equipo"});
  const categories=(["Todos","Jornada","Mi equipo","Desarrollo","Mi cuenta"] as const).filter(c=>c==="Todos"||modules.some(m=>m.category===c));
  const normalized=query.trim().toLocaleLowerCase("es");
  const filtered=modules.filter(m=>(category==="Todos"||m.category===category)
