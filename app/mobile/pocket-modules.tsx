@@ -34,7 +34,7 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
  // Bloque 11: operaciones de personal visibles según el perfil; cada pantalla revalida el rol.
  modules.splice(4,0,...pocketTeamModules({organizationId,teamRole,canViewTimeTracking,canEditTimeTracking}).filter(module=>!isWebOnlyMobileDestination(module.href)));
  if(organizationId&&teamRole&&canViewTimeOff)modules.splice(4,0,{id:"leave-approvals",name:"Aprobaciones de ausencias",description:"Consulta y resuelve solicitudes según tus permisos.",icon:"approval",href:"/time-off/aprobaciones?empresa="+encodeURIComponent(organizationId),category:"Mi equipo"});
- const available=modules.filter(m=>m.href&&!isWebOnlyMobileDestination(m.href));
+ const available=modules.filter((m):m is Entry & {href:string}=>Boolean(m.href&&!isWebOnlyMobileDestination(m.href)));
  const categories=(["Todos","Jornada","Mi equipo","Desarrollo","Mi cuenta"] as const).filter(c=>c==="Todos"||available.some(m=>m.category===c));
  const normalized=query.trim().toLocaleLowerCase("es");
  const filtered=available.filter(m=>(category==="Todos"||m.category===category)
@@ -50,17 +50,12 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
     <Button variant="secondary" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</Button>)}
   </div>}
   <div className={s.moduleGrid}>
-   {filtered.map(module=>{
-    const info=<>
+   {filtered.map(module=><Link key={module.id} prefetch={false} href={module.href} className={s.module}>
      <span className={s.moduleIcon}><LineIcon kind={module.icon} size={24}/></span>
      <strong>{module.name}</strong>
-     <small>{module.href?module.description:module.unavailable}</small>
-     {module.href&&<span className={s.moduleArrow} aria-hidden="true">↗</span>}
-    </>;
-    return module.href?
-      <Link key={module.id} prefetch={false} href={module.href} className={s.module}>{info}</Link>:
-      <div key={module.id} className={s.moduleDisabled} aria-disabled="true">{info}</div>;
-   })}
+     <small>{module.description}</small>
+     <span className={s.moduleArrow} aria-hidden="true">↗</span>
+   </Link>)}
   </div>
   {filtered.length===0&&<p role="status" className={s.noModules}>No hay módulos que coincidan con tu búsqueda.</p>}
  </div>;
