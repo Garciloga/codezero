@@ -468,3 +468,9 @@
 .page.adminExecutive [id]{scroll-margin-top:110px}
 @media(max-width:650px){.page.adminExecutive :is(.two,.checkGrid){grid-template-columns:minmax(0,1fr)}.page.adminExecutive .request{align-items:stretch}.page.adminExecutive .actions button{min-height:44px}.page.adminExecutive .panel{padding:13px}.page.adminExecutive .policyDetails>summary{flex-wrap:wrap}.page.adminExecutive .moduleNav{overflow-x:auto}}
 @media(forced-colors:active){.page.adminExecutive :is(.panel,.preview,.absencePresetSection,.policyDetails,.request,.absencePresetCard,.catalogItem){background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}}
+
+.page.adminExecutive .workspace[data-leave-admin-mode="operations"]{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.page.adminExecutive .workspace[data-leave-admin-mode="operations"]>section:first-child,
+.page.adminExecutive .workspace[data-leave-admin-mode="operations"]>.notice{grid-column:1/-1}
+.page.adminExecutive .workspace[data-leave-admin-mode="operations"]>.preview{margin:0}
+@media(max-width:1120px){.page.adminExecutive .workspace[data-leave-admin-mode="operations"]{grid-template-columns:minmax(0,1fr)}}
