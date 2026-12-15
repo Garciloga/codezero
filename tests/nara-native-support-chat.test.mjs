@@ -18,7 +18,7 @@ test('every suggested question is a human-reviewed grounded golden case',()=>{
 
 test('the help center embeds Nara behind the same gate as its API',()=>{
   const help=read('app/help/page.tsx');
-  assert.match(help,/const naraKnowledgeEnabled = process\.env\.GARCILOGA_NARA_SITE_BRAIN_ENABLED === '1';/);
+  assert.match(help,/const naraKnowledgeEnabled = process\.env\.GARCILOGA_NARA_ENABLED === '1' && process\.env\.GARCILOGA_NARA_SITE_BRAIN_ENABLED === '1';/);
   assert.match(help,/\{naraKnowledgeEnabled \? <>/);
   assert.match(help,/<section id="nara-conocimiento" className=\{naraStyles\.hero\}/);
   assert.match(help,/¿En qué te ayudamos hoy\?/);
@@ -69,9 +69,9 @@ test('the support launcher offers Nara first, next to WhatsApp and email',()=>{
   assert.ok(nara>0,'Nara entry exists');
   assert.ok(nara<launcher.indexOf("'/help/tickets':'/login?next=%2Fhelp%2Ftickets'"),'Nara comes before creating a ticket');
   assert.ok(nara<launcher.indexOf('href={contact.whatsappHref}')&&nara<launcher.indexOf('href={contact.emailHref}'));
-  assert.match(launcher,/\{naraKnowledge && <div className="gx-support-nara">/);
+  assert.match(launcher,/\{naraActive && naraKnowledge && <div className="gx-support-nara">/);
   for(const lang of ['es:','en:','pt:','fr:'])assert.match(launcher,new RegExp(lang+"\\{title:"));
-  assert.match(read('app/layout.tsx'),/naraKnowledge=\{process\.env\.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'\}/);
+  assert.match(read('app/layout.tsx'),/naraActive=\{process\.env\.GARCILOGA_NARA_ENABLED==='1'\} naraKnowledge=\{process\.env\.GARCILOGA_NARA_ENABLED==='1'&&process\.env\.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'\}/);
   // Before opening a ticket, the help center points to Nara.
   assert.match(read('app/help/page.tsx'),/\{naraKnowledgeEnabled && <PublicLink className="btn" href="#nara-conocimiento">Pregúntale a Nara<\/PublicLink>\}/);
 });
