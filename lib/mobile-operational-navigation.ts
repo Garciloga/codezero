@@ -7,9 +7,9 @@ const WEB_ROOTS = [
  '/talent/operaciones','/talent/finance','/talent/inteligencia','/talent/planes',
  '/asistencia/configuracion','/asistencia/rotaciones','/asistencia/personal-sin-correo',
  '/asistencia/cumplimiento','/asistencia/auditoria','/asistencia/reportes',
- '/time-off/configuracion','/time-off/auditoria','/time-off/operacion',
- '/asistencia/ausencias/configuracion','/asistencia/ausencias/auditoria','/asistencia/ausencias/operacion',
- '/detroid/academia','/detroid/capitulos',
+ '/time-off/configuracion','/time-off/auditoria','/time-off/operacion','/time-off/operaciones',
+ '/asistencia/ausencias/configuracion','/asistencia/ausencias/auditoria','/asistencia/ausencias/operacion','/asistencia/ausencias/operaciones',
+ '/detroid/academia','/desempeno/analitica','/desempeno/360','/desempeno/externos','/teams/seats',
 ] as const;
 const TEAM_WEB = new Set([
  'organization','permissions','settings','billing','licenses','recontratacion','rotacion','invite',
