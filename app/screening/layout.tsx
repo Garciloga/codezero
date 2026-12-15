@@ -1,15 +1,12 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { screeningEnabled } from "../../lib/screening/feature";
-import { createServerSupabase } from "../../lib/supabase-server";
+import { screeningContext } from "../../lib/screening/server";
 
-// Screening files are visible only to active owner/admin (RLS: screening_is_admin).
+// Operators only: module role + 'screening' license (screening_my_roles), or legacy owner/admin.
+// External clients use /portal-verificaciones and candidates their private link; neither enters here.
 export default async function ScreeningLayout({ children }: { children: React.ReactNode }) {
   if (!screeningEnabled()) notFound();
-  const supabase = await createServerSupabase();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  const { data } = await supabase.from("organization_memberships").select("organization_id")
-    .eq("user_id", user.id).eq("active", true).in("role", ["owner", "admin"]).limit(1);
-  if (!data?.length) notFound();
+  const { roles } = await screeningContext();
+  if (!roles.length) notFound();
   return children;
 }

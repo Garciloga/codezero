@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { screeningEnabled, SCREENING_CHECK_TYPES, UUID_RE } from "../../../../lib/screening/feature";
 import { createServerSupabase } from "../../../../lib/supabase-server";
+import { inspectUpload, safeFileName } from "../../../../lib/screening/files";
+import { DOC_TYPES } from "../../../../lib/screening/model";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,10 +24,16 @@ export async function POST(req: Request) {
   if (!UUID_RE.test(caseId) || !(SCREENING_CHECK_TYPES as readonly string[]).includes(checkType) || !(file instanceof File))
     return json({ error: "SCREENING_INVALID_EVIDENCE" }, 400);
   if (!MIME.has(file.type) || file.size < 1 || file.size > MAX) return json({ error: "SCREENING_INVALID_EVIDENCE" }, 400);
+  // Signature must match the declared type; active PDF content is blocked; SHA-256 enables dedupe.
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const inspected = inspectUpload(bytes, file.type);
+  if (!inspected.ok) return json({ error: inspected.error }, 400);
+  const docTypeRaw = String(form?.get("docType") ?? "");
+  const docType = (DOC_TYPES as readonly string[]).includes(docTypeRaw) ? docTypeRaw : "";
 
   const supabase = await createServerSupabase();
   const { data: reserved, error } = await supabase.rpc("screening_evidence_register", {
-    p_case: caseId, p_check: checkType, p_file_name: file.name.slice(0, 160) || "evidencia", p_mime: file.type, p_size: file.size,
+    p_case: caseId, p_check: checkType, p_file_name: safeFileName(file.name), p_mime: file.type, p_size: file.size,
   });
   if (error || !reserved) {
     const code = ["SCREENING_FORBIDDEN", "SCREENING_CONSENT_REQUIRED", "SCREENING_EVIDENCE_LIMIT"].find(c => error?.message?.includes(c));
@@ -34,10 +42,11 @@ export async function POST(req: Request) {
   const { fileId, objectPath } = reserved as { fileId: string; objectPath: string };
   const admin = createAdminSupabase();
   const { error: uploadError } = await admin.storage.from(BUCKET)
-    .upload(objectPath, Buffer.from(await file.arrayBuffer()), { contentType: file.type, upsert: false });
+    .upload(objectPath, Buffer.from(bytes), { contentType: inspected.mime, upsert: false });
   await supabase.rpc("screening_evidence_confirm", { p_file: fileId, p_stored: !uploadError });
   if (uploadError) return json({ error: "SCREENING_UPLOAD_FAILED" }, 503);
-  return json({ ok: true, fileId }, 201);
+  const { data: fp } = await supabase.rpc("screening_evidence_fingerprint", { p_file: fileId, p_sha: inspected.sha256, p_signature_ok: true, p_doc_type: docType });
+  return json({ ok: true, fileId, duplicateOf: (fp as { duplicateOf?: string | null } | null)?.duplicateOf ?? null }, 201);
 }
 
 export async function GET(req: Request) {

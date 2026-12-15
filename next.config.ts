@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
     "/api/admin/crm/comunicaciones/template": ["./assets/harkat-commercial/**/*"],
     "/api/v1/timecards/history/export": ["./assets/attendance-fonts/**/*"],
     "/api/cron/ops": ["./assets/attendance-fonts/**/*"],
+    "/api/screening/report/[reportId]": ["./assets/attendance-fonts/NotoSans-Regular.ttf"],
+    "/api/screening/metrics-export": ["./assets/attendance-fonts/NotoSans-Regular.ttf"],
   },
   // The installed TypeScript 5 compiler supports Next's programmatic checker.
   // Keep build-time checking enabled without depending on captured tsc stdout.

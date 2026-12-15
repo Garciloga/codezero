@@ -101,7 +101,10 @@
   "tutor-preview": "Vista previa interna del Tutor (noindex).",
   "verificar": "Verificación pública de documentos por enlace/QR.",
   "verify": "Verificación pública de documentos por enlace/QR.",
-  "workshops": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_WORKSHOPS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided."
+  "workshops": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_WORKSHOPS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "referencia": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Enlace privado y temporal para referencias laborales; no se publica guía de una función no lanzada.",
+  "verificar-informe": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Comprobación de autenticidad de un informe por código, sin datos personales; no se publica guía de una función no lanzada.",
+  "portal-verificaciones": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Portal autenticado de empresas cliente por invitación; no se publica guía de una función no lanzada."
  },
  "backlog": [],
  "public": {
