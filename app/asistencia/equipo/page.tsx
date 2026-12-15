@@ -12,6 +12,9 @@ import { SignPeriod } from "../sign-period";
 import { CorrectionReview, ExceptionsBoard, PeriodForm, PeriodLock } from "./board";
 import s from "../asistencia.module.css";
 import { Button } from "../../ui";
+import { Users, Clock3, Coffee, TriangleAlert, CalendarDays, ShieldCheck, ClipboardCheck, Zap, ArrowRight, BarChart3 } from "lucide-react";
+import { JourneyClock } from "../configuracion/journey-clock";
+import ec from "./command-center.module.css";
 
 export const dynamic = "force-dynamic";
 const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
@@ -84,29 +87,76 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
   const allowUnfilteredFallback = validDailyFilters && Object.values(dailyFilters).every(value => value === null);
   const total = (filtered: number | undefined, unfiltered: number | null | undefined) =>
     filtered ?? (allowUnfilteredFallback ? unfiltered : null);
-  return (
-    <main className={s.page}>
-      <section className={s.hero}>
-        <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
-        <h1>Asistencia del equipo</h1>
-        <p className={s.lead}>Quién está en turno, anomalías por resolver, correcciones pendientes y cierre de nómina.</p>
-        <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={s.btnGhost} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>} {["owner","admin","manager"].includes(ctx.role ?? "") && <Link className={s.btnGhost} href={"/asistencia/transferencias?empresa=" + org}>Transferencias de personal</Link>} <Link className={s.btnGhost} href={"/asistencia/quiosco?empresa=" + org}>Quiosco de asistencia</Link></p>
-      </section>
 
-      {ctx.isAdmin && <section className={s.panel} aria-labelledby="resumen-asistencia">
-        <h2 id="resumen-asistencia">Resumen de asistencia de la empresa</h2>
-        <form method="get" action="/asistencia/equipo#resumen-asistencia" className={s.row + " " + s.reportFilters}>
+  const kpis = [
+    {label:"Colaboradores activos",value:ctx.isAdmin ? total(daily?.active_people,employeeError ? null : employeeCount) : null,icon:Users,href:"#historial-personas",tone:"green",detail:"Plantilla activa"},
+    {label:"Sesiones activas",value:total(daily?.open_sessions,openError ? null : openCount),icon:Clock3,href:"#enturno",tone:"green",detail:"Jornadas abiertas"},
+    {label:"En descanso o comida",value:total(daily?.people_on_break,breaks?.error ? null : breaks?.count),icon:Coffee,href:"#enturno",tone:"amber",detail:"Pausas registradas"},
+    {label:"Retardos de hoy",value:daily?.late_people,icon:Clock3,href:"#indicadores-hoy",tone:"red",detail:"Según registro de hoy"},
+    {label:"Anomalías pendientes",value:total(daily?.pending_exceptions,exceptionError ? null : exceptionCount),icon:TriangleAlert,href:"#anomalias",tone:"amber",detail:"Requieren revisión"},
+    {label:"Turnos por cubrir",value:total(daily?.open_shifts,shiftError ? null : shiftCount),icon:CalendarDays,href:"#cobertura",tone:"purple",detail:"Pendientes de cobertura"},
+  ].filter(k=>ctx.isAdmin || !["Colaboradores activos","Retardos de hoy","En descanso o comida"].includes(k.label));
+  const priorities = [
+    ...(ctx.isAdmin ? [{label:"Registros provisionales",description:"Revisar evidencia y fichajes",value:provisional?.error ? null : provisional?.count,icon:ShieldCheck,href:"#presence-review",tone:"amber"}] : []),
+    {label:"Correcciones solicitadas",description:"Revisar solicitudes de asistencia",value:correctionError ? null : correctionCount,icon:ClipboardCheck,href:"#correcciones",tone:"purple"},
+    {label:"Horas extra por revisar",description:"Solicitudes cargadas en la bandeja",value:overtimeInboxError || !Array.isArray(overtimeInbox) ? null : overtimeInbox.length,icon:Clock3,href:"#overtime-review",tone:"green"},
+    {label:"Anomalías pendientes",description:"Revisar incidencias de asistencia",value:exceptionError ? null : exceptionCount,icon:TriangleAlert,href:"#anomalias",tone:"red"},
+  ];
+  const coverage = daily && daily.shifts_started_today > 0 && daily.shifts_with_entry_today >= 0 && daily.shifts_with_entry_today <= daily.shifts_started_today
+    ? Math.round(1000*daily.shifts_with_entry_today/daily.shifts_started_today)/10 : null;
+  const visibleSessions = openError ? [] : (open ?? []).slice(0,6);
+  const employeeById = new Map((employees ?? []).map(e=>[e.id,e]));
+  const historySet = new Set(historyPeople.map(e=>e.id));
+  return (
+    <main className={s.page+" "+ec.page}>
+      <header className={ec.heading}>
+        <CalendarDays size={34} aria-hidden="true"/>
+        <div><p>{ctx.organizationName} · Asistencia</p><h1>Asistencia del equipo</h1><p>Monitorea la asistencia, turnos y actividad de tu equipo.</p></div>
+      </header>
+      <section className={ec.banner} aria-label="Centro de control de asistencia">
+        <div><h2>Tu equipo, <span>en tiempo real</span></h2><p>Asistencia, turnos y actividad en un solo lugar.</p><p>Consulta al cargar la página · {ctx.timeZone}</p></div>
+        <div className={ec.art}><JourneyClock/></div>
+      </section>
+      <nav className={ec.quickLinks} aria-label="Accesos de asistencia"><Link className={ec.shortcut} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={ec.shortcut} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={ec.shortcut} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={ec.shortcut} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>} {["owner","admin","manager"].includes(ctx.role ?? "") && <Link className={ec.shortcut} href={"/asistencia/transferencias?empresa=" + org}>Transferencias de personal</Link>} <Link className={ec.shortcut} href={"/asistencia/quiosco?empresa=" + org}>Quiosco de asistencia</Link><Link className={ec.shortcut} href={`/asistencia/equipo?${new URLSearchParams({empresa:org,...(period ? {periodo:period.id} : {}),...(dailyFilters.p_branch ? {resSucursal:dailyFilters.p_branch} : {}),...(dailyFilters.p_department ? {resDepartamento:dailyFilters.p_department} : {}),...(dailyFilters.p_team ? {resEquipo:dailyFilters.p_team} : {}),...(dailyFilters.p_supervisor ? {resSupervisor:dailyFilters.p_supervisor} : {})}).toString()}`}>Actualizar vista</Link></nav>
+      {ctx.isAdmin && <div id="resumen-asistencia">
+        <form method="get" action="/asistencia/equipo#resumen-asistencia" className={ec.filters}>
           <input type="hidden" name="empresa" value={org}/>
           {period && <input type="hidden" name="periodo" value={period.id}/>}
           <DailyFilter label="Sucursal actual" name="resSucursal" value={dailyFilters.p_branch ?? undefined} catalog={branches}/>
           <DailyFilter label="Departamento actual" name="resDepartamento" value={dailyFilters.p_department ?? undefined} catalog={departments}/>
           <DailyFilter label="Equipo actual" name="resEquipo" value={dailyFilters.p_team ?? undefined} catalog={teams}/>
           <DailyFilter label="Supervisor directo actual" name="resSupervisor" value={dailyFilters.p_supervisor ?? undefined} catalog={supervisors}/>
-          <Button variant="secondary" type="submit">Filtrar indicadores</Button>
-          <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}${period ? "&periodo=" + period.id : ""}#resumen-asistencia`}>Quitar filtros</Link>
+          <div className={ec.filterActions}><Button variant="secondary" type="submit">Filtrar indicadores</Button>
+          <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}${period ? "&periodo=" + period.id : ""}#resumen-asistencia`}>Quitar filtros</Link><span>{daily?.local_day ?? "Hoy"} · {ctx.timeZone}</span></div>
         </form>
         {!validDailyFilters && <p role="alert">Revisa los filtros de los indicadores de hoy.</p>}
-        <p className={s.muted}>Los filtros usan las asignaciones actuales y se aplican solo a este resumen. Los turnos por cubrir se incluyen en el filtro cuando tienen un turno de origen asociado.</p>
+        <p className={ec.filterNote}>Los filtros se aplican únicamente a los indicadores y cobertura del resumen. Las listas de trabajo conservan su alcance autorizado.</p>
+      </div>}
+      <section className={ec.kpis} aria-label="Indicadores de asistencia">
+        {kpis.map(({icon:Icon,...k})=><a className={ec.kpi} data-tone={k.tone} href={k.href} key={k.label}><Icon size={25} aria-hidden="true"/><div><strong>{k.value ?? "—"}</strong><small>{k.label}</small></div><em>{k.value == null ? "No disponible" : k.detail}</em></a>)}
+      </section>
+      <div className={ec.columns}>
+        <section className={ec.card} aria-labelledby="actividad-equipo">
+          <div className={ec.cardHead}><Users size={23} aria-hidden="true"/><h2 id="actividad-equipo">Actividad del equipo</h2><a href="#enturno">Ver sesiones activas <ArrowRight size={14} aria-hidden="true"/></a></div>
+          <p className={ec.filterNote}>Sesiones abiertas · alcance autorizado · {openError ? "No disponible" : openCount ?? "—"} registros</p>
+          {openError ? <p role="alert">No fue posible consultar la actividad.</p> : !visibleSessions.length ? <p className={s.empty}>No hay sesiones activas.</p> : <div className={ec.tableScroll}><table className={ec.activity}><thead><tr><th scope="col">Colaborador</th><th scope="col">Entrada</th><th scope="col">Estado</th><th scope="col">Historial</th></tr></thead><tbody>
+            {visibleSessions.map(session=>{const e=employeeById.get(session.employee_id);const label=e?.display_name ?? "Empleado";return <tr key={session.id}><td><div className={ec.person}><span className={ec.avatar} aria-hidden="true">{label.trim().split(/\s+/).slice(0,2).map((w:string)=>w.charAt(0)).join("").toUpperCase()}</span><span><strong>{label}</strong><small>{e?.employee_number ?? ""}</small></span></div></td><td>{session.clock_in_utc ? ttTime(session.clock_in_utc,ctx.timeZone) : "—"}</td><td><span className={ec.status} data-break={session.state==="ON_BREAK"||session.state==="ON_MEAL"}>{SESSION_STATE_LABEL[session.state] ?? session.state}</span></td><td>{!reportIds?.error && historySet.has(session.employee_id) ? <Link href={`/asistencia/historial?empresa=${org}&empleado=${session.employee_id}`} className={ec.shortcut}>Ver</Link> : "—"}</td></tr>})}
+          </tbody></table></div>}
+        </section>
+        <section className={ec.card} aria-labelledby="prioridades-equipo">
+          <div className={ec.cardHead}><Zap size={23} aria-hidden="true"/><h2 id="prioridades-equipo">Bandeja prioritaria</h2></div>
+          <div className={ec.priorityList}>{priorities.map(({icon:Icon,...p})=><a className={ec.priority} data-tone={p.tone} href={p.href} key={p.label}><Icon size={22} aria-hidden="true"/><span><strong>{p.label}</strong><small>{p.value == null ? "No disponible" : p.description}</small></span><b>{p.value ?? "—"} ›</b></a>)}</div>
+        </section>
+      </div>
+      {ctx.isAdmin && <section className={ec.card+" "+ec.summary} aria-labelledby="resumen-dia">
+        <div className={ec.summaryIntro}><BarChart3 size={25} aria-hidden="true"/><h2 id="resumen-dia">Resumen del día</h2><p>Cobertura y actividad del equipo.</p></div>
+        <div className={ec.coverage}><span className={ec.ring} aria-hidden="true" style={{background:coverage==null ? "var(--ec-edge)" : `conic-gradient(var(--ec-accent) ${coverage}%, var(--ec-edge) 0)`}}/><div><strong>{coverage==null ? "—" : coverage.toFixed(1)+"%"}</strong><small>Turnos iniciados con entrada registrada{daily ? ` · ${daily.shifts_with_entry_today}/${daily.shifts_started_today}` : ""}</small></div></div>
+        {kpis.slice(0,4).map(k=><div key={k.label} className={ec.summaryMetric}><strong>{k.value ?? "—"}</strong><small>{k.label}</small></div>)}
+      </section>}
+      <nav className={ec.detailHeading} aria-label="Gestión detallada"><h2>Gestión y reportes</h2><a className={ec.shortcut} href="#overtime-review">Horas extra</a><a className={ec.shortcut} href="#presence-review">Presence Shield</a><a className={ec.shortcut} href="#historial-personas">Historial</a><a className={ec.shortcut} href="#nomina">Periodos</a>{ctx.isAdmin && <a className={ec.shortcut} href="#reporte-asistencia">Reportes</a>}</nav>
+      {ctx.isAdmin && <section className={s.panel} aria-labelledby="detalle-resumen-asistencia">
+        <h2 id="detalle-resumen-asistencia">Resumen detallado de asistencia</h2>
+        <p className={s.muted}>Los filtros usan las asignaciones actuales y se aplican solo a este resumen y a los indicadores superiores. Los turnos por cubrir se incluyen cuando tienen un turno de origen asociado.</p>
         <dl className={s.metrics}>
           {([
             ["Colaboradores activos",total(daily?.active_people,employeeError ? null : employeeCount)],
@@ -118,7 +168,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
             ["Turnos por cubrir",total(daily?.open_shifts,shiftError ? null : shiftCount)],
           ] as const).map(([label,count])=><div key={label}><dt>{label}</dt><dd>{count ?? "No disponible"}</dd></div>)}
         </dl>
-        <h3>Indicadores de hoy</h3>
+        <h3 id="indicadores-hoy">Indicadores de hoy</h3>
         <dl className={s.metrics}>
           <div><dt>Personas con entrada verificada hoy</dt><dd>{daily?.verified_entry_people ?? "No disponible"}</dd></div>
           <div><dt>Personas con retardo hoy</dt><dd>{daily?.late_people ?? "No disponible"}</dd></div>
@@ -150,16 +200,16 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         {daily && <p className={s.muted}>{daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia.</p>}
       </section>}
 
-      {ctx.isAdmin && <AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
+      {ctx.isAdmin && <div id="reporte-asistencia"><AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
         branches={branches && !branches.error && branches.count === branches.data?.length ? branches.data : null}
         departments={departments && !departments.error && departments.count === departments.data?.length ? departments.data : null}
         rotationPlans={rotationPlans && !rotationPlans.error && rotationPlans.count === rotationPlans.data?.length ? rotationPlans.data : null}
         teams={teams && !teams.error && teams.count === teams.data?.length ? teams.data : null}
-        supervisors={supervisors && !supervisors.error && supervisors.count === supervisors.data?.length ? supervisors.data : null}/>}
+        supervisors={supervisors && !supervisors.error && supervisors.count === supervisors.data?.length ? supervisors.data : null}/></div>}
 
-      {overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
-        <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}
-      <PresenceReviewInbox organizationId={org} canEdit={!!ctx.canEditTimeTracking}/>
+      <div id="overtime-review">{overtimeInboxError?<section className={s.panel}><h2>Inbox de horas extra</h2><p role="alert">No fue posible cargar las solicitudes pendientes.</p></section>:
+        <OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}</div>
+      <div id="presence-review"><PresenceReviewInbox organizationId={org} canEdit={!!ctx.canEditTimeTracking}/></div>
       {ctx.isAdmin && <OfflineRecoveryInbox organizationId={org} canEdit={!!ctx.canEditTimeTracking} timeZone={ctx.timeZone}/>}
       <section className={s.panel} aria-labelledby="ot-alertas">
         <h2 id="ot-alertas">Inbox · Alertas de horas extra ({overtimeMetrics?.alerts.length ?? "—"})</h2>
