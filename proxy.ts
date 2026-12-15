@@ -5,6 +5,11 @@ import {refreshSession} from './lib/session-proxy';
 import {hasUnsafePathSeparator} from './lib/malformed-path';
 export async function proxy(request:NextRequest){
  const path=request.nextUrl.pathname;
+ // Nara remains unavailable until a deliberate, separate global release.
+ if(process.env.GARCILOGA_NARA_ENABLED!=='1'){
+  if(/^\/api\/(?:nara(?:\/|$)|admin\/nara(?:-|\/|$)|cron\/nara(?:-|\/|$))/.test(path))return NextResponse.json({error:'NARA_UNAVAILABLE'},{status:503,headers:{'Cache-Control':'no-store'}});
+  if(/^\/(?:nara(?:\/|$)|admin\/nara(?:-|\/|$))/.test(path))return NextResponse.redirect(new URL(path.startsWith('/admin/')?'/admin':'/help',request.url),307);
+ }
  // Reject malformed paths rather than letting Next resolve nonexistent pages such as /pricing%5C.
  if(hasUnsafePathSeparator(path))return new Response('Invalid request path',{status:400,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  // Own domain: production *.vercel.app GET/HEAD move to the canonical host; webhooks and APIs never do.

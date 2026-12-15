@@ -147,8 +147,8 @@ export default async function Admin({ searchParams }: PageProps) {
       <nav className={"admin-links "+vision.quickLinks} aria-label="Secciones de administración">
         {operatorRole==='owner'&&<a className="btn" href="/admin/direccion">Dirección · Harkat y Finanzas</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/marketing/autopilot">Harkat Marketing Autopilot</a>}
-        {operatorRole==='owner'&&process.env.GARCILOGA_NARA_QUEUE_ENABLED==='1'&&<a className="btn" href="/admin/nara-publications">Nara · Cola editorial</a>}
-        {operatorRole==='owner'&&process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'&&<a className="btn" href="/admin/nara-conocimiento">Nara · Aprendizaje web</a>}
+        {operatorRole==='owner'&&process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_QUEUE_ENABLED==='1'&&<a className="btn" href="/admin/nara-publications">Nara · Cola editorial</a>}
+        {operatorRole==='owner'&&process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'&&<a className="btn" href="/admin/nara-conocimiento">Nara · Aprendizaje web</a>}
         {operatorRole==='owner'&&internalCenterEnabled()&&<a className="btn" href="/internal">{internalCopy(locale).nav}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/usage">Uso por persona</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
