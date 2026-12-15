@@ -369,11 +369,12 @@ export function LeavePolicyConfigurator({ organizationId, guidedView, onOpenEdit
     <div className={s.sectionHeading}>
       <div>
         <p className={s.eyebrow}>01 · REGLAS PERSONALIZADAS POR EMPRESA</p>
-        <h2 id="policy-config-heading">Constructor de políticas Time Off</h2>
+        <h2 id="policy-config-heading">{guidedView==="catalog"?"Tus tipos de ausencia": "Constructor de políticas Time Off"}</h2>
         <p className={s.muted}>La normativa es una referencia mínima. Tu organización puede crear más días, permisos y reglas propias sin afectar a otras empresas.</p>
       </div>
       <span className={s.tag}>{policies.length} políticas</span>
     </div>
+    {guidedView&&feedback&&<p className={s.notice} role="status">{feedback}</p>}
     <div hidden={guidedView==="editor"} className={g.catalogView}>
     {guidedView&&<div className={g.catalogHeading}><div><h3>Políticas de tu empresa</h3><p>Los tipos que ya tienes configurados. Para cambiar reglas, crea una nueva versión.</p></div><Button variant="secondary" onClick={onOpenEditor}>Crear política</Button></div>}
     <div className={g.catalogFirst}>
@@ -576,6 +577,6 @@ export function LeavePolicyConfigurator({ organizationId, guidedView, onOpenEdit
       </div>
     </form>
     </div>
-    {feedback && <p className={s.notice} role="status">{feedback}</p>}
+    {feedback && !guidedView && <p className={s.notice} role="status">{feedback}</p>}
   </section>;
 }
