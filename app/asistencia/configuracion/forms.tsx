@@ -1,14 +1,22 @@
 "use client";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { cancelShift, removeAssignment, toggleActive, type ActionState } from "./actions";
 import s from "../asistencia.module.css";
 import { Button, Select } from "../../ui";
 
 /** Formulario con acción de servidor y mensaje accesible de resultado. */
-export function ActionForm({ action, children, submit, organizationId, className }: { action: (s: ActionState, f: FormData) => Promise<ActionState>; children: React.ReactNode; submit: string; organizationId: string; className?: string }) {
+export function ActionForm({ action, children, submit, organizationId, className, preserveOnError = false }: { action: (s: ActionState, f: FormData) => Promise<ActionState>; children: React.ReactNode; submit: string; organizationId: string; className?: string; preserveOnError?: boolean }) {
   const [state, run, pending] = useActionState(action, null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [, startTransition] = useTransition();
+  useEffect(() => { if (preserveOnError && state?.ok) formRef.current?.reset(); }, [state, preserveOnError]);
   return (
-    <form action={run} className={className ?? s.form}>
+    <form ref={formRef} action={run} onSubmit={preserveOnError ? event => {
+      event.preventDefault();
+      if (pending) return;
+      const data = new FormData(event.currentTarget);
+      startTransition(() => run(data));
+    } : undefined} className={className ?? s.form}>
       <input type="hidden" name="organizationId" value={organizationId} />
       {children}
       <div className={s.row}><Button type="submit" loading={pending} loadingText="Guardando…">{submit}</Button>
