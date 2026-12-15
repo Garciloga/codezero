@@ -245,7 +245,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         </section>
       )}
       {adminOrgs.length > 0 && (
-        <section className={s.panel}>
+        <section className={s.panel} data-web-only="true">
           <h2>{t("Administrar ciclos de evaluación")}</h2>
           <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
           <p><Link className={s.link} href={"/desempeno/360?empresa=" + encodeURIComponent(organizationId)}>{t("Abrir el centro de ciclos 90°, 180° y 360° →")}</Link></p>
