@@ -31,7 +31,7 @@ test('Pocket preserves the real tenant-scoped clock and guards leave access',()=
  assert.match(hub,/organizationId&&canViewTimeOff/);
  assert.match(hub,/\/asistencia\?empresa=/);
  assert.match(hub,/\/time-off\?empresa=/);
- assert.match(hub,/aria-disabled="true"/);
+ assert.match(hub,/\{leaveHref&&<section id="pocket-timeoff-title"/);
  const page=read('app/mobile/page.tsx');
  assert.match(page,/if\(!user\) redirect\("\/login"\)/);
  assert.match(page,/accountNavigation\(\)/);
@@ -109,7 +109,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
  assert.match(modulesPage,/return data===true/);
  assert.match(catalogue,/organizationId&&inventoryAssets\?\[\{id:"my-assets",name:"Mis activos"[^\n]*\/inventario\/mis-activos\?empresa=/);
  assert.match(catalogue,/type="search"/);
- assert.match(catalogue,/aria-disabled="true"/);
+ assert.match(catalogue,/const available=modules\.filter/);
  assert.match(catalogue,/&origen=pocket/);
  assert.doesNotMatch(catalogue,/onSubmit=|method:"POST"|method:"PATCH"/);
 });
@@ -138,7 +138,7 @@ test('Pocket access fails closed per organization and distinguishes employee fro
  assert.doesNotMatch(access,/createAdminSupabase|service_role|insert\(|update\(/);
  const hub=read('app/mobile/mobile-workday.tsx');
  assert.match(hub,/canManageTimeOff&&organizationId/);
- assert.match(hub,/Tu empresa debe vincular/);
+ assert.doesNotMatch(hub,/absenceActionUnavailable/);
  const journey=read('app/mobile/jornada/page.tsx');
  assert.match(journey,/data-pocket-page="jornada"/);
  assert.match(read('app/mobile/mobile-workday.module.css'),/\.workday\[data-pocket-page="jornada"\]/);
