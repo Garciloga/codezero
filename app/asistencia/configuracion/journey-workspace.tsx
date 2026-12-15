@@ -33,7 +33,7 @@ export function JourneyWorkspace({ items, initial, children }: { items: JourneyI
     if (!valid(id)) return;
     setActive(id);
     if (window.location.hash !== "#" + id) window.history.pushState(null, "", "#" + id);
-    requestAnimationFrame(() => document.getElementById("journey-content")?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => { const content = document.getElementById("journey-content"); content?.focus({ preventScroll: true }); content?.scrollIntoView({ block: "start" }); });
   };
   const groups = [...new Set(items.map(item => item.group))];
   const current = items.find(item => item.id === active);
@@ -41,6 +41,7 @@ export function JourneyWorkspace({ items, initial, children }: { items: JourneyI
   const menuItem = (id: string, title: string) => <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => choose(id)}>{title}<span aria-hidden="true">›</span></button>;
   return <ActiveSection.Provider value={active}>
     <div className={styles.workspace}>
+      <div className={styles.mobileMenu}><label htmlFor="journey-section">Ir a una sección</label><select id="journey-section" value={active} onChange={event => choose(event.target.value)}><option value="resumen">Vista general</option>{groups.map(group => <optgroup key={group} label={group}>{items.filter(item => item.group === group).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</optgroup>)}</select></div>
       <nav className={styles.navigation} aria-label="Configura tu jornada">
         {menuItem("resumen", "Vista general")}
         {groups.map(group => <div className={styles.navGroup} key={group}><p>{group}</p>{items.filter(item => item.group === group).map(item => menuItem(item.id, item.title))}</div>)}
