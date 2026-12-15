@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
+import g from "./guided-management.module.css";
 import {LeaveManagerReassignment} from "./manager-reassignment";
 import {LeaveHolidayCalendars} from "./holiday-calendars";
 import {LeaveShiftChangeReview} from "./shift-change-review";
@@ -24,7 +25,7 @@ async function request<T>(url:string,body?:object):Promise<T>{
  return d as T;
 }
 
-export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId:string;mode?:"policies"|"operations"}){
+export function LeaveAdminPanel({organizationId,mode="policies",task}:{organizationId:string;mode?:"policies"|"operations";task?:"assignments"|"accrual"|"reconciliation"|"holidays"|"shifts"|"reassignment"}){
  const [employees,setEmployees]=useState<Employee[]>([]);
  const [policies,setPolicies]=useState<Policy[]>([]);
  const [assignments,setAssignments]=useState<Assignment[]>([]);
@@ -47,7 +48,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
       :Promise.resolve({employees:[] as Employee[]}),
     mode==="policies"?request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all")
       :Promise.resolve({policies:[] as Policy[]}),
-    mode==="operations"?request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
+    mode==="operations"&&(!task||task==="reconciliation")?request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
       :Promise.resolve({shifts:[] as ReconciliationShift[]})
    ]);
    setEmployees(e.employees);setPolicies(p.policies);setReconcileShifts(shifts.shifts);
@@ -55,7 +56,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    setEmployee(current=>e.employees.some(x=>x.id===current)?current:e.employees[0]?.id??"");
    setPolicy(current=>p.policies.some(x=>x.id===current)?current:p.policies[0]?.id??"");
   } catch(e){setFeedback((e as Error).message);}
- },[organizationId,mode]);
+ },[organizationId,mode,task]);
  const loadAssignments=useCallback(async(id:string)=>{
   if(!id){setAssignments([]);return;}
   try {
@@ -75,7 +76,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    setReconcileHistory(x.history);
   }catch(e){setFeedback((e as Error).message);}
  },[organizationId]);
- useEffect(()=>{if(mode==="operations")void loadHistory(selectedShift);},[selectedShift,loadHistory,mode]);
+ useEffect(()=>{if(mode==="operations"&&(!task||task==="reconciliation"))void loadHistory(selectedShift);},[selectedShift,loadHistory,mode,task]);
  const save=async()=>{
   setIsRunning(true);setFeedback("");
   try {
@@ -141,10 +142,12 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    await loadHistory(selectedShift);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
- return <div className={s.workspace} data-leave-admin-mode={mode} aria-label="Administración de Time Off">
+ return <div className={s.workspace} data-leave-admin-mode={mode} data-guided-task={task} aria-label="Administración de Time Off">
   {mode==="policies"&&<section id="leave-assignments" className={s.panel}>
+  <div hidden={task==="accrual"} className={g.editorView}>
   <p className={s.eyebrow}>ADMINISTRACIÓN · RECURSOS HUMANOS</p>
-  <h2>Políticas y devengos</h2>
+  <h2>Asignar una política</h2>
+  {task&&<p className={g.hint}>Elige al colaborador, el beneficio y la fecha de inicio. Asignar una política no genera días automáticamente.</p>}
   <p className={s.muted}>Controla individualmente a quién corresponde cada política. Los saldos solo se generan a través del libro mayor.</p>
   <div className={s.form}>
    <div className={s.two}>
@@ -168,20 +171,23 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
     </article>)
    )}
   </div>
-  <div id="leave-accrual" className={s.preview} style={{marginTop:22}}>
-   <h2>Devengo de beneficios según política</h2>
+  </div>
+  <div id="leave-accrual" hidden={task==="assignments"} className={s.preview} style={{marginTop:task?0:22}}>
+   <h2>Actualizar días y horas acumulados</h2>
+   {task&&<p className={g.hint}>Usa esta acción cuando necesites contabilizar beneficios ya adquiridos. Se respetan las políticas y vigencias; no se duplican créditos.</p>}
    <p className={s.muted}>Calcula y registra los derechos según los tramos y la periodicidad configurados por esta empresa (aniversarios, calendario, mensual, quincenal o catorcenal). Recupera hasta 30 días anteriores, respeta la vigencia de las asignaciones y usa el libro mayor sin duplicar créditos. La acumulación por horas trabajadas requiere una integración certificada aparte. No activa nómina ni ejecuciones automáticas.</p>
    <div className={s.actions}>
-    <Button variant="secondary" onClick={()=>void run(false)} disabled={isRunning}>Aplicar devengos de las políticas</Button>
+    <Button variant="secondary" onClick={()=>void run(false)} disabled={isRunning}>Registrar beneficios acumulados</Button>
     {cursor&&<Button variant="secondary" onClick={()=>void run(true)} disabled={isRunning}>Continuar siguiente lote</Button>}
    </div>
   </div>
   </section>}
   {mode==="operations"&&<>
-  <section id="leave-reconciliation" className={s.panel}>
+  {(!task||task==="reconciliation")&&<section id="leave-reconciliation" className={s.panel}>
    <p className={s.eyebrow}>RR. HH. · CONCILIACIÓN Y TURNOS</p>
   <div className={s.preview}>
-   <h2>Conciliación de asistencia · Permisos parciales</h2>
+   <h2>Comprobar un turno con permiso parcial</h2>
+   {task&&<p className={g.hint}>1. Selecciona el turno. 2. Genera su comprobante. 3. Revisa la evidencia y registra una decisión si corresponde.</p>}
    <p className={s.muted}>Registra evidencia inmutable de turnos terminados con ausencias aprobadas. Los periodos sin cobertura y las sesiones solapadas quedan para revisión; no modifica fichajes ni autoriza pagos.</p>
    <div className={s.form}>
     <Select label="Turno con permiso parcial" placeholder="Sin turnos pendientes de conciliar" value={selectedShift||null} onChange={setSelectedShift} options={reconcileShifts.map(x=>({ id: x.id, label: `${x.employee_name} · ${new Date(x.start_utc).toLocaleDateString("es-MX")}` }))} />
@@ -206,10 +212,10 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
        </article>)}
    </div>
   </div>
-  </section>
-  <LeaveHolidayCalendars organizationId={organizationId}/>
-  <LeaveShiftChangeReview organizationId={organizationId}/>
-  <LeaveManagerReassignment organizationId={organizationId}/>
+  </section>}
+  {(!task||task==="holidays")&&<LeaveHolidayCalendars organizationId={organizationId}/>}
+  {(!task||task==="shifts")&&<LeaveShiftChangeReview organizationId={organizationId}/>}
+  {(!task||task==="reassignment")&&<LeaveManagerReassignment organizationId={organizationId}/>}
   </>}
   {feedback&&<p className={s.notice} role="status">{feedback}</p>}
  </div>;
