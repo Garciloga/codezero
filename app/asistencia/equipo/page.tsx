@@ -154,8 +154,8 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <div className={ec.coverage}><span className={ec.ring} aria-hidden="true" style={{background:coverage==null ? "var(--ec-edge)" : `conic-gradient(var(--ec-accent) ${coverage}%, var(--ec-edge) 0)`}}/><div><strong>{coverage==null ? "—" : coverage.toFixed(1)+"%"}</strong><small>Turnos iniciados con entrada registrada{daily ? ` · ${daily.shifts_with_entry_today}/${daily.shifts_started_today}` : ""}</small></div></div>
         {kpis.slice(0,4).map(k=><div key={k.label} className={ec.summaryMetric}><strong>{k.value ?? "—"}</strong><small>{k.label}</small></div>)}
       </section>}
-      <nav className={ec.detailHeading} aria-label="Gestión detallada"><h2>Gestión y reportes</h2><a className={ec.shortcut} href="#overtime-review">Horas extra</a><a className={ec.shortcut} href="#presence-review">Presence Shield</a><a className={ec.shortcut} href="#historial-personas">Historial</a><a className={ec.shortcut} href="#nomina">Periodos</a>{ctx.isAdmin && <a className={ec.shortcut} href="#reporte-asistencia">Reportes</a>}</nav>
-      {ctx.isAdmin && <section className={s.panel} aria-labelledby="detalle-resumen-asistencia">
+      <nav className={ec.detailHeading} aria-label="Gestión detallada"><h2>Gestión y reportes</h2><a className={ec.shortcut} href="#overtime-review">Horas extra</a><a className={ec.shortcut} href="#presence-review">Presence Shield</a><a className={ec.shortcut} href="#historial-personas">Historial</a><a className={ec.shortcut} href="#nomina" data-web-only="true">Periodos</a>{ctx.isAdmin && <a className={ec.shortcut} href="#reporte-asistencia" data-web-only="true">Reportes</a>}</nav>
+      {ctx.isAdmin && <section className={s.panel} data-web-only="true" aria-labelledby="detalle-resumen-asistencia">
         <h2 id="detalle-resumen-asistencia">Resumen detallado de asistencia</h2>
         <p className={s.muted}>Los filtros usan las asignaciones actuales y se aplican solo a este resumen y a los indicadores superiores. Los turnos por cubrir se incluyen cuando tienen un turno de origen asociado.</p>
         <dl className={s.metrics}>
@@ -201,7 +201,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         {daily && <p className={s.muted}>{daily.local_day} · {daily.time_zone}. Las ausencias incluyen los turnos con cobertura registrada por ausencia o inasistencia.</p>}
       </section>}
 
-      {ctx.isAdmin && <div id="reporte-asistencia"><AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
+      {ctx.isAdmin && <div id="reporte-asistencia" data-web-only="true"><AttendanceReport key={org} organizationId={org} queueEnabled={process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER === "1"}
         branches={branches && !branches.error && branches.count === branches.data?.length ? branches.data : null}
         departments={departments && !departments.error && departments.count === departments.data?.length ? departments.data : null}
         rotationPlans={rotationPlans && !rotationPlans.error && rotationPlans.count === rotationPlans.data?.length ? rotationPlans.data : null}
@@ -221,7 +221,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
             <span className={`${s.badge} ${i.level==="EXCEEDED"?s.sevCRITICAL:s.sevHIGH}`}>{i.level==="EXCEEDED"?"Tope alcanzado":"Cerca del tope"} · {i.percent}%</span>
           </li>)}</ul>}
       </section>
-      <section className={s.panel} aria-labelledby="ot-metricas">
+      <section className={s.panel} data-web-only="true" aria-labelledby="ot-metricas">
         <h2 id="ot-metricas">Dashboard · Horas extra por empleado</h2>
         {overtimeMetrics?<><p className={s.muted}>Semana del {overtimeMetrics.weekStart}. Alerta a partir del {overtimeMetrics.warningPercent}% del tope. Lo proyectado no representa tiempo realmente trabajado ni pagado.</p>
           <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Trabajadas</th><th>Aprobadas futuras</th><th>Proyección</th><th>Tope</th><th>Estado</th></tr></thead>
@@ -275,7 +275,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
             <Link className={s.btnGhost} href={`/asistencia/historial?empresa=${org}&empleado=${e.id}`}>Ver historial</Link></li>)}</ul>}
       </section>
 
-      <section className={s.panel} aria-labelledby="nomina">
+      <section className={s.panel} data-web-only="true" aria-labelledby="nomina">
         <h2 id="nomina">Periodo de nómina</h2>
         {!period ? <p className={s.empty}>Aún no hay periodos.</p> : <>
           <p className={s.row}><span className={s.name}>{fmtDate(period.starts_on)} – {fmtDate(period.ends_on)}</span><span className={s.badge}>{({ OPEN: "Abierto", IN_REVIEW: "En revisión", LOCKED: "Cerrado", EXPORTED: "Exportado" } as Record<string, string>)[period.status]}</span>
