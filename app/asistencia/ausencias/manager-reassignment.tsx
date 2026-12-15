@@ -48,7 +48,7 @@ export function LeaveManagerReassignment({organizationId}:{organizationId:string
    await refresh();
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
- return <section className={s.preview} aria-label="Reasignación de aprobaciones pendientes">
+ return <section id="leave-reassignment" className={s.preview} aria-label="Reasignación de aprobaciones pendientes">
   <p className={s.eyebrow}>RESPONSABLES · CONTINUIDAD DE SOLICITUDES</p>
   <h2>Cambios de supervisor pendientes</h2>
   <p className={s.muted}>Detecta ausencias detenidas porque cambió el responsable del empleado. RR. HH. puede reenviarlas al jefe vigente en el organigrama sin sustituir ni borrar el historial. El nuevo supervisor deberá aprobar o rechazar normalmente.</p>

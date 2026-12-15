@@ -78,7 +78,7 @@ export function LeaveShiftChangeReview({organizationId}:{organizationId:string})
   Number.isFinite(Date.parse(start))&&Number.isFinite(Date.parse(end))&&
   Date.parse(end)>Date.parse(start)&&reason.trim().length>=10&&
   Number.isInteger(Number(breakMinutes))&&Number(breakMinutes)>=0;
- return <section className={s.preview} aria-label="Propuestas de cambios de turno y permisos">
+ return <section id="leave-shift-changes" className={s.preview} aria-label="Propuestas de cambios de turno y permisos">
   <p className={s.eyebrow}>TURNOS · AUSENCIAS APROBADAS</p>
   <h2>Cambios de horario con revisión</h2>
   <p className={s.muted}>Los turnos con permisos parciales aprobados están bloqueados contra cambios directos. Puedes proponer un horario distinto y registrar la revisión, sin alterar horas autorizadas, fichajes ni saldos. Las correcciones efectivas requieren un procedimiento separado.</p>
