@@ -9,16 +9,18 @@ type Config={enabled:boolean;radius:number;alerts:boolean};
 export function PresenceShieldSettings({organizationId,branches,initial}:{
  organizationId:string;branches:Branch[];initial:Policy[];
 }){
- const [values,setValues]=useState<Record<string,Config>>(()=>Object.fromEntries(branches.map(b=>{
-  const row=initial.find(p=>p.branch_id===b.id);
-  return [b.id,{enabled:row?.enabled??false,radius:row?.radius_meters??50,alerts:row?.alerts_enabled??true}];
- })));
+ const [values,setValues]=useState<Record<string,Config>>({});
+ function currentConfig(id:string):Config{
+  const row=initial.find(p=>p.branch_id===id);
+  return values[id]??{enabled:row?.enabled??false,radius:row?.radius_meters??50,alerts:row?.alerts_enabled??true};
+ }
  const [pending,setPending]=useState<string|null>(null),[status,setStatus]=useState<Record<string,string>>({});
  function change(id:string,patch:Partial<Config>){
-  setValues(prev=>({...prev,[id]:{...prev[id],...patch}}));
+  const base=currentConfig(id);
+  setValues(prev=>({...prev,[id]:{...base,...prev[id],...patch}}));
  }
  async function save(b:Branch){
-  const cfg=values[b.id];
+  const cfg=currentConfig(b.id);
   if(cfg.enabled&&!b.hasFence){setStatus(prev=>({...prev,[b.id]:"Primero define una geocerca circular activa para esta oficina."}));return;}
   setPending(b.id);
   try{
@@ -39,8 +41,7 @@ export function PresenceShieldSettings({organizationId,branches,initial}:{
   {branches.length===0&&<p className={s.muted}>Crea una sucursal para configurar Presence Shield.</p>}
   <div className={s.grid2}>
    {branches.map(b=>{
-    const cfg=values[b.id];
-    if(!cfg)return null;
+    const cfg=currentConfig(b.id);
     return <fieldset key={b.id} className={s.panel} style={{minWidth:0}}>
      <legend className={s.name}>{b.name}</legend>
      <Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clock In</Checkbox>
