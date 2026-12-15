@@ -16,7 +16,7 @@
   --gui-surface-muted: #EEF2F0;
   --gui-ink: #0F1F1A;
   --gui-muted: #556860;
-  --gui-placeholder: #73867E;
+  --gui-placeholder: #556860; /* Readable on both light field surfaces. */
   --gui-line: #C9D6CF;
   --gui-line-strong: #9DB2A8;
   --gui-line-soft: #DCE4E0;
