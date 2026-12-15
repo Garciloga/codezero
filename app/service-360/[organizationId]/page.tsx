@@ -268,7 +268,7 @@ export default async function Service360Page({ params, searchParams }: {
                 <p className={styles.content}>{message.body}</p>
               </li>)}
             </ul> : <p>{t.noOutbound}</p>}
-            {canWrite && activeChannel && <NaraReply key={ticket.id} org={org} ticket={ticket.id} language={language}
+            {process.env.GARCILOGA_NARA_ENABLED === '1' && canWrite && activeChannel && <NaraReply key={ticket.id} org={org} ticket={ticket.id} language={language}
               queue={queueExternalReply.bind(null, org, language, ticket.id, randomUUID())} />}
           </section>}
           <PhoneHistory language={language} calls={(calls?.data ?? []) as CallEntry[]} date={date}

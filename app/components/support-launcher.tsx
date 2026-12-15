@@ -17,12 +17,12 @@ const NARA_KNOWLEDGE_COPY={
   pt:{title:'Pergunte à Nara',detail:'Resposta imediata com a fonte, sem abrir chamado',label:'Pergunta para a Nara',placeholder:'Escreva sua pergunta…',submit:'Perguntar à Nara'},
   fr:{title:'Demandez à Nara',detail:'Réponse immédiate avec sa source, sans ticket',label:'Question pour Nara',placeholder:'Écrivez votre question…',submit:'Demander à Nara'}
 } as const;
-export default function SupportLauncher({contact, authenticated, naraKnowledge=false}:{contact:SupportContact; authenticated:boolean; naraKnowledge?:boolean}) {
+export default function SupportLauncher({contact, authenticated, naraKnowledge=false, naraActive=false}:{contact:SupportContact; authenticated:boolean; naraKnowledge?:boolean; naraActive?:boolean}) {
   const {locale}=useLanguage();
   const words=copy[locale]??copy.es;
   const naraWords=NARA_KNOWLEDGE_COPY[locale as keyof typeof NARA_KNOWLEDGE_COPY]??NARA_KNOWLEDGE_COPY.es;
   // Keep the Nara launcher hidden until its explicit release flag is enabled.
-  const naraEnabled=process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
+  const naraEnabled=naraActive&&process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
   const path=usePathname();
   const dialog=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
@@ -111,7 +111,7 @@ export default function SupportLauncher({contact, authenticated, naraKnowledge=f
       <nav aria-label={words.title}>
         <div className="gx-support-main-actions">
           {/* Nara answers first, next to the human channels, so common questions do not become tickets. */}
-          {naraKnowledge && <div className="gx-support-nara">
+          {naraActive && naraKnowledge && <div className="gx-support-nara">
             <Link prefetch={false} href="/help#nara-conocimiento" className="gx-support-nara-head" onClick={close}>
               <span className="gx-support-nara-avatar" aria-hidden="true">N<img src="/nara-avatar-face.jpg" alt=""/><i/></span>
               <span className="gx-support-action-copy"><strong>{naraWords.title}</strong><small>{naraWords.detail}</small></span>

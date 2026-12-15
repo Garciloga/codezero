@@ -82,5 +82,5 @@ export function naraCareerReply(text: string, ctx: NaraContext, names: Record<Co
   }
 }
 export function naraCareerEnabled(env: Record<string, string | undefined> = process.env) {
-  return env.CODEZERO_NARA_CAREER === '1';
+  return env.GARCILOGA_NARA_ENABLED === '1' && env.CODEZERO_NARA_CAREER === '1';
 }

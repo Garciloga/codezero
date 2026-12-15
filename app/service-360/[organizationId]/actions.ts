@@ -338,6 +338,7 @@ export type NaraReplyResult =
 export async function findNaraReply(org: string, ticket: string, _previous: NaraReplyResult, form: FormData): Promise<NaraReplyResult> {
   const { supabase } = await requireService360(org, "write");
   const query = field(form, "query", 120);
+  if (process.env.GARCILOGA_NARA_ENABLED !== "1") return { status: "empty", query };
   if (!query || !isService360Id(ticket)) return { status: "empty", query };
   const { data, error } = await supabase.rpc("service360_staff_knowledge", { p_org: org, p_ticket: ticket, p_query: query });
   if (error) return { status: "failed", query };

@@ -35,9 +35,9 @@ const categories = [
 
 export default async function HelpPage({ searchParams }: PageProps) {
   // Nara 0.2 is opt-in. Production keeps the existing FAQs and ticketing until release certification.
-  const naraEnabled = process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
+  const naraEnabled = process.env.GARCILOGA_NARA_ENABLED === '1' && process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
   // Nara knowledge chat (literal, cited excerpts of public pages). Same gate as its API route.
-  const naraKnowledgeEnabled = process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED === '1';
+  const naraKnowledgeEnabled = process.env.GARCILOGA_NARA_ENABLED === '1' && process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED === '1';
   const { q = "", feedback, nara } = await searchParams;
   // A question typed in the Support launcher (?nara=) is asked once by Nara on arrival.
   const naraQuestion = typeof nara === "string" ? nara.trim().slice(0, 280) : "";
