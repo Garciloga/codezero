@@ -13,12 +13,15 @@ test("Time Off root is separate from policies, reconciliation and delegated appr
  assert.doesNotMatch(root,/<LeaveAdminPanel/);
  assert.doesNotMatch(root,/<LeaveManagerDelegations/);
  assert.match(config,/ctx\.isAdmin/);
- assert.match(config,/LeavePolicyConfigurator/);
- assert.match(config,/mode="policies"/);
+ assert.match(config,/<LeaveGuidedManagement[^>]*area="policies"/);
+ const guided=read("app/asistencia/ausencias/guided-management.tsx");
+ assert.match(guided,/<LeavePolicyConfigurator[^>]*organizationId=\{organizationId\}/);
+ assert.match(guided,/<LeaveAdminPanel[^>]*mode="policies"/);
  assert.match(approvals,/ctx\.isManager/);
  assert.match(approvals,/view="approvals"/);
  assert.match(operations,/ctx\.isAdmin/);
- assert.match(operations,/mode="operations"/);
+ assert.match(operations,/<LeaveGuidedManagement[^>]*area="operations"/);
+ assert.match(guided,/<LeaveAdminPanel[^>]*mode="operations"/);
 });
 test("manager delegate UI is confined to approvals view",()=>{
  const workspace=read("app/asistencia/ausencias/workspace.tsx");
@@ -93,5 +96,23 @@ test("manager inbox and HR policy console fetch only their own required services
  assert.match(workspace,/if\(!isManager\)return;/);
  const admin=read("app/asistencia/ausencias/admin-panel.tsx");
  assert.match(admin,/mode==="policies"\?request<\{employees:Employee\[\]\}>/);
- assert.match(admin,/mode==="operations"\?request<\{shifts:ReconciliationShift\[\]\}>/);
+ assert.match(admin,/mode==="operations"&&\(!task\|\|task==="reconciliation"\)\?request<\{shifts:ReconciliationShift\[\]\}>/);
+ assert.match(admin,/if\(mode==="operations"&&\(!task\|\|task==="reconciliation"\)\)void loadHistory/);
+});
+
+test("guided management isolates each task and preserves explicit save actions",()=>{
+ const guided=read("app/asistencia/ausencias/guided-management.tsx");
+ const admin=read("app/asistencia/ausencias/admin-panel.tsx");
+ const creator=read("app/asistencia/ausencias/policy-configurator.tsx");
+ assert.match(guided,/hidden=\{!policyVisible\}/);
+ assert.match(guided,/hidden=\{t!==active\}/);
+ assert.match(admin,/hidden=\{task==="accrual"\}/);
+ assert.match(admin,/hidden=\{task==="assignments"\}/);
+ for(const [task,component] of [["holidays","LeaveHolidayCalendars"],["shifts","LeaveShiftChangeReview"],["reassignment","LeaveManagerReassignment"]]){
+  assert.ok(admin.includes('(!task||task==="'+task+'")&&<'+component));
+ }
+ assert.match(creator,/hidden=\{guidedView==="editor"\}/);
+ assert.match(creator,/hidden=\{guidedView==="catalog"\}/);
+ assert.match(creator,/onSubmit=\{e => void submit\(e\)\}/);
+ assert.match(admin,/onClick=\{\(\)=>void run\(false\)\}/);
 });
