@@ -301,7 +301,7 @@ html[data-appearance="dark"] {
 .gui-switch-track { width: 42px; height: 24px; flex: none; box-sizing: border-box; padding: 3px; border-radius: var(--gui-radius-pill); background: var(--gui-line); transition: background-color var(--gui-base) var(--gui-ease); }
 .gui-switch-thumb { display: block; width: 18px; height: 18px; border-radius: 50%; background: #FFFEFB; box-shadow: 0 1px 2px rgba(15, 31, 26, .25); transition: transform var(--gui-base) var(--gui-ease); }
 .gui-switch[data-selected] .gui-switch-track { background: var(--gui-success); }
-.gui-switch[data-selected] .gui-switch-thumb { transform: translateX(18px); }
+.gui-switch[data-selected] .gui-switch-thumb { transform: translateX(18px); background: var(--gui-on-success); }
 .gui-segmented { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--gui-line-soft) 70%, var(--gui-bg)); }
 .gui-segment-btn:not(#\#) { display: grid; place-items: center; height: 36px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; color: var(--gui-muted); font: 600 14px var(--gui-font); cursor: pointer; outline: none; }
 .gui-segment-btn[data-selected]:not(#\#) { background: var(--gui-surface); color: var(--gui-ink); box-shadow: 0 1px 3px rgba(15, 31, 26, .14); }
