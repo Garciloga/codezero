@@ -4,31 +4,39 @@ import {asistenciaContext} from "../../../lib/time-tracking/page-context";
 import {LeaveWorkspace} from "./workspace";
 import {LeaveModuleNav} from "./module-nav";
 import s from "./leave.module.css";
+import e from "./executive.module.css";
+import {LeaveExecutive,VacationArtwork} from "./executive";
+import {CalendarDays,Plus,Settings} from "lucide-react";
 
 export const dynamic="force-dynamic";
-export default async function AusenciasPage({searchParams}:{searchParams:Promise<{empresa?:string;origen?:string}>}){
- const {empresa,origen}=await searchParams;
+export default async function AusenciasPage({searchParams}:{searchParams:Promise<{empresa?:string;origen?:string;mes?:string;sucursal?:string;persona?:string;tipo?:string;estado?:string}>}){
+ const {empresa,origen,mes,sucursal,persona,tipo,estado}=await searchParams;
  const fromPocket=origen==='pocket';
  const ctx=await asistenciaContext(empresa,'time_off');
  if (!ctx || !ctx.canViewTimeOff) notFound();
  // Pocket deep links must never silently fall back to another licensed tenant.
  if (fromPocket && (!empresa || ctx.organizationId!==empresa)) notFound();
  const query="?empresa="+encodeURIComponent(ctx.organizationId);
- return <main className={s.page} data-pocket-origin={fromPocket?'true':undefined}>
-  <header className={s.hero}>
+ return <main className={fromPocket?s.page:s.page+" "+e.page} data-pocket-origin={fromPocket?'true':undefined}>
+  {fromPocket?<header className={s.hero}>
    <div className={s.eyebrow}>GARCILOGA / WORKFORCE / TIME OFF</div>
    <h1>Vacaciones y ausencias</h1>
    <p>Solicita días libres y consulta tus saldos. Las aprobaciones y políticas de empresa tienen su propio espacio.</p>
    <Link href={fromPocket?"/mobile":"/inicio"} className={s.back}>{fromPocket?"← Volver a Pocket":"Volver a Inicio"}</Link>
    <Link href={"/time-off/ciclos"+query} className={s.back}>Ver mis ciclos e historial</Link>
    {fromPocket&&<span className={s.pocketEntryLabel}>Tu información está protegida por los permisos de tu empresa.</span>}
-  </header>
+  </header>:<header className={e.hero}>
+   <div className={e.heroText}><span className={e.heroIcon}><CalendarDays size={32} aria-hidden="true"/></span><div><h1>Vacaciones y ausencias</h1><p>{ctx.isAdmin?"Gestiona vacaciones, permisos, incapacidades y otras ausencias de tu equipo.":"Solicita días libres, consulta tus saldos y revisa tus solicitudes."}</p><p>{ctx.organizationName} · Time Off</p></div></div>
+   <VacationArtwork/>
+   <div className={e.heroActions}>{ctx.employeeId&&ctx.canEditTimeOff&&<a className={e.gold} href="#leave-new-title"><Plus size={18} aria-hidden="true"/> Nueva solicitud</a>}{ctx.isAdmin&&<Link className={e.action} href={"/time-off/configuracion"+query}><Settings size={17} aria-hidden="true"/> Políticas</Link>}<Link className={e.action} href={"/time-off/ciclos"+query}>Mis ciclos e historial</Link><Link className={e.action} href="/inicio">Inicio</Link></div>
+  </header>}
   {!fromPocket&&<LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin={ctx.isAdmin} active="requests"/>}
   {fromPocket&&ctx.employeeId&&<nav className={s.pocketLeaveNav} aria-label="Secciones de ausencias">
    <a href="#leave-balance-title">Mis saldos</a>
    {ctx.canEditTimeOff&&<a href="#leave-new-title">Nueva solicitud</a>}
    <a href="#leave-requests-title">Mis solicitudes</a>
   </nav>}
+  {ctx.isAdmin&&!fromPocket&&<LeaveExecutive org={ctx.organizationId} timeZone={ctx.timeZone} filters={{mes,sucursal,persona,tipo,estado}}/>}
   {ctx.isAdmin&&!fromPocket&&<section className={s.quickStart} aria-label="Administración de vacaciones">
    <div><strong>Administra las reglas de tu empresa</strong><p>Define las políticas, sus condiciones y a qué empleados corresponden.</p></div>
    <Link className={s.quickStartAction} href={"/time-off/configuracion"+query}>Configurar políticas</Link>
