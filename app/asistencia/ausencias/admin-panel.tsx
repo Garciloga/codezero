@@ -141,7 +141,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    await loadHistory(selectedShift);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
- return <div className={s.workspace} aria-label="Administración de Time Off">
+ return <div className={s.workspace} data-leave-admin-mode={mode} aria-label="Administración de Time Off">
   {mode==="policies"&&<section id="leave-assignments" className={s.panel}>
   <p className={s.eyebrow}>ADMINISTRACIÓN · RECURSOS HUMANOS</p>
   <h2>Políticas y devengos</h2>
