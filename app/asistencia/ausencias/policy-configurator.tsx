@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { validateCustomLeavePolicy } from "../../../lib/leave/policy-customization";
 import {ABSENCE_PRESETS,ABSENCE_PRESET_GROUPS,type AbsencePreset} from "../../../lib/leave/absence-presets";
 import s from "./leave.module.css";
+import g from "./guided-management.module.css";
 import { Button, Checkbox, Select, TextArea, TextField } from "../../ui";
 
 type Tier = { min_years: number; max_years: number; annual_entitlement: number };
@@ -72,7 +73,8 @@ async function request<T>(url: string, opts?: RequestInit): Promise<T> {
 }
 
 /** Company admins only; the server and database recheck authorization and tenant scope. */
-export function LeavePolicyConfigurator({ organizationId }: { organizationId: string }) {
+export function LeavePolicyConfigurator({ organizationId, guidedView, onOpenEditor }: { organizationId: string; guidedView?:"catalog"|"editor"; onOpenEditor?:()=>void }) {
+  const [presetSearch,setPresetSearch]=useState("");
   const [policies, setPolicies] = useState<LeavePolicy[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -372,6 +374,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       </div>
       <span className={s.tag}>{policies.length} políticas</span>
     </div>
+    <div hidden={guidedView==="editor"} className={g.catalogView}>
+    {guidedView&&<div className={g.catalogHeading}><div><h3>Políticas de tu empresa</h3><p>Los tipos que ya tienes configurados. Para cambiar reglas, crea una nueva versión.</p></div><Button variant="secondary" onClick={onOpenEditor}>Crear política</Button></div>}
+    <div className={g.catalogFirst}>
     <section className={s.absencePresetSection} aria-labelledby="absence-types-heading">
       <div className={s.sectionHeading}>
         <div>
@@ -383,10 +388,11 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       </div>
       <Select className={s.presetJurisdiction} label="País o marco de referencia para los tipos que agregues" value={jurisdiction} onChange={setJurisdiction}
         options={JURISDICTIONS.map(x => ({ id: x.value, label: x.label }))} />
-      {ABSENCE_PRESET_GROUPS.map(group=><div className={s.absencePresetGroup} key={group}>
+      {guidedView&&<label className={g.search}>Buscar tipo de ausencia<input value={presetSearch} onChange={ev=>setPresetSearch(ev.target.value)} placeholder="Vacaciones, permiso, enfermedad…"/></label>}
+      {ABSENCE_PRESET_GROUPS.filter(group=>ABSENCE_PRESETS.some(p=>p.group===group&&(!guidedView||`${p.label} ${p.description}`.toLocaleLowerCase("es-MX").includes(presetSearch.trim().toLocaleLowerCase("es-MX"))))).map(group=><div className={s.absencePresetGroup} key={group}>
         <h4>{group}</h4>
         <div className={s.absencePresetGrid}>
-          {ABSENCE_PRESETS.filter(p=>p.group===group).map(p=>{
+          {ABSENCE_PRESETS.filter(p=>p.group===group&&(!guidedView||`${p.label} ${p.description}`.toLocaleLowerCase("es-MX").includes(presetSearch.trim().toLocaleLowerCase("es-MX")))).map(p=>{
             const configured=policies.some(policy=>policy.policy_config?.absence_type?.key===p.id);
             const selected = selectedPresets.includes(p.id);
             return <article key={p.id} className={s.absencePresetCard} data-selected={selected}>
@@ -397,7 +403,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
                   <span className={s.absencePresetPill}>{configured?"Ya en políticas":"Disponible"}</span></span>
               </Checkbox>
               <span className={s.absencePresetDescription}>{p.description}</span>
-              <Button variant="secondary" className={s.absencePresetAction} onClick={()=>{applyAbsencePreset(p);document.getElementById("policy-editor")?.scrollIntoView({block:"start"});}} disabled={saving || addingPresets}>
+              <Button variant="secondary" className={s.absencePresetAction} onClick={()=>{applyAbsencePreset(p);if(onOpenEditor)onOpenEditor();else document.getElementById("policy-editor")?.scrollIntoView({block:"start"});}} disabled={saving || addingPresets}>
                 {presetId===p.id?"Editando este tipo":"Personalizar sus reglas"} →
               </Button>
             </article>;
@@ -411,12 +417,12 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       </div>
       <Button variant="secondary" onClick={()=>{selectCategory("PERSONAL_PTO");setName("Permiso personalizado");
           setFrequency("NONE_UNLIMITED");setPaid(false);setAttachment(false);
-          setNotice("0");setFeedback("Tipo personalizado listo para configurar; no genera saldo ni aprobación automática.");}} disabled={saving || addingPresets}>
+          setNotice("0");setFeedback("Tipo personalizado listo para configurar; no genera saldo ni aprobación automática.");onOpenEditor?.();}} disabled={saving || addingPresets}>
         + Crear un tipo completamente personalizado
       </Button>
       <p className={s.muted}>Los ejemplos no representan derechos obligatorios universales. Solo RR. HH. puede crear y asignar las políticas; todas las solicitudes siguen el flujo de aprobación y el libro mayor existentes.</p>
     </section>
-    <div className={s.policyCatalog} aria-live="polite">
+    <div className={s.policyCatalog+" "+g.existingPolicies} aria-live="polite">
       {loading ? <p className={s.muted}>Consultando políticas…</p> :
         policies.length === 0 ? <p className={s.catalogEmpty}>Aún no hay políticas.</p> :
         policies.map(p => <article className={s.catalogItem} key={p.id}>
@@ -424,6 +430,8 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           <span>{p.jurisdiction_code} · {OPTIONS.find(o => o.value === p.category)?.label ?? p.category} · {p.is_paid ? "Con goce" : "Sin goce"}</span>
         </article>)}
     </div>
+    </div></div>
+    <div hidden={guidedView==="catalog"} className={g.editorView}>
     {policies.length > 0 && <div className={s.two}>
       <Select label="Crear nueva versión desde una política" value={sourceId} onChange={e => setSourceId(e)} options={[{ id: "", label: "Seleccionar plantilla existente" }, ...policies.map((p) => ({ id: String(p.id), label: String(p.name) }))]} />
       <div className={s.formHelp}>
@@ -437,6 +445,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       <p>Los ajustes principales están a la vista. Abre las secciones opcionales para cambiar saldos, plazos o aprobaciones. Al guardar no se otorgan días automáticamente.</p>
     </div>
     <form className={s.form} onSubmit={e => void submit(e)}>
+      {guidedView&&<div className={g.basicTitle}><strong>1. Datos básicos</strong><small>Identifica el beneficio y cómo se contabiliza.</small></div>}
       <div className={s.two}>
         <Select label="Tipo de política" value={category} onChange={e => selectCategory(e)} options={[...OPTIONS.map((x) => ({ id: String(x.value), label: String(x.label) }))]} />
         <TextField label="Nombre visible" maxLength={150} minLength={3} value={name} onChange={e => setName(e)} isRequired />
@@ -467,6 +476,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <Checkbox isSelected={holidays} onChange={e => setHolidays(e)}>Excluir festivos</Checkbox>
         <Checkbox isSelected={restDays} onChange={e => setRestDays(e)}>Excluir días de descanso</Checkbox>
       </div>
+      {guidedView&&<div className={g.basicTitle}><strong>2. Reglas del beneficio</strong><small>Abre solo las secciones que necesites revisar. Los valores actuales se conservan al cambiar de paso.</small></div>}
       <details className={s.policyDetails}>
         <summary><strong>Derechos y acumulación</strong><span>Jornada, antigüedad y días por año</span></summary>
       <div className={s.two}>
@@ -559,11 +569,13 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         </div>
       </fieldset>
       </details>
+      {guidedView&&<div className={g.reviewSummary}><strong>3. Revisa antes de guardar</strong><dl><div><dt>Nombre</dt><dd>{name||"Sin nombre"}</dd></div><div><dt>Saldo</dt><dd>{unit==="DAYS"?"Días":"Horas"}</dd></div><div><dt>Acumulación</dt><dd>{FREQUENCIES.find(x=>x.value===frequency)?.label??frequency}</dd></div><div><dt>Aprobación</dt><dd>{approval.split(",").map(x=>x==="DIRECT_MANAGER"?"Responsable directo":x==="HR_ADMIN"?"RR. HH.":x==="HR_ADMIN_IF_LONG_LEAVE"?"RR. HH. si es larga":x).join(" → ")}</dd></div></dl></div>}
       <div className={s.formFooter}>
         <p className={s.muted}>Guardar registra las reglas por empresa, pero no concede saldos ni activa nómina. La aplicación efectiva de ajustes depende de las operaciones del libro mayor. Los cambios posteriores usan una nueva política que debe asignarse con vigencia futura.</p>
         <Button type="submit" disabled={saving || loading}>{saving ? "Guardando…" : "Guardar y agregar a políticas"}</Button>
       </div>
     </form>
+    </div>
     {feedback && <p className={s.notice} role="status">{feedback}</p>}
   </section>;
 }
