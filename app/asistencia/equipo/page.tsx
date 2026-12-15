@@ -118,7 +118,8 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <div className={ec.art}><JourneyClock/></div>
       </section>
       <nav className={ec.quickLinks} aria-label="Accesos de asistencia"><Link className={ec.shortcut} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={ec.shortcut} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={ec.shortcut} href={"/time-off?empresa=" + org}>Vacaciones y ausencias</Link> {ctx.isAdmin && <Link className={ec.shortcut} href={"/asistencia/cumplimiento?empresa=" + org}>Cumplimiento México</Link>} {["owner","admin","manager"].includes(ctx.role ?? "") && <Link className={ec.shortcut} href={"/asistencia/transferencias?empresa=" + org}>Transferencias de personal</Link>} <Link className={ec.shortcut} href={"/asistencia/quiosco?empresa=" + org}>Quiosco de asistencia</Link><Link className={ec.shortcut} href={`/asistencia/equipo?${new URLSearchParams({empresa:org,...(period ? {periodo:period.id} : {}),...(dailyFilters.p_branch ? {resSucursal:dailyFilters.p_branch} : {}),...(dailyFilters.p_department ? {resDepartamento:dailyFilters.p_department} : {}),...(dailyFilters.p_team ? {resEquipo:dailyFilters.p_team} : {}),...(dailyFilters.p_supervisor ? {resSupervisor:dailyFilters.p_supervisor} : {})}).toString()}`}>Actualizar vista</Link></nav>
-      {ctx.isAdmin && <div id="resumen-asistencia">
+      {ctx.isAdmin && <section aria-labelledby="resumen-asistencia">
+        <h2 id="resumen-asistencia" className={ec.filterNote}>Indicadores de asistencia de la empresa</h2>
         <form method="get" action="/asistencia/equipo#resumen-asistencia" className={ec.filters}>
           <input type="hidden" name="empresa" value={org}/>
           {period && <input type="hidden" name="periodo" value={period.id}/>}
@@ -131,7 +132,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         </form>
         {!validDailyFilters && <p role="alert">Revisa los filtros de los indicadores de hoy.</p>}
         <p className={ec.filterNote}>Los filtros se aplican únicamente a los indicadores y cobertura del resumen. Las listas de trabajo conservan su alcance autorizado.</p>
-      </div>}
+      </section>}
       <section className={ec.kpis} aria-label="Indicadores de asistencia">
         {kpis.map(({icon:Icon,...k})=><a className={ec.kpi} data-tone={k.tone} href={k.href} key={k.label}><Icon size={25} aria-hidden="true"/><div><strong>{k.value ?? "—"}</strong><small>{k.label}</small></div><em>{k.value == null ? "No disponible" : k.detail}</em></a>)}
       </section>
