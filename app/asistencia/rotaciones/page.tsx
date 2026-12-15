@@ -7,6 +7,7 @@ import { ActionForm } from "../configuracion/forms";
 import { publishRotation, saveRotationPlan } from "./actions";
 import { ToggleRotation } from "./forms";
 import s from "../asistencia.module.css";
+import r from "./rotations.module.css";
 import { buttonClass, Checkbox, DatePicker, Select, TextField, TimeField } from "../../ui";
 
 export const dynamic = "force-dynamic";
@@ -58,8 +59,29 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
   const q = (extra: Record<string, string>) => `?${new URLSearchParams({ empresa: org, ...(current ? { plan: current.id } : {}), ...extra })}`;
   const publishFrom = current && current.anchor_date > today ? current.anchor_date : today;
 
+  const renderPattern = (i: number) => {
+    const p = patterns[i];
+    return <div key={i} className={r.pattern} role="group" aria-label={`Patrón ${i + 1}`}>
+      <div className={r.patternHeader}><span className={r.number} aria-hidden="true">{i + 1}</span><div><strong>{p?.label || `Patrón ${i + 1}`}</strong><small>{p ? "Patrón configurado" : "Patrón adicional · opcional"}</small></div></div>
+      <div className={r.identity}>
+        <TextField name={`p${i}code`} label="Código" placeholder="A" compact maxLength={4} defaultValue={p?.code ?? ""} />
+        <TextField name={`p${i}label`} label="Nombre del patrón" placeholder="Lun–Vie" compact maxLength={40} defaultValue={p?.label ?? ""} />
+      </div>
+      <div className={r.week} role="group" aria-label={`Días del patrón ${i + 1}`}>
+        <span className={r.weekLabel}>Días de trabajo</span>
+        <div className={r.weekGrid}>{[1,2,3,4,5,6,0].map(d => <Checkbox className={r.day} key={d} name={`p${i}days`} value={String(d)} defaultSelected={p?.weekdays.includes(d)}>{DOW[d]}</Checkbox>)}</div>
+        <small className={r.dayHint}>Selecciona los días en los que se trabajará.</small>
+      </div>
+      <div className={r.schedule}>
+        <TimeField name={`p${i}start`} label="Entrada" defaultValue={p?.start ?? "09:00"} />
+        <TimeField name={`p${i}end`} label="Salida" defaultValue={p?.end ?? "18:00"} />
+        <TextField name={`p${i}break`} label="Comida (min)" inputMode="numeric" compact defaultValue={String(p?.breakMinutes ?? 60)} />
+      </div>
+    </div>;
+  };
+
   return (
-    <main className={s.page}>
+    <main className={`${s.page} ${r.page}`}>
       <section className={s.hero}>
         <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
         <h1>Turnos rotativos</h1>
@@ -82,7 +104,12 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
       <section className={s.panel} aria-labelledby="rot-form">
         <h2 id="rot-form">{current ? `Editar «${current.name}»` : "Nueva rotación"}</h2>
         {current && <p className={s.row}><ToggleRotation organizationId={org} id={current.id} active={current.active} />{current.published_through && <span className={s.muted}>Publicada hasta el {current.published_through}.</span>}</p>}
-        <ActionForm action={saveRotationPlan} organizationId={org} submit={current ? "Guardar cambios" : "Crear rotación"}>
+        <div className={r.steps} aria-label="Pasos para configurar una rotación">
+          <div className={r.step}><b>1</b><span><strong>Datos generales</strong><small>Frecuencia y cobertura</small></span></div>
+          <div className={r.step}><b>2</b><span><strong>Patrones de trabajo</strong><small>Días y horarios</small></span></div>
+          <div className={r.step}><b>3</b><span><strong>Personas</strong><small>Asignación inicial</small></span></div>
+        </div>
+        <ActionForm key={current?.id ?? "new"} action={saveRotationPlan} organizationId={org} submit={current ? "Guardar cambios" : "Crear rotación"}>
           {current && <input type="hidden" name="planId" value={current.id} />}
           <div className={s.grid2}>
             <TextField label="Nombre" name="name" isRequired maxLength={80} defaultValue={current?.name ?? "Cobertura MX"} />
@@ -94,19 +121,16 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
           </div>
           <Checkbox name="critical" value="on" defaultSelected={current?.is_critical ?? false}>Puesto crítico (si alguien no llega, se ofrece su turno automáticamente)</Checkbox>
 
-          <fieldset className={s.form}><legend>Patrones (deja el código vacío para no usar una fila)</legend>
-            {Array.from({ length: 7 }, (_, i) => { const p = patterns[i]; return (
-              <div key={i} className={s.patternRow} role="group" aria-label={`Patrón ${i + 1}`}>
-                <TextField name={`p${i}code`} label="Código" labelHidden={i > 0} placeholder="A" compact maxLength={4} defaultValue={p?.code ?? ""} />
-                <TextField name={`p${i}label`} label="Nombre del patrón" labelHidden={i > 0} placeholder="Lun–Vie" compact maxLength={40} defaultValue={p?.label ?? ""} />
-                <div className={s.patternDays} role="group" aria-label={`Días del patrón ${i + 1}`}>{[1, 2, 3, 4, 5, 6, 0].map(d => <Checkbox key={d} name={`p${i}days`} value={String(d)} defaultSelected={p?.weekdays.includes(d)}>{DOW[d]}</Checkbox>)}</div>
-                <TimeField name={`p${i}start`} label="Entrada" labelHidden={i > 0} defaultValue={p?.start ?? "09:00"} />
-                <TimeField name={`p${i}end`} label="Salida" labelHidden={i > 0} defaultValue={p?.end ?? "18:00"} />
-                <TextField name={`p${i}break`} label="Comida (min)" labelHidden={i > 0} inputMode="numeric" compact defaultValue={String(p?.breakMinutes ?? 60)} />
-              </div>); })}
+          <fieldset className={r.group}><legend>2 · Patrones de trabajo</legend>
+            <p className={r.intro}>Cada patrón combina días, horario y descanso. Deja el código vacío si no deseas usar un patrón.</p>
+            {Array.from({length: Math.min(7, Math.max(1, patterns.length))}, (_, i) => renderPattern(i))}
+            {patterns.length < 7 && <details className={r.optional}><summary>Configurar patrones adicionales (hasta 7)</summary>
+              {Array.from({length: 7 - Math.max(1,patterns.length)}, (_, i) => renderPattern(i + Math.max(1,patterns.length)))}
+            </details>}
           </fieldset>
 
-          <fieldset className={s.form}><legend>Quién rota y en qué patrón arranca</legend>
+          <fieldset className={r.group}><legend>3 · Personas y patrón inicial</legend>
+            <p className={r.intro}>Selecciona quién participa y desde qué patrón inicia cada persona.</p>
             {!activeEmployees.length && <p className={s.muted}>Primero da de alta a los empleados en Configuración › Empleados.</p>}
             <div className={s.tableWrap}><table className={s.table}><thead><tr><th>En la rotación</th><th>Arranca en</th></tr></thead><tbody>
               {activeEmployees.map((e, i) => <tr key={e.id}>
@@ -125,15 +149,15 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
           {short.length > 0
             ? <p role="alert" className={s.bad}>Por debajo del mínimo de {plan.minCoverage}: {short.map(d => d.date.slice(8)).join(", ")} de {MONTHS[mm - 1]}.</p>
             : preview.days.length > 0 && <p className={s.ok}>Todos los días operativos cumplen el mínimo de {plan.minCoverage}.</p>}
-          <div role="grid" aria-label="Calendario de cobertura" style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 4, marginTop: 12 }}>
+          <div role="grid" aria-label="Calendario de cobertura" className={r.calendar}>
             {DOW.map(d => <span key={d} className={s.muted} role="columnheader" style={{ textAlign: "center" }}>{d}</span>)}
             {Array.from({ length: lead }, (_, i) => <span key={`l${i}`} />)}
             {Array.from({ length: Number(last.slice(8)) }, (_, i) => {
               const date = `${month}-${String(i + 1).padStart(2, "0")}`, day = preview.days.find(x => x.date === date);
               const label = !day ? "fuera de la rotación" : day.closed ? `cerrado · ${day.holiday}` : `${day.onDuty.length} en turno: ${day.onDuty.map(id => empName.get(id)).join(", ") || "nadie"}`;
-              return <div key={date} role="gridcell" title={label} aria-label={`${i + 1}: ${label}`} style={{ border: `1px solid ${day?.belowMinimum ? "var(--bad)" : "var(--line)"}`, borderRadius: 8, padding: 4, minHeight: 56, opacity: day ? 1 : .4, background: day?.closed ? "var(--soft)" : undefined }}>
+              return <div key={date} role="gridcell" title={label} aria-label={`${i + 1}: ${label}`} className={r.calendarDay} data-closed={day?.closed || undefined} data-short={day?.belowMinimum || undefined} data-outside={!day || undefined}>
                 <strong>{i + 1}</strong>
-                <div className={s.muted} style={{ fontSize: ".72rem", lineHeight: 1.25 }}>{day?.closed ? "Cerrado" : day ? day.onDuty.map(id => (empName.get(id) ?? "—").split(" ")[0]).join(" · ") : ""}</div>
+                <div className={r.calendarNames}>{day?.closed ? "Cerrado" : day ? day.onDuty.map(id => (empName.get(id) ?? "—").split(" ")[0]).join(" · ") : ""}</div>
               </div>; })}
           </div>
           <div className={s.tableWrap} style={{ marginTop: 16 }}><table className={s.table}><thead><tr><th>Persona</th><th>Patrón este mes</th><th>Turnos</th></tr></thead><tbody>
