@@ -260,6 +260,20 @@ html[data-design="vivo"] .vivo-content :is(input:not([type="checkbox"]):not([typ
 html[data-design="vivo"][data-appearance="dark"] .vivo-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background-color: rgba(3,20,17,.55); }
 html[data-design="vivo"] .vivo-content textarea { min-height: 88px; }
 html[data-design="vivo"] :is(input, select, textarea, button, a, summary):focus-visible { outline: 2px solid var(--ep2-focus) !important; outline-offset: 2px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--ep2-focus) 22%, transparent); }
+/* Keep the form focus indicator inside the field. The shared keyboard ring
+   remains unchanged for navigation, buttons and other native controls. */
+html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea):focus {
+  outline: 2px solid var(--ep2-field-focus, #09634D) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+html[data-design="vivo"][data-appearance="dark"] { --ep2-field-focus: var(--ep2-focus); }
+html[data-design="vivo"][data-custom-palette="true"] { --ep2-field-focus: var(--vivo-focus, var(--ep2-focus)); }
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea):focus {
+    outline-color: Highlight !important;
+  }
+}
 html[data-design="vivo"] :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: #10B981; }
 
 /* Tabs & segmented controls */
