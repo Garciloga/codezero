@@ -1,6 +1,10 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import styles from "./journey-workspace.module.css";
+import LineIcon from "../../components/line-icon";
+const icons: Record<string,string> = {resumen:"home",ajustes:"settings",sucursales:"company",empleados:"people",proyectos:"opportunities",geocercas:"map","presence-shield":"administration",festivos:"attendance-overview",politicas:"clock",aprobaciones:"approval",turnos:"task"};
+type JourneyMetric = {id:string;title:string;value:string;detail:string};
+export function EmployeeAddButton(){return <button type="button" className={styles.addEmployee} onClick={()=>{const form=document.getElementById("journey-employee-form");form?.scrollIntoView({block:"start"});form?.focus({preventScroll:true});}}>+ Agregar empleado</button>;}
 
 export type JourneyItem = { id: string; title: string; description: string; group: string; detail?: string };
 const ActiveSection = createContext("resumen");
@@ -10,7 +14,7 @@ export function JourneyPanel({ id, children }: { id: string; children: ReactNode
   return <div className={styles.section} hidden={active !== id}>{children}</div>;
 }
 
-export function JourneyWorkspace({ items, initial, children }: { items: JourneyItem[]; initial: string; children: ReactNode }) {
+export function JourneyWorkspace({ items, initial, children, metrics = [] }: { items: JourneyItem[]; initial: string; children: ReactNode; metrics?: JourneyMetric[] }) {
   const [active, setActive] = useState(initial);
   const valid = (id: string) => id === "resumen" || items.some(item => item.id === id);
   const ids = items.map(item => item.id).join(",");
@@ -38,11 +42,13 @@ export function JourneyWorkspace({ items, initial, children }: { items: JourneyI
   const groups = [...new Set(items.map(item => item.group))];
   const current = items.find(item => item.id === active);
   const position = items.findIndex(item => item.id === active);
-  const menuItem = (id: string, title: string) => <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => choose(id)}>{title}<span aria-hidden="true">›</span></button>;
+  const menuItem = (id: string, title: string) => <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => choose(id)}><span className={styles.menuIcon}><LineIcon kind={icons[id]} size={20}/></span><span className={styles.menuLabel}>{title}</span><LineIcon kind="navigate" size={16}/></button>;
   return <ActiveSection.Provider value={active}>
+    {metrics.length>0&&<div className={styles.metricGrid} aria-label="Resumen de asistencia">{metrics.filter(metric=>valid(metric.id)).map(metric=><button type="button" key={metric.id} className={styles.metric} onClick={()=>choose(metric.id)}><span className={styles.iconTile}><LineIcon kind={icons[metric.id]} size={24}/></span><span className={styles.metricText}><small>{metric.title}</small><strong>{metric.value}</strong><span>{metric.detail}</span></span></button>)}</div>}
     <div className={styles.workspace}>
       <div className={styles.mobileMenu}><label htmlFor="journey-section">Ir a una sección</label><select id="journey-section" value={active} onChange={event => choose(event.target.value)}><option value="resumen">Vista general</option>{groups.map(group => <optgroup key={group} label={group}>{items.filter(item => item.group === group).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</optgroup>)}</select></div>
       <nav className={styles.navigation} aria-label="Configura tu jornada">
+        <h2 className={styles.navigationTitle}>Configuración de jornada</h2>
         {menuItem("resumen", "Vista general")}
         {groups.map(group => <div className={styles.navGroup} key={group}><p>{group}</p>{items.filter(item => item.group === group).map(item => menuItem(item.id, item.title))}</div>)}
       </nav>
@@ -56,7 +62,7 @@ export function JourneyWorkspace({ items, initial, children }: { items: JourneyI
           <p>Elige una opción para ver únicamente los ajustes que necesitas. Puedes volver a cualquier sección sin perder los datos que estés rellenando.</p>
           <div className={styles.cards}>
             {items.map((item, index) => <button key={item.id} type="button" onClick={() => choose(item.id)} className={styles.tile}>
-              <span className={styles.tileTop}><span>{item.group}</span><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span></span>
+              <span className={styles.tileTop}><span className={styles.iconTile}><LineIcon kind={icons[item.id]} size={24}/></span><span>{item.group}</span><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span></span>
               <strong>{item.title}</strong><span>{item.description}</span>
               <span className={styles.tileBottom}><span>{item.detail || "Abrir configuración"}</span><span aria-hidden="true">→</span></span>
             </button>)}

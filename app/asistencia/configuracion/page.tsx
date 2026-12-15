@@ -11,7 +11,10 @@ import type { PolicyPatch } from "../../../lib/time-tracking/types";
 import { addHoliday, assignPolicy, saveBranch, saveCalendar, saveEmployee, saveGeofence, savePolicy, saveProject, saveSettings, saveShift } from "./actions";
 import { ActionForm, CancelShift, LevelTarget, RemoveAssignment, ToggleActive } from "./forms";
 import s from "../asistencia.module.css";
-import { JourneyWorkspace, JourneyPanel, JourneyDays, type JourneyItem } from "./journey-workspace";
+import { JourneyWorkspace, JourneyPanel, JourneyDays, EmployeeAddButton, type JourneyItem } from "./journey-workspace";
+import LineIcon from "../../components/line-icon";
+import { JourneyClock } from "./journey-clock";
+import premium from "./journey-workspace.module.css";
 import { buttonClass, Checkbox, DatePicker, Select, TextArea, TextField, TimeField } from "../../ui";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +64,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
     ...(isAdmin ? [
       { id:"ajustes", title:"Datos de empresa", group:"Organización", description:"Define la zona horaria, moneda y comienzo de la semana.", detail:settings ? "Configuración guardada" : "Revisar valores iniciales" },
       { id:"sucursales", title:"Sucursales", group:"Organización", description:"Registra las oficinas y centros donde trabaja tu equipo.", detail:`${(branches ?? []).filter(b=>b.active).length} activas` },
-      { id:"empleados", title:"Personas", group:"Organización", description:"Vincula colaboradores, asigna centros y habilita registros.", detail:`${(employees ?? []).filter(e=>e.active).length} activos` },
+      { id:"empleados", title:"Empleados", group:"Organización", description:"Vincula colaboradores, asigna centros y habilita registros.", detail:`${(employees ?? []).filter(e=>e.active).length} activos` },
       { id:"proyectos", title:"Proyectos", group:"Organización", description:"Organiza el tiempo por proyecto o actividad.", detail:`${(projects ?? []).filter(p=>p.active).length} activos` },
       { id:"geocercas", title:"Ubicaciones autorizadas", group:"Verificación", description:"Define desde dónde puede fichar el equipo mediante GPS, Wi-Fi o IP.", detail:`${(fences ?? []).filter(f=>f.active).length} activas` },
       { id:"presence-shield", title:"Presence Shield", group:"Verificación", description:"Configura la verificación presencial por GPS y QR temporal por sucursal." },
@@ -73,19 +76,28 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   ];
 
   return (
-    <main className={s.page}>
-      <section className={s.hero}>
+    <main className={`${s.page} ${premium.premiumPage}`} data-journey-premium="true">
+      <section className={`${s.hero} ${premium.hero}`}>
+        <div className={premium.heroText}>
         <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
         <h1>Configura tu jornada</h1>
         {limitNotice && <p className={s.lead} role="status"><strong>Acción requerida:</strong> {limitNotice.message}</p>}
         <p className={s.lead}>{isAdmin ? "Configura horarios, descansos y horas extra por pasos. Los controles técnicos están separados para no complicar las reglas diarias." : "Como supervisor puedes programar turnos. El resto lo configura un administrador."}</p>
         <nav aria-label="Secciones" className={s.row} style={{ marginTop: 12 }}>
-          <Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/ajustes?empresa=${encodeURIComponent(org)}#asistencia`}>← Ajustes</Link>
-          <Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/equipo?empresa=${org}`}>Equipo</Link>
-          {isAdmin && <Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/cumplimiento?empresa=${org}`}>Cumplimiento laboral MX</Link>}
+          <Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/ajustes?empresa=${encodeURIComponent(org)}#asistencia`}><LineIcon kind="settings" size={16}/> Ajustes</Link>
+          <Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/equipo?empresa=${org}`}><LineIcon kind="people" size={16}/> Equipo</Link>
+          {isAdmin && <Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/cumplimiento?empresa=${org}`}><LineIcon kind="administration" size={16}/> Cumplimiento laboral MX</Link>}
           </nav>
+        </div>
+        <JourneyClock/>
       </section>
-      <JourneyWorkspace items={items} initial={editing ? "politicas" : isAdmin ? "resumen" : "turnos"}>
+      <JourneyWorkspace items={items} initial={editing ? "politicas" : isAdmin ? "resumen" : "turnos"} metrics={isAdmin ? [
+        {id:"empleados",title:"Empleados",value:employees ? String(employees.filter(e=>e.active).length) : "—",detail:"Activos"},
+        {id:"sucursales",title:"Sucursales",value:branches ? String(branches.filter(b=>b.active).length) : "—",detail:"Activas"},
+        {id:"politicas",title:"Jornadas y reglas",value:policies ? String(policies.filter(p=>p.active).length) : "—",detail:"Políticas activas"},
+        {id:"presence-shield",title:"Presence Shield",value:presencePolicies ? (presencePolicies.some(row=>row.enabled) ? "Activo" : "Inactivo") : "—",detail:"GPS + QR"},
+        {id:"aprobaciones",title:"Aprobaciones",value:approvalSettings ? "Configuradas" : "Por configurar",detail:"Flujo de autorización"},
+      ] : [{id:"turnos",title:"Turnos próximos",value:shifts ? String(shifts.length) : "—",detail:"Hasta 60 turnos"}]}>
 
       {isAdmin && <JourneyPanel id="presence-shield"><p><Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/presencia-multicentro?empresa=${org}`}>Configurar presencia multicentro</Link></p>
       <PresenceShieldSettings organizationId={org}
@@ -126,13 +138,13 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             </ActionForm>
           </section></JourneyPanel>
 
-        <JourneyPanel id="empleados"><section id="empleados" className={s.panel}><h2>Empleados ({employees?.length ?? 0})</h2><p><Link className={s.btnGhost} href={`/asistencia/personal-sin-correo?empresa=${org}`}>Personal sin correo: alta masiva, PIN y vinculación</Link></p>
-          <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Sucursal</th><th>Pago</th><th>Cuenta</th><th></th></tr></thead><tbody>
-            {(employees ?? []).map(e => <tr key={e.id}><td>{e.display_name}<br /><span className={s.muted}>{e.employee_number}</span></td><td>{e.branch_id ? branchName.get(e.branch_id) : "—"}</td>
-              <td>{e.pay_type === "SALARIED" ? "Salario" : "Por hora"}{e.hourly_rate_cents != null ? ` · $${(e.hourly_rate_cents / 100).toFixed(2)}/h` : ""}</td><td>{e.user_id ? "Vinculada" : "Solo kiosco"}</td>
+        <JourneyPanel id="empleados"><section id="empleados" className={`${s.panel} ${premium.employeePanel}`}><div className={premium.employeeHeading}><span className={premium.iconTile}><LineIcon kind="people" size={24}/></span><div><h2>Empleados ({employees?.length ?? 0})</h2><p>Vincula colaboradores, asigna centros y habilita registros.</p></div><EmployeeAddButton/></div><p><Link className={s.btnGhost} href={`/asistencia/personal-sin-correo?empresa=${org}`}>Personal sin correo: alta masiva, PIN y vinculación</Link></p>
+          <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Sucursal</th><th>Pago</th><th>Cuenta</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+            {(employees ?? []).map(e => <tr key={e.id}><td><div className={premium.employeeIdentity}><span className={premium.avatar} aria-hidden="true">{e.display_name.trim().split(/\s+/).slice(0,2).map((word:string)=>word[0]).join("").toUpperCase()}</span><span><strong>{e.display_name}</strong><small>{e.employee_number}</small></span></div></td><td>{e.branch_id ? branchName.get(e.branch_id) : "—"}</td>
+              <td>{e.pay_type === "SALARIED" ? "Salario" : "Por hora"}{e.hourly_rate_cents != null ? ` · $${(e.hourly_rate_cents / 100).toFixed(2)}/h` : ""}</td><td><span className={premium.accountStatus}><LineIcon kind={e.user_id ? "permissions" : "person"} size={16}/>{e.user_id ? "Vinculada" : "Solo kiosco"}</span></td><td><span className={premium.statusPill} data-active={e.active}>{e.active ? "Activo" : "Inactivo"}</span></td>
               <td><ToggleActive table="tt_employees" organizationId={org} id={e.id} active={e.active} /></td></tr>)}
-            {!employees?.length && <tr><td colSpan={5} className={s.muted}>Aún no hay empleados.</td></tr>}</tbody></table></div>
-          <ActionForm action={saveEmployee} organizationId={org} submit="Dar de alta">
+            {!employees?.length && <tr><td colSpan={6} className={s.muted}>Aún no hay empleados.</td></tr>}</tbody></table></div>
+          <div id="journey-employee-form" className={premium.employeeForm} tabIndex={-1}><h3>Agregar empleado</h3><ActionForm action={saveEmployee} organizationId={org} submit="Dar de alta" preserveOnError>
             <div className={s.grid2}>
               <Select label="Persona de la empresa (para que registre desde su cuenta)" name="userId" options={[{ id: "", label: "Sin cuenta (solo kiosco)" }, ...(members ?? []).filter(m => !linked.has(m.user_id)).map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
               <TextField label="Nombre a mostrar" name="displayName" isRequired maxLength={120} />
@@ -145,7 +157,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
               <DatePicker label="Fecha de ingreso" name="hiredOn" />
               <TextField label="Zona horaria propia (opcional)" name="timezone" placeholder="Usa la de su sucursal" />
             </div>
-          </ActionForm>
+          </ActionForm></div>
         </section></JourneyPanel>
 
         <JourneyPanel id="geocercas"><section id="geocercas" className={s.panel}><h2>Geocercas</h2>

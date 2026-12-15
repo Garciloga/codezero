@@ -145,6 +145,7 @@ import './design-system/refresh-2026.css';
 import './ui/ui.css';
 import './app-mercury.css';
 import './ui/native-skin.css';
+import './journey-emerald-identity.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
