@@ -7,6 +7,19 @@ type Code={token:string;url:string;expiresAt:string};
 export function PresenceStation({organizationId,branchId,branchName}:{organizationId:string;branchId:string;branchName:string}){
  const [code,setCode]=useState<Code|null>(null),[error,setError]=useState("");
  const [updating,setUpdating]=useState(false);
+ const [display,setDisplay]=useState<{url:string;expiresAt:string}|null>(null),[displayError,setDisplayError]=useState(""),[creatingDisplay,setCreatingDisplay]=useState(false);
+ const [copyStatus,setCopyStatus]=useState("");
+ async function createDisplay(){
+  setCreatingDisplay(true);setDisplayError("");setDisplay(null);setCopyStatus("");
+  try{
+   const response=await fetch("/api/v1/presence/station",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({organizationId,branchId,mode:"display"})});
+   const data=await response.json();
+   if(!response.ok||typeof data.path!=="string"||!data.path.startsWith("/presence-screen#"))throw new Error("No se pudo generar el acceso.");
+   setDisplay({url:window.location.origin+data.path,expiresAt:data.expiresAt});
+  }catch{setDisplayError("No se pudo generar el enlace. Comprueba la conexión y los permisos.");}
+  finally{setCreatingDisplay(false);}
+ }
+ async function copyDisplay(){if(!display)return;try{await navigator.clipboard.writeText(display.url);setCopyStatus("Enlace copiado.");}catch{setCopyStatus("Selecciona y copia el enlace manualmente.");}}
  const refresh=useCallback(async()=>{
   if(document.visibilityState==="hidden")return;
   setUpdating(true);
@@ -38,6 +51,20 @@ export function PresenceStation({organizationId,branchId,branchName}:{organizati
   </div>:<p role="status" className={s.muted}>{error||"Preparando código…"}</p>}
   <div className={s.row} style={{justifyContent:"center"}}>
    <Button variant="secondary" onClick={()=>void refresh()} disabled={updating}>Renovar QR</Button>
+  </div>
+  <div style={{marginTop:24,padding:16,border:"1px solid var(--border, #c8d6ce)",borderRadius:12,textAlign:"left"}}>
+   <h2>Pantalla independiente del QR</h2>
+   <p className={s.muted}>Para una tablet, monitor o recepción. No requiere iniciar sesión en el dispositivo. El enlace completo es privado y vence a las 12 horas. Si se recarga o se cierra la pantalla, vuelve a abrir el enlace completo.</p>
+   <Button onClick={()=>void createDisplay()} disabled={creatingDisplay}>{creatingDisplay?"Generando…":"Generar enlace privado"}</Button>
+   {displayError&&<p role="alert">{displayError}</p>}
+   {display&&<div style={{display:"grid",gap:10,marginTop:12}}>
+    <label>Enlace completo de activación<input aria-label="Enlace completo de activación" readOnly value={display.url} onFocus={e=>e.currentTarget.select()} style={{width:"100%",boxSizing:"border-box"}}/></label>
+    <div className={s.row}>
+     <a className={s.btn} href={display.url} target="_blank" rel="noopener noreferrer">Abrir QR en nueva pestaña</a>
+     <Button variant="secondary" onClick={()=>void copyDisplay()}>Copiar enlace</Button>
+    </div>
+    <p role="status" className={s.muted}>{copyStatus||"Vence: "+new Date(display.expiresAt).toLocaleString()}</p>
+   </div>}
   </div>
   <p className={s.muted}>Esta pantalla debe permanecer bajo control de la empresa. No muestra datos personales de empleados.</p>
  </section>;
