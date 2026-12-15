@@ -9,6 +9,7 @@ import {readWorkforcePermission} from "../../../lib/workforce-permissions-server
 import { isValidTimeZone, localToUtc } from "../../../lib/time-tracking/time";
 import { mxMandatoryHolidays, POLICY_COLUMNS, policyFromForm, type PresetKey } from "../../../lib/time-tracking/policy-form";
 import { resolvePolicy } from "../../../lib/time-tracking/policy";
+import { normalizeBranchRegion } from "../../../lib/time-tracking/branch-region";
 import type { PolicyPatch } from "../../../lib/time-tracking/types";
 
 export type ActionState = { ok: boolean; message: string } | null;
@@ -55,7 +56,8 @@ export async function saveBranch(_: ActionState, f: FormData): Promise<ActionSta
   const org = str(f, "organizationId"), code = str(f, "code"), name = str(f, "name"), tz = str(f, "timezone"), currency = str(f, "currency").toUpperCase();
   if (!CODE.test(code) || name.length < 2) return fail("Código y nombre son obligatorios.");
   if (!isValidTimeZone(tz) || !CUR.test(currency)) return fail("Revisa zona horaria y moneda.");
-  const region = opt(f, "region"); if (region && !/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/.test(region)) return fail("Región inválida (p. ej. MX-CMX).");
+  const region = normalizeBranchRegion(str(f, "region"));
+  if (region === undefined) return fail("Región no reconocida. Usa un código como MX-CMX, CDMX o deja el campo vacío.");
   const supabase = await db(org);
   const { error } = await supabase.from("tt_branches").insert({ organization_id: org, code, name, timezone: tz, currency, region_code: region, address: opt(f, "address") });
   return error ? dbError(error) : done(`Sucursal ${name} creada.`);
