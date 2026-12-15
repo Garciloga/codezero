@@ -1,0 +1,29 @@
+/* Approved option 1: retain each organization's actual uploaded logo/cover. */
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-art{
+ position:relative;isolation:isolate;overflow:hidden;padding:8px 10px;border:1px solid #45957770;border-radius:13px;
+ background:radial-gradient(ellipse at 78% 90%,#28c79a42,transparent 56%),linear-gradient(145deg,#103f35,#092921 62%,#125c46);
+ box-shadow:inset 0 1px 0 #bdffe32b,0 9px 18px -13px #041e16b0;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-art::after{
+ content:"";position:absolute;z-index:-1;left:9%;right:4%;bottom:10%;height:1px;background:linear-gradient(90deg,transparent,#8effd3,transparent);transform:rotate(-13deg);box-shadow:0 0 13px 3px #53ffbd2c;pointer-events:none;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-logo{
+ height:66px;max-width:180px;padding:8px 15px;border-radius:10px;
+ background:linear-gradient(155deg,#e5fff221,#0a201e20 52%,#70ffd51e);border:1px solid #87eccc4d;box-shadow:inset 0 1px 0 #d3ffeb40,0 8px 13px -9px #001f16;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-logo img{
+ filter:drop-shadow(0 3px 5px #001b1580);
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-cover{border-radius:8px}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-art[data-has-logo="true"][data-has-cover="true"]>div{height:52px}
+html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-position.vivo-position--emerald{
+ border:1px solid #40836b!important;border-radius:13px!important;background:radial-gradient(ellipse at 95% 100%,#25856975,transparent 60%),linear-gradient(145deg,#174237,#0d3028 70%)!important;color:#f2fff7!important;box-shadow:inset 0 1px 0 #caffdd24,0 10px 18px -15px #003e2f!important;
+}
+html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-position.vivo-position--emerald :is(small,p){color:#d3eee1!important}
+html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-position.vivo-position--emerald strong{color:#f7fff9!important;letter-spacing:-.02em}
+.vivo-position-label{display:flex!important;align-items:center;gap:5px;flex-wrap:wrap}
+.vivo-position-crown{flex:none;color:#ffe08a;fill:#e1af3c33;filter:drop-shadow(0 0 4px #ffce6459)}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] .vivo-company-brand .vivo-company-brand-art{padding:4px}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] .vivo-company-brand .vivo-company-brand-art>div{height:40px;padding:3px}
+@media(max-width:900px){html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art{max-width:310px;margin-inline:auto}html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-logo{height:49px;padding:5px 10px}}
+@media(forced-colors:active){.vivo-position-crown{color:CanvasText;fill:none;filter:none}}

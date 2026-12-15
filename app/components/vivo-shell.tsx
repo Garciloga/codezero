@@ -10,6 +10,7 @@ import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
+import { Crown } from "lucide-react";
 import PocketEmployeeShell from "./pocket-employee-shell";
 
 import {LATEST_RELEASE} from "../../lib/release-notes";
@@ -292,10 +293,11 @@ export default function VivoShell({
             <LineIcon kind={desktopCompact ? "expand-sidebar" : "collapse-sidebar"} size={20}/>
           </button>
           {companyBrand && <div className="vivo-company-brand vivo-company-brand--sidebar">{companyBrand}</div>}
-          {org && <section className="vivo-position">
+          {org && <section className="vivo-position vivo-position--emerald">
             {org ? (
               <>
-                <small>
+                <small className="vivo-position-label">
+                  {company && <Crown className="vivo-position-crown" size={17} strokeWidth={1.9} aria-hidden="true" focusable="false"/>}
                   Tu puesto en <span translate="no">{org.name}</span>
                 </small>
                 <strong>
