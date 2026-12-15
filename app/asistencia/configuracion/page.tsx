@@ -94,10 +94,10 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
           <section id="sucursales" className={s.panel}><h2>Sucursales</h2>
             <ul className={s.list}>{(branches ?? []).map(b => <li key={b.id}><span><span className={s.name}>{b.name}</span> <span className={s.muted}>{b.code} · {b.timezone}</span></span><ToggleActive table="tt_branches" organizationId={org} id={b.id} active={b.active} /></li>)}
               {!branches?.length && <li className={s.muted}>Sin sucursales.</li>}</ul>
-            <ActionForm action={saveBranch} organizationId={org} submit="Agregar sucursal">
+            <ActionForm action={saveBranch} organizationId={org} submit="Agregar sucursal" preserveOnError>
               <div className={s.grid2}><TextField label="Código" name="code" isRequired maxLength={32} /><TextField label="Nombre" name="name" isRequired />
                 <TextField label="Zona horaria" name="timezone" isRequired defaultValue={String(tz ?? "")} /><TextField label="Moneda" name="currency" isRequired defaultValue={String(settings?.currency ?? "MXN")} />
-                <TextField label="Región (p. ej. MX-CMX)" name="region" /><TextField label="Dirección" name="address" maxLength={300} /></div>
+                <TextField label="Región (opcional)" name="region" placeholder="MX-CMX o CDMX" /><TextField label="Dirección" name="address" maxLength={300} /></div>
             </ActionForm>
           </section>
           <section id="proyectos" className={s.panel}><h2>Proyectos</h2>
