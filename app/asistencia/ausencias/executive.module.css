@@ -25,7 +25,7 @@
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px}
 .kpi{display:flex;gap:10px;align-items:flex-start;min-width:0;border:1px solid var(--lv-edge);border-radius:16px;background:var(--lv-card);padding:14px 11px;min-height:118px;color:var(--lv-ink);text-decoration:none;box-shadow:0 7px 18px -15px #087b5860;overflow-wrap:anywhere}
 .kpi[data-tone="green"]{--tone:var(--lv-accent)}.kpi[data-tone="amber"]{--tone:var(--lv-gold)}.kpi[data-tone="red"]{--tone:var(--lv-red)}.kpi[data-tone="purple"]{--tone:var(--lv-purple)}
-.kpi:first-child{background:linear-gradient(145deg,#0a8560,#075244);color:#effff6;border-color:#61d7ac;--tone:#aeffdb}
+.kpi:first-child{background:linear-gradient(145deg,#087050,#075244);color:#fff;border-color:#61d7ac;--tone:#aeffdb}
 .icon{flex:none;width:37px;height:37px;border-radius:50%;display:grid;place-items:center;color:var(--tone,var(--lv-accent));background:color-mix(in srgb,var(--tone,var(--lv-accent)) 13%,transparent)}
 .kpi strong,.kpi small,.kpi div>span{display:block}.kpi small{font-size:.78rem;line-height:1.25;font-weight:730}.kpi strong{font-size:clamp(1.25rem,2vw,1.85rem);line-height:1.2;margin:6px 0;font-weight:820;letter-spacing:-.035em}.kpi div>span{font-size:.67rem;line-height:1.35;opacity:.82}
 .ring{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}.ring:after{content:"";height:34px;width:34px;border-radius:50%;background:var(--lv-paper)}
@@ -63,3 +63,22 @@
 @media(max-width:950px){.columns{grid-template-columns:minmax(0,1fr)}.priorityList{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr);padding:16px}.art{display:none}.heroIcon{width:40px;height:40px}.heroIcon svg{width:24px}.heroActions{grid-column:auto}.filters{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:10px 7px;gap:5px;min-height:108px}.icon{width:25px;height:25px}.icon svg{width:17px}.ring{width:31px;height:31px}.ring:after{width:21px;height:21px}.priorityList{grid-template-columns:minmax(0,1fr)}.card{padding:10px}.day,.blank{min-height:50px;padding:2px}.event{font-size:.52rem}}
 @media(forced-colors:active){.hero,.card,.kpi,.priority,.filters{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}.art,.ring{display:none}}
+
+/* Keep executive KPI typography paired with its own surface, not the global muted-small rule. */
+.page .kpi{--kpi-ink:var(--lv-ink);--kpi-detail:var(--lv-muted)}
+.page .kpi:first-child{--kpi-ink:#fff;--kpi-detail:#e4fff3}
+.page .kpi>div{min-width:0;flex:1}
+.page .kpi>div>small,.page .kpi>div>strong,
+:global(html[data-design="vivo"]) .page .kpi>div>small,
+:global(html[data-design="vivo"]) .page .kpi>div>strong{color:var(--kpi-ink);opacity:1}
+.page .kpi>div>span,
+:global(html[data-design="vivo"]) .page .kpi>div>span{color:var(--kpi-detail);opacity:1}
+.page .kpi>div>small{overflow-wrap:normal;word-break:normal;hyphens:auto}
+@media(max-width:420px){
+ .page .kpi{flex-wrap:wrap;align-content:flex-start}
+ .page .kpi>div{flex:1 1 100%}
+ .page .kpi>div>small{font-size:clamp(.78rem,3.3vw,.9rem)}
+}
+@media(forced-colors:active){
+ .page .kpi,.page .kpi:first-child{--kpi-ink:CanvasText;--kpi-detail:CanvasText;background:Canvas;color:CanvasText}
+}
