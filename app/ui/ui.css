@@ -4,7 +4,7 @@
  *
  * Reglas de esta hoja:
  * - Todo color, radio, espacio y movimiento sale de los tokens --gui-* de este archivo.
- * - Ninguna regla usa la bandera de importancia. Las hojas globales antiguas estilizan input/select/button con selectores
+ * - Salvo el aislamiento explícito del foco frente a estilos globales, no se usa la bandera de importancia. Las hojas antiguas estilizan input/select/button con selectores
  *   muy específicos; los controles de esta hoja suben su especificidad con :not(#\#),
  *   que nunca coincide con nada y solo suma peso, para ganar sin pelear.
  * - Cada componente define todos sus estados: encima, foco, presionado, cargando,
@@ -136,8 +136,31 @@ html[data-appearance="dark"] {
 .gui-required { color: var(--gui-danger); margin-left: 2px; }
 .gui-box { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: var(--gui-control-h); padding: 0 14px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); transition: border-color var(--gui-fast) var(--gui-ease), box-shadow var(--gui-fast) var(--gui-ease), background-color var(--gui-fast) var(--gui-ease); }
 .gui-box:hover { border-color: var(--gui-line-strong); }
-.gui-box:focus-within, .gui-box[data-focus-within], .gui-box[data-focused], .gui-box[data-open] { border-color: var(--gui-primary); box-shadow: 0 0 0 1px var(--gui-primary), 0 0 0 4px color-mix(in srgb, var(--gui-focus) 28%, transparent); }
-.gui-field[data-invalid] .gui-box, .gui-box[data-invalid] { border-color: var(--gui-danger); box-shadow: 0 0 0 1px var(--gui-danger); background: var(--gui-danger-soft); }
+/* The visible box owns the entire field focus indicator, never the nested input.
+ * Override the legacy important global outline only at this component boundary. */
+.gui-box:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]):not([data-disabled]) {
+  --gui-box-ring: var(--gui-primary);
+  border-color: var(--gui-box-ring);
+  outline: none !important;
+  box-shadow: inset 0 0 0 1px var(--gui-box-ring) !important;
+}
+.gui-field[data-invalid] .gui-box:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]),
+.gui-box[data-invalid]:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]) {
+  --gui-box-ring: var(--gui-danger);
+}
+.gui-box > .gui-input:not(#\#) {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+@media (forced-colors: active) {
+  .gui-box:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]):not([data-disabled]) {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px;
+    box-shadow: none !important;
+  }
+}
+.gui-field[data-invalid] .gui-box, .gui-box[data-invalid] { border-color: var(--gui-danger); box-shadow: inset 0 0 0 1px var(--gui-danger); background: var(--gui-danger-soft); }
 .gui-field[data-disabled] .gui-box, .gui-box[data-disabled] { background: var(--gui-surface-muted); border-color: var(--gui-line-soft); color: var(--gui-muted); box-shadow: none; cursor: not-allowed; }
 .gui-box svg { width: 18px; height: 18px; flex: none; color: var(--gui-muted); }
 .gui-box--compact { min-height: var(--gui-control-h-compact); }
