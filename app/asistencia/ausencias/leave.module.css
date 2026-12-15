@@ -438,3 +438,33 @@
  :global(html[data-mobile-experience="classic"]) .page:not([data-pocket-origin="true"]):has(.policyEditorIntro) .preview{padding:12px;min-width:0;overflow-wrap:anywhere}
  :global(html[data-mobile-experience="classic"]) .page:not([data-pocket-origin="true"]):has(.policyEditorIntro) .actions button{min-height:44px;max-width:100%;white-space:normal}
 }
+
+/* Executive admin workspaces only: no impact on employee self-service or Pocket. */
+.page.adminExecutive{max-width:none;min-width:0}
+.page.adminExecutive :is(.workspace,.panel,.preview,.form,.requestList,.policyCatalog,.absencePresetSection,.two,.checkGrid,.policyDetails){min-width:0;max-width:100%;box-sizing:border-box}
+.page.adminExecutive :is(.panel,.preview,.absencePresetSection,.policyDetails,.policyEditorIntro,.presetSelectionBar){
+ border-color:var(--lv-edge);background:var(--lv-card);color:var(--lv-ink);border-radius:15px;
+}
+.page.adminExecutive :is(.panel,.absencePresetSection){box-shadow:0 12px 25px -22px #097a5960}
+.page.adminExecutive .workspace{gap:15px}
+.page.adminExecutive :is(.panel,.workspace>.preview){padding:clamp(15px,1.7vw,25px)}
+.page.adminExecutive :is(.panel,.preview) h2{font-size:clamp(1.15rem,1.8vw,1.55rem);letter-spacing:-.025em;color:var(--lv-ink);margin:4px 0 14px;line-height:1.3}
+.page.adminExecutive :is(.eyebrow,.muted){color:var(--lv-muted);opacity:1}
+.page.adminExecutive .eyebrow{font-size:.7rem;letter-spacing:.08em}
+.page.adminExecutive .request{background:var(--lv-paper);border-color:var(--lv-edge);border-radius:12px;padding:13px;align-items:center}
+.page.adminExecutive .request>div{min-width:0;overflow-wrap:anywhere}
+.page.adminExecutive .requestList{gap:8px}
+.page.adminExecutive .absencePresetGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.page.adminExecutive :is(.absencePresetCard,.catalogItem){background:var(--lv-paper);border:1px solid var(--lv-edge);border-radius:12px;min-width:0}
+.page.adminExecutive .absencePresetCard[data-selected="true"]{border-color:var(--lv-accent);background:color-mix(in srgb,var(--lv-accent) 10%,var(--lv-paper))}
+.page.adminExecutive .policyDetails>summary{background:color-mix(in srgb,var(--lv-accent) 5%,var(--lv-paper));color:var(--lv-ink)}
+.page.adminExecutive .policyDetails[open]>summary{border-color:var(--lv-edge)}
+.page.adminExecutive .policyDetails>summary span{color:var(--lv-muted)}
+.page.adminExecutive .form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea){max-width:100%;min-width:0;border-color:var(--lv-edge);color:var(--lv-ink);background:var(--lv-paper)}
+.page.adminExecutive :is(.actions,.request,.form,.presetSelectionBar) button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;transform:none}
+.page.adminExecutive :is(.moduleNav,.requestList,.policyCatalog){max-width:100%;min-width:0}
+.page.adminExecutive .moduleNav>a{max-width:100%;min-width:0}
+.page.adminExecutive .warning{color:var(--lv-ink);border-inline-start:3px solid var(--lv-gold)}
+.page.adminExecutive [id]{scroll-margin-top:110px}
+@media(max-width:650px){.page.adminExecutive :is(.two,.checkGrid){grid-template-columns:minmax(0,1fr)}.page.adminExecutive .request{align-items:stretch}.page.adminExecutive .actions button{min-height:44px}.page.adminExecutive .panel{padding:13px}.page.adminExecutive .policyDetails>summary{flex-wrap:wrap}.page.adminExecutive .moduleNav{overflow-x:auto}}
+@media(forced-colors:active){.page.adminExecutive :is(.panel,.preview,.absencePresetSection,.policyDetails,.request,.absencePresetCard,.catalogItem){background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}}
