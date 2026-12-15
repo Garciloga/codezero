@@ -2,6 +2,8 @@
 import {Donut} from "../../components/emerald/charts";
 import { useCallback, useEffect, useState } from "react";
 import s from "./leave.module.css";
+import e from "./admin-executive.module.css";
+import { ClipboardCheck, Users, ShieldCheck, TriangleAlert } from "lucide-react";
 import {LeaveManagerDelegations} from "./manager-delegations";
 import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
 
@@ -9,7 +11,7 @@ type Policy={id:string;name:string;category:string;jurisdiction_code:string;is_p
  policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean};absence_type?:{key?:string;name?:string}}};
 type RequestRow={id:string;start_date:string;end_date:string;status:string;net_deductible_units:number;
  employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string;
- approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN";team_concurrency_warning_triggered?:boolean};
+ approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN"|"NAMED_APPROVER";team_concurrency_warning_triggered?:boolean};
 type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
 type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
  projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;canQueueFuture?:boolean;
@@ -65,6 +67,9 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
  const [balances,setBalances]=useState<Record<string,BalanceRow>>({});
  const [requests,setRequests]=useState<RequestRow[]>([]);
  const [team,setTeam]=useState<RequestRow[]>([]);
+ const [teamReady,setTeamReady]=useState(false);
+ const [teamSearch,setTeamSearch]=useState("");
+ const [stageFilter,setStageFilter]=useState("ALL");
  const [future,setFuture]=useState<FutureReservation[]>([]);
  const [start,setStart]=useState("");
  const [end,setEnd]=useState("");
@@ -85,7 +90,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
     if(!isManager)return;
     // Managers can review their assigned requests without requiring their own employee record.
     const result=await api<{requests:RequestRow[]}>("/api/v1/leave/team-requests?organizationId="+organizationId);
-    setTeam(result.requests);
+    setTeam(result.requests);setTeamReady(true);
     return;
    }
    const [p,b,r,projections]=await Promise.all([
@@ -96,7 +101,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    ]);
    setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setFuture(projections.reservations);
    setPolicyId(current=>current||p.policies[0]?.id||"");
-  } catch(e){setNotice((e as Error).message);}
+  } catch(e){if(view==="approvals")setTeamReady(false);setNotice((e as Error).message);}
  },[organizationId,isManager,view]);
  useEffect(()=>{void refresh();},[refresh]);
  const body=()=>{
@@ -179,6 +184,8 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    await refresh();
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
+ const approvalLabel=(role:RequestRow["approvalRole"])=>role==="HR_ADMIN"?"Recursos Humanos":role==="NAMED_APPROVER"?"Aprobador designado":"Responsable directo";
+ const filteredTeam=team.filter(r=>(stageFilter==="ALL"||r.approvalRole===stageFilter)&&`${r.employeeName??""} ${r.start_date} ${r.end_date}`.toLocaleLowerCase("es-MX").includes(teamSearch.trim().toLocaleLowerCase("es-MX")));
  return <div className={s.workspace}>
   {view==="self"&&<>
   <div className={s.layout}>
@@ -274,15 +281,23 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    </article>)}</div>
   </section>}
   </>}
-  {canEdit&&isManager&&view==="approvals"&&<LeaveManagerDelegations organizationId={organizationId}/>}
-  {isManager&&view==="approvals"&&<section className={s.panel}>
-    <p className={s.eyebrow}>04 · LIDERAZGO</p><h2>Solicitudes por aprobar</h2>
-    {!team.length?<p className={s.muted}>No hay solicitudes pendientes.</p>:(
-     <div className={s.requestList}>{team.map(r=><article key={r.id} className={s.request}>
-      <div><strong>{r.employeeName??"Empleado"}</strong><p>{r.start_date} — {r.end_date} · {r.net_deductible_units} unidades</p>
-       <p className={s.muted}>{r.approvalRole==="HR_ADMIN"?"Aprobación de RR. HH.":"Aprobación del responsable directo"}
-        {" · Etapa "+String(r.approvalStage??1)}</p>
-        {r.team_concurrency_warning_triggered&&<p className={s.warning}>Advertencia de cobertura: RR. HH. debe revisar disponibilidad del equipo.</p>}</div>
+  {isManager&&view==="approvals"&&<section className={s.panel} id="leave-approval-inbox" aria-labelledby="leave-approval-title">
+    <p className={s.eyebrow}>BANDEJA DE TRABAJO · ETAPAS AUTORIZADAS</p><h2 id="leave-approval-title">Solicitudes por aprobar</h2>
+    <div className={e.metrics}>{[
+      {label:"Solicitudes cargadas",value:new Set(team.map(r=>r.id)).size,icon:ClipboardCheck,tone:"green"},
+      {label:"Responsable directo",value:team.filter(r=>r.approvalRole==="DIRECT_MANAGER").length,icon:Users,tone:"green"},
+      {label:"RR. HH. y designados",value:team.filter(r=>r.approvalRole==="HR_ADMIN"||r.approvalRole==="NAMED_APPROVER").length,icon:ShieldCheck,tone:"green"},
+      {label:"Solicitudes con alerta",value:new Set(team.filter(r=>r.team_concurrency_warning_triggered).map(r=>r.id)).size,icon:TriangleAlert,tone:"amber"},
+    ].map(({icon:Icon,...m})=><div key={m.label} className={e.metric} data-tone={m.tone}><Icon size={24} aria-hidden="true"/><div><strong>{teamReady?m.value:"—"}</strong><small>{m.label}</small></div></div>)}</div>
+    <div className={e.toolbar}><label>Buscar por persona o fecha<input value={teamSearch} onChange={ev=>setTeamSearch(ev.target.value)} placeholder="Nombre o fecha AAAA-MM-DD"/></label>
+     <label>Etapa de aprobación<select value={stageFilter} onChange={ev=>setStageFilter(ev.target.value)}><option value="ALL">Todas las etapas</option><option value="DIRECT_MANAGER">Responsable directo</option><option value="HR_ADMIN">Recursos Humanos</option><option value="NAMED_APPROVER">Aprobador designado</option></select></label>
+     <Button variant="secondary" onClick={()=>void refresh()} disabled={busy}>Actualizar</Button><span>{teamReady?`${filteredTeam.length} de ${team.length} etapas cargadas`:"Bandeja sin confirmar"} · máximo 200 etapas</span></div>
+    {!canEdit&&<p className={s.notice}>Acceso de consulta. No tienes permiso para resolver solicitudes.</p>}
+    {!teamReady?<p className={s.muted}>Consultando bandeja o datos no disponibles.</p>:!filteredTeam.length?<p className={s.muted}>{team.length?"No hay solicitudes que coincidan con los filtros.":"No hay solicitudes pendientes."}</p>:(
+     <div className={s.requestList}>{filteredTeam.map(r=><article key={r.id+":"+String(r.approvalStage??1)} className={s.request}>
+      <div className={e.identity}><span className={e.avatar} aria-hidden="true">{(r.employeeName??"Empleado").trim().split(/\s+/).slice(0,2).map(x=>x.charAt(0)).join("").toUpperCase()}</span><div><strong>{r.employeeName??"Empleado"}</strong><p>{r.start_date} — {r.end_date} · {r.net_deductible_units} unidades</p>
+       <span className={e.stage}>{approvalLabel(r.approvalRole)} · Etapa {r.approvalStage??1}</span>
+        {r.team_concurrency_warning_triggered&&<p className={s.warning}>Advertencia de cobertura: RR. HH. debe revisar disponibilidad del equipo.</p>}</div></div>
       <div className={s.actions}>
        {canEdit&&<Button variant="secondary" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</Button>}
        {canEdit&&<Button variant="secondary" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</Button>}
@@ -290,6 +305,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
      </article>)}</div>
     )}
    </section>}
+  {canEdit&&isManager&&view==="approvals"&&<LeaveManagerDelegations organizationId={organizationId}/>}
   {view==="approvals"&&notice&&<p role="status" className={s.notice}>{notice}</p>}
  </div>;
 }
