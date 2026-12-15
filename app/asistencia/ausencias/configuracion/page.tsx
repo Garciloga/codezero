@@ -1,11 +1,10 @@
 import {notFound} from "next/navigation";
 import {asistenciaContext} from "../../../../lib/time-tracking/page-context";
 import {LeaveModuleNav} from "../module-nav";
-import {LeavePolicyConfigurator} from "../policy-configurator";
-import {LeaveAdminPanel} from "../admin-panel";
+import {LeaveGuidedManagement} from "../guided-management";
 import s from "../leave.module.css";
 import e from "../admin-executive.module.css";
-import {LeaveAdminHero,LeaveAdminShortcuts} from "../admin-executive";
+import {LeaveAdminHero} from "../admin-executive";
 
 export const dynamic="force-dynamic";
 export default async function LeaveConfigurationPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){
@@ -14,8 +13,6 @@ export default async function LeaveConfigurationPage({searchParams}:{searchParam
  return <main className={s.page+" "+e.page+" "+s.adminExecutive}>
   <LeaveAdminHero area="policies" org={ctx.organizationId} organizationName={ctx.organizationName}/>
   <LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin active="policies"/>
-  <LeaveAdminShortcuts area="policies" org={ctx.organizationId} canEdit={ctx.canEditTimeOff}/>
-  <LeavePolicyConfigurator organizationId={ctx.organizationId}/>
-  <LeaveAdminPanel organizationId={ctx.organizationId} mode="policies"/>
+  <LeaveGuidedManagement organizationId={ctx.organizationId} area="policies"/>
  </main>;
 }

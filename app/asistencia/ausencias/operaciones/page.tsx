@@ -1,10 +1,10 @@
 import {notFound} from "next/navigation";
 import {asistenciaContext} from "../../../../lib/time-tracking/page-context";
 import {LeaveModuleNav} from "../module-nav";
-import {LeaveAdminPanel} from "../admin-panel";
+import {LeaveGuidedManagement} from "../guided-management";
 import s from "../leave.module.css";
 import e from "../admin-executive.module.css";
-import {LeaveAdminHero,LeaveAdminShortcuts} from "../admin-executive";
+import {LeaveAdminHero} from "../admin-executive";
 
 export const dynamic="force-dynamic";
 export default async function LeaveOperationsPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){
@@ -13,7 +13,6 @@ export default async function LeaveOperationsPage({searchParams}:{searchParams:P
  return <main className={s.page+" "+e.page+" "+s.adminExecutive}>
   <LeaveAdminHero area="operations" org={ctx.organizationId} organizationName={ctx.organizationName}/>
   <LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin active="operations"/>
-  <LeaveAdminShortcuts area="operations" org={ctx.organizationId} canEdit={ctx.canEditTimeOff}/>
-  <LeaveAdminPanel organizationId={ctx.organizationId} mode="operations"/>
+  <LeaveGuidedManagement organizationId={ctx.organizationId} area="operations"/>
  </main>;
 }
