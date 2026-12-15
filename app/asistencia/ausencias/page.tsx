@@ -23,12 +23,12 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
    <h1>Vacaciones y ausencias</h1>
    <p>Solicita días libres y consulta tus saldos. Las aprobaciones y políticas de empresa tienen su propio espacio.</p>
    <Link href={fromPocket?"/mobile":"/inicio"} className={s.back}>{fromPocket?"← Volver a Pocket":"Volver a Inicio"}</Link>
-   <Link href={"/time-off/ciclos"+query} className={s.back}>Ver mis ciclos e historial</Link>
+   {ctx.employeeId&&<Link href={"/time-off/ciclos"+query} className={s.back}>Ver mis ciclos e historial</Link>}
    {fromPocket&&<span className={s.pocketEntryLabel}>Tu información está protegida por los permisos de tu empresa.</span>}
   </header>:<header className={e.hero}>
    <div className={e.heroText}><span className={e.heroIcon}><CalendarDays size={32} aria-hidden="true"/></span><div><h1>Vacaciones y ausencias</h1><p>{ctx.isAdmin?"Gestiona vacaciones, permisos, incapacidades y otras ausencias de tu equipo.":"Solicita días libres, consulta tus saldos y revisa tus solicitudes."}</p><p>{ctx.organizationName} · Time Off</p></div></div>
    <VacationArtwork/>
-   <div className={e.heroActions}>{ctx.employeeId&&ctx.canEditTimeOff&&<a className={e.gold} href="#leave-new-title"><Plus size={18} aria-hidden="true"/> Nueva solicitud</a>}{ctx.isAdmin&&<Link className={e.action} href={"/time-off/configuracion"+query}><Settings size={17} aria-hidden="true"/> Políticas</Link>}<Link className={e.action} href={"/time-off/ciclos"+query}>Mis ciclos e historial</Link><Link className={e.action} href="/inicio">Inicio</Link></div>
+   <div className={e.heroActions}>{ctx.employeeId&&ctx.canEditTimeOff&&<a className={e.gold} href="#leave-new-title"><Plus size={18} aria-hidden="true"/> Nueva solicitud</a>}{ctx.isAdmin&&<Link className={e.action} href={"/time-off/configuracion"+query}><Settings size={17} aria-hidden="true"/> Políticas</Link>}{ctx.employeeId&&<Link className={e.action} href={"/time-off/ciclos"+query}>Mis ciclos e historial</Link>}<Link className={e.action} href="/inicio">Inicio</Link></div>
   </header>}
   {!fromPocket&&<LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin={ctx.isAdmin} active="requests"/>}
   {fromPocket&&ctx.employeeId&&<nav className={s.pocketLeaveNav} aria-label="Secciones de ausencias">
