@@ -1,4 +1,5 @@
 import {ttActor,readJson,isUuid,json} from "../../../../../lib/time-tracking/server";
+import {sealPresenceDisplay} from "../../../../../lib/time-tracking/presence-display-token";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 export async function POST(req:Request){
  const b=await readJson(req,2048);
@@ -9,6 +10,12 @@ export async function POST(req:Request){
   .select("enabled").eq("organization_id",a.org).eq("branch_id",b.branchId).maybeSingle();
  if(error)return json({error:"PRESENCE_CONFIG_UNAVAILABLE"},503);
  if(!cfg?.enabled)return json({error:"PRESENCE_NOT_ENABLED"},409);
+ if(b.mode==="display"){
+  const {data:branch,error:branchError}=await a.admin.from("tt_branches").select("id").eq("organization_id",a.org).eq("id",b.branchId).eq("active",true).maybeSingle();
+  if(branchError||!branch)return json({error:"PRESENCE_BRANCH_INVALID"},409);
+  const grant=sealPresenceDisplay(a.org,b.branchId,a.userId);
+  return json({path:"/presence-screen#"+grant.token,expiresAt:new Date(grant.expires).toISOString()});
+ }
  const {data:challenge,error:writeError}=await a.admin.from("tt_presence_shield_challenges")
   .insert({organization_id:a.org,branch_id:b.branchId,issued_by:a.userId})
   .select("token,expires_at").single();
