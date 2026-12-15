@@ -25,7 +25,7 @@ export function LeaveGuidedManagement({organizationId,area}:{organizationId:stri
  const tasks=area==="policies"?policyTasks:operationTasks;
  const [active,setActive]=useState<Task>(area==="policies"?"catalog":"reconciliation");
  const [visited,setVisited]=useState<Task[]>([area==="policies"?"catalog":"reconciliation"]);
- const choose=(task:Task)=>{setActive(task);setVisited(old=>old.includes(task)?old:[...old,task]);};
+ const choose=(task:Task)=>{setActive(task);setVisited(old=>old.includes(task)?old:[...old,task]);requestAnimationFrame(()=>{const heading=document.getElementById("leave-task-title");heading?.focus({preventScroll:true});heading?.scrollIntoView({block:"start",behavior:"instant"});});};
  useEffect(()=>{
   const readHash=()=>{const hash=window.location.hash.slice(1);const match=tasks.find(t=>t.anchor===hash);if(match){setActive(match.key);setVisited(old=>old.includes(match.key)?old:[...old,match.key]);}};
   readHash();window.addEventListener("hashchange",readHash);return ()=>window.removeEventListener("hashchange",readHash);
@@ -40,7 +40,7 @@ export function LeaveGuidedManagement({organizationId,area}:{organizationId:stri
    {area==="policies"&&<Link className={g.navLink} href={"/asistencia/configuracion?empresa="+encodeURIComponent(organizationId)+"#aprobaciones"}><GitBranch size={19} aria-hidden="true"/> Configurar responsables de aprobación <ChevronRight size={15}/></Link>}
   </aside>
   <section id="leave-task-content" className={g.content} aria-labelledby="leave-task-title">
-   <header className={g.taskHead}><span className={g.taskIcon}><current.icon size={28} aria-hidden="true"/></span><div><p>{area==="policies"?`PASO ${index+1} DE ${tasks.length}`:"ESPACIO DE TRABAJO"}</p><h2 id="leave-task-title">{current.title}</h2><small>{current.description}</small></div></header>
+   <header className={g.taskHead}><span className={g.taskIcon}><current.icon size={28} aria-hidden="true"/></span><div><p>{area==="policies"?`PASO ${index+1} DE ${tasks.length}`:"ESPACIO DE TRABAJO"}</p><h2 id="leave-task-title" tabIndex={-1}>{current.title}</h2><small>{current.description}</small></div></header>
    {area==="policies"&&<div className={g.progress} aria-label={`Paso ${index+1} de ${tasks.length}`}>{tasks.map((t,i)=><span key={t.key} data-active={i===index}/>)}</div>}
    {area==="policies"?<>
     <div hidden={!policyVisible} className={g.taskBody}><LeavePolicyConfigurator organizationId={organizationId} guidedView={active==="editor"?"editor":"catalog"} onOpenEditor={()=>choose("editor")}/></div>
