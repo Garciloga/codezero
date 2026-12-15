@@ -137,7 +137,7 @@ test('Pocket access fails closed per organization and distinguishes employee fro
  assert.match(access,/needsEmployeeRecord:!hasEmployee/);
  assert.doesNotMatch(access,/createAdminSupabase|service_role|insert\(|update\(/);
  const hub=read('app/mobile/mobile-workday.tsx');
- assert.match(hub,/canManageTimeOff&&organizationId/);
+ assert.match(hub,/organizationId&&canViewTimeOff/);
  assert.doesNotMatch(hub,/absenceActionUnavailable/);
  const journey=read('app/mobile/jornada/page.tsx');
  assert.match(journey,/data-pocket-page="jornada"/);
@@ -223,4 +223,23 @@ test('Pocket preview does not aggregate balances across distinct vacation polici
  assert.match(card,/Hay varias políticas: consúltalas por separado/);
  assert.match(card,/Sin política asignada/);
  assert.doesNotMatch(card,/vacationPolicies\.reduce\(/);
+});
+
+test('mobile authenticated canvas never uses the fixed-height emerald body band',()=>{
+ const css=read('app/design-system/emerald-premium-2.css');
+ assert.match(css,/body:has\(\.vivo-shell,\.pocket-employee-shell\)\s*\{\s*background: var\(--ep2-canvas\) !important/);
+ assert.match(css,/\.inicio-hr-welcome\s*\{\s*background: var\(--ep2-grad-hero\)/);
+});
+test('unavailable mobile destinations are omitted rather than rendered as inert controls',()=>{
+ const hub=read('app/mobile/mobile-workday.tsx');
+ const jornada=read('app/mobile/jornada/page.tsx');
+ const catalogue=read('app/mobile/pocket-modules.tsx');
+ assert.match(hub,/\{leaveHref&&<a href="#pocket-timeoff-title"/);
+ assert.match(jornada,/\{leaveHref&&<section className=\{s.absenceSection\}/);
+ for(const source of [hub,jornada]) assert.doesNotMatch(source,/absenceActionUnavailable/);
+ assert.match(catalogue,/m.href&&!isWebOnlyMobileDestination\(m.href\)/);
+ assert.doesNotMatch(catalogue,/moduleDisabled/);
+ for(const path of ['app/asistencia/page.tsx','app/asistencia/equipo/page.tsx','app/asistencia/historial/page.tsx'])
+   assert.match(read(path),/\{ctx.canViewTimeOff&&<(?:p><)?Link/);
+ assert.match(read('app/asistencia/ausencias/page.tsx'),/\{ctx.employeeId&&<Link href=\{"\/time-off\/ciclos"/);
 });
