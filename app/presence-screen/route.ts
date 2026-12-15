@@ -29,15 +29,16 @@ export function GET(){
   "use strict";
   let token=location.hash.slice(1),timer,controller,stopped=false;
   const qr=document.getElementById("qr"),modules=document.getElementById("modules"),status=document.getElementById("status");
-  function clearQr(){qr.hidden=true;modules.removeAttribute("d");}
+  function clearQr(){qr.setAttribute("hidden","");modules.removeAttribute("d");}
   function stop(){stopped=true;token="";clearTimeout(timer);if(controller)controller.abort();clearQr();status.textContent="Pantalla inactiva. Abre el enlace completo de activación.";}
   // Always remove the whole secret before any network request. No cookie, browser
   // storage, URL parameter or server-rendered content can restore it after reload.
   try{history.replaceState(null,"",location.pathname);}catch{stop();return;}
-  if(!/^[A-Za-z0-9_-]{1,1024}$/.test(token)){stop();return;}
   window.addEventListener("pagehide",stop);
   window.addEventListener("pageshow",function(e){if(e.persisted)stop();});
-  window.addEventListener("hashchange",function(){stop();});
+  // Re-entering the complete link in the same tab is a fresh activation, not a restore.
+  window.addEventListener("hashchange",function(){stop();if(/^[A-Za-z0-9_-]{1,1024}$/.test(location.hash.slice(1)))location.reload();else history.replaceState(null,"",location.pathname);});
+  if(!/^[A-Za-z0-9_-]{1,1024}$/.test(token)){stop();return;}
   async function rotate(){
    if(stopped)return;
    clearQr();status.textContent="Actualizando código…";
@@ -51,7 +52,7 @@ export function GET(){
     const data=await response.json();
     if(stopped)return;
     if(typeof data.path!=="string"||!Number.isFinite(Date.parse(data.expiresAt))||Date.parse(data.expiresAt)<=Date.now())throw Error("expired");
-    modules.setAttribute("d",data.path);qr.hidden=false;status.textContent="Escanea para registrar tu presencia";
+    if(!document.hidden){modules.setAttribute("d",data.path);qr.removeAttribute("hidden");status.textContent="Escanea para registrar tu presencia";}
     timer=setTimeout(rotate,Math.min(10000,Math.max(0,Date.parse(data.expiresAt)-Date.now())));
    }catch{
     if(stopped)return;
