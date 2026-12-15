@@ -142,7 +142,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  return <div className={s.workspace} aria-label="Administración de Time Off">
-  {mode==="policies"&&<section className={s.panel}>
+  {mode==="policies"&&<section id="leave-assignments" className={s.panel}>
   <p className={s.eyebrow}>ADMINISTRACIÓN · RECURSOS HUMANOS</p>
   <h2>Políticas y devengos</h2>
   <p className={s.muted}>Controla individualmente a quién corresponde cada política. Los saldos solo se generan a través del libro mayor.</p>
@@ -168,7 +168,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
     </article>)
    )}
   </div>
-  <div className={s.preview} style={{marginTop:22}}>
+  <div id="leave-accrual" className={s.preview} style={{marginTop:22}}>
    <h2>Devengo de beneficios según política</h2>
    <p className={s.muted}>Calcula y registra los derechos según los tramos y la periodicidad configurados por esta empresa (aniversarios, calendario, mensual, quincenal o catorcenal). Recupera hasta 30 días anteriores, respeta la vigencia de las asignaciones y usa el libro mayor sin duplicar créditos. La acumulación por horas trabajadas requiere una integración certificada aparte. No activa nómina ni ejecuciones automáticas.</p>
    <div className={s.actions}>
@@ -178,7 +178,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
   </div>
   </section>}
   {mode==="operations"&&<>
-  <section className={s.panel}>
+  <section id="leave-reconciliation" className={s.panel}>
    <p className={s.eyebrow}>RR. HH. · CONCILIACIÓN Y TURNOS</p>
   <div className={s.preview}>
    <h2>Conciliación de asistencia · Permisos parciales</h2>
