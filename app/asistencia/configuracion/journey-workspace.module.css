@@ -122,3 +122,52 @@
 .premiumPage .employeePanel tr:last-child td{border-bottom:0}
 .premiumPage .employeeForm :global(.gui-field){min-width:0}
 @media(min-width:1250px){.employeeForm>form>div:first-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Keep navigation controls inside their grid track, even with global skin sizing. */
+.premiumPage .workspace,
+.premiumPage .navigation,
+.premiumPage .navGroup,
+.premiumPage .content{
+ box-sizing:border-box;min-inline-size:0;max-inline-size:100%;
+}
+.premiumPage .navigation,
+.premiumPage .navGroup{
+ grid-template-columns:minmax(0,1fr);
+}
+.premiumPage .navigation{
+ inline-size:100%;justify-self:stretch;align-self:start;
+}
+.premiumPage .navigation button{
+ box-sizing:border-box!important;
+ display:grid!important;
+ grid-template-columns:20px minmax(0,1fr) 16px;
+ align-items:center;
+ width:100%!important;inline-size:100%!important;
+ min-width:0!important;min-inline-size:0!important;
+ max-width:100%!important;max-inline-size:100%!important;
+ margin-inline:0!important;
+ white-space:normal!important;
+ height:auto!important;
+ gap:8px;
+}
+.premiumPage .navigation button>.menuLabel{
+ min-width:0;max-width:100%;white-space:normal;
+ overflow-wrap:anywhere;line-height:1.25;text-align:start;
+}
+.premiumPage .navigation button>.menuIcon,
+.premiumPage .navigation button>svg{
+ flex:none;justify-self:center;max-width:100%;
+}
+.premiumPage .navigation button:hover,
+.premiumPage .navigation button[aria-current="page"]{
+ transform:none!important;
+}
+.premiumPage .navigation button:focus-visible{
+ outline-offset:-2px!important;
+}
+.premiumPage .navGroup p,.premiumPage .navigationTitle{
+ min-width:0;overflow-wrap:anywhere;
+}
+@media(max-width:960px){
+ .premiumPage .mobileMenu select{box-sizing:border-box;min-width:0;max-width:100%}
+}
