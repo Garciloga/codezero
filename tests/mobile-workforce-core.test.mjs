@@ -31,7 +31,7 @@ test('Pocket preserves the real tenant-scoped clock and guards leave access',()=
  assert.match(hub,/organizationId&&canViewTimeOff/);
  assert.match(hub,/\/asistencia\?empresa=/);
  assert.match(hub,/\/time-off\?empresa=/);
- assert.match(hub,/aria-disabled="true"/);
+ assert.match(hub,/\{leaveHref&&<section id="pocket-timeoff-title"/);
  const page=read('app/mobile/page.tsx');
  assert.match(page,/if\(!user\) redirect\("\/login"\)/);
  assert.match(page,/accountNavigation\(\)/);
@@ -109,7 +109,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
  assert.match(modulesPage,/return data===true/);
  assert.match(catalogue,/organizationId&&inventoryAssets\?\[\{id:"my-assets",name:"Mis activos"[^\n]*\/inventario\/mis-activos\?empresa=/);
  assert.match(catalogue,/type="search"/);
- assert.match(catalogue,/aria-disabled="true"/);
+ assert.match(catalogue,/const available=modules\.filter/);
  assert.match(catalogue,/&origen=pocket/);
  assert.doesNotMatch(catalogue,/onSubmit=|method:"POST"|method:"PATCH"/);
 });
@@ -137,8 +137,8 @@ test('Pocket access fails closed per organization and distinguishes employee fro
  assert.match(access,/needsEmployeeRecord:!hasEmployee/);
  assert.doesNotMatch(access,/createAdminSupabase|service_role|insert\(|update\(/);
  const hub=read('app/mobile/mobile-workday.tsx');
- assert.match(hub,/canManageTimeOff&&organizationId/);
- assert.match(hub,/Tu empresa debe vincular/);
+ assert.match(hub,/organizationId&&canViewTimeOff/);
+ assert.doesNotMatch(hub,/absenceActionUnavailable/);
  const journey=read('app/mobile/jornada/page.tsx');
  assert.match(journey,/data-pocket-page="jornada"/);
  assert.match(read('app/mobile/mobile-workday.module.css'),/\.workday\[data-pocket-page="jornada"\]/);
@@ -223,4 +223,23 @@ test('Pocket preview does not aggregate balances across distinct vacation polici
  assert.match(card,/Hay varias políticas: consúltalas por separado/);
  assert.match(card,/Sin política asignada/);
  assert.doesNotMatch(card,/vacationPolicies\.reduce\(/);
+});
+
+test('mobile authenticated canvas never uses the fixed-height emerald body band',()=>{
+ const css=read('app/design-system/emerald-premium-2.css');
+ assert.match(css,/body:has\(\.vivo-shell,\.pocket-employee-shell\)\s*\{\s*background: var\(--ep2-canvas\) !important/);
+ assert.match(css,/\.inicio-hr-welcome\s*\{\s*background: var\(--ep2-grad-hero\)/);
+});
+test('unavailable mobile destinations are omitted rather than rendered as inert controls',()=>{
+ const hub=read('app/mobile/mobile-workday.tsx');
+ const jornada=read('app/mobile/jornada/page.tsx');
+ const catalogue=read('app/mobile/pocket-modules.tsx');
+ assert.match(hub,/\{leaveHref&&<a href="#pocket-timeoff-title"/);
+ assert.match(jornada,/\{leaveHref&&<section className=\{s.absenceSection\}/);
+ for(const source of [hub,jornada]) assert.doesNotMatch(source,/absenceActionUnavailable/);
+ assert.match(catalogue,/m.href&&!isWebOnlyMobileDestination\(m.href\)/);
+ assert.doesNotMatch(catalogue,/moduleDisabled/);
+ for(const path of ['app/asistencia/page.tsx','app/asistencia/equipo/page.tsx','app/asistencia/historial/page.tsx'])
+   assert.match(read(path),/\{ctx.canViewTimeOff&&<(?:p><)?Link/);
+ assert.match(read('app/asistencia/ausencias/page.tsx'),/\{ctx.employeeId&&<Link href=\{"\/time-off\/ciclos"/);
 });

@@ -30,29 +30,17 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
 
   <nav className={s.sectionNav} aria-label="Secciones de Garciloga Pocket">
    <a href="#pocket-clockin-title">Jornada</a>
-   <a href="#pocket-timeoff-title">Ausencias</a>
+   {leaveHref&&<a href="#pocket-timeoff-title">Ausencias</a>}
    <a href="#pocket-modules-title">Módulos</a>
   </nav>
 
-  <section id="pocket-timeoff-title" className={s.absenceSection} aria-labelledby="pocket-timeoff-heading">
-   {leaveHref?
+  {leaveHref&&<section id="pocket-timeoff-title" className={s.absenceSection} aria-labelledby="pocket-timeoff-heading">
     <Link prefetch={false} className={s.absenceAction} href={leaveHref}>
      <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
      <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">{canRequestTimeOff?'Solicitar días':canManageTimeOff?'Administrar ausencias':'Consultar mis días'}</strong><small>{canRequestTimeOff?'Vacaciones, permisos e incapacidades · saldos y seguimiento':'Saldos e historial en modo solo consulta'}</small></span>
      <span className={s.arrow} aria-hidden="true">→</span>
-    </Link>:
-    canManageTimeOff&&organizationId?
-    <Link prefetch={false} className={s.absenceAction} href={'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'}>
-     <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Administrar ausencias</strong><small>Configura políticas y revisa solicitudes. Para solicitar necesitas una ficha de empleado.</small></span>
-     <span className={s.arrow} aria-hidden="true">→</span>
-    </Link>:
-    <div className={s.absenceActionUnavailable} aria-disabled="true">
-     <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar días</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado para solicitar.':'Disponible al habilitar Time Tracking en tu organización.'}</small></span>
-     <span className={s.pendingPill}>No habilitado</span>
-    </div>}
-  </section>
+    </Link>
+  </section>}
 
   <section className={s.attendance} aria-labelledby="pocket-clockin-title">
    <div className={s.sectionHeading}>

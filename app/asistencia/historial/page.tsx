@@ -48,7 +48,7 @@ export default async function HistorialAsistenciaPage({searchParams}:{
    <p className={s.lead}>Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.</p>
    <div className={s.row} style={{marginTop:12}}>
      <Link className={s.btnGhost} href={viewingOther?"/asistencia/equipo?empresa="+org:"/asistencia?empresa="+org}>{viewingOther?"Volver a asistencia del equipo":"Volver a mi asistencia"}</Link>
-     <Link className={s.btnGhost} href={"/time-off?empresa="+org}>Time Off</Link>
+     {ctx.canViewTimeOff&&<Link className={s.btnGhost} href={"/time-off?empresa="+org}>Time Off</Link>}
    </div>
   </section>
   <section className={s.panel} aria-label="Selector de periodo">

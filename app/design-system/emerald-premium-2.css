@@ -349,12 +349,17 @@ html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([cl
 
 /* 10 · MÓVIL PREMIUM (≤ 899px): emerald header, light cards, tactile tab bar ---- */
 @media (max-width: 899px) {
-  html[data-design="vivo"]:not([data-custom-palette="true"]) body {
+  html[data-design="vivo"]:not([data-custom-palette="true"]) body:not(:has(.vivo-shell,.pocket-employee-shell)) {
     background: linear-gradient(180deg, #0B4037 0px, #062E29 calc(env(safe-area-inset-top, 0px) + 190px), var(--ep2-canvas) calc(env(safe-area-inset-top, 0px) + 191px)) !important;
     background-attachment: scroll !important;
   }
-  html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) body {
+  html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) body:not(:has(.vivo-shell,.pocket-employee-shell)) {
     background: linear-gradient(180deg, #0B4037 0px, #062E29 calc(env(safe-area-inset-top, 0px) + 190px), #061412 calc(env(safe-area-inset-top, 0px) + 320px)) !important;
+  }
+  /* Authenticated pages use one semantic canvas; never place dark text over a fixed-height body gradient. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) body:has(.vivo-shell,.pocket-employee-shell) {
+    background: var(--ep2-canvas) !important;
+    background-attachment: scroll !important;
   }
   html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
     background: linear-gradient(180deg, rgba(11,64,55,.94), rgba(6,46,41,.94)) !important;
@@ -390,8 +395,8 @@ html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([cl
   }
   html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content [class*="quickGrid"] > a svg { color: var(--ep2-accent-strong); }
 
-  /* Mobile welcome on the emerald header */
-  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .inicio-hr-welcome { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #F1FAF6 !important; }
+  /* The welcome owns its own emerald surface; no dependence on a body band. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .inicio-hr-welcome { background: var(--ep2-grad-hero) !important; border: 0 !important; box-shadow: none !important; color: #F1FAF6 !important; }
   html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .inicio-hr-welcome :is(h2, p, time) { color: #F1FAF6 !important; }
   html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .inicio-hr-welcome > a { background: rgba(255,255,255,.1) !important; color: #fff !important; border: 1px solid rgba(167,243,208,.3) !important; }
   html[data-design="vivo"] .vivo-content .inicio-hr-welcome img { border: 2px solid rgba(57,245,106,.6); border-radius: 50%; }
