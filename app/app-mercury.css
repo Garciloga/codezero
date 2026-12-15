@@ -86,8 +86,8 @@ html[data-design] body:not(:has(.public-site)):not(#\#) main .pill {
   border-radius: var(--gui-radius-pill);
   background: transparent;
   color: inherit;
-  opacity: .78;
-  font: 600 12px/1 var(--gui-font);
+  opacity: 1; /* Status text must not be faded against its surface. */
+  font: 600 12px/1.3 var(--gui-font);
   letter-spacing: .04em;
 }
 

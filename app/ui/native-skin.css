@@ -48,7 +48,7 @@ html[data-design] body:not(:has(.public-site)):not(#\#) :is(input, select, texta
   color: var(--gui-muted);
   cursor: not-allowed;
 }
-html[data-design] body:not(:has(.public-site)):not(#\#) :is(input, textarea)::placeholder { color: var(--gui-placeholder); }
+html[data-design] body:not(:has(.public-site)):not(#\#) :is(input, textarea)::placeholder { color: var(--gui-placeholder); opacity: 1; }
 
 /* Casillas, opciones y deslizadores: color de marca y tamaño táctil */
 html[data-design] body:not(:has(.public-site)):not(#\#) input:is([type="checkbox"], [type="radio"], [type="range"]):not([class*="gui-"]) {

@@ -733,3 +733,17 @@
 @media (forced-colors:active){
  .home[data-vision-master="personal"] :is(.premiumStat,.premiumQuickLink):focus-visible{outline:2px solid Highlight}
 }
+
+/* Readability: an embedded light surface must own its foreground, not inherit
+   the surrounding emerald hero's light text. Keep both appearance modes legible. */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroBadge{
+ background:#e3f0ea; color:#153b2f; -webkit-text-fill-color:currentColor;
+ border-color:#a6c6b7; opacity:1; font-weight:750; letter-spacing:.025em;
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroBadge svg{color:#09634d}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroRing>strong{color:var(--hub-ink);-webkit-text-fill-color:currentColor}
+@media(forced-colors:active){
+ :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroBadge{background:Canvas;color:CanvasText;border-color:CanvasText;-webkit-text-fill-color:currentColor}
+ :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroBadge svg{color:CanvasText}
+ :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroRing>strong{color:CanvasText}
+}
