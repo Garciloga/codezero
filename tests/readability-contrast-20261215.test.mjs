@@ -24,3 +24,18 @@ test('mobile dock labels can wrap instead of being cut off',()=>{
  assert.ok(css.includes('white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;'));
  assert.ok(css.includes('overflow:visible!important;text-overflow:clip!important;text-align:center!important;'));
 });
+
+test('semantic button pairs and success messages meet AA in light and dark themes',()=>{
+ const css=read('app/ui/ui.css');
+ for(const [a,b] of [
+ ['#fffefb','#09634d'],['#fffefb','#a52b24'],['#fffefb','#8d231d'],
+ ['#05201a','#81f3bd'],['#2a1716','#ff8f86'],['#2a1716','#ffaaa3'],
+ ['#81f3bd','#12211c'],['#f3c978','#382a17'],['#ffffff','#096e51'],
+ ['#03231d','#10b981'],['#03231d','#39f56a']
+ ]) assert.ok(contrast(a,b)>=4.5,a+' / '+b+' '+contrast(a,b));
+ assert.match(css,/background: var\(--gui-danger\); color: var\(--gui-on-danger\)/);
+ assert.match(css,/background: var\(--gui-success\); color: var\(--gui-on-success\)/);
+ assert.match(css,/transform: translateX\(18px\); background: var\(--gui-on-success\)/);
+ assert.match(read('app/ui/native-skin.css'),/::placeholder \{ color: var\(--gui-placeholder\); opacity: 1;/);
+ assert.match(read('app/design-system/emerald-premium-2.css'),/#096E51/);
+});
