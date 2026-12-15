@@ -37,7 +37,7 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
    <a href="#leave-requests-title">Mis solicitudes</a>
   </nav>}
   {ctx.isAdmin&&!fromPocket&&<LeaveExecutive org={ctx.organizationId} timeZone={ctx.timeZone} filters={{mes,sucursal,persona,tipo,estado}}/>}
-  {ctx.isAdmin&&!fromPocket&&<section className={s.quickStart} aria-label="Administración de vacaciones">
+  {ctx.isAdmin&&!fromPocket&&<section className={s.quickStart} data-web-only="true" aria-label="Administración de vacaciones">
    <div><strong>Administra las reglas de tu empresa</strong><p>Define las políticas, sus condiciones y a qué empleados corresponden.</p></div>
    <Link className={s.quickStartAction} href={"/time-off/configuracion"+query}>Configurar políticas</Link>
   </section>}
