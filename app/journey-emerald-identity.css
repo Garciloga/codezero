@@ -151,3 +151,64 @@ html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] .vivo-com
     color:HighlightText!important;background:Highlight!important;outline:1px solid Highlight!important;
   }
 }
+
+
+/* Mobile shell follow-up: one status-bar inset, one compact header row,
+   and one label row. Native WebViews already reserve the system bars. */
+@media screen and (max-width:900px), screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar {
+    box-sizing:border-box!important;min-height:0!important;height:auto!important;
+    padding-top:calc(6px + env(safe-area-inset-top,0px))!important;
+    padding-bottom:6px!important;
+    grid-template-columns:minmax(0,1fr) 44px 92px 44px!important;
+    column-gap:4px!important;row-gap:0!important;
+  }
+  html[data-design="vivo"][data-native-insets="true"] body .vivo-shell>.vivo-sidebar {
+    padding-top:6px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-logo {
+    min-height:44px!important;max-width:min(100%,150px)!important;
+    margin:0!important;padding:0!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-logo .brand-logo {
+    max-height:32px!important;max-width:100%!important;object-fit:contain;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-search-slot,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-search-slot .gx-search-trigger,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation>summary {
+    width:44px!important;min-width:44px!important;max-width:44px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-search-slot .gx-search-trigger,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation>summary {
+    height:44px!important;min-height:44px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-header-actions {
+    width:92px!important;gap:4px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar :is(.notification-mobile-link,.gx-mobile-header-avatar) {
+    box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
+    min-width:44px!important;max-width:44px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar .gx-mobile-header-avatar .vivo-avatar {
+    width:34px!important;height:34px!important;
+    box-shadow:0 0 0 1px var(--vivo-surface),0 0 0 2px var(--vivo-primary)!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>:is(a,.gx-mobile-more),
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>.gx-support-dock-slot>.gx-support-trigger {
+    justify-content:center!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>:is(a,.gx-mobile-more)>span,
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>.gx-support-dock-slot>.gx-support-trigger>span {
+    min-height:0!important;height:auto!important;
+  }
+  /* Preserve safe-area gutters for the course catalog, including landscape. */
+  html[data-design="vivo"] body .vivo-content main.published-courses {
+    padding-left:max(12px,env(safe-area-inset-left,0px))!important;
+    padding-right:max(12px,env(safe-area-inset-right,0px))!important;
+  }
+  /* No loss of content or touch functionality at larger text scales. */
+  html[data-design="vivo"] body .vivo-content main.published-courses :is(h1,h2,p,summary) {
+    overflow-wrap:break-word;word-break:normal;
+  }
+}
