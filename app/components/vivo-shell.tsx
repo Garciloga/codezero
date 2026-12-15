@@ -265,7 +265,7 @@ export default function VivoShell({
     advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,inventoryAssets:inventoryAssetsActive,inventoryOperations:inventoryOperationsActive,locale
   };
   const workspaces=availableWorkspaces(config);
-  const visibleWorkspaces=operationalMobile?workspaces.filter(space=>space.id!=='platform'):workspaces;
+  const visibleWorkspaces=operationalMobile?workspaces.filter(space=>space.id!=='platform'&&space.id!=='company'):workspaces;
   const currentSpace=permittedWorkspace(preferredSpace,visibleWorkspaces);
   const groups=operationalMobile?mobileOperationalGroups(navigationForWorkspace(config,currentSpace)):navigationForWorkspace(config,currentSpace);
   const allSearchGroups=visibleWorkspaces.flatMap(space=>navigationForWorkspace(config,space.id)
