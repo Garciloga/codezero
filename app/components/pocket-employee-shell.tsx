@@ -5,6 +5,7 @@ import AnimatedBrand from "./animated-brand";
 import NotificationBell from "./notification-bell";
 import SignOutButton from "./signout-button";
 import MobileTabs from "./mobile-tabs";
+import {MobileOperationalBoundary} from "./mobile-operational-boundary";
 import {WorkspaceSurfaceProvider} from "./workspace-surface";
 import PageMotion from "./page-motion";
 import LocalizedContent from "./localization/client";
@@ -35,7 +36,7 @@ export default function PocketEmployeeShell({
     </header>
     <div className="pocket-employee-content" id="main-content" tabIndex={-1}>
      {announcements}
-     <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
+     <WorkspaceSurfaceProvider><PageMotion><MobileOperationalBoundary path={path} home="/mobile">{children}</MobileOperationalBoundary></PageMotion></WorkspaceSurfaceProvider>
     </div>
     <MobileTabs orgId={organizationId} roleTrainingActive={roleTrainingActive} mobileCenterEnabled workspace="personal"/>
    </LocalizedContent>
