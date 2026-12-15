@@ -137,3 +137,21 @@ test('Talent public pages keep a public header while private tools preserve thei
  assert.equal(workspaceFromRoute('/talent/'+org+'/hiring'),'team');
  assert.equal(permittedWorkspace(workspaceFromRoute('/talent/operaciones'),availableWorkspaces(config('learner'))),'personal');
 });
+
+test('mobile scope filters administrative destinations without mutating desktop navigation',async()=>{
+ const {mobileOperationalGroups,isWebOnlyMobileDestination}=await import('../lib/mobile-operational-navigation.ts');
+ const c=config('owner',{operatorRole:'owner',timeTracking:true,performance:true,inventoryAssets:true,inventoryOperations:true});
+ const webOnly=['/admin/crm','/inicio?vista=admin','/ajustes?empresa='+org+'#asistencia','/time-off/configuracion?empresa='+org,'/time-off/operaciones?empresa='+org,'/asistencia/rotaciones?empresa='+org,'/desempeno/360','/desempeno/analitica','/teams/'+org+'/licenses','/teams/'+org+'/permissions','/teams/'+org+'/billing'];
+ const operational=['/asistencia?empresa='+org,'/asistencia/equipo?empresa='+org,'/asistencia/quiosco?empresa='+org,'/time-off/aprobaciones?empresa='+org,'/time-off/ciclos?empresa='+org,'/inventario?empresa='+org,'/documentos?empresa='+org,'/desempeno/evaluacion/abc','/desempeno/1-a-1','/profile','/notifications','/ajustes'];
+ for(const href of webOnly)assert.equal(isWebOnlyMobileDestination(href),true,href);
+ for(const href of operational)assert.equal(isWebOnlyMobileDestination(href),false,href);
+ for(const workspace of options(c)){
+  const original=navigationForWorkspace(c,workspace);
+  const before=JSON.stringify(original);
+  const filtered=mobileOperationalGroups(original);
+  assert.equal(JSON.stringify(original),before);
+  assert.ok(filtered.every(g=>g.items.length>0&&g.items.every(item=>!isWebOnlyMobileDestination(item[1]))));
+ }
+ assert.ok(paths(c,'company').includes('/teams/'+org+'/billing'));
+ assert.ok(paths(c,'platform').includes('/admin/crm'));
+});

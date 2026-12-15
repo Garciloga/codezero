@@ -16,12 +16,12 @@ test('public marketing chrome is omitted when rendered inside the authenticated 
   assert.match(publicLayout, /<PublicSurface/);
   assert.match(publicLayout, /header=\{<PublicHeader/);
   assert.match(publicLayout, /footer=\{<PublicFooter/);
-  assert.match(shell, /<WorkspaceSurfaceProvider><PageMotion>\{children\}<\/PageMotion><\/WorkspaceSurfaceProvider>/);
+  assert.match(shell, /<WorkspaceSurfaceProvider><PageMotion><MobileOperationalBoundary path=\{path\} home="\/inicio\?vista=alumno">\{children\}<\/MobileOperationalBoundary><\/PageMotion><\/WorkspaceSurfaceProvider>/);
   const publicBranch = shell.slice(shell.indexOf('  if (\n    publicPaths.some'), shell.indexOf('  const requested = workspaceOrganizationFromRoute(path);'));
   const workspaceBranch = shell.slice(shell.indexOf('  const requested = workspaceOrganizationFromRoute(path);'));
   assert.match(publicBranch, /<PageMotion>\{children\}<\/PageMotion>/);
   assert.doesNotMatch(publicBranch, /WorkspaceSurfaceProvider|vivo-announcement-region/);
-  assert.match(workspaceBranch, /<WorkspaceSurfaceProvider><PageMotion>\{children\}<\/PageMotion><\/WorkspaceSurfaceProvider>/);
+  assert.match(workspaceBranch, /<WorkspaceSurfaceProvider><PageMotion><MobileOperationalBoundary path=\{path\} home="\/inicio\?vista=alumno">\{children\}<\/MobileOperationalBoundary><\/PageMotion><\/WorkspaceSurfaceProvider>/);
   assert.match(workspaceBranch, /className="vivo-announcement-region"/);
   assert.match(shell, /publicPaths\s*=\s*\[/);
   assert.match(shell, /"\/",/);

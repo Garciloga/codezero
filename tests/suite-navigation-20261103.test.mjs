@@ -42,7 +42,7 @@ test("private suite explorer is inside the existing permission-scoped sidebar",(
   assert.match(privateBranch,/className="vivo-suite-explore"/);
   assert.match(privateBranch,/className="vivo-suite-explore-links"/);
   assert.ok(privateBranch.indexOf("navigationForWorkspace(config,currentSpace)")<privateBranch.indexOf('className="vivo-suite-explore"'));
-  assert.match(privateBranch,/<WorkspaceSurfaceProvider><PageMotion>\{children\}<\/PageMotion><\/WorkspaceSurfaceProvider>/);
+  assert.match(privateBranch,/<WorkspaceSurfaceProvider><PageMotion><MobileOperationalBoundary path=\{path\} home="\/inicio\?vista=alumno">\{children\}<\/MobileOperationalBoundary><\/PageMotion><\/WorkspaceSurfaceProvider>/);
   assert.match(privateBranch,/className="vivo-announcement-region">\{announcements\}/);
   assert.match(css,/\.vivo-shell\[data-menu-density="compact"\] \.vivo-suite-explore/);
   assert.ok(root.includes("import './suite-navigation-20261103.css';"));

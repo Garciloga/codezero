@@ -25,7 +25,7 @@ test('desktop toolbar exposes avatar profile shortcut, existing real notices and
  assert.match(shell,/className="vivo-toolbar" aria-label="Herramientas de escritorio"/);
  assert.match(shell,/<NotificationBell userId=\{userId\}\/>/);
  assert.match(shell,/<NavigationSearch groups=\{searchGroups\}\/>/);
- assert.match(shell,/workspaces.flatMap\(space=>navigationForWorkspace/);
+ assert.match(shell,/visibleWorkspaces.flatMap\(space=>navigationForWorkspace/);
  assert.match(styles,/position:sticky;top:0;z-index:50/);
  assert.match(styles,/\.ox22-desktop-account:focus-visible/);
 });

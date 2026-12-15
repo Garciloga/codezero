@@ -28,6 +28,8 @@ import NotificationBell from './notification-bell';
 import PageMotion from './page-motion';
 import LanguageSelector from "./localization/language-selector";
 import MobileTabs from "./mobile-tabs";
+import {MobileOperationalBoundary,useOperationalMobile} from "./mobile-operational-boundary";
+import {mobileOperationalGroups,MOBILE_OPERATIONAL_QUERY} from "../../lib/mobile-operational-navigation";
 import SignOutButton from "./signout-button";
 import NavigationSearch from "./navigation-search";
 import OnboardingNavigation from "./onboarding-navigation";
@@ -70,7 +72,7 @@ const publicPaths = [
   "/verify",
   "/guias",
 ];
-const MOBILE_SHELL_QUERY = "(max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px))";
+const MOBILE_SHELL_QUERY = MOBILE_OPERATIONAL_QUERY;
 export default function VivoShell({
   children,
   announcements,
@@ -124,6 +126,7 @@ export default function VivoShell({
 }) {
   const path = usePathname();
   const {locale}=useLanguage();
+  const operationalMobile=useOperationalMobile();
   const [preferredSpace,setPreferredSpace]=useState<WorkspaceId>('personal');
   // Hooks run before public-page early return; never conditionally read persisted workspace.
   useEffect(()=>{
@@ -262,12 +265,14 @@ export default function VivoShell({
     advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,timeTracking:timeTrackingActive,inventoryAssets:inventoryAssetsActive,inventoryOperations:inventoryOperationsActive,locale
   };
   const workspaces=availableWorkspaces(config);
-  const currentSpace=permittedWorkspace(preferredSpace,workspaces);
-  const groups=navigationForWorkspace(config,currentSpace);
-  const searchGroups=workspaces.flatMap(space=>navigationForWorkspace(config,space.id)
+  const visibleWorkspaces=operationalMobile?workspaces.filter(space=>space.id!=='platform'&&space.id!=='company'):workspaces;
+  const currentSpace=permittedWorkspace(preferredSpace,visibleWorkspaces);
+  const groups=operationalMobile?mobileOperationalGroups(navigationForWorkspace(config,currentSpace)):navigationForWorkspace(config,currentSpace);
+  const allSearchGroups=visibleWorkspaces.flatMap(space=>navigationForWorkspace(config,space.id)
     .map(g=>({title:space.id.toUpperCase()+' · '+g.title,items:g.items})));
+  const searchGroups=operationalMobile?mobileOperationalGroups(allSearchGroups):allSearchGroups;
   const switchSpace=(space:WorkspaceId)=>{
-    if(!workspaces.some(option=>option.id===space))return;
+    if(!visibleWorkspaces.some(option=>option.id===space))return;
     setPreferredSpace(space);
     try{localStorage.setItem('garciloga.workspace.navigation.v1:'+(userId??'session')+':'+(org?.organization_id??'personal'),space);}catch{}
   };
@@ -344,7 +349,7 @@ export default function VivoShell({
                 menuNavigationFromPath.current = path;
               }
             }}>
-              <WorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
+              <WorkspaceSwitcher options={visibleWorkspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
               {userId&&<IntroMobileMenu userId={userId}/>}
               {groups.map((g) => (
                 <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")} compact={desktopCompact} onExpand={()=>{
@@ -369,7 +374,7 @@ export default function VivoShell({
                   })}
                 </OrbitModule>
               ))}
-              <details className="vivo-suite-explore" onKeyDown={event=>{
+              {!operationalMobile&&<details className="vivo-suite-explore" onKeyDown={event=>{
                 if(event.key==="Escape" && event.currentTarget.open){
                   event.preventDefault();event.stopPropagation();
                   event.currentTarget.open=false;
@@ -391,7 +396,7 @@ export default function VivoShell({
                   <Link prefetch={false} href="/posiciones">{locale==="en"?"Positions":locale==="pt"?"Cargos":locale==="fr"?"Métiers":"Posiciones"}</Link>
                   <Link prefetch={false} href="/planes">{locale==="en"?"Plans":locale==="pt"?"Planos":locale==="fr"?"Offres":"Planes"}</Link>
                 </div>
-              </details>
+              </details>}
               <OnboardingNavigation userId={userId}/>
               <div className="vivo-mobile-menu-account">
                 <Link prefetch={false} className="vivo-mobile-profile-shortcut" href="/profile" aria-label="Abrir ajustes y mi perfil">
@@ -419,9 +424,9 @@ export default function VivoShell({
         <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         {companyBrand && <div className="vivo-company-brand vivo-company-brand--mobile">{companyBrand}</div>}
         <div className="vivo-announcement-region">{announcements}</div>
-        <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
+        <WorkspaceSurfaceProvider><PageMotion><MobileOperationalBoundary path={path} home="/inicio?vista=alumno">{children}</MobileOperationalBoundary></PageMotion></WorkspaceSurfaceProvider>
       </div>
-      <MobileTabs mobileCenterEnabled={mobileCenterEnabled} workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={workspaces.some(w=>w.id==='platform')} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
+      <MobileTabs mobileCenterEnabled={mobileCenterEnabled} workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={visibleWorkspaces.some(w=>w.id==='platform')} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
     </div>
   );
 }

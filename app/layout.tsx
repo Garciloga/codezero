@@ -14,6 +14,7 @@ import "./mobile-nav-breathing-20261022.css";
 import "./f6-mobile-shell-20261022.css";
 import "./theme-schedule-android-20261022.css";
 import "./navigation-search.css";
+import "./mobile-operational-scope.css";
 import "./home-personalizer.css";
 import "./first-visit-guide.css";
 import "./enterprise-home-personalizer.css";

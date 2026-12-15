@@ -10,7 +10,7 @@ export default function CompanyMobileModeSetting({
  returnTo?:'settings'|'profile';status?:string;
 }){
  const paused=mobileToolboxPaused();
- return <section className={styles.panel} id={'experiencia-movil-'+organizationId}
+ return <section className={styles.panel} data-web-only="true" id={'experiencia-movil-'+organizationId}
    aria-labelledby={'mobile-preference-title-'+organizationId}>
    <div className={styles.heading}>
     <div><p className={styles.eyebrow}>MODALIDAD DE ACCESO · EMPLEADOS</p>
