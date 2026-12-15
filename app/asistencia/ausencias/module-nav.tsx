@@ -9,6 +9,6 @@ export function LeaveModuleNav({org,isManager,isAdmin,active}:{org:string;isMana
  {key:"operations" as const,label:"Operación y auditoría",href:base+"/operaciones"+query}]:[])];
  return <nav className={s.moduleNav} aria-label="Áreas de Time Off">
   {links.map(link=><Link key={link.key} className={link.key===active?s.moduleNavActive:s.moduleNavItem}
-   aria-current={link.key===active?"page":undefined} href={link.href}>{link.label}</Link>)}
+   data-web-only={link.key==="policies"||link.key==="operations"?"true":undefined} aria-current={link.key===active?"page":undefined} href={link.href}>{link.label}</Link>)}
  </nav>;
 }
