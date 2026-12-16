@@ -47,6 +47,8 @@ export const SCREENING_MESSAGES: Record<string, string> = {
   SCREENING_INVALID_REQUEST: "Solicitud no válida.",
   SCREENING_DEMO_ONLY: "Los datos demostrativos solo se cargan en organizaciones marcadas como demo.",
   SCREENING_DISABLED: "Función no habilitada.",
+  SCREENING_DEMO_NO_PAYMENTS: "Las organizaciones demo no admiten pagos.",
+  SCREENING_REAL_CHARGES_DISABLED: "Los cobros reales no están habilitados para esta empresa.",
 };
 
 export function screeningError(e: unknown): string {

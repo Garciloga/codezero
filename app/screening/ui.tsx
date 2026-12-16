@@ -10,7 +10,7 @@ import { st } from "../../lib/screening/i18n";
 import s from "../desempeno/desempeno.module.css";
 import { Button } from "../ui";
 
-export type FormResult = { ok: boolean; error?: string; message?: string; link?: string; download?: { name: string; content: string; type: string } };
+export type FormResult = { ok: boolean; error?: string; message?: string; link?: string; redirect?: string; download?: { name: string; content: string; type: string } };
 export type FieldSpec = {
   name: string; label: string;
   type?: "text" | "email" | "textarea" | "select" | "date" | "datetime-local" | "number" | "file" | "checkbox" | "color" | "url";
@@ -41,6 +41,7 @@ export function ActionForm({ action, fields, submit, hidden, inline, reset = tru
         setResult(null); setCopied(false);
         const r = await action(fd);
         setResult(r);
+        if (r.ok && r.redirect && /^https:\/\/checkout\.stripe\.com\//.test(r.redirect)) { window.location.assign(r.redirect); return; }
         if (r.ok) {
           if (r.download) {
             const url = URL.createObjectURL(new Blob([r.download.content], { type: r.download.type }));

@@ -8,6 +8,7 @@ import { COUNTRIES, WORKFLOW_LABEL, money } from "../../lib/screening/model";
 import { dateLocale } from "../../lib/screening/server";
 import { createServerSupabase } from "../../lib/supabase-server";
 import { ActionForm } from "../screening/ui";
+import { BuyCredits } from "../screening/buy-credits";
 import { clientAnswerAction, clientRequestCaseAction } from "./actions";
 import s from "../desempeno/desempeno.module.css";
 
@@ -24,7 +25,7 @@ type ClientPortal = {
 }[];
 
 /** External client portal: each client sees only its own requests and authorized reports. */
-export default async function ClientPortalPage({ searchParams }: { searchParams: Promise<{ cliente?: string }> }) {
+export default async function ClientPortalPage({ searchParams }: { searchParams: Promise<{ cliente?: string; compra?: string }> }) {
   if (!screeningEnabled()) notFound();
   const { locale } = await localeContext();
   const t = (v: string) => st(locale, v);
@@ -54,6 +55,7 @@ export default async function ClientPortalPage({ searchParams }: { searchParams:
           <div className={s.kpi}><span className={s.num}>{p.cases.filter(c => c.workflowStatus === "completed").length}</span><span className={s.muted}>{t("Finalizadas")}</span></div>
         </section>
       )}
+      {p.canViewBilling && <BuyCredits locale={locale} dl={dl} clients={[{ id: p.clientId, label: p.clientName }]} from="portal" notice={sp.compra} />}
       {p.canRequest && (
         <section className={s.panel}>
           <h2>{t("Solicitar investigación")}</h2>

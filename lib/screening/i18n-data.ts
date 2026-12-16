@@ -272,4 +272,12 @@ export const SCREENING_TRANSLATIONS: Record<string, { en: string; pt: string; fr
  "Último envío": {"en": "Last sent", "pt": "Último envio", "fr": "Dernier envoi"},
  "— Seleccionar —": {"en": "— Select —", "pt": "— Selecionar —", "fr": "— Sélectionner —"},
  "← Volver a casos": {"en": "← Back to cases", "pt": "← Voltar aos casos", "fr": "← Retour aux dossiers"},
+ "Comprar créditos": {"en": "Buy credits", "pt": "Comprar créditos", "fr": "Acheter des crédits"},
+ "Pago recibido. Los créditos se acreditan en cuanto Stripe confirma el cobro.": {"en": "Payment received. Credits are added as soon as Stripe confirms the charge.", "pt": "Pagamento recebido. Os créditos são creditados assim que a Stripe confirmar a cobrança.", "fr": "Paiement reçu. Les crédits sont ajoutés dès que Stripe confirme le paiement."},
+ "Compra cancelada. No se realizó ningún cobro.": {"en": "Purchase cancelled. No charge was made.", "pt": "Compra cancelada. Nenhuma cobrança foi feita.", "fr": "Achat annulé. Aucun paiement n'a été effectué."},
+ "El pago en línea aún no está disponible: el propietario debe configurar los paquetes y precios en Stripe.": {"en": "Online payment isn't available yet: the owner must set up the packages and prices in Stripe.", "pt": "O pagamento on-line ainda não está disponível: o proprietário deve configurar os pacotes e preços na Stripe.", "fr": "Le paiement en ligne n'est pas encore disponible : le propriétaire doit configurer les forfaits et les prix dans Stripe."},
+ "Modo prueba de Stripe: no se realizan cobros reales.": {"en": "Stripe test mode: no real charges are made.", "pt": "Modo de teste da Stripe: nenhuma cobrança real é feita.", "fr": "Mode test de Stripe : aucun paiement réel n'est effectué."},
+ "Pagar con Stripe": {"en": "Pay with Stripe", "pt": "Pagar com Stripe", "fr": "Payer avec Stripe"},
+ "Paquete": {"en": "Package", "pt": "Pacote", "fr": "Forfait"},
+ "Los créditos se acreditan solo cuando Stripe confirma el pago. Un reembolso total revierte los créditos que no se hayan usado.": {"en": "Credits are added only when Stripe confirms payment. A full refund reverses any unused credits.", "pt": "Os créditos são creditados somente quando a Stripe confirma o pagamento. Um reembolso total reverte os créditos não utilizados.", "fr": "Les crédits ne sont ajoutés qu'une fois le paiement confirmé par Stripe. Un remboursement total annule les crédits non utilisés."},
 };

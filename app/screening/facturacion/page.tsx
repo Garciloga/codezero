@@ -5,12 +5,13 @@ import { dateLocale, requireScreening } from "../../../lib/screening/server";
 import { ActionForm } from "../ui";
 import * as A from "../ops-actions";
 import { ScreeningNav } from "../nav";
+import { BuyCredits } from "../buy-credits";
 import s from "../../desempeno/desempeno.module.css";
 
 const KIND: Record<string, string> = { charge: "Cargo", credit_purchase: "Compra de créditos", credit_consumption: "Consumo de créditos", refund: "Reembolso / reversión", adjustment: "Ajuste" };
 const STATUS: Record<string, string> = { pending_pricing: "Pendiente de precio", test: "Modo prueba", manual: "Manual", posted: "Registrado", void: "Anulado" };
 
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ empresa?: string; cliente?: string }> }) {
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ empresa?: string; cliente?: string; compra?: string }> }) {
   const { locale } = await localeContext();
   const t = (v: string) => st(locale, v);
   const sp = await searchParams;
@@ -45,6 +46,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       <p className={s.callout} role="status">
         {t("Modelo")}: {t(BILLING_MODE_LABEL[settings.data?.billing_mode ?? "per_case"])} · {t("Cobros reales")}: {settings.data?.real_charges_enabled ? t("Habilitados") : t("Deshabilitados: los movimientos se registran en modo prueba o manual hasta la autorización del propietario.")}
       </p>
+
+      <BuyCredits locale={locale} dl={dl} clients={clientOpts} from="billing" notice={sp.compra} />
 
       <section className={s.panel}>
         <h2>{t("Créditos por cliente")}</h2>

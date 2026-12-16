@@ -187,6 +187,25 @@ test('screening 360 platform: database contract', async () => {
 
   // Demo seed only for demo organizations.
   await fails(as(owner, 'select screening_demo_seed($1)', [orgA]), /DEMO_ONLY/);
+
+  // Stripe credit checkout: orders open only for billing roles, credits issue once after reconciliation, refunds revert.
+  await db.exec(mig('20261216090000_screening_credit_checkout.sql'));
+  const bal = async () => (await db.query('select credit_balance from screening_clients where id=$1', [client])).rows[0].credit_balance;
+  const before = await bal();
+  await fails(as(outsider, `select screening_credit_order_open($1,'price_TESTabc123',10,50000,'mxn','test')`, [client]), /SCREENING_FORBIDDEN/);
+  await fails(as(owner, `select screening_credit_order_open($1,'price_TESTabc123',10,50000,'mxn','live')`, [client]), /REAL_CHARGES_DISABLED/);
+  const ord = await one(owner, `select screening_credit_order_open($1,'price_TESTabc123',10,50000,'mxn','test')`, [client]);
+  assert.equal((await one(owner, `select screening_credit_order_open($1,'price_TESTabc123',10,50000,'mxn','test')`, [client])).orderId, ord.orderId, 'reuses pending order');
+  await fails(as(owner, `select screening_credit_order_paid($1,'cs_test_1','pi_1',50000,'MXN')`, [ord.orderId]), /permission denied/);
+  await as(null, `select screening_credit_order_session($1,'cs_test_1','pending')`, [ord.orderId], { role: 'service_role' });
+  await fails(as(null, `select screening_credit_order_paid($1,'cs_test_1','pi_1',49999,'MXN')`, [ord.orderId], { role: 'service_role' }), /RECONCILIATION_MISMATCH/);
+  assert.equal(await one(null, `select screening_credit_order_paid($1,'cs_test_1','pi_1',50000,'MXN')`, [ord.orderId], { role: 'service_role' }), true);
+  assert.equal(await one(null, `select screening_credit_order_paid($1,'cs_test_1','pi_1',50000,'MXN')`, [ord.orderId], { role: 'service_role' }), false, 'webhook replay is a no-op');
+  assert.equal(await bal(), before + 10);
+  assert.equal((await db.query(`select status from screening_usage_ledger where idempotency_key='stripe:cs_test_1'`)).rows[0].status, 'test');
+  assert.equal(await one(null, `select screening_credit_order_refunded('pi_1')`, [], { role: 'service_role' }), 10);
+  assert.equal(await one(null, `select screening_credit_order_refunded('pi_1')`, [], { role: 'service_role' }), 0);
+  assert.equal(await bal(), before);
   // Token hash matches the foundation format.
   assert.equal(createHash('sha256').update(token).digest('hex'), (await db.query('select token_sha256 from screening_cases where id=$1', [caseId])).rows[0].token_sha256);
 });
