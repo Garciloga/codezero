@@ -1,0 +1,7 @@
+# Railway cutover
+- Web: Node 24, npm run build, npm run start -- --hostname 0.0.0.0, healthcheck /api/health. Never bypass database readiness.
+- Keep Supabase prod and QA isolated; do not create a replacement database. Configure missing credentials directly via Railway Variables, never commit secrets. Reconcile all environment keys and provider settings before cutover.
+- Cron worker: same reviewed commit, start command node scripts/railway-cron-worker.mjs, no healthcheck, one replica, no public domain. Configure GARCILOGA_RAILWAY_CRON_ORIGIN to the verified Railway app origin (use Railway-generated HTTPS hostname or confirmed private reachability). CRON_SECRET must match web service. Keep GARCILOGA_RAILWAY_CRON_ENABLED unset or 0 until Vercel cron scheduling is disabled and reviewed; then set 1. UTC schedules are read from vercel.json, including the one-minute Harkat job. Worker does not replay missed jobs or retry failures. Cross-replica/restart exactly-once delivery is not guaranteed; existing handler idempotency and queue leases remain required.
+- Preserve existing Supabase scheduler; coordinate the daily /ops fallback. Nara remains disabled; no changes to sending or billing approvals.
+- Before moving DNS validate auth, employee/admin, attendance, mobile, Stripe and webhook signatures, documents, assets, practice engine, and scheduled endpoints. Keep old deployment available for rollback, but only one cron worker enabled at a time.
+- Test worker via node --test tests/railway-cron-worker.test.mjs. Do not activate merely by merging this PR.
