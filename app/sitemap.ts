@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Public Garciloga knowledge ingestion and canonical SEO share one verified domain.
   // Never publish stale preview/codezero hostnames in the public sitemap.
   const base = "https://garciloga.com";
-  const paths = ["", "/buscar-trabajo", "/como-funciona", "/ruta", "/programas", "/companies", "/about", "/pricing", "/roadmap", "/faq", "/help", "/terms", "/privacy", "/refunds", "/contact", "/overview", "/soluciones", "/productos", "/garciloga-talent", "/posiciones", "/planes", "/descargas", "/guias"];
+  const paths = ["", "/buscar-trabajo", "/como-funciona", "/ruta", "/programas", "/companies", "/about", "/pricing", "/roadmap", "/faq", "/help", "/terms", "/privacy", "/refunds", "/contact", "/overview", "/soluciones", "/productos", "/productos/background-screening", "/garciloga-talent", "/posiciones", "/planes", "/descargas", "/guias"];
   if (publicDiagnosticEnabled()) paths.splice(2, 0, "/diagnostico");
   const guides = usageGuides.map((g) => `/guias/${g.slug}`);
   const programs = published.map((program) => `/programas/${program.key}`);
