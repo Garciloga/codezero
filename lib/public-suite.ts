@@ -76,6 +76,7 @@ export const SUITE_PRODUCTS = [
   {name: 'Skills Intelligence', tag: 'Habilidades', detail: 'Competencias, evidencias, Radar profesional, pasaporte y SkillProof.', href: '/overview#habilidades'},
   {name: 'Growth Suite', tag: 'Desarrollo', detail: 'Plan de 90 días, 1:1, mentoría, campañas, proyectos y reportes de impacto.', href: '/soluciones#desarrollo'},
   {name: 'Orbit Analytics', tag: 'Analítica', detail: 'Dashboards, mapas de calor, BI, comparativos y reportes mensuales.', href: '/overview#dashboards'},
+  {name: 'Garciloga Background Screening', tag: 'Verificación de antecedentes', detail: 'Expedientes con consentimiento, referencias laborales, revisión documental, control de calidad e informes verificables; sin calificaciones automáticas.', href: '/productos/background-screening'},
   {name: 'Garciloga Talent', tag: 'Contratación empresarial', detail: 'Headhunting operado por Garciloga, entrevistas, evaluación y shortlists con consentimiento; no es una bolsa de empleo.', href: '/garciloga-talent'},
 ] as const;
 
@@ -95,3 +96,44 @@ export const TALENT_SERVICES = [
   {name: 'Talent Success', detail: 'Onboarding y seguimiento 30/60/90 con indicadores acordados, sin garantías de retención.'},
   {name: 'Employer Brand Studio', detail: 'Propuesta de valor del puesto y contenido de candidatura, sujeto a aprobación de la empresa.'},
 ] as const;
+
+/** Background Screening: public commercial copy. Each item maps to functionality in app/screening and its portals. */
+export const SCREENING_PUBLIC = {
+  modules: [
+    {name: 'Expedientes completos', detail: 'Datos mínimos de la persona, declaraciones, documentos, verificaciones con estado individual, avance, responsables, fechas límite y línea de tiempo.'},
+    {name: 'Alta individual y masiva', detail: 'Registro uno a uno o por archivo CSV o Excel con validación de datos y detección de duplicados.'},
+    {name: 'Referencias laborales', detail: 'Enlaces seguros y temporales para que las referencias confirmen puesto, fechas y responsabilidades; registro de llamadas, recordatorios y validación humana.'},
+    {name: 'Revisión documental', detail: 'Archivos privados, detección de duplicados, versiones, vigencias, validación manual y bloqueo de contenido activo en PDF.'},
+    {name: 'Centro de operaciones', detail: 'Bandeja, prioridades, asignación manual o por carga de trabajo, plazos de servicio, aclaraciones y control de calidad con una segunda persona.'},
+    {name: 'Portal de empresas cliente', detail: 'Cada cliente solicita investigaciones, consulta avance, responde aclaraciones, descarga informes y revisa sus consumos, con marca propia opcional.'},
+    {name: 'Portal de la persona candidata', detail: 'Desde el teléfono: aviso de privacidad, consentimiento, carga de documentos, correcciones y ejercicio de derechos, sin crear cuenta.'},
+    {name: 'Informes verificables', detail: 'PDF que distingue información confirmada, declarada, pendiente, discrepante y no concluyente, con código de autenticidad que se valida sin exponer datos personales.'},
+    {name: 'Indicadores', detail: 'Volumen, tiempos, plazos vencidos, carga por investigador y consumo por cliente, con exportación a Excel, CSV y PDF.'},
+    {name: 'Créditos y facturación', detail: 'Consumos sin duplicados, créditos prepagados, cotizaciones, descuentos por volumen y devoluciones.'},
+  ],
+  steps: [
+    'La empresa cliente o el equipo investigador registra la solicitud con el paquete de verificaciones.',
+    'La persona candidata recibe un enlace, lee el aviso de privacidad y decide si autoriza.',
+    'El equipo verifica documentos, referencias y formación, y registra la fuente de cada resultado.',
+    'Una segunda persona revisa la calidad antes de cerrar el expediente.',
+    'Se emite el informe con código de autenticidad y la empresa cliente lo descarga desde su portal.',
+  ],
+  audiences: [
+    {tag: 'Empresas investigadoras', title: 'Opera a varios clientes', detail: 'Separa la información de cada cliente, asigna operadores por rol y controla plazos y calidad.'},
+    {tag: 'Áreas de talento', title: 'Verifica a tus finalistas', detail: 'Solicita verificaciones con consentimiento y recibe informes claros sin decisiones automáticas.'},
+    {tag: 'Operación multinacional', title: 'Configura por país', detail: 'Moneda, idioma, zona horaria, tipos de verificación y políticas por jurisdicción.'},
+  ],
+  principles: [
+    'Ninguna verificación empieza sin el consentimiento específico de la persona candidata, que puede retirarlo.',
+    'Solo se solicitan datos necesarios para el puesto. No se revisan redes sociales personales, familia ni bases de datos filtradas.',
+    'Las consultas de antecedentes penales o judiciales están deshabilitadas por defecto y solo se habilitan por país con base legal y revisión jurídica.',
+    'Cada resultado lo revisa una persona. Los estados describen el avance, no son decisiones de contratación.',
+    'Aislamiento estricto entre empresas, archivos privados con enlaces temporales y registro de accesos y descargas.',
+    'Retención configurable y supresión de datos personales al terminar el plazo.',
+  ],
+  countries: [
+    {name: 'México', detail: 'Validación de formato de CURP, NSS, RFC e INE, y verificación de cédula profesional con documentos y confirmaciones.'},
+    {name: 'Perú', detail: 'Validación de formato de DNI y carné de extranjería, y verificación académica con documentos y confirmaciones.'},
+    {name: 'Internacional', detail: 'Pasaportes con validación de la zona de lectura mecánica y verificación documental con revisión manual.'},
+  ],
+} as const;

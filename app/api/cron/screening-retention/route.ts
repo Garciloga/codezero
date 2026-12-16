@@ -29,6 +29,30 @@ export async function GET(req: Request) {
     const { error: e } = await admin.storage.from("screening-evidence").remove(paths.slice(i, i + 100));
     if (e) removalFailed = true; else removed += Math.min(100, paths.length - i);
   }
+  // Screening 360: closed cases past the organization's configured retention, then reference reminders/expiry.
+  let closedCases = 0, remindersSent = 0, remindersSkipped = 0;
+  const closed = await admin.rpc("screening_retention_sweep_closed", { p_limit: 50 });
+  if (!closed.error) {
+    closedCases = (closed.data as { redactedCases?: number })?.redactedCases ?? 0;
+    const more = ((closed.data as { objectPaths?: unknown[] })?.objectPaths ?? []).filter((p): p is string => typeof p === "string");
+    for (let i = 0; i < more.length; i += 100) {
+      const { error: e } = await admin.storage.from("screening-evidence").remove(more.slice(i, i + 100));
+      if (e) removalFailed = true; else removed += Math.min(100, more.length - i);
+    }
+  }
+  const due = await admin.rpc("screening_reference_reminders_due", { p_limit: 50 });
+  if (!due.error) {
+    const { sendNotificationEmail } = await import("../../../../lib/notification-email-adapters.mjs");
+    for (const r of ((due.data as { referenceId: string; email: string }[]) ?? [])) {
+      // Reminders never contain the bearer link (it is not stored); they ask the referee to use the original email.
+      try {
+        const out = await sendNotificationEmail({ id: r.referenceId, recipient: r.email, subject: "Recordatorio: solicitud de referencia laboral",
+          text: "Te recordamos que tienes pendiente una solicitud de referencia laboral. Usa el enlace seguro del correo original; si ya respondiste, ignora este mensaje." });
+        if ((out as { status?: string })?.status === "accepted") { await admin.rpc("screening_reference_reminder_logged", { p_ref: r.referenceId }); remindersSent++; }
+        else remindersSkipped++;
+      } catch { remindersSkipped++; }
+    }
+  }
   // Counts only: no candidate data in logs or responses.
-  return reply({ redactedCases: (data as { redactedCases?: number })?.redactedCases ?? 0, filesRemoved: removed, removalFailed }, removalFailed ? 207 : 200);
+  return reply({ redactedCases: (data as { redactedCases?: number })?.redactedCases ?? 0, closedCasesRedacted: closedCases, filesRemoved: removed, removalFailed, remindersSent, remindersSkipped }, removalFailed ? 207 : 200);
 }
