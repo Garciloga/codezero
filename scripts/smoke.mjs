@@ -54,8 +54,9 @@ for (const [path, expected] of checks) {
   }
 }
 
+// /dashboard and /inicio are left out: /dashboard redirects to /inicio, which
+// streams its redirect to /login after a 200 (see app/inicio/loading.tsx).
 const protectedChecks = [
-  "/inicio",
   "/profile",
   "/admin",
   "/learn/1",
