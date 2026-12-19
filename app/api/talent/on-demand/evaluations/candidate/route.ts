@@ -75,7 +75,7 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return reply({code:'NOT_ENABLED'},404);
- if(req.headers.get('origin')!==new URL(req.url).origin)return reply({code:'FORBIDDEN_ORIGIN'},403);
+ if(![new URL(req.url).origin,process.env.NEXT_PUBLIC_APP_URL?new URL(process.env.NEXT_PUBLIC_APP_URL).origin:null].filter(Boolean).includes(req.headers.get('origin')??''))return reply({code:'FORBIDDEN_ORIGIN'},403);
  if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({code:'INVALID_MEDIA'},415);
  const raw=await req.text();if(raw.length>12000)return reply({code:'TOO_LARGE'},413);
  let data:Record<string,unknown>;

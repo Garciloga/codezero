@@ -75,6 +75,9 @@ const nextConfig: NextConfig = {
         ...privateHeaders,
         { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
       ] },
+      // Preserve the static experience security policies outside Vercel.
+      {"source":"/recorrido/:path*","headers":[{"key":"Content-Security-Policy","value":"default-src 'self'; connect-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; object-src 'none'; base-uri 'none'"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"}]},
+      {"source":"/experience-center/:path*","headers":[{"key":"Content-Security-Policy","value":"default-src 'self'; connect-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; object-src 'none'; base-uri 'none'"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"}]},
       // Talent uses same-origin POST forms followed by a 303 to the hosted Stripe UI.
       // Override only these billing paths; keep the global form-action restricted to self.
       ...["/talent/planes", "/api/talent/billing/checkout"].map(source => ({ source, headers: [{

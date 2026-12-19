@@ -53,7 +53,15 @@ export function createRuntimeServer(config) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const config = localRuntimeConfig(process.env);
-  if (!config) throw new Error("El motor solo admite pruebas locales en hosts separados; revisa su configuración.");
+  const env = process.env;
+  const railwayPort = Number(env.PORT);
+  const railwayConfig = env.CODEZERO_RAILWAY_RUNTIME_ENABLED === "1"
+    && env.RAILWAY_ENVIRONMENT_NAME === "production"
+    && env.CODEZERO_RUNTIME_PARENT === "https://garciloga.com"
+    && env.CODEZERO_CODE_RUNTIME_ORIGIN === "https://practice-engine-production.up.railway.app"
+    && Number.isInteger(railwayPort) && railwayPort > 0 && railwayPort <= 65535
+    ? {appOrigin:env.CODEZERO_RUNTIME_PARENT,runtimeOrigin:env.CODEZERO_CODE_RUNTIME_ORIGIN,host:"0.0.0.0",port:railwayPort} : null;
+  const config = localRuntimeConfig(env) ?? railwayConfig;
+  if (!config) throw new Error("El motor requiere una configuración de orígenes aislados y autorizados.");
   createRuntimeServer(config).listen(config.port, config.host, () => console.log("Motor local de práctica listo."));
 }

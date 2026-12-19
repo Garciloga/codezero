@@ -10,6 +10,13 @@ export function codeRuntimeConfiguration(env: Record<string, string | undefined>
     && env.CODEZERO_CODE_RUNTIME_ORIGIN === "https://codezero-practice-engine.vercel.app") {
     return {appOrigin:env.NEXT_PUBLIC_APP_URL,runtimeOrigin:env.CODEZERO_CODE_RUNTIME_ORIGIN};
   }
+  // Explicit Railway production origins; never trust forwarded/request hosts.
+  if (env.CODEZERO_CODE_RUNTIME === "1" && env.CODEZERO_WORKSPACE_PRODUCTION === "1"
+    && env.CODEZERO_ENVIRONMENT === "production" && env.RAILWAY_ENVIRONMENT_NAME === "production"
+    && productionDatabase && env.NEXT_PUBLIC_APP_URL === "https://garciloga.com"
+    && env.CODEZERO_CODE_RUNTIME_ORIGIN === "https://practice-engine-production.up.railway.app") {
+    return {appOrigin:env.NEXT_PUBLIC_APP_URL,runtimeOrigin:env.CODEZERO_CODE_RUNTIME_ORIGIN};
+  }
   if (env.CODEZERO_PRACTICE_PREVIEW !== "1" || env.CODEZERO_CODE_RUNTIME !== "1"
     || env.CODEZERO_ENVIRONMENT !== "sandbox" || env.VERCEL_ENV === "production") return null;
   try {

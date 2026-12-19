@@ -1,3 +1,4 @@
+import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import { NextResponse } from "next/server";
 import { careerLabOwner } from "../../../../lib/career-lab-owner";
 import { validateLabRequest, runCareerLab } from "../../../../lib/career-lab";
@@ -5,7 +6,7 @@ export const dynamic = "force-dynamic";
 const headers = { "Cache-Control":"private, no-store", "X-Robots-Tag":"noindex, nofollow" };
 export async function POST(req:Request) {
  // This laboratory only calculates fixed synthetic inputs; it performs no writes.
- if(req.headers.get("origin")!==new URL(req.url).origin) return NextResponse.json({error:"FORBIDDEN"},{status:403,headers});
+ if(!trustedWorkspaceMutation(req)) return NextResponse.json({error:"FORBIDDEN"},{status:403,headers});
  try {
   if(!await careerLabOwner()) return NextResponse.json({error:"NOT_FOUND"},{status:404,headers});
   if(!req.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({error:"INVALID_CONTENT_TYPE"},{status:415,headers});

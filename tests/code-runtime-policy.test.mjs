@@ -19,3 +19,9 @@ test('production runtime is limited to the exact public app and isolated engine 
  for(const url of ['not-a-url',prod.NEXT_PUBLIC_SUPABASE_URL+'.evil.example',prod.NEXT_PUBLIC_SUPABASE_URL+'/path',prod.NEXT_PUBLIC_SUPABASE_URL+'/?db=other','https://user@kwfzhpapvpdatdfwhouf.supabase.co'])assert.equal(codeRuntimeConfiguration({...prod,NEXT_PUBLIC_SUPABASE_URL:url}),null);
  for(const override of [{VERCEL_ENV:'preview'},{CODEZERO_WORKSPACE_PRODUCTION:'0'},{CODEZERO_CODE_RUNTIME_ORIGIN:prod.NEXT_PUBLIC_APP_URL},{CODEZERO_CODE_RUNTIME_ORIGIN:'https://codezero-practice-engine.vercel.app.evil.example'},{NEXT_PUBLIC_APP_URL:'https://codezero-nine.vercel.app/path'},{NEXT_PUBLIC_SUPABASE_URL:'https://sdvwkrosdnlacyhnuxwo.supabase.co'}])assert.equal(codeRuntimeConfiguration({...prod,...override}),null);
 });
+
+test('Railway production runtime accepts only the reviewed isolated origins',()=>{
+ const prod={CODEZERO_CODE_RUNTIME:'1',CODEZERO_WORKSPACE_PRODUCTION:'1',CODEZERO_ENVIRONMENT:'production',RAILWAY_ENVIRONMENT_NAME:'production',NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co',NEXT_PUBLIC_APP_URL:'https://garciloga.com',CODEZERO_CODE_RUNTIME_ORIGIN:'https://practice-engine-production.up.railway.app'};
+ assert.deepEqual(codeRuntimeConfiguration(prod),{appOrigin:prod.NEXT_PUBLIC_APP_URL,runtimeOrigin:prod.CODEZERO_CODE_RUNTIME_ORIGIN});
+ for(const override of [{RAILWAY_ENVIRONMENT_NAME:'staging'},{CODEZERO_ENVIRONMENT:'sandbox'},{CODEZERO_WORKSPACE_PRODUCTION:'0'},{CODEZERO_CODE_RUNTIME_ORIGIN:prod.NEXT_PUBLIC_APP_URL},{CODEZERO_CODE_RUNTIME_ORIGIN:prod.CODEZERO_CODE_RUNTIME_ORIGIN+'.evil.example'},{NEXT_PUBLIC_APP_URL:'https://www.garciloga.com'},{NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co'}])assert.equal(codeRuntimeConfiguration({...prod,...override}),null);
+});
