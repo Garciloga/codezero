@@ -1,4 +1,3 @@
-import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import { readFinance, command, bindCustomer, issueInvoice, invoiceAction, fiscal } from '../../../../lib/talent/finance/server';
 import { checkout, changeSubscription } from '../../../../lib/talent/finance/subscriptions';
 import {confirmHire} from '../../../../lib/talent/integration/server';
@@ -14,7 +13,7 @@ export async function GET(req: Request) {
 }
 export async function POST(req: Request) {
   // Cookie-authenticated mutations accept only the same application origin.
-  if (!trustedWorkspaceMutation(req)) return Response.json({ error: 'INVALID_ORIGIN' }, { status: 403 });
+  if (![new URL(req.url).origin,process.env.NEXT_PUBLIC_APP_URL?new URL(process.env.NEXT_PUBLIC_APP_URL).origin:null].filter(Boolean).includes(req.headers.get('origin')??'')) return Response.json({ error: 'INVALID_ORIGIN' }, { status: 403 });
   if (!req.headers.get('content-type')?.includes('application/json')) return new Response('JSON required', { status: 415 });
   const raw = await req.text(); if (raw.length > 100000) return new Response('Too large', { status: 413 });
   try {

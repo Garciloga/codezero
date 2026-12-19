@@ -1,4 +1,3 @@
-import {trustedWorkspaceMutation} from '../../../../../lib/workspace-sandbox.ts';
 import {createHash} from 'node:crypto';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {getServerUser} from '../../../../../lib/supabase-server';
@@ -56,7 +55,7 @@ export async function GET(request:Request){
 }
 export async function POST(request:Request){
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return reply({code:'NOT_ENABLED'},404);
- if(!trustedWorkspaceMutation(request))return reply({code:'FORBIDDEN_ORIGIN'},403);
+ if(![new URL(request.url).origin,process.env.NEXT_PUBLIC_APP_URL?new URL(process.env.NEXT_PUBLIC_APP_URL).origin:null].filter(Boolean).includes(request.headers.get('origin')??''))return reply({code:'FORBIDDEN_ORIGIN'},403);
  const input=await request.text();if(input.length>2000)return reply({code:'INVALID_INPUT'},413);
  let data:Record<string,unknown>;
  try{data=JSON.parse(input);if(!data||typeof data!=='object'||Array.isArray(data))throw Error();}
