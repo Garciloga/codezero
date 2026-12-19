@@ -20,5 +20,5 @@ jobs:
 
       - name: Check production
         env:
-          BASE_URL: https://codezero-nine.vercel.app
+          BASE_URL: https://garciloga.com
         run: node scripts/smoke.mjs

@@ -1,4 +1,4 @@
-const base = (process.env.BASE_URL || "https://codezero-nine.vercel.app").replace(/\/$/, "");
+const base = (process.env.BASE_URL || "https://garciloga.com").replace(/\/$/, "");
 
 const checks = [
   ["/", 200],
