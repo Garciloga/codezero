@@ -1,3 +1,4 @@
+import {trustedWorkspaceMutation} from '../../../../../../../lib/workspace-sandbox';
 import {getServerUser} from '../../../../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../../../../lib/admin';
 import {consumeRateLimit} from '../../../../../../../lib/rate-limit';
@@ -18,7 +19,7 @@ const liveStripe=()=>{
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function POST(req:Request){
  if(!enabled())return reply({code:'LIVE_CHECKOUT_DISABLED'},404);
- if(req.headers.get('origin')!==new URL(req.url).origin)return reply({code:'INVALID_ORIGIN'},403);
+ if(!trustedWorkspaceMutation(req))return reply({code:'INVALID_ORIGIN'},403);
  if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({code:'INVALID_MEDIA'},415);
  const {data:{user},error}=await getServerUser();
  if(error||!user?.email_confirmed_at||!user.email)return reply({code:'AUTH_REQUIRED'},401);

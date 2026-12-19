@@ -1,3 +1,4 @@
+import {trustedWorkspaceMutation} from '../../../../../lib/workspace-sandbox.ts';
 import {
   offerCommand,
   readOffer,
@@ -16,7 +17,7 @@ export async function POST(
   { params }: { params: Promise<{ organizationId: string }> },
 ) {
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin)
+    if (!trustedWorkspaceMutation(request))
       return Response.json(
         { code: "TALENT_FORBIDDEN" },
         { status: 403, headers },

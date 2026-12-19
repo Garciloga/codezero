@@ -1,3 +1,4 @@
+import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox.ts';
 import { randomUUID } from "node:crypto";
 import { caseKey } from "../../../../lib/talent/simulations/catalog.ts";
 import {
@@ -20,7 +21,7 @@ const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 export async function POST(request: Request) {
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin)
+    if (!trustedWorkspaceMutation(request))
       return reply({ error: "FORBIDDEN" }, 403);
     if (!request.headers.get("content-type")?.startsWith("application/json"))
       return reply({ error: "INVALID_INPUT" }, 400);

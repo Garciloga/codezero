@@ -1,3 +1,4 @@
+import {trustedWorkspaceMutation} from '../../../../../../lib/workspace-sandbox.ts';
 import {createHash,randomBytes} from 'node:crypto';
 import {getServerUser} from '../../../../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../../../../lib/admin';
@@ -34,7 +35,7 @@ export async function GET(){
 }
 export async function POST(request:Request){
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return reply({code:'NOT_ENABLED'},404);
- if(request.headers.get('origin')!==new URL(request.url).origin)return reply({code:'FORBIDDEN_ORIGIN'},403);
+ if(!trustedWorkspaceMutation(request))return reply({code:'FORBIDDEN_ORIGIN'},403);
  const ctx=await ownerContext();if(!ctx)return reply({code:'FORBIDDEN'},403);
  const limiter=await consumeRateLimit('talent-od-invite:'+ctx.user.id,30,3600).catch(()=>null);
  if(!limiter)return reply({code:'RATE_UNAVAILABLE'},503);

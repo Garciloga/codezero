@@ -1,3 +1,4 @@
+import {trustedWorkspaceMutation} from '../../../../../lib/workspace-sandbox.ts';
 import {TalentError} from "../../../../../lib/talent/core/index.ts";
 import {invalid,text,uuid} from "../../../../../lib/talent/assessment/domain.ts";
 import * as service from "../../../../../lib/talent/assessment/server";
@@ -39,7 +40,7 @@ async function limitedBody(request:Request) {
 export async function POST(request:Request,{params}:Context) {
   try {
     // Cookie-authenticated writes must come from the same origin.
-    if(request.headers.get("origin")!==new URL(request.url).origin) throw new TalentError("TALENT_FORBIDDEN");
+    if(!trustedWorkspaceMutation(request)) throw new TalentError("TALENT_FORBIDDEN");
     const {organizationId:org}=await params;
     await service.assessmentContext(org,true);
     const bytes=await limitedBody(request);

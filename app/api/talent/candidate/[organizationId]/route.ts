@@ -13,7 +13,7 @@ import {
 } from "../../../../../lib/talent/candidate/model";
 import { boundedForm } from "../../../../../lib/bounded-form";
 import { isOwnedCandidateDocumentPath } from "../../../../../lib/talent/candidate/private-document-policy";
-import { isUuid } from "../../../../../lib/workspace-sandbox";
+import { isUuid,trustedWorkspaceMutation} from "../../../../../lib/workspace-sandbox";
 import { consumeRateLimit } from "../../../../../lib/rate-limit";
 import { talentErrorFromDb } from "../../../../../lib/talent/core/index";
 
@@ -90,7 +90,7 @@ export async function GET(req: Request, context: RouteContext) {
 }
 export async function POST(req: Request, context: RouteContext) {
   // Exact same-origin protection; forwarded headers are not trusted for this endpoint.
-  if (req.headers.get("origin") !== new URL(req.url).origin)
+  if (!trustedWorkspaceMutation(req))
     return json({ error: "TALENT_FORBIDDEN" }, 403);
   try {
     const ctx = await candidateContext((await context.params).organizationId);
