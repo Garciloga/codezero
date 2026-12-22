@@ -11,8 +11,8 @@ import { Button, Checkbox, TextArea } from "../ui";
 import { PresenceCamera } from "./presence-camera";
 import { JornadaTimeline, JornadaBento, JornadaTile, JornadaEvents, JornadaWeek } from "./jornada-command";
 
-type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string };
-type Status = { timezone?: string; recentActivity?: {type:string;at:string}[] | null; week?: {workedMinutes:number;overtimeMinutes:number;targetMinutes?:number}; state: string; timerSeconds: number; workedMinutesSoFar: number; alerts: Alert[]; shift: { startUtc: string; endUtc: string } | null; rules: { breaks: { code: string; kind: string }[] } };
+type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string; dueAtUtc?: string | null };
+type Status = { timezone?: string; recentActivity?: {type:string;at:string}[] | null; week?: {workedMinutes:number;overtimeMinutes:number;targetMinutes?:number}; state: string; timerSeconds: number; workedMinutesSoFar: number; alerts: Alert[]; shift: { startUtc: string; endUtc: string } | null; rules: { breaks: { code: string; kind: string; minMinutes?: number; lockoutEarlyReturn?: boolean }[] } };
 type Punch = Record<string, unknown> & { clientPunchId: string; type: string };
 
 const STATE_LABEL: Record<string, string> = { OUT_OF_SHIFT: "Fuera de turno", WORKING: "Trabajando", ON_BREAK: "En descanso", ON_MEAL: "En comida", COMPLETED: "Jornada terminada", AUTO_CLOSED_ANOMALY: "Cerrada automáticamente" };
@@ -27,6 +27,10 @@ async function position(): Promise<{ lat: number; lng: number; accuracyMeters: n
   if (typeof navigator === "undefined" || !navigator.geolocation) return null;
   return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
 }
+
+/** El `timeout` del GPS no corre mientras el permiso está sin responder: sin este límite, el botón quedaría bloqueado. */
+const within = <T,>(value: Promise<T>, ms: number): Promise<T | null> =>
+  Promise.race([value, new Promise<null>(res => setTimeout(() => res(null), ms))]);
 
 async function readPresenceSettings(organizationId: string): Promise<{ enabled: boolean; sites: string[] } | null> {
   try {
@@ -161,7 +165,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
     const monotonicUptimeMs = Math.round(performance.now());
     const timezoneOffsetMinutes = -new Date(recordedAtUtc).getTimezoneOffset();
     const ianaTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const geo = await (scanned?.geo ?? position());
+    const geo = await within(scanned?.geo ?? position(), scanned ? 20_000 : 9_000);
     const presenceToken = scanned?.token ?? null;
     const p: Punch = { presenceToken, clientPunchId: crypto.randomUUID(), type, recordedAtUtc, timezoneOffsetMinutes, ianaTimezone, geo, monotonicUptimeMs, deviceBootId: BOOT, ...extra };
     try {
@@ -199,6 +203,16 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const st = status?.state ?? "OUT_OF_SHIFT";
   const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
+  // El servidor rechaza el regreso antes del mínimo: se explica junto al botón en lugar de dejar que falle.
+  const resumeAt = st === "ON_BREAK" || st === "ON_MEAL" ? status?.alerts.find(a => a.code === "BREAK_LOCKOUT")?.dueAtUtc : null;
+  const resumeWaitMs = resumeAt ? Date.parse(resumeAt) - Date.now() : 0;
+  const resumeLocked = resumeWaitMs > 0;
+  const resumeNote = resumeAt && resumeLocked && <p className={`${s.muted} ${s.clockNote}`}>
+    Podrás reanudar a las {new Date(resumeAt).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: status?.timezone })} (faltan {Math.ceil(resumeWaitMs / 60_000)} min). Tu empresa pide un descanso mínimo.
+  </p>;
+  const mealNote = st === "WORKING" && meal?.lockoutEarlyReturn && !!meal.minMinutes && <p className={`${s.muted} ${s.clockNote}`}>
+    Tu comida dura al menos {meal.minMinutes} min: no podrás reanudar antes.
+  </p>;
   const activityLabels: Record<string,string> = {CLOCK_IN:"Entrada registrada",BREAK_START:"Inicio de pausa",BREAK_END:"Jornada reanudada",CLOCK_OUT:"Salida registrada"};
   const activity = (status?.recentActivity ?? []).map(a=>({at:a.at,label:activityLabels[a.type] ?? a.type}));
   const unassignedQueueNotice = <>
@@ -236,7 +250,9 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
             {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
           </>}
           {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg"
-            disabled={busy} onClick={() => punch("BREAK_END")} icon={<LineIcon kind="resume" size={20}/>}>Finalizar pausa · Reanudar</Button>}
+            disabled={busy || resumeLocked} onClick={() => punch("BREAK_END")} icon={<LineIcon kind="resume" size={20}/>}>Finalizar pausa · Reanudar</Button>}
+          {resumeNote}{mealNote}
+          {msg && <p role="status" className={`${s.clockNote} ${msg.ok ? s.ok : s.bad}`}>{msg.text}</p>}
         </div>
       </div>
       </div>
@@ -291,7 +307,6 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       </JornadaBento>
       {unassignedQueueNotice}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
-      {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>
         <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="attendance-overview" size={20}/></span><span>Mi asistencia</span><LineIcon kind="navigate" size={16}/></Link>
         {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team-connection" size={20}/></span><span>Mi equipo</span><LineIcon kind="navigate" size={16}/></Link>}
@@ -305,7 +320,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       <p className={s.timer} aria-live="off" data-idle={open?undefined:"true"}>{open ? hms(seconds) : "00:00:00"}</p>
       {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
-      {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
+      {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.filter(a => !(resumeLocked && a.code === "BREAK_LOCKOUT")).map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
       {presenceEnabled&&<p className={s.muted}>Presence Shield · Escanea con tu cámara al registrar entrada o salida.</p>}
       {!open && <Button size="lg" disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</Button>}
       {st === "WORKING" && !attest && (
@@ -314,7 +329,8 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
           {rest && <Button variant="secondary" disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</Button>}
           <Button variant="secondary" disabled={busy} onClick={() => setAttest(true)}>Registrar salida</Button>
         </div>)}
-      {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg" disabled={busy} onClick={() => punch("BREAK_END")}>Regresar a trabajar</Button>}
+      {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg" disabled={busy || resumeLocked} onClick={() => punch("BREAK_END")}>Regresar a trabajar</Button>}
+      {resumeNote}{!attest && mealNote}
       {attest && (
         <fieldset className={s.form + " gui-form " + s.attestCard}>
           <legend className={s.name}>Antes de salir</legend>
