@@ -1236,3 +1236,4 @@
  :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter{display:flex;flex-wrap:wrap;gap:7px}
  :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter a{flex:1 1 42%;min-width:0}
 }
+.homeClockActions .clockNote,.clockNote{flex:1 0 100%;grid-column:1/-1;width:100%;margin:0;line-height:1.45}

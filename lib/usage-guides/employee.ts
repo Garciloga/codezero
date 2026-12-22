@@ -42,6 +42,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo registro mi salida?',a:'En Asistencia, pulsa «Registrar salida» al terminar tu jornada y confirma. Si tomaste tus descansos, marca «Tomé mis descansos» y pulsa «Confirmar salida».'},
    {q:'¿Qué hago si olvidé checar?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.'},
    {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.'},
+   {q:'¿Por qué no puedo finalizar mi pausa?',a:'Tu empresa puede pedir un descanso mínimo. Mientras no se cumpla, el botón para reanudar aparece desactivado y Asistencia te muestra a qué hora podrás regresar y cuántos minutos faltan.'},
    {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus registros, el detalle diario y los avisos.'},
    {q:'¿Cómo exporto mi historial de asistencia a Excel o PDF?',a:'En Asistencia, abre «Historial mensual», selecciona el periodo y pulsa «Exportar Excel» o «Exportar PDF». En el PDF, «Firmas y revisión del periodo» muestra el estado registrado cuando hay un periodo aplicable. Si aparece un espacio de firma, úsalo para revisión en papel. La firma o aprobación electrónica se registra en Asistencia. Si hay caracteres incompatibles, usa «Exportar Excel».'}
   ],

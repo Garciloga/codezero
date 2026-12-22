@@ -357,6 +357,10 @@
       "guide": "pedir-vacaciones"
     },
     {
+      "question": "¿Por qué no puedo finalizar mi pausa?",
+      "guide": "registrar-asistencia"
+    },
+    {
       "question": "¿Cómo checo mi entrada en el trabajo?",
       "guide": "registrar-asistencia"
     },
