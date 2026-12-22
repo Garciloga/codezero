@@ -13,6 +13,12 @@ type Position = {lat:number;lng:number;accuracyMeters?:number}|null;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notRequired:PresenceResult={enabled:false,result:"NOT_REQUIRED",reason:"NOT_ENABLED",branchId:null,radiusMeters:50,distanceMeters:null,accuracyMeters:null,challengeToken:null,alertsEnabled:true};
 
+export const blockedPresence=(reason:string,branchId:string|null):PresenceResult=>
+ ({...notRequired,enabled:true,result:"BLOCKED",reason,branchId});
+/** A failed check on an exit becomes evidence pending review; it never becomes VERIFIED. */
+export const exitForReview=(proof:PresenceResult):PresenceResult=>proof.result!=="BLOCKED"?proof
+ :{...proof,result:"PROVISIONAL",reason:("EXIT_"+proof.reason).slice(0,80),challengeToken:null};
+
 /** Validate the office, GPS and a server-issued temporary QR independently of the client. */
 export async function checkPresence(admin:Admin,args:{
  organizationId:string;employeeId:string;branchId:string|null;token:unknown;

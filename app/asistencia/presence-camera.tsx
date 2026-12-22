@@ -1,81 +1,122 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
-import {Button} from "../ui";
+import { useEffect, useRef, useState } from "react";
+import { readPresenceToken } from "../../lib/time-tracking/presence-qr";
+import { Button } from "../ui";
+import s from "./presence-camera.module.css";
 
-type Detection = {rawValue:string};
-type Detector = {detect(source:HTMLVideoElement):Promise<Detection[]>};
-type DetectorClass = new (options:{formats:string[]})=>Detector;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function readPresenceToken(raw:string):string|null {
-  if(UUID.test(raw))return raw;
-  try{
-    const url=new URL(raw,window.location.origin);
-    if(url.origin!==window.location.origin)return null;
-    const token=url.searchParams.get("presenceToken");
-    return token&&UUID.test(token)?token:null;
-  }catch{return null;}
+type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
+type DetectorClass = { new(options: { formats: string[] }): Detector; getSupportedFormats?: () => Promise<string[]> };
+type Reader = (video: HTMLVideoElement) => Promise<string[]>;
+
+/** Lector del navegador si existe; si no (iPhone, Firefox, WebView), lee los cuadros en el propio dispositivo. */
+async function createReader(): Promise<Reader> {
+  const fallback = async (): Promise<Reader> => {
+    const { default: jsQR } = await import("jsqr");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("CANVAS_UNAVAILABLE");
+    return async video => {
+      const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const image = context.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" });
+      return code?.data ? [code.data] : [];
+    };
+  };
+  const Native = (window as Window & { BarcodeDetector?: DetectorClass }).BarcodeDetector;
+  const supported = Native ? await Native.getSupportedFormats?.().catch(() => []) : undefined;
+  if (!Native || (supported && !supported.includes("qr_code"))) return fallback();
+  const detector = new Native({ formats: ["qr_code"] });
+  let local: Reader | null = null;
+  return async video => {
+    if (local) return local(video);
+    try { return (await detector.detect(video)).map(code => code.rawValue); }
+    catch { local = await fallback(); return local(video); }
+  };
 }
 
-export function PresenceCamera({onRead,onCancel}:{onRead:(token:string)=>void;onCancel:()=>void}){
-  const video=useRef<HTMLVideoElement>(null);
-  const readRef=useRef(onRead);
-  const cancelRef=useRef(onCancel);
-  const [message,setMessage]=useState("Solicitando acceso a la cámara…");
-  useEffect(()=>{readRef.current=onRead;cancelRef.current=onCancel;},[onRead,onCancel]);
-  useEffect(()=>{
-    let active=true;
-    let stream:MediaStream|undefined;
-    let timer:ReturnType<typeof setTimeout>|undefined;
-    function stop(){
-      active=false;
-      if(timer!==undefined)clearTimeout(timer);
-      stream?.getTracks().forEach(t=>t.stop());
-      if(video.current)video.current.srcObject=null;
+function cameraError(error: unknown) {
+  const name = error instanceof DOMException ? error.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError") return "No diste permiso para usar la cámara. Actívalo en los ajustes del navegador para este sitio e inténtalo de nuevo.";
+  if (name === "NotFoundError" || name === "OverconstrainedError") return "Este dispositivo no tiene una cámara disponible. Checa desde un teléfono.";
+  if (name === "NotReadableError" || name === "AbortError") return "Otra aplicación está usando la cámara. Ciérrala e inténtalo de nuevo.";
+  return "No se pudo abrir la cámara. Inténtalo de nuevo.";
+}
+
+export function PresenceCamera({ action, onRead, onCancel, onSkip }: {
+  action: "CLOCK_IN" | "CLOCK_OUT";
+  onRead: (token: string) => void;
+  onCancel: () => void;
+  /** Solo para la salida: nadie se queda con la jornada abierta por no poder escanear. */
+  onSkip?: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const handlers = useRef({ onRead, onCancel });
+  const [message, setMessage] = useState("Abriendo la cámara…");
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { handlers.current = { onRead, onCancel }; }, [onRead, onCancel]);
+  useEffect(() => { const element = dialog.current; if (element && !element.open) element.showModal(); return () => element?.close(); }, []);
+
+  useEffect(() => {
+    let active = true;
+    let stream: MediaStream | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const element = video.current;
+    function stop() {
+      active = false;
+      clearTimeout(timer);
+      stream?.getTracks().forEach(track => track.stop());
+      if (element) element.srcObject = null;
     }
-    function close(){stop();cancelRef.current();}
-    function visibility(){if(document.hidden)close();}
-    document.addEventListener("visibilitychange",visibility);
-    async function start(){
-      try{
-        const NativeDetector=(window as Window & {BarcodeDetector?:DetectorClass}).BarcodeDetector;
-        if(!NativeDetector||!navigator.mediaDevices?.getUserMedia){
-          setMessage("Este dispositivo no permite escanear QR desde la cámara integrada. Usa un navegador compatible o solicita asistencia a tu administrador.");
-          return;
-        }
-        const detector=new NativeDetector({formats:["qr_code"]});
-        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
-        if(!active){stream.getTracks().forEach(t=>t.stop());return;}
-        const element=video.current;
-        if(!element){stop();return;}
-        element.srcObject=stream;
+    function fail(text: string) { if (!active) return; stop(); setFailed(true); setMessage(text); }
+    function visibility() { if (document.hidden) { stop(); handlers.current.onCancel(); } }
+    document.addEventListener("visibilitychange", visibility);
+    async function start() {
+      if (!element || !navigator.mediaDevices?.getUserMedia) return fail("Este navegador no permite usar la cámara. Abre Garciloga en Chrome o Safari desde tu teléfono.");
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        if (!active) { stream.getTracks().forEach(track => track.stop()); return; }
+        element.srcObject = stream;
         await element.play();
-        if(!active)return;
-        setMessage("Apunta la cámara al QR vigente de tu sucursal.");
-        async function inspect(){
-          if(!active||!element)return;
-          try{
-            if(element.readyState>=2){
-              const codes=await detector.detect(element);
-              if(!active)return;
-              for(const code of codes){
-                const token=readPresenceToken(code.rawValue);
-                if(token){stop();readRef.current(token);return;}
-              }
-              if(codes.length)setMessage("QR no válido. Escanea el código de presencia de Garciloga.");
+      } catch (error) { return fail(cameraError(error)); }
+      let read: Reader;
+      try { read = await createReader(); } catch { return fail("No se pudo cargar el lector de QR. Revisa tu conexión e inténtalo de nuevo."); }
+      if (!active) return;
+      setMessage("Apunta al QR de la pantalla de tu sucursal.");
+      const inspect = async () => {
+        if (!active) return;
+        try {
+          if (element.readyState >= 2 && element.videoWidth > 0) {
+            const codes = await read(element);
+            if (!active) return;
+            for (const code of codes) {
+              const token = readPresenceToken(code, window.location.origin);
+              if (token) { stop(); handlers.current.onRead(token); return; }
             }
-            if(active)timer=setTimeout(inspect,180);
-          }catch{if(active){stop();setMessage("No se pudo leer el QR. Cancela e inténtalo de nuevo.");}}
-        }
-        void inspect();
-      }catch{if(active){stop();setMessage("No se pudo acceder a la cámara. Revisa los permisos y vuelve a intentarlo.");}}
+            if (codes.length) setMessage("Ese QR no es de presencia. Escanea el que muestra la pantalla de tu sucursal.");
+          }
+        } catch { return fail("No se pudo leer el QR. Inténtalo de nuevo."); }
+        if (active) timer = setTimeout(inspect, 180);
+      };
+      void inspect();
     }
     void start();
-    return()=>{document.removeEventListener("visibilitychange",visibility);stop();};
-  },[]);
-  return <section role="dialog" aria-label="Escanear QR de presencia" style={{display:"grid",gap:12,margin:"16px 0",padding:16,border:"1px solid currentColor",borderRadius:16}}>
-    <strong>Escanea el QR de tu sucursal</strong>
-    <video ref={video} autoPlay muted playsInline aria-label="Vista de la cámara" style={{width:"100%",maxHeight:320,aspectRatio:"4/3",objectFit:"cover",borderRadius:12,background:"#101816"}}/>
+    return () => { document.removeEventListener("visibilitychange", visibility); stop(); };
+  }, [attempt]);
+
+  return <dialog ref={dialog} className={s.dialog} aria-labelledby="presence-camera-title" onCancel={event => { event.preventDefault(); onCancel(); }}>
+    <h2 id="presence-camera-title">{action === "CLOCK_IN" ? "Escanea para registrar tu entrada" : "Escanea para registrar tu salida"}</h2>
+    <div className={s.frame} data-failed={failed || undefined}><video ref={video} autoPlay muted playsInline aria-label="Vista de la cámara" /></div>
     <p role="status">{message}</p>
-    <Button variant="secondary" onClick={onCancel}>Cancelar escaneo</Button>
-  </section>;
+    <div className={s.actions}>
+      {failed && <Button onClick={() => { setFailed(false); setMessage("Abriendo la cámara…"); setAttempt(value => value + 1); }}>Intentar de nuevo</Button>}
+      {onSkip && <Button variant="secondary" onClick={onSkip}>Registrar salida sin QR</Button>}
+      <Button variant="secondary" onClick={onCancel}>Cancelar</Button>
+    </div>
+    {onSkip && <small>Sin QR, tu salida queda registrada y RR. HH. la revisa.</small>}
+  </dialog>;
 }

@@ -60,3 +60,47 @@ test("migración: RLS de supervisor y columna aditiva en turnos programados", ()
   assert.match(sql, /add column rotation_plan_id uuid;/);
   assert.doesNotMatch(sql, /drop (table|column)/i);
 });
+
+test("las solicitudes conservan sus tipos y totales por fecha y persona", async () => {
+  const { isRotationRequestDate, isRotationRequestType, ROTATION_REQUEST_TYPES, summarizeRotationRequests } =
+    await import("../lib/time-tracking/rotation-requests.ts");
+  assert.equal(ROTATION_REQUEST_TYPES.EMERGENCY, "Emergencia");
+  assert.equal(ROTATION_REQUEST_TYPES.SICK_LEAVE, "Incapacidad/enfermedad");
+  assert.equal(isRotationRequestType("toString"), false);
+  assert.equal(isRotationRequestType("EMERGENCY"), true);
+  assert.equal(isRotationRequestDate("2026-02-30"), false);
+  assert.equal(isRotationRequestDate("2028-02-29"), true);
+  const requests = [
+    { id: "1", employee_id: "a", request_date: "2026-12-08", request_type: "EMERGENCY" },
+    { id: "2", employee_id: "b", request_date: "2026-12-08", request_type: "SICK_LEAVE" },
+    { id: "3", employee_id: "a", request_date: "2026-12-09", request_type: "PERMISSION" },
+  ];
+  const summary = summarizeRotationRequests(requests);
+  assert.deepEqual(summary.byDate.get("2026-12-08"), requests.slice(0, 2));
+  assert.deepEqual([...summary.byEmployee], [["a", 2], ["b", 1]]);
+  assert.deepEqual(summary.byType, { PERMISSION: 1, VACATION: 0, EMERGENCY: 1, SICK_LEAVE: 1 });
+});
+
+test("avisos de cobertura: solo días en que faltaría gente, con quién está libre", async () => {
+  const { rotationCoverageAlerts, summarizeRotationRequests } = await import("../lib/time-tracking/rotation-requests.ts");
+  const request = (employee_id, request_date, request_type) => ({ id: `${employee_id}${request_date}`, employee_id, request_date, request_type });
+  const days = [
+    { date: "2027-01-04", closed: false, onDuty: ["a", "b"] },
+    { date: "2027-01-05", closed: false, onDuty: ["a", "b", "c"] },
+    { date: "2027-01-06", closed: true, onDuty: [] },
+    { date: "2027-01-07", closed: false, onDuty: ["b", "c"] },
+    { date: "2027-01-08", closed: false, onDuty: ["a", "b"] },
+  ];
+  const { byDate } = summarizeRotationRequests([
+    request("a", "2027-01-04", "SICK_LEAVE"), // quedan 1 de 2: aviso urgente
+    request("a", "2027-01-05", "EMERGENCY"),  // quedan 2: cumple el mínimo
+    request("b", "2027-01-06", "PERMISSION"), // día cerrado
+    request("a", "2027-01-07", "EMERGENCY"),  // no tenía turno
+    request("b", "2027-01-08", "VACATION"), request("c", "2027-01-08", "PERMISSION"), // c estaba libre, pero pidió permiso
+  ]);
+  assert.deepEqual(rotationCoverageAlerts(days, byDate, ["a", "b", "c", "d"], 2), [
+    { date: "2027-01-04", scheduled: 2, remaining: 1, absent: ["a"], available: ["c", "d"], urgent: true },
+    { date: "2027-01-08", scheduled: 2, remaining: 1, absent: ["b"], available: ["d"], urgent: false },
+  ]);
+  assert.deepEqual(rotationCoverageAlerts(days, byDate, ["a", "b", "c", "d"], 0), []);
+});

@@ -196,6 +196,22 @@ const [{id:rotationA}]=(await db.query(`insert into public.tt_rotation_plans(org
  values($1,'Rotación sintética','2026-11-01','[{}]') returning id`,[orgA])).rows;
 const [{id:rotationB}]=(await db.query(`insert into public.tt_rotation_plans(organization_id,name,anchor_date,patterns)
  values($1,'Rotación sintética','2026-11-01','[{}]') returning id`,[orgB])).rows;
+// Solicitudes de la rotación: solo supervisión de la empresa, solo integrantes activos y sin fechas previas al arranque.
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261222100000_tt_rotation_requests.sql',import.meta.url),'utf8'));
+await db.query(`insert into public.tt_rotation_members(organization_id,plan_id,employee_id,start_offset,position) values($1,$2,$3,0,0),($4,$5,$6,0,0)`,[orgA,rotationA,eA,orgB,rotationB,eB]);
+const requestSql=`insert into public.tt_rotation_requests(organization_id,plan_id,employee_id,request_date,request_type) values($1,$2,$3,$4,$5)`;
+await as(supA,requestSql,[orgA,rotationA,eA,'2026-11-12','EMERGENCY']);
+await fails(as(supA,requestSql,[orgA,rotationA,eA,'2026-11-12','EMERGENCY']),/duplicate/);
+await fails(as(supA,requestSql,[orgA,rotationA,eA,'2026-11-12','OTHER']),/check/);
+await fails(as(supA,requestSql,[orgA,rotationA,eA,'2026-10-31','PERMISSION']),/row-level security/);
+await fails(as(supA,requestSql,[orgA,rotationA,eA2,'2026-11-12','PERMISSION']),/row-level security/);
+await fails(as(empA,requestSql,[orgA,rotationA,eA,'2026-11-13','PERMISSION']),/row-level security/);
+await fails(as(adminB,requestSql,[orgA,rotationA,eA,'2026-11-13','PERMISSION']),/row-level security/);
+const seen=async uid=>(await as(uid,'select id from public.tt_rotation_requests')).length;
+assert.deepEqual([await seen(supA),await seen(adminA),await seen(empA),await seen(adminB)],[1,1,0,0]);
+const removed=async uid=>(await as(uid,'delete from public.tt_rotation_requests returning id')).length;
+assert.deepEqual([await removed(empA),await removed(adminB),await removed(supA)],[0,0,1]);
+await fails(as(supA,`update public.tt_rotation_requests set request_type='VACATION'`),/permission denied/);
 const [{id:rotationShift}]=(await db.query(`insert into public.tt_shifts_scheduled
  (organization_id,employee_id,rotation_plan_id,start_utc,end_utc)
  values($1,$2,$3,'2026-11-11T15:00Z','2026-11-11T23:00Z') returning id`,[orgA,eA,rotationA])).rows;
