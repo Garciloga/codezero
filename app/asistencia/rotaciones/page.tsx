@@ -4,7 +4,7 @@ import { asistenciaContext } from "../../../lib/time-tracking/page-context";
 import { mxMandatoryHolidays } from "../../../lib/time-tracking/policy-form";
 import { addDays, COVERAGE_TEMPLATE, generateRotation, patternFor, shiftsPerMember, staggeredOffsets, type RotationPattern, type RotationPlan } from "../../../lib/time-tracking/rotation";
 import { ActionForm } from "../configuracion/forms";
-import { ROTATION_REQUEST_TYPES, rotationCoverageAlerts, summarizeRotationRequests, type RotationRequest, type RotationRequestType } from "../../../lib/time-tracking/rotation-requests";
+import { ROTATION_REQUEST_SHORT, ROTATION_REQUEST_TYPES, rotationCoverageAlerts, summarizeRotationRequests, type RotationRequest, type RotationRequestType } from "../../../lib/time-tracking/rotation-requests";
 import { publishRotation, saveRotationPlan, saveRotationRequest } from "./actions";
 import { RemoveRotationRequest, ToggleRotation } from "./forms";
 import s from "../asistencia.module.css";
@@ -180,7 +180,7 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
               <Select label="Tipo de solicitud" name="requestType" mark="required" defaultValue="" options={requestTypes.map(type => ({ id: type, label: ROTATION_REQUEST_TYPES[type] }))} />
             </div>
           </ActionForm> : <p className={s.muted}>Para registrar solicitudes necesitas una rotación activa con integrantes activos.</p>}
-          {requests.length > 0 && <div className={s.tableWrap}><table className={s.table}><caption className={s.muted}>Solicitudes de {MONTHS[mm - 1]} {my}</caption><thead><tr><th>Fecha</th><th>Persona</th><th>Tipo</th><th>Acciones</th></tr></thead><tbody>
+          {requests.length > 0 && <div className={s.tableWrap}><table className={s.table}><caption className={`${s.muted} ${r.caption}`}>Solicitudes de {MONTHS[mm - 1]} {my}</caption><thead><tr><th>Fecha</th><th>Persona</th><th>Tipo</th><th>Acciones</th></tr></thead><tbody>
             {[...requests].sort((a, b) => a.request_date.localeCompare(b.request_date)).map(request => <tr key={request.id}><td>{Number(request.request_date.slice(8))} de {MONTHS[mm - 1]}</td><td>{empName.get(request.employee_id) ?? "—"}</td><td>{ROTATION_REQUEST_TYPES[request.request_type]}</td><td><RemoveRotationRequest organizationId={org} id={request.id} /></td></tr>)}
           </tbody></table></div>}
         </section>
@@ -219,7 +219,7 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
                 <strong>{i + 1}</strong>
                 <div className={r.calendarNames}>{day?.closed ? "Cerrado" : day ? day.onDuty.map(id => (empName.get(id) ?? "—").split(" ")[0]).join(" · ") : ""}</div>
                 {dayRequests.length > 0 && <ul className={r.calendarRequests}>
-                  {dayRequests.map(request => <li key={request.id} data-type={request.request_type}>{ROTATION_REQUEST_TYPES[request.request_type]}: {(empName.get(request.employee_id) ?? "—").split(" ")[0]}</li>)}
+                  {dayRequests.map(request => <li key={request.id} data-type={request.request_type}><span className={r.fullType}>{ROTATION_REQUEST_TYPES[request.request_type]}:</span><span className={r.shortType}>{ROTATION_REQUEST_SHORT[request.request_type]}</span> {(empName.get(request.employee_id) ?? "—").split(" ")[0]}</li>)}
                 </ul>}
               </div>; })}
           </div>

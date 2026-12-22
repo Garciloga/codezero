@@ -1,5 +1,5 @@
 .dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:20px;border:1px solid var(--gui-line,var(--vivo-border));border-radius:20px;background:var(--gui-surface,var(--vivo-surface));color:var(--gui-ink,var(--vivo-text));overflow:auto}
-.dialog[open]{display:grid;gap:14px}
+.dialog[open]{display:grid;gap:14px;align-content:start}
 .dialog::backdrop{background:rgb(8 20 16/.62)}
 .dialog h2{margin:0;font-size:1.15rem;line-height:1.3;color:inherit}
 .dialog p{margin:0;font-size:.95rem;line-height:1.45;color:inherit}

@@ -5,6 +5,14 @@ export const ROTATION_REQUEST_TYPES = {
   SICK_LEAVE: "Incapacidad/enfermedad",
 } as const;
 
+// En celular, la celda del calendario mide unos 45 px: el nombre completo se parte en varias líneas.
+export const ROTATION_REQUEST_SHORT = {
+  PERMISSION: "Perm.",
+  VACATION: "Vac.",
+  EMERGENCY: "Emerg.",
+  SICK_LEAVE: "Incap.",
+} as const satisfies Record<keyof typeof ROTATION_REQUEST_TYPES, string>;
+
 export type RotationRequestType = keyof typeof ROTATION_REQUEST_TYPES;
 export type RotationRequest = { id: string; employee_id: string; request_date: string; request_type: RotationRequestType };
 
