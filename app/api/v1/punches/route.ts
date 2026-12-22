@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   if (ctx === "POLICY_INVALID") return json({ error: "POLICY_INVALID" }, 409);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
 
-  // Presence Shield runs BEFORE opening a working session; QR and GPS must agree.
+  // Presence Shield runs BEFORE opening or closing a working session; QR and GPS must agree.
   // Offline marks remain time records but are explicitly NOT verified attendance.
   const presenceProofs=new Map<string,PresenceResult>();
   try{
@@ -85,10 +85,10 @@ export async function POST(req: Request) {
     if(existingError)throw new Error("PRESENCE_IDEMPOTENCY_UNAVAILABLE");
     const existingIds=new Set((existingRaw??[]).map(r=>r.client_punch_id));
     // Multi-site policy (employee > department > company). Without one, the home branch rules as before.
-    const sitePolicy=punches.some(p=>p.type==="CLOCK_IN"&&!existingIds.has(p.clientPunchId))
+    const sitePolicy=punches.some(p=>(p.type==="CLOCK_IN"||p.type==="CLOCK_OUT")&&!existingIds.has(p.clientPunchId))
       ?await effectivePresencePolicy(admin,a.org,employeeId):null;
     for(const p of punches){
-      if(p.type!=="CLOCK_IN"||existingIds.has(p.clientPunchId))continue;
+      if((p.type!=="CLOCK_IN"&&p.type!=="CLOCK_OUT")||existingIds.has(p.clientPunchId))continue;
       const site=await decideClockInSite(admin,{organizationId:a.org,employee:ctx.employee,token:p.presenceToken,policy:sitePolicy});
       if(site.kind==="NOT_REQUIRED")continue;
       if(site.kind==="BLOCKED")return json({error:site.reason,clientPunchId:p.clientPunchId},409);

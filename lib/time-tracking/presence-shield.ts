@@ -108,7 +108,7 @@ export async function recordPresence(admin:Admin,args:{
     organization_id:args.organizationId,recipient_id:m.user_id,
     kind:p.result==="PROVISIONAL"?"time_tracking.presence.provisional":"time_tracking.presence.blocked",
     resource_type:"tt_employee",resource_id:args.employeeId,
-    title:p.result==="PROVISIONAL"?"Clock In provisional: comprobar presencia":"Intento de Clock In sin verificación de presencia"
+    title:p.result==="PROVISIONAL"?"Fichaje provisional: comprobar presencia":"Intento de fichaje sin verificación de presencia"
    }).then(()=>{},()=>{});
   }
  }
