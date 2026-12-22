@@ -13,6 +13,12 @@ type Position = {lat:number;lng:number;accuracyMeters?:number}|null;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notRequired:PresenceResult={enabled:false,result:"NOT_REQUIRED",reason:"NOT_ENABLED",branchId:null,radiusMeters:50,distanceMeters:null,accuracyMeters:null,challengeToken:null,alertsEnabled:true};
 
+export const blockedPresence=(reason:string,branchId:string|null):PresenceResult=>
+ ({...notRequired,enabled:true,result:"BLOCKED",reason,branchId});
+/** A failed check on an exit becomes evidence pending review; it never becomes VERIFIED. */
+export const exitForReview=(proof:PresenceResult):PresenceResult=>proof.result!=="BLOCKED"?proof
+ :{...proof,result:"PROVISIONAL",reason:("EXIT_"+proof.reason).slice(0,80),challengeToken:null};
+
 /** Validate the office, GPS and a server-issued temporary QR independently of the client. */
 export async function checkPresence(admin:Admin,args:{
  organizationId:string;employeeId:string;branchId:string|null;token:unknown;
@@ -108,7 +114,7 @@ export async function recordPresence(admin:Admin,args:{
     organization_id:args.organizationId,recipient_id:m.user_id,
     kind:p.result==="PROVISIONAL"?"time_tracking.presence.provisional":"time_tracking.presence.blocked",
     resource_type:"tt_employee",resource_id:args.employeeId,
-    title:p.result==="PROVISIONAL"?"Clock In provisional: comprobar presencia":"Intento de Clock In sin verificación de presencia"
+    title:p.result==="PROVISIONAL"?"Fichaje provisional: comprobar presencia":"Intento de fichaje sin verificación de presencia"
    }).then(()=>{},()=>{});
   }
  }

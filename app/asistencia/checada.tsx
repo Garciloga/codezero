@@ -8,6 +8,7 @@ import { busyRetryDelayMs } from "../../lib/time-tracking/punch-batch-recovery.m
 import { explain } from "./api";
 import s from "./asistencia.module.css";
 import { Button, Checkbox, TextArea } from "../ui";
+import { PresenceCamera } from "./presence-camera";
 import { JornadaTimeline, JornadaBento, JornadaTile, JornadaEvents, JornadaWeek } from "./jornada-command";
 
 type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string };
@@ -27,6 +28,15 @@ async function position(): Promise<{ lat: number; lng: number; accuracyMeters: n
   return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
 }
 
+async function readPresenceSettings(organizationId: string): Promise<{ enabled: boolean; sites: string[] } | null> {
+  try {
+    const response = await fetch("/api/v1/presence/settings?organizationId=" + encodeURIComponent(organizationId), { credentials: "same-origin", cache: "no-store" });
+    const body = response.ok ? await response.json() : null;
+    if (typeof body?.enabled !== "boolean") return null;
+    return { enabled: body.enabled, sites: Array.isArray(body.sites) ? body.sites.filter((x: unknown) => typeof x === "string").slice(0, 50) : [] };
+  } catch { return null; }
+}
+
 export function Checada({ organizationId, employeeId, compact = false, showTeam = false }: {
   organizationId: string; employeeId: string; compact?: boolean; showTeam?: boolean
 }) {
@@ -40,7 +50,8 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const [hasUnassignedQueue, setHasUnassignedQueue] = useState(false);
   const [accessLost, setAccessLost] = useState(false);
   const [presenceEnabled,setPresenceEnabled]=useState(false);
-  const [presenceQr,setPresenceQr]=useState(false);
+  const [presenceReady,setPresenceReady]=useState(false);
+  const [scan,setScan]=useState<{type:"CLOCK_IN"|"CLOCK_OUT";extra:Record<string,unknown>;geo:ReturnType<typeof position>}|null>(null);
   const [presenceSites,setPresenceSites]=useState<string[]>([]);
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
@@ -117,14 +128,13 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   useEffect(() => { const v = () => { if (document.visibilityState === "visible" && read(queueKey).length) void flush(); }; document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, [flush, queueKey]);
 
   useEffect(()=>{
-    const token=new URLSearchParams(window.location.search).get("presenceToken");
-    setPresenceQr(!!token);
+    setPresenceReady(false);
+    setPresenceEnabled(false);
     let active=true;
-    fetch("/api/v1/presence/settings?organizationId="+encodeURIComponent(organizationId),
-     {credentials:"same-origin",cache:"no-store"})
-     .then(r=>r.ok?r.json():null)
-     .then(j=>{if(active){setPresenceEnabled(j?.enabled===true);setPresenceSites(Array.isArray(j?.sites)?j.sites.filter((x:unknown)=>typeof x==="string").slice(0,50):[]);}})
-     .catch(()=>{});
+    void readPresenceSettings(organizationId).then(found=>{
+      if(!active||!found)return;
+      setPresenceReady(true);setPresenceEnabled(found.enabled);setPresenceSites(found.sites);
+    });
     return()=>{active=false;};
   },[organizationId]);
   useEffect(() => { setHasUnassignedQueue(read(legacyQueueKey).length > 0); }, [legacyQueueKey]);
@@ -132,15 +142,27 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   useEffect(() => { if (status?.state !== "WORKING" && status?.state !== "ON_BREAK" && status?.state !== "ON_MEAL") return; const t = setInterval(() => setSeconds(x => x + 1), 1000); return () => clearInterval(t); }, [status?.state]);
   useEffect(() => { const t = setInterval(() => { if (read(queueKey).length) void flush(); else void load(); }, 60_000); return () => clearInterval(t); }, [flush, load, queueKey]);
 
-  async function punch(type: string, extra: Record<string, unknown> = {}) {
+  /** `scanned` llega cuando la cámara ya terminó: con token, o con null si la salida se registra sin QR. */
+  async function punch(type: string, extra: Record<string, unknown> = {}, scanned?: { token: string | null; geo: ReturnType<typeof position> }) {
     setBusy(true); setMsg(null);
+    // Sin conexión no se escanea: el QR vencería antes de enviarse. La marca se guarda y queda en revisión.
+    if ((type === "CLOCK_IN" || type === "CLOCK_OUT") && !scanned && navigator.onLine) {
+      let required = presenceEnabled;
+      if (!presenceReady) {
+        const found = await readPresenceSettings(organizationId);
+        if (!found) { setBusy(false); setMsg({ ok: false, text: "No se pudo confirmar si tu empresa pide QR. Revisa tu conexión y vuelve a intentarlo." }); return; }
+        required = found.enabled;
+        setPresenceReady(true); setPresenceEnabled(found.enabled); setPresenceSites(found.sites);
+      }
+      // La ubicación se pide mientras la persona escanea, para no hacerla esperar dos veces.
+      if (required) { setScan({ type, extra, geo: position() }); return; }
+    }
     const recordedAtUtc = new Date().toISOString();
     const monotonicUptimeMs = Math.round(performance.now());
     const timezoneOffsetMinutes = -new Date(recordedAtUtc).getTimezoneOffset();
     const ianaTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const geo = await position();
-    const presenceToken=type==="CLOCK_IN"&&typeof window!=="undefined"
-      ?new URLSearchParams(window.location.search).get("presenceToken"):null;
+    const geo = await (scanned?.geo ?? position());
+    const presenceToken = scanned?.token ?? null;
     const p: Punch = { presenceToken, clientPunchId: crypto.randomUUID(), type, recordedAtUtc, timezoneOffsetMinutes, ianaTimezone, geo, monotonicUptimeMs, deviceBootId: BOOT, ...extra };
     try {
       if (!navigator.onLine || read(queueKey).length) throw new Error("queue");
@@ -155,8 +177,8 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       if (!ok) setMsg({ ok: false, text: REJECT[d.error]??explain(d.error) });
       else if (res?.status === "REJECTED") setMsg({ ok: false, text: REJECT[res.code] ?? `Marca rechazada (${res.code}).` });
       else setMsg({ok:true,text:res?.presence==="PROVISIONAL"
-        ?"Entrada provisional registrada; RR. HH. debe revisar la presencia."
-        :res?.presence==="VERIFIED"?"Presencia validada con GPS + QR. Entrada registrada."
+        ?`${type === "CLOCK_OUT" ? "Salida" : "Entrada"} registrada. RR. HH. debe revisar la presencia.`
+        :res?.presence==="VERIFIED"?"Presencia validada con GPS + QR. Marca registrada."
         :res?.flags?.length?"Marca registrada; quedó marcada para revisión.":"Marca registrada."});
       await load();
     } catch {
@@ -171,6 +193,9 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
     } finally { setBusy(false); setAttest(false); }
   }
 
+  const finishScan = (token: string | null) => { if (!scan) return; setScan(null); void punch(scan.type, scan.extra, { token, geo: scan.geo }); };
+  const scanner = scan && <PresenceCamera action={scan.type} onRead={finishScan} onCancel={() => { setScan(null); setBusy(false); }}
+    onSkip={scan.type === "CLOCK_OUT" ? () => finishScan(null) : undefined} />;
   const st = status?.state ?? "OUT_OF_SHIFT";
   const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
@@ -199,9 +224,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
         </div>
         <JornadaTimeline shift={status?.shift} timezone={status?.timezone}/>
         <div className={s.homeClockActions}>
-          {!open && presenceEnabled && <p className={s.muted}>
-            Presence Shield · {presenceQr?"QR leído. Registra tu entrada antes de que venza.":(presenceSites.length>1?`Escanea el QR del centro donde estás (${presenceSites.join(", ")}) y activa la ubicación.`:"Escanea el QR de la oficina y activa la ubicación.")}
-          </p>}
+          {presenceEnabled && <p className={s.muted}>Presence Shield · Escanea con tu cámara al registrar entrada o salida{presenceSites.length>1?` (${presenceSites.join(", ")})`:""}.</p>}
           {!open && <Button size="lg" disabled={busy || !status}
             onClick={() => punch("CLOCK_IN")} icon={<LineIcon kind="checkin" size={20}/>}>Registrar entrada</Button>}
           {st === "WORKING" && <>
@@ -234,6 +257,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
         </div>
         {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
       </fieldset>}
+      {scanner}
       <JornadaBento>
         <JornadaTile title="Mi tiempo" icon="clock">
           <p className={s.commandValue}>{status ? hms(Math.max(0, Math.floor(status.workedMinutesSoFar * 60))) : "—"}</p>
@@ -254,7 +278,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
         </JornadaTile>
         {presenceEnabled && <JornadaTile title="Presence Shield" icon="administration">
           <p className={s.commandValue}>Protección habilitada</p>
-          <p className={s.commandMuted}>{presenceQr ? "QR leído; la validación se realiza al registrar la entrada." : "La entrada requiere las comprobaciones configuradas por tu empresa."}</p>
+          <p className={s.commandMuted}>Al registrar tu entrada o salida se abre la cámara para escanear el QR de tu sucursal.</p>
         </JornadaTile>}
         <JornadaTile title="Solicitudes" icon="approval">
           <p className={s.commandMuted}>Consulta el flujo de autorización y solicita tiempo extra antes de trabajarlo.</p>
@@ -282,9 +306,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
-      {!open && presenceEnabled&&<p className={s.muted}>
-        Presence Shield · {presenceQr?"QR de oficina leído; confirma dentro de su vigencia.":(presenceSites.length>1?`Escanea primero el QR del centro donde estás (${presenceSites.join(", ")}) y activa la ubicación.`:"Escanea primero el QR de la oficina y activa la ubicación.")}
-      </p>}
+      {presenceEnabled&&<p className={s.muted}>Presence Shield · Escanea con tu cámara al registrar entrada o salida.</p>}
       {!open && <Button size="lg" disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</Button>}
       {st === "WORKING" && !attest && (
         <div className={s.row} style={{ justifyContent: "center" }}>
@@ -303,6 +325,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
           <div className={s.row}><Button disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button><Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button></div>
           {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá un aviso prioritario para revisar tu jornada.</p>}
         </fieldset>)}
+      {scanner}
       {unassignedQueueNotice}
       {queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
@@ -312,14 +335,14 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
 
 const NEXT: Record<string, (x: Record<string, unknown>) => string> = { CLOCK_IN: () => "WORKING", BREAK_START: x => (x.breakKind === "UNPAID_MEAL" ? "ON_MEAL" : "ON_BREAK"), BREAK_END: () => "WORKING", CLOCK_OUT: () => "COMPLETED" };
 const REJECT: Record<string, string> = {
-  PRESENCE_QR_REQUIRED:"Escanea el código QR vigente de tu oficina antes de registrar entrada.",
+  PRESENCE_QR_REQUIRED:"Escanea el código QR vigente de tu oficina antes de registrar entrada o salida.",
   PRESENCE_QR_EXPIRED:"El QR venció. Escanea el código actual de tu oficina.",
-  PRESENCE_QR_REPLAYED:"Este QR ya se utilizó para otra entrada tuya. Escanea uno nuevo.",
+  PRESENCE_QR_REPLAYED:"Este QR ya se utilizó para otro fichaje tuyo. Escanea uno nuevo.",
   PRESENCE_GPS_REQUIRED:"Activa la ubicación de tu teléfono para comprobar que estás en la oficina.",
   PRESENCE_GPS_INACCURATE:"No fue posible confirmar tu posición. Busca mejor señal de GPS.",
   PRESENCE_OUTSIDE_RADIUS:"Tu ubicación está fuera del radio permitido de esta oficina.",
   PRESENCE_OFFICE_LOCATION_MISSING:"La sucursal todavía no tiene un punto GPS autorizado.",
-  BRANCH_NOT_AUTHORIZED:"Ese centro no está autorizado para tus entradas. Escanea el QR de uno de tus centros autorizados.",
+  BRANCH_NOT_AUTHORIZED:"Ese centro no está autorizado para tus fichajes. Escanea el QR de uno de tus centros autorizados.",
   BRANCH_PRESENCE_NOT_CONFIGURED:"Ese centro todavía no tiene Presence Shield activo. Avisa a tu administrador.",
   PRESENCE_POLICY_UNAVAILABLE:"Tu política de presencia no está configurada correctamente. Avisa a tu administrador.",
   INVALID_AUTHORIZED_BRANCH:"Uno de tus centros autorizados ya no existe. Avisa a tu administrador.",

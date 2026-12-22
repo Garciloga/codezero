@@ -9,6 +9,7 @@ import { createServerSupabase } from "../../../lib/supabase-server";
 import { readWorkforcePermission } from "../../../lib/workforce-permissions-server";
 import { isValidTimeZone, localToUtc } from "../../../lib/time-tracking/time";
 import { mxMandatoryHolidays } from "../../../lib/time-tracking/policy-form";
+import { isRotationRequestDate, isRotationRequestType } from "../../../lib/time-tracking/rotation-requests";
 import { addDays, generateRotation, validatePlan, type RotationPattern, type RotationPlan } from "../../../lib/time-tracking/rotation";
 
 export type ActionState = { ok: boolean; message: string } | null;
@@ -99,6 +100,42 @@ export async function publishRotation(_: ActionState, f: FormData): Promise<Acti
   if (ins.error) return dbError(ins.error);
   await supabase.from("tt_rotation_plans").update({ published_through: to, updated_at: new Date().toISOString() }).eq("organization_id", org).eq("id", id);
   return done(`${rows.length} turno(s) publicados del ${from} al ${to}. Ya aparecen en la jornada de cada persona.`);
+}
+
+export async function saveRotationRequest(_: ActionState, f: FormData): Promise<ActionState> {
+  const org = str(f, "organizationId"), planId = str(f, "planId"), employeeId = str(f, "employeeId");
+  const requestDate = str(f, "requestDate"), requestType = str(f, "requestType");
+  if (!UUID.test(org) || !UUID.test(planId) || !UUID.test(employeeId) || !isRotationRequestDate(requestDate) || !isRotationRequestType(requestType)) {
+    return fail("Elige una persona, una fecha y un tipo de solicitud válidos.");
+  }
+
+  try {
+    const { supabase } = await db(org);
+    const { error } = await supabase.from("tt_rotation_requests").insert({
+      organization_id: org, plan_id: planId, employee_id: employeeId,
+      request_date: requestDate, request_type: requestType,
+    });
+    if (error?.code === "23505") return done("Esta solicitud ya estaba registrada.");
+    if (error?.code === "42501" || error?.code === "23503") {
+      return fail("Verifica que la persona siga activa en esta rotación y que la fecha sea posterior o igual al inicio.");
+    }
+    if (error) return fail("No se pudo registrar la solicitud.");
+  } catch {
+    return fail("No se pudo registrar la solicitud. Revisa tu acceso y vuelve a intentarlo.");
+  }
+  return done("Solicitud registrada en el calendario de la rotación.");
+}
+
+export async function deleteRotationRequest(organizationId: string, id: string): Promise<ActionState> {
+  if (!UUID.test(organizationId) || !UUID.test(id)) return fail("Solicitud inválida.");
+  try {
+    const { supabase } = await db(organizationId);
+    const { data, error } = await supabase.from("tt_rotation_requests").delete().eq("organization_id", organizationId).eq("id", id).select("id");
+    if (error || !data?.length) return fail("No se pudo quitar la solicitud. Actualiza la página y vuelve a intentarlo.");
+  } catch {
+    return fail("No se pudo quitar la solicitud. Revisa tu acceso y vuelve a intentarlo.");
+  }
+  return done("Solicitud quitada.");
 }
 
 export async function toggleRotation(organizationId: string, id: string, active: boolean): Promise<ActionState> {

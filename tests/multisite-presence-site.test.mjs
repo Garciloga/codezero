@@ -63,8 +63,9 @@ test('exempt policy skips presence; a site without Presence Shield blocks instea
 test('punch route resolves the site server-side and never trusts a client branch field', () => {
   const route = readFileSync(new URL('../app/api/v1/punches/route.ts', import.meta.url), 'utf8');
   assert.match(route, /decideClockInSite\(admin,\{organizationId:a\.org,employee:ctx\.employee,token:p\.presenceToken,policy:sitePolicy\}\)/);
-  assert.match(route, /if\(site\.kind==="BLOCKED"\)return json/);
-  assert.match(route, /if\(site\.kind==="VERIFY"\)return json\(\{error:"BRANCH_PRESENCE_NOT_CONFIGURED"/);
+  assert.match(route, /if\(site\.kind==="BLOCKED"&&!isExit\)return json/);
+  assert.match(route, /if\(site\.kind==="VERIFY"&&!isExit\)return json\(\{error:"BRANCH_PRESENCE_NOT_CONFIGURED"/);
+  assert.match(route, /const isExit=p\.type==="CLOCK_OUT"/);
   assert.doesNotMatch(route, /p\.branchId|body\.branchId/);
   const api = readFileSync(new URL('../app/api/v1/presence/policies/route.ts', import.meta.url), 'utf8');
   assert.match(api, /need: "admin"/);

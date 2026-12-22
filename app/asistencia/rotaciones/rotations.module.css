@@ -39,3 +39,20 @@
 .calendarNames{font-size:.73rem;line-height:1.35;color:var(--rot-muted);margin-top:4px}
 @media(max-width:720px){.steps{grid-template-columns:1fr;gap:6px}.step{padding:9px}.pattern{padding:12px;gap:12px}.identity{grid-template-columns:minmax(70px,90px) minmax(0,1fr);gap:8px}.schedule{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.schedule>:last-child{grid-column:1/-1}.weekGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.calendarDay{padding:4px;min-height:52px}.calendarNames{font-size:.66rem}}
 @media(forced-colors:active){.weekGrid .day:global(.gui-check)[data-selected]:not(#\#){outline:2px solid Highlight;outline-offset:-2px}.weekGrid .day:global(.gui-check):global([data-focus-visible]):not(#\#){outline-color:Highlight!important}}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.totals>div{display:grid;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--rot-line);border-radius:12px;background:var(--rot-surface)}
+.totals dt{color:var(--rot-muted);font-size:.78rem;line-height:1.3;overflow-wrap:anywhere}
+.totals dd{margin:0;color:var(--rot-ink);font-size:1.25rem;font-weight:700}
+.alerts{display:grid;gap:8px;margin-top:12px;padding:14px;border:1px solid var(--gui-danger);border-radius:14px;background:var(--rot-surface);color:var(--rot-ink)}
+.alerts h3{margin:0;font-size:1rem;color:var(--rot-ink)}
+.alerts p{margin:0;color:var(--rot-muted);font-size:.85rem}
+.alerts ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.alerts li{display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--rot-line);font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}
+.alerts li[data-urgent]>strong{color:var(--gui-danger)}
+.calendarRequests{display:grid;gap:3px;margin:5px 0 0;padding:0;list-style:none}
+.calendarRequests li{padding:2px 5px;border-radius:6px;background:var(--gui-surface-muted);color:var(--rot-ink);font-size:.7rem;line-height:1.3;overflow-wrap:anywhere}
+.calendarRequests li[data-type=EMERGENCY],.calendarRequests li[data-type=SICK_LEAVE]{box-shadow:inset 3px 0 0 var(--gui-danger)}
+@media(max-width:720px){.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.calendarRequests li{padding:1px 3px;font-size:.6rem}}
+.shortType{display:none}
+.caption{padding:10px 14px;text-align:start}
+@media(max-width:720px){.fullType{display:none}.shortType{display:block}.caption{display:block}}

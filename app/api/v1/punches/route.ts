@@ -1,5 +1,5 @@
 import { canonicalPunchPayload, validatePunchBatch, validatePunchShape, type IncomingPunch } from "../../../../lib/time-tracking/capture";
-import {checkPresence,recordPresence,type PresenceResult} from "../../../../lib/time-tracking/presence-shield";
+import {blockedPresence,checkPresence,exitForReview,recordPresence,type PresenceResult} from "../../../../lib/time-tracking/presence-shield";
 import {decideClockInSite,effectivePresencePolicy} from "../../../../lib/time-tracking/multisite-presence";
 import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../lib/time-tracking/server";
 import { localParts } from "../../../../lib/time-tracking/time";
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   if (ctx === "POLICY_INVALID") return json({ error: "POLICY_INVALID" }, 409);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
 
-  // Presence Shield runs BEFORE opening a working session; QR and GPS must agree.
+  // Presence Shield runs BEFORE opening or closing a working session; QR and GPS must agree.
   // Offline marks remain time records but are explicitly NOT verified attendance.
   const presenceProofs=new Map<string,PresenceResult>();
   try{
@@ -85,20 +85,23 @@ export async function POST(req: Request) {
     if(existingError)throw new Error("PRESENCE_IDEMPOTENCY_UNAVAILABLE");
     const existingIds=new Set((existingRaw??[]).map(r=>r.client_punch_id));
     // Multi-site policy (employee > department > company). Without one, the home branch rules as before.
-    const sitePolicy=punches.some(p=>p.type==="CLOCK_IN"&&!existingIds.has(p.clientPunchId))
+    const sitePolicy=punches.some(p=>(p.type==="CLOCK_IN"||p.type==="CLOCK_OUT")&&!existingIds.has(p.clientPunchId))
       ?await effectivePresencePolicy(admin,a.org,employeeId):null;
     for(const p of punches){
-      if(p.type!=="CLOCK_IN"||existingIds.has(p.clientPunchId))continue;
+      if((p.type!=="CLOCK_IN"&&p.type!=="CLOCK_OUT")||existingIds.has(p.clientPunchId))continue;
       const site=await decideClockInSite(admin,{organizationId:a.org,employee:ctx.employee,token:p.presenceToken,policy:sitePolicy});
       if(site.kind==="NOT_REQUIRED")continue;
-      if(site.kind==="BLOCKED")return json({error:site.reason,clientPunchId:p.clientPunchId},409);
-      const proof=await checkPresence(admin,{
+      // An exit is never refused: the worker would be left with an open shift. It is kept for review instead.
+      const isExit=p.type==="CLOCK_OUT";
+      if(site.kind==="BLOCKED"&&!isExit)return json({error:site.reason,clientPunchId:p.clientPunchId},409);
+      const checked=site.kind==="BLOCKED"?blockedPresence(site.reason,ctx.employee.branch_id??sitePolicy?.authorizedBranchIds[0]??null):await checkPresence(admin,{
         organizationId:a.org,employeeId,branchId:site.kind==="VERIFY"?site.branchId:ctx.employee.branch_id,
         token:p.presenceToken,geo:p.geo??null,isOfflineSync:isOffline,isMockLocation:p.isMockLocation===true,
         recordedAtUtc:p.recordedAtUtc,serverNowUtc:now
       });
+      const proof=isExit?exitForReview(checked):checked;
       // A required site whose Presence Shield was switched off meanwhile must not silently pass.
-      if(!proof.enabled){if(site.kind==="VERIFY")return json({error:"BRANCH_PRESENCE_NOT_CONFIGURED",clientPunchId:p.clientPunchId},409);continue;}
+      if(!proof.enabled){if(site.kind==="VERIFY"&&!isExit)return json({error:"BRANCH_PRESENCE_NOT_CONFIGURED",clientPunchId:p.clientPunchId},409);continue;}
       const recorded=await recordPresence(admin,{
         organizationId:a.org,employeeId,clientPunchId:p.clientPunchId,
         recordedAtUtc:p.recordedAtUtc,proof

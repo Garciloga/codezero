@@ -2,7 +2,8 @@
  "description": "Regla de AGENTS.md: ninguna pantalla nueva se integra sin su guía en lib/usage-guides. Cada ruta de primer nivel de app/ debe aparecer aquí como guía (guided), exención justificada (exempt) o pendiente (backlog). tests/nara-guide-coverage.test.mjs falla si aparece una ruta que no está en este archivo o si una guía referenciada no existe. Para cerrar un pendiente: escribe la guía, muévelo a guided.",
  "guidedSubroutes": {
   "inventario/mis-activos": "mis-activos",
-  "mobile/modulos": "mis-activos"
+  "mobile/modulos": "mis-activos",
+  "asistencia/rotaciones": "turnos-rotativos"
  },
  "guided": {
   "service-360": "garciloga-service-360-tickets",

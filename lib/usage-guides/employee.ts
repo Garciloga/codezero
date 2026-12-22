@@ -38,7 +38,7 @@ export const employeeGuides:UsageGuide[]=[
   summary:'Registra tu jornada desde Asistencia, corrige un registro olvidado y consulta tu historial.',
   keywords:['asistencia','checar','checada','fichar','fichaje','entrada','salida','descanso','comida','olvidé checar','horario','clock in','clock out'],
   faqs:[
-   {q:'¿Cómo checo mi entrada?',a:'Abre Asistencia desde tu celular o computadora y pulsa «Registrar entrada». Si tu empresa pide escanear un QR para checar, escanea el QR de tu oficina, activa la ubicación o conéctate a la Wi‑Fi autorizada.'},
+   {q:'¿Cómo checo mi entrada?',a:'Abre Asistencia desde tu celular o computadora y pulsa «Registrar entrada». Si tu empresa pide escanear un QR para checar, se abre la cámara: escanea el QR de la pantalla de tu oficina y permite la ubicación.'},
    {q:'¿Cómo registro mi salida?',a:'En Asistencia, pulsa «Registrar salida» al terminar tu jornada y confirma. Si tomaste tus descansos, marca «Tomé mis descansos» y pulsa «Confirmar salida».'},
    {q:'¿Qué hago si olvidé checar?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.'},
    {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.'},
@@ -50,7 +50,7 @@ export const employeeGuides:UsageGuide[]=[
     'Abre la sección Asistencia.',
     'Pulsa «Registrar entrada» al iniciar tu jornada. Durante el día puedes iniciar y finalizar tu comida o pausa.',
     'Al terminar, pulsa «Registrar salida» y confirma. Si hubo un incidente o trabajaste tiempo sin registrar, indícalo en la confirmación para que Recursos Humanos lo revise.'
-   ],paragraphs:['Si tu empresa lo exige, tendrás que escanear el código QR vigente de tu oficina, activar la ubicación del teléfono o conectarte a la red Wi‑Fi autorizada.']},
+   ],paragraphs:['Si tu empresa lo exige, al registrar tu entrada o salida se abre la cámara para escanear el QR vigente de tu oficina; también debes permitir la ubicación. Si no puedes escanear al salir, pulsa «Registrar salida sin QR» y RR. HH. revisará la marca.']},
    {heading:'Si pierdo la conexión',paragraphs:[
     'Si Asistencia confirma que guardó tu marca en el dispositivo, vuelve a abrir Asistencia con la misma cuenta y conexión para sincronizar. Una entrada provisional puede requerir revisión de Recursos Humanos.',
     'Si aparece un aviso de marcas anteriores sin cuenta identificada, consulta a Recursos Humanos para revisar las marcas faltantes.'

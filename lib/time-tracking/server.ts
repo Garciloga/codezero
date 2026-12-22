@@ -298,7 +298,7 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
   const {data:presencePunched,error:presencePunchedError}=await admin.from("tt_time_punches_raw")
     .select("client_punch_id")
     .eq("organization_id",org).eq("employee_id",session.employee_id)
-    .eq("work_session_id",sessionId).eq("punch_type","CLOCK_IN").eq("verdict","ACCEPTED")
+    .eq("work_session_id",sessionId).in("punch_type",["CLOCK_IN","CLOCK_OUT"]).eq("verdict","ACCEPTED")
     .limit(100);
   if(presencePunchedError)throw new Error("PRESENCE_PUNCH_LOOKUP_UNAVAILABLE");
   const presencePunchIds=[...new Set((presencePunched??[]).map(x=>x.client_punch_id))];

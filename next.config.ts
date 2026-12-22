@@ -5,7 +5,9 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Attendance needs the camera (QR) and location (GPS). `self` only lets our own pages ask; the person still decides.
+  // It is global because client navigation keeps the policy of the first page that was loaded.
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self)" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
@@ -71,10 +73,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
-      { source: "/inventario", headers: [
-        ...privateHeaders,
-        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
-      ] },
+      { source: "/inventario", headers: privateHeaders },
       // Talent uses same-origin POST forms followed by a 303 to the hosted Stripe UI.
       // Override only these billing paths; keep the global form-action restricted to self.
       ...["/talent/planes", "/api/talent/billing/checkout"].map(source => ({ source, headers: [{
