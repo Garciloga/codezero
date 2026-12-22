@@ -25,3 +25,18 @@ Nara Conocimiento solo responde con páginas públicas verificadas de garciloga.
 4. Corre `node --test tests/nara-usage-guides.test.mjs tests/nara-usage-guides-questions.test.mjs tests/nara-guide-coverage.test.mjs`. Estos tests corren en `npm test` (CI) y fallan si una ruta de `app/` queda sin clasificar o si una pregunta deja de responderse (`grounded_excerpt` desde la guía esperada).
 
 Las guías se publican solas en `/guias/[slug]` y en el sitemap; no hay que tocar la ruta ni la UI. Las rutas en `backlog` del manifiesto son deuda existente: se cierran escribiendo su guía, nunca agregando rutas nuevas ahí.
+
+## Presupuesto de Vercel — regla del propietario, 2026-12-22
+
+El propietario pidió que la factura mensual de Vercel no pase de 20 USD. El plan Pro cuesta 20 USD e incluye 20 USD de consumo; lo que exceda se cobra aparte. En el ciclo del 30 oct al 29 nov, compilar costó 81.24 USD de los 89.84 USD de consumo. Cada despliegue compila y cuesta alrededor de 0.14 USD, sea de producción o vista previa, y también se cobra si falla.
+
+Aplica a Claude, ChatGPT/Codex y cualquier otro agente:
+
+1. Antes de desplegar, corre typecheck, las pruebas del `prebuild` y `npm run build` en tu entorno. No uses Vercel para averiguar si compila.
+2. Agrupa: junta los cambios terminados en un solo despliegue. Máximo 2 despliegues al día y 60 por ciclo, contando vistas previas y fallidos.
+3. No crees vistas previas salvo que el propietario pida ver algo en vivo. Usa capturas de tu entorno.
+4. Si un despliegue falla, corrige y verifica en tu entorno antes de reintentar.
+5. Antes de cada despliegue, consulta el consumo del ciclo (`list_billing_charges` del MCP de Vercel, sin contar la línea «Pro»). Si llega a 15 USD, no despliegues y pregunta al propietario.
+6. No actives complementos de pago ni máquinas de compilación más grandes sin autorización expresa.
+
+Esta regla prevalece sobre indicaciones anteriores de desplegar cada bloque al terminarlo.
