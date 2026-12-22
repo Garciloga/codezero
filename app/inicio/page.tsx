@@ -253,7 +253,7 @@ async function MobileHrShortcuts({organizationId,userId,locale}:{organizationId:
   {href:'/profile',label:t.profile,detail:t.profileDetail,icon:'person'},
  ];
  const storageKey='garciloga.mobile.hr.favorites.v1:'+userId+':'+(organizationId??'personal');
- return <MobileHrFavorites key={storageKey} items={items} storageKey={storageKey} locale={locale}/>;
+ return <MobileHrFavorites key={storageKey} items={items} storageKey={storageKey} scope={organizationId??'personal'} locale={locale}/>;
 }
 function MobileHrNotices({snapshot,locale}:{snapshot:Pick<StudentHomeData,'notices'|'unread'>|null;locale:MobileHrLocale}){
  const t=mobileHrCopy[locale];

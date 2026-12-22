@@ -1,0 +1,146 @@
+{
+  "updated": "2026-12-09",
+  "statusLegend": [
+    "PENDING",
+    "IN_PROGRESS",
+    "IMPLEMENTED",
+    "BLOCKED"
+  ],
+  "note": "IMPLEMENTED = código integrado y alcanzable; no implica certificación (no se ejecutaron pruebas por instrucción del propietario). 'preexisting' = ya estaba en main antes de esta sesión.",
+  "tasks": [
+    {
+      "id": "B9-favorites-sync",
+      "block": 9,
+      "title": "Favoritos móviles sincronizados entre dispositivos",
+      "status": "IMPLEMENTED",
+      "files": [
+        "supabase/migrations/20261209100000_user_mobile_favorites.sql",
+        "app/api/me/mobile-favorites/route.ts",
+        "app/inicio/mobile-hr-favorites.tsx",
+        "app/inicio/page.tsx",
+        "lib/usage-guides/employee.ts"
+      ]
+    },
+    {
+      "id": "B9-org-experience",
+      "block": 9,
+      "title": "Preferencia Pocket/Clásico por organización",
+      "status": "IMPLEMENTED",
+      "preexisting": true
+    },
+    {
+      "id": "B12-ledger",
+      "block": 12,
+      "title": "Libro mayor, acumulación, expiración, FIFO, aprobaciones multinivel, delegación, cancelación",
+      "status": "IMPLEMENTED",
+      "preexisting": true
+    },
+    {
+      "id": "B12-balance-transfer",
+      "block": 12,
+      "title": "Transferencia de saldos entre tipos de ausencia",
+      "status": "PENDING"
+    },
+    {
+      "id": "B1-season-engine",
+      "block": 1,
+      "title": "Motor de temporadas Prisma con decisiones, revisiones y recuperación",
+      "status": "IMPLEMENTED",
+      "preexisting": true
+    },
+    {
+      "id": "B1-difficulty-variation",
+      "block": 1,
+      "title": "Dificultad progresiva y eventos inesperados en temporadas (auditar engine-v2 vs narrativa)",
+      "status": "BLOCKED",
+      "reason": "Los 36 capítulos (temporadas 01–12) ya traen eventos inesperados (2–5 por temporada), pero la dificultad por experiencia se usa en 1 sola condición. Agregar variantes cambia texto con aprobación editorial y huella (editorial-approvals.ts); requiere nueva aprobación del propietario."
+    },
+    {
+      "id": "B1-decision-history-ui",
+      "block": 1,
+      "title": "'Mis temporadas': reanudar temporadas Prisma desde cualquier dispositivo",
+      "status": "IMPLEMENTED",
+      "files": [
+        "lib/prisma-evolution/narrative/season-service.ts",
+        "app/api/prisma-evolution/season/route.ts",
+        "app/components/prisma-evolution/season-player.tsx",
+        "app/components/prisma-evolution/season-player.module.css"
+      ]
+    },
+    {
+      "id": "B2-causal-graph",
+      "block": 2,
+      "title": "Grafo causal persistente por participante",
+      "status": "IMPLEMENTED",
+      "preexisting": true
+    },
+    {
+      "id": "B3-team-map",
+      "block": 3,
+      "title": "Mapa de decisiones compartido con responsables",
+      "status": "IMPLEMENTED",
+      "preexisting": true
+    },
+    {
+      "id": "B3-heatmaps-filters",
+      "block": 3,
+      "title": "Mapas de calor y filtros por departamento/puesto/periodo",
+      "status": "PENDING"
+    },
+    {
+      "id": "B4-monthly-snapshots",
+      "block": 4,
+      "title": "Historial mensual persistido del gemelo digital (observado vs inferido)",
+      "status": "PENDING"
+    },
+    {
+      "id": "B5-unified-record",
+      "block": 5,
+      "title": "Expediente profesional unificado con línea temporal",
+      "status": "PENDING"
+    },
+    {
+      "id": "B6-adaptive-paths",
+      "block": 6,
+      "title": "Rutas adaptativas y formación derivada de brechas Prisma",
+      "status": "PENDING"
+    },
+    {
+      "id": "B7-B8-mobile-audit",
+      "block": 7,
+      "title": "Homologación móvil por módulo (22 módulos)",
+      "status": "PENDING"
+    },
+    {
+      "id": "B9-inventory-pocket",
+      "block": 9,
+      "title": "Inventory 360° en Pocket",
+      "status": "BLOCKED",
+      "reason": "Ver BLOCKERS.md"
+    },
+    {
+      "id": "B10-patterns",
+      "block": 10,
+      "title": "Patrones quincenal/mensual y turnos partidos configurables",
+      "status": "PENDING"
+    },
+    {
+      "id": "B11-substitution-engine",
+      "block": 11,
+      "title": "Motor de sugerencias de sustitución",
+      "status": "PENDING"
+    },
+    {
+      "id": "B13-consolidated-calendar",
+      "block": 13,
+      "title": "Calendario operativo consolidado",
+      "status": "PENDING"
+    },
+    {
+      "id": "B14-nara-guides",
+      "block": 14,
+      "title": "Guías de Nara para cada función nueva",
+      "status": "IN_PROGRESS"
+    }
+  ]
+}

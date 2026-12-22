@@ -82,6 +82,17 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
         try { return {attempt: a, played: replayAll(a)}; } catch { return null; }
       }).filter(x => x !== null), locale);
     },
+    /** Owner's own attempts as resumable summaries, so a season continues on any device. */
+    async list(actorId: string, limit = 20) {
+      const rows = ((await repo.listOwned?.(limit)) ?? []).filter(a => a.ownerId === actorId);
+      return {attempts: rows.flatMap(a => {
+        try {
+          const v = view(a);
+          const decisions = a.runs.reduce((n, r) => n + r.commands.length, 0);
+          return [{attemptId: v.attemptId, role: v.role, experience: a.experience, chapter: v.chapter, finishedArc: v.finishedArc, decisions}];
+        } catch { return []; }
+      })};
+    },
     /** Read-only causal history of decisions already made; owner only, no spoilers. */
     async graph(attemptId: string, actorId: string) { return projectCausalGraph(replayAll(await owned(attemptId, actorId)), locale); },
     /** Read-only: never saves, never changes revision. */
