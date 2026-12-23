@@ -1,4 +1,5 @@
 "use client";
+import { offlineBreakLock } from "../../lib/time-tracking/break-lock";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LineIcon from "../components/line-icon";
@@ -190,7 +191,9 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       if (write(queueKey, queue)) {
         setQueued(queue.length);
         setMsg({ ok: true, text: "Tu marca quedó guardada en este dispositivo, pendiente de sincronizar." });
-        setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state } : st);
+        setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state,
+          alerts: [...st.alerts.filter(a => a.code !== "BREAK_LOCKOUT"), ...(type === "BREAK_START" ? offlineBreakLock(st.rules.breaks, { recordedAtUtc, ...extra }) : [])] } : st);
+        if (type === "BREAK_START") setSeconds(0);
       } else {
         setMsg({ ok: false, text: "No se pudo guardar tu marca en este dispositivo. Vuelve a intentar con conexión." });
       }
