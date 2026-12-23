@@ -321,6 +321,27 @@ export const employeeGuides:UsageGuide[]=[
   ],
   sections:[{heading:'Navegación',steps:['«Inicio»: tu día y accesos rápidos.','«Mi jornada»: Clock In, historial y ausencias.','«Módulos»: herramientas activas de tu empresa.','«Perfil»: tus datos y preferencias.']},{heading:'Sin conexión',paragraphs:['Si checas sin internet, la marca se guarda en este dispositivo y se envía al reconectar, igual que en Asistencia.']}]
  },
+ {slug:'menu-lateral-en-computadora',audience:'empleado',title:'Cómo usar el menú lateral en la computadora',
+  summary:'Encuentra tus módulos, contrae el menú lateral, cambia de espacio y abre tu cuenta desde la computadora.',
+  keywords:['menú lateral','barra lateral','menú izquierdo','contraer menú','compactar menú','expandir menú','cerrar sesión','cambiar de espacio','computadora'],
+  faqs:[
+   {q:'¿Cómo contraigo el menú lateral?',a:'En la computadora, pulsa el botón «Compactar menú lateral», junto al nombre Garciloga, arriba del menú. Quedan solo los iconos y tu navegador recuerda la preferencia.'},
+   {q:'¿Cómo vuelvo a expandir el menú lateral?',a:'Con el menú contraído, pulsa el logotipo de Garciloga que está arriba. Su nombre es «Expandir menú lateral».'},
+   {q:'¿Cómo abro un módulo con el menú lateral contraído?',a:'Pasa el cursor sobre el icono del módulo o púlsalo: aparece un panel con su nombre y sus accesos. Con teclado, usa Enter para abrirlo y Escape para cerrarlo.'},
+   {q:'¿Dónde cierro sesión en la computadora?',a:'Pulsa tu nombre al final del menú lateral y elige «Cerrar sesión». Después confirma con «Sí, salir».'},
+   {q:'¿Dónde veo mi puesto y mi empresa en el menú lateral?',a:'Al final del menú lateral, debajo de tu nombre. Al pulsarlo también ves tu plan, el alcance de tu rol, Ajustes, Soporte y Novedades.'}
+  ],
+  sections:[
+   {heading:'Cómo está organizado',paragraphs:[
+    'Los módulos se agrupan en Aprender, Crecer, Trabajar y Servicios. Solo aparecen los que tu cuenta tiene autorizados; dependen de tu rol y de lo que tu empresa tenga activo.',
+    'Pulsa un módulo para ver sus accesos. Se mantiene abierto uno a la vez para que la lista sea corta.'
+   ]},
+   {heading:'Cambiar de espacio o buscar',steps:[
+    'Si tienes más de un espacio, elige Personal, Equipo, Empresa o Admin arriba del menú lateral.',
+    'Pulsa «Buscar», o usa Ctrl + K o ⌘ + K, para encontrar una sección por su nombre.'
+   ]},
+   {heading:'En el celular',paragraphs:['El menú lateral es solo para computadora. En el celular usa «Menú» en la parte superior y las pestañas de abajo.']}
+  ]},
  {slug:'navegar-en-el-celular',audience:'empleado',title:'Cómo moverme por Garciloga en el celular',
   summary:'En el celular la barra inferior tiene Inicio, Aprender, Mi trabajo, Más y Soporte; tu foto de perfil está arriba a la derecha.',
   keywords:['celular','móvil','barra inferior','menú','más','módulos','foto de perfil','mi trabajo','aprender','navegación','jornada','firmas'],

@@ -747,3 +747,61 @@
  :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroBadge svg{color:CanvasText}
  :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .home[data-premium-glass="inicio"] .heroRing>strong{color:CanvasText}
 }
+
+/* Inicio · cristal flotante (escritorio). Variables --glass-card/edge/gleam/drop/well/ink:
+ * orbit-surface.module.css, al final. Los números siguen saliendo de datos reales. */
+@media screen and (min-width:1251px), screen and (min-width:901px) and (pointer:fine), screen and (min-width:901px) and (hover:hover){
+ :global(html[data-design]:not([data-custom-palette="true"]) body):not(#\#) .home[data-vision-master]{
+  & .heroBadge{border:1px solid #ffffff2e;background:#0000002e;color:#d3eee1;-webkit-text-fill-color:#d3eee1;font-size:.8125rem;font-weight:500;letter-spacing:.01em;box-shadow:inset 0 1px 3px #0005}
+  & .heroBadge svg{color:#81f3bd}
+  & .heroRing{width:124px;background:conic-gradient(#81f3bd var(--glass-route-progress),#ffffff2e 0);box-shadow:0 14px 26px -16px #000c}
+  & .heroRing::before{inset:10px;background:linear-gradient(160deg,#0f5744,#073a2d);box-shadow:inset 0 2px 6px #0007}
+  & .heroRing > strong{color:#fff;-webkit-text-fill-color:#fff;font:600 1.875rem/1 var(--gui-font-display)}
+
+  & :is(.premiumOverview,.actionCard,.panel,.prismaPanel){
+   border:1px solid var(--glass-edge);border-radius:18px;background:var(--glass-card);box-shadow:inset 0 1px 0 var(--glass-gleam),var(--glass-drop);
+  }
+  & .premiumOverview::before{content:none}
+  & .footnote{margin-top:14px}
+  & .panel > :global(.gx-focus){padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  & .panel > :global(.gx-focus) h2{font:600 1.375rem/1.2 var(--gui-font-display);letter-spacing:-.015em}
+  & :is(.premiumHeader,.quickHeader,.sectionHeading,.prismaPanel) h2{font:600 1.375rem/1.2 var(--gui-font-display);letter-spacing:-.015em}
+  & :is(.kicker,.actionEyebrow){font-size:.8125rem;font-weight:600;letter-spacing:.01em}
+  & .actionCard > strong{font:600 1.1875rem/1.3 var(--gui-font-display);letter-spacing:-.01em}
+
+  /* Relieve: las cifras y los accesos sobresalen, sus iconos van hundidos. */
+  & :is(.premiumStat,.premiumQuickLink,.shortcut,.skillCard,.courseCard,.routeLink){
+   border:1px solid var(--glass-edge);border-radius:14px;background:var(--glass-card);box-shadow:inset 0 1px 0 var(--glass-gleam),0 10px 20px -18px #022c2080;
+   transition:transform 180ms var(--ease),box-shadow 180ms var(--ease),border-color 150ms ease;
+  }
+  & .premiumStat::before{content:none}
+  & .premiumStat{min-height:0;padding:18px;align-content:center;gap:10px 14px}
+  & .premiumStat strong{font:600 1.875rem/1.1 var(--gui-font-display);letter-spacing:-.02em}
+  & .premiumQuickLink{flex-direction:row;justify-content:flex-start;gap:12px;min-height:72px;padding:12px 16px;text-align:start}
+  & .premiumQuickLink strong{font-size:.9375rem;font-weight:600}
+  & :is(.premiumStatIcon,.premiumQuickIcon,.shortcutIcon,.courseIcon,.routeIcon,.activityIcon){
+   border:0;border-radius:13px;background:var(--glass-well);color:var(--glass-ink);box-shadow:inset 0 1px 3px #022c2033,0 1px 0 var(--glass-gleam);
+  }
+  & :is(.premiumStatIcon,.premiumQuickIcon){width:44px;height:44px}
+  & .actionPrimary{position:relative;border-color:#ffffff2e;background:radial-gradient(260px 180px at 100% 0%,#81f3bd38,transparent 72%),linear-gradient(120deg,#073a2d,#0b5a45);color:#f4fbf7;box-shadow:inset 0 1px 0 #ffffff4d,0 22px 42px -26px #022c20b3}
+  & .actionPrimary > :is(strong,.actionEyebrow,.actionDescription){color:#f4fbf7}
+  & .actionPrimary > .actionEyebrow{color:#81f3bd}
+  & .actionPrimary > .actionDescription{color:#d3eee1}
+  & .actionPrimary .progressTrack{background:#ffffff2e}
+  & .actionPrimary .progressTrack > span{background:#81f3bd}
+  & .actionPrimary .actionButton{border:0;border-radius:13px;background:#81f3bd;color:#05201a;-webkit-text-fill-color:#05201a;box-shadow:inset 0 1px 0 #ffffff8c,0 12px 22px -14px #000a}
+  & .premiumDetailLink{border:1px solid var(--glass-edge);border-radius:13px;background:var(--glass-well);font-weight:600}
+  & :is(.actionCard,.premiumStat,.premiumQuickLink,.shortcut,.skillCard,.courseCard,.routeLink):active{transform:translateY(1px)}
+ }
+ @media (hover:hover) and (pointer:fine){
+  :global(html[data-design]:not([data-custom-palette="true"]) body):not(#\#) .home[data-vision-master]{
+   & :is(.premiumStat,.premiumQuickLink,.shortcut,.skillCard,.courseCard,.routeLink,.actionCard:not(.actionPrimary)):hover:not(:active){
+    transform:translateY(-2px);border-color:color-mix(in srgb,var(--glass-ink) 38%,transparent);background:var(--glass-card);box-shadow:inset 0 1px 0 var(--glass-gleam),0 20px 30px -22px #022c2099;
+   }
+   & .actionPrimary:hover:not(:active){transform:translateY(-2px);border-color:#81f3bd80;box-shadow:inset 0 1px 0 #ffffff4d,0 28px 44px -24px #022c20cc}
+  }
+ }
+ @media (prefers-reduced-motion:reduce){
+  :global(html[data-design] body):not(#\#) .home[data-vision-master] :is(.actionCard,.premiumStat,.premiumQuickLink,.shortcut,.skillCard,.courseCard,.routeLink):is(:hover,:active,:hover:not(:active)){transform:none}
+ }
+}

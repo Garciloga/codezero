@@ -49,6 +49,8 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
   useEffect(()=>{
     const onShortcut=(event:globalThis.KeyboardEvent)=>{
       if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==="k"){
+        // The phone header and the desktop bar each mount a search; only the visible one answers.
+        if(!open&&!trigger.current?.getClientRects().length)return;
         event.preventDefault();
         if(open){
           setOpen(false);
