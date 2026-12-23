@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {computeShiftStatus} from "../lib/time-tracking/proactive.ts";
+import {offlineBreakLock} from "../lib/time-tracking/break-lock.ts";
 import {POLICY_PRESETS} from "../lib/time-tracking/policy.ts";
 
 const ui=readFileSync(new URL("../app/asistencia/checada.tsx",import.meta.url),"utf8");
@@ -21,4 +22,12 @@ test("la checada explica la espera junto al botón y no se queda bloqueada por e
   const compact=ui.slice(ui.indexOf("if (compact) return"),ui.indexOf("<JornadaBento>"));
   assert.ok(compact.includes("{msg.text}"),"el resultado de la marca va junto a los botones");
   assert.match(ui,/await within\(scanned\?\.geo \?\? position\(\)/);
+});
+
+test("sin conexión, la pausa también queda bloqueada hasta cumplir el mínimo",()=>{
+  const rules=[{code:"COMIDA",kind:"UNPAID_MEAL",minMinutes:30,lockoutEarlyReturn:true},{code:"REST",kind:"PAID_REST",minMinutes:10,lockoutEarlyReturn:false}];
+  const at="2026-12-22T15:00:00.000Z";
+  assert.equal(offlineBreakLock(rules,{recordedAtUtc:at,breakCode:"COMIDA",breakKind:"UNPAID_MEAL"})[0].dueAtUtc,"2026-12-22T15:30:00.000Z");
+  assert.deepEqual(offlineBreakLock(rules,{recordedAtUtc:at,breakCode:"REST",breakKind:"PAID_REST"}),[]);
+  assert.ok(ui.includes('type === "BREAK_START" ? offlineBreakLock('));
 });
