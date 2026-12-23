@@ -551,3 +551,56 @@
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .heroSpotlightLabel{color:#A7F3D0}
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .heroSpotlight>a{color:#39F56A}
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .button{border-radius:14px}
+
+/* Inicio · cristal flotante (escritorio). Mismo vidrio, relieve y radios que la barra lateral
+ * (glass-sidebar.module.css). Solo las portadas con data-vision-master; el teléfono no cambia.
+ * Una paleta personalizada conserva los colores que eligió la persona. */
+@media screen and (min-width:1251px), screen and (min-width:901px) and (pointer:fine), screen and (min-width:901px) and (hover:hover){
+ :global(html[data-design]:not([data-custom-palette="true"]) body):not(#\#) .surface[data-vision-master]{
+  --glass-card:linear-gradient(160deg,#ffffffd9,#fffefb99);--glass-edge:#0f1f1a1f;--glass-gleam:#fff;--glass-drop:0 20px 40px -30px #022c2073;
+  --glass-well:#073a2d0d;--glass-ink:#073a2d;--ease:cubic-bezier(.16,1,.3,1);
+  gap:20px;
+  & > .hero{
+   position:relative;isolation:isolate;overflow:hidden;min-height:0;padding:clamp(26px,2.6vw,40px);color:#f4fbf7;
+   border:1px solid #ffffff2e;border-radius:24px;
+   background:radial-gradient(420px 260px at 88% 0%,#81f3bd3d,transparent 70%),radial-gradient(360px 240px at 8% 110%,#ff8a5b2e,transparent 70%),linear-gradient(120deg,#073a2d,#0b5a45);
+   box-shadow:inset 0 1px 0 #ffffff55,inset 0 -1px 0 #0003,0 26px 50px -26px #022c20a6;
+  }
+  & > .hero::after{display:none}
+  & > .hero h1{margin:0;color:#fff;font:600 clamp(2rem,2.7vw,2.75rem)/1.1 var(--gui-font-display);letter-spacing:-.025em}
+  & > .hero .eyebrow{color:#c7ddd4;font-size:.8125rem;font-weight:500;letter-spacing:.02em}
+  & > .hero .eyebrow::before{background:#81f3bd;box-shadow:0 0 0 4px #81f3bd2e}
+  & > .hero .muted{color:#d3eee1}
+  & > .hero .heroCopy{gap:12px}
+  & > .hero .actions{gap:10px;margin-top:12px}
+  & > .hero :is(.actions .button,.heroSpotlight > a){
+   min-height:46px;padding:0 18px;border:1px solid #ffffff38;border-radius:13px;background:#ffffff1f;color:#f4fbf7;font-weight:600;
+   box-shadow:inset 0 1px 0 #ffffff40;transition:background-color 150ms ease,transform 150ms var(--ease);
+  }
+  & > .hero .actions .button:first-child{border-color:transparent;background:#81f3bd;color:#05201a;-webkit-text-fill-color:#05201a;box-shadow:inset 0 1px 0 #ffffff8c,0 12px 22px -14px #000a}
+  & > .hero .heroSpotlight{padding:24px;gap:12px;border:1px solid #ffffff24;border-radius:18px;background:#0000002e;color:#f4fbf7;box-shadow:inset 0 1px 4px #0006}
+  & > .hero .heroSpotlight::before{display:none}
+  & > .hero :is(.heroSpotlight > p,.heroSpotlight > strong){color:#f4fbf7}
+  & > .hero .heroSpotlightLabel{color:#c7ddd4;font-size:.8125rem;font-weight:500;letter-spacing:.02em}
+  & > .hero :is(a,button):focus-visible{outline:2px solid #81f3bd;outline-offset:2px}
+  & > .panel,& > .metrics > .metric,& > details[data-platform-value],& > section[data-smart-welcome]{
+   border:1px solid var(--glass-edge);border-radius:18px;background:var(--glass-card);box-shadow:inset 0 1px 0 var(--glass-gleam),var(--glass-drop);
+  }
+  & > details[data-platform-value]{margin-block:0}
+  & > .metrics{gap:14px}
+  & > .metrics > .metric{min-height:0}
+  & > .metrics > .metric::before{display:none}
+  & > .panel :is(.actions .button){border-color:var(--glass-edge);border-radius:13px;background:var(--glass-well)}
+ }
+ :global(html[data-design][data-appearance="dark"]:not([data-custom-palette="true"]) body):not(#\#) .surface[data-vision-master]{
+  --glass-card:linear-gradient(160deg,#ffffff17,#ffffff0a);--glass-edge:#ffffff1f;--glass-gleam:#ffffff2e;--glass-drop:0 24px 44px -30px #000;
+  --glass-well:#00000033;--glass-ink:#81f3bd;
+ }
+ @media (hover:hover) and (pointer:fine){
+  :global(html[data-design]:not([data-custom-palette="true"]) body):not(#\#) .surface[data-vision-master] > .hero{
+   & :is(.actions .button,.heroSpotlight > a):hover{background:#ffffff33;transform:none}
+   & .actions .button:first-child:hover{background:#9df7cd}
+  }
+ }
+ :global(html[data-design]:not([data-custom-palette="true"]) body):not(#\#) .surface[data-vision-master] > .hero :is(.button,.heroSpotlight > a):active{transform:scale(.98)}
+}

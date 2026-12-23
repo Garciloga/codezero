@@ -12,6 +12,7 @@ import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode
 import AnimatedBrand from "./animated-brand";
 import { Crown } from "lucide-react";
 import PocketEmployeeShell from "./pocket-employee-shell";
+import GlassSidebar from "./glass-sidebar";
 
 import {LATEST_RELEASE} from "../../lib/release-notes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -420,6 +421,12 @@ export default function VivoShell({
           <SignOutButton placement="desktop"/>
         </aside>
       </LocalizedContent>
+      <GlassSidebar groups={groups} path={path} compact={desktopCompact} onToggle={toggleDesktopMenu}
+        search={<NavigationSearch groups={searchGroups}/>}
+        spaces={visibleWorkspaces} currentSpace={currentSpace} onSpace={switchSpace}
+        name={name} avatarVersion={avatarVersion} userId={userId} plan={plan.charAt(0).toUpperCase() + plan.slice(1)}
+        position={org?(org.job_title||ORGANIZATION_ROLES[org.role]):null} organizationName={org?.name} scope={org?scopes[org.role]:undefined}
+        organizations={organizations} companyBrand={companyBrand} unreadNews={read!==LATEST_RELEASE}/>
       <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
         <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         {companyBrand && <div className="vivo-company-brand vivo-company-brand--mobile">{companyBrand}</div>}
