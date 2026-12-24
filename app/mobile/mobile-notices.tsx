@@ -5,8 +5,10 @@ import Link from "next/link";
 
 import {safeMobileNotice,type MobileNotice} from "../../lib/mobile-notice-links";
 import { Button, Checkbox } from "../ui";
+import {useLanguage} from "../components/localization/provider";
 
 export default function MobileNotices(){
+  const {t}=useLanguage();
   const [items,setItems]=useState<MobileNotice[]>([]);
   const [state,setState]=useState<"idle"|"loading"|"ready"|"error">("idle");
   const [incomplete,setIncomplete]=useState(false);
@@ -55,22 +57,22 @@ export default function MobileNotices(){
   },[watchWhileOpen,refresh]);
   return <section className="mobile-lab-card mobile-lab-notices" aria-labelledby="mobile-notices-title">
     <div className="mobile-lab-head">
-      <h2 id="mobile-notices-title">Avisos de tu cuenta</h2><span>En la app</span>
+      <h2 id="mobile-notices-title">{t("Avisos de tu cuenta")}</h2><span>{t("En la app")}</span>
     </div>
-    <p>Consulta avisos de tu cuenta. Puedes activar una revisión al volver a la app, sin búsquedas continuas ni notificaciones cuando está cerrada.</p>
-    <Checkbox className="mobile-lab-switch" isSelected={watchWhileOpen} onChange={event=>{baseline.current=null;setNewCount(0);setWatchWhileOpen(event);}}>Revisar avisos al volver a la aplicación</Checkbox>
-    {newCount>0 && watchWhileOpen && <p role="status" aria-live="polite">Hay {newCount} aviso(s) nuevo(s) desde la última consulta.</p>}
+    <p>{t("Consulta avisos de tu cuenta. Puedes activar una revisión al volver a la app, sin búsquedas continuas ni notificaciones cuando está cerrada.")}</p>
+    <Checkbox className="mobile-lab-switch" isSelected={watchWhileOpen} onChange={event=>{baseline.current=null;setNewCount(0);setWatchWhileOpen(event);}}>{t("Revisar avisos al volver a la aplicación")}</Checkbox>
+    {newCount>0 && watchWhileOpen && <p role="status" aria-live="polite">{t("Hay")}{" "}{newCount}{" "}{t("aviso(s) nuevo(s) desde la última consulta.")}</p>}
     <Button variant="secondary" onClick={refresh} disabled={state==="loading"}>
-      {state==="loading"?"Consultando…":state==="ready"?"Actualizar avisos":"Consultar avisos"}
+      {state==="loading"?t("Consultando…"):state==="ready"?t("Actualizar avisos"):t("Consultar avisos")}
     </Button>
     {state==="ready" && (items.length
       ? <ul className="mobile-lab-notice-list">{items.map(n=><li key={n.id}>
           <Link href={n.href}>{n.title}</Link>
         </li>)}</ul>
-      : <p role="status">No hay avisos pendientes en los resultados disponibles.</p>)}
-    {state==="ready" && incomplete && <p role="status">Algunas fuentes de avisos no respondieron; consulta también la bandeja completa.</p>}
-    {state==="error" && <p role="status">No pudimos consultar los avisos. Puedes intentar de nuevo.</p>}
-    <small>Los avisos se consultan solo con la app abierta. Push remoto sigue pendiente de FCM/APNs.</small>
-    <Link href="/notifications">Abrir bandeja completa →</Link>
+      : <p role="status">{t("No hay avisos pendientes en los resultados disponibles.")}</p>)}
+    {state==="ready" && incomplete && <p role="status">{t("Algunas fuentes de avisos no respondieron; consulta también la bandeja completa.")}</p>}
+    {state==="error" && <p role="status">{t("No pudimos consultar los avisos. Puedes intentar de nuevo.")}</p>}
+    <small>{t("Los avisos se consultan solo con la app abierta. Push remoto sigue pendiente de FCM/APNs.")}</small>
+    <Link href="/notifications">{t("Abrir bandeja completa →")}</Link>
   </section>;
 }

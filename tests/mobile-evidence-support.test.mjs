@@ -14,7 +14,7 @@ test("Mobile evidence uses existing private authenticated support pipeline, not 
  assert.match(form,/capture="environment"/);
  assert.match(form,/f\.size>2\*1024\*1024/);
  assert.match(form,/No se enviará este archivo/);
- assert.match(form,/evidencia de <strong>soporte<\/strong>/);
+ assert.match(form,/evidencia de"\)\}\{" "\}<strong>\{t\("soporte"\)\}<\/strong>/);
  assert.match(route,/isTrustedBrowserRequest\(req\)/);
  assert.match(route,/await supabase\.auth\.getUser\(\)/);
  assert.match(route,/consumeRateLimit/);

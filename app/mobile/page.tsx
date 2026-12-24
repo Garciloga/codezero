@@ -14,6 +14,10 @@ import MobileFormalEvidence,{type EvidenceSubmission} from "./mobile-formal-evid
 import {mobilePushEnabled} from "../../lib/mobile-push";
 import {mobileWidgetEnabled} from "../../lib/mobile-widget";
 import {mobileEvidenceEnabled} from "../../lib/mobile-evidence";
+import LanguageProvider from "../components/localization/provider";
+import {localeContext,serverTranslator} from "../../lib/localization/server";
+import type {Messages} from "../../lib/localization/shared";
+import {pocketHomeMessages,pocketHomeText} from "../../lib/horizonte/pocket-home";
 import "./mobile.css";
 
 export const metadata = {title:"Garciloga · Mi día",robots:{index:false,follow:false}};
@@ -28,6 +32,13 @@ export default async function MobilePage() {
   const organizationId=account.organization?.organization_id??null;
   const organizationName=account.organization?.name??null;
   const {paidTimeTracking,canViewTimeTracking,canEditTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,teamRole}=await readPocketWorkforceAccess(organizationId);
+
+  const {locale}=await localeContext();
+  const t=pocketHomeText(locale,await serverTranslator());
+  // The device tools run in the browser: they get their own catalog, not the whole public one.
+  const messages:Messages=locale==="es"?{}:{
+    ...(await import(`../../lib/localization/sections/${locale}-mobile.json`)).default,...pocketHomeMessages(locale),
+  };
 
   // Reuse the user's own RLS-scoped practice data. This is not a competency
   // assessment or an enterprise role assignment; failures fall back to guides.
@@ -46,7 +57,7 @@ export default async function MobilePage() {
     if(!error && data && validPracticeProgress(data.progress)) {
       recommendations = microlearningPlan(data.progress.role,data.progress.passed,3)
         .map(({label,objective,example,reflection,sampleId,reason}) =>
-          ({label,objective,example,reflection,sampleId,reason}));
+          ({label:t(label),objective:t(objective),example:t(example),reflection:t(reflection),sampleId,reason:t(reason)}));
     }
   } catch {
     // Optional recommendations must never block the authenticated workspace.
@@ -65,22 +76,24 @@ export default async function MobilePage() {
       ]):[{data:[],error:null},{data:[],error:null}];
       if(!subs.error&&!reviews.error&&!evidence.error){
         const reviewed=new Set((reviews.data??[]).map(r=>r.submission_id));
-        submissions=(subs.data??[]).map(s=>{const cat=s.learning_activity_catalog as unknown as {title?:string}|{title?:string}[]|null;const title=(Array.isArray(cat)?cat[0]?.title:cat?.title)??"Práctica";
+        submissions=(subs.data??[]).map(s=>{const cat=s.learning_activity_catalog as unknown as {title?:string}|{title?:string}[]|null;const title=(Array.isArray(cat)?cat[0]?.title:cat?.title)??t("Práctica");
           return {id:s.id,created_at:s.created_at,title,reviewed:reviewed.has(s.id),evidence:(evidence.data??[]).filter(e=>e.submission_id===s.id).map(({id,kind,created_at})=>({id,kind,created_at}))};});
       }
     }catch{/* the section shows its own error state */}
   }
 
   return <main className="wrap mobile-lab-page" data-hz-page>
-    <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} canEditTimeTracking={canEditTimeTracking} teamRole={teamRole} firstName={account.profile?.full_name?.trim().split(/\s+/)[0]||"de nuevo"}/>
+    <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} canEditTimeTracking={canEditTimeTracking} teamRole={teamRole} firstName={account.profile?.full_name?.trim().split(/\s+/)[0]||t("de nuevo")}/>
+    <LanguageProvider locale={locale} messages={messages}>
     <details className="mobile-pocket-auxiliary">
-      <summary><span><strong>Pulso · Acciones rápidas</strong><small>Cámara, QR, voz y prácticas de 3 minutos</small></span><span aria-hidden="true">⌄</span></summary>
+      <summary><span><strong>{t("Pulso · Acciones rápidas")}</strong><small>{t("Cámara, QR, voz y prácticas de 3 minutos")}</small></span><span aria-hidden="true">⌄</span></summary>
       <div className="mobile-pocket-auxiliary-body">
         <MobileToolkit accountId={user.id} supportRequestId={randomUUID()} recommendations={recommendations}/>
       </div>
     </details>
     {mobilePushEnabled()&&<MobilePushSettings/>}
     {mobileWidgetEnabled()&&<MobileWidgetSettings/>}
-    {mobileEvidenceEnabled()&&(submissions?<MobileFormalEvidence submissions={submissions}/>:<section className="card"><h2>Entregar evidencia de una práctica</h2><p role="alert">No pudimos cargar tus entregas. Inténtalo de nuevo.</p></section>)}
+    {mobileEvidenceEnabled()&&(submissions?<MobileFormalEvidence submissions={submissions}/>:<section className="card"><h2>{t("Entregar evidencia de una práctica")}</h2><p role="alert">{t("No pudimos cargar tus entregas. Inténtalo de nuevo.")}</p></section>)}
+    </LanguageProvider>
   </main>;
 }

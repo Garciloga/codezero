@@ -1,6 +1,7 @@
 {
   "en": {
     "before": 1077131,
+    "mobile": 47129,
     "prisma": 208197,
     "analytics": 24888,
     "common": 18156,
@@ -14,6 +15,7 @@
   },
   "pt": {
     "before": 1157277,
+    "mobile": 43532,
     "prisma": 217264,
     "analytics": 20358,
     "common": 13177,
@@ -27,6 +29,7 @@
   },
   "fr": {
     "before": 1135763,
+    "mobile": 45195,
     "prisma": 217583,
     "analytics": 21130,
     "common": 13659,
