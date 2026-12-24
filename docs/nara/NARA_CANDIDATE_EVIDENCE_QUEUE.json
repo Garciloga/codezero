@@ -136,7 +136,7 @@
         "employment_policy"
       ],
       "sourceUrl": "https://garciloga.com/guias/panel-principal",
-      "sourceExcerpt": "¿Cómo registro mi entrada desde Inicio? Con el widget «Clock In · Time Tracking», si tu empresa activó el registro de jornada y tienes una ficha de empleado activa.",
+      "sourceExcerpt": "¿Cómo registro mi entrada desde Inicio? En «Mi jornada», pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, abre Jornada para usar el mismo control.",
       "sourceVerbatimInCommittedGuide": true,
       "sourceUrlLiveVerified": false,
       "actualUiFeatureVerified": false,
@@ -325,7 +325,7 @@
         "employment_policy"
       ],
       "sourceUrl": "https://garciloga.com/guias/politicas-time-off",
-      "sourceExcerpt": "Preguntas frecuentes\n¿Cómo creo una política de vacaciones? En Time Off abre el «Constructor de políticas Time Off», elige «Seleccionar plantilla existente» o crea una nueva, define el nombre (de 3 a 150 caracteres) y las reglas, y guárdala.\n¿Cómo personalizo una política existente? Pulsa «Copiar para personalizar». Se crea una política nueva y la anterior conserva su historial; asigna la nueva cuando esté lista.",
+      "sourceExcerpt": "¿Cómo creo una política de vacaciones? En Time Off › Configuración selecciona «Vacaciones» en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas», o elige «Personalizar sus reglas» y después «Guardar y agregar a políticas». La creación no asigna empleados ni concede saldos.",
       "sourceVerbatimInCommittedGuide": true,
       "sourceUrlLiveVerified": false,
       "actualUiFeatureVerified": false,
@@ -388,7 +388,7 @@
         "employment_policy"
       ],
       "sourceUrl": "https://garciloga.com/guias/politicas-time-off",
-      "sourceExcerpt": "¿Puedo configurar permisos con o sin saldo? Sí. En Time Off › Configuración abre el «Constructor de políticas Time Off» y elige el tipo de permiso. En «Cómo se acumula el beneficio» selecciona una frecuencia de acumulación para beneficios con saldo o «Sin saldo acumulable / sin límite anual» para permisos sin devengo. Pulsa «Crear política personalizada». Guardar las reglas no concede saldos; debes asignar la política y contabilizar los derechos que correspondan.",
+      "sourceExcerpt": "¿Puedo agregar varias ausencias y configurar permisos con o sin saldo? Sí. En Time Off › Configuración marca varias casillas en «Tipos de ausencia disponibles» y pulsa «Agregar seleccionadas a políticas»: cada tipo se crea como una política independiente y asignable. Para definir un saldo, entra en «Personalizar sus reglas», abre «Derechos y acumulación» y elige cómo se acumula; «Sin saldo acumulable / sin límite anual» no devenga automáticamente días. Asigna los derechos que correspondan desde administración.",
       "sourceVerbatimInCommittedGuide": true,
       "sourceUrlLiveVerified": false,
       "actualUiFeatureVerified": false,
@@ -639,7 +639,7 @@
         "external_or_sales"
       ],
       "sourceUrl": "https://garciloga.com/guias/asistencia-del-equipo",
-      "sourceExcerpt": "¿Cómo descargo el reporte del periodo? Pulsa «Descargar CSV» en el periodo de nómina. Si falló la exportación usa «Reintentar exportación».",
+      "sourceExcerpt": "¿Cómo cierro el periodo y descargo su reporte? En «Periodo de nómina» pulsa «Cerrar periodo y exportar». El cierre es definitivo: después solo habrá ajustes retroactivos. Para el reporte pulsa «Descargar CSV»; si falló la exportación, usa «Reintentar exportación».",
       "sourceVerbatimInCommittedGuide": true,
       "sourceUrlLiveVerified": false,
       "actualUiFeatureVerified": false,

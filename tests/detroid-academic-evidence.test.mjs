@@ -221,7 +221,9 @@ test('participant feedback reuses human corrections, excludes self review and pr
 test('feedback pagination keeps timestamp ties, UUID order and microseconds across new corrections',async()=>{
  const db=await academicDatabase();try{
   const s=await finished(db);await s.submitEvidence(actor,'attempt-1',3,input);let expected=null;
-  for(let i=0;i<12;i++)expected=await review(db,expected,2+i%2);
+  // The embedded database clock has millisecond precision: consecutive reviews need distinct times to have an order.
+  // Real ties are created on purpose below.
+  for(let i=0;i<12;i++){expected=await review(db,expected,2+i%2);await new Promise(done=>setTimeout(done,3));}
   const secondStart=new Date(Date.now()-86400000).toISOString().slice(0,19);
   // Fixture-only timestamps reproduce identical transaction times and sub-ms ties.
   await db.query("update public.learning_evidence_history set observed_at=$1 where review_source='admin'",[secondStart+'.123456Z']);

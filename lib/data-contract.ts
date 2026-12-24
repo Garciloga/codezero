@@ -84,7 +84,7 @@ const RULES:Rule[]=[
  {match:/^public\.inventory_responsiva_intents$/,c:{domain:'operations',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.custom_commercial_(offers|offer_orders|offer_deliveries)$/,c:{domain:'billing',pii:'financial',role:'truth',retention:R.fiscal}},
  {match:/^public\.custom_commercial_offer_(receipts|lifecycle_events)$/,c:{domain:'billing',pii:'financial',role:'log',retention:R.fiscal}},
- {match:/^public\.custom_commercial_offer_(claims|certifications)$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.fiscal}},
+ {match:/^public\.(custom_commercial_offer_claims|custom_commercial_offer_certifications)$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.fiscal}},
  {match:/^public\.custom_commercial_offer_module_mappings$/,c:{domain:'billing',pii:'none',role:'truth',retention:R.fiscal}},
  {match:/^public\.custom_offer_post_sale$/,c:{domain:'crm',pii:'personal',role:'queue',retention:R.company}},
  {match:/^public\.custom_offer_module_releases$/,c:{domain:'billing',pii:'personal',role:'catalog',retention:R.catalog}},

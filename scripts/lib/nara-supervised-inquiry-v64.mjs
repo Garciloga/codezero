@@ -26,10 +26,25 @@ export function createSupervisedInquiry({start}){
   current=validate(session.initial);
   if(current.revision!==0||current.rounds!==0||current.requiresRestart||["invalid_premise","stale_or_closed","expired","cancelled","evaluation_fault_hold"].includes(current.status))fail();
   record("start","accepted");
+  /** An audit of an open session must not report it as waiting once its time has run out. Nothing else is changed. */
+  function refreshExpiry(){
+   if(held||current.status!=="awaiting_hypothesis")return;
+   const before=current;
+   busy=true;
+   try{
+    const after=validate(session.dispatch({kind:"inspect"}));
+    if(after.status!=="expired"){if(JSON.stringify(after)!==JSON.stringify(before))fail();return;}
+    if(after.revision!==before.revision||after.rounds!==before.rounds||after.examinedCompletions!==before.examinedCompletions||after.remainingBudget!==before.remainingBudget||after.requiresRestart!==before.requiresRestart)fail();
+    current=after;record("audit","accepted");
+   }catch{
+    held=true;current={...before,status:"supervision_fault_hold",remainingBudget:0,requiresRestart:true,unaccountedEvaluationCost:true,bestKeys:[],question:null,ambiguity:null};
+    record("audit","supervision_fault_hold");
+   }finally{busy=false;}
+  }
   function dispatch(request){
    if(busy||!plain(request))fail();
    const kind=request.kind;
-   if(kind==="audit"){if(!exact(request,["kind"]))fail();return view();}
+   if(kind==="audit"){if(!exact(request,["kind"]))fail();refreshExpiry();return view();}
    if(kind==="inspect"){if(!exact(request,["kind"]))fail();}
    else if(kind==="cancel"){if(!exact(request,["kind","expectedRevision"])||!integer(request.expectedRevision))fail();}
    else if(kind==="hypothesis"){if(!exact(request,["kind","expectedRevision","key","value"])||!integer(request.expectedRevision)||typeof request.key!=="string"||typeof request.value!=="boolean")fail();}

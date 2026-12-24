@@ -22,6 +22,8 @@ function check(value,path,kind){
  if(kind==='source'&&internalOfferQuerySources.has(path)){
   value=value.replace(/\.from\(\s*(['"])custom_commercial_offer_certifications\1\s*\)/g,'.from("[internal_table]")');
  }
+ // The data contract lists the same table by name.
+ if(kind==='source'&&path==='lib/data-contract.ts')value=value.replace(/\bcustom_commercial_offer_certifications\b/g,'[internal_table]');
  // Fiscal registration certificates are unrelated to commercial product certification.
  if(/nome comercial legal[^.!?\n]{0,95}certificado de regis(?:to|tro) fiscal/i.test(value))return;
  for(const pattern of unsupportedCopy){
