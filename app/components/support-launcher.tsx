@@ -5,6 +5,9 @@ import {createPortal} from 'react-dom';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useLanguage} from './localization/provider';
+import LineIcon from './line-icon';
+import QuickActions from '../horizonte/quick-actions';
+import {quickActionsCopy} from '../../lib/horizonte/quick-actions';
 import type {SupportContact} from '../../lib/support-contact.mjs';
 
 import {supportLauncherCopy as copy} from '../../lib/localization/support-launcher-copy';
@@ -17,7 +20,7 @@ const NARA_KNOWLEDGE_COPY={
   pt:{title:'Pergunte à Nara',detail:'Resposta imediata com a fonte, sem abrir chamado',label:'Pergunta para a Nara',placeholder:'Escreva sua pergunta…',submit:'Perguntar à Nara'},
   fr:{title:'Demandez à Nara',detail:'Réponse immédiate avec sa source, sans ticket',label:'Question pour Nara',placeholder:'Écrivez votre question…',submit:'Demander à Nara'}
 } as const;
-export default function SupportLauncher({contact, authenticated, naraKnowledge=false, naraActive=false}:{contact:SupportContact; authenticated:boolean; naraKnowledge?:boolean; naraActive?:boolean}) {
+export default function SupportLauncher({contact, authenticated, naraKnowledge=false, naraActive=false, quickActions=false}:{contact:SupportContact; authenticated:boolean; quickActions?:boolean; naraKnowledge?:boolean; naraActive?:boolean}) {
   const {locale}=useLanguage();
   const words=copy[locale]??copy.es;
   const naraWords=NARA_KNOWLEDGE_COPY[locale as keyof typeof NARA_KNOWLEDGE_COPY]??NARA_KNOWLEDGE_COPY.es;
@@ -76,18 +79,20 @@ export default function SupportLauncher({contact, authenticated, naraKnowledge=f
   const close=()=>{dialog.current?.close();setOpen(false);trigger.current?.focus({preventScroll:true});};
   if(!host)return null;
   const mobileDock=host===document.body?dockTarget:null;
+  // Pocket: el mismo botón abre primero las acciones rápidas y debajo la ayuda.
+  const quick=quickActions&&authenticated&&mobileDock?quickActionsCopy(locale):null;
   const dockLabel=({es:'Soporte',en:'Help',pt:'Ajuda',fr:'Aide'} as const)[locale]??'Soporte';
-  const triggerButton=<button ref={trigger} type="button" className="gx-support-trigger" aria-label={words.title} title={words.title}
+  const triggerButton=<button ref={trigger} type="button" className="gx-support-trigger" aria-label={quick?.open??words.title} title={quick?.open??words.title}
       aria-haspopup="dialog" aria-expanded={open} aria-controls="garciloga-support-panel" hidden={obstructed}
       onClick={()=>{if(!dialog.current?.open){dialog.current?.showModal();setOpen(true);}}}>
-      <SupportIcon kind="help"/>
+      {quick?<LineIcon kind="add" size={24}/>:<SupportIcon kind="help"/>}
       {mobileDock&&<span>{dockLabel}</span>}
     </button>;
   return <>
     {mobileDock&&createPortal(triggerButton,mobileDock)}
     {createPortal(<div className="gx-support" style={{'--support-dock-height':String(dockHeight)+'px'} as React.CSSProperties}>
     {!mobileDock&&triggerButton}
-    <dialog ref={dialog} id="garciloga-support-panel" className="gx-support-panel" aria-labelledby="garciloga-support-title"
+    <dialog ref={dialog} id="garciloga-support-panel" className="gx-support-panel" data-quick-actions={quick?"true":undefined} aria-labelledby="garciloga-support-title"
       aria-describedby="garciloga-support-intro"
       onClose={()=>setOpen(false)} onClick={event=>{
         if(event.target===event.currentTarget){
@@ -97,16 +102,17 @@ export default function SupportLauncher({contact, authenticated, naraKnowledge=f
       }}>
       <header className="gx-support-header">
         <div className="gx-support-brand">
-          <span className="gx-support-brand-icon"><SupportIcon kind="help"/></span>
+          {!quick&&<span className="gx-support-brand-icon"><SupportIcon kind="help"/></span>}
           <div>
-            <p className="gx-support-eyebrow">{words.eyebrow}</p>
-            <h2 id="garciloga-support-title">{words.title}</h2>
+            {!quick&&<p className="gx-support-eyebrow">{words.eyebrow}</p>}
+            <h2 id="garciloga-support-title">{quick?.title??words.title}</h2>
           </div>
         </div>
         <button type="button" className="gx-support-close" autoFocus aria-label={words.close} onClick={close}>
           <span aria-hidden="true">×</span>
         </button>
       </header>
+      {quick&&<><QuickActions locale={locale} onNavigate={close}/><h3 className="gx-support-help">{quick.help}</h3></>}
       <p className="gx-support-intro" id="garciloga-support-intro">{words.intro}</p>
       <nav aria-label={words.title}>
         <div className="gx-support-main-actions">

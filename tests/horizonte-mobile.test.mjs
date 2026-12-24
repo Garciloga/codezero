@@ -1,8 +1,9 @@
-// Horizonte (móvil, etapa 1): la escena sigue al reloj real y nunca inventa horas ni permisos.
+// Horizonte (móvil): la escena sigue al reloj real y nunca inventa horas ni permisos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {clockHm,clockHms,clockShort,daySegments,greetingFor,horizonteCopy,sceneMode,shiftProgress,sunAngle} from '../lib/horizonte/scene.ts';
+import {POCKET_TOOLS,QUICK_ACTIONS,pocketTool,quickActionsCopy} from '../lib/horizonte/quick-actions.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const at=h=>new Date(Date.UTC(2026,11,24,h)).toISOString();
 const shift={startUtc:at(8),endUtc:at(16)};
@@ -65,4 +66,19 @@ test('solo cambia el teléfono y respeta movimiento reducido y alto contraste',(
  assert.match(mod,/prefers-reduced-motion/);
  assert.match(mod,/forced-colors/);
  assert.match(css,/data-mobile-keyboard="true"/);
+});
+test('acciones rápidas: atajos a herramientas reales de Pocket, en cuatro idiomas',()=>{
+ const keys=Object.keys(quickActionsCopy('es')).sort();
+ for(const locale of ['en','pt','fr'])assert.deepEqual(Object.keys(quickActionsCopy(locale)).sort(),keys);
+ for(const action of QUICK_ACTIONS)assert.equal(pocketTool(new URL(action.href,'https://x.invalid').searchParams.get('accion')),action.id);
+ assert.deepEqual([...QUICK_ACTIONS.map(a=>a.id)].sort(),[...POCKET_TOOLS].sort());
+ assert.equal(pocketTool('otra'),null);assert.equal(pocketTool(null),null);
+});
+test('acciones rápidas: solo en Pocket y sin encender cámara ni micrófono desde la dirección',()=>{
+ assert.match(read('app/layout.tsx'),/quickActions=\{pocketEnabled\}/);
+ assert.match(read('app/components/support-launcher.tsx'),/quickActions&&authenticated&&mobileDock/);
+ const kit=read('app/mobile/mobile-toolkit.tsx');
+ const effect=kit.slice(kit.indexOf('const requested=pocketTool'),kit.indexOf('function choosePocket'));
+ assert.ok(effect.includes('choosePocket(requested)'));
+ assert.doesNotMatch(effect,/getUserMedia|startQR|record\(|\.start\(/);
 });

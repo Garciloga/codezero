@@ -13,14 +13,14 @@ export default async function Notifications({searchParams}:{searchParams:Promise
  const {vista}=await searchParams;
  let d;
  try{d=await loadNotices();}catch{
-  return <LocalizedContent><main className="wrap gx-page"><h1>Avisos</h1><StateMessage kind="error" title="No pudimos cargar tus avisos. Inténtalo de nuevo." actions={[{href:"/notifications",label:"Reintentar"},{href:"/inicio",label:"Mi Garciloga"}]}/></main></LocalizedContent>;
+  return <LocalizedContent><main className="wrap gx-page" data-hz-clean><h1>Avisos</h1><StateMessage kind="error" title="No pudimos cargar tus avisos. Inténtalo de nuevo." actions={[{href:"/notifications",label:"Reintentar"},{href:"/inicio",label:"Mi Garciloga"}]}/></main></LocalizedContent>;
  }
  if(!d)redirect('/login');
  const c=actionCenter(d.notices,vista);
  const needsAction=new Set(['assignment','review','invitation','ticket']);
  const noticeGroups=[{title:'Acciones y seguimiento',items:c.items.filter(n=>needsAction.has(n.type))},{title:'Actividad e información',items:c.items.filter(n=>!needsAction.has(n.type))}].filter(group=>group.items.length>0);
  const views=[['todo','Por hacer'],['avisos','Avisos'],['todos','Todo']] as const;
- return <LocalizedContent><main className="wrap gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>
+ return <LocalizedContent><main className="wrap gx-page gds-app" data-hz-clean><header className="gx-heading"><p className="gx-eyebrow">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>
  <div className="gds-toolbar"><nav className="action-center-views" aria-label="Filtrar tareas y avisos">{views.map(([key,label])=><Link prefetch={false} key={key} href={'/notifications?vista='+key} aria-current={c.view===key?'page':undefined} className={c.view===key?'btn':'btn secondary'}>{label} ({c.counts[key]})</Link>)}</nav>
  {d.unavailable.length>0&&<section className="gx-panel" role="status"><p>Algunos avisos no están disponibles. Puedes reintentar sin salir de esta página.</p><Link className="gx-text-link" href="/notifications">Reintentar</Link></section>}
  <form action="/api/notifications" method="post"><Button variant="secondary" type="submit" name="action" value="read_all" disabled={!d.notices.some(n=>!n.read)}>Marcar todo como leído</Button></form></div>

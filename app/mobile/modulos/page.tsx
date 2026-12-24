@@ -26,7 +26,7 @@ export default async function PocketModulos(){
   }):false,
   organizationId?createServerSupabase().then(async supabase=>(await supabase.rpc("inventory_module_access",{p_org:organizationId,p_scope:"operations"})).data===true):false,
  ]);
- return <main className="wrap mobile-lab-page">
+ return <main className="wrap mobile-lab-page" data-hz-clean>
   <div className={s.workday}>
    <header className={s.heading}>
     <Link prefetch={false} className={s.backLink} href="/mobile"><span aria-hidden="true">←</span> Inicio Pocket</Link>

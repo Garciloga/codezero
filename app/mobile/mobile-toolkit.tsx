@@ -2,6 +2,8 @@
 
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
+import {useSearchParams} from "next/navigation";
+import {pocketTool} from "../../lib/horizonte/quick-actions";
 import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
 import MobileNotices from "./mobile-notices";
 import PrivateMobileNotes from "./private-mobile-notes";
@@ -242,6 +244,21 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       setNotice("Sin permiso o soporte para micrófono. No se grabó audio; puedes seleccionar un archivo local.");
     }
   }
+  // Acciones rápidas: /mobile?accion=scan abre la herramienta; nunca enciende cámara ni micrófono.
+  const requested=pocketTool(useSearchParams().get("accion"));
+  const rootRef=useRef<HTMLDivElement|null>(null);
+  useEffect(()=>{
+    if(!requested)return;
+    choosePocket(requested);
+    const drawer=rootRef.current?.closest("details");
+    if(drawer)drawer.open=true;
+    const calm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame=requestAnimationFrame(()=>rootRef.current?.querySelector(".mobile-pocket-actions")?.scrollIntoView({block:"start",behavior:calm?"auto":"smooth"}));
+    // Se limpia la dirección para poder volver a pedir la misma acción.
+    const clean=window.setTimeout(()=>window.history.replaceState(null,"","/mobile"),600);
+    return ()=>{cancelAnimationFrame(frame);window.clearTimeout(clean);};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[requested]);
   function choosePocket(next:"learn"|"capture"|"scan"|"voice"){
     if(next===activePocket)return;
     // Closing a panel must release camera/microphone resources.
@@ -260,7 +277,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
     ? {title:activeRecommendation.label,objective:activeRecommendation.objective,
        practice:activeRecommendation.example,question:activeRecommendation.reflection}
     : POCKET[lesson%POCKET.length];
-  return <div className="mobile-lab">
+  return <div className="mobile-lab" ref={rootRef}>
     <header className="mobile-lab-hero"><p className="mobile-lab-overline">Garciloga Pocket · Pulso</p><h1>¿Qué quieres hacer ahora?</h1>
       <p>Una acción a la vez: practica, captura o escanea. Tus permisos y evidencias siguen en los módulos oficiales.</p>
       <Link href="/inicio">← Volver a Inicio</Link>

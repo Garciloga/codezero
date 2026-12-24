@@ -1,4 +1,4 @@
-import {CalendarCheck2,Clock,Award,Bell,BookOpen,CircleHelp,ClipboardCheck,House,Settings,Users,Search,X,ArrowUpRight,Inbox,WifiOff,CircleAlert,BrainCircuit,TrendingUp,ChevronRight,Compass,Network,GraduationCap,UserRound,UsersRound,ChartColumnIncreasing,SlidersHorizontal,ShieldCheck,Map,LibraryBig,Presentation,Code2,IdCard,GitFork,ClipboardPen,UserPlus,KeyRound,Database,Boxes,History,CreditCard,Newspaper,LifeBuoy,MessagesSquare,Building2,BriefcaseBusiness,LayoutDashboard,BookMarked,Trophy,MessageCircle,Handshake,ClipboardList,FolderCheck,Download,BookText,GitBranch,PanelLeftClose,PanelLeftOpen,LogIn,LogOut,Coffee,Play,type LucideIcon} from "lucide-react";
+import {CalendarCheck2,Camera,Mic,Plus,ScanLine,Clock,Award,Bell,BookOpen,CircleHelp,ClipboardCheck,House,Settings,Users,Search,X,ArrowUpRight,Inbox,WifiOff,CircleAlert,BrainCircuit,TrendingUp,ChevronRight,Compass,Network,GraduationCap,UserRound,UsersRound,ChartColumnIncreasing,SlidersHorizontal,ShieldCheck,Map,LibraryBig,Presentation,Code2,IdCard,GitFork,ClipboardPen,UserPlus,KeyRound,Database,Boxes,History,CreditCard,Newspaper,LifeBuoy,MessagesSquare,Building2,BriefcaseBusiness,LayoutDashboard,BookMarked,Trophy,MessageCircle,Handshake,ClipboardList,FolderCheck,Download,BookText,GitBranch,PanelLeftClose,PanelLeftOpen,LogIn,LogOut,Coffee,Play,type LucideIcon} from "lucide-react";
 
 const icons:Record<string,LucideIcon>={
   learning:BookOpen,people:Users,home:House,bell:Bell,help:CircleHelp,
@@ -17,6 +17,7 @@ const icons:Record<string,LucideIcon>={
   clock:Clock,approval:ClipboardList,review:FolderCheck,download:Download,
   chapters:BookText,decision:GitBranch,
   checkin:LogIn,checkout:LogOut,break:Coffee,resume:Play,
+  scan:ScanLine,camera:Camera,mic:Mic,add:Plus,
   "attendance-overview":CalendarCheck2,"team-connection":Network,
   "collapse-sidebar":PanelLeftClose,"expand-sidebar":PanelLeftOpen,
 };

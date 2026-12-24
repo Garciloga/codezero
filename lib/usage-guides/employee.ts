@@ -263,7 +263,7 @@ export const employeeGuides:UsageGuide[]=[
   summary:'Qué hacer cuando Nara no encuentra la respuesta.',
   keywords:['soporte','ayuda','hablar con una persona','ticket','problema','centro de ayuda','mis tickets'],
   faqs:[
-   {q:'¿Cómo contacto a soporte?',a:'Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema.'},
+   {q:'¿Cómo contacto a soporte?',a:'Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema. En Pocket, toca el botón «+»: la ayuda está debajo de las acciones rápidas.'},
    {q:'¿Cómo hablo con una persona o necesito hablar con alguien?',a:'Crea un ticket en Soporte. Para políticas de tu empresa (saldos, aprobadores, horarios) contacta a Recursos Humanos de tu empresa.'},
    {q:'¿Cómo abro o levanto un ticket?',a:'Abre Soporte y crea un ticket describiendo el problema.'},
    {q:'¿Dónde veo el estado de mi ticket?',a:'En «Mis tickets», dentro del Centro de ayuda o desde tu Perfil.'}
@@ -316,15 +316,16 @@ export const employeeGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:['Abre el Centro de recursos profesionales.','Escribe tu búsqueda y elige la categoría.','Pulsa «Abrir recurso».']}]},
  {slug:'usar-garciloga-pocket',audience:'empleado',title:'Cómo usar Garciloga Pocket',
   summary:'Si tu empresa te asignó Pocket, tienes Inicio, Mi jornada, Módulos y Perfil para registrar tu jornada y abrir tus herramientas.',
-  keywords:['pocket','garciloga pocket','mi jornada','clock in','checar en pocket','módulos pocket','mi equipo en pocket'],
+  keywords:['pocket','garciloga pocket','acciones rápidas','escanear qr en pocket','mi jornada','clock in','checar en pocket','módulos pocket','mi equipo en pocket'],
   faqs:[
    {q:'¿Cómo checo mi entrada en Garciloga Pocket?',a:'Toca «Mi jornada». En «Control de jornada» registra la entrada, el descanso y la salida sin salir de tu espacio móvil. Si tu empresa pide QR o ubicación, se solicitan al checar.'},
    {q:'¿Dónde pido una ausencia en Pocket?',a:'En «Mi jornada» pulsa «Solicitar ausencia». Las reglas y aprobaciones dependen de la política de tu empresa.'},
    {q:'¿Dónde veo mis módulos en Pocket?',a:'Toca «Módulos» en la navegación de Pocket. Ahí están las herramientas que tu empresa tiene activas.'},
    {q:'¿Dónde veo las herramientas de mi equipo en Pocket?',a:'Si supervisas o diriges personal, abre «Módulos» y elige la categoría «Mi equipo». Según tu rol verás «Asistencia del equipo», «Quiosco», «Transferencias» y «Turnos rotativos»; quien administra la empresa ve también licencias, recontratación y rotación de personal. Cada pantalla vuelve a revisar tus permisos.'},
+   {q:'¿Cómo escaneo un QR, tomo una foto o grabo mi voz en Pocket?',a:'Toca el botón «+» junto a la barra inferior y elige «Escanear», «Foto», «Mi voz» o «Practicar». Se abre la herramienta en Inicio; la cámara y el micrófono solo se encienden cuando pulsas el botón de esa herramienta y das permiso.'},
    {q:'¿Puedo cambiar de Pocket a la experiencia Clásico?',a:'No. Tu empresa asigna la experiencia a sus empleados. Si necesitas Clásico, pídeselo a tu responsable o administrador.'}
   ],
-  sections:[{heading:'Navegación',steps:['«Inicio»: tu día y accesos rápidos.','«Mi jornada»: Clock In, historial y ausencias.','«Módulos»: herramientas activas de tu empresa.','«Perfil»: tus datos y preferencias.']},{heading:'Sin conexión',paragraphs:['Si checas sin internet, la marca se guarda en este dispositivo y se envía al reconectar, igual que en Asistencia.']}]
+  sections:[{heading:'Navegación',steps:['«Inicio»: tu día y accesos rápidos.','«Mi jornada»: Clock In, historial y ausencias.','«Módulos»: herramientas activas de tu empresa.','«Perfil»: tus datos y preferencias.','Botón «+»: acciones rápidas y, debajo, ayuda y soporte.']},{heading:'Sin conexión',paragraphs:['Si checas sin internet, la marca se guarda en este dispositivo y se envía al reconectar, igual que en Asistencia.']}]
  },
  {slug:'menu-lateral-en-computadora',audience:'empleado',title:'Cómo usar el menú lateral en la computadora',
   summary:'Encuentra tus módulos, contrae el menú lateral, cambia de espacio y abre tu cuenta desde la computadora.',

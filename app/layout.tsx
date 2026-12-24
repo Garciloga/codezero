@@ -154,6 +154,7 @@ import './app-mercury.css';
 import './ui/native-skin.css';
 import './journey-emerald-identity.css';
 import './horizonte/horizonte.css';
+import './horizonte/clean.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
@@ -253,7 +254,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <VivoShell pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} inventoryAssetsActive={inventoryAssetsActive} inventoryOperationsActive={inventoryOperationsActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
         <GlassEffects/><ResponsiveTables/>
         <MobileViewport/>
-        <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} naraActive={process.env.GARCILOGA_NARA_ENABLED==='1'} naraKnowledge={process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>
+        <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} quickActions={pocketEnabled} naraActive={process.env.GARCILOGA_NARA_ENABLED==='1'} naraKnowledge={process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>
       </LanguageProvider>
       </body>
     </html>
