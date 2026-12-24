@@ -18,17 +18,17 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/correction-form.tsx",
-          "blobSha": "e8f4f452d2e77db31b67142072927c331ebb93ee",
-          "matchedLine": 27,
-          "needle": "setMsg({ ok: true, text: `Solicitud enviada a tu supervisor. Te quedan ${r.data.remainingThisMonth} ",
-          "sourceExcerpt": "setMsg({ ok: true, text: `Solicitud enviada a tu supervisor. Te quedan ${r.data.remainingThisMonth} este mes.` });"
+          "blobSha": "e454a8116c7b7d00f58aa9485e0a041af3f972f8",
+          "matchedLine": 30,
+          "needle": "setMsg({ ok: true, text: t(\"Solicitud enviada a tu supervisor. Te quedan {x} este mes.\", { x: r.data.remainingThisMonth }) });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"Solicitud enviada a tu supervisor. Te quedan {x} este mes.\", { x: r.data.remainingThisMonth }) });"
         },
         {
           "path": "app/asistencia/correction-form.tsx",
-          "blobSha": "e8f4f452d2e77db31b67142072927c331ebb93ee",
-          "matchedLine": 38,
-          "needle": "<Button type=\"submit\" loading={busy} loadingText=\"Enviando…\">Solicitar corrección</Button>",
-          "sourceExcerpt": "<Button type=\"submit\" loading={busy} loadingText=\"Enviando…\">Solicitar corrección</Button>"
+          "blobSha": "e454a8116c7b7d00f58aa9485e0a041af3f972f8",
+          "matchedLine": 41,
+          "needle": "<Button type=\"submit\" loading={busy} loadingText={t(\"Enviando…\")}>{t(\"Solicitar corrección\")}</Button>",
+          "sourceExcerpt": "<Button type=\"submit\" loading={busy} loadingText={t(\"Enviando…\")}>{t(\"Solicitar corrección\")}</Button>"
         },
         {
           "path": "app/asistencia/equipo/page.tsx",
@@ -189,24 +189,24 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/overtime-request.tsx",
-          "blobSha": "2f736f60c575c7accf759e444c40eb3ff2b9e4fc",
-          "matchedLine": 52,
-          "needle": "<h3>Mis solicitudes</h3>",
-          "sourceExcerpt": "<h3>Mis solicitudes</h3>"
+          "blobSha": "acf0dedd72d137c42c7a2b86e137549da3c6e9b8",
+          "matchedLine": 62,
+          "needle": "<h3>{t(\"Mis solicitudes\")}</h3>",
+          "sourceExcerpt": "<h3>{t(\"Mis solicitudes\")}</h3>"
         },
         {
           "path": "app/asistencia/overtime-request.tsx",
-          "blobSha": "2f736f60c575c7accf759e444c40eb3ff2b9e4fc",
-          "matchedLine": 54,
+          "blobSha": "acf0dedd72d137c42c7a2b86e137549da3c6e9b8",
+          "matchedLine": 64,
           "needle": "<ul className={s.list}>{requests.map(r=><li key={r.id}><span><strong>{r.work_date_local}</strong> · ",
           "sourceExcerpt": "<ul className={s.list}>{requests.map(r=><li key={r.id}><span><strong>{r.work_date_local}</strong> · {(r.requested_minutes/60).toFixed(2)} h <span className={s.muted}>· {r.reason}</span></span>"
         },
         {
           "path": "app/asistencia/overtime-request.tsx",
-          "blobSha": "2f736f60c575c7accf759e444c40eb3ff2b9e4fc",
-          "matchedLine": 55,
-          "needle": "<span className={s.badge}>{({PENDING:\"En revisión\",APPROVED:\"Aprobada\",REJECTED:\"Rechazada\"} as Reco",
-          "sourceExcerpt": "<span className={s.badge}>{({PENDING:\"En revisión\",APPROVED:\"Aprobada\",REJECTED:\"Rechazada\"} as Record<string,string>)[r.status]??r.status}</span></li>)}</ul>}"
+          "blobSha": "acf0dedd72d137c42c7a2b86e137549da3c6e9b8",
+          "matchedLine": 65,
+          "needle": "<span className={s.badge}>{({PENDING:t(\"En revisión\"),APPROVED:t(\"Aprobada\"),REJECTED:t(\"Rechazada\")} as Record<string,string>)[r.status]??r.status}</span></li>)}</ul>}",
+          "sourceExcerpt": "<span className={s.badge}>{({PENDING:t(\"En revisión\"),APPROVED:t(\"Aprobada\"),REJECTED:t(\"Rechazada\")} as Record<string,string>)[r.status]??r.status}</span></li>)}</ul>}"
         },
         {
           "path": "app/asistencia/historial/page.tsx",

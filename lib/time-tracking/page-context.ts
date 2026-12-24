@@ -57,7 +57,7 @@ export async function asistenciaContext(requestedOrg?: string,module: 'time_trac
 /** Server pages render in UTC: every time shown to people uses the company time zone. */
 export const TT_DEFAULT_TIMEZONE = "America/Mexico_City";
 export const ttTime = (iso: string, timeZone: string) => new Date(iso).toLocaleTimeString("es-MX", { timeZone, timeStyle: "short" });
-export const ttDateTime = (iso: string, timeZone: string, dateStyle: "short" | "medium" = "short") => new Date(iso).toLocaleString("es-MX", { timeZone, dateStyle, timeStyle: "short" });
+export const ttDateTime = (iso: string, timeZone: string, dateStyle: "short" | "medium" = "short", locale = "es-MX") => new Date(iso).toLocaleString(locale, { timeZone, dateStyle, timeStyle: "short" });
 export const PUNCH_LABEL: Record<string, string> = { CLOCK_IN: "Entrada", BREAK_START: "Inicio de descanso", BREAK_END: "Fin de descanso", JOB_SWITCH: "Cambio de actividad", CLOCK_OUT: "Salida" };
 export const CORRECTION_REASON_LABEL: Record<string, string> = { FORGOT_PUNCH: "Olvidó registrar", DEVICE_FAILURE: "Falla del dispositivo", NO_CONNECTIVITY: "Sin conexión", WRONG_PROJECT: "Proyecto equivocado", OTHER: "Otro motivo" };
 export const OPEN_SHIFT_REASON_LABEL: Record<string, string> = { NO_SHOW: "No se presentó", ABSENCE: "Ausencia", MANUAL: "Publicado manualmente" };
