@@ -154,7 +154,8 @@ html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] .vivo-com
 
 
 /* Mobile shell follow-up: one status-bar inset, one compact header row,
-   and one label row. Native WebViews already reserve the system bars. */
+   and one label row. WebView M136+ reports the system bars through env();
+   older ones reserve them natively and report 0, so no Android override. */
 @media screen and (max-width:900px), screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
   html[data-design="vivo"] body .vivo-shell>.vivo-sidebar {
     box-sizing:border-box!important;min-height:0!important;height:auto!important;
@@ -162,9 +163,6 @@ html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] .vivo-com
     padding-bottom:6px!important;
     grid-template-columns:minmax(0,1fr) 44px 92px 44px!important;
     column-gap:4px!important;row-gap:0!important;
-  }
-  html[data-design="vivo"][data-native-insets="true"] body .vivo-shell>.vivo-sidebar {
-    padding-top:6px!important;
   }
   html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-logo {
     min-height:44px!important;max-width:min(100%,150px)!important;

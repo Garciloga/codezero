@@ -51,6 +51,20 @@
  html:not(#hz)[data-design="vivo"]:has([data-hz-stage],[data-hz-clean]) body .vivo-sidebar .vivo-mobile-navigation>summary *{color:var(--hz-on-sky)!important}
  html:not(#hz)[data-design="vivo"]:has([data-hz-stage],[data-hz-clean]) body .gx-mobile-header-avatar .vivo-avatar{background:var(--hz-nav)!important;color:#fff!important;box-shadow:none!important}
 
+ /* Barra superior translúcida: el contenido se ve desenfocado al pasar por debajo.
+    El cristal va en ::before para que los menús fijos de la barra no queden atrapados en ella.
+    La franja de cielo del fondo evita un corte de color con la página sin desplazar. */
+ html:not(#hz)[data-design="vivo"]:has([data-hz-stage],[data-hz-clean]) body .vivo-shell{background:linear-gradient(var(--hz-sky),var(--hz-sky)) top/100% calc(70px + env(safe-area-inset-top,0px)) no-repeat var(--hz-panel)!important}
+ html:not(#hz)[data-design="vivo"]:has([data-hz-stage],[data-hz-clean]) body .vivo-shell>.vivo-content{background:none!important}
+ html:not(#hz)[data-design="vivo"]:has([data-hz-stage],[data-hz-clean]) body .vivo-shell>.vivo-sidebar{background:none!important}
+ html:not(#hz)[data-design="vivo"]:has([data-hz-stage],[data-hz-clean]) body .vivo-shell>.vivo-sidebar::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;width:auto!important;height:auto!important;opacity:1!important;transform:none!important;pointer-events:none;border:0!important;border-radius:0!important;box-shadow:none!important;background:color-mix(in srgb,var(--hz-sky) 68%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important}
+ /* La app Android dibuja iconos blancos en la barra de estado: sombra solo en esa franja. */
+ html:not(#hz)[data-design="vivo"][data-native-insets="true"]:has([data-hz-stage],[data-hz-clean]) body .vivo-shell>.vivo-sidebar::before{background:linear-gradient(rgba(6,60,46,.62),rgba(6,60,46,.5) calc(env(safe-area-inset-top,0px)*.6),transparent calc(env(safe-area-inset-top,0px)*1.4)),color-mix(in srgb,var(--hz-sky) 68%,transparent)!important}
+ html:not(#hz)[data-design="vivo"][data-glass-effects="opaque"]:has([data-hz-stage],[data-hz-clean]) body .vivo-shell>.vivo-sidebar::before{background:var(--hz-sky)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+ /* El logo de la empresa no se repite bajo la barra en teléfono; sigue en el menú lateral de escritorio. */
+ html:not(#hz)[data-design="vivo"] body .vivo-shell>.vivo-content>.vivo-company-brand--mobile{display:none!important}
+
  /* Inicio clásico: paneles planos, iconos en dos tonos y accesos en carrusel. */
  html:not(#hz)[data-design="vivo"] body main:is([data-hz-page],.inicio-page)::before{display:none!important}
  html:not(#hz)[data-design="vivo"] body .inicio-page .inicio{gap:28px;padding:0!important}

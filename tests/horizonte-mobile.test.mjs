@@ -138,3 +138,12 @@ test('menú de Pocket: el texto claro no alcanza las superficies claras que se a
  assert.match(css,/:is\(a, span, button\):not\(:where\(\.notification-popover \*, \.pill, \[role="group"\] button\[type="button"\]\)\) \{ color: #E3F3EC/);
  assert.match(css,/\.pocket-employee-header :is\(\.notification-popover, [^{]+\{ color: var\(--vivo-text\) !important/);
 });
+test('barra superior: translúcida, bajo la barra de estado y sin logo de empresa repetido',()=>{
+ const css=read('app/horizonte/horizonte.css'),shell=read('app/journey-emerald-identity.css');
+ assert.match(css,/\.vivo-sidebar::before\{[^}]*color-mix\(in srgb,var\(--hz-sky\) 68%,transparent\)[^}]*backdrop-filter:blur/);
+ assert.match(css,/data-glass-effects="opaque"\][^{]*\.vivo-sidebar::before\{background:var\(--hz-sky\)/);
+ assert.match(css,/\.vivo-company-brand--mobile\{display:none!important\}/);
+ // WebView M136+ dibuja bajo la barra de estado: anular env() en Android encima el encabezado con la hora.
+ assert.doesNotMatch(shell,/data-native-insets/);
+ assert.match(shell,/padding-top:calc\(6px \+ env\(safe-area-inset-top,0px\)\)/);
+});
