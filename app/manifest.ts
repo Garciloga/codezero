@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { VIVO_COLORS } from "../lib/vivo-design";
+import { BRAND_GROUND } from "../lib/brand/original-g.mjs";
 
-// Install card, home-screen icon and launch screen: the approved G in its real colours.
-// Its forest ribbon disappears on dark green, so the launch background is brand paper.
-const BRAND_PAPER = "#FFFEFB";
+// Install card, home-screen icon and launch screen share the ground of the original G.
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -14,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: BRAND_PAPER,
+    background_color: BRAND_GROUND,
     theme_color: VIVO_COLORS.sidebar,
     lang: "es-MX",
     shortcuts: [

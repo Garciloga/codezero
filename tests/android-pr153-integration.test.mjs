@@ -40,15 +40,9 @@ test("Official vector logos and localized tools are part of the unified PR",()=>
   const content=read("mobile/android/app/src/main/res/drawable/"+file);
   assert.match(content,/<vector/);
   assert.match(content,/android:pathData="[^"]+"/);
-  if(file==='ic_launcher_foreground.xml'){
-   assert.match(content,/#65E7AC/);
-   assert.match(content,/#00604B/);
-  }else{
-   // La G antigua (gris y menta, geométrica) ya no se usa: solo la aprobada, con sus degradados.
-   assert.doesNotMatch(content,/M78\.64 19\.86/);
-   // El arranque lleva la G original con sus luces; la barra, la G aprobada plana.
-   assert.match(content,file==='splash_icon.xml'?/#FF8FF0DC[\s\S]*#FF0AE9C0[\s\S]*#FF01D873/:/#B6FFDF[\s\S]*#81F3BD[\s\S]*#45D99B/);
-  }
+  // Las G antiguas (geométrica y de líneas rectas) ya no se usan: solo la original, con sus luces.
+  assert.doesNotMatch(content,/M78\.64 19\.86|M216,1/);
+  assert.match(content,/#FF8FF0DC[\s\S]*#FF0AE9C0[\s\S]*#FF01D873/);
  }
  for(const locale of ["values","values-en","values-fr","values-pt"]){
   const xml=read("mobile/android/app/src/main/res/"+locale+"/strings.xml");

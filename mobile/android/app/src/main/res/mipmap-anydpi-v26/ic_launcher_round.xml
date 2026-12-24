@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/garciloga_surface_day"/>
+    <background android:drawable="@color/garciloga_brand_ground"/>
     <foreground android:drawable="@drawable/ic_launcher_foreground"/>
     <!-- Android 13+: icono temático (un solo tono que toma el color del fondo de pantalla). -->
     <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>

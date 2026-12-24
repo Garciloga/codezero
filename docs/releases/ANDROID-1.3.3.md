@@ -18,6 +18,7 @@ Usa la misma computadora con la que se compiló la 1.3.2: Android solo actualiza
 
 - [ ] Ajustes > Apps muestra 1.3.3.
 - [ ] Al abrir, en modo claro y oscuro: G original sobre verde oscuro.
+- [ ] El icono de la app en el teléfono lleva la misma G sobre verde oscuro.
 - [ ] El logo da paso a la página, sin pantalla vacía. Con red lenta, sale a los 2.5 s.
 - [ ] Al abrir sin conexión: el logo da paso al aviso.
 - [ ] Sin conexión: la misma G en su círculo.
