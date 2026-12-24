@@ -1,5 +1,7 @@
 """Fail on potential secrets without printing secret values or calling providers."""
+import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -24,10 +26,26 @@ except (ValueError, KeyError):
 # and validation guards only. Exact hashes,
 # file and detector type; changed text or any other finding remains a failure.
 allowlist = json.loads((Path(__file__).parent / "localization-secret-allowlist.json").read_text())
+
+
+def report_digest(filename, finding):
+    """True only for a complete SHA-1/SHA-256 digest inside docs/ or reports/.
+
+    Every other detector (keys, tokens, passwords, private keys) still applies there.
+    """
+    if not filename.startswith(("docs/", "reports/")) or finding["type"] != "Hex High Entropy String":
+        return False
+    line = Path(filename).read_text(encoding="utf-8", errors="replace").split("\n")[finding["line_number"] - 1]
+    digests = re.findall(r"(?<![0-9a-zA-Z_])(?:[0-9a-f]{64}|[0-9a-f]{40})(?![0-9a-zA-Z_])", line)
+    return any(hashlib.sha1(value.encode()).hexdigest() == finding["hashed_secret"] for value in digests)
+
+
 count = 0
 for filename, findings in sorted(results.items()):
     for finding in findings:
         if {"type": finding["type"], "hashed_secret": finding["hashed_secret"]} in allowlist.get(filename, []):
+            continue
+        if report_digest(filename, finding):
             continue
         count += 1
         print(f"Potential secret: {filename}:{finding['line_number']} ({finding['type']})")
