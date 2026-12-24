@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
+import {useLanguage} from "../components/localization/provider";
+import {LANGUAGE_TAGS} from "../../lib/localization/shared";
+import {pocketHomeText} from "../../lib/horizonte/pocket-home";
 import s from "./mobile-workday.module.css";
 
 type Policy={id:string;name:string;category:string;policy_config?:{unit_settings?:{tracking_unit?:string}}};
@@ -10,6 +13,7 @@ type Snapshot={policy:Policy|null;balance:number|null;pending:number;vacationPol
 
 /** Optional, read-only snapshot. The leave API checks membership, employee and policy. */
 export default function PocketLeavePreview({organizationId}:{organizationId:string}){
+ const {locale}=useLanguage(),t=pocketHomeText(locale);
  const [snapshot,setSnapshot]=useState<Snapshot>(null);
  const [state,setState]=useState<"loading"|"ready"|"unavailable">("loading");
  const timeOffHref="/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket";
@@ -53,21 +57,21 @@ export default function PocketLeavePreview({organizationId}:{organizationId:stri
  const units=snapshot?.policy?.policy_config?.unit_settings?.tracking_unit==="HOURS"?"horas":"días";
  return <section className={s.leavePreview} aria-labelledby="pocket-leave-summary-title" aria-busy={state==="loading"}>
   <div className={s.leavePreviewHeading}>
-   <h2 id="pocket-leave-summary-title">Mis vacaciones y solicitudes</h2>
-   <Link prefetch={false} href={timeOffHref}>Ver Time Off</Link>
+   <h2 id="pocket-leave-summary-title">{t("Mis vacaciones y solicitudes")}</h2>
+   <Link prefetch={false} href={timeOffHref}>{t("Ver Time Off")}</Link>
   </div>
-  {state==="loading"?<p role="status" className={s.leavePreviewMuted}>Consultando saldos autorizados…</p>:
-   state==="unavailable"?<p role="status" className={s.leavePreviewMuted}>No pudimos consultar los saldos en este momento. Puedes revisarlos desde Time Off.</p>:
+  {state==="loading"?<p role="status" className={s.leavePreviewMuted}>{t("Consultando saldos autorizados…")}</p>:
+   state==="unavailable"?<p role="status" className={s.leavePreviewMuted}>{t("No pudimos consultar los saldos en este momento. Puedes revisarlos desde Time Off.")}</p>:
    <div className={s.leavePreviewGrid}>
     <div>
-     <small>Vacaciones disponibles</small>
-     <strong>{snapshot?.vacationPolicies!==1?(snapshot?.vacationPolicies?"Ver mis saldos":"Sin política asignada"):new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(snapshot?.balance??0)+" "+units}</strong>
-     <span>{snapshot?.vacationPolicies&&snapshot.vacationPolicies>1?"Hay varias políticas: consúltalas por separado":snapshot?.policy?.name??"Consulta con tu empresa"}</span>
+     <small>{t("Vacaciones disponibles")}</small>
+     <strong>{snapshot?.vacationPolicies!==1?t(snapshot?.vacationPolicies?"Ver mis saldos":"Sin política asignada"):new Intl.NumberFormat(LANGUAGE_TAGS[locale],{maximumFractionDigits:2}).format(snapshot?.balance??0)+" "+t(units)}</strong>
+     <span>{snapshot?.vacationPolicies&&snapshot.vacationPolicies>1?t("Hay varias políticas: consúltalas por separado"):t(snapshot?.policy?.name??"Consulta con tu empresa")}</span>
     </div>
     <div>
-     <small>Solicitudes recientes pendientes</small>
+     <small>{t("Solicitudes recientes pendientes")}</small>
      <strong>{snapshot?.pending??0}</strong>
-     <span>En proceso de aprobación</span>
+     <span>{t("En proceso de aprobación")}</span>
     </div>
    </div>}
  </section>;

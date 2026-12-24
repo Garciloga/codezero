@@ -111,6 +111,12 @@ const inter = localFont({
   ],
   variable: "--font-ui", display: "swap", adjustFontFallback: "Arial",
 });
+// Horizonte (móvil): se descarga solo cuando una regla móvil la usa.
+const horizonte=localFont({src:[
+  {path:"../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2",weight:"500",style:"normal"},
+  {path:"../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2",weight:"600",style:"normal"},
+  {path:"../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2",weight:"700",style:"normal"},
+],variable:"--font-horizonte",display:"swap",preload:false,adjustFontFallback:"Arial"});
 const orbitHeading=localFont({src:[
   {path:"../node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2",weight:"500",style:"normal"},
   {path:"../node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2",weight:"700",style:"normal"},
@@ -147,6 +153,9 @@ import './ui/ui.css';
 import './app-mercury.css';
 import './ui/native-skin.css';
 import './journey-emerald-identity.css';
+import './horizonte/horizonte.css';
+import './horizonte/clean.css';
+import './horizonte/inner.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
@@ -227,7 +236,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const serverMode: "system"|"light"|"dark"|"schedule" =
     preference?.mode==="dark"||preference?.mode==="light"||preference?.mode==="schedule" ? preference.mode : "system";
   return (
-    <html className={inter.variable+" "+editorial.variable+" "+orbitHeading.variable} lang={LANGUAGE_TAGS[locale]} data-mobile-experience={pocketEnabled?"pocket":"classic"} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
+    <html className={inter.variable+" "+editorial.variable+" "+orbitHeading.variable+" "+horizonte.variable} lang={LANGUAGE_TAGS[locale]} data-mobile-experience={pocketEnabled?"pocket":"classic"} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
       <head><style>{VIVO_THEME_CSS}</style>
       {/* Sets the theme before first paint so dark mode never flashes light; colours follow in AppearanceProvider. */}
       <script src="/theme-init.js"/>
@@ -246,7 +255,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <VivoShell pocketEmployeeOnly={pocketEmployeeOnly} mobileCenterEnabled={pocketEnabled} announcements={user ? <AnnouncementBanners/> : null} performanceActive={performanceActive} timeTrackingActive={timeTrackingActive} inventoryAssetsActive={inventoryAssetsActive} inventoryOperationsActive={inventoryOperationsActive} talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
         <GlassEffects/><ResponsiveTables/>
         <MobileViewport/>
-        <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} naraActive={process.env.GARCILOGA_NARA_ENABLED==='1'} naraKnowledge={process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>
+        <SupportLauncher contact={supportContact()} authenticated={Boolean(user)} quickActions={pocketEnabled} naraActive={process.env.GARCILOGA_NARA_ENABLED==='1'} naraKnowledge={process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'}/>
       </LanguageProvider>
       </body>
     </html>

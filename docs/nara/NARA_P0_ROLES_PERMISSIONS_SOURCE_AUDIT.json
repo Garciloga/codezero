@@ -458,25 +458,25 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
-          "blobSha": "168c3d704cf59e89b96c3a5c69fbb50a141f1ef0",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
           "line": 10,
           "exactExcerpt": "export default async function LeaveApprovalsPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){"
         },
         {
           "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
-          "blobSha": "168c3d704cf59e89b96c3a5c69fbb50a141f1ef0",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
           "line": 12,
           "exactExcerpt": "if(!ctx||!ctx.isManager||!ctx.canViewTimeOff)notFound();"
         },
         {
           "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
-          "blobSha": "168c3d704cf59e89b96c3a5c69fbb50a141f1ef0",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
           "line": 15,
           "exactExcerpt": "<LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin={ctx.isAdmin} active=\"approvals\"/>"
         },
         {
           "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
-          "blobSha": "168c3d704cf59e89b96c3a5c69fbb50a141f1ef0",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
           "line": 17,
           "exactExcerpt": "<LeaveWorkspace organizationId={ctx.organizationId} isManager canEdit={ctx.canEditTimeOff} view=\"approvals\"/>"
         },
@@ -594,7 +594,7 @@
         },
         {
           "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
-          "blobSha": "168c3d704cf59e89b96c3a5c69fbb50a141f1ef0",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
           "line": 12,
           "exactExcerpt": "if(!ctx||!ctx.isManager||!ctx.canViewTimeOff)notFound();"
         }
@@ -1055,13 +1055,13 @@
         },
         {
           "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
-          "blobSha": "168c3d704cf59e89b96c3a5c69fbb50a141f1ef0",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
           "line": 12,
           "exactExcerpt": "if(!ctx||!ctx.isManager||!ctx.canViewTimeOff)notFound();"
         },
         {
           "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
-          "blobSha": "168c3d704cf59e89b96c3a5c69fbb50a141f1ef0",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
           "line": 17,
           "exactExcerpt": "<LeaveWorkspace organizationId={ctx.organizationId} isManager canEdit={ctx.canEditTimeOff} view=\"approvals\"/>"
         }

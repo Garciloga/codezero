@@ -31,6 +31,6 @@ export default async function DetroidPage({searchParams}:{searchParams:Promise<R
   params.attempt?Promise.resolve(null):session.campaign().catch(()=>null),
  ]);
  if(!await session.revalidate())notFound();
- return <main className="wrap">{dashboard&&<PrismaStarterDashboard locale={locale} {...dashboard} chapterHref={initial?'/detroid?attempt='+encodeURIComponent(initial.id):'/detroid'}/>}<DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} chapter={Number(params.chapter??1)} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/>{!params.attempt&&<OrbitPrismaPanel records={records} chapters={campaign?.chapters??null} experienceEnabled={prismaExperienceEnabled()} academyEnabled={prismaAcademyEnabled()}/>}</main>;
+ return <main className="wrap" data-hz-clean="secciones">{dashboard&&<PrismaStarterDashboard locale={locale} {...dashboard} chapterHref={initial?'/detroid?attempt='+encodeURIComponent(initial.id):'/detroid'}/>}<DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} chapter={Number(params.chapter??1)} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/>{!params.attempt&&<OrbitPrismaPanel records={records} chapters={campaign?.chapters??null} experienceEnabled={prismaExperienceEnabled()} academyEnabled={prismaAcademyEnabled()}/>}</main>;
 }
 

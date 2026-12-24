@@ -4,6 +4,8 @@ import {createAdminSupabase} from '../../lib/admin';
 import {createServerSupabase} from '../../lib/supabase-server';
 import {readWorkforcePermission} from '../../lib/workforce-permissions-server';
 import {Checada} from '../asistencia/checada';
+import {localeContext} from '../../lib/localization/server';
+import {clockPanelText} from '../../lib/horizonte/clock-panel';
 import FreeHomeClock,{type FreeWidgetSession} from './free-home-clock';
 
 /** Attendance is visible only to an authenticated member. The paid widget
@@ -12,9 +14,10 @@ import FreeHomeClock,{type FreeWidgetSession} from './free-home-clock';
 export default async function InicioTimeClock({organizationId,userId,showUnavailable=false,strictOrganization=false}:{
  organizationId:string|null;userId:string;showUnavailable?:boolean;strictOrganization?:boolean
 }){
+ const t=clockPanelText((await localeContext()).locale);
  const unavailable=showUnavailable?<section role="status" data-jornada-unavailable="true" style={{padding:18,color:"inherit"}}>
   <h2 style={{fontSize:"1.08rem",margin:"0 0 7px",color:"inherit"}}>Clock In</h2>
-  <p style={{margin:0,color:"inherit",fontSize:".83rem",lineHeight:1.5}}>Tu contador aparecerá aquí al habilitar el registro de jornada para tu cuenta y empresa. No se mostrarán horas simuladas.</p>
+  <p style={{margin:0,color:"inherit",fontSize:".83rem",lineHeight:1.5}}>{t("Tu contador aparecerá aquí al habilitar el registro de jornada para tu cuenta y empresa. No se mostrarán horas simuladas.")}</p>
  </section>:null;
  const supabase=await createServerSupabase();
  if(organizationId){
@@ -33,21 +36,21 @@ export default async function InicioTimeClock({organizationId,userId,showUnavail
     if(!permission?.canView)return unavailable;
     const employeeId=(tt as {employee_id?:string|null}|null)?.employee_id;
     if(employeeId){
-     if(!permission.canEdit)return <section className="inicio-card" aria-label="Asistencia solo consulta">
-      <h2>Time Tracking · Solo consulta</h2>
-      <p>Tu administrador desactivó el registro y las modificaciones. Puedes revisar tu historial.</p>
-      <Link href={'/asistencia?empresa='+encodeURIComponent(organizationId)}>Ver asistencia</Link>
+     if(!permission.canEdit)return <section className="inicio-card" aria-label={t("Asistencia solo consulta")}>
+      <h2>{t("Time Tracking · Solo consulta")}</h2>
+      <p>{t("Tu administrador desactivó el registro y las modificaciones. Puedes revisar tu historial.")}</p>
+      <Link href={'/asistencia?empresa='+encodeURIComponent(organizationId)}>{t("Ver asistencia")}</Link>
      </section>;
      return <Checada organizationId={organizationId} employeeId={employeeId} compact
       showTeam={['owner','admin','manager','supervisor'].includes(role)}/>;
     }
    }
    if(!ttError&&['owner','admin'].includes((tt as {role?:string}|null)?.role??''))
-    return <section className="inicio-card" aria-label="Activar Time Tracking">
+    return <section className="inicio-card" aria-label={t("Activar Time Tracking")}>
      <h2>Clock In · Time Tracking</h2>
-     <p>Tienes acceso al módulo de asistencia, pero todavía necesitas una ficha de empleado activa para registrar tus marcas.</p>
+     <p>{t("Tienes acceso al módulo de asistencia, pero todavía necesitas una ficha de empleado activa para registrar tus marcas.")}</p>
      <Link className="inicio-btn" href={'/asistencia/configuracion?empresa='+encodeURIComponent(organizationId)}>
-      Configurar mi ficha de empleado
+      {t("Configurar mi ficha de empleado")}
      </Link>
     </section>;
   }

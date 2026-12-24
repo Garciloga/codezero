@@ -65,10 +65,10 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
    </nav>}
   <header className={styles.hero + ' ' + styles.heroDesktop + ' ' + hub.welcome}>
    <div className={styles.heroCopy}>
-    <p className={styles.eyebrow}>GARCILOGA · {data.dateLabel}</p>
-    <h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1>
+    <p className={styles.eyebrow} data-hz-desktop>GARCILOGA · {data.dateLabel}</p>
+    <h1 data-hz-desktop>{data.greeting}, <span translate="no">{data.name}</span>.</h1>
     <p className={styles.muted}>Tu próximo paso conecta aprendizaje, práctica y desarrollo profesional.</p>
-    <span className={hub.heroBadge}><LineIcon kind="progress" size={16}/> {premiumCopy.badge}</span>
+    <span className={hub.heroBadge} data-hz-desktop><LineIcon kind="progress" size={16}/> {premiumCopy.badge}</span>
     <div className={styles.actions}><Link prefetch={false} className={styles.button} href={href}>{position?.nextTitle?'Continuar aprendizaje':'Explorar mi ruta'} →</Link><Link prefetch={false} className={styles.button} href="/analytics">Ver mi avance</Link></div>
    </div>
    <aside className={styles.heroSpotlight} aria-label="Tu siguiente paso">

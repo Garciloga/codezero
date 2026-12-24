@@ -190,6 +190,10 @@
       "guide": "experiencia-pocket-o-clasico"
     },
     {
+      "question": "¿Cómo escaneo un QR, tomo una foto o grabo mi voz en Pocket?",
+      "guide": "usar-garciloga-pocket"
+    },
+    {
       "question": "¿Cómo checo mi entrada en Garciloga Pocket?",
       "guide": "usar-garciloga-pocket"
     },
@@ -1078,6 +1082,10 @@
     },
     {
       "question": "¿Cómo abro mi perfil desde el celular?",
+      "guide": "navegar-en-el-celular"
+    },
+    {
+      "question": "¿Por qué la barra inferior del celular solo muestra iconos?",
       "guide": "navegar-en-el-celular"
     },
     {

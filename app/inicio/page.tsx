@@ -39,6 +39,7 @@ import LeadershipDashboard from '../components/experience/leadership-dashboard';
 import TeamPeerVisibilityControl from '../components/experience/team-peer-visibility-control';
 import {loadLeaderDashboard} from '../../lib/leader-dashboard-server';
 import {controllablePeerTeams} from '../../lib/team-peer-visibility-server';
+import HorizonteStage from '../horizonte/stage';
 import InicioTimeClock from './time-clock-widget';
 import {readCompanyMobileExperience} from '../../lib/company-mobile-experience';
 import {employeePocketRequired} from '../../lib/pocket/employee-experience';
@@ -174,7 +175,6 @@ export default async function Inicio({searchParams}: PageProps) {
         <IntroDesktopLinks userId={user.id}/>
         <div className="inicio">
           <DashboardHero name={firstName} dateLabel={dateLabel} locale={pageLocale}/>
-          <MobileHrWelcome name={firstName} dateLabel={dateLabel} locale={pageLocale}/>
 
           {views.length > 1 && (
             <nav className="inicio-tabs" aria-label="Vista por rol">
@@ -183,9 +183,11 @@ export default async function Inicio({searchParams}: PageProps) {
               ))}
             </nav>
           )}
+          <HorizonteStage name={firstName} organizationName={org?.name??null}>
           <Suspense fallback={<p className="inicio-empty" role="status">Consultando asistencia…</p>}>
             <InicioTimeClock organizationId={orgId} userId={user.id}/>
           </Suspense>
+          </HorizonteStage>
           <Suspense fallback={null}>
             <InicioTimeOff organizationId={orgId}/>
           </Suspense>
@@ -203,21 +205,11 @@ export default async function Inicio({searchParams}: PageProps) {
 
 type MobileHrLocale='es'|'en'|'pt'|'fr';
 const mobileHrCopy={
- es:{hello:'Hola',welcome:'Tu espacio de trabajo, en un solo lugar.',help:'Pregúntale a Nara',support:'Centro de soporte',shortcuts:'Accesos rápidos',all:'Ver todos',attendance:'Mi asistencia',attendanceDetail:'Historial y registros',leave:'Mis ausencias',leaveDetail:'Saldos y solicitudes',docs:'Mis documentos',docsDetail:'Archivero y firmas',profile:'Mi perfil',profileDetail:'Cuenta y preferencias',notices:'Alertas y avisos',empty:'No tienes avisos sin leer.',unknown:'Consulta tus avisos en el centro de notificaciones.'},
- en:{hello:'Hello',welcome:'Your workspace, all in one place.',help:'Ask Nara',support:'Support center',shortcuts:'Quick access',all:'View all',attendance:'My attendance',attendanceDetail:'History and records',leave:'My time off',leaveDetail:'Balances and requests',docs:'My documents',docsDetail:'Archive and signatures',profile:'My profile',profileDetail:'Account and preferences',notices:'Alerts and notices',empty:'You have no unread notices.',unknown:'Check your notices in the notification center.'},
- pt:{hello:'Olá',welcome:'Seu espaço de trabalho em um só lugar.',help:'Pergunte à Nara',support:'Central de suporte',shortcuts:'Acessos rápidos',all:'Ver todos',attendance:'Minha presença',attendanceDetail:'Histórico e registros',leave:'Minhas ausências',leaveDetail:'Saldos e solicitações',docs:'Meus documentos',docsDetail:'Arquivo e assinaturas',profile:'Meu perfil',profileDetail:'Conta e preferências',notices:'Alertas e avisos',empty:'Você não tem avisos não lidos.',unknown:'Consulte seus avisos na central de notificações.'},
- fr:{hello:'Bonjour',welcome:'Votre espace de travail au même endroit.',help:'Demander à Nara',support:'Centre d’assistance',shortcuts:'Accès rapides',all:'Tout afficher',attendance:'Ma présence',attendanceDetail:'Historique et registres',leave:'Mes absences',leaveDetail:'Soldes et demandes',docs:'Mes documents',docsDetail:'Archives et signatures',profile:'Mon profil',profileDetail:'Compte et préférences',notices:'Alertes et notifications',empty:'Vous n’avez aucun avis non lu.',unknown:'Consultez vos avis dans le centre de notifications.'},
+ es:{shortcuts:'Accesos rápidos',all:'Ver todos',attendance:'Mi asistencia',attendanceDetail:'Historial y registros',leave:'Mis ausencias',leaveDetail:'Saldos y solicitudes',docs:'Mis documentos',docsDetail:'Archivero y firmas',profile:'Mi perfil',profileDetail:'Cuenta y preferencias',notices:'Alertas y avisos',empty:'No tienes avisos sin leer.',unknown:'Consulta tus avisos en el centro de notificaciones.'},
+ en:{shortcuts:'Quick access',all:'View all',attendance:'My attendance',attendanceDetail:'History and records',leave:'My time off',leaveDetail:'Balances and requests',docs:'My documents',docsDetail:'Archive and signatures',profile:'My profile',profileDetail:'Account and preferences',notices:'Alerts and notices',empty:'You have no unread notices.',unknown:'Check your notices in the notification center.'},
+ pt:{shortcuts:'Acessos rápidos',all:'Ver todos',attendance:'Minha presença',attendanceDetail:'Histórico e registros',leave:'Minhas ausências',leaveDetail:'Saldos e solicitações',docs:'Meus documentos',docsDetail:'Arquivo e assinaturas',profile:'Meu perfil',profileDetail:'Conta e preferências',notices:'Alertas e avisos',empty:'Você não tem avisos não lidos.',unknown:'Consulte seus avisos na central de notificações.'},
+ fr:{shortcuts:'Accès rapides',all:'Tout afficher',attendance:'Ma présence',attendanceDetail:'Historique et registres',leave:'Mes absences',leaveDetail:'Soldes et demandes',docs:'Mes documents',docsDetail:'Archives et signatures',profile:'Mon profil',profileDetail:'Compte et préférences',notices:'Alertes et notifications',empty:'Vous n’avez aucun avis non lu.',unknown:'Consultez vos avis dans le centre de notifications.'},
 } as const;
-function MobileHrWelcome({name,dateLabel,locale}:{name:string;dateLabel:string;locale:MobileHrLocale}){
- const t=mobileHrCopy[locale];
- const knowledge=process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1';
- const nara=process.env.NEXT_PUBLIC_NARA_02_ENABLED==='true';
- return <section className="inicio-hr-mobile inicio-hr-welcome" aria-label={t.welcome}>
-  {(knowledge||nara)&&<img src="/nara-avatar-face.jpg" alt="" width={54} height={54}/>}
-  <div style={knowledge||nara?undefined:{gridColumn:'1/-1'}}><h2>{t.hello}, <span translate="no">{name}</span></h2><p>{t.welcome}</p><time>{dateLabel}</time></div>
-  <Link prefetch={false} href={knowledge?'/help#nara-conocimiento':nara?'/help#nara':'/help'}><LineIcon kind="support"/>{knowledge||nara?t.help:t.support}</Link>
- </section>;
-}
 async function MobileHrShortcuts({organizationId,userId,locale}:{organizationId:string|null;userId:string;locale:MobileHrLocale}){
  const t=mobileHrCopy[locale];
  const [access,documents,extra]=await Promise.all([

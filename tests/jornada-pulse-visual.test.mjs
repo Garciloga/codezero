@@ -10,7 +10,7 @@ const inicio=read('app/inicio/inicio.css');
 const pkg=JSON.parse(read('package.json'));
 const pulse=css.slice(css.lastIndexOf('Vision 3.0 · Jornada Pulse'));
 test('shared presentation keeps authorized Free and paid punch engines',()=>{
- for(const source of [paid,free])for(const marker of ['s.jornadaPulse','s.jornadaPulseIntro','<h2>Mi jornada</h2>','s.jornadaPulseTimeLabel','s.jornadaPulseLinkIcon','Registrar entrada','Registrar salida','aria-busy={busy}'])assert.ok(source.includes(marker),marker);
+ for(const source of [paid,free])for(const marker of ['s.jornadaPulse','s.jornadaPulseIntro','<h2>{t("Mi jornada")}</h2>','s.jornadaPulseTimeLabel','s.jornadaPulseLinkIcon','Registrar entrada','Registrar salida','aria-busy={busy}'])assert.ok(source.includes(marker),marker);
  for(const type of ['CLOCK_IN','BREAK_START','BREAK_END','CLOCK_OUT'])assert.ok(paid.includes('punch("'+type+'"'),type);
  for(const type of ['clock_in','break_start','break_end','clock_out'])assert.ok(free.includes("'"+type+"'"),type);
  assert.match(entry,/rpc\('has_module_access'/);

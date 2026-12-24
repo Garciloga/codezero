@@ -10,6 +10,11 @@ import { explain } from "./api";
 import s from "./asistencia.module.css";
 import { Button, Checkbox, TextArea } from "../ui";
 import { PresenceCamera } from "./presence-camera";
+import HorizonteClock from "../horizonte/clock";
+import { useHorizonte } from "../horizonte/stage";
+import { horizonteCopy } from "../../lib/horizonte/scene";
+import { useLanguage } from "../components/localization/provider";
+import { clockAlertText, clockPanelText, clockTimeLocale } from "../../lib/horizonte/clock-panel";
 import { JornadaTimeline, JornadaBento, JornadaTile, JornadaEvents, JornadaWeek } from "./jornada-command";
 
 type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string; dueAtUtc?: string | null };
@@ -61,14 +66,17 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
   const flushing = useRef(false);
+  const horizonte = useHorizonte();
+  const { locale } = useLanguage();
+  const t = clockPanelText(locale);
 
   const load = useCallback(async () => {
     try {
       const r = await fetch(`/api/v1/employees/me/shift-status?organizationId=${organizationId}`, { credentials: "same-origin", cache: "no-store" });
-      if (!r.ok) return setMsg({ ok: false, text: explain((await r.json().catch(() => ({}))).error) });
+      if (!r.ok) return setMsg({ ok: false, text: t(explain((await r.json().catch(() => ({}))).error)) });
       const d = await r.json() as Status; setStatus(d); setSeconds(d.timerSeconds);
-    } catch { setMsg({ ok: false, text: "Sin conexión: mostramos tu último estado conocido." }); }
-  }, [organizationId]);
+    } catch { setMsg({ ok: false, text: t("Sin conexión: mostramos tu último estado conocido.") }); }
+  }, [organizationId, t]);
 
   const send = useCallback(async (punches: Punch[], offline: boolean) => {
     const r = await fetch("/api/v1/punches", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, expectedEmployeeId: employeeId, isOfflineSync: offline, deviceBootId: BOOT, deviceUptimeAtSendMs: Math.round(performance.now()), punches }) });
@@ -95,24 +103,24 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       if (!ok) {
         if (isAccessLossError(d.error)) setAccessLost(true);
         setMsg({ ok: false, text: isAccessLossError(d.error)
-          ? 'Tu acceso a la empresa cambió. Las marcas siguen guardadas en este dispositivo; envíalas a Recursos Humanos desde «Recuperar marcas sin conexión» antes de borrar datos del navegador.'
-          : explain(d.error) + " Las marcas siguen pendientes en este dispositivo." });
+          ? t("Tu acceso a la empresa cambió. Las marcas siguen guardadas en este dispositivo; envíalas a Recursos Humanos desde «Recuperar marcas sin conexión» antes de borrar datos del navegador.")
+          : t("{x} Las marcas siguen pendientes en este dispositivo.", { x: t(explain(d.error)) }) });
         return;
       }
       const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.results);
       if (!write(queueKey, remaining)) {
-        setMsg({ ok: false, text: "No se pudo actualizar la cola de este dispositivo. Las marcas podrán reenviarse." });
+        setMsg({ ok: false, text: t("No se pudo actualizar la cola de este dispositivo. Las marcas podrán reenviarse.") });
         return;
       }
       setQueued(remaining.length);
       if (missing) {
-        setMsg({ ok: false, text: "Algunas marcas siguen pendientes porque no se recibió confirmación." });
+        setMsg({ ok: false, text: t("Algunas marcas siguen pendientes porque no se recibió confirmación.") });
       } else if (rejected) {
-        setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });
+        setMsg({ ok: false, text: t("Se sincronizó el lote; {x} marca(s) fueron rechazadas.", { x: rejected }) });
       } else if (provisional) {
-        setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.` });
+        setMsg({ ok: true, text: t("{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.", { x: provisional }) });
       } else {
-        setMsg({ ok: true, text: remaining.length ? "Lote sincronizado. Quedan marcas pendientes." : "Marcas sin conexión sincronizadas." });
+        setMsg({ ok: true, text: remaining.length ? t("Lote sincronizado. Quedan marcas pendientes.") : t("Marcas sin conexión sincronizadas.") });
       }
       await load();
     } catch {
@@ -120,7 +128,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
     } finally {
       flushing.current = false;
     }
-  }, [queueKey, send, load]);
+  }, [queueKey, send, load, t]);
   // Bloque 9: una sola pestaña envía la cola a la vez (Web Locks); las demás no la duplican.
   const flush = useCallback(async () => {
     if (flushing.current) return;
@@ -155,7 +163,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
       let required = presenceEnabled;
       if (!presenceReady) {
         const found = await readPresenceSettings(organizationId);
-        if (!found) { setBusy(false); setMsg({ ok: false, text: "No se pudo confirmar si tu empresa pide QR. Revisa tu conexión y vuelve a intentarlo." }); return; }
+        if (!found) { setBusy(false); setMsg({ ok: false, text: t("No se pudo confirmar si tu empresa pide QR. Revisa tu conexión y vuelve a intentarlo.") }); return; }
         required = found.enabled;
         setPresenceReady(true); setPresenceEnabled(found.enabled); setPresenceSites(found.sites);
       }
@@ -179,23 +187,23 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
         (ok && !["ACCEPTED", "DUPLICATE", "REJECTED"].includes(res?.status))) {
         throw new Error("unconfirmed");
       }
-      if (!ok) setMsg({ ok: false, text: REJECT[d.error]??explain(d.error) });
-      else if (res?.status === "REJECTED") setMsg({ ok: false, text: REJECT[res.code] ?? `Marca rechazada (${res.code}).` });
+      if (!ok) setMsg({ ok: false, text: t(REJECT[d.error]??explain(d.error)) });
+      else if (res?.status === "REJECTED") setMsg({ ok: false, text: REJECT[res.code] ? t(REJECT[res.code]) : t("Marca rechazada ({x}).", { x: res.code }) });
       else setMsg({ok:true,text:res?.presence==="PROVISIONAL"
-        ?`${type === "CLOCK_OUT" ? "Salida" : "Entrada"} registrada. RR. HH. debe revisar la presencia.`
-        :res?.presence==="VERIFIED"?"Presencia validada con GPS + QR. Marca registrada."
-        :res?.flags?.length?"Marca registrada; quedó marcada para revisión.":"Marca registrada."});
+        ?type === "CLOCK_OUT" ? t("Salida registrada. RR. HH. debe revisar la presencia.") : t("Entrada registrada. RR. HH. debe revisar la presencia.")
+        :res?.presence==="VERIFIED"?t("Presencia validada con GPS + QR. Marca registrada.")
+        :res?.flags?.length?t("Marca registrada; quedó marcada para revisión."):t("Marca registrada.")});
       await load();
     } catch {
       const queue = [...read(queueKey), p];
       if (write(queueKey, queue)) {
         setQueued(queue.length);
-        setMsg({ ok: true, text: "Tu marca quedó guardada en este dispositivo, pendiente de sincronizar." });
+        setMsg({ ok: true, text: t("Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.") });
         setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state,
           alerts: [...st.alerts.filter(a => a.code !== "BREAK_LOCKOUT"), ...(type === "BREAK_START" ? offlineBreakLock(st.rules.breaks, { recordedAtUtc, ...extra }) : [])] } : st);
         if (type === "BREAK_START") setSeconds(0);
       } else {
-        setMsg({ ok: false, text: "No se pudo guardar tu marca en este dispositivo. Vuelve a intentar con conexión." });
+        setMsg({ ok: false, text: t("No se pudo guardar tu marca en este dispositivo. Vuelve a intentar con conexión.") });
       }
     } finally { setBusy(false); setAttest(false); }
   }
@@ -211,142 +219,178 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const resumeWaitMs = resumeAt ? Date.parse(resumeAt) - Date.now() : 0;
   const resumeLocked = resumeWaitMs > 0;
   const resumeNote = resumeAt && resumeLocked && <p className={`${s.muted} ${s.clockNote}`}>
-    Podrás reanudar a las {new Date(resumeAt).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: status?.timezone })} (faltan {Math.ceil(resumeWaitMs / 60_000)} min). Tu empresa pide un descanso mínimo.
+    {t("Podrás reanudar a las {x} (faltan {y} min). Tu empresa pide un descanso mínimo.", { x: new Date(resumeAt).toLocaleTimeString(clockTimeLocale(locale), { hour: "numeric", minute: "2-digit", hour12: true, timeZone: status?.timezone }), y: Math.ceil(resumeWaitMs / 60_000) })}
   </p>;
   const mealNote = st === "WORKING" && meal?.lockoutEarlyReturn && !!meal.minMinutes && <p className={`${s.muted} ${s.clockNote}`}>
-    Tu comida dura al menos {meal.minMinutes} min: no podrás reanudar antes.
+    {t("Tu comida dura al menos {x} min: no podrás reanudar antes.", { x: meal.minMinutes })}
   </p>;
-  const activityLabels: Record<string,string> = {CLOCK_IN:"Entrada registrada",BREAK_START:"Inicio de pausa",BREAK_END:"Jornada reanudada",CLOCK_OUT:"Salida registrada"};
+  const activityLabels: Record<string,string> = {CLOCK_IN:t("Entrada registrada"),BREAK_START:t("Inicio de pausa"),BREAK_END:t("Jornada reanudada"),CLOCK_OUT:t("Salida registrada")};
   const activity = (status?.recentActivity ?? []).map(a=>({at:a.at,label:activityLabels[a.type] ?? a.type}));
   const unassignedQueueNotice = <>
     {hasUnassignedQueue && <p className={s.muted} role="status">
-      Este dispositivo conserva marcas anteriores sin cuenta identificada. Solicita a Recursos Humanos que revise las marcas faltantes.
+      {t("Este dispositivo conserva marcas anteriores sin cuenta identificada. Solicita a Recursos Humanos que revise las marcas faltantes.")}
     </p>}
-    {accessLost && queued > 0 && <p><Link className={s.btnGhost} href="/offline/recuperar-marcas">Recuperar marcas sin conexión</Link></p>}
+    {accessLost && queued > 0 && <p><Link className={s.btnGhost} href="/offline/recuperar-marcas">{t("Recuperar marcas sin conexión")}</Link></p>}
   </>;
+  const attestForm = attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
+      <legend>{t("Confirmar Clock Out")}</legend>
+      <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy}
+        onChange={value => setAns({ ...ans, tookAllBreaks: value })}>{t("Tomé mis descansos")}</Checkbox>
+      <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy}
+        onChange={value => setAns({ ...ans, injuryOrIncident: value })}>{t("Tuve un incidente")}</Checkbox>
+      <Checkbox isSelected={ans.workedOffClock} isDisabled={busy}
+        onChange={value => setAns({ ...ans, workedOffClock: value })}>{t("Trabajé tiempo sin registrar")}</Checkbox>
+      <TextArea label={t("Nota")} mark="optional" maxLength={2000} isDisabled={busy}
+        value={ans.comment} onChange={comment => setAns({ ...ans, comment })}/>
+      <div className={s.homeClockActions}>
+        <Button onClick={() => punch("CLOCK_OUT",
+          { attestation: { ...ans, comment: ans.comment || undefined } })}>{t("Confirmar salida")}</Button>
+        <Button variant="secondary" onClick={() => setAttest(false)}>{t("Cancelar")}</Button>
+      </div>
+      {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>{t("RR. HH. recibirá una alerta para revisar la jornada.")}</p>}
+    </fieldset>;
+  // Horizonte (móvil): misma máquina de marcas, permisos y avisos; solo cambia la presentación.
+  if (compact && horizonte?.phone) {
+    const onBreak = st === "ON_BREAK" || st === "ON_MEAL";
+    const query = '?empresa=' + encodeURIComponent(organizationId);
+    return <HorizonteClock phase={st === "WORKING" ? "work" : onBreak ? "break" : st === "COMPLETED" ? "done" : "off"} meal={st === "ON_MEAL"}
+      ready={!!status} busy={busy} todaySeconds={status ? status.workedMinutesSoFar * 60 : null}
+      stretchSeconds={st === "WORKING" ? seconds : null} breakSeconds={onBreak ? seconds : null}
+      shift={status?.shift} timezone={status?.timezone} events={status?.recentActivity ?? []} week={status?.week}
+      primary={!open ? [{ label: "clockIn", icon: "checkin", disabled: !status, onPress: () => { void punch("CLOCK_IN"); } }]
+        : onBreak ? [{ label: "resume", icon: "resume", disabled: resumeLocked, onPress: () => { void punch("BREAK_END"); } }]
+        : [...(meal ? [{ label: "eat" as const, icon: "break", onPress: () => { void punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code }); } }] : []),
+          ...(rest ? [{ label: "pauseCta" as const, icon: "break", onPress: () => { void punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code }); } }] : [])]}
+      secondary={st === "WORKING" ? [{ label: "clockOut", icon: "checkout", onPress: () => setAttest(true) }] : []}
+      notes={<>
+        {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+        {resumeNote}{!attest && mealNote}
+        {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.filter(a => !(resumeLocked && a.code === "BREAK_LOCKOUT")).map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{clockAlertText(locale, a.message, status.timezone)}</li>)}</ul>}
+        {presenceEnabled && <p>{horizonteCopy(locale).camera}{presenceSites.length > 1 ? ` (${presenceSites.join(", ")})` : ""}</p>}
+        {st === "WORKING" && !meal && !rest && <p>{horizonteCopy(locale).noBreaks}</p>}
+        {unassignedQueueNotice}
+        {queued > 0 && <p>{t("{x} marca(s) guardadas sin conexión; se sincronizarán al volver.", { x: queued })}</p>}
+      </>}
+      links={horizonte.variant === "dia" ? [
+        { href: '/asistencia/historial' + query, label: "records", icon: "history" },
+        { href: '/asistencia' + query + '#solicitudes-horas-extra', label: "overtime", icon: "approval" },
+        ...(showTeam ? [{ href: '/asistencia/equipo' + query, label: "team" as const, icon: "team-connection" }] : []),
+        { href: "/guias/registrar-asistencia", label: "guide", icon: "help" },
+      ] : [
+        { href: '/asistencia' + query, label: "history", icon: "attendance-overview" },
+        ...(showTeam ? [{ href: '/asistencia/equipo' + query, label: "team" as const, icon: "team-connection" }] : []),
+      ]}>
+      {attestForm}
+      {scanner}
+    </HorizonteClock>;
+  }
   if (compact) return (
-    <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
+    <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label={t("Mi asistencia: control de jornada")} aria-busy={busy}>
       <div className={s.jornadaPulseHero}>
       <header className={s.homeClockHead}>
-        <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>OPERACIÓN · MI JORNADA</p>
-          <h2>Mi jornada</h2>
-          <p className={s.muted}>Entrada, pausas y salida en un solo lugar.</p>
+        <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>{t("OPERACIÓN · MI JORNADA")}</p>
+          <h2>{t("Mi jornada")}</h2>
+          <p className={s.muted}>{t("Entrada, pausas y salida en un solo lugar.")}</p>
         </div>
-        <span className={s.state} role="status">{status ? STATE_LABEL[st] ?? st : "Consultando…"}</span>
+        <span className={s.state} role="status">{status ? t(STATE_LABEL[st] ?? st) : t("Consultando…")}</span>
       </header>
       <div className={s.homeClockMain}>
-        <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO DEL SEGMENTO ACTIVO</span>
+        <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>{t("TIEMPO DEL SEGMENTO ACTIVO")}</span>
           <p className={s.homeClockTimer} aria-live="off">{open ? hms(seconds) : "00:00:00"}</p>
-          {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
+          {open && <p className={s.muted}>{t("{x} minutos pagables aproximados", { x: status?.workedMinutesSoFar ?? 0 })}</p>}
         </div>
         <JornadaTimeline shift={status?.shift} timezone={status?.timezone}/>
         <div className={s.homeClockActions}>
-          {presenceEnabled && <p className={s.muted}>Presence Shield · Escanea con tu cámara al registrar entrada o salida{presenceSites.length>1?` (${presenceSites.join(", ")})`:""}.</p>}
+          {presenceEnabled && <p className={s.muted}>{t("Presence Shield · Escanea con tu cámara al registrar entrada o salida{x}.", { x: presenceSites.length>1?` (${presenceSites.join(", ")})`:"" })}</p>}
           {!open && <Button size="lg" disabled={busy || !status}
-            onClick={() => punch("CLOCK_IN")} icon={<LineIcon kind="checkin" size={20}/>}>Registrar entrada</Button>}
+            onClick={() => punch("CLOCK_IN")} icon={<LineIcon kind="checkin" size={20}/>}>{t("Registrar entrada")}</Button>}
           {st === "WORKING" && <>
             {meal && <Button variant="secondary" size="lg" disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })} icon={<LineIcon kind="break" size={20}/>}>Pausa / descanso</Button>}
+              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })} icon={<LineIcon kind="break" size={20}/>}>{t("Pausa / descanso")}</Button>}
             {rest && <Button variant="secondary" size="lg" disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })} icon={<LineIcon kind="break" size={20}/>}>Descanso</Button>}
-            <Button size="lg" disabled={busy} onClick={() => setAttest(true)} icon={<LineIcon kind="checkout" size={20}/>}>Registrar salida</Button>
-            {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
+              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })} icon={<LineIcon kind="break" size={20}/>}>{t("Descanso")}</Button>}
+            <Button size="lg" disabled={busy} onClick={() => setAttest(true)} icon={<LineIcon kind="checkout" size={20}/>}>{t("Registrar salida")}</Button>
+            {!meal && !rest && <span className={s.muted}>{t("Aún no hay descansos configurados para esta jornada.")}</span>}
           </>}
           {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg"
-            disabled={busy || resumeLocked} onClick={() => punch("BREAK_END")} icon={<LineIcon kind="resume" size={20}/>}>Finalizar pausa · Reanudar</Button>}
+            disabled={busy || resumeLocked} onClick={() => punch("BREAK_END")} icon={<LineIcon kind="resume" size={20}/>}>{t("Finalizar pausa · Reanudar")}</Button>}
           {resumeNote}{mealNote}
           {msg && <p role="status" className={`${s.clockNote} ${msg.ok ? s.ok : s.bad}`}>{msg.text}</p>}
         </div>
       </div>
       </div>
-      {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
-        <legend>Confirmar Clock Out</legend>
-        <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy}
-          onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Tomé mis descansos</Checkbox>
-        <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy}
-          onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un incidente</Checkbox>
-        <Checkbox isSelected={ans.workedOffClock} isDisabled={busy}
-          onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
-        <TextArea label="Nota" mark="optional" maxLength={2000} isDisabled={busy}
-          value={ans.comment} onChange={comment => setAns({ ...ans, comment })}/>
-        <div className={s.homeClockActions}>
-          <Button onClick={() => punch("CLOCK_OUT",
-            { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button>
-          <Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button>
-        </div>
-        {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
-      </fieldset>}
+      {attestForm}
       {scanner}
       <JornadaBento>
-        <JornadaTile title="Mi tiempo" icon="clock">
+        <JornadaTile title={t("Mi tiempo")} icon="clock">
           <p className={s.commandValue}>{status ? hms(Math.max(0, Math.floor(status.workedMinutesSoFar * 60))) : "—"}</p>
-          <p className={s.commandMuted}>Tiempo pagable aproximado según el último cálculo del servidor.</p>
-          <Link href={'/asistencia/historial?empresa=' + encodeURIComponent(organizationId)}>Consultar mi historial</Link>
+          <p className={s.commandMuted}>{t("Tiempo pagable aproximado según el último cálculo del servidor.")}</p>
+          <Link href={'/asistencia/historial?empresa=' + encodeURIComponent(organizationId)}>{t("Consultar mi historial")}</Link>
         </JornadaTile>
-        <JornadaTile title="Mi semana" icon="attendance-overview">
-          {status?.week ? <JornadaWeek {...status.week}/> : <p className={s.commandMuted}>Resumen semanal no disponible todavía.</p>}
+        <JornadaTile title={t("Mi semana")} icon="attendance-overview">
+          {status?.week ? <JornadaWeek {...status.week}/> : <p className={s.commandMuted}>{t("Resumen semanal no disponible todavía.")}</p>}
         </JornadaTile>
-        <JornadaTile title="Actividad de hoy" icon="history">
-          <p className={s.commandValue}>{status ? STATE_LABEL[st] ?? st : "Consultando…"}</p>
-          <p className={s.commandMuted}>Último estado conocido{queued > 0 ? " · marcas pendientes de sincronización" : ""}.</p>
-          {activity.length > 0 ? <JornadaEvents events={activity.slice(-6)} timezone={status?.timezone}/> : <p className={s.commandMuted}>Sin marcas de sesión activa para mostrar.</p>}
-          <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}>Ver registros de asistencia</Link>
+        <JornadaTile title={t("Actividad de hoy")} icon="history">
+          <p className={s.commandValue}>{status ? t(STATE_LABEL[st] ?? st) : t("Consultando…")}</p>
+          <p className={s.commandMuted}>{queued > 0 ? t("Último estado conocido · marcas pendientes de sincronización.") : t("Último estado conocido.")}</p>
+          {activity.length > 0 ? <JornadaEvents events={activity.slice(-6)} timezone={status?.timezone}/> : <p className={s.commandMuted}>{t("Sin marcas de sesión activa para mostrar.")}</p>}
+          <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}>{t("Ver registros de asistencia")}</Link>
         </JornadaTile>
-        <JornadaTile title="Alertas de jornada" icon="bell">
-          {status ? status.alerts.length ? <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul> : <p className={s.commandMuted}>Sin alertas en el último estado recibido.</p> : <p className={s.commandMuted}>Consultando avisos…</p>}
+        <JornadaTile title={t("Alertas de jornada")} icon="bell">
+          {status ? status.alerts.length ? <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{clockAlertText(locale, a.message, status.timezone)}</li>)}</ul> : <p className={s.commandMuted}>{t("Sin alertas en el último estado recibido.")}</p> : <p className={s.commandMuted}>{t("Consultando avisos…")}</p>}
         </JornadaTile>
         {presenceEnabled && <JornadaTile title="Presence Shield" icon="administration">
-          <p className={s.commandValue}>Protección habilitada</p>
-          <p className={s.commandMuted}>Al registrar tu entrada o salida se abre la cámara para escanear el QR de tu sucursal.</p>
+          <p className={s.commandValue}>{t("Protección habilitada")}</p>
+          <p className={s.commandMuted}>{t("Al registrar tu entrada o salida se abre la cámara para escanear el QR de tu sucursal.")}</p>
         </JornadaTile>}
-        <JornadaTile title="Solicitudes" icon="approval">
-          <p className={s.commandMuted}>Consulta el flujo de autorización y solicita tiempo extra antes de trabajarlo.</p>
-          <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId) + '#solicitudes-horas-extra'}>Gestionar horas extra</Link>
+        <JornadaTile title={t("Solicitudes")} icon="approval">
+          <p className={s.commandMuted}>{t("Consulta el flujo de autorización y solicita tiempo extra antes de trabajarlo.")}</p>
+          <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId) + '#solicitudes-horas-extra'}>{t("Gestionar horas extra")}</Link>
         </JornadaTile>
-        <JornadaTile title="Nara · orientación" icon="help">
-          <p className={s.commandMuted}>{status?.alerts.length ? "Revisa los avisos de tu jornada y consulta a tu responsable si necesitas aclararlos." : queued > 0 ? "Al recuperar la conexión, tus marcas pendientes se sincronizarán." : "Consulta las reglas de descanso y horario asignadas por tu empresa."}</p>
-          <Link href="/guias/registrar-asistencia">Guía de asistencia</Link>
+        <JornadaTile title={t("Nara · orientación")} icon="help">
+          <p className={s.commandMuted}>{status?.alerts.length ? t("Revisa los avisos de tu jornada y consulta a tu responsable si necesitas aclararlos.") : queued > 0 ? t("Al recuperar la conexión, tus marcas pendientes se sincronizarán.") : t("Consulta las reglas de descanso y horario asignadas por tu empresa.")}</p>
+          <Link href="/guias/registrar-asistencia">{t("Guía de asistencia")}</Link>
         </JornadaTile>
       </JornadaBento>
       {unassignedQueueNotice}
-      {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
+      {queued > 0 && <p className={s.muted}>{t("{x} marca(s) guardadas sin conexión; se sincronizarán al volver.", { x: queued })}</p>}
       <footer className={s.homeClockFooter}>
-        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="attendance-overview" size={20}/></span><span>Mi asistencia</span><LineIcon kind="navigate" size={16}/></Link>
-        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team-connection" size={20}/></span><span>Mi equipo</span><LineIcon kind="navigate" size={16}/></Link>}
+        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="attendance-overview" size={20}/></span><span>{t("Mi asistencia")}</span><LineIcon kind="navigate" size={16}/></Link>
+        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team-connection" size={20}/></span><span>{t("Mi equipo")}</span><LineIcon kind="navigate" size={16}/></Link>}
       </footer>
     </section>
   );
   return (
     <section className={`${s.panel} ${s.clock}`} aria-labelledby="checada" aria-busy={busy}>
-      <h2 id="checada" style={{ margin: 0 }}>Checada</h2>
-      <p><span className={s.state}>{STATE_LABEL[st] ?? st}</span></p>
+      <h2 id="checada" style={{ margin: 0 }}>{t("Checada")}</h2>
+      <p><span className={s.state}>{t(STATE_LABEL[st] ?? st)}</span></p>
       <p className={s.timer} aria-live="off" data-idle={open?undefined:"true"}>{open ? hms(seconds) : "00:00:00"}</p>
-      {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
-      {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
-      {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.filter(a => !(resumeLocked && a.code === "BREAK_LOCKOUT")).map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
-      {presenceEnabled&&<p className={s.muted}>Presence Shield · Escanea con tu cámara al registrar entrada o salida.</p>}
-      {!open && <Button size="lg" disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</Button>}
+      {status?.shift && <p className={s.muted}>{t("Turno: {x} – {y}", { x: new Date(status.shift.startUtc).toLocaleTimeString(clockTimeLocale(locale), { timeStyle: "short" }), y: new Date(status.shift.endUtc).toLocaleTimeString(clockTimeLocale(locale), { timeStyle: "short" }) })}</p>}
+      {open && <p className={s.muted}>{t("Llevas {x} h {y} min pagables hoy.", { x: Math.floor((status?.workedMinutesSoFar ?? 0) / 60), y: (status?.workedMinutesSoFar ?? 0) % 60 })}</p>}
+      {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.filter(a => !(resumeLocked && a.code === "BREAK_LOCKOUT")).map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{clockAlertText(locale, a.message, status.timezone)}</li>)}</ul>}
+      {presenceEnabled&&<p className={s.muted}>{t("Presence Shield · Escanea con tu cámara al registrar entrada o salida{x}.", { x: "" })}</p>}
+      {!open && <Button size="lg" disabled={busy} onClick={() => punch("CLOCK_IN")}>{t("Registrar entrada")}</Button>}
       {st === "WORKING" && !attest && (
         <div className={s.row} style={{ justifyContent: "center" }}>
-          {meal && <Button disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</Button>}
-          {rest && <Button variant="secondary" disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</Button>}
-          <Button variant="secondary" disabled={busy} onClick={() => setAttest(true)}>Registrar salida</Button>
+          {meal && <Button disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>{t("Iniciar comida")}</Button>}
+          {rest && <Button variant="secondary" disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>{t("Descanso pagado")}</Button>}
+          <Button variant="secondary" disabled={busy} onClick={() => setAttest(true)}>{t("Registrar salida")}</Button>
         </div>)}
-      {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg" disabled={busy || resumeLocked} onClick={() => punch("BREAK_END")}>Regresar a trabajar</Button>}
+      {(st === "ON_BREAK" || st === "ON_MEAL") && <Button size="lg" disabled={busy || resumeLocked} onClick={() => punch("BREAK_END")}>{t("Regresar a trabajar")}</Button>}
       {resumeNote}{!attest && mealNote}
       {attest && (
         <fieldset className={s.form + " gui-form " + s.attestCard}>
-          <legend className={s.name}>Antes de salir</legend>
-          <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy} onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Pude tomar todos mis descansos</Checkbox>
-          <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy} onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un accidente o incidente</Checkbox>
-          <Checkbox isSelected={ans.workedOffClock} isDisabled={busy} onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
-          <TextArea label="Comentario" mark="optional" maxLength={2000} isDisabled={busy} value={ans.comment} onChange={comment => setAns({ ...ans, comment })} />
-          <div className={s.row}><Button disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button><Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button></div>
-          {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá un aviso prioritario para revisar tu jornada.</p>}
+          <legend className={s.name}>{t("Antes de salir")}</legend>
+          <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy} onChange={value => setAns({ ...ans, tookAllBreaks: value })}>{t("Pude tomar todos mis descansos")}</Checkbox>
+          <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy} onChange={value => setAns({ ...ans, injuryOrIncident: value })}>{t("Tuve un accidente o incidente")}</Checkbox>
+          <Checkbox isSelected={ans.workedOffClock} isDisabled={busy} onChange={value => setAns({ ...ans, workedOffClock: value })}>{t("Trabajé tiempo sin registrar")}</Checkbox>
+          <TextArea label={t("Comentario")} mark="optional" maxLength={2000} isDisabled={busy} value={ans.comment} onChange={comment => setAns({ ...ans, comment })} />
+          <div className={s.row}><Button disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>{t("Confirmar salida")}</Button><Button variant="secondary" onClick={() => setAttest(false)}>{t("Cancelar")}</Button></div>
+          {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>{t("RR. HH. recibirá un aviso prioritario para revisar tu jornada.")}</p>}
         </fieldset>)}
       {scanner}
       {unassignedQueueNotice}
-      {queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}
+      {queued > 0 && <p className={s.muted}>{t("{x} marca(s) pendientes de sincronizar.", { x: queued })}</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     </section>
   );

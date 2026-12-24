@@ -46,17 +46,17 @@
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 184,
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 192,
           "needle": "else setMsg({ok:true,text:res?.presence===\"PROVISIONAL\"",
           "sourceExcerpt": "else setMsg({ok:true,text:res?.presence===\"PROVISIONAL\""
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 186,
-          "needle": ":res?.presence===\"VERIFIED\"?\"Presencia validada con GPS + QR. Marca registrada.\"",
-          "sourceExcerpt": ":res?.presence===\"VERIFIED\"?\"Presencia validada con GPS + QR. Marca registrada.\""
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 194,
+          "needle": ":res?.presence===\"VERIFIED\"?t(\"Presencia validada con GPS + QR. Marca registrada.\")",
+          "sourceExcerpt": ":res?.presence===\"VERIFIED\"?t(\"Presencia validada con GPS + QR. Marca registrada.\")"
         }
       ],
       "actualUiFeatureVerified": false,
@@ -132,24 +132,24 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 173,
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 181,
           "needle": "if (!navigator.onLine || read(queueKey).length) throw new Error(\"queue\");",
           "sourceExcerpt": "if (!navigator.onLine || read(queueKey).length) throw new Error(\"queue\");"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 193,
-          "needle": "setMsg({ ok: true, text: \"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\" })",
-          "sourceExcerpt": "setMsg({ ok: true, text: \"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\" });"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 201,
+          "needle": "setMsg({ ok: true, text: t(\"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\") });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\") });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 312,
-          "needle": "{queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al ",
-          "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 356,
+          "needle": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) guardadas sin conexión; se sincronizarán al volver.\", { x: queued })}</p>}",
+          "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) guardadas sin conexión; se sincronizarán al volver.\", { x: queued })}</p>}"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
@@ -175,52 +175,52 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 102,
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 110,
           "needle": "const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.r",
           "sourceExcerpt": "const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.results);"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 111,
-          "needle": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });",
-          "sourceExcerpt": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 119,
+          "needle": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });",
+          "sourceExcerpt": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 111,
-          "needle": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });",
-          "sourceExcerpt": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 119,
+          "needle": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });",
+          "sourceExcerpt": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 113,
-          "needle": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes ",
-          "sourceExcerpt": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.` });"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 121,
+          "needle": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 113,
-          "needle": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes ",
-          "sourceExcerpt": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.` });"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 121,
+          "needle": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 115,
-          "needle": "setMsg({ ok: true, text: remaining.length ? \"Lote sincronizado. Quedan marcas pendientes.\" : \"Marcas",
-          "sourceExcerpt": "setMsg({ ok: true, text: remaining.length ? \"Lote sincronizado. Quedan marcas pendientes.\" : \"Marcas sin conexión sincronizadas.\" });"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 123,
+          "needle": "setMsg({ ok: true, text: remaining.length ? t(\"Lote sincronizado. Quedan marcas pendientes.\") : t(\"Marcas sin conexión sincronizadas.\") });",
+          "sourceExcerpt": "setMsg({ ok: true, text: remaining.length ? t(\"Lote sincronizado. Quedan marcas pendientes.\") : t(\"Marcas sin conexión sincronizadas.\") });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
-          "matchedLine": 349,
-          "needle": "{queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}",
-          "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}"
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 393,
+          "needle": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) pendientes de sincronizar.\", { x: queued })}</p>}",
+          "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) pendientes de sincronizar.\", { x: queued })}</p>}"
         }
       ],
       "actualUiFeatureVerified": false,

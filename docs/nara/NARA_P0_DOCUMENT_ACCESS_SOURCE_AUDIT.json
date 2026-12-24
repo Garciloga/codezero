@@ -201,19 +201,19 @@
       "codeEvidence": [
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 12,
           "exactExcerpt": "/** Archiveros del equipo: admin ve toda la empresa; team leader solo su equipo directo. */"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 26,
           "exactExcerpt": "<h1>Archiveros del equipo</h1>"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 27,
           "exactExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
         },
@@ -496,7 +496,7 @@
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 15,
           "exactExcerpt": "SIGNATURE_REQUESTED: \"Pidió un acuse o una firma\", SIGNATURE_CANCELLED: \"Canceló una solicitud de firma\", SIGNED: \"Firmó un documento\", ACKNOWLEDGED: \"Confirmó recibo de un documento\","
         }
@@ -702,7 +702,7 @@
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 47,
           "exactExcerpt": "{p.managementOnly > 0 && <span className={s.pillHidden}>{p.managementOnly} solo gestión</span>}"
         }
@@ -962,19 +962,19 @@
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 12,
           "exactExcerpt": "UPLOADED: \"Subió un documento\", DOWNLOADED: \"Descargó un documento\", VISIBILITY_CHANGED: \"Cambió la visibilidad\", LOCKED: \"Bloqueó un documento\","
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 51,
           "exactExcerpt": ": <ul className={s.log}>{activity.map(a => <li key={a.id}>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 53,
           "exactExcerpt": "<small>{a.actorName} · {new Date(a.created_at).toLocaleString(\"es-MX\", {dateStyle: \"medium\", timeStyle: \"short\", timeZone: \"America/Mexico_City\"})}</small>"
         }

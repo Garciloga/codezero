@@ -148,7 +148,7 @@ test('Pocket module discovery supports accessible search and category filters',(
  const catalogue=read('app/mobile/pocket-modules.tsx');
  const css=read('app/mobile/mobile-workday.module.css');
  assert.match(catalogue,/type="search"/);
- assert.match(catalogue,/role="group" aria-label="Filtrar módulos por categoría"/);
+ assert.match(catalogue,/role="group" aria-label=\{tr\("Filtrar módulos por categoría"\)\}/);
  assert.match(catalogue,/aria-pressed=\{category===value\}/);
  assert.match(catalogue,/category==="Todos"\|\|m.category===category/);
  assert.match(css,/\.moduleFilters button\[aria-pressed="true"\]/);

@@ -47,14 +47,14 @@ export default async function ProfilePage({ searchParams }: PageProps) {
     id:org.organization_id,name:org.name??'Empresa',mode:await readCompanyMobileExperience(supabase,org.organization_id)
   })));
   return (
-    <LocalizedContent><main className="wrap profile-page gds-app">
+    <LocalizedContent><main className="wrap profile-page gds-app" data-hz-clean>
       <header className="gx-heading gds-app-heading-row">
         <div>
           <p className="gx-eyebrow">PERFIL</p>
           <h1>Mi cuenta</h1>
           <p>Consulta tu cuenta y estado de aprendizaje.</p>
         </div>
-        <Link prefetch={false} className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link>
+        <Link prefetch={false} className="btn secondary" data-hz-desktop href="/dashboard">Volver a Mi Garciloga</Link>
       </header>
 
       {!!account?.organizations?.length && <section className="card" aria-label="Mis contratos laborales">

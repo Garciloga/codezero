@@ -27,8 +27,8 @@ export default async function ArchiveroPersonaPage({params, searchParams}: {para
   const [archive, signatures] = await Promise.all([loadArchive(access), listSignatures(access)]);
   const activity = ctx.isAdmin ? await loadActivity(access, 30) : null;
   const own = userId === ctx.userId;
-  return <main className={s.page}>
-    <section className={s.hero}>
+  return <main className={s.page} data-hz-clean="secciones">
+    <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>{own ? "Mi archivero" : "Archivero de " + access.target.displayName}</h1>
       <p className={s.lead}>{own ? "Tus documentos de trabajo." : "Ves todo el archivero de esta persona. Tú eliges qué documentos ve ella."}</p>

@@ -170,3 +170,49 @@
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) .moduleIcon{border-radius:14px;background:var(--ep2-accent-soft);color:var(--ep2-accent-strong)}
 :global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .moduleIcon{color:#39F56A}
 :global(html[data-design="vivo"]:not([data-custom-palette="true"])) :is(.sectionHeading,.heading) h2{letter-spacing:-.02em}
+
+/* Horizonte: en teléfono el paisaje abre la pantalla y las tarjetas del reloj dejan de anidarse. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ .workday{display:flex;flex-direction:column;gap:24px;padding:0;font-family:var(--hz-font)}
+ .workday .attendance,.workday .clockSurface{display:contents}
+ .workday .absenceSection{margin:0}
+ .workday .absenceAction{min-height:68px;padding:10px 16px;border:0;border-radius:24px;background:var(--hz-tint);color:var(--hz-ink);box-shadow:none}
+ .workday .absenceIcon{background:none;color:var(--hz-ink)}
+ .workday .absenceIcon svg{width:28px;height:28px;fill:var(--hz-duo)}
+ .workday .absenceCopy strong{font-size:17px}
+ .workday .absenceCopy small{color:var(--hz-muted);font-size:14px}
+ .workday :is(.quickSection,.leavePreview){margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ .workday .kicker{display:none}
+ .workday :is(.sectionHeading,.leavePreviewHeading) h2{margin:0;color:var(--hz-ink);font:700 19px/1.25 var(--hz-font)!important;letter-spacing:-.01em}
+ .workday .quickGrid{display:flex;gap:10px;margin:12px -22px 0;padding:0 22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;scrollbar-width:none}
+ .workday .quickGrid a{flex:none;display:flex;flex-direction:column;box-sizing:border-box;width:158px;height:158px;padding:16px;border:0;border-radius:24px;background:var(--hz-tint);color:var(--hz-ink);box-shadow:none;scroll-snap-align:start}
+ .workday .quickGrid a>span{display:block;width:auto;height:auto;padding:0;border:0;background:none;color:var(--hz-ink)}
+ .workday .quickGrid a svg{width:30px;height:30px;fill:var(--hz-duo)}
+ .workday .quickGrid a strong{margin-top:auto;font-size:16px;line-height:1.25}
+ .workday .quickGrid a small{margin-top:3px;color:var(--hz-muted);font-size:14px}
+}
+
+/* Horizonte (móvil): Módulos. Búsqueda, filtros en fila y mosaicos planos. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ :global(html:not(#hz) main[data-hz-clean]) .modulesSection{padding:0;border:0;background:none!important;box-shadow:none}
+ :global(html:not(#hz) main[data-hz-clean]) :is(.overline,.backLink){display:none}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleSearchWrap label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleSearchWrap input{border:0!important;border-radius:20px!important;background:var(--hz-tint)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .searchCount{color:var(--hz-muted);font:600 14px/1 var(--hz-font)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleFilters{margin:0 -22px;padding:0 22px;gap:8px}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleFilters button{min-height:44px;border:0!important;border-radius:22px!important;background:var(--hz-tint)!important;color:var(--hz-ink)!important;box-shadow:none!important;font:700 15px/1 var(--hz-font)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleFilters button[aria-pressed="true"]{background:var(--hz-primary)!important;color:var(--hz-on-primary)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleGrid{gap:10px}
+ :global(html:not(#hz) main[data-hz-clean]) .module{min-height:154px!important;padding:16px;border:0!important;border-radius:24px!important;background:var(--hz-tint)!important;color:var(--hz-ink)!important;box-shadow:none!important;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+ :global(html:not(#hz) main[data-hz-clean]) .module:active{transform:scale(.97)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleIcon{display:block;width:auto;height:auto;background:none!important;color:var(--hz-ink)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleIcon svg{width:30px;height:30px;fill:var(--hz-duo)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleIcon svg:global(.lucide-chart-column-increasing){fill:none}
+ :global(html:not(#hz) main[data-hz-clean]) .module strong{margin-top:auto;color:inherit;font:700 16px/1.25 var(--hz-font)}
+ :global(html:not(#hz) main[data-hz-clean]) .module small{color:var(--hz-muted);font:500 14px/1.35 var(--hz-font)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleArrow{display:none}
+}
+@media (max-width:350px){
+ :global(html:not(#hz) main[data-hz-clean]) .module{padding:14px 12px}
+ :global(html:not(#hz) main[data-hz-clean]) .module strong{font-size:15px;letter-spacing:-.02em}
+}

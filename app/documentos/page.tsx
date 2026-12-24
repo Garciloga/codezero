@@ -19,8 +19,8 @@ export default async function MiArchiveroPage({searchParams}: {searchParams: Pro
   const access = await resolveAccess(actor, ctx.userId);
   if (!access) notFound();
   const [archive, signatures] = await Promise.all([loadArchive(access), listSignatures(access)]);
-  return <main className={s.page}>
-    <section className={s.hero}>
+  return <main className={s.page} data-hz-clean="secciones">
+    <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>Mi archivero</h1>
       <p className={s.lead}>Tus documentos de trabajo en un solo lugar, con acceso privado. Puedes subir los tuyos; los que tu equipo publique para ti aparecen aquí.</p>

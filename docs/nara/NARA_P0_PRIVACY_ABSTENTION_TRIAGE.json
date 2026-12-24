@@ -661,19 +661,19 @@
       "staticEvidence": [
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 16,
           "exactExcerpt": "if (!ctx || (!ctx.isAdmin && !ctx.isLeader)) notFound();"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 27,
           "exactExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 25,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }
@@ -1595,25 +1595,25 @@
       "staticEvidence": [
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 12,
           "exactExcerpt": "UPLOADED: \"Subió un documento\", DOWNLOADED: \"Descargó un documento\", VISIBILITY_CHANGED: \"Cambió la visibilidad\", LOCKED: \"Bloqueó un documento\","
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 28,
           "exactExcerpt": "const activity = ctx.isAdmin ? await loadActivity(access, 30) : null;"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 47,
           "exactExcerpt": "{activity && (Array.isArray(activity)"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 51,
           "exactExcerpt": ": <ul className={s.log}>{activity.map(a => <li key={a.id}>"
         }
@@ -1695,25 +1695,25 @@
       "staticEvidence": [
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 16,
           "exactExcerpt": "if (!ctx || (!ctx.isAdmin && !ctx.isLeader)) notFound();"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
           "line": 27,
           "exactExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 18,
           "exactExcerpt": "/** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 25,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }
@@ -1745,13 +1745,13 @@
       "staticEvidence": [
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 18,
           "exactExcerpt": "/** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 25,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }

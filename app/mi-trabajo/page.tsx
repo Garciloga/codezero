@@ -3,6 +3,7 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {Suspense} from "react";
 import {documentsPageContext} from "../../lib/employee-documents/page-context";
+import HorizonteStage from "../horizonte/stage";
 import InicioTimeClock from "../inicio/time-clock-widget";
 import InicioTimeOff from "../inicio/time-off-entry";
 import LineIcon from "../components/line-icon";
@@ -29,16 +30,18 @@ export default async function MiTrabajoPage({searchParams}: {searchParams: Promi
     {href: "/asistencia/historial" + q, icon: "history", title: "Historial de asistencia", text: "Tus entradas, salidas y horas"},
     ...((ctx.isAdmin || ctx.isLeader) ? [{href: "/documentos/equipo" + q, icon: "team", title: "Archiveros del equipo", text: "Documentos de las personas a tu cargo"}] : []),
   ];
-  return <main className={s.page}>
-    <header className={s.head}>
+  return <main className={s.page} data-hz-page>
+    <header className={s.head} data-hz-desktop>
       <p className={s.eyebrow} translate="no">{ctx.organizationName}</p>
       <h1>Mi trabajo</h1>
       <p className={s.lead}>Tu jornada, tus documentos y tus solicitudes en un solo lugar.</p>
     </header>
     <section className={s.card} aria-label="Jornada de hoy">
+      <HorizonteStage variant="dia" name={ctx.organizationName}>
       <Suspense fallback={<p className={s.muted} role="status">Consultando asistencia…</p>}>
         <InicioTimeClock organizationId={ctx.organizationId} userId={ctx.userId} showUnavailable strictOrganization/>
       </Suspense>
+      </HorizonteStage>
     </section>
     <section aria-labelledby="mt-docs">
       <h2 id="mt-docs" className={s.h2}>Documentos y registros</h2>

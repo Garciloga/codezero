@@ -18,24 +18,24 @@
       "codeEvidence": [
         {
           "path": "app/notifications/page.tsx",
-          "blobSha": "e3a963c6117840c25ece7ab51757223086a2b591",
-          "matchedLine": 23,
-          "needle": "return <LocalizedContent><main className=\"wrap gx-page gds-app\"><header className=\"gx-heading\"><p cl",
-          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap gx-page gds-app\"><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>"
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 26,
+          "needle": "return <LocalizedContent><main className=\"wrap gx-page gds-app\" data-hz-clean><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>",
+          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap gx-page gds-app\" data-hz-clean><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>"
         },
         {
           "path": "app/notifications/page.tsx",
-          "blobSha": "e3a963c6117840c25ece7ab51757223086a2b591",
-          "matchedLine": 26,
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 29,
           "needle": "<form action=\"/api/notifications\" method=\"post\"><Button variant=\"secondary\" type=\"submit\" name=\"acti",
           "sourceExcerpt": "<form action=\"/api/notifications\" method=\"post\"><Button variant=\"secondary\" type=\"submit\" name=\"action\" value=\"read_all\" disabled={!d.notices.some(n=>!n.read)}>Marcar todo como leído</Button></form></div>"
         },
         {
           "path": "app/notifications/page.tsx",
-          "blobSha": "e3a963c6117840c25ece7ab51757223086a2b591",
-          "matchedLine": 27,
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 30,
           "needle": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" ",
-          "sourceExcerpt": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" key={group.title} aria-label={group.title}><h2>{group.title} · {group.items.length}</h2>{group.items.map(n=><article className=\"card ox21-notice-card\" key={n.id}><header><span className=\"pill\">{NOTICE_TYPES[n.type]} · {n.read?'Leído':'Sin leer'}</spa"
+          "sourceExcerpt": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" key={group.title} aria-label={group.title}><h2>{group.title} · {group.items.length}</h2>{group.items.map(n=><article className=\"card ox21-notice-card\" key={n.id}><header><span className=\"pill\">{label(NOTICE_TYPES[n.type])} · {label(n.read?'Leído':'Si"
         },
         {
           "path": "app/api/notifications/route.ts",

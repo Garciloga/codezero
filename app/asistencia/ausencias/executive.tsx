@@ -67,7 +67,7 @@ export async function LeaveExecutive({org,timeZone,filters}:{org:string;timeZone
  const startOffset=(day(first).getUTCDay()+6)%7,days=Number(last.slice(8)),cells=Math.ceil((startOffset+days)/7)*7;
  const monthLabel=day(first).toLocaleDateString("es-MX",{month:"long",year:"numeric",timeZone:"UTC"});
  const cards=[{name:"Vacaciones disponibles",value:available===null?"—":number(available)+" días",detail:"Saldo vigente · días",icon:Palmtree,color:"green",href:"#leave-balances-summary"},{name:"Solicitudes pendientes",value:number(count("PENDING_APPROVAL")),detail:"Periodo seleccionado",icon:Clock3,color:"amber",href:"#leave-team-requests"},{name:"Solicitudes aprobadas",value:number(count("APPROVED")),detail:"Periodo seleccionado",icon:CheckCircle2,color:"green",href:"#leave-team-requests"},{name:"Solicitudes rechazadas",value:number(count("REJECTED")),detail:"Periodo seleccionado",icon:XCircle,color:"red",href:"#leave-team-requests"},{name:"Ausencias activas hoy",value:number(absent?.size??null),detail:"Personas con ausencia aprobada",icon:Users,color:"purple",href:"#leave-calendar"}];
- return <section id="leave-overview" className={e.dashboard} aria-label="Vista general de vacaciones y ausencias de la empresa">
+ return <section id="leave-overview" className={e.dashboard} data-hz-group aria-label="Vista general de vacaciones y ausencias de la empresa">
   <form className={e.filters} method="get" action="/time-off#leave-overview">
    <input type="hidden" name="empresa" value={org}/>
    <label>Periodo<input name="mes" type="month" defaultValue={month} min="2000-01" max="2099-12"/></label>

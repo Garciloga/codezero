@@ -133,3 +133,10 @@
 .welcomeHiddenNotice button:focus-visible{outline:3px solid #ffba75;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.welcomeClose{transition:none}.welcomeClose:hover{transform:none}}
 @media(forced-colors:active){.welcomeClose,.welcomeHiddenNotice{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+
+/* Horizonte (móvil): mismo panel plano que el resto de Inicio, también en modo oscuro. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ :global(html:not(#hz)) .welcomeCard{border:0!important;border-radius:28px!important;background:var(--hz-tint)!important;box-shadow:none!important;color:var(--hz-ink)!important}
+ :global(html:not(#hz)) .welcomeFoot{background:none}
+ :global(html:not(#hz)) .welcomeStep{color:var(--hz-muted)!important;-webkit-text-fill-color:currentColor!important}
+}

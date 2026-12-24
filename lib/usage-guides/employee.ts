@@ -41,7 +41,7 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Cómo checo mi entrada?',a:'Abre Asistencia desde tu celular o computadora y pulsa «Registrar entrada». Si tu empresa pide escanear un QR para checar, se abre la cámara: escanea el QR de la pantalla de tu oficina y permite la ubicación.'},
    {q:'¿Cómo registro mi salida?',a:'En Asistencia, pulsa «Registrar salida» al terminar tu jornada y confirma. Si tomaste tus descansos, marca «Tomé mis descansos» y pulsa «Confirmar salida».'},
    {q:'¿Qué hago si olvidé checar?',a:'En Asistencia, en «¿Olvidaste registrar?», elige la marca que faltó, la fecha y hora reales y el motivo, y pulsa «Solicitar corrección». Tu supervisor la revisa.'},
-   {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.'},
+   {q:'¿Cómo marco mi hora de comida?',a:'En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». En Inicio del celular, el botón para volver se llama «Reanudar jornada». Las pausas disponibles dependen de la configuración de tu empresa.'},
    {q:'¿Por qué no puedo finalizar mi pausa?',a:'Tu empresa puede pedir un descanso mínimo. Mientras no se cumpla, el botón para reanudar aparece desactivado y Asistencia te muestra a qué hora podrás regresar y cuántos minutos faltan.'},
    {q:'¿Dónde veo mi historial de asistencia?',a:'En Asistencia, abre «Historial mensual»: ahí ves tus registros, el detalle diario y los avisos.'},
    {q:'¿Cómo exporto mi historial de asistencia a Excel o PDF?',a:'En Asistencia, abre «Historial mensual», selecciona el periodo y pulsa «Exportar Excel» o «Exportar PDF». En el PDF, «Firmas y revisión del periodo» muestra el estado registrado cuando hay un periodo aplicable. Si aparece un espacio de firma, úsalo para revisión en papel. La firma o aprobación electrónica se registra en Asistencia. Si hay caracteres incompatibles, usa «Exportar Excel».'}
@@ -52,6 +52,11 @@ export const employeeGuides:UsageGuide[]=[
     'Pulsa «Registrar entrada» al iniciar tu jornada. Durante el día puedes iniciar y finalizar tu comida o pausa.',
     'Al terminar, pulsa «Registrar salida» y confirma. Si hubo un incidente o trabajaste tiempo sin registrar, indícalo en la confirmación para que Recursos Humanos lo revise.'
    ],paragraphs:['Si tu empresa lo exige, al registrar tu entrada o salida se abre la cámara para escanear el QR vigente de tu oficina; también debes permitir la ubicación. Si no puedes escanear al salir, pulsa «Registrar salida sin QR» y RR. HH. revisará la marca.']},
+   {heading:'Checar desde Inicio en el celular',paragraphs:[
+    'En el celular, Inicio abre con un paisaje que acompaña tu jornada: de día mientras trabajas, cálido durante una pausa y de noche al terminar. El número grande es tu tiempo pagable aproximado de hoy; durante una pausa muestra cuánto llevas en ella.',
+    'Debajo están los botones para tu momento: «Registrar entrada», «Iniciar comida», «Descansar», «Reanudar jornada» y «Registrar salida». Solo aparecen las pausas que configuró tu empresa.',
+    'En «Mi día» o «Mi trabajo» ves además «Tus marcas de hoy», una barra con trabajo, pausas y lo que falta del turno, y «Tu semana», cuando tu empresa comparte esos datos.'
+   ]},
    {heading:'Si pierdo la conexión',paragraphs:[
     'Si Asistencia confirma que guardó tu marca en el dispositivo, vuelve a abrir Asistencia con la misma cuenta y conexión para sincronizar. Una entrada provisional puede requerir revisión de Recursos Humanos.',
     'Si aparece un aviso de marcas anteriores sin cuenta identificada, consulta a Recursos Humanos para revisar las marcas faltantes.'
@@ -258,7 +263,7 @@ export const employeeGuides:UsageGuide[]=[
   summary:'Qué hacer cuando Nara no encuentra la respuesta.',
   keywords:['soporte','ayuda','hablar con una persona','ticket','problema','centro de ayuda','mis tickets'],
   faqs:[
-   {q:'¿Cómo contacto a soporte?',a:'Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema.'},
+   {q:'¿Cómo contacto a soporte?',a:'Abre Soporte desde el menú inferior o el Centro de ayuda y crea un ticket describiendo el problema. En Pocket, toca el botón «+»: la ayuda está debajo de las acciones rápidas.'},
    {q:'¿Cómo hablo con una persona o necesito hablar con alguien?',a:'Crea un ticket en Soporte. Para políticas de tu empresa (saldos, aprobadores, horarios) contacta a Recursos Humanos de tu empresa.'},
    {q:'¿Cómo abro o levanto un ticket?',a:'Abre Soporte y crea un ticket describiendo el problema.'},
    {q:'¿Dónde veo el estado de mi ticket?',a:'En «Mis tickets», dentro del Centro de ayuda o desde tu Perfil.'}
@@ -292,13 +297,13 @@ export const employeeGuides:UsageGuide[]=[
   keywords:['inicio','panel','home','clock in','resumen del equipo','resumen de la empresa','mis rutas'],
   faqs:[
    {q:'¿Qué veo en Inicio?',a:'Tus herramientas de desarrollo según tu rol y lo que tu empresa tenga activo: por ejemplo «Mis rutas», «Mis evidencias», «Desarrollo integral» y el «Radar de futuro profesional».'},
-   {q:'¿Cómo registro mi entrada desde Inicio?',a:'En «Mi jornada», pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, abre Jornada para usar el mismo control.'},
+   {q:'¿Cómo registro mi entrada desde Inicio?',a:'En «Mi jornada» (en el celular, debajo del paisaje), pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, Inicio y «Mi día» usan el mismo control.'},
    {q:'¿Por qué no aparece mi contador de horas en Inicio?',a:'El contador aparece al habilitar el registro de jornada para tu cuenta y empresa; no se muestran horas simuladas. Si ves «Solo consulta», tu administrador desactivó el registro y las modificaciones.'},
    {q:'¿Qué significa el avance del turno en Mi jornada?',a:'La tarjeta «Turno asignado» muestra el horario previsto y cuánto ha avanzado en el reloj del dispositivo. No equivale a las horas trabajadas; para estas consulta «Mi tiempo». Si no tienes turno asignado, se muestran las marcas disponibles.'},
    {q:'¿Qué ve un manager en Inicio?',a:'Un «Resumen del equipo»: avance promedio, actividades pendientes, «Semáforo del equipo», «Mapa de calor de brechas» y los botones «Asignar aprendizaje» y «Reporte mensual».'},
    {q:'¿Qué ve el administrador de la empresa en Inicio?',a:'Un «Resumen de la empresa»: avance promedio, competencias medidas, «Avance por puesto», «Accesos rápidos» y botones como «Invitar personas» y «Exportar reporte».'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre Inicio.','Usa las tarjetas de tu rol para entrar a cada herramienta. En Inicio móvil clásico, «Accesos rápidos» muestra asistencia, ausencias y documentos cuando tienes permiso; también puedes abrir tu perfil. Pulsa «Personalizar» para elegir hasta cuatro favoritos, guardados en este dispositivo; «Todos mis accesos» muestra las demás herramientas disponibles. En la barra inferior, «Módulos» abre el menú de navegación. En «Alertas y avisos», pulsa «Ver todos» para entrar al centro de notificaciones. Si Nara está habilitada, el saludo incluye «Pregúntale a Nara».','Si tu empresa activó el registro de jornada, marca tu entrada desde el widget de Clock In.']}]},
+  sections:[{heading:'Pasos',steps:['Abre Inicio.','Usa las tarjetas de tu rol para entrar a cada herramienta. En Inicio móvil clásico, «Accesos rápidos» muestra asistencia, ausencias y documentos cuando tienes permiso; también puedes abrir tu perfil. Pulsa «Personalizar» para elegir hasta cuatro favoritos, guardados en este dispositivo; «Todos mis accesos» muestra las demás herramientas disponibles. En la barra inferior, «Módulos» abre el menú de navegación. En «Alertas y avisos», pulsa «Ver todos» para entrar al centro de notificaciones. Si Nara está habilitada, la encuentras en el botón de Soporte de la barra inferior.','Si tu empresa activó el registro de jornada, marca tu entrada desde el widget de Clock In.']}]},
  {slug:'centro-de-recursos',audience:'empleado',title:'Cómo buscar en el Centro de recursos profesionales',
   summary:'Busca recursos de Garciloga por tema y categoría y ábrelos desde un solo lugar.',
   keywords:['recursos','centro de recursos','buscar recursos','categoría','catálogo editorial'],
@@ -311,15 +316,16 @@ export const employeeGuides:UsageGuide[]=[
   sections:[{heading:'Pasos',steps:['Abre el Centro de recursos profesionales.','Escribe tu búsqueda y elige la categoría.','Pulsa «Abrir recurso».']}]},
  {slug:'usar-garciloga-pocket',audience:'empleado',title:'Cómo usar Garciloga Pocket',
   summary:'Si tu empresa te asignó Pocket, tienes Inicio, Mi jornada, Módulos y Perfil para registrar tu jornada y abrir tus herramientas.',
-  keywords:['pocket','garciloga pocket','mi jornada','clock in','checar en pocket','módulos pocket','mi equipo en pocket'],
+  keywords:['pocket','garciloga pocket','acciones rápidas','escanear qr en pocket','mi jornada','clock in','checar en pocket','módulos pocket','mi equipo en pocket'],
   faqs:[
    {q:'¿Cómo checo mi entrada en Garciloga Pocket?',a:'Toca «Mi jornada». En «Control de jornada» registra la entrada, el descanso y la salida sin salir de tu espacio móvil. Si tu empresa pide QR o ubicación, se solicitan al checar.'},
    {q:'¿Dónde pido una ausencia en Pocket?',a:'En «Mi jornada» pulsa «Solicitar ausencia». Las reglas y aprobaciones dependen de la política de tu empresa.'},
    {q:'¿Dónde veo mis módulos en Pocket?',a:'Toca «Módulos» en la navegación de Pocket. Ahí están las herramientas que tu empresa tiene activas.'},
    {q:'¿Dónde veo las herramientas de mi equipo en Pocket?',a:'Si supervisas o diriges personal, abre «Módulos» y elige la categoría «Mi equipo». Según tu rol verás «Asistencia del equipo», «Quiosco», «Transferencias» y «Turnos rotativos»; quien administra la empresa ve también licencias, recontratación y rotación de personal. Cada pantalla vuelve a revisar tus permisos.'},
+   {q:'¿Cómo escaneo un QR, tomo una foto o grabo mi voz en Pocket?',a:'Toca el botón «+» junto a la barra inferior y elige «Escanear», «Foto», «Mi voz» o «Practicar». Se abre la herramienta en Inicio; la cámara y el micrófono solo se encienden cuando pulsas el botón de esa herramienta y das permiso.'},
    {q:'¿Puedo cambiar de Pocket a la experiencia Clásico?',a:'No. Tu empresa asigna la experiencia a sus empleados. Si necesitas Clásico, pídeselo a tu responsable o administrador.'}
   ],
-  sections:[{heading:'Navegación',steps:['«Inicio»: tu día y accesos rápidos.','«Mi jornada»: Clock In, historial y ausencias.','«Módulos»: herramientas activas de tu empresa.','«Perfil»: tus datos y preferencias.']},{heading:'Sin conexión',paragraphs:['Si checas sin internet, la marca se guarda en este dispositivo y se envía al reconectar, igual que en Asistencia.']}]
+  sections:[{heading:'Navegación',steps:['«Inicio»: tu día y accesos rápidos.','«Mi jornada»: Clock In, historial y ausencias.','«Módulos»: herramientas activas de tu empresa.','«Perfil»: tus datos y preferencias.','Botón «+»: acciones rápidas y, debajo, ayuda y soporte.']},{heading:'Sin conexión',paragraphs:['Si checas sin internet, la marca se guarda en este dispositivo y se envía al reconectar, igual que en Asistencia.']}]
  },
  {slug:'menu-lateral-en-computadora',audience:'empleado',title:'Cómo usar el menú lateral en la computadora',
   summary:'Encuentra tus módulos, contrae el menú lateral, cambia de espacio y abre tu cuenta desde la computadora.',
@@ -343,20 +349,22 @@ export const employeeGuides:UsageGuide[]=[
    {heading:'En el celular',paragraphs:['El menú lateral es solo para computadora. En el celular usa «Menú» en la parte superior y las pestañas de abajo.']}
   ]},
  {slug:'navegar-en-el-celular',audience:'empleado',title:'Cómo moverme por Garciloga en el celular',
-  summary:'En el celular la barra inferior tiene Inicio, Aprender, Mi trabajo, Más y Soporte; tu foto de perfil está arriba a la derecha.',
+  summary:'En el celular la barra inferior tiene Inicio, Aprender, Mi trabajo, Módulos y Soporte; tu foto de perfil está arriba a la derecha.',
   keywords:['celular','móvil','barra inferior','menú','más','módulos','foto de perfil','mi trabajo','aprender','navegación','jornada','firmas'],
   faqs:[
-   {q:'¿Dónde encuentro todos los módulos en el celular?',a:'Toca «Más» en la barra inferior. Se abre el menú de Garciloga con todos los módulos, tus ajustes y tu perfil.'},
+   {q:'¿Dónde encuentro todos los módulos en el celular?',a:'Toca «Módulos» en la barra inferior: es el icono de cubos. Se abre el menú de Garciloga con todos los módulos, tus ajustes y tu perfil.'},
    {q:'¿Dónde veo mis documentos y firmas en el celular?',a:'Toca «Mi trabajo» en la barra inferior. Ahí están Mis documentos, Firmas y acuses e Historial de asistencia. Solo aparece si perteneces a una empresa.'},
    {q:'¿Qué hay en Mi trabajo?',a:'Mi trabajo reúne tu jornada (si tu empresa tiene asistencia activa), Mis documentos, Firmas y acuses, Historial de asistencia y Time Off. Lo que ves depende de la política de tu empresa.'},
    {q:'¿Dónde están mis cursos en el celular?',a:'Toca «Aprender» en la barra inferior. Si tu cuenta no tiene cursos activos, te lleva a Practicar.'},
    {q:'¿Cómo cambio entre Mi ruta, Cursos y Prácticas en el celular?',a:'Arriba de cada sección de Aprender hay un selector con «Mi ruta», «Cursos» y «Prácticas». Toca la que quieras abrir. En Mi ruta, los pasos completados aparecen con palomita y el paso en curso resaltado.'},
+   {q:'¿Por qué la barra inferior del celular solo muestra iconos?',a:'La barra inferior muestra el nombre solo en la sección donde estás; las demás se ven como iconos: casa para Inicio, libro para Aprender, lista para Mi trabajo y cubos para Módulos. El botón redondo de audífonos es Soporte.'},
    {q:'¿Cómo abro mi perfil desde el celular?',a:'Toca tu foto de perfil arriba a la derecha, junto a las notificaciones. Si aún no subiste foto, verás tus iniciales.'}
   ],
   sections:[
    {heading:'La barra inferior',paragraphs:[
-    'Inicio te regresa a tu página principal. Aprender abre tus cursos (o Practicar si no tienes cursos activos). Mi trabajo reúne tu jornada, tus documentos, tus firmas y tus ausencias cuando perteneces a una empresa; si no, verás Mi ruta. Más abre el menú con todos los módulos. Soporte sigue en su lugar de siempre.',
-    'Lo que ya no está en la barra, como Comunidad, Mi ruta o Prisma, sigue disponible desde «Más».'
+    'Inicio te regresa a tu página principal. Aprender abre tus cursos (o Practicar si no tienes cursos activos). Mi trabajo reúne tu jornada, tus documentos, tus firmas y tus ausencias cuando perteneces a una empresa; si no, verás Mi ruta. Módulos abre el menú con todos los accesos. Soporte es el botón redondo de audífonos a la derecha.',
+    'Si tu empresa usa la experiencia Pocket, la barra tiene Inicio, Mi día, Módulos y Perfil.',
+    'Lo que ya no está en la barra, como Comunidad, Mi ruta o Prisma, sigue disponible desde «Módulos».'
    ]},
    {heading:'Tu foto de perfil',paragraphs:[
     'Tu foto aparece arriba a la derecha en todas las pantallas. Tócala para abrir tu perfil, donde también puedes cambiarla. Si no tienes foto, se muestran tus iniciales.'

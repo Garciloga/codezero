@@ -2,11 +2,13 @@
 
 import {useEffect,useRef,useState} from "react";
 import { Button } from "../ui";
+import {useLanguage} from "../components/localization/provider";
 
 /** A bounded, device-local roleplay capture; no uploads, analysis or assessment. */
 const MAX_MS=60_000;
 const MAX_BYTES=25*1024*1024;
 export default function MobileVideoRecorder(){
+  const {t}=useLanguage();
   const [recording,setRecording]=useState(false);
   const [busy,setBusy]=useState(false);
   const [preview,setPreview]=useState("");
@@ -46,7 +48,7 @@ export default function MobileVideoRecorder(){
   async function start(){
     if(starting.current||recording || busy)return;
     if(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder==="undefined"){
-      setNotice("Este dispositivo no admite video en vivo. Puedes seleccionar un video con el formulario anterior.");
+      setNotice(t("Este dispositivo no admite video en vivo. Puedes seleccionar un video con el formulario anterior."));
       return;
     }
     const id=++generation.current;starting.current=true;
@@ -73,35 +75,35 @@ export default function MobileVideoRecorder(){
       recorder.onstop=()=>{
         stream?.getTracks().forEach(track=>track.stop());
         if(id!==generation.current || !alive.current)return;
-        if(tooLarge){setNotice("La grabación superó el límite de 25 MB. Reduce la duración.");return;}
+        if(tooLarge){setNotice(t("La grabación superó el límite de 25 MB. Reduce la duración."));return;}
         const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
         if(blob.size>0&&blob.size<=MAX_BYTES){
           if(previewRef.current)URL.revokeObjectURL(previewRef.current);
           const url=URL.createObjectURL(blob);
           previewRef.current=url;
           setPreview(url);setMime(blob.type);
-          setNotice("Video preparado solo en este dispositivo. Guárdalo antes de salir; no se ha enviado.");
-        }else setNotice("No se grabó contenido. Puedes volver a intentarlo.");
+          setNotice(t("Video preparado solo en este dispositivo. Guárdalo antes de salir; no se ha enviado."));
+        }else setNotice(t("No se grabó contenido. Puedes volver a intentarlo."));
       };
       if(liveRef.current){liveRef.current.srcObject=stream;await liveRef.current.play().catch(()=>{});}
       if(id!==generation.current || !alive.current){stop();return;}
       recorder.start(1000);
       setRecording(true);setBusy(false);
-      setNotice("Grabación activa sin micrófono. Se detendrá automáticamente a los 60 segundos.");
+      setNotice(t("Grabación activa sin micrófono. Se detendrá automáticamente a los 60 segundos."));
       timerRef.current=setTimeout(stop,MAX_MS);
     }catch{
       stream?.getTracks().forEach(track=>track.stop());
-      if(alive.current){setBusy(false);setNotice("Cámara no autorizada o grabación incompatible. Puedes elegir un archivo existente.");}
+      if(alive.current){setBusy(false);setNotice(t("Cámara no autorizada o grabación incompatible. Puedes elegir un archivo existente."));}
     }finally{starting.current=false;}
   }
   return <div className="mobile-video-recorder">
     <Button variant="secondary" disabled={busy} onClick={recording?stop:start} aria-pressed={recording}>
-      {busy?"Preparando cámara…":recording?"Detener grabación":"Grabar una simulación (máximo 60 s)"}
+      {busy?t("Preparando cámara…"):recording?t("Detener grabación"):t("Grabar una simulación (máximo 60 s)")}
     </Button>
-    <video ref={liveRef} muted autoPlay playsInline hidden={!recording} className="mobile-lab-preview" aria-label="Vista de cámara durante simulación"/>
+    <video ref={liveRef} muted autoPlay playsInline hidden={!recording} className="mobile-lab-preview" aria-label={t("Vista de cámara durante simulación")}/>
     {preview&&<>
-      <video controls playsInline src={preview} className="mobile-lab-preview" aria-label="Revisar simulación grabada"/>
-      <a href={preview} download={mime.includes("mp4")?"garciloga-simulacion.mp4":"garciloga-simulacion.webm"}>Guardar video en este dispositivo</a>
+      <video controls playsInline src={preview} className="mobile-lab-preview" aria-label={t("Revisar simulación grabada")}/>
+      <a href={preview} download={mime.includes("mp4")?"garciloga-simulacion.mp4":"garciloga-simulacion.webm"}>{t("Guardar video en este dispositivo")}</a>
     </>}
     {notice&&<small role="status">{notice}</small>}
   </div>;

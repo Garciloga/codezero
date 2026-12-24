@@ -45,16 +45,16 @@
       "codeEvidence": [
         {
           "path": "app/inicio/page.tsx",
-          "blobSha": "6bd961cbfe236fda43f3708e5c7384f6984dc4a5",
+          "blobSha": "7f80259db5fca38ed135320438df54c0854742d5",
           "needle": "<InicioTimeClock",
-          "matchedLine": 187,
+          "matchedLine": 188,
           "sourceExcerpt": "<InicioTimeClock organizationId={orgId} userId={user.id}/>"
         },
         {
           "path": "app/inicio/time-clock-widget.tsx",
-          "blobSha": "b5356f1be4f4e22bb5c5af47e8e9027cc814b6de",
+          "blobSha": "3f6cd147607da8b051d7b839efdf903f00127642",
           "needle": "<Checada",
-          "matchedLine": 41,
+          "matchedLine": 44,
           "sourceExcerpt": "return <Checada organizationId={organizationId} employeeId={employeeId} compact"
         }
       ],
@@ -74,17 +74,17 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
           "needle": "Regresar a trabajar",
-          "matchedLine": 335,
-          "sourceExcerpt": "{(st === \"ON_BREAK\" || st === \"ON_MEAL\") && <Button size=\"lg\" disabled={busy || resumeLocked} onClick={() => punch(\"BREAK_END\")}>Regresar a trabajar</Button>}"
+          "matchedLine": 379,
+          "sourceExcerpt": "{(st === \"ON_BREAK\" || st === \"ON_MEAL\") && <Button size=\"lg\" disabled={busy || resumeLocked} onClick={() => punch(\"BREAK_END\")}>{t(\"Regresar a trabajar\")}</Button>}"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
           "needle": "BREAK_END",
-          "matchedLine": 256,
-          "sourceExcerpt": "disabled={busy || resumeLocked} onClick={() => punch(\"BREAK_END\")} icon={<LineIcon kind=\"resume\" size={20}/>}>Finalizar pausa · Reanudar</Button>}"
+          "matchedLine": 316,
+          "sourceExcerpt": "disabled={busy || resumeLocked} onClick={() => punch(\"BREAK_END\")} icon={<LineIcon kind=\"resume\" size={20}/>}>{t(\"Finalizar pausa · Reanudar\")}</Button>}"
         }
       ],
       "staticSourceInterpretation": "Break-end UI control calls a BREAK_END action",

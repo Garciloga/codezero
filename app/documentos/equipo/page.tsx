@@ -20,8 +20,8 @@ export default async function ArchiverosEquipoPage({searchParams}: {searchParams
   const needle = (q ?? "").trim().toLowerCase().slice(0, 80);
   const shown = Array.isArray(people) ? people.filter(p => !needle || p.displayName.toLowerCase().includes(needle)) : [];
   const org = encodeURIComponent(ctx.organizationId);
-  return <main className={s.page}>
-    <section className={s.hero}>
+  return <main className={s.page} data-hz-clean="secciones">
+    <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>Archiveros del equipo</h1>
       <p className={s.lead}>{ctx.isAdmin ? "Toda la empresa." : "Tu equipo directo."} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>

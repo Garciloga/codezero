@@ -10,7 +10,7 @@ export const dynamic="force-dynamic";
 export default async function LeaveApprovalsPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){
  const {empresa}=await searchParams,ctx=await asistenciaContext(empresa,'time_off');
  if(!ctx||!ctx.isManager||!ctx.canViewTimeOff)notFound();
- return <main className={s.page+" "+e.page+" "+s.adminExecutive}>
+ return <main className={s.page+" "+e.page+" "+s.adminExecutive} data-hz-clean="secciones">
   <LeaveAdminHero area="approvals" org={ctx.organizationId} organizationName={ctx.organizationName}/>
   <LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin={ctx.isAdmin} active="approvals"/>
   <LeaveAdminShortcuts area="approvals" org={ctx.organizationId} canEdit={ctx.canEditTimeOff}/>

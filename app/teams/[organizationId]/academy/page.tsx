@@ -44,7 +44,7 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
  const catalog=ids.length?(await session.supabase.from('learning_activity_catalog').select('id,title,content_key').in('id',ids)).data??[]:[];
  const byId=new Map(catalog.map(c=>[c.id,c]));
  const style=academy.data?.accent?{['--company-accent' as string]:academy.data.accent}:undefined;
- return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance company-academy" style={style}>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance company-academy" data-hz-clean="secciones" style={style}>
   {company.data.cover_version&&<img src={`/api/company/${org}/brand?kind=cover&v=${company.data.cover_version}`} alt="" decoding="async" className="team-academy-cover"/>}
   <div className="team-academy-brand">{company.data.logo_version&&<img src={`/api/company/${org}/brand?kind=logo&v=${company.data.logo_version}`} alt={company.data.name} width={64} height={64} decoding="async" className="team-academy-logo"/>}<span className="pill">{company.data.name} · con Garciloga</span>{membership.data.member_kind==='partner'&&<span className="pill">Academia de partners</span>}</div>
   {advanced&&<section className="card" aria-label={t.progress}>
