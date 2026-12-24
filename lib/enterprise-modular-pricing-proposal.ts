@@ -101,3 +101,34 @@ export function quoteEnterpriseProposal(request:EnterpriseQuoteRequest):Enterpri
     excludesTax:true,requiresOwnerApproval:true,grantsEntitlements:false
   };
 }
+
+/** RH-first commercial candidate. This is a quote, never an access or payment gate.
+ * Owner requested monthly billing on 2026-11-16. Reuses only the existing
+ * Workforce unit-amount reference, never an annual Stripe Price or prepayment; Clock In and Time Tracking share
+ * one scope and must not be billed as two independent modules. Existing contracts
+ * need reconciliation rather than silently adding a new subscription.
+ */
+export const RH_COMMERCIAL_SCOPE = {
+  clockInAndTimeTracking: {route:'/asistencia', separatelyBillable:false},
+  schedules: {route:'/asistencia/configuracion', separatelyBillable:false},
+  timeOff: {route:'/time-off', separatelyBillable:false},
+  documents: {route:'/documentos', separatelyBillable:false, preservesExistingFreeRights:true},
+  simpleSignature: {route:'/documentos/firmas', separatelyBillable:false},
+  onboarding: {route:'/teams/[organizationId]/onboarding', separatelyBillable:false},
+  offboarding: {route:'/offboarding', separatelyBillable:false},
+} as const;
+export const RH_COMMERCIAL_EXCLUSIONS = [
+  'payroll','advanced_signature','nom151','automatic_labor_reform',
+  'harkat_customer_crm','internal_finance','autonomous_nara','talent_on_demand',
+] as const;
+export function quoteRhCommercialCandidate(input:{seats:number;hasExistingContract?:boolean}) {
+  if(input.hasExistingContract)throw Error('CONTRACT_RECONCILIATION_REQUIRED');
+  const quote=quoteEnterpriseProposal({seats:input.seats,base:'enterprise',bundle:'workforce'});
+  const {annualPrepayCents: _annualPrepay, billingInterval: _annualInterval, ...reference}=quote;
+  return {...reference,billingInterval:'month' as const,monthlyRecurringCents:quote.monthlyEquivalentCents,
+    stripePriceId:null,commercialScope:RH_COMMERCIAL_SCOPE,exclusions:RH_COMMERCIAL_EXCLUSIONS,
+    standaloneModulePrices:null,checkoutEnabled:false as const,
+    approvalStatus:'monthly_terms_selected_certification_pending' as const,
+    entitlementCertificationRequired:true as const,
+    preservesExistingFreeRights:true as const};
+}

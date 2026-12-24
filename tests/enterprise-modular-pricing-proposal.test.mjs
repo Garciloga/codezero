@@ -50,3 +50,23 @@ test('unreasonably high seat counts fail closed on safe-integer financial overfl
   seats:Number.MAX_SAFE_INTEGER,base:'enterprise',bundle:'complete'
  }),/AMOUNT_OVERFLOW/);
 });
+
+const {quoteRhCommercialCandidate}=await import('../lib/enterprise-modular-pricing-proposal.ts');
+test('RH offer reuses TOTAL Workforce price and never bills each RH screen',()=>{
+ const q=quoteRhCommercialCandidate({seats:5});
+ assert.equal(q.monthlyPerSeatCents,4800);
+ assert.equal(q.monthlyEquivalentCents,24000);
+ assert.equal(q.monthlyRecurringCents,24000);
+ assert.equal(q.billingInterval,'month');
+ assert.equal('annualPrepayCents' in q,false);
+ assert.equal(q.stripePriceId,null);
+ assert.ok(Object.values(q.commercialScope).every(x=>x.separatelyBillable===false));
+ assert.equal(q.standaloneModulePrices,null);
+ assert.equal(q.checkoutEnabled,false);
+ assert.equal(q.grantsEntitlements,false);
+ assert.equal(q.preservesExistingFreeRights,true);
+});
+test('RH prevents implicit extra charges to existing contracts',()=>{
+ assert.throws(()=>quoteRhCommercialCandidate({seats:5,hasExistingContract:true}),/CONTRACT_RECONCILIATION_REQUIRED/);
+ for(const seats of [4,5.1,NaN])assert.throws(()=>quoteRhCommercialCandidate({seats}));
+});

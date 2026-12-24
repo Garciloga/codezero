@@ -70,7 +70,7 @@ test('display cannot turn a route into a license or a user into another seat',()
  const academy=featureById('academy.courses.browse');
  assert.ok(clock&&future&&academy);
  const denied={verified:false,actorId:actor,entitlements:[],seats:[]};
- assert.equal(companyFeatureState(future,denied),'planned');
+ assert.equal(companyFeatureState(future,denied),'commercial_mapping_pending');
  assert.equal(companyFeatureState(academy,denied),'commercial_mapping_pending');
  assert.equal(companyFeatureState(clock,denied),'verification_unavailable');
  const zero={...denied,verified:true};

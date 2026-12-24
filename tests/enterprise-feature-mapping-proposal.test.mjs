@@ -12,13 +12,15 @@ test('every premium module has a unique and valid canonical mapping',()=>{
  assert.equal(audit.mappedModuleCount,6);
  assert.equal(audit.modulesNeedingInventory.length,3);
 });
-test('workforce distinguishes mapped existing paths from unimplemented inventory',()=>{
+test('workforce maps implemented paths while keeping commercial gaps closed',()=>{
  const d=proposalModuleDetails('workforce_pro');
  assert.equal(d.readyToSell,false);
  assert.equal(d.features.length,5);
  assert.equal(d.features.filter(f=>f.linkedToExistingCommercialCatalog).length,3);
- assert.equal(d.features.filter(f=>f.stage==='planned').length,2);
- assert.ok(d.gaps.some(g=>g==='PLANNED:workforce.timeoff.manage'));
+ assert.equal(d.features.filter(f=>f.stage==='planned').length,0);
+ assert.ok(d.gaps.includes('COMMERCIAL_RECONCILIATION:workforce.timeoff.manage'));
+ assert.equal(d.features.find(f=>f.featureId==='workforce.timeoff.manage').routePattern,'/time-off');
+ assert.equal(d.features.find(f=>f.featureId==='workforce.documents.manage').routePattern,'/documentos');
 });
 test('external headhunting and opportunities cannot leak into a bundle',()=>{
  const allMapped=new Set(ENTERPRISE_FEATURE_MAPPING.flatMap(m=>m.featureIds));

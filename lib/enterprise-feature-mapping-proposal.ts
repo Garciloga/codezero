@@ -30,7 +30,7 @@ export const ENTERPRISE_FEATURE_MAPPING:readonly ProposedModuleMapping[]=[
     moduleKey:'workforce_pro',
     featureIds:['workforce.clockin.record','workforce.timecards.review','workforce.schedule.configure','workforce.timeoff.manage','workforce.documents.manage'],
     status:'mapped_candidate',
-    caveat:'Clock-in/Time Tracking tienen enlace comercial previo; Time Off y documentos figuran planned en el inventario y requieren reconciliación antes de venderse.',
+    caveat:'Clock-in/Time Tracking comparten alcance comercial. Time Off, documentos, firma simple y offboarding tienen código integrado; las rutas del inventario ya están conciliadas; route_mapped no certifica derechos comerciales. El paquete requiere reconciliar derechos y certificar entrega por tenant antes de venderse. Documentos conserva sus derechos gratuitos existentes.',
   },
   {
     moduleKey:'talent_development',
