@@ -154,13 +154,13 @@
     "stripe": "^23.1.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.8",
-    "@playwright/test": "1.62.1",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
+    "@electric-sql/pglite": "0.6.3",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.0",
-    "esbuild": "0.25.12",
-    "fake-indexeddb": "6.2.6",
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.9",
     "typescript": "^5.8.0"
   },
   "overrides": {
