@@ -8,10 +8,10 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $android = Join-Path $repo 'mobile\android'
 $gradleFile = Join-Path $android 'app\build.gradle.kts'
 $gradleText = Get-Content -Raw -Path $gradleFile
-if (-not $gradleText.Contains('versionName = "1.3.2"') -or
-    -not $gradleText.Contains('versionCode = 13') -or
+if (-not $gradleText.Contains('versionName = "1.3.3"') -or
+    -not $gradleText.Contains('versionCode = 14') -or
     -not (Test-Path (Join-Path $android 'app\src\main\res\drawable\ic_stat_garciloga.xml'))) {
-    throw 'El checkout actual no contiene los cambios Android 1.3.2 del PR #302.'
+    throw 'El checkout actual no contiene los cambios Android 1.3.3.'
 }
 
 # Find Android SDK 36 without altering system-wide settings.
@@ -97,6 +97,8 @@ if ($node) {
         if ($LASTEXITCODE -ne 0) { throw 'Falló la prueba de branding Android.' }
         & node.exe --test 'tests/orbit-x-3-android-quick-actions.test.mjs'
         if ($LASTEXITCODE -ne 0) { throw 'Falló la prueba de acciones nativas Android.' }
+        & node.exe --test 'tests/garciloga-proposal-f-brand.test.mjs'
+        if ($LASTEXITCODE -ne 0) { throw 'Falló la prueba del logo oficial.' }
     } finally { Pop-Location }
 } else {
     Write-Warning 'Node.js no está disponible; se ejecutará la compilación y Android Lint.'
@@ -106,7 +108,7 @@ Write-Host '[2/4] Preparando el Gradle Wrapper oficial verificado...' -Foregroun
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $android 'tools\prepare-wrapper.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar el Gradle Wrapper.' }
 
-Write-Host '[3/4] Compilando APK debug 1.3.2 + Android Lint...' -ForegroundColor Cyan
+Write-Host '[3/4] Compilando APK debug 1.3.3 + Android Lint...' -ForegroundColor Cyan
 Push-Location $android
 try {
     # Gradle Wrapper honors JAVA_HOME already set above. Do NOT pass a -D
@@ -120,7 +122,7 @@ $apk = Join-Path $android 'app\build\outputs\apk\debug\app-debug.apk'
 if (-not (Test-Path $apk)) { throw 'Gradle terminó sin generar el APK esperado.' }
 $downloads = Join-Path $env:USERPROFILE 'Downloads'
 if (-not (Test-Path $downloads)) { New-Item -ItemType Directory -Path $downloads | Out-Null }
-$dest = Join-Path $downloads 'Garciloga-Android-1.3.2-debug.apk'
+$dest = Join-Path $downloads 'Garciloga-Android-1.3.3-debug.apk'
 Copy-Item -Path $apk -Destination $dest -Force
 
 Write-Host '[4/4] APK generada y copiada:' -ForegroundColor Green
@@ -141,5 +143,5 @@ if ($Install) {
     if ($LASTEXITCODE -ne 0) {
         throw 'No se instaló la APK. Una firma diferente requiere recuperar la clave original; no desinstales ni borres datos automáticamente.'
     }
-    Write-Host 'APK 1.3.2 instalada correctamente en el dispositivo conectado.' -ForegroundColor Green
+    Write-Host 'APK 1.3.3 instalada correctamente en el dispositivo conectado.' -ForegroundColor Green
 }

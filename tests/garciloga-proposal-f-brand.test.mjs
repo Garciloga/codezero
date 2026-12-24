@@ -41,7 +41,7 @@ test("PWA and Android native launcher use current identity",()=>{
  assert.match(read("app/manifest.ts"),/\/brand-g\.svg/);
  assert.match(read("app/icon.svg"),/garciloga-f-forest/);
  for(const file of ["ic_launcher.xml","ic_launcher_round.xml"]){const x=read("mobile/android/app/src/main/res/mipmap-anydpi-v26/"+file);assert.match(x,/ic_launcher_monochrome/);assert.match(x,/garciloga_surface_day/);}
- const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 13/);assert.match(gradle,/versionName = "1\.3\.2"/);
+ const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 14/);assert.match(gradle,/versionName = "1\.3\.3"/);
 });
 
 

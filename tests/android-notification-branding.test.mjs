@@ -27,6 +27,6 @@ test("all local and remote notifications use G, including lock-screen privacy ve
   assert.match(manifest, /com\.google\.firebase\.messaging\.default_notification_icon" android:resource="@drawable\/ic_stat_garciloga"/);
   assert.match(manifest, /com\.google\.firebase\.messaging\.default_notification_color" android:resource="@color\/garciloga_green"/);
   const gradle = read("mobile/android/app/build.gradle.kts");
-  assert.match(gradle, /versionCode = 13/);
-  assert.match(gradle, /versionName = "1\.3\.2"/);
+  assert.match(gradle, /versionCode = 14/);
+  assert.match(gradle, /versionName = "1\.3\.3"/);
 });

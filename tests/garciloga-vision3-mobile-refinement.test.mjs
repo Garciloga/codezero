@@ -20,12 +20,12 @@ test('five-slot, role-based mobile navigation remains intact',()=>{
  assert.match(cut(m),/min-height:54px/);
  assert.doesNotMatch(cut(m),/display:\s*none|pointer-events:\s*none|position:\s*fixed|overflow-x:\s*hidden/);
 });
-test('safe areas, OS keyboard and existing Android 1.3.2 are not changed',()=>{
+test('safe areas, OS keyboard and existing Android version are not changed',()=>{
  assert.match(viewport,/data-mobile-keyboard="true"/);
  assert.match(viewport,/safe-area-inset-bottom/);
  assert.match(layout,/\.\/mobile-viewport\.css/);
  assert.match(layout,/\.\/visual-2-2-mobile-parity\.css/);
- assert.match(android,/versionName = "1\.3\.2"/);
+ assert.match(android,/versionName = "1\.3\.3"/);
  assert.doesNotMatch(cut(m),/safe-area-inset-bottom|data-mobile-keyboard/);
 });
 test('narrow phone personal and admin dashboards use legible columns',()=>{
