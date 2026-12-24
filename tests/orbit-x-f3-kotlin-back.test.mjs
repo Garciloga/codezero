@@ -122,10 +122,10 @@ const suffix=[
 const kotlin=prefix+'\n'+methods+'\n'+suffix+'\n';
 
 test('F3: compile actual Android Back methods and run 12 state-machine scenarios',t=>{
- const version=spawnSync('kotlinc',['-version'],{encoding:'utf8',timeout:6000});
+ const version=spawnSync('kotlinc',['-version'],{encoding:'utf8',timeout:60000});
  if(version.error?.code==='ENOENT'){t.skip('BLOCKED: kotlinc is not installed');return}
  assert.equal(version.status,0,'Kotlin compiler not available: '+version.stderr);
- const java=spawnSync('java',['-version'],{encoding:'utf8',timeout:6000});
+ const java=spawnSync('java',['-version'],{encoding:'utf8',timeout:60000});
  if(java.error?.code==='ENOENT'){t.skip('BLOCKED: Java runtime is not installed');return}
  assert.equal(java.status,0,java.stderr);
  const dir=mkdtempSync(join(tmpdir(),'garciloga-f3-kotlin-'));

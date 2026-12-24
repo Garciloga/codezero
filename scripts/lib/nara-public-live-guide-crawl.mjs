@@ -1,5 +1,5 @@
 /**
- * Read-only HTTP audit of the exact 67 authored public guide pages.
+ * Read-only HTTP audit of the authored public guide pages.
  * 
  * No user-supplied hosts, auth headers, cookies, redirects, APIs, writes,
  * paid providers or private data. Output is evidence to REVIEW, not a stamp
@@ -14,7 +14,9 @@ export const MAX_SITEMAP_BYTES=5_000_000;
 const guideUrl=guide=>GUIDE_SITE+'/guias/'+guide.slug;
 const normalize=s=>String(s??'').replace(/\s+/gu,' ').trim();
 const exactlyExpected=usageGuides.map(guideUrl);
-if(exactlyExpected.length!==67||new Set(exactlyExpected).size!==67)
+/** Reviewed inventory size: publishing or removing a guide must update it here on purpose. */
+const EXPECTED_GUIDE_COUNT=127;
+if(exactlyExpected.length!==EXPECTED_GUIDE_COUNT||new Set(exactlyExpected).size!==EXPECTED_GUIDE_COUNT)
  throw Error('INVALID_PUBLIC_GUIDE_INVENTORY');
 
 async function boundedText(response,maxBytes){
@@ -109,8 +111,8 @@ export async function crawlPublicUsageGuides({
  return {
   schemaVersion:1,siteOrigin:GUIDE_SITE,sitemapUrl,sitemapStatus,
   publicSitemapParsed:!sitemapError,sitemapError,
-  guideCount:usageGuides.length,expectedGuideCount:67,
-  guideUrlsMatch:new Set(pages.map(p=>p.url)).size===67,
+  guideCount:usageGuides.length,expectedGuideCount:EXPECTED_GUIDE_COUNT,
+  guideUrlsMatch:new Set(pages.map(p=>p.url)).size===EXPECTED_GUIDE_COUNT,
   verifiedPublicGuideCount:pages.filter(p=>p.publicNoAuth).length,
   failures:pages.filter(p=>!p.publicNoAuth).length,
   complete,safeForNaraCert:false,

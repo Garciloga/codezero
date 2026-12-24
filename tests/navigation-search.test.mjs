@@ -10,7 +10,7 @@ const css=readFileSync("app/navigation-search.css","utf8");
 test("navigation search indexes only destinations already present in the authenticated menu",()=>{
   assert.match(shell,/NavigationSearch groups=\{searchGroups\}/);
   assert.match(shell,/const workspaces=availableWorkspaces\(config\)/);
-  assert.match(shell,/const searchGroups=workspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
+  assert.match(shell,/const allSearchGroups=visibleWorkspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
   assert.match(search,/groups\.flatMap\(/);
   assert.doesNotMatch(search,/fetch\(|supabase|service_role|\/api\//);
 });

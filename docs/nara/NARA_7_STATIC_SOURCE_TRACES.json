@@ -16,16 +16,16 @@
       "codeEvidence": [
         {
           "path": "app/(public)/login/page.tsx",
-          "blobSha": "094d8dcae743a2499cafbe1fb83cebb0d420b552",
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
           "needle": "Olvidé mi contraseña",
-          "matchedLine": 201,
-          "sourceExcerpt": "{mode === \"login\" && <button className=\"btn secondary public-forgot\" type=\"button\" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>}"
+          "matchedLine": 166,
+          "sourceExcerpt": "{mode === \"login\" && <p className=\"access-forgot-row\"><button type=\"button\" className=\"access-forgot\" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button></p>}"
         },
         {
           "path": "app/(public)/login/page.tsx",
-          "blobSha": "094d8dcae743a2499cafbe1fb83cebb0d420b552",
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
           "needle": "resetPasswordForEmail",
-          "matchedLine": 123,
+          "matchedLine": 124,
           "sourceExcerpt": "const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });"
         }
       ],
@@ -45,17 +45,17 @@
       "codeEvidence": [
         {
           "path": "app/inicio/page.tsx",
-          "blobSha": "4718d6b5ba1f0efb123975ef2c6164c823003f91",
+          "blobSha": "6bd961cbfe236fda43f3708e5c7384f6984dc4a5",
           "needle": "<InicioTimeClock",
-          "matchedLine": 168,
+          "matchedLine": 187,
           "sourceExcerpt": "<InicioTimeClock organizationId={orgId} userId={user.id}/>"
         },
         {
           "path": "app/inicio/time-clock-widget.tsx",
-          "blobSha": "4393e456a499acaf77bc991258c0b57adbf6a662",
+          "blobSha": "b5356f1be4f4e22bb5c5af47e8e9027cc814b6de",
           "needle": "<Checada",
-          "matchedLine": 40,
-          "sourceExcerpt": "return <Checada organizationId={organizationId} compact"
+          "matchedLine": 41,
+          "sourceExcerpt": "return <Checada organizationId={organizationId} employeeId={employeeId} compact"
         }
       ],
       "staticSourceInterpretation": "Start page renders the time-clock widget; component resolves employee/free context",
@@ -74,17 +74,17 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
           "needle": "Regresar a trabajar",
-          "matchedLine": 192,
-          "sourceExcerpt": "{(st === \"ON_BREAK\" || st === \"ON_MEAL\") && <button className={s.btnBig} disabled={busy} onClick={() => punch(\"BREAK_END\")}>Regresar a trabajar</button>}"
+          "matchedLine": 335,
+          "sourceExcerpt": "{(st === \"ON_BREAK\" || st === \"ON_MEAL\") && <Button size=\"lg\" disabled={busy || resumeLocked} onClick={() => punch(\"BREAK_END\")}>Regresar a trabajar</Button>}"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
           "needle": "BREAK_END",
-          "matchedLine": 144,
-          "sourceExcerpt": "disabled={busy} onClick={() => punch(\"BREAK_END\")}>Finalizar pausa · Reanudar</button>}"
+          "matchedLine": 256,
+          "sourceExcerpt": "disabled={busy || resumeLocked} onClick={() => punch(\"BREAK_END\")} icon={<LineIcon kind=\"resume\" size={20}/>}>Finalizar pausa · Reanudar</Button>}"
         }
       ],
       "staticSourceInterpretation": "Break-end UI control calls a BREAK_END action",
@@ -103,23 +103,23 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/overtime-request.tsx",
-          "blobSha": "eff87090c1bab5ddceeea16dc019ae9e8a895f10",
+          "blobSha": "2f736f60c575c7accf759e444c40eb3ff2b9e4fc",
           "needle": "Solicitar horas extra",
-          "matchedLine": 37,
+          "matchedLine": 41,
           "sourceExcerpt": "<h2>Solicitar horas extra</h2>"
         },
         {
           "path": "app/asistencia/overtime-request.tsx",
-          "blobSha": "eff87090c1bab5ddceeea16dc019ae9e8a895f10",
+          "blobSha": "2f736f60c575c7accf759e444c40eb3ff2b9e4fc",
           "needle": "Enviar solicitud",
-          "matchedLine": 45,
-          "sourceExcerpt": "<button className={s.btn} disabled={pending}>{pending?\"Enviando…\":\"Enviar solicitud\"}</button>"
+          "matchedLine": 49,
+          "sourceExcerpt": "<Button type=\"submit\" loading={pending} loadingText=\"Enviando…\">Enviar solicitud</Button>"
         },
         {
           "path": "app/asistencia/overtime-request.tsx",
-          "blobSha": "eff87090c1bab5ddceeea16dc019ae9e8a895f10",
+          "blobSha": "2f736f60c575c7accf759e444c40eb3ff2b9e4fc",
           "needle": "/api/v1/overtime/requests",
-          "matchedLine": 18,
+          "matchedLine": 20,
           "sourceExcerpt": "const r=await fetch(\"/api/v1/overtime/requests?organizationId=\"+encodeURIComponent(organizationId),{cache:\"no-store\"});"
         }
       ],
@@ -139,16 +139,16 @@
       "codeEvidence": [
         {
           "path": "app/organizations/free/page.tsx",
-          "blobSha": "4bdff5e8a1f7d8cc78ab957e42b94336ddb359af",
+          "blobSha": "5eaaec92ac7c3486a4276bcf5998b1e7bbab8370",
           "needle": "hasta {FREE_EMPLOYEE_LIMIT} empleados",
-          "matchedLine": 26,
+          "matchedLine": 28,
           "sourceExcerpt": "<p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>"
         },
         {
           "path": "app/organizations/free/[organizationId]/page.tsx",
-          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "blobSha": "7b8609432644c885717f94fa7d694d4c9c08ac9b",
           "needle": "FREE_EMPLOYEE_LIMIT",
-          "matchedLine": 4,
+          "matchedLine": 5,
           "sourceExcerpt": "import {freeOrganizationForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../../lib/free-organization-server';"
         },
         {
@@ -175,16 +175,16 @@
       "codeEvidence": [
         {
           "path": "app/organizations/free/page.tsx",
-          "blobSha": "4bdff5e8a1f7d8cc78ab957e42b94336ddb359af",
+          "blobSha": "5eaaec92ac7c3486a4276bcf5998b1e7bbab8370",
           "needle": "Incluye Clock In",
-          "matchedLine": 26,
+          "matchedLine": 28,
           "sourceExcerpt": "<p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>"
         },
         {
           "path": "app/organizations/free/[organizationId]/page.tsx",
-          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "blobSha": "7b8609432644c885717f94fa7d694d4c9c08ac9b",
           "needle": "Abrir Clock In · Time Tracking · Time Off",
-          "matchedLine": 49,
+          "matchedLine": 51,
           "sourceExcerpt": "<Link className=\"btn\" href={'/organizations/free/'+organization.id+'/work'}>Abrir Clock In · Time Tracking · Time Off</Link>"
         }
       ],
@@ -204,16 +204,16 @@
       "codeEvidence": [
         {
           "path": "app/organizations/free/[organizationId]/page.tsx",
-          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "blobSha": "7b8609432644c885717f94fa7d694d4c9c08ac9b",
           "needle": "Mejorar mi organización",
-          "matchedLine": 109,
+          "matchedLine": 111,
           "sourceExcerpt": "<Link className=\"btn\" href={'/organizations/free/'+organization.id+'/upgrade'}>Mejorar mi organización</Link>"
         },
         {
           "path": "app/organizations/free/[organizationId]/page.tsx",
-          "blobSha": "f3c354ddd1efd44516f04f08cd405064d0712acc",
+          "blobSha": "7b8609432644c885717f94fa7d694d4c9c08ac9b",
           "needle": "Conocer planes empresariales",
-          "matchedLine": 122,
+          "matchedLine": 124,
           "sourceExcerpt": "<Link className=\"btn\" href=\"/companies\">Conocer planes empresariales</Link></p>"
         },
         {

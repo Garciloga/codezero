@@ -11,7 +11,9 @@ const start=source.indexOf(marker);
 const end=source.indexOf('            }}>',start);
 assert.ok(start>=0&&end>start,'Could not locate actual mobile menu click handler');
 const body=source.slice(start+marker.length,end);
-const query=source.match(/const MOBILE_SHELL_QUERY = ("[^"\n]+");/);
+assert.match(source,/const MOBILE_SHELL_QUERY = MOBILE_OPERATIONAL_QUERY;/);
+const navigation=readFileSync(new URL('../lib/mobile-operational-navigation.ts',import.meta.url),'utf8');
+const query=navigation.match(/export const MOBILE_OPERATIONAL_QUERY = ("[^"\n]+");/);
 assert.ok(query,'Actual mobile viewport query is required');
 const MOBILE_SHELL_QUERY=JSON.parse(query[1]);
 

@@ -306,6 +306,6 @@ test('the page asks the server for the entitlement before showing anything', () 
 
 test('application foreign keys have supporting indexes', () => {
   const sql = read('supabase/migrations/20261114120000_internal_missions_market.sql');
-  assert.match(sql, /organization_challenge_applications_challenge_org on public\\.organization_challenge_applications\\(challenge_id,organization_id\\)/);
-  assert.match(sql, /organization_challenge_applications_decided_by on public\\.organization_challenge_applications\\(decided_by\\)/);
+  assert.match(sql, /organization_challenge_applications_challenge_org on public\.organization_challenge_applications\(challenge_id,organization_id\)/);
+  assert.match(sql, /organization_challenge_applications_decided_by on public\.organization_challenge_applications\(decided_by\)/);
 });

@@ -21,7 +21,7 @@ test('labels, metrics, history and controls cannot collapse into vertical text',
  assert.match(mobile,/overflow-wrap:normal;word-break:normal;hyphens:none/);
  assert.match(mobile,/white-space:nowrap;font-variant-numeric:tabular-nums/);
  assert.match(mobile,/\.public-prisma-tree \.ppt-presets\{\s*display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
- assert.match(mobile,/\.public-prisma-tree \.ppt-zoom\{[\s\S]*?grid-template-columns:44px minmax\(44px,1fr\) 44px auto/);
+ assert.match(mobile,/\.public-prisma-tree \.ppt-zoom\{[\s\S]*?grid-template-columns:44px minmax\(0,1fr\) 44px;/);
  assert.match(mobile,/\.public-prisma-tree \.ppt-results summary\{[\s\S]*?word-break:normal/);
  assert.match(mobile,/\.public-prisma-tree \.ppt-cta\{width:100%;display:grid;grid-template-columns:minmax\(0,1fr\)\}/);
 });

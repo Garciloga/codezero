@@ -7,7 +7,7 @@ test('suite marketing communicates Talent without a jobs board',()=>{
  assert.match(suite,/id: 'talent', audience: 'Empresas contratantes'/);
  assert.match(suite,/no es una bolsa de empleo/);
  assert.doesNotMatch(suite,/Vacantes y oportunidades según acceso/);
- assert.match(read('app\/(public)\/page.tsx'),/Soluciones conectadas/);
+ assert.match(read('app\/(public)\/page.tsx'),/Módulos y soluciones conectadas/);
  assert.match(read('app\/(public)\/overview\/page.tsx'),/Soluciones conectadas, una plataforma/);
 });
 test('feature status still comes from configuration and account state',()=>{

@@ -85,13 +85,13 @@ test('preferences endpoint uses browser origin, session, verified email, rate li
 });
 test('UI has independent opt-in, saves no email unless enabled and supports four locales',()=>{
  const ui=read('app/components/notification-email-preferences.tsx');
- const page=read('app/profile/page.tsx');
+ const page=read('app/ajustes/page.tsx'),emailPage=read('app/notifications/email-settings/page.tsx');
  assert.match(ui,/name="opt_in"/);
  assert.match(ui,/name="enabled"/);
  assert.match(ui,/notificationEmailEnabled/);
  assert.match(ui,/localeContext/);
  for(const l of ['es','en','pt','fr'])assert.ok(ui.includes(l+':{'));
- assert.match(page,/NotificationEmailPreferences userId=\{user\.id\}/);
+ assert.match(page,/NotificationEmailPreferences\s+userId=\{user\.id\}/);assert.match(emailPage,/NotificationEmailPreferences userId=\{session\.user\.id\}/);
 });
 test('support notifications enqueue only after successful authorized ticket update',()=>{
  const route=read('app/api/admin/support/tickets/update/route.ts');

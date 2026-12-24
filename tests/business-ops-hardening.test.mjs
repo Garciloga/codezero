@@ -19,9 +19,17 @@ test('production requires an explicit business module release switch',()=>{
  assert.match(layout,/notFound\(\)/);
 });
 test('business menu is scoped to active organization and controlled by release flag',()=>{
- assert.match(nav,/NEXT_PUBLIC_GARCILOGA_BUSINESS_OPERATIONS/);
- assert.match(nav,/encodeURIComponent\(org\)/);
- assert.match(nav,/\/business\/operations\//);
+ // The entry lives in the company pages (never in the global menu) and disappears while the module is closed.
+ assert.doesNotMatch(nav,/\/business\/operations\//);
+ const release=read('lib/business-operations/release.ts');
+ assert.match(release,/VERCEL_ENV!=='production'/);
+ assert.match(release,/GARCILOGA_BUSINESS_OPERATIONS_ENABLED/);
+ for(const [page,org] of [['modules','org'],['ampliar','organizationId']]){
+  const source=read('app/teams/[organizationId]/'+page+'/page.tsx');
+  assert.match(source,/await companyContext\(/,page);
+  assert.equal(source.split("href={'/business/operations/'+"+org+'}').length,2,page);
+  assert.match(source,new RegExp("\\{businessModuleReleased\\('operations'\\)&&<Link [^\\n]*'/business/operations/'\\+"+org),page);
+ }
 });
 
 test('entitlements enforce explicit per-organization allocation even if global release is on',()=>{

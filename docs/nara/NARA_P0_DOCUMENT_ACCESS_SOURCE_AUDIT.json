@@ -66,20 +66,20 @@
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 19,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 20,
           "exactExcerpt": "const ACCEPT = \".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.heic,.heif\";"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 190,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 189,
           "exactExcerpt": "<input ref={input} id=\"doc-upload\" type=\"file\" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 192,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 191,
           "exactExcerpt": "<span className={s.muted}>PDF, Word, Excel, JPG, PNG o HEIC · hasta {fmtSize(can.maxUploadBytes)}</span>"
         }
       ],
@@ -125,8 +125,8 @@
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 192,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 191,
           "exactExcerpt": "<span className={s.muted}>PDF, Word, Excel, JPG, PNG o HEIC · hasta {fmtSize(can.maxUploadBytes)}</span>"
         }
       ],
@@ -148,20 +148,20 @@
       "codeEvidence": [
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 19,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 20,
           "exactExcerpt": "const ACCEPT = \".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.heic,.heif\";"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 190,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 189,
           "exactExcerpt": "<input ref={input} id=\"doc-upload\" type=\"file\" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 191,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 190,
           "exactExcerpt": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ? \"Subiendo…\" : \"Subir documentos\"}</label>"
         },
         {
@@ -201,20 +201,20 @@
       "codeEvidence": [
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "line": 11,
+          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "line": 12,
           "exactExcerpt": "/** Archiveros del equipo: admin ve toda la empresa; team leader solo su equipo directo. */"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "line": 25,
+          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "line": 26,
           "exactExcerpt": "<h1>Archiveros del equipo</h1>"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "line": 26,
+          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
+          "line": 27,
           "exactExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
         },
         {
@@ -401,13 +401,13 @@
       "codeEvidence": [
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
           "line": 170,
           "exactExcerpt": "<a className={s.fileName} href={\"/api/v1/documents/\" + f.id + \"?organizationId=\" + encodeURIComponent(org) + \"&userId=\" + encodeURIComponent(owner.userId)}>{f.filename}</a>"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
           "line": 178,
           "exactExcerpt": "<a className={s.iconBtn} aria-label={\"Descargar \" + f.filename} href={\"/api/v1/documents/\" + f.id + \"?organizationId=\" + encodeURIComponent(org) + \"&userId=\" + encodeURIComponent(owner.userId)}><Download size={16}/></a>"
         },
@@ -531,14 +531,14 @@
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 10,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 11,
           "exactExcerpt": "FILE_TOO_LARGE: \"El archivo supera el tamaño permitido para tu rol.\", UNSUPPORTED_FILE: \"Solo se aceptan PDF, Word, Excel, JPG, PNG o HEIC.\","
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 11,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 12,
           "exactExcerpt": "EMPTY_FILE: \"El archivo está vacío.\", FORBIDDEN: \"No tienes permiso para esta acción.\", NOT_FOUND: \"No encontramos ese elemento.\","
         }
       ],
@@ -702,7 +702,7 @@
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
+          "blobSha": "a56b9db1836cf8dafd6f5ff8ff59a1881078e3bb",
           "line": 47,
           "exactExcerpt": "{p.managementOnly > 0 && <span className={s.pillHidden}>{p.managementOnly} solo gestión</span>}"
         }
@@ -725,38 +725,38 @@
       "codeEvidence": [
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 56,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 57,
           "exactExcerpt": "const prep = await call(\"/api/v1/documents/upload\", \"POST\", {action: \"prepare\", filename: file.name, size: file.size, folderId: current,"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 58,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 59,
           "exactExcerpt": "if (!prep.ok) { setStatus({kind: \"error\", text: file.name + \": \" + say(prep.data.error)}); continue; }"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 59,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 60,
           "exactExcerpt": "const put = await fetch(prep.data.signedUrl, {method: \"PUT\", headers: {\"Content-Type\": prep.data.contentType, \"x-upsert\": \"false\"}, body: file});"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 60,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 61,
           "exactExcerpt": "if (!put.ok) { setStatus({kind: \"error\", text: file.name + \": no pudimos subir el archivo.\"}); continue; }"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 61,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 62,
           "exactExcerpt": "const fin = await call(\"/api/v1/documents/upload\", \"POST\", {action: \"complete\", pendingId: prep.data.pendingId});"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 62,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 63,
           "exactExcerpt": "if (!fin.ok) { setStatus({kind: \"error\", text: file.name + \": \" + say(fin.data.error)}); continue; }"
         },
         {
@@ -885,20 +885,20 @@
       "codeEvidence": [
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 51,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 52,
           "exactExcerpt": "const upload = (list: FileList | null) => run(async () => {"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 54,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 55,
           "exactExcerpt": "for (const file of Array.from(list)) {"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "line": 190,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "line": 189,
           "exactExcerpt": "<input ref={input} id=\"doc-upload\" type=\"file\" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>"
         },
         {

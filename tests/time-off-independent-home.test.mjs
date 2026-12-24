@@ -53,7 +53,7 @@ test('legacy leave route remains accessible and canonical route still uses serve
  const canonical=read('app/time-off/page.tsx');
  const legacy=read('app/asistencia/ausencias/page.tsx');
  assert.match(canonical,/export \{default\} from/);
- assert.match(legacy,/asistenciaContext\(empresa\)/);
+ assert.match(legacy,/asistenciaContext\(empresa,'time_off'\)/);
  assert.match(legacy,/ctx\.organizationId!==empresa/);
  assert.match(legacy,/LeaveWorkspace/);
 });

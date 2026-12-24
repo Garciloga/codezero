@@ -16,38 +16,38 @@
       "codeEvidence": [
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
           "needle": "const {data:{user}} = await supabase.auth.getUser();",
-          "matchedLine": 12,
+          "matchedLine": 13,
           "sourceExcerpt": "const {data:{user}} = await supabase.auth.getUser();"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
           "needle": "<form action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form-data\"",
-          "matchedLine": 29,
+          "matchedLine": 30,
           "sourceExcerpt": "<form action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form-data\""
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
           "needle": "<input type=\"hidden\" name=\"category\" value=\"privacidad\"/>",
-          "matchedLine": 32,
+          "matchedLine": 33,
           "sourceExcerpt": "<input type=\"hidden\" name=\"category\" value=\"privacidad\"/>"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "needle": "<option value=\"Privacidad · Rectificación de mis datos\">Rectificación de datos</option>",
-          "matchedLine": 38,
-          "sourceExcerpt": "<option value=\"Privacidad · Rectificación de mis datos\">Rectificación de datos</option>"
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "needle": "{ id: \"Privacidad · Rectificación de mis datos\", label: \"Rectificación de datos\" },",
+          "matchedLine": 37,
+          "sourceExcerpt": "{ id: \"Privacidad · Rectificación de mis datos\", label: \"Rectificación de datos\" },"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "needle": "<button className=\"btn\" type=\"submit\">Enviar solicitud de privacidad</button>",
-          "matchedLine": 51,
-          "sourceExcerpt": "<button className=\"btn\" type=\"submit\">Enviar solicitud de privacidad</button>"
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "needle": "<Button type=\"submit\">Enviar solicitud de privacidad</Button>",
+          "matchedLine": 47,
+          "sourceExcerpt": "<Button type=\"submit\">Enviar solicitud de privacidad</Button>"
         },
         {
           "path": "app/api/support/tickets/route.ts",
@@ -101,17 +101,17 @@
       "codeEvidence": [
         {
           "path": "app/teams/seats/page.tsx",
-          "blobSha": "34cdb25ca9f4567e642280fdf5404e888d6b2340",
-          "needle": "return <LocalizedContent><main className=\"wrap\"><header className=\"gx-heading\"><h1>Contratar usuario",
-          "matchedLine": 25,
-          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap\"><header className=\"gx-heading\"><h1>Contratar usuarios para tu organización</h1></header><p>El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de la compañía, aunque participe en varios equipos.</p><p>Al confirmarse el pago se crea una orga"
+          "blobSha": "c5da3e1bc0664494959c103c1d145dd4faf2a32c",
+          "needle": "return <LocalizedContent><main className=\"wrap team-development-page gx-page gds-app team-governance",
+          "matchedLine": 28,
+          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap team-development-page gx-page gds-app team-governance team-seats\"><header className=\"gx-heading\"><p className=\"gx-eyebrow\">Licencias</p><h1>Contratar usuarios para tu organización</h1><p>El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de"
         },
         {
           "path": "app/teams/seats/purchase.tsx",
-          "blobSha": "80d196ba04a24422f351931a9909ab8e31a147be",
-          "needle": "<label>Nombre de organización<input name=\"company_name\" defaultValue={initial?.company_name??''} minLength={2} maxLength={120} required/>",
-          "matchedLine": 43,
-          "sourceExcerpt": "<label>Nombre de organización<input name=\"company_name\" defaultValue={initial?.company_name??''} minLength={2} maxLength={120} required/></label><label>Plan por persona<select name=\"plan\" value={plan} onChange={e=>setPlan(e.target.value)}>{visiblePrices.map(p=><option key={p.name} value={p.name}>{p.name==='starter'?'Starter':p.name==='pro'?'Pro':'E",
+          "blobSha": "42d5f3e733d1a810ebf56798f8e7af73966448d8",
+          "needle": "<TextField label=\"Nombre de organización\" name=\"company_name\" maxLength={120} minLength={2} defaultV",
+          "matchedLine": 44,
+          "sourceExcerpt": "<TextField label=\"Nombre de organización\" name=\"company_name\" maxLength={120} minLength={2} defaultValue={initial?.company_name??''} isRequired /><label>Plan por persona<select name=\"plan\" value={plan} onChange={e=>setPlan(e.target.value)}>{visiblePrices.map(p=><option key={p.name} value={p.name}>{p.name==='starter'?'Starter':p.name==='pro'?'Pro':'",
           "reanchoredBlock23": "Upstream added Enterprise Base plan; the cited validations (company name 2–120, UUID request, seat quantity, payment authorization, permissions acknowledgment) remain. Manual review, not certification."
         },
         {
@@ -161,72 +161,72 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": "permissions: \"Puestos y permisos\",",
-          "matchedLine": 35,
+          "matchedLine": 37,
           "sourceExcerpt": "permissions: \"Puestos y permisos\","
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": "history: \"Historial de cambios\",",
-          "matchedLine": 37,
+          "matchedLine": 39,
           "sourceExcerpt": "history: \"Historial de cambios\","
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": ": [\"permissions\", \"modules\", \"history\"].includes(section)",
-          "matchedLine": 54,
+          "matchedLine": 56,
           "sourceExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": "? [\"owner\", \"admin\"]",
-          "matchedLine": 55,
+          "matchedLine": 57,
           "sourceExcerpt": "? [\"owner\", \"admin\"]"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": "const d = await requireOrganization(org, allowed);",
-          "matchedLine": 57,
+          "matchedLine": 59,
           "sourceExcerpt": "const d = await requireOrganization(org, allowed);"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": "d.supabase",
-          "matchedLine": 185,
+          "matchedLine": 184,
           "sourceExcerpt": "d.supabase"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": ".from(\"organization_audit_log\")",
-          "matchedLine": 186,
+          "matchedLine": 171,
           "sourceExcerpt": ".from(\"organization_audit_log\")"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": ".eq(\"organization_id\", org)",
-          "matchedLine": 188,
+          "matchedLine": 187,
           "sourceExcerpt": ".eq(\"organization_id\", org)"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": "{section === \"history\" && (",
-          "matchedLine": 508,
+          "matchedLine": 439,
           "sourceExcerpt": "{section === \"history\" && ("
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
           "needle": "{audit.data.map((a) => (",
-          "matchedLine": 524,
+          "matchedLine": 455,
           "sourceExcerpt": "{audit.data.map((a) => ("
         }
       ],

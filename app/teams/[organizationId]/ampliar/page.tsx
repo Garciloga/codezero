@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
+import {businessModuleReleased} from '../../../../lib/business-operations/release';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {COMMERCIAL_CATALOG,sellableNow} from '../../../../lib/commercial-catalog';
 import {commercialEnabled,serverReadiness,organizationBase} from '../../../../lib/commercial-billing-server';
@@ -34,8 +35,8 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
     <Link className={buttonClass({variant:'secondary'})} href={'/teams/'+organizationId+'/settings'}>Empleados, permisos y organigrama</Link>
     <Link className={buttonClass({variant:'secondary'})} href={'/teams/'+organizationId+'/modules'}>Módulos empresariales</Link>
     <Link className={buttonClass({variant:'secondary'})} href={'/asistencia?empresa='+organizationId}>Clock In y Time Tracking empresarial</Link>
-    <Link className={buttonClass({variant:'secondary'})} href={'/business/operations/'+organizationId}>Operaciones 360</Link>
-    <Link className={buttonClass({variant:'secondary'})} href={'/business/intelligence/'+organizationId}>Inteligencia empresarial</Link>
+    {businessModuleReleased('operations')&&<Link className={buttonClass({variant:'secondary'})} href={'/business/operations/'+organizationId}>Operaciones 360</Link>}
+    {businessModuleReleased('intelligence')&&<Link className={buttonClass({variant:'secondary'})} href={'/business/intelligence/'+organizationId}>Inteligencia empresarial</Link>}
     <Link className={buttonClass({variant:'secondary'})} href="/admin/crm">Harkat</Link>
    </div></section>
    <section className={styles.panel}><h2>Control de acceso</h2>

@@ -36,7 +36,8 @@ test('la migración restringe anuncios globales y aplica RLS sin tocar permisos 
  assert.doesNotMatch(sql,/grant (insert|update|delete)/i);
 });
 test('banners en el layout, sección en Administrar y avisos en la campana',()=>{
- assert.match(read('app/layout.tsx'),/\{user&&<AnnouncementBanners\/>\}/);
+ assert.match(read('app/layout.tsx'),/announcements=\{user \? <AnnouncementBanners\/> : null\}/);
+ for(const shell of ['app/components/vivo-shell.tsx','app/components/pocket-employee-shell.tsx'])assert.match(read(shell),/\{announcements\}/,shell);
  assert.match(read('app/admin/page.tsx'),/operatorRole==='owner'&&<a className="btn" href="\/admin\/communications">Comunicados</);
  assert.match(read('lib/notifications-server.ts'),/rpc\('announcements_for_me'\)\)/);
  assert.match(read('app/components/announcement-banner-list.tsx'),/!a\.mandatory&&<button/);

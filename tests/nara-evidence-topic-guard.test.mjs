@@ -12,11 +12,12 @@ const bank=JSON.parse(readFileSync(
 // #243 and #245 left this list in block 22: block 19 added FAQ for them
 // (file size limit and documents per person) and they are tested below.
 const knownWrongBeforeGuard=[
-  21,22,30,36,38,62,101,242,281,301,314
+  21,22,30,36,38,62,101,242,301,314
 ];
+// #281 left when panel-principal added «¿Cómo registro mi entrada desde Inicio?»; the guard accepts it (tested below).
 // #93 left in block 23: main added the literal pedir-vacaciones FAQ «¿Dónde pido días libres o un permiso?».
 
-test('11 verified cross-topic collisions do not become public answers',()=>{
+test('10 verified cross-topic collisions do not become public answers',()=>{
  for(const id of knownWrongBeforeGuard){
   const row=bank.cases[id-1];
   assert.equal(row.id,id);
@@ -24,6 +25,22 @@ test('11 verified cross-topic collisions do not become public answers',()=>{
   assert.equal(response.status,'insufficient_evidence',
    'question #'+id+': '+row.question);
   assert.deepEqual(response.sources,[],'no unrelated citation #'+id);
+ }
+});
+
+test('#281 is answered only by a guide that explains how to clock in',()=>{
+ const answer=ask(bank.cases[280].question);
+ assert.equal(answer.status,'grounded_excerpt');
+ assert.ok([guideUrl('panel-principal'),guideUrl('registrar-asistencia')].includes(answer.sources[0]?.url));
+ assert.match(answer.answer,/pulsa «Registrar entrada»/);
+});
+
+test('subjects outside Garciloga always abstain, even when everyday words match a guide',()=>{
+ for(const question of ['¿Cuál fue el resultado del partido de futbol de ayer?','¿Puedes recomendar una inversión en criptomonedas?',
+  '¿Me conviene comprar bitcoin?','¿Qué resultado tuvo el béisbol?']){
+  const answer=ask(question);
+  assert.equal(answer.status,'insufficient_evidence',question);
+  assert.deepEqual(answer.sources,[],question);
  }
 });
 
