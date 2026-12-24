@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { readPresenceToken } from "../../lib/time-tracking/presence-qr";
 import { Button } from "../ui";
+import { useLanguage } from "../components/localization/provider";
+import { clockPanelText } from "../../lib/horizonte/clock-panel";
 import s from "./presence-camera.module.css";
 
 type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
@@ -52,6 +54,7 @@ export function PresenceCamera({ action, onRead, onCancel, onSkip }: {
   /** Solo para la salida: nadie se queda con la jornada abierta por no poder escanear. */
   onSkip?: () => void;
 }) {
+  const t = clockPanelText(useLanguage().locale);
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const handlers = useRef({ onRead, onCancel });
@@ -109,14 +112,14 @@ export function PresenceCamera({ action, onRead, onCancel, onSkip }: {
   }, [attempt]);
 
   return <dialog ref={dialog} className={s.dialog} aria-labelledby="presence-camera-title" onCancel={event => { event.preventDefault(); onCancel(); }}>
-    <h2 id="presence-camera-title">{action === "CLOCK_IN" ? "Escanea para registrar tu entrada" : "Escanea para registrar tu salida"}</h2>
-    <div className={s.frame} data-failed={failed || undefined}><video ref={video} autoPlay muted playsInline aria-label="Vista de la cámara" /></div>
-    <p role="status">{message}</p>
+    <h2 id="presence-camera-title">{action === "CLOCK_IN" ? t("Escanea para registrar tu entrada") : t("Escanea para registrar tu salida")}</h2>
+    <div className={s.frame} data-failed={failed || undefined}><video ref={video} autoPlay muted playsInline aria-label={t("Vista de la cámara")} /></div>
+    <p role="status">{t(message)}</p>
     <div className={s.actions}>
-      {failed && <Button onClick={() => { setFailed(false); setMessage("Abriendo la cámara…"); setAttempt(value => value + 1); }}>Intentar de nuevo</Button>}
-      {onSkip && <Button variant="secondary" onClick={onSkip}>Registrar salida sin QR</Button>}
-      <Button variant="secondary" onClick={onCancel}>Cancelar</Button>
+      {failed && <Button onClick={() => { setFailed(false); setMessage("Abriendo la cámara…"); setAttempt(value => value + 1); }}>{t("Intentar de nuevo")}</Button>}
+      {onSkip && <Button variant="secondary" onClick={onSkip}>{t("Registrar salida sin QR")}</Button>}
+      <Button variant="secondary" onClick={onCancel}>{t("Cancelar")}</Button>
     </div>
-    {onSkip && <small>Sin QR, tu salida queda registrada y RR. HH. la revisa.</small>}
+    {onSkip && <small>{t("Sin QR, tu salida queda registrada y RR. HH. la revisa.")}</small>}
   </dialog>;
 }
