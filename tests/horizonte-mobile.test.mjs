@@ -133,3 +133,8 @@ test('menú superior de Pocket: mismos textos en los cuatro idiomas y ninguno fi
  assert.doesNotMatch(read('app/components/pocket-employee-shell.tsx'),/>(?:Inicio|Mi jornada|Módulos|Perfil)</);
  assert.doesNotMatch(read('app/components/signout-button.tsx'),/>(?:Cerrar sesión|Sí, salir|Cancelar)</);
 });
+test('menú de Pocket: el texto claro no alcanza las superficies claras que se abren desde la barra',()=>{
+ const css=read('app/design-system/emerald-premium-2.css');
+ assert.match(css,/:is\(a, span, button\):not\(:where\(\.notification-popover \*, \.pill, \[role="group"\] button\[type="button"\]\)\) \{ color: #E3F3EC/);
+ assert.match(css,/\.pocket-employee-header :is\(\.notification-popover, [^{]+\{ color: var\(--vivo-text\) !important/);
+});

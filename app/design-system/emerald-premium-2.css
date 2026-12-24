@@ -413,7 +413,10 @@ html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shel
   border-bottom: 1px solid rgba(167,243,208,.16) !important; box-shadow: 0 16px 32px -24px rgba(3,31,27,.8);
   padding-top: max(10px, env(safe-area-inset-top, 0px));
 }
-html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header :is(a, span, button) { color: #E3F3EC !important; }
+/* Light text belongs to the dark bar only, never to the light surfaces that open from it. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header :is(a, span, button):not(:where(.notification-popover *, .pill, [role="group"] button[type="button"])) { color: #E3F3EC !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header :is(.notification-popover, .notification-popover :is(p, a), .pill, [role="group"] button[type="button"]) { color: var(--vivo-text) !important; }
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header .pocket-employee-actions form :is(button, button span):not(:where([role="group"] button[type="button"])) { color: #03231D !important; }
 html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-nav a[aria-current="page"] {
   background: linear-gradient(90deg, #10B981, #2BD86A) !important; color: #03231D !important; border-radius: 999px; font-weight: 700;
 }
