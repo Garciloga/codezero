@@ -136,7 +136,7 @@
         "employment_policy"
       ],
       "sourceUrl": "https://garciloga.com/guias/panel-principal",
-      "sourceExcerpt": "¿Cómo registro mi entrada desde Inicio? En «Mi jornada», pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, abre Jornada para usar el mismo control.",
+      "sourceExcerpt": "¿Cómo registro mi entrada desde Inicio? En «Mi jornada» (en el celular, debajo del paisaje), pulsa «Registrar entrada» si tu empresa activó el registro de jornada y tienes una ficha de empleado activa. En Pocket, Inicio y «Mi día» usan el mismo control.",
       "sourceVerbatimInCommittedGuide": true,
       "sourceUrlLiveVerified": false,
       "actualUiFeatureVerified": false,
@@ -542,7 +542,7 @@
       "riskTier": "P4_GENERAL",
       "riskFlags": [],
       "sourceUrl": "https://garciloga.com/guias/registrar-asistencia",
-      "sourceExcerpt": "¿Cómo marco mi hora de comida? En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». Las pausas disponibles dependen de la configuración de tu empresa.",
+      "sourceExcerpt": "¿Cómo marco mi hora de comida? En Asistencia pulsa «Iniciar comida» y, al volver, «Regresar a trabajar». En Inicio del celular, el botón para volver se llama «Reanudar jornada». Las pausas disponibles dependen de la configuración de tu empresa.",
       "sourceVerbatimInCommittedGuide": true,
       "sourceUrlLiveVerified": false,
       "actualUiFeatureVerified": false,

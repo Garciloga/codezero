@@ -9,7 +9,7 @@
   "guideFiles": [
     {
       "path": "lib/usage-guides/employee.ts",
-      "blobSha": "08e32ec1a8e774ab6ab4555da1a0ce2177cbf81c"
+      "blobSha": "e07831fee00ee863c771c87b6a4adad761b15000"
     },
     {
       "path": "lib/usage-guides/learning.ts",
@@ -160,9 +160,9 @@
       "categoryId": 13,
       "sourceGuideUrl": "https://garciloga.com/guias/mis-documentos",
       "guideSlug": "mis-documentos",
-      "guideBlobSha": "08e32ec1a8e774ab6ab4555da1a0ce2177cbf81c",
+      "guideBlobSha": "e07831fee00ee863c771c87b6a4adad761b15000",
       "sourceFile": "lib/usage-guides/employee.ts",
-      "sourceLine": 126,
+      "sourceLine": 131,
       "faqQuestion": "¿Cuál es el tamaño máximo permitido por archivo?",
       "sourceLineExcerpt": "{q:'¿Cuál es el tamaño máximo permitido por archivo?',a:'En el archivero de Documentos, el máximo por archivo es 10 MB si sube la propia persona. Los responsables autorizados de equipo y administradores pueden subir hasta 50 MB por archivo. La pantalla muestra el límite de tu rol. Estos límites son del archivero general; el módulo de contratos de R",
       "independentlyCertified": false,
