@@ -122,3 +122,14 @@ test('Prisma: en teléfono no se enlaza la academia, que solo está en la versi�
  assert.match(read('app/components/detroid/orbit-prisma-panel.tsx'),/data-hz-desktop href="\/detroid\/academia"/);
  assert.match(read('app/detroid/experiencia/page.tsx'),/data-hz-desktop=\{item\.href==='\/detroid\/academia'/);
 });
+test('menú superior de Pocket: mismos textos en los cuatro idiomas y ninguno fijo en español',async()=>{
+ const {pocketMenuCopy}=await import('../lib/horizonte/pocket-menu.ts');
+ const keys=Object.keys(pocketMenuCopy('es')).sort();
+ for(const locale of ['en','pt','fr']){
+  assert.deepEqual(Object.keys(pocketMenuCopy(locale)).sort(),keys);
+  assert.ok(Object.values(pocketMenuCopy(locale)).every(Boolean));
+ }
+ assert.equal(pocketMenuCopy('en').signOut,'Sign out');
+ assert.doesNotMatch(read('app/components/pocket-employee-shell.tsx'),/>(?:Inicio|Mi jornada|Módulos|Perfil)</);
+ assert.doesNotMatch(read('app/components/signout-button.tsx'),/>(?:Cerrar sesión|Sí, salir|Cancelar)</);
+});
