@@ -53,7 +53,10 @@ async function api<T>(url:string, options?:RequestInit):Promise<T>{
    throw new Error("Cambió el responsable del empleado. RR. HH. puede reasignar esta aprobación sin cancelar la solicitud.");
   if(detail.includes("LEAVE_APPROVER_NOT_ASSIGNED"))
    throw new Error("No tienes autorización para aprobar esta solicitud.");
-  throw new Error((v.error as string)||"No se pudo completar la operación.");
+  const error=String((v as Record<string,unknown>).error??"");
+  if(error==="NOT_FOUND")throw new Error("No encontramos esta información. Actualiza la página o avisa a tu administrador.");
+  // Internal codes are not messages for people.
+  throw new Error(error&&!/^[A-Z][A-Z0-9_]+$/.test(error)?error:"No se pudo completar la operación. Inténtalo de nuevo.");
  }
  return v as T;
 }
@@ -212,7 +215,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
       <DatePicker label="Hasta" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />
      </div>
      <div className={s.two}>
-      <Select label="Porción" value={portion} onChange={v=>{setPortion(v);setPreview(null);}} options={[{ id: "FULL_DAY", label: "Día completo" }, { id: "HALF_DAY_AM", label: "Medio día · mañana" }, { id: "HALF_DAY_PM", label: "Medio día · tarde" }, { id: "HOURLY", label: "Por horas" }, ...(allowedHours ? [{ id: "HOURLY", label: "Por horas" }] : [])]} />
+      <Select label="Porción" value={portion} onChange={v=>{setPortion(v);setPreview(null);}} options={[{ id: "FULL_DAY", label: "Día completo" }, { id: "HALF_DAY_AM", label: "Medio día · mañana" }, { id: "HALF_DAY_PM", label: "Medio día · tarde" }, ...(allowedHours ? [{ id: "HOURLY", label: "Por horas" }] : [])]} />
       {portion==="HOURLY"&&<TextField label="Horas de ausencia" value={hours} onChange={e=>{setHours(e);setPreview(null);}} inputMode="decimal" />}
      </div>
      {portion==="HOURLY"&&<TextField label="Comienzo del permiso: horas desde el inicio de tu turno programado" inputMode="decimal" value={offsetHours} onChange={v=>{setOffsetHours(v);setPreview(null);}} hint="Ejemplo: 2 significa que el permiso inicia dos horas después del comienzo del turno. Se admite un solo día y turno sin descanso no localizado. Los tramos intermedios requieren conciliar las sesiones de trabajo." />}

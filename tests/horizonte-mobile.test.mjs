@@ -82,3 +82,24 @@ test('acciones rápidas: solo en Pocket y sin encender cámara ni micrófono des
  assert.ok(effect.includes('choosePocket(requested)'));
  assert.doesNotMatch(effect,/getUserMedia|startQR|record\(|\.start\(/);
 });
+test('pantallas interiores: marca de estilo en cada una y reglas solo para teléfono',()=>{
+ for(const page of ['documentos/page.tsx','documentos/firmas/page.tsx','documentos/equipo/page.tsx','documentos/persona/[userId]/page.tsx','asistencia/ausencias/page.tsx','asistencia/ausencias/aprobaciones/page.tsx','time-off/ciclos/page.tsx','courses/page.tsx','courses/[slug]/page.tsx','practicar/page.tsx','positions/page.tsx','teams/[organizationId]/academy/page.tsx','detroid/page.tsx'])
+  assert.ok(read('app/'+page).includes('data-hz-clean="secciones"'),page);
+ for(const sheet of ['horizonte/inner.css','documentos/documentos.module.css','asistencia/ausencias/leave.module.css','asistencia/ausencias/executive.module.css','asistencia/ausencias/admin-executive.module.css','components/orbit-surface.module.css']){
+  const css=read('app/'+sheet);
+  // Every rule that carries the marker must live inside the phone media query, never outside it.
+  const code=css.replace(/\/\*[\s\S]*?\*\//g,c=>' '.repeat(c.length));
+  const first=code.indexOf('data-hz-clean="secciones"'),start=code.lastIndexOf('@media',first);
+  assert.match(code.slice(start,start+100),/^@media ?\(max-width:900px\), ?\(\(pointer:coarse\) and \(hover:none\) and \(max-width:1250px\)\)/,sheet);
+  assert.ok(start>=0,sheet);
+  let depth=0,end=-1;
+  for(let i=code.indexOf('{',start);i<code.length;i++){if(code[i]==='{')depth++;else if(code[i]==='}'&&--depth===0){end=i;break;}}
+  assert.ok(end>0&&!code.slice(end+1).includes('data-hz-clean="secciones"'),sheet);
+ }
+});
+test('Time Off: sin códigos internos en pantalla y «Por horas» solo si la política lo permite',()=>{
+ const source=read('app/asistencia/ausencias/workspace.tsx');
+ assert.equal(source.split('id: "HOURLY"').length-1,1);
+ assert.match(source,/allowedHours \? \[\{ id: "HOURLY"/);
+ assert.match(source,/No se pudo completar la operación\. Inténtalo de nuevo\./);
+});

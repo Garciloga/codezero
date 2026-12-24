@@ -31,7 +31,7 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
  const lesson=course.content.modules[current.module].lessons[current.lesson],isRead=done.has(lessonKey(current));
  const flat=course.content.modules.flatMap((m,mi)=>m.lessons.map((_,li)=>({module:mi,lesson:li}))),pos=flat.findIndex(r=>lessonKey(r)===lessonKey(current));
  const prev=flat[pos-1],next=flat[pos+1],href=(r:{module:number;lesson:number})=>'/courses/'+slug+'?m='+r.module+'&l='+r.lesson;
- return <LocalizedContent><main className={`wrap published-course ${styles.reader}`}>
+ return <LocalizedContent><main className={`wrap published-course ${styles.reader}`} data-hz-clean="secciones">
   <p><Button variant="ghost" href="/courses">← Cursos publicados</Button></p>
   <header className="published-course-header"><header className="gx-heading"><p className="gx-eyebrow">Versión {course.version}</p><h1>{course.content.title}</h1></header><p className="muted">{course.content.audience}</p><p>{course.content.summary}</p>
    <p className="published-course-meta">{totalMinutes(course.content)} min en total</p>

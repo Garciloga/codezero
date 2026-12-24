@@ -39,8 +39,8 @@ export default async function CiclosVacacionesPage({searchParams}:{
  const canPrev=firstMonth!==null&&previous>=firstMonth;
  const canNext=next<=currentMonth;
  const url=(m:string)=>"/time-off/ciclos?empresa="+encodeURIComponent(ctx.organizationId)+"&mes="+m;
- return <main className={s.page}>
-  <header className={s.hero}>
+ return <main className={s.page} data-hz-clean="secciones">
+  <header className={s.hero} data-hz-head>
    <span className={s.eyebrow}>GARCILOGA / WORKFORCE / TIME OFF</span>
    <h1>Historial de ciclos de vacaciones</h1>
    <p>Revisa meses anteriores desde tu ingreso. Los acumulados proceden del libro de movimientos; las simulaciones de prorrateo no son saldos concedidos.</p>

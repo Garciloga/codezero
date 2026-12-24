@@ -38,8 +38,8 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
       {r.status === "COMPLETED" && <Link className={s.btnGhost} href={"/documentos/comprobante/" + encodeURIComponent(r.id) + "?empresa=" + org}>Comprobante</Link>}
     </div>
   </li>;
-  return <main className={s.page}>
-    <section className={s.hero}>
+  return <main className={s.page} data-hz-clean="secciones">
+    <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>Firmas y acuses</h1>
       <p className={s.lead}>{overview && !("error" in overview) && overview.canManage

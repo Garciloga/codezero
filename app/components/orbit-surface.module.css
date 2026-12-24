@@ -604,3 +604,22 @@
  }
  :global(html[data-design]:not([data-custom-palette="true"]) body):not(#\#) .surface[data-vision-master] > .hero :is(.button,.heroSpotlight > a):active{transform:translateY(1px)}
 }
+
+/* Horizonte · teléfono (data-hz-clean="secciones"). La base está en app/horizonte/inner.css. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface{display:grid!important;gap:14px!important;margin:12px 0 0!important;font-family:var(--hz-font)!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .eyebrow{display:none!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .hero{display:grid!important;gap:8px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--hz-ink)!important;box-shadow:none!important;overflow:visible!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .hero::before,
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .hero::after{display:none!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .hero h1{max-width:none!important;margin:0!important;color:var(--hz-ink)!important;font:700 24px/1.2 var(--hz-font)!important;letter-spacing:-.02em!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface :is(.muted,.panel p){margin:0 0 12px!important;color:var(--hz-muted)!important;font:500 15px/1.5 var(--hz-font)!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .hero .actions{display:grid!important;gap:0!important;margin:6px 0 0!important;padding:4px 20px!important;border-radius:24px!important;background:var(--hz-tint)!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .hero .actions .button{justify-content:flex-start!important;min-height:54px!important;padding:12px 0!important;border:0!important;border-top:1px solid var(--hz-line)!important;border-radius:0!important;background:none!important;color:var(--hz-ink)!important;box-shadow:none!important;font:700 16px/1.35 var(--hz-font)!important;text-align:start!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .hero .actions .button:first-child{border-top:0!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .panel .button{width:100%!important;box-sizing:border-box!important;min-height:48px!important;margin-top:4px!important;border:0!important;border-radius:18px!important;background:var(--hz-pale)!important;color:var(--hz-ink)!important;box-shadow:none!important;font:700 15px/1.25 var(--hz-font)!important;text-decoration:none!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .panel ul{display:grid!important;gap:4px!important;margin:0 0 8px!important;padding:0!important;list-style:none!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .panel li a{display:flex!important;align-items:center!important;min-height:44px!important;color:var(--hz-ink)!important;font:600 15px/1.4 var(--hz-font)!important}
+ :global(html:not(#hz)[data-design="vivo"] body main[data-hz-clean="secciones"]) .surface .notice{margin:0!important;padding:0 4px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--hz-muted)!important;font:500 14px/1.5 var(--hz-font)!important}
+}

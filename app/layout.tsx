@@ -155,6 +155,7 @@ import './ui/native-skin.css';
 import './journey-emerald-identity.css';
 import './horizonte/horizonte.css';
 import './horizonte/clean.css';
+import './horizonte/inner.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
