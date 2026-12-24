@@ -9,7 +9,7 @@ test('module reorganization preserves every authorized destination and excludes 
  assert.deepEqual(new Set(groups.flatMap(g=>g.items.map(i=>i[1]))),new Set([...input[0].items.map(i=>i[1]),'/analytics']));
  assert.ok(groups.every(g=>ORBIT_MODULES.includes(g.title)));
  assert.ok(!groups.flatMap(g=>g.items).some(i=>i[1].startsWith('/admin')));
- assert.equal(groups.find(g=>g.title==='PERSONAS').items[0][1],'/competencies');
+ assert.equal(groups.find(g=>g.title==='SKILLS INTELLIGENCE').items[0][1],'/competencies');
 });
 test('permissions are not inferred from labels and restricted links stay absent',()=>{
  const groups=orbitNavigation([{title:'MI EMPRESA',items:[['Ajustes','/profile','settings']]}]);

@@ -18,24 +18,24 @@
       "codeEvidence": [
         {
           "path": "app/notifications/page.tsx",
-          "blobSha": "0735418a2dcab7cc4479f608e6e33c0f964ea599",
-          "matchedLine": 22,
-          "needle": "return <LocalizedContent><main className=\"wrap gx-page gds-app\"><header className=\"gx-heading\"><p cl",
-          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap gx-page gds-app\"><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>"
-        },
-        {
-          "path": "app/notifications/page.tsx",
-          "blobSha": "0735418a2dcab7cc4479f608e6e33c0f964ea599",
-          "matchedLine": 25,
-          "needle": "<form action=\"/api/notifications\" method=\"post\"><button className=\"btn secondary\" name=\"action\" valu",
-          "sourceExcerpt": "<form action=\"/api/notifications\" method=\"post\"><button className=\"btn secondary\" name=\"action\" value=\"read_all\" disabled={!d.notices.some(n=>!n.read)}>Marcar todo como leído</button></form></div>"
-        },
-        {
-          "path": "app/notifications/page.tsx",
-          "blobSha": "0735418a2dcab7cc4479f608e6e33c0f964ea599",
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
           "matchedLine": 26,
+          "needle": "return <LocalizedContent><main className=\"wrap gx-page gds-app\" data-hz-clean><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>",
+          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap gx-page gds-app\" data-hz-clean><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>"
+        },
+        {
+          "path": "app/notifications/page.tsx",
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 29,
+          "needle": "<form action=\"/api/notifications\" method=\"post\"><Button variant=\"secondary\" type=\"submit\" name=\"acti",
+          "sourceExcerpt": "<form action=\"/api/notifications\" method=\"post\"><Button variant=\"secondary\" type=\"submit\" name=\"action\" value=\"read_all\" disabled={!d.notices.some(n=>!n.read)}>Marcar todo como leído</Button></form></div>"
+        },
+        {
+          "path": "app/notifications/page.tsx",
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 30,
           "needle": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" ",
-          "sourceExcerpt": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" key={group.title} aria-label={group.title}><h2>{group.title} · {group.items.length}</h2>{group.items.map(n=><article className=\"card ox21-notice-card\" key={n.id}><header><span className=\"pill\">{NOTICE_TYPES[n.type]} · {n.read?'Leído':'Sin leer'}</spa"
+          "sourceExcerpt": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" key={group.title} aria-label={group.title}><h2>{group.title} · {group.items.length}</h2>{group.items.map(n=><article className=\"card ox21-notice-card\" key={n.id}><header><span className=\"pill\">{label(NOTICE_TYPES[n.type])} · {label(n.read?'Leído':'Si"
         },
         {
           "path": "app/api/notifications/route.ts",
@@ -89,45 +89,45 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "782fdd4082f4269f41ffde73cab2b0591e82e430",
-          "matchedLine": 35,
+          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
+          "matchedLine": 37,
           "needle": "const result=rangeRequested&&!range?null:await loadAttendanceHistory(actor,targetId,effective,timeZo",
           "sourceExcerpt": "const result=rangeRequested&&!range?null:await loadAttendanceHistory(actor,targetId,effective,timeZone);"
         },
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "782fdd4082f4269f41ffde73cab2b0591e82e430",
-          "matchedLine": 36,
+          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
+          "matchedLine": 38,
           "needle": "if(result?.status===\"forbidden\")notFound();",
           "sourceExcerpt": "if(result?.status===\"forbidden\")notFound();"
         },
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "782fdd4082f4269f41ffde73cab2b0591e82e430",
-          "matchedLine": 39,
+          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
+          "matchedLine": 41,
           "needle": "const csvHref=\"/api/v1/timecards/history/export?organizationId=\"+encodeURIComponent(org)+\"&employeeI",
           "sourceExcerpt": "const csvHref=\"/api/v1/timecards/history/export?organizationId=\"+encodeURIComponent(org)+\"&employeeId=\"+encodeURIComponent(targetId)+"
         },
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "782fdd4082f4269f41ffde73cab2b0591e82e430",
-          "matchedLine": 45,
+          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
+          "matchedLine": 47,
           "needle": "<h1>{viewingOther&&result?.status===\"ok\"?\"Historial de \"+result.employee.displayName:\"Historial de a",
           "sourceExcerpt": "<h1>{viewingOther&&result?.status===\"ok\"?\"Historial de \"+result.employee.displayName:\"Historial de asistencia\"}</h1>"
         },
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "782fdd4082f4269f41ffde73cab2b0591e82e430",
-          "matchedLine": 46,
+          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
+          "matchedLine": 48,
           "needle": "<p className={s.lead}>Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabaja",
           "sourceExcerpt": "<p className={s.lead}>Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.</p>"
         },
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "782fdd4082f4269f41ffde73cab2b0591e82e430",
-          "matchedLine": 58,
-          "needle": "{result?.status===\"ok\"&&<a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>}",
-          "sourceExcerpt": "{result?.status===\"ok\"&&<a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>}"
+          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
+          "matchedLine": 61,
+          "needle": "<a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>",
+          "sourceExcerpt": "<a className={s.btnGhost} href={csvHref} download>Exportar CSV</a>"
         }
       ],
       "actualUiFeatureVerified": false,
@@ -146,35 +146,35 @@
       "codeEvidence": [
         {
           "path": "app/help/page.tsx",
-          "blobSha": "055bb04ebf961e4e643c5a8d33a7b94938352b1f",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
           "matchedLine": 105,
           "needle": "<PublicLink className={naraStyles.channel} href={ticketHref}>",
           "sourceExcerpt": "<PublicLink className={naraStyles.channel} href={ticketHref}>"
         },
         {
           "path": "app/help/page.tsx",
-          "blobSha": "055bb04ebf961e4e643c5a8d33a7b94938352b1f",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
           "matchedLine": 107,
           "needle": "<span className={naraStyles.copy}><strong>Abrir ticket</strong><span>Para problemas con tu cuenta o ",
           "sourceExcerpt": "<span className={naraStyles.copy}><strong>Abrir ticket</strong><span>Para problemas con tu cuenta o pagos</span></span>"
         },
         {
           "path": "app/help/page.tsx",
-          "blobSha": "055bb04ebf961e4e643c5a8d33a7b94938352b1f",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
           "matchedLine": 114,
           "needle": "<p className=\"gx-eyebrow\">GARCILOGA SUPPORT</p><h1>Centro de ayuda</h1>",
           "sourceExcerpt": "<p className=\"gx-eyebrow\">GARCILOGA SUPPORT</p><h1>Centro de ayuda</h1>"
         },
         {
           "path": "app/help/page.tsx",
-          "blobSha": "055bb04ebf961e4e643c5a8d33a7b94938352b1f",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
           "matchedLine": 115,
           "needle": "<p className=\"muted\">Busca una respuesta. Si no la encuentras, puedes enviar una sugerencia o abrir ",
           "sourceExcerpt": "<p className=\"muted\">Busca una respuesta. Si no la encuentras, puedes enviar una sugerencia o abrir un ticket.</p>"
         },
         {
           "path": "app/help/page.tsx",
-          "blobSha": "055bb04ebf961e4e643c5a8d33a7b94938352b1f",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
           "matchedLine": 210,
           "needle": "<PublicLink className=\"btn\" href={\"/help/tickets\"+(query ? \"?q=\"+encodeURIComponent(query) : \"\")}>Ab",
           "sourceExcerpt": "<PublicLink className=\"btn\" href={\"/help/tickets\"+(query ? \"?q=\"+encodeURIComponent(query) : \"\")}>Abrir ticket</PublicLink>"

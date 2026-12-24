@@ -6,8 +6,8 @@ import {RELATIONS,buildCausalModel,simulateCausal} from '../scripts/lib/nara-cau
 import {GOALS,createPlanner} from '../scripts/lib/nara-planning-v22.mjs';
 import {createCompositionalReasoner} from '../scripts/lib/nara-composition-v31.mjs';
 import {createProblemSolver} from '../scripts/lib/nara-problem-solver-v32.mjs';
-const root=new URL('../docs/nara/',import.meta.url),load=f=>JSON.parse(readFileSync(new URL(f,root))),b=readFileSync(new URL('answers-v11-candidate.json',root)),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-const model=buildCausalModel(RELATIONS,load('reasoning-v9-candidate.json'),JSON.parse(b),load('v12-index-comparison.json'),sha),plan=createPlanner(model,GOALS),compose=createCompositionalReasoner(model,simulateCausal),solve=createProblemSolver(plan,compose,GOALS,model.inputs);
+const root=new URL('../docs/nara/',import.meta.url),load=f=>JSON.parse(readFileSync(new URL(f,root))),raw=readFileSync(new URL('answers-v11-candidate.json',root)),sha=createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
+const model=buildCausalModel(RELATIONS,load('reasoning-v9-candidate.json'),JSON.parse(raw),load('v12-index-comparison.json'),sha),plan=createPlanner(model,GOALS),compose=createCompositionalReasoner(model,simulateCausal),solve=createProblemSolver(plan,compose,GOALS,model.inputs);
 const q=(goals,assumptions={},protectedKeys=[],maxChanges=3,budget=32)=>({goals,assumptions,protectedKeys,maxChanges,budget});
 const shared=q(['bulk_import','rehire','bulk_offboarding'],{licenseAvailable:false,bulkOffboarding:true,openShift:true}),a=solve(shared),b=solve({...shared,maxChanges:1}),d=solve({...shared,budget:1}),e=solve({...shared,protectedKeys:['licenseAvailable']}),f=solve(q(['bulk_import','switch_classic'],{licenseAvailable:false,pocketAssigned:true})),g=solve(q(['bulk_import','rehire','bulk_offboarding','center_presence'],{licenseAvailable:false,bulkOffboarding:true,openShift:true,requireCenterPresence:true,centerPresenceShieldActive:false}));
 

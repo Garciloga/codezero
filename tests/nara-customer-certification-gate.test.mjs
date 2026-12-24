@@ -39,7 +39,7 @@ const expectedText=new Map(usageGuides.map(g=>[
 ]));
 const live=()=>({
  siteOrigin:'https://garciloga.com',
- publicSitemapParsed:true,guideCount:67,
+ publicSitemapParsed:true,guideCount:127,
  crawlCompletedAt:'2026-11-16T21:30:00Z',
  pages:EXPECTED_PUBLIC_GUIDES.map(url=>({
   url,text:url===GUIDE?EXCERPT+'\n'+expectedText.get(url):expectedText.get(url),
@@ -94,7 +94,7 @@ test('a citation in local guide is not enough without matching fresh live public
  }
 });
 
-test('full guide crawl cannot be replaced with 67 made-up public URLs',()=>{
+test('full guide crawl cannot be replaced with made-up public URLs',()=>{
  const fake=live();
  fake.pages=fake.pages.map((p,i)=>i===4?
   {...p,url:'https://garciloga.com/guias/fake-guide-4'}:p);
@@ -103,7 +103,7 @@ test('full guide crawl cannot be replaced with 67 made-up public URLs',()=>{
  assert.equal(result.approvedDecisions,0);
 });
 
-test('all 67 pages need their actual FAQ anchor text, not an unrelated login screen',()=>{
+test('all pages need their actual FAQ anchor text, not an unrelated login screen',()=>{
  const fake=live();
  fake.pages=fake.pages.map((p,i)=>i===4?
   {...p,text:'Inicio de sesión. Inicia sesión en tu cuenta para ver contenido privado. '+('Más información. ').repeat(8)}:p);

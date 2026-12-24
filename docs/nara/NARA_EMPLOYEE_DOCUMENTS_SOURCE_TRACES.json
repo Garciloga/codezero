@@ -18,43 +18,43 @@
       "codeEvidence": [
         {
           "path": "app/documentos/page.tsx",
-          "blobSha": "2940ed245c1aca9d239d7e1d7cb168ee91fe3c0d",
+          "blobSha": "d4fcc1ef149a93a0c82f5d15bd0a13b5f2906c97",
           "matchedLine": 25,
           "needle": "<h1>Mi archivero</h1>",
           "sourceExcerpt": "<h1>Mi archivero</h1>"
         },
         {
           "path": "app/documentos/page.tsx",
-          "blobSha": "2940ed245c1aca9d239d7e1d7cb168ee91fe3c0d",
+          "blobSha": "d4fcc1ef149a93a0c82f5d15bd0a13b5f2906c97",
           "matchedLine": 26,
           "needle": "<p className={s.lead}>Tus documentos de trabajo en un solo lugar, con acceso privado. Puedes subir l",
           "sourceExcerpt": "<p className={s.lead}>Tus documentos de trabajo en un solo lugar, con acceso privado. Puedes subir los tuyos; los que tu equipo publique para ti aparecen aquí.</p>"
         },
         {
           "path": "app/documentos/page.tsx",
-          "blobSha": "2940ed245c1aca9d239d7e1d7cb168ee91fe3c0d",
-          "matchedLine": 34,
-          "needle": ": <ArchiveClient org={ctx.organizationId} archive={archive}/>}",
-          "sourceExcerpt": ": <ArchiveClient org={ctx.organizationId} archive={archive}/>}"
+          "blobSha": "d4fcc1ef149a93a0c82f5d15bd0a13b5f2906c97",
+          "matchedLine": 44,
+          "needle": "<ArchiveClient org={ctx.organizationId} archive={archive}/>",
+          "sourceExcerpt": "<ArchiveClient org={ctx.organizationId} archive={archive}/>"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "matchedLine": 23,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "matchedLine": 24,
           "needle": "const {owner, scope, folders, files, contracts, can} = archive;",
           "sourceExcerpt": "const {owner, scope, folders, files, contracts, can} = archive;"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "matchedLine": 51,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "matchedLine": 52,
           "needle": "const upload = (list: FileList | null) => run(async () => {",
           "sourceExcerpt": "const upload = (list: FileList | null) => run(async () => {"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "matchedLine": 191,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "matchedLine": 190,
           "needle": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ?",
           "sourceExcerpt": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ? \"Subiendo…\" : \"Subir documentos\"}</label>"
         }
@@ -75,73 +75,73 @@
       "codeEvidence": [
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "matchedLine": 11,
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
+          "matchedLine": 12,
           "needle": "/** Archiveros del equipo: admin ve toda la empresa; team leader solo su equipo directo. */",
           "sourceExcerpt": "/** Archiveros del equipo: admin ve toda la empresa; team leader solo su equipo directo. */"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "matchedLine": 25,
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
+          "matchedLine": 26,
           "needle": "<h1>Archiveros del equipo</h1>",
           "sourceExcerpt": "<h1>Archiveros del equipo</h1>"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "matchedLine": 26,
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
+          "matchedLine": 27,
           "needle": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de",
           "sourceExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "matchedLine": 23,
           "needle": "const actor = await documentsActor(null, ctx.organizationId, {mutating: false});",
           "sourceExcerpt": "const actor = await documentsActor(null, ctx.organizationId, {mutating: false});"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "matchedLine": 25,
           "needle": "const access = await resolveAccess(actor, userId);",
           "sourceExcerpt": "const access = await resolveAccess(actor, userId);"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "matchedLine": 33,
           "needle": "<h1>{own ? \"Mi archivero\" : \"Archivero de \" + access.target.displayName}</h1>",
           "sourceExcerpt": "<h1>{own ? \"Mi archivero\" : \"Archivero de \" + access.target.displayName}</h1>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "matchedLine": 34,
           "needle": "<p className={s.lead}>{own ? \"Tus documentos de trabajo.\" : \"Ves todo el archivero de esta persona. ",
           "sourceExcerpt": "<p className={s.lead}>{own ? \"Tus documentos de trabajo.\" : \"Ves todo el archivero de esta persona. Tú eliges qué documentos ve ella.\"}</p>"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "matchedLine": 23,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "matchedLine": 24,
           "needle": "const {owner, scope, folders, files, contracts, can} = archive;",
           "sourceExcerpt": "const {owner, scope, folders, files, contracts, can} = archive;"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "matchedLine": 25,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "matchedLine": 26,
           "needle": "const management = scope === \"ADMIN\" || scope === \"MANAGER\";",
           "sourceExcerpt": "const management = scope === \"ADMIN\" || scope === \"MANAGER\";"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "d3da801ff78bb538c88cda0e54338b0539caa7a0",
-          "matchedLine": 180,
+          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
+          "matchedLine": 179,
           "needle": "aria-label={f.visibility === \"EMPLOYEE_VISIBLE\" ? \"Dejar solo gestión \" + f.filename : \"Publicar par",
-          "sourceExcerpt": "aria-label={f.visibility === \"EMPLOYEE_VISIBLE\" ? \"Dejar solo gestión \" + f.filename : \"Publicar para la persona \" + f.filename}>{f.visibility === \"EMPLOYEE_VISIBLE\" ? <EyeOff size={16}/> : <Eye size={16}/>}</button>}"
+          "sourceExcerpt": "{can.setVisibility && <Button onClick={() => patch(f.id, {visibility: f.visibility === \"EMPLOYEE_VISIBLE\" ? \"MANAGEMENT_ONLY\" : \"EMPLOYEE_VISIBLE\"})} disabled={busy} aria-label={f.visibility === \"EMPLOYEE_VISIBLE\" ? \"Dejar solo gestión \" + f.filename : \"Publicar para la persona \" + f.filename}>{f.visibility === \"EMPLOYEE_VISIBLE\" ? <EyeOff size={16"
         }
       ],
       "actualUiFeatureVerified": false,

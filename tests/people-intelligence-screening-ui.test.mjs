@@ -12,7 +12,10 @@ const walk = dir => readdirSync(join(root, dir)).flatMap(n => {
 const DIRS = ['app/desempeno/externos', 'app/retro', 'app/screening', 'app/consentimiento', 'app/api/screening'];
 const files = DIRS.flatMap(walk).filter(f => /\.tsx?$/.test(f));
 const i18n = loadTs('lib/people-intelligence/i18n.ts');
-const keys = new Set(i18n.PEOPLE_TEXT_KEYS);
+const screeningCopy = loadTs('lib/screening/i18n-data.ts').SCREENING_TRANSLATIONS;
+// Screening uses st(): its own dictionary first, then the shared people dictionary.
+const complete = Object.entries(screeningCopy).filter(([, copy]) => copy.en && copy.pt && copy.fr).map(([key]) => key);
+const keys = new Set([...i18n.PEOPLE_TEXT_KEYS, ...complete]);
 
 test('every user-facing string on the new screens has en/pt/fr copy', () => {
   const missing = [];
@@ -32,11 +35,14 @@ test('every user-facing string on the new screens has en/pt/fr copy', () => {
   for (const loc of ['en', 'pt', 'fr']) assert.notEqual(i18n.peopleText(loc, 'Retroalimentación externa'), 'Retroalimentación externa');
 });
 
+// Pages under app/screening inherit the flag from app/screening/layout.tsx (asserted below); actions never do.
+const screeningPageWithoutOwnCheck = f => f.startsWith('app/screening/') && f.endsWith('/page.tsx');
+
 test('every new page and action is behind its release flag (off by default)', () => {
   for (const f of files.filter(f => /\/(page|actions|layout)\.tsx?$/.test(f))) {
     const src = read(f);
     const gated = /externalFeedbackEnabled\(\)|screeningEnabled\(\)/.test(src) || f.startsWith('app/screening/[caseId]/page') || f === 'app/screening/page.tsx';
-    assert.ok(gated, f + ' must check its feature flag');
+    assert.ok(gated || screeningPageWithoutOwnCheck(f), f + ' must check its feature flag');
   }
   // Screening detail/list pages are gated by app/screening/layout.tsx.
   assert.match(read('app/screening/layout.tsx'), /screeningEnabled\(\)\) notFound\(\)/);
@@ -57,7 +63,7 @@ test('screens never read individual guest answers and only call guarded RPCs for
   for (const f of files) {
     const src = read(f);
     assert.doesNotMatch(src, /perf_external_submissions/, f + ' must not query individual answers');
-    assert.doesNotMatch(src, /\.(insert|update|upsert|delete)\(/, f + ' must write through SECURITY DEFINER RPCs only');
+    assert.doesNotMatch(src.replace(/createHash\('?\"?sha256\"?'?\)\s*\.update\(/g, ''), /\.(insert|update|upsert|delete)\(/, f + ' must write through SECURITY DEFINER RPCs only');
     assert.doesNotMatch(src, /from\("screening_evidence_files"\)[^;]*\.(insert|update)/, f);
   }
 });

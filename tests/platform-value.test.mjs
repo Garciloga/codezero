@@ -41,6 +41,6 @@ test('personal guidance does not expose team or operational navigation',()=>{
 });
 
 test('platform guidance excludes owner-only finance and learner records',()=>{
- for(const locale of locales)assert.deepEqual(dashboardValue('platform',locale).items.map(x=>x.href),['/admin/clients','/admin/metrics','/']);
+ for(const locale of locales)assert.deepEqual(dashboardValue('platform',locale).items.map(x=>x.href),['/admin/clients','/admin/crm','/overview']);
 });
 

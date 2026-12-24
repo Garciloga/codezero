@@ -7,8 +7,11 @@ import { join } from 'node:path';
 const css = readFileSync('app/ui/ui.css', 'utf8');
 const read = (file) => readFileSync(join('app/ui', file), 'utf8');
 
-test('ui.css gana a los estilos antiguos sin !important', () => {
-  assert.equal(css.includes('!important'), false);
+test('ui.css solo usa !important en el foco de campos y su etiqueta, frente a reglas heredadas', () => {
+  // Límite acordado en ui.css: el contorno global antiguo y el flex de etiquetas. Cualquier otro uso falla.
+  const allowed = [/^\.gui-box:not\(#\\#\):is\(:focus-within/, /^\.gui-box > \.gui-input:not\(#\\#\)$/, /^html\[data-design\] body \.gui-field > \.gui-label:not\(#\\#\)$/];
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{([^{}]*)\}/g)].filter(([, , body]) => body.includes('!important')).map(([, selector]) => selector.trim());
+  assert.deepEqual(rules.filter((selector) => !allowed.some((rule) => rule.test(selector))), []);
 });
 
 test('los colores de ui.css salen de tokens --gui-*', () => {

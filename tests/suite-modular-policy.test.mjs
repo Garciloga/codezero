@@ -6,12 +6,13 @@ assert.ok(parseManagedProduct(input()));for(const path of ['https://evil.test','
 assert.equal(parseManagedProduct(input({features:'opportunities,opportunities'})),null);assert.equal(parseManagedProduct(input({features:'admin;drop'})),null);
 assert.equal(moduleLicenseActive('active',null,'manual'),false);assert.equal(moduleLicenseActive('active',null,'legacy'),true);assert.equal(moduleLicenseActive('active','2000-01-01','manual'),false);assert.equal(moduleLicenseActive('active','2099-01-01','manual'),true);
 });
-test('real opportunities authorization uses configurable entitlements without replacing paid or enterprise access',async()=>{
-const calls=[];let granted=true;const db={from:()=>{const b={select:()=>b,eq:()=>b,maybeSingle:async()=>({data:null,error:null})};return b;}};
-const {hasOpportunitiesAccess}=loadTs('lib/opportunities-server.ts',{'./admin':{createAdminSupabase:()=>db},'./suite/modules-server':{suiteModuleAccess:async(...args)=>{calls.push(args);return granted;}}});
+test('real opportunities authorization requires a current paid add-on or enterprise access',async()=>{
+const calls=[];let row=null;const db={from:table=>{const b={select:()=>b,eq:(...args)=>{calls.push([table,...args]);return b;},maybeSingle:async()=>({data:row,error:null})};return b;}};
+const {hasOpportunitiesAccess}=loadTs('lib/opportunities-server.ts',{'./admin':{createAdminSupabase:()=>db}});
 const session={user:{id:'verified-actor'},profile:{status:'active',plan_name:'free',role:'student'}};
-assert.equal(await hasOpportunitiesAccess(session),true);assert.deepEqual(calls,[['verified-actor','opportunities']]);
-granted=false;assert.equal(await hasOpportunitiesAccess(session),false);const n=calls.length;assert.equal(await hasOpportunitiesAccess({...session,profile:{...session.profile,plan_name:'enterprise'}}),true);assert.equal(calls.length,n);
+row={status:'active',paid_until:'2099-01-01'};assert.equal(await hasOpportunitiesAccess(session),true);assert.deepEqual(calls,[['account_addons','user_id','verified-actor'],['account_addons','addon_key','opportunities']]);
+for(const denied of [null,{status:'active',paid_until:null},{status:'active',paid_until:'2000-01-01'},{status:'canceled',paid_until:'2099-01-01'}]){row=denied;assert.equal(await hasOpportunitiesAccess(session),false);}
+assert.equal(await hasOpportunitiesAccess(session),false);const n=calls.length;assert.equal(await hasOpportunitiesAccess({...session,profile:{...session.profile,plan_name:'enterprise'}}),true);assert.equal(calls.length,n);
 assert.equal(await hasOpportunitiesAccess({...session,profile:{...session.profile,status:'blocked'}}),false);
 });
 test('module endpoint binds actor to session and enforces owner, tenant, CSRF and read-only support checks',async()=>{

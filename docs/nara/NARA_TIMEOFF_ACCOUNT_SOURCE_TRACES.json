@@ -18,38 +18,38 @@
       "codeEvidence": [
         {
           "path": "app/(public)/login/page.tsx",
-          "blobSha": "094d8dcae743a2499cafbe1fb83cebb0d420b552",
-          "matchedLine": 119,
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
+          "matchedLine": 120,
           "needle": "async function resetPassword() {",
           "sourceExcerpt": "async function resetPassword() {"
         },
         {
           "path": "app/(public)/login/page.tsx",
-          "blobSha": "094d8dcae743a2499cafbe1fb83cebb0d420b552",
-          "matchedLine": 123,
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
+          "matchedLine": 124,
           "needle": "const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.",
           "sourceExcerpt": "const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });"
         },
         {
           "path": "app/(public)/login/page.tsx",
-          "blobSha": "094d8dcae743a2499cafbe1fb83cebb0d420b552",
-          "matchedLine": 201,
-          "needle": "{mode === \"login\" && <button className=\"btn secondary public-forgot\" type=\"button\" disabled={busy} o",
-          "sourceExcerpt": "{mode === \"login\" && <button className=\"btn secondary public-forgot\" type=\"button\" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>}"
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
+          "matchedLine": 166,
+          "needle": "{mode === \"login\" && <p className=\"access-forgot-row\"><button type=\"button\" className=\"access-forgot",
+          "sourceExcerpt": "{mode === \"login\" && <p className=\"access-forgot-row\"><button type=\"button\" className=\"access-forgot\" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button></p>}"
         },
         {
           "path": "app/reset-password/page.tsx",
-          "blobSha": "9c5030f8c679f4861ee5a1fbe27cfc3548daf9f7",
-          "matchedLine": 37,
+          "blobSha": "fc4a757fb0190a0fe03f8894ec121c9a86b4cba5",
+          "matchedLine": 34,
           "needle": "setMsg(\"El enlace puede haber expirado. Solicita uno nuevo desde Iniciar sesión.\");",
           "sourceExcerpt": "setMsg(\"El enlace puede haber expirado. Solicita uno nuevo desde Iniciar sesión.\");"
         },
         {
           "path": "app/reset-password/page.tsx",
-          "blobSha": "9c5030f8c679f4861ee5a1fbe27cfc3548daf9f7",
-          "matchedLine": 56,
-          "needle": "<Link className=\"btn secondary\" href=\"/login\">Volver a iniciar sesión</Link>",
-          "sourceExcerpt": "<Link className=\"btn secondary\" href=\"/login\">Volver a iniciar sesión</Link>"
+          "blobSha": "fc4a757fb0190a0fe03f8894ec121c9a86b4cba5",
+          "matchedLine": 55,
+          "needle": "<p className=\"access-legal\"><Button href=\"/login\" variant=\"ghost\">Volver a iniciar sesión</Button></",
+          "sourceExcerpt": "<p className=\"access-legal\"><Button href=\"/login\" variant=\"ghost\">Volver a iniciar sesión</Button></p>"
         }
       ],
       "actualUiFeatureVerified": false,
@@ -68,36 +68,36 @@
       "codeEvidence": [
         {
           "path": "app/profile/page.tsx",
-          "blobSha": "b8035fa2975bf4ea0000fad484f7741fbe378ace",
-          "matchedLine": 52,
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 53,
           "needle": "<p className=\"gx-eyebrow\">PERFIL</p>",
           "sourceExcerpt": "<p className=\"gx-eyebrow\">PERFIL</p>"
         },
         {
           "path": "app/profile/page.tsx",
-          "blobSha": "b8035fa2975bf4ea0000fad484f7741fbe378ace",
-          "matchedLine": 53,
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 54,
           "needle": "<h1>Mi cuenta</h1>",
           "sourceExcerpt": "<h1>Mi cuenta</h1>"
         },
         {
           "path": "app/profile/page.tsx",
-          "blobSha": "b8035fa2975bf4ea0000fad484f7741fbe378ace",
-          "matchedLine": 88,
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 89,
           "needle": "<ProfilePhotoSettings userId={user.id} name={profile?.full_name || \"Mi cuenta\"} initialVersion={prof",
           "sourceExcerpt": "<ProfilePhotoSettings userId={user.id} name={profile?.full_name || \"Mi cuenta\"} initialVersion={profile?.avatar_version}/>"
         },
         {
           "path": "app/profile/page.tsx",
-          "blobSha": "b8035fa2975bf4ea0000fad484f7741fbe378ace",
-          "matchedLine": 168,
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 169,
           "needle": "<h2>Privacidad y soporte</h2>",
           "sourceExcerpt": "<h2>Privacidad y soporte</h2>"
         },
         {
           "path": "app/profile/page.tsx",
-          "blobSha": "b8035fa2975bf4ea0000fad484f7741fbe378ace",
-          "matchedLine": 176,
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 177,
           "needle": "<Link prefetch={false} className=\"btn\" href=\"/privacy-requests\">Solicitar acceso o eliminación de da",
           "sourceExcerpt": "<Link prefetch={false} className=\"btn\" href=\"/privacy-requests\">Solicitar acceso o eliminación de datos</Link>"
         }
@@ -118,45 +118,45 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 197,
-          "needle": "<label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview",
-          "sourceExcerpt": "<label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview(null);}}>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 212,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 198,
-          "needle": "{policies.map(p=><option key={p.id} value={p.id}>{CATEGORIES[p.category]??p.name} · {p.name}</option",
-          "sourceExcerpt": "{policies.map(p=><option key={p.id} value={p.id}>{CATEGORIES[p.category]??p.name} · {p.name}</option>)}"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 212,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 201,
-          "needle": "<label>Desde<input type=\"date\" value={start} onChange={e=>{setStart(e.target.value);setPreview(null)",
-          "sourceExcerpt": "<label>Desde<input type=\"date\" value={start} onChange={e=>{setStart(e.target.value);setPreview(null);}} /></label>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 214,
+          "needle": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 202,
-          "needle": "<label>Hasta<input type=\"date\" min={start||undefined} value={end} onChange={e=>{setEnd(e.target.valu",
-          "sourceExcerpt": "<label>Hasta<input type=\"date\" min={start||undefined} value={end} onChange={e=>{setEnd(e.target.value);setPreview(null);}} /></label>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 215,
+          "needle": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 219,
-          "needle": "<button type=\"button\" className={s.primary} disabled={busy||!start||!end||!policyId} onClick={doPrev",
-          "sourceExcerpt": "<button type=\"button\" className={s.primary} disabled={busy||!start||!end||!policyId} onClick={doPreview}>Simular días y saldo</button>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 224,
+          "needle": "<Button onClick={doPreview} disabled={busy||!start||!end||!policyId}>Simular días y saldo</Button>",
+          "sourceExcerpt": "<Button onClick={doPreview} disabled={busy||!start||!end||!policyId}>Simular días y saldo</Button>"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 242,
-          "needle": "<button className={s.primary} type=\"button\" disabled={busy||!preview.canSubmitNow} onClick={submit}>",
-          "sourceExcerpt": "<button className={s.primary} type=\"button\" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 247,
+          "needle": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>",
+          "sourceExcerpt": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>"
         }
       ],
       "actualUiFeatureVerified": false,
@@ -175,52 +175,52 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 19,
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 23,
           "needle": "VACATION_STATUTORY:\"Vacaciones\",PERSONAL_PTO:\"Tiempo personal\",SICK_LEAVE_COMPANY:\"Incapacidad / Emp",
           "sourceExcerpt": "VACATION_STATUTORY:\"Vacaciones\",PERSONAL_PTO:\"Tiempo personal\",SICK_LEAVE_COMPANY:\"Incapacidad / Empresa\","
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 21,
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 25,
           "needle": "BEREAVEMENT:\"Duelo\",UNPAID_LEAVE:\"Permiso sin goce\",COMP_TIME_USED:\"Tiempo compensatorio\",",
           "sourceExcerpt": "BEREAVEMENT:\"Duelo\",UNPAID_LEAVE:\"Permiso sin goce\",COMP_TIME_USED:\"Tiempo compensatorio\","
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 197,
-          "needle": "<label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview",
-          "sourceExcerpt": "<label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview(null);}}>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 212,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 198,
-          "needle": "{policies.map(p=><option key={p.id} value={p.id}>{CATEGORIES[p.category]??p.name} · {p.name}</option",
-          "sourceExcerpt": "{policies.map(p=><option key={p.id} value={p.id}>{CATEGORIES[p.category]??p.name} · {p.name}</option>)}"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 212,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 201,
-          "needle": "<label>Desde<input type=\"date\" value={start} onChange={e=>{setStart(e.target.value);setPreview(null)",
-          "sourceExcerpt": "<label>Desde<input type=\"date\" value={start} onChange={e=>{setStart(e.target.value);setPreview(null);}} /></label>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 214,
+          "needle": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 202,
-          "needle": "<label>Hasta<input type=\"date\" min={start||undefined} value={end} onChange={e=>{setEnd(e.target.valu",
-          "sourceExcerpt": "<label>Hasta<input type=\"date\" min={start||undefined} value={end} onChange={e=>{setEnd(e.target.value);setPreview(null);}} /></label>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 215,
+          "needle": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />"
         },
         {
           "path": "app/asistencia/ausencias/workspace.tsx",
-          "blobSha": "558d68e520ec29f184ea7416c1847fe912392e44",
-          "matchedLine": 242,
-          "needle": "<button className={s.primary} type=\"button\" disabled={busy||!preview.canSubmitNow} onClick={submit}>",
-          "sourceExcerpt": "<button className={s.primary} type=\"button\" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>"
+          "blobSha": "53e710da777c7feab8286082fc42da9eb41f62da",
+          "matchedLine": 247,
+          "needle": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>",
+          "sourceExcerpt": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>"
         }
       ],
       "actualUiFeatureVerified": false,

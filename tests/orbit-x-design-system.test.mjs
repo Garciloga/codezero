@@ -400,7 +400,10 @@ test("F1 repository CSS import declarations retain their Orbit X integration con
   const names = layoutCss.map(m => m[1]);
   const at = names.indexOf("./orbit-x-design-system.css");
   assert.ok(at >= 0);
-  for (const later of names.slice(at + 1)) assert.match(later, /^\.\/(orbit-x-[a-z0-9-]+|garciloga-global-[a-z-]+-2026\d{4}|presence)\.css$/);
+  // Approved later layers only: dated refinements, the shared design system, the UI library and named owners.
+  // A new undated stylesheet must be added here on purpose.
+  const approved = /^\.\/(orbit-x-[a-z0-9-]+|[a-z][a-z0-9-]+-2026\d{4}|visual-2-2-[a-z-]+|(design-system|ui|horizonte)\/[a-z0-9-]+|presence|announcements|workspace-public-surface|pocket-employee-shell|app-mercury|journey-emerald-identity)\.css$/;
+  for (const later of names.slice(at + 1)) assert.match(later, approved);
 });
 
 

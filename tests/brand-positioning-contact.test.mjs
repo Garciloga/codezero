@@ -9,13 +9,14 @@ function source(path) {
 
 test("el posicionamiento Workforce Development figura en las descripciones institucionales", () => {
   for (const path of [
-    "app/(public)/page.tsx",
     "app/about/page.tsx",
     "app/(public)/companies/page.tsx",
     "app/layout.tsx",
   ]) {
     assert.match(source(path), /Workforce Development &(?:amp;)? Skills Intelligence Suite/, path);
   }
+  // The home page broadened its line to the whole workforce suite on 2026-12-04.
+  assert.match(source("app/(public)/page.tsx"), /Workforce Management &amp; Skills Intelligence Suite/);
 });
 
 test("Contacto publica únicamente canales institucionales", () => {

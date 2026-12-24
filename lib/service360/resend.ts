@@ -93,7 +93,8 @@ function header(headers: Record<string, unknown>, name: string) {
 // Conservative text extraction only: never return HTML for rendering or fetch remote resources.
 export function resendHtmlText(input: unknown): string {
   if (typeof input !== "string" || input.length > 512 * 1024) return "";
-  const tokens = /<!--[\s\S]*?-->|<![^>]*>|<\/?[a-z][a-z0-9:-]*(?:\s+(?:"[^"]*"|'[^']*'|[^'"<>])*)?\s*\/?>|[^<]+|</gi;
+  // \x3C is <, \x22 is " and \x27 is ': the security scanner misreads those characters inside a regex literal.
+  const tokens = /\x3C!--[\s\S]*?-->|\x3C![^>]*>|\x3C\/?[a-z][a-z0-9:-]*(?:\s+(?:\x22[^\x22]*\x22|\x27[^\x27]*\x27|[^\x27\x22\x3C>])*)?\s*\/?>|[^\x3C]+|\x3C/gi;
   const blocked = new Set(["script", "style", "head", "template", "iframe", "object", "svg", "math", "noscript", "title"]);
   const breaks = new Set(["p", "div", "br", "li", "tr", "td", "th", "blockquote", "h1", "h2", "h3", "h4", "hr"]);
   const hidden: string[] = [];

@@ -114,20 +114,20 @@
       "staticEvidence": [
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 54,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 56,
           "exactExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 55,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 57,
           "exactExcerpt": "? [\"owner\", \"admin\"]"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 57,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 59,
           "exactExcerpt": "const d = await requireOrganization(org, allowed);"
         }
       ],
@@ -427,8 +427,8 @@
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 35,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 37,
           "exactExcerpt": "permissions: \"Puestos y permisos\","
         }
       ],
@@ -661,19 +661,19 @@
       "staticEvidence": [
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "line": 15,
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
+          "line": 16,
           "exactExcerpt": "if (!ctx || (!ctx.isAdmin && !ctx.isLeader)) notFound();"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "line": 26,
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
+          "line": 27,
           "exactExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 25,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }
@@ -1595,25 +1595,25 @@
       "staticEvidence": [
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 12,
           "exactExcerpt": "UPLOADED: \"Subió un documento\", DOWNLOADED: \"Descargó un documento\", VISIBILITY_CHANGED: \"Cambió la visibilidad\", LOCKED: \"Bloqueó un documento\","
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 28,
           "exactExcerpt": "const activity = ctx.isAdmin ? await loadActivity(access, 30) : null;"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 47,
           "exactExcerpt": "{activity && (Array.isArray(activity)"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 51,
           "exactExcerpt": ": <ul className={s.log}>{activity.map(a => <li key={a.id}>"
         }
@@ -1695,25 +1695,25 @@
       "staticEvidence": [
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "line": 15,
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
+          "line": 16,
           "exactExcerpt": "if (!ctx || (!ctx.isAdmin && !ctx.isLeader)) notFound();"
         },
         {
           "path": "app/documentos/equipo/page.tsx",
-          "blobSha": "351a35f8f23e9eb9939abb01e52458d09476fdc1",
-          "line": 26,
+          "blobSha": "4502302c09d9e6a1c86f8ed9e772b67605ad681e",
+          "line": 27,
           "exactExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 18,
           "exactExcerpt": "/** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 25,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }
@@ -1745,13 +1745,13 @@
       "staticEvidence": [
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 18,
           "exactExcerpt": "/** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0a8848942ec1249adc0360f6235a61192540be67",
+          "blobSha": "14de79333f16041be11d371a8fbe61f9040efc36",
           "line": 25,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }
@@ -1820,8 +1820,8 @@
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 58,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 54,
           "exactExcerpt": "{\" \"}<Link href=\"/privacy\">Aviso de privacidad</Link>. Cuando los datos procedan de una"
         }
       ],
@@ -2171,20 +2171,20 @@
       "staticEvidence": [
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 54,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 56,
           "exactExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 55,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 57,
           "exactExcerpt": "? [\"owner\", \"admin\"]"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 57,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 59,
           "exactExcerpt": "const d = await requireOrganization(org, allowed);"
         },
         {

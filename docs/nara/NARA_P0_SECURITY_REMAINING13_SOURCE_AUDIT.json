@@ -279,20 +279,20 @@
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 26,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 27,
           "exactExcerpt": "<p>La solicitud se registrará como un caso privado de soporte asociado a tu cuenta."
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 27,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 28,
           "exactExcerpt": "No borra datos automáticamente ni modifica tu suscripción. Revisaremos tu identidad,"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 28,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 29,
           "exactExcerpt": "el origen de los datos y las obligaciones de conservación antes de resolverla.</p>"
         },
         {
@@ -332,20 +332,20 @@
       "sourceEvidence": [
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 178,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 163,
           "exactExcerpt": "const audit ="
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 186,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 171,
           "exactExcerpt": ".from(\"organization_audit_log\")"
         },
         {
           "path": "app/teams/[organizationId]/[section]/page.tsx",
-          "blobSha": "966ce2da89add085db228daa6513d1a95676c3b5",
-          "line": 188,
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 187,
           "exactExcerpt": ".eq(\"organization_id\", org)"
         },
         {
@@ -741,56 +741,56 @@
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 16,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 17,
           "exactExcerpt": "<div><span className=\"pill\">PRIVACIDAD</span><h1>Mis solicitudes de privacidad</h1>"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 17,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 18,
           "exactExcerpt": "<p className=\"muted\">Solicita acceso, rectificación, cancelación u oposición al tratamiento de tus datos personales.</p></div>"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 21,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 22,
           "exactExcerpt": "Por tu seguridad no admitimos archivos ni fotografías en las solicitudes de privacidad."
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 25,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 26,
           "exactExcerpt": "<h2>Crear una solicitud</h2>"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 26,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 27,
           "exactExcerpt": "<p>La solicitud se registrará como un caso privado de soporte asociado a tu cuenta."
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 29,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 30,
           "exactExcerpt": "<form action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form-data\""
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 32,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 33,
           "exactExcerpt": "<input type=\"hidden\" name=\"category\" value=\"privacidad\"/>"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 51,
-          "exactExcerpt": "<button className=\"btn\" type=\"submit\">Enviar solicitud de privacidad</button>"
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 47,
+          "exactExcerpt": "<Button type=\"submit\">Enviar solicitud de privacidad</Button>"
         },
         {
           "path": "app/privacy-requests/page.tsx",
-          "blobSha": "e0ea7cea039da4bddb5c2a236cc73eac78f7790e",
-          "line": 56,
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 52,
           "exactExcerpt": "<p>Consulta el estado y las respuestas desde <Link href=\"/help/tickets\">Mis casos de soporte</Link>."
         },
         {
