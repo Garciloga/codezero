@@ -77,6 +77,6 @@ test("hidden page and endpoint independently enforce access; no laboratory persi
  const ui=await readFile(new URL("../app/internal/career-lab/career-lab.tsx",import.meta.url),"utf8");
  assert.match(page,/if\(!await careerLabOwner\(\)\) notFound\(\)/);
  assert.match(api,/if\(!await careerLabOwner\(\)\)/);
- assert.match(api,/private, no-store/);assert.match(api,/bytes>4096/);assert.match(api,/get\("origin"\)!==new URL\(req.url\).origin/);
+ assert.match(api,/private, no-store/);assert.match(api,/bytes>4096/);assert.match(api,/!trustedWorkspaceMutation\(req\)/);
  for(const source of [page,api,ui]) assert.doesNotMatch(source,/localStorage|sessionStorage|\.insert\(|\.update\(|\.upsert\(|consumeRateLimit|console\.log/);
 });

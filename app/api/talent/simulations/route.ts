@@ -20,7 +20,7 @@ const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 export async function POST(request: Request) {
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin)
+    if (![new URL(request.url).origin,process.env.NEXT_PUBLIC_APP_URL?new URL(process.env.NEXT_PUBLIC_APP_URL).origin:null].filter(Boolean).includes(request.headers.get("origin")??""))
       return reply({ error: "FORBIDDEN" }, 403);
     if (!request.headers.get("content-type")?.startsWith("application/json"))
       return reply({ error: "INVALID_INPUT" }, 400);

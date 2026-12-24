@@ -10,7 +10,7 @@ const enabled=()=>process.env.VERCEL_ENV!=='production'&&process.env.TALENT_ON_D
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function POST(req:Request){
  if(!enabled())return reply({code:'TEST_CHECKOUT_DISABLED'},404);
- if(req.headers.get('origin')!==new URL(req.url).origin)return reply({code:'INVALID_ORIGIN'},403);
+ if(![new URL(req.url).origin,process.env.NEXT_PUBLIC_APP_URL?new URL(process.env.NEXT_PUBLIC_APP_URL).origin:null].filter(Boolean).includes(req.headers.get('origin')??''))return reply({code:'INVALID_ORIGIN'},403);
  if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({code:'INVALID_MEDIA'},415);
  const {data:{user},error}=await getServerUser();
  if(error||!user?.email_confirmed_at||!user.email)return reply({code:'AUTH_REQUIRED'},401);

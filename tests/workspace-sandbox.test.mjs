@@ -50,3 +50,19 @@ test("production waitlists are independent from commercial review flags",()=>{
  assert.equal(workspaceWaitlistEnabled(local),false);
  assert.equal(workspaceWaitlistEnabled({...local,CODEZERO_MODULAR_PREVIEW:"1"}),true);
 });
+test("Railway production hosting enables production workspace and canonical-origin mutations",()=>{
+  const prod={CODEZERO_WORKSPACE_PRODUCTION:"1",CODEZERO_ENVIRONMENT:"production",NEXT_PUBLIC_SUPABASE_URL:"https://kwfzhpapvpdatdfwhouf.supabase.co"};
+  assert.equal(workspaceProductionEnabled({...prod,VERCEL_ENV:"production"}),true);
+  assert.equal(workspaceProductionEnabled({...prod,RAILWAY_ENVIRONMENT_NAME:"production"}),true);
+  assert.equal(workspaceProductionEnabled({...prod,RAILWAY_ENVIRONMENT_NAME:"qa"}),false);
+  assert.equal(workspaceProductionEnabled(prod),false);
+  assert.equal(workspaceSandboxEnabled({...local,RAILWAY_ENVIRONMENT_NAME:"production"}),false);
+  const internal="http://0.0.0.0:8080/api/locale";
+  const previous=process.env.NEXT_PUBLIC_APP_URL;
+  process.env.NEXT_PUBLIC_APP_URL="https://garciloga.com";
+  try{
+    assert.equal(trustedWorkspaceMutation(new Request(internal,{headers:{origin:"https://garciloga.com"}})),true);
+    assert.equal(trustedWorkspaceMutation(new Request(internal,{headers:{origin:"https://evil.example","x-forwarded-host":"evil.example"}})),false);
+    assert.equal(trustedWorkspaceMutation(new Request(internal)),false);
+  }finally{ if(previous===undefined)delete process.env.NEXT_PUBLIC_APP_URL; else process.env.NEXT_PUBLIC_APP_URL=previous; }
+});
