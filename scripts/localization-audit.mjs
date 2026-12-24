@@ -3,6 +3,7 @@ import ts from 'typescript';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {keyedDictionaries,dictionaryLookups} from './localization-dictionaries.mjs';
 import {inlineBundle,runtimeReachable,isUnreleasedNarrative,firstChapterCoverage,chapterPackCoverage} from './localization-coverage.mjs';
 const attrs=new Set(['aria-label','aria-description','aria-valuetext','title','alt','placeholder','label']);
 // Use repository-relative POSIX paths for exceptions and release gates on every OS.
@@ -23,10 +24,12 @@ function positionalLocaleHelpers(tree){
  };
  visit(tree);return names;
 }
-export function authoredStringAnalysis(file,source){
+export function authoredStringAnalysis(file,source,translated=()=>false){
  const found=new Set(),inlineProblems=[],tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  const positional=positionalLocaleHelpers(tree);
+ const dictionaries=keyedDictionaries(tree);inlineProblems.push(...dictionaries.issues);
  function visit(node){
+  if(dictionaries.covered.has(node))return;
   // T('es','en','pt','fr') through a local (es,en,pt,fr)=>({es,en,pt,fr}) helper is an inline bundle.
   if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&positional.has(node.expression.text)){
    const args=node.arguments;
@@ -42,6 +45,7 @@ export function authoredStringAnalysis(file,source){
   if(ts.isJsxElement(node)&&(['code','textarea','script','style'].includes(node.openingElement.tagName.getText(tree))||node.openingElement.attributes.properties.some(a=>ts.isJsxAttribute(a)&&a.name.getText(tree)==='translate'&&a.initializer?.text==='no')))return;
   if(ts.isJsxText(node)){const text=normalized(node.text);if(/[\p{L}]/u.test(text))found.add(text);}
   if(ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node)){
+   if(translated(node))return;
    const p=node.parent,v=normalized(node.text);
    if(ts.isLiteralTypeNode(p))return;
    if(ts.isJsxAttribute(p)&&attrs.has(p.name.getText(tree)))found.add(v);
@@ -80,8 +84,9 @@ export function audit(root='.'){
   const content=JSON.parse(fs.readFileSync(path.join(root,file)));
   const visit=value=>{if(Array.isArray(value)){for(const item of value)visit(item);}else if(value&&typeof value==='object'){for(const [field,item]of Object.entries(value)){if(['title','description','content','instructions','prompt','question','answer','option_a','option_b','option_c','option_d'].includes(field)&&typeof item==='string'){checked++;for(const lang of locales)if(!catalogs[lang][item]&&!catalogs[lang][normalized(item)])problems.push({file,locale:lang,source:item});}else if(item&&typeof item==='object')visit(item);}}};visit(content);
  }
+ const lookup=dictionaryLookups(relativeFiles,file=>fs.readFileSync(path.join(root,file),'utf8'));
  for(const file of files){
-  const relative=normalizedAuditPath(path.relative(root,file)),analysis=authoredStringAnalysis(file,fs.readFileSync(file,'utf8'));
+  const relative=normalizedAuditPath(path.relative(root,file)),analysis=authoredStringAnalysis(file,fs.readFileSync(file,'utf8'),lookup(normalizedAuditPath(path.relative(root,file))));
   for(const source of analysis.inlineProblems)problems.push({file:relative,locale:'structure',source});
   for(const s of analysis.strings){
    checked++;

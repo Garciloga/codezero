@@ -5,6 +5,9 @@ export function createIntegratedDialogue({composer,scope,createClarificationFlow
  if(!/^[A-Za-z0-9_-]{8,80}$/.test(session??"")||typeof session!=="string"||[scope,createClarificationFlow,assessInput,publicOnly,clock].some(x=>typeof x!=="function"))fail();
  const billing="¿Dónde se administra la facturación de una organización?";
  if(!composer?.guides?.find(g=>g.slug==="facturacion-y-planes")?.faqs?.some(f=>f.question===billing))fail();
+ // Billing of one's own organization: confirm the documented general guidance instead of implying access to its records.
+ const ownBilling=/^(?:como|donde|en que)\b(?=.*\b(?:administra|administrar|administro|gestiona|gestionar|gestiono|configura|configurar|configuro)\b)(?=.*\b(?:facturas?|facturacion)\b).*\b(?:mi|nuestra) (?:organizacion|empresa)$/;
+ const plain=q=>q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
  const validated=q=>{
   const r=scope(q);
   if(r?.id!=="nara-context-scope-v51"||!["hold","clarify","documentary_review"].includes(r.intent)||r.answer!==null||r.productionApproved!==false||r.requiresIndependentReview!==true||r.requiresLiveSourceCheck!==true||r.neuralUsed!==false||r.automaticLearning!==false||r.automaticPromotion!==false||!Array.isArray(r.actions)||r.actions.length||!Array.isArray(r.sources)||r.sources.length||!Array.isArray(r.original)||!Array.isArray(r.additional)||(r.intent!=="documentary_review"&&(r.original.length||r.additional.length))||(r.reformulation!==null&&(r.intent!=="clarify"||r.reformulation!==billing)))fail();
@@ -22,8 +25,9 @@ export function createIntegratedDialogue({composer,scope,createClarificationFlow
   pending=null;issue();
   const r=validated(q);
   if(r.intent==="hold")return result("held");
-  if(r.intent==="documentary_review")return result("documentary_review_only",{review:r,selectedTopic:null});
-  if(r.reformulation===billing){
+  const confirmBilling=r.reformulation===billing||(r.intent==="documentary_review"&&ownBilling.test(plain(q)));
+  if(r.intent==="documentary_review"&&!confirmBilling)return result("documentary_review_only",{review:r,selectedTopic:null});
+  if(confirmBilling){
    pending={stage:"billing",expiresAt:t+300000,revision};
    return result("billing_confirmation_required",{clarification:{prompt:"¿Te refieres a dónde se administra la facturación de una organización?",options:[{id:"confirm_billing",label:"Sí, orientación general"},{id:"cancel",label:"Cancelar"}]}});
   }

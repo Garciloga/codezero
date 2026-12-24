@@ -9,3 +9,7 @@ En una ejecución separada, la pregunta conocida de V51 sobre procesamiento de f
 Cobertura editorial histórica: 102/1000 candidatas sin certificación. No se entrenó ni activó la red neuronal, no se modificó producción. Conciencia subjetiva no demostrada.
 
 Reproducir evaluación inicial: `node --test tests/nara-integrated-dialogue-v52.test.mjs`. V53: separar solicitudes mixtas y reforzar detección de registros específicos; ampliar pruebas de facturación y dominio, con casos nuevos y pruebas de regresión claramente diferenciadas.
+
+## Corrección (2026-12-24)
+
+Los casos congelados y los registros `*-executed.json` no cambiaron. Una pregunta sobre administrar la facturación de la propia organización pide ahora confirmar la orientación general. Las comprobaciones de V52 pasan en Node. Sigue sin promoverse.

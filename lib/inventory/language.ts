@@ -1,6 +1,6 @@
 "use client";
 import { useLanguage } from "../../app/components/localization/provider";
-const translations: Record<string, string[]> = {
+const translations: Record<string, readonly [string, string, string]> = {
   Duplicado: ["Duplicate", "Duplicado", "Doublon"],
   "Categoría no encontrada": [
     "Category not found",
