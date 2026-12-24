@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {OPENING_GROUND,openingSvg,openingVector} from "../scripts/brand-opening-mark.mjs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const svg=read("public/brand-g.svg");
 const paths=[...svg.matchAll(/<path [^>]*d="([^"]+)"\/>/g)].map(m=>m[1]);
@@ -80,13 +81,24 @@ test("G Aurora watermark is visible in light/dark, masked away from content",()=
 test("la pantalla de arranque usa la G aprobada en Android, iPhone y app instalada",()=>{
   const res="mobile/android/app/src/main/res/";
   const splash=read(res+"drawable/splash_icon.xml"),bar=read(res+"drawable/brand_wordmark.xml");
-  for(const p of paths){assert.ok(splash.includes(p));assert.ok(bar.includes(p));}
-  for(const colour of svg.match(/stop-color="(#[0-9a-f]{6})"/gi).map(m=>m.slice(12,19).toUpperCase()))assert.ok(splash.includes(colour),colour);
-  // La cinta verde se pierde sobre verde oscuro: el logo va siempre sobre marfil.
-  assert.match(read(res+"values/colors.xml"),/garciloga_brand_paper">#FFFEFB/);
-  assert.match(read(res+"values-v31/styles.xml"),/windowSplashScreenBackground">@color\/garciloga_brand_paper/);
-  for(const v of ["values-v31","values-night-v31"])assert.match(read(res+v+"/styles.xml"),/IconBackgroundColor">@color\/garciloga_brand_paper/);
+  for(const p of paths)assert.ok(bar.includes(p));
+  // El arranque lleva la G original con su luz, sobre su propio verde, y sale de una sola fuente.
+  assert.equal(splash,openingVector());
+  assert.equal(read("docs/brand/garciloga-g-original.svg"),openingSvg());
+  assert.ok(read(res+"values/colors.xml").includes('garciloga_brand_ground">'+OPENING_GROUND));
+  for(const v of ["values-v31","values-night-v31"]){
+   const style=read(res+v+"/styles.xml");
+   assert.match(style,/windowSplashScreenBackground">@color\/garciloga_brand_ground/);
+   assert.match(style,/IconBackgroundColor">@color\/garciloga_brand_ground/);
+  }
   assert.match(read("app/manifest.ts"),/BRAND_PAPER = "#FFFEFB"[\s\S]*background_color: BRAND_PAPER/);
   const maker=read("scripts/pwa-startup-assets.mjs");
   assert.match(maker,/public\/brand-g\.svg/);assert.doesNotMatch(maker,/#FF8A5B/);
+});
+test("Android conserva el logo hasta que la página carga, con salida por error y por tiempo",()=>{
+  const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+  assert.match(main,/if \(!firstPageShown\) return false\s+root\.viewTreeObserver\.removeOnPreDrawListener\(this\)/);
+  assert.match(main,/SDK_INT >= 31\) holdSplash\(\)\s+browser\.postDelayed\(\{ revealBrowser\(\) \}, 2500\)/);
+  const problem=main.slice(main.indexOf("private fun showConnectionProblem()"));
+  assert.match(problem.slice(0,300),/revealBrowser\(\)/);
 });

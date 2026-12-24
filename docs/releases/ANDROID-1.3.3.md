@@ -1,6 +1,6 @@
 # Android 1.3.3 (`versionCode` 14)
 
-**Cambio:** la pantalla de arranque, el panel sin conexión y la barra superior usan la G oficial. No cambian permisos, dominio ni inicio de sesión.
+**Cambio:** la pantalla de arranque, el panel sin conexión y la barra superior usan la G oficial. El arranque lleva la G original del propietario, con su luz y sobre su verde, y se queda hasta que la página carga (máximo 2.5 s; Android 12 o posterior). No cambian permisos, dominio ni inicio de sesión.
 
 ## Compilar e instalar (Windows)
 
@@ -17,8 +17,9 @@ Usa la misma computadora con la que se compiló la 1.3.2: Android solo actualiza
 ## Comprobar en el teléfono
 
 - [ ] Ajustes > Apps muestra 1.3.3.
-- [ ] Al abrir en modo claro: G oficial sobre marfil.
-- [ ] Al abrir en modo oscuro: G oficial en un círculo marfil.
+- [ ] Al abrir, en modo claro y oscuro: G original sobre verde oscuro.
+- [ ] El logo da paso a la página, sin pantalla vacía. Con red lenta, sale a los 2.5 s.
+- [ ] Al abrir sin conexión: el logo da paso al aviso.
 - [ ] Sin conexión: la misma G en su círculo.
 - [ ] La sesión sigue iniciada después de actualizar.
 
