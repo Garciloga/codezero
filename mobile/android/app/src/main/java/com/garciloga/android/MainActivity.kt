@@ -795,7 +795,7 @@ class MainActivity : Activity() {
             setImageResource(R.drawable.splash_icon)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(palette.ink)
+                setColor(getColor(R.color.garciloga_brand_paper))
             }
             setPadding(dp(16), dp(16), dp(16), dp(16))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { VIVO_COLORS } from "../lib/vivo-design";
 
-// Install card and home-screen icon: the approved isotype in mint on slate.
+// Install card, home-screen icon and launch screen: the approved G in its real colours.
+// Its forest ribbon disappears on dark green, so the launch background is brand paper.
+const BRAND_PAPER = "#FFFEFB";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Garciloga",
@@ -11,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: VIVO_COLORS.sidebar,
+    background_color: BRAND_PAPER,
     theme_color: VIVO_COLORS.sidebar,
     lang: "es-MX",
     shortcuts: [

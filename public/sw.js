@@ -1,7 +1,7 @@
 /* Lote 7.1 · Garciloga service worker.
  * Privacy first: never caches pages or API responses (they can hold a person's data), only hashed
  * static assets, icons and a logged-out offline page fetched without cookies. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `garciloga-shell-${VERSION}`;
 const ASSETS = `garciloga-assets-${VERSION}`;
 const OFFLINE_URL = '/offline';

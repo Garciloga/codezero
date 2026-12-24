@@ -44,8 +44,9 @@ test("Official vector logos and localized tools are part of the unified PR",()=>
    assert.match(content,/#65E7AC/);
    assert.match(content,/#00604B/);
   }else{
-   assert.match(content,/#65D9B1/);
-   assert.match(content,/#F1F6F3/);
+   // La G antigua (gris y menta, geométrica) ya no se usa: solo la aprobada, con sus degradados.
+   assert.doesNotMatch(content,/M78\.64 19\.86/);
+   assert.match(content,/#B6FFDF[\s\S]*#81F3BD[\s\S]*#45D99B/);
   }
  }
  for(const locale of ["values","values-en","values-fr","values-pt"]){

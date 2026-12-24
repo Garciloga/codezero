@@ -75,3 +75,18 @@ test("G Aurora watermark is visible in light/dark, masked away from content",()=
   assert.match(css,/@media \(forced-colors:active\)/);
   assert.match(css,/--garciloga-g-aurora-glow:transparent/);
 });
+
+
+test("la pantalla de arranque usa la G aprobada en Android, iPhone y app instalada",()=>{
+  const res="mobile/android/app/src/main/res/";
+  const splash=read(res+"drawable/splash_icon.xml"),bar=read(res+"drawable/brand_wordmark.xml");
+  for(const p of paths){assert.ok(splash.includes(p));assert.ok(bar.includes(p));}
+  for(const colour of svg.match(/stop-color="(#[0-9a-f]{6})"/gi).map(m=>m.slice(12,19).toUpperCase()))assert.ok(splash.includes(colour),colour);
+  // La cinta verde se pierde sobre verde oscuro: el logo va siempre sobre marfil.
+  assert.match(read(res+"values/colors.xml"),/garciloga_brand_paper">#FFFEFB/);
+  assert.match(read(res+"values-v31/styles.xml"),/windowSplashScreenBackground">@color\/garciloga_brand_paper/);
+  for(const v of ["values-v31","values-night-v31"])assert.match(read(res+v+"/styles.xml"),/IconBackgroundColor">@color\/garciloga_brand_paper/);
+  assert.match(read("app/manifest.ts"),/BRAND_PAPER = "#FFFEFB"[\s\S]*background_color: BRAND_PAPER/);
+  const maker=read("scripts/pwa-startup-assets.mjs");
+  assert.match(maker,/public\/brand-g\.svg/);assert.doesNotMatch(maker,/#FF8A5B/);
+});
