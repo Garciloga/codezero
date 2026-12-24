@@ -66,7 +66,7 @@ test('the approved isotype is used for the mark, the app icons and the hero wate
 
 test('the public footer carries the logotype and every legal and contact link, translated', () => {
   const footer = read('app/components/public-footer.tsx');
-  assert.match(read('app/(public)/layout.tsx'), /<PublicFooter\/>/);
+  assert.match(read('app/(public)/layout.tsx'), /footer=\{<PublicFooter \/>\}/);
   assert.match(footer, /<BrandLogo\/>/);
   assert.match(footer, /LocalizedContent/);
   for (const href of ['/news', '/help', '/about', '/programas', '/roadmap', '/terms', '/privacy', '/refunds', '/contact']) assert.ok(footer.includes(`"${href}"`), href);

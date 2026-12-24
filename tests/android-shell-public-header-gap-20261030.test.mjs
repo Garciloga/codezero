@@ -25,7 +25,8 @@ test('touch-only Chrome desktop-site viewport receives compact shell while deskt
   assert.match(css,/\.vivo-shell>\.vivo-sidebar\{/);
   assert.match(css,/\.vivo-shell \.garciloga-mobile-tabs\{/);
   assert.match(css,/\.vivo-mobile-navigation:not\(\[open\]\)>nav/);
-  assert.match(shell,/const MOBILE_SHELL_QUERY = "\(max-width:900px\), \(\(pointer:coarse\)/);
+  assert.match(shell,/const MOBILE_SHELL_QUERY = MOBILE_OPERATIONAL_QUERY;/);
+  assert.match(get('lib/mobile-operational-navigation.ts'),/export const MOBILE_OPERATIONAL_QUERY = "\(max-width:900px\), \(\(pointer:coarse\)/);
   assert.equal((shell.match(/matchMedia\(MOBILE_SHELL_QUERY\)/g)||[]).length,4);
   assert.match(support,/const TOUCH_MOBILE_QUERY = '\(max-width:900px\), \(\(pointer:coarse\)/);
   assert.equal((support.match(/matchMedia\(TOUCH_MOBILE_QUERY\)/g)||[]).length,3);

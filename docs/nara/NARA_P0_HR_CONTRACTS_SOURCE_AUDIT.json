@@ -36,51 +36,51 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 585,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 560,
           "exactExcerpt": "{canManage&&<section id=\"nuevo\" className={styles.moduleSection}><div className={styles.sectionHeading}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 586,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 561,
           "exactExcerpt": "<span className={styles.eyebrow}>GESTIÓN DE RR. HH.</span><h2>Registrar nuevo contrato</h2>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 590,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 565,
           "exactExcerpt": "<form action={endpoint} method=\"post\">"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 591,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 566,
           "exactExcerpt": "<input name=\"action\" type=\"hidden\" value=\"create\"/><input name=\"employee_user_id\" type=\"hidden\" value={userId}/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 592,
-          "exactExcerpt": "<Fields mode=\"create\"/><button className=\"btn\" type=\"submit\">Crear contrato y primera versión</button>"
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 567,
+          "exactExcerpt": "<Fields mode=\"create\"/><Button type=\"submit\">Crear contrato y primera versión</Button>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 310,
           "exactExcerpt": "{canManage&&<details className={ui.details}><summary>Adjuntar contrato firmado o anexo</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 314,
-          "exactExcerpt": "<label>Archivo PDF o DOCX (máximo 10 MB)<input type=\"file\" name=\"contract_file\" accept=\".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document\" required/></label>"
+          "exactExcerpt": "<FileDrop label=\"Archivo PDF o DOCX\" name=\"contract_file\" isRequired maxBytes={10*1024*1024} accept={[\".pdf\",\".docx\",\"application/pdf\",\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"]}/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 315,
-          "exactExcerpt": "<button type=\"submit\" className=\"btn secondary\">Guardar documento privado</button>"
+          "exactExcerpt": "<Button variant=\"secondary\" type=\"submit\">Guardar documento privado</Button>"
         },
         {
           "path": "app/api/hr/employee-contracts/route.ts",
@@ -172,14 +172,14 @@
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 587,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 562,
           "exactExcerpt": "<p>Un nuevo contrato no sustituye otro vigente. Para promociones usa «Actualizar condiciones».</p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 589,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 564,
           "exactExcerpt": "{hasOpenEnded?<p>Existe un contrato sin fecha de fin. Evita registrar contratos solapados; utiliza una nueva versión de condiciones.</p>:"
         }
       ],
@@ -200,26 +200,26 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 131,
-          "exactExcerpt": "<label>Fecha de inicio<input type=\"date\" name=\"start_date\" defaultValue={defaults?.started_on} required readOnly={mode===\"conditions\"}/></label>"
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 133,
+          "exactExcerpt": "{mode===\"conditions\"?<TextField label=\"Fecha de inicio\" name=\"start_date\" value={defaults?.started_on??\"\"} isReadOnly/>:<DatePicker label=\"Fecha de inicio\" name=\"start_date\" defaultValue={defaults?.started_on} isRequired/>}"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 132,
-          "exactExcerpt": "<label>Fecha de finalización<input type=\"date\" name=\"end_date\" defaultValue={defaults?.ended_on??\"\"} readOnly={mode===\"conditions\"}/></label>"
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 134,
+          "exactExcerpt": "{mode===\"conditions\"?<TextField label=\"Fecha de finalización\" name=\"end_date\" value={defaults?.ended_on??\"\"} isReadOnly placeholder=\"Sin fecha de término\"/>:<DatePicker label=\"Fecha de finalización\" mark=\"optional\" name=\"end_date\" defaultValue={defaults?.ended_on??undefined}/>}"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 573,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 548,
           "exactExcerpt": "<summary>Corregir fecha inicial de ingreso</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 574,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 549,
           "exactExcerpt": "<p className={ui.muted}>Si existen documentos firmados, fichajes, turnos o movimientos de vacaciones, se requiere conciliación. No se borran registros históricos.</p>"
         },
         {
@@ -258,33 +258,33 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 16,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 19,
           "exactExcerpt": "INDEFINITE:\"Indefinido\",FIXED_TERM:\"Plazo determinado\",TEMPORARY:\"Temporal\","
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 128,
-          "exactExcerpt": "<label>Tipo de contrato<select name=\"contract_type\" defaultValue={defaults?.contract_type??\"INDEFINITE\"} required disabled={mode===\"conditions\"}>"
-        },
-        {
-          "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 129,
-          "exactExcerpt": "{Object.entries(TYPES).map(([key,value])=><option key={key} value={key}>{value}</option>)}</select>"
-        },
-        {
-          "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 131,
-          "exactExcerpt": "<label>Fecha de inicio<input type=\"date\" name=\"start_date\" defaultValue={defaults?.started_on} required readOnly={mode===\"conditions\"}/></label>"
+          "exactExcerpt": "<Select label=\"Tipo de contrato\" name=\"contract_type\" defaultValue={defaults?.contract_type??\"INDEFINITE\"} mark=\"required\" isDisabled={mode===\"conditions\"} options={Object.entries(TYPES).map(([key,value])=>({id:key,label:String(value)}))}/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 132,
-          "exactExcerpt": "<label>Fecha de finalización<input type=\"date\" name=\"end_date\" defaultValue={defaults?.ended_on??\"\"} readOnly={mode===\"conditions\"}/></label>"
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 131,
+          "exactExcerpt": "<Select label=\"Tipo de contrato\" name=\"contract_type\" defaultValue={defaults?.contract_type??\"INDEFINITE\"} mark=\"required\" isDisabled={mode===\"conditions\"} options={Object.entries(TYPES).map(([key,value])=>({id:key,label:String(value)}))}/>"
+        },
+        {
+          "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 133,
+          "exactExcerpt": "{mode===\"conditions\"?<TextField label=\"Fecha de inicio\" name=\"start_date\" value={defaults?.started_on??\"\"} isReadOnly/>:<DatePicker label=\"Fecha de inicio\" name=\"start_date\" defaultValue={defaults?.started_on} isRequired/>}"
+        },
+        {
+          "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 134,
+          "exactExcerpt": "{mode===\"conditions\"?<TextField label=\"Fecha de finalización\" name=\"end_date\" value={defaults?.ended_on??\"\"} isReadOnly placeholder=\"Sin fecha de término\"/>:<DatePicker label=\"Fecha de finalización\" mark=\"optional\" name=\"end_date\" defaultValue={defaults?.ended_on??undefined}/>}"
         },
         {
           "path": "lib/hr/employee-contracts.ts",
@@ -334,33 +334,33 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 132,
-          "exactExcerpt": "<label>Fecha de finalización<input type=\"date\" name=\"end_date\" defaultValue={defaults?.ended_on??\"\"} readOnly={mode===\"conditions\"}/></label>"
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 134,
+          "exactExcerpt": "{mode===\"conditions\"?<TextField label=\"Fecha de finalización\" name=\"end_date\" value={defaults?.ended_on??\"\"} isReadOnly placeholder=\"Sin fecha de término\"/>:<DatePicker label=\"Fecha de finalización\" mark=\"optional\" name=\"end_date\" defaultValue={defaults?.ended_on??undefined}/>}"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 133,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 135,
           "exactExcerpt": "{mode===\"conditions\"&&<label>Condiciones efectivas desde<input type=\"date\" name=\"effective_date\" min={defaults?.started_on} max={defaults?.ended_on??undefined} required/></label>}"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 318,
           "exactExcerpt": "{canManage&&latest&&<details className={ui.details}><summary>Promover o actualizar condiciones</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 322,
           "exactExcerpt": "<Fields defaults={{...contract,latest}} mode=\"conditions\"/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 323,
-          "exactExcerpt": "<button type=\"submit\" className=\"btn\">Guardar nueva versión contractual</button>"
+          "exactExcerpt": "<Button type=\"submit\">Guardar nueva versión contractual</Button>"
         }
       ],
       "guideDraftInPr": false,
@@ -380,19 +380,19 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 288,
           "exactExcerpt": "<p><strong>Inicio:</strong> {localDate(contract.started_on)} · <strong>Fin:</strong> {localDate(contract.ended_on)}</p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 289,
           "exactExcerpt": "<p className={ui.muted}>País: {contract.country_code} · Estado: {contract.contract_status} · ID de contrato: {contract.id.slice(0,8)}</p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 290,
           "exactExcerpt": "</div><span className={ui.chip}>{contract.ended_on&&contract.ended_on<new Date().toISOString().slice(0,10)?\"Finalizado\":\"Registrado\"}</span></div>"
         },
@@ -526,21 +526,21 @@
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 310,
           "exactExcerpt": "{canManage&&<details className={ui.details}><summary>Adjuntar contrato firmado o anexo</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 314,
-          "exactExcerpt": "<label>Archivo PDF o DOCX (máximo 10 MB)<input type=\"file\" name=\"contract_file\" accept=\".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document\" required/></label>"
+          "exactExcerpt": "<FileDrop label=\"Archivo PDF o DOCX\" name=\"contract_file\" isRequired maxBytes={10*1024*1024} accept={[\".pdf\",\".docx\",\"application/pdf\",\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"]}/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 315,
-          "exactExcerpt": "<button type=\"submit\" className=\"btn secondary\">Guardar documento privado</button>"
+          "exactExcerpt": "<Button variant=\"secondary\" type=\"submit\">Guardar documento privado</Button>"
         }
       ],
       "guideDraftInPr": false,
@@ -596,19 +596,19 @@
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 303,
           "exactExcerpt": "<div id={index===0?\"archivos\":undefined} className={ui.files}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 304,
           "exactExcerpt": "<h3>Documentos del contrato</h3>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 305,
           "exactExcerpt": "{!files.length?<p className={ui.muted}>Sin documentos anexos.</p>:<ul>{files.map(file=><li key={file.id}>"
         }
@@ -630,13 +630,13 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 288,
           "exactExcerpt": "<p><strong>Inicio:</strong> {localDate(contract.started_on)} · <strong>Fin:</strong> {localDate(contract.ended_on)}</p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 290,
           "exactExcerpt": "</div><span className={ui.chip}>{contract.ended_on&&contract.ended_on<new Date().toISOString().slice(0,10)?\"Finalizado\":\"Registrado\"}</span></div>"
         },
@@ -670,33 +670,33 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 310,
           "exactExcerpt": "{canManage&&<details className={ui.details}><summary>Adjuntar contrato firmado o anexo</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 311,
           "exactExcerpt": "<form action={endpoint} method=\"post\" encType=\"multipart/form-data\">"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 312,
           "exactExcerpt": "<input name=\"action\" value=\"upload\" type=\"hidden\"/><input name=\"employee_user_id\" value={userId} type=\"hidden\"/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 314,
-          "exactExcerpt": "<label>Archivo PDF o DOCX (máximo 10 MB)<input type=\"file\" name=\"contract_file\" accept=\".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document\" required/></label>"
+          "exactExcerpt": "<FileDrop label=\"Archivo PDF o DOCX\" name=\"contract_file\" isRequired maxBytes={10*1024*1024} accept={[\".pdf\",\".docx\",\"application/pdf\",\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"]}/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 315,
-          "exactExcerpt": "<button type=\"submit\" className=\"btn secondary\">Guardar documento privado</button>"
+          "exactExcerpt": "<Button variant=\"secondary\" type=\"submit\">Guardar documento privado</Button>"
         },
         {
           "path": "app/api/hr/employee-contracts/route.ts",
@@ -758,13 +758,13 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 127,
-          "exactExcerpt": "<label>Puesto o posición<input name=\"job_title\" defaultValue={l?.job_title??\"\"} maxLength={160} required placeholder=\"Ej. Product Specialist\"/></label>"
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 130,
+          "exactExcerpt": "<TextField label=\"Puesto o posición\" name=\"job_title\" defaultValue={l?.job_title??\"\"} maxLength={160} isRequired placeholder=\"Ej. Product Specialist\"/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 295,
           "exactExcerpt": "<p><span translate=\"no\">{v.job_title}</span>{v.job_level?\" · \"+v.job_level:\"\"}{v.department?\" · \"+v.department:\"\"}</p>"
         },
@@ -856,37 +856,37 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 269,
           "exactExcerpt": "<article><span>Versiones de condiciones</span><strong>{terms.length}</strong><small>Sin sobrescribir versiones anteriores</small></article>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 273,
           "exactExcerpt": "<section id=\"historial\" className={styles.moduleSection}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 274,
           "exactExcerpt": "<div className={styles.sectionHeading}><span className={styles.eyebrow}>VIGENCIA · ANTIGÜEDAD</span><h2>Contratos del empleado</h2>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 289,
           "exactExcerpt": "<p className={ui.muted}>País: {contract.country_code} · Estado: {contract.contract_status} · ID de contrato: {contract.id.slice(0,8)}</p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 292,
           "exactExcerpt": "{versions.map(v=><div className={ui.timelineItem} key={v.id}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 294,
           "exactExcerpt": "<span className={ui.muted}> Versión {v.version_no}</span></p>"
         }
@@ -908,15 +908,15 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 23,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 26,
           "exactExcerpt": "file:\"Solo se aceptan archivos PDF o DOCX de hasta 10 MB\",missing:\"No se encontró el contrato\","
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 314,
-          "exactExcerpt": "<label>Archivo PDF o DOCX (máximo 10 MB)<input type=\"file\" name=\"contract_file\" accept=\".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document\" required/></label>"
+          "exactExcerpt": "<FileDrop label=\"Archivo PDF o DOCX\" name=\"contract_file\" isRequired maxBytes={10*1024*1024} accept={[\".pdf\",\".docx\",\"application/pdf\",\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"]}/>"
         },
         {
           "path": "app/api/hr/employee-contracts/route.ts",
@@ -1020,21 +1020,21 @@
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 310,
           "exactExcerpt": "{canManage&&<details className={ui.details}><summary>Adjuntar contrato firmado o anexo</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 314,
-          "exactExcerpt": "<label>Archivo PDF o DOCX (máximo 10 MB)<input type=\"file\" name=\"contract_file\" accept=\".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document\" required/></label>"
+          "exactExcerpt": "<FileDrop label=\"Archivo PDF o DOCX\" name=\"contract_file\" isRequired maxBytes={10*1024*1024} accept={[\".pdf\",\".docx\",\"application/pdf\",\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"]}/>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 315,
-          "exactExcerpt": "<button type=\"submit\" className=\"btn secondary\">Guardar documento privado</button>"
+          "exactExcerpt": "<Button variant=\"secondary\" type=\"submit\">Guardar documento privado</Button>"
         }
       ],
       "guideDraftInPr": false,
@@ -1054,45 +1054,45 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 269,
           "exactExcerpt": "<article><span>Versiones de condiciones</span><strong>{terms.length}</strong><small>Sin sobrescribir versiones anteriores</small></article>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 275,
           "exactExcerpt": "<p>Las modificaciones crean nuevas condiciones con fecha efectiva; el expediente anterior se conserva.</p></div>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 292,
           "exactExcerpt": "{versions.map(v=><div className={ui.timelineItem} key={v.id}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 293,
           "exactExcerpt": "<p><strong>{CHANGES[v.change_type]??v.change_type} · {localDate(v.effective_date)}</strong>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 294,
           "exactExcerpt": "<span className={ui.muted}> Versión {v.version_no}</span></p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 318,
           "exactExcerpt": "{canManage&&latest&&<details className={ui.details}><summary>Promover o actualizar condiciones</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 323,
-          "exactExcerpt": "<button type=\"submit\" className=\"btn\">Guardar nueva versión contractual</button>"
+          "exactExcerpt": "<Button type=\"submit\">Guardar nueva versión contractual</Button>"
         },
         {
           "path": "app/api/hr/employee-contracts/route.ts",
@@ -1148,33 +1148,33 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 585,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 560,
           "exactExcerpt": "{canManage&&<section id=\"nuevo\" className={styles.moduleSection}><div className={styles.sectionHeading}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 586,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 561,
           "exactExcerpt": "<span className={styles.eyebrow}>GESTIÓN DE RR. HH.</span><h2>Registrar nuevo contrato</h2>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 587,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 562,
           "exactExcerpt": "<p>Un nuevo contrato no sustituye otro vigente. Para promociones usa «Actualizar condiciones».</p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 590,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 565,
           "exactExcerpt": "<form action={endpoint} method=\"post\">"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 592,
-          "exactExcerpt": "<Fields mode=\"create\"/><button className=\"btn\" type=\"submit\">Crear contrato y primera versión</button>"
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 567,
+          "exactExcerpt": "<Fields mode=\"create\"/><Button type=\"submit\">Crear contrato y primera versión</Button>"
         }
       ],
       "guideDraftInPr": false,
@@ -1230,19 +1230,19 @@
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 305,
           "exactExcerpt": "{!files.length?<p className={ui.muted}>Sin documentos anexos.</p>:<ul>{files.map(file=><li key={file.id}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 306,
           "exactExcerpt": "<FileText size={17}/><Link href={\"/api/hr/employee-contracts/document?organizationId=\"+org+\"&documentId=\"+file.id}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
           "line": 307,
           "exactExcerpt": "<span translate=\"no\">{file.filename}</span></Link><small>{Math.ceil(file.byte_size/1024)} KB · {localDate(file.created_at.slice(0,10))}</small>"
         }
@@ -1264,50 +1264,50 @@
       "codeEvidence": [
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 24,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 27,
           "exactExcerpt": "corrected:\"Fecha de ingreso corregida y políticas iniciales actualizadas. La corrección quedó auditada.\","
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 25,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 28,
           "exactExcerpt": "review_required:\"La fecha no cambió: existen documentos o actividad histórica que requiere conciliación de RR. HH. El intento quedó registrado.\","
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 572,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 547,
           "exactExcerpt": "{canManage&&contract.started_on===firstStart&&<details className={ui.details}>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 573,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 548,
           "exactExcerpt": "<summary>Corregir fecha inicial de ingreso</summary>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 574,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 549,
           "exactExcerpt": "<p className={ui.muted}>Si existen documentos firmados, fichajes, turnos o movimientos de vacaciones, se requiere conciliación. No se borran registros históricos.</p>"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 575,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 550,
           "exactExcerpt": "<ContractImpactPreview endpoint={endpoint} organizationId={org}"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 576,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 551,
           "exactExcerpt": "employeeUserId={userId} contractId={contract.id}"
         },
         {
           "path": "app/teams/[organizationId]/person/[userId]/contracts/page.tsx",
-          "blobSha": "f2a1534c2d9162bee4fe38e9bb77bbf9d48fbfdf",
-          "line": 577,
+          "blobSha": "580ce7d5ab0b095a591841d2cdc6115e43cd8805",
+          "line": 552,
           "exactExcerpt": "startedOn={contract.started_on} endedOn={contract.ended_on}/>"
         },
         {

@@ -142,7 +142,7 @@ export default async function SettingsHome({searchParams}:{searchParams:Promise<
     userId={user.id} initialPreference={appearanceResult.data} syncEnabled={cloud}/></div>
    {notices&&<div id="avisos" className="settings-anchor">
     {q.avisos==='guardado'&&<p role="status" className="notice">Preferencias de avisos guardadas.</p>}
-    {q.avisos==='error'&&<p role="alert" className="notice">No se pudieron guardar tus preferencias de avisos.</p>}
+    {q.avisos==='error'&&<p role="alert" className="notice">No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.</p>}
     <NotificationPreferences userId={user.id}/></div>}
    {emails&&<div id="correos" className="settings-anchor"><NotificationEmailPreferences
     userId={user.id} status={q.correo}/></div>}

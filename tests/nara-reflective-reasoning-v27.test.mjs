@@ -6,8 +6,8 @@ import {RELATIONS,buildCausalModel} from '../scripts/lib/nara-causal-v21.mjs';
 import {GOALS,createPlanner} from '../scripts/lib/nara-planning-v22.mjs';
 import {createDecisionEngine} from '../scripts/lib/nara-decision-v23.mjs';
 import {createReflectiveReasoner} from '../scripts/lib/nara-reflective-reasoning-v27.mjs';
-const root=new URL('../docs/nara/',import.meta.url),load=f=>JSON.parse(readFileSync(new URL(f,root))),b=readFileSync(new URL('answers-v11-candidate.json',root)),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-const model=buildCausalModel(RELATIONS,load('reasoning-v9-candidate.json'),JSON.parse(b),load('v12-index-comparison.json'),sha),plan=createPlanner(model,GOALS),ids=GOALS.map(g=>g.id),decide=createDecisionEngine(plan,ids),reflect=createReflectiveReasoner(plan,decide,ids,model.inputs);
+const root=new URL('../docs/nara/',import.meta.url),load=f=>JSON.parse(readFileSync(new URL(f,root))),raw=readFileSync(new URL('answers-v11-candidate.json',root)),sha=createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
+const model=buildCausalModel(RELATIONS,load('reasoning-v9-candidate.json'),JSON.parse(raw),load('v12-index-comparison.json'),sha),plan=createPlanner(model,GOALS),ids=GOALS.map(g=>g.id),decide=createDecisionEngine(plan,ids),reflect=createReflectiveReasoner(plan,decide,ids,model.inputs);
 const q=(goals,assumptions={},protectedKeys=[],budget=64)=>({goals,assumptions,protectedKeys,budget});
 
 const a=reflect(q(['bulk_import','rehire'],{licenseAvailable:false})),b=reflect(q(['provisional_review'],{entryWithoutValidatedPresence:true})),d=reflect(q(['bulk_import'],{licenseAvailable:false},['licenseAvailable'])),t=reflect(q(['bulk_offboarding'],{},[],1)),e=reflect(q(['bulk_offboarding'],{bulkOffboarding:false,openShift:true},['bulkOffboarding']));

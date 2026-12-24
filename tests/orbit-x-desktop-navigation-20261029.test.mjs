@@ -16,7 +16,7 @@ test("authenticated workspace uses a single primary navigation and preserves rou
  assert.match(shell, /href=\{href\}/);
  assert.match(shell, /<PageMotion>\{children\}<\/PageMotion>/);
  assert.match(shell, /<NavigationSearch groups=\{searchGroups\}\/>/);
- assert.match(shell, /const searchGroups=workspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
+ assert.match(shell, /const allSearchGroups=visibleWorkspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
  assert.match(shell, /<NotificationBell userId=\{userId\}\/>/);
  assert.match(layout, /orbit-x-desktop-navigation-20261029\.css/);
 });

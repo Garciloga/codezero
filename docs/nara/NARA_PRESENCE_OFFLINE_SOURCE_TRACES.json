@@ -18,45 +18,45 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 34,
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 37,
           "needle": "<h2>Garciloga Presence Shield</h2>",
           "sourceExcerpt": "<h2>Garciloga Presence Shield</h2>"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 35,
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 38,
           "needle": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarl",
           "sourceExcerpt": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarlo de 25 a 300 m."
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 37,
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 40,
           "needle": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión",
           "sourceExcerpt": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión. La verificación presencial no sustituye el registro de tiempo trabajado.</p>"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 46,
-          "needle": "onChange={e=>change(b.id,{enabled:e.target.checked})}/> Requerir GPS + QR para Clock In</label>",
-          "sourceExcerpt": "onChange={e=>change(b.id,{enabled:e.target.checked})}/> Requerir GPS + QR para Clock In</label>"
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 47,
+          "needle": "<Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clo",
+          "sourceExcerpt": "<Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clock In</Checkbox>"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 100,
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 184,
           "needle": "else setMsg({ok:true,text:res?.presence===\"PROVISIONAL\"",
           "sourceExcerpt": "else setMsg({ok:true,text:res?.presence===\"PROVISIONAL\""
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 102,
-          "needle": ":res?.presence===\"VERIFIED\"?\"Presencia validada con GPS + QR. Entrada registrada.\"",
-          "sourceExcerpt": ":res?.presence===\"VERIFIED\"?\"Presencia validada con GPS + QR. Entrada registrada.\""
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 186,
+          "needle": ":res?.presence===\"VERIFIED\"?\"Presencia validada con GPS + QR. Marca registrada.\"",
+          "sourceExcerpt": ":res?.presence===\"VERIFIED\"?\"Presencia validada con GPS + QR. Marca registrada.\""
         }
       ],
       "actualUiFeatureVerified": false,
@@ -75,43 +75,43 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 35,
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 38,
           "needle": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarl",
           "sourceExcerpt": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarlo de 25 a 300 m."
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 48,
-          "needle": "<label htmlFor={`presence-radius-${b.id}`} className={s.muted}>Radio permitido: <strong>{cfg.radius}",
-          "sourceExcerpt": "<label htmlFor={`presence-radius-${b.id}`} className={s.muted}>Radio permitido: <strong>{cfg.radius} metros</strong></label>"
-        },
-        {
-          "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
           "matchedLine": 49,
-          "needle": "<input id={`presence-radius-${b.id}`} type=\"range\" min=\"25\" max=\"300\" step=\"25\"",
-          "sourceExcerpt": "<input id={`presence-radius-${b.id}`} type=\"range\" min=\"25\" max=\"300\" step=\"25\""
+          "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
+          "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 50,
-          "needle": "value={cfg.radius} onChange={e=>change(b.id,{radius:Number(e.target.value)})}",
-          "sourceExcerpt": "value={cfg.radius} onChange={e=>change(b.id,{radius:Number(e.target.value)})}"
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 49,
+          "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
+          "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 58,
-          "needle": "<button type=\"button\" className={s.btn} disabled={pending===b.id} onClick={()=>void save(b)}>",
-          "sourceExcerpt": "<button type=\"button\" className={s.btn} disabled={pending===b.id} onClick={()=>void save(b)}>"
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 49,
+          "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
+          "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 59,
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 55,
+          "needle": "<Button onClick={()=>void save(b)} disabled={pending===b.id}>",
+          "sourceExcerpt": "<Button onClick={()=>void save(b)} disabled={pending===b.id}>"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 56,
           "needle": "{pending===b.id?\"Guardando…\":\"Guardar\"}",
           "sourceExcerpt": "{pending===b.id?\"Guardando…\":\"Guardar\"}"
         }
@@ -132,29 +132,29 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 95,
-          "needle": "if (!navigator.onLine) throw new Error(\"offline\");",
-          "sourceExcerpt": "if (!navigator.onLine) throw new Error(\"offline\");"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 173,
+          "needle": "if (!navigator.onLine || read(queueKey).length) throw new Error(\"queue\");",
+          "sourceExcerpt": "if (!navigator.onLine || read(queueKey).length) throw new Error(\"queue\");"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 107,
-          "needle": "setMsg({ ok: true, text: \"Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al re",
-          "sourceExcerpt": "setMsg({ ok: true, text: \"Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al reconectar.\" });"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 193,
+          "needle": "setMsg({ ok: true, text: \"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\" })",
+          "sourceExcerpt": "setMsg({ ok: true, text: \"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\" });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 166,
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 312,
           "needle": "{queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al ",
           "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "c3f26fcf7dbda4c337bd6cfd07b0b99bef9d3c1e",
-          "matchedLine": 37,
+          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
+          "matchedLine": 40,
           "needle": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión",
           "sourceExcerpt": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión. La verificación presencial no sustituye el registro de tiempo trabajado.</p>"
         }
@@ -175,50 +175,50 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 62,
-          "needle": "const provisional=(d.results??[]).filter((x:{presence?:string})=>x.presence===\"PROVISIONAL\");",
-          "sourceExcerpt": "const provisional=(d.results??[]).filter((x:{presence?:string})=>x.presence===\"PROVISIONAL\");"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 102,
+          "needle": "const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.r",
+          "sourceExcerpt": "const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.results);"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 63,
-          "needle": "setMsg(rejected.length",
-          "sourceExcerpt": "setMsg(rejected.length"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 111,
+          "needle": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });",
+          "sourceExcerpt": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 64,
-          "needle": "?{ok:false,text:`Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas.`}",
-          "sourceExcerpt": "?{ok:false,text:`Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas.`}"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 111,
+          "needle": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });",
+          "sourceExcerpt": "setMsg({ ok: false, text: `Se sincronizó el lote; ${rejected} marca(s) fueron rechazadas.` });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 65,
-          "needle": ":{ok:true,text:provisional.length",
-          "sourceExcerpt": ":{ok:true,text:provisional.length"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 113,
+          "needle": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes ",
+          "sourceExcerpt": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.` });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 66,
-          "needle": "?`${provisional.length} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH",
-          "sourceExcerpt": "?`${provisional.length} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.`"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 113,
+          "needle": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes ",
+          "sourceExcerpt": "setMsg({ ok: true, text: `${provisional} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.` });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 67,
-          "needle": ":\"Marcas sin conexión sincronizadas.\"});",
-          "sourceExcerpt": ":\"Marcas sin conexión sincronizadas.\"});"
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 115,
+          "needle": "setMsg({ ok: true, text: remaining.length ? \"Lote sincronizado. Quedan marcas pendientes.\" : \"Marcas",
+          "sourceExcerpt": "setMsg({ ok: true, text: remaining.length ? \"Lote sincronizado. Quedan marcas pendientes.\" : \"Marcas sin conexión sincronizadas.\" });"
         },
         {
           "path": "app/asistencia/checada.tsx",
-          "blobSha": "90ae559e784cd1db43c96db0a873691b745cd4fb",
-          "matchedLine": 203,
+          "blobSha": "6d88bcfff906a7f1518b80638f6e9b5777ee459a",
+          "matchedLine": 349,
           "needle": "{queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}",
           "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}"
         }

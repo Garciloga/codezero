@@ -29,11 +29,13 @@ test('Enterprise Base per-seat self-service reuses the previously owner-approved
  assert.match(route,/terms_accepted/);
 });
 
-test('Plans page only advertises the released Enterprise Base price, not premium bundle checkout',()=>{
+test('Plans page routes companies to a commercial proposal and never advertises a bundle checkout',()=>{
  const page=read('app/(public)/planes/page.tsx');
  const guide=read('lib/usage-guides/admin.ts');
- assert.match(page,/Contratar Enterprise Base/);
- assert.match(page,/módulos y bundles adicionales requieren una propuesta independiente/);
+ assert.match(page,/href="\/contact">Solicitar una propuesta comercial</);
+ assert.match(guide,/Abre Planes y pulsa «Solicitar una propuesta comercial»/);
+ assert.match(page,/solicita una propuesta para confirmar los módulos disponibles/);
+ assert.doesNotMatch(page,/Contratar Enterprise/);
  assert.match(guide,/¿Cómo contrato Enterprise Base con cinco empleados\?/);
  assert.doesNotMatch(page,/Enterprise Modular disponible para compra inmediata/);
 });

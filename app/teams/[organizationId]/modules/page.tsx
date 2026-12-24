@@ -6,6 +6,7 @@ import {randomUUID} from 'node:crypto';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
+import {businessModuleReleased} from '../../../../lib/business-operations/release';
 import {suiteModulesEnabled} from '../../../../lib/suite/modules-server';
 import { Button, Select } from "../../../ui";
 import '../company-console.css';
@@ -48,8 +49,8 @@ export default async function CompanyModules({params,searchParams}:{params:Promi
    <section className="card">
     <h2>Operación y análisis</h2>
      <div className={styles.actions}>
-     <Link className="btn secondary" href={'/business/operations/'+org}>Operaciones 360</Link>
-     <Link className="btn secondary" href={'/business/intelligence/'+org}>Inteligencia empresarial</Link>
+     {businessModuleReleased('operations')&&<Link className="btn secondary" href={'/business/operations/'+org}>Operaciones 360</Link>}
+     {businessModuleReleased('intelligence')&&<Link className="btn secondary" href={'/business/intelligence/'+org}>Inteligencia empresarial</Link>}
      <Link className="btn secondary" href="/admin/crm">Harkat · CRM comercial</Link>
      <Link className="btn secondary" href={'/ajustes?empresa='+encodeURIComponent(org)+'#empresa'}>Configurar empresa y permisos en Ajustes</Link>
     </div>

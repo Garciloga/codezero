@@ -40,9 +40,9 @@ test("Time Off isolates optional rules in five accessible details and preserves 
 test("Time Tracking separates everyday work rules from technical controls",()=>{
  const page=read("app/asistencia/configuracion/page.tsx");
  for(const group of ["Entrada, salida y retardos","Comida y descansos","Horas extra y banco de tiempo",
-  "Verificación y controles","Opciones técnicas"])
+  "Verificación y controles","Opciones técnicas","Ajustes adicionales","Límites por tipo de jornada"])
   assert.ok(page.includes(group),group);
- assert.equal((page.match(/className=\{s\.policyAccordion\}/g)||[]).length,5);
+ assert.equal((page.match(/className=\{s\.policyAccordion\}/g)||[]).length,7);
  assert.match(page,/action=\{savePolicy\}/);
  assert.match(page,/action=\{assignPolicy\}/);
  assert.match(page,/¿A quién se aplica esta política\?/);

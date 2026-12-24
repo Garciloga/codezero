@@ -69,9 +69,9 @@ test("F3: mobile navigation uses authorized workspaces, feature gates and the sh
  assert.match(navigation,/group\('PRISMA',c\.prisma\?/);
  assert.match(navigation,/const nonempty=.*sections\.filter\(s=>s\.items\.length>0\)/);
  assert.match(shell,/const workspaces=availableWorkspaces\(config\)/);
- assert.match(shell,/const currentSpace=permittedWorkspace\(preferredSpace,workspaces\)/);
- assert.match(shell,/const groups=navigationForWorkspace\(config,currentSpace\)/);
- assert.match(shell,/const searchGroups=workspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
+ assert.match(shell,/const currentSpace=permittedWorkspace\(preferredSpace,visibleWorkspaces\)/);
+ assert.match(shell,/const groups=operationalMobile\?mobileOperationalGroups\(navigationForWorkspace\(config,currentSpace\)\):navigationForWorkspace\(config,currentSpace\)/);
+ assert.match(shell,/const allSearchGroups=visibleWorkspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
 });
 
 test("F3: test APK script is review-only and never signs or uploads builds",()=>{
@@ -151,7 +151,8 @@ test("F3: dock labels remain bounded to two lines with full accessible names",()
 test("F3: Escape only dismisses an open mobile navigation disclosure",()=>{
  const shell=source("app/components/vivo-shell.tsx");
  assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\(MOBILE_SHELL_QUERY\)\.matches/);
- assert.match(shell,/const MOBILE_SHELL_QUERY = "\(max-width:900px\), \(\(pointer:coarse\) and \(hover:none\) and \(max-width:1250px\)\)"/);
+ assert.match(shell,/const MOBILE_SHELL_QUERY = MOBILE_OPERATIONAL_QUERY;/);
+ assert.match(source("lib/mobile-operational-navigation.ts"),/export const MOBILE_OPERATIONAL_QUERY = "\(max-width:900px\), \(\(pointer:coarse\) and \(hover:none\) and \(max-width:1250px\)\)"/);
  assert.match(shell,/event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*menu\.current\.open = false;/);
  assert.match(shell,/menu\.current\.querySelector\("summary"\)\?\.focus\(\)/);
 });
