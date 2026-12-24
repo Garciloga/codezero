@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LocalizedServer from "../../components/localization/server";
 import { ClipboardCheck, Settings2, ShieldCheck, Users, CalendarDays, Clock3, Layers, BookOpen, ArrowRight, GitBranch, FileCheck2, UserRoundCog } from "lucide-react";
 import e from "./admin-executive.module.css";
 
@@ -10,11 +11,11 @@ const settings={
 };
 export function LeaveAdminHero({area,org,organizationName}:{area:Area;org:string;organizationName:string}){
  const cfg=settings[area],Icon=cfg.icon;
- return <header className={e.hero}>
-  <div className={e.heroText}><span className={e.heroIcon}><Icon size={35} aria-hidden="true"/></span><div><p className={e.eyebrow}>{cfg.eyebrow} · {organizationName}</p><h1>{cfg.title}</h1><p>{cfg.description}</p></div></div>
+ return <LocalizedServer><header className={e.hero}>
+  <div className={e.heroText}><span className={e.heroIcon}><Icon size={35} aria-hidden="true"/></span><div><p className={e.eyebrow}>{cfg.eyebrow} · <span translate="no">{organizationName}</span></p><h1>{cfg.title}</h1><p>{cfg.description}</p></div></div>
   <div className={e.art} aria-hidden="true"><div className={e.artHalo}/><Icon strokeWidth={1.35} size={88}/><span><CheckMark/></span></div>
   <Link className={e.heroLink} href={"/time-off?empresa="+encodeURIComponent(org)}>Volver a vacaciones y ausencias <ArrowRight size={16}/></Link>
- </header>
+ </header></LocalizedServer>
 }
 function CheckMark(){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m5 12 4 4L19 6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
 export function LeaveAdminShortcuts({area,org,canEdit=true}:{area:Area;org:string;canEdit?:boolean}){
@@ -33,5 +34,5 @@ export function LeaveAdminShortcuts({area,org,canEdit=true}:{area:Area;org:strin
  {title:"Cambios de horario",detail:"Propuestas y revisiones",href:"#leave-shift-changes",icon:BookOpen},
  {title:"Reasignación",detail:"Continuidad de aprobaciones",href:"#leave-reassignment",icon:UserRoundCog},
  ];
- return <nav className={e.shortcuts} aria-label="Accesos de gestión">{items.map(({icon:Icon,...item})=><Link key={item.href} href={item.href} className={e.shortcut}><span className={e.shortIcon}><Icon size={22}/></span><span><strong>{item.title}</strong><small>{item.detail}</small></span><ArrowRight size={15} aria-hidden="true"/></Link>)}</nav>
+ return <LocalizedServer><nav className={e.shortcuts} aria-label="Accesos de gestión">{items.map(({icon:Icon,...item})=><Link key={item.href} href={item.href} className={e.shortcut}><span className={e.shortIcon}><Icon size={22}/></span><span><strong>{item.title}</strong><small>{item.detail}</small></span><ArrowRight size={15} aria-hidden="true"/></Link>)}</nav></LocalizedServer>
 }

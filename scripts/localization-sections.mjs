@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {DASHBOARD_WIDGET_LABELS} from '../lib/localization/dashboard-widget-labels.ts';
 import {PRODUCT_ROADMAP} from '../lib/product-roadmap.ts';
-import {authoredStrings} from './localization-audit.mjs';
+import {authoredStrings,catalogLiterals} from './localization-audit.mjs';
 import {browserFiles,withoutServerMarkup} from './localization-server-markup.mjs';
 // Harkat (commercial operation) and the private client demo are areas of their own size inside /admin.
 const HARKAT_ADMIN=['crm','direccion','nara-sales'],DEMO_ADMIN=['demo'];
@@ -30,7 +30,9 @@ const inBrowser=browserFiles(['app','components','lib']);
 const serverBodies=/^lib\/(?:detroid\/scenarios\/chapter-\d+|role-training-content|professional-route-content|career-learning-content|customer-success-practical-case|customer-success-course|workplace-practice-content|grc-content|growth-content|weekly-cases)\.ts$/;
 const guideBodies=/^lib\/usage-guides\//;
 const bodyGroups=new Set(['teams','suite360','people','pocket','talent','public','admin','harkat','demo']);
-function keysFor(roots,group){const keys=new Set(),seen=new Set();function visit(p){if(!fs.existsSync(p)||seen.has(p)||guideBodies.test(path.relative('.',p))||(bodyGroups.has(group)&&serverBodies.test(path.relative('.',p))&&!inBrowser.has(path.relative('.',p)))||(group==='public'&&focusPreview.has(path.resolve(p)))||serverRenderedOnly.has(path.resolve(p))||(group!='public'&&publicOnly.has(path.resolve(p)))||(group==='admin'&&adminExcluded.has(path.resolve(p)))||(group!=='focus'&&focusOnly.has(path.resolve(p)))||(group!=='learning'&&learningOnly.has(path.resolve(p))))return;seen.add(p);if(fs.statSync(p).isDirectory()){for(const e of fs.readdirSync(p))visit(path.join(p,e));return;}if(!/\.(tsx|ts)$/.test(p)||p.includes('/localization/'))return;const src=fs.readFileSync(p,'utf8');for(const k of authoredStrings(p,inBrowser.has(path.relative('.',p))?src:withoutServerMarkup(p,src)))keys.add(k);for(const m of src.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)){const base=path.resolve(path.dirname(p),m[1]);for(const suffix of ['','.ts','.tsx','/index.ts','/index.tsx'])if(fs.existsSync(base+suffix)&&fs.statSync(base+suffix).isFile()){visit(base+suffix);break;}}}for(const root of roots)visit(root);return keys;}
+const reviewed=new Set(['ui','home','client-extension','social','mixed','suggestions','complete','screens'].flatMap(k=>Object.keys(JSON.parse(fs.readFileSync(`lib/localization/en-${k}.json`)))));
+// Only for released languages: the pending ones would outgrow the section budget with words nobody can select yet.
+function keysFor(roots,group,literals=false){const keys=new Set(),seen=new Set();function visit(p){if(!fs.existsSync(p)||seen.has(p)||guideBodies.test(path.relative('.',p))||(bodyGroups.has(group)&&serverBodies.test(path.relative('.',p))&&!inBrowser.has(path.relative('.',p)))||(group==='public'&&focusPreview.has(path.resolve(p)))||serverRenderedOnly.has(path.resolve(p))||(group!='public'&&publicOnly.has(path.resolve(p)))||(group==='admin'&&adminExcluded.has(path.resolve(p)))||(group!=='focus'&&focusOnly.has(path.resolve(p)))||(group!=='learning'&&learningOnly.has(path.resolve(p))))return;seen.add(p);if(fs.statSync(p).isDirectory()){for(const e of fs.readdirSync(p))visit(path.join(p,e));return;}if(!/\.(tsx|ts|mjs)$/.test(p)||/\.test\.mjs$/.test(p)||p.includes('/localization/'))return;const src=fs.readFileSync(p,'utf8'),sent=inBrowser.has(path.relative('.',p))?src:withoutServerMarkup(p,src);for(const k of authoredStrings(p,sent))keys.add(k);if(literals)for(const k of catalogLiterals(sent,reviewed))keys.add(k);for(const m of src.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)){const base=path.resolve(path.dirname(p),m[1]);for(const suffix of ['','.ts','.tsx','/index.ts','/index.tsx'])if(fs.existsSync(base+suffix)&&fs.statSync(base+suffix).isFile()){visit(base+suffix);break;}}}for(const root of roots)visit(root);return keys;}
 // Analytics translates explicit t('key') calls and fixed labels on canonical
 // DTOs. Generic authored-string heuristics alone miss short labels like "Nivel"
 // or metrics selected dynamically through t(measure.label).
@@ -39,12 +41,12 @@ const ANALYTICS_DTO_LABELS=[
  'Usuarios activos al corte','Usuarios registrados al corte',
  'Eventos de actividad','Personas activas en plantilla','personas','eventos',
 ];
-const common=keysFor(groups.common);
+const common=keysFor(groups.common,'common',true);
 // Shared fields (app/ui) appear in every section; short labels like "Opcional" escape the authored-string heuristics.
 for(const file of fs.readdirSync('app/ui').filter(name=>name.endsWith('.tsx')))
  for(const match of fs.readFileSync('app/ui/'+file,'utf8').matchAll(/\bt\(\s*(['"])([^'"]+)\1\s*\)/g))common.add(match[2]);
 const summaries={};
-for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete','screens'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/${locale}-${k}.json`))));if(locale==='pt')Object.assign(full,JSON.parse(fs.readFileSync('lib/localization/pt-br-release-overrides.json')));summaries[locale]={before:Buffer.byteLength(JSON.stringify(full))};for(const [group,roots]of Object.entries(groups)){const keys=group==='analytics'?new Set():keysFor(roots,group);
+for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete','screens'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/${locale}-${k}.json`))));if(locale==='pt')Object.assign(full,JSON.parse(fs.readFileSync('lib/localization/pt-br-release-overrides.json')));summaries[locale]={before:Buffer.byteLength(JSON.stringify(full))};for(const [group,roots]of Object.entries(groups)){const keys=group==='analytics'?new Set():keysFor(roots,group,locale==='en');
  if(group==='analytics'){
   for(const label of ANALYTICS_DTO_LABELS)keys.add(label);
   // The interactive copy uses a deliberately literal t('...') grammar.

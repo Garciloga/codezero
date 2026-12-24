@@ -1,6 +1,7 @@
 "use client";
 import LocalizedClient from "../../app/components/localization/client";
 import {useEffect,useRef,useState} from "react";
+import {useInventoryLanguage} from "../../lib/inventory/language";
 import {buildLifecycleCommand,readQueue,submitLifecycle,OUTCOME_CONDITIONS,type LifecycleKind,type QueueKind} from "../../lib/inventory/lifecycle.mjs";
 import {fromBaseUnits,toBaseUnits} from "../../lib/inventory/lots.mjs";
 import type {InventoryRpc,InventoryScopeId} from "../../lib/inventory/workspace.mjs";
@@ -29,6 +30,7 @@ function Action({label,kind,base,needs,scale,onDone,rpc,organizationId,onBusy}:{
  </fieldset>{err?<p role="alert" className="text-xs">{err}</p>:null}<div className="flex gap-2"><button type="button" disabled={busy} onClick={go} className="rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white">{busy?"Confirmando…":"Confirmar"}</button><button type="button" disabled={busy} onClick={()=>{setOpen(false);setErr(null)}} className="rounded-xl border px-3 py-1.5 text-xs">Cancelar</button></div></div></LocalizedClient>;
 }
 export function InventoryFollowUp({rpc,organizationId,locationId,scope,onBusy,onOpenAsset}:Props){
+ const say=useInventoryLanguage();
  const available=tabs.filter(t=>t.scope===scope);
  const [tab,setTab]=useState<QueueKind>(available[0].id);const [rows,setRows]=useState<Row[]|null>(null);const [error,setError]=useState<string|null>(null);
  const [cursors,setCursors]=useState<(string|null)[]>([null]);const [next,setNext]=useState<string|null>(null);const [refresh,setRefresh]=useState(0);const [notice,setNotice]=useState<string|null>(null);
@@ -39,7 +41,7 @@ export function InventoryFollowUp({rpc,organizationId,locationId,scope,onBusy,on
  const common={rpc,organizationId,onBusy,onDone:done};
  return <LocalizedClient><section aria-label="Seguimiento" className="min-w-0 space-y-4">
   <header><h2 className="text-lg font-semibold">Seguimiento</h2><p className="text-sm opacity-80">Pendientes de la ubicación activa. Cada acción la confirma el servidor según tus permisos.</p></header>
-  <div className="flex flex-wrap gap-2">{available.map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} onClick={()=>{setTab(t.id);setCursors([null]);setNotice(null)}} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{t.label}</button>)}</div>
+  <div className="flex flex-wrap gap-2">{available.map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} onClick={()=>{setTab(t.id);setCursors([null]);setNotice(null)}} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{say(t.label)}</button>)}</div>
   {tab==="incidents"?<form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();setIncidentSearch(incidentDraft.trim());setCursors([null])}}>
    <input type="search" maxLength={100} value={incidentDraft} onChange={e=>setIncidentDraft(e.target.value)} aria-label="Buscar incidencias por equipo" placeholder="Código o nombre del equipo" className={`${field} sm:w-auto`}/>
    <button type="submit" className="rounded-xl border px-3 py-2 text-sm">Buscar incidencias</button>

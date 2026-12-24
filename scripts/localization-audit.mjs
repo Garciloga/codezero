@@ -126,6 +126,14 @@ export function authoredStringAnalysis(file,source){
  return {strings:[...found,...paired].filter(s=>s&&s!=='·'),paired,inlineProblems};
 }
 export const authoredStrings=(file,source)=>authoredStringAnalysis(file,source).strings;
+// Short labels ("Avisar", "Compras") escape the heuristics above. Once a text has a reviewed translation,
+// any file that spells it out needs it: whole literals, and "Prefijo: " followed by a value as "Prefijo: {0}".
+export function catalogLiterals(source,known){
+ const found=new Set(),add=text=>{const clean=normalized(text);if(known.has(clean))found.add(clean);if(/\s$/.test(text)&&known.has(clean+' {0}'))found.add(clean+' {0}');};
+ // One pass per kind: "=> {… <" or an apostrophe in the copy must not swallow the literals that follow.
+ for(const shape of [/"((?:[^"\\\n]|\\.)*)"/g,/'((?:[^'\\\n]|\\.)*)'/g,/`((?:[^`\\$]|\\.)*)(?:`|\$\{)/g,/>([^<>{}]+)(?=[<{])/g])for(const m of source.matchAll(shape))add(m[1]);
+ return found;
+}
 export function audit(root='.'){
  const locales=['en','pt','fr'];const catalogs=Object.fromEntries(locales.map(lang=>[lang,Object.assign({},...['ui','home','server','curriculum','extension','social','mixed','suggestions','technical','client-extension','complete','screens','public-development'].map(kind=>JSON.parse(fs.readFileSync(path.join(root,`lib/localization/${lang}-${kind}.json`)))))]));
  const ignored=JSON.parse(fs.readFileSync(path.join(root,'scripts/localization-audit-exceptions.json')));

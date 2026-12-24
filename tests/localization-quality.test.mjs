@@ -66,7 +66,9 @@ test('screen catalog keeps every placeholder and leaves no empty translation',()
 test('client controls of people and Talent areas load their own section and translate themselves',()=>{
  for(const [route,section] of [['/asistencia/ausencias','people'],['/desempeno','people'],['/bi','people'],['/talent/planes','talent'],['/checkout','talent'],['/planes-empresa','talent'],['/bitacora','public'],['/tutor','help'],['/mobile/jornada','pocket'],['/teams/x/suite-360/atlas','suite360'],['/teams/x/people','teams'],['/prisma-evolution/qa','prisma'],['/admin/crm/talent','harkat'],['/admin/direccion','harkat'],['/admin/demo','demo'],['/admin/demo-links','admin'],['/admin/users','admin']])assert.equal(messageSection(route),section,route);
  const api=fs.readFileSync('app/api/localization/section/route.ts','utf8');for(const section of ['people','pocket','talent','suite360','harkat','demo'])assert.ok(api.includes(`'${section}'`),section);
- const en=JSON.parse(fs.readFileSync('lib/localization/sections/en-people.json','utf8'));assert.equal(en['¿Cancelar este turno?']!==undefined,true);
+ // The section files are generated at build time: check what they are built from, the form's own texts and the browser catalogs.
+ const forms='app/asistencia/configuracion/forms.tsx',browserCatalogs=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete','screens'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/en-${k}.json`,'utf8'))));
+ assert.ok(authoredStrings(forms,fs.readFileSync(forms,'utf8')).includes('¿Cancelar este turno?'));assert.ok(browserCatalogs['¿Cancelar este turno?']);
  assert.match(fs.readFileSync('app/asistencia/configuracion/forms.tsx','utf8'),/confirm\(translated\("¿Cancelar este turno\?"\)\)/);
 });
 test('server-rendered markup stays out of the browser catalog, but its data and unwrapped files do not',async()=>{
