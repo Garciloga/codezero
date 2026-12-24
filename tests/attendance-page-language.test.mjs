@@ -106,3 +106,16 @@ test('el historial mensual sale traducido y sin códigos internos',async()=>{
  assert.equal(historyText('en')('Historial de {x}',{x:'Ana'}),'Ana’s history');
  assert.equal(historyText('es')('Historial de {x}',{x:'Ana'}),'Historial de Ana');
 });
+
+
+test('el acceso al perfil y el aviso de medición siguen el idioma',async()=>{
+ const {SHELL_COPY,shellText}=await import('../lib/horizonte/shell-text.ts');
+ for(const [key,row] of Object.entries(SHELL_COPY)){assert.equal(row.length,3,key);for(const v of row)assert.ok(v.trim(),key);}
+ const shell=read('app/components/vivo-shell.tsx'),consent=read('app/components/analytics-consent-controls.tsx');
+ for(const [,k] of [...shell.matchAll(/\bshell\("([^"]+)"\)/g),...consent.matchAll(/\bt\("([^"]+)"\)/g)])assert.ok(k in SHELL_COPY,k);
+ assert.doesNotMatch(shell,/>Mi perfil</);
+ // El aviso necesita el idioma: debe quedar dentro del proveedor.
+ const layout=read('app/layout.tsx');
+ assert.ok(layout.indexOf('<AnalyticsConsentControls/>')>layout.indexOf('<LanguageProvider section'));
+ assert.equal(shellText('en')('Mi perfil'),'My profile');assert.equal(shellText('es')('Mi perfil'),'Mi perfil');
+});
